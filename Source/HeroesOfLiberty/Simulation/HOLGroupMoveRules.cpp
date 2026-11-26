@@ -188,7 +188,6 @@ namespace HOLGroupMove
 
 	bool BrakesOnFinalLeg(const bool bFormation, const bool bStraggler, const float PaceCap)
 	{
-		// STUB (red first): every final leg brakes, as 5722a01 did.
-		return true;
+		return bFormation && (bStraggler || PaceCap > 0.f);
 	}
 }
