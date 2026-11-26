@@ -44,4 +44,18 @@ namespace HOLGroupMove
 	 * OutSlotOfUnit[i] is the index in Slots given to unit i.
 	 */
 	HEROESOFLIBERTY_API void AssignSlots(TConstArrayView<FVector2D> Positions, TConstArrayView<FVector2D> Slots, TArray<int32>& OutSlotOfUnit);
+
+	/** The turn rate of a walker's velocity (degrees a second): Mass' steering turns it at about this rate (D290). */
+	inline constexpr double WalkerTurnDegrees = 50.;
+
+	/** The slowest a walker brakes to on its final leg (cm/s), so that it still reaches its slot. */
+	inline constexpr double MinArrivalSpeed = 40.;
+
+	/**
+	 * The speed (cm/s) of a unit on its final leg, SlotDistance (cm) from its slot: braked so that its turning circle
+	 * (speed over turn rate) is no wider than half the distance, else a unit that arrives sideways at full speed orbits
+	 * its slot without reaching it (Bug #19 of ai_tower: a Spearman of a block of 5 circled its place for 12 s). Never
+	 * above Speed, never below MinArrivalSpeed.
+	 */
+	HEROESOFLIBERTY_API double ArrivalSpeed(double Speed, double SlotDistance);
 }

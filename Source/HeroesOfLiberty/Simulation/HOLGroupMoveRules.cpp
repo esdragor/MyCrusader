@@ -178,4 +178,10 @@ namespace HOLGroupMove
 			}
 		}
 	}
+
+	double ArrivalSpeed(const double Speed, const double SlotDistance)
+	{
+		// STUB (red first): no braking.
+		return Speed;
+	}
 }

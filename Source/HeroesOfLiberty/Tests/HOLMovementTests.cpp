@@ -19,6 +19,43 @@ namespace UE::HeroesOfLiberty::Tests::Movement
 	constexpr double TestSpacing = 120. * HOLGroupMove::SlotSpacingInDiameters;
 }
 
+// Bug #19 of ai_tower: a unit on its final leg that arrives sideways at full speed circles its slot (its velocity turns at ~50
+// degrees a second, D290) without ever reaching it. The speed comes from the rule the processor uses (ArrivalSpeed); the walker's
+// velocity turns at the steering's rate, one step at a time, and it must land on its slot.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLMovementArrivalBrakeTest, "HeroesOfLiberty.Movement.ArrivalBrake", UE::HeroesOfLiberty::Tests::Movement::Flags)
+bool FHOLMovementArrivalBrakeTest::RunTest(const FString& Parameters)
+{
+	constexpr double Step = 1. / 30.;
+	constexpr double MaxSeconds = 30.;
+	constexpr double FullSpeed = 680.;
+	const double MaxTurn = FMath::DegreesToRadians(HOLGroupMove::WalkerTurnDegrees) * Step;
+	for (const double StartDistance : { 200., 800., 3000. })
+	{
+		FVector2D Position(StartDistance, 0.);
+		double Heading = UE_HALF_PI; // sideways to its slot, which is the origin
+		double Seconds = 0.;
+		bool bArrived = false;
+		for (; Seconds < MaxSeconds; Seconds += Step)
+		{
+			const double Distance = Position.Size();
+			const double Speed = HOLGroupMove::ArrivalSpeed(FullSpeed, Distance);
+			if (Distance <= Speed * Step)
+			{
+				bArrived = true; // the last step lands on the slot, as the processor's does
+				break;
+			}
+			const double Wanted = FMath::Atan2(-Position.Y, -Position.X);
+			const double Turn = FMath::Clamp(FMath::UnwindRadians(Wanted - Heading), -MaxTurn, MaxTurn);
+			Heading += Turn;
+			Position += FVector2D(FMath::Cos(Heading), FMath::Sin(Heading)) * (Speed * Step);
+		}
+		TestTrue(*FString::Printf(TEXT("a unit arriving sideways at full speed from %.0f cm lands on its slot within %.0f s (stopped %.0f cm away)"), StartDistance, MaxSeconds, Position.Size()), bArrived);
+	}
+	TestEqual(TEXT("a unit far from its slot keeps its full speed"), HOLGroupMove::ArrivalSpeed(300., 100000.), 300.);
+	TestTrue(TEXT("a unit never brakes below the floor"), HOLGroupMove::ArrivalSpeed(300., 0.) >= HOLGroupMove::MinArrivalSpeed);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLMovementClustersTest, "HeroesOfLiberty.Movement.Clusters", UE::HeroesOfLiberty::Tests::Movement::Flags)
 bool FHOLMovementClustersTest::RunTest(const FString& Parameters)
 {
