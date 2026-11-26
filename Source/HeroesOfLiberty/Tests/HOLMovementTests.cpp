@@ -63,7 +63,7 @@ bool FHOLMovementArrivalBrakeScopeTest::RunTest(const FString& Parameters)
 {
 	TestFalse(TEXT("a lone unit (gatherer, carrier, builder) does not brake"), HOLGroupMove::BrakesOnFinalLeg(false, false, 0.f));
 	TestFalse(TEXT("a group's plain walk does not brake"), HOLGroupMove::BrakesOnFinalLeg(true, false, 0.f));
-	TestTrue(TEXT("a straggler of a block march brakes"), HOLGroupMove::BrakesOnFinalLeg(true, true, 0.f));
+	TestFalse(TEXT("a straggler of a block march coming from afar does not brake (hero dawn)"), HOLGroupMove::BrakesOnFinalLeg(true, true, 0.f));
 	TestTrue(TEXT("a member that left its block brakes"), HOLGroupMove::BrakesOnFinalLeg(true, false, 120.f));
 	TestFalse(TEXT("a lone unit never brakes, whatever its pace cap"), HOLGroupMove::BrakesOnFinalLeg(false, true, 120.f));
 	return true;

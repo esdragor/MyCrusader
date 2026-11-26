@@ -188,6 +188,6 @@ namespace HOLGroupMove
 
 	bool BrakesOnFinalLeg(const bool bFormation, const bool bStraggler, const float PaceCap)
 	{
-		return bFormation && (bStraggler || PaceCap > 0.f);
+		return bFormation && PaceCap > 0.f; // a straggler walking back from afar keeps its speed (hero dawn: it must out-walk the one under the cry)
 	}
 }
