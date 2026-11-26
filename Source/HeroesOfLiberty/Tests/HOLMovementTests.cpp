@@ -56,6 +56,19 @@ bool FHOLMovementArrivalBrakeTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// INTEG-1126m5: 5722a01 braked every final leg and 8 build scenarios (camp, cut, gap, farm, hero dawn, dropoff, dropoffshift, dropoffmove) stopped arriving.
+// Only the walk back to a block's place brakes (Bug #19); a gatherer, a carrier, a builder, a lone unit or a group's plain walk keeps its speed.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLMovementArrivalBrakeScopeTest, "HeroesOfLiberty.Movement.ArrivalBrakeScope", UE::HeroesOfLiberty::Tests::Movement::Flags)
+bool FHOLMovementArrivalBrakeScopeTest::RunTest(const FString& Parameters)
+{
+	TestFalse(TEXT("a lone unit (gatherer, carrier, builder) does not brake"), HOLGroupMove::BrakesOnFinalLeg(false, false, 0.f));
+	TestFalse(TEXT("a group's plain walk does not brake"), HOLGroupMove::BrakesOnFinalLeg(true, false, 0.f));
+	TestTrue(TEXT("a straggler of a block march brakes"), HOLGroupMove::BrakesOnFinalLeg(true, true, 0.f));
+	TestTrue(TEXT("a member that left its block brakes"), HOLGroupMove::BrakesOnFinalLeg(true, false, 120.f));
+	TestFalse(TEXT("a lone unit never brakes, whatever its pace cap"), HOLGroupMove::BrakesOnFinalLeg(false, true, 120.f));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLMovementClustersTest, "HeroesOfLiberty.Movement.Clusters", UE::HeroesOfLiberty::Tests::Movement::Flags)
 bool FHOLMovementClustersTest::RunTest(const FString& Parameters)
 {

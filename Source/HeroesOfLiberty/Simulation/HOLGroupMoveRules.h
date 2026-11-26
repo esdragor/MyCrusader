@@ -58,4 +58,11 @@ namespace HOLGroupMove
 	 * above Speed, never below MinArrivalSpeed.
 	 */
 	HEROESOFLIBERTY_API double ArrivalSpeed(double Speed, double SlotDistance);
+
+	/**
+	 * Whether a unit on its final leg brakes (ArrivalSpeed): only one coming back to its place in a group's block march (a straggler, or a
+	 * member that left its block, PaceCap > 0). A gatherer, a builder, a carrier or a lone walker keeps its speed: the brake made them
+	 * crawl the last metres and the walks of the build scenarios (camp, gap, farm, dropoff...) no longer arrived (INTEG-1126m5).
+	 */
+	HEROESOFLIBERTY_API bool BrakesOnFinalLeg(bool bFormation, bool bStraggler, float PaceCap);
 }

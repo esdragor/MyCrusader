@@ -185,4 +185,10 @@ namespace HOLGroupMove
 		const double TurnRate = FMath::DegreesToRadians(WalkerTurnDegrees);
 		return FMath::Min(Speed, FMath::Max(MinArrivalSpeed, TurnRate * SlotDistance * 0.5));
 	}
+
+	bool BrakesOnFinalLeg(const bool bFormation, const bool bStraggler, const float PaceCap)
+	{
+		// STUB (red first): every final leg brakes, as 5722a01 did.
+		return true;
+	}
 }
