@@ -50,6 +50,11 @@ FHOLConstructionBox UHOLConstructionReadLibrary::MakeBox(const FVector2D& Min, c
 	return Out;
 }
 
+FVector2D UHOLConstructionReadLibrary::GetPieceFootprint(const FName TypeName, const FVector2D& Footprint, const int32 SubDivision)
+{
+	return HOLConstruction::GetPieceFootprint(TypeName, Footprint, SubDivision);
+}
+
 FHOLConstructionBox UHOLConstructionReadLibrary::SnapWallPiece(const FVector2D& Point, const FVector2D& Footprint, const double Grid, const int32 SubDivision)
 {
 	return ConstructionRead_FromBox(HOLConstruction::SnapWallPiece(Point, Footprint, Grid, SubDivision));
@@ -200,6 +205,11 @@ bool UHOLConstructionReadLibrary::HasWorkStarted(const int32 State, const int64 
 FHOLResources UHOLConstructionReadLibrary::GetCancelRefund(const FHOLResources& Cost, const int32 State, const int64 Work, const int64 TotalWork)
 {
 	return HOLConstruction::GetCancelRefund(Cost, static_cast<EHOLConstructionState>(State), Work, TotalWork);
+}
+
+FHOLResources UHOLConstructionReadLibrary::GetPercentRefund(const FHOLResources& Cost, const int32 Percent)
+{
+	return HOLConstruction::GetPercentRefund(Cost, Percent);
 }
 
 FHOLConstructionBox UHOLConstructionReadLibrary::GetFootprintBounds(const FVector2D& Centre, const FVector2D& Footprint, const float Yaw)

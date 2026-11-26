@@ -31,6 +31,15 @@ bool HOLConstruction::IsWallPieceType(const FName TypeName)
 	return TypeName == FName(TEXT("Palisade")) || TypeName == FName(TEXT("StoneWall"));
 }
 
+FVector2D HOLConstruction::GetPieceFootprint(const FName TypeName, const FVector2D& Footprint, const int32 SubDivision)
+{
+	if (SubDivision > 1 && IsWallPieceType(TypeName))
+	{
+		return Footprint / static_cast<double>(SubDivision);
+	}
+	return Footprint;
+}
+
 int32 HOLConstruction::GetWallSubDivision()
 {
 	const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Wall.SubDivision"));
@@ -389,6 +398,13 @@ bool HOLConstruction::HasWorkStarted(const EHOLConstructionState State, const in
 FHOLResources HOLConstruction::GetCancelRefund(const FHOLResources& Cost, const EHOLConstructionState State, const int64 Work, const int64 TotalWork)
 {
 	return CanCancel(State) ? GetRefund(Cost, Work, TotalWork) : FHOLResources();
+}
+
+FHOLResources HOLConstruction::GetPercentRefund(const FHOLResources& Cost, const int32 Percent)
+{
+	const int32 Clamped = FMath::Clamp(Percent, 0, 100);
+	const auto Share = [Clamped](const int32 Amount) { return static_cast<int32>((static_cast<int64>(FMath::Max(Amount, 0)) * Clamped + 99) / 100); };
+	return FHOLResources(Share(Cost.Food), Share(Cost.Wood), Share(Cost.Stone), Share(Cost.Gold));
 }
 
 FBox2D HOLConstruction::GetFootprintBounds(const FVector2D& Centre, const FVector2D& Footprint, const float Yaw)
