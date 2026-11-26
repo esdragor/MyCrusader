@@ -181,7 +181,8 @@ namespace HOLGroupMove
 
 	double ArrivalSpeed(const double Speed, const double SlotDistance)
 	{
-		// STUB (red first): no braking.
-		return Speed;
+		// The turning circle (speed over turn rate) no wider than half the distance; the floor keeps the last steps landing.
+		const double TurnRate = FMath::DegreesToRadians(WalkerTurnDegrees);
+		return FMath::Min(Speed, FMath::Max(MinArrivalSpeed, TurnRate * SlotDistance * 0.5));
 	}
 }
