@@ -137,6 +137,10 @@ struct FHOLAIOpeningData
 	// rally point, where the soldiers stand, and the soldiers it evicted spun on the spot: Sanity FAIL).
 	float TowerSideOffset = 1200.f;
 
+	// The Stable's and the barracks' spot search starts this far (cm) to the OTHER side of the rally point than the tower (same coincidence:
+	// MilitaryDistance == RallyDistance put them on the soldiers' rally point).
+	float MilitarySideOffset = 1200.f;
+
 	// The military buildings, with their wood cost (the brain reads the tables; DefaultData holds the fallback). Their NearResource is unused.
 	TArray<FHOLAIOpeningStep> ArmySteps;
 }
@@ -1094,6 +1098,12 @@ namespace HOLAIOpening
 		const FVector Toward = TowardEnemy(Summary);
 		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
 		return MilitaryAnchor(Summary, Data) + Side * Data.TowerSideOffset;
+	}
+
+	// Where the search for the Stable's or a barracks' spot starts (stub: still the military anchor, on the rally point).
+	FVector MilitaryBuildingAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		return MilitaryAnchor(Summary, Data);
 	}
 
 	bool IsMilitaryType(const FHOLAIOpeningData& Data, FName Type)

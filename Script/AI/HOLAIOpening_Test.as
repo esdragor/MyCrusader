@@ -91,6 +91,31 @@ void Test_TowerAnchorIsBesideTheRallyPoint(FUnitTest& T)
 	T.AssertTrue(FromCentre < Data.MilitaryDistance + Data.TowerSideOffset + 1.f, "and it stays near the centre (not thrown away)");
 }
 
+// The Stable's and the barracks' search starts beside the rally point too, and on the other side than the tower's (same coincidence as
+// the tower: MilitaryDistance == RallyDistance). Distances CALCULATED from the points the brain uses, on +X and on a diagonal.
+void Test_MilitaryBuildingAnchorIsBesideTheRallyPoint(FUnitTest& T)
+{
+	FHOLAIOpeningData Data = HOLAIOpening::DefaultData();
+	FHOLAISummary Summary = OpeningSummary();
+	Summary.bHasEnemyCentre = true;
+	Summary.EnemyCentreLocation = FVector(30000, 0, 0);
+	FVector Rally = HOLAIOpening::RallyPointOf(Summary, Data);
+	FVector Military = HOLAIOpening::MilitaryBuildingAnchor(Summary, Data);
+	FVector Tower = HOLAIOpening::TowerAnchor(Summary, Data);
+	float Apart = (Military - Rally).Size();
+	T.AssertTrue(Apart >= Data.MilitarySideOffset - 1.f, "the military building's search starts at least MilitarySideOffset from the rally point (toward +X)");
+	float FromTower = (Military - Tower).Size();
+	T.AssertTrue(FromTower >= Data.MilitarySideOffset, "and not where the tower's search starts");
+
+	Summary.EnemyCentreLocation = FVector(20000, 20000, 0);
+	Rally = HOLAIOpening::RallyPointOf(Summary, Data);
+	Military = HOLAIOpening::MilitaryBuildingAnchor(Summary, Data);
+	Apart = (Military - Rally).Size();
+	T.AssertTrue(Apart >= Data.MilitarySideOffset - 1.f, "the same on a diagonal");
+	float FromCentre = (Military - Summary.CentreLocation).Size();
+	T.AssertTrue(FromCentre < Data.MilitaryDistance + Data.MilitarySideOffset + 1.f, "and it stays near the centre (not thrown away)");
+}
+
 // The 5 starting Peasants spread 3 on the food, 2 on the wood, each group to its resource's nearest source.
 void Test_StartingPeasantsSpread(FUnitTest& T)
 {
