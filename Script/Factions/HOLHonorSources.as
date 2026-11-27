@@ -30,6 +30,8 @@ namespace HOLHonorSources
 			return false;
 		if (Values.DuelRefuseLoss < 0 || Values.DuelAcceptGain < 0)
 			return false;
+		if (Values.HealHpPerHonor < 0 || Values.AbsorbHpPerHonor < 0)
+			return false;
 		if (Values.DuelWinGain <= Values.DuelAcceptGain)
 			return false;
 		return Values.DuelRefuseLoss < Values.DuelAcceptGain;
@@ -63,15 +65,29 @@ namespace HOLHonorSources
 		return Amount - Surplus;
 	}
 
-	// A5b: HP healed by a Dawn monk. STUB (red first): gives nothing yet.
-	int ApplyHealed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, const FHOLHonorSourceValues& Values)
+	// A5b / A5d shared rule: Amount HP, plus the HP carried from before, make Total / HpPerHonor Honor (integer division); the
+	// remainder is carried so no HP is lost to rounding. A null or negative rate switches the source off (nothing, carry untouched).
+	// Only the Dawn has a gauge. The gauge cap holds: the surplus above it is lost (not kept in the carry). Returns the Honor really added.
+	int ApplyPerHp(FHOLFactionResource& Gauge, EHOLFaction Faction, int Amount, int HpPerHonor, int& HpCarry)
 	{
-		return 0;
+		if (!HOLFactionResource::HasResource(Faction) || HpPerHonor <= 0 || Amount <= 0)
+			return 0;
+		const int Total = Math::Max(HpCarry, 0) + Amount;
+		const int Honor = Total / HpPerHonor;
+		HpCarry = Total - Honor * HpPerHonor;
+		const int Surplus = HOLFactionResource::Gain(Gauge, Honor);
+		return Honor - Surplus;
 	}
 
-	// A5d: damage absorbed by a Knight's Challenge. STUB (red first): gives nothing yet.
+	// A5b: HP healed by a Dawn monk.
+	int ApplyHealed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, const FHOLHonorSourceValues& Values)
+	{
+		return ApplyPerHp(Gauge, Faction, HpHealed, Values.HealHpPerHonor, HpCarry);
+	}
+
+	// A5d: damage absorbed by a Knight's Challenge (its own rate and its own carry).
 	int ApplyAbsorbed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpAbsorbed, int& HpCarry, const FHOLHonorSourceValues& Values)
 	{
-		return 0;
+		return ApplyPerHp(Gauge, Faction, HpAbsorbed, Values.AbsorbHpPerHonor, HpCarry);
 	}
 }
