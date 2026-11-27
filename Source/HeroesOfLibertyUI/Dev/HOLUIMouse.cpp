@@ -199,7 +199,7 @@ namespace UE::HeroesOfLiberty::UI::Mouse
 			return nullptr;
 		}
 
-		/** The point of "<WidgetName>" or "<X> <Y>" (the viewport's pixels); Next: the index of the first argument after the target. */
+		/** The point of "<WidgetName>" or "<X> <Y>" (the viewport's pixels, or a FRACTION of the viewport when both values hold a dot and lie in 0..1: "0.5 0.5" is its centre whatever the window size); Next: the index of the first argument after the target. */
 		bool ResolveTarget(const TArray<FString>& Args, UWorld* World, FVector2D& OutPoint, FString& OutLabel, UWidget*& OutWidget, int32& OutNext)
 		{
 			OutWidget = nullptr;
@@ -211,7 +211,15 @@ namespace UE::HeroesOfLiberty::UI::Mouse
 				{
 					return false;
 				}
-				OutPoint = FVector2D(Viewport->GetTickSpaceGeometry().LocalToAbsolute(FVector2D(FCString::Atof(*Args[0]), FCString::Atof(*Args[1]))));
+				const FGeometry ViewportGeometry = Viewport->GetTickSpaceGeometry();
+				FVector2D Local(FCString::Atof(*Args[0]), FCString::Atof(*Args[1]));
+				const bool bFraction = Args[0].Contains(TEXT(".")) && Args[1].Contains(TEXT("."))
+					&& Local.X >= 0.0 && Local.X <= 1.0 && Local.Y >= 0.0 && Local.Y <= 1.0;
+				if (bFraction)
+				{
+					Local *= FVector2D(ViewportGeometry.GetLocalSize());
+				}
+				OutPoint = FVector2D(ViewportGeometry.LocalToAbsolute(Local));
 				OutLabel = FString::Printf(TEXT("%s,%s"), *Args[0], *Args[1]);
 				OutNext = 2;
 				return true;

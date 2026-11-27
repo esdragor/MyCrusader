@@ -46,6 +46,8 @@ protected:
 private:
 	/** The player's « +10 » still showing: the resource's marker and the amount, rising and fading (J5c.3). */
 	void DrawDepositPopups(const AHOLPlayerController& PlayerController);
+/** The + / ++ over each unit being healed (UHOLHealEffectSubsystem::GetMarks), on the HUD canvas so the interface covers it (Q-heal-mark-couche-2 = A). */
+void DrawHealMarks();
 	void DrawSelectionBox(const AHOLPlayerController& PlayerController);
 	/**
 	 * Listens to the match's end (AHOLGameState::OnVictoryChanged, D357); retried until the game state and the player's

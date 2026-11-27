@@ -16,7 +16,9 @@ param(
     [string] $EngineDir = "",
     [switch] $Hidden,   # for an AGENT replaying the user's gesture: no window (-RenderOffScreen -nosound -unattended, -WindowStyle Hidden); by default the window is visible, for the user only (agent_rules.md, "aucun lancement fenetre")
     [string] $PlayerName = "",   # -PlayerName=<name> on the game's command line: the local player of a scenario whose Human seats are NAMED (playerName in the .json) needs a name, otherwise it is a spectator
-    [int] $TimeoutSec = 300,     # -Hidden only: the longest wait for the game to end, then it is closed
+    [int] $ResX = 0,             # ARWEN-1127m2: -ResX=<n> on the game's command line (with -ResY); 0 = the game's own size
+    [int] $ResY = 0,
+    [int] $TimeoutSec = 300,    # -Hidden only: the longest wait for the game to end, then it is closed
     [switch] $NoWait,            # -Hidden only: do not wait, do not close (old behaviour)
     [switch] $DryRun,            # print the command line, start nothing
     [string] $Culture = "fr"     # HALDIR-1127ar2: the game's language (-culture=<fr|en|ja>), to look at a screen in English or Japanese; French by default as before
@@ -62,6 +64,8 @@ Write-Host "play: scenario $Name ($UProject)"
 $env:UE_SKIP_UBT_SDK_SETUP = "1"
 $GameArgs = @("`"$UProject`"", "-game", "-nosplash", "-culture=$Culture", "-LiveCoding=0", "-asdebugport=0")
 if ($PlayerName) { $GameArgs += "-PlayerName=$PlayerName" }
+# ARWEN-1127m2: -ResX / -ResY give the window (or hidden viewport) size, e.g. the player's 1600x900, to replay a pixel-dependent gesture there.
+if ($ResX -gt 0 -and $ResY -gt 0) { $GameArgs += @("-ResX=$ResX", "-ResY=$ResY") }
 # Hidden: the virtual cursor first (a console variable, it survives the scenario's `open`), then the scenario.
 $ExecCmds = "hol.Scenario $Name"
 # A scenario that names a Templars seat needs the faction cheat first: the New game screen plays a Templars seat as the Dawn without it (HOLFactionChoice::Sanitize).
