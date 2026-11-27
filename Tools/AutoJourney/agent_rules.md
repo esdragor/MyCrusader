@@ -57,7 +57,7 @@ TEST_ROUGE: <SHA du commit du test, antérieur au correctif> + « assertit l'eff
 COMMITS: <n>, dernier à <HH:MM> (seuil 30 min), merge_main_fait: oui/non
 TESTS: <parties lancées + chiffres> ; TESTS_TAUTOLOGIQUES: <n> (doit être 0 ; recompté par la recette)
 ESSAIS: <nom : preflight PASS, PNG ouverts, VU À L'ÉCRAN / LOGIQUE SEULEMENT, commande play.ps1 avec -Root>
-QUESTIONS: <fichiers Retours\Q-*.md créés, valeur par défaut codée>
+QUESTIONS: <fichiers Retours\Q-*.md créés, valeur par défaut codée> ; RETRAIT_CAPACITE: <capacité retirée au joueur + branche à part ou cvar (règle 3h de brief_commun.md, L29-4), ou « aucune »>
 FAIT / RESTE: <10 lignes au plus>
 NON VÉRIFIÉ: <obligatoire>
 PROCESSUS_DETACHES: <sortie de `Tools\AutoJourney\stray_processes.ps1 -Root <ton worktree>` lancé en dernier geste, ou « aucun »>
