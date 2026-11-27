@@ -8,12 +8,25 @@ namespace HOLCursedCemetery
 	// Is the death position inside the radius (inclusive) of at least one standing Cemetery of the Legions owner.
 	bool InZone(const TArray<FVector2D>& Cemeteries, FVector2D Death, double Radius)
 	{
+		for (int Index = 0; Index < Cemeteries.Num(); Index++)
+		{
+			const double Dx = Cemeteries[Index].X - Death.X;
+			const double Dy = Cemeteries[Index].Y - Death.Y;
+			if (Dx * Dx + Dy * Dy <= Radius * Radius)
+			{
+				return true;
+			}
+		}
 		return false;
 	}
 
 	// Does this death raise a Skeleton: an enemy of the Cemetery's owner, inside the zone, with fewer than Cap risen Skeletons alive.
 	bool RisesAsSkeleton(const TArray<FVector2D>& Cemeteries, FVector2D Death, double Radius, bool bEnemyOfOwner, int LiveRisen, int Cap)
 	{
-		return false;
+		if (!bEnemyOfOwner || LiveRisen >= Cap)
+		{
+			return false;
+		}
+		return InZone(Cemeteries, Death, Radius);
 	}
 }
