@@ -48,9 +48,11 @@ namespace HOLCrusadeRules
 
 	// Seneschal mini-crusade (D136): at most ~30 % of the MAXIMUM of a crusade (the envelope of Commanderies, D139), indicative. The troops
 	// are the player's own units (they stay in his population), so the size is also bounded by the army he has available.
-	// Stub (red first): returns 0.
 	int MiniCrusadeTroops(int Commanderies, int AvailableArmy, int PercentOfMax)
 	{
-		return 0;
+		if (Commanderies <= 0 || AvailableArmy <= 0 || PercentOfMax <= 0)
+			return 0;
+		const int Maximum = Commanderies * PerCommanderyMax;
+		return Math::Min((Maximum * PercentOfMax) / 100, AvailableArmy);
 	}
 }
