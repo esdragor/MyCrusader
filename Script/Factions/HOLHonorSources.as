@@ -22,6 +22,9 @@ struct FHOLHonorSourceValues
 	// A5e: steps a relay owned by the faction must be held under enemy pressure to pay HoldGain Honor; 0 in either = that source is off.
 	int HoldPressureSteps = 0;
 	int HoldGain = 0;
+	// A10: HP healed per Honor once the Dawn applied the Monastere (tier 2 option, "heals that earn more Honor"); 0 = no bonus, the
+	// base HealHpPerHonor stays. A bonus is a SMALLER number than the base rate (fewer HP for one Honor).
+	int MonasteryHealHpPerHonor = 0;
 }
 
 // A5e: the pressure steps counted so far on one relay (kept while it is calm, erased when the faction no longer owns it).
@@ -128,6 +131,18 @@ namespace HOLHonorSources
 	int ApplyHealed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, const FHOLHonorSourceValues& Values)
 	{
 		return ApplyPerHp(Gauge, Faction, HpHealed, Values.HealHpPerHonor, HpCarry);
+	}
+
+	// A10 (STUB, red first): true when the tier 2 option of State applied is MonasteryOption.
+	bool IsMonasteryActive(const FHOLSpecializationState& State, int MonasteryOption)
+	{
+		return false;
+	}
+
+	// A10 (STUB, red first): A5b with the Monastere's rate when bMonastery.
+	int ApplyHealedAs(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, bool bMonastery, const FHOLHonorSourceValues& Values)
+	{
+		return 0;
 	}
 
 	// A5d: damage absorbed by a Knight's Challenge (its own rate and its own carry).
