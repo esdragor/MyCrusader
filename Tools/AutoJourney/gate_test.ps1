@@ -471,6 +471,7 @@ Check ($eNone -match "(?m)^WARN .*branches:") 'essay: aucune branche citee -> WA
 $cmdScn = Join-Path $G 'Tools\Scenarios'
 New-Item -ItemType Directory -Path $cmdScn -Force | Out-Null
 Set-Content -Path (Join-Path $cmdScn 'okscn.txt') -Value "# scenario factice`nquit"
+Set-Content -Path (Join-Path $cmdScn 'play.ps1') -Value "# play.ps1 factice (L29-5 : essay_command.ps1 refuse un worktree sans play.ps1)"
 $Other = Join-Path $Tmp 'HeroesOfLiberty-Other'
 function Add-Fiche([string]$Name, [string[]]$Lines) {
   Set-Content -Path (Join-Path $RetE "E-$Name.md") -Encoding UTF8 -Value (@("# [$A ESSAYER] E-$Name : essai", "GESTE: r$($E)el", 'branches: fixa') + $Lines)
@@ -480,6 +481,13 @@ Add-Fiche 'cmdplay' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypas
 Add-Fiche 'cmdroot' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $Other\Tools\Scenarios\play.ps1 okscn -Root $Other``")
 Add-Fiche 'cmdscn' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $G\Tools\Scenarios\play.ps1 nosuchscn -Root $G``")
 Add-Fiche 'cmdlast' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $Other\Tools\Scenarios\play.ps1 okscn -Root $Other``", "Recette (autre worktree) : PASS", "Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $G\Tools\Scenarios\play.ps1 okscn -Root $G``")
+# HALDIR-1127m1, L29-5 : la ligne doit etre celle que GENERE Tools\AutoJourney\essay_command.ps1 (un seul outil ecrit la commande)
+Add-Fiche 'cmdhand' @("Lancer UNE commande : ``powershell -File $G\Tools\Scenarios\play.ps1 okscn -Root $G``")
+Add-Fiche 'cmdhidden' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $G\Tools\Scenarios\play.ps1 okscn -Root $G -Hidden -TimeoutSec 90``")
+$cHand = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdhand | Out-String
+Check ($cHand -match '(?m)^FAIL .*essay_command\.ps1' -and -not ($cHand -match '(?m)^PASS .*commande')) 'essay: commande tapee a la main (sans -ExecutionPolicy Bypass) = pas celle de essay_command.ps1 -> FAIL' $cHand
+$cHid = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdhidden | Out-String
+Check ($cHid -match '(?m)^PASS .*commande' -and -not ($cHid -match '(?m)^FAIL .*commande')) 'essay: commande avec -Hidden -TimeoutSec en fin (forme de essay_command.ps1) -> PASS' $cHid
 $cOk = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdok | Out-String
 Check ($cOk -match '(?m)^PASS .*commande' -and -not ($cOk -match '(?m)^FAIL .*commande')) 'essay: commande de la fiche (play.ps1 et -Root du -Root du gate, scenario present) -> PASS' $cOk
 $cPlay = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdplay | Out-String

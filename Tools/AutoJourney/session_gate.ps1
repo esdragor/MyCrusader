@@ -401,7 +401,19 @@ if ($Phase -eq 'Essay') {
           if ($cr -ne $rootGate) { $cmdOk = $false; Say 'FAIL' ("{0} : le -Root de la commande differe du -Root du gate ({1} / {2}) : la commande donnee n'est pas celle du worktree verifie" -f $ef.Name, $cmdRoot.Groups[1].Value, $Root) }
           if ($cp -ne ($cr + '\tools\scenarios\play.ps1')) { $cmdOk = $false; Say 'FAIL' ("{0} : play.ps1 d'un autre worktree que son -Root ({1} avec -Root {2}) : un worktree en rebuild ne lance rien (deploy_far 2026-11-25)" -f $ef.Name, $cmdPlay.Groups[1].Value, $cmdRoot.Groups[1].Value) }
           if (-not (Test-Path (Join-Path $Root ('Tools\Scenarios\' + $cmdName.Groups[1].Value + '.txt')))) { $cmdOk = $false; Say 'FAIL' ("{0} : scenario {1} introuvable dans {2}\Tools\Scenarios : la commande ne lancerait rien" -f $ef.Name, $cmdName.Groups[1].Value, $Root) }
-          if ($cmdOk) { Say 'PASS' ("{0} : commande exacte valide ({1} -Root {2}, scenario {3} present)" -f $ef.Name, 'play.ps1', $Root, $cmdName.Groups[1].Value) }
+          # L29-5 (HALDIR-1127m1) : la ligne doit etre CELLE QUE GENERE essay_command.ps1 (un seul outil ecrit la commande : ordre, -ExecutionPolicy Bypass, -Hidden / -TimeoutSec en fin).
+          if ($cmdOk) {
+            $genTool = Join-Path $PSScriptRoot 'essay_command.ps1'
+            $genArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $genTool, '-Name', $cmdName.Groups[1].Value, '-Root', $Root, '-Check', $cmd)
+            if ($cmd -match '(?i)\s-Hidden(\s|`|$)') { $genArgs += '-Hidden' }
+            $genTo = [regex]::Match($cmd, '(?i)\s-TimeoutSec\s+(\d+)')
+            if ($genTo.Success) { $genArgs += @('-TimeoutSec', $genTo.Groups[1].Value) }
+            if (Test-Path $genTool) {
+              $genOut = @(& powershell.exe @genArgs 2>&1 | ForEach-Object { "$_" })
+              if ($LASTEXITCODE -ne 0) { $cmdOk = $false; Say 'FAIL' ("{0} : la commande n'est pas celle que genere Tools\AutoJourney\essay_command.ps1 -Name {1} -Root <worktree> (L29-5) : {2}" -f $ef.Name, $cmdName.Groups[1].Value, (($genOut -join ' | ') -replace '\s+', ' ')) }
+            }
+          }
+          if ($cmdOk) { Say 'PASS' ("{0} : commande exacte valide ({1} -Root {2}, scenario {3} present, generee par essay_command.ps1)" -f $ef.Name, 'play.ps1', $Root, $cmdName.Groups[1].Value) }
         }
       }
       $named = $true
