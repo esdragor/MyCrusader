@@ -19,6 +19,15 @@ struct FHOLHonorSourceValues
 	// A5b / A5d: how many HP healed (A5b) or absorbed by a Knight's Challenge (A5d) make 1 Honor; 0 = that source is off.
 	int HealHpPerHonor = 0;
 	int AbsorbHpPerHonor = 0;
+	// A5e: steps a relay owned by the faction must be held under enemy pressure to pay HoldGain Honor; 0 in either = that source is off.
+	int HoldPressureSteps = 0;
+	int HoldGain = 0;
+}
+
+// A5e: the pressure steps counted so far on one relay (kept while it is calm, erased when the faction no longer owns it).
+struct FHOLHonorHoldMemory
+{
+	int PressureSteps = 0;
 }
 
 namespace HOLHonorSources
@@ -77,6 +86,12 @@ namespace HOLHonorSources
 		HpCarry = Total - Honor * HpPerHonor;
 		const int Surplus = HOLFactionResource::Gain(Gauge, Honor);
 		return Honor - Surplus;
+	}
+
+	// A5e (stub, red expected): hold a neutral relay under enemy pressure.
+	int ApplyHoldPoint(FHOLFactionResource& Gauge, EHOLFaction Faction, int DawnSlot, const HOLRelay::FHOLRelayState& Relay, const TArray<int>& UnitsBySlot, const TArray<int>& TeamBySlot, FHOLHonorHoldMemory& Memory, const FHOLHonorSourceValues& Values)
+	{
+		return 0;
 	}
 
 	// A5b: HP healed by a Dawn monk.
