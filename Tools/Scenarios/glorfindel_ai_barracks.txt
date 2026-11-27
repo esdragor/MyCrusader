@@ -1,0 +1,27 @@
+# GLORFINDEL-1127m4: the AI Normal builds its Barracks BESIDE the rally point, opposite the tower (HOLAIOpening::MilitaryBuildingAnchor, 4a6fe92), not on it.
+# The AI decides everything; the scenario only gives slot 1 resources (like ai_tower) so the Barracks does not wait 5 min of game time, and waits on journal lines (no `wait 100`: a step is cut at 60 s).
+# Journal expected: << AI slot 1 step S: build Barracks at (x, y) >> (anchor ~14500, 1200 for a forum at 16000, 0), then << Construction: slot 1 finished Barracks >>, Sanity OK (no spin).
+waitlog AI brain HOLAIBrain awake
+hol.Sanity.Watch 1
+hol.Gather.LogWalks 1
+hol.Gather.LogDeposits 1
+waitlog AI slot 1 step
+hol.Cheat.Resources 1000
+waitlog Cheat: slot 1 resources
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1400 -1400 enemy
+note 1. L'IA Normale pose sa Caserne a cote de son point de ralliement, du cote oppose a la tour (ligne du journal : Barracks at).
+wait 50
+wait 50
+waitlog build Barracks at
+wait 40
+wait 40
+waitlog Construction: slot 1 finished Barracks
+hol.Camera.FocusNear 1400 -1400 enemy
+frames 30
+capture glorfindel_ai_barracks_built
+note 2. La Caserne de l'IA, achevee, a cote du forum et pas sur le point de ralliement.
+hol.Units.Where 1
+hol.Gather.Report 1
+hol.Test.Sanity
+hol.HUD.Report
