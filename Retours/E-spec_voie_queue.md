@@ -15,5 +15,5 @@ RECETTE-1126m (2026-11-26 16:2x, Faramir integ-101 = main 45e2b80 moins 1 ligne)
 NON VÉRIFIÉ : son non entendu ; le texte de la note sur le 3e PNG est encore la note 2/3 (la note 3/3 arrive 3 s après la capture) ; la voie Foi est posée par cheat, pas par le bouton de spécialisation ; le Frère infirmier né n'est pas capturé à l'écran (journal seulement).
 
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle.
-Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\Scenarios\play.ps1 spec_voie_queue -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir`
+Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 spec_voie_queue -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.

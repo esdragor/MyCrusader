@@ -1,6 +1,6 @@
 # [À ESSAYER] E-deploy_far : un Mangonneau démonté, envoyé par un clic droit sur une Maison ennemie à plus de 2 x sa portée, marche, se monte tout seul à portée et tire (D877 moitié A)
 
-STATUT : ROUGE au rejeu du 2026-11-26 14:2x (ARWEN-1126m4) : NE PAS JOUER avant correction, voir « Rejeu ARWEN-1126m4 » en bas. Ancien statut des rejeux de 2026-11-24 / 25 : VU À L'ÉCRAN (PNG ouverts ; le coup de siege est prouvé par le journal, pas par les PV : la Maison n'est pas selectionnée, aucun projectile dessiné pour un coup de siège)
+STATUT : A REJOUER (ARWEN-1127m1 2026-11-27 17:3x) : le ROUGE du 2026-11-26 (ARWEN-1126m4) venait du pixel 533,300 du scenario (centre d un viewport 1066x600) ; le jeu masque est en 1280x720, ARWEN-1126m7 a mis 640,360 (ceeffd1 DANS main, deploy_far -Hidden VERT, voir EtapeDefini.md). RISQUE RESTANT : play.ps1 sans -Hidden ouvre la fenetre aux reglages du joueur : si elle n est pas en 1280x720, le pixel 640,360 rate l engin (cause probable de Le scenario ne s est jamais lance cote joueur) ; correctif propose = clic en fraction du viewport (lot C++ HOLUIMouse.cpp). Ancien statut : ROUGE au rejeu du 2026-11-26 14:2x (ARWEN-1126m4), voir Rejeu ARWEN-1126m4 en bas.
 GESTE: réel (vrai clic gauche hol.Mouse.Click 533 300 pour sélectionner, vraie touche D hol.UI.Key D deux fois pour monter puis démonter, vrai clic droit hol.Select.RightClickGround sur la Maison lointaine ; aucune sélection interne, contrairement à deploy.txt étape 11)
 SON: non entendu
 branches: main

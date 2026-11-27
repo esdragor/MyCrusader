@@ -17,5 +17,5 @@ PNG OUVERTS et vus :
 NON VÉRIFIÉ : le ralentissement vu à l'œil (un humain ne mesure pas 66 %) ; partie réseau (client contre serveur dédié) ; aucun son (-nosound) ; capture hors écran (-RenderOffScreen), pas de fenêtre jouée par un humain ; le geste est le clic scripté (`hol.Select.LeftClickGround`) après `hol.Select.Grid 3`, pas un vrai appui clavier.
 
 Commande complète :
-`powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Elrond\Tools\Scenarios\play.ps1 monk_seal_slow -Root C:\Users\baudo\Documents\HeroesOfLiberty-Elrond`
+`powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 monk_seal_slow -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
