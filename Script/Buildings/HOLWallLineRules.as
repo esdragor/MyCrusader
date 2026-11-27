@@ -113,12 +113,13 @@ namespace HOLWallLine
 		return Value < 0 ? 0 : Value;
 	}
 
-	// D921: the refund for the pieces a gate retires: Pieces x PricePerTile x Percent / 100, rounded DOWN (the line price rounds up on the total, so a refund never exceeds what was paid).
+	// D921 (Q-gate-refund-arrondi = A): the refund for the pieces a gate retires, the SAME arithmetic as the C++ credit (HOLConstruction::GetPercentRefund): the share of ONE piece's price rounds UP, then x the pieces (5 Wood at 25 percent = 2 per piece, 6 pieces = 12).
 	int GateRefundOf(int RetiredPieces, int PricePerTile, int Percent)
 	{
 		if (RetiredPieces <= 0 || PricePerTile <= 0 || Percent <= 0)
 			return 0;
-		return (RetiredPieces * PricePerTile * Percent) / 100;
+		const int PerPiece = (PricePerTile * Percent + 99) / 100;
+		return RetiredPieces * PerPiece;
 	}
 
 	// D921: the percent of its build cost the server credits for each finished palisade piece a laid GATE retires (ServerPlaceWallLine and ServerPlaceBuilding both read it, one source, and pass it to HOLRpcBridge::OrderRemoveOwnBuildingRefund).
