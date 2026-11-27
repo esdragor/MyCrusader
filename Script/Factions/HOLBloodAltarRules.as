@@ -9,6 +9,17 @@ namespace HOLBloodAltar
 	// (inclusive) of the corpse, whatever the number of Altars near. Altars = the positions of the standing Altars of the owner.
 	int CorpseLifetimeMs(const TArray<FVector2D>& Altars, FVector2D Corpse, int BaseMs, int PercentMore, double Radius)
 	{
-		return BaseMs;
+		// One shared rule: a registry with an entry per Altar that reaches the corpse; ScaledDurationMs lengthens once whatever the count.
+		FHOLPitRegistry Near;
+		for (int Index = 0; Index < Altars.Num(); Index++)
+		{
+			const double Dx = Altars[Index].X - Corpse.X;
+			const double Dy = Altars[Index].Y - Corpse.Y;
+			if (Dx * Dx + Dy * Dy <= Radius * Radius)
+			{
+				HOLPitEffectRules::Built(Near, 0, Index);
+			}
+		}
+		return HOLPitEffectRules::ScaledDurationMs(Near, 0, BaseMs, PercentMore);
 	}
 }
