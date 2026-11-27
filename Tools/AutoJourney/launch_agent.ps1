@@ -3,7 +3,7 @@
 # 2) heure d'arret = maintenant + 30 min (Get-Date PowerShell) ; 3) ligne du tableau de la section "### Seance du soir" (ou "## Agents du <date>")
 #    de Auto_Journey_Jour.md ; 4) ECRIT l'enonce de 8 lignes (+ -Tache) dans <copie principale>\Docs\Rapports\ENONCE-<AGENT>.txt au lieu de l'imprimer.
 # Sortie : UNE ligne. `PASS <AGENT> arret HH:mm enonce <chemin>` (code 0) ou `FAIL <premiere ligne FAIL du gate / de l'erreur>` (code 1 gate, 2 erreur).
-# Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agent <ID> -Root <worktree> -Task <texte> [-Tache <texte multi-ligne>] [-Cpp]
+# Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agent <ID> -Root <worktree> -Task <texte> [-Tache <texte multi-ligne>] [-Cpp] [-Bug : bug de cause inconnue, L29-3]
 # Options de test : -JourFile <chemin> (defaut <copie principale>\Auto_Journey_Jour.md), -EnonceDir <dossier> (defaut <copie principale>\Docs\Rapports),
 #                   -Now 'HH:mm' (heure du lancement), -NoGate (saute session_gate), -GateScript <ps1> (remplace session_gate), -Minutes N (defaut 30).
 param(
@@ -12,6 +12,7 @@ param(
   [Parameter(Mandatory = $true)][string]$Task,
   [string]$Tache = '',
   [switch]$Cpp,
+  [switch]$Bug,
   [string]$MainRoot = 'C:\Users\baudo\Documents\MyCrusader',
   [string]$JourFile = '',
   [string]$EnonceDir = '',
@@ -85,7 +86,8 @@ $e.Add(('Tu es {0} ({1}). Lis {2}\Tools\AutoJourney\brief_commun.md puis agent_r
 $e.Add("$ar $a2 $stop (Get-Date PowerShell lu juste avant ; $Minutes min ou 45 appels, deux t" + [char]0xE2 + "ches de ta file $a2 encha" + [char]0xEE + "ner ; le premier seuil atteint).")
 $e.Add(('Worktree {0} (branche {1}) ; {2}.' -f $Root, $branch, $sc))
 $e.Add(('Lis la fin de ton *InProgress.md dans {0} et ta ligne de {1}\Auto_Journey_File.md.' -f $Root, $MainRoot))
-$e.Add(('{0} : {1} ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.' -f $tc, $Task))
+$bugText = if ($Bug) { ' Bug de cause inconnue : run instrumente (journaux, compteurs) d''abord, aucun correctif avant une cause vue au journal (brief_commun.md 3g, L29-3).' } else { '' }
+$e.Add(('{0} : {1} ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.{2}' -f $tc, $Task, $bugText))
 $e.Add(('Fichiers d{0}j{1} pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).' -f [char]0xE9, [char]0xE0))
 $e.Add(('Commits en anglais, derniere ligne "Agent: {0}", jamais de push ni de fusion dans main.' -f $Agent))
 $e.Add(('Rapport : {0}\Docs\Rapports\{1}.md (13 champs d''agent_rules.md), reponse finale de 3 lignes.' -f $MainRoot, $Agent))
