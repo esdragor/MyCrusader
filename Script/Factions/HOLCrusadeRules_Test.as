@@ -77,3 +77,42 @@ void Test_MiniCrusadeIsBoundedByTheAvailableArmyAndTheParameter(FUnitTest& T)
 	T.AssertEquals(0, HOLCrusadeRules::MiniCrusadeTroops(-2, 100, 30), "negative commanderies: nothing");
 	T.AssertEquals(0, HOLCrusadeRules::MiniCrusadeTroops(4, 100, -10), "a negative percentage: nothing");
 }
+
+// EFFECT: a successful mini-crusade pays REDUCED gold (a share of the main call's), no glory rank, gives the troops back under control, normal cooldown.
+void Test_MiniCrusadeSuccessPaysReducedGoldAndNoGlory(FUnitTest& T)
+{
+	const int MainGold = 1000;
+	const HOLCrusadeRules::FHOLMiniCrusadeOutcome Won = HOLCrusadeRules::ResolveMiniCrusade(true, MainGold, HOLCrusadeRules::MiniCrusadeGoldPercent, 120, 240, 480);
+	T.AssertEquals(400, Won.Gold, "40 % of the main call's 1000 gold");
+	T.AssertTrue(Won.Gold < MainGold, "reduced gold: always less than the main call pays");
+	T.AssertEquals(0, Won.GloryRanks, "no glory rank, reserved to the main call (D90)");
+	T.AssertTrue(Won.TroopsControllable, "the troops are controllable again after a victory");
+	T.AssertFalse(Won.Disillusion, "no Disillusion after a success");
+	T.AssertEquals(240, Won.CooldownSeconds, "normal cooldown after a success");
+	const HOLCrusadeRules::FHOLMiniCrusadeOutcome Rounded = HOLCrusadeRules::ResolveMiniCrusade(true, 999, 40, 120, 240, 480);
+	T.AssertEquals(399, Rounded.Gold, "rounded down: 40 % of 999 is 399.6");
+}
+
+// EFFECT: a failed mini-crusade (delay elapsed or Seneschal killed) pays nothing, hands the troops back with Disillusion and a LONG cooldown.
+void Test_MiniCrusadeFailureGivesDisillusionAndLongCooldown(FUnitTest& T)
+{
+	const HOLCrusadeRules::FHOLMiniCrusadeOutcome Lost = HOLCrusadeRules::ResolveMiniCrusade(false, 1000, 40, 120, 240, 480);
+	T.AssertEquals(0, Lost.Gold, "no gold after a failure");
+	T.AssertEquals(0, Lost.GloryRanks, "no glory after a failure");
+	T.AssertTrue(Lost.TroopsControllable, "the troops are returned to the player, controllable");
+	T.AssertTrue(Lost.Disillusion, "failure applies Disillusion");
+	T.AssertEquals(120, Lost.DisillusionSeconds, "Disillusion lasts the given duration");
+	T.AssertEquals(480, Lost.CooldownSeconds, "long cooldown after a failure");
+	const HOLCrusadeRules::FHOLMiniCrusadeOutcome Won = HOLCrusadeRules::ResolveMiniCrusade(true, 1000, 40, 120, 240, 480);
+	T.AssertTrue(Lost.CooldownSeconds > Won.CooldownSeconds, "the failure cooldown is longer than the success one");
+	T.AssertEquals(0, Won.DisillusionSeconds, "a success carries no Disillusion duration");
+}
+
+// EFFECT: gold never goes negative and the percentage is a parameter (0 % pays nothing, a negative main gold pays nothing).
+void Test_MiniCrusadeGoldNeverNegativeAndPercentIsAParameter(FUnitTest& T)
+{
+	T.AssertEquals(0, HOLCrusadeRules::ResolveMiniCrusade(true, 1000, 0, 120, 240, 480).Gold, "0 % pays nothing");
+	T.AssertEquals(0, HOLCrusadeRules::ResolveMiniCrusade(true, -500, 40, 120, 240, 480).Gold, "negative main gold: nothing");
+	T.AssertEquals(0, HOLCrusadeRules::ResolveMiniCrusade(true, 1000, -40, 120, 240, 480).Gold, "negative percentage: nothing");
+	T.AssertEquals(700, HOLCrusadeRules::ResolveMiniCrusade(true, 1000, 70, 120, 240, 480).Gold, "a 70 % setting pays 700");
+}
