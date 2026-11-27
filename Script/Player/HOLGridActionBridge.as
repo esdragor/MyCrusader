@@ -62,6 +62,15 @@ namespace HOLGridActionBridgeScript
 		CostFacts.PopulationUsed = Facts.PopulationUsed;
 		CostFacts.PopulationCap = Facts.PopulationCap;
 		CostFacts.Places = Facts.Places;
+		CostFacts.bTechInTable = Facts.bTechInTable;
+		CostFacts.bTechImplemented = Facts.bTechImplemented;
+		CostFacts.bProducerExists = Facts.bProducerExists;
+		CostFacts.bBuildingFound = Facts.bBuildingFound;
+		CostFacts.Tech = Facts.Tech;
+		CostFacts.bTradeReady = Facts.bTradeReady;
+		CostFacts.TradeResource = Facts.TradeResource;
+		CostFacts.bQuoteOk = Facts.bQuoteOk;
+		CostFacts.bQuoteGold = Facts.bQuoteGold;
 
 		FHOLGridActionContext Context;
 		FHOLGridActionView Verdict = HOLCommandGridAction::DecideCosted(Context, CostFacts, CellView);

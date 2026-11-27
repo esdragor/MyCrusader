@@ -62,6 +62,37 @@ struct HEROESOFLIBERTY_API FHOLGridCostFactsIn
 	int32 PopulationCap = 0;
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
 	int32 Places = 1;
+
+	// G-5b rest (FARAMIR-1127m3): Research. The controller gathers the technology's facts, the script decides (not implemented, no producer, queue full, HOLCommandGridRead::CheckResearch).
+	/** The technology is a row of the table. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	bool bTechInTable = false;
+	/** The row's Implemented flag (T-Q10/T-Q11: in the grid, no effect coded yet = told "soon"). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	bool bTechImplemented = true;
+	/** Some finished building of the selection takes this technology (none: the click does nothing). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	bool bProducerExists = true;
+	/** One of them has room to take it (none: the queues are full). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	bool bBuildingFound = true;
+	/** The facts of the technology at that building (tier, level, requirement, finished, researched, queued). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	FHOLTechFactsView Tech;
+
+	// G-5b rest (FARAMIR-1127m3): Trade. The controller prices the lots with the script's own market rule (UHOLMarketSubsystem::Apply) and hands over the quote's outcome.
+	/** A finished Market, the market book and the settings are all there (else the click does nothing). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	bool bTradeReady = false;
+	/** The resource traded (the cell's). */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	EHOLResource TradeResource = EHOLResource::Food;
+	/** The market's quote of the lots was accepted. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	bool bQuoteOk = true;
+	/** The refusal's reason is the gold (the purchase price is not covered), not the goods. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	bool bQuoteGold = false;
 };
 
 namespace HOLGridActionKind

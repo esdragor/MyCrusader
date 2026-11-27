@@ -2814,39 +2814,56 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	{
 		// A technology (T4, GDD 11): at the building of its type that takes it (the next of a group's even spread). What the
 		// rules, the stock or the queue refuse is told and not sent; the server checks it all again.
-		const FHOLTechnologyRow* Technology = UHOLTechnologySettings::FindTechnology(Command.TypeName);
-		if (Technology && !Technology->Implemented)
-		{
-			// T-Q10/T-Q11 = B (D601): in the grid but no effect coded yet: told "soon" and not sent, building or not.
-			FHOLCommandFeedback Soon;
-			Soon.Kind = EHOLCommandFeedback::ResearchRefused;
-			Soon.Block = HOLTechnology::EBlock::NotImplemented;
-			UE_LOG(LogHOLMatch, Display, TEXT("Grid: %s not researched"), *Command.TypeName.ToString());
-			NotifyFeedback(Soon);
-			return;
-		}
-		bool bAny = false;
-		AHOLBuilding* Building = FindProductionBuilding(Command.TypeName, &bAny);
-		if (!bAny)
-		{
-			return;
-		}
-		FHOLCommandFeedback Feedback;
-		if (Building)
-		{
-			Feedback = CheckResearchAt(Command.TypeName, Building);
-		}
-		else
-		{
-			Feedback.Kind = EHOLCommandFeedback::QueueFull;
-		}
-		if (!Feedback.IsNone())
-		{
-			UE_LOG(LogHOLMatch, Display, TEXT("Grid: %s not researched"), *Command.TypeName.ToString());
-			NotifyFeedback(Feedback);
-			return;
-		}
-		UE_LOG(LogHOLMatch, Display, TEXT("Grid: research %s at %s (#%u)"), *Command.TypeName.ToString(), *DescribeBuilding(Building), Building->GetUniqueID());
+			// G-5b rest (FARAMIR-1127m3, D839): the verdict (not implemented = "soon", no producer = nothing, queues full, the rule's refusals) is the script's
+			// (HOLCommandGridAction::DecideCosted through the bridge); this gathers the technology's facts and executes.
+			const FHOLTechnologyRow* Technology = UHOLTechnologySettings::FindTechnology(Command.TypeName);
+			bool bAny = false;
+			AHOLBuilding* Building = FindProductionBuilding(Command.TypeName, &bAny);
+			if (!HOLPlayerState)
+			{
+				return;
+			}
+			{
+				FHOLGridCostFactsIn Facts;
+				Facts.Stock = HOLPlayerState->GetResources();
+				Facts.bTechInTable = Technology != nullptr;
+				Facts.bTechImplemented = !Technology || Technology->Implemented;
+				Facts.bProducerExists = bAny;
+				Facts.bBuildingFound = Building != nullptr;
+				if (Technology && Building)
+				{
+					Facts.QueueLength = Building->GetProductionQueue().Num();
+					Facts.MaxQueue = Building->GetType() ? Building->GetType()->MaxQueue : 1;
+					const int32 Slot = HOLPlayerState->GetPlayerIndex();
+					const AHOLGameState* TierState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+					Facts.Tech.HeroTier = TierState ? TierState->GetTier(Slot) : 0;
+					Facts.Tech.HeroLevel = UHOLHeroLibrary::GetHeroLevel(this, Slot);
+					Facts.Tech.bRequiresDone = Technology->Requires.IsNone() || HOLPlayerState->GetTechnologies().Has(Technology->Requires);
+					Facts.Tech.bBuildingFinished = Building->IsFinished() && Building->GetTypeName() == Technology->Building;
+					Facts.Tech.bResearched = HOLPlayerState->GetTechnologies().Has(Command.TypeName);
+					for (FHOLBuildingIterator It(GetWorld()); It && !Facts.Tech.bQueued; ++It)
+					{
+						Facts.Tech.bQueued = It->GetOwnerPlayer() == Slot && HOLTechnology::IsQueued(It->GetProductionQueue(), Command.TypeName);
+					}
+				}
+				FHOLGridActionAnswer Answer;
+				if (!UHOLGridActionBridge::NativeDecideGridActionCosted(static_cast<int32>(Command.Command), static_cast<int32>(Command.Ability), Command.bGreyed,
+						Command.CooldownSeconds, Command.TypeName, TArray<int32>(), Facts, Answer))
+				{
+					UE_LOG(LogHOLMatch, Warning, TEXT("Grid: no script class answers the grid action (research %s), nothing done"), *Command.TypeName.ToString());
+					return;
+				}
+				if (Answer.Feedback.Kind != EHOLCommandFeedbackKind::None)
+				{
+					UE_LOG(LogHOLMatch, Display, TEXT("Grid: %s not researched"), *Command.TypeName.ToString());
+					NotifyFeedback(HOLCommandGridReadLibraryPrivate::ToRule(Answer.Feedback));
+				}
+				if (Answer.Kind != HOLGridActionKind::Send || !Building)
+				{
+					return;
+				}
+			}
+			UE_LOG(LogHOLMatch, Display, TEXT("Grid: research %s at %s (#%u)"), *Command.TypeName.ToString(), *DescribeBuilding(Building), Building->GetUniqueID());
 		LastProductionBuilding.Add(Command.TypeName, Building->GetUniqueID());
 		if (!HOLRpcScriptRoute_Haldir1117n::RouteQueueProduction(this, Building, Command.TypeName)) { HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("QueueProduction")); }
 		return;
@@ -2880,16 +2897,30 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		FHOLResources Unused;
 		const HOLMarket::FTrade Quote = UHOLMarketSubsystem::Apply(GetWorld(), Settings, HOLGameState->GetMarketBook(), HOLPlayerState->GetResources(), Command.Resource, Lots,
 			Command.bBuy, Unused);
-		if (!Quote.bOk)
-		{
-			FHOLCommandFeedback Feedback;
-			Feedback.Kind = EHOLCommandFeedback::NotEnoughResources;
-			Feedback.Resource = Quote.Reason == FName(TEXT("gold")) ? EHOLResource::Gold : Command.Resource;
-			UE_LOG(LogHOLMatch, Display, TEXT("Grid: Market %s %d lots of resource %d refused (%s)"), Command.bBuy ? TEXT("buy") : TEXT("sell"), Lots,
-				static_cast<int32>(Command.Resource), *Quote.Reason.ToString());
-			NotifyFeedback(Feedback);
-			return;
-		}
+			// G-5b rest (FARAMIR-1127m3, D839): what the refusal tells (which resource is short) is the script's (HOLCommandGridAction::DecideCosted through the bridge);
+			// the quote itself is already the script's market rule (UHOLMarketSubsystem::Apply), this only carries its outcome and executes.
+			FHOLGridCostFactsIn TradeFacts;
+			TradeFacts.bTradeReady = true;
+			TradeFacts.TradeResource = Command.Resource;
+			TradeFacts.bQuoteOk = Quote.bOk;
+			TradeFacts.bQuoteGold = Quote.Reason == FName(TEXT("gold"));
+			FHOLGridActionAnswer TradeAnswer;
+			if (!UHOLGridActionBridge::NativeDecideGridActionCosted(static_cast<int32>(Command.Command), static_cast<int32>(Command.Ability), Command.bGreyed,
+					Command.CooldownSeconds, Command.TypeName, TArray<int32>(), TradeFacts, TradeAnswer))
+			{
+				UE_LOG(LogHOLMatch, Warning, TEXT("Grid: no script class answers the grid action (trade), nothing done"));
+				return;
+			}
+			if (TradeAnswer.Kind != HOLGridActionKind::Send)
+			{
+				if (TradeAnswer.Feedback.Kind != EHOLCommandFeedbackKind::None)
+				{
+					UE_LOG(LogHOLMatch, Display, TEXT("Grid: Market %s %d lots of resource %d refused (%s)"), Command.bBuy ? TEXT("buy") : TEXT("sell"), Lots,
+						static_cast<int32>(Command.Resource), *Quote.Reason.ToString());
+					NotifyFeedback(HOLCommandGridReadLibraryPrivate::ToRule(TradeAnswer.Feedback));
+				}
+				return;
+			}
 		UE_LOG(LogHOLMatch, Display, TEXT("Grid: Market %s %d lots of resource %d for %d gold"), Command.bBuy ? TEXT("buy") : TEXT("sell"), Lots,
 			static_cast<int32>(Command.Resource), Quote.Gold);
 		RequestMarketTrade(static_cast<int32>(Command.Resource), Lots, Command.bBuy);

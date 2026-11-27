@@ -120,3 +120,87 @@ void Test_GABCostedProduceAndBuild(FUnitTest& T)
 	FHOLGridActionAnswer BuildPlaced = HOLGridActionBridgeScript::DecideCostedFromBridge(BuildCommand, 0, false, 0, n"House", Nobody, Wall);
 	T.AssertEquals(3, BuildPlaced.Kind, "exactly the cost in stock: the ghost is placed (kind 3 = Place)");
 }
+
+// FARAMIR-1127m3 (G-5b rest, D839): Research and Trade are refused or sent by the script rule (DecideCosted) reached through the bridge with the technology / market
+// facts the controller gathers. RED while DecideCosted answers Send for these two cells without looking at the facts. To SEE RED again: drop the Research / Trade
+// branches of DecideCosted.
+// HeroesOfLiberty.GridActionBridge.CostedResearchAndTrade
+void Test_GABCostedResearchAndTrade(FUnitTest& T)
+{
+	TArray<int> Nobody;
+	int ResearchCommand = int(EHOLGridCommandKind::Research);
+	FHOLGridCostFactsIn Facts;
+	Facts.Stock = GABRes(5000, 5000, 5000, 5000);
+	Facts.QueueLength = 0;
+	Facts.MaxQueue = 5;
+	Facts.bTechInTable = HOLCommandGridRead::IsTechnologyInTable(n"PloughI");
+	T.AssertTrue(Facts.bTechInTable, "PloughI is in the technology table");
+	if (!Facts.bTechInTable)
+	{
+		return;
+	}
+	Facts.bTechImplemented = HOLCommandGridRead::IsTechnologyImplemented(n"PloughI");
+	Facts.bProducerExists = true;
+	Facts.bBuildingFound = true;
+	Facts.Tech.HeroTier = 1;
+	Facts.Tech.bBuildingFinished = true;
+	FHOLGridActionAnswer Open = HOLGridActionBridgeScript::DecideCostedFromBridge(ResearchCommand, 0, false, 0, n"PloughI", Nobody, Facts);
+	T.AssertEquals(1, Open.Kind, "tier 1, rich, room: the technology is sent to its building (kind 1 = Send)");
+
+	FHOLGridCostFactsIn LowTier = Facts;
+	LowTier.Tech.HeroTier = 0;
+	FHOLGridActionAnswer TierRefused = HOLGridActionBridgeScript::DecideCostedFromBridge(ResearchCommand, 0, false, 0, n"PloughI", Nobody, LowTier);
+	T.AssertEquals(4, TierRefused.Kind, "tier 0: refused (kind 4 = Refuse), nothing queued");
+	bool bResearchRefused = TierRefused.Feedback.Kind == EHOLCommandFeedbackKind::ResearchRefused;
+	T.AssertTrue(bResearchRefused, "the refusal says research refused");
+	T.AssertEquals(HOLCommandGridRead::GetBlockTierTooLow(), TierRefused.Feedback.Block, "and the reason is the tier");
+
+	FHOLGridCostFactsIn Full = Facts;
+	Full.QueueLength = 5;
+	FHOLGridActionAnswer QueueRefused = HOLGridActionBridgeScript::DecideCostedFromBridge(ResearchCommand, 0, false, 0, n"PloughI", Nobody, Full);
+	T.AssertEquals(4, QueueRefused.Kind, "the queue is full: refused");
+
+	FHOLGridCostFactsIn NoRoom = Facts;
+	NoRoom.bBuildingFound = false;
+	FHOLGridActionAnswer NoRoomAnswer = HOLGridActionBridgeScript::DecideCostedFromBridge(ResearchCommand, 0, false, 0, n"PloughI", Nobody, NoRoom);
+	T.AssertEquals(4, NoRoomAnswer.Kind, "every building that takes it has a full queue: refused");
+	bool bQueueFull = NoRoomAnswer.Feedback.Kind == EHOLCommandFeedbackKind::QueueFull;
+	T.AssertTrue(bQueueFull, "and the player is told the queue is full");
+
+	FHOLGridCostFactsIn NoProducer = Facts;
+	NoProducer.bProducerExists = false;
+	FHOLGridActionAnswer NothingAnswer = HOLGridActionBridgeScript::DecideCostedFromBridge(ResearchCommand, 0, false, 0, n"PloughI", Nobody, NoProducer);
+	T.AssertEquals(0, NothingAnswer.Kind, "no building of the selection takes it: the click does nothing (kind 0)");
+
+	FHOLGridCostFactsIn Soon = Facts;
+	Soon.bTechImplemented = false;
+	FHOLGridActionAnswer SoonAnswer = HOLGridActionBridgeScript::DecideCostedFromBridge(ResearchCommand, 0, false, 0, n"PloughI", Nobody, Soon);
+	T.AssertEquals(4, SoonAnswer.Kind, "a technology with no effect coded yet is told soon and not sent");
+	T.AssertEquals(HOLCommandGridRead::GetBlockNotImplemented(), SoonAnswer.Feedback.Block, "and the reason is not implemented");
+
+	int TradeCommand = int(EHOLGridCommandKind::Trade);
+	FHOLGridCostFactsIn Market;
+	Market.bTradeReady = true;
+	Market.TradeResource = EHOLResource::Wood;
+	Market.bQuoteOk = true;
+	FHOLGridActionAnswer TradeSent = HOLGridActionBridgeScript::DecideCostedFromBridge(TradeCommand, 0, false, 0, n"", Nobody, Market);
+	T.AssertEquals(1, TradeSent.Kind, "an accepted quote is sent to the market (kind 1 = Send)");
+
+	FHOLGridCostFactsIn Goods = Market;
+	Goods.bQuoteOk = false;
+	FHOLGridActionAnswer GoodsShort = HOLGridActionBridgeScript::DecideCostedFromBridge(TradeCommand, 0, false, 0, n"", Nobody, Goods);
+	T.AssertEquals(4, GoodsShort.Kind, "a refused sale is not sent");
+	bool bGoodsShort = GoodsShort.Feedback.Kind == EHOLCommandFeedbackKind::NotEnoughResources && GoodsShort.Feedback.Resource == EHOLResource::Wood;
+	T.AssertTrue(bGoodsShort, "the refusal names the goods short (wood)");
+
+	FHOLGridCostFactsIn GoldShort = Market;
+	GoldShort.bQuoteOk = false;
+	GoldShort.bQuoteGold = true;
+	FHOLGridActionAnswer GoldShortAnswer = HOLGridActionBridgeScript::DecideCostedFromBridge(TradeCommand, 0, false, 0, n"", Nobody, GoldShort);
+	bool bGold = GoldShortAnswer.Feedback.Kind == EHOLCommandFeedbackKind::NotEnoughResources && GoldShortAnswer.Feedback.Resource == EHOLResource::Gold;
+	T.AssertTrue(bGold, "a purchase the gold does not cover names the gold short");
+
+	FHOLGridCostFactsIn NoMarket;
+	FHOLGridActionAnswer NoMarketAnswer = HOLGridActionBridgeScript::DecideCostedFromBridge(TradeCommand, 0, false, 0, n"", Nobody, NoMarket);
+	T.AssertEquals(0, NoMarketAnswer.Kind, "no finished Market or no market book: the click does nothing");
+}

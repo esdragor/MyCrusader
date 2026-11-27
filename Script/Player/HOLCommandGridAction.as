@@ -48,6 +48,17 @@ struct FHOLGridCostFacts
 {
 	FHOLResources Stock;
 	FHOLResources Cost;
+	// Research (FARAMIR-1127m3, G-5b rest): the technology's facts at the building that would take it.
+	bool bTechInTable = false;
+	bool bTechImplemented = true;
+	bool bProducerExists = true;
+	bool bBuildingFound = true;
+	FHOLTechFactsView Tech;
+	// Trade: the market's quote outcome (the controller prices the lots with the script's market rule).
+	bool bTradeReady = false;
+	EHOLResource TradeResource = EHOLResource::Food;
+	bool bQuoteOk = true;
+	bool bQuoteGold = false;
 	int QueueLength = 0;
 	int MaxQueue = 1;
 	int PopulationUsed = 0;
