@@ -1,0 +1,9 @@
+﻿Heure PowerShell : 17:16  main = 8db12de
+HeroesOfLiberty-Arwen | integ-100b | CONFLIT annule (1 fichier(s) : Tools/Scenarios/arwen_pick.txt)
+HeroesOfLiberty-Celeborn | integ-111-art | mis a jour (+4 de main) = 8db12de
+HeroesOfLiberty-Elrond | gate-refund-credit-1126m3 | mis a jour (+66 de main) = 8db12de ; code change : build lance (priorite basse, pid 35240, sortie C:\Users\baudo\Documents\HeroesOfLiberty-Elrond\Saved\Logs\sync_build.out)
+HeroesOfLiberty-Faramir | integ-102b | mis a jour (+66 de main) = 8db12de ; code change : build lance (priorite basse, pid 10684, sortie C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Saved\Logs\sync_build.out)
+HeroesOfLiberty-Galadriel | orbit-block-1126m3 | mis a jour (+66 de main) = cd37ff6 ; code change : build lance (priorite basse, pid 54120, sortie C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved\Logs\sync_build.out)
+HeroesOfLiberty-Glorfindel | art-atelier-1127ar | mis a jour (+41 de main) = 8db12de ; code change : build lance (priorite basse, pid 55844, sortie C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel\Saved\Logs\sync_build.out)
+HeroesOfLiberty-Haldir | loc-last-1127ar | SAUTE (pris : libre : HALDIR-1127ar6 fini 16:33 (loc-last-1127ar 2677764, prete a integrer)) : ni fusion ni build
+HeroesOfLiberty-Sauron | art-atelier2-1127ar | SAUTE (pris : libre : SAURON-1127ar2 fini 2026-11-27 11:36 (art-atelier2-1127ar 1014484, prete a integrer)) : ni fusion ni build

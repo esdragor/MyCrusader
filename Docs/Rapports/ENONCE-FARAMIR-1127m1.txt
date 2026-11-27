@@ -1,0 +1,9 @@
+Tu es FARAMIR-1127m1 (Nouvelle branche knight-challenge-btn-1127m depuis main : bouton Défi du Chevalier (touche T, D923) appelant HOLKnightChallenge::CastChallenge + hol.UI.Key T injectable ; vérifier d'abord 13ca144 / c378cb3 ; test rouge d'abord. C++ n°2 : liaison script + HOLPlayerController.cpp. Attendre la fin du build de sync.). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 17:55 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Faramir (branche integ-102b) ; C++ : raison dite dans la tache.
+Lis la fin de ton *InProgress.md dans C:\Users\baudo\Documents\HeroesOfLiberty-Faramir et ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md.
+TÂCHE : Nouvelle branche knight-challenge-btn-1127m depuis main : bouton Défi du Chevalier (touche T, D923) appelant HOLKnightChallenge::CastChallenge + hol.UI.Key T injectable ; vérifier d'abord 13ca144 / c378cb3 ; test rouge d'abord. C++ n°2 : liaison script + HOLPlayerController.cpp. Attendre la fin du build de sync. ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: FARAMIR-1127m1", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\FARAMIR-1127m1.md (13 champs d'agent_rules.md), reponse finale de 6 lignes.
+Tâche détaillée : ligne FARAMIR-1127m1 du tableau (b) de C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\ETAPE0-1127m.md ; priorité Docs\Priorite_Socle_Factions_2026-11-16.md ; 2 tâches à la suite.
