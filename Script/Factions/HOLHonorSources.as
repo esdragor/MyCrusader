@@ -46,6 +46,11 @@ namespace HOLHonorSources
 			return false;
 		if (Values.HoldPressureSteps < 0 || Values.HoldGain < 0)
 			return false;
+		// A10: the Monastere rewards (a smaller HP-per-Honor number than the base), never punishes.
+		if (Values.MonasteryHealHpPerHonor < 0)
+			return false;
+		if (Values.MonasteryHealHpPerHonor > 0 && Values.HealHpPerHonor > 0 && Values.MonasteryHealHpPerHonor > Values.HealHpPerHonor)
+			return false;
 		if (Values.DuelWinGain <= Values.DuelAcceptGain)
 			return false;
 		return Values.DuelRefuseLoss < Values.DuelAcceptGain;
@@ -133,16 +138,22 @@ namespace HOLHonorSources
 		return ApplyPerHp(Gauge, Faction, HpHealed, Values.HealHpPerHonor, HpCarry);
 	}
 
-	// A10 (STUB, red first): true when the tier 2 option of State applied is MonasteryOption.
+	// A10: true when the tier 2 option APPLIED in State is MonasteryOption (a countdown still running, or the other option, is not).
 	bool IsMonasteryActive(const FHOLSpecializationState& State, int MonasteryOption)
 	{
-		return false;
+		if (MonasteryOption < 0)
+			return false;
+		return HOLSpecialization::ChosenOption(State, 2) == MonasteryOption;
 	}
 
-	// A10 (STUB, red first): A5b with the Monastere's rate when bMonastery.
+	// A10: A5b with the Monastere's rate when bMonastery and that rate is set (> 0); else the base rate. The base rate off (0) keeps
+	// the whole source off: the Monastere only improves a source that exists.
 	int ApplyHealedAs(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, bool bMonastery, const FHOLHonorSourceValues& Values)
 	{
-		return 0;
+		int Rate = Values.HealHpPerHonor;
+		if (bMonastery && Values.MonasteryHealHpPerHonor > 0 && Rate > 0)
+			Rate = Values.MonasteryHealHpPerHonor;
+		return ApplyPerHp(Gauge, Faction, HpHealed, Rate, HpCarry);
 	}
 
 	// A5d: damage absorbed by a Knight's Challenge (its own rate and its own carry).
