@@ -26,6 +26,15 @@ public:
 	/** Heals drawn since the world began (hol.Heal.Report). */
 	int64 GetDrawnCount() const { return Drawn; }
 
+	/** One heal's world mark (+, or ++ boosted by Mains du guerisseur), over the healed unit: drawn by AHOLGameHUD::DrawHUD, above the interface. */
+	struct FHealMark
+	{
+		FVector Location = FVector::ZeroVector;
+		bool bBoosted = false;
+	};
+	/** The marks of the last tick (rebuilt each tick, so a heal that ends loses its mark at once). */
+	const TArray<FHealMark>& GetMarks() const { return Marks; }
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
@@ -34,6 +43,7 @@ private:
 	void TickClient(UWorld& World);
 
 	int64 Drawn = 0;
+	TArray<FHealMark> Marks;
 	/** A client's guess: which units' health rose a moment ago. */
 	HOLHeal::FRiseTracker Rises;
 };
