@@ -12,33 +12,43 @@ struct FHOLCrusadeFronts
 
 namespace HOLCrusadeCooldowns
 {
-	FHOLCrusadeFronts StartMain(FHOLCrusadeFronts Fronts, int Seconds)
+	FHOLCrusadeFronts StartMain(const FHOLCrusadeFronts In, int Seconds)
 	{
+		FHOLCrusadeFronts Fronts = In;
+		Fronts.MainCooldown = Math::Max(Seconds, 0);
 		return Fronts;
 	}
 
-	FHOLCrusadeFronts StartMini(FHOLCrusadeFronts Fronts, int Seconds)
+	FHOLCrusadeFronts StartMini(const FHOLCrusadeFronts In, int Seconds)
 	{
+		FHOLCrusadeFronts Fronts = In;
+		Fronts.MiniCooldown = Math::Max(Seconds, 0);
 		return Fronts;
 	}
 
-	FHOLCrusadeFronts Tick(FHOLCrusadeFronts Fronts, int DeltaSeconds)
+	FHOLCrusadeFronts Tick(const FHOLCrusadeFronts In, int DeltaSeconds)
 	{
+		FHOLCrusadeFronts Fronts = In;
+		const int Delta = Math::Max(DeltaSeconds, 0);
+		Fronts.MainCooldown = Math::Max(Fronts.MainCooldown - Delta, 0);
+		Fronts.MiniCooldown = Math::Max(Fronts.MiniCooldown - Delta, 0);
 		return Fronts;
 	}
 
-	FHOLCrusadeFronts ResetMini(FHOLCrusadeFronts Fronts)
+	FHOLCrusadeFronts ResetMini(const FHOLCrusadeFronts In)
 	{
+		FHOLCrusadeFronts Fronts = In;
+		Fronts.MiniCooldown = 0;
 		return Fronts;
 	}
 
-	bool CanLaunchMain(FHOLCrusadeFronts Fronts)
+	bool CanLaunchMain(const FHOLCrusadeFronts In)
 	{
-		return true;
+		return In.MainCooldown <= 0;
 	}
 
-	bool CanLaunchMini(FHOLCrusadeFronts Fronts)
+	bool CanLaunchMini(const FHOLCrusadeFronts In)
 	{
-		return true;
+		return In.MiniCooldown <= 0;
 	}
 }
