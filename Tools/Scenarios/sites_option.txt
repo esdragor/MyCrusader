@@ -42,7 +42,7 @@ waitlog Text SacredSitesDropdown: Non
 capture sites_option_box_off
 # The hand's mouse moves off and back between two clicks (the list reopens on a new hover).
 hol.Mouse.Hover 0.0104 0.2778 5
-waitlog Mouse hover 20,300
+waitlog Mouse hover 0.0104,0.2778
 # Oui by real keys (GALADRIEL-1115d): the focus is back on the dropdown after the keyboard choice of Non; Enter opens the list
 # again (on Non), Down then Enter take Oui. hol.UI.Key logs the focused widget before each key.
 hol.UI.Key Enter 0 0.1

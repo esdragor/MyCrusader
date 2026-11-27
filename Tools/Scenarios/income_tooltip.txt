@@ -32,7 +32,7 @@ hol.UI.Language en
 frames 10
 # The real mouse moves off the amount and back (a new hover opens a new tooltip with the new language's text).
 hol.Mouse.Hover 0.0104 0.2778 5
-waitlog Mouse hover 20,300
+waitlog Mouse hover 0.0104,0.2778
 hol.Mouse.Hover WoodAmount 30
 waitlog tooltip shown, tip text ""
 frames 5
@@ -42,7 +42,7 @@ hol.UI.Language ja
 # GALADRIEL-1122c: 10 frames like the EN switch (a 1 s game wait lasted ~1 frame: the hover read the cell's centre before the JA layout, 192,27 on an SBorder).
 frames 10
 hol.Mouse.Hover 0.0104 0.2778 5
-waitlog Mouse hover 20,300
+waitlog Mouse hover 0.0104,0.2778
 hol.Mouse.Hover WoodAmount 30
 waitlog tooltip shown, tip text ""
 frames 5
@@ -52,7 +52,7 @@ hol.UI.Language fr
 panel hide
 frames 10
 hol.Mouse.Hover 0.0104 0.2778 5
-waitlog Mouse hover 20,300
+waitlog Mouse hover 0.0104,0.2778
 hol.Mouse.Hover GoldAmount 30
 waitlog tooltip shown, tip text ""
 frames 5
