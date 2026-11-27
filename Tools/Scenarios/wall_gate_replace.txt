@@ -50,11 +50,13 @@ frames 40
 note 3. PENDANT le glisser de la porte : le fantome de la porte sur les cases de la palissade finie.
 capture wall_gate_replace_during
 waitlog Drag end: foreground=
+# D921 (ELROND-1127m1): each retired piece is credited (C++ log "Building removed with refund", written BEFORE the "gate line retires N" summary line of the RPC).
+waitlog Building removed with refund
 waitlog RpcOrder: gate line retires
 waitlog RpcOrder: place wall line received by the server
 wait 6
 hol.Build.Report
-note 4. APRES : la porte remplace les murs sous elle (un passage dans la palissade), les murs a gauche et a droite restent ; le Bois = avant moins le prix des portes (10 par case), aucun remboursement des murs retires.
+note 4. APRES : la porte remplace les murs sous elle (un passage dans la palissade), les murs a gauche et a droite restent ; le Bois = avant moins le prix des portes (10 par case) plus le remboursement des murs retires (25 % du prix de chaque piece, hol.Wall.GateRefundPercent, D921).
 capture wall_gate_replace_after
 hol.Test.Sanity
 quit
