@@ -3379,7 +3379,7 @@ bool AHOLPlayerController::CheckPlacementHere(const FName TypeName, const FBox2D
 		OutReason = TEXT("unknown");
 		return false;
 	}
-	const EHOLPlacementRefusal Refusal = UHOLConstructionSubsystem::CheckPlacement(*GetWorld(), Footprint, HOLPlayerState->GetPlayerIndex());
+	const EHOLPlacementRefusal Refusal = UHOLConstructionSubsystem::CheckPlacement(*GetWorld(), Footprint, HOLPlayerState->GetPlayerIndex(), nullptr, TypeName);
 	if (Refusal != EHOLPlacementRefusal::None)
 	{
 		OutReason = UHOLConstructionSubsystem::DescribeRefusal(Refusal);

@@ -20,6 +20,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
 #include "NavigationSystem.h"
+#include "Player/HOLWallLineBridge.h"
 #include "Resources/HOLSourceSubsystem.h"
 #include "Simulation/HOLGarrisonSubsystem.h"
 #include "Simulation/HOLSimulationSubsystem.h"
@@ -95,8 +96,11 @@ namespace UE::HeroesOfLiberty::Construction
 		/** Only the server (and a solo match) has one; a client leaves the navmesh to the server. */
 		const UNavigationSystemV1* NavSystem = nullptr;
 
-		void Gather(const UWorld& World, const int32 PlayerIndex)
+		/** ReplacingType: the type being placed; a gate replaces the finished palisades of the player (D921: they do not block it, the server retires them first). */
+		void Gather(const UWorld& World, const int32 PlayerIndex, const FName ReplacingType = NAME_None)
 		{
+			TArray<bool> Replaced;
+			TMap<TPair<FName, int32>, bool> Answers;
 			for (FHOLBuildingIterator It(&World); It; ++It)
 			{
 				if (!It->GetType())
@@ -105,6 +109,22 @@ namespace UE::HeroesOfLiberty::Construction
 				}
 				// Every player's buildings and foundations (D311: touching is fine).
 				Buildings.Add(It->GetFootprintBounds());
+				bool bReplaced = false;
+				if (!ReplacingType.IsNone() && It->GetConstructionState() == EHOLConstructionState::Finished)
+				{
+					// The script rule is asked once per (type, owner), not once per building (the ghost gathers every frame).
+					const TPair<FName, int32> Key(It->GetTypeName(), It->GetOwnerPlayer());
+					if (const bool* Known = Answers.Find(Key))
+					{
+						bReplaced = *Known;
+					}
+					else
+					{
+						bReplaced = UHOLWallLineBridge::NativeGateReplaces(ReplacingType, Key.Key, Key.Value, PlayerIndex);
+						Answers.Add(Key, bReplaced);
+					}
+				}
+				Replaced.Add(bReplaced);
 				if (It->GetTypeName() == HOLBuildingTypeNames::MainCentre)
 				{
 					if (It->GetOwnerPlayer() != PlayerIndex)
@@ -119,6 +139,7 @@ namespace UE::HeroesOfLiberty::Construction
 					}
 				}
 			}
+			Buildings = HOLConstruction::FilterReplaced(Buildings, Replaced);
 			if (const UHOLSourceSubsystem* SourceSubsystem = World.GetSubsystem<UHOLSourceSubsystem>())
 			{
 				for (const FHOLSource& Source : SourceSubsystem->GetSources())
@@ -173,12 +194,12 @@ namespace UE::HeroesOfLiberty::Construction
 }
 
 EHOLPlacementRefusal UHOLConstructionSubsystem::CheckPlacement(const UWorld& World, const FBox2D& Footprint, const int32 PlayerIndex,
-	bool* bOutNavChecked)
+	bool* bOutNavChecked, const FName ReplacingType)
 {
 	using namespace UE::HeroesOfLiberty::Construction;
 
 	FPlacementWorld Placement;
-	Placement.Gather(World, PlayerIndex);
+	Placement.Gather(World, PlayerIndex, ReplacingType);
 	FHOLPlacementQuery Query = Placement.MakeQuery(Footprint);
 
 	// The navmesh under the footprint: only the server (and a solo match) has one; a client leaves it to the server.

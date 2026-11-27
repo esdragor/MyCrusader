@@ -114,8 +114,12 @@ int32 UHOLConstructionReadLibrary::CheckPlacement(const FHOLConstructionBox& Foo
 
 TArray<FHOLConstructionBox> UHOLConstructionReadLibrary::FilterReplaced(const TArray<FHOLConstructionBox>& Buildings, const TArray<bool>& Replaced)
 {
-	// RED STUB (ELROND-1127m3): nothing is replaced yet.
-	return Buildings;
+	TArray<FHOLConstructionBox> Blocking;
+	for (const FBox2D& Box : HOLConstruction::FilterReplaced(ConstructionRead_ToBoxes(Buildings), Replaced))
+	{
+		Blocking.Add(ConstructionRead_FromBox(Box));
+	}
+	return Blocking;
 }
 
 bool UHOLConstructionReadLibrary::IsAgeOpen(const int32 BuildingAge, const int32 Tier)

@@ -149,6 +149,9 @@ namespace HOLConstruction
 	 */
 	HEROESOFLIBERTY_API EHOLPlacementRefusal CheckPlacement(const FHOLPlacementQuery& Query);
 
+	/** D921: Buildings without those flagged in Replaced (the finished palisades of its seat a gate replaces, HOLWallLine::GateReplaces); same order; a missing flag keeps the building. */
+	HEROESOFLIBERTY_API TArray<FBox2D> FilterReplaced(const TArray<FBox2D>& Buildings, const TArray<bool>& Replaced);
+
 	// A free spot beside the obstacle under the cursor (the user's trial of J7b, feedback 3).
 
 	/** The box Box grown outward to the grid lines of tiles of side Grid (a footprint already on them stays as it is). */
