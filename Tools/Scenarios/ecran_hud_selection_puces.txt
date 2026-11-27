@@ -9,7 +9,7 @@ hol.Cheat.Population 200
 hol.Cheat.Resources 5000
 hol.Camera.FocusNear 1500 0
 frames 3
-hol.Mouse.Hover 960 80 5
+hol.Mouse.Hover 0.5 0.0741 5
 waitlog Mouse hover 960,80
 panel show
 notereset Etape 1 : 8 unites de 3 types selectionnees (3 Paysans, 2 Hommes d'armes, 3 Archers) : le bloc du bas affiche les PUCES « Tous (8) » plus UNE puce par type avec son nombre ; la puce « Tous (8) » est ALLUMEE (la plus claire / agrandie).

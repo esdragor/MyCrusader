@@ -18,7 +18,7 @@ hol.Camera.Zoom 11
 waitlog Camera height 1500 cm
 hol.Camera.Zoom -3
 waitlog Camera height 3000 cm
-hol.Mouse.Hover 960 600 5
+hol.Mouse.Hover 0.5 0.5556 5
 waitlog Mouse hover 960,600
 frames 30
 hol.HUD.Report
@@ -48,7 +48,7 @@ frames 5
 notereset Etape 4 : en survolant le bois, l'infobulle "+0 bois/min" apparait sous le montant (aucun ouvrier ne recolte).
 waitkey Entree : etape 4, survol du montant de bois (infobulle de revenu)
 capture hud_haut_survol
-hol.Mouse.Hover 960 600 5
+hol.Mouse.Hover 0.5 0.5556 5
 waitlog Mouse hover 960,600
 frames 10
 hol.HUD.Click MenuButton

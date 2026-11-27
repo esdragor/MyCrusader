@@ -9,7 +9,7 @@ hol.Cheat.Population 200
 hol.Cheat.Resources 5000
 hol.Camera.FocusNear 1500 0
 frames 3
-hol.Mouse.Hover 960 300 5
+hol.Mouse.Hover 0.5 0.2778 5
 waitlog Mouse hover 960,300
 panel show
 notereset Etape 1 : un LANCIER est selectionne par un vrai clic : le bloc du bas affiche son nom, « Vous », sa sante et SIX puces de stats (attaque 8, armures, vitesse...). La 2e capture est prise apres le survol de la premiere puce (hol.HUD.Hover 0) : le journal dit « HUD hover 0: attack: 8 ».

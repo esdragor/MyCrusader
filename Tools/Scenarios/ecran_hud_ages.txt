@@ -10,7 +10,7 @@ hol.Camera.FocusSlot own
 frames 5
 hol.Select.Own
 waitlog Select own:
-hol.Mouse.Hover 960 600 5
+hol.Mouse.Hover 0.5 0.5556 5
 waitlog Mouse hover 960,600
 frames 30
 hol.HUD.Report

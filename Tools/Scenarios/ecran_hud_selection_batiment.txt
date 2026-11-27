@@ -9,7 +9,7 @@ hol.Cheat.Population 200
 hol.Cheat.Resources 5000
 hol.Camera.FocusSlot own
 waitlog Camera above the start of slot 0
-hol.Mouse.Hover 960 540 5
+hol.Mouse.Hover 0.5 0.5 5
 waitlog Mouse hover 960,540
 frames 30
 hol.HUD.Report
@@ -53,7 +53,7 @@ hol.Select.Type Peasant
 waitlog Selection: 2 units (own): Peasant x2
 hol.Camera.FocusNear 3500 3000
 frames 3
-hol.Mouse.Hover 960 540 5
+hol.Mouse.Hover 0.5 0.5 5
 waitlog Mouse hover 960,540
 hol.UI.Key A 0 0.1
 wait 0.15

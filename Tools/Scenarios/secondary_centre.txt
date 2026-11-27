@@ -41,7 +41,7 @@ frames 10
 hol.Build.Click
 waitlog Build order of slot 0
 waitlog Construction: slot 0 placed SecondaryCentre
-hol.Mouse.Hover 1700 150 5
+hol.Mouse.Hover 0.8854 0.1389 5
 waitlog Construction: slot 0 first work on SecondaryCentre
 hol.Build.Speed 1
 wait 2

@@ -31,7 +31,7 @@ capture income_tip_gold_fr
 hol.UI.Language en
 frames 10
 # The real mouse moves off the amount and back (a new hover opens a new tooltip with the new language's text).
-hol.Mouse.Hover 20 300 5
+hol.Mouse.Hover 0.0104 0.2778 5
 waitlog Mouse hover 20,300
 hol.Mouse.Hover WoodAmount 30
 waitlog tooltip shown, tip text ""
@@ -41,7 +41,7 @@ capture income_tip_en
 hol.UI.Language ja
 # GALADRIEL-1122c: 10 frames like the EN switch (a 1 s game wait lasted ~1 frame: the hover read the cell's centre before the JA layout, 192,27 on an SBorder).
 frames 10
-hol.Mouse.Hover 20 300 5
+hol.Mouse.Hover 0.0104 0.2778 5
 waitlog Mouse hover 20,300
 hol.Mouse.Hover WoodAmount 30
 waitlog tooltip shown, tip text ""
@@ -51,7 +51,7 @@ hol.UI.Language fr
 # 5. GALADRIEL-1122c: no banner (panel hide: SetBannerRect(0,0,0)): the gold tooltip stays at its natural place under the bar.
 panel hide
 frames 10
-hol.Mouse.Hover 20 300 5
+hol.Mouse.Hover 0.0104 0.2778 5
 waitlog Mouse hover 20,300
 hol.Mouse.Hover GoldAmount 30
 waitlog tooltip shown, tip text ""

@@ -41,7 +41,7 @@ hol.Camera.Zoom -3
 waitlog Camera height 3000 cm
 hol.Camera.Focus -14800 -2500
 frames 10
-hol.Mouse.Click 960 540
+hol.Mouse.Click 0.5 0.5
 waitlog Mouse click 960,540
 waitlog Construction: slot 0 placed MainCentre foundation at
 frames 30
