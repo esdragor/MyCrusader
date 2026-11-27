@@ -934,6 +934,31 @@ void Test_IsolatedGatePoseRetiresTheFinishedPalisadesUnderIt(FUnitTest& T)
 	TArray<int> ByPalisade = HOLWallLine::GatePoseRetireIndices(n"Palisade", OnRow, 100.0, 4, 0, Cells, Types, Owners, Finished);
 	T.AssertEquals(0, ByPalisade.Num(), "laying a palisade alone retires nothing");
 }
+// D921 wiring (ELROND-1127m1): the percent the RPC hands to OrderRemoveOwnBuildingRefund for a gate is GateRetireRefundPercent. The pieces come from the REAL retire rule (GateRetireIndices), the credit from the rule fed
+// with that percent: 6 finished own palisade pieces under a 4-sub-cell gate -> the stock gets a non-zero refund; a palisade laid alone retires nothing so it gets 0; the percent follows the cvar.
+void Test_GateRetireRefundPercentFeedsTheCredit(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int X = 3; X <= 8; X++)
+	{
+		Cells.Add(FIntPoint(X, 0));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(true);
+	}
+	const FVector Point = HOLWallLine::CellToPoint(FIntPoint(5, 0), 100.0, 0.0);
+	TArray<int> Retired = HOLWallLine::GateRetireIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(Retired.Num() > 0, "the gate retires some finished palisade pieces (the chain under test)");
+	const int GatePercent = HOLWallLine::GateRetireRefundPercent(n"PalisadeGate");
+	const int Credit = HOLWallLine::GateRefundOf(Retired.Num(), 5, GatePercent);
+	T.AssertTrue(Credit > 0, "a gate that retires palisades credits the stock (the RPC passes this percent to OrderRemoveOwnBuildingRefund)");
+	T.AssertEquals(HOLWallLine::GateRefundPercent(), GatePercent, "the gate percent is the hol.Wall.GateRefundPercent setting");
+	T.AssertEquals(0, HOLWallLine::GateRetireRefundPercent(n"Palisade"), "a palisade laid alone retires nothing: no refund percent");
+}
+
 // D921 (Q-porte-remplacement-remboursement = B): a gate refunds a share (hol.Wall.GateRefundPercent, default 25) of the tile price per palisade piece it retires. The count of pieces comes from the REAL
 // retire rule (GateRetireIndices), the refund from GateRefundOf: 6 finished own palisade pieces under a 4-sub-cell gate -> 4 retired x 5 Wood x 25 / 100 = 5.0 -> 5; 0 percent = the old behaviour (nothing).
 void Test_GateRefundsAShareOfTheRetiredPalisades(FUnitTest& T)
