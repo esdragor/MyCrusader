@@ -257,6 +257,18 @@ $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -
 Check ($o -match '(?m)^WARN .*SessionEnd') 'L8-3 : ni -End ni fichier -> WARN SessionEnd (defaut 13:30)' $o
 $real = Get-Content 'C:\Users\baudo\Documents\MyCrusader\Docs\SessionEnd.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
 Check ($real -match '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$') 'L8-3 : le vrai Docs\SessionEnd.txt a le format 2026-11-07 12:00' "lu : $real"
+# --- DIAG-GATETEST-1127m : un SessionEnd.txt illisible ('b', date impossible) donnait « Exception calling ParseExact » puis des erreurs null (session_gate.ps1:74) au lieu d'un WARN + fin dure 13:30 ; BOM + CRLF restent lus
+$BadEnd = Join-Path $Tmp 'SessionEnd_bad.txt'
+$BadErr = Join-Path $Tmp 'SessionEnd_bad_err.txt'
+foreach ($bad in 'b', '2026-13-45 99:99') {
+  Set-Content -Path $BadEnd -Value $bad -Encoding ASCII
+  $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
+  $e = [string](Get-Content $BadErr -Raw -ErrorAction SilentlyContinue)
+  Check ($o -match '(?m)^WARN .*SessionEnd.*illisible' -and -not ($e -match 'Exception|null-valued')) "L8-3 : SessionEnd.txt illisible ('$bad') -> WARN, pas d exception" "$o $e"
+}
+[IO.File]::WriteAllBytes($BadEnd, ([byte[]](0xEF, 0xBB, 0xBF) + [Text.Encoding]::ASCII.GetBytes("$Today 23:41`r`n")))
+$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
+Check ($o -match 'fin dure 23:41' -and -not ($o -match 'illisible')) 'L8-3 : SessionEnd.txt avec BOM + CRLF lu normalement' $o
 
 # --- L8-7 : Launch FAIL sous 3 lignes '[ ]' sans C++ dans la file
 $Q2 = Join-Path $Tmp 'queue2.md'
