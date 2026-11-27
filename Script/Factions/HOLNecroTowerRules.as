@@ -8,12 +8,34 @@ namespace HOLNecroTower
 	// The raise (channel) time with the Tower: reduced once by PercentFaster when researched, never below 0, rounded down.
 	int RaiseTimeMs(bool bResearched, int BaseMs, int PercentFaster)
 	{
-		return BaseMs;
+		if (!bResearched)
+		{
+			return BaseMs;
+		}
+		int Kept = 100 - PercentFaster;
+		if (Kept < 0)
+		{
+			Kept = 0;
+		}
+		if (Kept > 100)
+		{
+			Kept = 100;
+		}
+		return (BaseMs * Kept) / 100;
 	}
 
 	// A curse's strength (damage over time, slow, ...) with the Tower: increased once by PercentMore when researched.
 	int CurseStrength(bool bResearched, int BaseStrength, int PercentMore)
 	{
-		return BaseStrength;
+		if (!bResearched)
+		{
+			return BaseStrength;
+		}
+		int More = PercentMore;
+		if (More < 0)
+		{
+			More = 0;
+		}
+		return (BaseStrength * (100 + More)) / 100;
 	}
 }
