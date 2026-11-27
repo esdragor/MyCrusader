@@ -18,8 +18,8 @@ hol.Camera.Zoom 11
 waitlog Camera height 1500 cm
 hol.Camera.Zoom -3
 waitlog Camera height 3000 cm
-hol.Mouse.Hover 960 600 5
-waitlog Mouse hover 960,600
+hol.Mouse.Hover 0.5 0.5556 5
+waitlog Mouse hover 0.5,0.5556
 frames 30
 hol.HUD.Report
 notereset Etape 1 : barre du haut a gauche = quatre ressources (nourriture, bois, pierre, or) avec leur montant, puis la population (par ex. 8 / 10) ; a droite le compteur d'ouvriers inactifs "(N)", le bouton Menu ; pas de bouton Statistiques pendant une partie de joueur.
@@ -48,8 +48,8 @@ frames 5
 notereset Etape 4 : en survolant le bois, l'infobulle "+0 bois/min" apparait sous le montant (aucun ouvrier ne recolte).
 waitkey Entree : etape 4, survol du montant de bois (infobulle de revenu)
 capture hud_haut_survol
-hol.Mouse.Hover 960 600 5
-waitlog Mouse hover 960,600
+hol.Mouse.Hover 0.5 0.5556 5
+waitlog Mouse hover 0.5,0.5556
 frames 10
 hol.HUD.Click MenuButton
 waitlog Game menu: opened
