@@ -45,6 +45,12 @@ Check ($e2 -notmatch 'cha.ne d.appel') '-Cpp : pas de mention de la chaine d''ap
 Check ($e2 -notmatch 'Ligne un') 'sans -Tache : rien en plus'
 $out3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-3' -Root $Here -Task 't3' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -Minutes 15 -NoGate) -join "`n"
 Check ($out3 -match '^PASS TEST-3 arret 10:15 ' -and ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -match '15 min ou 45 appels')) '-Minutes 15 reste possible' $out3
+# -Bug (L29-3) : bug de cause inconnue -> l'enonce impose le run instrumente d'abord (brief_commun 3g) ; sans -Bug, rien
+$out5 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-5' -Root $Here -Task 't5' -Bug -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$e5 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-5.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-5.txt')) } else { '' }
+Check ($out5 -match '^PASS TEST-5 ' -and $e5 -match 'cause inconnue' -and $e5 -match 'run instrument' -and $e5 -match 'brief_commun\.md 3g') '-Bug : l''enonce impose le run instrumente d''abord (brief_commun 3g, L29-3)' "$out5 / $e5"
+Check (@($e5 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Bug : l''enonce reste a 8 lignes' $e5
+Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'cause inconnue') 'sans -Bug : pas de consigne de bug'
 # gate en echec : UNE ligne FAIL <premiere ligne FAIL du gate>, rien d'ecrit, code 1
 $Gate = Join-Path $Tmp 'fake_gate.ps1'
 [IO.File]::WriteAllText($Gate, "Write-Output 'PASS ok'`r`nWrite-Output 'FAIL launch : IN_USE.txt de Elrond occupe'`r`nWrite-Output 'FAIL autre'`r`nexit 1`r`n")
