@@ -983,7 +983,7 @@ namespace HOLAIOpening
 		bool bSaving = false;
 		if (Military != NAME_None && Summary.Wood.Stock >= WoodCostOf(Data, Military))
 		{
-			const FHOLAIBuildChoice Ordered = OrderOf(Summary, Data, Military, MilitaryBuildingAnchor(Summary, Data), false, Busy);
+			const FHOLAIBuildChoice Ordered = OrderOf(Summary, Data, Military, MilitaryAnchorFor(Summary, Data, Military), false, Busy);
 			if (Ordered.bBuild)
 			{
 				return Ordered;
@@ -1107,6 +1107,12 @@ namespace HOLAIOpening
 		const FVector Toward = TowardEnemy(Summary);
 		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
 		return MilitaryAnchor(Summary, Data) - Side * Data.MilitarySideOffset;
+	}
+
+	// Where the search for the spot of a military building of this Type starts. STUB (red test first): same anchor for all.
+	FVector MilitaryAnchorFor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data, FName Type)
+	{
+		return MilitaryBuildingAnchor(Summary, Data);
 	}
 
 	bool IsMilitaryType(const FHOLAIOpeningData& Data, FName Type)
