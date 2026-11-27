@@ -42,6 +42,12 @@ namespace HOLGridActionBridgeScript
 		}
 		return Answer;
 	}
+
+	// G-5b (FARAMIR-1127m2): the costed question (Produce, Build). STUB of the red: answers an empty verdict (Kind None) for everything.
+	FHOLGridActionAnswer DecideCostedFromBridge(int Command, int Ability, bool bGreyed, int CooldownSeconds, FName TypeName, const TArray<int>& SelectedUnitIds, const FHOLGridCostFactsIn& Facts)
+	{
+		return FHOLGridActionAnswer();
+	}
 }
 
 class UHOLGridActionScript : UHOLGridActionBridge
@@ -50,5 +56,11 @@ class UHOLGridActionScript : UHOLGridActionBridge
 	FHOLGridActionAnswer DecideGridAction(int Command, int Ability, bool bGreyed, int CooldownSeconds, FName TypeName, const TArray<int>& SelectedUnitIds)
 	{
 		return HOLGridActionBridgeScript::DecideFromBridge(Command, Ability, bGreyed, CooldownSeconds, TypeName, SelectedUnitIds);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	FHOLGridActionAnswer DecideGridActionCosted(int Command, int Ability, bool bGreyed, int CooldownSeconds, FName TypeName, const TArray<int>& SelectedUnitIds, const FHOLGridCostFactsIn& Facts)
+	{
+		return HOLGridActionBridgeScript::DecideCostedFromBridge(Command, Ability, bGreyed, CooldownSeconds, TypeName, SelectedUnitIds, Facts);
 	}
 }

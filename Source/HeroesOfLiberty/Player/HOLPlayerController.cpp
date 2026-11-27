@@ -2629,6 +2629,12 @@ void AHOLPlayerController::ActivateGridCell(const int32 Cell)
 	ExecuteGridCommand(Commands[Cell]);
 }
 
+namespace HOLCommandGridReadLibraryPrivate
+{
+	// Defined in HOLCommandGridReadLibrary.cpp: the script's feedback view back to the rule's feedback (G-5b, FARAMIR-1127m2).
+	FHOLCommandFeedback ToRule(const FHOLFeedbackView& View);
+}
+
 void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 {
 	if (IsSpectator())
@@ -2762,6 +2768,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	case EHOLGridCommand::Produce:
 	{
 		// What the server would refuse is told and not sent (D282, D313); a full population is told, the unit queued (it waits).
+		// G-5b (FARAMIR-1127m2, D839): that verdict is the script's (HOLCommandGridAction::DecideCosted through the bridge); this gathers the facts and executes.
 		// A group (D30): spread evenly among the active subgroup's buildings that produce it; every queue full: told so.
 		AHOLBuilding* Building = FindProductionBuilding(Command.TypeName);
 		const FHOLBuildingTypeRow* Type = Building ? Building->GetType() : nullptr;
@@ -2770,14 +2777,26 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		if (HOLPlayerState && UnitType)
 		{
 			const int32 MaxQueue = Type ? Type->MaxQueue : 1;
-			const FHOLCommandFeedback Feedback = HOLCommandGrid::CheckProduction(HOLPlayerState->GetResources(), UnitType->Cost,
-				Building ? Building->GetProductionQueue().Num() : MaxQueue, MaxQueue, HOLPlayerState->GetPopulationUsed(), HOLPlayerState->GetPopulationCap(),
-				UnitType->Population);
-			if (!Feedback.IsNone())
+			FHOLGridCostFactsIn Facts;
+			Facts.Stock = HOLPlayerState->GetResources();
+			Facts.Cost = UnitType->Cost;
+			Facts.QueueLength = Building ? Building->GetProductionQueue().Num() : MaxQueue;
+			Facts.MaxQueue = MaxQueue;
+			Facts.PopulationUsed = HOLPlayerState->GetPopulationUsed();
+			Facts.PopulationCap = HOLPlayerState->GetPopulationCap();
+			Facts.Places = UnitType->Population;
+			FHOLGridActionAnswer Answer;
+			if (!UHOLGridActionBridge::NativeDecideGridActionCosted(static_cast<int32>(Command.Command), static_cast<int32>(Command.Ability), Command.bGreyed,
+					Command.CooldownSeconds, Command.TypeName, TArray<int32>(), Facts, Answer))
 			{
-				NotifyFeedback(Feedback);
+				UE_LOG(LogHOLMatch, Warning, TEXT("Grid: no script class answers the grid action (produce %s), nothing done"), *Command.TypeName.ToString());
+				return;
 			}
-			if (HOLCommandGrid::Blocks(Feedback))
+			if (Answer.Feedback.Kind != EHOLCommandFeedbackKind::None)
+			{
+				NotifyFeedback(HOLCommandGridReadLibraryPrivate::ToRule(Answer.Feedback));
+			}
+			if (Answer.Kind != HOLGridActionKind::Send)
 			{
 				return;
 			}
@@ -2878,15 +2897,28 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	}
 	case EHOLGridCommand::Build:
 	{
-		// Not enough resources: a short message, no ghost (D313).
+		// Not enough resources: a short message, no ghost (D313). G-5b (FARAMIR-1127m2, D839): the verdict (refuse / place) is the script's
+		// (HOLCommandGridAction::DecideCosted through the bridge); this gathers the facts and executes (BeginPlacement).
 		const FHOLBuildingTypeRow* Type = UHOLBuildingSettings::FindType(Command.TypeName);
 		if (HOLPlayerState && Type)
 		{
-			const FHOLCommandFeedback Feedback = HOLCommandGrid::CheckBuild(HOLPlayerState->GetResources(), UHOLBuildingSettings::GetBuildCost(GetWorld(), Command.TypeName, HOLPlayerState->GetPlayerIndex()));
-			if (HOLCommandGrid::Blocks(Feedback))
+			FHOLGridCostFactsIn Facts;
+			Facts.Stock = HOLPlayerState->GetResources();
+			Facts.Cost = UHOLBuildingSettings::GetBuildCost(GetWorld(), Command.TypeName, HOLPlayerState->GetPlayerIndex());
+			FHOLGridActionAnswer Answer;
+			if (!UHOLGridActionBridge::NativeDecideGridActionCosted(static_cast<int32>(Command.Command), static_cast<int32>(Command.Ability), Command.bGreyed,
+					Command.CooldownSeconds, Command.TypeName, TArray<int32>(), Facts, Answer))
 			{
-				UE_LOG(LogHOLMatch, Display, TEXT("Grid: %s not placed"), *Command.TypeName.ToString());
-				NotifyFeedback(Feedback);
+				UE_LOG(LogHOLMatch, Warning, TEXT("Grid: no script class answers the grid action (build %s), nothing done"), *Command.TypeName.ToString());
+				return;
+			}
+			if (Answer.Kind != HOLGridActionKind::Place)
+			{
+				if (Answer.Feedback.Kind != EHOLCommandFeedbackKind::None)
+				{
+					UE_LOG(LogHOLMatch, Display, TEXT("Grid: %s not placed"), *Command.TypeName.ToString());
+					NotifyFeedback(HOLCommandGridReadLibraryPrivate::ToRule(Answer.Feedback));
+				}
 				return;
 			}
 		}

@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "UObject/Object.h"
+#include "Match/HOLResources.h"
+#include "Player/HOLCommandGridReadLibrary.h"
 #include "HOLGridActionBridge.generated.h"
 
 /**
@@ -35,6 +37,31 @@ struct HEROESOFLIBERTY_API FHOLGridActionAnswer
 	/** The report name of the action (journal / hol.HUD.Report). */
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
 	FName Report;
+	/** Refuse (and a Send that still tells, a full population): the rule's feedback (Kind None when nothing to tell). G-5b, FARAMIR-1127m2. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	FHOLFeedbackView Feedback;
+};
+
+/** G-5b (FARAMIR-1127m2): the stock / queue / population facts the cost checks of HOLCommandGridAction::DecideCosted need (Produce, Build); filled by AHOLPlayerController::ExecuteGridCommand. */
+USTRUCT(BlueprintType)
+struct HEROESOFLIBERTY_API FHOLGridCostFactsIn
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	FHOLResources Stock;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	FHOLResources Cost;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	int32 QueueLength = 0;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	int32 MaxQueue = 1;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	int32 PopulationUsed = 0;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	int32 PopulationCap = 0;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridAction")
+	int32 Places = 1;
 };
 
 namespace HOLGridActionKind
@@ -68,4 +95,12 @@ public:
 	/** The script override (Angelscript drops the BP_ prefix): DecideGridAction. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|GridAction")
 	FHOLGridActionAnswer BP_DecideGridAction(int32 Command, int32 Ability, bool bGreyed, int32 CooldownSeconds, FName TypeName, const TArray<int32>& SelectedUnitIds);
+
+	/** G-5b (FARAMIR-1127m2): the same question with the cost facts (Produce, Build): the script's DecideCosted answers, the caller executes. True when a script class answered. */
+	static bool NativeDecideGridActionCosted(int32 Command, int32 Ability, bool bGreyed, int32 CooldownSeconds, FName TypeName, const TArray<int32>& SelectedUnitIds,
+		const FHOLGridCostFactsIn& Facts, FHOLGridActionAnswer& OutAnswer);
+
+	/** The script override: DecideGridActionCosted. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|GridAction")
+	FHOLGridActionAnswer BP_DecideGridActionCosted(int32 Command, int32 Ability, bool bGreyed, int32 CooldownSeconds, FName TypeName, const TArray<int32>& SelectedUnitIds, const FHOLGridCostFactsIn& Facts);
 };
