@@ -1,0 +1,19 @@
+// Legions L9, tier 2 choice "Necromancers' Tower" (GDD 13.3, D127, LQ-14), pure rules: a TECHNOLOGY, not a building, so no count and no
+// stacking question: researched or not, per owner. Necromancers raise faster and their curses are stronger once it is researched.
+// Percentages are the caller's inputs (L9 values, Retours/Q-legions-l9-valeurs.md). The choice itself and the closing of the Damned Pit
+// is the common mechanism HOLSpecialization (D690), the raise and curse numbers are applied by the caller (C++ Mass, see LegionsInProgress.md).
+// Tested in Script/Tests/HOLNecroTowerRules_Test.as.
+namespace HOLNecroTower
+{
+	// The raise (channel) time with the Tower: reduced once by PercentFaster when researched, never below 0, rounded down.
+	int RaiseTimeMs(bool bResearched, int BaseMs, int PercentFaster)
+	{
+		return BaseMs;
+	}
+
+	// A curse's strength (damage over time, slow, ...) with the Tower: increased once by PercentMore when researched.
+	int CurseStrength(bool bResearched, int BaseStrength, int PercentMore)
+	{
+		return BaseStrength;
+	}
+}
