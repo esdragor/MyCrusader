@@ -90,6 +90,15 @@ bool FHOLHealMarkTest::RunTest(const FString& Parameters)
 				Effect->Tick(0.f);
 				FHOLUnitView Target;
 				Units->GetUnitView(Patient, Target);
+					// FARAMIR-1127m5 instrumentation (cause not seen yet): which condition of the effect's tick drops the link.
+					const UHOLHealProcessor::FLink& Link = UHOLHealProcessor::GetLinks()[0];
+					FHOLUnitView LinkHealer;
+					FHOLUnitView LinkTarget;
+					const bool bHealerView = Units->GetUnitView(Link.HealerId, LinkHealer);
+					const bool bTargetView = Units->GetUnitView(Link.TargetId, LinkTarget);
+					AddInfo(FString::Printf(TEXT("HealMark probe: net mode %d, links %d, link healer #%u view %d, link target #%u view %d (patient #%u, monk #%u), marks %d, drawn %lld"),
+						static_cast<int32>(World->GetNetMode()), UHOLHealProcessor::GetLinks().Num(), Link.HealerId, bHealerView ? 1 : 0, Link.TargetId, bTargetView ? 1 : 0,
+						Patient, Monk, Effect->GetMarks().Num(), Effect->GetDrawnCount()));
 				if (TestEqual(TEXT("one mark for the heal"), Effect->GetMarks().Num(), 1))
 				{
 					const UHOLHealEffectSubsystem::FHealMark& Mark = Effect->GetMarks()[0];
