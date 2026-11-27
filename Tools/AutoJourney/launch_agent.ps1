@@ -88,7 +88,7 @@ $e.Add(('Lis la fin de ton *InProgress.md dans {0} et ta ligne de {1}\Auto_Journ
 $e.Add(('{0} : {1} ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.' -f $tc, $Task))
 $e.Add(('Fichiers d{0}j{1} pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).' -f [char]0xE9, [char]0xE0))
 $e.Add(('Commits en anglais, derniere ligne "Agent: {0}", jamais de push ni de fusion dans main.' -f $Agent))
-$e.Add(('Rapport : {0}\Docs\Rapports\{1}.md (13 champs d''agent_rules.md), reponse finale de 6 lignes.' -f $MainRoot, $Agent))
+$e.Add(('Rapport : {0}\Docs\Rapports\{1}.md (13 champs d''agent_rules.md), reponse finale de 3 lignes.' -f $MainRoot, $Agent))
 if ($Tache.Trim()) { foreach ($t in ($Tache.TrimEnd() -split "`r?`n")) { $e.Add($t) } }
 try {
   if (-not (Test-Path -LiteralPath $EnonceDir)) { New-Item -ItemType Directory -Path $EnonceDir -Force | Out-Null }
