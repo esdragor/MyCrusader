@@ -1481,3 +1481,29 @@ void Test_Construction_PercentRefund(FUnitTest& T)
 	T.AssertTrue(ConResEq(HOLConstructionRead::GetPercentRefund(Palisade, 250), Palisade), "above 100 %: clamped to all back");
 	T.AssertTrue(ConResEq(HOLConstructionRead::GetPercentRefund(Palisade, -5), ConRes(0, 0, 0, 0)), "below 0 %: nothing back");
 }
+// ELROND-1127m3 (D921): a gate laid on the finished palisades of its own seat replaces them, so those pieces do not refuse it (and the ghost stays under the cursor).
+void Test_Construction_GateOverOwnPalisades(FUnitTest& T)
+{
+	TArray<FVector> NoSources;
+	TArray<FVector2D> NoEnemies;
+	FHOLConstructionBox Map = ConMap();
+	FHOLConstructionBox Gate = HOLConstructionRead::MakeBox(FVector2D(0.0, 0.0), FVector2D(400.0, 100.0));
+	TArray<FHOLConstructionBox> Standing;
+	TArray<bool> Replaced;
+	for (int Piece = 0; Piece < 4; Piece++)
+	{
+		Standing.Add(HOLConstructionRead::MakeBox(FVector2D(100.0 * Piece, 0.0), FVector2D(100.0 * Piece + 100.0, 100.0)));
+		Replaced.Add(true);
+	}
+	T.AssertEquals(2, ConCheck(Gate, Standing, NoSources, Map, NoEnemies, true), "control: the palisades as they stand refuse the gate");
+	TArray<FHOLConstructionBox> Blocking = HOLConstructionRead::FilterReplaced(Standing, Replaced);
+	T.AssertEquals(0, Blocking.Num(), "own finished palisades: none left to block");
+	T.AssertEquals(0, ConCheck(Gate, Blocking, NoSources, Map, NoEnemies, true), "own finished palisades: the gate is placed");
+
+	// A house of anyone's (not replaceable) under the gate still refuses it.
+	Standing.Add(HOLConstructionRead::MakeBox(FVector2D(350.0, 0.0), FVector2D(650.0, 100.0)));
+	Replaced.Add(false);
+	TArray<FHOLConstructionBox> WithHouse = HOLConstructionRead::FilterReplaced(Standing, Replaced);
+	T.AssertEquals(1, WithHouse.Num(), "a house among them: it stays");
+	T.AssertEquals(2, ConCheck(Gate, WithHouse, NoSources, Map, NoEnemies, true), "a house under the gate: still refused");
+}

@@ -120,6 +120,10 @@ public:
 	static int32 CheckPlacement(const FHOLConstructionBox& Footprint, const TArray<FHOLConstructionBox>& Buildings, const TArray<FVector>& Sources,
 		const FHOLConstructionBox& MapArea, const TArray<FVector2D>& EnemyMainCentres, double AntiRushRadius, bool bOnNavMesh);
 
+	/** HOLConstruction::FilterReplaced (D921): Buildings without those flagged in Replaced (a gate replaces the finished palisades of its seat); same order. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Construction")
+	static TArray<FHOLConstructionBox> FilterReplaced(const TArray<FHOLConstructionBox>& Buildings, const TArray<bool>& Replaced);
+
 	/**
 	 * NON COMPILE. F4 wall line, the world the script cannot read: the tile size (returned), the first and last valid cell of the map (OutMapMin, OutMapMax,
 	 * both included; a wide range when the map has no limit) and every cell a building or foundation touches (OutOccupied). Cell = floor(coordinate / tile),
