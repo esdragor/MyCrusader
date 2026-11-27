@@ -51,9 +51,9 @@ capture faction_aim_free_aim
 hol.Mouse.Hover 1030 300 12
 frames 6
 capture faction_aim_free_aim_far
-hol.Mouse.Hover 600 380 12
+hol.Mouse.Hover 533 300 12
 frames 6
-hol.Mouse.Click 600 380
+hol.Mouse.Click 533 300
 waitlog Sacred Light placeholder: golden ring of 600 cm
 wait 2
 frames 10
