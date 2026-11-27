@@ -187,9 +187,9 @@ namespace UE::HeroesOfLiberty::Simulation
 				MixInto(Parts->Combat, static_cast<uint64>(Combat->Mode));
 				MixInto(Parts->Combat, static_cast<uint64>(Combat->DeathStep));
 				MixInto(Parts->Combat, static_cast<uint64>(Combat->LastHitStep));
-				if (Combat->RageMs != 0 || Combat->RageCooldownMs != 0) // L4: only a unit that cast its rage changes the hash
+				if (Combat->RageCooldownMs != 0) // L4: only a unit that cast its rage changes the hash (the running rage is its morale effect, mixed with the morale key)
 				{
-					MixInto(Parts->Combat, (static_cast<uint64>(static_cast<uint32>(Combat->RageMs)) << 32) | static_cast<uint32>(Combat->RageCooldownMs));
+					MixInto(Parts->Combat, static_cast<uint64>(static_cast<uint32>(Combat->RageCooldownMs)));
 				}
 				if (Combat->KnightChallengeCooldownMs != 0) // SAURON-1125b: only a Knight that challenged changes the hash
 				{

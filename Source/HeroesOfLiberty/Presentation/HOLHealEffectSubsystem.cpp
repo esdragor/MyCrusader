@@ -33,13 +33,17 @@ namespace UE::HeroesOfLiberty::Heal
 				UHOLHealProcessor::GetTotalHealed(), UHOLHealProcessor::GetHealSteps(), Effect ? Effect->GetDrawnCount() : 0LL);
 		}));
 
-	void DrawHeal(UWorld* World, const FVector& From, const FVector& To, const bool bBoosted = false)
+	/** The line is a debug line; the + / ++ is a mark listed in Marks and drawn by AHOLGameHUD::DrawHUD (the debug canvas sits above the interface). */
+	void DrawHeal(UWorld* World, const FVector& From, const FVector& To, TArray<UHOLHealEffectSubsystem::FHealMark>& Marks, const bool bBoosted = false)
 	{
-#if ENABLE_DRAW_DEBUG
 		const FColor& Colour = bBoosted ? BoostedHealColour : HealColour;
+#if ENABLE_DRAW_DEBUG
 		DrawDebugLine(World, From + FVector(0., 0., LineHeight), To + FVector(0., 0., LineHeight), Colour, false, -1.f, SDPG_Foreground, 6.f);
-		DrawDebugString(World, To + FVector(0., 0., PlusHeight), bBoosted ? TEXT("++") : TEXT("+"), nullptr, Colour, 0.f, false, 3.f);
 #endif
+		UHOLHealEffectSubsystem::FHealMark& Mark = Marks.AddDefaulted_GetRef();
+		Mark.Location = To + FVector(0., 0., PlusHeight);
+		Mark.bBoosted = bBoosted;
+		Mark.Colour = Colour;
 	}
 }
 
@@ -72,6 +76,7 @@ void UHOLHealEffectSubsystem::Tick(const float DeltaTime)
 		return;
 	}
 	using namespace UE::HeroesOfLiberty::Heal;
+	Marks.Reset();
 	if (World->GetNetMode() == NM_Client)
 	{
 		TickClient(*World);
@@ -91,7 +96,7 @@ void UHOLHealEffectSubsystem::Tick(const float DeltaTime)
 		{
 			continue;
 		}
-		DrawHeal(World, Healer.Location, Target.Location, Link.bBoosted);
+		DrawHeal(World, Healer.Location, Target.Location, Marks, Link.bBoosted);
 		++Drawn;
 	}
 }
@@ -144,7 +149,7 @@ void UHOLHealEffectSubsystem::TickClient(UWorld& World)
 		}
 		if (Best)
 		{
-			DrawHeal(&World, Healer.Location, Best->Location);
+			DrawHeal(&World, Healer.Location, Best->Location, Marks);
 			++Drawn;
 		}
 	}

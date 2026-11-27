@@ -27,9 +27,11 @@ $e = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file) } else { 
 Check ($e -match 'ARR.T DUR . 22:00') 'enonce : ARRET DUR a +30 min (22:00)' $e
 Check ($e -match '30 min ou 45 appels' -and $e -match 'deux t.ches de ta file . encha.ner') 'enonce : 30 min ou 45 appels, deux taches a enchainer' $e
 Check ($e -match 'brief_commun\.md' -and $e -match 'agent_rules\.md') 'enonce : cite brief_commun.md et agent_rules.md' $e
+Check ($e -match 'cha.ne d.appel' -and $e -match 'brief_commun\.md 3f') 'enonce sans C++ : prouve par la chaine d''appel (brief_commun 3f, L29-2)' $e
 Check ($e -match 'Tu es TEST-1124x' -and $e -match 'tache de test' -and $e -match 'sans C\+\+') 'enonce : agent, tache, sans C++' $e
 $n = @($e -split "`r?`n" | Where-Object { $_ -match '^(Tu es|ARR|Worktree|Lis la fin|T.CHE|Fichiers|Commits|Rapport)' }).Count
 Check ($n -eq 8) 'enonce : 8 lignes' "n=$n"
+Check ($e -match 'reponse finale de 3 lignes' -and $e -notmatch '6 lignes') 'enonce : reponse finale de 3 lignes (brief_commun : 3, pas 6)' $e
 Check ($e -match "(?m)^Ligne un de la tache\r?\nLigne deux\r?\n") 'enonce : -Tache multi-ligne ajoute a la suite' $e
 Check (-not $e.Contains([string][char]0xFEFF)) 'enonce : sans BOM'
 $j = [IO.File]::ReadAllText($Jour)
@@ -39,9 +41,16 @@ Check ($j.Contains('| NOT-MINE |') -and $j -match "\r\n") 'tableau : le reste du
 $out2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-2' -Root $Here -Task 't2' -Cpp -JourFile $Jour -EnonceDir $Ren -Now '23:55' -NoGate) -join "`n"
 $e2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-2.txt'))
 Check ($out2 -match '^PASS TEST-2 arret 00:25 enonce ' -and $e2 -match 'C\+\+ : raison') '-Cpp : mention C++ et arret apres minuit (00:25)' "$out2 / $e2"
+Check ($e2 -notmatch 'cha.ne d.appel') '-Cpp : pas de mention de la chaine d''appel (raison C++ dite)' $e2
 Check ($e2 -notmatch 'Ligne un') 'sans -Tache : rien en plus'
 $out3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-3' -Root $Here -Task 't3' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -Minutes 15 -NoGate) -join "`n"
 Check ($out3 -match '^PASS TEST-3 arret 10:15 ' -and ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -match '15 min ou 45 appels')) '-Minutes 15 reste possible' $out3
+# -Bug (L29-3) : bug de cause inconnue -> l'enonce impose le run instrumente d'abord (brief_commun 3g) ; sans -Bug, rien
+$out5 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-5' -Root $Here -Task 't5' -Bug -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$e5 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-5.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-5.txt')) } else { '' }
+Check ($out5 -match '^PASS TEST-5 ' -and $e5 -match 'cause inconnue' -and $e5 -match 'run instrument' -and $e5 -match 'brief_commun\.md 3g') '-Bug : l''enonce impose le run instrumente d''abord (brief_commun 3g, L29-3)' "$out5 / $e5"
+Check (@($e5 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Bug : l''enonce reste a 8 lignes' $e5
+Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'cause inconnue') 'sans -Bug : pas de consigne de bug'
 # gate en echec : UNE ligne FAIL <premiere ligne FAIL du gate>, rien d'ecrit, code 1
 $Gate = Join-Path $Tmp 'fake_gate.ps1'
 [IO.File]::WriteAllText($Gate, "Write-Output 'PASS ok'`r`nWrite-Output 'FAIL launch : IN_USE.txt de Elrond occupe'`r`nWrite-Output 'FAIL autre'`r`nexit 1`r`n")

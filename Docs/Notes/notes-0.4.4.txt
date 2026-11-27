@@ -1,0 +1,69 @@
+Nouveautés depuis la V 0.3.0 (3 novembre), de la plus récente à la plus ancienne.
+
+V 0.4.4 (25-27 nov)
+- Sceau de lumière : case de la grille puis clic au sol ; « Honneur insuffisant » s'affiche si l'Honneur manque.
+- Défi du Chevalier : bouton T (Défi) dans la grille ; le Chevalier Vertueux qui défie devient la première cible des ennemis.
+- Un ordre du joueur au héros annule le sort qu'il s'apprêtait à lancer.
+- Le bouton de spécialisation des Templiers nomme les voies Fer, Foi et Pierre (plus « Voie A/B/C »).
+- La Chapelle se construit côté Aube et côté Templiers.
+- Murs sur grille fine : diagonales sans fente, prix au quart par sous-case, une porte remplace les palissades dessous.
+- L'IA construit des tours de guet selon son niveau (Facile 1, Normal 1, Difficile 2).
+- Les ouvriers ne tournent plus en rond devant un gisement plein.
+- Sons : sélection des unités, combats, ordres, fondations, volée de la tour, fin de construction.
+- Textes anglais et japonais complétés ou corrigés (écran de l'atelier, grille de commandes, Sceau de lumière).
+- Lanceur : réglages, trois langues, menu Fichiers, envoi de rapport, accueil, icône de la zone de notification, mise à jour en arrière-plan.
+
+V 0.4.3 (23-24 nov)
+- Lumière sacrée : portée 12 m, visée à la souris avec aperçu, le héros s'approche puis lance.
+- L'IA plante sa bannière et lance la Lumière sacrée.
+- Palissade, porte de palissade et mur de pierre ; murs posés sur une grille plus fine.
+- La tour de bois tire ; garnie, elle lance une volée de flèches.
+- Le moral change les dégâts et la cadence ; Rage nécrotique (+40 % dégâts, +25 % cadence).
+- Honneur gagné en détruisant un bâtiment ; deux unités peuvent se suivre l'une l'autre.
+
+V 0.4.2 (21-22 nov)
+- Tour de guet en bois ; centre secondaire et sa grille.
+- Engins de siège : montage automatique sur une cible, Stop pendant la marche.
+- Saisie du chat et messages privés ; Suivre ses propres unités.
+- Aura de l'Aube ; marque de soin ; « Bientôt » sur deux lignes.
+
+V 0.4.1 (19-20 nov)
+- Socle des factions : Hallebardier, jauge d'Honneur, Sceau de lumière, Défi du Chevalier, Brigands.
+- Signal par Alt + clic (sol et minicarte), marque plus petite.
+- Engins de siège : gardent leur ordre, montage visible (1 à 2 s).
+- Pose des murs en ligne ; garnison : portraits et « Sortir tous ».
+- 3e case de spécialisation ; récompenses du duel ; alertes mineures ; lignes de mouvement par bloc.
+
+V 0.4.0 (16-19 nov)
+- Nouveaux écrans : Nouvelle partie, Multijoueur, Réglages, Statistiques ; bannières et messages courts du HUD.
+- Marche en bloc sur deux files ; rangée de recherche dans la grille ; la forêt ne ralentit plus.
+- Sons des bâtiments définitifs.
+
+V 0.3.5 (13-15 nov)
+- Garnison des tours ; option Nomade (forum, population, IA).
+- Nouveaux rochers et décor ; canaux du chat ; option des sites sacrés.
+- XP d'exploration ; Patrouille et Suivre ; raccourcis reconfigurables ; signaux sur la carte.
+- Bouton de spécialisation ; zones de furtivité ; alerte de population.
+
+V 0.3.4 (10-12 nov)
+- IA du Guerrier Damné ; plafond du moral ; rendu de la rage.
+- Talent Mains du guérisseur ; nouvelles icônes de talents.
+- Camps neutres sur la minicarte ; bouton monter / démonter du Trébuchet.
+- Revenu affiché dans la barre du haut (avec infobulle) ; cases du Marché ; animation du Lancier.
+
+V 0.3.3 (7-9 nov)
+- Sites sacrés sur les cartes (victoire, or par minute).
+- Arquebusier ; armure de la Forge ; vague de siège de l'IA.
+- Guerrier Damné et rage nécrotique ; l'IA attaque les camps neutres ; sons des bâtiments.
+
+V 0.3.2 (5-6 nov)
+- Panneau Diplomatie refait (8 joueurs, boutons de tribut) ; Q + clic engage les neutres.
+- Déconnexion : l'IA garde la place, le joueur peut revenir.
+- Légions : Zombie ouvrier, roster et coûts ; Forge ; stats d'unité dans le HUD.
+- Sons médiévaux ; plus de ressources sur les cartes ; mêlée débloquée.
+
+V 0.3.1 (3-4 nov)
+- 5 biomes au choix ; ambiance par carte ; sols texturés ; vraies forêts.
+- Forum avec bannières à la couleur du joueur.
+- Cavalerie : Écurie et Cavalerie légère (l'IA aussi).
+- L'IA fait ses recherches selon son niveau ; un vaincu voit toute la carte.

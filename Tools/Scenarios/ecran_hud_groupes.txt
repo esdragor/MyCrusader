@@ -13,8 +13,8 @@ waitunits 4
 wait 0.5
 hol.Camera.FocusSlot own
 waitlog Camera above the start of slot 0
-hol.Mouse.Hover 960 600 5
-waitlog Mouse hover 960,600
+hol.Mouse.Hover 0.5 0.5556 5
+waitlog Mouse hover 0.5,0.5556
 frames 30
 hol.HUD.Report
 notereset Etape 1 : aucun groupe n'existe encore : la barre des groupes de controle, en bas de l'ecran, est absente (rien a afficher) ; le reste du HUD est normal.

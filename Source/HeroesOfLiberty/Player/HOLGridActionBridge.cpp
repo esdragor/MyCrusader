@@ -34,3 +34,15 @@ bool UHOLGridActionBridge::NativeDecideGridAction(const int32 Command, const int
 	OutAnswer = Bridge->BP_DecideGridAction(Command, Ability, bGreyed, CooldownSeconds, TypeName, SelectedUnitIds);
 	return true;
 }
+
+bool UHOLGridActionBridge::NativeDecideGridActionCosted(const int32 Command, const int32 Ability, const bool bGreyed, const int32 CooldownSeconds,
+	const FName TypeName, const TArray<int32>& SelectedUnitIds, const FHOLGridCostFactsIn& Facts, FHOLGridActionAnswer& OutAnswer)
+{
+	UHOLGridActionBridge* Bridge = Get();
+	if (!Bridge)
+	{
+		return false;
+	}
+	OutAnswer = Bridge->BP_DecideGridActionCosted(Command, Ability, bGreyed, CooldownSeconds, TypeName, SelectedUnitIds, Facts);
+	return true;
+}

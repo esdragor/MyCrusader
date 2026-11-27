@@ -1114,9 +1114,8 @@ bool UHOLUnitSubsystem::CastRage(const uint32 UnitId, const int32 RequiredOwner)
 	{
 		return false;
 	}
-	Combat->RageMs = HOLUnitAbility::RageDurationMs;
-	// PLAN-MORAL-1120 Q4 = A (GALADRIEL-1124b step 1, 1124c step 2): the rage's damage (+40 %) AND cadence (+25 %) are ONE effect of the unit's morale
-	// (the NecroticRage row of Effects.csv: Dealt and Rate levers); the combat reads the levers, never RageMs, for them.
+	// PLAN-MORAL-1120 Q4 = A (GALADRIEL-1124b step 1, 1124c step 2, 1127m1 step 3): the rage's damage (+40 %) AND cadence (+25 %) AND its running time are ONE effect
+	// of the unit's morale (the NecroticRage row of Effects.csv: Dealt and Rate levers, DurationMs); the combat reads the levers and the effect, there is no RageMs.
 	if (FHOLMoraleFragment* Morale = EntityManager.GetFragmentDataPtr<FHOLMoraleFragment>(Record->Entity))
 	{
 		HOLMorale::Apply(Morale->State, HOLMorale::MakeEffectFromRow(HOLMoraleTableRows::HOLMoraleNecroticRage));

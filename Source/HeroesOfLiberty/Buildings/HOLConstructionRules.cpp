@@ -26,6 +26,33 @@ FBox2D HOLConstruction::SnapWallPiece(const FVector2D& Point, const FVector2D& F
 	return SnapToGrid(Point, Footprint / Divisor, Grid / Divisor);
 }
 
+TArray<FBox2D> HOLConstruction::FilterReplaced(const TArray<FBox2D>& Buildings, const TArray<bool>& Replaced)
+{
+	TArray<FBox2D> Blocking;
+	Blocking.Reserve(Buildings.Num());
+	for (int32 Index = 0; Index < Buildings.Num(); ++Index)
+	{
+		if (!Replaced.IsValidIndex(Index) || !Replaced[Index])
+		{
+			Blocking.Add(Buildings[Index]);
+		}
+	}
+	return Blocking;
+}
+
+bool HOLConstruction::OverlapsReplaced(const FBox2D& Footprint, const TArray<FBox2D>& Buildings, const TArray<bool>& Replaced)
+{
+	for (int32 Index = 0; Index < Buildings.Num() && Index < Replaced.Num(); ++Index)
+	{
+		const FBox2D& Box = Buildings[Index];
+		if (Replaced[Index] && Footprint.Min.X < Box.Max.X && Box.Min.X < Footprint.Max.X && Footprint.Min.Y < Box.Max.Y && Box.Min.Y < Footprint.Max.Y)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 bool HOLConstruction::IsWallPieceType(const FName TypeName)
 {
 	return TypeName == FName(TEXT("Palisade")) || TypeName == FName(TEXT("StoneWall"));

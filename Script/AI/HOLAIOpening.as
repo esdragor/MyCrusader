@@ -133,6 +133,14 @@ struct FHOLAIOpeningData
 	float MilitaryDistance = 1500.f;
 	float RallyDistance = 1500.f;
 
+	// The Watch Tower's spot search starts this far (cm) to the SIDE of the rally point (ai_tower replay 2026-11-27: the tower raised on the
+	// rally point, where the soldiers stand, and the soldiers it evicted spun on the spot: Sanity FAIL).
+	float TowerSideOffset = 1200.f;
+
+	// The Stable's and the barracks' spot search starts this far (cm) to the OTHER side of the rally point than the tower (same coincidence:
+	// MilitaryDistance == RallyDistance put them on the soldiers' rally point).
+	float MilitarySideOffset = 1200.f;
+
 	// The military buildings, with their wood cost (the brain reads the tables; DefaultData holds the fallback). Their NearResource is unused.
 	TArray<FHOLAIOpeningStep> ArmySteps;
 }
@@ -975,7 +983,7 @@ namespace HOLAIOpening
 		bool bSaving = false;
 		if (Military != NAME_None && Summary.Wood.Stock >= WoodCostOf(Data, Military))
 		{
-			const FHOLAIBuildChoice Ordered = OrderOf(Summary, Data, Military, MilitaryAnchor(Summary, Data), false, Busy);
+			const FHOLAIBuildChoice Ordered = OrderOf(Summary, Data, Military, MilitaryAnchorFor(Summary, Data, Military), false, Busy);
 			if (Ordered.bBuild)
 			{
 				return Ordered;
@@ -1081,6 +1089,39 @@ namespace HOLAIOpening
 	FVector MilitaryAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
 	{
 		return Summary.CentreLocation + TowardEnemy(Summary) * Data.MilitaryDistance;
+	}
+
+	// Where the search for the Watch Tower's spot starts: the military anchor moved TowerSideOffset to the side (perpendicular to the
+	// line toward the enemy), so the tower does not rise on the soldiers' rally point.
+	FVector TowerAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		const FVector Toward = TowardEnemy(Summary);
+		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
+		return MilitaryAnchor(Summary, Data) + Side * Data.TowerSideOffset;
+	}
+
+	// Where the search for the Stable's or a barracks' spot starts: the military anchor moved MilitarySideOffset to the side OPPOSITE the
+	// tower's (TowerAnchor), so neither rises on the soldiers' rally point.
+	FVector MilitaryBuildingAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		const FVector Toward = TowardEnemy(Summary);
+		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
+		return MilitaryAnchor(Summary, Data) - Side * Data.MilitarySideOffset;
+	}
+
+	// Where the search for the spot of a military building of this Type starts: the Archery Range's is moved one more MilitarySideOffset to
+	// the same side (beside the Barracks' spot, not on it: sharing the anchor let the Barracks take it and put the Range 200 cm from the
+	// rally point, glorfindel_ai_barracks 2026-11-27).
+	FVector MilitaryAnchorFor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data, FName Type)
+	{
+		const FVector Anchor = MilitaryBuildingAnchor(Summary, Data);
+		if (Type != n"ArcheryRange")
+		{
+			return Anchor;
+		}
+		const FVector Toward = TowardEnemy(Summary);
+		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
+		return Anchor - Side * Data.MilitarySideOffset;
 	}
 
 	bool IsMilitaryType(const FHOLAIOpeningData& Data, FName Type)

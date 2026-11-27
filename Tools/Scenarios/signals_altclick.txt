@@ -18,7 +18,7 @@ wait 1
 # 1. Geste reel : Alt maintenu, clic gauche bref sur le sol (a droite et au-dessus de ton forum).
 hol.UI.Key LeftAlt 0 3
 wait 0.5
-hol.Mouse.Click 1400 350
+hol.Mouse.Click 0.7292 0.3241
 waitlog Signal: Alt + click kind
 waitlog Signal: received kind
 # Effet : la minicarte (HOLGameScreenScript.RefreshMinimap) porte la marque du signal ; D825 : le monde aussi, au point du clic
