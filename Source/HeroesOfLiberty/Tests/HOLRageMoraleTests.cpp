@@ -9,6 +9,7 @@
 #include "Misc/AutomationTest.h"
 #include "Simulation/HOLCombatProcessor.h"
 #include "Simulation/HOLMoraleRules.h"
+#include "Simulation/HOLRageVisual.h"
 #include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLSimulationSettings.h"
 #include "Simulation/HOLSimulationSubsystem.h"
@@ -122,18 +123,18 @@ bool FHOLRageMoraleDealtTest::RunTest(const FString& Parameters)
 			// off). The combat no longer counts RageMs down: once the effect is off the unit, the rage is over on the next combat step.
 			HOLMorale::RemoveById(WarriorMorale->State, HOLMoraleTableRows::HOLMoraleNecroticRage);
 			RunStep();
-			TestEqual(TEXT("the effect ended by the morale clock: the rage runs no more (RageMs follows the effect)"), WarriorCombat->RageMs, 0);
+			TestEqual(TEXT("the effect ended by the morale clock: the rage runs no more (the rage is the effect)"), HOLRageVisual::GetRageMs(WarriorMorale), 0);
 			TestFalse(TEXT("... and the combat does not lay the effect back"), HOLMorale::Has(WarriorMorale->State, HOLMoraleTableRows::HOLMoraleNecroticRage));
 			WarriorCombat->RageCooldownMs = 0; // cast it again for the stop-floor part below
 			TestTrue(TEXT("the second cast is accepted"), Units->CastRage(Warrior));
 
 			// The rage ends at StopHp: one health above it, the next blow costs 1 and ends it. The effect leaves with it.
 			WarriorState->CurrentHealth = static_cast<float>(HOLUnitAbility::RageStopHp) + 1.f;
-			for (int32 Steps = 0; Steps < FMath::CeilToInt(6.f / StepSeconds) && WarriorCombat->RageMs > 0; ++Steps)
+			for (int32 Steps = 0; Steps < FMath::CeilToInt(6.f / StepSeconds) && HOLRageVisual::GetRageMs(WarriorMorale) > 0; ++Steps)
 			{
 				RunStep();
 			}
-			TestEqual(TEXT("the rage ends at the stop floor"), WarriorCombat->RageMs, 0);
+			TestEqual(TEXT("the rage ends at the stop floor"), HOLRageVisual::GetRageMs(WarriorMorale), 0);
 			TestEqual(TEXT("... and the rage's effect is off the morale fragment (nothing left on the Dealt lever)"), HOLMorale::Total(WarriorMorale->State, HOLMorale::LeverDealt), 0);
 			TestEqual(TEXT("... nor on the Rate lever"), HOLMorale::Total(WarriorMorale->State, HOLMorale::LeverRate), 0);
 		}

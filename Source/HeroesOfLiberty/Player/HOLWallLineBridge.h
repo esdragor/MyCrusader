@@ -27,10 +27,16 @@ public:
 	/** The cells the drag from Start to End shows (the cells Validate lays when it accepts), one per Tile of the grid. */
 	static TArray<FIntPoint> NativeDragCells(const FVector& Start, const FVector& End, double Tile);
 
+	/** HOLWallLine::IsGateType(GateType) && GateReplaces(ExistingType, ExistingOwner, GateOwner): false without the script class. */
+	static bool NativeGateReplaces(FName GateType, FName ExistingType, int32 ExistingOwner, int32 GateOwner);
+
 	// The script overrides (Angelscript drops the BP_ prefix).
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	bool BP_IsWallType(FName TypeName);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	TArray<FIntPoint> BP_DragCells(FVector Start, FVector End, double Tile);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
+	bool BP_GateReplaces(FName GateType, FName ExistingType, int32 ExistingOwner, int32 GateOwner);
 };

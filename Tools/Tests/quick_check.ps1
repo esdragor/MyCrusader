@@ -2102,7 +2102,7 @@ if ($Parts -contains "camera") {
             Step "waitlog Selection: none"
             # J8c.4 loop 1: the hero's abilities from the grid (J8c-Q4), as the keys. His hero again, selected (F4): Z refused
             # by the grid at level 1 (the banner opens at 4), A cries, A again refused by the grid (its cool-down, seconds
-            # told); at level 4 Z then a left click 10 m from him plants the banner (hol.Select.Banner). Then removed, his
+            # told); at level 4 Z then a left click 10 m from him plants the banner (hol.Select.Banner, removed by FARAMIR-1127m4). Then removed, his
             # abilities reset, his XP back to 0, the centre selected then Escape. J8c.4 loop 2: the HUD read (hol.HUD.Report) once
             # he is selected, after the cry, at level 4 and once the banner is planted: the grid's A and Z cells, their
             # tooltips, the hero's block's three boxes. J8c.4 loop 3: the aura circles drawn for the player (hol.Select.Report,

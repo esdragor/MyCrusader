@@ -10,6 +10,12 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 	}
 
 	UFUNCTION(BlueprintOverride)
+	bool GateReplaces(FName GateType, FName ExistingType, int ExistingOwner, int GateOwner)
+	{
+		return HOLWallLine::IsGateType(GateType) && HOLWallLine::GateReplaces(ExistingType, ExistingOwner, GateOwner);
+	}
+
+	UFUNCTION(BlueprintOverride)
 	TArray<FIntPoint> DragCells(FVector Start, FVector End, double Tile)
 	{
 		return HOLWallLine::DragCellsFromPoints(Start, End, Tile, HOLWallLine::MaxLineCells());

@@ -29,6 +29,12 @@ bool UHOLWallLineBridge::NativeIsWallType(const FName TypeName)
 	return Bridge && !TypeName.IsNone() && Bridge->BP_IsWallType(TypeName);
 }
 
+bool UHOLWallLineBridge::NativeGateReplaces(const FName GateType, const FName ExistingType, const int32 ExistingOwner, const int32 GateOwner)
+{
+	UHOLWallLineBridge* Bridge = Get();
+	return Bridge && !GateType.IsNone() && Bridge->BP_GateReplaces(GateType, ExistingType, ExistingOwner, GateOwner);
+}
+
 TArray<FIntPoint> UHOLWallLineBridge::NativeDragCells(const FVector& Start, const FVector& End, const double Tile)
 {
 	UHOLWallLineBridge* Bridge = Get();

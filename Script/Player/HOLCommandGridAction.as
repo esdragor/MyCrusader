@@ -48,6 +48,17 @@ struct FHOLGridCostFacts
 {
 	FHOLResources Stock;
 	FHOLResources Cost;
+	// Research (FARAMIR-1127m3, G-5b rest): the technology's facts at the building that would take it.
+	bool bTechInTable = false;
+	bool bTechImplemented = true;
+	bool bProducerExists = true;
+	bool bBuildingFound = true;
+	FHOLTechFactsView Tech;
+	// Trade: the market's quote outcome (the controller prices the lots with the script's market rule).
+	bool bTradeReady = false;
+	EHOLResource TradeResource = EHOLResource::Food;
+	bool bQuoteOk = true;
+	bool bQuoteGold = false;
 	int QueueLength = 0;
 	int MaxQueue = 1;
 	int PopulationUsed = 0;
@@ -79,7 +90,7 @@ namespace HOLCommandGridAction
 		return Low;
 	}
 
-	// G-2 rest (GLORFINDEL-1125mb): Decide plus the cost checks. STUB of the red: answers Decide's verdict without checking the cost.
+	// G-2 rest (GLORFINDEL-1125mb): Decide plus the cost checks (Produce, Build); reached from the C++ controller through UHOLGridActionScript::DecideGridActionCosted (G-5b, FARAMIR-1127m2).
 	FHOLGridActionView DecideCosted(const FHOLGridActionContext& Context, const FHOLGridCostFacts& Facts, const FHOLGridCommandView& Command)
 	{
 		FHOLGridActionView Result = Decide(Context, Command);
@@ -96,10 +107,48 @@ namespace HOLCommandGridAction
 		{
 			Feedback = HOLCommandGridKeys::CheckProduction(Facts.Stock, Facts.Cost, Facts.QueueLength, Facts.MaxQueue, Facts.PopulationUsed, Facts.PopulationCap, Facts.Places);
 		}
+		else if (Command.Command == EHOLGridCommandKind::Research)
+		{
+			// FARAMIR-1127m3 (G-5b rest): a technology with no effect coded yet is told "soon" (T-Q10/T-Q11 = B, D601) building or not; no building of the selection
+			// takes it: nothing; every one's queue full: told so; else the rule's own refusals (tier, level, requirement, done, queued, cost, queue).
+			if (Facts.bTechInTable && !Facts.bTechImplemented)
+			{
+				Feedback.Kind = EHOLCommandFeedbackKind::ResearchRefused;
+				Feedback.Block = HOLCommandGridRead::GetBlockNotImplemented();
+			}
+			else if (!Facts.bProducerExists)
+			{
+				Result.Kind = EHOLGridActionKind::None;
+				return Result;
+			}
+			else if (!Facts.bBuildingFound)
+			{
+				Feedback.Kind = EHOLCommandFeedbackKind::QueueFull;
+			}
+			else
+			{
+				Feedback = HOLCommandGridRead::CheckResearch(Command.TypeName, Facts.Tech, Facts.Stock, Facts.QueueLength, Facts.MaxQueue);
+			}
+		}
+		else if (Command.Command == EHOLGridCommandKind::Trade)
+		{
+			// The quote outcome of the lots (the script's market rule, priced by the controller): a refusal names the gold short for a purchase, else the goods traded.
+			if (!Facts.bTradeReady)
+			{
+				Result.Kind = EHOLGridActionKind::None;
+				return Result;
+			}
+			if (!Facts.bQuoteOk)
+			{
+				Feedback.Kind = EHOLCommandFeedbackKind::NotEnoughResources;
+				Feedback.Resource = Facts.bQuoteGold ? EHOLResource::Gold : Facts.TradeResource;
+			}
+		}
+		// A feedback that does not block (a full population: the unit waits in the queue) is told too: the Send keeps it (FARAMIR-1127m2, G-5b).
+		Result.Feedback = Feedback;
 		if (HOLCommandGridKeys::Blocks(Feedback))
 		{
 			Result.Kind = EHOLGridActionKind::Refuse;
-			Result.Feedback = Feedback;
 		}
 		return Result;
 	}

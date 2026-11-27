@@ -10,8 +10,8 @@ hol.Camera.FocusSlot own
 frames 5
 hol.Select.Own
 waitlog Select own:
-hol.Mouse.Hover 960 600 5
-waitlog Mouse hover 960,600
+hol.Mouse.Hover 0.5 0.5556 5
+waitlog Mouse hover 0.5,0.5556
 frames 30
 hol.HUD.Report
 notereset Etape 1 : au depart (palier 0), tes 5 Paysans sont selectionnes : dans la barre du bas, 4 panneaux d'ages I a IV, chacun avec son medaillon rond (I, II, III, IV) qui depasse du bord haut et sa touche (A, Z, E, R) a droite du medaillon. Seul l'age I est ouvert (ses cellules de batiments sont allumees) ; II, III et IV sont verrouilles (grises, "Palier non atteint"). Aucun age n'est choisi.

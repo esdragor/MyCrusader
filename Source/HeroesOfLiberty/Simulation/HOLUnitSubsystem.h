@@ -127,7 +127,7 @@ public:
 	/**
 	 * L4 step 5: the necrotic rage of a Damned Warrior (HOLUnitAbility, UnitAbilities.csv), ordered like the player's button does it.
 	 * Refused (false) for another type, a dying unit, under 30 health, during the cool-down, or on a client; the effect itself is
-	 * applied by the combat processor from FHOLCombatFragment::RageMs.
+	 * applied by the combat processor from the NecroticRage morale effect (no RageMs).
 	 */
 	bool CastRage(uint32 UnitId, int32 RequiredOwner = INDEX_NONE);
 

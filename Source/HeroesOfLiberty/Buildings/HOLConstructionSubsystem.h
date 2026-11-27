@@ -37,8 +37,9 @@ public:
 	 * Whether a foundation of PlayerIndex may go on Footprint, from what this machine knows (D311): its map bounds, every
 	 * building and foundation, the standing sources, the other players' main centres, and the navmesh when this machine
 	 * has one (a client has none: the server answers; bOutNavChecked tells).
+	 * ReplacingType (D921): the type placed; a gate does not collide with the finished palisades of PlayerIndex (the server retires them before laying it).
 	 */
-	static EHOLPlacementRefusal CheckPlacement(const UWorld& World, const FBox2D& Footprint, int32 PlayerIndex, bool* bOutNavChecked = nullptr);
+	static EHOLPlacementRefusal CheckPlacement(const UWorld& World, const FBox2D& Footprint, int32 PlayerIndex, bool* bOutNavChecked = nullptr, FName ReplacingType = NAME_None);
 
 	/**
 	 * A footprint of Footprint's size where a foundation of PlayerIndex may go, beside what Footprint is on (the user's

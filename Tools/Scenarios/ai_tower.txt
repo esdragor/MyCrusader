@@ -23,7 +23,8 @@ waitunits 5
 note 1. L'IA Normale n'a aucune tour, mais 5 Lanciers : elle va en poser une toute seule (journal : build TowerWood).
 waitlog build TowerWood at
 waitlog Construction: slot 1 finished TowerWood
-hol.Camera.FocusNear 14800 0
+# Dx, Dy are in the frame of the ENEMY centre, MIRRORED (2800 0 enemy above = world 13600, 0): the tower rose at world (14800, -800) = Dx 1600, Dy 800 (1500 cm toward the human, the side offset trimmed by the placement); the old absolute 14800 0 pointed at the human side of the map (D918 replay 2026-11-27: the PNG showed no tower)
+hol.Camera.FocusNear 1600 800 enemy
 frames 30
 capture ai_tower_built
 note 2. La Tour de guet en bois que l'IA a posee et achevee elle-meme, pres de son forum.

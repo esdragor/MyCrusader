@@ -158,6 +158,9 @@ struct FHOLTechFactsView
 	bool bResearched = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bQueued = false;
+	/** The hero's level (HOLTechnology::FFacts::HeroLevel; the tier alone while the table's MinHeroLevel is 0). */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	int32 HeroLevel = 0;
 };
 
 /** FHOLGridCommand's fields the tests read. */

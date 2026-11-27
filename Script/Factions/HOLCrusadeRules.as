@@ -1,0 +1,94 @@
+// Templar crusade size, pure rule (GDD § 13.7, D139 / D140 / D189). No world access, tested in HOLCrusadeRules_Test.as.
+// A crusade has its OWN population, independent of the player's: at most ~10 crusaders per commandery (D139, indicative), and the
+// pilgrim base of tier 0 counts as one commandery. A base contingent arrives BELOW that maximum (6 of 10, D140, indicative); citadels,
+// the Preacher and glory fill it up to the maximum; beyond it the surplus becomes veterancy (D140). At tier 3 the Maltese contingent
+// (+3 cannons, +5 arquebusiers) comes on top, outside the envelope (D189; "maximum ~48").
+// The numbers are indicative ("to be tuned in test"): they are constants here, one line each. How many troops a citadel, the Preacher
+// or a glory rank add is NOT chosen here: the caller passes the total bonus.
+
+struct FHOLCrusadeSize
+{
+	int Commanderies = 0;
+	int Envelope = 0;
+	int Troops = 0;
+	int Veterans = 0;
+	int MalteseCannons = 0;
+	int MalteseArquebusiers = 0;
+	int Total = 0;
+}
+
+namespace HOLCrusadeRules
+{
+	const int PerCommanderyMax = 10;
+	const int BasePerCommandery = 6;
+	const int MalteseTier = 3;
+	const int MalteseCannonCount = 3;
+	const int MalteseArquebusierCount = 5;
+
+	// Commanderies counts the pilgrim base (tier 0) AND the commanderies chosen at tiers 1 to 3 (so 4 at the end of a game).
+	// BonusTroops = what citadels, the Preacher and glory add to the base contingent. Tier = the player's tier (Maltese from MalteseTier).
+	FHOLCrusadeSize Compose(int Commanderies, int BonusTroops, int Tier)
+	{
+		FHOLCrusadeSize Size;
+		Size.Commanderies = Math::Max(Commanderies, 0);
+		Size.Envelope = Size.Commanderies * PerCommanderyMax;
+		const int Raw = Size.Commanderies * BasePerCommandery + Math::Max(BonusTroops, 0);
+		Size.Troops = Math::Min(Raw, Size.Envelope);
+		Size.Veterans = Raw - Size.Troops;
+		if (Size.Commanderies > 0 && Tier >= MalteseTier)
+		{
+			Size.MalteseCannons = MalteseCannonCount;
+			Size.MalteseArquebusiers = MalteseArquebusierCount;
+		}
+		Size.Total = Size.Troops + Size.MalteseCannons + Size.MalteseArquebusiers;
+		return Size;
+	}
+
+	const int MiniCrusadePercent = 30;
+
+	// Seneschal mini-crusade (D136): at most ~30 % of the MAXIMUM of a crusade (the envelope of Commanderies, D139), indicative. The troops
+	// are the player's own units (they stay in his population), so the size is also bounded by the army he has available.
+	int MiniCrusadeTroops(int Commanderies, int AvailableArmy, int PercentOfMax)
+	{
+		if (Commanderies <= 0 || AvailableArmy <= 0 || PercentOfMax <= 0)
+			return 0;
+		const int Maximum = Commanderies * PerCommanderyMax;
+		return Math::Min((Maximum * PercentOfMax) / 100, AvailableArmy);
+	}
+
+	// Outcome of a mini-crusade (D136). All numbers indicative, one line each, and passed as parameters by the caller.
+	const int MiniCrusadeGoldPercent = 40;
+	const int MiniCrusadeDisillusionSeconds = 120;
+	const int MiniCrusadeNormalCooldownSeconds = 240;
+	const int MiniCrusadeLongCooldownSeconds = 480;
+
+	struct FHOLMiniCrusadeOutcome
+	{
+		int Gold = 0;
+		int GloryRanks = 0;
+		bool TroopsControllable = false;
+		bool Disillusion = false;
+		int DisillusionSeconds = 0;
+		int CooldownSeconds = 0;
+	}
+
+	// Success: reduced gold (a percentage of what the main call pays), NO glory rank (reserved to the main call, D90), troops controllable again,
+	// normal cooldown. Failure (delay elapsed or Seneschal killed): no gold, troops handed back to the player with Disillusion, long cooldown.
+	FHOLMiniCrusadeOutcome ResolveMiniCrusade(bool Succeeded, int MainCallGold, int GoldPercent, int DisillusionSeconds, int NormalCooldownSeconds, int LongCooldownSeconds)
+	{
+		FHOLMiniCrusadeOutcome Outcome;
+		Outcome.TroopsControllable = true;
+		if (Succeeded)
+		{
+			Outcome.Gold = (Math::Max(MainCallGold, 0) * Math::Max(GoldPercent, 0)) / 100;
+			Outcome.CooldownSeconds = NormalCooldownSeconds;
+		}
+		else
+		{
+			Outcome.Disillusion = true;
+			Outcome.DisillusionSeconds = DisillusionSeconds;
+			Outcome.CooldownSeconds = LongCooldownSeconds;
+		}
+		return Outcome;
+	}
+}

@@ -112,6 +112,21 @@ int32 UHOLConstructionReadLibrary::CheckPlacement(const FHOLConstructionBox& Foo
 	return int32(HOLConstruction::CheckPlacement(Query));
 }
 
+TArray<FHOLConstructionBox> UHOLConstructionReadLibrary::FilterReplaced(const TArray<FHOLConstructionBox>& Buildings, const TArray<bool>& Replaced)
+{
+	TArray<FHOLConstructionBox> Blocking;
+	for (const FBox2D& Box : HOLConstruction::FilterReplaced(ConstructionRead_ToBoxes(Buildings), Replaced))
+	{
+		Blocking.Add(ConstructionRead_FromBox(Box));
+	}
+	return Blocking;
+}
+
+bool UHOLConstructionReadLibrary::OverlapsReplaced(const FHOLConstructionBox& Footprint, const TArray<FHOLConstructionBox>& Buildings, const TArray<bool>& Replaced)
+{
+	return HOLConstruction::OverlapsReplaced(ConstructionRead_ToBox(Footprint), ConstructionRead_ToBoxes(Buildings), Replaced);
+}
+
 bool UHOLConstructionReadLibrary::IsAgeOpen(const int32 BuildingAge, const int32 Tier)
 {
 	return HOLConstruction::IsAgeOpen(BuildingAge, Tier);
