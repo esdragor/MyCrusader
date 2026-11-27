@@ -41,6 +41,8 @@ namespace HOLHonorSources
 			return false;
 		if (Values.HealHpPerHonor < 0 || Values.AbsorbHpPerHonor < 0)
 			return false;
+		if (Values.HoldPressureSteps < 0 || Values.HoldGain < 0)
+			return false;
 		if (Values.DuelWinGain <= Values.DuelAcceptGain)
 			return false;
 		return Values.DuelRefuseLoss < Values.DuelAcceptGain;
@@ -88,10 +90,38 @@ namespace HOLHonorSources
 		return Honor - Surplus;
 	}
 
-	// A5e (stub, red expected): hold a neutral relay under enemy pressure.
+	// A5e: one simulation step of a neutral relay (D688: relays only), AFTER HOLRelay::StepWith moved it. While the faction's slot
+	// DawnSlot owns the relay and at least one unit of another team is in its zone (UnitsBySlot / TeamBySlot as for the relay rule),
+	// the step counts as pressure; HoldPressureSteps of them pay HoldGain Honor (surplus above the cap is lost) and the count starts
+	// again. A calm step keeps the count (paused, not erased); a relay the faction does not own (lost to an enemy, or never taken)
+	// erases it and pays nothing. 0 in HoldPressureSteps or HoldGain = source off. Returns the Honor really added.
 	int ApplyHoldPoint(FHOLFactionResource& Gauge, EHOLFaction Faction, int DawnSlot, const HOLRelay::FHOLRelayState& Relay, const TArray<int>& UnitsBySlot, const TArray<int>& TeamBySlot, FHOLHonorHoldMemory& Memory, const FHOLHonorSourceValues& Values)
 	{
-		return 0;
+		if (!HOLFactionResource::HasResource(Faction))
+			return 0;
+		if (DawnSlot < 0 || Relay.Owner != DawnSlot)
+		{
+			Memory.PressureSteps = 0;
+			return 0;
+		}
+		if (Values.HoldPressureSteps <= 0 || Values.HoldGain <= 0 || DawnSlot >= TeamBySlot.Num())
+			return 0;
+		const int OwnTeam = TeamBySlot[DawnSlot];
+		bool bPressure = false;
+		const int Slots = Math::Min(UnitsBySlot.Num(), TeamBySlot.Num());
+		for (int Slot = 0; Slot < Slots; Slot++)
+		{
+			if (UnitsBySlot[Slot] > 0 && TeamBySlot[Slot] != OwnTeam)
+				bPressure = true;
+		}
+		if (!bPressure)
+			return 0;
+		Memory.PressureSteps++;
+		if (Memory.PressureSteps < Values.HoldPressureSteps)
+			return 0;
+		Memory.PressureSteps = 0;
+		const int Surplus = HOLFactionResource::Gain(Gauge, Values.HoldGain);
+		return Values.HoldGain - Surplus;
 	}
 
 	// A5b: HP healed by a Dawn monk.
