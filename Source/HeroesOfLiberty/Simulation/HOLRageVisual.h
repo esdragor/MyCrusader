@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 
 class UWorld;
+struct FHOLMoraleFragment;
 
 /**
  * L4 (Q-legions-warrior-rage-visual): how the Damned Warrior's necrotic rage is SEEN, behind the cvar hol.Rage.Visual. The rage had no
@@ -47,6 +48,9 @@ namespace HOLRageVisual
 		return HasTint(Mode) && RageMs > 0 ? FMath::Lerp(Base, FVector3f(0.25f, 0.02f, 0.02f), TintShare) : Base;
 	}
 
-	/** The rage's state of a unit, read from its combat fragment: false for a unit without one (a client, a dead id). */
+	/** PLAN-MORAL-1120 step 3: the milliseconds left of the rage = the time left of the NecroticRage effect on the unit's morale (0: no such effect, or no morale). The only source of "the rage runs". */
+	HEROESOFLIBERTY_API int32 GetRageMs(const FHOLMoraleFragment* Morale);
+
+	/** The rage's state of a unit: the time left from its morale effect (GetRageMs), the cool-down from its combat fragment; false for a unit without a combat fragment (a client, a dead id). */
 	HEROESOFLIBERTY_API bool GetRageState(const UWorld* World, uint32 UnitId, int32& OutRageMs, int32& OutCooldownMs);
 }

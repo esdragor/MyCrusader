@@ -14,6 +14,7 @@
 #include "Simulation/HOLRageVisual.h"
 #include "Simulation/HOLCombatRules.h"
 #include "Simulation/HOLMoraleRules.h"
+#include "Simulation/HOLMoraleTableRows.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Simulation/HOLCombatProcessor.h"
 #include "Simulation/HOLSimulationFragments.h"
@@ -246,10 +247,17 @@ bool FHOLDamnedWarriorRageTest::RunTest(const FString& Parameters)
 				Commands->IssueRageOrder(1, { Warrior });
 				RunStep();
 				FHOLCombatFragment* WarriorCombat = EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Units->FindEntity(Warrior));
-				TestTrue(TEXT("an order of another player does not cast the rage"), WarriorCombat && WarriorCombat->RageMs == 0);
+				const auto RageLeftMs = [World, Warrior]()
+				{
+					int32 Left = 0;
+					int32 Cooldown = 0;
+					HOLRageVisual::GetRageState(World, Warrior, Left, Cooldown);
+					return Left;
+				};
+				TestTrue(TEXT("an order of another player does not cast the rage"), WarriorCombat && RageLeftMs() == 0);
 				Commands->IssueRageOrder(0, { Warrior });
 				RunStep();
-				TestTrue(TEXT("the order of its owner casts the rage (the rage is running)"), WarriorCombat && WarriorCombat->RageMs > 0);
+				TestTrue(TEXT("the order of its owner casts the rage (the rage is running)"), WarriorCombat && RageLeftMs() > 0);
 			}
 			TestFalse(TEXT("... not again during its 40 s cool-down"), Units->CastRage(Warrior));
 
@@ -299,6 +307,22 @@ bool FHOLDamnedWarriorRageTest::RunTest(const FString& Parameters)
 			TestTrue(TEXT("after the rage the warrior still strikes"), After.Hits >= 2);
 			TestEqual(TEXT("after the rage: the blow of before"), After.PerHit(), Calm.PerHit(), 0.05f);
 			TestEqual(TEXT("after the rage: no health lost"), After.WarriorLost, 0.f, 0.01f);
+
+			// PLAN-MORAL-1120 step 3 (S2-a, GALADRIEL-1127m1): the rage IS its morale effect. The NecroticRage effect laid on the unit by the morale
+			// rule alone (no cast: RageMs, if it still exists, stays 0) is the rage: its state is read as running, and each blow costs the warrior
+			// 3 health. No read of RageMs on the effect.
+			FHOLMoraleFragment* EffectMorale = EntityManager->GetFragmentDataPtr<FHOLMoraleFragment>(Units->FindEntity(Warrior));
+			if (TestNotNull(TEXT("the warrior's morale fragment"), EffectMorale))
+			{
+				HOLMorale::Apply(EffectMorale->State, HOLMorale::MakeEffectFromRow(HOLMoraleTableRows::HOLMoraleNecroticRage));
+				int32 EffectRageMs = 0;
+				int32 EffectCooldownMs = 0;
+				TestTrue(TEXT("the effect alone (no cast) shows the rage running"), HOLRageVisual::GetRageState(World, Warrior, EffectRageMs, EffectCooldownMs) && EffectRageMs > 0);
+				const FWindow OnEffect = Measure(4.f);
+				TestTrue(TEXT("under the effect alone the warrior strikes"), OnEffect.Hits >= 1);
+				TestEqual(TEXT("under the effect alone: 3 health lost per blow (the cost follows the effect, not RageMs)"), OnEffect.WarriorLost, 3.f * OnEffect.Hits, 0.01f);
+				HOLMorale::RemoveById(EffectMorale->State, HOLMoraleTableRows::HOLMoraleNecroticRage);
+			}
 		}
 	}
 

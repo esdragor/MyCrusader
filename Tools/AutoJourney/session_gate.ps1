@@ -67,11 +67,17 @@ if (-not $QueueFile) { $QueueFile = "$Main\Auto_Journey_File.md" }
 # L8-3 : l'heure de fin vient de -End, sinon de la 1re ligne de SessionEnd.txt ('2026-11-07 12:00' ou 'HH:mm'), sinon 13:30 + WARN
 $endNote = $null
 $endText = $End
-if (-not $endText -and (Test-Path $SessionEndFile)) { $endText = ((Get-Content $SessionEndFile -ErrorAction SilentlyContinue | Select-Object -First 1) -as [string]).Trim() }
+if (-not $endText -and (Test-Path $SessionEndFile)) { $endText = ([string](Get-Content $SessionEndFile -ErrorAction SilentlyContinue | Select-Object -First 1)).Trim([char]0xFEFF).Trim() }
 if (-not $endText) { $endText = '13:30'; $endNote = "ni -End ni $SessionEndFile : fin dure 13:30 par defaut (ecrire 'AAAA-MM-JJ HH:mm' dans Docs\SessionEnd.txt, une fois par seance)" }
 if ($endText -notmatch '^\d{4}-\d{2}-\d{2} ') { $endText = $now.ToString('yyyy-MM-dd') + ' ' + $endText }   # 'HH:mm' seul = aujourd'hui
 $endText = $endText -replace ' (\d):', ' 0$1:'
-$endAt = [datetime]::ParseExact($endText, 'yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture)
+$endAt = [datetime]::MinValue
+# DIAG-GATETEST-1127m : un contenu illisible ('b', date impossible) ne leve plus d'exception ParseExact : WARN + fin dure 13:30 par defaut
+if (-not [datetime]::TryParseExact($endText, 'yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$endAt)) {
+  $endNote = "heure de fin illisible ('$endText' lue dans $SessionEndFile) : fin dure 13:30 par defaut (ecrire 'AAAA-MM-JJ HH:mm' dans Docs\SessionEnd.txt)"
+  $endText = $now.ToString('yyyy-MM-dd') + ' 13:30'
+  $endAt = [datetime]::ParseExact($endText, 'yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture)
+}
 # L14-13 (2026-11-14) : une fin datee du LENDEMAIN (seance prolongee apres minuit, '2026-11-15 01:00', ecrite par extend_session.ps1) est valable ;
 # seules une date d'avant aujourd'hui (fichier perime) ou une fin a plus de 24 h donnent le WARN. Test : extend_session_test.ps1.
 if ($endAt.Date -lt $now.Date -or $endAt -gt $now.AddHours(24)) { $endNote = "l'heure de fin lue ($endText) n'est ni d'aujourd'hui ni des 24 h a venir : mettre Docs\SessionEnd.txt a jour (extend_session.ps1 <HH:MM>)" }
@@ -401,7 +407,19 @@ if ($Phase -eq 'Essay') {
           if ($cr -ne $rootGate) { $cmdOk = $false; Say 'FAIL' ("{0} : le -Root de la commande differe du -Root du gate ({1} / {2}) : la commande donnee n'est pas celle du worktree verifie" -f $ef.Name, $cmdRoot.Groups[1].Value, $Root) }
           if ($cp -ne ($cr + '\tools\scenarios\play.ps1')) { $cmdOk = $false; Say 'FAIL' ("{0} : play.ps1 d'un autre worktree que son -Root ({1} avec -Root {2}) : un worktree en rebuild ne lance rien (deploy_far 2026-11-25)" -f $ef.Name, $cmdPlay.Groups[1].Value, $cmdRoot.Groups[1].Value) }
           if (-not (Test-Path (Join-Path $Root ('Tools\Scenarios\' + $cmdName.Groups[1].Value + '.txt')))) { $cmdOk = $false; Say 'FAIL' ("{0} : scenario {1} introuvable dans {2}\Tools\Scenarios : la commande ne lancerait rien" -f $ef.Name, $cmdName.Groups[1].Value, $Root) }
-          if ($cmdOk) { Say 'PASS' ("{0} : commande exacte valide ({1} -Root {2}, scenario {3} present)" -f $ef.Name, 'play.ps1', $Root, $cmdName.Groups[1].Value) }
+          # L29-5 (HALDIR-1127m1) : la ligne doit etre CELLE QUE GENERE essay_command.ps1 (un seul outil ecrit la commande : ordre, -ExecutionPolicy Bypass, -Hidden / -TimeoutSec en fin).
+          if ($cmdOk) {
+            $genTool = Join-Path $PSScriptRoot 'essay_command.ps1'
+            $genArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $genTool, '-Name', $cmdName.Groups[1].Value, '-Root', $Root, '-Check', $cmd)
+            if ($cmd -match '(?i)\s-Hidden(\s|`|$)') { $genArgs += '-Hidden' }
+            $genTo = [regex]::Match($cmd, '(?i)\s-TimeoutSec\s+(\d+)')
+            if ($genTo.Success) { $genArgs += @('-TimeoutSec', $genTo.Groups[1].Value) }
+            if (Test-Path $genTool) {
+              $genOut = @(& powershell.exe @genArgs 2>&1 | ForEach-Object { "$_" })
+              if ($LASTEXITCODE -ne 0) { $cmdOk = $false; Say 'FAIL' ("{0} : la commande n'est pas celle que genere Tools\AutoJourney\essay_command.ps1 -Name {1} -Root <worktree> (L29-5) : {2}" -f $ef.Name, $cmdName.Groups[1].Value, (($genOut -join ' | ') -replace '\s+', ' ')) }
+            }
+          }
+          if ($cmdOk) { Say 'PASS' ("{0} : commande exacte valide ({1} -Root {2}, scenario {3} present, generee par essay_command.ps1)" -f $ef.Name, 'play.ps1', $Root, $cmdName.Groups[1].Value) }
         }
       }
       $named = $true

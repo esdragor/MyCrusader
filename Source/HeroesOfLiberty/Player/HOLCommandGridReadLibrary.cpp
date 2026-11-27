@@ -323,6 +323,7 @@ FHOLFeedbackView UHOLCommandGridReadLibrary::CheckResearch(const FName Technolog
 	Rule.bBuildingFinished = Facts.bBuildingFinished;
 	Rule.bResearched = Facts.bResearched;
 	Rule.bQueued = Facts.bQueued;
+	Rule.HeroLevel = Facts.HeroLevel;
 	return FromRule(HOLCommandGrid::CheckResearch(*Row, Rule, Stock, QueueLength, MaxQueue));
 }
 
