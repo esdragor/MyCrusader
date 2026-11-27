@@ -78,7 +78,7 @@ else {
 # 4) enonce, ecrit dans <EnonceDir>\ENONCE-<AGENT>.txt (UTF-8 sans BOM, chemin absolu)
 $ar = 'ARR' + [char]0xCA + 'T DUR'
 $tc = 'T' + [char]0xC2 + 'CHE'
-$sc = if ($Cpp) { 'C++ : raison dite dans la tache' } else { 'sans C++' }
+$sc = if ($Cpp) { 'C++ : raison dite dans la tache' } else { 'sans C++ (prouve par la chaine d''appel jusqu''au premier .cpp, brief_commun.md 3f, L29-2)' }
 $a2 = [string][char]0xE0
 $e = New-Object System.Collections.Generic.List[string]
 $e.Add(('Tu es {0} ({1}). Lis {2}\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.' -f $Agent, $Task, $MainRoot))
