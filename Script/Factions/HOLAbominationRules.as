@@ -8,18 +8,31 @@ namespace HOLAbomination
 	// Is the Abomination offered to this owner: Legions only, and only once the Suture Pit is researched.
 	bool CanTrain(bool bLegions, bool bSuturePitResearched)
 	{
-		return false;
+		return bLegions && bSuturePitResearched;
 	}
 
 	// Corpses left when the Abomination dies: Burst corpses, never more than the room left under the map cap, never negative.
 	int CorpsesOnDeath(int Burst, int CorpsesOnMap, int MapCap)
 	{
-		return 0;
+		int Room = MapCap - CorpsesOnMap;
+		if (Room < 0)
+		{
+			Room = 0;
+		}
+		if (Burst < 0)
+		{
+			return 0;
+		}
+		return Burst < Room ? Burst : Room;
 	}
 
 	// Damage dealt to a target: BaseDamage, raised once by PercentMore against buildings and walls only, rounded down.
 	int DamageAgainst(int BaseDamage, bool bBuildingOrWall, int PercentMore)
 	{
-		return BaseDamage;
+		if (!bBuildingOrWall || PercentMore <= 0)
+		{
+			return BaseDamage;
+		}
+		return (BaseDamage * (100 + PercentMore)) / 100;
 	}
 }
