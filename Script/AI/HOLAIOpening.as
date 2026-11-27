@@ -1089,10 +1089,11 @@ namespace HOLAIOpening
 
 	// Where the search for the Watch Tower's spot starts: the military anchor moved TowerSideOffset to the side (perpendicular to the
 	// line toward the enemy), so the tower does not rise on the soldiers' rally point.
-	// STUB (red test, to be replaced by the fix): still the military anchor.
 	FVector TowerAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
 	{
-		return MilitaryAnchor(Summary, Data);
+		const FVector Toward = TowardEnemy(Summary);
+		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
+		return MilitaryAnchor(Summary, Data) + Side * Data.TowerSideOffset;
 	}
 
 	bool IsMilitaryType(const FHOLAIOpeningData& Data, FName Type)

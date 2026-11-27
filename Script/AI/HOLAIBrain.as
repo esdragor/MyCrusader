@@ -1070,7 +1070,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			return -1;
 		}
 		FVector Spot;
-		if (!HOLAIOrder::FindAIPlacement(PlayerIndex, n"TowerWood", HOLAIOpening::MilitaryAnchor(Summary, Data), Data.Rings, Spot))
+		if (!HOLAIOrder::FindAIPlacement(PlayerIndex, n"TowerWood", HOLAIOpening::TowerAnchor(Summary, Data), Data.Rings, Spot))
 		{
 			LogBuildOnce(PlayerIndex, Step, "no spot for TowerWood");
 			return -1;
