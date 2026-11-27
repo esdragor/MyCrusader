@@ -16,6 +16,9 @@ struct FHOLHonorSourceValues
 	int DuelAcceptGain = 0;
 	int DuelWinGain = 0;
 	int DuelRefuseLoss = 0;
+	// A5b / A5d: how many HP healed (A5b) or absorbed by a Knight's Challenge (A5d) make 1 Honor; 0 = that source is off.
+	int HealHpPerHonor = 0;
+	int AbsorbHpPerHonor = 0;
 }
 
 namespace HOLHonorSources
@@ -58,5 +61,17 @@ namespace HOLHonorSources
 		const int Amount = (Event == EHOLHonorDuelEvent::Won) ? Values.DuelWinGain : Values.DuelAcceptGain;
 		const int Surplus = HOLFactionResource::Gain(Gauge, Amount);
 		return Amount - Surplus;
+	}
+
+	// A5b: HP healed by a Dawn monk. STUB (red first): gives nothing yet.
+	int ApplyHealed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, const FHOLHonorSourceValues& Values)
+	{
+		return 0;
+	}
+
+	// A5d: damage absorbed by a Knight's Challenge. STUB (red first): gives nothing yet.
+	int ApplyAbsorbed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpAbsorbed, int& HpCarry, const FHOLHonorSourceValues& Values)
+	{
+		return 0;
 	}
 }
