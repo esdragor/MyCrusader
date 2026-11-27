@@ -28,5 +28,15 @@ Check ($sec -match '2 t.ches') 'agent_rules.md : 2 taches enchainees'
 Check ($sec -match '3 lignes') 'agent_rules.md : reponse finale de 3 lignes'
 Check ($r -notmatch '(?i)\b15 min\b|25 appels') 'agent_rules.md : plus de 15 min / 25 appels (limites de 2026-11-16 remplacees)'
 
+# L29-4 (SAURON-1127m4) : le rapport final porte un champ RETRAIT_CAPACITE (capacite retiree + branche ou cvar, ou aucune), sur la ligne QUESTIONS pour garder 13 champs.
+$rep = ''
+$rm = [regex]::Match($r, '(?s)## Rapport final.*?```\r?\n(.*?)```')
+if ($rm.Success) { $rep = $rm.Groups[1].Value }
+Check ($rep.Length -gt 200) 'agent_rules.md : bloc du rapport final trouve'
+Check ($rep -match '(?m)^QUESTIONS:.*RETRAIT_CAPACITE:') 'agent_rules.md : le rapport final a le champ RETRAIT_CAPACITE (ligne QUESTIONS)'
+Check ($rep -match 'RETRAIT_CAPACITE:[^\r\n]*aucune') 'agent_rules.md : RETRAIT_CAPACITE dit aucune quand rien n est retire'
+Check ($r -match '(?s)3h.*RETRAIT_CAPACITE|RETRAIT_CAPACITE.*3h|L29-4') 'agent_rules.md : le champ renvoie a la regle L29-4 (3h de brief_commun.md)'
+Check (($rep -split '\r?\n' | Where-Object { $_ -match '^[\p{Lu}_/ ]+:' }).Count -eq 13) 'agent_rules.md : le rapport final garde 13 champs'
+
 Write-Output ("agent_rules_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 if ($Fails -gt 0) { exit 1 } else { exit 0 }
