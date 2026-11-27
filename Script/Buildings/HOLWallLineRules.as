@@ -122,10 +122,12 @@ namespace HOLWallLine
 	}
 
 	// D921: the percent of its build cost the server credits for each finished palisade piece a laid GATE retires (ServerPlaceWallLine and ServerPlaceBuilding both read it, one source, and pass it to HOLRpcBridge::OrderRemoveOwnBuildingRefund).
-	// Any other wall type retires nothing, so 0. STUB (red first): returns 0 until the wiring commit.
+	// Any other wall type retires nothing, so 0.
 	int GateRetireRefundPercent(FName WallType)
 	{
-		return 0;
+		if (!IsGateType(WallType))
+			return 0;
+		return GateRefundPercent();
 	}
 
 	// ---- Server validation of a line (F4): the same Cells rule, then the refusals. Too long and out of the map: all or nothing, no cell is laid. Occupied (D901): the occupied cells are skipped, the others are laid.
