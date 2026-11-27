@@ -253,8 +253,9 @@ void Test_BarracksComesAfterHouseCampAndMill(FUnitTest& T)
 	FHOLAIBuildChoice Choice = HOLAIOpening::ChooseBuild(Summary, Data);
 	T.AssertTrue(Choice.bBuild, "a building is chosen");
 	T.AssertTrue(Choice.Type == n"Barracks", "the fixed mix starts with the Halberdier: the Barracks");
-	T.AssertTrue(Choice.Anchor.X < 0.f && Math::Abs(Choice.Anchor.Y) < 1.f, "its spot is sought on the enemy side of the centre (-X)");
-	T.AssertTrue(PlanNear(Choice.Anchor.Size(), Data.MilitaryDistance), "at the military distance from the centre");
+	T.AssertTrue(Choice.Anchor.X < 0.f, "its spot is sought on the enemy side of the centre (-X)");
+	T.AssertTrue(PlanNear(Choice.Anchor.X, -Data.MilitaryDistance), "at the military distance from the centre, along the line to the enemy");
+	T.AssertTrue((Choice.Anchor - HOLAIOpening::RallyPointOf(Summary, Data)).Size() >= Data.MilitarySideOffset - 1.f, "and beside the rally point, not on it");
 
 	// No camp yet: the camp comes first.
 	FHOLAISummary NoCamp = PlanSummary();

@@ -1021,7 +1021,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			return -1;
 		}
 		FVector Spot;
-		if (!HOLAIOrder::FindAIPlacement(PlayerIndex, n"Stable", HOLAIOpening::MilitaryAnchor(Summary, Data), Data.Rings, Spot))
+		if (!HOLAIOrder::FindAIPlacement(PlayerIndex, n"Stable", HOLAIOpening::MilitaryBuildingAnchor(Summary, Data), Data.Rings, Spot))
 		{
 			LogBuildOnce(PlayerIndex, Step, "no spot for Stable");
 			return -1;

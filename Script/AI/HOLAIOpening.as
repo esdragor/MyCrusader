@@ -983,7 +983,7 @@ namespace HOLAIOpening
 		bool bSaving = false;
 		if (Military != NAME_None && Summary.Wood.Stock >= WoodCostOf(Data, Military))
 		{
-			const FHOLAIBuildChoice Ordered = OrderOf(Summary, Data, Military, MilitaryAnchor(Summary, Data), false, Busy);
+			const FHOLAIBuildChoice Ordered = OrderOf(Summary, Data, Military, MilitaryBuildingAnchor(Summary, Data), false, Busy);
 			if (Ordered.bBuild)
 			{
 				return Ordered;
@@ -1100,10 +1100,13 @@ namespace HOLAIOpening
 		return MilitaryAnchor(Summary, Data) + Side * Data.TowerSideOffset;
 	}
 
-	// Where the search for the Stable's or a barracks' spot starts (stub: still the military anchor, on the rally point).
+	// Where the search for the Stable's or a barracks' spot starts: the military anchor moved MilitarySideOffset to the side OPPOSITE the
+	// tower's (TowerAnchor), so neither rises on the soldiers' rally point.
 	FVector MilitaryBuildingAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
 	{
-		return MilitaryAnchor(Summary, Data);
+		const FVector Toward = TowardEnemy(Summary);
+		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
+		return MilitaryAnchor(Summary, Data) - Side * Data.MilitarySideOffset;
 	}
 
 	bool IsMilitaryType(const FHOLAIOpeningData& Data, FName Type)
