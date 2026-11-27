@@ -77,6 +77,18 @@ namespace HOLCrusadeRules
 	FHOLMiniCrusadeOutcome ResolveMiniCrusade(bool Succeeded, int MainCallGold, int GoldPercent, int DisillusionSeconds, int NormalCooldownSeconds, int LongCooldownSeconds)
 	{
 		FHOLMiniCrusadeOutcome Outcome;
+		Outcome.TroopsControllable = true;
+		if (Succeeded)
+		{
+			Outcome.Gold = (Math::Max(MainCallGold, 0) * Math::Max(GoldPercent, 0)) / 100;
+			Outcome.CooldownSeconds = NormalCooldownSeconds;
+		}
+		else
+		{
+			Outcome.Disillusion = true;
+			Outcome.DisillusionSeconds = DisillusionSeconds;
+			Outcome.CooldownSeconds = LongCooldownSeconds;
+		}
 		return Outcome;
 	}
 }
