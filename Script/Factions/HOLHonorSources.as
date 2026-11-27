@@ -1,7 +1,6 @@
 // Sources of the Dawn's Honor (AubeInProgress.md A5a "Defend" and A5c "Duels"), pure rules on the gauge of
 // HOLFactionResourceRules.as. Every amount is a PARAMETER of FHOLHonorSourceValues (the real values are not decided: D345);
 // nothing here reads the world. Only the Dawn has an Honor gauge (HOLFactionResource::HasResource): other factions never gain.
-// STUB (red first): compiles, does nothing.
 
 enum EHOLHonorDuelEvent
 {
@@ -24,18 +23,40 @@ namespace HOLHonorSources
 	// D35 / D76: winning gives more than accepting, refusing costs less than accepting gives, nothing negative.
 	bool ValuesAreCoherent(const FHOLHonorSourceValues& Values)
 	{
-		return true;
+		if (Values.DefendRadius <= 0.f || Values.DefendGain < 0)
+			return false;
+		if (Values.DuelRefuseLoss < 0 || Values.DuelAcceptGain < 0)
+			return false;
+		if (Values.DuelWinGain <= Values.DuelAcceptGain)
+			return false;
+		return Values.DuelRefuseLoss < Values.DuelAcceptGain;
 	}
 
 	// A5a: an enemy killed within DefendRadius of one of the faction's structures. Returns the Honor really added.
 	int ApplyDefendKill(FHOLFactionResource& Gauge, EHOLFaction Faction, const FVector& VictimAt, const TArray<FVector>& Structures, const FHOLHonorSourceValues& Values)
 	{
+		if (!HOLFactionResource::HasResource(Faction))
+			return 0;
+		for (int Index = 0; Index < Structures.Num(); Index++)
+		{
+			if ((Structures[Index] - VictimAt).Size() <= Values.DefendRadius)
+			{
+				const int Surplus = HOLFactionResource::Gain(Gauge, Values.DefendGain);
+				return Values.DefendGain - Surplus;
+			}
+		}
 		return 0;
 	}
 
 	// A5c: a duel event. Returns the signed change really applied (negative for the refusal, stopped at the floor).
 	int ApplyDuel(FHOLFactionResource& Gauge, EHOLFaction Faction, EHOLHonorDuelEvent Event, const FHOLHonorSourceValues& Values)
 	{
-		return 0;
+		if (!HOLFactionResource::HasResource(Faction))
+			return 0;
+		if (Event == EHOLHonorDuelEvent::Refused)
+			return -HOLFactionResource::Lose(Gauge, Values.DuelRefuseLoss);
+		const int Amount = (Event == EHOLHonorDuelEvent::Won) ? Values.DuelWinGain : Values.DuelAcceptGain;
+		const int Surplus = HOLFactionResource::Gain(Gauge, Amount);
+		return Amount - Surplus;
 	}
 }
