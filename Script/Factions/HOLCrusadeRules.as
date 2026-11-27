@@ -1,0 +1,35 @@
+// Templar crusade size, pure rule (GDD § 13.7, D139 / D140 / D189). No world access, tested in HOLCrusadeRules_Test.as.
+// A crusade has its OWN population, independent of the player's: at most ~10 crusaders per commandery (D139, indicative), and the
+// pilgrim base of tier 0 counts as one commandery. A base contingent arrives BELOW that maximum (6 of 10, D140, indicative); citadels,
+// the Preacher and glory fill it up to the maximum; beyond it the surplus becomes veterancy (D140). At tier 3 the Maltese contingent
+// (+3 cannons, +5 arquebusiers) comes on top, outside the envelope (D189; "maximum ~48").
+// The numbers are indicative ("to be tuned in test"): they are constants here, one line each. How many troops a citadel, the Preacher
+// or a glory rank add is NOT chosen here: the caller passes the total bonus.
+
+struct FHOLCrusadeSize
+{
+	int Commanderies = 0;
+	int Envelope = 0;
+	int Troops = 0;
+	int Veterans = 0;
+	int MalteseCannons = 0;
+	int MalteseArquebusiers = 0;
+	int Total = 0;
+}
+
+namespace HOLCrusadeRules
+{
+	const int PerCommanderyMax = 10;
+	const int BasePerCommandery = 6;
+	const int MalteseTier = 3;
+	const int MalteseCannonCount = 3;
+	const int MalteseArquebusierCount = 5;
+
+	// Commanderies counts the pilgrim base (tier 0) AND the commanderies chosen at tiers 1 to 3 (so 4 at the end of a game).
+	// BonusTroops = what citadels, the Preacher and glory add to the base contingent. Tier = the player's tier (Maltese from MalteseTier).
+	FHOLCrusadeSize Compose(int Commanderies, int BonusTroops, int Tier)
+	{
+		FHOLCrusadeSize Size;
+		return Size;
+	}
+}
