@@ -51,8 +51,17 @@ namespace HOLRaiseRules
 		return EHOLRaiseResult::Raised;
 	}
 
-	// STUB (red commit): Funeral rites (talent, D317, GDD 972): each raise heals the nearby Skeletons by ~10 % of their max health.
-	float DefaultFuneralRitesPercent() { return 0.0f; }
+	// Funeral rites (talent, D317, GDD 972): each raise heals the nearby Skeletons by ~10 % of their max health. Which Skeletons are
+	// "nearby" (radius) is not decided: the caller chooses the set, this gives the new health of one of them.
+	float DefaultFuneralRitesPercent() { return 0.1f; }
 
-	float HealthAfterFuneralRites(float MaxHealth, float Health, float Percent) { return Health; }
+	float HealthAfterFuneralRites(float MaxHealth, float Health, float Percent)
+	{
+		if (Health <= 0.0f)
+			return Health;
+		const float Healed = Health + MaxHealth * Percent;
+		if (Healed > MaxHealth)
+			return MaxHealth;
+		return Healed;
+	}
 }
