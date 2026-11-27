@@ -779,6 +779,72 @@ TRANSLATIONS = {
     "HOLGameScreen,UngarrisonAll": ("Unload", "退出"),
     "HOLGameScreen,UngarrisonAllEffect": ("The whole garrison leaves the building", "駐留中の全員が建物から出る"),
     "HOLGameScreen,UngarrisonAllName": ("Unload all", "全員退出"),
+
+    # AR8-b / AR8-c (D930, D931, SAURON-1127ar2): the light atelier's screen (-Atelier, Script/Art/Atelier). PROVISIONAL, EN and JA both
+    # are proposals for the user to read again. HALDIR-1127ar2 read them again against the French source and the screen (US spelling
+    # "License" like Honor / Center / armor, "submission" for envoi, static mesh = スタティックメッシュ, polite "〜が足りません" like NotEnough*).
+    "HOLAtelier,Title": ("Atelier: static model (building or resource)", "アトリエ：静的モデル（建物または資源）"),
+    "HOLAtelier,Type": ("Type", "種類"),
+    "HOLAtelier,Choose": ("Choose", "選択"),
+    "HOLAtelier,Folder": ("Models (.glb / .gltf) in: {0}", "モデル（.glb / .gltf）の場所：{0}"),
+    "HOLAtelier,File": ("File", "ファイル"),
+    "HOLAtelier,Load": ("Load", "読み込み"),
+    "HOLAtelier,Refresh": ("Refresh", "更新"),
+    "HOLAtelier,NoModels": ("no .glb / .gltf in this folder: add your model, then Refresh", "このフォルダーに .glb / .gltf がありません：モデルを置いて「更新」"),
+    "HOLAtelier,Yaw": ("Rotation (degrees)", "回転（度）"),
+    "HOLAtelier,Scale": ("Scale", "スケール"),
+    "HOLAtelier,Author": ("Author", "作者"),
+    "HOLAtelier,Faction": ("Faction (empty = all)", "勢力（空欄＝すべて）"),
+    "HOLAtelier,FileOrPack": ("License: file or pack", "ライセンス：素材名"),
+    "HOLAtelier,Source": ("License: source", "ライセンス：出典"),
+    "HOLAtelier,Licence": ("License", "ライセンス"),
+    "HOLAtelier,Url": ("License: address (URL)", "ライセンス：URL"),
+    "HOLAtelier,Notes": ("Notes", "メモ"),
+    "HOLAtelier,Status": ("Status", "状態"),
+    "HOLAtelier,Save": ("Save", "保存"),
+    "HOLAtelier,Loaded": ("Model loaded in place of {0}: {1}", "{0}の代わりにモデルを読み込みました：{1}"),
+    "HOLAtelier,Saved": ("Submission written to {0}", "送付フォルダーを書き出しました：{0}"),
+    "HOLAtelier,Copied": ("Model copied into the submission as {0}", "モデルを送付フォルダーにコピーしました。名前：{0}"),
+    "HOLAtelier,CopyFailed": ("Model not copied: copy your file ({1}) into this folder as {0}", "モデルをコピーできませんでした。ファイル（{1}）をこのフォルダーに次の名前でコピーしてください：{0}"),
+    # HALDIR-1127ar3: "name : reason" of the atelier's refusals, the culture's separator.
+    "HOLAtelier,Pair": ("{0}: {1}", "{0}：{1}"),
+    "HOLAtelier,CopyExtra": ("Also copy next to it the files the .gltf refers to (.bin, textures).", ".gltf が参照するファイル（.bin、テクスチャ）も同じ場所にコピーしてください。"),
+    "HOLAtelier,NoPreview": ("preview (preview.png) not written", "プレビュー（preview.png）は書き出されていません"),
+    "HOLAtelier,Refused": ("Not saved:", "保存されませんでした："),
+    "HOLAtelier,SendBack": ("Send this folder back (or its zip).", "このフォルダー（またはその zip）を送り返してください。"),
+    "HOLAtelier,RefuseUnit": ("units: use the editor", "ユニット：エディターを使用"),
+    "HOLAtelier,RefuseUnknown": ("unknown type (a row of BuildingTypes or SourceTypes)", "不明な種類（BuildingTypes または SourceTypes の行）"),
+    "HOLAtelier,RefuseNoModel": ("no model loaded", "モデルが読み込まれていません"),
+    "HOLAtelier,RefuseFileOrPack": ("incomplete license: file or pack empty", "ライセンスが不完全：素材名が空です"),
+    "HOLAtelier,RefuseSource": ("incomplete license: source empty", "ライセンスが不完全：出典が空です"),
+    "HOLAtelier,RefuseLicence": ("incomplete license: license empty", "ライセンスが不完全：ライセンスが空です"),
+    "HOLAtelier,RefuseScale": ("scale: a number greater than 0", "スケール：0より大きい数値"),
+    "HOLAtelier,RefuseStatus": ("status: final or provisional", "状態：final または provisional"),
+    "HOLAtelier,RefuseFormat": ("file: .glb or .gltf only", "ファイル：.glb または .gltf のみ"),
+    "HOLAtelier,RefuseMissing": ("file not found", "ファイルが見つかりません"),
+    "HOLAtelier,RefuseEmpty": ("no file chosen", "ファイルが選択されていません"),
+    "HOLAtelier,RefuseEditorGame": ("cannot import in the editor run with -game: use the published game", "-game で起動したエディターでは読み込めません：公開版のゲームを使ってください"),
+    "HOLAtelier,RefuseImport": ("cannot import (no static mesh in the file)", "読み込めません（ファイルにスタティックメッシュがありません）"),
+    # HALDIR-1127ar6: the status row's words (the manifest keeps the raw final / provisional).
+    "HOLAtelier,StatusFinal": ("final", "確定"),
+    "HOLAtelier,StatusProvisional": ("provisional", "暫定"),
+
+    # SAURON-1127ar2: 11 texts of other chantiers found by the GatherText of 2026-11-27 without a translation (the faces of the
+    # command grid, the Honor refusal of the faction slot). Names taken from the keys already translated (HOLHeroBlock,
+    # HOLUnitAbilityTable, HOLGameScreen,NecroticRage*); PROVISIONAL, to be read again by the user.
+    "HOLCommandGridFace,BannerShort": ("Banner", "旗"),
+    "HOLCommandGridFace,BannerName": ("Banner of the Dawn", "暁の旗"),
+    "HOLCommandGridFace,CloseRanksShort": ("Ranks", "隊列"),
+    "HOLCommandGridFace,CloseRanksName": ("Close Ranks", "隊列を固めよ"),
+    "HOLCommandGridFace,LightSealShort": ("Seal", "封印"),
+    "HOLCommandGridFace,LightSealName": ("Seal of Light", "光の封印"),
+    "HOLCommandGridFace,KnightChallengeShort": ("Challenge", "挑戦"),
+    "HOLCommandGridFace,KnightChallengeName": ("Knight's Challenge", "騎士の挑戦"),
+    "HOLCommandGridFace,NecroticRageShort": ("Rage", "怒り"),
+    "HOLCommandGridFace,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
+    # HALDIR-1127ar3: the Seal's tooltip, {0} radius m, {1} duration s, {2} slow % (the other tooltips reuse the HOLGameScreen keys above).
+    "HOLCommandGridFace,LightSealEffect": ("Then click the ground, up to 8 m from the Monk: a zone of {0} m radius for {1} s, enemies inside are slowed by {2} %; cooldown 40 s", "続けて修道士から8 m以内の地面をクリック：半径{0} mの領域が{1}秒間続き、範囲内の敵の移動速度 −{2} %；再使用 40秒"),
+    "HOLFactionSlot,PowerRefusedHonor": ("Not enough Honor", "名誉が足りません"),
 }
 
 CULTURES = {"en": 0, "ja": 1}

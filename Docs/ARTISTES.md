@@ -224,7 +224,7 @@ Sans son d'artiste, les ordres, les coups, les morts et la fin de construction r
 seule la sélection d'un bâtiment a déjà un son provisoire. Pour entendre votre son : `hol.Art.Try <Type>` (section 10).
 
 **Écouter et essayer sans enregistrer** (console, partie lancée) :
-- `hol.Art.Listen <Type> [Faction]` écrit, pour chacun des 5 emplacements, ce que le jeu joue : `art <chemin>` (le son de la fiche), `table <son>` (le son par défaut du jeu), `silent` (rien), ou `never played for this family` (le jeu ne sonne jamais cet emplacement pour ce genre d'objet : la sélection d'une unité, la construction d'une unité, tout son d'une ressource) ; puis il joue les sons audibles l'un après l'autre.
+- `hol.Art.Listen <Type> [Faction]` écrit, pour chacun des 5 emplacements, ce que le jeu joue : `art <chemin>` (le son de la fiche), `table <son>` (le son par défaut du jeu), `silent` (rien), ou `never played for this family` (le jeu ne sonne jamais cet emplacement pour ce genre d'objet : la construction d'une unité, l'ordre donné à un bâtiment, tout son d'une ressource ; la sélection d'une unité sonne depuis SAURON-1127ar1 : sans `SelectionSound` dans sa fiche elle est `silent`, aucun son de la table) ; puis il joue les sons audibles l'un après l'autre.
 - `hol.Art.TrySound <Type> <Selection|Order|Attack|Death|Construction> <chemin du son> [Faction]` pose un son dans la fiche **en mémoire seulement** : la fiche n'est jamais enregistrée, tout disparaît en quittant. Exemple : `hol.Art.TrySound ManAtArms Attack /Game/Audio/Kenney/impact-sounds/SW_impactMetal_heavy_000.SW_impactMetal_heavy_000`, puis faites combattre un Homme d'armes. Quand le son vous plaît, posez-le pour de bon dans la fiche (champ du même nom) et enregistrez.
 
 ## 7. Licences
@@ -322,6 +322,62 @@ Control « Git ») n'affiche pas encore les verrous : passez par le terminal.
 Le stockage LFS du compte GitHub est limité : gardez les textures en 2048 ou moins et ne versionnez pas les exports
 intermédiaires. Hors de ces deux dossiers, un fichier de plus de 100 Mo reste refusé par GitHub.
 
+## 11 bis. Envoi d'un modèle fixe (pour nous, D929)
+
+Un artiste sans éditeur renvoie, pour un **bâtiment ou une ressource** (jamais une unité : celles-ci passent par
+l'éditeur emballé), un **envoi** : un dossier `<Type>[_<Faction>]_<aaaammjj-hhmm>` (ou son zip) avec `manifest.json`
+(format 1 : type, faction, famille, modèle, yaw, scale, status final ou provisional, licence), le modèle `.glb` / `.gltf`
+et un `preview.png` facultatif. Pour l'appliquer, dans le worktree d'intégration, éditeur fermé :
+
+```
+powershell -ExecutionPolicy Bypass -File Tools\Art\apply_art_send.ps1 -From <envoi.zip ou dossier> -DryRun
+powershell -ExecutionPolicy Bypass -File Tools\Art\apply_art_send.ps1 -From <envoi.zip ou dossier>
+```
+
+- `-DryRun` imprime le plan (fichiers et champs qui changeraient) sans rien écrire. Un envoi faux (type inconnu ou
+  d'unité, famille, faction, modèle absent ou pas glTF, licence incomplète, échelle <= 0, statut) est refusé en entier,
+  toutes les raisons listées, rien n'est écrit (code 1).
+- Sans `-DryRun` : la source va dans `ArtSource/<Famille>/<Type>/<envoi>/` (LFS), l'éditeur caché importe le modèle en
+  `SM_<Type>[_<Faction>]` (matériaux dans `SM_..._Parts`) et remplit la fiche `DA_Art_<Type>[_<Faction>]` (Mesh, rotation
+  et échelle surchargées, statut) ; `Tools/Data/ArtVisuals.csv` et `Docs/assets_art.csv` (licence) sont mis à jour.
+  `final` retire la ligne du type de `Placeholders.txt` et de `Tools/Data/placeholders_map.csv` ; `provisional` les garde.
+- Les fichiers d'art LFS « lockable » sont en lecture seule : l'outil lève ce drapeau sur la fiche et le modèle qu'il
+  réécrit (prenez le verrou `git lfs lock` si un artiste travaille sur le même type).
+- Ensuite : `Tools\check_placeholders.ps1`, un coup d'œil (`hol.Art.Icon <Type>`), commit sur une branche, intégration
+  habituelle.
+
+## 11 ter. L'atelier léger dans le jeu : `-Atelier` (sans éditeur, D930)
+
+Pour un **bâtiment ou une ressource** en glTF / glb seulement (les unités et le FBX passent par l'éditeur emballé, D929).
+
+1. **Lancer** le jeu publié (celui du lanceur) avec l'argument `-Atelier` (raccourci : cible `...\HeroesOfLiberty.exe -Atelier`).
+   Le jeu va droit à l'atelier : une partie Plain où toute la galerie est posée (un exemplaire de chaque type, étiquettes,
+   repères d'échelle au sol), combat coupé, et l'écran d'atelier en haut à gauche. Sans `-Atelier`, le jeu est celui des joueurs.
+2. **Poser le modèle** dans `Documents\HeroesOfLiberty\Atelier\Entrees\` (le dossier est créé à la première ouverture et
+   affiché à l'écran ; il contient un `LISEZMOI.txt`). Un `.gltf` vient avec ses fichiers (`.bin`, textures) à côté.
+3. **Choisir le type** : boutons `<` `>` (bâtiments puis sources), ou son nom tapé puis « Choisir ». Un type d'unité est
+   refusé (« unités : par l'éditeur »).
+4. **Charger** : choisir le fichier dans la liste du dossier `Entrees` (boutons `<` `>` ; « Rafraîchir » relit le dossier
+   après y avoir posé un fichier), puis « Charger ». Le modèle remplace celui de **ce type
+   seulement** dans la galerie (les autres bâtiments ne changent pas) et la caméra s'en approche. Une ressource : le modèle
+   est posé sur sa place de la galerie.
+5. **Régler** : rotation (-15, -1, +1, +15 degrés) et échelle (-0.1, -0.01, +0.01, +0.1), valeurs affichées. Ce sont les
+   valeurs que le jeu appliquera au modèle (rotation et échelle de la fiche).
+6. **Remplir** : auteur, faction (vide = toutes), licence (fichier ou pack, source, licence, adresse), notes, statut
+   (`final` ou `provisional`, bouton).
+7. **Enregistrer** : l'envoi est écrit dans `Documents\HeroesOfLiberty\Atelier\Envois\<Type>[_<Faction>]_<aaaammjj-hhmm>\`
+   (`manifest.json`, le modèle copié en `model.glb` ou `model.gltf`, `preview.png`), chemin affiché à l'écran. Avant
+   d'écrire, tout ce qui manque est listé (aucun modèle chargé, licence incomplète...) et rien n'est écrit. **Aucune copie à
+   la main** (D931) : le jeu copie le fichier choisi dans l'envoi. Seule exception : les `.bin` et textures qu'un `.gltf`
+   nomme sont à copier à côté (le message le dit). Deux enregistrements dans la même minute : le second va dans `..._2`.
+8. **Renvoyer** le dossier de l'envoi (ou son zip, clic droit > Compresser) à l'équipe. De notre côté :
+   `Tools\Art\apply_art_send.ps1 -From <dossier> -DryRun` puis sans `-DryRun` (section 11 bis).
+
+Limites connues : dans le jeu publié, les matériaux du glTF sont « à plat » (couleurs de base, B0) ; dans l'éditeur lancé
+en `-game` (essais des agents), l'import est refusé (« utilisez le jeu publié ») car Interchange y arrête le jeu. Commandes
+de la même chose pour les essais : `hol.Art.Atelier.Open`, `.Type <Type>`, `.Refresh`, `.Load <nom de la liste>`, `.Set <champ> <valeur>`,
+`.Save` (scénario `art_atelier`).
+
 ## 12. À venir (pas encore dans le jeu)
 
 Ces points sont en préparation ; ce guide sera mis à jour quand ils seront dans le jeu.
@@ -408,4 +464,4 @@ Ces points sont en préparation ; ce guide sera mis à jour quand ils seront dan
     `HOLGameScreenScript.HandleOrderSound` (journal « Order sound: <Kind> <Type> »), fin de construction dans
     `RefreshMinorAlerts` (`GetLastFinishedBuildingType`) ; tests `HeroesOfLiberty.Audio.OrderSoundEvents`,
     `HeroesOfLiberty.Combat.BuildingShotSound`, `HOLArtSound_Test`, `HOLMinorEvents_Test`.
-14. AR6-e (SAURON-1126s2) : `Script/Art/HOLArtListen.as` (règles pures `Slots`, `SlotPlayedFor`, `TableCueFor`, `Diagnostic`, `TrySoundRefusal` ; tests `HOLArtListen_Test.as` ; commandes `hol.Art.Listen`, `hol.Art.TrySound` ; acteur `AHOLArtListenActor`, sons à 1,2 s d'écart). Liaison `UHOLArtVisualRegistry::TryArtVisualSound` (`Source/HeroesOfLiberty/Art/HOLArtVisual.h/.cpp`) : copie transitoire `DuplicateObject` de la fiche chargée, posée en entrée de test, emplacements cumulés, jamais la fiche elle-même. Preuve : `Tools/Scenarios/art_listen` (play.ps1 -Hidden, 76 s). Trouvé : la sélection d'une UNITÉ n'a aucun son dans le jeu (seul `BuildingSelected` sonne).
+14. AR6-e (SAURON-1126s2) : `Script/Art/HOLArtListen.as` (règles pures `Slots`, `SlotPlayedFor`, `TableCueFor`, `Diagnostic`, `TrySoundRefusal` ; tests `HOLArtListen_Test.as` ; commandes `hol.Art.Listen`, `hol.Art.TrySound` ; acteur `AHOLArtListenActor`, sons à 1,2 s d'écart). Liaison `UHOLArtVisualRegistry::TryArtVisualSound` (`Source/HeroesOfLiberty/Art/HOLArtVisual.h/.cpp`) : copie transitoire `DuplicateObject` de la fiche chargée, posée en entrée de test, emplacements cumulés, jamais la fiche elle-même. Preuve : `Tools/Scenarios/art_listen` (play.ps1 -Hidden, 76 s). Trouvé : la sélection d'une UNITÉ n'avait aucun son dans le jeu (seul `BuildingSelected` sonnait) ; corrigé par SAURON-1127ar1 (`Script/Audio/HOLUnitSelectSound.as`, règles pures `IsNewSelection` / `SoundingType`, tests `HOLUnitSelectSound_Test.as` ; `HOLGameScreenScript.RingUnitSelection` lit à chaque rafraîchissement les unités sélectionnées du joueur local et, pour une sélection NOUVELLE (au moins une unité de plus que la précédente), joue le `SelectionSound` du type le plus nombreux (à égalité le premier) par `PlayTyped` ; sans son de fiche : silence ; preuve `Tools/Scenarios/art_unitsel`).

@@ -8,3 +8,5 @@ Contexte : le nettoyage 0a a archivé les lignes closes de Retours ; ces 3 ligne
 Options : A) retirer les 2 premières lignes (archivées) ; B) les garder jusqu'à la recette de deploy_far.
 Recommandation : A pour ai_tower (fait), B pour deploy.
 Valeur par défaut : les lignes restent (aucun effet en jeu).
+
+Suite 0a-RETOURS-1127 (2026-11-27) : la ligne « ai_tower » a été archivée (option A) et la section 3 « État de main » remplacée par la tête 5dbaae1 (bilan du 2026-11-26) ; la ligne « deploy » reste (option B) jusqu'à la recette de deploy_far. Archive : `Docs\Archive\Auto_Journey_Retours_2026-11-26_archive_2026-11-27.md`.

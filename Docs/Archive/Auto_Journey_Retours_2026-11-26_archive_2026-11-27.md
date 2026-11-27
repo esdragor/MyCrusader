@@ -1,0 +1,7 @@
+# Archive de Auto_Journey_Retours.md (archivée le 2026-11-27 par 0a-RETOURS-1127)
+
+Copie telle quelle de 3 lignes périmées ou remplacées : (1) ligne « ai_tower : aucune fiche » de la section 1 (les tours de l'IA sont dans main depuis D918, integ-83, 2026-11-25) ; (2) ligne « main au 2026-11-26 11:xx » de la section 3 (remplacée) ; (3) l'ancien paragraphe « MISE À JOUR 2026-11-26 ».
+
+  - ai_tower : aucune fiche (pas de Retours\E-ai_tower.md) ; seul le scénario Tools\Scenarios\ai_tower.txt existe (faramir-1124sg 7bf7269, pas dans main, NON COMPILÉ au rapport FARAMIR-1124si) ; rien à donner
+- main au 2026-11-26 11:xx : tête = 577d066 (docs) ; dernier code = e6390c3 / cfb3c45 (merge integ-97-art, sons des artistes AR6-d, 10:5x). Résultats de passes et état du push : NON RELEVÉS ici (voir `Auto_Journey_Jour.md` et le gate), l'ancien état (25e29ab, 2026-11-24) est archivé.
+**MISE À JOUR 2026-11-26 (CLEAN-A-1126m, nettoyage 0a) : lignes closes archivées dans `Docs\Archive\Auto_Journey_Retours_2026-11-25_archive_2026-11-26.md`. RECOMPTÉ sur le dossier : 19 fichiers dans Retours\ = 13 fiches E + 3 BUG + 1 Q + LISEZ-MOI + ESSAIS-A-JOUER ; 1 [À RÉPONDRE] ouverte : `Retours\Q-file-reste-1126m.md` (CLEAN-B-1126m, 3 lignes [x] de la file) ; 1 essai en BUG (deploy_far) ; l'index des fiches E (dont E-art_*, E-spec_voie_queue, E-wall_fine_ghost) est dans `Retours\ESSAIS-A-JOUER.md`. Doutes du nettoyage : `Retours\Q-retours-doutes-1126m.md`.**
