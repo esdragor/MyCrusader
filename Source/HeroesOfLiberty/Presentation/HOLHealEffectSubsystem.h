@@ -31,6 +31,8 @@ public:
 	{
 		FVector Location = FVector::ZeroVector;
 		bool bBoosted = false;
+		/** Green, or gold when boosted (the colours of the heal's line). */
+		FColor Colour = FColor::White;
 	};
 	/** The marks of the last tick (rebuilt each tick, so a heal that ends loses its mark at once). */
 	const TArray<FHealMark>& GetMarks() const { return Marks; }
