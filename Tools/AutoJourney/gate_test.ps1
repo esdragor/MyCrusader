@@ -349,6 +349,8 @@ foreach ($k in 'CPP: oui', 'LAUNCHCHECK_DEBUT', 'TESTS_TAUTOLOGIQUES') {
 $briefText = Get-Content (Join-Path $Here 'brief_commun.md') -Raw -Encoding UTF8
 Check ($ajModel.Contains('brief_commun.md')) 'Auto_Journey.md modele d''enonce: renvoie a brief_commun.md (L15-10)'
 foreach ($k in 'CPP: oui', 'LAUNCHCHECK_DEBUT', 'TESTS_TAUTOLOGIQUES') { Check ($briefText.Contains($k)) "brief_commun.md: cite '$k'" }
+# 2026-11-27 (SAURON-1127m1) : les trois regles L29 (chaine d'appel, run instrumente, capacite retiree) sont dans le brief commun
+foreach ($k in 'L29-2', 'L29-3', 'L29-4') { Check ($briefText.Contains($k)) "brief_commun.md: cite la regle '$k'" }
 Check ($ajText -match 'L12-6') 'Auto_Journey.md: fusion = index de Retours, LISEZ-MOI et EtapeDefini dans le meme commit (L12-6)'
 
 # --- L90 (L12-6) : Close WARN quand EtapeDefini.md dit 'pas dans main' pour une branche (ou des commits cites) deja dans main
