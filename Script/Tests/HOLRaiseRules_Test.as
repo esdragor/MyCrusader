@@ -84,6 +84,19 @@ void Test_RaiseTwoNecromancersOneCorpse(FUnitTest& T)
 	T.AssertEquals(6, Population, "one Skeleton only");
 }
 
+// Funeral rites (D317): a raise heals a wounded Skeleton by 10 % of its max health, never above the max, and never a dead one.
+void Test_FuneralRitesHealTenPercentOfMax(FUnitTest& T)
+{
+	const float Percent = HOLRaiseRules::DefaultFuneralRitesPercent();
+	T.AssertTrue(Percent == 0.1f, "about 10 % by default (D317)");
+	const float Healed = HOLRaiseRules::HealthAfterFuneralRites(80.0f, 30.0f, Percent);
+	T.AssertTrue(Healed > 37.9f && Healed < 38.1f, "30 + 10 % of 80 = 38");
+	const float Capped = HOLRaiseRules::HealthAfterFuneralRites(80.0f, 75.0f, Percent);
+	T.AssertTrue(Capped == 80.0f, "75 + 8 is capped at the max 80");
+	const float Dead = HOLRaiseRules::HealthAfterFuneralRites(80.0f, 0.0f, Percent);
+	T.AssertTrue(Dead == 0.0f, "the rites do not bring back a dead Skeleton");
+}
+
 // The corpse of the dead enemy and of an ally can both be raised, and the nearest one goes first.
 void Test_RaiseTakesTheNearestCorpse(FUnitTest& T)
 {
