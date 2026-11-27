@@ -56,3 +56,24 @@ void Test_CrusadeNeverNegative(FUnitTest& T)
 	T.AssertEquals(0, Size.Total, "no commandery, nothing marches");
 	T.AssertEquals(0, Size.Veterans, "no veterancy");
 }
+
+// EFFECT: the Seneschal's mini-crusade is at most 30 % of the maximum of a crusade (D136): 30 % of the envelope computed by Compose, rounded down.
+void Test_MiniCrusadeIsAtMostThirtyPercentOfTheMaximum(FUnitTest& T)
+{
+	const FHOLCrusadeSize Main = HOLCrusadeRules::Compose(3, 100, 3);
+	const int Mini = HOLCrusadeRules::MiniCrusadeTroops(3, 100, HOLCrusadeRules::MiniCrusadePercent);
+	T.AssertEquals(9, Mini, "30 % of the envelope of 30 is 9");
+	T.AssertTrue(Mini * 100 <= Main.Envelope * HOLCrusadeRules::MiniCrusadePercent, "never above 30 % of the main crusade maximum");
+	T.AssertEquals(12, HOLCrusadeRules::MiniCrusadeTroops(4, 100, 30), "four commanderies: envelope 40, 30 % is 12");
+	T.AssertEquals(3, HOLCrusadeRules::MiniCrusadeTroops(1, 100, 35), "rounded down: 35 % of the envelope 10 is 3.5, so 3");
+}
+
+// EFFECT: the mini-crusade troops are the player's own units, so it never takes more than the army he has available, and the percentage is a parameter.
+void Test_MiniCrusadeIsBoundedByTheAvailableArmyAndTheParameter(FUnitTest& T)
+{
+	T.AssertEquals(5, HOLCrusadeRules::MiniCrusadeTroops(4, 5, 30), "only 5 units available: 5 go, not 12");
+	T.AssertEquals(0, HOLCrusadeRules::MiniCrusadeTroops(4, 0, 30), "no army, no mini-crusade");
+	T.AssertEquals(20, HOLCrusadeRules::MiniCrusadeTroops(4, 100, 50), "a 50 % setting gives 20 of the envelope of 40");
+	T.AssertEquals(0, HOLCrusadeRules::MiniCrusadeTroops(-2, 100, 30), "negative commanderies: nothing");
+	T.AssertEquals(0, HOLCrusadeRules::MiniCrusadeTroops(4, 100, -10), "a negative percentage: nothing");
+}

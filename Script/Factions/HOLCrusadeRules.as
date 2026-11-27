@@ -43,4 +43,14 @@ namespace HOLCrusadeRules
 		Size.Total = Size.Troops + Size.MalteseCannons + Size.MalteseArquebusiers;
 		return Size;
 	}
+
+	const int MiniCrusadePercent = 30;
+
+	// Seneschal mini-crusade (D136): at most ~30 % of the MAXIMUM of a crusade (the envelope of Commanderies, D139), indicative. The troops
+	// are the player's own units (they stay in his population), so the size is also bounded by the army he has available.
+	// Stub (red first): returns 0.
+	int MiniCrusadeTroops(int Commanderies, int AvailableArmy, int PercentOfMax)
+	{
+		return 0;
+	}
 }
