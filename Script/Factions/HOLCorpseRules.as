@@ -37,36 +37,107 @@ namespace HOLCorpseRules
 	// Buildings, siege engines and temporary summons (temporary Skeletons, Relève impie servants) leave no corpse.
 	bool LeavesCorpse(bool bIsBuilding, bool bIsSiege, bool bIsTemporarySummon)
 	{
-		return false;
-	}
-
-	// Stores a corpse; when the owner is at the cap, that owner's oldest corpse goes first. Returns how many corpses were evicted.
-	int Add(FHOLCorpseStore& Store, int Owner, FName Origin, const FVector& Where, float Now)
-	{
-		return 0;
-	}
-
-	// Removes the corpses whose lifetime is over at Now; returns how many were removed.
-	int Expire(FHOLCorpseStore& Store, float Now)
-	{
-		return 0;
+		return !bIsBuilding && !bIsSiege && !bIsTemporarySummon;
 	}
 
 	int CountOf(const FHOLCorpseStore& Store, int Owner)
 	{
-		return 0;
+		int Count = 0;
+		for (int i = 0; i < Store.Corpses.Num(); i++)
+		{
+			if (Store.Corpses[i].Owner == Owner)
+				Count++;
+		}
+		return Count;
+	}
+
+	// Index of the oldest corpse of Owner (the lowest index on a tie), -1 when the owner has none.
+	int OldestIndex(const FHOLCorpseStore& Store, int Owner)
+	{
+		int Best = -1;
+		for (int i = 0; i < Store.Corpses.Num(); i++)
+		{
+			if (Store.Corpses[i].Owner != Owner)
+				continue;
+			if (Best < 0 || Store.Corpses[i].Born < Store.Corpses[Best].Born)
+				Best = i;
+		}
+		return Best;
 	}
 
 	// Birth time of the oldest corpse of Owner, -1 when the owner has none.
 	float OldestBorn(const FHOLCorpseStore& Store, int Owner)
 	{
-		return -1.0f;
+		const int Index = OldestIndex(Store, Owner);
+		if (Index < 0)
+			return -1.0f;
+		return Store.Corpses[Index].Born;
+	}
+
+	// Stores a corpse; when the owner is at the cap, that owner's oldest corpse goes first. Returns how many corpses were evicted.
+	// A cap of 0 or less stores nothing.
+	int Add(FHOLCorpseStore& Store, int Owner, FName Origin, const FVector& Where, float Now)
+	{
+		if (Store.CapPerOwner <= 0)
+			return 0;
+		int Evicted = 0;
+		while (CountOf(Store, Owner) >= Store.CapPerOwner)
+		{
+			const int Oldest = OldestIndex(Store, Owner);
+			if (Oldest < 0)
+				break;
+			Store.Corpses.RemoveAt(Oldest);
+			Evicted++;
+		}
+		FHOLCorpseRecord Record;
+		Record.Owner = Owner;
+		Record.Origin = Origin;
+		Record.Where = Where;
+		Record.Born = Now;
+		Store.Corpses.Add(Record);
+		return Evicted;
+	}
+
+	// Removes the corpses whose lifetime is over at Now (age >= Lifetime); returns how many were removed.
+	int Expire(FHOLCorpseStore& Store, float Now)
+	{
+		int Removed = 0;
+		for (int i = Store.Corpses.Num() - 1; i >= 0; i--)
+		{
+			if (Now - Store.Corpses[i].Born >= Store.Lifetime)
+			{
+				Store.Corpses.RemoveAt(i);
+				Removed++;
+			}
+		}
+		return Removed;
 	}
 
 	// Raising: consumes the corpse nearest to From within Range (cm, flat distance) that is still alive at Now, whatever its
 	// owner; a tie goes to the oldest. Returns false and changes nothing when none is in range.
 	bool ConsumeNearest(FHOLCorpseStore& Store, const FVector& From, float Range, float Now)
 	{
-		return false;
+		int Best = -1;
+		float BestSquared = 0.0f;
+		const float RangeSquared = Range * Range;
+		for (int i = 0; i < Store.Corpses.Num(); i++)
+		{
+			if (Now - Store.Corpses[i].Born >= Store.Lifetime)
+				continue;
+			const float Dx = Store.Corpses[i].Where.X - From.X;
+			const float Dy = Store.Corpses[i].Where.Y - From.Y;
+			const float Squared = Dx * Dx + Dy * Dy;
+			if (Squared > RangeSquared)
+				continue;
+			if (Best < 0 || Squared < BestSquared || (Squared == BestSquared && Store.Corpses[i].Born < Store.Corpses[Best].Born))
+			{
+				Best = i;
+				BestSquared = Squared;
+			}
+		}
+		if (Best < 0)
+			return false;
+		Store.Corpses.RemoveAt(Best);
+		return true;
 	}
 }
