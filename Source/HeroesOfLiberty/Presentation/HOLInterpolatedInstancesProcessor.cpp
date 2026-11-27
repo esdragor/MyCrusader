@@ -324,6 +324,8 @@ void UHOLInterpolatedInstancesProcessor::ConfigureQueries(const TSharedRef<FMass
 	EntityQuery.AddRequirement<FHOLBuildFragment>(EMassFragmentAccess::ReadOnly, EMassFragmentPresence::Optional);
 	// In solo, a fighter's strike (J7b.5): whether it strikes, its cool-down (the phase of its gesture) and its target.
 	EntityQuery.AddRequirement<FHOLCombatFragment>(EMassFragmentAccess::ReadOnly, EMassFragmentPresence::Optional);
+	// PLAN-MORAL-1120 step 3 (S2-a): the rage's tint follows its morale effect (HOLRageVisual::GetRageMs), not a counter of the combat fragment.
+	EntityQuery.AddRequirement<FHOLMoraleFragment>(EMassFragmentAccess::ReadOnly, EMassFragmentPresence::Optional);
 	EntityQuery.AddConstSharedRequirement<FHOLUnitTypeConstants>();
 	EntityQuery.AddChunkRequirement<FMassVisualizationChunkFragment>(EMassFragmentAccess::ReadWrite);
 	EntityQuery.SetChunkFilter(&FMassVisualizationChunkFragment::AreAnyEntitiesVisibleInChunk);
@@ -414,6 +416,7 @@ void UHOLInterpolatedInstancesProcessor::Execute(FMassEntityManager& EntityManag
 		const TConstArrayView<FHOLGatherFragment> Gathers = Context.GetFragmentView<FHOLGatherFragment>();
 		const TConstArrayView<FHOLBuildFragment> Builds = Context.GetFragmentView<FHOLBuildFragment>();
 		const TConstArrayView<FHOLCombatFragment> Combats = Context.GetFragmentView<FHOLCombatFragment>();
+		const TConstArrayView<FHOLMoraleFragment> Morales = Context.GetFragmentView<FHOLMoraleFragment>();
 		const FMassEntityManager& EntityManager = Context.GetEntityManagerChecked();
 		const int32 StepMs = FMath::RoundToInt(StepSeconds * 1000.f);
 
@@ -580,7 +583,7 @@ void UHOLInterpolatedInstancesProcessor::Execute(FMassEntityManager& EntityManag
 						RepresentationLOD.LODSignificance, Representation.PrevLODSignificance);
 					MeshInfo.AddBatchedAnimationData(Entity, AnimData, RepresentationLOD.LODSignificance, Representation.PrevLODSignificance);
 					// L4 (hol.Rage.Visual, default 0 = unchanged): a warrior in necrotic rage is tinted dark red in modes 1 and 4.
-					MeshInfo.AddBatchedCustomData(HOLUnitDraw::MakeUnitInstanceCustomData(HOLRageVisual::GetDrawColor(HOLRageVisual::GetMode(), Combat ? Combat->RageMs : 0,
+					MeshInfo.AddBatchedCustomData(HOLUnitDraw::MakeUnitInstanceCustomData(HOLRageVisual::GetDrawColor(HOLRageVisual::GetMode(), HOLRageVisual::GetRageMs(Morales.IsEmpty() ? nullptr : &Morales[EntityIt]),
 						SlotColors.GetLinear(State.OwnerPlayer)), Choice.Prop, static_cast<int32>(State.UnitId), OpacitySnapshot), RepresentationLOD.LODSignificance,
 						Representation.PrevLODSignificance);
 				}

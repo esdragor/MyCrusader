@@ -247,10 +247,17 @@ bool FHOLDamnedWarriorRageTest::RunTest(const FString& Parameters)
 				Commands->IssueRageOrder(1, { Warrior });
 				RunStep();
 				FHOLCombatFragment* WarriorCombat = EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Units->FindEntity(Warrior));
-				TestTrue(TEXT("an order of another player does not cast the rage"), WarriorCombat && WarriorCombat->RageMs == 0);
+				const auto RageLeftMs = [World, Warrior]()
+				{
+					int32 Left = 0;
+					int32 Cooldown = 0;
+					HOLRageVisual::GetRageState(World, Warrior, Left, Cooldown);
+					return Left;
+				};
+				TestTrue(TEXT("an order of another player does not cast the rage"), WarriorCombat && RageLeftMs() == 0);
 				Commands->IssueRageOrder(0, { Warrior });
 				RunStep();
-				TestTrue(TEXT("the order of its owner casts the rage (the rage is running)"), WarriorCombat && WarriorCombat->RageMs > 0);
+				TestTrue(TEXT("the order of its owner casts the rage (the rage is running)"), WarriorCombat && RageLeftMs() > 0);
 			}
 			TestFalse(TEXT("... not again during its 40 s cool-down"), Units->CastRage(Warrior));
 
