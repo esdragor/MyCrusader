@@ -40,6 +40,12 @@ TArray<FBox2D> HOLConstruction::FilterReplaced(const TArray<FBox2D>& Buildings, 
 	return Blocking;
 }
 
+bool HOLConstruction::OverlapsReplaced(const FBox2D& Footprint, const TArray<FBox2D>& Buildings, const TArray<bool>& Replaced)
+{
+	// RED STUB (ELROND-1127m5): nothing is covered yet.
+	return false;
+}
+
 bool HOLConstruction::IsWallPieceType(const FName TypeName)
 {
 	return TypeName == FName(TEXT("Palisade")) || TypeName == FName(TEXT("StoneWall"));

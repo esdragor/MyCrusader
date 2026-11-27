@@ -1507,3 +1507,21 @@ void Test_Construction_GateOverOwnPalisades(FUnitTest& T)
 	T.AssertEquals(1, WithHouse.Num(), "a house among them: it stays");
 	T.AssertEquals(2, ConCheck(Gate, WithHouse, NoSources, Map, NoEnemies, true), "a house under the gate: still refused");
 }
+// ELROND-1127m5 (D921): the navmesh probe is skipped only for a gate seated on the finished palisades it replaces (they cut the navmesh); RED FIRST: OverlapsReplaced was a stub (false).
+void Test_Construction_GateSeatSkipsNavProbe(FUnitTest& T)
+{
+	FHOLConstructionBox Gate = HOLConstructionRead::MakeBox(FVector2D(0.0, 0.0), FVector2D(400.0, 100.0));
+	TArray<FHOLConstructionBox> Standing;
+	TArray<bool> Replaced;
+	Standing.Add(HOLConstructionRead::MakeBox(FVector2D(100.0, 0.0), FVector2D(200.0, 100.0)));
+	Replaced.Add(true);
+	T.AssertTrue(HOLConstructionRead::OverlapsReplaced(Gate, Standing, Replaced), "a gate over a replaced palisade: the probe is skipped");
+	Replaced[0] = false;
+	T.AssertFalse(HOLConstructionRead::OverlapsReplaced(Gate, Standing, Replaced), "a palisade it does not replace: the probe stays");
+	TArray<FHOLConstructionBox> Beside;
+	TArray<bool> BesideReplaced;
+	Beside.Add(HOLConstructionRead::MakeBox(FVector2D(400.0, 0.0), FVector2D(500.0, 100.0)));
+	BesideReplaced.Add(true);
+	T.AssertFalse(HOLConstructionRead::OverlapsReplaced(Gate, Beside, BesideReplaced), "a replaced piece only touching the gate: not covered, the probe stays");
+	T.AssertFalse(HOLConstructionRead::OverlapsReplaced(Gate, Standing, TArray<bool>()), "no flag: nothing replaced");
+}

@@ -122,6 +122,11 @@ TArray<FHOLConstructionBox> UHOLConstructionReadLibrary::FilterReplaced(const TA
 	return Blocking;
 }
 
+bool UHOLConstructionReadLibrary::OverlapsReplaced(const FHOLConstructionBox& Footprint, const TArray<FHOLConstructionBox>& Buildings, const TArray<bool>& Replaced)
+{
+	return HOLConstruction::OverlapsReplaced(ConstructionRead_ToBox(Footprint), ConstructionRead_ToBoxes(Buildings), Replaced);
+}
+
 bool UHOLConstructionReadLibrary::IsAgeOpen(const int32 BuildingAge, const int32 Tier)
 {
 	return HOLConstruction::IsAgeOpen(BuildingAge, Tier);
