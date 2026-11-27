@@ -1,0 +1,52 @@
+# auto_journey_reminder_test.ps1 : test du hook UserPromptSubmit .claude\hooks\auto_journey_reminder.ps1 (SAURON-1127m2, ligne de file "hook L19-1 aligne sur la regle (e)").
+# Le hook injecte la regle du chef d'orchestre quand l'utilisateur lance Auto_Journey ; il doit dire la regle EN VIGUEUR (rapport final de 3 lignes,
+# agents de 30 min qui enchainent 2 taches, enonce ecrit par launch_agent.ps1) et la ligne qu'il demande d'ecrire doit passer le gate Launch de session_gate.ps1.
+# Aucun C++, aucun editeur. Usage : powershell -ExecutionPolicy Bypass -File <ce fichier>   (PASS/FAIL par cas, code 1 s'il y a un FAIL)
+$ErrorActionPreference = 'Continue'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = Split-Path -Parent (Split-Path -Parent $Here)
+$Hook = Join-Path $Root '.claude\hooks\auto_journey_reminder.ps1'
+$Gate = Join-Path $Here 'session_gate.ps1'
+$Fails = 0
+function Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
+  if ($Ok) { Write-Output "PASS $Name" } else { $script:Fails++; Write-Output "FAIL $Name $Detail" }
+}
+function Invoke-Hook([string]$Prompt) {
+  $json = (@{ prompt = $Prompt } | ConvertTo-Json -Compress)
+  $lines = @($json | & powershell -NoProfile -ExecutionPolicy Bypass -File $Hook)
+  return ($lines -join "`n")
+}
+
+Check (Test-Path $Hook) 'hook present' $Hook
+Check (Test-Path $Gate) 'session_gate.ps1 present' $Gate
+
+# 1. Un message qui ne lance pas Auto_Journey (rapport d'agent qui nomme le fichier) : le hook se tait.
+$quiet = Invoke-Hook 'Rapport SAURON-1127m2 : Auto_Journey_File.md mis a jour'
+Check ($quiet.Trim() -eq '') 'prompt sans lancement : aucune sortie' $quiet
+
+# 2. Une phrase de lancement : JSON valide avec additionalContext.
+$raw = Invoke-Hook 'commence ton Auto_Journey'
+$ctx = ''
+try { $ctx = [string](($raw | ConvertFrom-Json).hookSpecificOutput.additionalContext) } catch { }
+Check ($ctx.Length -gt 100) 'prompt de lancement : additionalContext non vide' $raw
+
+# 3. La ligne demandee au Jour passe le gate Launch (regex de session_gate.ps1) pour la derniere lecon de la check-list.
+$m = [regex]::Match($ctx, "'(check-list lue par ETAPE0 \(L(\d+)\))'")
+Check $m.Success 'le hook dit d ecrire la ligne check-list lue par ETAPE0 (L<N>)'
+if ($m.Success) {
+  $gateSrc = [IO.File]::ReadAllText($Gate)
+  $gateAccepts = $gateSrc.Contains('check-list lue (?:par ETAPE0 )?\(L')
+  $line = $m.Groups[1].Value
+  Check ($gateAccepts -and ($line -match ('check-list lue (?:par ETAPE0 )?\(L' + $m.Groups[2].Value + '\)'))) 'la ligne du hook est acceptee par le gate Launch' $line
+}
+
+# 4. La regle en vigueur : la principale ne lit pas la check-list, elle lit le resume ; l'ETAPE0 la lit.
+Check ($ctx -match 'ETAPE0' -and $ctx -match 'Auto_Journey_Resume\.md') 'le hook renvoie a l etape 0 et au resume'
+# 5. Rapport final de 3 lignes (consigne du 2026-11-25), plus de rapports de 10 lignes.
+Check (($ctx -match '3 lignes') -and ($ctx -notmatch '10 lignes')) 'rapports de 3 lignes (pas 10)' ($ctx -replace "`n", ' ' | Select-String -Pattern 'rapports[^;.]*' -AllMatches | ForEach-Object { $_.Matches.Value } | Select-Object -First 1)
+# 6. Agents de 30 min qui enchainent 2 taches ; enonce ecrit par launch_agent.ps1.
+Check (($ctx -match '30 min') -and ($ctx -match '2 t.ches')) 'agents de 30 min, 2 taches enchainees'
+Check ($ctx -match 'launch_agent\.ps1') 'le hook nomme launch_agent.ps1 pour les enonces'
+
+Write-Output ("auto_journey_reminder_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
+if ($Fails -gt 0) { exit 1 } else { exit 0 }
