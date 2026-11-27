@@ -133,6 +133,10 @@ struct FHOLAIOpeningData
 	float MilitaryDistance = 1500.f;
 	float RallyDistance = 1500.f;
 
+	// The Watch Tower's spot search starts this far (cm) to the SIDE of the rally point (ai_tower replay 2026-11-27: the tower raised on the
+	// rally point, where the soldiers stand, and the soldiers it evicted spun on the spot: Sanity FAIL).
+	float TowerSideOffset = 1200.f;
+
 	// The military buildings, with their wood cost (the brain reads the tables; DefaultData holds the fallback). Their NearResource is unused.
 	TArray<FHOLAIOpeningStep> ArmySteps;
 }
@@ -1081,6 +1085,14 @@ namespace HOLAIOpening
 	FVector MilitaryAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
 	{
 		return Summary.CentreLocation + TowardEnemy(Summary) * Data.MilitaryDistance;
+	}
+
+	// Where the search for the Watch Tower's spot starts: the military anchor moved TowerSideOffset to the side (perpendicular to the
+	// line toward the enemy), so the tower does not rise on the soldiers' rally point.
+	// STUB (red test, to be replaced by the fix): still the military anchor.
+	FVector TowerAnchor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		return MilitaryAnchor(Summary, Data);
 	}
 
 	bool IsMilitaryType(const FHOLAIOpeningData& Data, FName Type)
