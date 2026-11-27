@@ -542,11 +542,10 @@ struct HEROESOFLIBERTY_API FHOLCombatFragment : public FMassFragment
 	int64 DeathStep = -1;
 
 	/**
-	 * L4 step 5 (HOLUnitAbility, the Damned Warrior's necrotic rage): milliseconds the rage lasts (counted down each step by the
-	 * combat processor; 0: not enraged) and milliseconds before it can be cast again (counted from the start of the effect). Set by
-	 * UHOLUnitSubsystem::CastRage; part of the step's fingerprint.
+	 * L4 step 5 (HOLUnitAbility, the Damned Warrior's necrotic rage): milliseconds before it can be cast again (counted from the start of the effect).
+	 * Set by UHOLUnitSubsystem::CastRage; part of the step's fingerprint. The rage itself (running or not, time left) is its NecroticRage morale
+	 * effect (PLAN-MORAL-1120 step 3, S2-a): HOLRageVisual::GetRageMs reads it; there is no RageMs.
 	 */
-	int32 RageMs = 0;
 	int32 RageCooldownMs = 0;
 
 	/**
