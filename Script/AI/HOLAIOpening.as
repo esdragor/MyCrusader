@@ -1109,10 +1109,19 @@ namespace HOLAIOpening
 		return MilitaryAnchor(Summary, Data) - Side * Data.MilitarySideOffset;
 	}
 
-	// Where the search for the spot of a military building of this Type starts. STUB (red test first): same anchor for all.
+	// Where the search for the spot of a military building of this Type starts: the Archery Range's is moved one more MilitarySideOffset to
+	// the same side (beside the Barracks' spot, not on it: sharing the anchor let the Barracks take it and put the Range 200 cm from the
+	// rally point, glorfindel_ai_barracks 2026-11-27).
 	FVector MilitaryAnchorFor(const FHOLAISummary& Summary, const FHOLAIOpeningData& Data, FName Type)
 	{
-		return MilitaryBuildingAnchor(Summary, Data);
+		const FVector Anchor = MilitaryBuildingAnchor(Summary, Data);
+		if (Type != n"ArcheryRange")
+		{
+			return Anchor;
+		}
+		const FVector Toward = TowardEnemy(Summary);
+		const FVector Side = FVector(-Toward.Y, Toward.X, 0);
+		return Anchor - Side * Data.MilitarySideOffset;
 	}
 
 	bool IsMilitaryType(const FHOLAIOpeningData& Data, FName Type)
