@@ -15,7 +15,8 @@ waitunits 7
 frames 20
 hol.Camera.FocusNear 3000 1500
 frames 2
-hol.Mouse.Click 640 360
+# ARWEN-1127m2 : le centre du viewport en FRACTION (0.5 0.5), quelle que soit la fenetre du joueur (1280x720 cache, 1600x900, 1920x1080) ; un pixel fixe ratait l'engin.
+hol.Mouse.Click 0.5 0.5
 waitlog Selection: Mangonel
 frames 20
 hol.HUD.Report
