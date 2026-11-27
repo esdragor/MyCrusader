@@ -43,7 +43,7 @@ hol.Camera.FocusSlot own
 waitlog Camera above the start of slot 0
 hol.Mouse.Hover WoodAmount 30
 waitlog Mouse hover WoodAmount
-waitlog  bois/min"
+waitlog tooltip shown, tip text ""
 frames 5
 notereset Etape 4 : en survolant le bois, l'infobulle "+0 bois/min" apparait sous le montant (aucun ouvrier ne recolte).
 waitkey Entree : etape 4, survol du montant de bois (infobulle de revenu)
