@@ -107,6 +107,43 @@ namespace HOLCommandGridAction
 		{
 			Feedback = HOLCommandGridKeys::CheckProduction(Facts.Stock, Facts.Cost, Facts.QueueLength, Facts.MaxQueue, Facts.PopulationUsed, Facts.PopulationCap, Facts.Places);
 		}
+		else if (Command.Command == EHOLGridCommandKind::Research)
+		{
+			// FARAMIR-1127m3 (G-5b rest): a technology with no effect coded yet is told "soon" (T-Q10/T-Q11 = B, D601) building or not; no building of the selection
+			// takes it: nothing; every one's queue full: told so; else the rule's own refusals (tier, level, requirement, done, queued, cost, queue).
+			if (Facts.bTechInTable && !Facts.bTechImplemented)
+			{
+				Feedback.Kind = EHOLCommandFeedbackKind::ResearchRefused;
+				Feedback.Block = HOLCommandGridRead::GetBlockNotImplemented();
+			}
+			else if (!Facts.bProducerExists)
+			{
+				Result.Kind = EHOLGridActionKind::None;
+				return Result;
+			}
+			else if (!Facts.bBuildingFound)
+			{
+				Feedback.Kind = EHOLCommandFeedbackKind::QueueFull;
+			}
+			else
+			{
+				Feedback = HOLCommandGridRead::CheckResearch(Command.TypeName, Facts.Tech, Facts.Stock, Facts.QueueLength, Facts.MaxQueue);
+			}
+		}
+		else if (Command.Command == EHOLGridCommandKind::Trade)
+		{
+			// The quote outcome of the lots (the script's market rule, priced by the controller): a refusal names the gold short for a purchase, else the goods traded.
+			if (!Facts.bTradeReady)
+			{
+				Result.Kind = EHOLGridActionKind::None;
+				return Result;
+			}
+			if (!Facts.bQuoteOk)
+			{
+				Feedback.Kind = EHOLCommandFeedbackKind::NotEnoughResources;
+				Feedback.Resource = Facts.bQuoteGold ? EHOLResource::Gold : Facts.TradeResource;
+			}
+		}
 		// A feedback that does not block (a full population: the unit waits in the queue) is told too: the Send keeps it (FARAMIR-1127m2, G-5b).
 		Result.Feedback = Feedback;
 		if (HOLCommandGridKeys::Blocks(Feedback))
