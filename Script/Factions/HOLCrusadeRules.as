@@ -30,6 +30,17 @@ namespace HOLCrusadeRules
 	FHOLCrusadeSize Compose(int Commanderies, int BonusTroops, int Tier)
 	{
 		FHOLCrusadeSize Size;
+		Size.Commanderies = Math::Max(Commanderies, 0);
+		Size.Envelope = Size.Commanderies * PerCommanderyMax;
+		const int Raw = Size.Commanderies * BasePerCommandery + Math::Max(BonusTroops, 0);
+		Size.Troops = Math::Min(Raw, Size.Envelope);
+		Size.Veterans = Raw - Size.Troops;
+		if (Size.Commanderies > 0 && Tier >= MalteseTier)
+		{
+			Size.MalteseCannons = MalteseCannonCount;
+			Size.MalteseArquebusiers = MalteseArquebusierCount;
+		}
+		Size.Total = Size.Troops + Size.MalteseCannons + Size.MalteseArquebusiers;
 		return Size;
 	}
 }
