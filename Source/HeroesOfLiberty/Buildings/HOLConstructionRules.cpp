@@ -42,7 +42,14 @@ TArray<FBox2D> HOLConstruction::FilterReplaced(const TArray<FBox2D>& Buildings, 
 
 bool HOLConstruction::OverlapsReplaced(const FBox2D& Footprint, const TArray<FBox2D>& Buildings, const TArray<bool>& Replaced)
 {
-	// RED STUB (ELROND-1127m5): nothing is covered yet.
+	for (int32 Index = 0; Index < Buildings.Num() && Index < Replaced.Num(); ++Index)
+	{
+		const FBox2D& Box = Buildings[Index];
+		if (Replaced[Index] && Footprint.Min.X < Box.Max.X && Box.Min.X < Footprint.Max.X && Footprint.Min.Y < Box.Max.Y && Box.Min.Y < Footprint.Max.Y)
+		{
+			return true;
+		}
+	}
 	return false;
 }
 

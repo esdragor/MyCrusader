@@ -96,6 +96,17 @@ namespace UE::HeroesOfLiberty::Construction
 		/** Only the server (and a solo match) has one; a client leaves the navmesh to the server. */
 		const UNavigationSystemV1* NavSystem = nullptr;
 
+		/** The footprints of the finished palisades a gate replaces (D921); the navmesh under them is cut by the very pieces to retire. */
+		TArray<FBox2D> ReplacedSeats;
+
+		/** A gate seated on those palisades skips the navmesh probe (OverlapsReplaced); the server retires them before laying it. */
+		bool SeatsOnReplaced(const FBox2D& Footprint) const
+		{
+			TArray<bool> AllReplaced;
+			AllReplaced.Init(true, ReplacedSeats.Num());
+			return HOLConstruction::OverlapsReplaced(Footprint, ReplacedSeats, AllReplaced);
+		}
+
 		/** ReplacingType: the type being placed; a gate replaces the finished palisades of the player (D921: they do not block it, the server retires them first). */
 		void Gather(const UWorld& World, const int32 PlayerIndex, const FName ReplacingType = NAME_None)
 		{
@@ -125,6 +136,10 @@ namespace UE::HeroesOfLiberty::Construction
 					}
 				}
 				Replaced.Add(bReplaced);
+				if (bReplaced)
+				{
+					ReplacedSeats.Add(Buildings.Last());
+				}
 				if (It->GetTypeName() == HOLBuildingTypeNames::MainCentre)
 				{
 					if (It->GetOwnerPlayer() != PlayerIndex)
@@ -209,7 +224,8 @@ EHOLPlacementRefusal UHOLConstructionSubsystem::CheckPlacement(const UWorld& Wor
 	}
 	if (Placement.NavSystem && HOLConstruction::CheckPlacement(Query) == EHOLPlacementRefusal::None)
 	{
-		Query.bOnNavMesh = Placement.IsOnNavMesh(Footprint);
+		// D921: a gate over its own finished palisades: they cut the navmesh, the probe would refuse it ('off the navmesh').
+		Query.bOnNavMesh = Placement.SeatsOnReplaced(Footprint) || Placement.IsOnNavMesh(Footprint);
 	}
 	return HOLConstruction::CheckPlacement(Query);
 }
@@ -469,7 +485,7 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 		{
 			Footprint = SnapFootprint(*Type, Order.Location);
 			Centre = Footprint.GetCenter();
-			Refusal = static_cast<int32>(CheckPlacement(*World, Footprint, Order.PlayerIndex));
+			Refusal = static_cast<int32>(CheckPlacement(*World, Footprint, Order.PlayerIndex, nullptr, Order.TypeName));
 			Cost = UHOLBuildingSettings::GetBuildCost(World, Order.TypeName, Order.PlayerIndex);
 			if (Order.CostPercent != 100)
 			{
