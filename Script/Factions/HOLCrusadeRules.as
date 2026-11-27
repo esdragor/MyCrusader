@@ -55,4 +55,28 @@ namespace HOLCrusadeRules
 		const int Maximum = Commanderies * PerCommanderyMax;
 		return Math::Min((Maximum * PercentOfMax) / 100, AvailableArmy);
 	}
+
+	// Outcome of a mini-crusade (D136). All numbers indicative, one line each, and passed as parameters by the caller.
+	const int MiniCrusadeGoldPercent = 40;
+	const int MiniCrusadeDisillusionSeconds = 120;
+	const int MiniCrusadeNormalCooldownSeconds = 240;
+	const int MiniCrusadeLongCooldownSeconds = 480;
+
+	struct FHOLMiniCrusadeOutcome
+	{
+		int Gold = 0;
+		int GloryRanks = 0;
+		bool TroopsControllable = false;
+		bool Disillusion = false;
+		int DisillusionSeconds = 0;
+		int CooldownSeconds = 0;
+	}
+
+	// Success: reduced gold (a percentage of what the main call pays), NO glory rank (reserved to the main call, D90), troops controllable again,
+	// normal cooldown. Failure (delay elapsed or Seneschal killed): no gold, troops handed back to the player with Disillusion, long cooldown.
+	FHOLMiniCrusadeOutcome ResolveMiniCrusade(bool Succeeded, int MainCallGold, int GoldPercent, int DisillusionSeconds, int NormalCooldownSeconds, int LongCooldownSeconds)
+	{
+		FHOLMiniCrusadeOutcome Outcome;
+		return Outcome;
+	}
 }
