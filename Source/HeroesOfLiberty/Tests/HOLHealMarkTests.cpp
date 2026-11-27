@@ -81,7 +81,14 @@ bool FHOLHealMarkTest::RunTest(const FString& Parameters)
 		if (TestTrue(TEXT("a Spearman and a Monk born"), Monk != 0 && State != nullptr))
 		{
 			State->CurrentHealth = 1.f;
-			for (int32 Index = 0; Index < 40 && UHOLHealProcessor::GetLinks().IsEmpty(); ++Index)
+			// The links are a static list: an earlier test leaves its own link there (units #10 / #11, not this world's), and the processor
+			// only clears it in Execute. Step once first so the list is this world's, then until it holds the Monk's link to the patient.
+			const auto HasPatientLink = [Patient]
+			{
+				return UHOLHealProcessor::GetLinks().ContainsByPredicate([Patient](const UHOLHealProcessor::FLink& Link) { return Link.TargetId == Patient; });
+			};
+			RunStep();
+			for (int32 Index = 0; Index < 40 && !HasPatientLink(); ++Index)
 			{
 				RunStep();
 			}
