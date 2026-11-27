@@ -508,8 +508,6 @@ public:
 	void ScriptEscape();
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|GridAction")
 	void ScriptRightClick();
-	/** The banner of the mode planted at a viewport point (a left click, or hol.Select.Banner). */
-	void PlantBannerAt(const FVector2D& ViewportFraction);
 	/** The player's own hero among the units commanded (the active subgroup's, J8c.4); 0 when he is not. */
 	uint32 GetCommandHero() const;
 	/** The ground point under the cursor (the test cursor when set): the banner's aim draws its aura there (J8c.4). */

@@ -240,33 +240,6 @@ namespace UE::HeroesOfLiberty::Player
 			}
 		}));
 
-	/** J8c.4: the grid's Z with the hero commanded, then a left click where that ground point (cm) is drawn. */
-	FAutoConsoleCommand BannerCommand(
-		TEXT("hol.Select.Banner"),
-		TEXT("hol.Select.Banner <X> <Y>: the grid's Z (the hero's banner, the hero commanded) then a left click where that ground point (cm) is drawn"),
-		FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
-		{
-			if (Args.Num() < 2)
-			{
-				UE_LOG(LogHOLMatch, Warning, TEXT("Usage: hol.Select.Banner <X> <Y>"));
-				return;
-			}
-			for (AHOLPlayerController* Controller : GetLocalControllers())
-			{
-				FVector2D Fraction;
-				if (!ProjectGroundPoint(*Controller, FCString::Atod(*Args[0]), FCString::Atod(*Args[1]), Fraction))
-				{
-					UE_LOG(LogHOLMatch, Warning, TEXT("hol.Select.Banner: the point is not on the screen"));
-					continue;
-				}
-				Controller->PressGridKey(HOLCommandGrid::GetHeroAbilityCell(EHOLHeroAbility::Banner));
-				if (Controller->IsBannerArmed())
-				{
-					Controller->PlantBannerAt(Fraction);
-				}
-			}
-		}));
-
 	/**
 	 * The REAL left click (Auto_Journey_File line 14): the cursor put where that ground point (cm) is drawn, then the press and the release as the input
 	 * does (HandleSelectStarted: attack-move armed by Q, placement, banner, else a selection). A test of a gesture goes through it, not through
@@ -3340,22 +3313,6 @@ bool AHOLPlayerController::GetCursorGroundPoint(FVector& OutPoint) const{
 	}
 	const FVector2D Pixels = ToPixels(Fraction);
 	return DeprojectScreenPositionToWorld(Pixels.X, Pixels.Y, Origin, Direction) && RTSCamera->GetGroundPoint(Origin, Direction, OutPoint);
-}
-
-void AHOLPlayerController::PlantBannerAt(const FVector2D& ViewportFraction)
-{
-	if (IsBannerArmed())
-	{
-		SetArmedMode(-1, 0.0, 0);
-	}
-	const FVector2D Pixels = ToPixels(ViewportFraction);
-	FVector Origin, Direction, Ground;
-	if (GetCommandHero() == 0 || !RTSCamera || !DeprojectScreenPositionToWorld(Pixels.X, Pixels.Y, Origin, Direction) || !RTSCamera->GetGroundPoint(Origin, Direction, Ground))
-	{
-		return;
-	}
-	UE_LOG(LogHOLMatch, Display, TEXT("Order: hero banner at (%.0f, %.0f)"), Ground.X, Ground.Y);
-	RequestHeroAbility(EHOLHeroAbility::Banner, Ground);
 }
 
 void AHOLPlayerController::RequestGatherUnits(const TConstArrayView<uint32> UnitIds, const int32 SourceIndex, const bool bQueue)
