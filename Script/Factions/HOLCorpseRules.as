@@ -117,6 +117,17 @@ namespace HOLCorpseRules
 	// owner; a tie goes to the oldest. Returns false and changes nothing when none is in range.
 	bool ConsumeNearest(FHOLCorpseStore& Store, const FVector& From, float Range, float Now)
 	{
+		const int Best = FindNearest(Store, From, Range, Now);
+		if (Best < 0)
+			return false;
+		Store.Corpses.RemoveAt(Best);
+		return true;
+	}
+
+	// Index of the corpse ConsumeNearest would take (nearest alive one within Range, the oldest on a tie), -1 when none.
+	// Reads only: the choice of the corpse lives here once (HOLRaiseRules::CanRaise looks with it before the channel).
+	int FindNearest(const FHOLCorpseStore& Store, const FVector& From, float Range, float Now)
+	{
 		int Best = -1;
 		float BestSquared = 0.0f;
 		const float RangeSquared = Range * Range;
@@ -135,9 +146,6 @@ namespace HOLCorpseRules
 				BestSquared = Squared;
 			}
 		}
-		if (Best < 0)
-			return false;
-		Store.Corpses.RemoveAt(Best);
-		return true;
+		return Best;
 	}
 }
