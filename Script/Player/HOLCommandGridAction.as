@@ -79,7 +79,7 @@ namespace HOLCommandGridAction
 		return Low;
 	}
 
-	// G-2 rest (GLORFINDEL-1125mb): Decide plus the cost checks. STUB of the red: answers Decide's verdict without checking the cost.
+	// G-2 rest (GLORFINDEL-1125mb): Decide plus the cost checks (Produce, Build); reached from the C++ controller through UHOLGridActionScript::DecideGridActionCosted (G-5b, FARAMIR-1127m2).
 	FHOLGridActionView DecideCosted(const FHOLGridActionContext& Context, const FHOLGridCostFacts& Facts, const FHOLGridCommandView& Command)
 	{
 		FHOLGridActionView Result = Decide(Context, Command);
@@ -96,10 +96,11 @@ namespace HOLCommandGridAction
 		{
 			Feedback = HOLCommandGridKeys::CheckProduction(Facts.Stock, Facts.Cost, Facts.QueueLength, Facts.MaxQueue, Facts.PopulationUsed, Facts.PopulationCap, Facts.Places);
 		}
+		// A feedback that does not block (a full population: the unit waits in the queue) is told too: the Send keeps it (FARAMIR-1127m2, G-5b).
+		Result.Feedback = Feedback;
 		if (HOLCommandGridKeys::Blocks(Feedback))
 		{
 			Result.Kind = EHOLGridActionKind::Refuse;
-			Result.Feedback = Feedback;
 		}
 		return Result;
 	}

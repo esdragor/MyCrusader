@@ -43,10 +43,33 @@ namespace HOLGridActionBridgeScript
 		return Answer;
 	}
 
-	// G-5b (FARAMIR-1127m2): the costed question (Produce, Build). STUB of the red: answers an empty verdict (Kind None) for everything.
+	// G-5b (FARAMIR-1127m2): the costed question (Produce, Build): the cost facts the controller gathered go to HOLCommandGridAction::DecideCosted (the ONE rule), the verdict
+	// (Send / Place / Refuse + the feedback to tell) is copied into the answer; the C++ only executes. The selection is not needed for these cells.
 	FHOLGridActionAnswer DecideCostedFromBridge(int Command, int Ability, bool bGreyed, int CooldownSeconds, FName TypeName, const TArray<int>& SelectedUnitIds, const FHOLGridCostFactsIn& Facts)
 	{
-		return FHOLGridActionAnswer();
+		FHOLGridCommandView CellView;
+		CellView.Command = EHOLGridCommandKind(Command);
+		CellView.Ability = Ability;
+		CellView.bGreyed = bGreyed;
+		CellView.CooldownSeconds = CooldownSeconds;
+		CellView.TypeName = TypeName;
+
+		FHOLGridCostFacts CostFacts;
+		CostFacts.Stock = Facts.Stock;
+		CostFacts.Cost = Facts.Cost;
+		CostFacts.QueueLength = Facts.QueueLength;
+		CostFacts.MaxQueue = Facts.MaxQueue;
+		CostFacts.PopulationUsed = Facts.PopulationUsed;
+		CostFacts.PopulationCap = Facts.PopulationCap;
+		CostFacts.Places = Facts.Places;
+
+		FHOLGridActionContext Context;
+		FHOLGridActionView Verdict = HOLCommandGridAction::DecideCosted(Context, CostFacts, CellView);
+		FHOLGridActionAnswer Answer;
+		Answer.Kind = int(Verdict.Kind);
+		Answer.Report = Verdict.Report;
+		Answer.Feedback = Verdict.Feedback;
+		return Answer;
 	}
 }
 
