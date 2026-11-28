@@ -904,4 +904,53 @@ bool FHOLGatherPushedBackTest::RunTest(const FString& Parameters)
 	}
 	return true;
 }
+
+// BUG-ai_peasant-zigzag (GLORFINDEL-1128a/b): FindSourceSpot took the first free spot of the ring in the deposit-side-first
+// order, whatever the walk to it: a Peasant coming from the far side of a source walked round it to the spot facing the
+// mill (the AI's Peasants of ai_tower: 2254 cm walked for 1295 cm straight). The real chain: the order queue, the order
+// processor, the gathering at the fixed step; the spot it is sent to must be on its own side of the source (the shortest
+// walk of the free ones), not the mill's side across the bush (no navmesh in a test world: the straight line then).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGatherNearestSpotTest, "HeroesOfLiberty.Gather.NearestSpotNoZigzag", UE::HeroesOfLiberty::Tests::Gather::Flags)
+bool FHOLGatherNearestSpotTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::GatherFarm;
+	FFarmWorld Test;
+	if (!TestTrue(TEXT("test world ready"), Test.IsReady()))
+	{
+		return false;
+	}
+	UWorld& World = *Test.World;
+	// The mill is at the origin: the bush's spot of rank 0 faces it (-X side); the Peasant comes from the +X side.
+	const int32 Bush = Test.Sources->AddSource(HOLSourceTypeNames::BerryBush, FVector(8000.0, 0.0, 0.0));
+	const uint32 Picker = Test.PlacePeasant(0);
+	const FHOLUnitTypeConstants* Constants = Test.GetConstants(Picker);
+	if (!TestTrue(TEXT("a lone bush, a Peasant and its constants"), Bush != INDEX_NONE && Picker && Constants))
+	{
+		return false;
+	}
+	const FHOLSource& Source = Test.Sources->GetSources()[Bush];
+	const FVector2D Start = FVector2D(Source.Location) + FVector2D(1.0, 0.0) * (Source.Radius + Constants->Radius + 400.0);
+	Test.SetDown(Picker, Start);
+	TestTrue(TEXT("slot 0's order to the bush"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ Picker }), Bush));
+	FVector2D Spot = FVector2D::ZeroVector;
+	for (int32 Step = 0; Step < 4 && Spot.IsZero(); ++Step)
+	{
+		Test.RunStep();
+		const FHOLGatherFragment* Gather = Test.GetGather(Picker);
+		if (Gather && Gather->bWalkIssued)
+		{
+			Spot = FVector2D(Gather->Spot);
+		}
+	}
+	if (!TestFalse(TEXT("its walk to a spot was issued"), Spot.IsZero()))
+	{
+		return false;
+	}
+	const double Walk = FVector2D::Distance(Start, Spot);
+	const double ToCentre = FVector2D::Distance(Start, FVector2D(Source.Location));
+	AddInfo(FString::Printf(TEXT("spot (%.0f, %.0f) for a Peasant at (%.0f, %.0f): %.0f cm of walk, the source's centre %.0f cm away"), Spot.X, Spot.Y, Start.X, Start.Y, Walk, ToCentre));
+	TestTrue(*FString::Printf(TEXT("it goes to the spot on its own side of the source, not round it to the mill's side (%.0f cm for %.0f cm to the centre)"), Walk, ToCentre),
+		Walk <= ToCentre);
+	return true;
+}
 #endif
