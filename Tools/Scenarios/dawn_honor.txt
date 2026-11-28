@@ -1,0 +1,36 @@
+# A5e (FARAMIR-1128f, D345, D688): holding a neutral relay under pressure gives the Dawn Honor. You are the Dawn (slot 0) against a frozen AI (slot 1, Legions).
+# The relay is placed by console (hol.Relay.Add) and taken fast (3 s) by 4 Men-at-arms; they are then removed and the capture time is put back to 120 s, so the enemy
+# units that come into the zone only press the relay (it stays yours for 2 minutes) : every 10 s of pressure pays 1 Honor (HOLDawnValues::HonorHoldPressureSeconds / HonorHoldGain, provisional).
+# The Honor gauge is read from the real chain (the script board of the relay -> HOLHonorSources::ApplyHoldPoint -> SetFactionResource), never set by a cheat. 3 minutes at most.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Relay.Clear
+hol.Relay.RelayHoldSeconds 3
+hol.Relay.Add -10000 3000 1200
+hol.Camera.Focus -10000 3000
+hol.Camera.Zoom 3
+frames 10
+hol.HUD.Report
+waitlog faction slot: slot gauge 0 / 100
+capture dawn_honor_before
+note 1. Le relais neutre est le cercle sombre au centre de l'ecran ; la jauge d'Honneur de l'Aube est a 0 (panneau de faction, en bas a gauche).
+hol.Units.Spawn 4 -10000 3000 0 ManAtArms 200
+wait 6
+hol.Relay.Report
+waitlog owner 0 taker
+capture dawn_honor_owned
+note 2. Les 4 Hommes d'armes ont pris le relais : le cercle entier est a ta couleur.
+hol.Units.Remove -10000 3000 1500 0 ManAtArms
+hol.Relay.RelayHoldSeconds 120
+hol.Units.Spawn 3 -10000 3000 1 Spearman 200
+wait 4
+capture dawn_honor_pressure
+note 3. Trois Lanciers ennemis sont dans la zone, tes soldats sont partis : le relais est a toi et le reste 2 minutes ; chaque tranche de 10 s de pression paie 1 Honneur.
+wait 14
+hol.Relay.Report
+hol.HUD.Report
+waitlog faction slot: slot gauge 1 / 100
+capture dawn_honor_paid
+note 4. Apres 18 s de pression le relais est toujours a toi et la jauge d'Honneur est a 1 : l'Honneur vient de la tenue du relais.
+hol.Test.Sanity
+quit
