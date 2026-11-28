@@ -85,6 +85,8 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - 11:59 BUDGET 247,9k (relevé utilisateur) : plus aucun lancement (règle 250k) ; veilleur et alarme supprimés ; clôture anticipée déléguée à un agent CLOTURE-1128 quand les 5 agents en cours (Haldir integ-119, Glorfindel, Sauron, Celeborn, Elrond) auront fini ; relance d une session fraîche conseillée pour l après-midi.
 - RELANCE 13:29 (session fraîche, L30-1) : défaut autonome, fin 17:30 écrite dans Docs\SessionEnd.txt avant la question ; 0a + veilleur (:07 / :37) + alarme 17:15 lancés ; fin et mode demandés à 13:30 : réponse 17:30, autonome ; priorité : `Docs\Priorite_Socle_Factions_2026-11-16.md`
 - 0a 1329 : 18cacd5 (File), b473125 (Jour+Retours), procédure et Retours\ rien à archiver ; rapports `Docs\Rapports\0a-*-1329.md`
+- 13:4x BUDGET (essai demandé par l'utilisateur, bilan à la clôture) : /context 82,8k ; relances groupées aux ticks du veilleur par un agent répartiteur (launch_agent.ps1 pour tous les worktrees libres), agents 45 min, intégration + after_commit délégués, 6 agents au plus ; cible clôture 180-220k, point à 15:30 (> 160k = moins d'agents). Sync 1329 : 7 à jour, Galadriel CONFLIT annulé (5 fichiers).
+- check-list lue par ETAPE0 (L31) ; plan ETAPE0-1329 : 6 lancés (Glorfindel, Sauron, Elrond C++ ; Galadriel, Faramir, Haldir), Celeborn et Arwen en attente (budget 6 agents) ; gate-refund non intégré (D935)
 
 ### Résultats des agents du 2026-11-28 (extrait des rapports, CLOTURE-1128 ; détail : `Docs\Rapports\<AGENT>.md`, énoncés : `Docs\Rapports\ENONCE-<AGENT>.txt`, 50 agents, un rapport et un énoncé chacun)
 
@@ -142,6 +144,12 @@ Colonnes : commits cités par le champ COMMITS du rapport ; comptes `quick_check
 | SAURON-1128d | b8366ea 0dcb460 83caa23 | 1949/1949 1948/1949 |
 | SAURON-1128e | 90829e9 167cc93 1d0d27e | 2476/2479 2476/2479 |
 | SAURON-1128f | bba0306 f06e2a0 c46f09c 1d15eae 9e92363 | 2477/2480 2478/2480 2480/2480 |
+| GLORFINDEL-1329a | HeroesOfLiberty-Glorfindel | ai-gather-spin-1127m | - | Lot 2 D936 : le Paysan de l IA change de source du massif quand la place libre coute plus que le seuil (C++), puis orbit-block-1126m3 | C++ : raison dite dans la tache |
+| SAURON-1329a | HeroesOfLiberty-Sauron | crusade-next-1127m8 | - | Lot 3 Templiers : appelants C++ (pont NoteDuelVictory, commande d appel, entite Precheur, citadelles vivantes vers UHOLCrusadeSubsystem) | C++ : raison dite dans la tache |
+| ELROND-1329a | HeroesOfLiberty-Elrond | gate-refund-credit-1126m3 | - | File:85 D935 PRIORITAIRE : subdivision des cases en 4 en jeu (hol.Wall.SubDivision 1 -> 4), puis D938 diagonale lisse | C++ : raison dite dans la tache |
+| GALADRIEL-1329a | HeroesOfLiberty-Galadriel | dawn-honor-sources-1127m | - | D937 (File:129) Legions : conflit de donnees avec main, Test_CGTables repare, cout du Guerrier damne en script via GetCost | sans C++ |
+| FARAMIR-1329a | HeroesOfLiberty-Faramir | knight-challenge-btn-1127m | - | Lot 4 Aube : releve verifie des sources d Honneur A5a-A5e / A10 avec appelant en jeu, script avec test rouge puis vert | sans C++ |
+| HALDIR-1329a | HeroesOfLiberty-Haldir | integ-120 | - | Integrateur nomme : outils L31-5 integrate.ps1 (garde ours conflit .uasset de table) + AXE 5 gate_test, puis passes integrate.ps1 -DryRun et fusions locales aux sha figes | sans C++ |
 
 ## Bilan du 2026-11-28
 
