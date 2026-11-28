@@ -217,6 +217,25 @@ class UHOLCommandGridPanel : UObject
 		ShownStates[Index] = HOLCommandGridPanelRules::StateDisabled();
 	}
 
+	// D934: the lane lock follows the specialization choice, which changes with no selection or stock change to redraw the grid: the timer step (HOLGameScreenScript::Refresh)
+	// calls this, and the grid is drawn again when the seat's tier 1 choice moved since the last look.
+	int LastLockKey = -2;
+
+	void RefreshIfLockChanged()
+	{
+		AHOLPlayerController Controller = Cast<AHOLPlayerController>(Screen.GetOwningPlayer());
+		const int Slot = Screen.GetLocalSlot();
+		if (Controller == nullptr || Slot < 0)
+			return;
+		const FHOLSpecializationRead Read = HOLSpecializationSlot::ReadView(Controller, Slot);
+		const int Tier1 = HOLSpecialization::FirstTier;
+		const int Key = Tier1 < Read.View.Chosen.Num() ? Read.View.Chosen[Tier1] : HOLSpecialization::None;
+		if (Key == LastLockKey)
+			return;
+		LastLockKey = Key;
+		Refresh();
+	}
+
 	// RefreshGrid of the C++ screen, view part: the C++ has just computed the frame (contents, states, tooltips, the Shown* mirrors of its report); the panel shows it.
 	// Called by the C++ at each change of selection or stock and by its 250 ms tick for the hero / rage / deploy cells (UHOLGameScreen::Tick, HOLGameScreen.cpp:494-505).
 	void Refresh()
