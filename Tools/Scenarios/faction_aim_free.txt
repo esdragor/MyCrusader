@@ -47,16 +47,16 @@ waitlog FactionAim: aim 0
 hol.Camera.FocusNear -884 0
 waitlog Camera near: (-17284
 frames 8
-# REAL gesture (ARWEN-1124c): the real mouse is moved (hol.Mouse.Hover = Slate move event) and the real click lands on the ground (hol.Mouse.Click X Y = move, press, release); viewport 1066x600 under -Hidden, centre 533,300. RED (HALDIR-1128a, 2026-11-28 10:17, play.ps1 faction_aim_free -Hidden, main 250265d): the hidden game is 1280x720 (centre 640,360), so the pixel click 533,300 misses the wounded Men-at-arms, the cast heals nobody, the gauge stays 75 and the run ends "timeout at step 69: waitlog faction slot: slot gauge 8".
-hol.Mouse.Hover 600 380 12
+# REAL gesture (ARWEN-1124c): the real mouse is moved (hol.Mouse.Hover = Slate move event) and the real click lands on the ground (hol.Mouse.Click X Y = move, press, release); viewport fractions (0.5 0.5 = centre, whatever the window size; the hidden game is 1280x720, not 1066x600). RED (HALDIR-1128a, 2026-11-28 10:17, play.ps1 faction_aim_free -Hidden, main 250265d): the hidden game is 1280x720 (centre 640,360), so the pixel click 533,300 misses the wounded Men-at-arms, the cast heals nobody, the gauge stays 75 and the run ends "timeout at step 69: waitlog faction slot: slot gauge 8".
+hol.Mouse.Hover 0.563 0.633 12
 frames 6
 capture faction_aim_free_aim
-hol.Mouse.Hover 1030 300 12
+hol.Mouse.Hover 0.966 0.5 12
 frames 6
 capture faction_aim_free_aim_far
-hol.Mouse.Hover 533 300 12
+hol.Mouse.Hover 0.5 0.5 12
 frames 6
-hol.Mouse.Click 533 300
+hol.Mouse.Click 0.5 0.5
 waitlog Sacred Light placeholder: golden ring of 600 cm
 wait 2
 frames 10
