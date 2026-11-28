@@ -93,6 +93,17 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 	// Where each target stood when it was challenged and when it answered (D866 Q2 = A: Hesitation at the refusing hero's position).
 	TArray<FHOLDuelRefuserPlace> RefuserPlaces;
 
+	// SAURON-1128d (D100): the winner slots of the duels that ended (a Won end only), kept until the C++ crusade bridge takes them
+	// (TakePendingVictories) and calls UHOLCrusadeSubsystem::NoteDuelVictory for each: the script cannot call that C++ door itself.
+	TArray<int> PendingVictories;
+
+	// Takes the winners noted since the last call and empties the list. STUB (red first): returns nothing.
+	TArray<int> TakePendingVictories()
+	{
+		TArray<int> None;
+		return None;
+	}
+
 	// S2-b: takes the orders the bridge lays now (the ones with a place, a slot and an effect) and empties PendingMorale. An order without
 	// a place (a refusal whose hero's position was never noted) is dropped, not guessed.
 	TArray<FHOLDuelMoraleOrder> TakePendingOrders()
