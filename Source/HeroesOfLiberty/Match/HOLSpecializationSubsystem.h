@@ -137,6 +137,20 @@ protected:
 	int32 ScriptTrainTimeMs(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
 	virtual int32 ScriptTrainTimeMs_Implementation(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster) { return BaseMs; }
 
+	/** Script side of UnitCostOf (D937, HOLPitEffectRules::ScaledCost over the registry of standing Pits); BaseCost without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptUnitCost(int32 Slot, FName UnitType, int32 BaseCost);
+	virtual int32 ScriptUnitCost_Implementation(int32 Slot, FName UnitType, int32 BaseCost) { return BaseCost; }
+
+	/** The standing Pits handed to the script before a cost is asked: forget them all, then one PitStanding per finished living Pit (Id = its actor's unique id). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void ResetPits();
+	virtual void ResetPits_Implementation() {}
+
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void PitStanding(int32 Slot, int32 Id);
+	virtual void PitStanding_Implementation(int32 Slot, int32 Id) {}
+
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 AdvanceSpecialization(int32 Slot, int32 ElapsedMs, bool bForumStanding);
 	virtual int32 AdvanceSpecialization_Implementation(int32 Slot, int32 ElapsedMs, bool bForumStanding) { return 0; }

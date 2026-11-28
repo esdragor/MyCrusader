@@ -72,6 +72,30 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLLices::KnightTrainTimeMs(StateOf(Slot), LicesOption, BaseMs, PercentFaster);
 	}
 
+	// D937: the Legions' Damned Pits that stand (fed by UHOLSpecializationSubsystem::UnitCostOf before each cost), the Damned Warrior's cost under them
+	// (HOLPitEffectRules::ScaledCost, HOLLegionsValues::PitWarriorCostPercentOff: once, whatever the number of Pits); another unit = BaseCost.
+	FHOLPitRegistry PitRegistry;
+
+	UFUNCTION(BlueprintOverride)
+	void ResetPits()
+	{
+		PitRegistry = FHOLPitRegistry();
+	}
+
+	UFUNCTION(BlueprintOverride)
+	void PitStanding(int Slot, int Id)
+	{
+		HOLPitEffectRules::Built(PitRegistry, Slot, Id);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	int ScriptUnitCost(int Slot, FName UnitType, int BaseCost)
+	{
+		if (Slot < 0 || UnitType != n"DamnedWarrior")
+			return BaseCost;
+		return HOLPitEffectRules::ScaledCost(PitRegistry, Slot, BaseCost, HOLLegionsValues::PitWarriorCostPercentOff());
+	}
+
 	UFUNCTION(BlueprintOverride)
 	int AdvanceSpecialization(int Slot, int ElapsedMs, bool bForumStanding)
 	{

@@ -2,7 +2,9 @@
 
 #include "Match/HOLSpecializationSubsystem.h"
 
+#include "Buildings/HOLBuilding.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "HeroesOfLibertyLog.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
@@ -15,8 +17,21 @@ int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int3
 
 int32 UHOLSpecializationSubsystem::UnitCostOf(const UWorld* World, const int32 Slot, const FName UnitType, const int32 BaseCost)
 {
-	// D937 stub (red first): the hook is not wired yet, the cost is the table's.
-	return BaseCost;
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0 || BaseCost <= 0 || UnitType != FName(TEXT("DamnedWarrior")))
+	{
+		return BaseCost;
+	}
+	// The Pits that stand now (finished, alive), handed to the script's registry; the script decides the rule.
+	Board->ResetPits();
+	for (TActorIterator<AHOLBuilding> It(const_cast<UWorld*>(World)); It; ++It)
+	{
+		if (It->GetTypeName() == FName(TEXT("DamnedPit")) && It->IsFinished() && It->GetHealth() > 0)
+		{
+			Board->PitStanding(It->GetOwnerPlayer(), static_cast<int32>(It->GetUniqueID()));
+		}
+	}
+	return Board->ScriptUnitCost(Slot, UnitType, BaseCost);
 }
 
 UHOLSpecializationSubsystem* UHOLSpecializationSubsystem::Find(const UWorld* World)
