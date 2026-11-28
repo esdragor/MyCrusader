@@ -16,3 +16,4 @@ Valeur par défaut codée : A (rien de plus à faire ; `hol.Gather.ShortestSpot 
 Mesure (GLORFINDEL-1128c, rejeu `ai_tower` joué jusqu'au bout des 330 s, Sanity OK 2687 pas) : 264 lignes `Gather spot`, coût de marche total 174850 cm pour 134015 cm en ligne droite (x1,30), pire cas x3,36 (unité 10, source 70, place de rang 8 sur 11 : 2167 cm pour 645), 99 lignes `Gather zig`, 0 `Gather miss`. Les pires cas sont toujours des places de rang 8 à 10 sur 11 (les proches sont prises ou fermées au navmesh).
 
 Données : voir `Docs\Rapports\GLORFINDEL-1128b.md` et `GLORFINDEL-1128c.md` (rejeu `ai_tower`, lignes `Gather zig` / `Gather spot ... cost`).
+Reponse: B pour les ordres de l'IA seulement, A pour les ordres du joueur (2026-11-28 12:4x ; reporte en D936 du GDD ; C++ HOLGatherProcessor.cpp, cvar hol.Gather.SwitchSource ; ligne [ ] section Glorfindel)

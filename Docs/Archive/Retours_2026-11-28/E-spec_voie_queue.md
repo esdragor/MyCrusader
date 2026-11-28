@@ -20,3 +20,4 @@ Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\D
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
 Reponse: REGLAGE : la case du Frère infirmier devrait être grisée tant qu'on ne peut pas l'avoir (2026-11-28, joué par l'utilisateur ; reporté en D934 du GDD)
 - 2026-11-28 ARWEN-1128e : REGLAGE D934 applique, le scenario montre la case A grisee + infobulle Voie Foi requise sans voie, puis active apres la voie Foi (preflight PASS 11:26, PNG vus) ; GESTE: interne pour le survol (hol.Mouse.Hover) ; branche mouse-fraction-1127m (tip 35ebee3 puis d3cddfa).
+Reponse: OK (2026-11-28 12:4x, rejoue par l'utilisateur apres D934 : case grisee puis active ; fiche close et archivee par DOCS-1128b)

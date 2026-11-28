@@ -16,3 +16,4 @@ Recommandation : **B**, D933 est la décision la plus récente et donne les deux
 Valeur par défaut codée : **A** (3 s de base, 2,25 s avec la Tour). Un seul réglage à changer : `HOLRaiseRules::DefaultChannelSeconds()` (`Script\Factions\HOLRaiseRules.as:16`) pour B, `legions.tower.raise_percent_faster` (`Script\Factions\HOLLegionsValues.as`, ligne du registre `Tools\Data\ValueSheet.csv`) pour C.
 
 Auteur : GALADRIEL-1128c (2026-11-28).
+Reponse: A (2026-11-28 12:4x : base 3 s, 2,25 s avec la Tour ; rien a changer ; reporte en D937 du GDD)

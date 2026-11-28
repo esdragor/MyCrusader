@@ -21,3 +21,5 @@ ne se voit ni ne se teste en jeu.
 Valeur par défaut codée : **A** (rien n'est branché en C++ ; les 6 lignes `legions.*` restent dans `Tools\Data\orphan_values_known.txt`, raison inchangée).
 
 Auteur : GALADRIEL-1128e (2026-11-28).
+Note (DOCS-1128b, 2026-11-28 12:4x, reponse a « pourquoi du C++ pour B ? » de l'utilisateur) : le cout du Guerrier damne se branche EN SCRIPT, comme l'override du cout des Lices (a87316f, via UHOLProductionSubsystem::GetCost) ; seuls la duree de rage et les maledictions (processeurs Mass par entite et par pas, D836) exigent du C++.
+Reponse: A confirme (2026-11-28 12:4x : donnees d'abord, fait sur dawn-honor-sources-1127m ; reporte en D937 du GDD ; ligne [ ] section Galadriel : reparer les 3 tests casses + conflit de donnees avec main (comme SAURON-1128f), puis cout du Guerrier en script)

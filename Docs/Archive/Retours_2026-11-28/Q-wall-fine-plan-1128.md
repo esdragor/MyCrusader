@@ -14,3 +14,4 @@ Conséquences visibles : A = un mur diagonal de palissade étanche dès aujourd'
 Recommandation : A tant que B n'est pas en jeu (c'est le défaut A de D917, `hol.Wall.DiagonalFill 1`).
 
 Valeur par défaut codée : B (le serveur est inchangé, une ligne a un seul réglage à changer : `hol.Wall.DiagonalFill`, déjà lu par `PlanFromRequestFine`). Le bug du bâtisseur arrêté après la 1re pièce est corrigé à part (FindSpot, HOLBuildProcessor.cpp:579) et ne dépend pas de cette réponse.
+Reponse: B (serveur inchange), MAIS la diagonale lisse (pieces tournees, D917) est a faire le plus tot possible (2026-11-28 12:4x ; reporte en D938 du GDD ; ligne [ ] en tete de la section Celeborn)

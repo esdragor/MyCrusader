@@ -13,3 +13,4 @@ Commande complète (règle 13, 2026-11-14) : copiable telle quelle (écrite par 
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 wall_fine_hand -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir -TimeoutSec 240`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
 Reponse:
+Reponse: OK (2026-11-28 12:4x, joue par l'utilisateur ; fiche close et archivee par DOCS-1128b)
