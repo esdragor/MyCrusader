@@ -12,16 +12,19 @@ namespace HOLSpecUnlock
 	{
 		if (UnitType == n"TempleSergeant")
 			return 0;
-		if (UnitType == n"InfirmaryBrother")
+		if (UnitType == n"InfirmaryBrother" || UnitType == n"CrusadePreacher")
 			return 1;
 		if (UnitType == n"PaviseCrossbowman")
 			return 2;
 		return NotALaneUnit;
 	}
 
-	// STUB (FARAMIR-1329b, red first): the tier of the commandery that unlocks a lane unit (1 for all of them, as before).
+	// The tier of the commandery that unlocks a lane unit (GDD grid of D133: tier 1 Sergent du Temple / Frere infirmier / Arbaletrier a pavois, tier 2 Faith =
+	// Precheur de croisade). The unit is read against the option applied at ITS tier, not at tier 1 (FARAMIR-1329b).
 	int TierOfLaneUnit(FName UnitType)
 	{
+		if (UnitType == n"CrusadePreacher")
+			return 2;
 		return HOLSpecialization::FirstTier;
 	}
 
@@ -37,8 +40,8 @@ namespace HOLSpecUnlock
 	// The applied option of tier 1 is read from Spec.Chosen (index = tier, -1 = none, as ViewSpecialization builds it); an empty read means no choice.
 	bool CanProduce(FName UnitType, const FHOLSpecializationView& Spec, EHOLFaction Faction)
 	{
-		const int Tier1 = HOLSpecialization::FirstTier;
-		const int Chosen = Tier1 < Spec.Chosen.Num() ? Spec.Chosen[Tier1] : HOLSpecialization::None;
+		const int UnitTier = TierOfLaneUnit(UnitType);
+		const int Chosen = UnitTier < Spec.Chosen.Num() ? Spec.Chosen[UnitTier] : HOLSpecialization::None;
 		return IsUnlocked(UnitType, Chosen, Faction);
 	}
 }
