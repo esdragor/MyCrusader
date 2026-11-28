@@ -27,8 +27,9 @@ namespace HOLMoraleView
 
 	// THE one reading point. EffectMask (A2, S2-c step 9) is the mask the server replicated for the shown unit (bit R = the effect of table row R,
 	// FHOLUnitSelView.EffectMask); 0 gives an empty view (the pastille stays hidden). Only the ids travel: no time left, no immunity on the client yet.
-	FHOLMoraleView Read(int ShownSlot, bool bOwn, bool bPeasant, int EffectMask = 0)
+	FHOLMoraleView Read(int ShownSlot, bool bOwn, bool bPeasant, int EffectMask = 0, int EffectSecondsLeft = 0)
 	{
+		// STUB (GALADRIEL-1128a, R1 / D916): EffectSecondsLeft is not used yet.
 		FHOLMoraleView View;
 		View.bOwn = bOwn;
 		View.bPeasant = bPeasant;
