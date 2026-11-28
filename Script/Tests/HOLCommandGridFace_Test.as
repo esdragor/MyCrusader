@@ -209,3 +209,37 @@ void Test_CGFProduceLaneLockOtherLanes(FUnitTest& T)
 	FHOLGridCellLookView SpearmanFace = HOLCommandGridFace::GetProduceLockFace(Spearman, NoLane, EHOLFaction::Templars);
 	T.AssertTrue(Spearman.TypeName == n"Spearman" && SpearmanFace.State == EHOLGridFaceState::Ready, "the Spearman has no lane: never locked");
 }
+
+// HeroesOfLiberty.CommandGridFace.ProduceLaneLockPreacherTier (FARAMIR-1329c): the locked Crusade Preacher cell (Chapel cell 2) tells the player the lane is
+// chosen at tier 2 of the Specialization (the tier its own unit is read at, HOLSpecUnlock::TierOfLaneUnit), while the Infirmary Brother stays tier 1.
+// Through the real chain: the cell from HOLCommandGridRules::GetCommand over the real Chapel row, the lock from HOLSpecUnlock::CanProduce.
+// RED while the tooltip text says "palier 1" for every lane unit.
+void Test_CGFProduceLaneLockPreacherTier(FUnitTest& T)
+{
+	FHOLGridContextView Chapel;
+	Chapel.bOwnBuilding = true;
+	Chapel.bBuildingFinished = true;
+	Chapel.Produces = HOLCommandGridRead::GetProducesOf(n"Chapel");
+	FHOLGridCommandView Brother = HOLCommandGridRules::GetCommand(Chapel, 1);
+	FHOLGridCommandView Preacher = HOLCommandGridRules::GetCommand(Chapel, 2);
+	T.AssertTrue(Preacher.Command == EHOLGridCommandKind::Produce && Preacher.TypeName == n"CrusadePreacher", "the chain gives the Crusade Preacher in cell 2 of the Chapel");
+
+	FHOLSpecializationView NoLane;
+	FHOLGridCellLookView PreacherLocked = HOLCommandGridFace::GetProduceLockFace(Preacher, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(PreacherLocked.State == EHOLGridFaceState::Disabled, "no lane chosen: the Crusade Preacher cell is disabled");
+	FString PreacherTip = PreacherLocked.TooltipEffect.ToString();
+	T.AssertTrue(PreacherTip.Contains("palier 2"), "the Crusade Preacher tooltip says tier 2 (" + PreacherTip + ")");
+	T.AssertTrue(!PreacherTip.Contains("palier 1"), "the Crusade Preacher tooltip does not say tier 1 (" + PreacherTip + ")");
+
+	FHOLGridCellLookView BrotherLocked = HOLCommandGridFace::GetProduceLockFace(Brother, NoLane, EHOLFaction::Templars);
+	FString BrotherTip = BrotherLocked.TooltipEffect.ToString();
+	T.AssertTrue(BrotherTip.Contains("palier 1"), "the Infirmary Brother tooltip still says tier 1 (" + BrotherTip + ")");
+
+	FHOLSpecializationView FaithAtTwo;
+	FaithAtTwo.Chosen.Add(-1);
+	FaithAtTwo.Chosen.Add(-1);
+	FaithAtTwo.Chosen.Add(1);
+	FaithAtTwo.Chosen.Add(-1);
+	FHOLGridCellLookView PreacherReady = HOLCommandGridFace::GetProduceLockFace(Preacher, FaithAtTwo, EHOLFaction::Templars);
+	T.AssertTrue(PreacherReady.State == EHOLGridFaceState::Ready && PreacherReady.TooltipEffect.IsEmpty(), "Foi chosen at tier 2: the Crusade Preacher cell is ready");
+}
