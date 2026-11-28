@@ -3,7 +3,8 @@
 Créé le 2026-11-25 (DOCS-1125b, demande de l'utilisateur : réduire le budget de la principale). Les renvois « § » sont des titres de `Auto_Journey.md`.
 
 ## Premier geste (§ Au démarrage)
-- Poser par `AskUserQuestion` la **fin de séance** et le **mode** (autonome / interactif), jamais choisis seule (L25-6) ; fin dans `Docs\SessionEnd.txt`, ligne `fin et mode demandés à <HH:MM>` dans `## Agents du <date>` de `Auto_Journey_Jour.md`. Seules questions permises en autonome (L21-1, L23-1).
+- **L30-1 (2026-11-28) : ne rien attendre.** Défaut = **autonome, fin = lancement + 4 h** (sauf si la phrase de lancement dit autre chose), écrit tout de suite dans `Docs\SessionEnd.txt` ; premiers appels = les 4 agents 0a + le veilleur, PUIS l'`AskUserQuestion` fin/mode, simple confirmation : sans réponse la séance continue avec le défaut (sync, ETAPE0, agents de travail), une réponse plus tardive corrige `SessionEnd.txt`. 45 min perdues le 2026-11-28 à attendre la réponse.
+- Proposer par `AskUserQuestion` la **fin de séance** et le **mode** (autonome / interactif) sans attendre (L25-6, L30-1) ; fin dans `Docs\SessionEnd.txt`, ligne `fin et mode demandés à <HH:MM>` dans `## Agents du <date>` de `Auto_Journey_Jour.md`. Seules questions permises en autonome (L21-1, L23-1).
 - Ne lis NI `Auto_Journey_Checklist.md` NI le Jour NI Retours en entier : l'agent de l'étape 0 les lit et rend 30 lignes. La preuve au Jour est `check-list lue par ETAPE0 (L<N>)` (gate L19-1).
 
 ## Étapes (§ Au démarrage, numéros d'origine)
