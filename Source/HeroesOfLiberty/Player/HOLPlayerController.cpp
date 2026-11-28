@@ -2789,36 +2789,13 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		// rules, the stock or the queue refuse is told and not sent; the server checks it all again.
 			// G-5b rest (FARAMIR-1127m3, D839): the verdict (not implemented = "soon", no producer = nothing, queues full, the rule's refusals) is the script's
 			// (HOLCommandGridAction::DecideCosted through the bridge); this gathers the technology's facts and executes.
-			const FHOLTechnologyRow* Technology = UHOLTechnologySettings::FindTechnology(Command.TypeName);
-			bool bAny = false;
-			AHOLBuilding* Building = FindProductionBuilding(Command.TypeName, &bAny);
 			if (!HOLPlayerState)
 			{
 				return;
 			}
+			FHOLGridCostFactsIn Facts;
+			AHOLBuilding* Building = GatherResearchFacts(Command.TypeName, Facts);
 			{
-				FHOLGridCostFactsIn Facts;
-				Facts.Stock = HOLPlayerState->GetResources();
-				Facts.bTechInTable = Technology != nullptr;
-				Facts.bTechImplemented = !Technology || Technology->Implemented;
-				Facts.bProducerExists = bAny;
-				Facts.bBuildingFound = Building != nullptr;
-				if (Technology && Building)
-				{
-					Facts.QueueLength = Building->GetProductionQueue().Num();
-					Facts.MaxQueue = Building->GetType() ? Building->GetType()->MaxQueue : 1;
-					const int32 Slot = HOLPlayerState->GetPlayerIndex();
-					const AHOLGameState* TierState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
-					Facts.Tech.HeroTier = TierState ? TierState->GetTier(Slot) : 0;
-					Facts.Tech.HeroLevel = UHOLHeroLibrary::GetHeroLevel(this, Slot);
-					Facts.Tech.bRequiresDone = Technology->Requires.IsNone() || HOLPlayerState->GetTechnologies().Has(Technology->Requires);
-					Facts.Tech.bBuildingFinished = Building->IsFinished() && Building->GetTypeName() == Technology->Building;
-					Facts.Tech.bResearched = HOLPlayerState->GetTechnologies().Has(Command.TypeName);
-					for (FHOLBuildingIterator It(GetWorld()); It && !Facts.Tech.bQueued; ++It)
-					{
-						Facts.Tech.bQueued = It->GetOwnerPlayer() == Slot && HOLTechnology::IsQueued(It->GetProductionQueue(), Command.TypeName);
-					}
-				}
 				FHOLGridActionAnswer Answer;
 				if (!UHOLGridActionBridge::NativeDecideGridActionCosted(static_cast<int32>(Command.Command), static_cast<int32>(Command.Ability), Command.bGreyed,
 						Command.CooldownSeconds, Command.TypeName, TArray<int32>(), Facts, Answer))
@@ -2962,28 +2939,51 @@ AHOLBuilding* AHOLPlayerController::FindProductionBuilding(const FName TypeName,
 	return Index == INDEX_NONE ? nullptr : Producers[Index];
 }
 
-FHOLCommandFeedback AHOLPlayerController::CheckResearchAt(const FName Technology, const AHOLBuilding* Building) const
+AHOLBuilding* AHOLPlayerController::GatherResearchFacts(const FName Technology, FHOLGridCostFactsIn& OutFacts) const
 {
+	// G-5b rest (FARAMIR-1128a, D839): the facts only; the verdict on them is the script's (HOLCommandGridAction::DecideCosted).
 	const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState();
 	const FHOLTechnologyRow* Row = UHOLTechnologySettings::FindTechnology(Technology);
-	const FHOLBuildingTypeRow* Type = Building ? Building->GetType() : nullptr;
-	if (!HOLPlayerState || !Row || !Type)
+	bool bAny = false;
+	AHOLBuilding* Building = FindProductionBuilding(Technology, &bAny);
+	OutFacts.Stock = HOLPlayerState ? HOLPlayerState->GetResources() : FHOLResources();
+	OutFacts.bTechInTable = Row != nullptr;
+	OutFacts.bTechImplemented = !Row || Row->Implemented;
+	OutFacts.bProducerExists = bAny;
+	OutFacts.bBuildingFound = Building != nullptr;
+	if (HOLPlayerState && Row && Building)
+	{
+		OutFacts.QueueLength = Building->GetProductionQueue().Num();
+		OutFacts.MaxQueue = Building->GetType() ? Building->GetType()->MaxQueue : 1;
+		const int32 Slot = HOLPlayerState->GetPlayerIndex();
+		const AHOLGameState* TierState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+		OutFacts.Tech.HeroTier = TierState ? TierState->GetTier(Slot) : 0;
+		OutFacts.Tech.HeroLevel = UHOLHeroLibrary::GetHeroLevel(this, Slot);
+		OutFacts.Tech.bRequiresDone = Row->Requires.IsNone() || HOLPlayerState->GetTechnologies().Has(Row->Requires);
+		OutFacts.Tech.bBuildingFinished = Building->IsFinished() && Building->GetTypeName() == Row->Building;
+		OutFacts.Tech.bResearched = HOLPlayerState->GetTechnologies().Has(Technology);
+		for (FHOLBuildingIterator It(GetWorld()); It && !OutFacts.Tech.bQueued; ++It)
+		{
+			OutFacts.Tech.bQueued = It->GetOwnerPlayer() == Slot && HOLTechnology::IsQueued(It->GetProductionQueue(), Technology);
+		}
+	}
+	return Building;
+}
+
+FHOLCommandFeedback AHOLPlayerController::GetResearchFeedback(const FName Technology) const
+{
+	if (!GetHOLPlayerState())
 	{
 		return FHOLCommandFeedback();
 	}
-	const int32 Slot = HOLPlayerState->GetPlayerIndex();
-	const AHOLGameState* TierState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
-	HOLTechnology::FFacts Facts;
-	Facts.HeroTier = TierState ? TierState->GetTier(Slot) : 0;
-	Facts.HeroLevel = UHOLHeroLibrary::GetHeroLevel(this, Slot);
-	Facts.bRequiresDone = Row->Requires.IsNone() || HOLPlayerState->GetTechnologies().Has(Row->Requires);
-	Facts.bBuildingFinished = Building->IsFinished() && Building->GetTypeName() == Row->Building;
-	Facts.bResearched = HOLPlayerState->GetTechnologies().Has(Technology);
-	for (FHOLBuildingIterator It(GetWorld()); It && !Facts.bQueued; ++It)
+	FHOLGridCostFactsIn Facts;
+	GatherResearchFacts(Technology, Facts);
+	FHOLGridActionAnswer Answer;
+	if (!UHOLGridActionBridge::NativeDecideGridActionCosted(static_cast<int32>(EHOLGridCommand::Research), 0, false, 0, Technology, TArray<int32>(), Facts, Answer))
 	{
-		Facts.bQueued = It->GetOwnerPlayer() == Slot && HOLTechnology::IsQueued(It->GetProductionQueue(), Technology);
+		return FHOLCommandFeedback();
 	}
-	return HOLCommandGrid::CheckResearch(*Row, Facts, HOLPlayerState->GetResources(), Building->GetProductionQueue().Num(), Type->MaxQueue);
+	return HOLCommandGridReadLibraryPrivate::ToRule(Answer.Feedback);
 }
 
 void AHOLPlayerController::NotifyFeedback(const FHOLCommandFeedback& Feedback)

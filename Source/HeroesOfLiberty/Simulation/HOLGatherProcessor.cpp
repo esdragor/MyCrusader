@@ -40,6 +40,25 @@ namespace UE::HeroesOfLiberty::Gather
 	FAutoConsoleVariableRef CVarLogDeposits(TEXT("hol.Gather.LogDeposits"), LogDeposits,
 		TEXT("1: every unload at a deposit is logged (scripted checks of J5: the stock rises at the deposit only)"));
 
+	int32 ShortestSpot = 1;
+	FAutoConsoleVariableRef CVarShortestSpot(TEXT("hol.Gather.ShortestSpot"), ShortestSpot,
+		TEXT("1: a gatherer takes, of the free spots of its source, the one with the shortest walk (GLORFINDEL-1128b); 0: the first free one of the ring (the side facing the deposit first)"));
+
+	/**
+	 * The walk from From to a spot: the navmesh path's length when there is a navmesh and a path, else the straight line; a
+	 * spot no path reaches comes after every reachable one (still chosen when it is the only one: the least bad).
+	 */
+	double GetSpotWalkCost(UNavigationSystemV1* NavSystem, const ANavigationData* NavData, const FVector& From, const FVector& Spot)
+	{
+		const double Straight = FVector::Dist2D(From, Spot);
+		if (!NavSystem || !NavData)
+		{
+			return Straight;
+		}
+		const FPathFindingResult Result = NavSystem->FindPathSync(FPathFindingQuery(NavData, *NavData, From, Spot));
+		return Result.IsSuccessful() && Result.Path.IsValid() ? FMath::Max(Straight, static_cast<double>(Result.Path->GetLength())) : Straight + 1.0e7;
+	}
+
 	/** The resources an income is counted for (EHOLResource: Food, Wood, Stone, Gold). */
 	constexpr int32 ResourceCount = 4;
 
@@ -1201,6 +1220,9 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 	TArray<FVector2D> Spots;
 	HOLGather::GetSourceSpots(Centre, Distance, MinSpacing, Towards, Spots);
 	const FVector Extent(25., 25., 300.);
+	double BestCost = TNumericLimits<double>::Max();
+	FVector BestSpot = FVector::ZeroVector;
+	int32 BestRank = INDEX_NONE;
 	for (const FVector2D& Spot : Spots)
 	{
 		// Spots of this source and of its neighbours alike (two trees side by side, D309).
@@ -1232,21 +1254,38 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 				continue;
 			}
 		}
-		// The point it walks to and stands on (Gather.Spot): the claim lasts as long as that one (D309; the point off
-		// the navmesh was claimed before, its claim lost once the gatherer's spot differed by more than 1 cm).
-		if (LogWalks != 0)
+		// GLORFINDEL-1128b: of the free spots, the one with the shortest walk (the first of the ring faced the deposit, so a
+		// gatherer on the far side of the source walked round the grove to it: 2254 cm for 1295 cm straight). With
+		// hol.Gather.ShortestSpot 0, the first free one (the old rule).
+		const double Cost = ShortestSpot != 0 ? GetSpotWalkCost(Step.NavSystem, Step.NavData, From, Found) : 0.;
+		if (Cost < BestCost)
 		{
-			// GLORFINDEL-1127m6 instrumentation, hypothesis H2: the spot is on the far side of its source (a low rank = the side facing the deposit), so the route goes round the grove.
-			UE_LOG(LogHOLSimulation, Display, TEXT("Gather spot: unit %u source %d rank %d of %d, spot (%.0f, %.0f) from (%.0f, %.0f), %.0f cm straight, source (%.0f, %.0f) radius %.0f, deposit %d"),
-				static_cast<uint32>(Self.Index), SourceIndex, Spots.IndexOfByKey(Spot), Spots.Num(), Found.X, Found.Y, From.X, From.Y, FVector::Dist2D(Found, From),
-				Centre.X, Centre.Y, Source.Radius, Deposit ? 1 : 0);
+			BestCost = Cost;
+			BestSpot = Found;
+			BestRank = Spots.IndexOfByKey(Spot);
 		}
-		SpotClaims.Add(Self.AsNumber(), SourceIndex, FVector2D(Found));
-		ClaimPlace(Step, SourceIndex, Self);
-		OutSpot = Found;
-		return true;
+		if (ShortestSpot == 0)
+		{
+			break;
+		}
 	}
-	return false;
+	if (BestRank == INDEX_NONE)
+	{
+		return false;
+	}
+	// The point it walks to and stands on (Gather.Spot): the claim lasts as long as that one (D309; the point off
+	// the navmesh was claimed before, its claim lost once the gatherer's spot differed by more than 1 cm).
+	if (LogWalks != 0)
+	{
+		// GLORFINDEL-1127m6 instrumentation, hypothesis H2: the spot is on the far side of its source (a low rank = the side facing the deposit), so the route goes round the grove.
+		UE_LOG(LogHOLSimulation, Display, TEXT("Gather spot: unit %u source %d rank %d of %d, spot (%.0f, %.0f) from (%.0f, %.0f), %.0f cm straight, source (%.0f, %.0f) radius %.0f, deposit %d, cost %.0f"),
+			static_cast<uint32>(Self.Index), SourceIndex, BestRank, Spots.Num(), BestSpot.X, BestSpot.Y, From.X, From.Y, FVector::Dist2D(BestSpot, From),
+			Centre.X, Centre.Y, Source.Radius, Deposit ? 1 : 0, BestCost);
+	}
+	SpotClaims.Add(Self.AsNumber(), SourceIndex, FVector2D(BestSpot));
+	ClaimPlace(Step, SourceIndex, Self);
+	OutSpot = BestSpot;
+	return true;
 }
 
 bool UHOLGatherProcessor::IsSpotTaken(const FStepContext& Step, const FVector2D& Spot, const double MinSpacing, const FMassEntityHandle Self)

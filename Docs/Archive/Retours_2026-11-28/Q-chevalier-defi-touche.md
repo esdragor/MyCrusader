@@ -13,3 +13,4 @@ Question : quelle touche pour le Défi du Chevalier ?
 - Autre : ta touche.
 Recommandation : A (coût nul, même emplacement que prévu, la case existe déjà et se voit).
 Valeur par défaut codée : cell 4 = Q derrière `HOLCommandGridRules::GetKnightChallengeCell()` (une ligne à changer), scénario `knight_defi` avec `hol.UI.Key Q`.
+Reponse: A (2026-11-28 ; reporté en précision de D923 du GDD)

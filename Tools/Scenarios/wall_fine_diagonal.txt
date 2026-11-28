@@ -1,0 +1,43 @@
+# CELEBORN-1128a (D917, Q-mur-diagonale = B) : mesure de la fente de coin d'un mur en DIAGONALE sur la grille fine (1 m).
+# Une ligne de palissade a 45 degrees de 31 sous-cases (centres x - y = -17500, de (-18950,-1450) a (-15950,1550)) ; un Paysan de l'IA au sud-est, son but au nord-ouest, a 7 m en ligne droite.
+# Si la diagonale a une fente (pieces jointes par le coin seulement), le Paysan la franchit : `WALLFINE diagonal crossed=1`. Sinon il contourne le bout de la ligne (plus de 20 m) et n'est pas passe apres 5 s : crossed=0.
+# Defaut A (hol.Wall.DiagonalFill 1, escalier rempli) : crossed=0 attendu. La regle B (pieces tournees, HOLWallDiagonalRules.as) est a lire par le C++ (empreinte, navmesh) : ce scenario sert alors avec hol.Wall.SmoothDiagonal 1 (variante a lancer : mettre la ligne cvar ci-dessous a 1).
+# branches: legions-pit-rules-1127m
+# Geste : la pose passe par hol.Wall.PlaceLine (meme chemin serveur que le glisser, comme wall_fine_block) ; le Paysan est mesure par hol.Wall.DiagonalProbe <decalage x-y> <slot>.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 0
+frames 10
+hol.Units.Spawn 1 -17400 3000 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -17500 0
+frames 40
+note 1. Un Paysan (le batisseur) est a l'ecran ; une ligne de palissade a 45 degres traverse le champ du sud-ouest au nord-est.
+hol.Wall.PlaceLine Palisade -18950 -1450 -15950 1550
+waitlog place wall line received by the server
+frames 70
+wait 2
+hol.Build.Report
+note 2. La diagonale est posee : 31 sous-cases de 1 m sur la diagonale (plus les pieces de remplissage de coin tant que hol.Wall.DiagonalFill vaut 1).
+capture wall_fine_diagonal_line
+hol.Units.Spawn 1 -17300 -300 1 Peasant 10
+frames 10
+hol.Units.Report 60
+hol.Units.Move -17700 300 1
+wait 5
+hol.Units.Report 60
+# Lecture : le Paysan de slot 1 (depart x - y = -17000, du cote sud-est) doit rester du cote sud-est (x - y > -17500). Rouge = il est passe (x - y < -17500) par une fente de coin.
+hol.Wall.DiagonalProbe -17500 1
+waitlog WALLFINE diagonal crossed=0
+note 3. Le Paysan de l'IA est au pied de la diagonale (cote sud-est) : il ne la traverse pas, il contourne par le bout de la ligne (plus de 20 m) et n'est pas arrive au but apres 5 s.
+capture wall_fine_diagonal_after
+hol.Test.Sanity
+quit
