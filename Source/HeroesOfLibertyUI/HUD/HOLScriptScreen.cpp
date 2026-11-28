@@ -133,13 +133,15 @@ void UHOLScriptScreen::GetGridFrame(TArray<FHOLGridCellInfoView>& OutCells, bool
 	TArray<int32> Kinds;
 	TArray<int32> States;
 	TArray<FName> OrderTypes;
-	GameScreen->ReadGridFrame(Kinds, States, OrderTypes, bOutGrid, bOutOrders);
+	TArray<FName> Types;
+	GameScreen->ReadGridFrame(Kinds, States, OrderTypes, Types, bOutGrid, bOutOrders);
 	for (int32 Cell = 0; Cell < Kinds.Num(); ++Cell)
 	{
 		FHOLGridCellInfoView View;
 		View.Kind = Kinds[Cell];
 		View.State = States[Cell];
 		View.OrderType = OrderTypes[Cell];
+		View.TypeName = Types.IsValidIndex(Cell) ? Types[Cell] : NAME_None;
 		OutCells.Add(View);
 	}
 }

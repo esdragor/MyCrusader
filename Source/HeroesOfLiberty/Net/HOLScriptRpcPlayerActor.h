@@ -228,9 +228,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
 	static bool OrderRemoveOwnBuildingRefund(AActor* RpcActor, AHOLBuilding* Building, int32 RefundPercent);
 
+	/** D932 (ELROND-1128c): the building (finished, server) leaves WITHOUT rubble and its owner is credited RefundPercent % of its cost; no RPC actor needed (the slot is the building's owner). Called by the gate bridge at the first work of a gate. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
+	static bool RetireBuildingForGate(AHOLBuilding* Building, int32 RefundPercent);
+
 	/** TypeName is the FName of the building type; the builders are UnitIds. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
-	static bool OrderPlaceBuilding(AActor* RpcActor, FName TypeName, double X, double Y, double Z, const TArray<int32>& UnitIds, bool bQueue, int32 CostPercent, int32 CostCellIndex);
+	static bool OrderPlaceBuilding(AActor* RpcActor, FName TypeName, double X, double Y, double Z, const TArray<int32>& UnitIds, bool bQueue, int32 CostPercent, int32 CostCellIndex, double Yaw);
 
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
 	static bool OrderBuildUnits(AActor* RpcActor, const TArray<int32>& UnitIds, AHOLBuilding* Building, bool bQueue);

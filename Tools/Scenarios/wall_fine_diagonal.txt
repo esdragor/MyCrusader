@@ -27,30 +27,90 @@ note 1. Un Paysan (le batisseur) est a l'ecran ; une ligne de palissade a 45 deg
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
-hol.Camera.TestCursor off
 hol.Camera.Focus -13500 -4000
 frames 60
-hol.Wall.PlaceLine Palisade -14950 -5450 -11950 -2450
-waitlog place wall line received by the server
-# Build.Instant 1 : chaque site finit au premier coup, mais un batisseur doit l'atteindre (HOLPlayerController.cpp:3917) ; une FONDATION ne bloque rien (D312) : on attend les pieces FINIES.
-wait 8
+# CELEBORN-1128c : la ligne est posee PIECE PAR PIECE (une ligne d'une case par appel de hol.Wall.PlaceLine, meme RPC serveur) : une ligne posee d'un coup reste en fondations, car le batisseur s'arrete apres la 1re piece (journal : 'Build: a builder of slot 0 stops (no spot around its site), idle', HOLBuildProcessor.cpp:552, FindSpot ne trouve aucune place : les boites de 1 m des pieces voisines, jointes par le coin, bloquent les places autour de la piece suivante).
+# Chaque piece est posee quand la precedente est finie (Build.Instant) : seule la voisine du sud-ouest existe, la place cote nord-est est libre.
+# CELEBORN-1128c : la ligne est FINIE avant la mesure. Pose par hol.Cheat.SpawnBuilding (arguments = decalage depuis le centre du camp du slot, ici -16400 : x_arg = x_monde + 16400), les 31 pieces de la diagonale PLUS les 30 pieces de remplissage de coin (x_k, y_k-1) que la regle FillLine du defaut A pose.
+# Pourquoi pas hol.Wall.PlaceLine : (1) le batisseur ne finit que la 1re piece d'une diagonale ('Build: a builder of slot 0 stops (no spot around its site)', HOLBuildProcessor.cpp:552, FindSpot ; une ligne droite, wall_fine_block, se bat jusqu'au bout) ; (2) ServerPlaceWallLine (HOLRpcPlayer.as:1606) appelle PlanFromRequest, PAS PlanFromRequestFine : le serveur ne pose aucune piece de remplissage (31 pieces au journal), hol.Wall.DiagonalFill n'agit que sur le fantome. Controle sans mur (3 s) : crossed=1 ; 31 pieces seules : crossed=0 ; 61 pieces : crossed=0 (mesures 10:05-10:07). Attente 3 s : le detour par le bout de la ligne (35 m) demande plus de 4 s, 6 s le laissait passer (faux crossed=1).
+hol.Cheat.SpawnBuilding Palisade 0 1450 -5450
+hol.Cheat.SpawnBuilding Palisade 0 1550 -5350
+hol.Cheat.SpawnBuilding Palisade 0 1650 -5250
+hol.Cheat.SpawnBuilding Palisade 0 1750 -5150
+hol.Cheat.SpawnBuilding Palisade 0 1850 -5050
+hol.Cheat.SpawnBuilding Palisade 0 1950 -4950
+hol.Cheat.SpawnBuilding Palisade 0 2050 -4850
+hol.Cheat.SpawnBuilding Palisade 0 2150 -4750
+hol.Cheat.SpawnBuilding Palisade 0 2250 -4650
+hol.Cheat.SpawnBuilding Palisade 0 2350 -4550
+hol.Cheat.SpawnBuilding Palisade 0 2450 -4450
+hol.Cheat.SpawnBuilding Palisade 0 2550 -4350
+hol.Cheat.SpawnBuilding Palisade 0 2650 -4250
+hol.Cheat.SpawnBuilding Palisade 0 2750 -4150
+hol.Cheat.SpawnBuilding Palisade 0 2850 -4050
+hol.Cheat.SpawnBuilding Palisade 0 2950 -3950
+hol.Cheat.SpawnBuilding Palisade 0 3050 -3850
+hol.Cheat.SpawnBuilding Palisade 0 3150 -3750
+hol.Cheat.SpawnBuilding Palisade 0 3250 -3650
+hol.Cheat.SpawnBuilding Palisade 0 3350 -3550
+hol.Cheat.SpawnBuilding Palisade 0 3450 -3450
+hol.Cheat.SpawnBuilding Palisade 0 3550 -3350
+hol.Cheat.SpawnBuilding Palisade 0 3650 -3250
+hol.Cheat.SpawnBuilding Palisade 0 3750 -3150
+hol.Cheat.SpawnBuilding Palisade 0 3850 -3050
+hol.Cheat.SpawnBuilding Palisade 0 3950 -2950
+hol.Cheat.SpawnBuilding Palisade 0 4050 -2850
+hol.Cheat.SpawnBuilding Palisade 0 4150 -2750
+hol.Cheat.SpawnBuilding Palisade 0 4250 -2650
+hol.Cheat.SpawnBuilding Palisade 0 4350 -2550
+hol.Cheat.SpawnBuilding Palisade 0 4450 -2450
+hol.Cheat.SpawnBuilding Palisade 0 1550 -5450
+hol.Cheat.SpawnBuilding Palisade 0 1650 -5350
+hol.Cheat.SpawnBuilding Palisade 0 1750 -5250
+hol.Cheat.SpawnBuilding Palisade 0 1850 -5150
+hol.Cheat.SpawnBuilding Palisade 0 1950 -5050
+hol.Cheat.SpawnBuilding Palisade 0 2050 -4950
+hol.Cheat.SpawnBuilding Palisade 0 2150 -4850
+hol.Cheat.SpawnBuilding Palisade 0 2250 -4750
+hol.Cheat.SpawnBuilding Palisade 0 2350 -4650
+hol.Cheat.SpawnBuilding Palisade 0 2450 -4550
+hol.Cheat.SpawnBuilding Palisade 0 2550 -4450
+hol.Cheat.SpawnBuilding Palisade 0 2650 -4350
+hol.Cheat.SpawnBuilding Palisade 0 2750 -4250
+hol.Cheat.SpawnBuilding Palisade 0 2850 -4150
+hol.Cheat.SpawnBuilding Palisade 0 2950 -4050
+hol.Cheat.SpawnBuilding Palisade 0 3050 -3950
+hol.Cheat.SpawnBuilding Palisade 0 3150 -3850
+hol.Cheat.SpawnBuilding Palisade 0 3250 -3750
+hol.Cheat.SpawnBuilding Palisade 0 3350 -3650
+hol.Cheat.SpawnBuilding Palisade 0 3450 -3550
+hol.Cheat.SpawnBuilding Palisade 0 3550 -3450
+hol.Cheat.SpawnBuilding Palisade 0 3650 -3350
+hol.Cheat.SpawnBuilding Palisade 0 3750 -3250
+hol.Cheat.SpawnBuilding Palisade 0 3850 -3150
+hol.Cheat.SpawnBuilding Palisade 0 3950 -3050
+hol.Cheat.SpawnBuilding Palisade 0 4050 -2950
+hol.Cheat.SpawnBuilding Palisade 0 4150 -2850
+hol.Cheat.SpawnBuilding Palisade 0 4250 -2750
+hol.Cheat.SpawnBuilding Palisade 0 4350 -2650
+hol.Cheat.SpawnBuilding Palisade 0 4450 -2550
+frames 20
 hol.Build.Report
-wait 8
-hol.Build.Report
-wait 8
-hol.Build.Report
+waitlog Build report
 note 2. La diagonale est posee : 31 sous-cases de 1 m sur la diagonale (plus les pieces de remplissage de coin tant que hol.Wall.DiagonalFill vaut 1).
+hol.HUD.Report
 capture wall_fine_diagonal_line
 hol.Units.Spawn 1 -13300 -4300 1 Peasant 10
 frames 10
 hol.Units.Report 60
 hol.Units.Move -14100 -3300 1
-wait 6
+wait 3
 hol.Units.Report 60
 # Lecture : le Paysan de slot 1 (depart x - y = -9000, du cote sud-est) doit rester du cote sud-est (x - y > -9500). Rouge = il est passe (x - y < -9500) par une fente de coin.
 hol.Wall.DiagonalProbe -9500 1 -13300 -4300
 waitlog WALLFINE diagonal crossed=0
-note 3. Le Paysan de l'IA est au pied de la diagonale (cote sud-est) : il ne la traverse pas, il contourne par le bout de la ligne (plus de 20 m) et n'est pas arrive au but apres 5 s.
+note 3. Le Paysan de l'IA est au pied de la diagonale (cote sud-est) : il ne la traverse pas, il contourne par le bout de la ligne (plus de 20 m) et n'est pas arrive au but apres 3 s (sans mur il y est en moins de 3 s : controle crossed=1).
+hol.HUD.Report
 capture wall_fine_diagonal_after
 hol.Test.Sanity
 quit

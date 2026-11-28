@@ -7,6 +7,12 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
 
+int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int32 Slot, const FName UnitType, const int32 BaseMs, const int32 LicesOption, const int32 PercentFaster)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	return Board && Slot >= 0 ? Board->ScriptTrainTimeMs(Slot, UnitType, BaseMs, LicesOption, PercentFaster) : BaseMs;
+}
+
 UHOLSpecializationSubsystem* UHOLSpecializationSubsystem::Find(const UWorld* World)
 {
 	if (!World)

@@ -1,21 +1,10 @@
-// Sources of the Dawn's Honor (AubeInProgress.md A5a "Defend" and A5c "Duels"), pure rules on the gauge of
-// HOLFactionResourceRules.as. Every amount is a PARAMETER of FHOLHonorSourceValues (the real values are not decided: D345);
-// nothing here reads the world. Only the Dawn has an Honor gauge (HOLFactionResource::HasResource): other factions never gain.
-
-enum EHOLHonorDuelEvent
-{
-	Accepted,
-	Won,
-	Refused
-}
+// Sources of the Dawn's Honor (AubeInProgress.md A5b to A5e, A10), pure rules on the gauge of HOLFactionResourceRules.as. Every amount is a PARAMETER of
+// FHOLHonorSourceValues (the real values are not decided: D345); nothing here reads the world. Only the Dawn has an Honor gauge (HOLFactionResource::HasResource):
+// other factions never gain. A5a (the kill near a Dawn building) is the C++ HonorKillGain (HOLCombatProcessor.cpp, HOLHealProcessor.cpp) and A5c (the duels) is
+// HOLDuelRewards.as: each rule has ONE source (D839), the twins that lived here were removed (FARAMIR-1128f).
 
 struct FHOLHonorSourceValues
 {
-	float DefendRadius = 0.f;
-	int DefendGain = 0;
-	int DuelAcceptGain = 0;
-	int DuelWinGain = 0;
-	int DuelRefuseLoss = 0;
 	// A5b / A5d: how many HP healed (A5b) or absorbed by a Knight's Challenge (A5d) make 1 Honor; 0 = that source is off.
 	int HealHpPerHonor = 0;
 	int AbsorbHpPerHonor = 0;
@@ -35,13 +24,9 @@ struct FHOLHonorHoldMemory
 
 namespace HOLHonorSources
 {
-	// D35 / D76: winning gives more than accepting, refusing costs less than accepting gives, nothing negative.
+	// No rate or duration is negative (0 = that source is off).
 	bool ValuesAreCoherent(const FHOLHonorSourceValues& Values)
 	{
-		if (Values.DefendRadius <= 0.f || Values.DefendGain < 0)
-			return false;
-		if (Values.DuelRefuseLoss < 0 || Values.DuelAcceptGain < 0)
-			return false;
 		if (Values.HealHpPerHonor < 0 || Values.AbsorbHpPerHonor < 0)
 			return false;
 		if (Values.HoldPressureSteps < 0 || Values.HoldGain < 0)
@@ -51,37 +36,7 @@ namespace HOLHonorSources
 			return false;
 		if (Values.MonasteryHealHpPerHonor > 0 && Values.HealHpPerHonor > 0 && Values.MonasteryHealHpPerHonor > Values.HealHpPerHonor)
 			return false;
-		if (Values.DuelWinGain <= Values.DuelAcceptGain)
-			return false;
-		return Values.DuelRefuseLoss < Values.DuelAcceptGain;
-	}
-
-	// A5a: an enemy killed within DefendRadius of one of the faction's structures. Returns the Honor really added.
-	int ApplyDefendKill(FHOLFactionResource& Gauge, EHOLFaction Faction, const FVector& VictimAt, const TArray<FVector>& Structures, const FHOLHonorSourceValues& Values)
-	{
-		if (!HOLFactionResource::HasResource(Faction))
-			return 0;
-		for (int Index = 0; Index < Structures.Num(); Index++)
-		{
-			if ((Structures[Index] - VictimAt).Size() <= Values.DefendRadius)
-			{
-				const int Surplus = HOLFactionResource::Gain(Gauge, Values.DefendGain);
-				return Values.DefendGain - Surplus;
-			}
-		}
-		return 0;
-	}
-
-	// A5c: a duel event. Returns the signed change really applied (negative for the refusal, stopped at the floor).
-	int ApplyDuel(FHOLFactionResource& Gauge, EHOLFaction Faction, EHOLHonorDuelEvent Event, const FHOLHonorSourceValues& Values)
-	{
-		if (!HOLFactionResource::HasResource(Faction))
-			return 0;
-		if (Event == EHOLHonorDuelEvent::Refused)
-			return -HOLFactionResource::Lose(Gauge, Values.DuelRefuseLoss);
-		const int Amount = (Event == EHOLHonorDuelEvent::Won) ? Values.DuelWinGain : Values.DuelAcceptGain;
-		const int Surplus = HOLFactionResource::Gain(Gauge, Amount);
-		return Amount - Surplus;
+		return true;
 	}
 
 	// A5b / A5d shared rule: Amount HP, plus the HP carried from before, make Total / HpPerHonor Honor (integer division); the

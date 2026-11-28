@@ -41,6 +41,8 @@ struct FHOLConstructionCommand
 	 */
 	int32 CostPercent = 100;
 	int32 CostCellIndex = 0;
+	/** Place (ELROND-1128b, oriented gate): the yaw in degrees the foundation is laid at (0 = the CSV footprint as declared, 90 = turned: a gate along Y). */
+	float Yaw = 0.f;
 };
 
 /**
@@ -68,6 +70,26 @@ struct FHOLPlaceCostScope
 private:
 	int32 PreviousPercent;
 	int32 PreviousCellIndex;
+};
+
+/** The yaw a place order carries (ELROND-1128b), same pattern as FHOLPlaceCostScope: DoPlaceBuilding opens it, IssuePlace reads it. Outside a scope: 0. */
+struct FHOLPlaceYawScope
+{
+	explicit FHOLPlaceYawScope(const float InYaw) : PreviousYaw(Yaw)
+	{
+		Yaw = InYaw;
+	}
+	~FHOLPlaceYawScope()
+	{
+		Yaw = PreviousYaw;
+	}
+	FHOLPlaceYawScope(const FHOLPlaceYawScope&) = delete;
+	FHOLPlaceYawScope& operator=(const FHOLPlaceYawScope&) = delete;
+
+	static inline float Yaw = 0.f;
+
+private:
+	float PreviousYaw;
 };
 
 /**

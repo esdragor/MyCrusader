@@ -1,13 +1,19 @@
 Nouveautés depuis la V 0.3.0 (3 novembre), de la plus récente à la plus ancienne.
 
-V 0.4.4 (25-27 nov)
+V 0.4.4 (25-28 nov)
+- Templiers : la Citadelle et le Prêcheur de croisade sont jouables.
+- Honneur de l'Aube : tenir un relais sous pression rapporte de l'Honneur.
+- La case de production reste grisée tant que la voie n'est pas choisie.
 - Sceau de lumière : case de la grille puis clic au sol ; « Honneur insuffisant » s'affiche si l'Honneur manque.
 - Défi du Chevalier : bouton T (Défi) dans la grille ; le Chevalier Vertueux qui défie devient la première cible des ennemis.
 - Un ordre du joueur au héros annule le sort qu'il s'apprêtait à lancer.
 - Le bouton de spécialisation des Templiers nomme les voies Fer, Foi et Pierre (plus « Voie A/B/C »).
 - La Chapelle se construit côté Aube et côté Templiers.
 - Murs sur grille fine : diagonales sans fente, prix au quart par sous-case, une porte remplace les palissades dessous.
+- Palissade : les murs en diagonale se bâtissent en entier.
+- La porte s'oriente, et garde le mur en place jusqu'au chantier (réglage encore en cours).
 - L'IA construit des tours de guet selon son niveau (Facile 1, Normal 1, Difficile 2).
+- Les Paysans de l'IA font moins de détours.
 - Les ouvriers ne tournent plus en rond devant un gisement plein.
 - Sons : sélection des unités, combats, ordres, fondations, volée de la tour, fin de construction.
 - Textes anglais et japonais complétés ou corrigés (écran de l'atelier, grille de commandes, Sceau de lumière).

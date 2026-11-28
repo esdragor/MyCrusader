@@ -71,15 +71,26 @@ void UHOLConstructionSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point)
+FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point, const float Yaw)
 {
+	// ELROND-1128b: a gate lies on the fine grid along the axis of its yaw: the box of the sub-cells the script rule (HOLWallLine::GateFootprint) says it covers.
+	const bool bTurned = FMath::Abs(FMath::Sin(FMath::DegreesToRadians(Yaw))) > 0.5f;
+	if (HOLConstruction::GetWallSubDivision() > 1 && &Type == UHOLBuildingSettings::FindType(FName(TEXT("PalisadeGate"))))
+	{
+		FBox2D GateBox;
+		const int32 GateSubDivision = HOLConstruction::GetWallSubDivision();
+		if (UHOLWallLineBridge::NativeGateFootprint(FName(TEXT("PalisadeGate")), Point, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, !bTurned, GateBox))
+		{
+			return GateBox;
+		}
+	}
 	// D898 G4: a wall piece goes on the fine grid of hol.Wall.SubDivision; every other building (and a wall at SubDivision 1) keeps the 4 m grid.
 	const int32 SubDivision = HOLConstruction::GetWallSubDivision();
 	if (SubDivision > 1 && (&Type == UHOLBuildingSettings::FindType(FName(TEXT("Palisade"))) || &Type == UHOLBuildingSettings::FindType(FName(TEXT("StoneWall")))))
 	{
 		return HOLConstruction::SnapWallPiece(FVector2D(Point), Type.Footprint, UHOLBuildingSettings::GetTileSize(), SubDivision);
 	}
-	return HOLConstruction::SnapToGrid(FVector2D(Point), Type.Footprint, UHOLBuildingSettings::GetTileSize());
+	return HOLConstruction::SnapToGrid(FVector2D(Point), bTurned ? FVector2D(Type.Footprint.Y, Type.Footprint.X) : FVector2D(Type.Footprint), UHOLBuildingSettings::GetTileSize());
 }
 
 namespace UE::HeroesOfLiberty::Construction
@@ -483,7 +494,7 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 		int32 Refusal = 0;
 		if (bBuildable)
 		{
-			Footprint = SnapFootprint(*Type, Order.Location);
+			Footprint = SnapFootprint(*Type, Order.Location, Order.Yaw);
 			Centre = Footprint.GetCenter();
 			Refusal = static_cast<int32>(CheckPlacement(*World, Footprint, Order.PlayerIndex, nullptr, Order.TypeName));
 			Cost = UHOLBuildingSettings::GetBuildCost(World, Order.TypeName, Order.PlayerIndex);
@@ -560,7 +571,7 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 	// On the ground, along the grid (no rotation, D311), owned by the player's controller: its production queue and rally
 	// point will reach it alone (D282), like its main centre's.
 	const double GroundZ = FindGroundZ(*World, Centre, Order.Location.Z);
-	const FTransform Transform(FRotator::ZeroRotator, FVector(Centre, GroundZ));
+	const FTransform Transform(FRotator(0.f, Order.Yaw, 0.f), FVector(Centre, GroundZ)); // ELROND-1128b: only a gate along Y is turned (Yaw 90)
 	AHOLBuilding* Foundation = World->SpawnActorDeferred<AHOLBuilding>(AHOLBuilding::StaticClass(), Transform, PlayerState.GetPlayerController(),
 		nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!Foundation)
@@ -701,7 +712,7 @@ FHOLResources UHOLConstructionSubsystem::RefundProductionQueue(AHOLBuilding& Bui
 	return Refund;
 }
 
-void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building)
+void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building, const bool bLeaveRubble)
 {
 	UWorld* World = Building.GetWorld();
 	// K1b: the script board decides whether it is destroyed, the site's share and the rubble (HOLConstructionBoard.as). No board: a dead building must not stay up, so it is
@@ -746,7 +757,7 @@ void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building)
 
 	// Rubble for 10 s where it stood (D345.2a), seen by everyone; none for a bare foundation, which the others never saw.
 	const int32 RubbleVerdict = UHOLConstructionBoard::AskRubble(World, Building.IsFoundation(), Type != nullptr);
-	if (RubbleVerdict > 0)
+	if (RubbleVerdict > 0 && bLeaveRubble)
 	{
 		const FTransform Transform = Building.GetActorTransform();
 		if (AHOLRubble* Rubble = World->SpawnActorDeferred<AHOLRubble>(AHOLRubble::StaticClass(), Transform, nullptr, nullptr,

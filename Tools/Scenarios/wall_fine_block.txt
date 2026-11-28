@@ -26,13 +26,12 @@ note 1. Un Paysan (le batisseur) est a l'ecran : tu le selectionnes, puis A (age
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
-hol.Camera.TestCursor off
 hol.Camera.Focus -17400 0
 frames 60
 hol.Wall.PlaceLine Palisade -17450 -1500 -17450 1500
 waitlog place wall line received by the server
-frames 70
-wait 2
+# CELEBORN-1128c : on attend la DERNIERE piece FINIE (une fondation ne bloque rien, D312 : le Build report montrait 31 fondations et 0 finie apres 3 s)
+waitlog finished Palisade at (-17450, 1450)
 hol.Build.Report
 # D898 G6 (CELEBORN-1124sd) : la ligne A doit compter 30 pieces de 1 m (centres y = -1450 + 100 k). Rouge observe : 11 pieces (pas de 300, boite de 400 de la voisine, GetFootprintBounds).
 # Les positions testees (y -1350, 150, 1450) n'existent PAS au pas de 300 (y = -1450 + 300 k) : chacune exige le pas de 100. Chaque waitlog relit un Build report neuf.
@@ -61,20 +60,27 @@ frames 5
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
-hol.Camera.TestCursor off
 hol.Camera.Focus -19400 0
 frames 40
 hol.Wall.PlaceLine Palisade -19450 -1500 -19450 -105
 frames 20
-hol.Wall.PlaceLine Palisade -19450 5 -19450 1500
-frames 20
-wait 2
+hol.Wall.PlaceLine Palisade -19450 5 -19450 1500 1
+# CELEBORN-1128c : 2e glisse EN FILE (queue 1), sinon elle remplace la file du batisseur ; on attend la derniere piece FINIE (le GapProbe lisait 30 fondations : mesure non significative)
+waitlog finished Palisade at (-19450, 1450)
 hol.Build.Report
 note 4. La ligne B : deux glisses separes par UN trou de 1 sous-case a y ~ 0 (mesure du point 1 du plan, D906).
 capture wall_fine_gap_line
 hol.Units.Spawn 1 -19800 0 0 Peasant 10
-frames 10
-hol.Units.Move -19000 0 0
+# CELEBORN-1128g : la sonde B ne doit ordonner QUE le Paysan neuf (1 unite), pas tout le slot 0 (le Paysan de depart #1 contournait la ligne A : Sanity FAIL spin).
+# On selectionne le Paysan neuf (la camera cadre (-19800, -500) : le batisseur de la ligne B, vers y 1450, est hors ecran) puis un vrai ordre au sol 8 m a l'est.
+hol.Camera.Focus -19800 -500
+frames 20
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+# hol.Select.OrderGround prend des coordonnees du MONDE (cm), pas des fractions d'ecran (12:09 : 0.77 0.466 = "not on the screen") : but (-19000, 0)
+hol.Select.OrderGround -19000 0
+waitlog Order: 1 units to (
 wait 5
 hol.Units.Report 60
 # Lecture : le Paysan de slot 0 le plus a l'ouest (x de depart -19800) : x final > -19400 = il a traverse le trou de 1 m (franchissable) ; sinon infranchissable. Ligne a ecrire au journal : `WALLFINE gap crossed=<0|1>`.

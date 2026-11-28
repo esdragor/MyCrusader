@@ -271,13 +271,14 @@ FString UHOLControllerCommandLibrary::DescribeProductionReport(AHOLPlayerControl
 	{
 		const UHOLUnitSubsystem* Units = Controller->GetWorld()->GetSubsystem<UHOLUnitSubsystem>();
 		const double Step = UHOLProductionSubsystem::GetDisplayStep(Controller->GetWorld());
+		const UHOLProductionSubsystem* Production = Controller->GetWorld()->GetSubsystem<UHOLProductionSubsystem>();
 		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
 		for (const FHOLProductionItem& Item : Building->GetProductionQueue())
 		{
 			const FHOLUnitTypeRow* Row = Units ? Units->FindTypeRow(Item.TypeName) : nullptr;
 			Items.Add(Item.IsStarted() && Row
 				? FString::Printf(TEXT("%s %.2f"), *Item.TypeName.ToString(),
-					HOLProduction::GetProgress(Item, Step, UHOLProductionSubsystem::GetBuildSteps(*Row, StepSeconds)))
+					HOLProduction::GetProgress(Item, Step, Production ? Production->GetCost(Item.TypeName, Building->GetOwnerPlayer()).BuildSteps : UHOLProductionSubsystem::GetBuildSteps(*Row, StepSeconds)))
 				: FString::Printf(TEXT("%s waiting"), *Item.TypeName.ToString()));
 		}
 	}

@@ -124,3 +124,88 @@ void Test_CGFCulturePatterns(FUnitTest& T)
 	const FString RageJa = HOLCommandGridFace::FillNumbers(HOLScreenTest::GetLocalizedTextIn("ja", HOLCommandGridFace::RageEffectPattern()), Facts);
 	T.AssertTrue(RageJa.StartsWith("10秒間"), "ja: the rage's tooltip starts with 10秒間 (" + RageJa + ")");
 }
+
+FHOLSpecializationView LockFaceViewWithTier1(int Option)
+{
+	FHOLSpecializationView View;
+	View.Chosen.Add(-1);
+	View.Chosen.Add(Option);
+	View.Chosen.Add(-1);
+	View.Chosen.Add(-1);
+	return View;
+}
+
+// HeroesOfLiberty.CommandGridFace.ProduceLaneLock (ARWEN-1128d, D934): a Templars seat that did not choose the Foi lane sees the Frere infirmier cell of the
+// Chapel DISABLED (dark, not clickable) with the lane it needs in its tooltip; with the Foi lane it is ready; the Monk (no lane) is never locked.
+// Through the real chain: the cells come from HOLCommandGridRules::GetCommand over the real Chapel row, the lock from HOLSpecUnlock::CanProduce.
+// RED while GetProduceLockFace answers the empty Ready face. To SEE RED again: make it return the empty face.
+void Test_CGFProduceLaneLock(FUnitTest& T)
+{
+	FHOLGridContextView Chapel;
+	Chapel.bOwnBuilding = true;
+	Chapel.bBuildingFinished = true;
+	Chapel.Produces = HOLCommandGridRead::GetProducesOf(n"Chapel");
+	FHOLGridCommandView Monk = HOLCommandGridRules::GetCommand(Chapel, 0);
+	FHOLGridCommandView Brother = HOLCommandGridRules::GetCommand(Chapel, 1);
+	T.AssertTrue(Brother.Command == EHOLGridCommandKind::Produce && Brother.TypeName == n"InfirmaryBrother", "the chain gives the Infirmary Brother in cell 1 of the Chapel");
+
+	FHOLSpecializationView NoLane;
+	FHOLGridCellLookView NoLaneFace = HOLCommandGridFace::GetProduceLockFace(Brother, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(NoLaneFace.State == EHOLGridFaceState::Disabled, "no lane chosen: the Infirmary Brother cell is disabled (not clickable)");
+	FString NoLaneTip = NoLaneFace.TooltipEffect.ToString();
+	T.AssertTrue(NoLaneTip.Contains("Foi"), "no lane chosen: the tooltip says the Foi lane is needed (" + NoLaneTip + ")");
+	T.AssertEquals(FName("InfirmaryBrother"), NoLaneFace.ReportName, "the report name is the unit");
+
+	FHOLGridCellLookView IronFace = HOLCommandGridFace::GetProduceLockFace(Brother, LockFaceViewWithTier1(0), EHOLFaction::Templars);
+	T.AssertTrue(IronFace.State == EHOLGridFaceState::Disabled, "Iron chosen: still disabled");
+	FString IronTip = IronFace.TooltipEffect.ToString();
+	T.AssertTrue(IronTip.Contains("Foi"), "Iron chosen: the tooltip still names the lane that unlocks it, Foi (" + IronTip + ")");
+
+	FHOLGridCellLookView FaithFace = HOLCommandGridFace::GetProduceLockFace(Brother, LockFaceViewWithTier1(1), EHOLFaction::Templars);
+	T.AssertTrue(FaithFace.State == EHOLGridFaceState::Ready, "Foi chosen: the Infirmary Brother cell is ready");
+	FString FaithTip = FaithFace.TooltipEffect.ToString();
+	T.AssertTrue(FaithTip.IsEmpty(), "Foi chosen: nothing is added to the tooltip");
+
+	FHOLGridCellLookView MonkFace = HOLCommandGridFace::GetProduceLockFace(Monk, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(Monk.TypeName == n"Monk" && MonkFace.State == EHOLGridFaceState::Ready, "the Monk has no lane: never locked");
+}
+
+// HeroesOfLiberty.CommandGridFace.ProduceLaneLockOtherLanes (ARWEN-1128f, D934, the other two lane cells that ARWEN-1128e left unreplayed): the Barracks'
+// Temple Sergeant (cell 5, Iron lane) and the Archery range's Pavise Crossbowman (cell 3, Stone lane) are DISABLED for a Templars seat that did not choose
+// their lane, each naming ITS lane (Fer, Pierre) in the tooltip, and ready only with their own lane. The cells come from HOLCommandGridRules::GetCommand over
+// the real Barracks / Archery range rows, the lock from HOLSpecUnlock::CanProduce, the lane name from HOLSpecializationSlot::VoieNameOf.
+void Test_CGFProduceLaneLockOtherLanes(FUnitTest& T)
+{
+	FHOLGridContextView Barracks;
+	Barracks.bOwnBuilding = true;
+	Barracks.bBuildingFinished = true;
+	Barracks.Produces = HOLCommandGridRead::GetProducesOf(n"Barracks");
+	FHOLGridContextView Range;
+	Range.bOwnBuilding = true;
+	Range.bBuildingFinished = true;
+	Range.Produces = HOLCommandGridRead::GetProducesOf(n"ArcheryRange");
+	FHOLGridCommandView Sergeant = HOLCommandGridRules::GetCommand(Barracks, 5);
+	FHOLGridCommandView Pavise = HOLCommandGridRules::GetCommand(Range, 3);
+	T.AssertTrue(Sergeant.TypeName == n"TempleSergeant" && Pavise.TypeName == n"PaviseCrossbowman", "the chain gives the Temple Sergeant (Barracks 5) and the Pavise Crossbowman (Archery range 3)");
+
+	FHOLSpecializationView NoLane;
+	FHOLGridCellLookView SergeantNoLane = HOLCommandGridFace::GetProduceLockFace(Sergeant, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(SergeantNoLane.State == EHOLGridFaceState::Disabled, "no lane chosen: the Temple Sergeant cell is disabled");
+	T.AssertTrue(SergeantNoLane.TooltipEffect.ToString().Contains("Fer"), "no lane chosen: the Temple Sergeant tooltip names the Fer lane (" + SergeantNoLane.TooltipEffect.ToString() + ")");
+	FHOLGridCellLookView PaviseNoLane = HOLCommandGridFace::GetProduceLockFace(Pavise, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(PaviseNoLane.State == EHOLGridFaceState::Disabled, "no lane chosen: the Pavise Crossbowman cell is disabled");
+	T.AssertTrue(PaviseNoLane.TooltipEffect.ToString().Contains("Pierre"), "no lane chosen: the Pavise Crossbowman tooltip names the Pierre lane (" + PaviseNoLane.TooltipEffect.ToString() + ")");
+
+	FHOLGridCellLookView SergeantFaith = HOLCommandGridFace::GetProduceLockFace(Sergeant, LockFaceViewWithTier1(1), EHOLFaction::Templars);
+	T.AssertTrue(SergeantFaith.State == EHOLGridFaceState::Disabled && SergeantFaith.TooltipEffect.ToString().Contains("Fer"), "Foi chosen: the Temple Sergeant stays disabled and still names Fer");
+	FHOLGridCellLookView SergeantIron = HOLCommandGridFace::GetProduceLockFace(Sergeant, LockFaceViewWithTier1(0), EHOLFaction::Templars);
+	T.AssertTrue(SergeantIron.State == EHOLGridFaceState::Ready && SergeantIron.TooltipEffect.IsEmpty(), "Fer chosen: the Temple Sergeant is ready, nothing added to the tooltip");
+	FHOLGridCellLookView PaviseIron = HOLCommandGridFace::GetProduceLockFace(Pavise, LockFaceViewWithTier1(0), EHOLFaction::Templars);
+	T.AssertTrue(PaviseIron.State == EHOLGridFaceState::Disabled, "Fer chosen: the Pavise Crossbowman stays disabled");
+	FHOLGridCellLookView PaviseStone = HOLCommandGridFace::GetProduceLockFace(Pavise, LockFaceViewWithTier1(2), EHOLFaction::Templars);
+	T.AssertTrue(PaviseStone.State == EHOLGridFaceState::Ready && PaviseStone.TooltipEffect.IsEmpty(), "Pierre chosen: the Pavise Crossbowman is ready, nothing added to the tooltip");
+
+	FHOLGridCommandView Spearman = HOLCommandGridRules::GetCommand(Barracks, 0);
+	FHOLGridCellLookView SpearmanFace = HOLCommandGridFace::GetProduceLockFace(Spearman, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(Spearman.TypeName == n"Spearman" && SpearmanFace.State == EHOLGridFaceState::Ready, "the Spearman has no lane: never locked");
+}

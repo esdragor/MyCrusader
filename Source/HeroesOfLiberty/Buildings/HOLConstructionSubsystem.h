@@ -31,7 +31,8 @@ class HEROESOFLIBERTY_API UHOLConstructionSubsystem : public UWorldSubsystem
 
 public:
 	/** The footprint of a type placed around a ground point: snapped to the tile grid (D311), the grid's orientation. */
-	static FBox2D SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point);
+	/** Yaw (ELROND-1128b): 0 / 90 degrees, a gate laid along X / along Y (the footprint of the row turned a quarter). */
+	static FBox2D SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point, float Yaw = 0.f);
 
 	/**
 	 * Whether a foundation of PlayerIndex may go on Footprint, from what this machine knows (D311): its map bounds, every
@@ -86,7 +87,8 @@ public:
 	 * in full, a site the share of its cost not built (HOLConstruction::GetCancelRefund); rubble (AHOLRubble) stays 10 s
 	 * where it stood, blocking nothing (none for a bare foundation, which nothing showed to the others).
 	 */
-	static void DestroyBuilding(AHOLBuilding& Building);
+	/** D932 (ELROND-1128c): bLeaveRubble false = the building leaves without rubble (a gate retiring the wall pieces under it). */
+	static void DestroyBuilding(AHOLBuilding& Building, bool bLeaveRubble = true);
 
 	/**
 	 * Server only: every item of Building's production queue cancelled and refunded in full to its owner's stock (as a

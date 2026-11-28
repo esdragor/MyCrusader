@@ -60,6 +60,9 @@ foreach ($B in 'gcsv', 'gboth') { Git $Repo branch $B main | Out-Null }
 CommitOn $Repo 'gcsv' 'Tools/Data/BuildingTypes.csv' "id,hp`nnew,1" | Out-Null
 CommitOn $Repo 'gboth' 'Tools/Data/UnitTypes.csv' "id,hp`nnew,1" | Out-Null
 CommitOn $Repo 'gboth' 'Content/Units/UnitTypes.uasset' 'unit-v2' | Out-Null
+Git $Repo branch gcppcsv main | Out-Null
+CommitOn $Repo 'gcppcsv' 'Source/g2.h' 'g2' | Out-Null
+CommitOn $Repo 'gcppcsv' 'Tools/Data/BuildingTypes.csv' "id,hp`nnew,2" | Out-Null
 Git $Repo checkout -q main | Out-Null
 $Base = @('-Root', $Repo, '-Branch', 'integ-x', '-DryRun')
 # HALDIR-1127ar1: the DLL of the worktree carries <Root>\Binaries\Win64\HOL_BuildSource.txt (written by build.ps1 after a PASS) = the fingerprint
@@ -257,6 +260,16 @@ Check (($R.Code -eq 0) -and ($R.Text -match 'regen: inutile')) 'real run, CSV an
 $R = Run-Regen 'gcsv' '2'
 $Subject = (Git $Repo log -1 --format=%s $R.Branch | Out-String).Trim()
 Check (($R.Code -eq 1) -and ($R.Text -match 'regen: FAIL') -and ($R.Text -match 'INTEGRATE integ-regen\d+ : FAIL') -and ($Subject -ne 'Regen tables after merge')) 'regen script exits 2: exit 1, "regen: FAIL", nothing committed' "code=$($R.Code) subject=$Subject out=$($R.Text)"
+Git $Repo checkout -q -f main | Out-Null
+# 8b. HALDIR-1128f (integ-118, 2026-11-28: a green with C++ and a table CSV made the regen FAIL in 24 s because it ran BEFORE the build, on a stale DLL:
+#     the editor could not compile the scripts). When a green touches C++, the build comes first and the regen right after it; without C++ the order is unchanged.
+$P = Run-Plan ($Base + @('-Greens', 'g1,gcppcsv') + $RegenArgs)
+$K = Kinds $P
+Check (($K -join ',') -eq 'branch,red,build,tests,reset,green,green,build,regen,tests,parts,summary') 'C++ and a table CSV in the greens: the build runs BEFORE the regen' ($K -join ',')
+$R = Run-Regen 'g1,gcppcsv' '0'
+$BuildAt = $R.Text.IndexOf('integrate : build verts')
+$RegenAt = $R.Text.IndexOf('integrate : regen des tables')
+Check (($R.Code -eq 0) -and ($BuildAt -ge 0) -and ($RegenAt -gt $BuildAt) -and ($R.Text -match 'regen: lance')) 'real run, C++ and BuildingTypes.csv in the greens: the build stage is logged before the regen, regen still runs' "code=$($R.Code) build@$BuildAt regen@$RegenAt out=$($R.Text)"
 Git $Repo checkout -q -f main | Out-Null
 
 # 9. DLL of the worktree vs the C++ of main (HALDIR-1127ar1; integ-98-art 2026-11-26: the DLL of Haldir came from integ-100, 3 C++ tests of main

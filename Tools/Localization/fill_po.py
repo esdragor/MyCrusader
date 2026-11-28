@@ -433,6 +433,10 @@ TRANSLATIONS = {
     # Q-chapelle-moine = A: the Chapel and the Monk (GDD 7.1, 11.1).
     "HOLGameNames,Chapel": ("Chapel", "礼拝堂"),
     "HOLGameNames,Monk": ("Monk", "修道士"),
+    # SAURON-1128e (D95, D135): the Templars' Citadel and Crusade Preacher. The keys exist in the .po files; the LOCTEXT in HOLGameNames.cpp
+    # (GetBuildingName / GetUnitName) is the C++ lot of the Templars, until then the display name is the CSV's French one.
+    "HOLGameNames,Citadel": ("Citadel", "城塞"),
+    "HOLGameNames,CrusadePreacher": ("Crusade Preacher", "十字軍の説教師"),
     # C1 (D672, cavalry of the prototype): the Stable and the Light Cavalry. NOT YET USED: the keys exist in the .po files only once
     # HOLGameNames.cpp has the two LOCTEXT (C2, C++); until then both show the table's French name (DisplayName) in every language.
     "HOLGameNames,Stable": ("Stable", "厩舎"),
@@ -849,6 +853,8 @@ TRANSLATIONS = {
     "HOLCommandGridFace,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
     # HALDIR-1127ar3: the Seal's tooltip, {0} radius m, {1} duration s, {2} slow % (the other tooltips reuse the HOLGameScreen keys above).
     "HOLCommandGridFace,LightSealEffect": ("Then click the ground, up to 8 m from the Monk: a zone of {0} m radius for {1} s, enemies inside are slowed by {2} %; cooldown 40 s", "続けて修道士から8 m以内の地面をクリック：半径{0} mの領域が{1}秒間続き、範囲内の敵の移動速度 −{2} %；再使用 40秒"),
+    # D934 (ARWEN-1128e): the tooltip of a Produce cell whose lane the seat did not choose, {0} = the lane name (Script/Player/HOLCommandGridFace.as).
+    "HOLCommandGridFace,ProduceLaneLocked": ("Path {0} required: choose it at tier 1 of the Specialization", "ルート{0}が必要：専門化の段階1で選択"),
     "HOLFactionSlot,PowerRefusedHonor": ("Not enough Honor", "名誉が足りません"),
 }
 

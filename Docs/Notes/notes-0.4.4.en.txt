@@ -1,13 +1,19 @@
 What's new since V 0.3.0 (November 3), newest first.
 
-V 0.4.4 (Nov 25-27)
+V 0.4.4 (Nov 25-28)
+- Templars: the Citadel and the Crusade Preacher can be played.
+- Dawn Honor: holding a relay under pressure earns Honor.
+- The production slot stays greyed out until the path is chosen.
 - Seal of Light: grid cell, then click the ground; "Not enough Honor" is shown when Honor is short.
 - Knight's Challenge: T button (Challenge) in the grid; the Virtuous Knight who challenges becomes the enemies' first target.
 - A player order to the hero cancels the spell he was about to cast.
 - The Templars' specialization button names the paths Iron, Faith and Stone (no more "Path A/B/C").
 - The Chapel is built by the Dawn and by the Templars.
 - Walls on the finer grid: diagonals without gaps, price a quarter per sub-cell, a gate replaces the palisades under it.
+- Palisade: diagonal walls are now built in full.
+- The gate can be turned, and keeps the wall in place until its construction site starts (still being tuned).
 - The AI builds watchtowers according to its level (Easy 1, Normal 1, Hard 2).
+- The AI's Peasants take fewer detours.
 - Workers no longer walk in circles in front of a full deposit.
 - Sounds: unit selection, combat, orders, foundations, tower volley, end of construction.
 - English and Japanese texts completed or corrected (atelier screen, command grid, Seal of Light).

@@ -1,0 +1,65 @@
+# ELROND-1128c : variante VERTICALE de wall_gate_replace (palissade le long de Y : la porte doit se tourner, yaw 90).
+# Porte posee SUR une palissade finie (D898 G10, CELEBORN-1125d/e) : la porte remplace les palissades du meme camp sous elle (ServerPlaceWallLine : GateRetireIndices puis OrderRemoveOwnBuilding, puis la pose). Toi (slot 0, Aube) contre une IA gelee (slot 1). 3 minutes au plus.
+# branches: wall-long-fix-1125m
+# Geste : un Paysan est selectionne (hol.Select.ClickUnit), A (age I) puis D (hol.Select.Grid 0 puis 6 = Palissade), un vrai glisser hol.Mouse.Drag ; puis A (hol.Select.Grid 0) et la touche de la Porte (hol.Select.Grid 10, BuildGridSlot 10 de PalisadeGate), un second glisser COURT par-dessus la palissade finie.
+# Meme cadrage que wall_line_long : camera (-19200, 0), glisser y ecran 360, pixels du viewport cache 1280x720 (~3,8 cm par pixel, une case = ~92 px au zoom 3).
+# Lecture au journal : `gate line retires N palisade pieces` (N > 0 = les palissades sous la porte ont ete retirees) ; le Bois est lu au HUD des captures et par hol.Build.Report.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+frames 2
+hol.Units.Spawn 1 -19200 3000 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -19200 3000
+frames 5
+note 1. Un Paysan est a l'ecran : tu le selectionnes, puis A puis D (Palissade), puis un glisser a la souris le long de la ligne.
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+hol.Select.Grid 0
+hol.Select.Grid 6
+waitlog Placement: Palisade (cost
+hol.Camera.Focus -19200 0
+frames 40
+hol.Mouse.LogDragEnd 1
+hol.Mouse.Drag 1000 130 1000 500 90
+waitlog Drag end: foreground=
+waitlog RpcOrder: place wall line received by the server
+# RECETTE-1126m : the last piece position moves with the camera (-19400 or -18200 seen), so no exact-coordinate waitlog: 10 pieces finish in ~12 s
+wait 14
+wait 1
+hol.Build.Report
+note 2. AVANT : la palissade est finie sur la ligne (les murs pleins, pas des fondations) ; le Bois de la barre de ressources a baisse de 5 par case.
+capture wall_gate_replace_y_before
+hol.Test.Sanity
+# Seconde pose : la Porte, par-dessus le milieu de la palissade finie (x ecran 480 a 620 : 2 a 3 cases).
+hol.Select.Grid 0
+hol.Select.Grid 10
+waitlog Placement: PalisadeGate (cost
+frames 20
+# 1125e : un geste reel de porte est UNE pose isolee (ServerPlaceBuilding), pas une ligne, et le fantome quitte la palissade ("moved beside the building") : la porte tombe a COTE et le waitlog "gate line retires" ci-dessous ne vient pas = ROUGE (voir CELEBORN-1125e.md).
+hol.Mouse.LogDragEnd 1
+hol.Mouse.Drag 1000 270 1000 350 60
+# ELROND-1127m7: a gate is one isolated pose (no EndWallDrag, no wall line RPC): the refund and pose lines are emitted at the release frame, so wait for them BEFORE frames 40.
+waitlog RpcOrder: gate pose over
+frames 3
+note 3b. DEUX images apres la pose : la fondation de la porte est posee SUR le mur, et le mur est toujours debout dessous (il ne part qu'au premier travail de la porte).
+capture wall_gate_replace_y_pose
+# D932 (ELROND-1128c): the wall stays under the gate site until its first work (Instant: at once), then the pieces vanish without rubble + the credit
+waitlog Gate construction started: retires
+frames 40
+note 3. PENDANT le glisser de la porte : le fantome de la porte sur les cases de la palissade finie.
+capture wall_gate_replace_y_during
+wait 6
+hol.Build.Report
+note 4. APRES : la porte remplace les murs sous elle (un passage dans la palissade), les murs a gauche et a droite restent ; le Bois = avant moins le prix des portes (10 par case) plus le remboursement des murs retires (25 % du prix de chaque piece, hol.Wall.GateRefundPercent, D921).
+capture wall_gate_replace_y_after
+hol.Test.Sanity
+quit

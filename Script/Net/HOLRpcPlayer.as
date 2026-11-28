@@ -1557,6 +1557,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: place building refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		double Yaw = 0.0; // ELROND-1128b: the gate's axis (HOLWallLine::GatePoseAlongX, as the ghost), 0 / 90 degrees
 		// D898 G10 (CELEBORN-1125f): a gate laid alone (the real gesture is this RPC, not the wall line) retires the finished palisades of the seat under it BEFORE it is laid, as ServerPlaceWallLine does (HOLWallLine::GatePoseRetireIndices = GateRetireIndices, one source).
 		if (HOLWallLine::IsGateType(TypeName))
 		{
@@ -1572,15 +1573,11 @@ for (FString Command : Commands)
 			TArray<bool> StandingFinished;
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
 			TArray<int> ToRetire = HOLWallLine::GatePoseRetireIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
-			int Removed = 0;
-			for (int RetireIndex = 0; RetireIndex < ToRetire.Num(); RetireIndex++)
-			{
-				if (HOLRpcBridge::OrderRemoveOwnBuildingRefund(this, StandingBuildings[ToRetire[RetireIndex]], HOLWallLine::GateRetireRefundPercent(TypeName)))
-					Removed++;
-			}
-			Log(n"LogHOLMatch", f"RpcOrder: gate pose retires {Removed} palisade pieces for sender slot {Slot}");
+			Yaw = HOLWallLine::GateYawDegrees(HOLWallLine::GatePoseAlongX(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished));
+			// D932 (ELROND-1128c): the wall is NOT destroyed here any more: the gate site rises over it and the pieces disappear (no rubble, D921 credit) at its first work (HOLWallLineStart::RetireUnder).
+			Log(n"LogHOLMatch", f"RpcOrder: gate pose over {ToRetire.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
 		}
-		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0);
+		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
 	}
 
 	// F4: a wall line dragged from Start to End. The pure part (seat, finite points, length cap hol.Wall.MaxLineCells, map, occupied cells) is HOLWallLine::PlanFromRequest;
@@ -1645,7 +1642,7 @@ for (FString Command : Commands)
 		for (int Index = 0; Index < Orders.Num(); Index++)
 		{
 			const FVector Point = HOLWallLine::CellToPoint(Orders[Index].Cell, Pitch, Start.Z);
-			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, HOLWallLine::LinePercent(), Index);
+			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, HOLWallLine::LinePercent(), Index, HOLWallLine::IsGateType(TypeName) ? HOLWallLine::GateYawDegrees(HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z))) : 0.0);
 		}
 	}
 

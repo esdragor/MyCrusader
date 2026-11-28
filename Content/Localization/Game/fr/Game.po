@@ -727,6 +727,13 @@ msgctxt "HOLCommandGridFace,LightSealEffect"
 msgid "Puis clic au sol, à 8 m du Moine au plus : une zone de {0} m de rayon pendant {1} s ; les ennemis dedans sont ralentis de {2} % ; recharge 40 s"
 msgstr "Puis clic au sol, à 8 m du Moine au plus : une zone de {0} m de rayon pendant {1} s ; les ennemis dedans sont ralentis de {2} % ; recharge 40 s"
 
+#. Key:	ProduceLaneLocked
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(101)
+#: Script/Player/HOLCommandGridFace.as(101)
+msgctxt "HOLCommandGridFace,ProduceLaneLocked"
+msgid "Voie {0} requise : à choisir au palier 1 de la Spécialisation"
+msgstr "Voie {0} requise : à choisir au palier 1 de la Spécialisation"
+
 #. Key:	Effect80
 #. SourceLocation:	Script/Talents/HOLTalentNames.as(100)
 #: Script/Talents/HOLTalentNames.as(100)
@@ -2876,6 +2883,13 @@ msgctxt "HOLGameNames,Chapel"
 msgid "Chapelle"
 msgstr "Chapelle"
 
+#. Key:	Citadel
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,Citadel"
+msgid "Citadelle"
+msgstr "Citadelle"
+
 #. Key:	Sanctuary
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
@@ -3092,6 +3106,13 @@ msgstr "Cloche d'alarme améliorée"
 msgctxt "HOLGameNames,Monk"
 msgid "Moine"
 msgstr "Moine"
+
+#. Key:	CrusadePreacher
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,CrusadePreacher"
+msgid "Prêcheur de croisade"
+msgstr "Prêcheur de croisade"
 
 #. Key:	TechMasonry
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(320)
