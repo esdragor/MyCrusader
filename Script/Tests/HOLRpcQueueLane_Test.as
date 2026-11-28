@@ -42,3 +42,28 @@ void Test_RpcQueueNoBoardLeavesTheOrderAlone(FUnitTest& T)
 	const int NoBoard = HOLRpc::QueueProductionLaneRefusal(nullptr, 0, n"InfirmaryBrother");
 	T.AssertEquals(0, NoBoard, "no board in the world (a test world): the gate stays out, as QueueProductionAnswer does");
 }
+
+// FARAMIR-1329b: the REAL gate (the RPC's lane refusal, the seat's own read) refuses the Crusade Preacher (Faith, tier 2) until Faith is chosen AND applied at tier 2.
+void Test_RpcQueueRefusesThePreacherUntilFaithAtTierTwo(FUnitTest& T)
+{
+	UHOLSpecializationBoardScript Board = QLBoard();
+	T.AssertEquals(4, HOLRpc::QueueProductionLaneRefusal(Board, 0, n"CrusadePreacher"), "a Templars seat with no choice: the Preacher is refused by the RPC");
+
+	FHOLSpecializationState& State = Board.StateOf(0);
+	T.AssertEquals(HOLSpecialization::Ok, HOLSpecialization::Start(State, 1, 1, 1), "seat 0 starts Faith at tier 1");
+	HOLSpecialization::Advance(State, HOLSpecialization::DelayMs(1), true);
+	T.AssertEquals(4, HOLRpc::QueueProductionLaneRefusal(Board, 0, n"CrusadePreacher"), "Faith at tier 1 only: the Preacher stays refused");
+
+	T.AssertEquals(HOLSpecialization::Ok, HOLSpecialization::Start(State, 2, 0, 2), "seat 0 starts Iron at tier 2");
+	HOLSpecialization::Advance(State, HOLSpecialization::DelayMs(2), true);
+	T.AssertEquals(4, HOLRpc::QueueProductionLaneRefusal(Board, 0, n"CrusadePreacher"), "Iron at tier 2: the Preacher stays refused");
+
+	UHOLSpecializationBoardScript FaithBoard = QLBoard();
+	FHOLSpecializationState& FaithState = FaithBoard.StateOf(0);
+	T.AssertEquals(HOLSpecialization::Ok, HOLSpecialization::Start(FaithState, 1, 1, 1), "seat 0 starts Faith at tier 1");
+	HOLSpecialization::Advance(FaithState, HOLSpecialization::DelayMs(1), true);
+	T.AssertEquals(HOLSpecialization::Ok, HOLSpecialization::Start(FaithState, 2, 1, 2), "seat 0 starts Faith at tier 2");
+	HOLSpecialization::Advance(FaithState, HOLSpecialization::DelayMs(2), true);
+	T.AssertEquals(0, HOLRpc::QueueProductionLaneRefusal(FaithBoard, 0, n"CrusadePreacher"), "Faith at tier 2: the Preacher goes on to the production");
+	T.AssertEquals(4, HOLRpc::QueueProductionLaneRefusal(FaithBoard, 1, n"CrusadePreacher"), "a Dawn seat never produces the Preacher");
+}

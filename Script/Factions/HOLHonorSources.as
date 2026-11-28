@@ -1,7 +1,8 @@
 // Sources of the Dawn's Honor (AubeInProgress.md A5b to A5e, A10), pure rules on the gauge of HOLFactionResourceRules.as. Every amount is a PARAMETER of
 // FHOLHonorSourceValues (the real values are not decided: D345); nothing here reads the world. Only the Dawn has an Honor gauge (HOLFactionResource::HasResource):
 // other factions never gain. A5a (the kill near a Dawn building) is the C++ HonorKillGain (HOLCombatProcessor.cpp, HOLHealProcessor.cpp) and A5c (the duels) is
-// HOLDuelRewards.as: each rule has ONE source (D839), the twins that lived here were removed (FARAMIR-1128f).
+// HOLDuelRewards.as: each rule has ONE source (D839), the twins that lived here were removed (FARAMIR-1128f). A5b (healing) is the C++
+// UHOLHealProcessor::CreditHonor, which asks HealHpPerHonorOf below for the seat's rate (A5b + A10): ApplyHealed / ApplyHealedAs were removed (GALADRIEL-1329d).
 
 struct FHOLHonorSourceValues
 {
@@ -87,12 +88,6 @@ namespace HOLHonorSources
 		return Values.HoldGain - Surplus;
 	}
 
-	// A5b: HP healed by a Dawn monk.
-	int ApplyHealed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, const FHOLHonorSourceValues& Values)
-	{
-		return ApplyPerHp(Gauge, Faction, HpHealed, Values.HealHpPerHonor, HpCarry);
-	}
-
 	// A10: true when the tier 2 option APPLIED in State is MonasteryOption (a countdown still running, or the other option, is not).
 	bool IsMonasteryActive(const FHOLSpecializationState& State, int MonasteryOption)
 	{
@@ -101,14 +96,16 @@ namespace HOLHonorSources
 		return HOLSpecialization::ChosenOption(State, 2) == MonasteryOption;
 	}
 
-	// A10: A5b with the Monastere's rate when bMonastery and that rate is set (> 0); else the base rate. The base rate off (0) keeps
-	// the whole source off: the Monastere only improves a source that exists.
-	int ApplyHealedAs(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, bool bMonastery, const FHOLHonorSourceValues& Values)
+	// A5b + A10: the HP healed per Honor the seat's heals run at, the ONE rate the C++ heal credit (UHOLHealProcessor::CreditHonor, which
+	// has no per-seat rate yet) must ask the board for: the Monastere's rate once tier 2 applied it, else the base rate; 0 (source off)
+	// for the base rate off or a faction without a gauge.
+	int HealHpPerHonorOf(const FHOLSpecializationState& State, EHOLFaction Faction, int MonasteryOption, const FHOLHonorSourceValues& Values)
 	{
-		int Rate = Values.HealHpPerHonor;
-		if (bMonastery && Values.MonasteryHealHpPerHonor > 0 && Rate > 0)
-			Rate = Values.MonasteryHealHpPerHonor;
-		return ApplyPerHp(Gauge, Faction, HpHealed, Rate, HpCarry);
+		if (!HOLFactionResource::HasResource(Faction) || Values.HealHpPerHonor <= 0)
+			return 0;
+		if (Values.MonasteryHealHpPerHonor > 0 && IsMonasteryActive(State, MonasteryOption))
+			return Values.MonasteryHealHpPerHonor;
+		return Values.HealHpPerHonor;
 	}
 
 	// A5d: damage absorbed by a Knight's Challenge (its own rate and its own carry).

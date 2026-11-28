@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Simulation/HOLSimulationProcessors.h"
+#include "Simulation/HOLGroupMoveRules.h"
 
 #include "Map/HOLMapBounds.h"
 
@@ -1453,7 +1454,12 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 				const FVector Inward(Combats[EntityIt].BuildingInward.X, Combats[EntityIt].BuildingInward.Y, 0.);
 				Direction = Inward * FMath::Max(0., FVector::DotProduct(Direction, Inward));
 			}
-			Velocity = Direction * Speed;
+			// Bug #19 of ai_tower: on its final leg a unit brakes as it nears its slot (HOLGroupMove::ArrivalSpeed), else it arrives sideways at
+			// full speed and circles the slot, its velocity turning too slowly to come in. Only the walk back to a block's place (BrakesOnFinalLeg):
+			// a gatherer, a carrier or a builder braked to 40 cm/s no longer arrived (INTEG-1126m5).
+			const bool bBrakes = Order.Phase == EHOLMovePhase::FinalLeg && HOLGroupMove::BrakesOnFinalLeg(Order.bFormation, Order.bStraggler, Order.PaceCap);
+			const double WalkSpeed = bBrakes ? HOLGroupMove::ArrivalSpeed(Speed, SlotDistance) : Speed;
+			Velocity = Direction * WalkSpeed;
 			// D641: a melee walking to its target that keeps turning round the line of its friends waits instead.
 			if (!Combats.IsEmpty())
 			{

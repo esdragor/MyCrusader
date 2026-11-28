@@ -493,3 +493,31 @@ void Test_MarketTableRows(FUnitTest& T)
 		T.AssertTrue(Each.RecoverPoints > 0 && Each.RecoverEverySeconds > 0, f"{Name}: the price comes back");
 	}
 }
+
+
+// D69, the black market of the Shadow Circle (GDD 13.5): its tax is lower than the usual one, the other five factions pay the settings' tax,
+// and the lower tax gives the Shadow Circle more gold for a sale and more goods for a purchase on the SAME common book (D70), through the real Sell and BuyWithGold.
+void Test_MarketBlackMarketFee(FUnitTest& T)
+{
+	FHOLMarketSettings S = HOLMarket::DefaultSettings();
+	FHOLMarketBook Book = HOLMarket::NewBook(S);
+	const int Shadow = HOLMarket::FeePercentFor(S, EHOLFaction::ShadowCircle);
+	T.AssertTrue(Shadow < S.FeePercent, "the Shadow Circle pays a lower tax than the settings' own");
+	T.AssertTrue(Shadow >= 0, "the black market tax is not negative");
+	T.AssertEquals(S.FeePercent, HOLMarket::FeePercentFor(S, EHOLFaction::DawnOrder), "the Dawn pays the usual tax");
+	T.AssertEquals(S.FeePercent, HOLMarket::FeePercentFor(S, EHOLFaction::BlackLegions), "the Legions pay the usual tax");
+	T.AssertEquals(S.FeePercent, HOLMarket::FeePercentFor(S, EHOLFaction::DragonChildren), "the Dragon pays the usual tax");
+	T.AssertEquals(S.FeePercent, HOLMarket::FeePercentFor(S, EHOLFaction::FireHeirs), "the Fire Heirs pay the usual tax");
+	T.AssertEquals(S.FeePercent, HOLMarket::FeePercentFor(S, EHOLFaction::Templars), "the Templars pay the usual tax");
+	FHOLMarketTrade SaleShadow = HOLMarket::Sell(S, Book, 1, 1, 500, Shadow);
+	FHOLMarketTrade SaleDawn = HOLMarket::Sell(S, Book, 1, 1, 500, HOLMarket::FeePercentFor(S, EHOLFaction::DawnOrder));
+	T.AssertTrue(SaleShadow.Gold > SaleDawn.Gold, "the same sale pays the Shadow Circle more gold");
+	FHOLMarketTrade BuyShadow = HOLMarket::BuyWithGold(S, Book, 0, 1, 1000, Shadow);
+	FHOLMarketTrade BuyDawn = HOLMarket::BuyWithGold(S, Book, 0, 1, 1000, HOLMarket::FeePercentFor(S, EHOLFaction::DawnOrder));
+	T.AssertTrue(BuyShadow.Units > BuyDawn.Units, "the same purchase gives the Shadow Circle more goods");
+	T.AssertEquals(SaleDawn.Book.Prices[1], SaleShadow.Book.Prices[1], "the book moves the same: the market stays common");
+	// A settings' tax already lower than the black market's is never raised by it.
+	FHOLMarketSettings Gentle = HOLMarket::Preset(1);
+	Gentle.FeePercent = 5;
+	T.AssertEquals(5, HOLMarket::FeePercentFor(Gentle, EHOLFaction::ShadowCircle), "the black market never raises a lower tax");
+}

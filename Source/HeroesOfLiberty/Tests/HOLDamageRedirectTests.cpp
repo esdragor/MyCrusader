@@ -8,8 +8,10 @@
 #include "MassExecutor.h"
 #include "MassProcessingContext.h"
 #include "Misc/AutomationTest.h"
+#include "Match/HOLGameState.h"
 #include "Simulation/HOLCombatProcessor.h"
 #include "Simulation/HOLDamageRedirectRules.h"
+#include "Simulation/HOLHealProcessor.h"
 #include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLSimulationSettings.h"
 #include "Simulation/HOLSimulationSubsystem.h"
@@ -179,11 +181,35 @@ bool FHOLDamageRedirectChainTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the Knight's row redirects something"), KnightRow->DamageRedirectPercent > 0 && KnightRow->DamageRedirectRadius >= 300.f);
 	const int32 FormerEnabled = CombatEnabled->GetInt();
 	CombatEnabled->Set(1, ECVF_SetByCode);
+	// A5d (GALADRIEL-1329c): the HP the Knight absorbs pay the Dawn's Honor, one per AbsorbHpPerPoint (cvar hol.Honor.AbsorbHpPerPoint; fixture 1, no game value, D345).
+	IConsoleVariable* AbsorbRate = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Honor.AbsorbHpPerPoint"));
+	if (!TestNotNull(TEXT("hol.Honor.AbsorbHpPerPoint"), AbsorbRate))
+	{
+		CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
+		return false;
+	}
+	constexpr int32 AbsorbHpPerPoint = 1;
+	const int32 FormerAbsorb = AbsorbRate->GetInt();
+	AbsorbRate->Set(AbsorbHpPerPoint, ECVF_SetByCode);
 
 	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
 	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
 	Context.SetCurrentWorld(World);
 	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* State = World->SpawnActor<AHOLGameState>();
+	World->SetGameState(State);
+	UHOLHealProcessor::ConfigureHonor(20, 100);
+	// The gauge accessors are private in C++ (the script reads them by reflection): the test reads the gauge the same way.
+	const auto ReadGauge = [State](const int32 Slot)
+	{
+		UFunction* Getter = State ? State->FindFunction(TEXT("GetFactionResource")) : nullptr;
+		struct { int32 Slot; int32 ReturnValue; } Params{ Slot, -1 };
+		if (Getter)
+		{
+			State->ProcessEvent(Getter, &Params);
+		}
+		return Params.ReturnValue;
+	};
 
 	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
 	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
@@ -266,10 +292,18 @@ bool FHOLDamageRedirectChainTest::RunTest(const FString& Parameters)
 				TestTrue(TEXT("the Knight lost health: the blow was redirected to it"), KnightLoss > 0.f);
 				TestEqual(TEXT("the Knight took DamageRedirectPercent % of the blow (the table's 30)"), KnightLoss / FMath::Max(AllyLoss + KnightLoss, 0.001f), ExpectedShare, 0.01f);
 				TestEqual(TEXT("the ally kept the rest"), AllyLoss / FMath::Max(AllyLoss + KnightLoss, 0.001f), 1.f - ExpectedShare, 0.01f);
+				// A5d: the Honor is CALCULATED from the HP the Knight really lost (floor(KnightLoss / rate), the remainder is carried), credited to the Knight's slot only.
+				const int32 ExpectedHonor = FMath::FloorToInt(KnightLoss / static_cast<float>(AbsorbHpPerPoint));
+				const int32 Honor = ReadGauge(0);
+				TestTrue(*FString::Printf(TEXT("slot 0 gauge %d = about %d (the Knight absorbed %g hit points, one Honor per %d)"), Honor, ExpectedHonor, KnightLoss, AbsorbHpPerPoint),
+					Honor > 0 && Honor >= ExpectedHonor - 1 && Honor <= ExpectedHonor + 1);
+				TestEqual(TEXT("slot 1 absorbed nothing: no Honor"), ReadGauge(1), 0);
 			}
 		}
 	}
 
+	UHOLHealProcessor::ConfigureHonor(0, 0);
+	AbsorbRate->Set(FormerAbsorb, ECVF_SetByCode);
 	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);

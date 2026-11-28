@@ -42,6 +42,19 @@ public:
 	static int32 TrainTimeMsOf(const UWorld* World, int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
 
 	/**
+	 * D937 (GALADRIEL-1329b): the cost hook of a seat's unit, one amount of the unit's cost (BaseCost) after the script's rules (HOLPitEffectRules::ScaledCost:
+	 * the Legions' Damned Warrior costs 20 % less while one Damned Pit of the seat stands, never stacked); BaseCost without the board, a negative slot or
+	 * another unit. The standing Pits are read from the world's buildings at each call (a finished, living DamnedPit of the seat), then handed to the script.
+	 */
+	static int32 UnitCostOf(const UWorld* World, int32 Slot, FName UnitType, int32 BaseCost);
+
+	/**
+	 * Aube A5b + A10 (HOLHonorSources::HealHpPerHonorOf, script): the HP healed per Honor of Slot's heals: the Monastere's rate once the seat applied the tier 2
+	 * option MonasteryOption (-1 = none), else BaseHpPerHonor; 0 for a faction without a gauge. BaseHpPerHonor without the board (no script compiled, or no world).
+	 */
+	static int32 HealHpPerHonorOf(const UWorld* World, int32 Slot, int32 BaseHpPerHonor, int32 MonasteryOption, int32 MonasteryHpPerHonor);
+
+	/**
 	 * The seat has a complete Forum (HOLNomad::HasCompleteForum, answer B of Q-nomad-forum Q2: the button stays off without one).
 	 * Read on the world's board (HasCompleteForumNow): a standard seat is true, a Nomad seat false until its first Forum is complete.
 	 */
@@ -129,6 +142,25 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 ScriptTrainTimeMs(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
 	virtual int32 ScriptTrainTimeMs_Implementation(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster) { return BaseMs; }
+
+	/** Script side of UnitCostOf (D937, HOLPitEffectRules::ScaledCost over the registry of standing Pits); BaseCost without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptUnitCost(int32 Slot, FName UnitType, int32 BaseCost);
+	virtual int32 ScriptUnitCost_Implementation(int32 Slot, FName UnitType, int32 BaseCost) { return BaseCost; }
+
+	/** The standing Pits handed to the script before a cost is asked: forget them all, then one PitStanding per finished living Pit (Id = its actor's unique id). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void ResetPits();
+	virtual void ResetPits_Implementation() {}
+
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void PitStanding(int32 Slot, int32 Id);
+	virtual void PitStanding_Implementation(int32 Slot, int32 Id) {}
+
+	/** Script side of HealHpPerHonorOf (HOLHonorSources::HealHpPerHonorOf); BaseHpPerHonor without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptHealHpPerHonor(int32 Slot, int32 BaseHpPerHonor, int32 MonasteryOption, int32 MonasteryHpPerHonor);
+	virtual int32 ScriptHealHpPerHonor_Implementation(int32 Slot, int32 BaseHpPerHonor, int32 MonasteryOption, int32 MonasteryHpPerHonor) { return BaseHpPerHonor; }
 
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 AdvanceSpecialization(int32 Slot, int32 ElapsedMs, bool bForumStanding);

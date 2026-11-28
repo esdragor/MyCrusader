@@ -72,6 +72,42 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLLices::KnightTrainTimeMs(StateOf(Slot), LicesOption, BaseMs, PercentFaster);
 	}
 
+	// D937: the Legions' Damned Pits that stand (fed by UHOLSpecializationSubsystem::UnitCostOf before each cost), the Damned Warrior's cost under them
+	// (HOLPitEffectRules::ScaledCost, HOLLegionsValues::PitWarriorCostPercentOff: once, whatever the number of Pits); another unit = BaseCost.
+	FHOLPitRegistry PitRegistry;
+
+	UFUNCTION(BlueprintOverride)
+	void ResetPits()
+	{
+		PitRegistry = FHOLPitRegistry();
+	}
+
+	UFUNCTION(BlueprintOverride)
+	void PitStanding(int Slot, int Id)
+	{
+		HOLPitEffectRules::Built(PitRegistry, Slot, Id);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	int ScriptUnitCost(int Slot, FName UnitType, int BaseCost)
+	{
+		if (Slot < 0 || UnitType != n"DamnedWarrior")
+			return BaseCost;
+		return HOLPitEffectRules::ScaledCost(PitRegistry, Slot, BaseCost, HOLLegionsValues::PitWarriorCostPercentOff());
+	}
+
+	// Aube A5b + A10: the HP healed per Honor of the seat's heals (HOLHonorSources::HealHpPerHonorOf: the Monastere's rate once applied, else the base rate).
+	UFUNCTION(BlueprintOverride)
+	int ScriptHealHpPerHonor(int Slot, int BaseHpPerHonor, int MonasteryOption, int MonasteryHpPerHonor)
+	{
+		if (Slot < 0)
+			return BaseHpPerHonor;
+		FHOLHonorSourceValues Values;
+		Values.HealHpPerHonor = BaseHpPerHonor;
+		Values.MonasteryHealHpPerHonor = MonasteryHpPerHonor;
+		return HOLHonorSources::HealHpPerHonorOf(StateOf(Slot), EHOLFaction(SeatFactionOf(Slot)), MonasteryOption, Values);
+	}
+
 	UFUNCTION(BlueprintOverride)
 	int AdvanceSpecialization(int Slot, int ElapsedMs, bool bForumStanding)
 	{

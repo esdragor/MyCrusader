@@ -154,6 +154,20 @@ Colonnes : commits cités par le champ COMMITS du rapport ; comptes `quick_check
 | SAURON-1329b | HeroesOfLiberty-Sauron | crusade-next-1127m8 | - | Suite de SAURON-1329a (pont NoteDuelWon fait, f26ed6f) : la suite Templiers faisable en Angelscript seulement : commande d appel (ComposeCall / NoteMainCallSuccess), comptage des citadelles vivantes et des commanderies (contingents du duel, le defaut 1 est PROVISOIRE) si lisibles depuis le script ; tests script rouges puis verts ; le C++ necessaire (entite Precheur, spawn des croises, appelants natifs) est liste fichier:ligne en lot dans ton rapport, pas code | sans C++ |
 | FARAMIR-1329b | HeroesOfLiberty-Faramir | faramir-next-1329b | - | Nouvelle branche faramir-next-1329b depuis main : premiere ligne [ ] sans C++ de Auto_Journey_File.md qui sert Docs\Priorite_Socle_Factions_2026-11-16.md et ne recouvre pas Docs\Domaines_pris.md (verifier dans main qu elle n est pas deja faite avant de coder) ; sinon effets des voies de specialisation Fer / Foi / Pierre en script (ligne CELEBORN-1329a de Docs\Rapports\ETAPE0-1329.md : valeurs D345 decidees seulement, sinon fiche Q + defaut ; regle pure, test rouge puis vert ; C++ liste fichier:ligne) | sans C++ |
 | ELROND-1329b | HeroesOfLiberty-Elrond | wall-subdiv-1329 | - | Suite de ELROND-1329a (SubDivision defaut 4, 24eadfb ; rapport Docs\Rapports\ELROND-1329a.md) : 1) rejouer -Hidden wall_line_long, wall_line_skip, wall_gate_replace et wall_gate_replace_y avec SubDivision 4, PNG OUVERTS, corriger ce qui casse ; aligner le repli C++ HOLConstructionRules.cpp:70-74 (1 -> 4), un seul build ; 2) si temps : File:86 diagonale lisse D938 | C++ : raison dite dans la tache |
+| HALDIR-1329b | HeroesOfLiberty-Haldir | integ-121 | - | integrateur : passes de fusion dans main | sans C++ |
+| GLORFINDEL-1329b | HeroesOfLiberty-Glorfindel | gather-switch-1329 | - | orbit-block-1126m3 : merge main puis 8 regressions | C++ : raison dite dans la tache |
+| ARWEN-1329a | HeroesOfLiberty-Arwen | mouse-fraction-1127m | - | scenarios en geste reel : talents_heal puis deploy | sans C++ |
+| FARAMIR-1329c | HeroesOfLiberty-Faramir | faramir-next-1329b | - | voies de specialisation : infobulle palier 2 puis effets en script | sans C++ |
+| ELROND-1329c | HeroesOfLiberty-Elrond | wall-subdiv-1329 | - | murs SubDivision 4 : FindSpot de la porte puis recalage des scenarios | C++ : raison dite dans la tache |
+| SAURON-1329c | HeroesOfLiberty-Sauron | crusade-next-1127m8 | - | Templiers : lot C++ (appel de croisade et comptes) | C++ : raison dite dans la tache |
+| ARWEN-1329b | HeroesOfLiberty-Arwen | scenarios-real-1329 | - | premiere ligne [ ] non-C++ de la file pour Priorite_Socle_Factions | sans C++ |
+| GALADRIEL-1329c | HeroesOfLiberty-Galadriel | dawn-honor-sources-1127m | - | Honneur de l'Aube : lot C++ (soin par siege, credit A5d) | C++ : raison dite dans la tache |
+| FARAMIR-1329d | HeroesOfLiberty-Faramir | faramir-next-1329b | - | ligne [ ] non-C++ suivante de la file pour Priorite_Socle_Factions | sans C++ |
+| GALADRIEL-1329d | HeroesOfLiberty-Galadriel | aube-cpp-1329c | - | Aube : retirer les jumeaux script du soin, fiche des valeurs | sans C++ |
+| ELROND-1329d | HeroesOfLiberty-Elrond | wall-subdiv-1329 | - | murs SubDivision 4 : wall_gate_replace_y et wall_line_skip | C++ : raison dite dans la tache |
+| SAURON-1329d | HeroesOfLiberty-Sauron | crusade-next-1127m8 | - | Templiers : commande d'appel de croisade puis Precheur | C++ : raison dite dans la tache |
+| HALDIR-1329c | HeroesOfLiberty-Haldir | integ-123 | - | integrateur : passe integ-124 + gate_test integ-123 | sans C++ |
+| HALDIR-1329d | HeroesOfLiberty-Haldir | integ-124 | - | integrateur : integ-124 dans main, puis murs (integ-125) | sans C++ |
 
 - 14:07 relance groupée : FARAMIR-1329a et SAURON-1329a PASS (aube-callers-1329, crusade-next-1127m8 donnés à Haldir), GALADRIEL-1329a 2488/2490 ; lancés GALADRIEL-1329b (C++), SAURON-1329b, FARAMIR-1329b, ELROND-1329b (C++)
 

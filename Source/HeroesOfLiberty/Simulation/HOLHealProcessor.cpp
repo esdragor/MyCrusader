@@ -14,6 +14,7 @@
 #include "Match/HOLDiplomacyRules.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLMatchConfig.h"
+#include "Match/HOLSpecializationSubsystem.h"
 #include "Match/HOLVictoryRules.h"
 #include "Simulation/HOLCombatRules.h"
 #include "Simulation/HOLHealRules.h"
@@ -33,6 +34,16 @@ namespace UE::HeroesOfLiberty::Heal
 	int32 GarrisonHealInside = 0;
 	FAutoConsoleVariableRef CVarGarrisonHealInside(TEXT("hol.Garrison.HealInside"), GarrisonHealInside,
 		TEXT("F7: 0 = a garrisoned unit is neither healed nor heals (off the field, default); 1 = as on the field (Retours/Q-garrison-soin.md)."));
+
+	// Aube A5b + A10 (GALADRIEL-1329c): the Monastere's heal rate. The tier 2 option that is the Monastere (-1 = none: the seats keep the base rate) and the HP
+	// healed per Honor once it is applied (0 = no bonus). The game values are still to be proposed (D345): inert by default, as hol.Lices.*.
+	TAutoConsoleVariable<int32> CVarMonasteryOption(TEXT("hol.Honor.MonasteryOption"), -1,
+		TEXT("Aube A10 Monastere: the tier 2 option (0, 1...) that is the Monastere; -1 (default): none, every seat heals at the base rate per Honor. The game value is still to be proposed (D345)."));
+	TAutoConsoleVariable<int32> CVarMonasteryHealHpPerPoint(TEXT("hol.Honor.MonasteryHealHpPerPoint"), 0,
+		TEXT("Aube A10 Monastere: HP healed per Honor of a seat that applied the Monastere (a smaller number than the base rate); 0 (default): no bonus. The game value is still to be proposed (D345)."));
+	// Aube A5d: HP the Knight's Challenge absorbs (the share of the blow it takes) per Honor; 0 (default) = that source is off. The game value is still to be proposed (D345).
+	TAutoConsoleVariable<int32> CVarAbsorbHpPerPoint(TEXT("hol.Honor.AbsorbHpPerPoint"), 0,
+		TEXT("Aube A5d: HP absorbed by the Knight's Challenge that make 1 Honor for the Knight's owner; 0 (default): off. The game value is still to be proposed (D345)."));
 }
 
 TArray<UHOLHealProcessor::FLink> UHOLHealProcessor::Links;
@@ -46,12 +57,29 @@ int32 UHOLHealProcessor::HonorCap = 0;
 int32 UHOLHealProcessor::HonorKillGain = 0;
 int32 UHOLHealProcessor::HonorKillRadiusCm = 0;
 TArray<double> UHOLHealProcessor::HonorPendingHp;
+TArray<double> UHOLHealProcessor::HonorAbsorbPendingHp;
 
 void UHOLHealProcessor::AddHonorHp(const int32 Slot, const double Hp)
 {
 	if (HonorHpPerPoint > 0 && Hp > 0. && HonorPendingHp.IsValidIndex(Slot))
 	{
 		HonorPendingHp[Slot] += Hp;
+	}
+}
+
+void UHOLHealProcessor::AddAbsorbHp(const UWorld* World, const int32 Slot, const double Hp)
+{
+	const int32 Rate = UE::HeroesOfLiberty::Heal::CVarAbsorbHpPerPoint.GetValueOnGameThread();
+	if (Rate <= 0 || HonorCap <= 0 || Hp <= 0. || !HonorAbsorbPendingHp.IsValidIndex(Slot))
+	{
+		return;
+	}
+	HonorAbsorbPendingHp[Slot] += Hp;
+	const int32 Points = FMath::FloorToInt32(HonorAbsorbPendingHp[Slot] / Rate);
+	if (Points > 0)
+	{
+		HonorAbsorbPendingHp[Slot] -= static_cast<double>(Points) * Rate;
+		CreditHonorPoints(World, Slot, Points);
 	}
 }
 
@@ -64,12 +92,21 @@ void UHOLHealProcessor::CreditHonor(const UWorld* World)
 	}
 	for (int32 Slot = 0; Slot < HonorPendingHp.Num(); ++Slot)
 	{
-		const int32 Points = FMath::FloorToInt32(HonorPendingHp[Slot] / HonorHpPerPoint);
+		// A5b + A10: the seat's rate (the Monastere's once applied, asked from the specialization board), the base rate otherwise.
+		const int32 MonasteryRate = UE::HeroesOfLiberty::Heal::CVarMonasteryHealHpPerPoint.GetValueOnGameThread();
+		const int32 SeatRate = MonasteryRate > 0
+			? UHOLSpecializationSubsystem::HealHpPerHonorOf(World, Slot, HonorHpPerPoint, UE::HeroesOfLiberty::Heal::CVarMonasteryOption.GetValueOnGameThread(), MonasteryRate)
+			: HonorHpPerPoint;
+		if (SeatRate <= 0)
+		{
+			continue;
+		}
+		const int32 Points = FMath::FloorToInt32(HonorPendingHp[Slot] / SeatRate);
 		if (Points <= 0)
 		{
 			continue;
 		}
-		HonorPendingHp[Slot] -= static_cast<double>(Points) * HonorHpPerPoint;
+		HonorPendingHp[Slot] -= static_cast<double>(Points) * SeatRate;
 		CreditHonorPoints(World, Slot, Points);
 	}
 }
@@ -113,6 +150,7 @@ void UHOLHealProcessor::ResetHonor()
 	HonorKillGain = 0;
 	HonorKillRadiusCm = 0;
 	HonorPendingHp.Reset();
+	HonorAbsorbPendingHp.Reset();
 }
 
 bool UHOLHealProcessor::ParmsSizeMatches(const UFunction* Function, const int32 ExpectedSize, const int32 ExpectedNumParms)
@@ -133,6 +171,7 @@ void UHOLHealProcessor::ConfigureHonor(const int32 HpPerPoint, const int32 Cap, 
 	HonorKillGain = FMath::Max(KillGain, 0);
 	HonorKillRadiusCm = FMath::Max(KillRadiusCm, 0);
 	HonorPendingHp.Init(0., FHOLMatchConfig::MaxSlots);
+	HonorAbsorbPendingHp.Init(0., FHOLMatchConfig::MaxSlots);
 }
 
 void UHOLHealProcessor::OrderHeal(const uint32 HealerId, const uint32 TargetId)

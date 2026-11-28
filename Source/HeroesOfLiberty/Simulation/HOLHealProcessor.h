@@ -111,9 +111,16 @@ private:
 	static int32 HonorCap;
 	/** The hit points healed by each slot and not yet turned into Honor (the remainder under HonorHpPerPoint waits for the next heal). */
 	static TArray<double> HonorPendingHp;
+	/** The hit points absorbed by each slot's Knights and not yet turned into Honor (A5d). */
+	static TArray<double> HonorAbsorbPendingHp;
 public:
 	/** S1-e: adds the hit points a slot just healed to its pending Honor (no effect while the Honor is off). */
 	static void AddHonorHp(int32 Slot, double Hp);
+	/**
+	 * A5d (Knight's Challenge): Hp absorbed by a Knight of Slot pay its faction's Honor at once, one per hol.Honor.AbsorbHpPerPoint HP, the remainder kept per slot
+	 * (HonorAbsorbPendingHp). No effect while that cvar is 0, or while the Honor is not configured (no cap).
+	 */
+	static void AddAbsorbHp(const UWorld* World, int32 Slot, double Hp);
 private:
 	/** S1-e: turns each slot's pending hit points into whole Honor points on its faction gauge (the Dawn's only), up to the cap. */
 	static void CreditHonor(const UWorld* World);
