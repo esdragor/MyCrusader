@@ -134,7 +134,7 @@ namespace HOLMoraleView
 		{
 			// A worker is a Peasant for the morale (D705: it never reaches the Peasants).
 			const bool bPeasant = Sel.TypeWorkers.Num() > 0 && Sel.TypeWorkers[0];
-			View = Read(Screen.GetShownSlot(), Sel.bOwn, bPeasant, Sel.EffectMask);
+			View = Read(Screen.GetShownSlot(), Sel.bOwn, bPeasant, Sel.EffectMask, Sel.EffectSecondsLeft);
 		}
 		const FHOLMoralePastille Drawn = Present(View);
 		if (!Drawn.bShown)
