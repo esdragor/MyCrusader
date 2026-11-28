@@ -192,6 +192,31 @@ class UHOLCommandGridPanel : UObject
 		return false;
 	}
 
+	// D934 (ARWEN-1128e): a grid cell naming a lane unit (the Templars' Frere infirmier) the seat cannot produce yet is shown DISABLED (dark, not clickable) with the
+	// lane that unlocks it in its tooltip. The face is HOLCommandGridFace::GetProduceLockFace (the server's own gate HOLSpecUnlock::CanProduce, one source); the
+	// C++ frame only knows the type (FHOLGridCellInfoView.TypeName). Called after ApplyGridCell, so it overwrites the C++ fill of that one cell.
+	void ApplyProduceLock(int Index, FName TypeName)
+	{
+		if (TypeName == NAME_None || HOLSpecUnlock::LaneOfUnit(TypeName) < 0)
+			return;
+		AHOLPlayerController Controller = Cast<AHOLPlayerController>(Screen.GetOwningPlayer());
+		AHOLGameState GameState = Cast<AHOLGameState>(Gameplay::GetGameState());
+		const int Slot = Screen.GetLocalSlot();
+		if (Controller == nullptr || GameState == nullptr || Slot < 0 || Cast<AHOLPlayerState>(Controller.PlayerState) == nullptr)
+			return;
+		const FHOLSpecializationRead Read = HOLSpecializationSlot::ReadView(Controller, Slot);
+		FHOLGridCommandView Command;
+		Command.Command = EHOLGridCommandKind::Produce;
+		Command.TypeName = TypeName;
+		const FHOLGridCellLookView Face = HOLCommandGridFace::GetProduceLockFace(Command, Read.View, EHOLFaction(GameState.GetSlotFaction(Slot)));
+		if (Face.State != EHOLGridFaceState::Disabled)
+			return;
+		const FText UnitName = HOLGameNamesRead::GetUnitNameForFaction(TypeName, FName(HOLFactionRulesRead::GetFactionKey(GameState.GetSlotFaction(Slot))));
+		Cells[Index].SetCommand(UnitName, EHOLGridCellState::Disabled);
+		Cells[Index].SetTooltip(UnitName, FHOLResources(), FHOLResources(), Face.TooltipEffect);
+		ShownStates[Index] = HOLCommandGridPanelRules::StateDisabled();
+	}
+
 	// RefreshGrid of the C++ screen, view part: the C++ has just computed the frame (contents, states, tooltips, the Shown* mirrors of its report); the panel shows it.
 	// Called by the C++ at each change of selection or stock and by its 250 ms tick for the hero / rage / deploy cells (UHOLGameScreen::Tick, HOLGameScreen.cpp:494-505).
 	void Refresh()
@@ -207,17 +232,23 @@ class UHOLCommandGridPanel : UObject
 			int Kind = HOLCommandGridPanelRules::KindNone();
 			int State = HOLCommandGridPanelRules::StateDisabled();
 			FName Name = NAME_None;
+			FName TypeName = NAME_None;
 			if (Frame.IsValidIndex(Index))
 			{
 				Kind = Frame[Index].Kind;
 				State = Frame[Index].State;
 				Name = Frame[Index].OrderType;
+				TypeName = Frame[Index].TypeName;
 			}
 			ShownKinds[Index] = Kind;
 			ShownStates[Index] = HOLCommandGridPanelRules::EffectiveState(Kind, State);
 			ShownNames[Index] = Name;
 			if (HOLCommandGridPanelRules::NeedsFill(Kind))
+			{
 				Screen.ApplyGridCell(Index, Cells[Index]);
+				if (bGridShown)
+					ApplyProduceLock(Index, TypeName);
+			}
 			else
 				Cells[Index].ClearUnit();
 		}
