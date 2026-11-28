@@ -13,6 +13,12 @@ int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int3
 	return Board && Slot >= 0 ? Board->ScriptTrainTimeMs(Slot, UnitType, BaseMs, LicesOption, PercentFaster) : BaseMs;
 }
 
+int32 UHOLSpecializationSubsystem::UnitCostOf(const UWorld* World, const int32 Slot, const FName UnitType, const int32 BaseCost)
+{
+	// D937 stub (red first): the hook is not wired yet, the cost is the table's.
+	return BaseCost;
+}
+
 UHOLSpecializationSubsystem* UHOLSpecializationSubsystem::Find(const UWorld* World)
 {
 	if (!World)
