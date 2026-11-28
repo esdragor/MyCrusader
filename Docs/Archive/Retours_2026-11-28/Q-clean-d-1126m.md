@@ -10,4 +10,4 @@ Options (par ligne) :
 Recommandation : A (aucune règle perdue), laisser B tant que le gate ne couvre pas ces deux clauses.
 Valeur par défaut : C. Détail : `Docs\Rapports\CLEAN-D-1126m.md` (section DOUTES).
 
-Reponse:
+Reponse: A (2026-11-28)

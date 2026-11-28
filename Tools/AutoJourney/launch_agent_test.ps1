@@ -51,6 +51,22 @@ $e5 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-5.txt')) { [IO.Fil
 Check ($out5 -match '^PASS TEST-5 ' -and $e5 -match 'cause inconnue' -and $e5 -match 'run instrument' -and $e5 -match 'brief_commun\.md 3g') '-Bug : l''enonce impose le run instrumente d''abord (brief_commun 3g, L29-3)' "$out5 / $e5"
 Check (@($e5 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Bug : l''enonce reste a 8 lignes' $e5
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'cause inconnue') 'sans -Bug : pas de consigne de bug'
+# -After (AXE 3, TOOLS-1128) : l'agent lance after_commit.ps1 apres son dernier commit vert et colle la ligne dans son rapport (brief_commun 3i) ; sans -After, rien
+$out6 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-6' -Root $Here -Task 't6' -After -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$e6 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-6.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-6.txt')) } else { '' }
+Check ($out6 -match '^PASS TEST-6 ' -and $e6 -match 'after_commit\.ps1' -and $e6.Contains($Here) -and $e6 -match 'AFTER_COMMIT' -and $e6 -match 'brief_commun\.md 3i') '-After : l''enonce demande after_commit.ps1 <worktree> et la ligne dans le rapport (brief_commun 3i)' "$out6 / $e6"
+Check (@($e6 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-After : l''enonce reste a 8 lignes' $e6
+Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'after_commit') 'sans -After : pas de consigne after_commit'
+# -Diag (AXE 6, TOOLS-1128) : diagnostic delegue, la principale ne lit jamais la sortie de gate_test / status.ps1 ; sans -Diag, rien
+$out7 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-7' -Root $Here -Task 't7' -Diag -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$e7 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-7.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-7.txt')) } else { '' }
+Check ($out7 -match '^PASS TEST-7 ' -and $e7 -match 'Diagnostic d.l.gu.' -and $e7 -match 'gate_test' -and $e7 -match 'status\.ps1' -and $e7 -match 'brief_commun\.md 3j') '-Diag : l''enonce delegue le diagnostic (gate_test, status.ps1) a l''agent (brief_commun 3j)' "$out7 / $e7"
+Check (@($e7 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Diag : l''enonce reste a 8 lignes' $e7
+Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'Diagnostic d') 'sans -Diag : pas de consigne de diagnostic'
+# brief_commun.md porte les deux regles (3i : after_commit + champ AFTER_COMMIT ; 3j : diagnostic delegue)
+$bc = [IO.File]::ReadAllText((Join-Path $Here 'brief_commun.md'))
+Check ($bc -match '(?m)^3i\. .*after_commit\.ps1' -and $bc -match 'AFTER_COMMIT') 'brief_commun.md : regle 3i (after_commit.ps1, champ AFTER_COMMIT)'
+Check ($bc -match '(?m)^3j\. .*gate_test' -and $bc -match '(?m)^3j\. .*status\.ps1') 'brief_commun.md : regle 3j (diagnostic delegue : gate_test, status.ps1)'
 # gate en echec : UNE ligne FAIL <premiere ligne FAIL du gate>, rien d'ecrit, code 1
 $Gate = Join-Path $Tmp 'fake_gate.ps1'
 [IO.File]::WriteAllText($Gate, "Write-Output 'PASS ok'`r`nWrite-Output 'FAIL launch : IN_USE.txt de Elrond occupe'`r`nWrite-Output 'FAIL autre'`r`nexit 1`r`n")
