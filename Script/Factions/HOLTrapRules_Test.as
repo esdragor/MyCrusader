@@ -1,0 +1,149 @@
+// Shadow Circle Trapper traps, pure rule (GDD § 13.5, D159). The announced ambush: alert first, then only who stayed is hit.
+
+FHOLTrapValues TrapTestValues()
+{
+	FHOLTrapValues Values;
+	Values.AlertMs = 1000;
+	Values.RadiusCm = 300;
+	Values.MaxActivePerTrapper = 3;
+	Values.ImmunityMs = 5000;
+	Values.SlowPercent = 60;
+	return Values;
+}
+
+FHOLTrap TrapTestTrap()
+{
+	FHOLTrap Trap;
+	Trap.Team = 1;
+	Trap.X = 0.0;
+	Trap.Y = 0.0;
+	return Trap;
+}
+
+FHOLTrapUnit TrapTestUnit(int Id, int Team, bool bWorker, float X)
+{
+	FHOLTrapUnit Unit;
+	Unit.Id = Id;
+	Unit.Team = Team;
+	Unit.bWorker = bWorker;
+	Unit.X = X;
+	Unit.Y = 0.0;
+	return Unit;
+}
+
+// EFFECT: an enemy worker in the zone never starts the alert; an enemy soldier stepping in does, and the alert ends AlertMs later.
+void Test_OnlyAFightingEnemyStartsTheAlert(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapTestValues();
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(10, 2, true, 100.0));
+	FHOLTrap Trap = HOLTrap::Step(TrapTestTrap(), Units, 0, Values);
+	T.AssertEquals(-1, Trap.AlertEndsMs, "a worker alone does not trigger the trap");
+	Units.Add(TrapTestUnit(11, 2, false, 100.0));
+	Trap = HOLTrap::Step(Trap, Units, 400, Values);
+	T.AssertEquals(1400, Trap.AlertEndsMs, "a soldier stepping in at 400 ms: the alert ends 1000 ms later");
+	Trap = HOLTrap::Step(Trap, Units, 700, Values);
+	T.AssertEquals(1400, Trap.AlertEndsMs, "a second step does not restart the alert");
+}
+
+// EFFECT: an allied unit neither starts the alert nor is hit.
+void Test_AlliesNeitherTriggerNorGetHit(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapTestValues();
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(10, 1, false, 100.0));
+	FHOLTrap Trap = HOLTrap::Step(TrapTestTrap(), Units, 0, Values);
+	T.AssertEquals(-1, Trap.AlertEndsMs, "an ally does not trigger the trap");
+	Units.Add(TrapTestUnit(11, 2, false, 100.0));
+	Trap = HOLTrap::Step(Trap, Units, 0, Values);
+	TArray<FHOLTrapHit> Hits;
+	Trap = HOLTrap::Resolve(Trap, Units, 1000, Values, Hits);
+	T.AssertEquals(1, Hits.Num(), "only the enemy is hit");
+	if (Hits.Num() == 1)
+		T.AssertEquals(11, Hits[0].UnitId, "the hit unit is the enemy, not the ally");
+}
+
+// EFFECT: the unit that leaves the zone during the alert escapes; the one that stays is slowed, revealed and poisoned.
+void Test_OnlyWhoStaysInTheZoneIsHit(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapTestValues();
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(11, 2, false, 100.0));
+	Units.Add(TrapTestUnit(12, 2, false, 150.0));
+	FHOLTrap Trap = HOLTrap::Step(TrapTestTrap(), Units, 0, Values);
+	Units[0].X = 900.0;
+	TArray<FHOLTrapHit> Hits;
+	Trap = HOLTrap::Resolve(Trap, Units, 1000, Values, Hits);
+	T.AssertEquals(1, Hits.Num(), "one unit stayed, one left in time");
+	if (Hits.Num() == 1)
+	{
+		T.AssertEquals(12, Hits[0].UnitId, "the unit that stayed is hit");
+		T.AssertEquals(60, Hits[0].SlowPercent, "slowed by the value of the caller");
+		T.AssertTrue(Hits[0].bRevealed, "revealed");
+		T.AssertTrue(Hits[0].bPoisoned, "poisoned");
+	}
+	T.AssertTrue(Trap.bSpent, "the trap is spent after its effect");
+}
+
+// EFFECT: nothing happens before the alert ends, and a worker in the zone is never hit when a soldier sets the trap off.
+void Test_NothingBeforeTheAlertEndsAndNeverTheWorkers(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapTestValues();
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(10, 2, true, 100.0));
+	Units.Add(TrapTestUnit(11, 2, false, 120.0));
+	FHOLTrap Trap = HOLTrap::Step(TrapTestTrap(), Units, 0, Values);
+	TArray<FHOLTrapHit> Hits;
+	Trap = HOLTrap::Resolve(Trap, Units, 999, Values, Hits);
+	T.AssertEquals(0, Hits.Num(), "the alert is not over yet: no hit");
+	T.AssertFalse(Trap.bSpent, "and the trap is still armed");
+	Trap = HOLTrap::Resolve(Trap, Units, 1000, Values, Hits);
+	T.AssertEquals(1, Hits.Num(), "the alert is over: one hit, not two");
+	if (Hits.Num() == 1)
+		T.AssertEquals(11, Hits[0].UnitId, "the worker in the zone is never hit");
+}
+
+// EFFECT: the number of active traps is capped per Trapper; a cap of 0 means no trap can be placed.
+void Test_ActiveTrapsAreCappedPerTrapper(FUnitTest& T)
+{
+	FHOLTrapValues Values = TrapTestValues();
+	T.AssertTrue(HOLTrap::CanPlace(2, Values), "2 active traps of 3: one more can be placed");
+	T.AssertFalse(HOLTrap::CanPlace(3, Values), "3 active traps of 3: the cap is reached");
+	Values.MaxActivePerTrapper = 0;
+	T.AssertFalse(HOLTrap::CanPlace(0, Values), "a cap of 0 means the traps are off");
+}
+
+// EFFECT: the slow never reaches 100 percent (no total immobilisation), whatever the value given.
+void Test_TheSlowNeverFreezesAUnit(FUnitTest& T)
+{
+	FHOLTrapValues Values = TrapTestValues();
+	Values.SlowPercent = 100;
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(11, 2, false, 100.0));
+	FHOLTrap Trap = HOLTrap::Step(TrapTestTrap(), Units, 0, Values);
+	TArray<FHOLTrapHit> Hits;
+	Trap = HOLTrap::Resolve(Trap, Units, 1000, Values, Hits);
+	T.AssertEquals(1, Hits.Num(), "the unit in the zone is hit");
+	if (Hits.Num() == 1)
+		T.AssertTrue(Hits[0].SlowPercent < 100, "a slow of 100 percent is cut below 100: never frozen");
+	T.AssertEquals(0, HOLTrap::ClampSlow(-20), "a negative slow is 0");
+}
+
+// EFFECT: a unit just hit is immune to the next trap until ImmunityMs has passed, then it can be hit again.
+void Test_AUnitJustHitIsImmuneForAWhile(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapTestValues();
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(11, 2, false, 100.0));
+	FHOLTrap First = HOLTrap::Step(TrapTestTrap(), Units, 0, Values);
+	TArray<FHOLTrapHit> Hits;
+	First = HOLTrap::Resolve(First, Units, 1000, Values, Hits);
+	T.AssertEquals(1, Hits.Num(), "the first trap hits");
+	Units = HOLTrap::GrantImmunity(Units, Hits, 1000, Values);
+	FHOLTrap Second = HOLTrap::Step(TrapTestTrap(), Units, 2000, Values);
+	Second = HOLTrap::Resolve(Second, Units, 3000, Values, Hits);
+	T.AssertEquals(0, Hits.Num(), "2 s after the first hit: immune, the second trap hits nobody");
+	FHOLTrap Third = HOLTrap::Step(TrapTestTrap(), Units, 6000, Values);
+	Third = HOLTrap::Resolve(Third, Units, 7000, Values, Hits);
+	T.AssertEquals(1, Hits.Num(), "after the immunity (6000 ms): hit again");
+}
