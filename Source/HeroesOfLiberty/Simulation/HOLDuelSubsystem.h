@@ -166,8 +166,8 @@ protected:
 
 	/** The winner slots of the duels that ended (a Won end only), handed over ONCE (SAURON-1329a, D100): overridden in script (the book), taken by TickNow for the crusade. */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Duel")
-	TArray<int32> TakePendingVictories();
-	virtual TArray<int32> TakePendingVictories_Implementation() { return TArray<int32>(); }
+	TArray<int32> TakeDuelVictories();
+	virtual TArray<int32> TakeDuelVictories_Implementation() { return TArray<int32>(); }
 
 private:
 	/** D4: what only the match can see of a challenge of Challenger at Target: the HOLDuelFact bits, the two heroes' places, the main forums' places. */

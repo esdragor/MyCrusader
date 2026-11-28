@@ -238,7 +238,7 @@ bool UHOLDuelSubsystem::TickNow(const int32 Step)
 	NumEnded += AdvanceDuels(StepMs, Health);
 	// SAURON-1329a (D100): the winners of the duels that ended go to the crusade, which raises their glory.
 	UHOLCrusadeSubsystem* Crusade = World->GetSubsystem<UHOLCrusadeSubsystem>();
-	for (const int32 WinnerSlot : TakePendingVictories())
+	for (const int32 WinnerSlot : TakeDuelVictories())
 	{
 		if (Crusade)
 		{
