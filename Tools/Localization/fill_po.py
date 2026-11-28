@@ -433,6 +433,10 @@ TRANSLATIONS = {
     # Q-chapelle-moine = A: the Chapel and the Monk (GDD 7.1, 11.1).
     "HOLGameNames,Chapel": ("Chapel", "礼拝堂"),
     "HOLGameNames,Monk": ("Monk", "修道士"),
+    # SAURON-1128e (D95, D135): the Templars' Citadel and Crusade Preacher. The keys exist in the .po files; the LOCTEXT in HOLGameNames.cpp
+    # (GetBuildingName / GetUnitName) is the C++ lot of the Templars, until then the display name is the CSV's French one.
+    "HOLGameNames,Citadel": ("Citadel", "城塞"),
+    "HOLGameNames,CrusadePreacher": ("Crusade Preacher", "十字軍の説教師"),
     # C1 (D672, cavalry of the prototype): the Stable and the Light Cavalry. NOT YET USED: the keys exist in the .po files only once
     # HOLGameNames.cpp has the two LOCTEXT (C2, C++); until then both show the table's French name (DisplayName) in every language.
     "HOLGameNames,Stable": ("Stable", "厩舎"),

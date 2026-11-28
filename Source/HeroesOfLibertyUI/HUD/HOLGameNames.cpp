@@ -31,6 +31,11 @@ namespace HOLGameNames
 			// Q-chapelle-moine = A (GDD 7.1, D134), translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("Monk", "Moine");
 		}
+		if (TypeName == FName(TEXT("CrusadePreacher")))
+		{
+			// SAURON-1128e (GDD 13.7, D135), translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("CrusadePreacher", "Prêcheur de croisade");
+		}
 		if (TypeName == Mangonel)
 		{
 			// S2 (GDD 6.1), translated in Tools/Localization/fill_po.py.
@@ -177,6 +182,11 @@ namespace HOLGameNames
 		{
 			// Q-chapelle-moine = A (GDD 11.1, D211), translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("Chapel", "Chapelle");
+		}
+		if (TypeName == FName(TEXT("Citadel")))
+		{
+			// SAURON-1128e (GDD 13.7, D95), translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("Citadel", "Citadelle");
 		}
 		if (TypeName == FName(TEXT("Sanctuary")))
 		{
