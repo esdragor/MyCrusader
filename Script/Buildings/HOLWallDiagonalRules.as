@@ -16,41 +16,75 @@ namespace HOLWallDiagonal
 		double Width = 0.0;
 	}
 
-	// STUB (red first): the rule is written in the next commit.
+	// hol.Wall.SmoothDiagonal: 0 (the default) = the filled staircase (A) stays; 1 = the turned pieces of this rule (B), read by the C++ side once it follows.
 	bool SmoothIsOn()
 	{
-		return false;
+		return CVar_WallSmoothDiagonal.GetInt() != 0;
 	}
 
+	// A step on BOTH axes (one sub-cell right/left and one up/down): the corner-only link of two pieces.
 	bool IsDiagonalStep(FIntPoint From, FIntPoint To)
 	{
-		return false;
+		const int StepX = To.X - From.X;
+		const int StepY = To.Y - From.Y;
+		return (StepX == 1 || StepX == -1) && (StepY == 1 || StepY == -1);
 	}
 
+	// The yaw of a piece for a step of the line, modulo 180: 0 along x, 90 along y, 45 when x and y move the same way, 135 when they move opposite ways.
 	double YawOfStep(FIntPoint Step)
 	{
-		return 0.0;
+		if (Step.X == 0)
+			return 90.0;
+		if (Step.Y == 0)
+			return 0.0;
+		return ((Step.X > 0) == (Step.Y > 0)) ? 45.0 : 135.0;
 	}
 
+	// The pieces of a line of sub-cells (HOLWallLine::Cells order): one per cell, centred on it, turned along the line. A diagonal piece is Pitch x sqrt(2) long (so neighbours touch end to end).
+	// A one-cell line has no direction: its piece is not turned.
 	TArray<FHOLWallPiece> PiecesOfLine(const TArray<FIntPoint>& Line, double Pitch)
 	{
 		TArray<FHOLWallPiece> Pieces;
+		FIntPoint Step = FIntPoint(1, 0);
+		if (Line.Num() > 1)
+			Step = FIntPoint(Line[1].X - Line[0].X, Line[1].Y - Line[0].Y);
+		const bool bDiagonal = Step.X != 0 && Step.Y != 0;
+		for (int Index = 0; Index < Line.Num(); Index++)
+		{
+			FHOLWallPiece Piece;
+			Piece.Center = HOLWallLine::CellToPoint(Line[Index], Pitch, 0.0);
+			Piece.Yaw = YawOfStep(Step);
+			Piece.Length = bDiagonal ? Pitch * Math::Sqrt(2.0) : Pitch;
+			Piece.Width = Pitch;
+			Pieces.Add(Piece);
+		}
 		return Pieces;
 	}
 
+	// The request path: the BARE line of the drag (no filler: a turned diagonal has no corner slit) on the fine pitch Tile / SubDivision, as HOLWallLine::PlanFromRequestFine reads it, cut by the cap.
 	TArray<FHOLWallPiece> PiecesFromDrag(FVector Start, FVector End, double Tile, int SubDivision, int MaxCells)
 	{
-		TArray<FHOLWallPiece> Pieces;
-		return Pieces;
+		const int Divisions = SubDivision < 1 ? 1 : SubDivision;
+		const double Pitch = Tile / double(Divisions);
+		const FIntPoint FineStart = FIntPoint(HOLWallLine::CellOfCoordinate(Start.X, Pitch), HOLWallLine::CellOfCoordinate(Start.Y, Pitch));
+		const FIntPoint FineEnd = FIntPoint(HOLWallLine::CellOfCoordinate(End.X, Pitch), HOLWallLine::CellOfCoordinate(End.Y, Pitch));
+		return PiecesOfLine(HOLWallLine::Cells(FineStart, FineEnd, MaxCells), Pitch);
 	}
 
+	// The length of a diagonal line in straight sub-cells, rounded up: Pieces x sqrt(2) (integer arithmetic: 1.41422 > sqrt(2), never exact). 9 pieces = 12.73 -> 13.
 	int EquivalentStraightCells(int Pieces)
 	{
-		return Pieces;
+		if (Pieces <= 0)
+			return 0;
+		return (Pieces * 141422 + 99999) / 100000;
 	}
 
+	// D917: the diagonal costs what a straight line of the same length costs (the D915 price: PricePerTile x Percent per straight sub-cell, rounded up on the total, as HOLWallLine::CostOfLine).
 	int CostOfDiagonal(int Pieces, int PricePerTile, int Percent)
 	{
-		return 0;
+		if (Percent <= 0 || PricePerTile <= 0)
+			return 0;
+		const int Total = EquivalentStraightCells(Pieces) * PricePerTile * Percent;
+		return (Total + 99) / 100;
 	}
 }
