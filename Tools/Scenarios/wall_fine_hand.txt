@@ -1,0 +1,34 @@
+# CELEBORN-1128d : BUG joueur : un mur DIAGONAL de palissade 1 m pose a la main (un seul glisse, meme RPC serveur que la souris) ne se bat pas : le batisseur s'arrete apres la 1re piece (journal : 'Build: a builder of slot 0 stops (no spot around its site), idle', HOLBuildProcessor.cpp:552).
+# Run INSTRUMENTE : la ligne est posee en UN appel hol.Wall.PlaceLine (pas piece par piece), le Paysan selectionne la construit ; on lit le compte de pieces FINIES (hol.Build.Report) et le journal. Rouge = moins de 10 pieces finies.
+# branches: legions-pit-rules-1127m
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 0
+frames 10
+hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+frames 40
+hol.Camera.Zoom 3
+hol.Camera.Focus -15200 -5700
+frames 5
+note 1. Un Paysan (le batisseur) est a l'ecran ; tu le selectionnes, puis un glisse diagonal de palissade de 10 pieces de 1 m.
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+hol.Camera.Focus -14500 -5000
+frames 60
+hol.Wall.PlaceLine Palisade -14950 -5450 -14050 -4550
+waitlog place wall line received by the server
+wait 8
+hol.Build.Report
+waitlog Build report
+capture wall_fine_hand_after
+waitlog finished Palisade at (-14050, -4550)
+note 2. La diagonale de 10 pieces est FINIE (compte lu a hol.Build.Report).
+quit
