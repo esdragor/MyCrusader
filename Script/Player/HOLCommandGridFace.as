@@ -7,6 +7,7 @@ enum EHOLGridFaceState
 {
 	Ready,
 	Greyed,
+	Disabled, // D934: dark and not clickable (same numbers as HOLCommandGridPanelRules::StateReady / StateGreyed / StateDisabled)
 }
 
 // What the cell's command does not carry (filled by the hook from the game state): the seconds left of the cool-down shown under the label,
@@ -77,6 +78,14 @@ namespace HOLCommandGridFace
 			return 0;
 		}
 		return Facts.Numbers[Index];
+	}
+
+	// D934 (ARWEN-1128d): the face of a PRODUCE cell the seat can never get (a lane unit whose lane the seat did not choose: the Templars' Frere infirmier
+	// without the Foi lane). STUB (red): always the empty Ready face.
+	FHOLGridCellLookView GetProduceLockFace(const FHOLGridCommandView& Command, const FHOLSpecializationView& Spec, EHOLFaction Faction)
+	{
+		FHOLGridCellLookView Result;
+		return Result;
 	}
 
 	// G-6: the face of the cell of this command. Seal / rage: the seconds left (Facts.CooldownSeconds) grey the cell; hero ability: the seconds are the

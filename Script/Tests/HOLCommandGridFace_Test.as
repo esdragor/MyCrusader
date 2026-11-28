@@ -124,3 +124,48 @@ void Test_CGFCulturePatterns(FUnitTest& T)
 	const FString RageJa = HOLCommandGridFace::FillNumbers(HOLScreenTest::GetLocalizedTextIn("ja", HOLCommandGridFace::RageEffectPattern()), Facts);
 	T.AssertTrue(RageJa.StartsWith("10秒間"), "ja: the rage's tooltip starts with 10秒間 (" + RageJa + ")");
 }
+
+FHOLSpecializationView LockFaceViewWithTier1(int Option)
+{
+	FHOLSpecializationView View;
+	View.Chosen.Add(-1);
+	View.Chosen.Add(Option);
+	View.Chosen.Add(-1);
+	View.Chosen.Add(-1);
+	return View;
+}
+
+// HeroesOfLiberty.CommandGridFace.ProduceLaneLock (ARWEN-1128d, D934): a Templars seat that did not choose the Foi lane sees the Frere infirmier cell of the
+// Chapel DISABLED (dark, not clickable) with the lane it needs in its tooltip; with the Foi lane it is ready; the Monk (no lane) is never locked.
+// Through the real chain: the cells come from HOLCommandGridRules::GetCommand over the real Chapel row, the lock from HOLSpecUnlock::CanProduce.
+// RED while GetProduceLockFace answers the empty Ready face. To SEE RED again: make it return the empty face.
+void Test_CGFProduceLaneLock(FUnitTest& T)
+{
+	FHOLGridContextView Chapel;
+	Chapel.bOwnBuilding = true;
+	Chapel.bBuildingFinished = true;
+	Chapel.Produces = HOLCommandGridRead::GetProducesOf(n"Chapel");
+	FHOLGridCommandView Monk = HOLCommandGridRules::GetCommand(Chapel, 0);
+	FHOLGridCommandView Brother = HOLCommandGridRules::GetCommand(Chapel, 1);
+	T.AssertTrue(Brother.Command == EHOLGridCommandKind::Produce && Brother.TypeName == n"InfirmaryBrother", "the chain gives the Infirmary Brother in cell 1 of the Chapel");
+
+	FHOLSpecializationView NoLane;
+	FHOLGridCellLookView NoLaneFace = HOLCommandGridFace::GetProduceLockFace(Brother, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(NoLaneFace.State == EHOLGridFaceState::Disabled, "no lane chosen: the Infirmary Brother cell is disabled (not clickable)");
+	FString NoLaneTip = NoLaneFace.TooltipEffect.ToString();
+	T.AssertTrue(NoLaneTip.Contains("Foi"), "no lane chosen: the tooltip says the Foi lane is needed (" + NoLaneTip + ")");
+	T.AssertEquals(FName("InfirmaryBrother"), NoLaneFace.ReportName, "the report name is the unit");
+
+	FHOLGridCellLookView IronFace = HOLCommandGridFace::GetProduceLockFace(Brother, LockFaceViewWithTier1(0), EHOLFaction::Templars);
+	T.AssertTrue(IronFace.State == EHOLGridFaceState::Disabled, "Iron chosen: still disabled");
+	FString IronTip = IronFace.TooltipEffect.ToString();
+	T.AssertTrue(IronTip.Contains("Foi"), "Iron chosen: the tooltip still names the lane that unlocks it, Foi (" + IronTip + ")");
+
+	FHOLGridCellLookView FaithFace = HOLCommandGridFace::GetProduceLockFace(Brother, LockFaceViewWithTier1(1), EHOLFaction::Templars);
+	T.AssertTrue(FaithFace.State == EHOLGridFaceState::Ready, "Foi chosen: the Infirmary Brother cell is ready");
+	FString FaithTip = FaithFace.TooltipEffect.ToString();
+	T.AssertTrue(FaithTip.IsEmpty(), "Foi chosen: nothing is added to the tooltip");
+
+	FHOLGridCellLookView MonkFace = HOLCommandGridFace::GetProduceLockFace(Monk, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(Monk.TypeName == n"Monk" && MonkFace.State == EHOLGridFaceState::Ready, "the Monk has no lane: never locked");
+}
