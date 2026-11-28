@@ -11,8 +11,8 @@
 // The cap of a dragged line in cells (D345 a setting; D867: no cap by default, 0 or less = no limit; every cell of the line is a foundation to build).
 const FConsoleVariable CVar_WallMaxLineCells("hol.Wall.MaxLineCells", 0);
 
-// D898 (fine grid, G1): the pitch of a wall line is Tile / SubDivision. 1 = the 4 m grid (default until G10 validates the fine grid), 4 = 1 m sub-cells.
-const FConsoleVariable CVar_WallSubDivision("hol.Wall.SubDivision", 1);
+// D898 (fine grid, G1): the pitch of a wall line is Tile / SubDivision. 4 (the default since D935) = 1 m sub-cells of the 4 m tile, 1 = the 4 m grid of before.
+const FConsoleVariable CVar_WallSubDivision("hol.Wall.SubDivision", 4);
 // D898 G7 (Q-mur-diagonale.md, not answered): 1 (the default) = a diagonal line of sub-cells gets a filler piece at each corner so no unit slips between two corner-touching pieces; 0 = the bare diagonal.
 const FConsoleVariable CVar_WallDiagonalFill("hol.Wall.DiagonalFill", 1);
 // D898 G10 (CELEBORN-1125d, sense not decided): 1 (the default) = a gate laid by a wall drag runs along the drawn line; 0 = across it.
@@ -398,7 +398,7 @@ namespace HOLWallLine
 		return CVar_WallDiagonalFill.GetInt() != 0;
 	}
 
-	// The setting read by the callers (D898, Q-grille-fine-structure.md, not answered): 1 (the default) = the 4 m grid of today, 4 = 1 m sub-cells. The default moves to 4 at G10.
+	// The setting read by the callers (D898, Q-grille-fine-structure.md, not answered): 4 (the default since D935) = 1 m sub-cells, 1 = the 4 m grid of before.
 	int SubDivision()
 	{
 		const int Value = CVar_WallSubDivision.GetInt();

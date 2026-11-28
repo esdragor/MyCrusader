@@ -321,8 +321,8 @@ void Test_WallLineDragFromWorldPointsMatchesThePlanOfTheRequest(FUnitTest& T)
 	TArray<FIntPoint> None;
 	FVector A = HOLWallLine::CellToPoint(FIntPoint(-3, 5), WallLineTile, 0.0);
 	FVector B = HOLWallLine::CellToPoint(FIntPoint(4, 5), WallLineTile, 0.0);
-	HOLWallLine::FHOLWallLinePlan Plan = HOLWallLine::PlanFromRequest(0, A, B, WallLineTile, FIntPoint(-100, -100), FIntPoint(100, 100), None, 16);
-	TArray<FIntPoint> Shown = HOLWallLine::DragCellsFromPoints(A, B, WallLineTile, 16);
+	HOLWallLine::FHOLWallLinePlan Plan = HOLWallLine::PlanFromRequestFine(0, A, B, WallLineTile, HOLWallLine::SubDivision(), FIntPoint(-100, -100), FIntPoint(100, 100), None, 200);
+	TArray<FIntPoint> Shown = HOLWallLine::DragCellsFromPoints(A, B, WallLineTile, 200);
 	T.AssertTrue(Plan.Refusal == HOLWallLine::EHOLWallLineRefusal::Ok, "the request is accepted");
 	T.AssertEquals(Plan.Cells.Num(), Shown.Num(), "the drag from the world points shows the cells the request lays");
 	bool bSame = Shown.Num() == Plan.Cells.Num();
@@ -1100,9 +1100,9 @@ void Test_WallSubDivisionDefaultsToTheFineGrid(FUnitTest& T)
 	T.AssertEquals(4, HOLWallLine::SubDivision(), "the default sub-division is 4 (1 m sub-cells), not 1");
 	const FVector From = HOLWallLine::CellToPoint(FIntPoint(-49, -2), 400.0, 0.0);
 	const FVector To = From + FVector(1200.0, 0.0, 0.0);
-	const TArray<FIntPoint> Played = HOLWallLine::DragCellsFromPoints(From, To, 400.0, 0);
-	const TArray<FIntPoint> Fine = HOLWallLine::DragCellsFromPointsAt(From, To, 400.0, 4, 0);
-	const TArray<FIntPoint> Coarse = HOLWallLine::DragCellsFromPointsAt(From, To, 400.0, 1, 0);
+	const TArray<FIntPoint> Played = HOLWallLine::DragCellsFromPoints(From, To, 400.0, 200);
+	const TArray<FIntPoint> Fine = HOLWallLine::DragCellsFromPointsAt(From, To, 400.0, 4, 200);
+	const TArray<FIntPoint> Coarse = HOLWallLine::DragCellsFromPointsAt(From, To, 400.0, 1, 200);
 	T.AssertEquals(Fine.Num(), Played.Num(), "a played drag has as many cells as the drag read at sub-division 4");
 	T.AssertTrue(Played.Num() > Coarse.Num(), "a 12 m drag is cut finer than the 4 m cells of the old default");
 }
