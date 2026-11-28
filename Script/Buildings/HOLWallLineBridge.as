@@ -16,6 +16,27 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 	}
 
 	UFUNCTION(BlueprintOverride)
+	TArray<double> GateFootprint(FName GateType, FVector Point, double Pitch, int SubDivision, bool bAlongX)
+	{
+		HOLWallLine::FHOLWallPieceBox Box = HOLWallLine::GateFootprint(GateType, Point, Pitch, SubDivision, bAlongX);
+		TArray<double> Corners;
+		if (Box.MaxX > Box.MinX && Box.MaxY > Box.MinY)
+		{
+			Corners.Add(Box.MinX);
+			Corners.Add(Box.MinY);
+			Corners.Add(Box.MaxX);
+			Corners.Add(Box.MaxY);
+		}
+		return Corners;
+	}
+
+	UFUNCTION(BlueprintOverride)
+	bool GateAlongX(FName GateType, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int>& Owners, const TArray<bool>& Finished)
+	{
+		return HOLWallLine::GatePoseAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
+	}
+
+	UFUNCTION(BlueprintOverride)
 	TArray<FIntPoint> DragCells(FVector Start, FVector End, double Tile)
 	{
 		return HOLWallLine::DragCellsFromPoints(Start, End, Tile, HOLWallLine::MaxLineCells());

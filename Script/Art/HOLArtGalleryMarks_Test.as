@@ -24,16 +24,21 @@ void Test_ArtGalleryMarksFollowEachBuildingFootprint(FUnitTest& T)
 	{
 		const FHOLArtGalleryPlace Place = Places[P];
 		const FString Name = Place.TypeName.ToString();
-		T.AssertTrue(Place.FootprintX >= Tile && Place.FootprintY >= Tile, f"{Name}: footprint read from the table ({Place.FootprintX} x {Place.FootprintY})");
+		// A footprint is at least one sub-cell wide on each side (the oriented palisade gate is 400 x 100 cm, 1 sub-cell thick).
+		const double Pitch = Tile / double(Sub);
+		T.AssertTrue(Place.FootprintX >= Pitch && Place.FootprintY >= Pitch, f"{Name}: footprint read from the table ({Place.FootprintX} x {Place.FootprintY})");
 		TArray<FVector> Starts;
 		TArray<FVector> Ends;
 		TArray<int> Kinds;
 		HOLArtGallery::MarkLines(Place, Tile, Sub, Starts, Ends, Kinds);
-		const int TilesX = Math::RoundToInt(Place.FootprintX / Tile);
-		const int TilesY = Math::RoundToInt(Place.FootprintY / Tile);
+		// Interior lines of each axis: one per sub-cell step between the two outline sides; every Sub-th one is a tile line.
+		const int InnerX = Math::RoundToInt(Place.FootprintX / Pitch) - 1;
+		const int InnerY = Math::RoundToInt(Place.FootprintY / Pitch) - 1;
+		const int TileX = Math::FloorToInt(double(InnerX) / double(Sub));
+		const int TileY = Math::FloorToInt(double(InnerY) / double(Sub));
 		T.AssertEquals(4, ArtMarksCount(Kinds, HOLArtGallery::MarkOutline), f"{Name}: four outline sides");
-		T.AssertEquals(TilesX - 1 + TilesY - 1, ArtMarksCount(Kinds, HOLArtGallery::MarkTile), f"{Name}: one line between two 4 m tiles");
-		T.AssertEquals((TilesX + TilesY) * (Sub - 1), ArtMarksCount(Kinds, HOLArtGallery::MarkSub), f"{Name}: the sub-cell lines inside each tile");
+		T.AssertEquals(TileX + TileY, ArtMarksCount(Kinds, HOLArtGallery::MarkTile), f"{Name}: one line between two 4 m tiles");
+		T.AssertEquals((InnerX - TileX) + (InnerY - TileY), ArtMarksCount(Kinds, HOLArtGallery::MarkSub), f"{Name}: the sub-cell lines inside each tile");
 		T.AssertEquals(Place.Height > 0.0 ? 1 : 0, ArtMarksCount(Kinds, HOLArtGallery::MarkHeight), f"{Name}: one Height pole");
 		for (int K = 0; K < Kinds.Num(); K++)
 		{

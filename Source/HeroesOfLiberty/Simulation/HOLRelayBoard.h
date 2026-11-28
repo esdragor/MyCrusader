@@ -24,6 +24,10 @@ struct HEROESOFLIBERTY_API FHOLRelayBoardState
 	/** Steps held toward the capture. */
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Relay")
 	int32 Held = 0;
+
+	/** Which relay this is (its index in UHOLRelaySubsystem), -1 when the caller does not say: the script keeps per-relay memory (the Dawn's Honor of a held relay, A5e) under it. */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Relay")
+	int32 Index = -1;
 };
 
 /** The territory XP of one step for the script: the whole XP to give now and the fractions carried to the next step. */
@@ -59,7 +63,7 @@ public:
 
 	/** The relay after one step: the board's answer when the script board exists, else the relay unchanged and an error logged (the server's call, once per relay and per step). */
 	static FHOLRelayState StepForRelay(const UWorld* World, const FHOLRelayState& State, const TArray<int32>& UnitsBySlot, const TArray<int32>& TeamBySlot,
-		int32 HoldSteps, int32 DecaySteps);
+		int32 HoldSteps, int32 DecaySteps, int32 RelayIndex = -1);
 
 	/** The territory XP of one step: the board's answer when the script board exists, else 0 and an error logged. Carry is updated in place. */
 	static int32 TerritoryXPFor(const UWorld* World, int32& Carry, int32 Relays, int32 Centres, int32 StepsPerSecond);

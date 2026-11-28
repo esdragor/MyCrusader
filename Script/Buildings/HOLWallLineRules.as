@@ -597,6 +597,16 @@ namespace HOLWallLine
 		}
 		return Best;
 	}
+	// D898 G10 (ELROND-1128b): the axis a gate laid alone lies along = the one GatePoseRetireIndices retires on (the covered sub-cells holding the most finished palisade pieces of its seat; a tie lies along X).
+	// One source for the server (ServerPlaceBuilding yaw) and the ghost (UHOLWallLineBridge).
+	bool GatePoseAlongX(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		if (!IsGateType(TypeName))
+			return true;
+		TArray<int> AlongX = GateRetireIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+		TArray<int> AlongY = GateRetireIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+		return AlongX.Num() >= AlongY.Num();
+	}
 	// hol.Wall.GateAlongLine (CELEBORN-1125d, default 1): the gate follows the drawn line (a drag along X lays it along X, along Y along Y); 0 = perpendicular to the line.
 	bool GateAlongX(FVector Start, FVector End)
 	{

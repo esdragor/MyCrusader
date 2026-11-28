@@ -1,0 +1,152 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "Misc/AutomationTest.h"
+#include "Simulation/HOLCrusadeBoard.h"
+#include "Simulation/HOLCrusadeSubsystem.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+// SAURON-1128c: the Templar crusade wired into the server (D838: tests of the Mass-side stay in C++). UHOLCrusadeSubsystem counts, measures
+// and keeps the state per slot; every number comes from the script rule through UHOLCrusadeBoard (Script/Factions/HOLCrusadeBoardScript.as ->
+// HOLCrusadeBonuses / HOLCrusadeRules / HOLCrusadeCooldowns). The values asserted are the ones the chain computes: the sizes of two calls
+// are compared with each other, the cooldown with the outcome the rule returned.
+
+namespace
+{
+	struct FCrusadeWorld
+	{
+		UWorld* World = nullptr;
+
+		FCrusadeWorld()
+		{
+			World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+			FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+			Context.SetCurrentWorld(World);
+			World->InitializeActorsForPlay(FURL());
+		}
+
+		~FCrusadeWorld()
+		{
+			GEngine->DestroyWorldContext(World);
+			World->DestroyWorld(false);
+		}
+
+		UHOLCrusadeSubsystem* Crusade() const { return World->GetSubsystem<UHOLCrusadeSubsystem>(); }
+	};
+
+	constexpr int32 CrusadeTestSlot = 0;
+	constexpr int32 CrusadeTestCommanderies = 4;
+}
+
+// ComposeCall: the citadels, the Preacher marching alive and the glory ranks each make the next call bigger, and the state is kept by the subsystem.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeComposeChainTest, "HeroesOfLiberty.Crusade.ComposeChain",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeComposeChainTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+
+	const FHOLCrusadeBoardSize Base = Crusade->ComposeCall(CrusadeTestSlot, CrusadeTestCommanderies, /*Tier*/ 0, /*Citadels*/ 0);
+	TestTrue(TEXT("A call has troops and an envelope"), Base.Troops > 0 && Base.Envelope >= Base.Troops);
+	const FHOLCrusadeBoardSize WithCitadels = Crusade->ComposeCall(CrusadeTestSlot, CrusadeTestCommanderies, 0, /*Citadels*/ 2);
+	TestTrue(TEXT("Two standing citadels make the call bigger"), WithCitadels.Troops > Base.Troops);
+
+	// The Preacher: pilgrims join while he marches alive; killed, the count freezes (the pilgrims already there stay).
+	Crusade->TickPreacher(CrusadeTestSlot, /*bPreacherAlive*/ true, 60.f);
+	const int32 MarchedAlive = Crusade->GetPreacherMarchSeconds(CrusadeTestSlot);
+	TestEqual(TEXT("60 s alive are measured"), MarchedAlive, 60);
+	const FHOLCrusadeBoardSize WithPreacher = Crusade->ComposeCall(CrusadeTestSlot, CrusadeTestCommanderies, 0, 0);
+	TestTrue(TEXT("The Preacher marching alive makes the call bigger"), WithPreacher.Troops > Base.Troops);
+	Crusade->TickPreacher(CrusadeTestSlot, /*bPreacherAlive*/ false, 600.f);
+	TestEqual(TEXT("Dead, the march seconds stay frozen"), Crusade->GetPreacherMarchSeconds(CrusadeTestSlot), MarchedAlive);
+	const FHOLCrusadeBoardSize AfterDeath = Crusade->ComposeCall(CrusadeTestSlot, CrusadeTestCommanderies, 0, 0);
+	TestEqual(TEXT("Killing him early stops the growth: same call as before his death"), AfterDeath.Troops, WithPreacher.Troops);
+
+	// The glory: a successful main call raises the rank and pays its gold; the next call is bigger.
+	const FHOLCrusadeBoardGain Gain = Crusade->NoteMainCallSuccess(CrusadeTestSlot, CrusadeTestCommanderies, /*MainCallGold*/ 500);
+	TestEqual(TEXT("The main call pays its gold"), Gain.Gold, 500);
+	TestEqual(TEXT("and the slot holds the rank the rule gave"), Crusade->GetGloryRanks(CrusadeTestSlot), Gain.Ranks);
+	TestTrue(TEXT("one rank gained"), Gain.Ranks == 1);
+	const FHOLCrusadeBoardSize AfterGlory = Crusade->ComposeCall(CrusadeTestSlot, CrusadeTestCommanderies, 0, 0);
+	TestTrue(TEXT("A successful call makes the next one bigger"), AfterGlory.Troops > AfterDeath.Troops);
+	TestEqual(TEXT("Another slot keeps its own state"), Crusade->GetGloryRanks(CrusadeTestSlot + 1), 0);
+	return true;
+}
+
+// Glory: at most a capped number of ranks per contingent (D90); a won duel gives a rank without gold (D100).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeGloryTest, "HeroesOfLiberty.Crusade.Glory",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeGloryTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+
+	const FHOLCrusadeBoardGain Duel = Crusade->NoteDuelVictory(CrusadeTestSlot, /*Contingents*/ 1);
+	TestEqual(TEXT("A won duel gives no gold"), Duel.Gold, 0);
+	TestEqual(TEXT("but a glory rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	Crusade->NoteMainCallSuccess(CrusadeTestSlot, 1, 500);
+	TestEqual(TEXT("A call after the duel: the second rank (D90: 2 per contingent)"), Crusade->GetGloryRanks(CrusadeTestSlot), 2);
+	const FHOLCrusadeBoardGain Capped = Crusade->NoteDuelVictory(CrusadeTestSlot, 1);
+	TestTrue(TEXT("Beyond the cap per contingent the rank is not kept and the gain is flagged"), Capped.bCapped);
+	TestEqual(TEXT("the ranks stay at the cap"), Crusade->GetGloryRanks(CrusadeTestSlot), 2);
+	return true;
+}
+
+// The mini-crusade outcome and the two independent cooldowns (D136), the Counter-crusade reset (D185), the simulation seconds that tick them.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeCooldownsTest, "HeroesOfLiberty.Crusade.Cooldowns",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeCooldownsTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+
+	const FHOLCrusadeBoardMini Success = Crusade->ResolveMiniCrusade(CrusadeTestSlot, /*bSucceeded*/ true, /*MainCallGold*/ 1000);
+	TestTrue(TEXT("A successful mini-crusade pays a share of the call's gold, not all of it"), Success.Gold > 0 && Success.Gold < 1000);
+	TestEqual(TEXT("and gives no glory rank (reserved to the main call)"), Success.GloryRanks, 0);
+	TestFalse(TEXT("no Disillusion"), Success.bDisillusion);
+	TestTrue(TEXT("a cooldown is due"), Success.CooldownSeconds > 0);
+	TestEqual(TEXT("its mini cooldown started with the rule's seconds"), Crusade->GetFronts(CrusadeTestSlot).MiniCooldown, Success.CooldownSeconds);
+	TestEqual(TEXT("the main cooldown is independent: untouched"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, 0);
+	TestFalse(TEXT("another mini-crusade cannot leave during its cooldown"), Crusade->LaunchMini(CrusadeTestSlot, 100));
+
+	Crusade->AdvanceSeconds(10.f);
+	TestEqual(TEXT("10 s of simulation tick the mini cooldown"), Crusade->GetFronts(CrusadeTestSlot).MiniCooldown, Success.CooldownSeconds - 10);
+	Crusade->AdvanceSeconds(0.4f);
+	Crusade->AdvanceSeconds(0.4f);
+	TestEqual(TEXT("fractions of a second are kept, not lost (0.8 s: nothing yet)"), Crusade->GetFronts(CrusadeTestSlot).MiniCooldown, Success.CooldownSeconds - 10);
+	Crusade->AdvanceSeconds(0.4f);
+	TestEqual(TEXT("1.2 s in all: one more second ticked"), Crusade->GetFronts(CrusadeTestSlot).MiniCooldown, Success.CooldownSeconds - 11);
+
+	TestTrue(TEXT("The main call leaves while its own cooldown is idle, though the mini one runs"), Crusade->LaunchMain(CrusadeTestSlot, 300));
+	TestEqual(TEXT("its cooldown runs"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, 300);
+	TestFalse(TEXT("and it cannot leave twice"), Crusade->LaunchMain(CrusadeTestSlot, 300));
+	Crusade->ResetMiniCooldown(CrusadeTestSlot);
+	TestEqual(TEXT("The Counter-crusade resets the mini cooldown"), Crusade->GetFronts(CrusadeTestSlot).MiniCooldown, 0);
+	TestEqual(TEXT("and only that one"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, 300);
+	TestTrue(TEXT("the mini-crusade may leave again"), Crusade->LaunchMini(CrusadeTestSlot, 50));
+
+	const FHOLCrusadeBoardMini Failure = Crusade->ResolveMiniCrusade(CrusadeTestSlot + 1, /*bSucceeded*/ false, 1000);
+	TestEqual(TEXT("A failed mini-crusade pays nothing"), Failure.Gold, 0);
+	TestTrue(TEXT("hands the troops back with Disillusion"), Failure.bTroopsControllable && Failure.bDisillusion && Failure.DisillusionSeconds > 0);
+	TestTrue(TEXT("and a longer cooldown than a success"), Failure.CooldownSeconds > Success.CooldownSeconds);
+	return true;
+}
+
+#endif // WITH_DEV_AUTOMATION_TESTS
