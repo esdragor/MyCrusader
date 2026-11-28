@@ -573,7 +573,8 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 	// standing until the gate's first work): it blocks no spot (the 170 cm bodies of the pieces beside the gate took them all).
 	const FBox2D Replaced = Footprint.ExpandBy(-1.);
 	int32 NumTaken = 0, NumOnBuilding = 0, NumOffNav = 0;
-	for (int32 Pass = 0; Pass < 2; ++Pass)
+	const FVector WideExtent(150., 150., 300.);
+	for (int32 Pass = 0; Pass < 3; ++Pass)
 	{
 		for (const FVector2D& Spot : Spots)
 		{
@@ -601,7 +602,12 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 			if (Step.NavSystem && Step.NavData)
 			{
 				FNavLocation OnNav;
-				if (!Step.NavSystem->ProjectPointToNavigation(Found, OnNav, Extent, Step.NavData) || FVector::Dist2D(OnNav.Location, Found) > NavTolerance)
+				// ELROND-1329d: last pass (every spot off the navmesh: the standing 1 m pieces beside a gate along X carve the navmesh around
+				// the site, wall_gate_replace_y): the nearest navmesh point within the arrival gap of the site is a place to work from.
+				const bool bWide = Pass == 2;
+				const bool bProjected = Step.NavSystem->ProjectPointToNavigation(Found, OnNav, bWide ? WideExtent : Extent, Step.NavData);
+				if (!bProjected || (bWide ? !HOLConstruction::IsAtSite(Footprint, FVector2D(OnNav.Location), BodyRadius, ArrivalGap)
+					: FVector::Dist2D(OnNav.Location, Found) > NavTolerance))
 				{
 					++NumOffNav;
 					continue;
@@ -613,7 +619,7 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 			return true;
 		}
 	}
-	UE_LOG(LogHOLSimulation, Display, TEXT("Build: FindSpot for %s found none: %d taken, %d on a building, %d off the navmesh (of %d spots, 2 passes)"),
+	UE_LOG(LogHOLSimulation, Display, TEXT("Build: FindSpot for %s found none: %d taken, %d on a building, %d off the navmesh (of %d spots, 3 passes)"),
 		*Site.GetName(), NumTaken, NumOnBuilding, NumOffNav, Spots.Num());
 	return false;
 }
