@@ -49,6 +49,12 @@ public:
 	static int32 UnitCostOf(const UWorld* World, int32 Slot, FName UnitType, int32 BaseCost);
 
 	/**
+	 * Aube A5b + A10 (HOLHonorSources::HealHpPerHonorOf, script): the HP healed per Honor of Slot's heals: the Monastere's rate once the seat applied the tier 2
+	 * option MonasteryOption (-1 = none), else BaseHpPerHonor; 0 for a faction without a gauge. BaseHpPerHonor without the board (no script compiled, or no world).
+	 */
+	static int32 HealHpPerHonorOf(const UWorld* World, int32 Slot, int32 BaseHpPerHonor, int32 MonasteryOption, int32 MonasteryHpPerHonor);
+
+	/**
 	 * The seat has a complete Forum (HOLNomad::HasCompleteForum, answer B of Q-nomad-forum Q2: the button stays off without one).
 	 * Read on the world's board (HasCompleteForumNow): a standard seat is true, a Nomad seat false until its first Forum is complete.
 	 */
@@ -150,6 +156,11 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	void PitStanding(int32 Slot, int32 Id);
 	virtual void PitStanding_Implementation(int32 Slot, int32 Id) {}
+
+	/** Script side of HealHpPerHonorOf (HOLHonorSources::HealHpPerHonorOf); BaseHpPerHonor without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptHealHpPerHonor(int32 Slot, int32 BaseHpPerHonor, int32 MonasteryOption, int32 MonasteryHpPerHonor);
+	virtual int32 ScriptHealHpPerHonor_Implementation(int32 Slot, int32 BaseHpPerHonor, int32 MonasteryOption, int32 MonasteryHpPerHonor) { return BaseHpPerHonor; }
 
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 AdvanceSpecialization(int32 Slot, int32 ElapsedMs, bool bForumStanding);

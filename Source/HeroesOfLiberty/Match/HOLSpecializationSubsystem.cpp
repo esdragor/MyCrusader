@@ -34,6 +34,12 @@ int32 UHOLSpecializationSubsystem::UnitCostOf(const UWorld* World, const int32 S
 	return Board->ScriptUnitCost(Slot, UnitType, BaseCost);
 }
 
+int32 UHOLSpecializationSubsystem::HealHpPerHonorOf(const UWorld* World, const int32 Slot, const int32 BaseHpPerHonor, const int32 MonasteryOption, const int32 MonasteryHpPerHonor)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	return Board && Slot >= 0 ? Board->ScriptHealHpPerHonor(Slot, BaseHpPerHonor, MonasteryOption, MonasteryHpPerHonor) : BaseHpPerHonor;
+}
+
 UHOLSpecializationSubsystem* UHOLSpecializationSubsystem::Find(const UWorld* World)
 {
 	if (!World)
