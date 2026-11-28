@@ -27,7 +27,6 @@ note 1. Un Paysan (le batisseur) est a l'ecran ; une ligne de palissade a 45 deg
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
-hol.Camera.TestCursor off
 hol.Camera.Focus -13500 -4000
 frames 60
 # CELEBORN-1128c : la ligne est posee PIECE PAR PIECE (une ligne d'une case par appel de hol.Wall.PlaceLine, meme RPC serveur) : une ligne posee d'un coup reste en fondations, car le batisseur s'arrete apres la 1re piece (journal : 'Build: a builder of slot 0 stops (no spot around its site), idle', HOLBuildProcessor.cpp:552, FindSpot ne trouve aucune place : les boites de 1 m des pieces voisines, jointes par le coin, bloquent les places autour de la piece suivante).

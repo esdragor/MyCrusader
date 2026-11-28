@@ -26,7 +26,6 @@ note 1. Un Paysan (le batisseur) est a l'ecran : tu le selectionnes, puis A (age
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
-hol.Camera.TestCursor off
 hol.Camera.Focus -17400 0
 frames 60
 hol.Wall.PlaceLine Palisade -17450 -1500 -17450 1500
@@ -61,7 +60,6 @@ frames 5
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
-hol.Camera.TestCursor off
 hol.Camera.Focus -19400 0
 frames 40
 hol.Wall.PlaceLine Palisade -19450 -1500 -19450 -105
