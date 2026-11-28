@@ -1247,6 +1247,7 @@ namespace UE::HeroesOfLiberty::Units
 		if (const FHOLMoraleFragment* Morale = EntityManager.GetFragmentDataPtr<FHOLMoraleFragment>(Entity))
 		{
 			OutView.EffectMask = HOLMorale::EffectMask(Morale->State);
+			OutView.EffectSecondsLeft = HOLMorale::LongestSecondsLeft(Morale->State); // R1 (D916), as UHOLUnitReplicationSubsystem sends it
 		}
 		if (const FHOLDeployFragment* Deploy = EntityManager.GetFragmentDataPtr<FHOLDeployFragment>(Entity))
 		{
