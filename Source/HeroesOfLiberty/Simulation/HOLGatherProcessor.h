@@ -192,7 +192,13 @@ private:
 	 * GetSpotSpacing (D309).
 	 */
 	bool FindSourceSpot(const FStepContext& Step, int32 SourceIndex, const FVector& From, float BodyRadius, FMassEntityHandle Self, FVector& OutSpot,
-		const FHOLGatherDeposit* Deposit);
+		const FHOLGatherDeposit* Deposit, double* OutCost = nullptr, bool bClaim = true);
+	/**
+	 * D936 (AI only, hol.Gather.SwitchSource): when the best free spot at FromSource costs more than hol.Gather.SwitchRatio times
+	 * the straight distance to it, the standing source of its massif (FromSource left out) whose best free spot costs least and
+	 * less than that one; INDEX_NONE: stay at FromSource. Nothing is claimed.
+	 */
+	int32 FindCheaperSource(const FStepContext& Step, const FGatherer& Gatherer, int32 FromSource);
 	/** Another gatherer's spot, or idle gatherer's point, within MinSpacing of Spot, whatever its source (Self's old one is left). */
 	bool IsSpotTaken(const FStepContext& Step, const FVector2D& Spot, double MinSpacing, FMassEntityHandle Self);
 	/**

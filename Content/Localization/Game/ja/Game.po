@@ -2827,6 +2827,20 @@ msgctxt "HOLGameNames,Barracks"
 msgid "Caserne"
 msgstr "兵舎"
 
+#. Key:	BloodAltar
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,BloodAltar"
+msgid "Autel de sang"
+msgstr "血の祭壇"
+
+#. Key:	DamnedPit
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,DamnedPit"
+msgid "Fosse des damnés"
+msgstr "呪われた者の穴"
+
 #. Key:	Farm
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(154)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(154)
@@ -3288,6 +3302,13 @@ msgstr "マンゴネルのダメージ"
 msgctxt "HOLGameNames,DamnedWarrior"
 msgid "Guerrier damné"
 msgstr "呪われた戦士"
+
+#. Key:	Necromancer
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,Necromancer"
+msgid "Nécromancien"
+msgstr "死霊術師"
 
 #. Key:	TechStatHonourGain
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(430)

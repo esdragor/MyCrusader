@@ -620,7 +620,26 @@ void Test_CGSWTableCellsUnique(FUnitTest& T)
 			}
 		}
 	}
-	T.AssertEquals(Placed, Builders.BuildableTypes.Num(), "each building of the table is on exactly one cell of one age page (two buildings on one key would lose one)");
+	// GALADRIEL-1329a: the table lists every faction, a seat's grid only its own (GetBuildableTypes(FactionKey)): the Templars' Citadel and the Legions'
+	// Damned Pit share page II cell 9 on purpose (two factions, never one grid). That pair is the ONLY allowed overlap; any other shadowed building fails.
+	int Shadowed = 0;
+	for (int I = 0; I < Builders.BuildableTypes.Num(); I++)
+	{
+		FName Winner = HOLCommandGridRules::GetAgeBuilding(Builders, Builders.BuildableAges[I], Builders.BuildableCells[I]).TypeName;
+		if (Winner == Builders.BuildableTypes[I])
+		{
+			continue;
+		}
+		Shadowed++;
+		bool bTwoFactionPair = Builders.BuildableAges[I] == 1 && Builders.BuildableCells[I] == 9
+			&& ((Builders.BuildableTypes[I] == n"Citadel" && Winner == n"DamnedPit") || (Builders.BuildableTypes[I] == n"DamnedPit" && Winner == n"Citadel"));
+		if (!bTwoFactionPair)
+		{
+			CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Builders.BuildableTypes[I]} is hidden behind {Winner} on the same key (age {Builders.BuildableAges[I]} cell {Builders.BuildableCells[I]})");
+		}
+	}
+	T.AssertEquals(1, Shadowed, "exactly one building is hidden: the Citadel / Damned Pit overlap of two factions");
+	T.AssertEquals(Placed + Shadowed, Builders.BuildableTypes.Num(), "each building of the table is on one cell of one age page (two buildings on one key would lose one, but the one two-faction overlap)");
 	T.AssertTrue(Bad == 0, f"{Bad} panel cells break an invariant; first: {First}");
 }
 

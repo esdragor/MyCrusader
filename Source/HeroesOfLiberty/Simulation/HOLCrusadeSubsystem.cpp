@@ -79,6 +79,7 @@ FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteMainCallSuccess(const int32 Slot,
 	}
 	FSlotState& State = Slots.FindOrAdd(Slot);
 	const FHOLCrusadeBoardGain Gain = Board->CrusadeMainSuccess(State.GloryRanks, Contingents, MainCallGold);
+	State.Contingents = Contingents;
 	State.GloryRanks = Gain.Ranks;
 	return Gain;
 }
@@ -95,6 +96,11 @@ FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteDuelVictory(const int32 Slot, con
 	const FHOLCrusadeBoardGain Gain = Board->CrusadeDuelVictory(State.GloryRanks, Contingents);
 	State.GloryRanks = Gain.Ranks;
 	return Gain;
+}
+
+void UHOLCrusadeSubsystem::NoteDuelWon(const int32 Slot)
+{
+	NoteDuelVictory(Slot, Slots.FindOrAdd(Slot).Contingents);
 }
 
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)

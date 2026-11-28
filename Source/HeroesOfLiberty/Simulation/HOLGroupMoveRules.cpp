@@ -178,4 +178,16 @@ namespace HOLGroupMove
 			}
 		}
 	}
+
+	double ArrivalSpeed(const double Speed, const double SlotDistance)
+	{
+		// The turning circle (speed over turn rate) no wider than half the distance; the floor keeps the last steps landing.
+		const double TurnRate = FMath::DegreesToRadians(WalkerTurnDegrees);
+		return FMath::Min(Speed, FMath::Max(MinArrivalSpeed, TurnRate * SlotDistance * 0.5));
+	}
+
+	bool BrakesOnFinalLeg(const bool bFormation, const bool bStraggler, const float PaceCap)
+	{
+		return bFormation && PaceCap > 0.f; // a straggler walking back from afar keeps its speed (hero dawn: it must out-walk the one under the cry)
+	}
 }

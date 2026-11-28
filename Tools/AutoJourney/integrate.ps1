@@ -22,6 +22,8 @@ param(
   [string] $Parts = 'net,build',
   [switch] $DryRun,
   [switch] $SkipBuildTests,   # RESERVE AU TEST (integrate_test.ps1) : saute build.ps1 et quick_check (etapes build / tests / parts), garde toute la partie git
+  [switch] $NoGateTest,        # AXE 5 : sans lui, le gate_test complet est lance DETACHE apres la fusion des verts (Docs\GATETEST-<Branch>.txt)
+  [string] $GateTestScript = '',   # RESERVE AU TEST : faux gate_test ; sans lui, -SkipBuildTests ne lance pas de gate_test
   [string] $RegenScript = ''   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
 )
 $ErrorActionPreference = 'Continue'
@@ -67,6 +69,7 @@ $Tables = @(
   @{ Csv = 'Tools/Data/UnitTypes.csv'; Asset = 'Content/Units/UnitTypes.uasset' },
   @{ Csv = 'Tools/Data/BuildingTypes.csv'; Asset = 'Content/Buildings/BuildingTypes.uasset' }
 )
+function Get-TableAssets { return @($Tables | ForEach-Object { $_.Asset }) }
 function Get-RegenNeed([string[]] $Changed) {
   $Need = @()
   foreach ($Table in $Tables) { if (($Changed -contains $Table.Csv) -and -not ($Changed -contains $Table.Asset)) { $Need += $Table.Csv } }
@@ -77,6 +80,10 @@ foreach ($GreenItem in $GreenList) { $GreensChanged += @(Git-Out diff --name-onl
 $RegenNeed = @(Get-RegenNeed $GreensChanged)
 if (-not $RegenScript) { $RegenScript = Join-Path $Root 'Tools\AutoJourney\regen_tables.ps1' }
 $RegenGiven = $PSBoundParameters.ContainsKey('RegenScript')
+# AXE 5 (HALDIR-1329a): the full gate_test (~20 min) outlives an agent's hard stop: launched DETACHED after the merge of the greens, result in Docs\GATETEST-<Branch>.txt.
+if (-not $GateTestScript) { $GateTestScript = Join-Path $Root 'Tools\AutoJourney\gate_test.ps1' }
+$GateWanted = [bool]($GreenList.Count -and -not $NoGateTest -and ($PSBoundParameters.ContainsKey('GateTestScript') -or -not $SkipBuildTests))
+$GateFile = Join-Path $Root "Docs\GATETEST-$Branch.txt"
 
 $PS = 'powershell -NoProfile -ExecutionPolicy Bypass -File'
 $RegenCmd = "$PS $RegenScript -Root $Root"
@@ -134,6 +141,7 @@ if ($DryRun) {
   }
   # (b) the greens merge one after the other from main (the reds are dropped before, L20-6): a conflict between two greens is found here (integ-72)
   $SimCur = $MainSha
+  $SimOurs = @()
   foreach ($GreenItem in $GreenList) {
     $GreenSha = (Git-Out rev-parse "$GreenItem^{commit}" | Select-Object -First 1).Trim()
     $SimOut = @(Git-Out merge-tree --write-tree --name-only $SimCur $GreenSha)
@@ -144,12 +152,21 @@ if ($DryRun) {
       $SimFiles = @($SimOut | Select-Object -Skip 1 | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -First 8)
       $Blank = [array]::IndexOf(@($SimOut | ForEach-Object { $_.Trim() }), '')
       if ($Blank -gt 0) { $SimFiles = @($SimOut[1..($Blank - 1)] | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+      # L31-5 (HALDIR-1329a): a conflict on table .uasset ONLY is not a failure: the real run resolves it by ours and the regen rebuilds the asset.
+      $SimNonTable = @($SimFiles | Where-Object { (Get-TableAssets) -notcontains $_ })
+      if ($SimFiles.Count -and -not $SimNonTable.Count) {
+        $SimOurs += @($SimFiles)
+        $SimCur = (Git-Out -c user.name=integrate-dryrun -c user.email=integrate-dryrun@localhost commit-tree $SimOut[0].Trim() -p $SimCur -p $GreenSha -m 'integrate -DryRun simulation (ours)' | Select-Object -First 1).Trim()
+        continue
+      }
       $SimFail += "vert '$GreenItem' en conflit avec main + les verts precedents ($($GreenList -join ',')) : $($SimFiles -join ', ')"
       break
     } else { $SimFail += "vert '$GreenItem' : git merge-tree a echoue (code $SimCode) : $($SimOut -join ' | ')"; break }
   }
   Write-Output "integrate : DryRun (rien cree, rien lance) ; rouges=$($RedList.Count) verts=$($GreenList.Count) C++ rouges=$RedsCpp verts=$GreensCpp ; DLL : $(if ($DllProblem) { $DllProblem } else { 'C++ de main' })"
   if ($SimFail.Count) { foreach ($Line in $SimFail) { Write-Output "integrate : DRYRUN FAIL : $Line" }; exit 1 }
+  if ($GateWanted) { Write-Output "integrate : gate_test detache apres la fusion des verts : $GateTestScript -> $GateFile (-NoGateTest pour ne pas le lancer)" }
+  if ($SimOurs.Count) { Write-Output "integrate : DryRun : conflit .uasset de table resolu par ours ($(($SimOurs | Select-Object -Unique) -join ', ')) : le .uasset est regenere depuis le CSV apres le build (L31-5)" }
   Write-Output 'integrate : DryRun simulation git : PASS (parents des rouges presents, verts sans conflit)'
   exit 0
 }
@@ -259,21 +276,47 @@ if ($RedList.Count) {
 # 4. Merge the greens, one by one (stop at the first conflict).
 $Since = Get-Date
 $Merged = 0
+$OursAssets = @()   # table .uasset resolved by ours (L31-5): their CSV must be regenerated even when the .uasset shows as changed
 foreach ($GreenItem in $GreenList) {
   $Out = Git-Out merge --no-ff --no-edit $GreenItem
   Add-Content -Path $LogPath -Value ($Out -join "`n") -Encoding ASCII
-  if ($LASTEXITCODE -ne 0) { Stop-Conflict "merge $GreenItem" }
+  if ($LASTEXITCODE -ne 0) {
+    # L31-5 (HALDIR-1329a): a conflict on table .uasset ONLY (binary, nothing to merge by hand) is resolved by ours and committed; the regen after the build
+    # rebuilds the .uasset from the merged CSV (never "theirs" blind, agent_rules 12). Any other file in the conflict still stops here.
+    $ConflictFiles = @(Git-Out diff --name-only --diff-filter=U | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $NonTable = @($ConflictFiles | Where-Object { (Get-TableAssets) -notcontains $_ })
+    if (-not $ConflictFiles.Count -or $NonTable.Count) { Stop-Conflict "merge $GreenItem" }
+    foreach ($ConflictFile in $ConflictFiles) {
+      Git-Out checkout --ours -- $ConflictFile | Out-Null
+      Git-Out add -- $ConflictFile | Out-Null
+    }
+    $Out = Git-Out commit -q --no-edit
+    Add-Content -Path $LogPath -Value ($Out -join "`n") -Encoding ASCII
+    if ($LASTEXITCODE -ne 0) { Stop-Conflict "merge $GreenItem (commit apres ours)" }
+    $OursAssets += $ConflictFiles
+    Log "integrate : merge $GreenItem : conflit .uasset de table resolu par ours ($($ConflictFiles -join ', ')) ; regenere apres le build"
+  }
   $Merged++
 }
-$Rows['merge verts'] = "PASS ($Merged merge, $(Stage-Time $Since))"
+$Rows['merge verts'] = "PASS ($Merged merge, $(Stage-Time $Since)$(if ($OursAssets.Count) { "; .uasset resolu par ours : $(($OursAssets | Select-Object -Unique) -join ', ')" }))"
 Log "integrate : $Merged vert(s) fusionne(s)"
+if ($GateWanted) {
+  # Detached hidden powershell: first line "EN COURS", then the gate_test output, last line "GATETEST <Branch> : PASS|FAIL (code N)" (read it with Get-Content).
+  $GateInner = "Set-Content -Path '$GateFile' -Value 'GATETEST $Branch : EN COURS' -Encoding ASCII; & '$GateTestScript' *>&1 | Out-File -FilePath '$GateFile' -Append -Encoding ASCII; `$c = `$LASTEXITCODE; Add-Content -Path '$GateFile' -Value ('GATETEST $Branch : ' + `$(if (`$c -eq 0) { 'PASS' } else { 'FAIL' }) + ' (code ' + `$c + ')') -Encoding ASCII"
+  Set-Content -Path $GateFile -Value "GATETEST $Branch : EN COURS" -Encoding ASCII
+  Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $GateInner) -WindowStyle Hidden | Out-Null
+  Log "integrate : gate_test detache lance ($GateTestScript) ; resultat : $GateFile"
+}
 
 # 4b. Regen of the tables (DIAG-1123a): a table CSV changed in the merged tree without its .uasset -> regen_tables.ps1, exit code checked, .uasset committed.
 # HALDIR-1128f: run AFTER the green build when a green touches C++ (see the plan), before it otherwise.
 function Regen-Stage {
 $RegenStep = @($Plan | Where-Object { $_.Kind -eq 'regen' })[0]
 $RegenNow = @(Get-RegenNeed @(Git-Out diff --name-only $MainSha HEAD))
-if ($RegenStep.Skip -or -not $RegenNow.Count) {
+# L31-5: a table .uasset resolved by ours always needs its regen, whatever the plan-time skip said (except the two skips that mean "no regen at all").
+$RegenNow = @($RegenNow + @($Tables | Where-Object { $OursAssets -contains $_.Asset } | ForEach-Object { $_.Csv }) | Select-Object -Unique)
+$RegenBlocked = $RegenStep.Skip -and ($RegenStep.Skip -match 'SkipBuildTests|pas de vert' -or -not $OursAssets.Count)
+if ($RegenBlocked -or -not $RegenNow.Count) {
   $script:RegenNote = 'inutile'
   Log "integrate : regen inutile ($(if ($RegenStep.Skip) { $RegenStep.Skip } else { 'aucun CSV de table change sans son .uasset' }))"
 } else {

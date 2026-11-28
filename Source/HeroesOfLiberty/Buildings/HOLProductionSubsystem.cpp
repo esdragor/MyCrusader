@@ -138,6 +138,15 @@ FHOLProductionCost UHOLProductionSubsystem::GetCost(const FName TypeName, const 
 		{
 			Cost.Resources = HOLTechnology::GetDiscountedCost(Cost.Resources, Payer->GetTechnologyBonusPercent(DiscountStat));
 		}
+		// D937: the payer's script rules over each amount (the Legions' Damned Pit discounts the Damned Warrior); the table's without a payer.
+		if (PlayerIndex != INDEX_NONE)
+		{
+			Cost.Resources = FHOLResources(
+				UHOLSpecializationSubsystem::UnitCostOf(GetWorld(), PlayerIndex, TypeName, Cost.Resources.Food),
+				UHOLSpecializationSubsystem::UnitCostOf(GetWorld(), PlayerIndex, TypeName, Cost.Resources.Wood),
+				UHOLSpecializationSubsystem::UnitCostOf(GetWorld(), PlayerIndex, TypeName, Cost.Resources.Stone),
+				UHOLSpecializationSubsystem::UnitCostOf(GetWorld(), PlayerIndex, TypeName, Cost.Resources.Gold));
+		}
 		Cost.BuildSteps = GetBuildSteps(*Row, StepSeconds);
 		// Aube A10 Lices: the board's rule (HOLLices::KnightTrainTimeMs) may shorten the payer's production time of this unit; inert (no call) until the
 		// cvars name the option and a percentage (the game value is still to be proposed, D345).
