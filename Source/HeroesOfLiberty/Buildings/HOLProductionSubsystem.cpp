@@ -26,9 +26,19 @@
 #include "Technologies/HOLTechnologyRules.h"
 #include "Simulation/HOLSimulationSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
+#include "Match/HOLSpecializationSubsystem.h"
 
 namespace UE::HeroesOfLiberty::Production
 {
+	TAutoConsoleVariable<int32> CVarLicesOption(
+		TEXT("hol.Lices.Option"),
+		-1,
+		TEXT("Aube A10 Lices: the tier 2 option (0, 1...) that is the Lices; -1 (default): none, the Lices change no production time. The game value is still to be proposed (D345)."));
+	TAutoConsoleVariable<int32> CVarLicesPercent(
+		TEXT("hol.Lices.KnightFasterPercent"),
+		0,
+		TEXT("Aube A10 Lices: percent faster the Virtuous Knight is trained once the Lices are applied (HOLLices::KnightTrainTimeMs); 0 (default): no change. The game value is still to be proposed (D345)."));
+
 	TAutoConsoleVariable<float> CVarBuildTime(
 		TEXT("hol.Prod.BuildTime"),
 		0.f,
@@ -129,6 +139,19 @@ FHOLProductionCost UHOLProductionSubsystem::GetCost(const FName TypeName, const 
 			Cost.Resources = HOLTechnology::GetDiscountedCost(Cost.Resources, Payer->GetTechnologyBonusPercent(DiscountStat));
 		}
 		Cost.BuildSteps = GetBuildSteps(*Row, StepSeconds);
+		// Aube A10 Lices: the board's rule (HOLLices::KnightTrainTimeMs) may shorten the payer's production time of this unit; inert (no call) until the
+		// cvars name the option and a percentage (the game value is still to be proposed, D345).
+		const int32 LicesOption = UE::HeroesOfLiberty::Production::CVarLicesOption.GetValueOnGameThread();
+		const int32 LicesPercent = UE::HeroesOfLiberty::Production::CVarLicesPercent.GetValueOnGameThread();
+		if (PlayerIndex != INDEX_NONE && LicesOption >= 0 && LicesPercent > 0)
+		{
+			const int32 BaseMs = FMath::RoundToInt(Cost.BuildSteps * StepSeconds * 1000.f);
+			const int32 Ms = UHOLSpecializationSubsystem::TrainTimeMsOf(GetWorld(), PlayerIndex, TypeName, BaseMs, LicesOption, LicesPercent);
+			if (Ms != BaseMs)
+			{
+				Cost.BuildSteps = FMath::Max(1, FMath::RoundToInt(Ms / 1000.f / FMath::Max(StepSeconds, UE_KINDA_SMALL_NUMBER)));
+			}
+		}
 		Cost.Population = Row->Population;
 	}
 	// A technology (T3, T-Q6 = A): an item of the same queue, no population place.
