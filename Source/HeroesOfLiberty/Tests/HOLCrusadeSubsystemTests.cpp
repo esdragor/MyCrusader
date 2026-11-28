@@ -149,4 +149,40 @@ bool FHOLCrusadeCooldownsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// SAURON-1329c: the native caller of the call command. The slot's commanderies, tier and citadels are READ BY THE SCRIPT (CrusadeReadCounts ->
+// HOLCrusadeCounts.as), never passed by the caller; the call is composed from them and noted with the counted contingents.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeCallReadsCountsTest, "HeroesOfLiberty.Crusade.CallReadsCounts",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeCallReadsCountsTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLCrusadeBoard* Board = UHOLCrusadeBoard::Find(Fixture.World);
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), Board))
+	{
+		return false;
+	}
+
+	// An empty world: no citadel, no tier chosen, but the pilgrim base is always one contingent (D139).
+	const FHOLCrusadeBoardCounts Counts = Board->CrusadeReadCounts(CrusadeTestSlot);
+	TestEqual(TEXT("The script counts the pilgrim base as the one commandery"), Counts.Commanderies, 1);
+	TestEqual(TEXT("and no standing citadel"), Counts.Citadels, 0);
+
+	// The call is the size the chain composes from those counts (another slot has no glory, so the same inputs give the same size).
+	const FHOLCrusadeBoardSize Expected = Crusade->ComposeCall(CrusadeTestSlot + 1, Counts.Commanderies, Counts.Tier, Counts.Citadels);
+	FHOLCrusadeBoardGain Gain;
+	const FHOLCrusadeBoardSize Size = Crusade->CallMainCrusade(CrusadeTestSlot, /*MainCallGold*/ 500, &Gain);
+	TestTrue(TEXT("The call has troops"), Size.Troops > 0);
+	TestEqual(TEXT("The call is composed from the counted commanderies"), Size.Commanderies, Expected.Commanderies);
+	TestEqual(TEXT("and has the size the counts give"), Size.Total, Expected.Total);
+	TestEqual(TEXT("The main call pays its gold"), Gain.Gold, 500);
+	TestEqual(TEXT("and the slot holds one rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+
+	// The counted contingents are kept: the duel won afterwards raises the rank (a slot kept at 0 contingents would be capped at once).
+	Crusade->NoteDuelWon(CrusadeTestSlot);
+	TestEqual(TEXT("A won duel after the call raises the second rank (contingent kept)"), Crusade->GetGloryRanks(CrusadeTestSlot), 2);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS
