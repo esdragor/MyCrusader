@@ -15,9 +15,10 @@ namespace
 		return State;
 	}
 
-	FHOLRelayBoardState ToBoard(const FHOLRelayState& State)
+	FHOLRelayBoardState ToBoard(const FHOLRelayState& State, const int32 RelayIndex)
 	{
 		FHOLRelayBoardState Board;
+		Board.Index = RelayIndex;
 		Board.Owner = State.Owner;
 		Board.Taker = State.Taker;
 		Board.Held = State.Held;
@@ -62,7 +63,7 @@ bool UHOLRelayBoard::DoesSupportWorldType(const EWorldType::Type WorldType) cons
 }
 
 FHOLRelayState UHOLRelayBoard::StepForRelay(const UWorld* World, const FHOLRelayState& State, const TArray<int32>& UnitsBySlot,
-	const TArray<int32>& TeamBySlot, const int32 HoldSteps, const int32 DecaySteps)
+	const TArray<int32>& TeamBySlot, const int32 HoldSteps, const int32 DecaySteps, const int32 RelayIndex)
 {
 	UHOLRelayBoard* Board = Find(World);
 	if (!Board)
@@ -70,7 +71,7 @@ FHOLRelayState UHOLRelayBoard::StepForRelay(const UWorld* World, const FHOLRelay
 		LogNoBoard(TEXT("StepForRelay"));
 		return State;
 	}
-	return ToState(Board->StepNow(ToBoard(State), UnitsBySlot, TeamBySlot, HoldSteps, DecaySteps));
+	return ToState(Board->StepNow(ToBoard(State, RelayIndex), UnitsBySlot, TeamBySlot, HoldSteps, DecaySteps));
 }
 
 int32 UHOLRelayBoard::TerritoryXPFor(const UWorld* World, int32& Carry, const int32 Relays, const int32 Centres, const int32 StepsPerSecond)
