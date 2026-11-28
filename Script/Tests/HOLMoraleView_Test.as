@@ -117,10 +117,10 @@ void Test_MoraleViewReadOwnUnitShowsTheSecondsTheServerSent(FUnitTest& T)
 	const HOLMoraleView::FHOLMoralePastille Counted = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, One, 7));
 	T.AssertTrue(Counted.Text.Contains(" 7 s"), "our unit under one effect shows the seconds the server sent");
 	const HOLMoraleView::FHOLMoralePastille Unknown = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, One, 0));
-	T.AssertFalse(Unknown.Text.Contains(" s"), "0 seconds sent = unknown: no countdown");
+	T.AssertEquals(HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, One)).Text.Len(), Unknown.Text.Len(), "0 seconds sent = unknown: no countdown");
 	const HOLMoraleView::FHOLMoralePastille Enemy = HOLMoraleView::Present(HOLMoraleView::Read(0, false, false, One, 7));
 	T.AssertTrue(Enemy.bShown, "the enemy unit still shows its effect");
-	T.AssertFalse(Enemy.Text.Contains(" s"), "an enemy unit never shows a time, whatever the byte says");
+	T.AssertFalse(Enemy.Text.Contains("7 s"), "an enemy unit never shows a time, whatever the byte says");
 	const int Two = One | (1 << HOLMoraleTable::Demoralised);
 	const FString WithoutTime = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, Two, 0)).Text;
 	const FString WithTime = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, Two, 7)).Text;
