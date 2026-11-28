@@ -793,6 +793,31 @@ void Test_WallLineGateReplacesTheFourAlignedSubCells(FUnitTest& T)
 	T.AssertTrue(WallLineHasCell(Column, 2, 4) && WallLineHasCell(Column, 2, 7), "the column 2 sub-cells 4..7 (aligned on the tile of 6)");
 }
 
+// D898 G10 (ELROND-1128a, oriented gate): the footprint of a gate is the box of the sub-cells it covers (GateCells, the real chain), so it follows the drawn line: 400x100 along X,
+// 100x400 along Y (pitch 100, SubDivision 4); the yaw is 0 along X and 90 along Y; a palisade piece has no gate footprint. Values are computed from CellToPoint + GateCells, not copied.
+void Test_WallLineGateFootprintFollowsTheLine(FUnitTest& T)
+{
+	const double Pitch = 100.0;
+	const FVector AlongXPoint = HOLWallLine::CellToPoint(FIntPoint(5, 0), Pitch, 0.0);
+	HOLWallLine::FHOLWallPieceBox AlongX = HOLWallLine::GateFootprint(n"PalisadeGate", AlongXPoint, Pitch, 4, true);
+	T.AssertEquals(400.0, AlongX.MaxX - AlongX.MinX, "a gate along X is 400 long on X");
+	T.AssertEquals(100.0, AlongX.MaxY - AlongX.MinY, "a gate along X is 100 thick on Y");
+	T.AssertEquals(400.0, AlongX.MinX, "it starts at the left of its 4 m tile (sub-cells 4..7)");
+	T.AssertEquals(0.0, AlongX.MinY, "and sits on the row 0");
+	const FVector AlongYPoint = HOLWallLine::CellToPoint(FIntPoint(2, 6), Pitch, 0.0);
+	HOLWallLine::FHOLWallPieceBox AlongY = HOLWallLine::GateFootprint(n"PalisadeGate", AlongYPoint, Pitch, 4, false);
+	T.AssertEquals(100.0, AlongY.MaxX - AlongY.MinX, "a gate along Y is 100 thick on X");
+	T.AssertEquals(400.0, AlongY.MaxY - AlongY.MinY, "a gate along Y is 400 long on Y");
+	T.AssertEquals(400.0, AlongY.MinY, "it covers the sub-cells 4..7 of the column 2");
+	T.AssertEquals(200.0, AlongY.MinX, "on the column 2");
+	HOLWallLine::FHOLWallPieceBox Palisade = HOLWallLine::GateFootprint(n"Palisade", AlongXPoint, Pitch, 4, true);
+	T.AssertEquals(0.0, Palisade.MaxX - Palisade.MinX, "a palisade piece is not a gate: empty box");
+	const double YawX = HOLWallLine::GateYawDegrees(true);
+	const double YawY = HOLWallLine::GateYawDegrees(false);
+	T.AssertEquals(0.0, YawX, "a gate along X keeps the declared footprint");
+	T.AssertEquals(90.0, YawY, "a gate along Y is turned a quarter");
+}
+
 // D898 G10 pose side (CELEBORN-1125b): the pose of a gate at a world point retires the 4 aligned palisade sub-cells of its seat; a palisade, a stone wall or a gate of another seat retires nothing.
 // The point comes from CellToPoint (the pose's own conversion), the cells from the real chain IsGateType + CellOfCoordinate + GateCells + GateReplaces. Not the RPC itself (needs a seat and a world).
 void Test_WallLineGatePoseRetiresTheStandingPalisade(FUnitTest& T)
