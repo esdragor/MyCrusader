@@ -89,6 +89,9 @@ public:
 	 * than 0 where the stock does not cover the cost, shown in red) and what it gives; an empty name: none.
 	 */
 	void SetTooltip(const FText& InName, const FHOLResources& Cost, const FHOLResources& Missing, const FText& InEffect);
+	/** D934 (ARWEN-1128e): SetTooltip for the script (FHOLResources is not a script argument here): a name and an effect, no cost line, nothing missing. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
+	void SetTooltipText(const FText& InName, const FText& InEffect);
 	/** Shows the key only, greyed. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void ClearUnit();

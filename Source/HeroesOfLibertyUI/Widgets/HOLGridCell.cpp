@@ -265,6 +265,11 @@ void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 	GainLine->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
+void UHOLGridCell::SetTooltipText(const FText& InName, const FText& InEffect)
+{
+	SetTooltip(InName, FHOLResources(), FHOLResources(), InEffect);
+}
+
 void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, const FHOLResources& Missing, const FText& InEffect)
 {
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
