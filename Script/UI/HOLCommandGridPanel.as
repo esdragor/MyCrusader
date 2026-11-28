@@ -213,7 +213,7 @@ class UHOLCommandGridPanel : UObject
 			return;
 		const FText UnitName = HOLGameNamesRead::GetUnitNameForFaction(TypeName, FName(HOLFactionRulesRead::GetFactionKey(GameState.GetSlotFaction(Slot))));
 		Cells[Index].SetCommand(UnitName, EHOLGridCellState::Disabled);
-		Cells[Index].SetTooltipText(UnitName, Face.TooltipEffect);
+		Cells[Index].SetLockTooltip(UnitName, Face.TooltipEffect);
 		ShownStates[Index] = HOLCommandGridPanelRules::StateDisabled();
 	}
 

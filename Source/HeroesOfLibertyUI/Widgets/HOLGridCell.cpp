@@ -265,7 +265,7 @@ void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 	GainLine->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
-void UHOLGridCell::SetTooltipText(const FText& InName, const FText& InEffect)
+void UHOLGridCell::SetLockTooltip(const FText& InName, const FText& InEffect)
 {
 	SetTooltip(InName, FHOLResources(), FHOLResources(), InEffect);
 }
