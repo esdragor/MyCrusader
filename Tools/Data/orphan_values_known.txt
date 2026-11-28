@@ -6,3 +6,4 @@ legions.pit.cost_percent_off D933 values written ahead of their wiring (GALADRIE
 legions.pit.rage_percent_more D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
 legions.tower.raise_percent_faster D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
 legions.tower.curse_percent_more D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
+honor.start D859 the start value 0 has no production reader: the faction resource state starts zeroed, only the tests read HonorStart() (HOLDawnValues_Test, HOLFactionSlot_Test); wire it where the match start sets the faction resources (GALADRIEL-1128c)
