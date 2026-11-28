@@ -19,3 +19,4 @@ NON VÉRIFIÉ : le ralentissement vu à l'œil (un humain ne mesure pas 66 %) ; 
 Commande complète :
 `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 monk_seal_slow -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse: OK (2026-11-28, joué par l'utilisateur)

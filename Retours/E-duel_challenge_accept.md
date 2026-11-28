@@ -16,3 +16,4 @@ Pre-vol rejoue CELEBORN-1127m1 2026-11-27 17:3x (worktree C:\Users\baudo\Documen
 
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 duel_challenge_accept -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir`
 Durée : environ 2 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse: OK (2026-11-28, joué par l'utilisateur)
