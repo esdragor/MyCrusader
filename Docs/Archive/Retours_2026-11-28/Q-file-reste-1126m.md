@@ -8,3 +8,4 @@ Contexte : ces 3 lignes sont marquées `[x]` mais portent un « reste » non clo
 Options : A) le reste est clos ou sans suite : la session principale archive les 3 lignes ; B) rouvrir un `[ ]` par reste (clés .po, essai écran, anneau blanc).
 Recommandation : B pour les clés .po (manque de traduction réel), A pour les deux autres si l'utilisateur ne veut pas l'essai.
 Valeur par défaut : les lignes restent (aucun effet en jeu).
+Reponse: A, archiver les 3 lignes (2026-11-28 ; les clés .po de voie sont dans main)

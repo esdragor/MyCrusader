@@ -11,3 +11,4 @@ Aucun effet en jeu : outil de fin de séance seulement.
 Recommandation : A.
 
 Valeur par défaut codée : A, derrière `-SkipReadyBranches` de `Tools\AutoJourney\sync_worktrees.ps1` (`[bool]$SkipReadyBranches = $true` dans `param`, une ligne à changer pour B).
+Reponse: Autre : non, ne pas se fier au seul libellé PRETE (une erreur pourrait s'y glisser) ; toujours vérifier (par git : la branche a bien des commits hors de main) et, si c'est vérifié, alors oui, sauter le worktree (2026-11-28)

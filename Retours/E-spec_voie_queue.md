@@ -18,3 +18,4 @@ NON VÉRIFIÉ : son non entendu ; le texte de la note sur le 3e PNG est encore l
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle.
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 spec_voie_queue -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse: REGLAGE : la case du Frère infirmier devrait être grisée tant qu'on ne peut pas l'avoir (2026-11-28, joué par l'utilisateur ; reporté en D934 du GDD)

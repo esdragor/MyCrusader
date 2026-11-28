@@ -18,3 +18,4 @@ Q2. Tour des nécromanciens (technologie, gratuite, appliquée après 30 s / 45 
 Recommandation : A. Arrondi codé : le temps de levée s'arrondit vers le bas, la force des malédictions aussi.
 
 Valeurs codées par défaut : paramètres d'appel uniquement (rien dans les données avant le lot C++ de branchement).
+Reponse: A et A (2026-11-28 ; reporté en D933 du GDD)
