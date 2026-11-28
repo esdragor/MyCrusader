@@ -51,3 +51,13 @@ void Test_CountedCitadelsAndCommanderiesFeedTheCall(FUnitTest& T)
 	T.AssertEquals(3, Before.Commanderies, "3 contingents (base + 2 tiers)");
 	T.AssertTrue(After.Total > Before.Total, "two standing citadels make the call bigger");
 }
+
+// EFFECT: the tier of the call is the highest tier already chosen (Maltese from tier 3), 0 before any.
+void Test_TheCallTierIsTheHighestChosenTier(FUnitTest& T)
+{
+	T.AssertEquals(0, HOLCrusadeCounts::CountTier(-1, -1, -1), "no tier chosen");
+	T.AssertEquals(1, HOLCrusadeCounts::CountTier(0, -1, -1), "tier 1 chosen");
+	T.AssertEquals(2, HOLCrusadeCounts::CountTier(2, 1, -1), "tiers 1 and 2 chosen");
+	T.AssertEquals(3, HOLCrusadeCounts::CountTier(1, 0, 2), "all three chosen");
+	T.AssertEquals(HOLCrusadeRules::MalteseTier, HOLCrusadeCounts::CountTier(1, 0, 2), "the last tier is the one that unlocks the Maltese");
+}

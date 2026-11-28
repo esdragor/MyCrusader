@@ -30,6 +30,12 @@ class UHOLCrusadeBoardScript : UHOLCrusadeBoard
 	}
 
 	UFUNCTION(BlueprintOverride)
+	FHOLCrusadeBoardCounts CrusadeReadCounts(int Slot)
+	{
+		return HOLCrusadeCounts::ReadCounts(Slot);
+	}
+
+	UFUNCTION(BlueprintOverride)
 	FHOLCrusadeBoardSize CrusadeCompose(const FHOLCrusadeBoardInputs& Inputs)
 	{
 		FHOLCrusadeBonusInputs In;
