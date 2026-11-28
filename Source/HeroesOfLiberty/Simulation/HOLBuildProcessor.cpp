@@ -576,7 +576,10 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 			bool bOnBuilding = false;
 			for (int32 Index = 0; Index < Footprints.Num() && !bOnBuilding; ++Index)
 			{
-				bOnBuilding = FootprintBuildings[Index].Get() != &Site && HOLConstruction::GetDistance(Footprints[Index], Spot) < BodyRadius + Clearance;
+				// A bare foundation blocks nothing (D312): the foundations of the neighbour pieces of a 1 m diagonal wall (touching by the corner,
+				// 50 cm from the centre of every side of the site) took all four spots and stopped the builder after the 1st piece (CELEBORN-1128d).
+				const AHOLBuilding* Other = FootprintBuildings[Index].Get();
+				bOnBuilding = Other != &Site && (!Other || !Other->IsFoundation()) && HOLConstruction::GetDistance(Footprints[Index], Spot) < BodyRadius + Clearance;
 			}
 			if (bOnBuilding)
 			{

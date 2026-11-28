@@ -25,10 +25,10 @@ hol.Camera.Focus -14500 -5000
 frames 60
 hol.Wall.PlaceLine Palisade -14950 -5450 -14050 -4550
 waitlog place wall line received by the server
-wait 8
+# le waitlog vient AVANT toute attente : il ne lit que les lignes qui suivent (la 1re version attendait 8 s d'abord et expirait meme quand les 10 pieces etaient finies en 4 s)
+waitlog finished Palisade at (-14050, -4550)
 hol.Build.Report
 waitlog Build report
 capture wall_fine_hand_after
-waitlog finished Palisade at (-14050, -4550)
 note 2. La diagonale de 10 pieces est FINIE (compte lu a hol.Build.Report).
 quit
