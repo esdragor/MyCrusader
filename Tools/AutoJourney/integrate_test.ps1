@@ -353,6 +353,40 @@ $Rc = $LASTEXITCODE
 Check (($Rc -eq 2) -and (($Out -join ' ') -match 'FAIL \(conflit\)') -and (($Out -join ' ') -match 'Script/a\.as')) 'real run, conflict on UnitTypes.uasset AND Script/a.as: exit 2, the .as file named (no ours resolution)' "code=$Rc out=$($Out -join ' | ')"
 Git $Repo merge --abort 2>&1 | Out-Null
 Git $Repo checkout -q -f main | Out-Null
+
+# 10. AXE 5 (HALDIR-1329a): the full gate_test (~20 min) outlives an agent: integrate.ps1 launches it DETACHED after the merge of the greens and it writes
+#     Docs\GATETEST-<Branch>.txt (first line "EN COURS", last line "GATETEST <Branch> : PASS|FAIL (code N)"). Here a FAKE gate script (-GateTestScript, 8 s
+#     of sleep) stands in: integrate must return BEFORE it ends (detached), then the file must end with the PASS line. -NoGateTest launches nothing.
+$FakeGate = Join-Path $Tmp 'fake_gate.ps1'
+[IO.File]::WriteAllText($FakeGate, "Write-Output 'fake gate begins'`r`nStart-Sleep -Seconds 8`r`nWrite-Output 'fake gate PASS 3/3'`r`nexit 0`r`n")
+$FakeGateRed = Join-Path $Tmp 'fake_gate_red.ps1'
+[IO.File]::WriteAllText($FakeGateRed, "Write-Output 'FAIL fake case'`r`nexit 1`r`n")
+Git $Repo checkout -q -f main | Out-Null
+$P = Run-Plan ($Base + @('-Greens', 'g1', '-GateTestScript', $FakeGate))
+Check (($P.Code -eq 0) -and (($P.Out -join ' | ') -match 'gate_test detache')) 'DryRun announces the detached gate_test' "code=$($P.Code) out=$($P.Out -join ' | ')"
+$GateFile = Join-Path $Repo 'Docs\GATETEST-integ-gt1.txt'
+$T = Get-Date
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-gt1 -Greens 'g1' -SkipBuildTests -GateTestScript $FakeGate 2>&1 | ForEach-Object { "$_" })
+$Rc = $LASTEXITCODE
+$Elapsed = ((Get-Date) - $T).TotalSeconds
+Check (($Rc -eq 0) -and (($Out -join ' ') -match 'gate_test detache')) 'real run: exit 0 and the log says gate_test detache' "code=$Rc out=$($Out -join ' | ')"
+Check ($Elapsed -lt 8) 'real run returns before the fake gate (8 s) ends: the gate is detached' "elapsed=$Elapsed"
+Check ((Test-Path $GateFile) -and ((Get-Content $GateFile -TotalCount 1) -match 'EN COURS|fake gate begins')) 'GATETEST-<branch>.txt exists right after the launch' "file=$(if (Test-Path $GateFile) { Get-Content $GateFile -Raw })"
+$Deadline = (Get-Date).AddSeconds(40)
+while ((Get-Date) -lt $Deadline) { if ((Test-Path $GateFile) -and ((Get-Content $GateFile -Raw) -match 'GATETEST integ-gt1 : (PASS|FAIL)')) { break }; Start-Sleep -Milliseconds 500 }
+$GateText = $(if (Test-Path $GateFile) { Get-Content $GateFile -Raw } else { '' })
+Check (($GateText -match 'fake gate PASS 3/3') -and ($GateText -match 'GATETEST integ-gt1 : PASS \(code 0\)')) 'the detached gate_test ends: output kept, last line "GATETEST integ-gt1 : PASS (code 0)"' $GateText
+Git $Repo checkout -q -f main | Out-Null
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-gt2 -Greens 'g1' -SkipBuildTests -GateTestScript $FakeGateRed 2>&1 | ForEach-Object { "$_" })
+$GateFile2 = Join-Path $Repo 'Docs\GATETEST-integ-gt2.txt'
+$Deadline = (Get-Date).AddSeconds(40)
+while ((Get-Date) -lt $Deadline) { if ((Test-Path $GateFile2) -and ((Get-Content $GateFile2 -Raw) -match 'GATETEST integ-gt2 : (PASS|FAIL)')) { break }; Start-Sleep -Milliseconds 500 }
+$GateText2 = $(if (Test-Path $GateFile2) { Get-Content $GateFile2 -Raw } else { '' })
+Check ($GateText2 -match 'GATETEST integ-gt2 : FAIL \(code 1\)') 'a failing gate_test: last line "GATETEST integ-gt2 : FAIL (code 1)"' $GateText2
+Git $Repo checkout -q -f main | Out-Null
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-gt3 -Greens 'g1' -SkipBuildTests -GateTestScript $FakeGate -NoGateTest 2>&1 | ForEach-Object { "$_" })
+Check ((($Out -join ' ') -notmatch 'gate_test detache') -and -not (Test-Path (Join-Path $Repo 'Docs\GATETEST-integ-gt3.txt'))) '-NoGateTest: no gate_test launched, no file' ($Out -join ' | ')
+Git $Repo checkout -q -f main | Out-Null
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 Write-Output "integrate_test : $(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }
