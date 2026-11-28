@@ -70,12 +70,18 @@ hol.Units.Spawn 1 -14200 3300 0 ManAtArms 0
 waitunits 23
 frames 10
 hol.Units.Where
+# 1128d : camera replacee juste avant le clic (preflight pan exposure : max 10 images apres la camera)
+hol.Camera.FocusNear 1770 3100
+frames 2
 hol.Select.ClickUnit 20
 frames 10
 capture follow_crowd_heal_start
 hol.Select.OrderNear 2190 3300
 wait 4
 hol.Units.Where
+# 1128d : camera replacee juste avant le clic (preflight pan exposure : max 10 images apres la camera)
+hol.Camera.FocusNear 1770 3100
+frames 2
 hol.Select.ClickUnit 20
 frames 10
 hol.Select.OrderNear 1890 3300
