@@ -50,5 +50,8 @@ StoneWall,BuildingTypes,^- Mur de pierre
 TempleSergeant,UnitTypes,^- Sergent du Temple
 InfirmaryBrother,UnitTypes,^- Fr.re infirmier
 PaviseCrossbowman,UnitTypes,^- Arbal.trier . pavois
+DamnedPit,BuildingTypes,^- Fosse des damn.s
+BloodAltar,BuildingTypes,^- Autel de sang
+Necromancer,UnitTypes,^- N.cromancien
 Citadel,BuildingTypes,^- Citadelle
 CrusadePreacher,UnitTypes,^- Pr.cheur de croisade

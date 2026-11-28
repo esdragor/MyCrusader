@@ -69,6 +69,25 @@ FHOLCrusadeBoardSize UHOLCrusadeSubsystem::ComposeCall(const int32 Slot, const i
 	return Board->CrusadeCompose(Inputs);
 }
 
+FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot, const int32 MainCallGold, FHOLCrusadeBoardGain* OutGain)
+{
+	UHOLCrusadeBoard* Board = UHOLCrusadeBoard::Find(GetWorld());
+	if (!Board)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Crusade: no script board, no call"));
+		return FHOLCrusadeBoardSize();
+	}
+	// The size is composed from the state BEFORE this call's own glory.
+	const FHOLCrusadeBoardCounts Counts = Board->CrusadeReadCounts(Slot);
+	const FHOLCrusadeBoardSize Size = ComposeCall(Slot, Counts.Commanderies, Counts.Tier, Counts.Citadels);
+	const FHOLCrusadeBoardGain Gain = NoteMainCallSuccess(Slot, Counts.Commanderies, MainCallGold);
+	if (OutGain)
+	{
+		*OutGain = Gain;
+	}
+	return Size;
+}
+
 FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteMainCallSuccess(const int32 Slot, const int32 Contingents, const int32 MainCallGold)
 {
 	UHOLCrusadeBoard* Board = UHOLCrusadeBoard::Find(GetWorld());
@@ -79,6 +98,7 @@ FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteMainCallSuccess(const int32 Slot,
 	}
 	FSlotState& State = Slots.FindOrAdd(Slot);
 	const FHOLCrusadeBoardGain Gain = Board->CrusadeMainSuccess(State.GloryRanks, Contingents, MainCallGold);
+	State.Contingents = Contingents;
 	State.GloryRanks = Gain.Ranks;
 	return Gain;
 }
@@ -95,6 +115,11 @@ FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteDuelVictory(const int32 Slot, con
 	const FHOLCrusadeBoardGain Gain = Board->CrusadeDuelVictory(State.GloryRanks, Contingents);
 	State.GloryRanks = Gain.Ranks;
 	return Gain;
+}
+
+void UHOLCrusadeSubsystem::NoteDuelWon(const int32 Slot)
+{
+	NoteDuelVictory(Slot, Slots.FindOrAdd(Slot).Contingents);
 }
 
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)

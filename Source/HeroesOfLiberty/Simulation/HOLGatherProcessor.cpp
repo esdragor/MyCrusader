@@ -40,6 +40,38 @@ namespace UE::HeroesOfLiberty::Gather
 	FAutoConsoleVariableRef CVarLogDeposits(TEXT("hol.Gather.LogDeposits"), LogDeposits,
 		TEXT("1: every unload at a deposit is logged (scripted checks of J5: the stock rises at the deposit only)"));
 
+	int32 SwitchSource = 1;
+	FAutoConsoleVariableRef CVarSwitchSource(TEXT("hol.Gather.SwitchSource"), SwitchSource,
+		TEXT("D936 (Q-gather-detour-1128 = B for the AI's orders only): 1: an AI Peasant whose best free spot at the source it was sent to costs more than hol.Gather.SwitchRatio times its straight distance to it takes the neighbouring source of the same massif whose free spot costs least; 0: the source it was sent to, for everyone (A); a human's Peasant always keeps its source"));
+
+	float SwitchRatio = 1.5f;
+	FAutoConsoleVariableRef CVarSwitchRatio(TEXT("hol.Gather.SwitchRatio"), SwitchRatio,
+		TEXT("D936: the walk (navmesh path, else straight line) to the best free spot of a source over the straight distance to the source's centre, above which an AI Peasant looks for a cheaper source of the massif (hol.Gather.SwitchSource)"));
+
+	/** Whether Slot is an AI seat: a bot's player state, or a slot of the launch configuration set to AI. */
+	bool IsAISlot(const UWorld* World, const uint8 Slot)
+	{
+		const AHOLGameState* State = World ? World->GetGameState<AHOLGameState>() : nullptr;
+		if (!State)
+		{
+			return false;
+		}
+		const FHOLMatchConfig& Config = State->GetLaunchConfig();
+		if (Config.Slots.IsValidIndex(Slot) && Config.Slots[Slot].State == EHOLSlotState::AI)
+		{
+			return true;
+		}
+		for (const APlayerState* Each : State->PlayerArray)
+		{
+			const AHOLPlayerState* HOLEach = Cast<AHOLPlayerState>(Each);
+			if (HOLEach && HOLEach->IsABot() && HOLEach->GetPlayerIndex() == Slot)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	int32 ShortestSpot = 1;
 	FAutoConsoleVariableRef CVarShortestSpot(TEXT("hol.Gather.ShortestSpot"), ShortestSpot,
 		TEXT("1: a gatherer takes, of the free spots of its source, the one with the shortest walk (GLORFINDEL-1128b); 0: the first free one of the ring (the side facing the deposit first)"));
@@ -762,8 +794,24 @@ void UHOLGatherProcessor::WalkToSource(const FStepContext& Step, FGatherer& Gath
 		return;
 	}
 
-	// Its spot on the side facing the deposit it will unload at (the user's trial of D309, after AoE IV).
+	// D936: an AI Peasant whose best free spot here costs too much takes the cheaper neighbouring source of its massif.
 	FVector Spot;
+	if (SwitchSource != 0 && IsAISlot(Step.Production ? Step.Production->GetWorld() : nullptr, Gatherer.OwnerPlayer))
+	{
+		const int32 Cheaper = FindCheaperSource(Step, Gatherer, Gather.SourceIndex);
+		if (Cheaper != INDEX_NONE && FindSourceSpot(Step, Cheaper, Gatherer.Location, BodyRadius, Gatherer.Entity, Spot, FindSourceDeposit(Gatherer.OwnerPlayer, Sources[Cheaper])))
+		{
+			if (LogWalks != 0)
+			{
+				UE_LOG(LogHOLSimulation, Display, TEXT("Gather switch: unit %u source %d -> %d (the best free spot of %d cost too much)"),
+					static_cast<uint32>(Gatherer.Entity.Index), Gather.SourceIndex, Cheaper, Gather.SourceIndex);
+			}
+			Gather.SourceIndex = Cheaper;
+			IssueWalk(Step, Gatherer, Spot);
+			return;
+		}
+	}
+	// Its spot on the side facing the deposit it will unload at (the user's trial of D309, after AoE IV).
 	if (FindSourceSpot(Step, Gather.SourceIndex, Gatherer.Location, BodyRadius, Gatherer.Entity, Spot, FindSourceDeposit(Gatherer.OwnerPlayer, Source)))
 	{
 		IssueWalk(Step, Gatherer, Spot);
@@ -1197,7 +1245,7 @@ void UHOLGatherProcessor::IssueWalk(const FStepContext& Step, FGatherer& Gathere
 }
 
 bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 SourceIndex, const FVector& From, const float BodyRadius,
-	const FMassEntityHandle Self, FVector& OutSpot, const FHOLGatherDeposit* Deposit)
+	const FMassEntityHandle Self, FVector& OutSpot, const FHOLGatherDeposit* Deposit, double* OutCost, const bool bClaim)
 {
 	using namespace UE::HeroesOfLiberty::Gather;
 	// Its few places all held (a farm field's one, IA1.2): no spot, whatever room is left around it.
@@ -1275,6 +1323,15 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 	}
 	// The point it walks to and stands on (Gather.Spot): the claim lasts as long as that one (D309; the point off
 	// the navmesh was claimed before, its claim lost once the gatherer's spot differed by more than 1 cm).
+	if (OutCost)
+	{
+		*OutCost = BestCost;
+	}
+	if (!bClaim)
+	{
+		OutSpot = BestSpot;
+		return true;
+	}
 	if (LogWalks != 0)
 	{
 		// GLORFINDEL-1127m6 instrumentation, hypothesis H2: the spot is on the far side of its source (a low rank = the side facing the deposit), so the route goes round the grove.
@@ -1286,6 +1343,49 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 	ClaimPlace(Step, SourceIndex, Self);
 	OutSpot = BestSpot;
 	return true;
+}
+
+int32 UHOLGatherProcessor::FindCheaperSource(const FStepContext& Step, const FGatherer& Gatherer, const int32 FromSource)
+{
+	using namespace UE::HeroesOfLiberty::Gather;
+	const TArray<FHOLSource>& Sources = Step.Sources->GetSources();
+	if (!Sources.IsValidIndex(FromSource))
+	{
+		return INDEX_NONE;
+	}
+	// The cost of its best free spot where it was sent (none free: the massif's walk takes over, as before).
+	FVector Spot;
+	double OwnCost = 0.;
+	if (!FindSourceSpot(Step, FromSource, Gatherer.Location, Gatherer.Constants.Radius, Gatherer.Entity, Spot, FindSourceDeposit(Gatherer.OwnerPlayer, Sources[FromSource]), &OwnCost, /*bClaim*/ false))
+	{
+		return INDEX_NONE;
+	}
+	if (OwnCost <= static_cast<double>(SwitchRatio) * FVector::Dist2D(Gatherer.Location, Sources[FromSource].Location))
+	{
+		return INDEX_NONE;
+	}
+	const FHOLSourceMassifs& SourceMassifs = GetMassifs(Step);
+	const int32 OwnMassif = SourceMassifs.GetMassif(FromSource);
+	double BestCost = OwnCost;
+	int32 BestSource = INDEX_NONE;
+	// Every standing source of its own massif, each one's best free spot priced (nothing claimed).
+	SourceMassifs.Search(FromSource, [this, &Step, &Gatherer, &Sources, &SourceMassifs, OwnMassif, FromSource, &BestCost, &BestSource](const int32 Index)
+	{
+		if (Index == FromSource || !Sources[Index].IsStanding() || !Sources[Index].IsGatherableBy(Gatherer.OwnerPlayer)
+			|| SourceMassifs.GetMassif(Index) != OwnMassif || FullSources.Contains(Index))
+		{
+			return false;
+		}
+		FVector OtherSpot;
+		double Cost = 0.;
+		if (FindSourceSpot(Step, Index, Gatherer.Location, Gatherer.Constants.Radius, Gatherer.Entity, OtherSpot, FindSourceDeposit(Gatherer.OwnerPlayer, Sources[Index]), &Cost, /*bClaim*/ false) && Cost < BestCost)
+		{
+			BestCost = Cost;
+			BestSource = Index;
+		}
+		return false;
+	}, FindSourceDeposit(Gatherer.OwnerPlayer, Sources[FromSource]));
+	return BestSource;
 }
 
 bool UHOLGatherProcessor::IsSpotTaken(const FStepContext& Step, const FVector2D& Spot, const double MinSpacing, const FMassEntityHandle Self)

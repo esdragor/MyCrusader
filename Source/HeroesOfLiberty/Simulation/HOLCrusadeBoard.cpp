@@ -31,6 +31,12 @@ bool UHOLCrusadeBoard::DoesSupportWorldType(const EWorldType::Type WorldType) co
 
 // The defaults below are inert: there is no C++ rule to fall back on (the script is the only source).
 
+FHOLCrusadeBoardCounts UHOLCrusadeBoard::CrusadeReadCounts_Implementation(int32 Slot)
+{
+	UE_LOG(LogTemp, Error, TEXT("Crusade: no script board, no counts"));
+	return FHOLCrusadeBoardCounts();
+}
+
 FHOLCrusadeBoardSize UHOLCrusadeBoard::CrusadeCompose_Implementation(const FHOLCrusadeBoardInputs& Inputs)
 {
 	UE_LOG(LogTemp, Error, TEXT("Crusade: no script board, no crusade size"));

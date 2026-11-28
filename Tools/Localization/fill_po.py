@@ -496,6 +496,11 @@ TRANSLATIONS = {
     "HOLGameNames,Legions_Mangonel": ("Bone Mangonel", "骨のマンゴネル"),
     # L4: the Damned Warrior (GDD "Guerrier Damné") and its necrotic rage button (GDD "Rage nécrotique"); the Japanese is a proposal for the user to read again.
     "HOLGameNames,DamnedWarrior": ("Damned Warrior", "呪われた戦士"),
+    # GALADRIEL-1128f (D127, D933): the Legions' Damned Pit, Blood Altar and Necromancer. Keys in the .po files; the LOCTEXT in
+    # HOLGameNames.cpp is the C++ lot, until then the display name is the CSV's French one.
+    "HOLGameNames,DamnedPit": ("Damned Pit", "呪われた者の穴"),
+    "HOLGameNames,BloodAltar": ("Blood Altar", "血の祭壇"),
+    "HOLGameNames,Necromancer": ("Necromancer", "死霊術師"),
     "HOLGameScreen,NecroticRageShort": ("Rage", "怒り"),
     "HOLGameScreen,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
     "HOLGameScreen,NecroticRageCooldown": ("{0}\n{1} s", "{0}\n{1}秒"),
@@ -849,7 +854,7 @@ TRANSLATIONS = {
     # HALDIR-1127ar3: the Seal's tooltip, {0} radius m, {1} duration s, {2} slow % (the other tooltips reuse the HOLGameScreen keys above).
     "HOLCommandGridFace,LightSealEffect": ("Then click the ground, up to 8 m from the Monk: a zone of {0} m radius for {1} s, enemies inside are slowed by {2} %; cooldown 40 s", "続けて修道士から8 m以内の地面をクリック：半径{0} mの領域が{1}秒間続き、範囲内の敵の移動速度 −{2} %；再使用 40秒"),
     # D934 (ARWEN-1128e): the tooltip of a Produce cell whose lane the seat did not choose, {0} = the lane name (Script/Player/HOLCommandGridFace.as).
-    "HOLCommandGridFace,ProduceLaneLocked": ("Path {0} required: choose it at tier 1 of the Specialization", "ルート{0}が必要：専門化の段階1で選択"),
+    "HOLCommandGridFace,ProduceLaneLocked": ("Path {0} required: choose it at tier {1} of the Specialization", "ルート{0}が必要：専門化の段階{1}で選択"),
     "HOLFactionSlot,PowerRefusedHonor": ("Not enough Honor", "名誉が足りません"),
 }
 

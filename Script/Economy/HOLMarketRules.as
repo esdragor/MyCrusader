@@ -271,4 +271,21 @@ namespace HOLMarket
 		}
 		return Later;
 	}
+
+	// D69 (GDD 13.5, "marche noir"): the Shadow Circle trades at a better rate than the other factions; the market and its book stay common (D70).
+	// The tax a faction pays: the settings' own for everybody, the black market's for the Shadow Circle (never above the settings' own).
+	// The black market's tax: 20 %, the gentle preset's own (Preset 1), PROVISIONAL (D345: the user has not chosen the value).
+	int BlackMarketFeePercent()
+	{
+		return 20;
+	}
+
+	int FeePercentFor(const FHOLMarketSettings& Settings, EHOLFaction Faction)
+	{
+		if (Faction == EHOLFaction::ShadowCircle)
+		{
+			return Math::Min(Settings.FeePercent, BlackMarketFeePercent());
+		}
+		return Settings.FeePercent;
+	}
 }

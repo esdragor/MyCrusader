@@ -29,11 +29,21 @@ public:
 	/** The size of the slot's next call: its glory and Preacher seconds are read here, the citadels and commanderies are counted by the caller. */
 	FHOLCrusadeBoardSize ComposeCall(int32 Slot, int32 Commanderies, int32 Tier, int32 Citadels);
 
+	/**
+	 * The native caller of the call command (rassemblement, D96; SAURON-1329c): the board's script counts the slot's commanderies, tier and
+	 * citadels (CrusadeReadCounts), the call is composed from them, and a successful main call is noted with the counted contingents (so the
+	 * glory cap and a later NoteDuelWon use them). The size is returned; OutGain, if given, gets the glory and the gold of the call.
+	 */
+	FHOLCrusadeBoardSize CallMainCrusade(int32 Slot, int32 MainCallGold, FHOLCrusadeBoardGain* OutGain = nullptr);
+
 	/** A successful MAIN call: the slot's ranks go up (rule, capped per contingent) and the gold of the call is returned for the caller to pay. */
 	FHOLCrusadeBoardGain NoteMainCallSuccess(int32 Slot, int32 Contingents, int32 MainCallGold);
 
 	/** A won duel (D100): the slot's ranks go up like a successful call, no gold. */
 	FHOLCrusadeBoardGain NoteDuelVictory(int32 Slot, int32 Contingents);
+
+	/** A won duel handed over by the duel bridge (UHOLDuelSubsystem::TickNow): NoteDuelVictory with the contingents the slot's last call counted (1 before any call: provisional). */
+	void NoteDuelWon(int32 Slot);
 
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
@@ -61,6 +71,8 @@ private:
 	struct FSlotState
 	{
 		int32 GloryRanks = 0;
+		/** The contingents (commanderies) of the slot's last call, set by ComposeCall / NoteMainCallSuccess. */
+		int32 Contingents = 1;
 		double PreacherSeconds = 0.0;
 		FHOLCrusadeBoardFronts Fronts;
 	};

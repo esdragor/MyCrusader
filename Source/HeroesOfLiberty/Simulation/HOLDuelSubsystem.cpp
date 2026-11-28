@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Simulation/HOLDuelSubsystem.h"
+#include "Simulation/HOLCrusadeSubsystem.h"
 
 #include "Buildings/HOLBuilding.h"
 #include "Commands/HOLCommandSubsystem.h"
@@ -235,6 +236,15 @@ bool UHOLDuelSubsystem::TickNow(const int32 Step)
 	}
 	const int32 StepMs = FMath::RoundToInt(GetDefault<UHOLSimulationSettings>()->GetStepSeconds() * 1000.f);
 	NumEnded += AdvanceDuels(StepMs, Health);
+	// SAURON-1329a (D100): the winners of the duels that ended go to the crusade, which raises their glory.
+	UHOLCrusadeSubsystem* Crusade = World->GetSubsystem<UHOLCrusadeSubsystem>();
+	for (const int32 WinnerSlot : TakeDuelVictories())
+	{
+		if (Crusade)
+		{
+			Crusade->NoteDuelWon(WinnerSlot);
+		}
+	}
 	bDuelOn = AnyDuelOn();
 	return true;
 }

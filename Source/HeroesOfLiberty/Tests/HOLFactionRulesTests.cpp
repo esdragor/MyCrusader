@@ -286,7 +286,7 @@ bool FHOLFactionRealChainTest::RunTest(const FString& Parameters)
 			TestFalse(*FString::Printf(TEXT("the Legions' builders' grid has no %s"), *Name.ToString()), Has(LegionsBuilds, Name));
 		}
 		TestTrue(TEXT("the Legions' builders' grid keeps the House"), Has(LegionsBuilds, HOLBuildingTypeNames::House));
-		TestTrue(TEXT("no faction given: everything buildable (the Dawn's whole grid is in it; the Templars' Citadel is outside the Dawn's grid, SAURON-1128f)"), [&]() { TArray<FHOLBuildable> All; UHOLBuildingSettings::GetBuildableTypes(All); const FName Citadel(TEXT("Citadel")); return Has(All, Citadel) && !Has(DawnBuilds, Citadel) && All.Num() == DawnBuilds.Num() + 1; }());
+		TestTrue(TEXT("no faction given: everything buildable (the Dawn's whole grid is in it; the Templars' Citadel and the Legions' Damned Pit and Blood Altar are outside the Dawn's grid, SAURON-1128f, GALADRIEL-1329b)"), [&]() { TArray<FHOLBuildable> All; UHOLBuildingSettings::GetBuildableTypes(All); bool bOthers = true; for (const FName Other : { FName(TEXT("Citadel")), FName(TEXT("DamnedPit")), FName(TEXT("BloodAltar")) }) { bOthers = bOthers && Has(All, Other) && !Has(DawnBuilds, Other); } return bOthers && All.Num() == DawnBuilds.Num() + 3; }());
 		TestFalse(TEXT("the Legions do not build the Chapel (server rule)"), HOLFactionRules::IsBuildingOpenTo(Test.World, Chapel, 1));
 		TestTrue(TEXT("the Dawn does"), HOLFactionRules::IsBuildingOpenTo(Test.World, Chapel, 0));
 	}

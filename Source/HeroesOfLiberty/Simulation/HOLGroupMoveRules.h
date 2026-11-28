@@ -44,4 +44,25 @@ namespace HOLGroupMove
 	 * OutSlotOfUnit[i] is the index in Slots given to unit i.
 	 */
 	HEROESOFLIBERTY_API void AssignSlots(TConstArrayView<FVector2D> Positions, TConstArrayView<FVector2D> Slots, TArray<int32>& OutSlotOfUnit);
+
+	/** The turn rate of a walker's velocity (degrees a second): Mass' steering turns it at about this rate (D290). */
+	inline constexpr double WalkerTurnDegrees = 50.;
+
+	/** The slowest a walker brakes to on its final leg (cm/s), so that it still reaches its slot. */
+	inline constexpr double MinArrivalSpeed = 40.;
+
+	/**
+	 * The speed (cm/s) of a unit on its final leg, SlotDistance (cm) from its slot: braked so that its turning circle
+	 * (speed over turn rate) is no wider than half the distance, else a unit that arrives sideways at full speed orbits
+	 * its slot without reaching it (Bug #19 of ai_tower: a Spearman of a block of 5 circled its place for 12 s). Never
+	 * above Speed, never below MinArrivalSpeed.
+	 */
+	HEROESOFLIBERTY_API double ArrivalSpeed(double Speed, double SlotDistance);
+
+	/**
+	 * Whether a unit on its final leg brakes (ArrivalSpeed): only a member that left its group's block march and walks back to its place
+	 * (PaceCap > 0; a straggler coming from afar keeps its speed). A gatherer, a builder, a carrier or a lone walker keeps its speed: the brake made them
+	 * crawl the last metres and the walks of the build scenarios (camp, gap, farm, dropoff...) no longer arrived (INTEG-1126m5).
+	 */
+	HEROESOFLIBERTY_API bool BrakesOnFinalLeg(bool bFormation, bool bStraggler, float PaceCap);
 }
