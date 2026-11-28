@@ -781,6 +781,7 @@ bool FHOLMoraleMaskSoloViewTest::RunTest(const FString& Parameters)
 		&& TestTrue(TEXT("the plain view is made"), Test.Units->GetUnitView(Ids[1], PlainView)))
 	{
 		TestEqual(TEXT("the solo view of a unit under an effect carries its mask"), static_cast<int32>(MarkedView.EffectMask), 1 << HOLMoraleTableRows::HOLMoraleNecroticRage);
+		TestTrue(TEXT("R1: the solo view of a unit under a timed effect carries the seconds left of its longest effect"), MarkedView.EffectSecondsLeft > 0);
 		TestEqual(TEXT("the solo view of a unit without effect carries no mask"), static_cast<int32>(PlainView.EffectMask), 0);
 	}
 	TArray<FHOLUnitView> Views;
