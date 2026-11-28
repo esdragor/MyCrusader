@@ -565,6 +565,9 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 	HOLConstruction::GetBuildSpots(Footprint, Offset, Spacing, FVector2D(From), Spots);
 	const FVector Extent(25., 25., 300.);
 	const double GroundZ = Site.GetActorLocation().Z;
+	// ELROND-1329b: what the search tries (a gate over standing 1 m walls found no spot at SubDivision 4, wall_gate_replace).
+	UE_LOG(LogHOLSimulation, Display, TEXT("Build: FindSpot for %s, body (%.0f, %.0f)-(%.0f, %.0f), %d spots, first (%.0f, %.0f), offset %.0f, %d footprints"),
+		*Site.GetName(), Footprint.Min.X, Footprint.Min.Y, Footprint.Max.X, Footprint.Max.Y, Spots.Num(), Spots.Num() > 0 ? Spots[0].X : 0., Spots.Num() > 0 ? Spots[0].Y : 0., Offset, Footprints.Num());
 	// Free first; every spot taken (more builders than spots), the nearest one on the navmesh: they work shoulder to shoulder.
 	for (int32 Pass = 0; Pass < 2; ++Pass)
 	{

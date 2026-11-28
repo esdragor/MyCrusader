@@ -70,7 +70,7 @@ FVector2D HOLConstruction::GetPieceFootprint(const FName TypeName, const FVector
 int32 HOLConstruction::GetWallSubDivision()
 {
 	const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Wall.SubDivision"));
-	return Variable ? FMath::Max(1, Variable->GetInt()) : 1;
+	return Variable ? FMath::Max(1, Variable->GetInt()) : 4;
 }
 
 float HOLConstruction::SnapYaw(const float Yaw)

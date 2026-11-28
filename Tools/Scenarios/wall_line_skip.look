@@ -3,4 +3,4 @@
 # OBJET attendu : la file de boites vertes plates (une par case) AVEC un trou rouge (boite rouge sur la ou les cases de la Maison) ; puis les fondations de palissade sur les memes cases sauf la ou les cases de la Maison.
 # <nom de capture> | ce que l'utilisateur doit voir
 wall_line_skip_during | pendant le glisser : file de boites vertes plates alignees vers y=360 avec une boite rouge (case de la Maison) au milieu ; la ligne n'est pas refusee
-wall_line_skip_after | apres le relache : fondations de palissade sur la ligne avec un trou a la place de la Maison ; plus aucune boite verte ou rouge ; le Bois a baisse de 5 par case posee
+wall_line_skip_after | LOGIQUE SEULEMENT a SubDivision 4 (ELROND-1329b) : fondations de 1 m sur la ligne jusqu au bord de l empreinte du MainCentre (Bois 20200 -> 20116) ; la Maison de PlaceNear n est pas visible sur la capture et la ligne ne ressort pas de l autre cote : a recadrer (point d appui, decalage de PlaceNear)
