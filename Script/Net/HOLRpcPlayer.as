@@ -1574,13 +1574,8 @@ for (FString Command : Commands)
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
 			TArray<int> ToRetire = HOLWallLine::GatePoseRetireIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			Yaw = HOLWallLine::GateYawDegrees(HOLWallLine::GatePoseAlongX(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished));
-			int Removed = 0;
-			for (int RetireIndex = 0; RetireIndex < ToRetire.Num(); RetireIndex++)
-			{
-				if (HOLRpcBridge::OrderRemoveOwnBuildingRefund(this, StandingBuildings[ToRetire[RetireIndex]], HOLWallLine::GateRetireRefundPercent(TypeName)))
-					Removed++;
-			}
-			Log(n"LogHOLMatch", f"RpcOrder: gate pose retires {Removed} palisade pieces for sender slot {Slot}");
+			// D932 (ELROND-1128c): the wall is NOT destroyed here any more: the gate site rises over it and the pieces disappear (no rubble, D921 credit) at its first work (HOLWallLineStart::RetireUnder).
+			Log(n"LogHOLMatch", f"RpcOrder: gate pose over {ToRetire.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
 		}
 		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
 	}

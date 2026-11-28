@@ -942,7 +942,7 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 			Stats.FirstStep = Step.StepIndex;
 			Site->SetConstructionState(EHOLConstructionState::UnderConstruction);
 			// D932 (ELROND-1128c): a gate site's first work retires the wall pieces under it (script rule, no rubble, D921 credit).
-			UHOLWallLineBridge::NativeGateConstructionStarted(Site);
+			UHOLWallLineBridge::RetireWallsUnderGate(Site);
 			UE_LOG(LogHOLCommands, Display, TEXT("Construction: slot %d first work on %s at (%.0f, %.0f), %d builders"), Site->GetOwnerPlayer(),
 				*Site->GetTypeName().ToString(), Location.X, Location.Y, Builders);
 		}

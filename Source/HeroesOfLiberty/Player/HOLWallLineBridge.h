@@ -36,7 +36,8 @@ public:
 	/** HOLWallLine::GatePoseAlongX (ELROND-1128b): the axis a gate laid alone lies along (the finished palisade of its seat under it; a tie, or no script class, lies along X). */
 	static bool NativeGateAlongX(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
 	/** D932 (ELROND-1128c): the first work of a gate site: the script retires the finished wall pieces of its seat under it (no rubble, D921 credit). Returns how many; 0 without the script class or for a site that is not a gate. */
-	static int32 NativeGateConstructionStarted(class AHOLBuilding* Gate);
+	UFUNCTION(BlueprintCallable, Category = "HOL|Walls")
+	static int32 RetireWallsUnderGate(AHOLBuilding* Gate);
 
 	// The script overrides (Angelscript drops the BP_ prefix).
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
@@ -56,5 +57,5 @@ public:
 	bool BP_GateAlongX(FName GateType, FVector Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
-	int32 BP_GateConstructionStarted(AHOLBuilding* Gate);
+	int32 BP_GateConstructionStarted(AHOLBuilding* Gate, int32 SubDivision, double Pitch, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<AHOLBuilding*>& Buildings, const TArray<bool>& Finished);
 };
