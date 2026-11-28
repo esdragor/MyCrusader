@@ -589,13 +589,8 @@ namespace HOLWallLine
 		TArray<int> Best;
 		if (!IsGateType(TypeName))
 			return Best;
-		for (int Axis = 0; Axis < 2; Axis++)
-		{
-			TArray<int> Found = GateRetireIndices(TypeName, Point, Pitch, SubDivision, Axis == 0, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
-			if (Found.Num() > Best.Num())
-				Best = Found;
-		}
-		return Best;
+		// One axis for the yaw, the ghost and the retired pieces (ELROND-1128d: GatePoseAlongX breaks the tie by the neighbours).
+		return GateRetireIndices(TypeName, Point, Pitch, SubDivision, GatePoseAlongX(TypeName, Point, Pitch, SubDivision, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished), GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
 	}
 	// D898 G10 (ELROND-1128b): the axis a gate laid alone lies along = the one GatePoseRetireIndices retires on (the covered sub-cells holding the most finished palisade pieces of its seat; a tie lies along X).
 	// One source for the server (ServerPlaceBuilding yaw) and the ghost (UHOLWallLineBridge).
@@ -605,7 +600,30 @@ namespace HOLWallLine
 			return true;
 		TArray<int> AlongX = GateRetireIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
 		TArray<int> AlongY = GateRetireIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
-		return AlongX.Num() >= AlongY.Num();
+		if (AlongX.Num() != AlongY.Num())
+			return AlongX.Num() > AlongY.Num();
+		// ELROND-1128d: a tie (always the case at SubDivision 1: the gate covers ONE cell on either axis) is broken by the finished pieces of the seat that continue the line just outside the covered span.
+		return GateLineNeighbours(Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished) >= GateLineNeighbours(Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+	}
+	// ELROND-1128d: how many finished palisade pieces of the seat touch the span a gate covers along an axis (the sub-cell just before the span and the one just after it).
+	int GateLineNeighbours(FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Point.X, Pitch), CellOfCoordinate(Point.Y, Pitch));
+		TArray<FIntPoint> Covered = GateCells(Cell, bAlongX, SubDivision);
+		if (Covered.Num() == 0)
+			return 0;
+		const FIntPoint First = Covered[0];
+		const FIntPoint Last = Covered[Covered.Num() - 1];
+		const FIntPoint Before = bAlongX ? FIntPoint(First.X - 1, First.Y) : FIntPoint(First.X, First.Y - 1);
+		const FIntPoint After = bAlongX ? FIntPoint(Last.X + 1, Last.Y) : FIntPoint(Last.X, Last.Y + 1);
+		int Count = 0;
+		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num() && Standing < Finished.Num(); Standing++)
+		{
+			const bool bTouches = (StandingCells[Standing].X == Before.X && StandingCells[Standing].Y == Before.Y) || (StandingCells[Standing].X == After.X && StandingCells[Standing].Y == After.Y);
+			if (bTouches && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner) && Finished[Standing])
+				Count++;
+		}
+		return Count;
 	}
 	// hol.Wall.GateAlongLine (CELEBORN-1125d, default 1): the gate follows the drawn line (a drag along X lays it along X, along Y along Y); 0 = perpendicular to the line.
 	bool GateAlongX(FVector Start, FVector End)
