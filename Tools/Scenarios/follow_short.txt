@@ -15,7 +15,7 @@ hol.Select.Army
 waitlog Selection: 4 units
 hol.Units.Where
 capture follow_short_start
-hol.Select.OrderNear 1590 4500
+hol.Select.RightClickGround -14800 4500
 waitlog FollowBridge: follow started
 waitlog Order: 4 units follow
 hol.Units.Where
@@ -23,7 +23,7 @@ hol.Units.Where
 hol.Camera.FocusNear 1590 3500
 frames 2
 hol.Select.ClickUnit -1
-hol.Select.OrderNear 4590 5500
+hol.Select.RightClickGround -11800 5500
 wait 2
 hol.Units.Where
 wait 12
@@ -35,18 +35,18 @@ capture follow_short_walk
 hol.Camera.FocusNear 3090 4500
 frames 10
 hol.Select.ClickUnit -1
-hol.Select.OrderNear 3090 5500
+hol.Select.RightClickGround -13300 5500
 wait 3
 hol.Units.Where
 wait 12
 hol.Units.Where
 capture follow_short_second_leg
 # ordre manuel pendant un 3e trajet du Paysan : UNE ligne de fin, les hommes ne reviennent pas
-hol.Select.OrderNear 4590 3500
+hol.Select.RightClickGround -11800 3500
 wait 2
 hol.Select.Army
 frames 10
-hol.Select.OrderNear 3090 3500
+hol.Select.RightClickGround -13300 3500
 waitlog FollowBridge: manual order ended
 wait 1
 hol.Units.Where
