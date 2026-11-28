@@ -15,3 +15,5 @@ NON VÉRIFIÉ : le son ; le prix en Bois (portes 10 par case moins le remboursem
 
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 wall_gate_replace -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+
+Reponse: OK (RETOURS-1128s, session principale, 2026-11-28 21:1x, main 7ab5ebc) ; leve la suspension D935 (GDD, suite de D935)

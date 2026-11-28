@@ -19,3 +19,5 @@ NON VÉRIFIÉ : le son ; la caméra et la mise en place sont internes ; rendu 10
 
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 deploy -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 2 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+
+Reponse: BUG: quand tu demontes alors que tu as une cible, il va se rendre a cette cible en deplacement au lieu de clear l ancien ordre (RETOURS-1128s, session principale, 2026-11-28 21:1x, main 7ab5ebc) ; GDD D939 ; ligne [ ] en tete de Auto_Journey_File.md ; fiche gardee jusqu au rejeu apres correctif ; aucune remarque sur le reste (montage, marche puis montage, clic sur la Maison, deploy_far_*)
