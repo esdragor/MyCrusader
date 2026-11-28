@@ -2,7 +2,11 @@
 
 #include "Simulation/HOLCrusadeSubsystem.h"
 
+#include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "Match/HOLGameState.h"
+#include "Match/HOLResources.h"
 #include "Simulation/HOLSimulationSubsystem.h"
 
 bool UHOLCrusadeSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -90,8 +94,61 @@ FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot, con
 
 bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 MainCallGold, const int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize, FHOLCrusadeBoardGain* OutGain)
 {
-	// RED STUB (SAURON-1329d): the command refuses every call until the fix.
-	return false;
+	// The cooldown gate FIRST (Launch asks the board's CanLaunchMain): a refused call changes nothing, not even the glory.
+	if (!LaunchMain(Slot, CooldownSeconds))
+	{
+		return false;
+	}
+	FHOLCrusadeBoardGain Gain;
+	const FHOLCrusadeBoardSize Size = CallMainCrusade(Slot, MainCallGold, &Gain);
+	if (OutSize)
+	{
+		*OutSize = Size;
+	}
+	if (OutGain)
+	{
+		*OutGain = Gain;
+	}
+	return true;
+}
+
+namespace UE::HeroesOfLiberty::Crusade
+{
+	// INDICATIVE values (GDD D88-D96: gold, cooldown "a regler en test"); the rules stay in the script, these are only the command's defaults.
+	constexpr int32 IndicativeMainCallGold = 500;
+	constexpr int32 IndicativeMainCooldownSeconds = 300;
+
+	/** The player's call command (SAURON-1329d, server or solo): the slot's main call, its gold paid to the slot's stock. */
+	FAutoConsoleCommandWithWorldAndArgs CallCommand(TEXT("hol.Crusade.Call"),
+		TEXT("hol.Crusade.Call [Slot] [Gold] [CooldownSeconds]: the Templar slot calls its main crusade (refused while its cooldown runs); the call's gold is paid to the slot (server or solo)"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
+		{
+			const int32 Slot = Args.Num() >= 1 ? FCString::Atoi(*Args[0]) : 0;
+			const int32 Gold = Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : IndicativeMainCallGold;
+			const int32 Cooldown = Args.Num() >= 3 ? FCString::Atoi(*Args[2]) : IndicativeMainCooldownSeconds;
+			for (const FWorldContext& WorldContext : GEngine->GetWorldContexts())
+			{
+				UWorld* World = WorldContext.World();
+				UHOLCrusadeSubsystem* Crusade = World && World->IsGameWorld() && World->GetNetMode() != NM_Client ? World->GetSubsystem<UHOLCrusadeSubsystem>() : nullptr;
+				if (!Crusade)
+				{
+					continue;
+				}
+				FHOLCrusadeBoardSize Size;
+				FHOLCrusadeBoardGain Gain;
+				if (!Crusade->CallMainNow(Slot, Gold, Cooldown, &Size, &Gain))
+				{
+					UE_LOG(LogTemp, Warning, TEXT("Crusade: slot %d call refused (cooldown running or no board)"), Slot);
+					continue;
+				}
+				FHOLResources Paid;
+				Paid.Gold = Gain.Gold;
+				FHOLResources Stock;
+				const bool bPaid = AHOLGameState::AddSlotStock(*World, Slot, Paid, Stock);
+				UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d called its crusade: %d troops (%d commanderies), glory rank %d, gold %d %s"),
+					Slot, Size.Troops, Size.Commanderies, Gain.Ranks, Gain.Gold, bPaid ? TEXT("paid") : TEXT("NOT paid (no stock)"));
+			}
+		}));
 }
 
 FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteMainCallSuccess(const int32 Slot, const int32 Contingents, const int32 MainCallGold)
