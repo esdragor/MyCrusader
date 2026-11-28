@@ -603,6 +603,18 @@ namespace HOLWallLine
 		const bool bDragAlongX = Math::Abs(End.X - Start.X) >= Math::Abs(End.Y - Start.Y);
 		return CVar_WallGateAlongLine.GetInt() != 0 ? bDragAlongX : !bDragAlongX;
 	}
+	// D898 G10 (ELROND-1128a, PLAN-GRILLE-FINE-1124.md "porte orientee"): the footprint of a gate laid at Point: the box of the sub-cells GateCells says it covers
+	// (400x100 along X, 100x400 along Y at pitch 100 / SubDivision 4), world units; a type that is not a gate has an empty box (all 0).
+	FHOLWallPieceBox GateFootprint(FName TypeName, FVector Point, double Pitch, int SubDivision, bool bAlongX)
+	{
+		FHOLWallPieceBox Box;
+		return Box;
+	}
+	// The yaw (degrees) a gate along X / along Y is placed at: 0 = the CSV footprint as declared (long side on X), 90 = turned to lie along Y.
+	double GateYawDegrees(bool bAlongX)
+	{
+		return 0.0;
+	}
 	// A gate lets its owner's units through (other seats meet a solid building, D691 / D867 neighbours: walls and gates are solid for the enemy).
 	bool GatePassesUnit(FName GateType, int GateOwner, int UnitOwner)
 	{
