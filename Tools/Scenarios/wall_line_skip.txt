@@ -1,4 +1,4 @@
-# La ligne du glisser court le long de l'axe Y du monde a x ~ -17700 (de y -1400 a +2000) ; hol.Build.PlaceNear prend un decalage depuis le MainCentre (-16400, 0) : House -1300 300 pose la Maison sur le trace, vers y 300.
+# ELROND-1329d: la ligne du glisser court le long de l axe X du monde a y ~ 0 (horizontal a l ecran, camera sur -17400 0) ; hol.Build.PlaceNear prend un decalage depuis le MainCentre (-16400, 0) : House -2200 0 pose la Maison SUR le trace, a x -18400 (a gauche du MainCentre, dont l empreinte refuse -1000 0 : on a building).
 # CELEBORN-1124b (D901) : ligne de palissade qui CROISE un batiment : la case bloquee est SAUTEE (trou rouge dans la ligne verte), les autres cases sont posees. Variante de wall_line_long, meme geste reel. (D867 : pas de plafond de longueur, hol.Wall.MaxLineCells 0 = illimite ; dessin du glisser : un fantome vert plat par case, rouge si refuse). Toi (slot 0, Aube) contre une IA gelee (slot 1). 3 minutes au plus.
 # branches: main
 # Geste : un Paysan est selectionne (hol.Select.ClickUnit), A (age I) puis D (hol.Select.Grid 0 puis 6 = la touche de la Palissade dans la grille du Paysan), puis un vrai glisser de souris hol.Mouse.Drag (appui, un deplacement par image, relache). Une ligne = une fondation de 5 bois par case (D892), les Paysans les bâtissent ensuite.
@@ -11,7 +11,7 @@ hol.Cheat.Population 40
 hol.Cheat.Technology Masonry
 hol.Build.Instant 1
 hol.Wall.MaxLineCells 0
-hol.Build.PlaceNear House -1300 300
+hol.Build.PlaceNear House -2200 0
 frames 10
 frames 2
 hol.Units.Spawn 1 -17400 3000 0 Peasant 10
