@@ -106,6 +106,10 @@ namespace HOLHonorSources
 	// for the base rate off or a faction without a gauge.
 	int HealHpPerHonorOf(const FHOLSpecializationState& State, EHOLFaction Faction, int MonasteryOption, const FHOLHonorSourceValues& Values)
 	{
+		if (!HOLFactionResource::HasResource(Faction) || Values.HealHpPerHonor <= 0)
+			return 0;
+		if (Values.MonasteryHealHpPerHonor > 0 && IsMonasteryActive(State, MonasteryOption))
+			return Values.MonasteryHealHpPerHonor;
 		return Values.HealHpPerHonor;
 	}
 
