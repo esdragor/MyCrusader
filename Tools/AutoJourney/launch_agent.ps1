@@ -13,6 +13,8 @@ param(
   [string]$Tache = '',
   [switch]$Cpp,
   [switch]$Bug,
+  [switch]$After,
+  [switch]$Diag,
   [string]$MainRoot = 'C:\Users\baudo\Documents\MyCrusader',
   [string]$JourFile = '',
   [string]$EnonceDir = '',
