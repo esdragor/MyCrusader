@@ -43,17 +43,20 @@ frames 10
 hol.Heal.Report
 hol.Mouse.Click FactionBox0
 waitlog FactionAim: aim 0
-hol.Camera.FocusSlot 0
-# REAL gesture (ARWEN-1124c): the real mouse is moved (hol.Mouse.Hover = Slate move event) and the real click lands on the ground (hol.Mouse.Click X Y = move, press, release); viewport 1066x600 under -Hidden, centre 533,300.
-hol.Mouse.Hover 600 380 12
+# GLORFINDEL-1127m3: the 5 Men-at-arms find no navmesh at the spawn point and are born on the nearest navigable ground, (-17284, -360..359): frame the camera on THEM (not on slot 0, whose centre is 884 cm further) so the centre click 533,300 lands inside the 6 m zone.
+hol.Camera.FocusNear -884 0
+waitlog Camera near: (-17284
+frames 8
+# REAL gesture (ARWEN-1124c): the real mouse is moved (hol.Mouse.Hover = Slate move event) and the real click lands on the ground (hol.Mouse.Click X Y = move, press, release); viewport FRACTIONS (ARWEN-1128b, ResolveTarget): 0.5 0.5 = centre at any window size, 0.563 0.633 / 0.966 0.5 = the former pixels 600,380 / 1030,300 of 1066x600.
+hol.Mouse.Hover 0.563 0.633 12
 frames 6
 capture faction_aim_free_aim
-hol.Mouse.Hover 1030 300 12
+hol.Mouse.Hover 0.966 0.5 12
 frames 6
 capture faction_aim_free_aim_far
-hol.Mouse.Hover 600 380 12
+hol.Mouse.Hover 0.5 0.5 12
 frames 6
-hol.Mouse.Click 600 380
+hol.Mouse.Click 0.5 0.5
 waitlog Sacred Light placeholder: golden ring of 600 cm
 wait 2
 frames 10

@@ -46,15 +46,19 @@ frames 20
 # 1125e : un geste reel de porte est UNE pose isolee (ServerPlaceBuilding), pas une ligne, et le fantome quitte la palissade ("moved beside the building") : la porte tombe a COTE et le waitlog "gate line retires" ci-dessous ne vient pas = ROUGE (voir CELEBORN-1125e.md).
 hol.Mouse.LogDragEnd 1
 hol.Mouse.Drag 480 360 620 360 60
+# ELROND-1127m7: a gate is one isolated pose (no EndWallDrag, no wall line RPC): the refund and pose lines are emitted at the release frame, so wait for them BEFORE frames 40.
+waitlog RpcOrder: gate pose over
+frames 3
+note 3b. DEUX images apres la pose : la fondation de la porte est posee SUR le mur, et le mur est toujours debout dessous (il ne part qu'au premier travail de la porte).
+capture wall_gate_replace_pose
+# D932 (ELROND-1128c): the wall stays under the gate site until its first work (Instant: at once), then the pieces vanish without rubble + the credit
+waitlog Gate construction started: retires
 frames 40
 note 3. PENDANT le glisser de la porte : le fantome de la porte sur les cases de la palissade finie.
 capture wall_gate_replace_during
-waitlog Drag end: foreground=
-waitlog RpcOrder: gate line retires
-waitlog RpcOrder: place wall line received by the server
 wait 6
 hol.Build.Report
-note 4. APRES : la porte remplace les murs sous elle (un passage dans la palissade), les murs a gauche et a droite restent ; le Bois = avant moins le prix des portes (10 par case), aucun remboursement des murs retires.
+note 4. APRES : la porte remplace les murs sous elle (un passage dans la palissade), les murs a gauche et a droite restent ; le Bois = avant moins le prix des portes (10 par case) plus le remboursement des murs retires (25 % du prix de chaque piece, hol.Wall.GateRefundPercent, D921).
 capture wall_gate_replace_after
 hol.Test.Sanity
 quit

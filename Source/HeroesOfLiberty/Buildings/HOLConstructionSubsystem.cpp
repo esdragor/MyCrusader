@@ -20,6 +20,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
 #include "NavigationSystem.h"
+#include "Player/HOLWallLineBridge.h"
 #include "Resources/HOLSourceSubsystem.h"
 #include "Simulation/HOLGarrisonSubsystem.h"
 #include "Simulation/HOLSimulationSubsystem.h"
@@ -70,15 +71,26 @@ void UHOLConstructionSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point)
+FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point, const float Yaw)
 {
+	// ELROND-1128b: a gate lies on the fine grid along the axis of its yaw: the box of the sub-cells the script rule (HOLWallLine::GateFootprint) says it covers.
+	const bool bTurned = FMath::Abs(FMath::Sin(FMath::DegreesToRadians(Yaw))) > 0.5f;
+	if (HOLConstruction::GetWallSubDivision() > 1 && &Type == UHOLBuildingSettings::FindType(FName(TEXT("PalisadeGate"))))
+	{
+		FBox2D GateBox;
+		const int32 GateSubDivision = HOLConstruction::GetWallSubDivision();
+		if (UHOLWallLineBridge::NativeGateFootprint(FName(TEXT("PalisadeGate")), Point, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, !bTurned, GateBox))
+		{
+			return GateBox;
+		}
+	}
 	// D898 G4: a wall piece goes on the fine grid of hol.Wall.SubDivision; every other building (and a wall at SubDivision 1) keeps the 4 m grid.
 	const int32 SubDivision = HOLConstruction::GetWallSubDivision();
 	if (SubDivision > 1 && (&Type == UHOLBuildingSettings::FindType(FName(TEXT("Palisade"))) || &Type == UHOLBuildingSettings::FindType(FName(TEXT("StoneWall")))))
 	{
 		return HOLConstruction::SnapWallPiece(FVector2D(Point), Type.Footprint, UHOLBuildingSettings::GetTileSize(), SubDivision);
 	}
-	return HOLConstruction::SnapToGrid(FVector2D(Point), Type.Footprint, UHOLBuildingSettings::GetTileSize());
+	return HOLConstruction::SnapToGrid(FVector2D(Point), bTurned ? FVector2D(Type.Footprint.Y, Type.Footprint.X) : FVector2D(Type.Footprint), UHOLBuildingSettings::GetTileSize());
 }
 
 namespace UE::HeroesOfLiberty::Construction
@@ -95,8 +107,22 @@ namespace UE::HeroesOfLiberty::Construction
 		/** Only the server (and a solo match) has one; a client leaves the navmesh to the server. */
 		const UNavigationSystemV1* NavSystem = nullptr;
 
-		void Gather(const UWorld& World, const int32 PlayerIndex)
+		/** The footprints of the finished palisades a gate replaces (D921); the navmesh under them is cut by the very pieces to retire. */
+		TArray<FBox2D> ReplacedSeats;
+
+		/** A gate seated on those palisades skips the navmesh probe (OverlapsReplaced); the server retires them before laying it. */
+		bool SeatsOnReplaced(const FBox2D& Footprint) const
 		{
+			TArray<bool> AllReplaced;
+			AllReplaced.Init(true, ReplacedSeats.Num());
+			return HOLConstruction::OverlapsReplaced(Footprint, ReplacedSeats, AllReplaced);
+		}
+
+		/** ReplacingType: the type being placed; a gate replaces the finished palisades of the player (D921: they do not block it, the server retires them first). */
+		void Gather(const UWorld& World, const int32 PlayerIndex, const FName ReplacingType = NAME_None)
+		{
+			TArray<bool> Replaced;
+			TMap<TPair<FName, int32>, bool> Answers;
 			for (FHOLBuildingIterator It(&World); It; ++It)
 			{
 				if (!It->GetType())
@@ -105,6 +131,26 @@ namespace UE::HeroesOfLiberty::Construction
 				}
 				// Every player's buildings and foundations (D311: touching is fine).
 				Buildings.Add(It->GetFootprintBounds());
+				bool bReplaced = false;
+				if (!ReplacingType.IsNone() && It->GetConstructionState() == EHOLConstructionState::Finished)
+				{
+					// The script rule is asked once per (type, owner), not once per building (the ghost gathers every frame).
+					const TPair<FName, int32> Key(It->GetTypeName(), It->GetOwnerPlayer());
+					if (const bool* Known = Answers.Find(Key))
+					{
+						bReplaced = *Known;
+					}
+					else
+					{
+						bReplaced = UHOLWallLineBridge::NativeGateReplaces(ReplacingType, Key.Key, Key.Value, PlayerIndex);
+						Answers.Add(Key, bReplaced);
+					}
+				}
+				Replaced.Add(bReplaced);
+				if (bReplaced)
+				{
+					ReplacedSeats.Add(Buildings.Last());
+				}
 				if (It->GetTypeName() == HOLBuildingTypeNames::MainCentre)
 				{
 					if (It->GetOwnerPlayer() != PlayerIndex)
@@ -119,6 +165,7 @@ namespace UE::HeroesOfLiberty::Construction
 					}
 				}
 			}
+			Buildings = HOLConstruction::FilterReplaced(Buildings, Replaced);
 			if (const UHOLSourceSubsystem* SourceSubsystem = World.GetSubsystem<UHOLSourceSubsystem>())
 			{
 				for (const FHOLSource& Source : SourceSubsystem->GetSources())
@@ -173,12 +220,12 @@ namespace UE::HeroesOfLiberty::Construction
 }
 
 EHOLPlacementRefusal UHOLConstructionSubsystem::CheckPlacement(const UWorld& World, const FBox2D& Footprint, const int32 PlayerIndex,
-	bool* bOutNavChecked)
+	bool* bOutNavChecked, const FName ReplacingType)
 {
 	using namespace UE::HeroesOfLiberty::Construction;
 
 	FPlacementWorld Placement;
-	Placement.Gather(World, PlayerIndex);
+	Placement.Gather(World, PlayerIndex, ReplacingType);
 	FHOLPlacementQuery Query = Placement.MakeQuery(Footprint);
 
 	// The navmesh under the footprint: only the server (and a solo match) has one; a client leaves it to the server.
@@ -188,7 +235,8 @@ EHOLPlacementRefusal UHOLConstructionSubsystem::CheckPlacement(const UWorld& Wor
 	}
 	if (Placement.NavSystem && HOLConstruction::CheckPlacement(Query) == EHOLPlacementRefusal::None)
 	{
-		Query.bOnNavMesh = Placement.IsOnNavMesh(Footprint);
+		// D921: a gate over its own finished palisades: they cut the navmesh, the probe would refuse it ('off the navmesh').
+		Query.bOnNavMesh = Placement.SeatsOnReplaced(Footprint) || Placement.IsOnNavMesh(Footprint);
 	}
 	return HOLConstruction::CheckPlacement(Query);
 }
@@ -446,9 +494,9 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 		int32 Refusal = 0;
 		if (bBuildable)
 		{
-			Footprint = SnapFootprint(*Type, Order.Location);
+			Footprint = SnapFootprint(*Type, Order.Location, Order.Yaw);
 			Centre = Footprint.GetCenter();
-			Refusal = static_cast<int32>(CheckPlacement(*World, Footprint, Order.PlayerIndex));
+			Refusal = static_cast<int32>(CheckPlacement(*World, Footprint, Order.PlayerIndex, nullptr, Order.TypeName));
 			Cost = UHOLBuildingSettings::GetBuildCost(World, Order.TypeName, Order.PlayerIndex);
 			if (Order.CostPercent != 100)
 			{
@@ -523,7 +571,7 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 	// On the ground, along the grid (no rotation, D311), owned by the player's controller: its production queue and rally
 	// point will reach it alone (D282), like its main centre's.
 	const double GroundZ = FindGroundZ(*World, Centre, Order.Location.Z);
-	const FTransform Transform(FRotator::ZeroRotator, FVector(Centre, GroundZ));
+	const FTransform Transform(FRotator(0.f, Order.Yaw, 0.f), FVector(Centre, GroundZ)); // ELROND-1128b: only a gate along Y is turned (Yaw 90)
 	AHOLBuilding* Foundation = World->SpawnActorDeferred<AHOLBuilding>(AHOLBuilding::StaticClass(), Transform, PlayerState.GetPlayerController(),
 		nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!Foundation)
@@ -664,7 +712,7 @@ FHOLResources UHOLConstructionSubsystem::RefundProductionQueue(AHOLBuilding& Bui
 	return Refund;
 }
 
-void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building)
+void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building, const bool bLeaveRubble)
 {
 	UWorld* World = Building.GetWorld();
 	// K1b: the script board decides whether it is destroyed, the site's share and the rubble (HOLConstructionBoard.as). No board: a dead building must not stay up, so it is
@@ -709,7 +757,7 @@ void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building)
 
 	// Rubble for 10 s where it stood (D345.2a), seen by everyone; none for a bare foundation, which the others never saw.
 	const int32 RubbleVerdict = UHOLConstructionBoard::AskRubble(World, Building.IsFoundation(), Type != nullptr);
-	if (RubbleVerdict > 0)
+	if (RubbleVerdict > 0 && bLeaveRubble)
 	{
 		const FTransform Transform = Building.GetActorTransform();
 		if (AHOLRubble* Rubble = World->SpawnActorDeferred<AHOLRubble>(AHOLRubble::StaticClass(), Transform, nullptr, nullptr,

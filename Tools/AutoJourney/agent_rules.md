@@ -9,6 +9,7 @@ Chaque règle est mécanique : un nombre à compter, une commande à lancer, un 
 1. **Premier geste : `Get-Date` PowerShell.** Si l'heure d'arrêt dur de l'énoncé est déjà passée, ne rien faire d'autre que le dire dans le rapport. Jamais repousser l'arrêt ; seule exception : un build C++ déjà lancé, qu'on attend.
 2. **80 appels d'outils maximum, relevés par la session principale** (champ `tool_uses` de la notification de fin ; ton propre décompte est faux de 10 à 30 % : 77 déclarés = 108 réels). **Tu ne vois pas tes appels : arrête-toi à 45 appels VUS PAR TOI** (L9-2, 2026-11-07 : le décompte déclaré est faux de 25 %, 45 vus = ~56 réels). À 45 : commit, journal à jour pour un agent neuf (fait / prochaine étape / test rouge en cours), rapport. Jamais continuer « parce que c'est presque fini ». Compte en tenant une liste dans ton journal (un trait par appel), pas de mémoire.
 3. Toute heure annoncée vient de `Get-Date` (Git Bash diverge de 5 à 40 min).
+3b. **Durée et réponse finale (consigne de l'utilisateur du 2026-11-25, texte complet : `brief_commun.md`)** : ton arrêt = 30 min après ton lancement ou 45 appels vus, le premier atteint (remplace les limites du 2026-11-16) ; tu enchaînes 2 tâches de ta file (la 2e seulement s'il reste 10 min et 15 appels) ; ta réponse finale = 3 lignes (sha / tests vus / reste), le détail va dans le rapport `Docs\Rapports\<AGENT>.md`.
 
 ## Écriture
 4. **Chemins absolus** dans TON worktree ; jamais de chemin relatif. Dans la copie principale (`C:\Users\baudo\Documents\MyCrusader`) tu n'écris que : `EtapeDefini.md` (relire juste avant, TES lignes seulement), tes fichiers `Retours\`. Jamais `GDD.md`, `CLAUDE.md`, `Auto_Journey*.md` (sauf ta ligne de `Auto_Journey_File.md`). Aucun numéro de décision D : la session principale les attribue.
@@ -56,7 +57,7 @@ TEST_ROUGE: <SHA du commit du test, antérieur au correctif> + « assertit l'eff
 COMMITS: <n>, dernier à <HH:MM> (seuil 30 min), merge_main_fait: oui/non
 TESTS: <parties lancées + chiffres> ; TESTS_TAUTOLOGIQUES: <n> (doit être 0 ; recompté par la recette)
 ESSAIS: <nom : preflight PASS, PNG ouverts, VU À L'ÉCRAN / LOGIQUE SEULEMENT, commande play.ps1 avec -Root>
-QUESTIONS: <fichiers Retours\Q-*.md créés, valeur par défaut codée>
+QUESTIONS: <fichiers Retours\Q-*.md créés, valeur par défaut codée> ; RETRAIT_CAPACITE: <capacité retirée au joueur + branche à part ou cvar (règle 3h de brief_commun.md, L29-4), ou « aucune »>
 FAIT / RESTE: <10 lignes au plus>
 NON VÉRIFIÉ: <obligatoire>
 PROCESSUS_DETACHES: <sortie de `Tools\AutoJourney\stray_processes.ps1 -Root <ton worktree>` lancé en dernier geste, ou « aucun »>

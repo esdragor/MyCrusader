@@ -63,6 +63,15 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return Slot >= 0 && HOLSpecialization::IsOpen(StateOf(Slot), Tier, PlayerTier, bForumComplete);
 	}
 
+	// Aube A10 Lices: the Virtuous Knight's production time of the seat (HOLLices::KnightTrainTimeMs); another unit type or no Lices = BaseMs.
+	UFUNCTION(BlueprintOverride)
+	int ScriptTrainTimeMs(int Slot, FName UnitType, int BaseMs, int LicesOption, int PercentFaster)
+	{
+		if (Slot < 0 || UnitType != n"VirtuousKnight")
+			return BaseMs;
+		return HOLLices::KnightTrainTimeMs(StateOf(Slot), LicesOption, BaseMs, PercentFaster);
+	}
+
 	UFUNCTION(BlueprintOverride)
 	int AdvanceSpecialization(int Slot, int ElapsedMs, bool bForumStanding)
 	{

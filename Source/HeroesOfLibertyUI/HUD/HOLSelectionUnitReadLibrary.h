@@ -31,6 +31,10 @@ struct FHOLUnitSelView
 	UPROPERTY(BlueprintReadOnly, Category = "HeroesOfLiberty|Selection")
 	int32 EffectMask = 0;
 
+	/** R1 (D916): the seconds left of the first unit's longest temporary morale effect (FHOLUnitView::EffectSecondsLeft, received behind the mask); 0: unknown. */
+	UPROPERTY(BlueprintReadOnly, Category = "HeroesOfLiberty|Selection")
+	int32 EffectSecondsLeft = 0;
+
 	UPROPERTY(BlueprintReadOnly, Category = "HeroesOfLiberty|Selection")
 	FLinearColor OwnerColour = FLinearColor::White;
 

@@ -113,12 +113,22 @@ namespace HOLWallLine
 		return Value < 0 ? 0 : Value;
 	}
 
-	// D921: the refund for the pieces a gate retires: Pieces x PricePerTile x Percent / 100, rounded DOWN (the line price rounds up on the total, so a refund never exceeds what was paid).
+	// D921 (Q-gate-refund-arrondi = A): the refund for the pieces a gate retires, the SAME arithmetic as the C++ credit (HOLConstruction::GetPercentRefund): the share of ONE piece's price rounds UP, then x the pieces (5 Wood at 25 percent = 2 per piece, 6 pieces = 12).
 	int GateRefundOf(int RetiredPieces, int PricePerTile, int Percent)
 	{
 		if (RetiredPieces <= 0 || PricePerTile <= 0 || Percent <= 0)
 			return 0;
-		return (RetiredPieces * PricePerTile * Percent) / 100;
+		const int PerPiece = (PricePerTile * Percent + 99) / 100;
+		return RetiredPieces * PerPiece;
+	}
+
+	// D921: the percent of its build cost the server credits for each finished palisade piece a laid GATE retires (ServerPlaceWallLine and ServerPlaceBuilding both read it, one source, and pass it to HOLRpcBridge::OrderRemoveOwnBuildingRefund).
+	// Any other wall type retires nothing, so 0.
+	int GateRetireRefundPercent(FName WallType)
+	{
+		if (!IsGateType(WallType))
+			return 0;
+		return GateRefundPercent();
 	}
 
 	// ---- Server validation of a line (F4): the same Cells rule, then the refusals. Too long and out of the map: all or nothing, no cell is laid. Occupied (D901): the occupied cells are skipped, the others are laid.
@@ -579,19 +589,78 @@ namespace HOLWallLine
 		TArray<int> Best;
 		if (!IsGateType(TypeName))
 			return Best;
-		for (int Axis = 0; Axis < 2; Axis++)
+		// One axis for the yaw, the ghost and the retired pieces (ELROND-1128d: GatePoseAlongX breaks the tie by the neighbours).
+		return GateRetireIndices(TypeName, Point, Pitch, SubDivision, GatePoseAlongX(TypeName, Point, Pitch, SubDivision, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished), GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+	}
+	// D898 G10 (ELROND-1128b): the axis a gate laid alone lies along = the one GatePoseRetireIndices retires on (the covered sub-cells holding the most finished palisade pieces of its seat; a tie lies along X).
+	// One source for the server (ServerPlaceBuilding yaw) and the ghost (UHOLWallLineBridge).
+	bool GatePoseAlongX(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		if (!IsGateType(TypeName))
+			return true;
+		TArray<int> AlongX = GateRetireIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+		TArray<int> AlongY = GateRetireIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+		if (AlongX.Num() != AlongY.Num())
+			return AlongX.Num() > AlongY.Num();
+		// ELROND-1128d: a tie (always the case at SubDivision 1: the gate covers ONE cell on either axis) is broken by the finished pieces of the seat that continue the line just outside the covered span.
+		return GateLineNeighbours(Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished) >= GateLineNeighbours(Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+	}
+	// ELROND-1128d: how many finished palisade pieces of the seat touch the span a gate covers along an axis (the sub-cell just before the span and the one just after it).
+	int GateLineNeighbours(FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Point.X, Pitch), CellOfCoordinate(Point.Y, Pitch));
+		TArray<FIntPoint> Covered = GateCells(Cell, bAlongX, SubDivision);
+		if (Covered.Num() == 0)
+			return 0;
+		const FIntPoint First = Covered[0];
+		const FIntPoint Last = Covered[Covered.Num() - 1];
+		const FIntPoint Before = bAlongX ? FIntPoint(First.X - 1, First.Y) : FIntPoint(First.X, First.Y - 1);
+		const FIntPoint After = bAlongX ? FIntPoint(Last.X + 1, Last.Y) : FIntPoint(Last.X, Last.Y + 1);
+		int Count = 0;
+		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num() && Standing < Finished.Num(); Standing++)
 		{
-			TArray<int> Found = GateRetireIndices(TypeName, Point, Pitch, SubDivision, Axis == 0, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
-			if (Found.Num() > Best.Num())
-				Best = Found;
+			const bool bTouches = (StandingCells[Standing].X == Before.X && StandingCells[Standing].Y == Before.Y) || (StandingCells[Standing].X == After.X && StandingCells[Standing].Y == After.Y);
+			if (bTouches && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner) && Finished[Standing])
+				Count++;
 		}
-		return Best;
+		return Count;
 	}
 	// hol.Wall.GateAlongLine (CELEBORN-1125d, default 1): the gate follows the drawn line (a drag along X lays it along X, along Y along Y); 0 = perpendicular to the line.
 	bool GateAlongX(FVector Start, FVector End)
 	{
 		const bool bDragAlongX = Math::Abs(End.X - Start.X) >= Math::Abs(End.Y - Start.Y);
 		return CVar_WallGateAlongLine.GetInt() != 0 ? bDragAlongX : !bDragAlongX;
+	}
+	// D898 G10 (ELROND-1128a, PLAN-GRILLE-FINE-1124.md "porte orientee"): the footprint of a gate laid at Point: the box of the sub-cells GateCells says it covers
+	// (400x100 along X, 100x400 along Y at pitch 100 / SubDivision 4), world units; a type that is not a gate has an empty box (all 0).
+	FHOLWallPieceBox GateFootprint(FName TypeName, FVector Point, double Pitch, int SubDivision, bool bAlongX)
+	{
+		FHOLWallPieceBox Box;
+		if (!IsGateType(TypeName))
+			return Box;
+		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Point.X, Pitch), CellOfCoordinate(Point.Y, Pitch));
+		TArray<FIntPoint> Covered = GateCells(Cell, bAlongX, SubDivision);
+		if (Covered.Num() == 0)
+			return Box;
+		FIntPoint Low = Covered[0];
+		FIntPoint High = Covered[0];
+		for (int Index = 1; Index < Covered.Num(); Index++)
+		{
+			Low.X = Math::Min(Low.X, Covered[Index].X);
+			Low.Y = Math::Min(Low.Y, Covered[Index].Y);
+			High.X = Math::Max(High.X, Covered[Index].X);
+			High.Y = Math::Max(High.Y, Covered[Index].Y);
+		}
+		Box.MinX = double(Low.X) * Pitch;
+		Box.MinY = double(Low.Y) * Pitch;
+		Box.MaxX = double(High.X + 1) * Pitch;
+		Box.MaxY = double(High.Y + 1) * Pitch;
+		return Box;
+	}
+	// The yaw (degrees) a gate along X / along Y is placed at: 0 = the CSV footprint as declared (long side on X), 90 = turned to lie along Y.
+	double GateYawDegrees(bool bAlongX)
+	{
+		return bAlongX ? 0.0 : 90.0;
 	}
 	// A gate lets its owner's units through (other seats meet a solid building, D691 / D867 neighbours: walls and gates are solid for the enemy).
 	bool GatePassesUnit(FName GateType, int GateOwner, int UnitOwner)

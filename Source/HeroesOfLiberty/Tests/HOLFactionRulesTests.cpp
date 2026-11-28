@@ -267,6 +267,8 @@ bool FHOLFactionRealChainTest::RunTest(const FString& Parameters)
 		if (TestNotNull(TEXT("the real building type table has a Chapel"), ChapelRow))
 		{
 			TestTrue(TEXT("the Chapel produces the Monk"), ChapelRow->Produces.Contains(Monk));
+				TestTrue(TEXT("the Chapel produces the Crusade Preacher (D683, commandery of the Templars)"), ChapelRow->Produces.Contains(FName(TEXT("CrusadePreacher"))));
+				TestFalse(TEXT("the Dawn's Chapel grid does not show the Crusade Preacher (Templars only)"), HOLFactionRules::FilterProduces(Test.World, ChapelRow->Produces, 0).Contains(FName(TEXT("CrusadePreacher"))));
 			TestTrue(TEXT("the Dawn's Chapel grid shows the Monk"), HOLFactionRules::FilterProduces(Test.World, ChapelRow->Produces, 0).Contains(Monk));
 			TestFalse(TEXT("the Legions' Chapel grid does not show the Monk"), HOLFactionRules::FilterProduces(Test.World, ChapelRow->Produces, 1).Contains(Monk));
 		}
@@ -284,7 +286,7 @@ bool FHOLFactionRealChainTest::RunTest(const FString& Parameters)
 			TestFalse(*FString::Printf(TEXT("the Legions' builders' grid has no %s"), *Name.ToString()), Has(LegionsBuilds, Name));
 		}
 		TestTrue(TEXT("the Legions' builders' grid keeps the House"), Has(LegionsBuilds, HOLBuildingTypeNames::House));
-		TestTrue(TEXT("no faction given: everything buildable"), [&]() { TArray<FHOLBuildable> All; UHOLBuildingSettings::GetBuildableTypes(All); return All.Num() == DawnBuilds.Num(); }());
+		TestTrue(TEXT("no faction given: everything buildable (the Dawn's whole grid is in it; the Templars' Citadel is outside the Dawn's grid, SAURON-1128f)"), [&]() { TArray<FHOLBuildable> All; UHOLBuildingSettings::GetBuildableTypes(All); const FName Citadel(TEXT("Citadel")); return Has(All, Citadel) && !Has(DawnBuilds, Citadel) && All.Num() == DawnBuilds.Num() + 1; }());
 		TestFalse(TEXT("the Legions do not build the Chapel (server rule)"), HOLFactionRules::IsBuildingOpenTo(Test.World, Chapel, 1));
 		TestTrue(TEXT("the Dawn does"), HOLFactionRules::IsBuildingOpenTo(Test.World, Chapel, 0));
 	}
@@ -781,6 +783,7 @@ bool FHOLMoraleMaskSoloViewTest::RunTest(const FString& Parameters)
 		&& TestTrue(TEXT("the plain view is made"), Test.Units->GetUnitView(Ids[1], PlainView)))
 	{
 		TestEqual(TEXT("the solo view of a unit under an effect carries its mask"), static_cast<int32>(MarkedView.EffectMask), 1 << HOLMoraleTableRows::HOLMoraleNecroticRage);
+		TestTrue(TEXT("R1: the solo view of a unit under a timed effect carries the seconds left of its longest effect"), MarkedView.EffectSecondsLeft > 0);
 		TestEqual(TEXT("the solo view of a unit without effect carries no mask"), static_cast<int32>(PlainView.EffectMask), 0);
 	}
 	TArray<FHOLUnitView> Views;

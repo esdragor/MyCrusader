@@ -14,6 +14,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
 #include "Player/HOLGameMenuRulesBridge.h"
+#include "Presentation/HOLHealEffectSubsystem.h"
 #include "Screens/HOLEndBannerScreen.h"
 #include "TimerManager.h"
 #include "Player/HOLPlayerController.h"
@@ -221,7 +222,35 @@ void AHOLGameHUD::DrawHUD()
 		return;
 	}
 	DrawDepositPopups(*PlayerController);
+	DrawHealMarks();
 	DrawSelectionBox(*PlayerController);
+}
+
+void AHOLGameHUD::DrawHealMarks()
+{
+	using namespace UE::HeroesOfLiberty::UI::GameHUD;
+
+	const UHOLHealEffectSubsystem* Effect = GetWorld() ? GetWorld()->GetSubsystem<UHOLHealEffectSubsystem>() : nullptr;
+	if (!Effect || Effect->GetMarks().IsEmpty())
+	{
+		return;
+	}
+	const UFont* Font = PopupFont ? PopupFont.Get() : GEngine->GetLargeFont();
+	const FSlateFontInfo FontInfo(Font, FMath::RoundToInt(PopupFontSize), TEXT("Bold"));
+	for (const UHOLHealEffectSubsystem::FHealMark& Mark : Effect->GetMarks())
+	{
+		const FVector OnScreen = Project(Mark.Location);
+		if (OnScreen.Z <= 0. || OnScreen.X < -50. || OnScreen.Y < -50. || OnScreen.X > Canvas->ClipX + 50. || OnScreen.Y > Canvas->ClipY + 50.)
+		{
+			continue;
+		}
+		FCanvasTextItem Text(FVector2D(OnScreen.X, OnScreen.Y), FText::AsCultureInvariant(Mark.bBoosted ? TEXT("++") : TEXT("+")), FontInfo, FLinearColor(Mark.Colour));
+		Text.bCentreX = true;
+		Text.bCentreY = true;
+		Text.bOutlined = true;
+		Text.OutlineColor = PopupOutline;
+		Canvas->DrawItem(Text);
+	}
 }
 
 void AHOLGameHUD::DrawDepositPopups(const AHOLPlayerController& PlayerController)

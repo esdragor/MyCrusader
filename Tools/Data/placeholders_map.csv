@@ -50,3 +50,5 @@ StoneWall,BuildingTypes,^- Mur de pierre
 TempleSergeant,UnitTypes,^- Sergent du Temple
 InfirmaryBrother,UnitTypes,^- Fr.re infirmier
 PaviseCrossbowman,UnitTypes,^- Arbal.trier . pavois
+Citadel,BuildingTypes,^- Citadelle
+CrusadePreacher,UnitTypes,^- Pr.cheur de croisade

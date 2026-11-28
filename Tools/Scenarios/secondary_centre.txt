@@ -41,7 +41,7 @@ frames 10
 hol.Build.Click
 waitlog Build order of slot 0
 waitlog Construction: slot 0 placed SecondaryCentre
-hol.Mouse.Hover 1700 150 5
+hol.Mouse.Hover 0.8854 0.1389 5
 waitlog Construction: slot 0 first work on SecondaryCentre
 hol.Build.Speed 1
 wait 2
@@ -54,7 +54,8 @@ capture sc_pendant
 hol.Build.Speed 20
 waitlog Construction: slot 0 finished SecondaryCentre
 frames 30
-hol.Camera.Focus -16800 -6000
+# ARWEN-1127m4: the foundation lands where the cursor parked on GridCell01 points ((-16400,-4400) in a hidden 1920x1080 run, not the (-16800,-6000) this line was written for): the centre click looked beside it, Selection none, timeout at step 65.
+hol.Camera.Focus -16400 -4400
 frames 5
 hol.Select.Click 0.5 0.5
 waitlog Selection: SecondaryCentre of slot 0 (own)

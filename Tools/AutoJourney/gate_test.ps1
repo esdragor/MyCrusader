@@ -257,6 +257,18 @@ $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -
 Check ($o -match '(?m)^WARN .*SessionEnd') 'L8-3 : ni -End ni fichier -> WARN SessionEnd (defaut 13:30)' $o
 $real = Get-Content 'C:\Users\baudo\Documents\MyCrusader\Docs\SessionEnd.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
 Check ($real -match '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$') 'L8-3 : le vrai Docs\SessionEnd.txt a le format 2026-11-07 12:00' "lu : $real"
+# --- DIAG-GATETEST-1127m : un SessionEnd.txt illisible ('b', date impossible) donnait « Exception calling ParseExact » puis des erreurs null (session_gate.ps1:74) au lieu d'un WARN + fin dure 13:30 ; BOM + CRLF restent lus
+$BadEnd = Join-Path $Tmp 'SessionEnd_bad.txt'
+$BadErr = Join-Path $Tmp 'SessionEnd_bad_err.txt'
+foreach ($bad in 'b', '2026-13-45 99:99') {
+  Set-Content -Path $BadEnd -Value $bad -Encoding ASCII
+  $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
+  $e = [string](Get-Content $BadErr -Raw -ErrorAction SilentlyContinue)
+  Check ($o -match '(?m)^WARN .*SessionEnd.*illisible' -and -not ($e -match 'Exception|null-valued')) "L8-3 : SessionEnd.txt illisible ('$bad') -> WARN, pas d exception" "$o $e"
+}
+[IO.File]::WriteAllBytes($BadEnd, ([byte[]](0xEF, 0xBB, 0xBF) + [Text.Encoding]::ASCII.GetBytes("$Today 23:41`r`n")))
+$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
+Check ($o -match 'fin dure 23:41' -and -not ($o -match 'illisible')) 'L8-3 : SessionEnd.txt avec BOM + CRLF lu normalement' $o
 
 # --- L8-7 : Launch FAIL sous 3 lignes '[ ]' sans C++ dans la file
 $Q2 = Join-Path $Tmp 'queue2.md'
@@ -349,6 +361,8 @@ foreach ($k in 'CPP: oui', 'LAUNCHCHECK_DEBUT', 'TESTS_TAUTOLOGIQUES') {
 $briefText = Get-Content (Join-Path $Here 'brief_commun.md') -Raw -Encoding UTF8
 Check ($ajModel.Contains('brief_commun.md')) 'Auto_Journey.md modele d''enonce: renvoie a brief_commun.md (L15-10)'
 foreach ($k in 'CPP: oui', 'LAUNCHCHECK_DEBUT', 'TESTS_TAUTOLOGIQUES') { Check ($briefText.Contains($k)) "brief_commun.md: cite '$k'" }
+# 2026-11-27 (SAURON-1127m1) : les trois regles L29 (chaine d'appel, run instrumente, capacite retiree) sont dans le brief commun
+foreach ($k in 'L29-2', 'L29-3', 'L29-4') { Check ($briefText.Contains($k)) "brief_commun.md: cite la regle '$k'" }
 Check ($ajText -match 'L12-6') 'Auto_Journey.md: fusion = index de Retours, LISEZ-MOI et EtapeDefini dans le meme commit (L12-6)'
 
 # --- L90 (L12-6) : Close WARN quand EtapeDefini.md dit 'pas dans main' pour une branche (ou des commits cites) deja dans main
@@ -471,6 +485,7 @@ Check ($eNone -match "(?m)^WARN .*branches:") 'essay: aucune branche citee -> WA
 $cmdScn = Join-Path $G 'Tools\Scenarios'
 New-Item -ItemType Directory -Path $cmdScn -Force | Out-Null
 Set-Content -Path (Join-Path $cmdScn 'okscn.txt') -Value "# scenario factice`nquit"
+Set-Content -Path (Join-Path $cmdScn 'play.ps1') -Value "# play.ps1 factice (L29-5 : essay_command.ps1 refuse un worktree sans play.ps1)"
 $Other = Join-Path $Tmp 'HeroesOfLiberty-Other'
 function Add-Fiche([string]$Name, [string[]]$Lines) {
   Set-Content -Path (Join-Path $RetE "E-$Name.md") -Encoding UTF8 -Value (@("# [$A ESSAYER] E-$Name : essai", "GESTE: r$($E)el", 'branches: fixa') + $Lines)
@@ -480,6 +495,13 @@ Add-Fiche 'cmdplay' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypas
 Add-Fiche 'cmdroot' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $Other\Tools\Scenarios\play.ps1 okscn -Root $Other``")
 Add-Fiche 'cmdscn' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $G\Tools\Scenarios\play.ps1 nosuchscn -Root $G``")
 Add-Fiche 'cmdlast' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $Other\Tools\Scenarios\play.ps1 okscn -Root $Other``", "Recette (autre worktree) : PASS", "Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $G\Tools\Scenarios\play.ps1 okscn -Root $G``")
+# HALDIR-1127m1, L29-5 : la ligne doit etre celle que GENERE Tools\AutoJourney\essay_command.ps1 (un seul outil ecrit la commande)
+Add-Fiche 'cmdhand' @("Lancer UNE commande : ``powershell -File $G\Tools\Scenarios\play.ps1 okscn -Root $G``")
+Add-Fiche 'cmdhidden' @("Lancer UNE commande : ``powershell -ExecutionPolicy Bypass -File $G\Tools\Scenarios\play.ps1 okscn -Root $G -Hidden -TimeoutSec 90``")
+$cHand = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdhand | Out-String
+Check ($cHand -match '(?m)^FAIL .*essay_command\.ps1' -and -not ($cHand -match '(?m)^PASS .*commande')) 'essay: commande tapee a la main (sans -ExecutionPolicy Bypass) = pas celle de essay_command.ps1 -> FAIL' $cHand
+$cHid = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdhidden | Out-String
+Check ($cHid -match '(?m)^PASS .*commande' -and -not ($cHid -match '(?m)^FAIL .*commande')) 'essay: commande avec -Hidden -TimeoutSec en fin (forme de essay_command.ps1) -> PASS' $cHid
 $cOk = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdok | Out-String
 Check ($cOk -match '(?m)^PASS .*commande' -and -not ($cOk -match '(?m)^FAIL .*commande')) 'essay: commande de la fiche (play.ps1 et -Root du -Root du gate, scenario present) -> PASS' $cOk
 $cPlay = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $RetE -Essay E-cmdplay | Out-String

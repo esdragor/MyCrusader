@@ -180,3 +180,38 @@ void Test_AdvanceDuelsDrainsPendingMorale(FUnitTest& T)
 	int PendingLeft = Ledger.PendingMorale.Num();
 	T.AssertEquals(0, PendingLeft, "AdvanceDuels drains PendingMorale into the bridge (no order left behind)");
 }
+
+// SAURON-1128d (D100), the call site of the crusade glory: a duel won by slot 1 (slot 0 at 0 health) is played by the real AdvanceDuels;
+// the ledger then holds ONE victory, the winner's slot, which the C++ bridge takes (TakePendingVictories) to call NoteDuelVictory. Taking
+// empties the list (a second take returns nothing, so a victory is never counted twice).
+void Test_AdvanceDuelsNotesTheWinnerForTheCrusade(FUnitTest& T)
+{
+	UHOLDuelLedger Ledger = Cast<UHOLDuelLedger>(NewObject(GetTransientPackage(), UHOLDuelLedger::StaticClass()));
+	bool bBegun = Ledger.BeginDuelScript(0, 1, 1000, 2000, 1400, 2400);
+	T.AssertTrue(bBegun, "the duel begins");
+	TArray<int> Health;
+	Health.Add(0);
+	Health.Add(40);
+	Ledger.AdvanceDuelsScript(3000, Health);
+	TArray<int> Won = Ledger.TakePendingVictories();
+	T.AssertEquals(1, Won.Num(), "one duel won: one victory noted");
+	if (Won.Num() == 1)
+		T.AssertEquals(1, Won[0], "the victory is the winner's slot (slot 1), not the loser's");
+	TArray<int> Again = Ledger.TakePendingVictories();
+	T.AssertEquals(0, Again.Num(), "taking empties the list: a victory is never counted twice");
+}
+
+// A double knock-out has no winner: nothing is noted, so no glory is given.
+void Test_AdvanceDuelsNotesNoVictoryWithoutAWinner(FUnitTest& T)
+{
+	UHOLDuelLedger Ledger = Cast<UHOLDuelLedger>(NewObject(GetTransientPackage(), UHOLDuelLedger::StaticClass()));
+	bool bBegun = Ledger.BeginDuelScript(0, 1, 1000, 2000, 1400, 2400);
+	T.AssertTrue(bBegun, "the duel begins");
+	TArray<int> Health;
+	Health.Add(0);
+	Health.Add(0);
+	int EndedCount = Ledger.AdvanceDuelsScript(3000, Health);
+	T.AssertEquals(1, EndedCount, "the duel ends (both fell)");
+	TArray<int> Won = Ledger.TakePendingVictories();
+	T.AssertEquals(0, Won.Num(), "a double knock-out notes no victory");
+}

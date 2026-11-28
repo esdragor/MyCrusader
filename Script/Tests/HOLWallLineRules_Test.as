@@ -793,6 +793,31 @@ void Test_WallLineGateReplacesTheFourAlignedSubCells(FUnitTest& T)
 	T.AssertTrue(WallLineHasCell(Column, 2, 4) && WallLineHasCell(Column, 2, 7), "the column 2 sub-cells 4..7 (aligned on the tile of 6)");
 }
 
+// D898 G10 (ELROND-1128a, oriented gate): the footprint of a gate is the box of the sub-cells it covers (GateCells, the real chain), so it follows the drawn line: 400x100 along X,
+// 100x400 along Y (pitch 100, SubDivision 4); the yaw is 0 along X and 90 along Y; a palisade piece has no gate footprint. Values are computed from CellToPoint + GateCells, not copied.
+void Test_WallLineGateFootprintFollowsTheLine(FUnitTest& T)
+{
+	const double Pitch = 100.0;
+	const FVector AlongXPoint = HOLWallLine::CellToPoint(FIntPoint(5, 0), Pitch, 0.0);
+	HOLWallLine::FHOLWallPieceBox AlongX = HOLWallLine::GateFootprint(n"PalisadeGate", AlongXPoint, Pitch, 4, true);
+	T.AssertEquals(400.0, AlongX.MaxX - AlongX.MinX, "a gate along X is 400 long on X");
+	T.AssertEquals(100.0, AlongX.MaxY - AlongX.MinY, "a gate along X is 100 thick on Y");
+	T.AssertEquals(400.0, AlongX.MinX, "it starts at the left of its 4 m tile (sub-cells 4..7)");
+	T.AssertEquals(0.0, AlongX.MinY, "and sits on the row 0");
+	const FVector AlongYPoint = HOLWallLine::CellToPoint(FIntPoint(2, 6), Pitch, 0.0);
+	HOLWallLine::FHOLWallPieceBox AlongY = HOLWallLine::GateFootprint(n"PalisadeGate", AlongYPoint, Pitch, 4, false);
+	T.AssertEquals(100.0, AlongY.MaxX - AlongY.MinX, "a gate along Y is 100 thick on X");
+	T.AssertEquals(400.0, AlongY.MaxY - AlongY.MinY, "a gate along Y is 400 long on Y");
+	T.AssertEquals(400.0, AlongY.MinY, "it covers the sub-cells 4..7 of the column 2");
+	T.AssertEquals(200.0, AlongY.MinX, "on the column 2");
+	HOLWallLine::FHOLWallPieceBox Palisade = HOLWallLine::GateFootprint(n"Palisade", AlongXPoint, Pitch, 4, true);
+	T.AssertEquals(0.0, Palisade.MaxX - Palisade.MinX, "a palisade piece is not a gate: empty box");
+	const double YawX = HOLWallLine::GateYawDegrees(true);
+	const double YawY = HOLWallLine::GateYawDegrees(false);
+	T.AssertEquals(0.0, YawX, "a gate along X keeps the declared footprint");
+	T.AssertEquals(90.0, YawY, "a gate along Y is turned a quarter");
+}
+
 // D898 G10 pose side (CELEBORN-1125b): the pose of a gate at a world point retires the 4 aligned palisade sub-cells of its seat; a palisade, a stone wall or a gate of another seat retires nothing.
 // The point comes from CellToPoint (the pose's own conversion), the cells from the real chain IsGateType + CellOfCoordinate + GateCells + GateReplaces. Not the RPC itself (needs a seat and a world).
 void Test_WallLineGatePoseRetiresTheStandingPalisade(FUnitTest& T)
@@ -934,6 +959,31 @@ void Test_IsolatedGatePoseRetiresTheFinishedPalisadesUnderIt(FUnitTest& T)
 	TArray<int> ByPalisade = HOLWallLine::GatePoseRetireIndices(n"Palisade", OnRow, 100.0, 4, 0, Cells, Types, Owners, Finished);
 	T.AssertEquals(0, ByPalisade.Num(), "laying a palisade alone retires nothing");
 }
+// D921 wiring (ELROND-1127m1): the percent the RPC hands to OrderRemoveOwnBuildingRefund for a gate is GateRetireRefundPercent. The pieces come from the REAL retire rule (GateRetireIndices), the credit from the rule fed
+// with that percent: 6 finished own palisade pieces under a 4-sub-cell gate -> the stock gets a non-zero refund; a palisade laid alone retires nothing so it gets 0; the percent follows the cvar.
+void Test_GateRetireRefundPercentFeedsTheCredit(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int X = 3; X <= 8; X++)
+	{
+		Cells.Add(FIntPoint(X, 0));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(true);
+	}
+	const FVector Point = HOLWallLine::CellToPoint(FIntPoint(5, 0), 100.0, 0.0);
+	TArray<int> Retired = HOLWallLine::GateRetireIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(Retired.Num() > 0, "the gate retires some finished palisade pieces (the chain under test)");
+	const int GatePercent = HOLWallLine::GateRetireRefundPercent(n"PalisadeGate");
+	const int Credit = HOLWallLine::GateRefundOf(Retired.Num(), 5, GatePercent);
+	T.AssertTrue(Credit > 0, "a gate that retires palisades credits the stock (the RPC passes this percent to OrderRemoveOwnBuildingRefund)");
+	T.AssertEquals(HOLWallLine::GateRefundPercent(), GatePercent, "the gate percent is the hol.Wall.GateRefundPercent setting");
+	T.AssertEquals(0, HOLWallLine::GateRetireRefundPercent(n"Palisade"), "a palisade laid alone retires nothing: no refund percent");
+}
+
 // D921 (Q-porte-remplacement-remboursement = B): a gate refunds a share (hol.Wall.GateRefundPercent, default 25) of the tile price per palisade piece it retires. The count of pieces comes from the REAL
 // retire rule (GateRetireIndices), the refund from GateRefundOf: 6 finished own palisade pieces under a 4-sub-cell gate -> 4 retired x 5 Wood x 25 / 100 = 5.0 -> 5; 0 percent = the old behaviour (nothing).
 void Test_GateRefundsAShareOfTheRetiredPalisades(FUnitTest& T)
@@ -952,11 +1002,94 @@ void Test_GateRefundsAShareOfTheRetiredPalisades(FUnitTest& T)
 	const FVector Point = HOLWallLine::CellToPoint(FIntPoint(5, 0), 100.0, 0.0);
 	TArray<int> Retired = HOLWallLine::GateRetireIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
 	T.AssertTrue(Retired.Num() > 0, "the gate retires some finished palisade pieces (the chain under test)");
-	const int Expected = (Retired.Num() * 5 * 25) / 100;
+	// Q-gate-refund-arrondi = A: the credit is the C++ one (HOLConstruction::GetPercentRefund rounds UP, per piece): each piece refunds ceil(5 x 25 / 100) = 2.
+	const int PerPiece = (5 * 25 + 99) / 100;
+	const int Expected = Retired.Num() * PerPiece;
 	T.AssertTrue(Expected > 0, "the expected refund is not zero (the test would pass on the stub otherwise)");
-	T.AssertEquals(Expected, HOLWallLine::GateRefundOf(Retired.Num(), 5, 25), "retired pieces x tile price x 25 percent, rounded down");
+	T.AssertEquals(Expected, HOLWallLine::GateRefundOf(Retired.Num(), 5, 25), "retired pieces x (tile price x 25 percent rounded UP per piece, as the C++ credit)");
 	T.AssertEquals(0, HOLWallLine::GateRefundOf(Retired.Num(), 5, 0), "0 percent: the old behaviour, nothing refunded");
 	T.AssertEquals(0, HOLWallLine::GateRefundOf(0, 5, 25), "no piece retired: nothing refunded");
-	T.AssertEquals(7, HOLWallLine::GateRefundOf(6, 5, 25), "6 x 5 x 25 / 100 = 7.5 -> 7, never more than paid");
+	T.AssertEquals(12, HOLWallLine::GateRefundOf(6, 5, 25), "6 pieces x ceil(5 x 25 / 100 = 1.25) = 6 x 2 = 12, what the C++ credits");
+	T.AssertEquals(8, HOLWallLine::GateRefundOf(4, 8, 25), "an exact share is not rounded up: 4 x 2 = 8");
 	T.AssertEquals(25, HOLWallLine::GateRefundPercent(), "the cvar default is 25");
+}
+// ELROND-1128b: the axis of a gate laid alone (the yaw the server gives OrderPlaceBuilding, the orientation of the ghost) follows the finished palisade of its seat under it, the same rule as the pieces it retires.
+// The axis is CALCULATED from the standing pieces (GatePoseAlongX), then the footprint box from that axis (GateFootprint): a column gives the 100x400 box, a row the 400x100 one.
+void Test_WallLineGatePoseAxisFollowsThePalisade(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = 12; Y <= 15; Y++)
+	{
+		Cells.Add(FIntPoint(20, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(true);
+	}
+	const FVector OnColumn = HOLWallLine::CellToPoint(FIntPoint(20, 13), 100.0, 0.0);
+	const bool bColumnAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bColumnAlongX, "a gate laid alone on a finished column of its seat lies along Y");
+	HOLWallLine::FHOLWallPieceBox Column = HOLWallLine::GateFootprint(n"PalisadeGate", OnColumn, 100.0, 4, bColumnAlongX);
+	T.AssertEquals(100.0, Column.MaxX - Column.MinX, "the column gate box is 100 wide");
+	T.AssertEquals(400.0, Column.MaxY - Column.MinY, "the column gate box is 400 long");
+	T.AssertEquals(90.0, HOLWallLine::GateYawDegrees(bColumnAlongX), "the column gate is turned 90 degrees");
+	Owners[1] = 1;
+	Owners[2] = 1;
+	Owners[3] = 1;
+	Owners[0] = 1;
+	const bool bOtherSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bOtherSeat, "the palisade of another seat does not turn it: a tie lies along X");
+	Owners[0] = 0;
+	Owners[1] = 0;
+	Owners[2] = 0;
+	Owners[3] = 0;
+	Finished[1] = false;
+	Finished[2] = false;
+	Finished[3] = false;
+	const bool bUnfinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bUnfinished, "one finished piece of the column remains (3 unfinished ones are kept): still along Y");
+	Finished[0] = false;
+	const bool bNoneFinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bNoneFinished, "no finished piece under it: nothing to follow, a tie lies along X");
+}
+// ELROND-1128d (D932 replay, wall_gate_replace): at the default hol.Wall.SubDivision 1 a gate covers ONE cell on either axis, so the pieces under it tie (1 against 1) and the gate lay along X on a column wall
+// (a sliver across the wall in the PNG). The tie is broken by the finished pieces of its seat that continue the line on each side: a column continues along Y, a row along X.
+void Test_WallLineGatePoseAxisAtSubDivisionOneFollowsTheNeighbours(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = -4; Y <= 0; Y++)
+	{
+		Cells.Add(FIntPoint(-49, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(true);
+	}
+	const FVector OnColumn = HOLWallLine::CellToPoint(FIntPoint(-49, -2), 400.0, 0.0);
+	const bool bColumnAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 400.0, 1, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bColumnAlongX, "sub-division 1: a gate on a finished column wall lies along Y (the neighbours above and below continue the line)");
+	T.AssertEquals(90.0, HOLWallLine::GateYawDegrees(bColumnAlongX), "the column gate is turned 90 degrees");
+	TArray<FIntPoint> RowCells;
+	for (int X = -51; X <= -47; X++)
+		RowCells.Add(FIntPoint(X, -2));
+	TArray<FName> RowTypes;
+	TArray<int> RowOwners;
+	TArray<bool> RowFinished;
+	for (int Index = 0; Index < RowCells.Num(); Index++)
+	{
+		RowTypes.Add(n"Palisade");
+		RowOwners.Add(0);
+		RowFinished.Add(true);
+	}
+	const bool bRowAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 400.0, 1, 0, RowCells, RowTypes, RowOwners, RowFinished);
+	T.AssertTrue(bRowAlongX, "sub-division 1: a gate on a finished row wall lies along X");
+	for (int Index = 0; Index < Owners.Num(); Index++)
+		Owners[Index] = 1;
+	Owners[2] = 0;
+	const bool bOtherSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 400.0, 1, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bOtherSeat, "the neighbours of another seat do not turn it: a tie lies along X");
 }

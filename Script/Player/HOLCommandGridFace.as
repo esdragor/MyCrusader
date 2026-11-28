@@ -7,6 +7,7 @@ enum EHOLGridFaceState
 {
 	Ready,
 	Greyed,
+	Disabled, // D934: dark and not clickable (same numbers as HOLCommandGridPanelRules::StateReady / StateGreyed / StateDisabled)
 }
 
 // What the cell's command does not carry (filled by the hook from the game state): the seconds left of the cool-down shown under the label,
@@ -77,6 +78,28 @@ namespace HOLCommandGridFace
 			return 0;
 		}
 		return Facts.Numbers[Index];
+	}
+
+	// D934 (ARWEN-1128d): the face of a PRODUCE cell the seat can never get (a lane unit whose lane the seat did not choose: the Templars' Frere infirmier
+	// without the Foi lane). Disabled (dark, not clickable) with the lane that unlocks it in the tooltip; every other Produce cell: the empty Ready face
+	// (the label, cost and the other greying stay the C++ switch's). The lock is the server's own gate (HOLSpecUnlock::CanProduce, one source).
+	FHOLGridCellLookView GetProduceLockFace(const FHOLGridCommandView& Command, const FHOLSpecializationView& Spec, EHOLFaction Faction)
+	{
+		FHOLGridCellLookView Result;
+		if (Command.Command != EHOLGridCommandKind::Produce)
+		{
+			return Result;
+		}
+		Result.ReportName = Command.TypeName;
+		if (HOLSpecUnlock::CanProduce(Command.TypeName, Spec, Faction))
+		{
+			return Result;
+		}
+		Result.State = EHOLGridFaceState::Disabled;
+		const int Lane = HOLSpecUnlock::LaneOfUnit(Command.TypeName);
+		const FString LaneName = HOLSpecializationSlot::VoieNameOf(HOLSpecialization::OptionCountOf(EHOLFaction::Templars), Lane);
+		Result.TooltipEffect = FText::FromString(Fill(NSLOCTEXT("HOLCommandGridFace", "ProduceLaneLocked", "Voie {0} requise : à choisir au palier 1 de la Spécialisation").ToString(), LaneName));
+		return Result;
 	}
 
 	// G-6: the face of the cell of this command. Seal / rage: the seconds left (Facts.CooldownSeconds) grey the cell; hero ability: the seconds are the

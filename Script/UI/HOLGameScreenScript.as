@@ -1555,6 +1555,8 @@ UHOLScenarioPanelScript ScenarioPanel;
 		RefreshChatInput();
 		RefreshHero();
 		RefreshFactionSlot();
+		if (CommandGrid != nullptr)
+			CommandGrid.RefreshIfLockChanged();
 		RefreshDuel();
 		RefreshAILevel();
 		RefreshVolcano();

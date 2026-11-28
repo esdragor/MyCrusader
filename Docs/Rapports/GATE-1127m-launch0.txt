@@ -1,0 +1,19 @@
+﻿Heure PowerShell : 17:17:16  fin dure 23:00  reste 343 min
+PASS L28-8 : 8 worktrees (plafond 8)
+PASS temps restant 343 min ; arret dur des agents = 23:00 (jusqu'a +15 min toleres, jamais 15 min trop tot)
+FAIL L19-1 : fais lire Auto_Journey_Checklist.md (dernière leçon L29) par l'agent ETAPE0 et écris 'check-list lue par ETAPE0 (L29)' (ou l'ancienne ligne 'check-list lue (L29)') dans Auto_Journey_Jour.md avant le premier agent de travail
+PASS no_window_test : aucun script d outil ne lance d editeur fenetre
+WARN no_window_test : frames waits: 256 in 141 scenario(s) of C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios (default Warn, Retours\Q-frames-refus.md ; Fail: -FrameWaits Fail or HOL_CHECK_FRAMES=fail)
+PASS aucun python/pythonw orphelin
+PASS memoire virtuelle libre 37 Go >= 8 Go
+PASS aucun cl.exe d'un autre moteur
+WARN HeroesOfLiberty-Arwen : retard de 129 commit(s) sur main : au debut de la seance lancer Tools\AutoJourney\sync_worktrees.ps1 AVANT le premier lancement
+WARN HeroesOfLiberty-Haldir : retard de 6 commit(s) sur main : au debut de la seance lancer Tools\AutoJourney\sync_worktrees.ps1 AVANT le premier lancement
+WARN HeroesOfLiberty-Sauron : retard de 31 commit(s) sur main : au debut de la seance lancer Tools\AutoJourney\sync_worktrees.ps1 AVANT le premier lancement
+PASS L28-1 : 4 build(s) en file (dernier demarre il y a 1 min), 0 quick_check, 0 preflight en cours (plafond 2 builds / 5 min)
+FAIL 4 agents C++ (plafond de 3 atteint : HeroesOfLiberty-Elrond (file de build), HeroesOfLiberty-Faramir (file de build), HeroesOfLiberty-Galadriel (file de build), HeroesOfLiberty-Glorfindel (file de build)) : le nouvel agent demarre SANS C++
+PASS tableau agent -> id -> worktree present (## Agents du 2026-11-27)
+PASS aucun *InProgress.md non suivi
+WARN fichiers suivis modifies dans la copie principale : Docs/SessionEnd.txt, Placeholders.txt
+PASS 56 ligne(s) '[ ]' sans C++ en file (relance possible sans toucher au plafond)
+=> 2 FAIL

@@ -1155,19 +1155,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		for (FMassExecutionContext::FEntityIterator EntityIt = Context.CreateEntityIterator(); EntityIt; ++EntityIt)
 		{
 			bAnyDamageRedirect |= bRedirects && States[EntityIt].CurrentHealth > 0.f;
-			// L4 / PLAN-MORAL-1120 step 3: the necrotic rage runs while its morale effect is on the unit (the morale clock ends it after the NecroticRage row's DurationMs);
-			// RageMs is no more counted down here, it follows the effect. A unit with no morale fragment keeps the plain countdown. The cool-down counts down like the cry.
-			if (Combats[EntityIt].RageMs > 0)
-			{
-				if (Morales.IsEmpty())
-				{
-					HOLHeroAbility::Tick(Combats[EntityIt].RageMs, StepMs);
-				}
-				else if (!HOLMorale::Has(Morales[EntityIt].State, HOLMoraleTableRows::HOLMoraleNecroticRage))
-				{
-					Combats[EntityIt].RageMs = 0;
-				}
-			}
+			// L4 / PLAN-MORAL-1120 step 3 (S2-a): the necrotic rage IS its morale effect (the morale clock ends it after the NecroticRage row's DurationMs);
+			// nothing here counts it down or reads it (RageMs is gone). Only the cool-down counts down, like the cry.
 			HOLHeroAbility::Tick(Combats[EntityIt].RageCooldownMs, StepMs);
 			HOLHeroAbility::Tick(Combats[EntityIt].KnightChallengeCooldownMs, StepMs);
 			if (bHeroes && States[EntityIt].CurrentHealth > 0.f && Combats[EntityIt].DeathStep < 0)
@@ -3360,17 +3349,14 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		// L4: a blow dealt under the necrotic rage does +40 % and costs the unit 3 health, never taking it under StopHp (20), where the rage ends.
 		// The +40 % is the Dealt lever of the unit's morale (laid by CastRage, row NecroticRage), read once here BEFORE the rage may end on this blow (the last blow keeps it).
 		const int32 MoraleDealtPercent = Fighter.Morale ? HOLMorale::Multiplier(Fighter.Morale->State, HOLMorale::LeverDealt) : 100;
-		const bool bRaging = Combat.RageMs > 0;
+		// PLAN-MORAL-1120 step 3 (S2-a): "the rage runs" = its effect is on the unit's morale (the one source); RageMs is no more read here.
+		const bool bRaging = Fighter.Morale && HOLMorale::Has(Fighter.Morale->State, HOLMoraleTableRows::HOLMoraleNecroticRage);
 		if (bRaging)
 		{
 			Fighter.State->CurrentHealth -= HOLUnitAbility::GetRageHitCost(Fighter.State->CurrentHealth);
 			if (Fighter.State->CurrentHealth <= static_cast<float>(HOLUnitAbility::RageStopHp))
 			{
-				Combat.RageMs = 0;
-				if (Fighter.Morale)
-				{
-					HOLMorale::RemoveById(Fighter.Morale->State, HOLMoraleTableRows::HOLMoraleNecroticRage);
-				}
+				HOLMorale::RemoveById(Fighter.Morale->State, HOLMoraleTableRows::HOLMoraleNecroticRage);
 			}
 			Touch(Index);
 		}

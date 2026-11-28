@@ -253,8 +253,9 @@ void Test_BarracksComesAfterHouseCampAndMill(FUnitTest& T)
 	FHOLAIBuildChoice Choice = HOLAIOpening::ChooseBuild(Summary, Data);
 	T.AssertTrue(Choice.bBuild, "a building is chosen");
 	T.AssertTrue(Choice.Type == n"Barracks", "the fixed mix starts with the Halberdier: the Barracks");
-	T.AssertTrue(Choice.Anchor.X < 0.f && Math::Abs(Choice.Anchor.Y) < 1.f, "its spot is sought on the enemy side of the centre (-X)");
-	T.AssertTrue(PlanNear(Choice.Anchor.Size(), Data.MilitaryDistance), "at the military distance from the centre");
+	T.AssertTrue(Choice.Anchor.X < 0.f, "its spot is sought on the enemy side of the centre (-X)");
+	T.AssertTrue(PlanNear(Choice.Anchor.X, -Data.MilitaryDistance), "at the military distance from the centre, along the line to the enemy");
+	T.AssertTrue((Choice.Anchor - HOLAIOpening::RallyPointOf(Summary, Data)).Size() >= Data.MilitarySideOffset - 1.f, "and beside the rally point, not on it");
 
 	// No camp yet: the camp comes first.
 	FHOLAISummary NoCamp = PlanSummary();
@@ -316,6 +317,26 @@ void Test_FarmsWaitWhileTheWoodIsKeptForTheBarracks(FUnitTest& T)
 	Summary.Food.Stock = 50;
 	Choice = HOLAIOpening::ChooseBuild(Summary, Data, Plan, NoBusy);
 	T.AssertTrue(Choice.bBuild && (Choice.Type == n"Mill" || Choice.Type == n"Farm"), "the food is short: the block goes on");
+}
+
+// The Archery Range's search starts beside the Barracks' (glorfindel_ai_barracks 2026-11-27: the Barracks took the shared anchor's spot and
+// the Range fell at 200 cm from the rally point). Distances CALCULATED from the anchors ChooseBuild returns.
+void Test_ArcheryRangeAnchorIsApartFromTheBarracksAnchor(FUnitTest& T)
+{
+	FHOLAIOpeningData Data = PlanData();
+	FHOLAISummary Summary = PlanSummary();
+	FHOLAIBuildChoice BarracksChoice = HOLAIOpening::ChooseBuild(Summary, Data);
+	T.AssertTrue(BarracksChoice.bBuild && BarracksChoice.Type == n"Barracks", "the Barracks is chosen first");
+
+	FHOLAISummary WithBarracks = PlanSummary();
+	PlanAddBuilding(WithBarracks, n"Barracks", EHOLConstructionState::Finished, FVector(-1500, 0, 0));
+	PlanEnemies(WithBarracks, n"ManAtArms", 5);
+	FHOLAIBuildChoice RangeChoice = HOLAIOpening::ChooseBuild(WithBarracks, Data);
+	T.AssertTrue(RangeChoice.bBuild && RangeChoice.Type == n"ArcheryRange", "then the Archery Range");
+	const float Apart = (RangeChoice.Anchor - BarracksChoice.Anchor).Size();
+	T.AssertTrue(Apart >= Data.MilitarySideOffset - 1.f, "its search starts at least MilitarySideOffset from the Barracks' search");
+	const float FromRally = (RangeChoice.Anchor - HOLAIOpening::RallyPointOf(WithBarracks, Data)).Size();
+	T.AssertTrue(FromRally >= Data.MilitarySideOffset - 1.f, "and beside the rally point, not on it");
 }
 
 void Test_ArcheryRangeWhenTheCompositionWantsArchers(FUnitTest& T)

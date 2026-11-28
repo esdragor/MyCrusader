@@ -241,7 +241,7 @@ void UHOLRelaySubsystem::OnStepEnded(const int64 StepIndex)
 			}
 		}
 		// Bascule Relay: the script board's rule (the C++ rule without the script board), once per relay and per step.
-		State = UHOLRelayBoard::StepForRelay(World, State, Counts[Index], OwnerRelativeTeams.IsEmpty() ? TeamBySlot : OwnerRelativeTeams, HoldSteps, HOLRelay::DefaultDecaySteps);
+		State = UHOLRelayBoard::StepForRelay(World, State, Counts[Index], OwnerRelativeTeams.IsEmpty() ? TeamBySlot : OwnerRelativeTeams, HoldSteps, HOLRelay::DefaultDecaySteps, Index);
 		if (State.Owner != OldOwner)
 		{
 			UE_LOG(LogHOLMatch, Display, TEXT("Relay %d: slot %d takes it from slot %d at step %d"), Index, State.Owner, OldOwner, static_cast<int32>(StepIndex));

@@ -103,9 +103,12 @@ $MainSha = (Git-Out rev-parse 'main^{commit}' | Select-Object -First 1).Trim()
 Add-Step 'reset' "git -C $Root reset --hard $MainSha" $(if ($RedList.Count) { '' } else { 'pas de rouge' })
 if ($GreenList.Count) { foreach ($GreenItem in $GreenList) { Add-Step 'green' "git -C $Root merge --no-ff --no-edit $GreenItem" } }
 else { Add-Step 'green' 'merge' 'pas de vert' }
-Add-Step 'regen' $RegenCmd $(if (-not $GreenList.Count) { 'pas de vert' } elseif ($SkipBuildTests -and -not $RegenGiven) { '-SkipBuildTests (reserve au test)' } elseif (-not $RegenNeed.Count) { 'aucun CSV de table change sans son .uasset dans les verts' } else { '' })
+$RegenSkip = $(if (-not $GreenList.Count) { 'pas de vert' } elseif ($SkipBuildTests -and -not $RegenGiven) { '-SkipBuildTests (reserve au test)' } elseif (-not $RegenNeed.Count) { 'aucun CSV de table change sans son .uasset dans les verts' } else { '' })
 $GreenBuild = $(if ($GreenList.Count) { Get-BuildDecision $GreensCpp 'verts' ($RedList.Count -and $RedsCpp) } else { @{ Skip = 'pas de vert'; Why = '' } })
-Add-Step 'build' $BuildCmd $GreenBuild.Skip $null $GreenBuild.Why
+# HALDIR-1128f (integ-118: regen FAIL in 24 s on a stale DLL): a green with C++ means the DLL is stale, and the regen starts the editor, which must compile the
+# scripts against the new C++ : build first, regen after. Without C++ in the greens the order is unchanged (regen, then the build decision).
+if ($GreensCpp) { Add-Step 'build' $BuildCmd $GreenBuild.Skip $null $GreenBuild.Why; Add-Step 'regen' $RegenCmd $RegenSkip }
+else { Add-Step 'regen' $RegenCmd $RegenSkip; Add-Step 'build' $BuildCmd $GreenBuild.Skip $null $GreenBuild.Why }
 Add-Step 'tests' "$QcCmd -Parts tests"
 Add-Step 'parts' "$QcCmd -Parts $PartsText"
 Add-Step 'summary' "ecrit $SummaryPath"
@@ -266,29 +269,34 @@ $Rows['merge verts'] = "PASS ($Merged merge, $(Stage-Time $Since))"
 Log "integrate : $Merged vert(s) fusionne(s)"
 
 # 4b. Regen of the tables (DIAG-1123a): a table CSV changed in the merged tree without its .uasset -> regen_tables.ps1, exit code checked, .uasset committed.
+# HALDIR-1128f: run AFTER the green build when a green touches C++ (see the plan), before it otherwise.
+function Regen-Stage {
 $RegenStep = @($Plan | Where-Object { $_.Kind -eq 'regen' })[0]
 $RegenNow = @(Get-RegenNeed @(Git-Out diff --name-only $MainSha HEAD))
 if ($RegenStep.Skip -or -not $RegenNow.Count) {
-  $RegenNote = 'inutile'
+  $script:RegenNote = 'inutile'
   Log "integrate : regen inutile ($(if ($RegenStep.Skip) { $RegenStep.Skip } else { 'aucun CSV de table change sans son .uasset' }))"
 } else {
   Log "integrate : regen des tables ($($RegenNow -join ', ')) ..."
   $Run = Run-Native $RegenCmd
-  if ($Run.Code -ne 0) { $RegenNote = 'FAIL'; Log "integrate : regen FAIL (code $($Run.Code)) : $(($Run.Out | Select-Object -Last 3) -join ' | ')"; Write-Summary 'FAIL (regen)'; exit 1 }
+  if ($Run.Code -ne 0) { $script:RegenNote = 'FAIL'; Log "integrate : regen FAIL (code $($Run.Code)) : $(($Run.Out | Select-Object -Last 3) -join ' | ')"; Write-Summary 'FAIL (regen)'; exit 1 }
   $AssetPaths = @($Tables | ForEach-Object { $_.Asset })
   Git-Out add -- @AssetPaths | Out-Null
   Git-Out diff --cached --quiet | Out-Null
   if ($LASTEXITCODE -ne 0) {
     $Out = Git-Out commit -q -m 'Regen tables after merge'
     Add-Content -Path $LogPath -Value ($Out -join "`n") -Encoding ASCII
-    if ($LASTEXITCODE -ne 0) { $RegenNote = 'FAIL'; Log "integrate : ERROR commit regen : $($Out -join ' ')"; Write-Summary 'FAIL (regen commit)'; exit 1 }
-    $RegenNote = 'lance'
-  } else { $RegenNote = 'lance (aucun .uasset change)' }
+    if ($LASTEXITCODE -ne 0) { $script:RegenNote = 'FAIL'; Log "integrate : ERROR commit regen : $($Out -join ' ')"; Write-Summary 'FAIL (regen commit)'; exit 1 }
+    $script:RegenNote = 'lance'
+  } else { $script:RegenNote = 'lance (aucun .uasset change)' }
   Log "integrate : regen $RegenNote"
+}
 }
 
 # 5-7. Build, tests (must be green), final parts.
+if (-not $GreensCpp) { Regen-Stage }
 Build-Stage 'build verts' (Get-BuildDecision $GreensCpp 'verts' ($RedList.Count -and $RedsCpp))
+if ($GreensCpp) { Regen-Stage }
 $Since = Get-Date
 Log 'integrate : tests (apres les verts) ...'
 $Run = Run-Native "$QcCmd -Parts tests"

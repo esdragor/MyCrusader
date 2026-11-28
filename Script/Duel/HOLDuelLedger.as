@@ -93,6 +93,18 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 	// Where each target stood when it was challenged and when it answered (D866 Q2 = A: Hesitation at the refusing hero's position).
 	TArray<FHOLDuelRefuserPlace> RefuserPlaces;
 
+	// SAURON-1128d (D100): the winner slots of the duels that ended (a Won end only), kept until the C++ crusade bridge takes them
+	// (TakePendingVictories) and calls UHOLCrusadeSubsystem::NoteDuelVictory for each: the script cannot call that C++ door itself.
+	TArray<int> PendingVictories;
+
+	// Takes the winners noted since the last call and empties the list (a victory is handed over once).
+	TArray<int> TakePendingVictories()
+	{
+		TArray<int> Taken = PendingVictories;
+		PendingVictories.Empty();
+		return Taken;
+	}
+
 	// S2-b: takes the orders the bridge lays now (the ones with a place, a slot and an effect) and empties PendingMorale. An order without
 	// a place (a refusal whose hero's position was never noted) is dropped, not guessed.
 	TArray<FHOLDuelMoraleOrder> TakePendingOrders()
@@ -338,6 +350,9 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 		HOLDuelRewards::ApplyXP(HOLDuelRewards::XPWinnersOfEnded(Settings, Ended));
 		for (int Index = 0; Index < Ended.Num(); Index++)
 		{
+			// D100: a duel won (a Won end has a winner; a double knock-out, a timeout or a refusal has none) is noted for the crusade glory.
+			if (Ended[Index].Duel.End == EHOLDuelEnd::Won && Ended[Index].Duel.Winner >= 0)
+				PendingVictories.Add(Ended[Index].Duel.Winner);
 			Log("Duel ended: slots " + Ended[Index].Duel.Challenger + " and " + Ended[Index].Duel.Target + ", end " + int(Ended[Index].Duel.End) + ", winner " + Ended[Index].Duel.Winner);
 		}
 		return Ended.Num();

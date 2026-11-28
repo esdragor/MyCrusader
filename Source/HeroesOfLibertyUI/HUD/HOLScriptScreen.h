@@ -33,6 +33,9 @@ struct FHOLGridCellInfoView
 	/** ShownOrderTypes[Cell]: AttackMove / Stop / Hold / Pack / Deploy for an order, none for a grid command. */
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|UI")
 	FName OrderType;
+	/** D934 (ARWEN-1128e): ShownGridTypes[Cell], the type the cell names (the unit a Produce cell makes, the building a Build cell places); none for an empty cell. The script panel asks the lane lock face of it (HOLCommandGridFace::GetProduceLockFace). */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|UI")
+	FName TypeName;
 };
 
 /** A HUD box and its name (Slate units of the HUD), as UHOLScriptScreen::GatherPanelBoxes lists them. */

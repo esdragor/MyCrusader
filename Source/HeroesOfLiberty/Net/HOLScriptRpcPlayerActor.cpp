@@ -453,10 +453,10 @@ bool UHOLRpcBridgeLibrary::OrderGather(AActor* RpcActor, const TArray<int32>& Un
 	return Controller != nullptr;
 }
 
-bool UHOLRpcBridgeLibrary::OrderPlaceBuilding(AActor* RpcActor, const FName TypeName, const double X, const double Y, const double Z, const TArray<int32>& UnitIds, const bool bQueue, const int32 CostPercent, const int32 CostCellIndex)
+bool UHOLRpcBridgeLibrary::OrderPlaceBuilding(AActor* RpcActor, const FName TypeName, const double X, const double Y, const double Z, const TArray<int32>& UnitIds, const bool bQueue, const int32 CostPercent, const int32 CostCellIndex, const double Yaw)
 {
 	AHOLPlayerController* Controller = HOLRpcBridgeL1_Haldir1117o::OwnerController(RpcActor);
-	if (Controller) { Controller->DoPlaceBuilding(TypeName, FVector_NetQuantize(FVector(X, Y, Z)), HOLRpcBridgeL2Orders_Elrond1118f::ToIds(UnitIds), bQueue, CostPercent, CostCellIndex); }
+	if (Controller) { Controller->DoPlaceBuilding(TypeName, FVector_NetQuantize(FVector(X, Y, Z)), HOLRpcBridgeL2Orders_Elrond1118f::ToIds(UnitIds), bQueue, CostPercent, CostCellIndex, static_cast<float>(Yaw)); }
 	return Controller != nullptr;
 }
 
@@ -511,22 +511,31 @@ bool UHOLRpcBridgeLibrary::OrderRemoveOwnBuilding(AActor* RpcActor, AHOLBuilding
 bool UHOLRpcBridgeLibrary::OrderRemoveOwnBuildingRefund(AActor* RpcActor, AHOLBuilding* Building, const int32 RefundPercent)
 {
 	const int32 Slot = GetSenderSlot(RpcActor);
-	UWorld* World = RpcActor ? RpcActor->GetWorld() : nullptr;
-	UHOLConstructionSubsystem* Construction = World ? World->GetSubsystem<UHOLConstructionSubsystem>() : nullptr;
-	if (!Construction || !Building || Slot == INDEX_NONE || static_cast<int32>(Building->GetOwnerPlayer()) != Slot || !Building->IsFinished())
+	if (!Building || Slot == INDEX_NONE || static_cast<int32>(Building->GetOwnerPlayer()) != Slot)
 	{
 		return false;
 	}
+	return RetireBuildingForGate(Building, RefundPercent);
+}
+
+bool UHOLRpcBridgeLibrary::RetireBuildingForGate(AHOLBuilding* Building, const int32 RefundPercent)
+{
+	UWorld* World = Building ? Building->GetWorld() : nullptr;
+	if (!World || !Building->HasAuthority() || !Building->IsFinished())
+	{
+		return false;
+	}
+	const int32 Slot = static_cast<int32>(Building->GetOwnerPlayer());
 	// The cost is read before the building is gone.
 	const FHOLResources Cost = UHOLBuildingSettings::GetBuildCost(World, Building->GetTypeName(), Building->GetOwnerPlayer());
 	const FHOLResources Refund = HOLConstruction::GetPercentRefund(Cost, RefundPercent);
-	UHOLConstructionSubsystem::DestroyBuilding(*Building);
+	// D932 (ELROND-1128c): the wall pieces under a gate disappear WITHOUT rubble (no ruin where the gate rises).
+	UHOLConstructionSubsystem::DestroyBuilding(*Building, false);
 	FHOLResources Stock;
 	const bool bCredited = AHOLGameState::AddSlotStock(*World, Slot, Refund, Stock);
 	UE_LOG(LogHOLCommands, Display, TEXT("Building removed with refund: slot %d, %d %% of %s = %s (%s)"), Slot, RefundPercent, *Cost.ToString(), *Refund.ToString(), bCredited ? *Stock.ToString() : TEXT("no stock"));
 	return true;
 }
-
 bool UHOLRpcBridgeLibrary::OrderCancelBuilding(AActor* RpcActor, AHOLBuilding* Building)
 {
 	AHOLPlayerController* Controller = HOLRpcBridgeL1_Haldir1117o::OwnerController(RpcActor);

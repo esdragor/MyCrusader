@@ -187,7 +187,7 @@ void Test_CGAProduceResearchTrade(FUnitTest& T)
 	FHOLGridActionView TradeVerdict = HOLCommandGridAction::Decide(Nothing, Trade);
 	T.AssertTrue(TradeVerdict.Kind == EHOLGridActionKind::Send, "a market trade is sent");
 }
-// D923 (FARAMIR-1126m3): the Knight's Defi button. The chain gives the KnightChallenge command at the cell GetKnightChallengeCell (T, cell 4) for a selection with a Virtuous Knight;
+// D923 (FARAMIR-1126m3): the Knight's Defi button. The chain gives the KnightChallenge command at the cell GetKnightChallengeCell (Q, cell 4) for a selection with a Virtuous Knight;
 // the verdict is a Send (no aim) carrying the ability id of HOLUnitAbilityTable and the Knight as caster; a greyed (cooling down) Defi does nothing; without a Knight, nothing.
 // HeroesOfLiberty.CommandGridAction.KnightChallenge
 void Test_CGAKnightChallenge(FUnitTest& T)

@@ -18,7 +18,7 @@ waitunits 7
 frames 20
 hol.Camera.FocusNear 3000 1500
 frames 2
-hol.Mouse.Click 640 360
+hol.Mouse.Click 0.5 0.5
 waitlog Selection: Mangonel
 frames 20
 hol.HUD.Report
@@ -53,7 +53,7 @@ capture deploy_fire_hit
 notereset
 hol.Camera.FocusNear 3000 1500
 frames 2
-hol.Mouse.Click 640 360
+hol.Mouse.Click 0.5 0.5
 waitlog Selection: Mangonel
 frames 10
 hol.UI.Key D 0 0.1
