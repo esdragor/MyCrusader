@@ -36,6 +36,31 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 		return HOLWallLine::GatePoseAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
 	}
 
+	// D932 (ELROND-1128c): the first work of a gate site retires the wall pieces under it.
+	UFUNCTION(BlueprintOverride)
+	int GateConstructionStarted(AHOLBuilding Gate, int SubDivision, double Pitch, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int>& Owners, const TArray<AHOLBuilding>& Buildings, const TArray<bool>& Finished)
+	{
+		int GateIndex = -1;
+		for (int Standing = 0; Standing < Buildings.Num(); Standing++)
+		{
+			if (Buildings[Standing] == Gate)
+				GateIndex = Standing;
+		}
+		if (GateIndex < 0 || !HOLWallLine::IsGateType(Types[GateIndex]))
+			return 0;
+		// The axis is the one the site was laid at (yaw 0 = along X, 90 = along Y).
+		const double Turn = Math::Abs(Math::Fmod(Gate.GetActorRotation().Yaw, 180.0));
+		const bool bAlongX = Turn < 45.0 || Turn > 135.0;
+		TArray<int> ToRetire = HOLWallLine::GateRetireIndices(Types[GateIndex], Gate.GetActorLocation(), Pitch, SubDivision, bAlongX, Owners[GateIndex], Cells, Types, Owners, Finished);
+		int Removed = 0;
+		for (int RetireIndex = 0; RetireIndex < ToRetire.Num(); RetireIndex++)
+		{
+			if (HOLRpcBridge::RetireBuildingForGate(Buildings[ToRetire[RetireIndex]], HOLWallLine::GateRetireRefundPercent(Types[GateIndex])))
+				Removed++;
+		}
+		Log(n"LogHOLMatch", f"Gate construction started: retires {Removed} palisade pieces (gate cell {Cells[GateIndex].X},{Cells[GateIndex].Y}, along X {bAlongX}, {ToRetire.Num()} found, sub-division {SubDivision})");
+		return Removed;
+	}
 	UFUNCTION(BlueprintOverride)
 	TArray<FIntPoint> DragCells(FVector Start, FVector End, double Tile)
 	{

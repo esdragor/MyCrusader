@@ -1054,3 +1054,42 @@ void Test_WallLineGatePoseAxisFollowsThePalisade(FUnitTest& T)
 	const bool bNoneFinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
 	T.AssertTrue(bNoneFinished, "no finished piece under it: nothing to follow, a tie lies along X");
 }
+// ELROND-1128d (D932 replay, wall_gate_replace): at the default hol.Wall.SubDivision 1 a gate covers ONE cell on either axis, so the pieces under it tie (1 against 1) and the gate lay along X on a column wall
+// (a sliver across the wall in the PNG). The tie is broken by the finished pieces of its seat that continue the line on each side: a column continues along Y, a row along X.
+void Test_WallLineGatePoseAxisAtSubDivisionOneFollowsTheNeighbours(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = -4; Y <= 0; Y++)
+	{
+		Cells.Add(FIntPoint(-49, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(true);
+	}
+	const FVector OnColumn = HOLWallLine::CellToPoint(FIntPoint(-49, -2), 400.0, 0.0);
+	const bool bColumnAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 400.0, 1, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bColumnAlongX, "sub-division 1: a gate on a finished column wall lies along Y (the neighbours above and below continue the line)");
+	T.AssertEquals(90.0, HOLWallLine::GateYawDegrees(bColumnAlongX), "the column gate is turned 90 degrees");
+	TArray<FIntPoint> RowCells;
+	for (int X = -51; X <= -47; X++)
+		RowCells.Add(FIntPoint(X, -2));
+	TArray<FName> RowTypes;
+	TArray<int> RowOwners;
+	TArray<bool> RowFinished;
+	for (int Index = 0; Index < RowCells.Num(); Index++)
+	{
+		RowTypes.Add(n"Palisade");
+		RowOwners.Add(0);
+		RowFinished.Add(true);
+	}
+	const bool bRowAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 400.0, 1, 0, RowCells, RowTypes, RowOwners, RowFinished);
+	T.AssertTrue(bRowAlongX, "sub-division 1: a gate on a finished row wall lies along X");
+	for (int Index = 0; Index < Owners.Num(); Index++)
+		Owners[Index] = 1;
+	Owners[2] = 0;
+	const bool bOtherSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 400.0, 1, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bOtherSeat, "the neighbours of another seat do not turn it: a tie lies along X");
+}

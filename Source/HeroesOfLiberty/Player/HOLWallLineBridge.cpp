@@ -2,6 +2,11 @@
 
 #include "Player/HOLWallLineBridge.h"
 
+#include "Buildings/HOLBuilding.h"
+#include "Buildings/HOLBuildingTypes.h"
+#include "Buildings/HOLConstructionReadLibrary.h"
+#include "Buildings/HOLConstructionRules.h"
+
 #include "UObject/UObjectIterator.h"
 
 UHOLWallLineBridge* UHOLWallLineBridge::Get()
@@ -55,6 +60,24 @@ bool UHOLWallLineBridge::NativeGateAlongX(const FName GateType, const FVector& P
 {
 	UHOLWallLineBridge* Bridge = Get();
 	return !Bridge || GateType.IsNone() || Bridge->BP_GateAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
+}
+
+int32 UHOLWallLineBridge::RetireWallsUnderGate(AHOLBuilding* Gate)
+{
+	UHOLWallLineBridge* Bridge = Get();
+	if (!Bridge || !Gate || Gate->GetTypeName() != FName(TEXT("PalisadeGate")))
+	{
+		return 0;
+	}
+	// The world is read here (the script cannot give itself a world context from a namespace function), the rule and the retire are the script's.
+	const int32 SubDivision = FMath::Max(1, HOLConstruction::GetWallSubDivision());
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int32> Owners;
+	TArray<AHOLBuilding*> Buildings;
+	TArray<bool> Finished;
+	UHOLConstructionReadLibrary::GetStandingBuildingCells(Gate, SubDivision, Cells, Types, Owners, Buildings, Finished);
+	return Bridge->BP_GateConstructionStarted(Gate, SubDivision, UHOLBuildingSettings::GetTileSize() / SubDivision, Cells, Types, Owners, Buildings, Finished);
 }
 
 TArray<FIntPoint> UHOLWallLineBridge::NativeDragCells(const FVector& Start, const FVector& End, const double Tile)

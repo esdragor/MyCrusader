@@ -87,7 +87,8 @@ public:
 	 * in full, a site the share of its cost not built (HOLConstruction::GetCancelRefund); rubble (AHOLRubble) stays 10 s
 	 * where it stood, blocking nothing (none for a bare foundation, which nothing showed to the others).
 	 */
-	static void DestroyBuilding(AHOLBuilding& Building);
+	/** D932 (ELROND-1128c): bLeaveRubble false = the building leaves without rubble (a gate retiring the wall pieces under it). */
+	static void DestroyBuilding(AHOLBuilding& Building, bool bLeaveRubble = true);
 
 	/**
 	 * Server only: every item of Building's production queue cancelled and refunded in full to its owner's stock (as a

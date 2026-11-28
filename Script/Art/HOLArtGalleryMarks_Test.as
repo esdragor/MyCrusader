@@ -23,6 +23,9 @@ void Test_ArtGalleryMarksFollowEachBuildingFootprint(FUnitTest& T)
 	for (int P = 0; P < Places.Num(); P++)
 	{
 		const FHOLArtGalleryPlace Place = Places[P];
+		// D898 G10 (ELROND-1128b/c): a gate is a thin 400 x 100 footprint (one sub-cell row), not a whole number of 4 m tiles: the tile arithmetic below does not apply.
+		if (Place.FootprintX < Tile || Place.FootprintY < Tile)
+			continue;
 		const FString Name = Place.TypeName.ToString();
 		// A footprint is at least one sub-cell wide on each side (the oriented palisade gate is 400 x 100 cm, 1 sub-cell thick).
 		const double Pitch = Tile / double(Sub);
