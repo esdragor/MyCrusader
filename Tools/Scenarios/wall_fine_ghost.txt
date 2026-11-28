@@ -22,7 +22,6 @@ note 1. Un Paysan est a l'ecran : tu le selectionnes, puis la touche A (age I) e
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
-hol.Camera.TestCursor off
 hol.Select.Grid 0
 hol.Select.Grid 6
 waitlog Placement: Palisade (cost

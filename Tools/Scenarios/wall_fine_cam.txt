@@ -1,0 +1,49 @@
+# CELEBORN-1128f : INSTRUMENTE : les PNG de wall_fine_hand ne montrent aucun mur alors que 10 pieces de 1 m sont finies. Hypotheses : H1 camera hors cadre (hol.Camera.Report + capture dezoomee + capture sur une piece), H2 pieces non rendues (hol.Buildings.Report, capture sur une piece).
+# branches: legions-pit-rules-1127m
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 0
+frames 10
+hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+frames 40
+hol.Camera.Zoom 3
+hol.Camera.Focus -15200 -5700
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.Focus -14500 -5000
+frames 60
+hol.Camera.Report
+waitlog Camera: focus
+hol.Wall.PlaceLine Palisade -14950 -5450 -14050 -4550
+waitlog place wall line received by the server
+waitlog finished Palisade at (-14050, -4550)
+hol.Build.Report
+waitlog Build report
+hol.Buildings.Report
+frames 5
+hol.Camera.Report
+waitlog Camera: focus (-14500, -5000, 0)
+capture wall_fine_cam_a_focus
+note 1. Cadrage de wall_fine_hand : focus (-14500,-5000), zoom 3.
+hol.Camera.Zoom -40
+frames 30
+hol.Camera.Report
+waitlog Camera: focus
+capture wall_fine_cam_b_out
+note 2. Camera dezoomee au maximum, meme focus.
+hol.Camera.Zoom 40
+hol.Camera.Focus -14950 -5450
+frames 30
+hol.Camera.Report
+waitlog Camera: focus
+capture wall_fine_cam_c_piece1
+note 3. Camera tres proche, focus sur la 1re piece (-14950,-5450).
+quit
