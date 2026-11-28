@@ -34,17 +34,23 @@ void Test_MonasteryActiveOnlyWhenChosenAndApplied(FUnitTest& T)
 	T.AssertFalse(HOLHonorSources::IsMonasteryActive(Running, MonasteryFixtureOption), "a countdown that has not ended is not applied");
 }
 
-// The same heal earns more Honor with the Monastere, and the carry follows the rate in use.
+// The same heal earns more Honor with the Monastere: the rate comes from the seat's real choice state (HealHpPerHonorOf, the one the C++ heal
+// credit asks the board for), and the carry follows the rate in use. (The ApplyHealedAs twin was removed: one source, D839.)
 void Test_MonasteryHealEarnsMoreHonor(FUnitTest& T)
 {
+	const FHOLHonorSourceValues Values = HonorMonasteryFixtureValues();
+	FHOLSpecializationState Monastery = HonorMonasteryStateWith(MonasteryFixtureOption, true);
+	FHOLSpecializationState Lices = HonorMonasteryStateWith(0, true);
+	const int BaseRate = HOLHonorSources::HealHpPerHonorOf(Lices, EHOLFaction::DawnOrder, MonasteryFixtureOption, Values);
+	const int MonasteryRate = HOLHonorSources::HealHpPerHonorOf(Monastery, EHOLFaction::DawnOrder, MonasteryFixtureOption, Values);
 	FHOLFactionResource Base = HOLFactionResource::Make(10, 0, 100);
 	int BaseCarry = 0;
-	const int WithoutIt = HOLHonorSources::ApplyHealedAs(Base, EHOLFaction::DawnOrder, 27, BaseCarry, false, HonorMonasteryFixtureValues());
+	const int WithoutIt = HOLHonorSources::ApplyPerHp(Base, EHOLFaction::DawnOrder, 27, BaseRate, BaseCarry);
 	T.AssertEquals(2, WithoutIt, "27 HP at 10 per Honor give 2");
 	T.AssertEquals(7, BaseCarry, "7 HP carried");
 	FHOLFactionResource Boosted = HOLFactionResource::Make(10, 0, 100);
 	int BoostedCarry = 0;
-	const int WithIt = HOLHonorSources::ApplyHealedAs(Boosted, EHOLFaction::DawnOrder, 27, BoostedCarry, true, HonorMonasteryFixtureValues());
+	const int WithIt = HOLHonorSources::ApplyPerHp(Boosted, EHOLFaction::DawnOrder, 27, MonasteryRate, BoostedCarry);
 	T.AssertEquals(5, WithIt, "27 HP at 5 per Honor give 5");
 	T.AssertEquals(15, Boosted.Value, "the gauge rose by 5");
 	T.AssertEquals(2, BoostedCarry, "2 HP carried");
@@ -53,21 +59,24 @@ void Test_MonasteryHealEarnsMoreHonor(FUnitTest& T)
 // A null Monastere rate means no bonus (the base rate stays); a null base rate means the source is off, Monastere or not; only the Dawn gains.
 void Test_MonasteryHealNullRatesAndFactions(FUnitTest& T)
 {
+	FHOLSpecializationState Monastery = HonorMonasteryStateWith(MonasteryFixtureOption, true);
 	FHOLFactionResource Gauge = HOLFactionResource::Make(10, 0, 100);
 	int Carry = 0;
 	FHOLHonorSourceValues NoBonus = HonorMonasteryFixtureValues();
 	NoBonus.MonasteryHealHpPerHonor = 0;
-	const int Plain = HOLHonorSources::ApplyHealedAs(Gauge, EHOLFaction::DawnOrder, 30, Carry, true, NoBonus);
+	const int PlainRate = HOLHonorSources::HealHpPerHonorOf(Monastery, EHOLFaction::DawnOrder, MonasteryFixtureOption, NoBonus);
+	const int Plain = HOLHonorSources::ApplyPerHp(Gauge, EHOLFaction::DawnOrder, 30, PlainRate, Carry);
 	T.AssertEquals(3, Plain, "no Monastere rate: the base rate (30 HP at 10 give 3)");
 	FHOLHonorSourceValues Off = HonorMonasteryFixtureValues();
 	Off.HealHpPerHonor = 0;
-	const int Disabled = HOLHonorSources::ApplyHealedAs(Gauge, EHOLFaction::DawnOrder, 30, Carry, true, Off);
+	const int OffRate = HOLHonorSources::HealHpPerHonorOf(Monastery, EHOLFaction::DawnOrder, MonasteryFixtureOption, Off);
+	const int Disabled = HOLHonorSources::ApplyPerHp(Gauge, EHOLFaction::DawnOrder, 30, OffRate, Carry);
 	T.AssertEquals(0, Disabled, "the base source off: the Monastere does not turn it on");
-	const int Legion = HOLHonorSources::ApplyHealedAs(Gauge, EHOLFaction::BlackLegions, 30, Carry, true, HonorMonasteryFixtureValues());
+	const int LegionRate = HOLHonorSources::HealHpPerHonorOf(Monastery, EHOLFaction::BlackLegions, MonasteryFixtureOption, HonorMonasteryFixtureValues());
+	const int Legion = HOLHonorSources::ApplyPerHp(Gauge, EHOLFaction::BlackLegions, 30, LegionRate, Carry);
 	T.AssertEquals(0, Legion, "the Legions never gain Honor");
 	T.AssertEquals(13, Gauge.Value, "only the first heal moved the gauge");
 }
-
 // The Monastere rewards, it never punishes: a negative rate, or a rate above the base one, is refused.
 void Test_MonasteryValuesAreCoherent(FUnitTest& T)
 {
