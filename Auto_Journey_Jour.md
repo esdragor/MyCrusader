@@ -46,3 +46,13 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - RELANCE 10:06 (L30-1 appliquée) : défaut autonome, fin 14:06 écrite dans Docs\SessionEnd.txt AVANT la question ; fin et mode demandés à 10:08 (confirmation, non bloquante) ; priorité : `Docs\Priorite_Socle_Factions_2026-11-16.md`
 - 0a : seul 0a-FILE-1128 relancé (Jour, procédure et Retours\ faits à 09:xx : 8826d8f, f73fbee) ; veilleur créé (:13 / :43) ; ETAPE0-1128 lancé en parallèle (lecture seule) ; check-list lue par ETAPE0 (L30)
 - Réponse fin/mode reçue : fin 18:00, autonome (Docs\SessionEnd.txt corrigé)
+
+| Agent | Worktree | Branche | Commits | Tache | C++ |
+| HALDIR-1128a | HeroesOfLiberty-Haldir | integ-114 | - | Integrateur nomme (integ-115) : rejouer deploy_far et faction_aim_free -Hidden (Reponse BUG deploy_far), essay_command.ps1, puis integrate.ps1 -DryRun de reminder-hook-1127m2 et launch-lines-1127m3 ; fusion des branches vertes des autres agents des 3 pretes | sans C++ |
+| FARAMIR-1128a | HeroesOfLiberty-Faramir | knight-challenge-btn-1127m | - | Defi du chevalier : scenario knight_defi au geste reel et effet reel (touche Q, 13ca144), puis reste de G-5b (CheckResearchAt, HOLGameScreen.cpp:1163) et essai de grille au vrai clic | C++ : raison dite dans la tache |
+| ELROND-1128a | HeroesOfLiberty-Elrond | gate-refund-credit-1126m3 | - | Porte : rejouer wall_gate_replace sur main, puis empreinte de la porte orientee (ordre 4 du doc prioritaire) | C++ : raison dite dans la tache |
+| GALADRIEL-1128a | HeroesOfLiberty-Galadriel | dawn-honor-sources-1127m | - | Moral : rejouer morale_look apres le retrait de RageMs (2af0317), puis R1 duree / immunite cote client (Mass) | C++ : raison dite dans la tache |
+| GLORFINDEL-1128a | HeroesOfLiberty-Glorfindel | ai-gather-spin-1127m | - | BUG spin du Paysan de l IA : run instrumente et cause lue au journal AVANT tout correctif (L29-3), puis ai_tower avec audit Sanity | sans C++ |
+| CELEBORN-1128a | HeroesOfLiberty-Celeborn | legions-pit-rules-1127m | - | D917 : regle de diagonale des murs en script + scenario wall_fine_diagonal | sans C++ |
+| ARWEN-1128a | HeroesOfLiberty-Arwen | mouse-fraction-1127m | - | Cles VoieFer / VoieFaith / VoieStone dans les 3 Game.po (fr/en/ja), test spec_voie_queue, notes 0.4.4 en 3 langues sans publier | sans C++ |
+| SAURON-1128a | HeroesOfLiberty-Sauron | crusade-next-1127m8 | - | Outils AXE 3, 4 et 6 du doc prioritaire (sans C++) ; le lot C++ Templiers attend une place C++ | sans C++ |
