@@ -2862,6 +2862,13 @@ msgctxt "HOLGameNames,Chapel"
 msgid "Chapelle"
 msgstr "Chapelle"
 
+#. Key:	Citadel
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,Citadel"
+msgid "Citadelle"
+msgstr "Citadelle"
+
 #. Key:	Sanctuary
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
@@ -3078,6 +3085,13 @@ msgstr "Cloche d'alarme améliorée"
 msgctxt "HOLGameNames,Monk"
 msgid "Moine"
 msgstr "Moine"
+
+#. Key:	CrusadePreacher
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,CrusadePreacher"
+msgid "Prêcheur de croisade"
+msgstr "Prêcheur de croisade"
 
 #. Key:	TechMasonry
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(320)
