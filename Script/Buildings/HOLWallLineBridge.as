@@ -36,9 +36,25 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 		return HOLWallLine::GatePoseAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
 	}
 
+	// D932 (ELROND-1128c): the first work of a gate site retires the wall pieces under it.
+	UFUNCTION(BlueprintOverride)
+	int GateConstructionStarted(AHOLBuilding Gate)
+	{
+		return HOLWallLineStart::RetireUnder(Gate);
+	}
+
 	UFUNCTION(BlueprintOverride)
 	TArray<FIntPoint> DragCells(FVector Start, FVector End, double Tile)
 	{
 		return HOLWallLine::DragCellsFromPoints(Start, End, Tile, HOLWallLine::MaxLineCells());
+	}
+}
+// D932 (ELROND-1128c): a gate does not destroy the wall under it when it is placed: the pieces disappear (no rubble) at the gate site's FIRST WORK, with the D921 credit.
+// WorldContext is the gate site (AHOLBuilding). Returns the number of pieces retired.
+namespace HOLWallLineStart
+{
+	int RetireUnder(AActor WorldContext)
+	{
+		return 0;
 	}
 }

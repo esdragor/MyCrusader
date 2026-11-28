@@ -2,6 +2,8 @@
 
 #include "Player/HOLWallLineBridge.h"
 
+#include "Buildings/HOLBuilding.h"
+
 #include "UObject/UObjectIterator.h"
 
 UHOLWallLineBridge* UHOLWallLineBridge::Get()
@@ -55,6 +57,12 @@ bool UHOLWallLineBridge::NativeGateAlongX(const FName GateType, const FVector& P
 {
 	UHOLWallLineBridge* Bridge = Get();
 	return !Bridge || GateType.IsNone() || Bridge->BP_GateAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
+}
+
+int32 UHOLWallLineBridge::NativeGateConstructionStarted(AHOLBuilding* Gate)
+{
+	UHOLWallLineBridge* Bridge = Get();
+	return Bridge && Gate ? Bridge->BP_GateConstructionStarted(Gate) : 0;
 }
 
 TArray<FIntPoint> UHOLWallLineBridge::NativeDragCells(const FVector& Start, const FVector& End, const double Tile)

@@ -712,7 +712,7 @@ FHOLResources UHOLConstructionSubsystem::RefundProductionQueue(AHOLBuilding& Bui
 	return Refund;
 }
 
-void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building)
+void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building, const bool bLeaveRubble)
 {
 	UWorld* World = Building.GetWorld();
 	// K1b: the script board decides whether it is destroyed, the site's share and the rubble (HOLConstructionBoard.as). No board: a dead building must not stay up, so it is
@@ -757,7 +757,7 @@ void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building)
 
 	// Rubble for 10 s where it stood (D345.2a), seen by everyone; none for a bare foundation, which the others never saw.
 	const int32 RubbleVerdict = UHOLConstructionBoard::AskRubble(World, Building.IsFoundation(), Type != nullptr);
-	if (RubbleVerdict > 0)
+	if (RubbleVerdict > 0 && bLeaveRubble)
 	{
 		const FTransform Transform = Building.GetActorTransform();
 		if (AHOLRubble* Rubble = World->SpawnActorDeferred<AHOLRubble>(AHOLRubble::StaticClass(), Transform, nullptr, nullptr,

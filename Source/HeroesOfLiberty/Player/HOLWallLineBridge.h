@@ -6,6 +6,8 @@
 #include "UObject/Object.h"
 #include "HOLWallLineBridge.generated.h"
 
+class AHOLBuilding;
+
 /**
  * F4 (HALDIR-1120j, D839): the controller's read of the wall-line rule for the drag gesture, ENVELOPES ONLY (no rule here). The rule's single
  * source is Script/Buildings/HOLWallLineRules.as (HOLWallLine::IsWallType, DragCellsFromPoints, MaxLineCells); the script class deriving
@@ -33,6 +35,8 @@ public:
 	static bool NativeGateFootprint(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, bool bAlongX, FBox2D& OutBox);
 	/** HOLWallLine::GatePoseAlongX (ELROND-1128b): the axis a gate laid alone lies along (the finished palisade of its seat under it; a tie, or no script class, lies along X). */
 	static bool NativeGateAlongX(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
+	/** D932 (ELROND-1128c): the first work of a gate site: the script retires the finished wall pieces of its seat under it (no rubble, D921 credit). Returns how many; 0 without the script class or for a site that is not a gate. */
+	static int32 NativeGateConstructionStarted(class AHOLBuilding* Gate);
 
 	// The script overrides (Angelscript drops the BP_ prefix).
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
@@ -50,4 +54,7 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	bool BP_GateAlongX(FName GateType, FVector Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
+	int32 BP_GateConstructionStarted(AHOLBuilding* Gate);
 };
