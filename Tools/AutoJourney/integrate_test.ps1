@@ -332,9 +332,9 @@ CommitOn $Repo 'gm2' 'Content/Units/UnitTypes.uasset' 'unit-m2' | Out-Null
 CommitOn $Repo 'gm2' 'Script/a.as' 'a-m2' | Out-Null
 Git $Repo checkout -q -f main | Out-Null
 $P = Run-Plan ($Base + @('-Greens', 'gu1,gu2') + $RegenArgs2)
-Check (($P.Code -eq 0) -and (($P.Lines -join ' | ') -match 'resolu par ours')) 'DryRun, two greens conflicting only on UnitTypes.uasset: exit 0 and the ours resolution is announced' "code=$($P.Code) out=$($P.Lines -join ' | ')"
+Check (($P.Code -eq 0) -and (($P.Out -join ' | ') -match 'resolu par ours')) 'DryRun, two greens conflicting only on UnitTypes.uasset: exit 0 and the ours resolution is announced' "code=$($P.Code) out=$($P.Out -join ' | ')"
 $P = Run-Plan ($Base + @('-Greens', 'gm1,gm2') + $RegenArgs2)
-Check (($P.Code -eq 1) -and (($P.Lines -join ' | ') -match 'Script/a\.as')) 'DryRun, conflict on UnitTypes.uasset AND Script/a.as: still exit 1, the .as file named' "code=$($P.Code) out=$($P.Lines -join ' | ')"
+Check (($P.Code -eq 1) -and (($P.Out -join ' | ') -match 'Script/a\.as')) 'DryRun, conflict on UnitTypes.uasset AND Script/a.as: still exit 1, the .as file named' "code=$($P.Code) out=$($P.Out -join ' | ')"
 Git $Repo checkout -q -f main | Out-Null
 $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-ours1 -Greens 'gu1,gu2' -SkipBuildTests @RegenArgs2 2>&1 | ForEach-Object { "$_" })
 $Rc = $LASTEXITCODE
