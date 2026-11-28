@@ -1,0 +1,74 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Simulation/HOLCrusadeBoard.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "HOLCrusadeSubsystem.generated.h"
+
+/**
+ * The Templar crusade state of a match, per slot, on the server (and in solo) (SAURON-1128c, GDD 13.7). It COUNTS, MEASURES and KEEPS;
+ * every number comes from the world's UHOLCrusadeBoard (script: HOLCrusadeBonuses.as, HOLCrusadeRules.as, HOLCrusadeCooldowns.as):
+ *  - the glory ranks of the slot (D90, rank per contingent capped by the rule): kept here, raised by NoteMainCallSuccess / NoteDuelVictory;
+ *  - the seconds the Preacher has marched alive with the column (D135): measured by TickPreacher, frozen while he is dead;
+ *  - the two independent cooldowns (D136): started, ticked once a second of simulation, the mini one reset by the Counter-crusade (D185).
+ * The simulation step ticks the cooldowns (OnStepEnded). The callers still to write (counting the living citadels, the Preacher entity,
+ * the call command, the duel's winner) call the doors below; none decides a number.
+ */
+UCLASS()
+class HEROESOFLIBERTY_API UHOLCrusadeSubsystem : public UWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual bool DoesSupportWorldType(EWorldType::Type WorldType) const override;
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	virtual void Deinitialize() override;
+
+	/** The size of the slot's next call: its glory and Preacher seconds are read here, the citadels and commanderies are counted by the caller. */
+	FHOLCrusadeBoardSize ComposeCall(int32 Slot, int32 Commanderies, int32 Tier, int32 Citadels);
+
+	/** A successful MAIN call: the slot's ranks go up (rule, capped per contingent) and the gold of the call is returned for the caller to pay. */
+	FHOLCrusadeBoardGain NoteMainCallSuccess(int32 Slot, int32 Contingents, int32 MainCallGold);
+
+	/** A won duel (D100): the slot's ranks go up like a successful call, no gold. */
+	FHOLCrusadeBoardGain NoteDuelVictory(int32 Slot, int32 Contingents);
+
+	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
+	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
+
+	/** The mini-crusade ends: the outcome (gold, Disillusion, cooldown) from the rule; its cooldown starts here. */
+	FHOLCrusadeBoardMini ResolveMiniCrusade(int32 Slot, bool bSucceeded, int32 MainCallGold);
+
+	/** The main call leaves: false (and nothing started) while its cooldown runs, else its cooldown of Seconds starts. */
+	bool LaunchMain(int32 Slot, int32 Seconds);
+	/** The mini-crusade leaves: as LaunchMain, for the mini cooldown. */
+	bool LaunchMini(int32 Slot, int32 Seconds);
+
+	/** The Counter-crusade (D185) resets ONLY the mini-crusade cooldown. */
+	void ResetMiniCooldown(int32 Slot);
+
+	/** DeltaSeconds of simulation go by: the cooldowns of every slot tick (whole seconds; the rest is kept for the next call). */
+	void AdvanceSeconds(float DeltaSeconds);
+
+	int32 GetGloryRanks(int32 Slot) const;
+	/** Whole seconds the slot's Preacher has marched alive. */
+	int32 GetPreacherMarchSeconds(int32 Slot) const;
+	FHOLCrusadeBoardFronts GetFronts(int32 Slot) const;
+
+private:
+	struct FSlotState
+	{
+		int32 GloryRanks = 0;
+		double PreacherSeconds = 0.0;
+		FHOLCrusadeBoardFronts Fronts;
+	};
+
+	void OnStepEnded(int64 StepIndex);
+	bool Launch(int32 Slot, bool bMain, int32 Seconds);
+
+	TMap<int32, FSlotState> Slots;
+	double CooldownCarry = 0.0;
+	FDelegateHandle StepEndedHandle;
+};

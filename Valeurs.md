@@ -4,7 +4,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 
 États : *pas codé* (le GDD la nomme, aucun code), *provisoire* (codée, jamais jouée), *réglé à l'essai* (changée après un essai), *validé* (l'utilisateur l'a confirmée).
 
-**233 réglages** : 12 pas codé, 220 provisoire, 0 réglé à l'essai, 1 validé.
+**239 réglages** : 12 pas codé, 226 provisoire, 0 réglé à l'essai, 1 validé.
 
 ## Question 1 : Le héros est-il important sans être obligatoire ?
 
@@ -346,6 +346,12 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 
 | Id | Réglage | Valeur | État | Décision | Où | Note |
 |---|---|---|---|---|---|---|
+| `crusade.bonus.glory_troops_per_rank` | Croisade : troupes par rang de gloire | 1 | provisoire | D139 | HOLCrusadeBonuses.as | Indicatif (« to be tuned in test » dans le fichier), à régler en test |
+| `crusade.bonus.max_citadels` | Croisade : citadelles comptées au plus (bonus d'appel) | 4 | provisoire | D139 | HOLCrusadeBonuses.as | Indicatif (« to be tuned in test » dans le fichier), à régler en test |
+| `crusade.bonus.max_glory_ranks` | Croisade : rangs de gloire comptés au plus par contingent | 2 | provisoire | D139 | HOLCrusadeBonuses.as | Indicatif (« to be tuned in test » dans le fichier), à régler en test |
+| `crusade.bonus.max_pilgrims` | Croisade : pèlerins au plus (Prédicateur) | 8 | provisoire | D139 | HOLCrusadeBonuses.as | Indicatif (« to be tuned in test » dans le fichier), à régler en test |
+| `crusade.bonus.seconds_per_pilgrim` | Croisade : secondes par pèlerin du Prédicateur | 20 | provisoire | D139 | HOLCrusadeBonuses.as | Indicatif (« to be tuned in test » dans le fichier), à régler en test |
+| `crusade.bonus.troops_per_citadel` | Croisade : troupes par citadelle (bonus d'appel) | 2 | provisoire | D139 | HOLCrusadeBonuses.as | Indicatif (« to be tuned in test » dans le fichier), à régler en test |
 | `crusade.per_commandery_max` | Croisade : croisés maximum par commanderie | 10 | provisoire | D139 | HOLCrusadeRules.as | Indicatif (D139, D140), à régler en test |
 | `tier.choice.delay_tier1_ms` | Choix de palier : délai de déblocage du palier 1 (ms) | 30000 | provisoire | D684 | HOLSpecializationRules.as | 30 / 45 / 60 s, valeurs à régler en test |
 | `tier.choice.delay_tier2_ms` | Choix de palier : délai de déblocage du palier 2 (ms) | 45000 | provisoire | D684 | HOLSpecializationRules.as | 30 / 45 / 60 s, valeurs à régler en test |
