@@ -1,16 +1,16 @@
 # [À ESSAYER] E-wall_gate_replace : une Porte posée sur une palissade finie remplace la pièce de mur dessous (un passage), et le Bois reçoit le remboursement de 25 % du mur retiré (D921)
 
-STATUT : LOGIQUE SEULEMENT   (geste interne : hol.Select.Grid ; l'effet est vu à l'écran, le geste non)
+STATUT : LOGIQUE SEULEMENT   (geste interne : hol.Select.Grid ; l'effet est vu a l'ecran, le geste non ; rejoue le 2026-11-28 11:55 par ELROND-1128d sur le build D932, 8 PNG ouverts)
 GESTE: interne
 SON: non entendu
 branches: gate-refund-credit-1126m3
 
-Pré-vol (2026-11-27 19:07, agent ELROND-1127m7, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Elrond, scénario 4ca317e) : `play.ps1 wall_gate_replace -Hidden -TimeoutSec 240` VERT en 45 s (3 PNG, Sanity OK x3, le scénario va jusqu'à `quit`) ; `preflight.ps1` non lancé par l'agent (play seul). Journal : `Building removed with refund: slot 0, 25 % of W 5 = W 2` puis `RpcOrder: gate pose retires 1 palisade pieces for sender slot 0` ; Bois 20160 (avant) -> 20162 (pendant et après).
-PNG OUVERTS et vus :
-- wall_gate_replace_before : 8 murs pleins bleus alignés sur y=360, aucun trou, Bois 20160.
-- wall_gate_replace_during : la 3e pièce est remplacée par le chantier gris de la Porte (cailloux et cube bleu), les autres murs entiers, Bois 20162.
-- wall_gate_replace_after : identique à during (la porte reste en chantier), Bois 20162.
-NON VÉRIFIÉ : le fantôme vert de la Porte pendant le glisser (la capture « during » est prise 40 images après le relâché : on voit le résultat, pas le fantôme) ; une seule pièce est retirée (le .look attend 2 à 3 cases) ; le prix de la Porte n'est pas vu déduit du Bois (+2 net seulement : à vérifier, coût peut-être prélevé plus tard ou nul en `hol.Build.Instant`) ; la Porte finie (non vue, chantier gris) ; geste = commandes `hol.*` (pas de vraie touche) ; aucun son (-nosound) ; capture hors écran.
+Rejeu D932 (2026-11-28 11:55, agent ELROND-1128d, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Elrond, branche gate-refund-credit-1126m3 dont ac0f6f3 + 900a4f1) : play.ps1 wall_gate_replace -Hidden VERT en 44 s, wall_gate_replace_y -Hidden VERT en 47 s (Sanity OK x4, scenario jusqu'a quit). Journal : 'RpcOrder: gate pose over 1 palisade pieces, kept standing until the gate's first work' (la pose ne retire RIEN), puis 'Building removed with refund: 25 % of W 5 = W 2' et 'Gate construction started: retires 1 palisade pieces (gate cell -47,-3, along X false)' AU PREMIER TRAVAIL ; tests 2461/2461 (11:54). Un BUG vu au PNG du 1er rejeu 11:42 (porte posee EN TRAVERS du mur : a SubDivision 1 la porte couvre une case par axe, egalite = X) est corrige (rouge ac0f6f3, correctif 900a4f1, la porte suit les pieces voisines).
+PNG OUVERTS et vus (rejeu 11:55, correctif 900a4f1) :
+- wall_gate_replace_pose (3 images apres la pose) : les 8 murs de la palissade sont TOUS debout, la fondation de la porte (contour clair) est posee SUR le 4e mur, allongee le long de la palissade ; Bois 20150.
+- wall_gate_replace_after : le 4e mur a disparu, remplace par le chantier bas de la porte (dalle grise, dessus bleu) dans le sens de la palissade, SANS ruine ni gravats, les 7 autres murs entiers ; Bois 20152 (credit D921 +2). wall_gate_replace_y (colonne le long de X du monde) : pose, puis la porte dans la colonne, yaw 0 ; Bois 20170, 20160, 20162. wall_gate_replace est le long de Y du monde : yaw 90.
+- Avant le correctif 900a4f1 (rejeu 11:42) : la porte etait posee EN TRAVERS du mur (languette etroite perpendiculaire), voir le rejeu ci-dessus.
+NON VERIFIE : le fantome vert de la Porte PENDANT le glisser (aucune capture bouton tenu) ; une seule piece retiree (sous-division 1 : une porte = une piece de 4 m, le .look ne dit plus 2 a 3 cases) ; mur en FANTOME (fondation non commencee) sous la porte et porte tracee en ligne (ServerPlaceWallLine retire encore a la pose, sans ruine) non rejoues ; la porte FINIE (le chantier est instantane puis la dalle basse) ; geste = commandes hol.* ; aucun son.
 
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle, jamais « même commande avec… ».
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Elrond\Tools\Scenarios\play.ps1 wall_gate_replace -Root C:\Users\baudo\Documents\HeroesOfLiberty-Elrond -TimeoutSec 240`
