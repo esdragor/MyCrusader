@@ -40,6 +40,38 @@ namespace UE::HeroesOfLiberty::Gather
 	FAutoConsoleVariableRef CVarLogDeposits(TEXT("hol.Gather.LogDeposits"), LogDeposits,
 		TEXT("1: every unload at a deposit is logged (scripted checks of J5: the stock rises at the deposit only)"));
 
+	int32 SwitchSource = 1;
+	FAutoConsoleVariableRef CVarSwitchSource(TEXT("hol.Gather.SwitchSource"), SwitchSource,
+		TEXT("D936 (Q-gather-detour-1128 = B for the AI's orders only): 1: an AI Peasant whose best free spot at the source it was sent to costs more than hol.Gather.SwitchRatio times its straight distance to it takes the neighbouring source of the same massif whose free spot costs least; 0: the source it was sent to, for everyone (A); a human's Peasant always keeps its source"));
+
+	float SwitchRatio = 1.5f;
+	FAutoConsoleVariableRef CVarSwitchRatio(TEXT("hol.Gather.SwitchRatio"), SwitchRatio,
+		TEXT("D936: the walk (navmesh path, else straight line) to the best free spot of a source over the straight distance to the source's centre, above which an AI Peasant looks for a cheaper source of the massif (hol.Gather.SwitchSource)"));
+
+	/** Whether Slot is an AI seat: a bot's player state, or a slot of the launch configuration set to AI. */
+	bool IsAISlot(const UWorld* World, const uint8 Slot)
+	{
+		const AHOLGameState* State = World ? World->GetGameState<AHOLGameState>() : nullptr;
+		if (!State)
+		{
+			return false;
+		}
+		const FHOLMatchConfig& Config = State->GetLaunchConfig();
+		if (Config.Slots.IsValidIndex(Slot) && Config.Slots[Slot].State == EHOLSlotState::AI)
+		{
+			return true;
+		}
+		for (const APlayerState* Each : State->PlayerArray)
+		{
+			const AHOLPlayerState* HOLEach = Cast<AHOLPlayerState>(Each);
+			if (HOLEach && HOLEach->IsABot() && HOLEach->GetPlayerIndex() == Slot)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	int32 ShortestSpot = 1;
 	FAutoConsoleVariableRef CVarShortestSpot(TEXT("hol.Gather.ShortestSpot"), ShortestSpot,
 		TEXT("1: a gatherer takes, of the free spots of its source, the one with the shortest walk (GLORFINDEL-1128b); 0: the first free one of the ring (the side facing the deposit first)"));

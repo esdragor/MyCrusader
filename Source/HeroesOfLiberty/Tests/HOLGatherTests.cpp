@@ -953,4 +953,74 @@ bool FHOLGatherNearestSpotTest::RunTest(const FString& Parameters)
 		Walk <= ToCentre);
 	return true;
 }
+
+// D936 (Q-gather-detour-1128 = B for the AI's orders only, A for the player's): when the best free spot of the source a
+// Peasant was sent to costs more than hol.Gather.SwitchRatio times its straight distance to that source (the near side
+// held by others: the walk round the bush), the AI's Peasant takes the neighbouring source of the same massif whose free
+// spot costs least; a human's Peasant keeps the source it was sent to (A). The real chain: the order queue, the order
+// processor, the gathering at the fixed step; the effect asserted is the source the Peasant's walk is issued for.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGatherAISwitchSourceTest, "HeroesOfLiberty.Gather.AISwitchSource", UE::HeroesOfLiberty::Tests::Gather::Flags)
+bool FHOLGatherAISwitchSourceTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::GatherFarm;
+	FFarmWorld Test;
+	if (!TestTrue(TEXT("test world ready"), Test.IsReady()))
+	{
+		return false;
+	}
+	UWorld& World = *Test.World;
+	// Two bushes side by side (the same massif): A where the crowd is sent, B 3.5 m beside it on the Peasants' side.
+	const int32 BushA = Test.Sources->AddSource(HOLSourceTypeNames::BerryBush, FVector(8000.0, 0.0, 0.0));
+	const int32 BushB = Test.Sources->AddSource(HOLSourceTypeNames::BerryBush, FVector(8350.0, 0.0, 0.0));
+	if (!TestTrue(TEXT("two bushes"), BushA != INDEX_NONE && BushB != INDEX_NONE))
+	{
+		return false;
+	}
+	const FHOLSource& Source = Test.Sources->GetSources()[BushA];
+	// Six human Peasants fill bush A's side facing them, one after the other (their own spots, nearest first).
+	TArray<uint32> Crowd;
+	for (int32 Index = 0; Index < 6; ++Index)
+	{
+		Crowd.Add(Test.PlacePeasant(0));
+	}
+	const uint32 Human = Test.PlacePeasant(0);
+	const uint32 Bot = Test.PlacePeasant(1);
+	const FHOLUnitTypeConstants* Constants = Test.GetConstants(Bot);
+	if (!TestTrue(TEXT("Peasants and their constants"), !Crowd.Contains(0u) && Human && Bot && Constants))
+	{
+		return false;
+	}
+	const FVector2D Start = FVector2D(Source.Location) + FVector2D(1.0, 0.0) * (Source.Radius + Constants->Radius + 20.0);
+	auto SendAndWait = [&](const uint32 Unit, const int32 Slot)
+	{
+		Test.SetDown(Unit, Start);
+		HOLPlayerOrders::Gather(World, Slot, TArray<uint32>({ Unit }), BushA);
+		for (int32 Step = 0; Step < 6; ++Step)
+		{
+			Test.RunStep();
+			const FHOLGatherFragment* Gather = Test.GetGather(Unit);
+			if (Gather && Gather->bWalkIssued)
+			{
+				break;
+			}
+		}
+	};
+	for (const uint32 Unit : Crowd)
+	{
+		SendAndWait(Unit, 0);
+	}
+	SendAndWait(Human, 0);
+	SendAndWait(Bot, 1);
+	const FHOLGatherFragment* HumanGather = Test.GetGather(Human);
+	const FHOLGatherFragment* BotGather = Test.GetGather(Bot);
+	if (!TestTrue(TEXT("both walks were issued"), HumanGather && BotGather && HumanGather->bWalkIssued && BotGather->bWalkIssued))
+	{
+		return false;
+	}
+	AddInfo(FString::Printf(TEXT("human at (%.0f, %.0f) source %d, bot at (%.0f, %.0f) source %d (A %d, B %d)"),
+		HumanGather->Spot.X, HumanGather->Spot.Y, HumanGather->SourceIndex, BotGather->Spot.X, BotGather->Spot.Y, BotGather->SourceIndex, BushA, BushB));
+	TestEqual(TEXT("the human's Peasant keeps the bush it was sent to, A, the walk round it as it is"), HumanGather->SourceIndex, BushA);
+	TestEqual(TEXT("the AI's Peasant takes the neighbouring bush B, whose free spot costs less than the walk round A"), BotGather->SourceIndex, BushB);
+	return true;
+}
 #endif
