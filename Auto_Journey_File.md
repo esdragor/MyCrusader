@@ -115,7 +115,7 @@ Mode d'emploi 5/5 : nettoyage du 2026-11-10 (demande de l'utilisateur) : fichier
 - [ ] (sans C++, suite E4b, ELROND-1124sa, 2026-11-24 soir) `E-deploy` PAS PRÊT : relire `Retours\E-deploy.md`, refaire le scénario `deploy` en vrai clic
 
 ## Faramir — `fog` — Brouillard, Siège (`FogInProgress.md`) : lignes faites archivées le 2026-11-10, le 2026-11-12 et le 2026-11-13
-- [ ] (sans C++, Q-chevalier-defi-touche = A, précision de D923) le Défi reste en case 4 = touche Q : remplacer « T » par « Q » dans les commentaires (HOLCommandGrid.h : commentaire seul, à joindre au prochain lot C++ ; HOLCommandGridRules.as) et AubeInProgress.md
+- [~] (sans C++, Q-chevalier-defi-touche = A, précision de D923) le Défi reste en case 4 = touche Q : commentaires .as FAITS FARAMIR-1128b (HOLCommandGridRules.as:51, HOLCommandGridAction_Test.as:190, AubeInProgress.md) ; RESTE le commentaire de HOLCommandGrid.h:54 (T -> Q) au prochain lot C++
 - [ ] (C++ de HUD existant, D886, Q-heal-mark-couche-2 = A) tracer le « + / ++ » de soin dans `AHOLGameHUD::DrawHUD` au lieu de `DrawDebugString` (HOLHealEffectSubsystem.cpp:41, HOLGameHUD.cpp:215-261) ; rouge d'abord ; puis retirer le contournement de Tools\Scenarios\talents_heal.txt
   - (FARAMIR-1122a/b 2026-11-22) D881 : scenario talents_heal_nocheat 0e328e9 (PNG sans contournement) ; mesure 1122b : le ++ garde sa couleur exacte (255,215,60) = defaut de COUCHE (DrawDebugString -> SDebugCanvas au-dessus de l'interface), pas de translucidite : fond opaque inutile ; question Retours\Q-heal-mark-couche-2.md [A REPONDRE] ; ligne laissee [ ].
 
