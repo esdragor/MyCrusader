@@ -35,6 +35,28 @@ bool UHOLWallLineBridge::NativeGateReplaces(const FName GateType, const FName Ex
 	return Bridge && !GateType.IsNone() && Bridge->BP_GateReplaces(GateType, ExistingType, ExistingOwner, GateOwner);
 }
 
+bool UHOLWallLineBridge::NativeGateFootprint(const FName GateType, const FVector& Point, const double Pitch, const int32 SubDivision, const bool bAlongX, FBox2D& OutBox)
+{
+	UHOLWallLineBridge* Bridge = Get();
+	if (!Bridge || GateType.IsNone())
+	{
+		return false;
+	}
+	const TArray<double> Box = Bridge->BP_GateFootprint(GateType, Point, Pitch, SubDivision, bAlongX);
+	if (Box.Num() < 4 || Box[2] <= Box[0] || Box[3] <= Box[1])
+	{
+		return false;
+	}
+	OutBox = FBox2D(FVector2D(Box[0], Box[1]), FVector2D(Box[2], Box[3]));
+	return true;
+}
+
+bool UHOLWallLineBridge::NativeGateAlongX(const FName GateType, const FVector& Point, const double Pitch, const int32 SubDivision, const int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished)
+{
+	UHOLWallLineBridge* Bridge = Get();
+	return !Bridge || GateType.IsNone() || Bridge->BP_GateAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
+}
+
 TArray<FIntPoint> UHOLWallLineBridge::NativeDragCells(const FVector& Start, const FVector& End, const double Tile)
 {
 	UHOLWallLineBridge* Bridge = Get();

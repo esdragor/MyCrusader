@@ -453,10 +453,10 @@ bool UHOLRpcBridgeLibrary::OrderGather(AActor* RpcActor, const TArray<int32>& Un
 	return Controller != nullptr;
 }
 
-bool UHOLRpcBridgeLibrary::OrderPlaceBuilding(AActor* RpcActor, const FName TypeName, const double X, const double Y, const double Z, const TArray<int32>& UnitIds, const bool bQueue, const int32 CostPercent, const int32 CostCellIndex)
+bool UHOLRpcBridgeLibrary::OrderPlaceBuilding(AActor* RpcActor, const FName TypeName, const double X, const double Y, const double Z, const TArray<int32>& UnitIds, const bool bQueue, const int32 CostPercent, const int32 CostCellIndex, const double Yaw)
 {
 	AHOLPlayerController* Controller = HOLRpcBridgeL1_Haldir1117o::OwnerController(RpcActor);
-	if (Controller) { Controller->DoPlaceBuilding(TypeName, FVector_NetQuantize(FVector(X, Y, Z)), HOLRpcBridgeL2Orders_Elrond1118f::ToIds(UnitIds), bQueue, CostPercent, CostCellIndex); }
+	if (Controller) { Controller->DoPlaceBuilding(TypeName, FVector_NetQuantize(FVector(X, Y, Z)), HOLRpcBridgeL2Orders_Elrond1118f::ToIds(UnitIds), bQueue, CostPercent, CostCellIndex, static_cast<float>(Yaw)); }
 	return Controller != nullptr;
 }
 
