@@ -131,6 +131,7 @@ bool UHOLSelectionUnitReadLibrary::GetUnitSelectionView(const UObject* WorldCont
 		}
 	}
 	Out.EffectMask = First.EffectMask;
+	Out.EffectSecondsLeft = First.EffectSecondsLeft;
 	Out.bHero = First.bHero;
 	Out.Health = First.Health;
 	Out.MaxHealth = First.MaxHealth;

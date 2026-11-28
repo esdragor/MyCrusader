@@ -14,6 +14,9 @@ namespace HOLMoraleView
 		bool bPeasant = false;
 		// True only when the view carries the real time left of its effects; the replicated mask has none, so Read leaves it false (no invented countdown).
 		bool bTimeKnown = false;
+		// R1 (D916): the seconds the server sent for the LONGEST temporary effect of the unit, and the row of that effect (-1 = none known); our units only.
+		int TimedId = -1;
+		int TimedSeconds = 0;
 		FHOLMoraleStateData State;
 	}
 
@@ -27,7 +30,7 @@ namespace HOLMoraleView
 
 	// THE one reading point. EffectMask (A2, S2-c step 9) is the mask the server replicated for the shown unit (bit R = the effect of table row R,
 	// FHOLUnitSelView.EffectMask); 0 gives an empty view (the pastille stays hidden). Only the ids travel: no time left, no immunity on the client yet.
-	FHOLMoraleView Read(int ShownSlot, bool bOwn, bool bPeasant, int EffectMask = 0)
+	FHOLMoraleView Read(int ShownSlot, bool bOwn, bool bPeasant, int EffectMask = 0, int EffectSecondsLeft = 0)
 	{
 		FHOLMoraleView View;
 		View.bOwn = bOwn;
@@ -39,6 +42,21 @@ namespace HOLMoraleView
 			{
 				if ((EffectMask & (1 << Id)) != 0)
 					View.State.Effects.Add(HOLMorale::NativeMakeEffectFromRow(Id));
+			}
+			// R1 (D916): the one byte of seconds belongs to the temporary effect with the longest table duration (the one the server measured); no other effect has a countdown.
+			if (bOwn && EffectSecondsLeft > 0)
+			{
+				int LongestMs = 0;
+				for (int Index = 0; Index < View.State.Effects.Num(); Index++)
+				{
+					const FHOLMoraleEffectData Effect = View.State.Effects[Index];
+					if (!Effect.bAura && Effect.DurationMs > LongestMs)
+					{
+						LongestMs = Effect.DurationMs;
+						View.TimedId = Effect.Id;
+						View.TimedSeconds = EffectSecondsLeft;
+					}
+				}
 			}
 		}
 		return View;
@@ -61,7 +79,13 @@ namespace HOLMoraleView
 		if (!View.bAvailable)
 			return Result;
 		const HOLMoraleBlock::FHOLMoraleBadge Badge = HOLMoraleBlock::Badge(View.State, View.bPeasant);
-		const TArray<HOLMoraleBlock::FHOLMoraleLine> Lines = HOLMoraleBlock::Lines(View.State, View.bOwn && View.bTimeKnown, View.bPeasant);
+		TArray<HOLMoraleBlock::FHOLMoraleLine> Lines = HOLMoraleBlock::Lines(View.State, View.bOwn && View.bTimeKnown, View.bPeasant);
+		// R1 (D916): the countdown the server sent goes on its effect's line only.
+		for (int Index = 0; Index < Lines.Num(); Index++)
+		{
+			if (View.TimedId >= 0 && Lines[Index].Id == View.TimedId && Lines[Index].SecondsLeft < 0)
+				Lines[Index].SecondsLeft = View.TimedSeconds;
+		}
 		if (Lines.Num() == 0 && !Badge.bImmune)
 			return Result;
 		FString Text = "";
@@ -110,7 +134,7 @@ namespace HOLMoraleView
 		{
 			// A worker is a Peasant for the morale (D705: it never reaches the Peasants).
 			const bool bPeasant = Sel.TypeWorkers.Num() > 0 && Sel.TypeWorkers[0];
-			View = Read(Screen.GetShownSlot(), Sel.bOwn, bPeasant, Sel.EffectMask);
+			View = Read(Screen.GetShownSlot(), Sel.bOwn, bPeasant, Sel.EffectMask, Sel.EffectSecondsLeft);
 		}
 		const FHOLMoralePastille Drawn = Present(View);
 		if (!Drawn.bShown)
