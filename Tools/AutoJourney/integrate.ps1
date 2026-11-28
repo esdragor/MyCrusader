@@ -22,6 +22,8 @@ param(
   [string] $Parts = 'net,build',
   [switch] $DryRun,
   [switch] $SkipBuildTests,   # RESERVE AU TEST (integrate_test.ps1) : saute build.ps1 et quick_check (etapes build / tests / parts), garde toute la partie git
+  [switch] $NoGateTest,        # AXE 5 : sans lui, le gate_test complet est lance DETACHE apres la fusion des verts (Docs\GATETEST-<Branch>.txt)
+  [string] $GateTestScript = '',   # RESERVE AU TEST : faux gate_test ; sans lui, -SkipBuildTests ne lance pas de gate_test
   [string] $RegenScript = ''   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
 )
 $ErrorActionPreference = 'Continue'
@@ -78,6 +80,10 @@ foreach ($GreenItem in $GreenList) { $GreensChanged += @(Git-Out diff --name-onl
 $RegenNeed = @(Get-RegenNeed $GreensChanged)
 if (-not $RegenScript) { $RegenScript = Join-Path $Root 'Tools\AutoJourney\regen_tables.ps1' }
 $RegenGiven = $PSBoundParameters.ContainsKey('RegenScript')
+# AXE 5 (HALDIR-1329a): the full gate_test (~20 min) outlives an agent's hard stop: launched DETACHED after the merge of the greens, result in Docs\GATETEST-<Branch>.txt.
+if (-not $GateTestScript) { $GateTestScript = Join-Path $Root 'Tools\AutoJourney\gate_test.ps1' }
+$GateWanted = [bool]($GreenList.Count -and -not $NoGateTest -and ($PSBoundParameters.ContainsKey('GateTestScript') -or -not $SkipBuildTests))
+$GateFile = Join-Path $Root "Docs\GATETEST-$Branch.txt"
 
 $PS = 'powershell -NoProfile -ExecutionPolicy Bypass -File'
 $RegenCmd = "$PS $RegenScript -Root $Root"
@@ -159,6 +165,7 @@ if ($DryRun) {
   }
   Write-Output "integrate : DryRun (rien cree, rien lance) ; rouges=$($RedList.Count) verts=$($GreenList.Count) C++ rouges=$RedsCpp verts=$GreensCpp ; DLL : $(if ($DllProblem) { $DllProblem } else { 'C++ de main' })"
   if ($SimFail.Count) { foreach ($Line in $SimFail) { Write-Output "integrate : DRYRUN FAIL : $Line" }; exit 1 }
+  if ($GateWanted) { Write-Output "integrate : gate_test detache apres la fusion des verts : $GateTestScript -> $GateFile (-NoGateTest pour ne pas le lancer)" }
   if ($SimOurs.Count) { Write-Output "integrate : DryRun : conflit .uasset de table resolu par ours ($(($SimOurs | Select-Object -Unique) -join ', ')) : le .uasset est regenere depuis le CSV apres le build (L31-5)" }
   Write-Output 'integrate : DryRun simulation git : PASS (parents des rouges presents, verts sans conflit)'
   exit 0
@@ -293,6 +300,13 @@ foreach ($GreenItem in $GreenList) {
 }
 $Rows['merge verts'] = "PASS ($Merged merge, $(Stage-Time $Since)$(if ($OursAssets.Count) { "; .uasset resolu par ours : $(($OursAssets | Select-Object -Unique) -join ', ')" }))"
 Log "integrate : $Merged vert(s) fusionne(s)"
+if ($GateWanted) {
+  # Detached hidden powershell: first line "EN COURS", then the gate_test output, last line "GATETEST <Branch> : PASS|FAIL (code N)" (read it with Get-Content).
+  $GateInner = "Set-Content -Path '$GateFile' -Value 'GATETEST $Branch : EN COURS' -Encoding ASCII; & '$GateTestScript' *>&1 | Out-File -FilePath '$GateFile' -Append -Encoding ASCII; `$c = `$LASTEXITCODE; Add-Content -Path '$GateFile' -Value ('GATETEST $Branch : ' + `$(if (`$c -eq 0) { 'PASS' } else { 'FAIL' }) + ' (code ' + `$c + ')') -Encoding ASCII"
+  Set-Content -Path $GateFile -Value "GATETEST $Branch : EN COURS" -Encoding ASCII
+  Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $GateInner) -WindowStyle Hidden | Out-Null
+  Log "integrate : gate_test detache lance ($GateTestScript) ; resultat : $GateFile"
+}
 
 # 4b. Regen of the tables (DIAG-1123a): a table CSV changed in the merged tree without its .uasset -> regen_tables.ps1, exit code checked, .uasset committed.
 # HALDIR-1128f: run AFTER the green build when a green touches C++ (see the plan), before it otherwise.
