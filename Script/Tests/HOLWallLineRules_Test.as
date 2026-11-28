@@ -1093,3 +1093,16 @@ void Test_WallLineGatePoseAxisAtSubDivisionOneFollowsTheNeighbours(FUnitTest& T)
 	const bool bOtherSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 400.0, 1, 0, Cells, Types, Owners, Finished);
 	T.AssertTrue(bOtherSeat, "the neighbours of another seat do not turn it: a tie lies along X");
 }
+// ELROND-1329a (D935 priority): the fine grid is ON by default. hol.Wall.SubDivision defaults to 4 (1 m sub-cells of the 4 m tile), so the drag a player makes with no console setting is cut at the fine pitch:
+// the line read by the game's own entry point (DragCellsFromPoints, SubDivision() inside) is the line read at an explicit 4, not the 4 m cells of the old default.
+void Test_WallSubDivisionDefaultsToTheFineGrid(FUnitTest& T)
+{
+	T.AssertEquals(4, HOLWallLine::SubDivision(), "the default sub-division is 4 (1 m sub-cells), not 1");
+	const FVector From = HOLWallLine::CellToPoint(FIntPoint(-49, -2), 400.0, 0.0);
+	const FVector To = From + FVector(1200.0, 0.0, 0.0);
+	const TArray<FIntPoint> Played = HOLWallLine::DragCellsFromPoints(From, To, 400.0, 0);
+	const TArray<FIntPoint> Fine = HOLWallLine::DragCellsFromPointsAt(From, To, 400.0, 4, 0);
+	const TArray<FIntPoint> Coarse = HOLWallLine::DragCellsFromPointsAt(From, To, 400.0, 1, 0);
+	T.AssertEquals(Fine.Num(), Played.Num(), "a played drag has as many cells as the drag read at sub-division 4");
+	T.AssertTrue(Played.Num() > Coarse.Num(), "a 12 m drag is cut finer than the 4 m cells of the old default");
+}
