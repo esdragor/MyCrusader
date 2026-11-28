@@ -43,3 +43,6 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - LEÇON L30-1 (remarque de l'utilisateur, 10:02) : la question fin/mode a bloqué le démarrage 45 min (posée avant tout lancement, réponse reçue vers 10:00). Désormais : 0a + veilleur + ETAPE0 lancés AVANT la question, qui ne bloque rien : sans réponse, défaut = autonome, 4 h depuis le lancement (consigne de l'utilisateur, 10:05). À reporter dans Auto_Journey.md / Auto_Journey_Resume.md (L25-6) par la clôture.
 - Séance arrêtée à 10:08 à la demande de l'utilisateur (relance avec la règle L30-1) ; 0a fait : 8826d8f (Jour), f73fbee (procédure), Retours rien ; 0a-FILE arrêté sans modification.
 
+- RELANCE 10:06 (L30-1 appliquée) : défaut autonome, fin 14:06 écrite dans Docs\SessionEnd.txt AVANT la question ; fin et mode demandés à 10:08 (confirmation, non bloquante) ; priorité : `Docs\Priorite_Socle_Factions_2026-11-16.md`
+- 0a : seul 0a-FILE-1128 relancé (Jour, procédure et Retours\ faits à 09:xx : 8826d8f, f73fbee) ; veilleur créé (:13 / :43) ; ETAPE0-1128 lancé en parallèle (lecture seule) ; check-list lue par ETAPE0 (L30)
+- Réponse fin/mode reçue : fin 18:00, autonome (Docs\SessionEnd.txt corrigé)
