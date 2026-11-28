@@ -19,3 +19,4 @@ Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en enti
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 spec_voie_queue -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
 Reponse: REGLAGE : la case du Frère infirmier devrait être grisée tant qu'on ne peut pas l'avoir (2026-11-28, joué par l'utilisateur ; reporté en D934 du GDD)
+- 2026-11-28 ARWEN-1128e : REGLAGE D934 applique, le scenario montre la case A grisee + infobulle Voie Foi requise sans voie, puis active apres la voie Foi (preflight PASS 11:26, PNG vus) ; GESTE: interne pour le survol (hol.Mouse.Hover) ; branche mouse-fraction-1127m (tip 35ebee3 puis d3cddfa).

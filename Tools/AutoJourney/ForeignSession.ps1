@@ -41,6 +41,13 @@ function Get-InUseTakenNote([string]$Dir, [bool]$SkipReadyBranches = $true) {
     $first = [string](@(Get-Content -LiteralPath $f -Encoding UTF8 -TotalCount 1)[0])
     $first = $first.Trim()
     if ($first -match '^OCCUPE\b') { return "pris : $first" }
-    if ($SkipReadyBranches -and $first -match '(?i)\bPR.TES?\b') { return "pris : $first" }
+    if ($SkipReadyBranches -and $first -match '(?i)\bPR.TES?\b') {
+        # 2026-11-28 (FARAMIR-1128c) : « PRETE » est verifie par git, pas cru sur parole : la branche n'attend integrate.ps1 que si elle a
+        # des commits (hors fusions) absents de main. ahead = 0 : tout son travail est deja dans main, rien a deplacer sous elle, on fusionne.
+        # Si git ne repond pas (compte illisible), on saute comme avant (prudence).
+        $aheadText = [string](@(git -C $Dir rev-list --count --no-merges 'main..HEAD' 2>$null)[0])
+        if ($aheadText -match '^\d+$' -and [int]$aheadText -eq 0) { return $null }
+        return "pris : $first"
+    }
     return $null
 }

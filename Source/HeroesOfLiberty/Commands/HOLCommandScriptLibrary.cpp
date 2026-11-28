@@ -280,6 +280,7 @@ void UHOLCommandScriptLibrary::IssuePlace(UHOLCommandSubsystem* Commands, const 
 		Command.bQueue = bQueue;
 		Command.CostPercent = FHOLPlaceCostScope::Percent;
 		Command.CostCellIndex = FHOLPlaceCostScope::CellIndex;
+		Command.Yaw = FHOLPlaceYawScope::Yaw;
 		Commands->IssueConstructionOrder(Command);
 	}
 }

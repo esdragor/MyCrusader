@@ -99,7 +99,7 @@ def render(rows):
     out.append("\t\t\tEffectId = R.Gives;")
     out.append("\t\t\tR = Row(R.Gives);")
     out.append("\t\t}")
-    out.append("\t\treturn HOLMorale::MakeEffect(EffectId, R.Dealt, R.Taken, R.Rate, R.DurationMs, R.bAura);")
+    out.append("\t\treturn HOLMorale::NativeMakeEffect(EffectId, R.Dealt, R.Taken, R.Rate, R.DurationMs, R.bAura);")
     out.append("\t}")
     out.append("}")
     return "\n".join(out) + "\n"

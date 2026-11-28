@@ -1,2 +1,9 @@
 # Registry values (Tools/Data/ValueSheet.csv ids) that value_consumers.py finds dead (no consumer in Source/ or Script/) and that we keep
 # on purpose. One id per line, then the reason. Empty on 2026-11-11: every registry value has a consumer.
+legions.altar.corpse_percent D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
+legions.altar.radius_cm D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
+legions.pit.cost_percent_off D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
+legions.pit.rage_percent_more D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
+legions.tower.raise_percent_faster D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
+legions.tower.curse_percent_more D933 values written ahead of their wiring (GALADRIEL-1128b); the only readers are the tests until the C++ lot of the Legions wires them (LegionsInProgress.md)
+honor.start D859 the start value 0 has no production reader: the faction resource state starts zeroed, only the tests read HonorStart() (HOLDawnValues_Test, HOLFactionSlot_Test); wire it where the match start sets the faction resources (GALADRIEL-1128c)
