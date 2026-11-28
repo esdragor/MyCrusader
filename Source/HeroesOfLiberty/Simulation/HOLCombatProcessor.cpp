@@ -771,6 +771,8 @@ void UHOLCombatProcessor::ApplyDamageRedirect(const HOLDamageRedirect::FResult& 
 				// D864/D865: one line per share, so a waitlog sees the redirect (the struck ally's own hit line keeps its 70 %).
 				UE_LOG(LogHOLSimulation, Display, TEXT("Combat: redirect to #%u %s takes %g, %g HP left (D864)"), Fighter.UnitId, *Fighter.Constants->TypeName.ToString(),
 					Share.Damage, Fighter.State->CurrentHealth);
+				// A5d: the HP the Knight absorbs pay its owner's Honor (the one credit path of the heal processor, remainder kept per slot).
+				UHOLHealProcessor::AddAbsorbHp(GetWorld(), Fighter.State->OwnerPlayer, Share.Damage);
 				break;
 			}
 		}

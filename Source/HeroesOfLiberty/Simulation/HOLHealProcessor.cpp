@@ -14,6 +14,7 @@
 #include "Match/HOLDiplomacyRules.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLMatchConfig.h"
+#include "Match/HOLSpecializationSubsystem.h"
 #include "Match/HOLVictoryRules.h"
 #include "Simulation/HOLCombatRules.h"
 #include "Simulation/HOLHealRules.h"
@@ -56,12 +57,29 @@ int32 UHOLHealProcessor::HonorCap = 0;
 int32 UHOLHealProcessor::HonorKillGain = 0;
 int32 UHOLHealProcessor::HonorKillRadiusCm = 0;
 TArray<double> UHOLHealProcessor::HonorPendingHp;
+TArray<double> UHOLHealProcessor::HonorAbsorbPendingHp;
 
 void UHOLHealProcessor::AddHonorHp(const int32 Slot, const double Hp)
 {
 	if (HonorHpPerPoint > 0 && Hp > 0. && HonorPendingHp.IsValidIndex(Slot))
 	{
 		HonorPendingHp[Slot] += Hp;
+	}
+}
+
+void UHOLHealProcessor::AddAbsorbHp(const UWorld* World, const int32 Slot, const double Hp)
+{
+	const int32 Rate = UE::HeroesOfLiberty::Heal::CVarAbsorbHpPerPoint.GetValueOnGameThread();
+	if (Rate <= 0 || HonorCap <= 0 || Hp <= 0. || !HonorAbsorbPendingHp.IsValidIndex(Slot))
+	{
+		return;
+	}
+	HonorAbsorbPendingHp[Slot] += Hp;
+	const int32 Points = FMath::FloorToInt32(HonorAbsorbPendingHp[Slot] / Rate);
+	if (Points > 0)
+	{
+		HonorAbsorbPendingHp[Slot] -= static_cast<double>(Points) * Rate;
+		CreditHonorPoints(World, Slot, Points);
 	}
 }
 
@@ -74,12 +92,21 @@ void UHOLHealProcessor::CreditHonor(const UWorld* World)
 	}
 	for (int32 Slot = 0; Slot < HonorPendingHp.Num(); ++Slot)
 	{
-		const int32 Points = FMath::FloorToInt32(HonorPendingHp[Slot] / HonorHpPerPoint);
+		// A5b + A10: the seat's rate (the Monastere's once applied, asked from the specialization board), the base rate otherwise.
+		const int32 MonasteryRate = UE::HeroesOfLiberty::Heal::CVarMonasteryHealHpPerPoint.GetValueOnGameThread();
+		const int32 SeatRate = MonasteryRate > 0
+			? UHOLSpecializationSubsystem::HealHpPerHonorOf(World, Slot, HonorHpPerPoint, UE::HeroesOfLiberty::Heal::CVarMonasteryOption.GetValueOnGameThread(), MonasteryRate)
+			: HonorHpPerPoint;
+		if (SeatRate <= 0)
+		{
+			continue;
+		}
+		const int32 Points = FMath::FloorToInt32(HonorPendingHp[Slot] / SeatRate);
 		if (Points <= 0)
 		{
 			continue;
 		}
-		HonorPendingHp[Slot] -= static_cast<double>(Points) * HonorHpPerPoint;
+		HonorPendingHp[Slot] -= static_cast<double>(Points) * SeatRate;
 		CreditHonorPoints(World, Slot, Points);
 	}
 }
@@ -123,6 +150,7 @@ void UHOLHealProcessor::ResetHonor()
 	HonorKillGain = 0;
 	HonorKillRadiusCm = 0;
 	HonorPendingHp.Reset();
+	HonorAbsorbPendingHp.Reset();
 }
 
 bool UHOLHealProcessor::ParmsSizeMatches(const UFunction* Function, const int32 ExpectedSize, const int32 ExpectedNumParms)
@@ -143,6 +171,7 @@ void UHOLHealProcessor::ConfigureHonor(const int32 HpPerPoint, const int32 Cap, 
 	HonorKillGain = FMath::Max(KillGain, 0);
 	HonorKillRadiusCm = FMath::Max(KillRadiusCm, 0);
 	HonorPendingHp.Init(0., FHOLMatchConfig::MaxSlots);
+	HonorAbsorbPendingHp.Init(0., FHOLMatchConfig::MaxSlots);
 }
 
 void UHOLHealProcessor::OrderHeal(const uint32 HealerId, const uint32 TargetId)
