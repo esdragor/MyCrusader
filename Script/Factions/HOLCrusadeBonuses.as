@@ -32,31 +32,34 @@ namespace HOLCrusadeBonuses
 	// D96: each standing citadel adds troops to every call, up to MaxCounted citadels. Razing one makes all following crusades thinner.
 	int CitadelBonus(int Citadels, int PerCitadel, int MaxCounted)
 	{
-		return 0;
+		return Math::Min(Math::Max(Citadels, 0), Math::Max(MaxCounted, 0)) * Math::Max(PerCitadel, 0);
 	}
 
 	// D135: pilgrims join the column while the Preacher marches ALIVE (one per SecondsPerPilgrim, up to MaxPilgrims). The caller passes the
 	// seconds he has marched alive: killing him early stops the growth, the pilgrims already joined stay.
 	int PreacherBonus(int AliveMarchSeconds, int SecondsPerPilgrim, int MaxPilgrims)
 	{
-		return 0;
+		if (SecondsPerPilgrim <= 0)
+			return 0;
+		return Math::Min(Math::Max(AliveMarchSeconds, 0) / SecondsPerPilgrim, Math::Max(MaxPilgrims, 0));
 	}
 
 	// D90: at most CapPerContingent glory ranks per contingent (one contingent per commandery); ranks beyond that are not kept.
 	int GloryRanksKept(int Ranks, int Contingents, int CapPerContingent)
 	{
-		return 0;
+		return Math::Min(Math::Max(Ranks, 0), Math::Max(Contingents, 0) * Math::Max(CapPerContingent, 0));
 	}
 
 	int GloryBonus(int Ranks, int Contingents, int CapPerContingent, int TroopsPerRank)
 	{
-		return 0;
+		return GloryRanksKept(Ranks, Contingents, CapPerContingent) * Math::Max(TroopsPerRank, 0);
 	}
 
 	// D90 / D91: a successful MAIN call gives one glory rank AND the gold of the call.
 	FHOLGloryGain MainCallSuccess(int Ranks, int Contingents, int CapPerContingent, int MainCallGold)
 	{
-		FHOLGloryGain Gain;
+		FHOLGloryGain Gain = DuelVictory(Ranks, Contingents, CapPerContingent);
+		Gain.Gold = Math::Max(MainCallGold, 0);
 		return Gain;
 	}
 
@@ -64,12 +67,18 @@ namespace HOLCrusadeBonuses
 	FHOLGloryGain DuelVictory(int Ranks, int Contingents, int CapPerContingent)
 	{
 		FHOLGloryGain Gain;
+		const int Kept = GloryRanksKept(Ranks, Contingents, CapPerContingent);
+		Gain.Ranks = GloryRanksKept(Kept + 1, Contingents, CapPerContingent);
+		Gain.Capped = Gain.Ranks == Kept;
 		return Gain;
 	}
 
 	// The whole chain: citadels + Preacher + glory -> BonusTroops -> HOLCrusadeRules::Compose (envelope, veterancy, Maltese contingent).
 	FHOLCrusadeSize ComposeCall(const FHOLCrusadeBonusInputs In)
 	{
-		return HOLCrusadeRules::Compose(In.Commanderies, 0, In.Tier);
+		const int Bonus = CitadelBonus(In.Citadels, TroopsPerCitadel, MaxCitadelsCounted)
+			+ PreacherBonus(In.PreacherMarchSeconds, SecondsPerPilgrim, MaxPilgrims)
+			+ GloryBonus(In.GloryRanks, In.Commanderies, MaxGloryRanksPerContingent, GloryTroopsPerRank);
+		return HOLCrusadeRules::Compose(In.Commanderies, Bonus, In.Tier);
 	}
 }
