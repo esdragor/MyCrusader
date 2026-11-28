@@ -1394,16 +1394,18 @@ void UHOLGameScreen::SetGridCells(const TArray<UHOLGridCell*>& Cells)
 	}
 }
 
-void UHOLGameScreen::ReadGridFrame(TArray<int32>& OutKinds, TArray<int32>& OutStates, TArray<FName>& OutOrderTypes, bool& bOutGrid, bool& bOutOrders) const
+void UHOLGameScreen::ReadGridFrame(TArray<int32>& OutKinds, TArray<int32>& OutStates, TArray<FName>& OutOrderTypes, TArray<FName>& OutTypes, bool& bOutGrid, bool& bOutOrders) const
 {
 	OutKinds.Reset();
 	OutStates.Reset();
 	OutOrderTypes.Reset();
+	OutTypes.Reset();
 	for (int32 Cell = 0; Cell < GridFrameFill.Num(); ++Cell)
 	{
 		OutKinds.Add(GridFrameFill[Cell].bCommand ? 1 : 0);
 		OutStates.Add(static_cast<int32>(GridFrameFill[Cell].State));
 		OutOrderTypes.Add(ShownOrderTypes.IsValidIndex(Cell) ? ShownOrderTypes[Cell] : NAME_None);
+		OutTypes.Add(ShownGridTypes.IsValidIndex(Cell) ? ShownGridTypes[Cell] : NAME_None);
 	}
 	bOutGrid = bGridShown;
 	bOutOrders = bOrdersShown;

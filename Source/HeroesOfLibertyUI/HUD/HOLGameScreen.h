@@ -180,7 +180,7 @@ public:
 	/** HUD H-10: the script's twelve cells, kept for the report (GridCells: DescribeCells, DescribeTooltips, Describe's states). */
 	void SetGridCells(const TArray<UHOLGridCell*>& Cells);
 	/** HUD H-10: the last RefreshGrid frame without any widget: per cell 0 none / 1 command, the state as int (0 Ready, 1 Greyed, 2 Disabled) and the order type. */
-	void ReadGridFrame(TArray<int32>& OutKinds, TArray<int32>& OutStates, TArray<FName>& OutOrderTypes, bool& bOutGrid, bool& bOutOrders) const;
+	void ReadGridFrame(TArray<int32>& OutKinds, TArray<int32>& OutStates, TArray<FName>& OutOrderTypes, TArray<FName>& OutTypes, bool& bOutGrid, bool& bOutOrders) const;
 	/** HUD H-10: applies the cached fill of Cell to Target (SetCommand, SetGain, SetTooltip) and keeps ShownTradeLabels. False: the cell holds no command. */
 	bool ApplyGridCell(int32 Cell, UHOLGridCell* Target);
 	/** HUD H-10: a cell of the command panel: an order with the player's units, else the grid's command (no journal line: the script writes it). */
