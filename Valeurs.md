@@ -4,7 +4,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 
 États : *pas codé* (le GDD la nomme, aucun code), *provisoire* (codée, jamais jouée), *réglé à l'essai* (changée après un essai), *validé* (l'utilisateur l'a confirmée).
 
-**221 réglages** : 12 pas codé, 208 provisoire, 0 réglé à l'essai, 1 validé.
+**233 réglages** : 12 pas codé, 220 provisoire, 0 réglé à l'essai, 1 validé.
 
 ## Question 1 : Le héros est-il important sans être obligatoire ?
 
@@ -97,7 +97,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 
 | Id | Réglage | Valeur | État | Décision | Où | Note |
 |---|---|---|---|---|---|---|
-| `buildings.table` | Table des bâtiments | 14 lignes, 22 colonnes | provisoire | D260, D345 | BuildingTypes.csv * |  |
+| `buildings.table` | Table des bâtiments | 19 lignes, 25 colonnes | provisoire | D260, D345 | BuildingTypes.csv * |  |
 | `ai.opening.QueueLength` | IA : file de Paysans en attente | 2 | provisoire | D527-D531 | HOLAIOpening.as |  |
 | `ai.opening.WeightFood` | IA : poids de la nourriture (ouverture) | 3 | provisoire | D527-D531 | HOLAIOpening.as |  |
 | `ai.opening.WeightWood` | IA : poids du bois (ouverture) | 2 | provisoire | D527-D531 | HOLAIOpening.as |  |
@@ -132,7 +132,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 | `eco.tree.amount` | Arbre : bois par arbre | 100 | provisoire | D297 | SourceTypes.csv Tree:Amount |  |
 | `eco.tribute.tax` | Tribut : taxe (%) | 30 | provisoire | D372 | HOLTributeRules.as |  |
 | `market.table` | Table du Marché | 1 lignes, 11 colonnes | provisoire | D70 | Market.csv * |  |
-| `sources.table` | Table des sources (arbres, veines, buissons) | 11 lignes, 12 colonnes | provisoire | D297 | SourceTypes.csv * |  |
+| `sources.table` | Table des sources (arbres, veines, buissons) | 11 lignes, 11 colonnes | provisoire | D297 | SourceTypes.csv * |  |
 
 ## Question 7 : Les combats d'armée sont-ils intéressants sans le héros ?
 
@@ -162,13 +162,13 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 | `ai.siege.MaxMangonels` | IA siège : Mangonneaux au plus | 1 | provisoire | S6, D614 | HOLAISiege.as |  |
 | `ai.siege.MaxRams` | IA siège : Béliers au plus | 2 | provisoire | S6, D614 | HOLAISiege.as |  |
 | `ai.siege.MinSoldiers` | IA et siège : soldats avant l'Atelier de siège | 8 | provisoire | S6, D614 | HOLAISiege.as |  |
-| `morale.attenuation_cap` | Moral : atténuation maximale cumulée (%) | 75 | provisoire | D404, D706 | HOLMoraleRules.as | Jamais 100 % : seule la Lumière sacrée retire (D404) |
-| `morale.bonus_cap_dealt` | Moral : plafond du bonus sur les dégâts infligés (%) | 40 | provisoire | D704, D771, D791 | HOLMoraleRules.as | Décidé (Q-legions-rage-cap = A, 2026-11-11) : 40, la rage nécrotique donne ses +40 % ; bonus seul (D791), le malus reste 30 |
-| `morale.bonus_cap_rate` | Moral : plafond du bonus sur la cadence (%) | 30 | provisoire | D704 | HOLMoraleRules.as | À régler en test (ancienne ligne morale.bonus_cap_other, scindée quand le levier Dealt est passé à 40) |
-| `morale.bonus_cap_taken` | Moral : plafond du bonus sur les dégâts subis (%) | 50 | provisoire | D704 | HOLMoraleRules.as | À régler en test |
-| `morale.malus_cap_other` | Moral : plafond du malus sur les dégâts infligés et la cadence (%) | 30 | provisoire | D704 | HOLMoraleRules.as | À régler en test |
-| `morale.malus_cap_taken` | Moral : plafond du malus sur les dégâts subis (%) | 50 | provisoire | D704 | HOLMoraleRules.as | Symétrique du bonus ; décidé par l'utilisateur le 2026-11-05 |
-| `units.table` | Table des unités (voir UnitStats.md) | 18 lignes, 60 colonnes | provisoire | D227, D345 | UnitTypes.csv * | Détail dans UnitStats.md (make_unit_stats.py) |
+| `morale.attenuation_cap` | Moral : atténuation maximale cumulée (%) | 75 | provisoire | D404, D706 | HOLMoraleRules.h | Jamais 100 % : seule la Lumière sacrée retire (D404) |
+| `morale.bonus_cap_dealt` | Moral : plafond du bonus sur les dégâts infligés (%) | 40 | provisoire | D704, D771, D791 | HOLMoraleRules.cpp | Décidé (Q-legions-rage-cap = A, 2026-11-11) : 40, la rage nécrotique donne ses +40 % ; bonus seul (D791), le malus reste 30 |
+| `morale.bonus_cap_rate` | Moral : plafond du bonus sur la cadence (%) | 30 | provisoire | D704 | HOLMoraleRules.cpp | À régler en test (ancienne ligne morale.bonus_cap_other, scindée quand le levier Dealt est passé à 40) |
+| `morale.bonus_cap_taken` | Moral : plafond du bonus sur les dégâts subis (%) | 50 | provisoire | D704 | HOLMoraleRules.cpp | À régler en test |
+| `morale.malus_cap_other` | Moral : plafond du malus sur les dégâts infligés et la cadence (%) | 30 | provisoire | D704 | HOLMoraleRules.cpp | À régler en test |
+| `morale.malus_cap_taken` | Moral : plafond du malus sur les dégâts subis (%) | 50 | provisoire | D704 | HOLMoraleRules.cpp | Symétrique du bonus ; décidé par l'utilisateur le 2026-11-05 |
+| `units.table` | Table des unités (voir UnitStats.md) | 21 lignes, 37 colonnes | provisoire | D227, D345 | UnitTypes.csv * | Détail dans UnitStats.md (make_unit_stats.py) |
 | `eco.mainfc.health` | Forum principal : points de vie | 2400 | provisoire | D345 | BuildingTypes.csv MainCentre:MaxHealth |  |
 
 ## Question 8 : Le volcan est-il une opportunité plutôt qu'une frustration ?
@@ -240,6 +240,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 | `knight.challenge_cooldown_ms` | Defi du Chevalier : recharge (ms) | 45000 | provisoire | D859, D875 | UnitAbilities.csv KnightChallenge:CooldownMs | 45 s |
 | `knight.challenge_duration_ms` | Defi du Chevalier : duree (ms) | 8000 | provisoire | D859, D875 | UnitAbilities.csv KnightChallenge:DurationMs | 8 s ; ligne KnightChallenge de UnitAbilities.csv, lue par HOLDawnValues.as |
 | `knight.challenge_radius_cm` | Defi du Chevalier : rayon (cm) | 800 | provisoire | D859, D875 | UnitAbilities.csv KnightChallenge:RadiusCm | 8 m, zone centree sur le Chevalier |
+| `zone.sacred_light_radius_cm` | Lumière sacrée : rayon de la zone (cm) | 600 | provisoire | D689 | HOLZoneEffectRules.h | Rayon, durée (5 s) et soin (30 par s) provisoires (Retours/Q-sacred-light-values.md) |
 
 ### Brouillard
 
@@ -303,11 +304,19 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 | Id | Réglage | Valeur | État | Décision | Où | Note |
 |---|---|---|---|---|---|---|
 | `ai.hold.base_radius` | IA : rayon de la zone tenue autour du centre (cm) | 3000 | provisoire |  | HOLAIHold.as | Chiffre provisoire ; Retours\Q-hold-scope.md |
+| `ai.power_call.reserve_top` | IA : reserve de pouvoir au plus haut niveau (%) | 75 | provisoire | D688 | HOLAIPowerCall.as | Une ligne par niveau (0, 25, 50, 75) |
+| `ai.tower.min_soldiers` | IA : soldats minimum avant de bâtir une tour | 4 | provisoire | D918 | HOLAITower.as | Les quantités (1, 1, 2) sont D918 ; les autres nombres restent provisoires |
 
 ### Légions
 
 | Id | Réglage | Valeur | État | Décision | Où | Note |
 |---|---|---|---|---|---|---|
+| `legions.altar.corpse_percent` | Légions : Autel de sang, durée des cadavres en plus (%) | 50 | provisoire | D933 | HOLLegionsValues.as | +50 % dans le rayon, sans cumul (LQ-14) |
+| `legions.altar.radius_cm` | Légions : Autel de sang, rayon (cm) | 3000 | provisoire | D933 | HOLLegionsValues.as | 30 m |
+| `legions.pit.cost_percent_off` | Légions : Fosse des damnés, coût du Guerrier damné en moins (%) | 20 | provisoire | D933 | HOLLegionsValues.as | -20 %, arrondi vers le bas, sans cumul ; branchement du coût (données / C++) à faire |
+| `legions.pit.rage_percent_more` | Légions : Fosse des damnés, durée de la rage en plus (%) | 50 | provisoire | D933 | HOLLegionsValues.as | +50 % : 10 s -> 15 s ; branchement (C++ Mass) à faire |
+| `legions.tower.curse_percent_more` | Légions : Tour des nécromanciens, malédictions plus fortes (%) | 25 | provisoire | D933 | HOLLegionsValues.as | +25 % ; branchement (C++ Mass) à faire |
+| `legions.tower.raise_percent_faster` | Légions : Tour des nécromanciens, levée plus rapide (%) | 25 | provisoire | D933 | HOLLegionsValues.as | -25 % ; branchement (C++ Mass) à faire |
 | `unit.rage.cooldown_ms` | Rage nécrotique : recharge (ms) | 40000 | provisoire | Q-legions-l4 Q2 = A | HOLUnitAbilityRules.h | Copie de UnitAbilities.csv |
 | `unit.rage.damage_percent` | Rage nécrotique : dégâts en plus (%) | 40 | provisoire | Q-legions-l4 Q2 = A | HOLUnitAbilityRules.h | Copie de Effects.csv (test Combat.DamnedWarrior.RageConstants) |
 | `unit.rage.duration_ms` | Rage nécrotique : durée (ms) | 10000 | provisoire | Q-legions-l4 Q2 = A | HOLUnitAbilityRules.h | Copie de UnitAbilities.csv |
@@ -323,6 +332,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 | `camp.aggro_radius` | Camp neutre : rayon d'agression (cm) | 1500 | provisoire | D32 | HOLCampRules.as |  |
 | `camp.leash_radius` | Camp neutre : rayon de laisse (cm) | 3000 | provisoire | D32 | HOLCampRules.as |  |
 | `camps.table` | Table des camps neutres | 1 lignes, 3 colonnes | provisoire | D32 | Camps.csv * |  |
+| `neutrals.camp_clearing_radius_cm` | Neutres : rayon dégagé autour d'un poste (cm) | 2500 | provisoire |  | HOLCampClearing.as | 25 m : le scénario neutrals_clairiere demande 25 m de sol nu |
 
 ### Nomade
 
@@ -336,6 +346,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 
 | Id | Réglage | Valeur | État | Décision | Où | Note |
 |---|---|---|---|---|---|---|
+| `crusade.per_commandery_max` | Croisade : croisés maximum par commanderie | 10 | provisoire | D139 | HOLCrusadeRules.as | Indicatif (D139, D140), à régler en test |
 | `tier.choice.delay_tier1_ms` | Choix de palier : délai de déblocage du palier 1 (ms) | 30000 | provisoire | D684 | HOLSpecializationRules.as | 30 / 45 / 60 s, valeurs à régler en test |
 | `tier.choice.delay_tier2_ms` | Choix de palier : délai de déblocage du palier 2 (ms) | 45000 | provisoire | D684 | HOLSpecializationRules.as | 30 / 45 / 60 s, valeurs à régler en test |
 | `tier.choice.delay_tier3_ms` | Choix de palier : délai de déblocage du palier 3 (ms) | 60000 | provisoire | D684 | HOLSpecializationRules.as | 30 / 45 / 60 s, valeurs à régler en test |
@@ -352,6 +363,7 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 |---|---|---|---|---|---|---|
 | `anim.walk_start` | Animation : seuil de départ en marche (part de la vitesse) | 0.15 | provisoire | D234 | HOLUnitAnimation.h |  |
 | `anim.walk_stop` | Animation : seuil d'arrêt (part de la vitesse) | 0.10 | provisoire | D234 | HOLUnitAnimation.h |  |
+| `art.max_unit_triangles` | Contrôle d'art : triangles maximum d'une unité | 8000 | provisoire |  | HOLArtChecks.as | Budgets provisoires (Placeholders.txt), à régler avec le vrai art |
 
 ### Sites sacrés
 
@@ -413,11 +425,18 @@ Générée par `Tools/Data/make_value_sheet.py` depuis `Tools/Data/ValueSheet.cs
 | `note.UIStyles` | Source/HeroesOfLibertyUI/Style/HOLUIStyles.h | Styles d'interface provisoires, pas une valeur de jeu |
 | `note.UnitTypes` | Source/HeroesOfLiberty/Simulation/HOLUnitTypes.h | Commentaires : les valeurs sont dans UnitTypes.csv (ligne units.table) |
 | `note.VolcanoBanner` | Script/UI/HOLVolcanoBanner.as | Libellés provisoires de la bannière du volcan |
+| `vis.ArtVisuals.csv` | Tools/Data/ArtVisuals.csv | Le mot « provisoire » vient des colonnes d'art (chemins et noms de séquences), pas d'une valeur de jeu |
+| `vis.HOLAtelierRules.as` | Script/Art/Atelier/HOLAtelierRules.as | Le mot « provisional » est un statut de manifeste (final / provisional), pas une valeur de jeu |
+| `vis.HOLAtelierScreen.as` | Script/Art/Atelier/HOLAtelierScreen.as | Le mot « provisional » est un statut de manifeste affiché à l'écran, pas une valeur de jeu |
 | `vis.HOLBuilding.cpp` | Source/HeroesOfLiberty/Buildings/HOLBuilding.cpp | Forme provisoire d'un modèle (D261, D297), pas une valeur de jeu |
 | `vis.HOLBuilding.h` | Source/HeroesOfLiberty/Buildings/HOLBuilding.h | Forme provisoire d'un modèle (D261, D297), pas une valeur de jeu |
 | `vis.HOLBuildingTypes.h` | Source/HeroesOfLiberty/Buildings/HOLBuildingTypes.h | Forme provisoire d'un modèle (D261, D297), pas une valeur de jeu |
+| `vis.HOLMoraleProcessor.cpp` | Source/HeroesOfLiberty/Simulation/HOLMoraleProcessor.cpp | Table d'atténuation par camp (0 au départ), alimentée par hol.Morale.Attenuate : doublure provisoire de l'aura du Moine lumineux (A3), pas une valeur de jeu |
+| `vis.HOLMoraleProcessor.h` | Source/HeroesOfLiberty/Simulation/HOLMoraleProcessor.h | Même doublure provisoire de l'aura du Moine lumineux (A3) : commande de console, pas une valeur de jeu |
+| `vis.HOLPowerDisplay.as` | Script/Factions/HOLPowerDisplay.as | Nom d'un pouvoir par sa clé : texte provisoire (Placeholders.txt), pas une valeur de jeu |
 | `vis.HOLSourceField.cpp` | Source/HeroesOfLiberty/Resources/HOLSourceField.cpp | Forme provisoire d'un modèle (D261, D297), pas une valeur de jeu |
 | `vis.HOLSourceField.h` | Source/HeroesOfLiberty/Resources/HOLSourceField.h | Forme provisoire d'un modèle (D261, D297), pas une valeur de jeu |
+| `vis.HOLWallLineRules.as` | Script/Buildings/HOLWallLineRules.as | Porte de palissade provisoire : les chiffres sont dans BuildingTypes.csv (Retours/Q-porte-palissade.md), pas dans ce fichier |
 | `vis.SourceTypes` | Source/HeroesOfLiberty/Resources/HOLSourceTypes.h | Commentaire : les valeurs sont dans SourceTypes.csv (ligne sources.table) |
 
 ## Contrôles du jour
