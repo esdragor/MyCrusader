@@ -4,36 +4,36 @@
 // HOLNecroTower; they take these values as parameters. Tested in Script/Tests/HOLLegionsValues_Test.as.
 namespace HOLLegionsValues
 {
-	// Blood Altar (tier 1): corpses last PercentMore longer inside RadiusCm (cm) of a standing Altar, never stacked.
+	// Blood Altar (tier 1): corpses last 50 % longer inside 30 m (3000 cm) of a standing Altar, never stacked.
 	int AltarCorpsePercentMore()
 	{
-		return 0;
+		return 50;
 	}
 
 	int AltarRadiusCm()
 	{
-		return 0;
+		return 3000;
 	}
 
 	// Damned Pit (tier 2): the Damned Warrior costs PercentOff less, its rage lasts PercentMore longer, while one Pit stands, never stacked.
 	int PitWarriorCostPercentOff()
 	{
-		return 0;
+		return 20;
 	}
 
 	int PitRagePercentMore()
 	{
-		return 0;
+		return 50;
 	}
 
 	// Necromancers' Tower (tier 2 technology): the raise is PercentFaster quicker, the curses PercentMore stronger.
 	int TowerRaisePercentFaster()
 	{
-		return 0;
+		return 25;
 	}
 
 	int TowerCursePercentMore()
 	{
-		return 0;
+		return 25;
 	}
 }
