@@ -185,4 +185,38 @@ bool FHOLCrusadeCallReadsCountsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// SAURON-1329d: the call command. The first call goes through (size, glory rank, gold, cooldown running), a second one while the cooldown runs is
+// refused with NOTHING changed, and once the cooldown has run down (the simulation seconds, AdvanceSeconds) the call goes through again.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeCallCommandTest, "HeroesOfLiberty.Crusade.CallCommand",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeCallCommandTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+
+	constexpr int32 Cooldown = 300;
+	FHOLCrusadeBoardSize Size;
+	FHOLCrusadeBoardGain Gain;
+	TestTrue(TEXT("The first call goes through"), Crusade->CallMainNow(CrusadeTestSlot, /*MainCallGold*/ 500, Cooldown, &Size, &Gain));
+	TestTrue(TEXT("The call has troops"), Size.Troops > 0);
+	TestEqual(TEXT("The call pays its gold"), Gain.Gold, 500);
+	TestEqual(TEXT("The slot holds one glory rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("The main cooldown runs"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
+
+	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainNow(CrusadeTestSlot, 500, Cooldown));
+	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("and does not restart the cooldown"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
+
+	Crusade->AdvanceSeconds(static_cast<float>(Cooldown));
+	TestEqual(TEXT("The simulation seconds run the main cooldown down"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, 0);
+	TestTrue(TEXT("The call goes through again once it is down"), Crusade->CallMainNow(CrusadeTestSlot, 500, Cooldown));
+	TestEqual(TEXT("and raises the second rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 2);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

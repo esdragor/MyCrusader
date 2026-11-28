@@ -36,6 +36,12 @@ public:
 	 */
 	FHOLCrusadeBoardSize CallMainCrusade(int32 Slot, int32 MainCallGold, FHOLCrusadeBoardGain* OutGain = nullptr);
 
+	/**
+	 * The call COMMAND (rassemblement, D96; SAURON-1329d): false and nothing changed while the slot's main-call cooldown runs; else the main
+	 * cooldown of CooldownSeconds starts and the call is made by CallMainCrusade (size in OutSize, glory raised, gold in OutGain for the caller to pay).
+	 */
+	bool CallMainNow(int32 Slot, int32 MainCallGold, int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize = nullptr, FHOLCrusadeBoardGain* OutGain = nullptr);
+
 	/** A successful MAIN call: the slot's ranks go up (rule, capped per contingent) and the gold of the call is returned for the caller to pay. */
 	FHOLCrusadeBoardGain NoteMainCallSuccess(int32 Slot, int32 Contingents, int32 MainCallGold);
 

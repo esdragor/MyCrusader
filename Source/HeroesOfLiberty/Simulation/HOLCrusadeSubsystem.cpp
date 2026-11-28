@@ -88,6 +88,12 @@ FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot, con
 	return Size;
 }
 
+bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 MainCallGold, const int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize, FHOLCrusadeBoardGain* OutGain)
+{
+	// RED STUB (SAURON-1329d): the command refuses every call until the fix.
+	return false;
+}
+
 FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteMainCallSuccess(const int32 Slot, const int32 Contingents, const int32 MainCallGold)
 {
 	UHOLCrusadeBoard* Board = UHOLCrusadeBoard::Find(GetWorld());
