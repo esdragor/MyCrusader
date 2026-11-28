@@ -35,6 +35,13 @@ public:
 	static UHOLSpecializationSubsystem* Find(const UWorld* World);
 
 	/**
+	 * Aube A10 Lices (D124, HOLLices::KnightTrainTimeMs, script): the production time (ms) of UnitType for Slot; BaseMs when the seat's Lices are not applied,
+	 * for another unit type, or without the board. LicesOption (the tier 2 option that is the Lices) and PercentFaster are the caller's (cvars
+	 * hol.Lices.Option, hol.Lices.KnightFasterPercent: the game value is still to be proposed, D345).
+	 */
+	static int32 TrainTimeMsOf(const UWorld* World, int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
+
+	/**
 	 * The seat has a complete Forum (HOLNomad::HasCompleteForum, answer B of Q-nomad-forum Q2: the button stays off without one).
 	 * Read on the world's board (HasCompleteForumNow): a standard seat is true, a Nomad seat false until its first Forum is complete.
 	 */
@@ -117,6 +124,11 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	bool IsSpecializationOpen(int32 Slot, int32 Tier, int32 PlayerTier, bool bForumComplete);
 	virtual bool IsSpecializationOpen_Implementation(int32 Slot, int32 Tier, int32 PlayerTier, bool bForumComplete) { return false; }
+
+	/** Script side of TrainTimeMsOf (the board's HOLLices rule); BaseMs without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptTrainTimeMs(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
+	virtual int32 ScriptTrainTimeMs_Implementation(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster) { return BaseMs; }
 
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 AdvanceSpecialization(int32 Slot, int32 ElapsedMs, bool bForumStanding);
