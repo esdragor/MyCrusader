@@ -6,11 +6,6 @@ const int MonasteryFixtureOption = 1;
 FHOLHonorSourceValues HonorMonasteryFixtureValues()
 {
 	FHOLHonorSourceValues Values;
-	Values.DefendRadius = 1500.f;
-	Values.DefendGain = 3;
-	Values.DuelAcceptGain = 5;
-	Values.DuelWinGain = 20;
-	Values.DuelRefuseLoss = 2;
 	Values.HealHpPerHonor = 10;
 	Values.MonasteryHealHpPerHonor = 5;
 	return Values;
