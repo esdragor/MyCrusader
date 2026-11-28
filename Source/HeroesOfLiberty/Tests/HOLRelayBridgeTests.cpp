@@ -9,6 +9,22 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+namespace
+{
+	// AHOLGameState::GetFactionResource is private in C++ (the script reads it by reflection): read the gauge the same way (as HOLZoneEffectTests.cpp).
+	int32 ReadFactionGauge(AHOLGameState* State, const int32 Slot)
+	{
+		UFunction* Getter = State ? State->FindFunction(TEXT("GetFactionResource")) : nullptr;
+		if (!Getter)
+		{
+			return -1;
+		}
+		struct { int32 Slot; int32 ReturnValue; } Params{ Slot, 0 };
+		State->ProcessEvent(Getter, &Params);
+		return Params.ReturnValue;
+	}
+}
+
 // Bascule Relay (D830/D836 point 3, AngelscriptInProgress.md): the server asks the script's rule through UHOLRelayBoard
 // (Script/Relays/HOLRelayBoardScript.as -> HOLRelay::StepWith / TerritoryXPAt of HOLRelayRules.as). The C++ copy of the rules is removed (the script is the
 // only source), so the test checks the script's answers by hand-computed values, through the server's own entry points (StepForRelay, TerritoryXPFor).
@@ -97,7 +113,7 @@ bool FHOLRelayHonorHoldTest::RunTest(const FString& Parameters)
 		{
 			Anonymous = UHOLRelayBoard::StepForRelay(World, Anonymous, EnemyInside, Teams, NeverCaptured, 2);
 		}
-		TestEqual(TEXT("Without a relay index the Dawn earns nothing"), State->GetFactionResource(0), 0);
+		TestEqual(TEXT("Without a relay index the Dawn earns nothing"), ReadFactionGauge(State, 0), 0);
 
 		// Relay 4, one step short of ten seconds of pressure: still nothing; the next step pays 1 Honor.
 		FHOLRelayState Relay = Owned;
@@ -105,15 +121,15 @@ bool FHOLRelayHonorHoldTest::RunTest(const FString& Parameters)
 		{
 			Relay = UHOLRelayBoard::StepForRelay(World, Relay, EnemyInside, Teams, NeverCaptured, 2, 4);
 		}
-		TestEqual(TEXT("One step short of ten seconds of pressure: no Honor yet"), State->GetFactionResource(0), 0);
+		TestEqual(TEXT("One step short of ten seconds of pressure: no Honor yet"), ReadFactionGauge(State, 0), 0);
 		Relay = UHOLRelayBoard::StepForRelay(World, Relay, EnemyInside, Teams, NeverCaptured, 2, 4);
-		TestEqual(TEXT("Ten seconds of pressure on a relay the Dawn owns pay 1 Honor"), State->GetFactionResource(0), 1);
+		TestEqual(TEXT("Ten seconds of pressure on a relay the Dawn owns pay 1 Honor"), ReadFactionGauge(State, 0), 1);
 		TestEqual(TEXT("and the relay is still the Dawn's"), Relay.Owner, 0);
 
 		// The count is the relay's own: a step on relay 5 does not finish relay 4's count.
 		FHOLRelayState Other = Owned;
 		Other = UHOLRelayBoard::StepForRelay(World, Other, EnemyInside, Teams, NeverCaptured, 2, 5);
-		TestEqual(TEXT("One step on another relay pays nothing"), State->GetFactionResource(0), 1);
+		TestEqual(TEXT("One step on another relay pays nothing"), ReadFactionGauge(State, 0), 1);
 	}
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);
