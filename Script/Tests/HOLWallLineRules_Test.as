@@ -1013,3 +1013,44 @@ void Test_GateRefundsAShareOfTheRetiredPalisades(FUnitTest& T)
 	T.AssertEquals(8, HOLWallLine::GateRefundOf(4, 8, 25), "an exact share is not rounded up: 4 x 2 = 8");
 	T.AssertEquals(25, HOLWallLine::GateRefundPercent(), "the cvar default is 25");
 }
+// ELROND-1128b: the axis of a gate laid alone (the yaw the server gives OrderPlaceBuilding, the orientation of the ghost) follows the finished palisade of its seat under it, the same rule as the pieces it retires.
+// The axis is CALCULATED from the standing pieces (GatePoseAlongX), then the footprint box from that axis (GateFootprint): a column gives the 100x400 box, a row the 400x100 one.
+void Test_WallLineGatePoseAxisFollowsThePalisade(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = 12; Y <= 15; Y++)
+	{
+		Cells.Add(FIntPoint(20, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(true);
+	}
+	const FVector OnColumn = HOLWallLine::CellToPoint(FIntPoint(20, 13), 100.0, 0.0);
+	const bool bColumnAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bColumnAlongX, "a gate laid alone on a finished column of its seat lies along Y");
+	HOLWallLine::FHOLWallPieceBox Column = HOLWallLine::GateFootprint(n"PalisadeGate", OnColumn, 100.0, 4, bColumnAlongX);
+	T.AssertEquals(100.0, Column.MaxX - Column.MinX, "the column gate box is 100 wide");
+	T.AssertEquals(400.0, Column.MaxY - Column.MinY, "the column gate box is 400 long");
+	T.AssertEquals(90.0, HOLWallLine::GateYawDegrees(bColumnAlongX), "the column gate is turned 90 degrees");
+	Owners[1] = 1;
+	Owners[2] = 1;
+	Owners[3] = 1;
+	Owners[0] = 1;
+	const bool bOtherSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bOtherSeat, "the palisade of another seat does not turn it: a tie lies along X");
+	Owners[0] = 0;
+	Owners[1] = 0;
+	Owners[2] = 0;
+	Owners[3] = 0;
+	Finished[1] = false;
+	Finished[2] = false;
+	Finished[3] = false;
+	const bool bUnfinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bUnfinished, "one finished piece of the column remains (3 unfinished ones are kept): still along Y");
+	Finished[0] = false;
+	const bool bNoneFinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bNoneFinished, "no finished piece under it: nothing to follow, a tie lies along X");
+}
