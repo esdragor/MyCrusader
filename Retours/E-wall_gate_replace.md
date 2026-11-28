@@ -15,3 +15,4 @@ NON VÉRIFIÉ : le fantôme vert de la Porte pendant le glisser (la capture « d
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle, jamais « même commande avec… ».
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Elrond\Tools\Scenarios\play.ps1 wall_gate_replace -Root C:\Users\baudo\Documents\HeroesOfLiberty-Elrond -TimeoutSec 240`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse: BUG : cliquer une porte sur un mur détruit le mur (une ruine apparaît). Attendu : mur en fantôme -> le fantôme de mur est remplacé par le fantôme de porte ; mur construit -> le fantôme de porte se pose sur le mur, et dès que la construction commence le mur disparaît pour laisser place au chantier de la porte, puis à la porte (2026-11-28, joué par l'utilisateur ; reporté en D932 du GDD)
