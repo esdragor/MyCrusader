@@ -99,7 +99,7 @@ bool FHOLPitWarriorCostTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("a standing Pit: the Warrior's gold is 20 % less"), Cheaper.Gold, Base.Gold * 80 / 100);
 	TestEqual(TEXT("a standing Pit: wood and stone stay at 0"), Cheaper.Wood + Cheaper.Stone, Base.Wood + Base.Stone);
 	TestEqual(TEXT("a standing Pit: the Spearman's cost is the table's"), Production->GetCost(Spearman, 1).Resources.Food, SpearmanBase.Food);
-	TestEqual(TEXT("the Dawn's own cost query is untouched by seat 1's Pit"), Production->GetCost(Warrior, 0).Resources.Food, Base.Food);
+	TestEqual(TEXT("seat 0 owns a Pit too (spawned above): its own discount, each seat reads its own Pits"), Production->GetCost(Warrior, 0).Resources.Food, Base.Food * 80 / 100);
 
 	// A second Pit does not stack.
 	AHOLBuilding* SecondPit = Test.World->SpawnActor<AHOLBuilding>(FVector(-8000.0, 0.0, 0.0), FRotator::ZeroRotator);
