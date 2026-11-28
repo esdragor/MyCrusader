@@ -23,6 +23,12 @@ foreach ($Name in $Names) {
         if ($Line -match $Internal) { Write-Host "  FAIL $Name.txt:$Number internal gesture instead of a real click/key: $($Line.Trim())"; $Fails++ }
     }
 }
+# talents_heal: the talent tree opens with the player's key T (hol.UI.Key T = a Slate key event, UHOLScriptScreen::NativeTick reads it with WasInputKeyJustPressed(EKeys::T)),
+# not only through the recall button; at least one T press must be in the scenario.
+$TalentFile = Join-Path $Dir 'talents_heal.txt'
+if ((Test-Path -LiteralPath $TalentFile) -and -not (@(Get-Content -LiteralPath $TalentFile) -match '^\s*hol\.UI\.Key\s+T\b')) {
+    Write-Host '  FAIL talents_heal.txt: no hol.UI.Key T (the talent tree is opened by the recall button only, not by the real key T)'; $Fails++
+}
 Write-Host "scenario_real_gesture_test: $($Names.Count) scenarios, $RealClicks real gesture line(s), $Fails internal gesture line(s)"
 if ($Fails -eq 0 -and $RealClicks -gt 0) { Write-Host 'PASS'; exit 0 }
 if ($RealClicks -eq 0) { Write-Host 'FAIL: no real gesture line found at all (test blind)' }
