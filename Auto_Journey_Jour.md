@@ -157,6 +157,11 @@ Colonnes : commits cités par le champ COMMITS du rapport ; comptes `quick_check
 | HALDIR-1329b | HeroesOfLiberty-Haldir | integ-121 | - | integrateur : passes de fusion dans main | sans C++ |
 | GLORFINDEL-1329b | HeroesOfLiberty-Glorfindel | gather-switch-1329 | - | orbit-block-1126m3 : merge main puis 8 regressions | C++ : raison dite dans la tache |
 | ARWEN-1329a | HeroesOfLiberty-Arwen | mouse-fraction-1127m | - | scenarios en geste reel : talents_heal puis deploy | sans C++ |
+| FARAMIR-1329c | HeroesOfLiberty-Faramir | faramir-next-1329b | - | voies de specialisation : infobulle palier 2 puis effets en script | sans C++ |
+| ELROND-1329c | HeroesOfLiberty-Elrond | wall-subdiv-1329 | - | murs SubDivision 4 : FindSpot de la porte puis recalage des scenarios | C++ : raison dite dans la tache |
+| SAURON-1329c | HeroesOfLiberty-Sauron | crusade-next-1127m8 | - | Templiers : lot C++ (appel de croisade et comptes) | C++ : raison dite dans la tache |
+| ARWEN-1329b | HeroesOfLiberty-Arwen | scenarios-real-1329 | - | premiere ligne [ ] non-C++ de la file pour Priorite_Socle_Factions | sans C++ |
+| GALADRIEL-1329c | HeroesOfLiberty-Galadriel | dawn-honor-sources-1127m | - | Honneur de l'Aube : lot C++ (soin par siege, credit A5d) | C++ : raison dite dans la tache |
 
 - 14:07 relance groupée : FARAMIR-1329a et SAURON-1329a PASS (aube-callers-1329, crusade-next-1127m8 donnés à Haldir), GALADRIEL-1329a 2488/2490 ; lancés GALADRIEL-1329b (C++), SAURON-1329b, FARAMIR-1329b, ELROND-1329b (C++)
 
