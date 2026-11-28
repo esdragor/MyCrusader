@@ -1,0 +1,5 @@
+# branches: legions-pit-rules-1127m
+# STATUT : LOGIQUE SEULEMENT pour le geste de pose (hol.Wall.PlaceLine = chemin serveur du glisser) ; CELEBORN-1128e : PNG wall_fine_hand_after ouvert et vu apres rejeu.
+# OBJET attendu : une diagonale continue de 10 palissades finies (1 m, a 45 degres) du sud-ouest au nord-est, sans trou ; le Paysan batisseur a cote de la derniere piece.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_fine_hand_after | la diagonale de 10 petites pieces est FINIE de bout en bout (aucune fondation nue restante) ; le journal Build report donne le compte
