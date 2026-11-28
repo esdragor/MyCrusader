@@ -32,10 +32,35 @@ namespace HOLCrusadeCounts
 		return Count;
 	}
 
+	// The player's tier for the call (Maltese from tier 3): the highest tier 1-3 already chosen, 0 before any (SAURON-1329c).
+	int CountTier(int Tier1Option, int Tier2Option, int Tier3Option)
+	{
+		if (Tier3Option >= 0)
+			return 3;
+		if (Tier2Option >= 0)
+			return 2;
+		if (Tier1Option >= 0)
+			return 1;
+		return 0;
+	}
+
 	// Server side: the slot's live citadels read from the world.
 	int ReadCitadels(int Slot)
 	{
 		return CountLiveCitadels(HOLAISummary::ReadAISummary(Slot), Slot);
+	}
+
+	// Server side: everything a call needs, read from the world (the board's CrusadeReadCounts answer).
+	FHOLCrusadeBoardCounts ReadCounts(int Slot)
+	{
+		const int Tier1Option = HOLSpecializationRead::GetChosenOptionForSlot(Slot, 1);
+		const int Tier2Option = HOLSpecializationRead::GetChosenOptionForSlot(Slot, 2);
+		const int Tier3Option = HOLSpecializationRead::GetChosenOptionForSlot(Slot, 3);
+		FHOLCrusadeBoardCounts Counts;
+		Counts.Citadels = ReadCitadels(Slot);
+		Counts.Commanderies = CountCommanderies(Tier1Option, Tier2Option, Tier3Option);
+		Counts.Tier = CountTier(Tier1Option, Tier2Option, Tier3Option);
+		return Counts;
 	}
 
 	// Server side: the slot's contingents read from the specialization board.

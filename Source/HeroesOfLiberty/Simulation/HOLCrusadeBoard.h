@@ -11,6 +11,20 @@
 // (Script/Factions/HOLCrusadeRules.as, HOLCrusadeBonuses.as, HOLCrusadeCooldowns.as): the script subclass converts them. C++ never decides
 // a number: it counts, measures and keeps, the board answers.
 
+/** What the slot owns, READ BY THE SCRIPT from the world (HOLCrusadeCounts.as): the caller of a call passes no count (SAURON-1329c). */
+USTRUCT(BlueprintType)
+struct HEROESOFLIBERTY_API FHOLCrusadeBoardCounts
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Crusade")
+	int32 Commanderies = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Crusade")
+	int32 Tier = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Crusade")
+	int32 Citadels = 0;
+};
+
 /** As FHOLCrusadeBonusInputs of HOLCrusadeBonuses.as: what the player owns. */
 USTRUCT(BlueprintType)
 struct HEROESOFLIBERTY_API FHOLCrusadeBoardInputs
@@ -115,6 +129,11 @@ public:
 	static UHOLCrusadeBoard* Find(const UWorld* World);
 
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+
+	/** HOLCrusadeCounts: the commanderies (contingents), the tier and the standing citadels of the slot, counted from the world by the script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Crusade")
+	FHOLCrusadeBoardCounts CrusadeReadCounts(int32 Slot);
+	virtual FHOLCrusadeBoardCounts CrusadeReadCounts_Implementation(int32 Slot);
 
 	/** ComposeCall: citadels + Preacher + glory -> the size of the call (envelope, veterancy, Maltese contingent). */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Crusade")
