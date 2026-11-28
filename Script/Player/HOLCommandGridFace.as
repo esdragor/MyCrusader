@@ -98,7 +98,7 @@ namespace HOLCommandGridFace
 		Result.State = EHOLGridFaceState::Disabled;
 		const int Lane = HOLSpecUnlock::LaneOfUnit(Command.TypeName);
 		const FString LaneName = HOLSpecializationSlot::VoieNameOf(HOLSpecialization::OptionCountOf(EHOLFaction::Templars), Lane);
-		Result.TooltipEffect = FText::FromString(Fill(NSLOCTEXT("HOLCommandGridFace", "ProduceLaneLocked", "Voie {0} requise : à choisir au palier 1 de la Spécialisation").ToString(), LaneName));
+		Result.TooltipEffect = FText::FromString(Fill(NSLOCTEXT("HOLCommandGridFace", "ProduceLaneLocked", "Voie {0} requise : à choisir au palier {1} de la Spécialisation").ToString(), LaneName, "" + HOLSpecUnlock::TierOfLaneUnit(Command.TypeName)));
 		return Result;
 	}
 
