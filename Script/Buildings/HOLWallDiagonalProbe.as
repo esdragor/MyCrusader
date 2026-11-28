@@ -10,6 +10,12 @@ void HOLWallDiagonalProbeCommand(const TArray<FString>& Args)
 	}
 	const float Offset = HOLControllerCommands::ParseReal(Args[0]);
 	const int WantedSlot = int(HOLControllerCommands::ParseReal(Args[1]));
+	// CELEBORN-1128b: optional 3rd and 4th arguments <RefX> <RefY> = where the measured Peasant stands: the Peasant of the slot NEAREST to that point is measured, and none within 30 m of it = the measured
+	// Peasant is gone (killed): the probe then prints no crossed= line (the scenario's waitlog times out = red) instead of reading some other Peasant of the slot (1128a read the AI's gatherer 200 m away).
+	const bool HasRef = Args.Num() >= 4 && HOLControllerCommands::IsNumber(Args[2]) && HOLControllerCommands::IsNumber(Args[3]);
+	const float RefX = HasRef ? HOLControllerCommands::ParseReal(Args[2]) : 0.0;
+	const float RefY = HasRef ? HOLControllerCommands::ParseReal(Args[3]) : 0.0;
+	float BestDistance = 1000000000.0;
 	int BestId = -1;
 	FVector BestLocation = FVector::ZeroVector;
 	for (int UnitId = 1; UnitId < 4096; UnitId++)
@@ -24,6 +30,13 @@ void HOLWallDiagonalProbeCommand(const TArray<FString>& Args)
 		FVector Location;
 		if (!HOLUnitScript::GetUnitLocation(UnitId, Location))
 			continue;
+		if (HasRef)
+		{
+			const float Distance = FVector2D(Location.X - RefX, Location.Y - RefY).Size();
+			if (Distance > 3000.0 || Distance >= BestDistance)
+				continue;
+			BestDistance = Distance;
+		}
 		BestId = UnitId;
 		BestLocation = Location;
 	}
