@@ -1,4 +1,4 @@
-﻿# launch_agent.ps1 (L27-10, SAURON-1124si; TOOLS-1125a : un seul retour d'une ligne, duree 30 min) : amorce d'un agent Auto_Journey en UN appel.
+# launch_agent.ps1 (L27-10, SAURON-1124si; TOOLS-1125a : un seul retour d'une ligne, duree 30 min) : amorce d'un agent Auto_Journey en UN appel.
 # 1) session_gate -Phase Launch (NoCpp sauf -Cpp) ; FAIL = code 1, rien n'est ecrit
 # 2) heure d'arret = maintenant + 30 min (Get-Date PowerShell) ; 3) ligne du tableau de la section "### Seance du soir" (ou "## Agents du <date>")
 #    de Auto_Journey_Jour.md ; 4) ECRIT l'enonce de 8 lignes (+ -Tache) dans <copie principale>\Docs\Rapports\ENONCE-<AGENT>.txt au lieu de l'imprimer.
@@ -15,6 +15,8 @@ param(
   [switch]$Bug,
   [switch]$After,
   [switch]$Diag,
+  [string]$Domain = '',
+  [string]$DomainsFile = '',
   [string]$MainRoot = 'C:\Users\baudo\Documents\MyCrusader',
   [string]$JourFile = '',
   [string]$EnonceDir = '',
