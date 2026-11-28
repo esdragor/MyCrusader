@@ -169,3 +169,43 @@ void Test_CGFProduceLaneLock(FUnitTest& T)
 	FHOLGridCellLookView MonkFace = HOLCommandGridFace::GetProduceLockFace(Monk, NoLane, EHOLFaction::Templars);
 	T.AssertTrue(Monk.TypeName == n"Monk" && MonkFace.State == EHOLGridFaceState::Ready, "the Monk has no lane: never locked");
 }
+
+// HeroesOfLiberty.CommandGridFace.ProduceLaneLockOtherLanes (ARWEN-1128f, D934, the other two lane cells that ARWEN-1128e left unreplayed): the Barracks'
+// Temple Sergeant (cell 5, Iron lane) and the Archery range's Pavise Crossbowman (cell 3, Stone lane) are DISABLED for a Templars seat that did not choose
+// their lane, each naming ITS lane (Fer, Pierre) in the tooltip, and ready only with their own lane. The cells come from HOLCommandGridRules::GetCommand over
+// the real Barracks / Archery range rows, the lock from HOLSpecUnlock::CanProduce, the lane name from HOLSpecializationSlot::VoieNameOf.
+void Test_CGFProduceLaneLockOtherLanes(FUnitTest& T)
+{
+	FHOLGridContextView Barracks;
+	Barracks.bOwnBuilding = true;
+	Barracks.bBuildingFinished = true;
+	Barracks.Produces = HOLCommandGridRead::GetProducesOf(n"Barracks");
+	FHOLGridContextView Range;
+	Range.bOwnBuilding = true;
+	Range.bBuildingFinished = true;
+	Range.Produces = HOLCommandGridRead::GetProducesOf(n"ArcheryRange");
+	FHOLGridCommandView Sergeant = HOLCommandGridRules::GetCommand(Barracks, 5);
+	FHOLGridCommandView Pavise = HOLCommandGridRules::GetCommand(Range, 3);
+	T.AssertTrue(Sergeant.TypeName == n"TempleSergeant" && Pavise.TypeName == n"PaviseCrossbowman", "the chain gives the Temple Sergeant (Barracks 5) and the Pavise Crossbowman (Archery range 3)");
+
+	FHOLSpecializationView NoLane;
+	FHOLGridCellLookView SergeantNoLane = HOLCommandGridFace::GetProduceLockFace(Sergeant, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(SergeantNoLane.State == EHOLGridFaceState::Disabled, "no lane chosen: the Temple Sergeant cell is disabled");
+	T.AssertTrue(SergeantNoLane.TooltipEffect.ToString().Contains("Fer"), "no lane chosen: the Temple Sergeant tooltip names the Fer lane (" + SergeantNoLane.TooltipEffect.ToString() + ")");
+	FHOLGridCellLookView PaviseNoLane = HOLCommandGridFace::GetProduceLockFace(Pavise, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(PaviseNoLane.State == EHOLGridFaceState::Disabled, "no lane chosen: the Pavise Crossbowman cell is disabled");
+	T.AssertTrue(PaviseNoLane.TooltipEffect.ToString().Contains("Pierre"), "no lane chosen: the Pavise Crossbowman tooltip names the Pierre lane (" + PaviseNoLane.TooltipEffect.ToString() + ")");
+
+	FHOLGridCellLookView SergeantFaith = HOLCommandGridFace::GetProduceLockFace(Sergeant, LockFaceViewWithTier1(1), EHOLFaction::Templars);
+	T.AssertTrue(SergeantFaith.State == EHOLGridFaceState::Disabled && SergeantFaith.TooltipEffect.ToString().Contains("Fer"), "Foi chosen: the Temple Sergeant stays disabled and still names Fer");
+	FHOLGridCellLookView SergeantIron = HOLCommandGridFace::GetProduceLockFace(Sergeant, LockFaceViewWithTier1(0), EHOLFaction::Templars);
+	T.AssertTrue(SergeantIron.State == EHOLGridFaceState::Ready && SergeantIron.TooltipEffect.IsEmpty(), "Fer chosen: the Temple Sergeant is ready, nothing added to the tooltip");
+	FHOLGridCellLookView PaviseIron = HOLCommandGridFace::GetProduceLockFace(Pavise, LockFaceViewWithTier1(0), EHOLFaction::Templars);
+	T.AssertTrue(PaviseIron.State == EHOLGridFaceState::Disabled, "Fer chosen: the Pavise Crossbowman stays disabled");
+	FHOLGridCellLookView PaviseStone = HOLCommandGridFace::GetProduceLockFace(Pavise, LockFaceViewWithTier1(2), EHOLFaction::Templars);
+	T.AssertTrue(PaviseStone.State == EHOLGridFaceState::Ready && PaviseStone.TooltipEffect.IsEmpty(), "Pierre chosen: the Pavise Crossbowman is ready, nothing added to the tooltip");
+
+	FHOLGridCommandView Spearman = HOLCommandGridRules::GetCommand(Barracks, 0);
+	FHOLGridCellLookView SpearmanFace = HOLCommandGridFace::GetProduceLockFace(Spearman, NoLane, EHOLFaction::Templars);
+	T.AssertTrue(Spearman.TypeName == n"Spearman" && SpearmanFace.State == EHOLGridFaceState::Ready, "the Spearman has no lane: never locked");
+}
