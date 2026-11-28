@@ -48,6 +48,9 @@ hol.Mouse.LogDragEnd 1
 hol.Mouse.Drag 480 360 620 360 60
 # ELROND-1127m7: a gate is one isolated pose (no EndWallDrag, no wall line RPC): the refund and pose lines are emitted at the release frame, so wait for them BEFORE frames 40.
 waitlog RpcOrder: gate pose over
+frames 3
+note 3b. DEUX images apres la pose : la fondation de la porte est posee SUR le mur, et le mur est toujours debout dessous (il ne part qu'au premier travail de la porte).
+capture wall_gate_replace_pose
 # D932 (ELROND-1128c): the wall stays under the gate site until its first work (Instant: at once), then the pieces vanish without rubble + the credit
 waitlog Gate construction started: retires
 frames 40

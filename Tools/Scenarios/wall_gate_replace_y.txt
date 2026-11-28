@@ -29,7 +29,7 @@ waitlog Placement: Palisade (cost
 hol.Camera.Focus -19200 0
 frames 40
 hol.Mouse.LogDragEnd 1
-hol.Mouse.Drag 640 120 640 600 90
+hol.Mouse.Drag 1000 130 1000 500 90
 waitlog Drag end: foreground=
 waitlog RpcOrder: place wall line received by the server
 # RECETTE-1126m : the last piece position moves with the camera (-19400 or -18200 seen), so no exact-coordinate waitlog: 10 pieces finish in ~12 s
@@ -46,9 +46,12 @@ waitlog Placement: PalisadeGate (cost
 frames 20
 # 1125e : un geste reel de porte est UNE pose isolee (ServerPlaceBuilding), pas une ligne, et le fantome quitte la palissade ("moved beside the building") : la porte tombe a COTE et le waitlog "gate line retires" ci-dessous ne vient pas = ROUGE (voir CELEBORN-1125e.md).
 hol.Mouse.LogDragEnd 1
-hol.Mouse.Drag 640 300 640 420 60
+hol.Mouse.Drag 1000 270 1000 350 60
 # ELROND-1127m7: a gate is one isolated pose (no EndWallDrag, no wall line RPC): the refund and pose lines are emitted at the release frame, so wait for them BEFORE frames 40.
 waitlog RpcOrder: gate pose over
+frames 3
+note 3b. DEUX images apres la pose : la fondation de la porte est posee SUR le mur, et le mur est toujours debout dessous (il ne part qu'au premier travail de la porte).
+capture wall_gate_replace_y_pose
 # D932 (ELROND-1128c): the wall stays under the gate site until its first work (Instant: at once), then the pieces vanish without rubble + the credit
 waitlog Gate construction started: retires
 frames 40
