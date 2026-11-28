@@ -20,11 +20,14 @@ foreach ($File in Get-ChildItem $Dir -Filter '*.txt') {
     $Number = 0
     foreach ($Line in Get-Content $File.FullName) {
         $Number++
-        # Click and Hover only (the wall scenarios' hol.Mouse.Drag 200 360 1000 360 pixel pairs belong to other agents: reported, not covered here).
-        if ($Line -notmatch '^\s*hol\.Mouse\.(Click|Hover)\s+(.*)$') { continue }
+        # Click, Hover and Drag (ARWEN-1128c: Drag resolves BOTH of its "<X> <Y>" pairs with ResolveTarget, HOLUIMouse.cpp DragVerb).
+        # wall_gate_replace.txt is skipped on purpose: ELROND is editing it (ARWEN-1128c brief); drop this skip once he is merged.
+        if ($File.Name -eq 'wall_gate_replace.txt') { continue }
+        if ($Line -notmatch '^\s*hol\.Mouse\.(Click|Hover|Drag)\s+(.*)$') { continue }
         $Verb = $Matches[1]
         $Tokens = @($Matches[2].Trim() -split '\s+')
         $Pairs = @(, @($Tokens[0], $Tokens[1]))
+        if ($Verb -eq 'Drag') { $Pairs += , @($Tokens[2], $Tokens[3]) }
         foreach ($Pair in $Pairs) {
             if ($Pair.Count -lt 2 -or $null -eq $Pair[1]) { continue }
             $Fraction = Test-FractionPair $Pair[0] $Pair[1]
