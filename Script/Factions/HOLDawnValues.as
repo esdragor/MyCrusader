@@ -47,6 +47,18 @@ namespace HOLDawnValues
 		return 50;
 	}
 
+	// A5e (D345): a neutral relay the Dawn owns pays HonorHoldGain Honor for every HonorHoldPressureSeconds seconds enemies stand in its zone
+	// (HOLHonorSources::ApplyHoldPoint, wired in HOLRelayBoardScript.as). Provisional: 1 Honor per 10 s of pressure, so a held relay is slow.
+	int HonorHoldPressureSeconds()
+	{
+		return 10;
+	}
+
+	int HonorHoldGain()
+	{
+		return 1;
+	}
+
 	// The Knight's challenge (D875): the row KnightChallenge of Tools/Data/UnitAbilities.csv is the ONE source (D839); duration (ms), zone radius (cm)
 	// centred on the Knight, cool-down (ms).
 	int KnightChallengeDurationMs()

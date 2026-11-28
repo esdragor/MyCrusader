@@ -249,6 +249,8 @@ honor.duel_refuse,Aube : Honneur perdu en refusant un duel,Aube,,code,Script/Fac
 honor.kill_gain,Aube : Honneur par mort pres d'un batiment,Aube,,code,Script/Factions/HOLDawnValues.as,HonorKillGain\(\)\s*\{\s*return\s*(-?[0-9]+),provisoire,D859,,,"+1 ; l'appelant est de la simulation (C++)"
 honor.kill_radius_cm,Aube : rayon autour d'un batiment pour compter une mort (cm),Aube,,code,Script/Factions/HOLDawnValues.as,HonorKillRadiusCm\(\)\s*\{\s*return\s*(-?[0-9]+),provisoire,D859,,,"12 m"
 honor.heal_per_point,Aube : points de vie soignes pour 1 Honneur,Aube,,code,Script/Factions/HOLDawnValues.as,HonorHealPerPoint\(\)\s*\{\s*return\s*(-?[0-9]+),provisoire,D859,,,"1 Honneur par 50 PV soignes"
+honor.hold_pressure_seconds,Aube : secondes de pression ennemie sur un relais tenu pour gagner l'Honneur,Aube,,code,Script/Factions/HOLDawnValues.as,HonorHoldPressureSeconds\(\)\s*\{\s*return\s*(-?[0-9]+),provisoire,D345,,,"10 s ; A5e, branche dans HOLRelayBoardScript.as"
+honor.hold_gain,Aube : Honneur gagne par periode de pression sur un relais tenu,Aube,,code,Script/Factions/HOLDawnValues.as,HonorHoldGain\(\)\s*\{\s*return\s*(-?[0-9]+),provisoire,D345,,,"+1 ; A5e"
 knight.challenge_duration_ms,Defi du Chevalier : duree (ms),Aube,,table,Tools/Data/UnitAbilities.csv,KnightChallenge:DurationMs,provisoire,"D859, D875",,,"8 s ; ligne KnightChallenge de UnitAbilities.csv, lue par HOLDawnValues.as"
 knight.challenge_radius_cm,Defi du Chevalier : rayon (cm),Aube,,table,Tools/Data/UnitAbilities.csv,KnightChallenge:RadiusCm,provisoire,"D859, D875",,,"8 m, zone centree sur le Chevalier"
 knight.challenge_cooldown_ms,Defi du Chevalier : recharge (ms),Aube,,table,Tools/Data/UnitAbilities.csv,KnightChallenge:CooldownMs,provisoire,"D859, D875",,,"45 s"
