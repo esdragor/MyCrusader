@@ -521,7 +521,7 @@ void Test_CGTables(FUnitTest& T)
 	FHOLGridContextView Context;
 	Context.bBuilders = true;
 	Context = HOLCommandGridRead::WithTableBuildables(Context);
-	T.AssertEquals(18, Context.BuildableTypes.Num(), "eighteen buildable types (TowerWood, SecondaryCentre, Palisade, PalisadeGate and StoneWall added)");
+	T.AssertEquals(19, Context.BuildableTypes.Num(), "nineteen buildable types (TowerWood, SecondaryCentre, Palisade, PalisadeGate and StoneWall added, then the Templars' Citadel)");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 0).TypeName == n"House", "A: house");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 1).TypeName == n"LumberCamp", "Z: lumber camp");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 2).TypeName == n"MiningCamp", "E: mining camp");
@@ -556,7 +556,9 @@ void Test_CGTables(FUnitTest& T)
 	TArray<int> EmptyII;
 	EmptyII.Add(2);
 	EmptyII.Add(3);
-	EmptyII.Add(9);
+	// SAURON-1128f: page II cell 9 is the Citadel of the Templars (BuildingTypes.csv: Military, age II, grid slot 9), no longer empty.
+	FHOLGridCommandView CitadelCell = HOLCommandGridRules::GetAgeBuilding(Context, 1, 9);
+	T.AssertTrue(CitadelCell.TypeName == n"Citadel" && CitadelCell.Command == EHOLGridCommandKind::Build && CitadelCell.Age == 1 && CitadelCell.bGreyed, "II cell 9: the Citadel, greyed (age II not reached)");
 	EmptyII.Add(10);
 	EmptyII.Add(11);
 	for (int I = 0; I < EmptyII.Num(); I++)

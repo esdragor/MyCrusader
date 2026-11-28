@@ -83,6 +83,23 @@ void Test_TemplarsPreacherRow(FUnitTest& T)
 	}
 }
 
+// SAURON-1128f (D683): the Chapel's grid lists the Crusade Preacher (the commandery trains it) next to the Monk.
+// The Preacher is Templars-only in its own row, so the Dawn's Chapel grid still hides it (HeroesOfLiberty.Match.Factions.RealChain, C++).
+void Test_TemplarsChapelProducesThePreacher(FUnitTest& T)
+{
+	FString BuildingText;
+	const bool bRead = HOLMatchConfigRead::LoadProjectFileText("Tools/Data/BuildingTypes.csv", BuildingText);
+	T.AssertTrue(bRead, "Tools/Data/BuildingTypes.csv is there");
+	if (!bRead)
+	{
+		return;
+	}
+	const FString RowText = TemplarsRowText(BuildingText, "Chapel");
+	T.AssertTrue(RowText.Len() > 0, "Chapel: the line is in BuildingTypes.csv");
+	T.AssertTrue(RowText.Contains("\"\"CrusadePreacher\"\""), "Chapel.Produces lists the CrusadePreacher (D683)");
+	T.AssertTrue(RowText.Contains("\"\"Monk\"\""), "Chapel.Produces keeps the Monk");
+}
+
 // The two names in the three languages (the .po files are the reference a translator works in): a key with a non-empty msgstr in each.
 void Test_TemplarsNamesInThePoFiles(FUnitTest& T)
 {
