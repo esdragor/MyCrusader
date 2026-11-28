@@ -608,12 +608,31 @@ namespace HOLWallLine
 	FHOLWallPieceBox GateFootprint(FName TypeName, FVector Point, double Pitch, int SubDivision, bool bAlongX)
 	{
 		FHOLWallPieceBox Box;
+		if (!IsGateType(TypeName))
+			return Box;
+		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Point.X, Pitch), CellOfCoordinate(Point.Y, Pitch));
+		TArray<FIntPoint> Covered = GateCells(Cell, bAlongX, SubDivision);
+		if (Covered.Num() == 0)
+			return Box;
+		FIntPoint Low = Covered[0];
+		FIntPoint High = Covered[0];
+		for (int Index = 1; Index < Covered.Num(); Index++)
+		{
+			Low.X = Math::Min(Low.X, Covered[Index].X);
+			Low.Y = Math::Min(Low.Y, Covered[Index].Y);
+			High.X = Math::Max(High.X, Covered[Index].X);
+			High.Y = Math::Max(High.Y, Covered[Index].Y);
+		}
+		Box.MinX = double(Low.X) * Pitch;
+		Box.MinY = double(Low.Y) * Pitch;
+		Box.MaxX = double(High.X + 1) * Pitch;
+		Box.MaxY = double(High.Y + 1) * Pitch;
 		return Box;
 	}
 	// The yaw (degrees) a gate along X / along Y is placed at: 0 = the CSV footprint as declared (long side on X), 90 = turned to lie along Y.
 	double GateYawDegrees(bool bAlongX)
 	{
-		return 0.0;
+		return bAlongX ? 0.0 : 90.0;
 	}
 	// A gate lets its owner's units through (other seats meet a solid building, D691 / D867 neighbours: walls and gates are solid for the enemy).
 	bool GatePassesUnit(FName GateType, int GateOwner, int UnitOwner)
