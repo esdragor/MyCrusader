@@ -117,8 +117,11 @@ try {
     Write-Output '--- 9. worktrees taken through IN_USE.txt (OCCUPE / branche PRETE) are skipped, a plain libre one is merged'
     $taken = @(
         @{ N = 'U1'; Line = 'OCCUPE par TEST-1 (2026-11-26 11:00) : une tache'; Skip = $true },
-        @{ N = 'U2'; Line = 'libre : X fini 2026-11-26 (DEUX BRANCHES PRETES pour integrate.ps1)'; Skip = $true },
-        @{ N = 'U3'; Line = 'libre : Y fini 2026-11-26 10:00 (rien a signaler)'; Skip = $false }
+        @{ N = 'U2'; Line = 'libre : X fini 2026-11-26 (DEUX BRANCHES PRETES pour integrate.ps1)'; Skip = $true; Ahead = $true },
+        @{ N = 'U3'; Line = 'libre : Y fini 2026-11-26 10:00 (rien a signaler)'; Skip = $false },
+        # 2026-11-28 (FARAMIR-1128c) : PRETE est verifie par git ; une branche PRETE dont tout le travail est deja dans main (ahead = 0)
+        # n'attend plus rien : sautee a tort, elle restait en retard de main. Fusionnee comme un worktree libre.
+        @{ N = 'U4'; Line = 'libre : Z fini 2026-11-26 (BRANCHE PRETE pour integrate.ps1, integree depuis)'; Skip = $false }
     )
     foreach ($t in $taken) {
         $t.Dir = Join-Path $Docs ('HeroesOfLiberty-' + $t.N)
@@ -126,6 +129,11 @@ try {
     }
     Commit-OnMain 'Docs\after_taken.md' 'later' 'main moves after the worktrees were cut'
     foreach ($t in $taken) {
+        if ($t.Ahead) {   # une branche PRETE qui a vraiment un commit hors de main (ahead > 0) reste sautee
+            [IO.File]::WriteAllText((Join-Path $t.Dir ('ahead_' + $t.N + '.txt')), 'work')
+            RunGit $t.Dir @('add', ('ahead_' + $t.N + '.txt')) | Out-Null
+            RunGit $t.Dir @('commit', '-m', 'branch-only work') | Out-Null
+        }
         [IO.File]::WriteAllText((Join-Path $t.Dir 'IN_USE.txt'), ($t.Line + "`r`nCPP: non`r`n"))
         $t.Before = (RunGit $t.Dir @('rev-parse', 'HEAD') | Out-String).Trim()
     }
