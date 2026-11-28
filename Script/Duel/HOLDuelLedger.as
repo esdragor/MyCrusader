@@ -98,6 +98,13 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 	TArray<int> PendingVictories;
 
 	// Takes the winners noted since the last call and empties the list (a victory is handed over once).
+	// The override of the C++ event TakeDuelVictories (a distinct name: a script method with the base's name would resolve to the C++ one in tests).
+	UFUNCTION(BlueprintOverride)
+	TArray<int> TakeDuelVictories()
+	{
+		return TakePendingVictories();
+	}
+
 	TArray<int> TakePendingVictories()
 	{
 		TArray<int> Taken = PendingVictories;

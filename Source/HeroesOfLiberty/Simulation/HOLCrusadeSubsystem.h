@@ -35,6 +35,9 @@ public:
 	/** A won duel (D100): the slot's ranks go up like a successful call, no gold. */
 	FHOLCrusadeBoardGain NoteDuelVictory(int32 Slot, int32 Contingents);
 
+	/** A won duel handed over by the duel bridge (UHOLDuelSubsystem::TickNow): NoteDuelVictory with the contingents the slot's last call counted (1 before any call: provisional). */
+	void NoteDuelWon(int32 Slot);
+
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
 
@@ -61,6 +64,8 @@ private:
 	struct FSlotState
 	{
 		int32 GloryRanks = 0;
+		/** The contingents (commanderies) of the slot's last call, set by ComposeCall / NoteMainCallSuccess. */
+		int32 Contingents = 1;
 		double PreacherSeconds = 0.0;
 		FHOLCrusadeBoardFronts Fronts;
 	};
