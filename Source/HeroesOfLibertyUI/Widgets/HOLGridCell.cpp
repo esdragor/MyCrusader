@@ -265,9 +265,11 @@ void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 	GainLine->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
-void UHOLGridCell::SetLockTooltip(const FText& InName, const FText& InEffect)
+void UHOLGridCell::LockWithReason(const FText& InReason)
 {
-	SetTooltip(InName, FHOLResources(), FHOLResources(), InEffect);
+	const FText Shown = UnitName ? UnitName->GetText() : FText::GetEmpty();
+	SetCommand(Shown, EHOLGridCellState::Disabled);
+	SetTooltip(Shown, FHOLResources(), FHOLResources(), InReason);
 }
 
 void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, const FHOLResources& Missing, const FText& InEffect)

@@ -211,9 +211,7 @@ class UHOLCommandGridPanel : UObject
 		const FHOLGridCellLookView Face = HOLCommandGridFace::GetProduceLockFace(Command, Read.View, EHOLFaction(GameState.GetSlotFaction(Slot)));
 		if (Face.State != EHOLGridFaceState::Disabled)
 			return;
-		const FText UnitName = HOLGameNamesRead::GetUnitNameForFaction(TypeName, FName(HOLFactionRulesRead::GetFactionKey(GameState.GetSlotFaction(Slot))));
-		Cells[Index].SetCommand(UnitName, EHOLGridCellState::Disabled);
-		Cells[Index].SetLockTooltip(UnitName, Face.TooltipEffect);
+		Cells[Index].LockWithReason(Face.TooltipEffect);
 		ShownStates[Index] = HOLCommandGridPanelRules::StateDisabled();
 	}
 

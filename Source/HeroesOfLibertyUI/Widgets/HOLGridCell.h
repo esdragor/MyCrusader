@@ -89,9 +89,9 @@ public:
 	 * than 0 where the stock does not cover the cost, shown in red) and what it gives; an empty name: none.
 	 */
 	void SetTooltip(const FText& InName, const FHOLResources& Cost, const FHOLResources& Missing, const FText& InEffect);
-	/** D934 (ARWEN-1128e): SetTooltip for the script (FHOLResources is not a script argument here): a name and an effect, no cost line, nothing missing. */
+	/** D934 (ARWEN-1128e): the cell as it is shown now (its name stays), made DISABLED (dark, not clickable) with a tooltip: that name and the reason, no cost line. For the script: SetTooltip takes FHOLResources. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
-	void SetLockTooltip(const FText& InName, const FText& InEffect);
+	void LockWithReason(const FText& InReason);
 	/** Shows the key only, greyed. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void ClearUnit();
