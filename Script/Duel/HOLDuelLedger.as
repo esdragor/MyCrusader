@@ -98,6 +98,7 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 	TArray<int> PendingVictories;
 
 	// Takes the winners noted since the last call and empties the list (a victory is handed over once).
+	UFUNCTION(BlueprintOverride)
 	TArray<int> TakePendingVictories()
 	{
 		TArray<int> Taken = PendingVictories;
