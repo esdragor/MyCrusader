@@ -565,13 +565,22 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 	HOLConstruction::GetBuildSpots(Footprint, Offset, Spacing, FVector2D(From), Spots);
 	const FVector Extent(25., 25., 300.);
 	const double GroundZ = Site.GetActorLocation().Z;
+	// ELROND-1329b: what the search tries (a gate over standing 1 m walls found no spot at SubDivision 4, wall_gate_replace).
+	UE_LOG(LogHOLSimulation, Display, TEXT("Build: FindSpot for %s, body (%.0f, %.0f)-(%.0f, %.0f), %d spots, first (%.0f, %.0f), offset %.0f, %d footprints"),
+		*Site.GetName(), Footprint.Min.X, Footprint.Min.Y, Footprint.Max.X, Footprint.Max.Y, Spots.Num(), Spots.Num() > 0 ? Spots[0].X : 0., Spots.Num() > 0 ? Spots[0].Y : 0., Offset, Footprints.Num());
 	// Free first; every spot taken (more builders than spots), the nearest one on the navmesh: they work shoulder to shoulder.
-	for (int32 Pass = 0; Pass < 2; ++Pass)
+	// ELROND-1329c: a standing building that overlaps the site is what the site replaces (a gate over standing 1 m palisade pieces, kept
+	// standing until the gate's first work): it blocks no spot (the 170 cm bodies of the pieces beside the gate took them all).
+	const FBox2D Replaced = Footprint.ExpandBy(-1.);
+	int32 NumTaken = 0, NumOnBuilding = 0, NumOffNav = 0;
+	const FVector WideExtent(150., 150., 300.);
+	for (int32 Pass = 0; Pass < 3; ++Pass)
 	{
 		for (const FVector2D& Spot : Spots)
 		{
 			if (Pass == 0 && IsSpotTaken(Spot, Spacing, Self))
 			{
+				++NumTaken;
 				continue;
 			}
 			// Not on another building nor against it (a house touching the site: no spot on its side).
@@ -581,18 +590,26 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 				// A bare foundation blocks nothing (D312): the foundations of the neighbour pieces of a 1 m diagonal wall (touching by the corner,
 				// 50 cm from the centre of every side of the site) took all four spots and stopped the builder after the 1st piece (CELEBORN-1128d).
 				const AHOLBuilding* Other = FootprintBuildings[Index].Get();
-				bOnBuilding = Other != &Site && (!Other || !Other->IsFoundation()) && HOLConstruction::GetDistance(Footprints[Index], Spot) < BodyRadius + Clearance;
+				bOnBuilding = Other != &Site && (!Other || !Other->IsFoundation()) && !Footprints[Index].Intersect(Replaced)
+					&& HOLConstruction::GetDistance(Footprints[Index], Spot) < BodyRadius + Clearance;
 			}
 			if (bOnBuilding)
 			{
+				++NumOnBuilding;
 				continue;
 			}
 			FVector Found(Spot, GroundZ);
 			if (Step.NavSystem && Step.NavData)
 			{
 				FNavLocation OnNav;
-				if (!Step.NavSystem->ProjectPointToNavigation(Found, OnNav, Extent, Step.NavData) || FVector::Dist2D(OnNav.Location, Found) > NavTolerance)
+				// ELROND-1329d: last pass (every spot off the navmesh: the standing 1 m pieces beside a gate along X carve the navmesh around
+				// the site, wall_gate_replace_y): the nearest navmesh point within the arrival gap of the site is a place to work from.
+				const bool bWide = Pass == 2;
+				const bool bProjected = Step.NavSystem->ProjectPointToNavigation(Found, OnNav, bWide ? WideExtent : Extent, Step.NavData);
+				if (!bProjected || (bWide ? !HOLConstruction::IsAtSite(Footprint, FVector2D(OnNav.Location), BodyRadius, ArrivalGap)
+					: FVector::Dist2D(OnNav.Location, Found) > NavTolerance))
 				{
+					++NumOffNav;
 					continue;
 				}
 				Found = OnNav.Location;
@@ -602,6 +619,8 @@ bool UHOLBuildProcessor::FindSpot(const FStepContext& Step, const AHOLBuilding& 
 			return true;
 		}
 	}
+	UE_LOG(LogHOLSimulation, Display, TEXT("Build: FindSpot for %s found none: %d taken, %d on a building, %d off the navmesh (of %d spots, 3 passes)"),
+		*Site.GetName(), NumTaken, NumOnBuilding, NumOffNav, Spots.Num());
 	return false;
 }
 
