@@ -68,3 +68,30 @@ void Test_SpecUnlockServerLeavesOrdinaryUnitsAlone(FUnitTest& T)
 	T.AssertTrue(HOLSpecUnlock::CanProduce(n"Halberdier", Empty, EHOLFaction::DawnOrder), "a common unit is produced without any choice");
 	T.AssertTrue(HOLSpecUnlock::CanProduce(n"Monk", SpecUnlockViewWithTier1(2), EHOLFaction::Templars), "the Monk is produced whatever the lane");
 }
+
+// FARAMIR-1329b, tier 2 of the Faith lane (D133 grid, D683: the choice of a commandery unlocks its unit): the Crusade Preacher (Faith, tier 2) is
+// produced only by the Templars who CHOSE Faith at tier 2; the tier 1 choice (even Faith) does not unlock it, and the tier 1 lane units keep reading tier 1.
+FHOLSpecializationView SpecUnlockViewWithTiers(int Tier1Option, int Tier2Option)
+{
+	FHOLSpecializationView View;
+	View.Chosen.Add(-1);
+	View.Chosen.Add(Tier1Option);
+	View.Chosen.Add(Tier2Option);
+	View.Chosen.Add(-1);
+	return View;
+}
+
+void Test_SpecUnlockPreacherNeedsFaithAtTierTwo(FUnitTest& T)
+{
+	const EHOLFaction Templars = EHOLFaction::Templars;
+	T.AssertEquals(2, HOLSpecUnlock::TierOfLaneUnit(n"CrusadePreacher"), "the Crusade Preacher is a tier 2 commandery unit");
+	T.AssertEquals(1, HOLSpecUnlock::TierOfLaneUnit(n"InfirmaryBrother"), "the Infirmary Brother stays a tier 1 commandery unit");
+	T.AssertEquals(1, HOLSpecUnlock::LaneOfUnit(n"CrusadePreacher"), "the Crusade Preacher is on the Faith lane");
+	T.AssertTrue(HOLSpecUnlock::CanProduce(n"CrusadePreacher", SpecUnlockViewWithTiers(1, 1), Templars), "Faith at tier 2: the Preacher is produced");
+	T.AssertFalse(HOLSpecUnlock::CanProduce(n"CrusadePreacher", SpecUnlockViewWithTiers(1, 0), Templars), "Iron at tier 2: the Preacher is refused");
+	T.AssertFalse(HOLSpecUnlock::CanProduce(n"CrusadePreacher", SpecUnlockViewWithTiers(1, 2), Templars), "Stone at tier 2: the Preacher is refused");
+	T.AssertFalse(HOLSpecUnlock::CanProduce(n"CrusadePreacher", SpecUnlockViewWithTiers(1, -1), Templars), "Faith at tier 1 only: the Preacher is still locked");
+	T.AssertFalse(HOLSpecUnlock::CanProduce(n"CrusadePreacher", SpecUnlockViewWithTiers(-1, -1), Templars), "no choice at all: the Preacher is locked");
+	T.AssertFalse(HOLSpecUnlock::CanProduce(n"CrusadePreacher", SpecUnlockViewWithTiers(1, 1), EHOLFaction::DawnOrder), "another faction never produces the Preacher");
+	T.AssertTrue(HOLSpecUnlock::CanProduce(n"InfirmaryBrother", SpecUnlockViewWithTiers(1, 0), Templars), "a tier 2 choice does not touch the tier 1 Infirmary Brother");
+}

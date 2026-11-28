@@ -19,6 +19,12 @@ namespace HOLSpecUnlock
 		return NotALaneUnit;
 	}
 
+	// STUB (FARAMIR-1329b, red first): the tier of the commandery that unlocks a lane unit (1 for all of them, as before).
+	int TierOfLaneUnit(FName UnitType)
+	{
+		return HOLSpecialization::FirstTier;
+	}
+
 	// The unit type may be produced by a seat of this faction whose tier 1 chosen option is ChosenOption (HOLSpecialization::None when none).
 	bool IsUnlocked(FName UnitType, int ChosenOption, EHOLFaction Faction)
 	{
