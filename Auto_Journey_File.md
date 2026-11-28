@@ -219,6 +219,11 @@ Mode d'emploi 5/5 : nettoyage du 2026-11-10 (demande de l'utilisateur) : fichier
 - [ ] (sans C++, suite E8b, SAURON-1124sa, 2026-11-24 soir) mesures S1/S2 du décor des Biomes : HORS SÉANCE (machine calme, créneau à part, ligne 190) : ne pas lancer
 
 ## Outils et processus (worktree libre)
+- [ ] (sans C++, outil, L32-1, 2026-11-28) `session_gate.ps1 -Phase Launch` refuse un lancement isolé hors fenêtre de passage du veilleur (:07/:37) ; test d'abord.
+- [ ] (sans C++, réglage, L32-2, 2026-11-28) couper les diagnostics clang de l'IDE (erreurs fantômes d'includes Unreal) pendant une Auto_Journey : réglage VS Code / clangd à trouver.
+- [ ] (sans C++, outil, L32-3, 2026-11-28) `stray_processes.ps1` épargne `after_commit.ps1` / `build.ps1` en cours (-Stop pendant un after_commit vu 2 fois : HALDIR-1329a, ARWEN-1329b) ; test d'abord.
+- [ ] (sans C++, outil, L32-4, 2026-11-28) `gate_test` ne crée pas de worktree temporaire (HALDIR_gw123 a dépassé le plafond 8 : FAIL L28-8 du gate Launch, 3 FAIL du gate_test integ-123) ; test d'abord.
+- [ ] (sans C++, outil, L32-5, 2026-11-28) `integrate.ps1` / brief de l'intégrateur : lire les Q ouvertes, une branche liée à une fiche Q sans réponse marquée « B = ne pas fusionner » n'entre pas dans main (Prêcheur voie Foi, FARAMIR-1329b) ; test d'abord.
 - [ ] (sans C++, outil, Q-sync-branche-prete-1126m = Autre) sync_worktrees.ps1 : ne jamais sauter un worktree sur le seul libellé PRETE ; vérifier par git (la branche a des commits hors de main) et sauter seulement si c'est vérifié ; test rouge d'abord
 - [ ] (docs, Q-file-reste-1126m = A) archiver les 3 lignes [x] gardées par doute (ARWEN-1125mc, CELEBORN-1125md/me, GLORFINDEL-1125mb)
 - [ ] (docs, Q-clean-d-1126m = A) check-list : fusionner L28-5, L29-7 et L20-8 en une ligne, et L19-4 avec L22-3 (aucune règle perdue)

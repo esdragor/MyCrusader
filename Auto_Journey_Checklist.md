@@ -287,3 +287,13 @@ Origines : T2 = test 2 du 2026-10-30 ; Q = « Qualité des essais » du 2026-11-
 | L31-5 | conflit `BuildingTypes.uasset` à CHAQUE fusion de données (integ-118, integ-120 : « kept ours, regenerated from the merged CSV ») ; `integrate.ps1` s'arrête (code 2) sur un .uasset en conflit | `integrate.ps1` : sur un seul conflit .uasset de table, garder « ours », lancer la regen des tables APRÈS le build, relancer les tests (ee77fd6 le fait pour le build, pas pour le conflit) ; jusque-là, la résolution est un geste de l'intégrateur nommé | OUTIL |
 
 À garder (a marché le 2026-11-28) : 6 intégrations vertes du jour (integ-115 à integ-120, tests 2463 -> 2486) par un seul agent nommé (Haldir) ; run instrumenté d'abord pour le spin du Paysan (GLORFINDEL-1128a : la cause lue au journal avant tout correctif) ; `after_commit.ps1` lancé par l'agent ; `essay_command.ps1` pour toutes les commandes d'essai ; question fin/mode non bloquante (L30-1).
+
+## L32 : séance du 2026-11-28 (séance 13:29), statut : proposée
+
+| ID | Constat (preuve, 2026-11-28) | Règle / contrôle à mettre en place | Où |
+|---|---|---|---|
+| L32-1 | budget de la principale : 82,8k (13:45) -> 181,2k (14:53), ≈ 87k/h, à cause des relances une par une | la principale relance UNIQUEMENT aux passages du veilleur (:07/:37), en un seul lot ; une fin d'agent hors passage = rien d'autre qu'un message d'une ligne ; piste outil : `session_gate -Phase Launch` refuse un lancement isolé hors fenêtre de passage (ligne [ ] dans `Auto_Journey_File.md`, section Outils) | PRINCIPALE + OUTIL |
+| L32-2 | les diagnostics clang de l'IDE (erreurs fantômes d'includes Unreal injectées à chaque .cpp touché par un agent) coûtent du contexte à la principale | les couper pendant une Auto_Journey (réglage VS Code / clangd à trouver : ligne [ ] Outils) | PRINCIPALE + OUTIL |
+| L32-3 | `stray_processes -Stop` lancé pendant qu'un `after_commit` tourne (vu 2 fois le 2026-11-28 : HALDIR-1329a, ARWEN-1329b) : vert non obtenu, relance par la principale | interdit de lancer `stray_processes -Stop` pendant un `after_commit` ; `stray_processes` épargne `after_commit` / `build.ps1` (ligne [ ] Outils) | OUTIL |
+| L32-4 | un `gate_test` crée un worktree temporaire (HALDIR_gw123 a dépassé le plafond 8 : FAIL L28-8 du gate Launch et 3 FAIL du gate_test integ-123) | un `gate_test` ne crée pas de worktree temporaire (ligne [ ] Outils) | OUTIL |
+| L32-5 | branche liée à une fiche Q encore sans réponse et marquée « B = ne pas fusionner » fusionnée dans main (Prêcheur voie Foi, FARAMIR-1329b, fusionné par HALDIR-1329b sans réponse) | une telle branche n'entre pas dans main ; `integrate.ps1` ou le brief de l'intégrateur lit les Q ouvertes (ligne [ ] Outils) | OUTIL + ÉNONCÉ |
