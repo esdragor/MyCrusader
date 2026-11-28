@@ -11,6 +11,7 @@
 #include "Misc/AutomationTest.h"
 #include "Simulation/HOLCombatProcessor.h"
 #include "Match/HOLGameState.h"
+#include "Match/HOLSpecializationSubsystem.h"
 #include "Simulation/HOLHealProcessor.h"
 #include "Simulation/HOLHeroSubsystem.h"
 #include "Simulation/HOLSimulationFragments.h"
@@ -415,6 +416,111 @@ bool FHOLZoneEffectHealHonorTest::RunTest(const FString& Parameters)
 		}
 		UHOLHealProcessor::ConfigureHonor(0, 0);
 	}
+	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
+// A5b + A10 (GALADRIEL-1329c): the heal credit's rate is the SEAT's. Seat 0 applied the Monastere (tier 2 option, through the real specialization board,
+// script HOLHonorSources::HealHpPerHonorOf): its Sacred Light pays one Honor per MonasteryHpPerHonor (5) hit points instead of the base 20. The expected
+// Honor is calculated from the health the fragment really gained, never a constant; the base rate would give about a quarter of it.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLZoneEffectMonasteryHonorTest, "HeroesOfLiberty.Zone.MonasteryHonor", UE::HeroesOfLiberty::Tests::ZoneEffect::Flags)
+
+bool FHOLZoneEffectMonasteryHonorTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::ZoneEffect;
+	IConsoleVariable* CombatEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Combat.Enabled"));
+	IConsoleVariable* MonasteryOption = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Honor.MonasteryOption"));
+	IConsoleVariable* MonasteryRate = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Honor.MonasteryHealHpPerPoint"));
+	if (!TestNotNull(TEXT("hol.Combat.Enabled"), CombatEnabled) || !TestNotNull(TEXT("hol.Honor.MonasteryOption"), MonasteryOption)
+		|| !TestNotNull(TEXT("hol.Honor.MonasteryHealHpPerPoint"), MonasteryRate))
+	{
+		return false;
+	}
+	const int32 FormerEnabled = CombatEnabled->GetInt();
+	const int32 FormerOption = MonasteryOption->GetInt();
+	const int32 FormerRate = MonasteryRate->GetInt();
+	CombatEnabled->Set(0, ECVF_SetByCode);
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* State = World->SpawnActor<AHOLGameState>();
+	World->SetGameState(State);
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UHOLHeroSubsystem* Heroes = World->GetSubsystem<UHOLHeroSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	UHOLSpecializationSubsystem* Board = UHOLSpecializationSubsystem::Find(World);
+	if (TestNotNull(TEXT("game state"), State) && TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("simulation"), Simulation)
+		&& TestNotNull(TEXT("heroes"), Heroes) && TestNotNull(TEXT("entities"), EntitySubsystem) && TestNotNull(TEXT("the script board"), Board))
+	{
+		Heroes->BindSteps();
+		constexpr int32 HpPerPoint = 20;
+		constexpr int32 MonasteryHpPerPoint = 5;
+		constexpr int32 Cap = 100;
+		UHOLHealProcessor::ConfigureHonor(HpPerPoint, Cap);
+		// Seat 0: tier 1 (option 0), then the Monastere at tier 2 (option 0 here), both countdowns ended.
+		MonasteryOption->Set(0, ECVF_SetByCode);
+		MonasteryRate->Set(MonasteryHpPerPoint, ECVF_SetByCode);
+		TestEqual(TEXT("tier 1 starts"), Board->StartNow(0, 1, 0, 2, true), 0);
+		Board->AdvanceNow(0, 30000, true);
+		TestEqual(TEXT("the Monastere starts at tier 2"), Board->StartNow(0, 2, 0, 2, true), 0);
+		Board->AdvanceNow(0, 45000, true);
+
+		TSharedPtr<FMassEntityManager> EntityManager = EntitySubsystem->GetMutableEntityManager().AsShared();
+		UHOLCombatProcessor* Combat = NewObject<UHOLCombatProcessor>(Simulation);
+		Combat->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		UHOLHealProcessor* Heal = NewObject<UHOLHealProcessor>(Simulation);
+		Heal->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+		int64 Step = 0;
+		const auto RunStep = [Simulation, Units, Combat, Heal, &EntityManager, StepSeconds, &Step]
+		{
+			++Step;
+			Simulation->GetOnStepStarted().Broadcast(Step);
+			Units->ServeBirthRequests();
+			FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
+			UE::Mass::Executor::Run(*Combat, ProcessingContext);
+			UE::Mass::Executor::Run(*Heal, ProcessingContext);
+			Units->FlushDestructions();
+			Simulation->GetOnStepEnded().Broadcast(Step);
+		};
+		FHOLUnitSpawnRequest Request;
+		Request.TypeName = Spearman;
+		Request.Count = 1;
+		Request.OwnerPlayer = 0;
+		Request.Center = FVector(300.0, 0.0, 0.0);
+		Units->RequestUnits(Request);
+		Units->ServeBirthRequests();
+		TArray<uint32> Ids;
+		Units->GetAllUnitIds(Ids);
+		const FMassEntityHandle Entity = Ids.Num() == 1 ? Units->FindEntity(Ids[0]) : FMassEntityHandle();
+		FHOLUnitStateFragment* Ally = Entity.IsSet() ? EntityManager->GetFragmentDataPtr<FHOLUnitStateFragment>(Entity) : nullptr;
+		if (TestNotNull(TEXT("the ally born"), Ally))
+		{
+			RunStep();
+			Ally->CurrentHealth = 20.f;
+			TestTrue(TEXT("slot 0 puts the Sacred Light at the origin"), Heroes->StartSacredLight(0, FVector(0.0, 0.0, 0.0)));
+			const int32 ZoneSteps = FMath::CeilToInt(HOLZoneEffect::SacredLightDurationMs / 1000.f / StepSeconds) + 2;
+			for (int32 Steps = 0; Steps < ZoneSteps; ++Steps)
+			{
+				RunStep();
+			}
+			const int32 Gained = FMath::FloorToInt(Ally->CurrentHealth - 20.f);
+			const int32 Expected = FMath::Min(Gained / MonasteryHpPerPoint, Cap);
+			TestTrue(*FString::Printf(TEXT("the zone healed something (%d hit points)"), Gained), Gained >= HpPerPoint);
+			const int32 Honor = ReadFactionGauge(State, 0);
+			TestTrue(*FString::Printf(TEXT("Monastere seat: gauge %d = about %d (%d hit points healed, one Honor per %d, not per %d)"), Honor, Expected, Gained, MonasteryHpPerPoint, HpPerPoint),
+				Honor >= Expected - 1 && Honor <= Expected && Honor > Gained / HpPerPoint);
+		}
+		UHOLHealProcessor::ConfigureHonor(0, 0);
+	}
+	MonasteryOption->Set(FormerOption, ECVF_SetByCode);
+	MonasteryRate->Set(FormerRate, ECVF_SetByCode);
 	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);

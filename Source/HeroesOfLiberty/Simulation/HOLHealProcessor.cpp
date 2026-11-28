@@ -33,6 +33,16 @@ namespace UE::HeroesOfLiberty::Heal
 	int32 GarrisonHealInside = 0;
 	FAutoConsoleVariableRef CVarGarrisonHealInside(TEXT("hol.Garrison.HealInside"), GarrisonHealInside,
 		TEXT("F7: 0 = a garrisoned unit is neither healed nor heals (off the field, default); 1 = as on the field (Retours/Q-garrison-soin.md)."));
+
+	// Aube A5b + A10 (GALADRIEL-1329c): the Monastere's heal rate. The tier 2 option that is the Monastere (-1 = none: the seats keep the base rate) and the HP
+	// healed per Honor once it is applied (0 = no bonus). The game values are still to be proposed (D345): inert by default, as hol.Lices.*.
+	TAutoConsoleVariable<int32> CVarMonasteryOption(TEXT("hol.Honor.MonasteryOption"), -1,
+		TEXT("Aube A10 Monastere: the tier 2 option (0, 1...) that is the Monastere; -1 (default): none, every seat heals at the base rate per Honor. The game value is still to be proposed (D345)."));
+	TAutoConsoleVariable<int32> CVarMonasteryHealHpPerPoint(TEXT("hol.Honor.MonasteryHealHpPerPoint"), 0,
+		TEXT("Aube A10 Monastere: HP healed per Honor of a seat that applied the Monastere (a smaller number than the base rate); 0 (default): no bonus. The game value is still to be proposed (D345)."));
+	// Aube A5d: HP the Knight's Challenge absorbs (the share of the blow it takes) per Honor; 0 (default) = that source is off. The game value is still to be proposed (D345).
+	TAutoConsoleVariable<int32> CVarAbsorbHpPerPoint(TEXT("hol.Honor.AbsorbHpPerPoint"), 0,
+		TEXT("Aube A5d: HP absorbed by the Knight's Challenge that make 1 Honor for the Knight's owner; 0 (default): off. The game value is still to be proposed (D345)."));
 }
 
 TArray<UHOLHealProcessor::FLink> UHOLHealProcessor::Links;
