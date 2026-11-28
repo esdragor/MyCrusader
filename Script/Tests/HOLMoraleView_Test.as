@@ -108,3 +108,21 @@ void Test_MoraleViewReadOwnUnitShowsNoInventedSeconds(FUnitTest& T)
 	T.AssertTrue(Enemy.bShown, "the masked enemy unit shows the pastille");
 	T.AssertFalse(Enemy.Text.Contains(" s"), "an enemy unit never shows a time");
 }
+
+// R1 (D916, Q-moral-duree-client = B): the server sends the seconds left of the LONGEST temporary effect (1 byte behind the mask). Our unit's pastille
+// counts that effect down, and only that one; 0 = unknown = no seconds; an enemy unit never shows a time. Every text is CALCULATED by Read + Present.
+void Test_MoraleViewReadOwnUnitShowsTheSecondsTheServerSent(FUnitTest& T)
+{
+	const int One = 1 << HOLMoraleTable::CloseRanks;
+	const HOLMoraleView::FHOLMoralePastille Counted = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, One, 7));
+	T.AssertTrue(Counted.Text.Contains(" 7 s"), "our unit under one effect shows the seconds the server sent");
+	const HOLMoraleView::FHOLMoralePastille Unknown = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, One, 0));
+	T.AssertEquals(HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, One)).Text.Len(), Unknown.Text.Len(), "0 seconds sent = unknown: no countdown");
+	const HOLMoraleView::FHOLMoralePastille Enemy = HOLMoraleView::Present(HOLMoraleView::Read(0, false, false, One, 7));
+	T.AssertTrue(Enemy.bShown, "the enemy unit still shows its effect");
+	T.AssertFalse(Enemy.Text.Contains("7 s"), "an enemy unit never shows a time, whatever the byte says");
+	const int Two = One | (1 << HOLMoraleTable::Demoralised);
+	const FString WithoutTime = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, Two, 0)).Text;
+	const FString WithTime = HOLMoraleView::Present(HOLMoraleView::Read(0, true, false, Two, 7)).Text;
+	T.AssertEquals(WithoutTime.Len() + 4, WithTime.Len(), "two effects: ONE countdown (' 7 s'), the longest, not one per effect");
+}

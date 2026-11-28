@@ -48,7 +48,7 @@ namespace HOLCommandGridRules
 		return 3;
 	}
 
-	// D923 (Q-chevalier-defi-bouton = T, GDD D923): the Virtuous Knight's Defi cell (T, cell 4, right after the Seal's R); the ONLY place of this choice.
+	// D923 (Q-chevalier-defi-bouton = A, GDD D923): the Virtuous Knight's Defi cell (Q, cell 4, right after the Seal's R); the ONLY place of this choice.
 	int GetKnightChallengeCell()
 	{
 		return 4;
