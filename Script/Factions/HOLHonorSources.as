@@ -101,6 +101,14 @@ namespace HOLHonorSources
 		return HOLSpecialization::ChosenOption(State, 2) == MonasteryOption;
 	}
 
+	// A5b + A10: the HP healed per Honor the seat's heals run at, the ONE rate the C++ heal credit (UHOLHealProcessor::CreditHonor, which
+	// has no per-seat rate yet) must ask the board for: the Monastere's rate once tier 2 applied it, else the base rate; 0 (source off)
+	// for the base rate off or a faction without a gauge.
+	int HealHpPerHonorOf(const FHOLSpecializationState& State, EHOLFaction Faction, int MonasteryOption, const FHOLHonorSourceValues& Values)
+	{
+		return Values.HealHpPerHonor;
+	}
+
 	// A10: A5b with the Monastere's rate when bMonastery and that rate is set (> 0); else the base rate. The base rate off (0) keeps
 	// the whole source off: the Monastere only improves a source that exists.
 	int ApplyHealedAs(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpHealed, int& HpCarry, bool bMonastery, const FHOLHonorSourceValues& Values)
