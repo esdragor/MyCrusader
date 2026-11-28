@@ -1,6 +1,6 @@
-# [À ESSAYER] E-spec_voie_queue : un siège Templiers clique le Frère infirmier dans la Chapelle : refusé sans voie, mis en file après la voie Foi
+# [À ESSAYER] E-spec_voie_queue : la case du Frère infirmier est GRISÉE (infobulle « Voie Foi requise ») tant qu'on n'a pas la voie, puis active et mise en file après la voie Foi (D934)
 
-STATUT : VU À L'ÉCRAN (3 PNG ouverts et vus, refus et mise en file prouvés au journal)
+STATUT : VU À L'ÉCRAN (3 PNG ouverts et vus par ARWEN-1128e le 2026-11-28 11:26 : case A grisée sans voie, infobulle Voie Foi requise, case active après la voie ; D934 est dans main depuis integ-119, 98d1c84)
 GESTE: réel (vrai clic hol.Mouse.Click GridCell00 = « Mouse click GridCell00 x1 at 226,477: on SCommonButton » au journal ; la voie Foi est posée par hol.Cheat.Specialization 1 1, interne, seul le clic est réel)
 SON: non entendu
 branches: spec-voie-1125m

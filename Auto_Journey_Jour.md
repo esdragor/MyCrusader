@@ -101,3 +101,108 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - 10:27 BUDGET : /context 110k signalé par l utilisateur ; désormais relances groupées aux ticks du veilleur, agents à 45 min, messages d une ligne ; ELROND-1128b (lot C++ porte) refusé par le plafond C++ (Faramir, Galadriel, Glorfindel en build), relancé quand une place se libère
 - 11:16 DOUBLON : A10 Lices fait deux fois (GALADRIEL-1128d HOLLicesRules.as, 2470/2470 vu ; GLORFINDEL-1128e HOLTiltyardRules.as, non vu). Garder Galadriel ; NE PAS intégrer 580c0de / fc48324 de Glorfindel (à retirer de ai-gather-spin-1127m par un revert). Leçon proposée : la tâche « étape 6 » doit écrire Docs\Domaines_pris.md AVANT de coder.
 - 11:59 BUDGET 247,9k (relevé utilisateur) : plus aucun lancement (règle 250k) ; veilleur et alarme supprimés ; clôture anticipée déléguée à un agent CLOTURE-1128 quand les 5 agents en cours (Haldir integ-119, Glorfindel, Sauron, Celeborn, Elrond) auront fini ; relance d une session fraîche conseillée pour l après-midi.
+
+### Résultats des agents du 2026-11-28 (extrait des rapports, CLOTURE-1128 ; détail : `Docs\Rapports\<AGENT>.md`, énoncés : `Docs\Rapports\ENONCE-<AGENT>.txt`, 50 agents, un rapport et un énoncé chacun)
+
+Colonnes : commits cités par le champ COMMITS du rapport ; comptes `quick_check -Parts tests` cités par le champ TESTS (rouge puis vert : `N-1/N` puis `N/N`), « aucun » = pas de test lancé, « voir rapport » = preuve d'une autre forme (preflight, scénario, Automation). Appels : les rapports qui les déclarent vont de 14 à 46 ; le relevé de la principale (`tool_uses`) a vu jusqu'à 103 (L31-4).
+
+| Agent | Commits | Tests vus |
+|---|---|---|
+| ARWEN-1128a | 04ce662 b4559e3 d43fc39 | aucun |
+| ARWEN-1128b | f1fb532 155538f | voir rapport |
+| ARWEN-1128c | 334c447 5c92058 c0cb9f8 f1fb532 | voir rapport |
+| ARWEN-1128d | b2ad2f7 58dfbea 7619ea4 | 2463/2464 2464/2464 |
+| ARWEN-1128e | dd14602 3c329a7 947c793 070d44c f2dc263 35ebee3 d3cddfa b907e44 | 2464/2464 |
+| ARWEN-1128f | f1a1930 98d1c84 | 2465/2465 2463/2465 |
+| CELEBORN-1128a | - | 2457/2462 2462/2462 |
+| CELEBORN-1128b | 9b48762 | voir rapport |
+| CELEBORN-1128c | b7adc37 | voir rapport |
+| CELEBORN-1128d | c9af1c6 80e75ef | voir rapport |
+| CELEBORN-1128e | e71ecaf | 2462/2462 |
+| CELEBORN-1128f | 615beee 9105f08 | aucun |
+| CELEBORN-1128g | 528e93f 89e4331 | aucun |
+| ELROND-1128a | 98c20e9 2af8615 250265d | 2457/2458 2458/2458 |
+| ELROND-1128b | add8cc8 a9e1059 | 2458/2459 2459/2459 |
+| ELROND-1128c | c5b21b1 ba83d50 7bc1836 | 2458/2460 2455/2460 |
+| ELROND-1128d | ac0f6f3 900a4f1 13823a7 | 2460/2461 2461/2461 |
+| ELROND-1128e | 7cfdb32 628ef4d 8e50585 7b8af84 | 2484/2485 2485/2485 |
+| FARAMIR-1128a | eb40e2e 250265d | aucun |
+| FARAMIR-1128b | 36dc797 f3fe735 eb40e2e | 2457/2457 |
+| FARAMIR-1128c | b790ea7 bc1a66c e3ccbd7 a408917 c6821f0 | voir rapport |
+| FARAMIR-1128d | d1a9be4 | aucun |
+| FARAMIR-1128e | fca2517 30c5f1d 8d856e9 | aucun |
+| FARAMIR-1128f | e193693 2ac5a79 77058f7 f77770b 8d856e9 | aucun |
+| GALADRIEL-1128a | 804ea16 b3e36b5 b3c15d5 05a1811 250265d | voir rapport |
+| GALADRIEL-1128b | 101225b ceab688 | 2467/2467 |
+| GALADRIEL-1128c | ab66257 501e172 1ae578d | aucun |
+| GALADRIEL-1128d | 2378a20 104d38c | 2468/2470 2470/2470 |
+| GALADRIEL-1128e | 32a3560 4a6ff3b | aucun |
+| GALADRIEL-1128f | a32c9a7 0da99cc 4a6ff3b | 2480/2484 2481/2484 |
+| GLORFINDEL-1128a | 1a7d88a 250265d | aucun |
+| GLORFINDEL-1128b | 554c9c4 e2faa6c 250265d | voir rapport |
+| GLORFINDEL-1128c | - | 2464/2464 |
+| GLORFINDEL-1128d | 1b9eb89 266a7e1 d36983f 97cb031 44ff830 | aucun |
+| GLORFINDEL-1128e | 580c0de fc48324 154de68 | voir rapport |
+| GLORFINDEL-1128f | 5a949d5 fc48324 6f67643 580c0de 379c69a | 2465/2465 |
+| GLORFINDEL-1128g | 064b963 a87316f c25a161 | 2482/2483 2483/2483 |
+| HALDIR-1128a | f422326 20176aa 0b7884e c0cb9f8 250265d | voir rapport |
+| HALDIR-1128b | 318f835 0949ec7 32fc89f b8bd2ea e0a3481 cddcbf1 | 2463/2463 |
+| HALDIR-1128c | 8d856e9 | 2465/2465 |
+| HALDIR-1128d | cdb9287 63f5a1e 411f768 6ca3c00 ae9a071 0804e42 8d856e9 | 2477/2477 |
+| HALDIR-1128e | b1ad5ea bf847b9 79a0acb 57f0905 ec8aeb3 411f768 | 2481/2482 2482/2482 |
+| HALDIR-1128f | 4f9c45f ee77fd6 7244ca6 7f8b453 81a43b5 26e1853 a9f02c6 | 2477/2477 |
+| HALDIR-1128g | 9f7db63 13823a7 17dd887 daad4ff 55c8946 2d009f0 652ad61 0f734e2 | 2486/2486 |
+| SAURON-1128a | 458d2fa 509c932 a980eab 127cfe0 32fc89f | aucun |
+| SAURON-1128b | f364593 6a832d6 | 2457/2463 2463/2463 |
+| SAURON-1128c | 0a32970 83e058f e0522bb | 2466/2466 |
+| SAURON-1128d | b8366ea 0dcb460 83caa23 | 1949/1949 1948/1949 |
+| SAURON-1128e | 90829e9 167cc93 1d0d27e | 2476/2479 2476/2479 |
+| SAURON-1128f | bba0306 f06e2a0 c46f09c 1d15eae 9e92363 | 2477/2480 2478/2480 2480/2480 |
+
+## Bilan du 2026-11-28
+
+Séance 10:06 (relance L30-1) -> clôture anticipée ~12:30 (fin prévue 18:00 dans `Docs\SessionEnd.txt`, mode autonome) par CLOTURE-1128 : la principale a atteint 247,9k de contexte à 11:58 (règle des 250k), plus aucun lancement après 11:59. Rapport complet : `Docs\Rapports\CLOTURE-1128.md`. Aucun push (D888). main = daad4ff (fusion integ-120) puis 0ec5f8b (docs) puis le commit de docs de la clôture ; tests 2486/2486 au code de integ-120 (HALDIR-1128g), `quick_check -Parts tests` relancé par la clôture dans Haldir (code de main) : 2486/2486 PASS en 161 s.
+
+- integ-115 (HALDIR-1128b) : PASS, main 341429c : crusade-next-1127m8@32fc89f (outils AXE 3 `after_commit` lancé par l'agent, AXE 4 `Domaines_pris.md`, AXE 6 diagnostic délégué, partie script des Templiers), gate-refund-credit-1126m3@b8bd2ea (empreinte de la porte orientée, script), legions-pit-rules-1127m@e0a3481 (règle de diagonale D917) ; tests 2463/2463.
+- integ-116 (HALDIR-1128c) : PASS, main 8d856e9 : knight-challenge-btn-1127m@36dc797, dawn-honor-sources-1127m (moral R1 durée / immunité côté client, `values`), ai-gather-spin-1127m@54309f8 (spin du Paysan : place libre la plus courte, cvar `hol.Gather.ShortestSpot`), mouse-fraction-1127m@5c92058 (`hol.Mouse.*` en fractions) ; tests 2465/2465.
+- integ-117 (HALDIR-1128d) : PASS, main 411f768 : dawn-honor-sources-1127m@1ae578d (values), crusade-next-1127m8@e0522bb (C++ Mass des Templiers), legions-pit-rules-1127m@9b48762 (calibrage wall_fine_diagonal) ; tests 2477/2477 ; `values` rouge corrigé.
+- integ-118 (HALDIR-1128e) : PASS, main b1ad5ea : knight-challenge-btn-1127m@30c5f1d (A5e, Honneur de l'Aube par le relais), gate-refund-credit-1126m3@de14835 (porte orientée C++ : CSV 400x100, fantôme, yaw), dawn-honor-sources-1127m@c196f67 (A10 Lices en script) ; tests 2481/2482 rouge vu puis vert après correctif ; conflit `BuildingTypes.uasset` régénéré (L31-5).
+- integ-119 (HALDIR-1128f) : PASS, main ee77fd6 : knight-challenge-btn-1127m@f77770b (scénario dawn_honor), mouse-fraction-1127m@98d1c84 (D934, case grisée), legions-pit-rules-1127m@e71ecaf (correctif « no spot around its site », scénarios murs), ai-gather-spin-1127m@379c69a (reverts du doublon A10) ; tests 2477/2477 ; outil : `integrate.ps1` régénère les tables après le build (4f9c45f).
+- integ-120 (HALDIR-1128g) : PASS, main daad4ff (puis 0ec5f8b, docs) : crusade-next-1127m8@9e92363 (Citadelle et Prêcheur en données, tests de grille et d'art corrigés, SAURON-1128f), ai-gather-spin-1127m@a87316f (Lices A10 branché en C++ : temps de formation du Chevalier), legions-pit-rules-1127m@89e4331 (wall_fine_block stable), gate-refund-credit-1126m3@13823a7 (D932 : la porte sur un mur ne détruit plus le mur, vu en PNG) ; `quick_check -Parts tests,values` 2486/2486, gate Merge sans FAIL.
+- Ce qui sert `Docs\Priorite_Socle_Factions_2026-11-16.md` : (1) essais fiables : deploy_far et faction_aim_free rejoués -Hidden VERT (HALDIR-1128a), commandes par `essay_command.ps1` ; (2) Défi du Chevalier : bouton et scénario `knight_defi` à la touche Q réelle faits, effet de simulation (provocation / ralentissement) non branché ; (3) moral : étape 3 rejouée (`morale_look` 7/7), R1 durée / immunité côté client lue (HOLUnitReceptionSubsystem.cpp:660) ; spin du Paysan : cause lue au journal (GLORFINDEL-1128a : 2254 cm marchés pour 1295 cm droits) puis correctif C++ `FindSourceSpot` (GLORFINDEL-1128b) et test rouge puis vert, détour résiduel en question ; (4) murs et portes : D932 fait, porte orientée, diagonale D917 (règle script, calibrage, spot du bâtisseur HOLBuildProcessor.cpp:552, caméra), wall_fine_block stable ; (5) IA : `ai_tower` rejoué, audit Sanity OK ; (6) grille G-5b/c : `CheckResearchAt` retiré du C++ (eb40e2e), D934 case grisée ; hors ordre : Templiers (Citadelle, Prêcheur, Chapel.Produces), Légions en données (Fosse, Autel, Nécromancien), Honneur de l'Aube A5e, Lices A10 (doublon retiré), notes 0.4.4 fr / en / ja déjà prêtes.
+- Branches prêtes NON intégrées : gate-refund-credit-1126m3@628ef4d (D932 suite : porte tracée en ligne garde le mur jusqu'au 1er travail, ELROND-1128e, tests 2485/2485) ; dawn-honor-sources-1127m au-delà de c196f67 (GALADRIEL-1128f 0da99cc : Légions en données, 3 tests anciens cassés : Test_CGTables, Art.Visual.MigrationKeepsEveryType, Match.Factions.RealChain, à corriger comme SAURON-1128f l'a fait pour les Templiers). Autres branches : knight-challenge-btn-1127m, mouse-fraction-1127m, ai-gather-spin-1127m, legions-pit-rules-1127m, crusade-next-1127m8 = dans main.
+- Écart de tests 2486 vs 2488 : SAURON-1128f annonce 2488/2488 sur crusade-next-1127m8 après `git merge main` (12:04), HALDIR-1128g mesure 2486/2486 sur integ-120 (cause « non cherchée ») ; piste la plus probable, NON prouvée : les deux mesures portent sur des arbres différents (le main fusionné par Sauron à 12:04 est b1ad5ea ; integ-120 contient en plus les reverts du doublon A10 de Glorfindel, qui retirent des tests de Lices, et la version finale des tests Templiers) ; aucun test rouge dans les deux cas ; le nombre qui fait foi est celui du code de integ-120, tête réelle de main, remesuré par la clôture : 2486/2486 (12:3x, Haldir).
+- Alertes : doublon A10 Lices (L31-1) ; 3 agents au-delà de 45 appels (L31-4) ; `0xC0000142` de `quick_check` sous charge (L31-3) ; conflit `.uasset` à chaque fusion de données (L31-5) ; budget de la principale (L31-2) ; wall_fine_hand / diagonal / block : les PNG ne montraient aucun mur avant 9105f08 (défaut de caméra, corrigé par CELEBORN-1128f).
+- Questions ouvertes (défaut codé appliqué, `Retours\`) : Q-gather-detour-1128, Q-legions-levee-1128, Q-legions-branchement-1128, Q-wall-fine-plan-1128, Q-0a-file-1128 (+ Q-file-reste-1127m, Q-retours-doutes-1126m, Q-gate-refund-arrondi). Essais à jouer : 6 fiches E (spec_voie_queue VU À L'ÉCRAN geste réel ; wall_gate_replace, dawn_honor, wall_fine_hand, wall_fine_diagonal, deploy_far LOGIQUE SEULEMENT) dans `Auto_Journey_Retours.md`.
+- version launcher : latest.txt = 0.4.3 (`Saved\Manager\Versions\0.4.3\published.txt` = 2026-11-24T13:51:28Z) ; 1098 commits de main depuis cette date (`git log --since`), dont 177 du 2026-11-28 ; fonctions joueur entrées depuis (en plus de celles listées le 2026-11-27) : Templiers en données (Citadelle, Prêcheur de croisade), Honneur de l'Aube par les relais (A5e), Lices de l'Aube (A10, temps de formation du Chevalier), porte orientée et porte sur mur (D932), case de production grisée (D934), Légions en données (hors main) ; verdict « nouvelle version : OUI, 0.4.3 est périmée, le jeu publié ne contient ni la Chapelle ni les murs fins » ; non publiée, publication décidée par l'utilisateur (ligne [À RÉPONDRE] de `Auto_Journey_Retours.md` ; notes 0.4.4 fr / en / ja non vides dans `Docs\Notes\`).
+- budget de la principale : /context ≈ 250k à la clôture (247,9k relevé à 11:58, 110k relevé à 10:27) ; une seule AskUserQuestion de la séance (fin / mode, 10:08, non bloquante, réponse : fin 18:00 autonome) ; 0 question de travail.
+- Reprise conseillée : session fraîche pour l'après-midi ; premières lignes : intégrer gate-refund-credit-1126m3@628ef4d, corriger les 3 tests de dawn-honor-sources-1127m puis l'intégrer, lot C++ Légions (D933), effet du Défi du Chevalier.
+
+### Lecons appliquees 2026-11-28
+
+| Règle | Statut | Preuve |
+|---|---|---|
+| T2-1, L3-12 | appliquee | ETAPE0-1128 (`Docs\Rapports\ETAPE0-1128.md`), nettoyage 0a (8826d8f Jour, f73fbee procédure) |
+| L30-1 | appliquee | défaut autonome écrit dans `Docs\SessionEnd.txt` avant la question ; 0a, veilleur et ETAPE0 lancés avant ; AskUserQuestion fin/mode à 10:08 sans blocage |
+| L21-1, L23-1, L25-6 | appliquee | 1 seule AskUserQuestion (fin/mode, 10:08), 0 question de travail ; 5 Q dans `Retours\` avec défaut |
+| RÈGLE IMPÉRATIVE (budget 300k) | partiellement | 110k à 10:27, 247,9k à 11:58 : seuil de 250k atteint, plus de lancement dès 11:59, clôture déléguée ; relances une par une trop coûteuses (L31-2) |
+| L8-9, L15-1 | appliquee | sync au début (ETAPE0 : 8 worktrees à 4 commits, docs) ; sync de clôture SANS -NoBuild avec -WaitBuilds (CLOTURE-1128 : 4 builds PASS : Arwen 83 s, Elrond 79 s, Faramir 75 s, Sauron 78 s) |
+| L9-5, L27-5 | appliquee | `commit_docs.ps1` par nom de fichier, jamais -A (0ec5f8b à la clôture) |
+| L3-1, L4-4, L14-2, L25-5 | appliquee | 10:27 : ELROND-1128b refusé par le plafond C++ (Faramir, Galadriel, Glorfindel en build), relancé quand une place s'est libérée |
+| L3-8, L4-9, L1-14, L7-7 | appliquee | intégrateur nommé Haldir, integ-115 à integ-120 (HALDIR-1128b à g) |
+| L16-3 | appliquee | `quick_check -Parts tests` vert au tip exact avant chaque avance (2463, 2465, 2477, 2481 puis corrigé, 2477, 2486) |
+| L29-3 | appliquee | GLORFINDEL-1128a : run instrumenté, cause lue au journal (`Gather walk: to source, 2254 cm walked for 1295 cm straight`) avant le correctif e2faa6c |
+| L29-4 (règle 3h) | appliquee | 46 rapports sur 46 : `RETRAIT_CAPACITE: aucune` (cvar `hol.Gather.ShortestSpot` garde l'ancienne règle) |
+| L29-2 (règle 3f) | appliquee | GLORFINDEL-1128a a classé le spin « C++ » par la chaîne d'appel (HOLGatherProcessor.cpp:748, :1396) malgré « sans C++ » dans l'énoncé |
+| L29-5 | appliquee | `essay_command.ps1` pour les fiches (HALDIR-1128a) ; commandes des fiches dawn_honor, wall_fine_hand, wall_fine_diagonal écrites par l'outil (CLOTURE-1128) |
+| L29-6, L29-8 | appliquee | sync saute les 3 worktrees à journal non commité (Celeborn, Galadriel, Glorfindel : journaux commités par CLOTURE-1128 puis resync) ; FARAMIR-1128c : `sync_worktrees` vérifie par git |
+| L29-7 | non appliquee | « premier Edit avant le 6e appel » non tenu (HALDIR-1128g), énoncés sans fichier:ligne du premier Edit pour les tâches « première [ ] » |
+| L1-1, L3-6, L9-2 (45 appels / 30 min) | non appliquee | jusqu'à 103 appels (relevé de la principale), FARAMIR-1128e 46 et FARAMIR-1128f 45 déclarés (L31-4) |
+| L18-c, L20-4 | sans objet | clôture à ~12:30, dernier lancement C++ prévu 13:06 jamais atteint |
+| Q5 (recette indépendante) | non appliquee | pas de RECETTE-1128 : les rejeux sont ceux des agents ; fiches LOGIQUE SEULEMENT sauf spec_voie_queue |
+| L14-5 (geste réel) | non appliquee | 5 des 6 fiches [À ESSAYER] au geste interne (wall_gate_replace, dawn_honor, wall_fine_hand, wall_fine_diagonal ; deploy_far réel mais PNG non rouverts) |
+| L27-12 | appliquee | ligne « version launcher » au bilan (0.4.3, 1098 commits, verdict OUI, non publiée) |
+| L19-1, L22-6 | appliquee | commits de CLOTURE-1128 dans les worktrees terminés par `Agent: CLOTURE-1128` ; `session_gate -Phase Close -End 18:00` lancé en fin (sortie : rapport de clôture) |
+| L11-13, L16-5 | appliquee | chiffres du bilan issus de commandes du même tour (`git log --since`, `git worktree list`, `latest.txt`, comptes des rapports) |
+| Doublon A10 Lices (nouvelle, L31-1) | non appliquee | `Domaines_pris.md` pas encore obligatoire pour l'étape 6 : GALADRIEL-1128d et GLORFINDEL-1128e ont fait la même ligne |
+| autres L1-x à L29-x | non vérifié | non relevé : clôture déléguée à un agent après 250k |
