@@ -43,30 +43,83 @@ struct FHOLTrapHit
 
 namespace HOLTrap
 {
-	// Stub (RED): compiles, answers wrongly so that the tests of HOLTrapRules_Test.as fail.
+	// D159 guard rail: a cap of 0 means the traps are off; otherwise one more trap only below the cap, per Trapper.
 	bool CanPlace(int ActiveTraps, const FHOLTrapValues& Values)
 	{
-		return true;
+		return Values.MaxActivePerTrapper > 0 && ActiveTraps < Values.MaxActivePerTrapper;
 	}
 
+	// D159: the traps slow, they never freeze (no total immobilisation): from 0 to 99 percent.
 	int ClampSlow(int Percent)
 	{
-		return Percent;
+		return Math::Clamp(Percent, 0, 99);
 	}
 
+	bool IsInZone(const FHOLTrap& Trap, const FHOLTrapUnit& Unit, const FHOLTrapValues& Values)
+	{
+		const float Dx = Unit.X - Trap.X;
+		const float Dy = Unit.Y - Trap.Y;
+		const float Radius = Values.RadiusCm;
+		return Dx * Dx + Dy * Dy <= Radius * Radius;
+	}
+
+	// An enemy of the trap's team, never a worker (D159), that is not an ally.
+	bool IsTarget(const FHOLTrap& Trap, const FHOLTrapUnit& Unit)
+	{
+		return Unit.Team != Trap.Team && !Unit.bWorker;
+	}
+
+	// The alert starts when a target steps in, once; the trap then waits AlertMs before it closes.
 	FHOLTrap Step(const FHOLTrap& In, const TArray<FHOLTrapUnit>& Units, int NowMs, const FHOLTrapValues& Values)
 	{
-		return In;
+		FHOLTrap Trap = In;
+		if (Trap.bSpent || Trap.AlertEndsMs >= 0)
+			return Trap;
+		for (int i = 0; i < Units.Num(); i++)
+		{
+			if (IsTarget(Trap, Units[i]) && IsInZone(Trap, Units[i], Values))
+			{
+				Trap.AlertEndsMs = NowMs + Math::Max(Values.AlertMs, 0);
+				return Trap;
+			}
+		}
+		return Trap;
 	}
 
+	// When the alert is over, the targets STILL in the zone and not immune are hit (slowed, revealed, poisoned); the trap is then spent.
 	FHOLTrap Resolve(const FHOLTrap& In, const TArray<FHOLTrapUnit>& Units, int NowMs, const FHOLTrapValues& Values, TArray<FHOLTrapHit>& Hits)
 	{
+		FHOLTrap Trap = In;
 		Hits.Empty();
-		return In;
+		if (Trap.bSpent || Trap.AlertEndsMs < 0 || NowMs < Trap.AlertEndsMs)
+			return Trap;
+		for (int i = 0; i < Units.Num(); i++)
+		{
+			if (!IsTarget(Trap, Units[i]) || !IsInZone(Trap, Units[i], Values) || Units[i].ImmuneUntilMs > NowMs)
+				continue;
+			FHOLTrapHit Hit;
+			Hit.UnitId = Units[i].Id;
+			Hit.SlowPercent = ClampSlow(Values.SlowPercent);
+			Hit.bRevealed = true;
+			Hit.bPoisoned = true;
+			Hits.Add(Hit);
+		}
+		Trap.bSpent = true;
+		return Trap;
 	}
 
+	// D37: a unit just hit is immune for ImmunityMs.
 	TArray<FHOLTrapUnit> GrantImmunity(const TArray<FHOLTrapUnit>& Units, const TArray<FHOLTrapHit>& Hits, int NowMs, const FHOLTrapValues& Values)
 	{
-		return Units;
+		TArray<FHOLTrapUnit> Out = Units;
+		for (int i = 0; i < Out.Num(); i++)
+		{
+			for (int j = 0; j < Hits.Num(); j++)
+			{
+				if (Hits[j].UnitId == Out[i].Id)
+					Out[i].ImmuneUntilMs = NowMs + Math::Max(Values.ImmunityMs, 0);
+			}
+		}
+		return Out;
 	}
 }
