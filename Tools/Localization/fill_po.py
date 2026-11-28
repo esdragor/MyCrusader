@@ -492,6 +492,11 @@ TRANSLATIONS = {
     "HOLGameNames,Legions_Mangonel": ("Bone Mangonel", "骨のマンゴネル"),
     # L4: the Damned Warrior (GDD "Guerrier Damné") and its necrotic rage button (GDD "Rage nécrotique"); the Japanese is a proposal for the user to read again.
     "HOLGameNames,DamnedWarrior": ("Damned Warrior", "呪われた戦士"),
+    # GALADRIEL-1128f (D127, D933): the Legions' Damned Pit, Blood Altar and Necromancer. Keys in the .po files; the LOCTEXT in
+    # HOLGameNames.cpp is the C++ lot, until then the display name is the CSV's French one.
+    "HOLGameNames,DamnedPit": ("Damned Pit", "呪われた者の穴"),
+    "HOLGameNames,BloodAltar": ("Blood Altar", "血の祭壇"),
+    "HOLGameNames,Necromancer": ("Necromancer", "死霊術師"),
     "HOLGameScreen,NecroticRageShort": ("Rage", "怒り"),
     "HOLGameScreen,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
     "HOLGameScreen,NecroticRageCooldown": ("{0}\n{1} s", "{0}\n{1}秒"),
