@@ -83,6 +83,8 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - 10:27 BUDGET : /context 110k signalé par l utilisateur ; désormais relances groupées aux ticks du veilleur, agents à 45 min, messages d une ligne ; ELROND-1128b (lot C++ porte) refusé par le plafond C++ (Faramir, Galadriel, Glorfindel en build), relancé quand une place se libère
 - 11:16 DOUBLON : A10 Lices fait deux fois (GALADRIEL-1128d HOLLicesRules.as, 2470/2470 vu ; GLORFINDEL-1128e HOLTiltyardRules.as, non vu). Garder Galadriel ; NE PAS intégrer 580c0de / fc48324 de Glorfindel (à retirer de ai-gather-spin-1127m par un revert). Leçon proposée : la tâche « étape 6 » doit écrire Docs\Domaines_pris.md AVANT de coder.
 - 11:59 BUDGET 247,9k (relevé utilisateur) : plus aucun lancement (règle 250k) ; veilleur et alarme supprimés ; clôture anticipée déléguée à un agent CLOTURE-1128 quand les 5 agents en cours (Haldir integ-119, Glorfindel, Sauron, Celeborn, Elrond) auront fini ; relance d une session fraîche conseillée pour l après-midi.
+- RELANCE 13:29 (session fraîche, L30-1) : défaut autonome, fin 17:30 écrite dans Docs\SessionEnd.txt avant la question ; 0a + veilleur (:07 / :37) + alarme 17:15 lancés ; fin et mode demandés à 13:30 : réponse 17:30, autonome ; priorité : `Docs\Priorite_Socle_Factions_2026-11-16.md`
+- 0a 1329 : 18cacd5 (File), b473125 (Jour+Retours), procédure et Retours\ rien à archiver ; rapports `Docs\Rapports\0a-*-1329.md`
 
 ### Résultats des agents du 2026-11-28 (extrait des rapports, CLOTURE-1128 ; détail : `Docs\Rapports\<AGENT>.md`, énoncés : `Docs\Rapports\ENONCE-<AGENT>.txt`, 50 agents, un rapport et un énoncé chacun)
 
