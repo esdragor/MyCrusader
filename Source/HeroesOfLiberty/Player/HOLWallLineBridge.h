@@ -29,6 +29,10 @@ public:
 
 	/** HOLWallLine::IsGateType(GateType) && GateReplaces(ExistingType, ExistingOwner, GateOwner): false without the script class. */
 	static bool NativeGateReplaces(FName GateType, FName ExistingType, int32 ExistingOwner, int32 GateOwner);
+	/** HOLWallLine::GateFootprint (ELROND-1128b): the box of the sub-cells a gate laid at Point covers, along X or Y; false without the script class or for a type that is not a gate. */
+	static bool NativeGateFootprint(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, bool bAlongX, FBox2D& OutBox);
+	/** HOLWallLine::GatePoseAlongX (ELROND-1128b): the axis a gate laid alone lies along (the finished palisade of its seat under it; a tie, or no script class, lies along X). */
+	static bool NativeGateAlongX(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
 
 	// The script overrides (Angelscript drops the BP_ prefix).
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
@@ -39,4 +43,11 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	bool BP_GateReplaces(FName GateType, FName ExistingType, int32 ExistingOwner, int32 GateOwner);
+
+	/** MinX, MinY, MaxX, MaxY (world units) of HOLWallLine::GateFootprint; empty for a type that is not a gate. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
+	TArray<double> BP_GateFootprint(FName GateType, FVector Point, double Pitch, int32 SubDivision, bool bAlongX);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
+	bool BP_GateAlongX(FName GateType, FVector Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
 };

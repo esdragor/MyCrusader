@@ -3442,7 +3442,24 @@ void AHOLPlayerController::UpdatePlacementGhost()
 		WallDragEnd = Ground; WallDragCells = UHOLWallLineBridge::NativeDragCells(WallDragStart, Ground, WallDragTile);
 	}
 	// Checked again every frame: the stock, the buildings and the sources change under a ghost that stays still.
-	FBox2D Footprint = UHOLConstructionSubsystem::SnapFootprint(*Type, Ground);
+	// ELROND-1128b: an oriented gate: the axis the server will give it (the same script rule, GatePoseAlongX, on the standing pieces of the seat), then the footprint of that axis.
+	float GhostYawNow = 0.f;
+	const int32 GateSubDivision = HOLConstruction::GetWallSubDivision();
+	const AHOLPlayerState* GatePlayerState = GetHOLPlayerState();
+	if (PlacementType == FName(TEXT("PalisadeGate")) && GatePlayerState && GateSubDivision > 1)
+	{
+		TArray<FIntPoint> StandingCells;
+		TArray<FName> StandingTypes;
+		TArray<int32> StandingOwners;
+		TArray<AHOLBuilding*> StandingBuildings;
+		TArray<bool> StandingFinished;
+		UHOLConstructionReadLibrary::GetStandingBuildingCells(this, GateSubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
+		if (!UHOLWallLineBridge::NativeGateAlongX(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingCells, StandingTypes, StandingOwners, StandingFinished))
+		{
+			GhostYawNow = 90.f;
+		}
+	}
+	FBox2D Footprint = UHOLConstructionSubsystem::SnapFootprint(*Type, Ground, GhostYawNow);
 	FString Reason;
 	bool bValid = CheckPlacementHere(PlacementType, Footprint, Reason, &GhostFeedback);
 	// On a building or a source, the ghost goes to the nearest free spot beside it, up to 4 tiles away (the user's trial
@@ -3723,13 +3740,14 @@ void AHOLPlayerController::RequestCancelBuilding(AHOLBuilding* Building)
 	}
 }
 
-void AHOLPlayerController::DoPlaceBuilding(const FName TypeName, const FVector_NetQuantize Point, const TArray<uint32>& UnitIds, const bool bQueue, const int32 CostPercent, const int32 CostCellIndex)
+void AHOLPlayerController::DoPlaceBuilding(const FName TypeName, const FVector_NetQuantize Point, const TArray<uint32>& UnitIds, const bool bQueue, const int32 CostPercent, const int32 CostCellIndex, const float Yaw)
 {
 	// The order names the player: it pays and owns the foundation (D288); the server checks everything again.
 	if (const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState())
 	{
 		// D915: the share of the price this cell of a wall line pays (100 / 0 for a lone building); the script board reads it inside Place.
 		const FHOLPlaceCostScope PriceScope(CostPercent, CostCellIndex);
+		const FHOLPlaceYawScope YawScope(Yaw); // ELROND-1128b: the gate's axis, read by IssuePlace
 		HOLPlayerOrders::Place(*GetWorld(), HOLPlayerState->GetPlayerIndex(), TypeName, Point, UnitIds, bQueue);
 	}
 }

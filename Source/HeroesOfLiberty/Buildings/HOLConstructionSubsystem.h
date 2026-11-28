@@ -31,7 +31,8 @@ class HEROESOFLIBERTY_API UHOLConstructionSubsystem : public UWorldSubsystem
 
 public:
 	/** The footprint of a type placed around a ground point: snapped to the tile grid (D311), the grid's orientation. */
-	static FBox2D SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point);
+	/** Yaw (ELROND-1128b): 0 / 90 degrees, a gate laid along X / along Y (the footprint of the row turned a quarter). */
+	static FBox2D SnapFootprint(const FHOLBuildingTypeRow& Type, const FVector& Point, float Yaw = 0.f);
 
 	/**
 	 * Whether a foundation of PlayerIndex may go on Footprint, from what this machine knows (D311): its map bounds, every
