@@ -1,5 +1,5 @@
 // Dawn Honor A5b + A10 (AubeInProgress.md, FARAMIR-1329a): the HP-per-Honor rate a seat's heals run at, read from the seat's REAL choice state
-// (HOLSpecialization::Start / Advance) and fed to the real gauge rule (ApplyPerHp). Fixture numbers only: no game value is asserted.
+// (HOLSpecialization::Start / Advance) (the conversion into Honor is the C++ credit, one source: D839). Fixture numbers only: no game value is asserted.
 
 const int HealRateFixtureMonastery = 1;
 
@@ -22,7 +22,7 @@ FHOLSpecializationState HonorHealRateStateWith(int Tier2Option, bool bApplyTier2
 	return State;
 }
 
-// The Monastere applied gives the seat the better rate, and the same 27 HP healed then pay more Honor on the gauge than at the base rate.
+// The Monastere applied gives the seat the better rate, and a smaller HP-per-Honor number pays more Honor for the same heal.
 void Test_HealRateOfAMonasterySeatPaysMoreHonor(FUnitTest& T)
 {
 	const FHOLHonorSourceValues Values = HonorHealRateValues();
@@ -32,14 +32,7 @@ void Test_HealRateOfAMonasterySeatPaysMoreHonor(FUnitTest& T)
 	const int LicesRate = HOLHonorSources::HealHpPerHonorOf(Lices, EHOLFaction::DawnOrder, HealRateFixtureMonastery, Values);
 	T.AssertEquals(5, MonasteryRate, "the Monastere applied: its rate");
 	T.AssertEquals(10, LicesRate, "the other tier 2 option: the base rate");
-	FHOLFactionResource MonasteryGauge = HOLFactionResource::Make(10, 0, 100);
-	int MonasteryCarry = 0;
-	HOLHonorSources::ApplyPerHp(MonasteryGauge, EHOLFaction::DawnOrder, 27, MonasteryRate, MonasteryCarry);
-	FHOLFactionResource LicesGauge = HOLFactionResource::Make(10, 0, 100);
-	int LicesCarry = 0;
-	HOLHonorSources::ApplyPerHp(LicesGauge, EHOLFaction::DawnOrder, 27, LicesRate, LicesCarry);
-	T.AssertEquals(15, MonasteryGauge.Value, "27 HP at the Monastere rate: +5 Honor");
-	T.AssertEquals(12, LicesGauge.Value, "27 HP at the base rate: +2 Honor");
+	T.AssertTrue(MonasteryRate < LicesRate, "a smaller HP-per-Honor number: the same heal pays more Honor");
 }
 
 // A countdown still running, an unset Monastere option and a null Monastere rate keep the base rate; a null base rate or another faction is off (0).

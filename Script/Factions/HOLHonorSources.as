@@ -2,7 +2,7 @@
 // FHOLHonorSourceValues (the real values are not decided: D345); nothing here reads the world. Only the Dawn has an Honor gauge (HOLFactionResource::HasResource):
 // other factions never gain. A5a (the kill near a Dawn building) is the C++ HonorKillGain (HOLCombatProcessor.cpp, HOLHealProcessor.cpp) and A5c (the duels) is
 // HOLDuelRewards.as: each rule has ONE source (D839), the twins that lived here were removed (FARAMIR-1128f). A5b (healing) is the C++
-// UHOLHealProcessor::CreditHonor, which asks HealHpPerHonorOf below for the seat's rate (A5b + A10): ApplyHealed / ApplyHealedAs were removed (GALADRIEL-1329d).
+// UHOLHealProcessor::CreditHonor, which asks HealHpPerHonorOf below for the seat's rate (A5b + A10): ApplyHealed / ApplyHealedAs were removed (GALADRIEL-1329d), and so were ApplyAbsorbed and the shared HP -> Honor conversion ApplyPerHp (GALADRIEL-0932b): the conversion, its carry and the gauge cap live in that C++ credit (AddHonorHp / AddAbsorbHp).
 
 struct FHOLHonorSourceValues
 {
@@ -38,20 +38,6 @@ namespace HOLHonorSources
 		if (Values.MonasteryHealHpPerHonor > 0 && Values.HealHpPerHonor > 0 && Values.MonasteryHealHpPerHonor > Values.HealHpPerHonor)
 			return false;
 		return true;
-	}
-
-	// A5b / A5d shared rule: Amount HP, plus the HP carried from before, make Total / HpPerHonor Honor (integer division); the
-	// remainder is carried so no HP is lost to rounding. A null or negative rate switches the source off (nothing, carry untouched).
-	// Only the Dawn has a gauge. The gauge cap holds: the surplus above it is lost (not kept in the carry). Returns the Honor really added.
-	int ApplyPerHp(FHOLFactionResource& Gauge, EHOLFaction Faction, int Amount, int HpPerHonor, int& HpCarry)
-	{
-		if (!HOLFactionResource::HasResource(Faction) || HpPerHonor <= 0 || Amount <= 0)
-			return 0;
-		const int Total = Math::Max(HpCarry, 0) + Amount;
-		const int Honor = Total / HpPerHonor;
-		HpCarry = Total - Honor * HpPerHonor;
-		const int Surplus = HOLFactionResource::Gain(Gauge, Honor);
-		return Honor - Surplus;
 	}
 
 	// A5e: one simulation step of a neutral relay (D688: relays only), AFTER HOLRelay::StepWith moved it. While the faction's slot
@@ -108,9 +94,5 @@ namespace HOLHonorSources
 		return Values.HealHpPerHonor;
 	}
 
-	// A5d: damage absorbed by a Knight's Challenge (its own rate and its own carry).
-	int ApplyAbsorbed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpAbsorbed, int& HpCarry, const FHOLHonorSourceValues& Values)
-	{
-		return ApplyPerHp(Gauge, Faction, HpAbsorbed, Values.AbsorbHpPerHonor, HpCarry);
-	}
+	// A5d (damage absorbed by a Knight's Challenge): no script twin; the C++ UHOLHealProcessor::AddAbsorbHp is the one source, at the rate Values.AbsorbHpPerHonor (D839).
 }
