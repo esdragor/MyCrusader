@@ -1,0 +1,42 @@
+# Bouton permanent de specialisation d'une faction SANS jauge (SP3, D823 = B ; ELROND-1435a : SlotHasButton ; HOLSpecializationSlot.as, SpecButton / SpecOption0 de HOLGameScreenScript.as). Templiers (slot 0, humain) contre une IA gelee (slot 1) : les Templiers n'ont aucune jauge de faction (HOLFactionResourceRules::HasResource = Aube seule), le bouton doit quand meme etre la, dans le panneau de faction. Palier 1 force (hol.Cheat.Tier 1), Forum complet d'office (siege standard). Vrais clics souris : SpecButton ouvre le panneau, SpecOption0 (Voie A du palier 1) lance le deblocage. 1 minute au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Tier 1
+frames 10
+hol.Camera.FocusSlot 0
+frames 8
+wait 2
+frames 8
+hol.HUD.Report
+waitlog HUD cells
+hol.Spec.Report
+waitlog Specialization state slot 0 local: pending tier 0 option
+waitlog chosen -1 -1 -1
+frames 8
+notereset 1/2 : siege Templier (aucune jauge), palier 1 atteint, rien de choisi : dans le panneau de faction (bas gauche) le bouton « Spécialisation : à choisir » est allume, SANS jauge au-dessus ; aucun panneau ouvert.
+capture specialization_slot_templars_before
+# Geste reel 1 : vrai clic souris sur le bouton, il ouvre le petit panneau des voies.
+hol.Mouse.Click SpecButton
+waitlog Mouse click SpecButton x1 at
+frames 8
+# Geste reel 2 : vrai clic souris sur la premiere voie (SpecOption0 = Voie A du palier 1) : le serveur demarre le deblocage.
+hol.Mouse.Click SpecOption0
+waitlog Mouse click SpecOption0 x1 at
+waitlog SpecializationSlot: start 1 0
+waitlog Specialization: slot 0 starts tier 1 option 0, answer 0
+wait 2
+frames 8
+notereset 2/2 : apres le clic sur la voie A : le deblocage tourne ; sous le bouton une barre de progression bleue et le compte « N s » (N proche de 30), la ligne de la voie A porte « (annuler) » ; toujours aucune jauge.
+capture specialization_slot_templars_during
+# Fin par l'attente reelle : 30 s de temps de match (HOLSpecialization::DelayMs(1)).
+waitlog Specialization: slot 0 tier 1 option 0 applied
+wait 2
+frames 8
+hol.Spec.Report
+waitlog Specialization state slot 0 local: pending tier 0 option
+waitlog chosen 0 -1 -1
+frames 8
+notereset 3/3 : voie A du palier 1 appliquee (Spec.Report : chosen 0 -1 -1) ; le bouton, la barre et le panneau ne sont plus affiches, mais la voie choisie reste affichee dans le panneau de faction, sans jauge : « Spécialisation : Voie Fer (palier 1) ».
+capture specialization_slot_templars_after
+hol.Test.Sanity

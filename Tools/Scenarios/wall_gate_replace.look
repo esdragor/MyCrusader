@@ -1,8 +1,8 @@
-# branches: wall-long-fix-1125m
-# STATUT : geste reel (Paysan selectionne, A puis D, glisser de souris ; puis A puis la Porte, second glisser) ; play.ps1 -Hidden garde la souris reelle (SAURON-1123pb).
+# branches: main
+# STATUT : geste reel (Paysan selectionne, VRAIES touches A puis D, glisser de souris ; puis A puis C = Porte de palissade, second glisser) ; play.ps1 -Hidden garde la souris reelle (SAURON-1123pb).
 # OBJET attendu : une palissade FINIE (murs pleins) alignee horizontalement, puis une PORTE posee sur le milieu de cette palissade : les murs sous la porte ont disparu (un passage / la porte), les murs a gauche et a droite restent. Viewport cache 1066x600, zoom 3 : une case de 4 m = environ 92 px de pas.
 # <nom de capture> | ce que l'utilisateur doit voir
-wall_gate_replace_before | une file de murs de palissade finis (pas de fondations) de x=200 a x=1000 environ sur y=360, aucun trou ; le Bois de la barre de ressources a baisse (5 par case)
-wall_gate_replace_during | apres le relache de la porte (instantane) : le chantier de la porte sur 1 case de la palissade, allonge dans le sens du mur (yaw 90 sur ce mur le long de Y du monde), les autres murs entiers, sans ruine
-wall_gate_replace_after | idem : la porte a la place d'1 mur (sous-division 1), les murs a gauche et a droite restent, le Bois +2 (credit D921 25 % de 5 arrondi haut)
+wall_gate_replace_before | une file de murs de palissade finis (pas de fondations) de x=200 a x=1000 environ sur y=360, aucun trou ; le Bois de la barre de ressources a baisse (5 par piece)
+wall_gate_replace_during | apres le relache de la porte (instantane) : le chantier de la porte sur environ 1 case (4 pieces fines) de la palissade, allonge dans le sens du mur (yaw 90 sur ce mur le long de Y du monde), les autres murs entiers, sans ruine
+wall_gate_replace_after | idem : la porte a la place de 4 murs fins (sous-division 4, journal "retires 4 palisade pieces"), les murs a gauche et a droite restent, le Bois +8 (credit D921 : 4 pieces x 25 % de 5 arrondi haut = 4 x 2)
 wall_gate_replace_pose | 3 images apres la pose de la porte : la fondation de la porte SUR la palissade, le mur du milieu est toujours debout (pas de ruine, pas de trou)

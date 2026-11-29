@@ -1,0 +1,37 @@
+# FARAMIR-1124sk (point 7, partie naturelle) : l'IA Normale POSE d'elle-meme une Tour de guet en bois (HOLAITower::WantsTower) et l'acheve ; la garnison est prouvee a part par ai_garrison
+# Plain, toi (slot 0) contre une IA Normale (slot 1). Aucun TowerWood n'est pose par le scenario : seule l'IA decide (HOLAIBrain.ThinkTowerBuild, etape 3b5).
+# Condition de la regle : niveau Normal (1 tour), un centre ennemi, au moins 4 soldats (MinSoldiers) et le bois du TowerWood : le scenario donne 5 Lanciers a l'IA.
+# Journal attendu : << AI slot 1 step S: build TowerWood at (x, y) by #N (level 1, 0 already, an army of 5) >>, puis << Construction: slot 1 finished TowerWood >>.
+# Le scenario s'arrete a la tour achevee ; l'entree des Lanciers (Garrison: slot 1 puts) est prouvee par le scenario ai_garrison.
+# Si rien : la ligne du cerveau dit pourquoi (no spot for TowerWood / build TowerWood refused) ; on ne change pas la regle.
+waitlog AI brain HOLAIBrain awake
+# GLORFINDEL-1435b : cvar de la mesure ligne 17 (0 = l'IA garde la source designee, 1 = defaut, source voisine si detour)
+hol.Gather.SwitchSource 1
+hol.Sanity.Watch 1
+hol.Gather.LogWalks 1
+hol.Units.LogDetours 1
+hol.Gather.LogDeposits 1
+waitlog AI slot 1 step
+hol.Cheat.Resources 1000
+# Besoin FARAMIR-1124si (7e0613c, garde par 86e5398) : la triche de ressources atteint aussi le slot IA en solo (jamais un autre humain)
+waitlog Cheat: slot 1 resources
+hol.Cheat.Population 200
+hol.Camera.FocusNear 2800 0 enemy
+# Avant 7e0613c l'IA avait 0 bois (camp + moulin payes au debut, cheat = slot 0 seulement) : les 2 x 55 s de recolte avant les Lanciers sont gardes (TowerWood = 100 bois)
+wait 55
+wait 55
+frames 2
+hol.Units.SpawnHere 5 Spearman 1 500
+waitunits 5
+note 1. L'IA Normale n'a aucune tour, mais 5 Lanciers : elle va en poser une toute seule (journal : build TowerWood).
+waitlog build TowerWood at
+waitlog Construction: slot 1 finished TowerWood
+# Dx, Dy are in the frame of the ENEMY centre, MIRRORED (2800 0 enemy above = world 13600, 0): the tower rose at world (14800, -800) = Dx 1600, Dy 800 (1500 cm toward the human, the side offset trimmed by the placement); the old absolute 14800 0 pointed at the human side of the map (D918 replay 2026-11-27: the PNG showed no tower)
+hol.Camera.FocusNear 1600 800 enemy
+frames 30
+capture ai_tower_built
+note 2. La Tour de guet en bois que l'IA a posee et achevee elle-meme, pres de son forum.
+hol.Gather.Report 1
+hol.Test.Sanity
+hol.Gather.Report 1
+hol.HUD.Report

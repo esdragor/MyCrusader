@@ -332,4 +332,93 @@ bool FHOLDamnedWarriorRageTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GALADRIEL-1435a (Q-curses-0932f = A, D937): the Necromancer's curse on the REAL chain. A Necromancer of slot 0 casts it
+// (UHOLUnitSubsystem::CastNecroCurse, the liaison of the script rule HOLNecroCurse); the EFFECT is read back on the units' morale: a Peasant of slot 1
+// within the radius has its damage dealt lowered (the NecroticCurse row of Effects.csv), a Peasant of slot 1 far away, a Peasant of slot 0 (the caster's own)
+// and the caster stay untouched; once the Tower is researched the same curse is 25 % stronger (CurseStrengthOf -> the script's HOLNecroTower::CurseStrength);
+// it is refused for another owner or another type.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLNecromancerCurseTest, "HeroesOfLiberty.Morale.NecromancerCurse", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLNecromancerCurseTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+		// As HeroesOfLiberty.HeroAbility.InMatch: born again until its identifier is a multiple of 4 (one search step of 4).
+		const auto Place = [Units](const FName Type, const int32 Owner, const FVector& Location)
+		{
+			for (int32 Attempt = 0; Attempt < 8; ++Attempt)
+			{
+				TArray<uint32> Before;
+				Units->GetAllUnitIds(Before);
+				FHOLUnitSpawnRequest Request;
+				Request.TypeName = Type;
+				Request.Count = 1;
+				Request.OwnerPlayer = static_cast<uint8>(Owner);
+				Request.Center = Location;
+				Units->RequestUnits(Request);
+				Units->ServeBirthRequests();
+				TArray<uint32> After;
+				Units->GetAllUnitIds(After);
+				uint32 Born = 0;
+				for (const uint32 Id : After)
+				{
+					Born = Before.Contains(Id) ? Born : Id;
+				}
+				if (Born == 0 || Born % 4 == 0)
+				{
+					return Born;
+				}
+				const uint32 Again[] = { Born };
+				Units->RequestDestroyUnits(Again);
+				Units->FlushDestructions();
+			}
+			return 0u;
+		};
+		const auto MoraleOf = [Units, &EntityManager](const uint32 Id)
+		{
+			const FMassEntityHandle Entity = Id != 0 ? Units->FindEntity(Id) : FMassEntityHandle();
+			return Entity.IsSet() ? EntityManager.GetFragmentDataPtr<FHOLMoraleFragment>(Entity) : nullptr;
+		};
+		const auto DealtOf = [&MoraleOf](const uint32 Id)
+		{
+			const FHOLMoraleFragment* Morale = MoraleOf(Id);
+			return Morale ? HOLMorale::Total(Morale->State, HOLMorale::LeverDealt) : 0;
+		};
+
+		const uint32 Necromancer = Place(FName(TEXT("Necromancer")), 0, FVector(0.0, 0.0, 0.0));
+		const uint32 Near = Place(FName(TEXT("Peasant")), 1, FVector(400.0, 0.0, 0.0));
+		const uint32 Far = Place(FName(TEXT("Peasant")), 1, FVector(5000.0, 0.0, 0.0));
+		const uint32 Own = Place(FName(TEXT("Peasant")), 0, FVector(300.0, 0.0, 0.0));
+		if (TestTrue(TEXT("a Necromancer of slot 0, an enemy Peasant near, one far, one of slot 0"), Necromancer != 0 && Near != 0 && Far != 0 && Own != 0 && MoraleOf(Near) != nullptr))
+		{
+			TestEqual(TEXT("before the curse, nobody is weakened"), DealtOf(Near), 0);
+			TestEqual(TEXT("refused for another owner (slot 1 does not own the Necromancer)"), Units->CastNecroCurse(Necromancer, 1, false), 0);
+			TestEqual(TEXT("refused for another type (a Peasant casts no curse)"), Units->CastNecroCurse(Near, 1, false), 0);
+			TestEqual(TEXT("only the enemy within the radius is cursed"), Units->CastNecroCurse(Necromancer, 0, false), 1);
+			const int32 Weak = DealtOf(Near);
+			TestTrue(TEXT("the curse lowers the damage the enemy deals"), Weak < 0);
+			TestEqual(TEXT("an enemy far away is not touched"), DealtOf(Far), 0);
+			TestEqual(TEXT("the caster's own Peasant is not touched"), DealtOf(Own), 0);
+			TestEqual(TEXT("the caster is not touched"), DealtOf(Necromancer), 0);
+			if (FHOLMoraleFragment* Morale = MoraleOf(Near))
+			{
+				HOLMorale::RemoveById(Morale->State, HOLMoraleTableRows::HOLMoraleNecroticCurse);
+			}
+			TestEqual(TEXT("the curse removed, the enemy is back to normal"), DealtOf(Near), 0);
+			TestEqual(TEXT("with the Tower researched, the same enemy is cursed again"), Units->CastNecroCurse(Necromancer, 0, true), 1);
+			TestEqual(TEXT("the Tower makes the curse 25 % stronger (once, never stacked)"), DealtOf(Near), HOLMorale::Scale(Weak, 125));
+		}
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
 #endif // WITH_DEV_AUTOMATION_TESTS

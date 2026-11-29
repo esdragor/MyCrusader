@@ -130,8 +130,8 @@ void Test_SpecializationSlotClickStartsThenCancelsOnTheRealState(FUnitTest& T)
 	T.AssertTrue(Nothing.Action == EHOLSpecializationAction::Nothing, "a dark button takes no option click");
 }
 
-// SP3 widget (ARWEN-1123d): the widget reads the owner through HOLSpecializationSlot::Resolve (ReadView or an injected read). Until
-// AHOLPlayerState::GetSpecialization is a UFUNCTION, ReadView is empty: the button stays dark; an injected read built from the REAL rules lights it.
+// SP3 widget (ARWEN-1123d): the widget reads the owner through HOLSpecializationSlot::Resolve (ReadView or an injected read). With no controller
+// ReadView is empty and the button stays dark; an injected read built from the REAL rules lights it (in game ReadView is filled from GetSpecialization / GetTier / GetSlotFaction, see the specialization_slot scenario).
 void Test_SpecializationSlotWidgetReadIsDarkUntilBoundAndLitWhenInjected(FUnitTest& T)
 {
 	AHOLPlayerController NoController = nullptr;
@@ -251,4 +251,32 @@ void Test_SpecializationSlotSaysToChooseWhenNothingIsChosen(FUnitTest& T)
 	FHOLSpecializationRead Early = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(State), 0, EHOLFaction::DawnOrder, true);
 	FHOLSpecializationSlotView Dark = HOLSpecializationSlot::Make(Early.View, Early.PlayerTier, Early.bForumComplete, Early.OptionCount);
 	T.AssertTrue(!Dark.bVisible, "faction tier 0 and nothing chosen: nothing to show");
+}
+
+// ELROND-1435a: the permanent button is also for the factions without a gauge (only the Dawn has one). The slot's view comes from the REAL chain
+// (HOLSpecializationSlot::Resolve of a real state's read, then HOLFactionSlot::Make with the button flag SlotHasButton says): a Templars seat with the
+// tier open gets a visible slot with the button lit, one with a voie applied keeps the slot for the chosen line, one with nothing open stays empty.
+void Test_SpecializationButtonShowsInTheSlotOfAFactionWithoutAGauge(FUnitTest& T)
+{
+	TArray<FHOLPowerRow> Rows;
+	TArray<int> Cooldowns;
+	FHOLSpecializationState State = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+	FHOLSpecializationRead Open = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(State), 1, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView OpenView = HOLSpecializationSlot::Resolve(nullptr, 0, Open, true);
+	FHOLFactionSlotView OpenSlot = HOLFactionSlot::Make(EHOLFaction::Templars, HOLFactionResource::Make(0, 0, 0), Rows, Cooldowns, 1, HOLSpecializationSlot::SlotHasButton(OpenView), OpenView.bLit);
+	T.AssertTrue(OpenSlot.bVisible, "a Templars seat with a tier open: the slot shows although the faction has no gauge");
+	T.AssertTrue(OpenSlot.bSpecializationLit, "and its button is lit");
+
+	HOLSpecialization::Start(State, 1, 2, 1);
+	HOLSpecialization::Advance(State, HOLSpecialization::DelayMs(1), true);
+	FHOLSpecializationRead Done = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(State), 1, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView DoneView = HOLSpecializationSlot::Resolve(nullptr, 0, Done, true);
+	FHOLFactionSlotView DoneSlot = HOLFactionSlot::Make(EHOLFaction::Templars, HOLFactionResource::Make(0, 0, 0), Rows, Cooldowns, 1, HOLSpecializationSlot::SlotHasButton(DoneView), DoneView.bLit);
+	T.AssertTrue(DoneSlot.bVisible && !DoneSlot.bSpecializationLit, "the voie applied: the slot stays for the chosen line, the button is no longer lit");
+
+	FHOLSpecializationState Fresh = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+	FHOLSpecializationRead Early = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(Fresh), 0, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView EarlyView = HOLSpecializationSlot::Resolve(nullptr, 0, Early, true);
+	FHOLFactionSlotView EarlySlot = HOLFactionSlot::Make(EHOLFaction::Templars, HOLFactionResource::Make(0, 0, 0), Rows, Cooldowns, 0, HOLSpecializationSlot::SlotHasButton(EarlyView), EarlyView.bLit);
+	T.AssertFalse(EarlySlot.bVisible, "faction tier 0 and nothing chosen: no gauge, no button, the slot stays empty");
 }

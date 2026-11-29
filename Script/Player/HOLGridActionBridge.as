@@ -25,6 +25,9 @@ namespace HOLGridActionBridgeScript
 			// D923: the C++ keeps only the Virtuous Knights' ids for the Defi's cell, as it keeps the Monks' for the Seal's.
 			Context.bKnightUnit = true;
 			Context.KnightUnitId = SelectedUnitIds[0];
+			// GALADRIEL-1435c: the C++ keeps only the Necromancers' ids for the curse's cell.
+			Context.bNecromancerUnit = true;
+			Context.NecromancerUnitId = SelectedUnitIds[0];
 		}
 
 		FHOLGridActionView Verdict = HOLCommandGridAction::Decide(Context, CellView);

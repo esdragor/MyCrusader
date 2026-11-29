@@ -1158,6 +1158,50 @@ bool UHOLUnitSubsystem::CastKnightChallenge(const uint32 UnitId, const int32 Req
 	return true;
 }
 
+int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched)
+{
+	static const FName NecromancerType(TEXT("Necromancer"));
+	const FHOLUnitRecord* Caster = Units.Find(UnitId);
+	UMassEntitySubsystem* EntitySubsystem = GetWorld() ? GetWorld()->GetSubsystem<UMassEntitySubsystem>() : nullptr;
+	const HOLMoraleTableRows::FHOLMoraleTableRow* Row = HOLMoraleTableRows::Find(HOLMoraleTableRows::HOLMoraleNecroticCurse);
+	if (!Caster || Caster->bDying || Caster->TypeName != NecromancerType || !EntitySubsystem || !Row || GetWorld()->GetNetMode() == NM_Client)
+	{
+		return 0;
+	}
+	FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+	const FHOLUnitStateFragment* CasterState = EntityManager.GetFragmentDataPtr<FHOLUnitStateFragment>(Caster->Entity);
+	const FTransformFragment* CasterTransform = EntityManager.GetFragmentDataPtr<FTransformFragment>(Caster->Entity);
+	if (!CasterState || !CasterTransform || CasterState->CurrentHealth <= 0.f || (RequiredOwner != INDEX_NONE && CasterState->OwnerPlayer != RequiredOwner))
+	{
+		return 0;
+	}
+	// Q-curses-0932f = A: the strength is the row's Dealt malus, read through the script's hook (+25 % once the seat researched the Tower, never stacked).
+	HOLMorale::FHOLMoraleEffect Effect = HOLMorale::MakeEffectFromRow(HOLMoraleTableRows::HOLMoraleNecroticCurse);
+	Effect.Dealt = -UHOLSpecializationSubsystem::CurseStrengthOf(GetWorld(), CasterState->OwnerPlayer, FMath::Abs(Row->Dealt), bTowerResearched);
+	const FVector Center = CasterTransform->GetTransform().GetLocation();
+	const uint8 CasterOwner = CasterState->OwnerPlayer;
+	int32 Cursed = 0;
+	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
+	{
+		if (Unit.Key == UnitId || Unit.Value.bDying || Unit.Value.OwnerPlayer == CasterOwner)
+		{
+			continue;
+		}
+		const FHOLUnitStateFragment* State = EntityManager.GetFragmentDataPtr<FHOLUnitStateFragment>(Unit.Value.Entity);
+		const FTransformFragment* Transform = EntityManager.GetFragmentDataPtr<FTransformFragment>(Unit.Value.Entity);
+		FHOLMoraleFragment* Morale = EntityManager.GetFragmentDataPtr<FHOLMoraleFragment>(Unit.Value.Entity);
+		if (!State || !Transform || !Morale || State->CurrentHealth <= 0.f
+			|| FVector::Dist2D(Center, Transform->GetTransform().GetLocation()) > static_cast<double>(Row->RadiusCm))
+		{
+			continue;
+		}
+		const int32 Result = HOLMorale::Apply(Morale->State, Effect);
+		Cursed += (Result == HOLMorale::ApplyPosed || Result == HOLMorale::ApplyRefreshed) ? 1 : 0;
+	}
+	UE_LOG(LogHOLSimulation, Display, TEXT("Unit ability: #%u %s curses %d enemies (%d %% less damage dealt, %d cm)"), UnitId, *Caster->TypeName.ToString(), Cursed, -Effect.Dealt, Row->RadiusCm);
+	return Cursed;
+}
+
 FMassEntityHandle UHOLUnitSubsystem::FindEntity(const uint32 UnitId) const
 {
 	const FHOLUnitRecord* Record = Units.Find(UnitId);

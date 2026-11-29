@@ -32,6 +32,7 @@ namespace HOLCommandGridReadLibraryPrivate
 		Out.bRageUnit = View.bRageUnit;
 		Out.bMonkUnit = View.bMonkUnit;
 		Out.bKnightUnit = View.bKnightUnit;
+		Out.bNecromancerUnit = View.bNecromancerUnit;
 		Out.bPrimaryForum = View.bPrimaryForum;
 		Out.SpecializationTier = View.SpecializationTier;
 		Out.SpecializationPendingOption = View.SpecializationPendingOption;

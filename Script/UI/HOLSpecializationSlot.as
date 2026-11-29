@@ -110,6 +110,13 @@ namespace HOLSpecializationSlot
 		return Read;
 	}
 
+	// ELROND-1435a (Auto_Journey_File line 106, "hidden with the faction panel"): the faction slot has a specialization button to show when the view
+	// shows the button or the chosen voie (a faction without a gauge, every faction but the Dawn, then shows the slot for it alone).
+	bool SlotHasButton(FHOLSpecializationSlotView View)
+	{
+		return View.bVisible;
+	}
+
 	// The view the widget shows: the injected read (tests, the scenario) when there is one, ReadView otherwise.
 	FHOLSpecializationSlotView Resolve(AHOLPlayerController Controller, int Slot, FHOLSpecializationRead Injected, bool bInjected)
 	{

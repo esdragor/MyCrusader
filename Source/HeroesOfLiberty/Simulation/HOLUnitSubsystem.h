@@ -138,6 +138,14 @@ public:
 	 */
 	bool CastKnightChallenge(uint32 UnitId, int32 RequiredOwner, int64 EndStep, float RadiusCm, int32 CooldownMs);
 
+	/**
+	 * GALADRIEL-1435a (Q-curses-0932f = A, D937): the Necromancer's curse, the LIAISON of the script rule (HOLNecroCurse.as). Lays the NecroticCurse morale effect
+	 * (Effects.csv: a Dealt malus, a duration, a radius) on every living unit of ANOTHER owner within that radius of the caster; the strength goes through
+	 * UHOLSpecializationSubsystem::CurseStrengthOf (+25 % once bTowerResearched, never stacked). Returns how many units were cursed; 0 for another type, a dying
+	 * caster, another owner than RequiredOwner (INDEX_NONE = any), or on a client.
+	 */
+	int32 CastNecroCurse(uint32 UnitId, int32 RequiredOwner, bool bTowerResearched);
+
 	/** Entity of a unit identifier (D223); an invalid handle when the unit is gone. */
 	FMassEntityHandle FindEntity(uint32 UnitId) const;
 	/** Identifier of an entity, 0 when it is not a unit (the reverse table of D223). */

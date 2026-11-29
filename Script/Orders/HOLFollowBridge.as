@@ -34,6 +34,9 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 		UHOLFollowBookHolder Holder = UHOLFollowBookHolder::Get();
 		if (Holder == nullptr || Holder.Book.UnitIds.Num() == 0)
 			return;
+		// 4 to 5 Hz, not every Tick (Auto_Journey_File l.157): the slot is taken only when there is a follower to step.
+		if (!HOLFollowOrders::ConsumeStepSlot(Holder.Book, Gameplay::GetTimeSeconds()))
+			return;
 		UHOLCommandSubsystem Commands = HOLCommandScript::GetCommands();
 		if (Commands == nullptr)
 			return;
@@ -47,6 +50,8 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 			Holder.Book.TargetIds.RemoveAt(Index);
 			Holder.Book.States.RemoveAt(Index);
 			Holder.Book.LastAttackIds.RemoveAt(Index);
+			Holder.Book.LastMoveTargets.RemoveAt(Index);
+			Holder.Book.bHasLastMove.RemoveAt(Index);
 		}
 	}
 }

@@ -530,6 +530,9 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 
 	bool bProbed = false;
 
+	// GALADRIEL-1435b, server only: the end (ms of the game clock) of each Necromancer's curse cool-down, by unit id (HOLNecroCurse::Decide).
+	TMap<int, int> CurseCooldownEndMs;
+
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
 	bool bRouteProved = false;
@@ -1168,9 +1171,34 @@ for (FString Command : Commands)
 	void ServerCastUnitAbility(int AbilityId, int UnitId, FVector Point)
 	{
 		const int Slot = HOLRpcBridge::GetSenderSlot(this);
-		if (Slot < 0 || (AbilityId != HOLUnitAbilityTable::LightSeal && AbilityId != HOLUnitAbilityTable::KnightChallenge))
+		if (Slot < 0 || (AbilityId != HOLUnitAbilityTable::LightSeal && AbilityId != HOLUnitAbilityTable::KnightChallenge && AbilityId != HOLUnitAbilityTable::NecroticCurse))
 		{
 			Log(n"LogHOLMatch", f"RpcUnitAbility: cast refused, slot {Slot} ability {AbilityId}");
+			return;
+		}
+		if (AbilityId == HOLUnitAbilityTable::NecroticCurse)
+		{
+			// GALADRIEL-1435b: the Necromancer's curse, no aim. The pure rule HOLNecroCurse::Decide reads the cool-down of this Necromancer (kept here, server side, per unit id);
+			// the liaison refuses another type, a dead caster or another owner. The cool-down is written only when the curse reached at least one enemy (an empty cast is not paid).
+			// bTowerResearched stays false until the Tower is a researchable technology with a per-seat state (no Technologies.csv row yet, D583): the +25 % is off for now.
+			UHOLUnitSubsystem CurseUnits = HOLUnitAbilityRead::GetUnitSubsystemOf(this);
+			const int CurseNowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+			int CurseReadyMs = 0;
+			CurseCooldownEndMs.Find(UnitId, CurseReadyMs);
+			FHOLNecroCurseDecision CurseDecision = HOLNecroCurse::Decide(true, CurseReadyMs, CurseNowMs);
+			if (CurseUnits == nullptr || !CurseDecision.bAccepted)
+			{
+				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse refused for unit {UnitId}, slot {Slot} (cool-down or no world)");
+				return;
+			}
+			const int Cursed = HOLNecroCurse::CastCurse(CurseUnits, UnitId, Slot, false);
+			if (Cursed <= 0)
+			{
+				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse reached nobody (unit {UnitId}, slot {Slot}), no cool-down");
+				return;
+			}
+			CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
 			return;
 		}
 		if (AbilityId == HOLUnitAbilityTable::KnightChallenge)
