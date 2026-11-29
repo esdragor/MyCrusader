@@ -626,6 +626,68 @@ bool FHOLGatherSanctuaryTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// D690 (the Dawn's field chapel, ELROND-1435e): a finished FieldChapel of the owner gives its farm fields within 30 m the same +15 % as the
+// Sanctuary, and the two do not stack (the real chain: a Peasant at a field by a chapel, one at a field far from any, one at a field by
+// a chapel AND a Sanctuary).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGatherFieldChapelTest, "HeroesOfLiberty.Gather.FieldChapel", UE::HeroesOfLiberty::Tests::Gather::Flags)
+bool FHOLGatherFieldChapelTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::GatherFarm;
+	FFarmWorld Test;
+	if (!TestTrue(TEXT("test world ready"), Test.IsReady()))
+	{
+		return false;
+	}
+	UWorld& World = *Test.World;
+	UHOLSourceSubsystem& Registry = *Test.Sources;
+	const int32 ByChapel = Registry.AddSource(HOLSourceTypeNames::FarmField, FVector(1000.0, 0.0, 0.0), INDEX_NONE, 0);
+	const int32 Far = Registry.AddSource(HOLSourceTypeNames::FarmField, FVector(1000.0, 8000.0, 0.0), INDEX_NONE, 0);
+	const int32 ByBoth = Registry.AddSource(HOLSourceTypeNames::FarmField, FVector(1000.0, -8000.0, 0.0), INDEX_NONE, 0);
+	AHOLBuilding* Chapel = World.SpawnActor<AHOLBuilding>(FVector(1000.0, 2500.0, 0.0), FRotator::ZeroRotator);
+	AHOLBuilding* BothChapel = World.SpawnActor<AHOLBuilding>(FVector(1000.0, -5500.0, 0.0), FRotator::ZeroRotator);
+	AHOLBuilding* BothSanctuary = World.SpawnActor<AHOLBuilding>(FVector(1000.0, -6000.0, 0.0), FRotator::ZeroRotator);
+	if (!TestTrue(TEXT("three fields and three buildings"), ByChapel != INDEX_NONE && Far != INDEX_NONE && ByBoth != INDEX_NONE && Chapel && BothChapel && BothSanctuary))
+	{
+		return false;
+	}
+	Chapel->Setup(HOLBuildingTypeNames::FieldChapel, 0, 0);
+	BothChapel->Setup(HOLBuildingTypeNames::FieldChapel, 0, 0);
+	BothSanctuary->Setup(HOLBuildingTypeNames::Sanctuary, 0, 0);
+	const TArray<FHOLSource>& Sources = Registry.GetSources();
+	const FHOLSourceTypeRow* FieldRow = Registry.GetType(Sources[ByChapel].TypeIndex);
+	const uint32 AtChapel = Test.PlacePeasant(0);
+	const uint32 AtFar = Test.PlacePeasant(0);
+	const uint32 AtBoth = Test.PlacePeasant(0);
+	const FHOLUnitTypeConstants* Constants = Test.GetConstants(AtChapel);
+	if (!TestNotNull(TEXT("the field's row"), FieldRow) || !TestTrue(TEXT("three Peasants born"), AtChapel && AtFar && AtBoth) || !TestNotNull(TEXT("constants"), Constants))
+	{
+		return false;
+	}
+	const float TestStepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+	const float FieldRate = FieldRow->GatherRate(Constants->GatherRates[EHOLResource::Food]);
+	const double BodyRadius = Constants->Radius;
+	const auto Touching = [&Sources, BodyRadius](const int32 SourceIndex)
+	{
+		return FVector2D(Sources[SourceIndex].Location) + FVector2D(-1.0, 0.0) * (Sources[SourceIndex].Radius + BodyRadius + 10.0);
+	};
+	Test.SetDown(AtChapel, Touching(ByChapel));
+	Test.SetDown(AtFar, Touching(Far));
+	Test.SetDown(AtBoth, Touching(ByBoth));
+	TestTrue(TEXT("order to the field by the chapel"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ AtChapel }), ByChapel));
+	TestTrue(TEXT("order to the field far from any"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ AtFar }), Far));
+	TestTrue(TEXT("order to the field by a chapel and a Sanctuary"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ AtBoth }), ByBoth));
+	for (int32 Step = 0; Step < TestSteps; ++Step)
+	{
+		Test.RunStep();
+	}
+	const double Seconds = TestSteps * TestStepSeconds;
+	const double Slack = FieldRate * TestStepSeconds * 1.15 + 1e-3;
+	TestEqual(TEXT("by a field chapel: the field's rate + 15 %"), Test.GetFoodGathered(AtChapel), FieldRate * 1.15 * Seconds, Slack);
+	TestEqual(TEXT("far from any: the field's rate"), Test.GetFoodGathered(AtFar), FieldRate * Seconds, Slack);
+	TestEqual(TEXT("by a chapel and a Sanctuary: +15 %, not +30 %"), Test.GetFoodGathered(AtBoth), FieldRate * 1.15 * Seconds, Slack);
+	return true;
+}
+
 // The top bar's income tooltip (Retours/Q-sites-gold-line.md, answer "other": every source of the resource, its Peasants counted on it).
 // (a) Slot 0's Peasants at their sources each count their rate there, read from the real tables: one at its farm field (the field's
 // RateScale), two at berry bushes (the Peasant's own rate); the food a minute is their sum times 60, nothing for the other resources,
