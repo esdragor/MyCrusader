@@ -377,8 +377,9 @@ void UHOLGatherProcessor::RefreshDeposits(UWorld& World)
 	for (FHOLBuildingIterator It(&World); It; ++It)
 	{
 		const FHOLBuildingTypeRow* Type = It->GetType();
-		// D602: a finished Sanctuary of the Dawn raises the food of its owner's farm fields around it.
-		if (Type && It->GetTypeName() == HOLBuildingTypeNames::Sanctuary && It->IsFinished())
+		// D602, D690: a finished Sanctuary or field chapel of the Dawn raises the food of its owner's farm fields around it (the same
+		// +15 % within 30 m, never stacked: GetSanctuaryFarmPercent takes the zone, not a count).
+		if (Type && (It->GetTypeName() == HOLBuildingTypeNames::Sanctuary || It->GetTypeName() == HOLBuildingTypeNames::FieldChapel) && It->IsFinished())
 		{
 			Sanctuaries.Emplace(It->GetOwnerPlayer(), FVector2D(It->GetActorLocation()));
 		}
