@@ -11,24 +11,28 @@ struct FHOLNecroCurseDecision
 
 namespace HOLNecroCurse
 {
-	// STUB (red commit): the cool-down of the table row is not read yet.
+	// The cool-down of the curse: the NecroticCurse row of Tools/Data/UnitAbilities.csv (one source, D839).
 	int CooldownMs()
 	{
-		return 0;
+		return HOLUnitAbilityTable::Row(HOLUnitAbilityTable::NecroticCurse).CooldownMs;
 	}
 
-	// STUB (red commit): refuses everything.
+	// The Necromancer may curse: alive and its cool-down over.
+	bool CanCast(bool bAlive, int CooldownLeftMs)
+	{
+		return bAlive && CooldownLeftMs <= 0;
+	}
+
+	// CooldownEndMs: the caster's cool-down end (0 = ready). NowMs: the clock it is written in. Accepted: the cool-down is counted from the cast (HOLGroundAbility).
 	FHOLNecroCurseDecision Decide(bool bAlive, int CooldownEndMs, int NowMs)
 	{
 		FHOLNecroCurseDecision Result;
 		Result.NewCooldownEndMs = CooldownEndMs;
+		if (!CanCast(bAlive, Math::Max(CooldownEndMs - NowMs, 0)))
+			return Result;
+		Result.bAccepted = true;
+		Result.NewCooldownEndMs = HOLGroundAbility::CooldownEndMs(NowMs, CooldownMs());
 		return Result;
-	}
-
-	// The Necromancer may curse: alive and its cool-down over. STUB (red commit).
-	bool CanCast(bool bAlive, int CooldownLeftMs)
-	{
-		return false;
 	}
 
 	// The cast the curse button will make: the liaison refuses another type, a dead caster or another owner; it returns how many enemies were cursed.
