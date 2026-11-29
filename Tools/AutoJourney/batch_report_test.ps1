@@ -49,6 +49,22 @@ Copy-Item (Join-Path $Tmp 'AGA-1.md') (Join-Path $Tmp3 'AGA-1.md')
 $null = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGA-1' -ReportDir $Tmp3)
 $r4 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGA-1' -ReportDir $Tmp3) -join [char]10)
 Check ($r4 -notmatch 'deja lu' -and -not (Test-Path (Join-Path $Tmp3 '.lu'))) 'sans -MarkRead : aucune marque ecrite, jamais deja lu' $r4
+# AXE 2 (veilleur, GLORFINDEL-1435c) : -FromJour lit la liste des agents dans le tableau de Auto_Journey_Jour.md (colonne Agent), -Match filtre par motif ; plus besoin de nommer les N agents.
+$Jour = Join-Path $Tmp3 'Jour.md'
+$jl = @('## Agents du 2026-11-29', '', '| Agent | Worktree | Branche | Commits | Tache | C++ |', '| AGA-1 | wt-a | br-a | - | tache a | non |', '| AGB-2 | wt-b | br-b | - | tache b | non |', '| AGZ-9 | wt-z | br-z | - | autre seance | non |', '| AGA-1 | wt-a | br-a | - | doublon | non |', '', '## Bilan')
+[IO.File]::WriteAllText($Jour, (($jl -join "`r`n") + "`r`n"), $enc)
+Copy-Item (Join-Path $Tmp 'AGA-1.md') (Join-Path $Tmp3 'AGA-1.md') -Force
+Copy-Item (Join-Path $Tmp 'AGB-2.md') (Join-Path $Tmp3 'AGB-2.md') -Force
+$j1 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -FromJour $Jour -Match '^AG[AB]-' -ReportDir $Tmp3)
+$j1c = $LASTEXITCODE
+$j1l = ($j1 -join "`n")
+Check ($j1.Count -eq 1 -and $j1l -match '^BILAN LOT 1/2 finis') 'veilleur : -FromJour + -Match = 2 agents du tableau, 1 fini' $j1l
+Check ($j1l -match 'AGA-1 13/13' -and $j1l -match 'AGB-2 11/13' -and $j1l -notmatch 'AGZ-9') 'veilleur : agents du tableau rendus, AGZ-9 filtre par -Match, AGA-1 une seule fois' $j1l
+Check ($j1c -eq 1) 'veilleur : code 1 tant qu''un agent du tableau n''a pas fini' "code=$j1c"
+$j2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -FromJour $Jour -ReportDir $Tmp3)
+Check (($j2 -join "`n") -match '^BILAN LOT 1/3 finis' -and ($j2 -join "`n") -match 'AGZ-9 sans rapport') 'veilleur : sans -Match, tous les agents du tableau (3 distincts)' ($j2 -join "`n")
+$j3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -FromJour (Join-Path $Tmp3 'absent.md') -ReportDir $Tmp3)
+Check ($LASTEXITCODE -eq 1 -and ($j3 -join "`n") -match '^BILAN LOT 0/0') 'veilleur : fichier du releve absent = 0/0, code 1, pas d''exception' ($j3 -join "`n")
 Remove-Item $Tmp2, $Tmp3 -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ('batch_report_test : ' + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
