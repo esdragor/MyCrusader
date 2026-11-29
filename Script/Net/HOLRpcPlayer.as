@@ -1198,6 +1198,8 @@ for (FString Command : Commands)
 				return;
 			}
 			CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
+			// GALADRIEL-1435d: mirror the end into the slot's replicated cool-down so the client's cell greys (HOLGameScreen reads GetPowerCooldownEndMs).
+			HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
 			Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
 			return;
 		}

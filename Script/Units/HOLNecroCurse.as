@@ -35,6 +35,29 @@ namespace HOLNecroCurse
 		return Result;
 	}
 
+	// GALADRIEL-1435d: the CLIENT read of the cool-down. The server keeps the per-unit end in HOLRpcPlayer.as (server only); each accepted cast also mirrors its end into the
+	// slot's replicated PowerCooldownEndMs at MirrorPowerIndex (the Seal of Light uses index 0, the HUD reads both through AHOLGameState::GetPowerCooldownEndMs).
+	// Limit: one mirror per slot, the LAST cast of any of its Necromancers (a second, ready Necromancer shows the first one's cool-down).
+	int MirrorPowerIndex()
+	{
+		return 7;
+	}
+
+	// Whole seconds left, rounded up, 0 once EndMs is reached (or never cast: 0).
+	int SecondsLeft(int EndMs, int NowMs)
+	{
+		const int LeftMs = EndMs - NowMs;
+		return LeftMs > 0 ? (LeftMs + 999) / 1000 : 0;
+	}
+
+	// The server writes the end of an accepted cast into the slot's replicated mirror (authority only; no effect on a client).
+	void NoteCast(AHOLGameState State, int Slot, int EndMs)
+	{
+		if (State == nullptr)
+			return;
+		State.SetPowerCooldownEndMs(Slot, MirrorPowerIndex(), EndMs);
+	}
+
 	// The cast the curse button will make: the liaison refuses another type, a dead caster or another owner; it returns how many enemies were cursed.
 	int CastCurse(UHOLUnitSubsystem Units, int UnitId, int RequiredOwner, bool bTowerResearched)
 	{

@@ -68,6 +68,53 @@ void Test_NecroCurseDecideCooldown(FUnitTest& T)
 	T.AssertEquals(First.NewCooldownEndMs + TableCooldown, OnTime.NewCooldownEndMs, "the second cast starts a new cool-down");
 }
 
+// GALADRIEL-1435d: the cell of the curse is greyed with the seconds left while the cool-down runs, through the real chain: the decision's end, written to the slot's
+// replicated mirror (NoteCast), read back by the client (GetPowerCooldownEndMs), turned into seconds (SecondsLeft), then into the cell face (FaceFromBridge).
+// RED on the first commit (SecondsLeft answers 0, NoteCast writes nothing).
+void Test_NecroCurseCellGreyedWhileCoolingDown(FUnitTest& T)
+{
+	const int Cooldown = HOLNecroCurse::CooldownMs();
+	const int Now = 12000;
+	const int WholeSeconds = Math::CeilToInt(float(Cooldown) / 1000.0);
+	T.AssertEquals(WholeSeconds, HOLNecroCurse::SecondsLeft(Now + Cooldown, Now), "a cool-down just started shows the table's whole seconds");
+	T.AssertEquals(1, HOLNecroCurse::SecondsLeft(Now + 1, Now), "one millisecond left rounds up to one second");
+	T.AssertEquals(0, HOLNecroCurse::SecondsLeft(Now, Now), "ready at the end of the cool-down");
+	T.AssertEquals(0, HOLNecroCurse::SecondsLeft(Now - 500, Now), "an end in the past is ready");
+	T.AssertEquals(0, HOLNecroCurse::SecondsLeft(0, Now), "0 is ready");
+
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "a test world is created");
+	if (TestWorld == nullptr)
+		return;
+	AHOLGameState State = HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+	T.AssertTrue(State != nullptr, "game state");
+	if (State != nullptr)
+	{
+		const int Slot = 1;
+		const int Index = HOLNecroCurse::MirrorPowerIndex();
+		const int Before = State.GetPowerCooldownEndMs(Slot, Index);
+		T.AssertEquals(0, Before, "a curse never cast is ready");
+		FHOLNecroCurseDecision Accepted = HOLNecroCurse::Decide(true, 0, Now);
+		HOLNecroCurse::NoteCast(State, Slot, Accepted.NewCooldownEndMs);
+		const int Mirrored = State.GetPowerCooldownEndMs(Slot, Index);
+		T.AssertEquals(Accepted.NewCooldownEndMs, Mirrored, "the accepted cast's end is the slot's replicated cool-down");
+		const int OtherSlot = State.GetPowerCooldownEndMs(0, Index);
+		T.AssertEquals(0, OtherSlot, "another slot is untouched");
+		const int SealIndex = State.GetPowerCooldownEndMs(Slot, 0);
+		T.AssertEquals(0, SealIndex, "the Seal of Light's index is untouched");
+
+		TArray<int> Numbers;
+		const int Running = HOLNecroCurse::SecondsLeft(Mirrored, Now + 5000);
+		FHOLGridFaceAnswer Cooling = HOLGridFaceBridgeScript::FaceFromBridge(int(EHOLGridCommandKind::NecroticCurse), 0, false, 0, Running, 0, Numbers);
+		T.AssertEquals(int(EHOLGridFaceState::Greyed), Cooling.State, "five seconds into the cool-down the cell is greyed");
+		const int Over = HOLNecroCurse::SecondsLeft(Mirrored, Mirrored);
+		FHOLGridFaceAnswer Ready = HOLGridFaceBridgeScript::FaceFromBridge(int(EHOLGridCommandKind::NecroticCurse), 0, false, 0, Over, 0, Numbers);
+		T.AssertTrue(Ready.State != int(EHOLGridFaceState::Greyed), "at the end of the cool-down the cell is ready again");
+		T.AssertTrue(Cooling.Label.ToString() != Ready.Label.ToString(), "the seconds left show in the label while cooling down");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
 // A dead Necromancer never casts, whatever the cool-down; CanCast agrees with Decide.
 void Test_NecroCurseDeadNeverCasts(FUnitTest& T)
 {
