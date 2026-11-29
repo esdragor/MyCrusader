@@ -46,17 +46,25 @@ namespace HOLFollowOrders
 		return -1;
 	}
 
-	// 1435a STUB (red first): every step runs and every Move is sent, the old behaviour. The fix follows in the next commit.
-	// Does the order step of the book run at game time Now? 4 to 5 Hz (StepInterval) instead of every Tick.
+	// Does the order step of the book run at game time Now? 4 to 5 Hz (StepInterval 0.22 s = 4.5 Hz) instead of every Tick (Auto_Journey_File l.157).
+	// One slot for the whole book: the Move, the enemy read (GetEnemiesNear, GetAttackRange) and the position reads of every follower share it.
 	const float StepInterval = 0.22f;
 	bool ConsumeStepSlot(FHOLFollowBook& Book, float Now)
 	{
+		if (Now < Book.NextStepTime)
+			return false;
+		Book.NextStepTime = Now + StepInterval;
 		return true;
 	}
 
-	// Is a Move to TargetLocation worth queueing for the follower at Index? Only when the target moved more than FollowDistance from the last destination sent.
+	// Is a Move to TargetLocation worth queueing for the follower at Index? Only when the target moved more than FollowDistance from the last destination sent
+	// (no Move memory: always). A true answer records the destination, so the caller sends the Move it asked about.
 	bool MoveIsNeeded(FHOLFollowBook& Book, int Index, const FVector& TargetLocation)
 	{
+		if (Book.bHasLastMove[Index] && (TargetLocation - Book.LastMoveTargets[Index]).Size() <= HOLFollowRules::FollowDistance)
+			return false;
+		Book.LastMoveTargets[Index] = TargetLocation;
+		Book.bHasLastMove[Index] = true;
 		return true;
 	}
 
