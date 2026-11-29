@@ -180,7 +180,8 @@ namespace HOLControllerCommandsC2
 	{
 		return Route == "ServerReturnHero" || Route == "ServerHeroAbility" || Route == "ServerDuelChallenge" || Route == "ServerDuelAnswer"
 			|| Route == "ServerDiplomacyStance" || Route == "ServerDiplomacyVision" || Route == "ServerPostSignal" || Route == "ServerPostChat"
-			|| Route == "ServerStartSpecialization" || Route == "ServerCancelSpecialization" || Route == "ServerCheatSpecialization" || Route == "ServerCheatHonor";
+			|| Route == "ServerStartSpecialization" || Route == "ServerCancelSpecialization" || Route == "ServerCheatSpecialization" || Route == "ServerCheatHonor"
+				|| Route == "ServerCrusadeCall";
 	}
 
 	// The line of C++ LogNotSent (UE_LOG Error "RpcRoute: %s not sent: no script RPC actor / function"); the line is Error as the C++ (HOLScriptLog::LogError), the function name is the RPC's.
@@ -227,6 +228,8 @@ namespace HOLControllerCommandsC2
 			Rpc.ServerCheatSpecialization(Plan.Ints[0], Plan.Ints[1]);
 		else if (Plan.Route == "ServerCheatHonor")
 			Rpc.ServerCheatHonor(Plan.Ints[0]);
+		else if (Plan.Route == "ServerCrusadeCall")
+			Rpc.ServerCrusadeCall();
 		else
 			LogNotSent(Plan.Route);
 	}
@@ -273,6 +276,7 @@ void HOLSpecStartCommand(const TArray<FString>& Args) { HOLControllerCommandsC2:
 void HOLSpecCancelCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Spec.Cancel", Args); }
 void HOLCheatSpecializationCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Cheat.Specialization", Args); }
 void HOLCheatHonorCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Cheat.Honor", Args); }
+void HOLCrusadeRequestCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Crusade.Request", Args); }
 
 const FConsoleCommand HOLHeroReturnConsole("hol.Hero.Return", n"HOLHeroReturnCommand");
 const FConsoleCommand HOLHeroCastConsole("hol.Hero.Cast", n"HOLHeroCastCommand");
@@ -287,3 +291,4 @@ const FConsoleCommand HOLSpecStartConsole("hol.Spec.Start", n"HOLSpecStartComman
 const FConsoleCommand HOLSpecCancelConsole("hol.Spec.Cancel", n"HOLSpecCancelCommand");
 const FConsoleCommand HOLCheatSpecializationConsole("hol.Cheat.Specialization", n"HOLCheatSpecializationCommand");
 const FConsoleCommand HOLCheatHonorConsole("hol.Cheat.Honor", n"HOLCheatHonorCommand");
+const FConsoleCommand HOLCrusadeRequestConsole("hol.Crusade.Request", n"HOLCrusadeRequestCommand");
