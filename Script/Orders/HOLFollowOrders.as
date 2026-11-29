@@ -18,6 +18,12 @@ struct FHOLFollowBook
 	TArray<FHOLFollowState> States;
 	// The enemy last attacked for each follower (-1 none): an Attack is queued once, not at every step.
 	TArray<int> LastAttackIds;
+	// 1435a (Auto_Journey_File l.157): the destination of the last Move sent for each follower (bHasLastMove false = none). A Move is queued again only when the target
+	// moved more than FollowDistance from it (HOLFollowRules::MoveIsNeeded), not at every step.
+	TArray<FVector> LastMoveTargets;
+	TArray<bool> bHasLastMove;
+	// The game time (s) from which the next order step of the whole book runs (HOLFollowRules::ConsumeStepSlot: 4 to 5 Hz instead of every Tick).
+	float NextStepTime = 0.f;
 }
 
 // The follows of the local player, filled by a right click on an ally (HOLControllerCommandsC10a::RightClickUnitOrder); the step caller (C++, TYPES_A_EXPOSER) reads it.
@@ -40,6 +46,28 @@ namespace HOLFollowOrders
 		return -1;
 	}
 
+	// Does the order step of the book run at game time Now? 4 to 5 Hz (StepInterval 0.22 s = 4.5 Hz) instead of every Tick (Auto_Journey_File l.157).
+	// One slot for the whole book: the Move, the enemy read (GetEnemiesNear, GetAttackRange) and the position reads of every follower share it.
+	const float StepInterval = 0.22f;
+	bool ConsumeStepSlot(FHOLFollowBook& Book, float Now)
+	{
+		if (Now < Book.NextStepTime)
+			return false;
+		Book.NextStepTime = Now + StepInterval;
+		return true;
+	}
+
+	// Is a Move to TargetLocation worth queueing for the follower at Index? Only when the target moved more than FollowDistance from the last destination sent
+	// (no Move memory: always). A true answer records the destination, so the caller sends the Move it asked about.
+	bool MoveIsNeeded(FHOLFollowBook& Book, int Index, const FVector& TargetLocation)
+	{
+		if (Book.bHasLastMove[Index] && (TargetLocation - Book.LastMoveTargets[Index]).Size() <= HOLFollowRules::FollowDistance)
+			return false;
+		Book.LastMoveTargets[Index] = TargetLocation;
+		Book.bHasLastMove[Index] = true;
+		return true;
+	}
+
 	// The right click of the player on a unit: an ally (bodyguard) or an enemy (plain attack). A unit follows one target at a time.
 	void Begin(FHOLFollowBook& Book, int UnitId, int TargetId, bool bTargetIsAlly)
 	{
@@ -55,12 +83,15 @@ namespace HOLFollowOrders
 			Book.TargetIds.Add(TargetId);
 			Book.States.Add(State);
 			Book.LastAttackIds.Add(-1);
+			Book.LastMoveTargets.Add(FVector(0.f, 0.f, 0.f));
+			Book.bHasLastMove.Add(false);
 		}
 		else
 		{
 			Book.TargetIds[Index] = TargetId;
 			Book.States[Index] = State;
 			Book.LastAttackIds[Index] = -1;
+			Book.bHasLastMove[Index] = false;
 		}
 	}
 
@@ -74,6 +105,7 @@ namespace HOLFollowOrders
 		HOLFollowRules::OnManualOrder(State);
 		Book.States[Index] = State;
 		Book.LastAttackIds[Index] = -1;
+		Book.bHasLastMove[Index] = false;
 	}
 
 	// A manual order of these units (HOLFollowBridgeScript::ManualOrder): ends their follows, returns how many follows REALLY ended (an unknown or already ended one counts 0).
@@ -112,6 +144,8 @@ namespace HOLFollowOrders
 		if (Order == EHOLFollowOrder::Move)
 		{
 			Book.LastAttackIds[Index] = -1;
+			if (!MoveIsNeeded(Book, Index, TargetLocation))
+				return false;
 			return HOLPlayerOrders::Move(Commands, PlayerIndex, Units, HOLFollowRules::Destination(TargetLocation), false, FVector2D(0.0, 0.0), false);
 		}
 		if (Order == EHOLFollowOrder::Attack)
@@ -120,9 +154,12 @@ namespace HOLFollowOrders
 			if (Book.LastAttackIds[Index] == AttackId)
 				return false;
 			Book.LastAttackIds[Index] = AttackId;
+			Book.bHasLastMove[Index] = false;
 			return HOLPlayerOrders::Attack(Commands, PlayerIndex, Units, AttackId, false);
 		}
 		Book.LastAttackIds[Index] = -1;
+		// At contact (no order) the next Move is sent at once, whatever the last destination was.
+		Book.bHasLastMove[Index] = false;
 		return false;
 	}
 
