@@ -1,6 +1,6 @@
 # integrate.ps1 : script d'integration unique de la session principale (L19-9). ASCII seulement (pas de BOM a garder).
 # Usage (une ligne) :
-#   powershell -ExecutionPolicy Bypass -File <wt>\Tools\AutoJourney\integrate.ps1 -Root <worktree d'integration> -Branch <branche a creer depuis main> [-Reds sha1,sha2] [-Greens br1,br2] [-Parts net,build] [-DryRun]
+#   powershell -ExecutionPolicy Bypass -File <wt>\Tools\AutoJourney\integrate.ps1 -Root <worktree d'integration> -Branch <branche a creer depuis main, ou depuis -Base <branche> (HALDIR-0932c)> [-Reds sha1,sha2] [-Greens br1,br2] [-Parts net,build] [-DryRun]
 # Deroule : branche neuve depuis main ; cherry-pick des rouges (commits "test seul") ; build (seulement si un .cpp / .h / .hpp / .inl / .cs a change
 # dans les rouges) ; quick_check -Parts tests (les rouges DOIVENT y etre vus) ; remise a main (reset --hard du sha de main au depart : "verts depuis
 # main, rouges retires", L20-6 ; les verts portent les memes commits, un bouchon de rouge remplace dans sa branche ne conflite plus) ; merge des verts (tips) un par un ; build (seulement si C++ dans
@@ -17,6 +17,7 @@
 param(
   [string] $Root = '',
   [string] $Branch = '',
+  [string] $Base = 'main',   # HALDIR-0932c : branche de depart (defaut main) ; une integration posee sur une branche pas encore fusionnee (integ-127...)
   [string] $Reds = '',
   [string] $Greens = '',
   [string] $Parts = 'net,build',
@@ -43,16 +44,16 @@ $CppPattern = '\.(cpp|h|hpp|inl|cs)$'
 $Bad = @()
 foreach ($RedItem in $RedList) { Git-Out rev-parse --verify -q "$RedItem^{commit}" | Out-Null; if ($LASTEXITCODE -ne 0) { $Bad += "rouge '$RedItem'" } }
 foreach ($GreenItem in $GreenList) { Git-Out rev-parse --verify -q "$GreenItem^{commit}" | Out-Null; if ($LASTEXITCODE -ne 0) { $Bad += "vert '$GreenItem'" } }
-Git-Out rev-parse --verify -q 'main^{commit}' | Out-Null; if ($LASTEXITCODE -ne 0) { $Bad += "branche 'main' (Root '$Root' n'est pas un depot git ?)" }
+Git-Out rev-parse --verify -q "$Base^{commit}" | Out-Null; if ($LASTEXITCODE -ne 0) { $Bad += "base '$Base' (Root '$Root' n'est pas un depot git, ou la base n'existe pas ?)" }
 Git-Out rev-parse --verify -q "refs/heads/$Branch" | Out-Null; if ($LASTEXITCODE -eq 0) { $Bad += "branche d'integration '$Branch' existe deja (il faut une branche NEUVE)" }
 # L32-5 (2026-11-29, Pretre voie Foi fusionne sans reponse a sa Q) : un vert lie a une fiche Retours\Q-*.md ENCORE OUVERTE (titre "[... REPONDRE]") qui dit
 # "ne pas fusionner" n'entre pas dans main (regle 3h de brief_commun.md). Fiches lues dans main (git show), liees par le nom de la branche. -AllowOpenQ <fiche.md> pour passer.
 $AllowQ = Split-List $AllowOpenQ
-$QFiles = @(Git-Out ls-tree --name-only main 'Retours/' | Where-Object { $_ -match '^Retours/Q-.*\.md$' })
+$QFiles = @(Git-Out ls-tree --name-only $Base 'Retours/' | Where-Object { $_ -match '^Retours/Q-.*\.md$' })
 foreach ($QFile in $QFiles) {
   $QName = Split-Path $QFile -Leaf
   if ($AllowQ -contains $QName) { continue }
-  $QText = @(Git-Out show "main:$QFile")
+  $QText = @(Git-Out show "${Base}:$QFile")
   if (-not $QText.Count -or $QText[0] -notmatch 'PONDRE\]') { continue }
   if (($QText -join ' ') -notmatch '(?i)ne pas fusionner') { continue }
   foreach ($GreenItem in $GreenList) {
@@ -65,7 +66,7 @@ if ($Bad.Count) { Write-Output "integrate : ERROR reference inconnue ou invalide
 $RedsCpp = $false
 foreach ($RedItem in $RedList) { if (@(Git-Out diff-tree --no-commit-id --name-only -r $RedItem) -match $CppPattern) { $RedsCpp = $true } }
 $GreensCpp = $false
-foreach ($GreenItem in $GreenList) { if (@(Git-Out diff --name-only "main...$GreenItem") -match $CppPattern) { $GreensCpp = $true } }
+foreach ($GreenItem in $GreenList) { if (@(Git-Out diff --name-only "$Base...$GreenItem") -match $CppPattern) { $GreensCpp = $true } }
 # HALDIR-1127ar1 (integ-98-art, 2026-11-26: DLL of another branch, 2328 tests instead of 2330): without C++ in the reds / greens, a build is
 # skipped ONLY when <Root>\Binaries\Win64\HOL_BuildSource.txt (written by build.ps1) equals the fingerprint of main's C++ (build_source.ps1).
 . (Join-Path $PSScriptRoot 'build_source.ps1')
@@ -73,11 +74,11 @@ function Get-BuildDecision([bool] $HasCpp, [string] $Where, [bool] $RedsBuilt = 
   # @{ Skip = reason to skip, or '' ; Why = reason to build when it is not the C++ of the change set }
   if ($HasCpp) { return @{ Skip = ''; Why = '' } }
   if ($RedsBuilt) { return @{ Skip = ''; Why = "le build des rouges (C++) laisse une DLL qui n'est pas le C++ de main" } }
-  $Problem = Get-DllSourceProblem $Root 'main'
+  $Problem = Get-DllSourceProblem $Root $Base
   if ($Problem) { return @{ Skip = ''; Why = $Problem } }
-  return @{ Skip = "pas de C++ (.cpp/.h) dans les $Where, DLL du worktree = C++ de main (empreinte $(Get-SourceFingerprint $Root 'main'))"; Why = '' }
+  return @{ Skip = "pas de C++ (.cpp/.h) dans les $Where, DLL du worktree = C++ de main (empreinte $(Get-SourceFingerprint $Root $Base))"; Why = '' }
 }
-$DllProblem = Get-DllSourceProblem $Root 'main'
+$DllProblem = Get-DllSourceProblem $Root $Base
 
 # Tables: a CSV of Tools/Data and the .uasset that regen_tables.ps1 builds from it (make_unit_types.py / make_building_types.py).
 $Tables = @(
@@ -91,7 +92,7 @@ function Get-RegenNeed([string[]] $Changed) {
   return $Need
 }
 $GreensChanged = @()
-foreach ($GreenItem in $GreenList) { $GreensChanged += @(Git-Out diff --name-only "main...$GreenItem") }
+foreach ($GreenItem in $GreenList) { $GreensChanged += @(Git-Out diff --name-only "$Base...$GreenItem") }
 $RegenNeed = @(Get-RegenNeed $GreensChanged)
 if (-not $RegenScript) { $RegenScript = Join-Path $Root 'Tools\AutoJourney\regen_tables.ps1' }
 $RegenGiven = $PSBoundParameters.ContainsKey('RegenScript')
@@ -113,7 +114,7 @@ function Add-Step([string] $Kind, [string] $Text, [string] $Skip = '', [scriptbl
   if ($SkipBuildTests -and -not $Skip -and ($Kind -in 'build', 'tests', 'parts')) { $Skip = '-SkipBuildTests (reserve au test)' }
   [void] $Plan.Add([pscustomobject]@{ Kind = $Kind; Text = $Text; Skip = $Skip; Action = $Action; Why = $Why })
 }
-Add-Step 'branch' "git -C $Root switch -c $Branch main"
+Add-Step 'branch' "git -C $Root switch -c $Branch $Base"
 if ($RedList.Count) { foreach ($RedItem in $RedList) { Add-Step 'red' "git -C $Root cherry-pick $RedItem" } }
 else { Add-Step 'red' 'cherry-pick' 'pas de rouge' }
 $RedBuild = $(if ($RedList.Count) { Get-BuildDecision $RedsCpp 'rouges' } else { @{ Skip = 'pas de rouge'; Why = '' } })
@@ -121,7 +122,7 @@ Add-Step 'build' $BuildCmd $RedBuild.Skip $null $RedBuild.Why
 Add-Step 'tests' "$QcCmd -Parts tests" $(if ($RedList.Count) { '' } else { 'pas de rouge' })
 # L20-6: the reds only served to see the tests fail; the greens carry the same commits (a red may hold a stub that a later commit of its own
 # branch replaces -> conflict if the cherry-picks stay). The integration branch holds only what this script created: back to main, then the greens.
-$MainSha = (Git-Out rev-parse 'main^{commit}' | Select-Object -First 1).Trim()
+$MainSha = (Git-Out rev-parse "$Base^{commit}" | Select-Object -First 1).Trim()
 Add-Step 'reset' "git -C $Root reset --hard $MainSha" $(if ($RedList.Count) { '' } else { 'pas de rouge' })
 if ($GreenList.Count) { foreach ($GreenItem in $GreenList) { Add-Step 'green' "git -C $Root merge --no-ff --no-edit $GreenItem" } }
 else { Add-Step 'green' 'merge' 'pas de vert' }
@@ -239,7 +240,7 @@ function Qc-Result($Run) {
 
 # 1. Branch + reds.
 $T0 = Get-Date
-$Out = Git-Out switch -c $Branch main
+$Out = Git-Out switch -c $Branch $Base
 if ($LASTEXITCODE -ne 0) { Log "integrate : ERROR switch -c : $($Out -join ' ')"; Write-Summary 'FAIL (branche)'; exit 3 }
 $Picked = 0
 foreach ($RedItem in $RedList) {
