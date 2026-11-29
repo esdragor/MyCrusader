@@ -475,6 +475,20 @@ msgctxt "HOLFactionSlot,PowerRefusedHonor"
 msgid "Honneur insuffisant"
 msgstr "Honneur insuffisant"
 
+#. Key:	PowerRefusedPopulation
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(290)
+#: Script/Factions/HOLFactionPowerServer.as(290)
+msgctxt "HOLFactionSlot,PowerRefusedPopulation"
+msgid "Pas assez de place pour toute l'escouade"
+msgstr "Pas assez de place pour toute l'escouade"
+
+#. Key:	PowerRefusedTier
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(290)
+#: Script/Factions/HOLFactionPowerServer.as(290)
+msgctxt "HOLFactionSlot,PowerRefusedTier"
+msgid "Palier insuffisant"
+msgstr "Palier insuffisant"
+
 #. Key:	PowerReady
 #. SourceLocation:	Script/Factions/HOLPowerDisplay.as(55)
 #: Script/Factions/HOLPowerDisplay.as(55)

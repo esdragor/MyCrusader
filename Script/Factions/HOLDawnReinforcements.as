@@ -43,16 +43,20 @@ namespace HOLDawnReinforcements
 		return BaseSize;
 	}
 
-	// FARAMIR-1435f STUB (red): "Renforts aguerris" is row 9, Captain family (Tools/Data/Talents.csv SeasonedReinforcements): found in the hero's picks.
+	// FARAMIR-1435f: "Renforts aguerris" is row 9, Captain family (Tools/Data/Talents.csv SeasonedReinforcements, D195). The picks are the hero's families, row 2 first
+	// (HOLTalent): the pick of row 9 is the last one, index LastRow - FirstRow. The C++ table HOLHeroTalent::HasEffect does not list it yet (TYPES_A_EXPOSER of the report).
+	const int VeteranFamily = 1;
+
 	bool HasVeteranTalent(const TArray<int>& Picks)
 	{
-		return false;
+		const int Index = HOLTalent::LastRow - HOLTalent::FirstRow;
+		return Picks.Num() > Index && Picks[Index] == VeteranFamily;
 	}
 
-	// FARAMIR-1435f STUB (red): the squad the order asks the population for, from the hero's picks.
+	// The squad the order asks the population for, from the hero's picks: the base squad, +1 Knight with "Renforts aguerris".
 	int SquadSizeForPicks(const TArray<int>& Picks)
 	{
-		return BaseSquadSize();
+		return SquadSizeOf(BaseSquadSize(), HasVeteranTalent(Picks));
 	}
 
 	// The population the whole squad takes.

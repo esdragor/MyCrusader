@@ -253,19 +253,43 @@ namespace HOLFactionPowerServer
 			return false;
 		}
 		const int NowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
-		const int Squad = HOLDawnReinforcements::SquadPopulation(HOLDawnReinforcements::BaseSquadSize(), HOLDawnReinforcements::KnightPopulation());
+		const int Squad = HOLDawnReinforcements::SquadPopulation(ReinforcementSquadSizeOf(Slot), HOLDawnReinforcements::KnightPopulation());
 		const FHOLFactionPowerDecision Decision = ReinforcementDecisionOf(Rows[PowerIndex], State.GetFactionResource(Slot), State.GetPowerCooldownEndMs(Slot, PowerIndex),
 			NowMs, State.GetTier(Slot), Summary.PopulationUsed, Summary.PopulationCap, Squad);
+		if (!Decision.bAccepted)
+		{
+			// FARAMIR-1435f: a refused order tells its player why (population, tier, short Honor), as the approached cast does.
+			Log(n"LogHOLMatch", f"RpcPower: Reinforcements refused ({Decision.Refusal}) for slot {Slot}");
+			UHOLFactionPendingHolder NoticeHolder = UHOLFactionPendingHolder::Get();
+			if (NoticeHolder != nullptr)
+			{
+				RaiseRefusalNotice(NoticeHolder.Notices, Slot, Decision.Refusal);
+			}
+			return false;
+		}
 		return PutDown(State, Slot, PowerIndex, Decision, Summary.CentreLocation);
+	}
+
+	// FARAMIR-1435f: the squad size of the slot's order, the ONE reader of the hero's picks ("Renforts aguerris" = +1 Knight, HOLDawnReinforcements::SquadSizeForPicks).
+	int ReinforcementSquadSizeOf(int Slot)
+	{
+		TArray<int> Picks;
+		const int Count = HOLHero::GetHeroTalentCount(Slot);
+		for (int Index = 0; Index < Count; Index++)
+		{
+			Picks.Add(HOLHero::GetHeroTalentFamily(Slot, Index));
+		}
+		return HOLDawnReinforcements::SquadSizeForPicks(Picks);
 	}
 
 	// FARAMIR-1435d: the writing of an accepted Reinforcements order: the effect FIRST (a failed start costs nothing), then the Honor and the cool-down.
 	bool PutDownReinforcements(AHOLGameState State, int Slot, int PowerIndex, const FHOLFactionPowerDecision& Decision, FVector Centre)
 	{
-		const int Squad = HOLDawnReinforcements::SquadPopulation(HOLDawnReinforcements::BaseSquadSize(), HOLDawnReinforcements::KnightPopulation());
+		const int SquadSize = ReinforcementSquadSizeOf(Slot);
+		const int Squad = HOLDawnReinforcements::SquadPopulation(SquadSize, HOLDawnReinforcements::KnightPopulation());
 		const int AnnounceMs = int(HOLDawnReinforcements::AnnounceSeconds() * 1000.0f);
 		FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
-		if (!HOLZoneEffect::StartReinforcements(Slot, Centre, HOLDawnReinforcements::BaseSquadSize(), Squad, Summary.PopulationCap, AnnounceMs))
+		if (!HOLZoneEffect::StartReinforcements(Slot, Centre, SquadSize, Squad, Summary.PopulationCap, AnnounceMs))
 		{
 			Log(n"LogHOLMatch", f"RpcPower: Reinforcements not started for slot {Slot} (no world, subsystem or slot)");
 			return false;
@@ -283,6 +307,15 @@ namespace HOLFactionPowerServer
 		{
 			return "PowerRefusedHonor";
 		}
+		// FARAMIR-1435f: the Reinforcements' own refusals speak too (the whole squad or nothing, the tier of the power).
+		if (Refusal == HOLFactionPowerCast::RefusalPopulation())
+		{
+			return "PowerRefusedPopulation";
+		}
+		if (Refusal == HOLFactionPowerCast::RefusalTier())
+		{
+			return "PowerRefusedTier";
+		}
 		return "";
 	}
 
@@ -292,6 +325,14 @@ namespace HOLFactionPowerServer
 		if (RefusalNoticeKeyOf(Refusal) == "PowerRefusedHonor")
 		{
 			return NSLOCTEXT("HOLFactionSlot", "PowerRefusedHonor", "Honneur insuffisant");
+		}
+		if (RefusalNoticeKeyOf(Refusal) == "PowerRefusedPopulation")
+		{
+			return NSLOCTEXT("HOLFactionSlot", "PowerRefusedPopulation", "Pas assez de place pour toute l'escouade");
+		}
+		if (RefusalNoticeKeyOf(Refusal) == "PowerRefusedTier")
+		{
+			return NSLOCTEXT("HOLFactionSlot", "PowerRefusedTier", "Palier insuffisant");
 		}
 		return FText::FromString("");
 	}
