@@ -19,6 +19,14 @@ namespace HOLCrusadeCounts
 		return Count;
 	}
 
+	// D88 / D96 (SAURON-1435a): where the slot's standing citadels are, the candidates of the rally (UHOLCrusadeSubsystem::ChooseRallyForSlot picks the
+	// nearest to the announced target, the main centre when the list is empty). STUB (red first): returns no point.
+	TArray<FVector> LiveCitadelPoints(const FHOLAISummary& Summary, int Slot)
+	{
+		TArray<FVector> Points;
+		return Points;
+	}
+
 	// The options already chosen at tiers 1, 2 and 3 (-1 = none yet, HOLSpecializationRead::GetChosenOptionForSlot).
 	int CountCommanderies(int Tier1Option, int Tier2Option, int Tier3Option)
 	{

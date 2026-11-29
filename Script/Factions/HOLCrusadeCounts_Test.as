@@ -9,6 +9,36 @@ FHOLAIBuilding MakeCountedBuilding(int Owner, FName Type, EHOLConstructionState 
 	return Building;
 }
 
+// SAURON-1435a (D88 / D96): the rally candidates are the slot's own FINISHED citadels, at their places, in the summary's order. RED with the stub (no point).
+void Test_LiveCitadelPointsAreTheSlotsStandingOnes(FUnitTest& T)
+{
+	FHOLAISummary Summary;
+	FHOLAIBuilding First = MakeCountedBuilding(0, n"Citadel", EHOLConstructionState::Finished);
+	First.Location = FVector(1000.0, 200.0, 0.0);
+	FHOLAIBuilding Second = MakeCountedBuilding(0, n"Citadel", EHOLConstructionState::Finished);
+	Second.Location = FVector(-3000.0, 4000.0, 0.0);
+	FHOLAIBuilding Foundation = MakeCountedBuilding(0, n"Citadel", EHOLConstructionState::Foundation);
+	Foundation.Location = FVector(50.0, 50.0, 0.0);
+	FHOLAIBuilding Enemy = MakeCountedBuilding(1, n"Citadel", EHOLConstructionState::Finished);
+	Enemy.Location = FVector(9000.0, 9000.0, 0.0);
+	FHOLAIBuilding House = MakeCountedBuilding(0, n"House", EHOLConstructionState::Finished);
+	House.Location = FVector(7.0, 7.0, 0.0);
+	Summary.Buildings.Add(First);
+	Summary.Buildings.Add(Foundation);
+	Summary.Buildings.Add(Enemy);
+	Summary.Buildings.Add(House);
+	Summary.Buildings.Add(Second);
+
+	const TArray<FVector> Points = HOLCrusadeCounts::LiveCitadelPoints(Summary, 0);
+	T.AssertEquals(HOLCrusadeCounts::CountLiveCitadels(Summary, 0), Points.Num(), "one point per standing citadel of the slot");
+	if (Points.Num() == 2)
+	{
+		T.AssertEquals(1000.0, Points[0].X, "first citadel X");
+		T.AssertEquals(4000.0, Points[1].Y, "second citadel Y");
+	}
+	T.AssertEquals(0, HOLCrusadeCounts::LiveCitadelPoints(Summary, 3).Num(), "a slot without a citadel gives no point (the main centre then, D88)");
+}
+
 // EFFECT: only the slot's own FINISHED citadels count (a foundation, a site, another slot's citadel or another type do not).
 void Test_OnlyTheSlotsFinishedCitadelsCount(FUnitTest& T)
 {
