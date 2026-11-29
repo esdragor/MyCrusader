@@ -7,6 +7,10 @@ param(
   [Parameter(Mandatory = $true)][string]$Text,
   [string]$ReportDir = 'C:\Users\baudo\Documents\MyCrusader\Docs\Rapports'
 )
-# BOUCHON (rouge) : rend le texte tel quel.
-Write-Output $Text
-exit 0
+$max = 240
+$kept = @($Text -split "`r?`n" | Where-Object { $_.Trim() })
+$cut = $kept.Count -gt 3
+$out = @($kept | Select-Object -First 3 | ForEach-Object { if ($_.Length -gt $max) { $script:cut = $true; $_.Substring(0, $max) } else { $_ } })
+if ($cut -and $out.Count) { $out[$out.Count - 1] += (' [... voir ' + (Join-Path $ReportDir ($Agent + '.md')) + ']') }
+$out | ForEach-Object { Write-Output $_ }
+exit $(if ($cut) { 1 } else { 0 })
