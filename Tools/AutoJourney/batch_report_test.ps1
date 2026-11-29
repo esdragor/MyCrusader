@@ -11,7 +11,7 @@ $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('batchreport-' + [guid]::NewGuid().
 New-Item -ItemType Directory -Path $Tmp -Force | Out-Null
 $all = @('APPELS_DECLARES: 40', 'HEURE_DEBUT/HEURE_FIN: 10:00 / 10:20', 'PREMIER_BUILD: sans C++   BUILD: PASS', 'TEST_ROUGE: abc1234 + assertit l effet : oui   TEST_ROUGE_SEPARE: oui',
   'COMMITS: 2, dernier a 10:15, merge_main_fait: oui', 'TESTS: 2516/2516 ; TESTS_TAUTOLOGIQUES: 0', 'ESSAIS: aucun', 'QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune',
-  'FAIT / RESTE:', 'NON V' + [char]0xC9 + 'RIFI' + [char]0xC9 + ': le son', 'PROCESSUS_DETACHES: aucun', 'ANOMALIES_PROCESSUS: aucune', 'GIT_STATUS_PRINCIPALE: inchangee : oui')
+  'FAIT / RESTE:', ('NON V' + [char]0xC9 + 'RIFI' + [char]0xC9 + ': le son'), 'PROCESSUS_DETACHES: aucun', 'ANOMALIES_PROCESSUS: aucune', 'GIT_STATUS_PRINCIPALE: inchangee : oui')
 $enc = New-Object Text.UTF8Encoding $false
 [IO.File]::WriteAllText((Join-Path $Tmp 'AGA-1.md'), ((($all + 'AFTER_COMMIT: PASS build 486 s, tests 2516/2516') -join "`r`n") + "`r`n"), $enc)
 $partial = @($all | Where-Object { $_ -notmatch '^(ANOMALIES_PROCESSUS|GIT_STATUS_PRINCIPALE)' })
