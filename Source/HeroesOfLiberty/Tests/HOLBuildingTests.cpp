@@ -1138,7 +1138,7 @@ bool FHOLBuildingGhostYawTest::RunTest(const FString& Parameters)
 		PlayerState->SetMatchSlot(0, 0);
 		Controller->PlayerState = PlayerState;
 		const FVector2D Size = UHOLConstructionSubsystem::SnapFootprint(*House, FVector::ZeroVector, 45.f).GetSize();
-		const double Along = (Size.X + Turned->GetBodySize().X) * 0.5 + 1.0; // edge to edge along (1, 1), plus a centimetre
+		const double Along = Size.X + 1.0; /* same type both sides: the world gathers the house by its footprint */ // edge to edge along (1, 1), plus a centimetre
 		const FVector2D Centre = FVector2D(Along, Along) / UE_DOUBLE_SQRT_2;
 		const FBox2D Footprint(Centre - Size * 0.5, Centre + Size * 0.5);
 		TestFalse(TEXT("the turned candidate does not overlap the turned house"),
