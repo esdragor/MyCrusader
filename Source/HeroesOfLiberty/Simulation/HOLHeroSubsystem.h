@@ -131,6 +131,24 @@ public:
 	/** D859: the zones' clock in milliseconds (counted at each step's end like the cool-downs): the NowMs of HOLZoneEffect::ZoneActive. */
 	int32 GetZoneNowMs() const { return ZoneClockMs; }
 
+	/** Renforts de l'Aube (D689, D391): a squad called at Center. The light column (a pending call) stands for AnnounceMs for EVERY slot to see; then the squad of
+	 * SquadSize Virtuous Knights appears at the centre if the WHOLE squad fits (population used + SquadPopulation <= PopulationCap), else nothing arrives.
+	 * The order's rules (cost, cool-down, tier, room) are the script's (HOLDawnReinforcements::CanCall), checked before. Server or solo only. */
+	struct FHOLReinforcementCall
+	{
+		int32 OwnerSlot = -1;
+		int32 CenterXCm = 0;
+		int32 CenterYCm = 0;
+		int32 ArriveMs = 0;
+		int32 SquadSize = 0;
+		int32 SquadPopulation = 0;
+		int32 PopulationCap = 0;
+	};
+	bool StartReinforcements(int32 Slot, const FVector& Center, int32 SquadSize, int32 SquadPopulation, int32 PopulationCap, int32 AnnounceMs);
+
+	/** The light columns standing (the calls waiting to arrive), visible to every slot, the enemy's included. */
+	const TArray<FHOLReinforcementCall>& GetReinforcementColumns() const { return Reinforcements; }
+
 	/** J8c.2: milliseconds before the slot's hero can cast Ability again (0: ready; the aura: 0). */
 	int32 GetCooldownMs(int32 Slot, EHOLHeroAbility Ability) const;
 
@@ -182,6 +200,9 @@ private:
 	/** D859: the zones standing (at most one per slot). */
 	TArray<HOLZoneEffect::FZone> Zones;
 	int32 ZoneClockMs = 0;
+	/** The Dawn's reinforcements waiting for their arrival (StartReinforcements), served by TickAbilities. */
+	TArray<FHOLReinforcementCall> Reinforcements;
+	void TickReinforcements();
 	/** J8c.2: the cool-downs and the banners counted down by a step (OnStepEnded). */
 	void TickAbilities();
 	/** J8c.3: the step Milliseconds from now (the simulation's step, rounded up to whole steps). */

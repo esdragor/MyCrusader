@@ -134,7 +134,7 @@ namespace HOLFactionSlot
 		if (HOLFactionResource::HasResource(Faction))
 			Rows = HOLDawnPowers::Rows();
 		TArray<int> Cooldowns = CooldownsLeft(State, Slot, Rows.Num(), NowMs);
-		return Make(Faction, Gauge, Rows, Cooldowns, 0, bHasSpecializationButton, bTierOpen);
+		return Make(Faction, Gauge, Rows, Cooldowns, State.GetTier(Slot), bHasSpecializationButton, bTierOpen);
 	}
 }
 
@@ -244,6 +244,14 @@ namespace HOLFactionSlot
 			Result.Action = EHOLFactionClickAction::Cancel;
 			Result.AimIndex = -1;
 			Result.Describe = "cancel";
+			return Result;
+		}
+		// FARAMIR-1435d: the Reinforcements are not aimed (the column stands at the main centre): a click on the ready box launches the order, the aim is left as it was.
+		if (View.Powers[BoxIndex].Key == "DawnReinforcements")
+		{
+			Result.Action = EHOLFactionClickAction::Launch;
+			Result.CastIndex = BoxIndex;
+			Result.Describe = f"cast {BoxIndex}";
 			return Result;
 		}
 		Result.Action = EHOLFactionClickAction::Aim;

@@ -22,6 +22,19 @@ namespace HOLDawnReinforcements
 		return 5.0f;
 	}
 
+	// FARAMIR-1435d: the game's base squad, default A of Retours/Q-aube-renforts-valeurs-0932e.md (4 Knights, 5 with "Renforts aguerris": the talent is not read here yet).
+	int BaseSquadSize()
+	{
+		return 4;
+	}
+
+	// The population of one Virtuous Knight = the column Population of Tools\Data\UnitTypes.csv (1). No script reader of that column exists yet (TYPES_A_EXPOSER of the
+	// FARAMIR-1435d report): this is the one place that holds the number until it does.
+	int KnightPopulation()
+	{
+		return 1;
+	}
+
 	// "Renforts aguerris" (GDD talent, palier 9): +1 Virtuous Knight in the squad.
 	int SquadSizeOf(int BaseSize, bool bVeteranTalent)
 	{

@@ -789,4 +789,70 @@ bool FHOLZoneEffectKillHonorTest::RunTest(const FString& Parameters)
 	World->DestroyWorld(false);
 	return true;
 }
+// Renforts de l'Aube (D689, D391), the EFFECT: slot 0 calls a squad of 3 Virtuous Knights (UHOLHeroSubsystem::StartReinforcements). A light column stands for
+// the ~5 s, seen by EVERY slot (the enemy's included), and no Knight is born before the arrival; at the arrival the 3 Knights are in the unit subsystem (read
+// from its own counts, after the steps really ran), the column is gone. A second call with no room for the WHOLE squad (population cap 4, 3 places used):
+// no partial squad, no Knight born, the column still goes. The population is the subsystem's (GetPopulationByOwner), not a constant of the test.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLZoneEffectReinforcementsTest, "HeroesOfLiberty.Zone.Reinforcements", UE::HeroesOfLiberty::Tests::ZoneEffect::Flags)
+
+bool FHOLZoneEffectReinforcementsTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UHOLHeroSubsystem* Heroes = World->GetSubsystem<UHOLHeroSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("simulation"), Simulation) && TestNotNull(TEXT("heroes"), Heroes)
+		&& TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		Heroes->BindSteps();
+		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+		int64 Step = 0;
+		const auto RunSteps = [Simulation, Units, StepSeconds, &Step](const float Seconds)
+		{
+			for (int32 Each = 0; Each < FMath::CeilToInt(Seconds / StepSeconds); ++Each)
+			{
+				++Step;
+				Simulation->GetOnStepStarted().Broadcast(Step);
+				Units->ServeBirthRequests();
+				Units->FlushDestructions();
+				Simulation->GetOnStepEnded().Broadcast(Step);
+			}
+		};
+		const auto Knights = [Units]
+		{
+			TMap<FName, int32> Counts;
+			Units->GetUnitCountsByType(Counts);
+			const int32* Found = Counts.Find(FName(TEXT("VirtuousKnight")));
+			return Found ? *Found : 0;
+		};
+		const int32 AnnounceMs = 5000;
+
+		TestTrue(TEXT("slot 0 calls 3 Knights (3 places, cap 10)"), Heroes->StartReinforcements(0, FVector(1000.0, 1000.0, 0.0), 3, 3, 10, AnnounceMs));
+		const TArray<UHOLHeroSubsystem::FHOLReinforcementCall>& Columns = Heroes->GetReinforcementColumns();
+		if (TestEqual(TEXT("one light column stands, whoever looks (the enemy slot 1 included)"), Columns.Num(), 1))
+		{
+			TestEqual(TEXT("the column belongs to slot 0"), Columns[0].OwnerSlot, 0);
+			TestEqual(TEXT("the column stands at the centre called"), Columns[0].CenterXCm, 1000);
+		}
+		RunSteps(4.f);
+		TestEqual(TEXT("no Knight born during the announce"), Knights(), 0);
+		TestEqual(TEXT("the column still stands at 4 s"), Heroes->GetReinforcementColumns().Num(), 1);
+		RunSteps(2.f);
+		TestEqual(TEXT("the 3 Knights arrived"), Knights(), 3);
+		TestEqual(TEXT("the column is gone once the squad stands"), Heroes->GetReinforcementColumns().Num(), 0);
+
+		TestTrue(TEXT("a second call is announced (cap 4, 3 places used: no room for 3 more)"), Heroes->StartReinforcements(0, FVector(1000.0, 1000.0, 0.0), 3, 3, 4, AnnounceMs));
+		RunSteps(6.f);
+		TestEqual(TEXT("no partial squad: still the 3 Knights of the first call"), Knights(), 3);
+		TestEqual(TEXT("the column went all the same"), Heroes->GetReinforcementColumns().Num(), 0);
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
 #endif // WITH_DEV_AUTOMATION_TESTS

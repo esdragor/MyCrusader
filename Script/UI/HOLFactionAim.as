@@ -50,6 +50,20 @@ namespace HOLFactionAim
 		return Step;
 	}
 
+	// FARAMIR-1435d: OnBox that knows the clicking Slot, so a power that needs no aim (the Reinforcements, Launch at the box click) is sent at the click, no ground point.
+	FHOLFactionAimStep OnBoxFor(FHOLFactionSlotView View, int CurrentAim, int BoxIndex, int Slot)
+	{
+		FHOLFactionAimStep Step = OnBox(View, CurrentAim, BoxIndex);
+		if (Step.Click.Action == EHOLFactionClickAction::Launch)
+		{
+			Step.bSend = true;
+			Step.Slot = Slot;
+			Step.PowerIndex = Step.Click.CastIndex;
+			Step.Point = FVector::ZeroVector;
+		}
+		return Step;
+	}
+
 	// The ground click the controller kept (Point) while it aims CurrentAim, for the player Slot.
 	FHOLFactionAimStep OnGround(FHOLFactionSlotView View, int CurrentAim, int Slot, FVector Point)
 	{

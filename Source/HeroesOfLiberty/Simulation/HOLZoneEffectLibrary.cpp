@@ -59,6 +59,18 @@ bool UHOLZoneEffectLibrary::StartSacredLight(const UObject* WorldContextObject, 
 	return Heroes && Heroes->StartSacredLight(Slot, Center);
 }
 
+bool UHOLZoneEffectLibrary::StartReinforcements(const UObject* WorldContextObject, const int32 Slot, const FVector Center, const int32 SquadSize, const int32 SquadPopulation, const int32 PopulationCap, const int32 AnnounceMs)
+{
+	UHOLHeroSubsystem* Heroes = FindHeroSubsystem(WorldContextObject);
+	return Heroes && Heroes->StartReinforcements(Slot, Center, SquadSize, SquadPopulation, PopulationCap, AnnounceMs);
+}
+
+int32 UHOLZoneEffectLibrary::GetReinforcementColumnCount(const UObject* WorldContextObject)
+{
+	const UHOLHeroSubsystem* Heroes = FindHeroSubsystem(WorldContextObject);
+	return Heroes ? Heroes->GetReinforcementColumns().Num() : 0;
+}
+
 void UHOLZoneEffectLibrary::ConfigureHealHonor(const int32 HpPerPoint, const int32 Cap, const int32 KillGain, const int32 KillRadiusCm)
 {
 	UHOLHealProcessor::ConfigureHonor(HpPerPoint, Cap, KillGain, KillRadiusCm);

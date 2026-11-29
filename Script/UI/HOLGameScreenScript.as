@@ -2296,7 +2296,7 @@ UHOLScenarioPanelScript ScenarioPanel;
 		AHOLPlayerController Controller = Cast<AHOLPlayerController>(GetOwningPlayer());
 		if (Controller == nullptr || !FactionView.bVisible)
 			return false;
-		ApplyFactionAim(Controller, HOLFactionAim::OnBox(FactionView, Controller.GetFactionAim(), Box));
+		ApplyFactionAim(Controller, HOLFactionAim::OnBoxFor(FactionView, Controller.GetFactionAim(), Box, GetLocalSlot()));
 		return true;
 	}
 

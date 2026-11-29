@@ -33,15 +33,15 @@ namespace HOLDawnPowers
 		Result.Add(SacredLight);
 		if (bReinforcements)
 		{
-			// Default A of Retours/Q-aube-renforts-valeurs-0932e.md (not decided yet): 60 Honor, 120 s, tier 2. bEffectCoded stays false:
-			// the order, the light column and the Knights' arrival are C++ still to do, the book shows it "Soon" (D601).
+			// Default A of Retours/Q-aube-renforts-valeurs-0932e.md (not decided yet): 60 Honor, 120 s, tier 2. FARAMIR-1435d: the effect is coded
+			// (HOLZoneEffect::StartReinforcements, order HOLFactionPowerServer::PutDown), so the row is Ready; the row only exists behind the cvar (default 0).
 			// The squad rule is HOLDawnReinforcements (CanCall); the squad size is not a book column.
 			FHOLPowerRow Reinforcements;
 			Reinforcements.Key = "DawnReinforcements";
 			Reinforcements.Cost = 60;
 			Reinforcements.CooldownMs = 120000;
 			Reinforcements.MinTier = 2;
-			Reinforcements.bEffectCoded = false;
+			Reinforcements.bEffectCoded = true;
 			Result.Add(Reinforcements);
 		}
 		return Result;
