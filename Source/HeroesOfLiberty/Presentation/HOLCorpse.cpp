@@ -11,6 +11,7 @@
 #include "MassEntityUtils.h"
 #include "MassRepresentationFragments.h"
 #include "Match/HOLFactionRules.h"
+#include "Match/HOLSpecializationSubsystem.h"
 #include "Net/HOLNetUnitDisplay.h"
 #include "Presentation/HOLCombatSoundSubsystem.h"
 #include "Presentation/HOLUnitAnimation.h"
@@ -25,14 +26,14 @@ float HOLCorpse::GetResumePosition(const float StartPosition, const double Elaps
 	return static_cast<float>(FMath::Max(FMath::Min(Position, static_cast<double>(Length)), 0.));
 }
 
-float HOLCorpse::GetSinkOffset(const double Age)
+float HOLCorpse::GetSinkOffset(const double Age, const float HoldExtraSeconds)
 {
-	return SinkDepth * static_cast<float>(FMath::Clamp((Age - HoldSeconds) / SinkSeconds, 0., 1.));
+	return SinkDepth * static_cast<float>(FMath::Clamp((Age - HoldSeconds - HoldExtraSeconds) / SinkSeconds, 0., 1.));
 }
 
-bool HOLCorpse::IsExpired(const double Age)
+bool HOLCorpse::IsExpired(const double Age, const float HoldExtraSeconds)
 {
-	return Age >= static_cast<double>(HoldSeconds + SinkSeconds);
+	return Age >= static_cast<double>(HoldSeconds + SinkSeconds + HoldExtraSeconds);
 }
 
 namespace
@@ -164,7 +165,11 @@ void HOLCorpse::Lay(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units,
 			{
 				OutBodies->Add(Entity);
 			}
-			EntityManager.GetFragmentDataChecked<FHOLCorpseFragment>(Entity) = Seed.Corpse;
+			FHOLCorpseFragment& Body = EntityManager.GetFragmentDataChecked<FHOLCorpseFragment>(Entity);
+			Body = Seed.Corpse;
+			// D937: a Blood Altar of its seat near it lengthens the hold (script rule, UHOLSpecializationSubsystem::CorpseHoldExtraOf).
+			Body.HoldExtraSeconds = UHOLSpecializationSubsystem::CorpseHoldExtraOf(Units.GetWorld(), Seed.Corpse.OwnerPlayer,
+				FVector2D(Seed.Corpse.Base.GetLocation().X, Seed.Corpse.Base.GetLocation().Y));
 			EntityManager.GetFragmentDataChecked<FTransformFragment>(Entity).SetTransform(Seed.Corpse.Base);
 			// Its first frame drawn where it lies: no motion vector from the origin.
 			if (FMassRepresentationFragment* Representation = EntityManager.GetFragmentDataPtr<FMassRepresentationFragment>(Entity))

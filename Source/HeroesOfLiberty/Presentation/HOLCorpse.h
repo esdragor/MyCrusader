@@ -45,11 +45,11 @@ namespace HOLCorpse
 	 */
 	HEROESOFLIBERTY_API float GetResumePosition(float StartPosition, double ElapsedSeconds, float PlayRate, float Length);
 
-	/** How far down (cm) a body Age seconds old is drawn: 0 while it holds, then SinkDepth over SinkSeconds. */
-	HEROESOFLIBERTY_API float GetSinkOffset(double Age);
+	/** How far down (cm) a body Age seconds old is drawn: 0 while it holds (HoldSeconds + its HoldExtraSeconds), then SinkDepth over SinkSeconds. */
+	HEROESOFLIBERTY_API float GetSinkOffset(double Age, float HoldExtraSeconds = 0.f);
 
-	/** Whether a body Age seconds old has sunk and goes. */
-	HEROESOFLIBERTY_API bool IsExpired(double Age);
+	/** Whether a body Age seconds old has sunk and goes (its hold lengthened by HoldExtraSeconds). */
+	HEROESOFLIBERTY_API bool IsExpired(double Age, float HoldExtraSeconds = 0.f);
 
 	/** Whether a unit leaves a body: dying (or at 0 health) and its type has a fall to end. */
 	HEROESOFLIBERTY_API bool LeavesCorpse(const FHOLUnitTypeConstants& Type, EHOLUnitActivity Activity, float CurrentHealth);
