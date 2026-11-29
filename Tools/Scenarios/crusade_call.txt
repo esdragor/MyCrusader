@@ -1,0 +1,25 @@
+# SAURON-1435c : l'appel de croisade Templier au jeu (hol.Crusade.Request <X> <Y> -> ServerCrusadeCall -> CallMainForSlot + SetCallTarget + ChooseRallyForSlot, rassemblement D96 a la citadelle debout la plus proche de la cible, D88). Siege Templier (slot 0), deux Citadelles posees (Dx Dy relatifs au centre : le centre est a -16300 0, donc A a -12800 2400 et B a -12800 -6000) ; appel vers -12500 -7500 (pres de B) : le journal doit dire "rally -12800.0 -6000.0 citadel true" (B, pas A, pas le centre). 3 minutes au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+frames 2
+hol.Camera.FocusNear 3500 -2000
+hol.Cheat.SpawnBuilding Citadel 0 3500 2500
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, 2400)
+hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
+hol.Camera.FocusNear 3500 -2000
+hol.Camera.Zoom -9
+frames 40
+notereset 1/2 : siege Templier, deux Citadelles posees a l'est du centre (A au nord, B au sud) ; appel de croisade vers un point juste au sud de B.
+hol.Crusade.Request -12500 -7500
+waitlog RpcCrusade: slot 0 call made
+waitlog RpcCrusade: slot 0 target -12500
+frames 20
+capture crusade_call_made
+notereset 2/2 : hol.Crusade.Request -12500 -7500 : appel fait, cible gardee, rassemblement a la Citadelle B la plus proche de la cible (journal RpcCrusade).
+hol.Test.Sanity
+quit
