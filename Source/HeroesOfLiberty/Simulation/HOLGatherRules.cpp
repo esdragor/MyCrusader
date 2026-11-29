@@ -125,8 +125,15 @@ FVector2D HOLGather::GetDepositSpot(const FVector2D& From, const FHOLGatherDepos
 
 FVector2D HOLGather::GetReturnPoint(const FVector2D& From, const FHOLGatherDeposit& Deposit, const double Gap, const uint32 EntityHash, const int32 Misses)
 {
-	// Stub (red commit): the point in front of it, no spread, no slide.
-	return GetDepositSpot(From, Deposit, Gap, 0.);
+	// Slide (cm) along the wall of each new try after a missed unloading spot; spread of the unloading spots along the wall,
+	// one per unit, as a share of the half side: they do not all aim at one point (S7: 250 gatherers crowded the middle of a side).
+	constexpr double Slide = 150.;
+	constexpr double Spread = 0.85;
+	const FVector2D Local = UE::HeroesOfLiberty::Gather::ToLocal(From, Deposit);
+	const double HalfSide = FMath::Abs(Local.X) - Deposit.HalfExtent.X >= FMath::Abs(Local.Y) - Deposit.HalfExtent.Y ? Deposit.HalfExtent.Y : Deposit.HalfExtent.X;
+	const double OwnSpread = (static_cast<double>(EntityHash % 1001u) / 500. - 1.) * Spread * HalfSide;
+	const double Along = OwnSpread + (Misses % 2 == 0 ? 1. : -1.) * static_cast<double>((Misses + 1) / 2) * Slide;
+	return GetDepositSpot(From, Deposit, Gap, Along);
 }
 
 int32 HOLGather::FindNearestDeposit(const FVector2D& Position, TConstArrayView<FHOLGatherDeposit> Deposits)

@@ -179,13 +179,6 @@ namespace UE::HeroesOfLiberty::Gather
 	 * footprint (D310): the spot is on the navmesh, which ends that far from the footprint (and up to ~17 cm more).
 	 */
 	constexpr double DepositSpotGap = 20.;
-	/** Slide (cm) along the deposit's wall of each new try after a missed unloading spot. */
-	constexpr double DepositSlide = 150.;
-	/**
-	 * Spread of the gatherers' unloading spots along the wall, one per unit, as a share of the half side: they do not all
-	 * aim at one point (S7: 250 gatherers crowded the middle of a side).
-	 */
-	constexpr double DepositSpread = 0.85;
 	/**
 	 * Unloads of one player sent as « +10 » per step at most (J5c.3): 8 at 20 steps a second is more than its HUD shows at
 	 * once (AHOLPlayerController::MaxDepositPopups); the rest of a wave of unloads is not shown.
@@ -976,14 +969,9 @@ void UHOLGatherProcessor::WalkToDeposit(const FStepContext& Step, FGatherer& Gat
 	}
 	const FDeposit& Deposit = Deposits[DepositIndex];
 	// A first try in front of it; a missed one slides along the wall, one side then the other.
-	const int32 Slide = (Gather.Misses + 1) / 2;
-	const FVector2D Local = (FVector2D(Gatherer.Location) - Deposit.Footprint.Centre).GetRotated(-Deposit.Footprint.Yaw);
-	const double HalfSide = FMath::Abs(Local.X) - Deposit.Footprint.HalfExtent.X >= FMath::Abs(Local.Y) - Deposit.Footprint.HalfExtent.Y
-		? Deposit.Footprint.HalfExtent.Y : Deposit.Footprint.HalfExtent.X;
-	const double Spread = (static_cast<double>(GetTypeHash(Gatherer.Entity) % 1001u) / 500. - 1.) * DepositSpread * HalfSide;
-	const double Along = Spread + (Gather.Misses % 2 == 0 ? 1. : -1.) * Slide * DepositSlide;
-	const FVector2D Spot = HOLGather::GetDepositSpot(FVector2D(Gatherer.Location), Deposit.Footprint, Gatherer.Constants.Radius + UHOLBuildingSettings::GetBodyClearance() + DepositSpotGap,
-		Along);
+	// (GLORFINDEL-0932e: the point is HOLGather::GetReturnPoint's, also what FindSourceSpot prices the way back to.)
+	const FVector2D Spot = HOLGather::GetReturnPoint(FVector2D(Gatherer.Location), Deposit.Footprint, Gatherer.Constants.Radius + UHOLBuildingSettings::GetBodyClearance() + DepositSpotGap,
+		GetTypeHash(Gatherer.Entity), Gather.Misses);
 	IssueWalk(Step, Gatherer, FVector(Spot, Deposit.GroundZ));
 }
 
@@ -1322,7 +1310,9 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 		double ReturnDetour = 0.;
 		if (ShortestSpot != 0 && RoundTripSpot != 0 && Deposit)
 		{
-			const FVector2D ReturnSpot = HOLGather::GetDepositSpot(FVector2D(Found), *Deposit, BodyRadius + UHOLBuildingSettings::GetBodyClearance() + DepositSpotGap, 0.);
+			// GLORFINDEL-0932e: priced at the point WalkToDeposit sends this unit to (its own spread along the wall), not at
+			// the point in front of the spot: 311 cm priced, 2967 walked (ai_tower unit 7).
+			const FVector2D ReturnSpot = HOLGather::GetReturnPoint(FVector2D(Found), *Deposit, BodyRadius + UHOLBuildingSettings::GetBodyClearance() + DepositSpotGap, GetTypeHash(Self), 0);
 			ReturnCost = GetSpotWalkCost(Step.NavSystem, Step.NavData, Found, FVector(ReturnSpot, Found.Z));
 			// Only what the way back costs OVER the straight line to the deposit (the detour round the grove: 1994 cm for 673
 			// straight): the straight part is the geometry of the ring (a mill-facing spot is nearer the mill by definition),
@@ -1369,10 +1359,7 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 			// to (the entity's own spread along the wall): where each is, what the navmesh walk to each costs, from the spot chosen.
 			const double ReturnGap = BodyRadius + UHOLBuildingSettings::GetBodyClearance() + DepositSpotGap;
 			const FVector2D PricedPoint = HOLGather::GetDepositSpot(FVector2D(BestSpot), *Deposit, ReturnGap, 0.);
-			const FVector2D LocalFromDeposit = (FVector2D(BestSpot) - Deposit->Centre).GetRotated(-Deposit->Yaw);
-			const double WallHalf = FMath::Abs(LocalFromDeposit.X) - Deposit->HalfExtent.X >= FMath::Abs(LocalFromDeposit.Y) - Deposit->HalfExtent.Y ? Deposit->HalfExtent.Y : Deposit->HalfExtent.X;
-			const double OwnSpread = (static_cast<double>(GetTypeHash(Self) % 1001u) / 500. - 1.) * DepositSpread * WallHalf;
-			const FVector2D SentPoint = HOLGather::GetDepositSpot(FVector2D(BestSpot), *Deposit, ReturnGap, OwnSpread);
+			const FVector2D SentPoint = HOLGather::GetReturnPoint(FVector2D(BestSpot), *Deposit, ReturnGap, GetTypeHash(Self), 0);
 			UE_LOG(LogHOLSimulation, Display, TEXT("Gather return: unit %u spot (%.0f, %.0f): priced point (%.0f, %.0f) %.0f cm straight, walk %.0f; sent point (%.0f, %.0f) %.0f cm straight, walk %.0f"),
 				static_cast<uint32>(Self.Index), BestSpot.X, BestSpot.Y, PricedPoint.X, PricedPoint.Y, FVector2D::Distance(FVector2D(BestSpot), PricedPoint),
 				GetSpotWalkCost(Step.NavSystem, Step.NavData, BestSpot, FVector(PricedPoint, BestSpot.Z)), SentPoint.X, SentPoint.Y, FVector2D::Distance(FVector2D(BestSpot), SentPoint),
