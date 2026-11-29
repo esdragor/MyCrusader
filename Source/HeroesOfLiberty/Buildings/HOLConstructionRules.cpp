@@ -448,11 +448,14 @@ FBox2D HOLConstruction::GetFootprintBounds(const FVector2D& Centre, const FVecto
 
 HOLConstruction::FOrientedFootprint HOLConstruction::GetOrientedFootprint(const FVector2D& Centre, const FVector2D& Footprint, const float Yaw)
 {
-	// STUB (CELEBORN-0932a, red first): the box of the bounds, the turn ignored.
-	const FBox2D Bounds = GetFootprintBounds(Centre, Footprint, Yaw);
+	// The box itself, turned: exact on the quarter turns (no rounding left by the sine of 90 degrees), as GetFootprintBounds.
+	double Sin = 0.0, Cos = 1.0;
+	FMath::SinCos(&Sin, &Cos, FMath::DegreesToRadians(static_cast<double>(Yaw)));
 	FOrientedFootprint Box;
 	Box.Centre = Centre;
-	Box.HalfExtent = Bounds.GetSize() * 0.5;
+	Box.HalfExtent = Footprint * 0.5;
+	Box.Sin = FMath::IsNearlyZero(Sin, 1e-6) ? 0.0 : Sin;
+	Box.Cos = FMath::IsNearlyZero(Cos, 1e-6) ? 0.0 : Cos;
 	return Box;
 }
 
