@@ -203,6 +203,24 @@ void UHOLCrusadeSubsystem::NoteDuelWon(const int32 Slot)
 	NoteDuelVictory(Slot, Slots.FindOrAdd(Slot).Contingents);
 }
 
+UHOLCrusadeSubsystem::FRally UHOLCrusadeSubsystem::ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre)
+{
+	// STUB (red commit): always the main centre.
+	FRally Rally;
+	Rally.Point = MainCentre;
+	return Rally;
+}
+
+void UHOLCrusadeSubsystem::SetCallTarget(const int32 Slot, const FVector& Target)
+{
+	// STUB (red commit): the target is not kept.
+}
+
+bool UHOLCrusadeSubsystem::GetCallTarget(const int32 Slot, FVector& OutTarget) const
+{
+	return false;
+}
+
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
 {
 	// A measure, not a rule: the seconds he marched alive. Dead, the count stays where it stopped.
