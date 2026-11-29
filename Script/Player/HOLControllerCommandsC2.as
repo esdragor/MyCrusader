@@ -15,6 +15,7 @@ namespace HOLControllerCommandsC2
 		Result.Add("hol.Diplomacy.Stance"); Result.Add("hol.Diplomacy.Vision");
 		Result.Add("hol.Signal.Post"); Result.Add("hol.Chat.Say");
 		Result.Add("hol.Spec.Start"); Result.Add("hol.Spec.Cancel"); Result.Add("hol.Cheat.Specialization"); Result.Add("hol.Cheat.Honor");
+		Result.Add("hol.Crusade.Request");
 		return Result;
 	}
 
@@ -168,6 +169,9 @@ namespace HOLControllerCommandsC2
 		}
 		if (Command == "hol.Spec.Cancel")
 			return Accepted("ServerCancelSpecialization");
+		// SAURON-0932b: the player's call of the Templar crusade (no argument: the slot, the gold and the cooldown are the server's, ServerCrusadeCall). Not hol.Crusade.Call, the C++ server console command [Slot] [Gold] [Cooldown].
+		if (Command == "hol.Crusade.Request")
+			return Accepted("ServerCrusadeCall");
 		return FHOLCheatPlan();
 	}
 

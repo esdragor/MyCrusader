@@ -65,6 +65,12 @@ int CrusadeCallRefusal(int SenderSlot)
 	return 0;
 }
 
+// Crusade (SAURON-0932b): the call is the Templars' (GDD 13.7): 0 none, 2 the sender's faction (AHOLGameState::GetSlotFaction, an EHOLFaction index) is not the Templars. STUB: refuses nobody yet.
+int CrusadeCallFactionRefusal(int SenderFaction)
+{
+	return 0;
+}
+
 // The gold of the main call and its cooldown in seconds: TEST values (GDD D88-D96 "a regler en test", Placeholders.txt), the RPC's one source.
 int CrusadeMainCallGold()
 {
