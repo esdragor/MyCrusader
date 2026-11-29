@@ -21,9 +21,38 @@ namespace HOLAIKnightChallenge
 	}
 
 	// The Knights of the slot that cast the Defi now.
+	// Living enemies of the summary standing inside the challenge radius of the Knight (the table row, one source: HOLDawnValues).
+	int EnemiesInRadius(const FHOLAISummary& Summary, const FHOLAIUnit& Knight)
+	{
+		const float Radius = float(HOLDawnValues::RadiusCm());
+		int Count = 0;
+		for (int Index = 0; Index < Summary.Enemies.Num(); Index++)
+		{
+			const FHOLAIUnit& Enemy = Summary.Enemies[Index];
+			if (Enemy.Health <= 0)
+				continue;
+			const float DX = Enemy.Location.X - Knight.Location.X;
+			const float DY = Enemy.Location.Y - Knight.Location.Y;
+			if (Math::Sqrt(DX * DX + DY * DY) <= Radius)
+				Count++;
+		}
+		return Count;
+	}
+
 	TArray<int> Casters(const FHOLAISummary& Summary, const FHOLAIKnightChallengeData& Data, const FHOLAIRageMemory& Memory, float Now)
 	{
 		TArray<int> Result;
+		const float RecastEvery = float(HOLDawnValues::CooldownMs()) / 1000.f;
+		for (int Index = 0; Index < Summary.Army.Num(); Index++)
+		{
+			const FHOLAIUnit& Knight = Summary.Army[Index];
+			if (Knight.Type != Data.KnightType || Knight.Health <= 0)
+				continue;
+			if (Now - HOLAIRage::LastCast(Memory, Knight.Id) < RecastEvery)
+				continue;
+			if (EnemiesInRadius(Summary, Knight) >= Data.MinEnemies)
+				Result.Add(Knight.Id);
+		}
 		return Result;
 	}
 }
