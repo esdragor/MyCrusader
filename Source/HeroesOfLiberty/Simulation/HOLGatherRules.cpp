@@ -123,6 +123,12 @@ FVector2D HOLGather::GetDepositSpot(const FVector2D& From, const FHOLGatherDepos
 	return Deposit.Centre + Spot.GetRotated(Deposit.Yaw);
 }
 
+FVector2D HOLGather::GetReturnPoint(const FVector2D& From, const FHOLGatherDeposit& Deposit, const double Gap, const uint32 EntityHash, const int32 Misses)
+{
+	// Stub (red commit): the point in front of it, no spread, no slide.
+	return GetDepositSpot(From, Deposit, Gap, 0.);
+}
+
 int32 HOLGather::FindNearestDeposit(const FVector2D& Position, TConstArrayView<FHOLGatherDeposit> Deposits)
 {
 	int32 Nearest = INDEX_NONE;

@@ -1042,6 +1042,81 @@ bool FHOLGatherRoundTripSpotTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// BUG-gather-zig-0932 (GLORFINDEL-0932d/e, ai_tower unit 7): the price of the way back (FindSourceSpot) was asked at the
+// deposit's point in front of the spot (Along 0), but WalkToDeposit sends the Peasant to its OWN point along the wall, 170 cm
+// further, behind a navmesh barrier: 311 cm priced, 2967 walked. The real chain: a Peasant sent to a bush it must walk to
+// (the spot priced), set down at that spot, gathering until it is full, then its walk to the deposit. A test world has no
+// navmesh: the prices are asked through PathCostOverride, which records every point the way back was priced to. The effect:
+// the point the Peasant is sent to unload at is one the price was asked for.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGatherReturnPricedAtSentPointTest, "HeroesOfLiberty.Gather.ReturnPricedAtSentPoint", UE::HeroesOfLiberty::Tests::Gather::Flags)
+bool FHOLGatherReturnPricedAtSentPointTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::GatherFarm;
+	FFarmWorld Test;
+	if (!TestTrue(TEXT("test world ready"), Test.IsReady()))
+	{
+		return false;
+	}
+	UWorld& World = *Test.World;
+	// The mill is at the origin; the bush 80 m east of it; the Peasant 4 m from the bush's ring, south of it (a walk to issue).
+	const int32 Bush = Test.Sources->AddSource(HOLSourceTypeNames::BerryBush, FVector(8000.0, 0.0, 0.0));
+	const uint32 Picker = Test.PlacePeasant(0);
+	const FHOLUnitTypeConstants* Constants = Test.GetConstants(Picker);
+	if (!TestTrue(TEXT("a lone bush, a Peasant and its constants"), Bush != INDEX_NONE && Picker && Constants))
+	{
+		return false;
+	}
+	TArray<FVector2D> PricedPoints;
+	UE::HeroesOfLiberty::Gather::PathCostOverride = [&PricedPoints](const FVector& From, const FVector& To)
+	{
+		PricedPoints.Add(FVector2D(To));
+		return FVector::Dist2D(From, To);
+	};
+	ON_SCOPE_EXIT { UE::HeroesOfLiberty::Gather::PathCostOverride = nullptr; };
+	const FHOLSource& Source = Test.Sources->GetSources()[Bush];
+	const FVector2D Start = FVector2D(Source.Location) + FVector2D(0.0, -1.0) * (Source.Radius + Constants->Radius + 400.0);
+	Test.SetDown(Picker, Start);
+	TestTrue(TEXT("slot 0's order to the bush"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ Picker }), Bush));
+	FVector2D Spot = FVector2D::ZeroVector;
+	for (int32 Step = 0; Step < 4 && Spot.IsZero(); ++Step)
+	{
+		Test.RunStep();
+		const FHOLGatherFragment* Gather = Test.GetGather(Picker);
+		if (Gather && Gather->bWalkIssued)
+		{
+			Spot = FVector2D(Gather->Spot);
+		}
+	}
+	if (!TestFalse(TEXT("its walk to a spot was issued"), Spot.IsZero()))
+	{
+		return false;
+	}
+	// It arrives (the test world moves nobody): set down at the spot, it gathers until full, then walks to the deposit.
+	Test.SetDown(Picker, Spot);
+	FVector2D Sent = FVector2D::ZeroVector;
+	for (int32 Step = 0; Step < 2000 && Sent.IsZero(); ++Step)
+	{
+		Test.RunStep();
+		const FHOLGatherFragment* Gather = Test.GetGather(Picker);
+		if (Gather && Gather->Phase == EHOLGatherPhase::ToDeposit && Gather->bWalkIssued)
+		{
+			Sent = FVector2D(Gather->Spot);
+		}
+	}
+	if (!TestFalse(TEXT("its walk to the deposit was issued once full"), Sent.IsZero()))
+	{
+		return false;
+	}
+	double Nearest = TNumericLimits<double>::Max();
+	for (const FVector2D& Priced : PricedPoints)
+	{
+		Nearest = FMath::Min(Nearest, FVector2D::Distance(Priced, Sent));
+	}
+	AddInfo(FString::Printf(TEXT("spot (%.0f, %.0f), sent to (%.0f, %.0f), %d points priced, the nearest %.0f cm from the sent one"), Spot.X, Spot.Y, Sent.X, Sent.Y, PricedPoints.Num(), Nearest));
+	TestTrue(*FString::Printf(TEXT("the way back was priced to the point the Peasant is sent to (the nearest priced point %.0f cm away)"), Nearest), Nearest <= 1.0);
+	return true;
+}
+
 // D936 (Q-gather-detour-1128 = B for the AI's orders only, A for the player's): when the best free spot of the source a
 // Peasant was sent to costs more than hol.Gather.SwitchRatio times its straight distance to that source (the near side
 // held by others: the walk round the bush), the AI's Peasant takes the neighbouring source of the same massif whose free
