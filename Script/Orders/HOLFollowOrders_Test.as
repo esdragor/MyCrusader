@@ -25,6 +25,8 @@ void Test_FollowOrdersAllyWalkingAwayIsFollowedByMoveOrders(FUnitTest& T)
 	FHOLFollowBook Book;
 	HOLFollowOrders::Begin(Book, HOLFollowOrdersTest::UnitId, HOLFollowOrdersTest::AllyId, true);
 	FVector Position = FVector(0.f, 0.f, 0.f);
+	// 1435a: a Move is queued once per target jump now, so the simulated unit keeps walking to its last Move destination at every step (it only walked on the step a Move came in).
+	FVector MoveGoal = Position;
 	FVector Ally = FVector(500.f, 0.f, 0.f);
 	int NumMoves = 0;
 	for (int Tick = 0; Tick < 40; Tick++)
@@ -37,9 +39,10 @@ void Test_FollowOrdersAllyWalkingAwayIsFollowedByMoveOrders(FUnitTest& T)
 			if (Orders[Index].Kind == n"Move" && Orders[Index].UnitIds.Contains(HOLFollowOrdersTest::UnitId))
 			{
 				NumMoves++;
-				Position = HOLFollowOrdersTest::WalkToward(Position, Orders[Index].Target, 120.f);
+				MoveGoal = Orders[Index].Target;
 			}
 		}
+		Position = HOLFollowOrdersTest::WalkToward(Position, MoveGoal, 120.f);
 	}
 	const float Gap = (Ally - Position).Size();
 	T.AssertTrue(NumMoves > 0, "the follow queued Move orders for the follower");
@@ -307,6 +310,8 @@ void Test_FollowOrdersFollowerStaysAtContactThenWalksAgainWithTheAlly(FUnitTest&
 	FHOLFollowBook Book;
 	HOLFollowOrders::Begin(Book, HOLFollowOrdersTest::UnitId, HOLFollowOrdersTest::AllyId, true);
 	FVector Position = FVector(0.f, 0.f, 0.f);
+	// 1435a: a Move is queued once per target jump now, so the simulated unit keeps walking to its last Move destination at every step (it only walked on the step a Move came in).
+	FVector MoveGoal = Position;
 	FVector Ally = FVector(500.f, 0.f, 0.f);
 	bool bEnded = false;
 	int MovesAtContact = 0;
@@ -327,9 +332,10 @@ void Test_FollowOrdersFollowerStaysAtContactThenWalksAgainWithTheAlly(FUnitTest&
 					MovesAtContact++;
 				if (Tick >= 60)
 					MovesSecondLeg++;
-				Position = HOLFollowOrdersTest::WalkToward(Position, Orders[Index].Target, 120.f);
+				MoveGoal = Orders[Index].Target;
 			}
 		}
+		Position = HOLFollowOrdersTest::WalkToward(Position, MoveGoal, 120.f);
 		if (!bLasts)
 		{
 			// What the bridge does: the entry leaves the book, the follower is never stepped again.
