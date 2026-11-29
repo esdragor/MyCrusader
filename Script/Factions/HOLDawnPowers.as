@@ -20,8 +20,7 @@ namespace HOLDawnPowers
 		return RowsWith(CVar_DawnReinforcements.GetInt() != 0);
 	}
 
-	// Pure form of Rows(): tests pass the switch instead of touching the console variable. STUB (red): the row is not added yet.
-	TArray<FHOLPowerRow> RowsWith(bool bReinforcements)
+	// Pure form of Rows(): tests pass the switch instead of touching the console variable.	TArray<FHOLPowerRow> RowsWith(bool bReinforcements)
 	{
 		TArray<FHOLPowerRow> Result;
 		FHOLPowerRow SacredLight;
@@ -31,6 +30,19 @@ namespace HOLDawnPowers
 		// S1-b: the Sacred Light now has a coded effect (HOLZoneEffect::StartSacredLight, cast by ServerCastFactionPower).
 		SacredLight.bEffectCoded = true;
 		Result.Add(SacredLight);
+		if (bReinforcements)
+		{
+			// Default A of Retours/Q-aube-renforts-valeurs-0932e.md (not decided yet): 60 Honor, 120 s, tier 2. bEffectCoded stays false:
+			// the order, the light column and the Knights' arrival are C++ still to do, the book shows it "Soon" (D601).
+			// The squad rule is HOLDawnReinforcements (CanCall); the squad size is not a book column.
+			FHOLPowerRow Reinforcements;
+			Reinforcements.Key = "DawnReinforcements";
+			Reinforcements.Cost = 60;
+			Reinforcements.CooldownMs = 120000;
+			Reinforcements.MinTier = 2;
+			Reinforcements.bEffectCoded = false;
+			Result.Add(Reinforcements);
+		}
 		return Result;
 	}
 }
