@@ -77,7 +77,7 @@ void Test_DawnReinforcementsRowBehindSwitch(FUnitTest& T)
 	T.AssertEquals(60, On[1].Cost, "default A: 60 Honor");
 	T.AssertEquals(120000, On[1].CooldownMs, "default A: 120 s");
 	T.AssertEquals(2, On[1].MinTier, "default A: tier 2 power");
-	T.AssertFalse(On[1].bEffectCoded, "the effect is not coded: the book shows it Soon");
+	T.AssertTrue(On[1].bEffectCoded, "the effect is coded (FARAMIR-1435d): the book shows it Ready");
 }
 
 // The row goes through the real chain: the order rule (HOLDawnReinforcements::CanCall over the power book) and the Honor gauge.
@@ -90,6 +90,7 @@ void Test_DawnReinforcementsRowFeedsTheOrderRule(FUnitTest& T)
 		return;
 	}
 	FHOLPowerRow Row = On[1];
+	Row.bEffectCoded = false;
 	T.AssertTrue(HOLDawnReinforcements::CanCall(Row, 100, 0, 2, 0, 50, 4) == EHOLReinforceResult::Soon, "effect not coded: Soon");
 	Row.bEffectCoded = true;
 	T.AssertTrue(HOLDawnReinforcements::CanCall(Row, 100, 0, 2, 0, 50, 4) == EHOLReinforceResult::Called, "tier 2, 100 Honor, room: called");
