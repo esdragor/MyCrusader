@@ -63,6 +63,13 @@ public:
 	static float CorpseHoldExtraOf(const UWorld* World, int32 Slot, FVector2D Position);
 
 	/**
+	 * D937 (GALADRIEL-0932f): the strength of a Legions curse (attack weakening, slow, ...) cast by seat Slot, BaseStrength after the script's rule
+	 * (HOLNecroTower::CurseStrength: +25 % once the seat researched the Necromancers' Tower, bTowerResearched, never stacked); BaseStrength without the board,
+	 * with a negative slot or a null strength. The caller says whether the Tower is researched (as HealHpPerHonorOf takes the Monastere option). No curse is cast yet.
+	 */
+	static int32 CurseStrengthOf(const UWorld* World, int32 Slot, int32 BaseStrength, bool bTowerResearched);
+
+	/**
 	 * Aube A5b + A10 (HOLHonorSources::HealHpPerHonorOf, script): the HP healed per Honor of Slot's heals: the Monastere's rate once the seat applied the tier 2
 	 * option MonasteryOption (-1 = none), else BaseHpPerHonor; 0 for a faction without a gauge. BaseHpPerHonor without the board (no script compiled, or no world).
 	 */
@@ -171,6 +178,11 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 ScriptCorpseLifetimeMs(int32 Slot, FVector2D Corpse, int32 BaseMs);
 	virtual int32 ScriptCorpseLifetimeMs_Implementation(int32 Slot, FVector2D Corpse, int32 BaseMs) { return BaseMs; }
+
+	/** Script side of CurseStrengthOf (D937, HOLNecroTower::CurseStrength with HOLLegionsValues::TowerCursePercentMore); BaseStrength without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptCurseStrength(int32 Slot, int32 BaseStrength, bool bTowerResearched);
+	virtual int32 ScriptCurseStrength_Implementation(int32 Slot, int32 BaseStrength, bool bTowerResearched) { return BaseStrength; }
 
 	/** The standing Blood Altars handed to the script before a body's lifetime is asked: forget them all, then one AltarStanding per finished living Altar. */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
