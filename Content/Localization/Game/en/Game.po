@@ -475,6 +475,20 @@ msgctxt "HOLFactionSlot,PowerRefusedHonor"
 msgid "Honneur insuffisant"
 msgstr "Not enough Honor"
 
+#. Key:	PowerRefusedPopulation
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(290)
+#: Script/Factions/HOLFactionPowerServer.as(290)
+msgctxt "HOLFactionSlot,PowerRefusedPopulation"
+msgid "Pas assez de place pour toute l'escouade"
+msgstr "Not enough population room for the whole squad"
+
+#. Key:	PowerRefusedTier
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(290)
+#: Script/Factions/HOLFactionPowerServer.as(290)
+msgctxt "HOLFactionSlot,PowerRefusedTier"
+msgid "Palier insuffisant"
+msgstr "Tier too low"
+
 #. Key:	PowerReady
 #. SourceLocation:	Script/Factions/HOLPowerDisplay.as(55)
 #: Script/Factions/HOLPowerDisplay.as(55)
@@ -3176,6 +3190,13 @@ msgstr "Vow of Poverty"
 msgctxt "HOLGameNames,CrusadePreacher"
 msgid "Prêcheur de croisade"
 msgstr "Crusade Preacher"
+
+#. Key:	Trapper
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
+msgctxt "HOLGameNames,Trapper"
+msgid "Piégeur"
+msgstr "Trapper"
 
 #. Key:	TechStatMeleeAttack
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(376)

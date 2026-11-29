@@ -21,3 +21,4 @@ StoneWall,Mur de pierre,"(X=400.0,Y=400.0)",200,1200,40,0,,1,,"(Food=0,Wood=0,St
 DamnedPit,Fosse des damnés,"(X=1200.0,Y=1200.0)",500,1500,40,0,,1,,"(Food=0,Wood=150,Stone=100,Gold=0)",30,9,1,Military,False,,BlockAndTower,3200,Legions,0,0,0,0,False
 BloodAltar,Autel de sang,"(X=800.0,Y=800.0)",600,900,40,0,"(""DamnedWarrior"",""Spearman"")",5,,"(Food=0,Wood=100,Stone=0,Gold=100)",25,10,1,Military,False,,BlockAndTower,3200,Legions,0,0,0,0,False
 Citadel,Citadelle,"(X=1600.0,Y=1600.0)",900,3000,60,0,,1,,"(Food=0,Wood=100,Stone=300,Gold=0)",60,9,1,Military,False,,BlockAndTower,4000,Templars,10,5,1.625,3000,False
+FieldChapel,Chapelle de campagne,"(X=800.0,Y=800.0)",500,600,40,0,"(""Monk"")",5,,"(Food=0,Wood=150,Stone=0,Gold=0)",20,-1,0,Military,False,,BlockAndTower,3200,Dawn,0,0,0,0,False

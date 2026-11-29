@@ -83,6 +83,9 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 	// L4 step 6: when each slot's Damned Warriors last cast their necrotic rage (the summary does not carry the abilities' state).
 	TMap<int, FHOLAIRageMemory> RageMemories;
 
+	// FARAMIR-1435a: the game second of each Dawn Knight's last Defi (the summary does not carry the abilities' state).
+	TMap<int, FHOLAIRageMemory> KnightChallengeMemories;
+
 	// S4-b: the slot's towers call the units near them when attacked (HOLAIGarrisonCall.as). Each FHOLAIBuilding of the summary carries its SecondsSinceHit, so HOLAIGarrisonCall reads the hit time itself
 	// when none is given (threshold hol.AI.GarrisonAttackedSeconds, 5 s); the empty arrays below mean "use the summary".
 	void ThinkGarrison(int PlayerIndex, int64 Step, EHOLAIDifficulty Level, const FHOLAISummary& Summary)
@@ -131,6 +134,38 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		}
 	}
 
+	// FARAMIR-1435a (Dawn A7, D923): the Dawn AI's Virtuous Knights launch the Defi by the SAME rule as the player's button (HOLKnightChallenge::CastChallenge:
+	// the simulation refuses another type, a dead Knight, another owner, a running cool-down); the plan is HOLAIKnightChallenge::Casters, tested in script.
+	void ThinkKnightChallenge(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
+		if (State == nullptr || State.GetSlotFaction(PlayerIndex) != int(EHOLFaction::DawnOrder))
+		{
+			return;
+		}
+		UHOLUnitSubsystem Units = HOLUnitAbilityRead::GetUnitSubsystemOf(State);
+		if (Units == nullptr)
+		{
+			return;
+		}
+		FHOLAIRageMemory Memory;
+		KnightChallengeMemories.Find(PlayerIndex, Memory);
+		const TArray<int> Knights = HOLAIKnightChallenge::Casters(Summary, HOLAIKnightChallenge::DefaultData(), Memory, Data.GameSeconds);
+		int Launched = 0;
+		for (int Each = 0; Each < Knights.Num(); Each++)
+		{
+			if (HOLKnightChallenge::CastChallenge(Units, Knights[Each], PlayerIndex))
+			{
+				HOLAIRage::Remember(Memory, Knights[Each], Data.GameSeconds);
+				Launched++;
+			}
+		}
+		if (Launched > 0)
+		{
+			KnightChallengeMemories.Add(PlayerIndex, Memory);
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: Knight challenge launched by {Launched} Virtuous Knight(s)");
+		}
+	}
 	// S4-a (D688, no cheating): the Dawn AI reads its Honor gauge and the book's rows and casts the Sacred Light by the SAME server path as the player's RPC
 	// (HOLFactionPowerServer::Cast), on its wounded units in range of its banner (the plan is HOLAIPowerCall::Plan, tested in script).
 	void ThinkPowers(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
@@ -1213,6 +1248,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			}
 		}
 		ThinkRage(PlayerIndex, Step, FullSummary, Data);
+		ThinkKnightChallenge(PlayerIndex, Step, FullSummary, Data);
 		ThinkPowers(PlayerIndex, Step, FullSummary, Data);
 		ThinkGarrison(PlayerIndex, Step, Level, FullSummary);
 		if (State.bDefending != bWas)

@@ -119,6 +119,7 @@ namespace HOLCommandGrid
 		Context.bRageUnit |= TypeName == FName(TEXT("DamnedWarrior"));
 		Context.bMonkUnit |= TypeName == FName(TEXT("Monk"));
 		Context.bKnightUnit |= TypeName == FName(TEXT("VirtuousKnight"));
+		Context.bNecromancerUnit |= TypeName == FName(TEXT("Necromancer"));
 	}
 	int32 GetHeroAbilityCell(const EHOLHeroAbility Ability)
 	{

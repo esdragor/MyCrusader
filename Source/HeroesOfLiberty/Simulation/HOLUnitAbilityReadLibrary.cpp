@@ -70,3 +70,7 @@ bool UHOLUnitAbilityReadLibrary::CastKnightChallenge(UHOLUnitSubsystem* Units, c
 	return Units && Units->CastKnightChallenge(static_cast<uint32>(UnitId), RequiredOwner, EndStep, static_cast<float>(RadiusCm), CooldownMs);
 }
 
+int32 UHOLUnitAbilityReadLibrary::CastNecroCurse(UHOLUnitSubsystem* Units, const int32 UnitId, const int32 RequiredOwner, const bool bTowerResearched)
+{
+	return Units ? Units->CastNecroCurse(static_cast<uint32>(UnitId), RequiredOwner, bTowerResearched) : 0;
+}

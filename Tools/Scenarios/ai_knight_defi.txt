@@ -1,0 +1,26 @@
+# FARAMIR-1435a (branche aube-faramir-1435) : l'IA de l'Aube lance le Defi du Chevalier vertueux toute seule (HOLAIKnightChallenge::Casters + UHOLAIBrain::ThinkKnightChallenge, meme regle que la touche Q du joueur : HOLKnightChallenge::CastChallenge). Modele : ai_sacred_light.
+# Plain, toi (slot 0) contre une IA Facile (slot 1, Aube par defaut). Le scenario pose 6 Hallebardiers + 1 Chevalier vertueux de l'IA pres de son forum, puis 8 Hommes d'armes a toi sur eux (au moins 2 ennemis dans le rayon du Defi, 8 m) : l'IA lance le Defi sans qu'on lui dise rien. Aucun appel interne de lancement : la seule chose faite par le scenario est de poser les armees, la decision est celle du cerveau de l'IA.
+# Capture 1 (avant) : l'armee de l'IA rassemblee, aucun combat. Capture 2 (apres) : la ligne « Knight challenge launched » est au journal, le combat est lance. Au journal (rejeu 15:22) : « Unit ability: #17 VirtuousKnight challenges (until step 184, 800 cm) » puis « Combat: redirect to #17 VirtuousKnight takes ... » (les coups sont rediriges vers le Chevalier) ; rien de dessine au sol.
+waitlog AI brain HOLAIBrain awake
+waitlog AI slot 1 step
+hol.Cheat.Resources 1000
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1500 0 enemy
+frames 2
+hol.Units.SpawnHere 6 Halberdier 1 300
+hol.Units.SpawnHere 1 VirtuousKnight 1 300
+waitunits 7
+frames 10
+hol.Camera.FocusNear 1500 0 enemy
+frames 20
+capture ai_knight_defi_before
+note 1. Devant le forum de l'IA : 6 Hallebardiers et 1 Chevalier vertueux rassembles, personne de blesse, aucun combat.
+hol.Units.SpawnHere 8 ManAtArms 0 250
+hol.Camera.FocusNear 1500 0 enemy
+waitlog Knight challenge launched by
+wait 2
+hol.Units.Where 1
+hol.Test.Sanity
+capture ai_knight_defi_after
+note 2. Tes 8 Hommes d'armes sont sur les soldats de l'IA : son Chevalier vertueux lance le Defi tout seul, journal « AI slot 1 step N: Knight challenge launched by 1 Virtuous Knight(s) » (une seule fois : recharge 45 s).
+quit

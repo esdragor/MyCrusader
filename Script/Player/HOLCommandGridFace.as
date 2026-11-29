@@ -131,6 +131,18 @@ namespace HOLCommandGridFace
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "KnightChallengeName", "Défi du Chevalier");
 			Result.TooltipEffect = HOLUnitAbilityTable::Description(HOLUnitAbilityTable::KnightChallenge);
 		}
+		else if (Command.Command == EHOLGridCommandKind::NecroticCurse)
+		{
+			// GALADRIEL-1435c: label with the seconds left under it, the numbers in the tooltip are the table row NecroticCurse (UnitAbilities.csv, Effects.csv); no icon (text cell, Placeholders.txt).
+			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "NecroticCurseShort", "Malédiction"), Facts.CooldownSeconds);
+			if (Facts.CooldownSeconds > 0)
+			{
+				Result.State = EHOLGridFaceState::Greyed;
+			}
+			Result.ReportName = n"NecroticCurse";
+			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "NecroticCurseName", "Malédiction nécrotique");
+			Result.TooltipEffect = HOLUnitAbilityTable::Description(HOLUnitAbilityTable::NecroticCurse);
+		}
 		else if (Command.Command == EHOLGridCommandKind::NecroticRage)
 		{
 			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "NecroticRageShort", "Rage"), Facts.CooldownSeconds);

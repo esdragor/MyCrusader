@@ -1097,6 +1097,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::NecroticRage ? FName(TEXT("NecroticRage"))
 			: Command.Command == EHOLGridCommand::LightSeal ? FName(TEXT("LightSeal"))
 			: Command.Command == EHOLGridCommand::KnightChallenge ? FName(TEXT("KnightChallenge"))
+			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
 : Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : TEXT("CloseRanks"))
 			: Command.Command == EHOLGridCommand::Trade ? FName(*FString::Printf(TEXT("%s%s"), Command.bBuy ? TEXT("Buy") : TEXT("Sell"),
@@ -1292,6 +1293,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::HeroAbility:
 			case EHOLGridCommand::LightSeal:
 			case EHOLGridCommand::KnightChallenge:
+			case EHOLGridCommand::NecroticCurse:
 			case EHOLGridCommand::NecroticRage:
 			{
 				// G-5b (SAURON-1125md, D839): the FACE of these three cells (label, greyed or ready, tooltip) is the script's rule
@@ -1306,6 +1308,19 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					const bool bLocked = !HOLHeroAbility::IsUnlocked(Command.Ability, PlayerState
 						? UHOLHeroLibrary::GetHeroLevel(PlayerController, PlayerState->GetPlayerIndex()) : 0);
 					FaceUnlockLevel = bLocked ? HOLHeroAbility::GetUnlockLevel(Command.Ability) : 0;
+				}
+				else if (Command.Command == EHOLGridCommand::NecroticCurse)
+				{
+					// GALADRIEL-1435d: the seconds left of the curse's cool-down: the end the server mirrored into the slot's replicated PowerCooldownEndMs at index 7
+					// (HOLNecroCurse::MirrorPowerIndex, Script/Units/HOLNecroCurse.as; same read as the Seal below). Reading only: HOLNecroCurse::SecondsLeft rounds up the same way.
+					const AHOLGameState* CurseState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+					if (CurseState && PlayerState)
+					{
+						constexpr int32 CurseMirrorIndex = 7; // HOLNecroCurse::MirrorPowerIndex.
+						const int32 CurseNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
+						const int32 CurseLeftMs = CurseState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), CurseMirrorIndex) - CurseNowMs;
+						FaceCooldownSeconds = CurseLeftMs > 0 ? FMath::CeilToInt(CurseLeftMs / 1000.f) : 0;
+					}
 				}
 				else if (Command.Command == EHOLGridCommand::KnightChallenge)
 				{

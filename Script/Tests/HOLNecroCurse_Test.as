@@ -1,0 +1,127 @@
+// GALADRIEL-1435b (D839, D838): the Necromancer's curse EXPOSED to the player on the script/data side: the UnitAbilities.csv row NecroticCurse (cool-down) and the pure
+// cast decision HOLNecroCurse::Decide (alive, cool-down). Every expected value is read from the table or the morale table, never typed from the rule under test.
+// RED on the first commit (Decide is a stub that refuses everything, CooldownMs is 0, the CSV row is not there yet).
+
+// The row of the curse in the ability table, found by its key (-1 when absent).
+int CurseRowId()
+{
+	for (int I = 0; I < HOLUnitAbilityTable::Count; I++)
+	{
+		if (HOLUnitAbilityTable::Row(I).Key == "NecroticCurse")
+			return I;
+	}
+	return -1;
+}
+
+// The effect of the curse in the morale table (Effects.csv NecroticCurse), found by its key (-1 when absent).
+int CurseMoraleId()
+{
+	for (int M = 0; M < HOLMoraleTable::Count; M++)
+	{
+		if (HOLMoraleTable::Row(M).Key == "NecroticCurse")
+			return M;
+	}
+	return -1;
+}
+
+// The row exists, is the Necromancer's, and its numbers agree with the morale effect it lays (same time, same reach, a malus on the enemy).
+void Test_NecroCurseRowMatchesItsEffect(FUnitTest& T)
+{
+	const int Id = CurseRowId();
+	T.AssertTrue(Id >= 0, "UnitAbilities.csv has a NecroticCurse row");
+	if (Id < 0)
+		return;
+	const HOLUnitAbilityTable::FHOLUnitAbilityRow Row = HOLUnitAbilityTable::Row(Id);
+	T.AssertTrue(Row.UnitType == "Necromancer", "the curse is the Necromancer's");
+	T.AssertTrue(Row.Faction == "Legions", "the curse is a Legions ability");
+	T.AssertTrue(Row.Effect == "NecroticCurse", "the row names its morale effect");
+	T.AssertEquals(HOLUnitAbilityTable::TargetSelf, Row.Target, "no aim: the Necromancer curses the enemies around him");
+	const int MoraleId = CurseMoraleId();
+	T.AssertTrue(MoraleId >= 0, "the effect NecroticCurse is a row of the morale table");
+	if (MoraleId < 0)
+		return;
+	const HOLMoraleTable::FHOLMoraleRow Effect = HOLMoraleTable::Row(MoraleId);
+	T.AssertEquals(Effect.DurationMs, Row.DurationMs, "the ability and its effect last the same time");
+	T.AssertEquals(Effect.RadiusCm, Row.RadiusCm, "the ability and its effect reach the same distance");
+	T.AssertTrue(Effect.bMalusSign && Effect.Dealt < 0, "the effect is a malus on the damage dealt by the cursed");
+	T.AssertTrue(Row.CooldownMs > Row.DurationMs, "the cool-down outlasts the curse");
+}
+
+// The cast decision over the table's cool-down: accepted when alive and ready, the cool-down written from the cast, refused while it runs.
+void Test_NecroCurseDecideCooldown(FUnitTest& T)
+{
+	const int Id = CurseRowId();
+	T.AssertTrue(Id >= 0, "the NecroticCurse row is there");
+	if (Id < 0)
+		return;
+	const int TableCooldown = HOLUnitAbilityTable::Row(Id).CooldownMs;
+	T.AssertEquals(TableCooldown, HOLNecroCurse::CooldownMs(), "the rule reads the cool-down of the table row (one source)");
+	const int Now = 7000;
+	FHOLNecroCurseDecision First = HOLNecroCurse::Decide(true, 0, Now);
+	T.AssertTrue(First.bAccepted, "a living Necromancer with no cool-down casts");
+	T.AssertEquals(Now + TableCooldown, First.NewCooldownEndMs, "the cool-down ends one table cool-down after the cast");
+	FHOLNecroCurseDecision TooSoon = HOLNecroCurse::Decide(true, First.NewCooldownEndMs, First.NewCooldownEndMs - 1);
+	T.AssertFalse(TooSoon.bAccepted, "one millisecond before the end of the cool-down: refused");
+	T.AssertEquals(First.NewCooldownEndMs, TooSoon.NewCooldownEndMs, "a refused cast leaves the cool-down as it was");
+	FHOLNecroCurseDecision OnTime = HOLNecroCurse::Decide(true, First.NewCooldownEndMs, First.NewCooldownEndMs);
+	T.AssertTrue(OnTime.bAccepted, "at the end of the cool-down: accepted again");
+	T.AssertEquals(First.NewCooldownEndMs + TableCooldown, OnTime.NewCooldownEndMs, "the second cast starts a new cool-down");
+}
+
+// GALADRIEL-1435d: the cell of the curse is greyed with the seconds left while the cool-down runs, through the real chain: the decision's end, written to the slot's
+// replicated mirror (NoteCast), read back by the client (GetPowerCooldownEndMs), turned into seconds (SecondsLeft), then into the cell face (FaceFromBridge).
+// RED on the first commit (SecondsLeft answers 0, NoteCast writes nothing).
+void Test_NecroCurseCellGreyedWhileCoolingDown(FUnitTest& T)
+{
+	const int Cooldown = HOLNecroCurse::CooldownMs();
+	const int Now = 12000;
+	const int WholeSeconds = Math::CeilToInt(float(Cooldown) / 1000.0);
+	T.AssertEquals(WholeSeconds, HOLNecroCurse::SecondsLeft(Now + Cooldown, Now), "a cool-down just started shows the table's whole seconds");
+	T.AssertEquals(1, HOLNecroCurse::SecondsLeft(Now + 1, Now), "one millisecond left rounds up to one second");
+	T.AssertEquals(0, HOLNecroCurse::SecondsLeft(Now, Now), "ready at the end of the cool-down");
+	T.AssertEquals(0, HOLNecroCurse::SecondsLeft(Now - 500, Now), "an end in the past is ready");
+	T.AssertEquals(0, HOLNecroCurse::SecondsLeft(0, Now), "0 is ready");
+
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "a test world is created");
+	if (TestWorld == nullptr)
+		return;
+	AHOLGameState State = HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+	T.AssertTrue(State != nullptr, "game state");
+	if (State != nullptr)
+	{
+		const int Slot = 1;
+		const int Index = HOLNecroCurse::MirrorPowerIndex();
+		const int Before = State.GetPowerCooldownEndMs(Slot, Index);
+		T.AssertEquals(0, Before, "a curse never cast is ready");
+		FHOLNecroCurseDecision Accepted = HOLNecroCurse::Decide(true, 0, Now);
+		HOLNecroCurse::NoteCast(State, Slot, Accepted.NewCooldownEndMs);
+		const int Mirrored = State.GetPowerCooldownEndMs(Slot, Index);
+		T.AssertEquals(Accepted.NewCooldownEndMs, Mirrored, "the accepted cast's end is the slot's replicated cool-down");
+		const int OtherSlot = State.GetPowerCooldownEndMs(0, Index);
+		T.AssertEquals(0, OtherSlot, "another slot is untouched");
+		const int SealIndex = State.GetPowerCooldownEndMs(Slot, 0);
+		T.AssertEquals(0, SealIndex, "the Seal of Light's index is untouched");
+
+		TArray<int> Numbers;
+		const int Running = HOLNecroCurse::SecondsLeft(Mirrored, Now + 5000);
+		FHOLGridFaceAnswer Cooling = HOLGridFaceBridgeScript::FaceFromBridge(int(EHOLGridCommandKind::NecroticCurse), 0, false, 0, Running, 0, Numbers);
+		T.AssertEquals(int(EHOLGridFaceState::Greyed), Cooling.State, "five seconds into the cool-down the cell is greyed");
+		const int Over = HOLNecroCurse::SecondsLeft(Mirrored, Mirrored);
+		FHOLGridFaceAnswer Ready = HOLGridFaceBridgeScript::FaceFromBridge(int(EHOLGridCommandKind::NecroticCurse), 0, false, 0, Over, 0, Numbers);
+		T.AssertTrue(Ready.State != int(EHOLGridFaceState::Greyed), "at the end of the cool-down the cell is ready again");
+		T.AssertTrue(Cooling.Label.ToString() != Ready.Label.ToString(), "the seconds left show in the label while cooling down");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// A dead Necromancer never casts, whatever the cool-down; CanCast agrees with Decide.
+void Test_NecroCurseDeadNeverCasts(FUnitTest& T)
+{
+	FHOLNecroCurseDecision Dead = HOLNecroCurse::Decide(false, 0, 5000);
+	T.AssertFalse(Dead.bAccepted, "a dead Necromancer does not cast");
+	T.AssertEquals(0, Dead.NewCooldownEndMs, "a refused cast writes nothing");
+	T.AssertFalse(HOLNecroCurse::CanCast(false, 0), "CanCast: dead refused");
+	T.AssertTrue(HOLNecroCurse::CanCast(true, 0), "CanCast: alive and ready allowed");
+	T.AssertFalse(HOLNecroCurse::CanCast(true, 1), "CanCast: one millisecond of cool-down left refused");
+}

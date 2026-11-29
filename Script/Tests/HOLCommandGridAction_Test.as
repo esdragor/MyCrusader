@@ -217,3 +217,48 @@ void Test_CGAKnightChallenge(FUnitTest& T)
 	FHOLGridActionView GreyVerdict = HOLCommandGridAction::Decide(WithKnight, Grey);
 	T.AssertTrue(GreyVerdict.Kind == EHOLGridActionKind::None, "a Defi cooling down does nothing");
 }
+
+// GALADRIEL-1435c: the Necromancer's curse button. The chain gives the NecroticCurse command at GetNecroCurseCell for a selection with a Necromancer; the verdict is a Send (no aim)
+// carrying the ability id of HOLUnitAbilityTable and the Necromancer as caster; the bridge (what the controller calls) copies it into the answer; a greyed curse or no Necromancer does nothing.
+// HeroesOfLiberty.CommandGridAction.NecroticCurse
+void Test_CGANecroticCurse(FUnitTest& T)
+{
+	FHOLGridContextView Selection;
+	Selection.bOwnUnits = true;
+	Selection.bNecromancerUnit = true;
+	int CurseCell = HOLCommandGridRules::GetNecroCurseCell();
+	FHOLGridCommandView Command = HOLCommandGridRules::GetCommand(Selection, CurseCell);
+	T.AssertTrue(Command.Command == EHOLGridCommandKind::NecroticCurse, "the chain gives the curse command for a selection with a Necromancer");
+	T.AssertTrue(CurseCell != HOLCommandGridRules::GetMonkSealCell() && CurseCell != HOLCommandGridRules::GetKnightChallengeCell() && CurseCell != HOLCommandGridRules::GetRageCell(), "the curse never shares the cell of another unit button");
+	FHOLGridContextView NoNecro;
+	NoNecro.bOwnUnits = true;
+	FHOLGridCommandView Nothing = HOLCommandGridRules::GetCommand(NoNecro, CurseCell);
+	T.AssertTrue(Nothing.Command != EHOLGridCommandKind::NecroticCurse, "without a Necromancer the cell holds no curse");
+
+	FHOLGridActionContext WithNecro;
+	WithNecro.bNecromancerUnit = true;
+	WithNecro.NecromancerUnitId = 9;
+	FHOLGridActionView Verdict = HOLCommandGridAction::Decide(WithNecro, Command);
+	T.AssertTrue(Verdict.Kind == EHOLGridActionKind::Send, "a Necromancer is selected: the curse is sent at once, nothing to aim");
+	T.AssertEquals(HOLUnitAbilityTable::NecroticCurse, Verdict.AbilityId, "the ability id is the table's");
+	T.AssertEquals(9, Verdict.UnitId, "the caster is the selected Necromancer");
+
+	FHOLGridActionContext NoCaster;
+	FHOLGridActionView Refused = HOLCommandGridAction::Decide(NoCaster, Command);
+	T.AssertTrue(Refused.Kind == EHOLGridActionKind::None, "no Necromancer selected: nothing happens");
+	FHOLGridCommandView Grey = Command;
+	Grey.bGreyed = true;
+	FHOLGridActionView GreyVerdict = HOLCommandGridAction::Decide(WithNecro, Grey);
+	T.AssertTrue(GreyVerdict.Kind == EHOLGridActionKind::None, "a curse cooling down does nothing");
+
+	TArray<int> Ids;
+	Ids.Add(9);
+	FHOLGridActionAnswer Answer = HOLGridActionBridgeScript::DecideFromBridge(int(EHOLGridCommandKind::NecroticCurse), 0, false, 0, NAME_None, Ids);
+	T.AssertEquals(int(EHOLGridActionKind::Send), Answer.Kind, "the bridge answers Send for the curse");
+	T.AssertEquals(HOLUnitAbilityTable::NecroticCurse, Answer.AbilityId, "the bridge carries the table's ability id");
+	T.AssertEquals(9, Answer.UnitId, "the bridge carries the first selected unit as caster");
+
+	FHOLGridFaceFacts Facts;
+	FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, Facts);
+	T.AssertTrue(Face.ReportName == n"NecroticCurse", "the face of the curse cell is the curse's");
+}

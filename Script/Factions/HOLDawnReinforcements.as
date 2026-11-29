@@ -22,12 +22,41 @@ namespace HOLDawnReinforcements
 		return 5.0f;
 	}
 
+	// FARAMIR-1435d: the game's base squad, default A of Retours/Q-aube-renforts-valeurs-0932e.md (4 Knights, 5 with "Renforts aguerris": the talent is not read here yet).
+	int BaseSquadSize()
+	{
+		return 4;
+	}
+
+	// The population of one Virtuous Knight = the column Population of Tools\Data\UnitTypes.csv (1). No script reader of that column exists yet (TYPES_A_EXPOSER of the
+	// FARAMIR-1435d report): this is the one place that holds the number until it does.
+	int KnightPopulation()
+	{
+		return 1;
+	}
+
 	// "Renforts aguerris" (GDD talent, palier 9): +1 Virtuous Knight in the squad.
 	int SquadSizeOf(int BaseSize, bool bVeteranTalent)
 	{
 		if (bVeteranTalent)
 			return BaseSize + 1;
 		return BaseSize;
+	}
+
+	// FARAMIR-1435f: "Renforts aguerris" is row 9, Captain family (Tools/Data/Talents.csv SeasonedReinforcements, D195). The picks are the hero's families, row 2 first
+	// (HOLTalent): the pick of row 9 is the last one, index LastRow - FirstRow. The C++ table HOLHeroTalent::HasEffect does not list it yet (TYPES_A_EXPOSER of the report).
+	const int VeteranFamily = 1;
+
+	bool HasVeteranTalent(const TArray<int>& Picks)
+	{
+		const int Index = HOLTalent::LastRow - HOLTalent::FirstRow;
+		return Picks.Num() > Index && Picks[Index] == VeteranFamily;
+	}
+
+	// The squad the order asks the population for, from the hero's picks: the base squad, +1 Knight with "Renforts aguerris".
+	int SquadSizeForPicks(const TArray<int>& Picks)
+	{
+		return SquadSizeOf(BaseSquadSize(), HasVeteranTalent(Picks));
 	}
 
 	// The population the whole squad takes.

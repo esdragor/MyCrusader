@@ -48,6 +48,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Zone", meta = (WorldContext = "WorldContextObject"))
 	static bool StartLightSeal(const UObject* WorldContextObject, int32 Slot, FVector Center);
 
+	/** UHOLHeroSubsystem::StartReinforcements (D689, D391): the slot calls SquadSize Virtuous Knights at Center; the light column stands AnnounceMs, then the whole squad arrives or nothing. The order's rules are the script's (HOLDawnReinforcements::CanCall). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Zone", meta = (WorldContext = "WorldContextObject"))
+	static bool StartReinforcements(const UObject* WorldContextObject, int32 Slot, FVector Center, int32 SquadSize, int32 SquadPopulation, int32 PopulationCap, int32 AnnounceMs);
+
+	/** The light columns standing (the calls waiting to arrive), all slots: the enemy sees them too. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Zone", meta = (WorldContext = "WorldContextObject"))
+	static int32 GetReinforcementColumnCount(const UObject* WorldContextObject);
+
 	/** UHOLHeroSubsystem::StartSacredLight (D689): the slot puts a healing zone (about 5 s) at Center. The cost (25 Honour) and the cool-down (20 s) are the caller's. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Zone", meta = (WorldContext = "WorldContextObject"))
 	static bool StartSacredLight(const UObject* WorldContextObject, int32 Slot, FVector Center);

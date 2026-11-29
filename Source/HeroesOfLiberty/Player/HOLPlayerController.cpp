@@ -2623,6 +2623,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	case EHOLGridCommand::HeroAbility:
 	case EHOLGridCommand::LightSeal:
 	case EHOLGridCommand::KnightChallenge:
+	case EHOLGridCommand::NecroticCurse:
 	case EHOLGridCommand::AttackMove:
 	case EHOLGridCommand::Stop:
 	case EHOLGridCommand::Hold:
@@ -2637,10 +2638,10 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		TArray<int32> SelectedIds;
 		for (const uint32 SelectedId : GetOwnSelectedUnits())
 		{
-			if (Command.Command == EHOLGridCommand::LightSeal || Command.Command == EHOLGridCommand::KnightChallenge)
+			if (Command.Command == EHOLGridCommand::LightSeal || Command.Command == EHOLGridCommand::KnightChallenge || Command.Command == EHOLGridCommand::NecroticCurse)
 			{
 				FHOLUnitView Selected;
-				if (!HOLUnitView::Find(*GetWorld(), SelectedId, Selected) || Selected.TypeName != FName(Command.Command == EHOLGridCommand::LightSeal ? TEXT("Monk") : TEXT("VirtuousKnight")))
+				if (!HOLUnitView::Find(*GetWorld(), SelectedId, Selected) || Selected.TypeName != FName(Command.Command == EHOLGridCommand::LightSeal ? TEXT("Monk") : Command.Command == EHOLGridCommand::KnightChallenge ? TEXT("VirtuousKnight") : TEXT("Necromancer")))
 				{
 					continue;
 				}
@@ -2689,6 +2690,14 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		case EHOLGridCommand::KnightChallenge:
 			// D923: the Knight's Defi, no aim: the script's answer names the ability (HOLUnitAbilityTable) and the caster; the server's ServerCastUnitAbility casts it (HOLKnightChallenge::CastChallenge).
 			UE_LOG(LogHOLMatch, Display, TEXT("Grid: knight challenge (ability %d, Knight %d)"), Answer.AbilityId, Answer.UnitId);
+			if (Answer.AbilityId >= 0 && Answer.UnitId > 0)
+			{
+				RequestCastUnitAbility(Answer.AbilityId, static_cast<uint32>(Answer.UnitId), FVector::ZeroVector);
+			}
+			return;
+		case EHOLGridCommand::NecroticCurse:
+			// GALADRIEL-1435c: the Necromancer's curse, no aim: the script's answer names the ability (HOLUnitAbilityTable) and the caster; ServerCastUnitAbility casts it (HOLNecroCurse::Decide / CastCurse).
+			UE_LOG(LogHOLMatch, Display, TEXT("Grid: necromancer curse (ability %d, Necromancer %d)"), Answer.AbilityId, Answer.UnitId);
 			if (Answer.AbilityId >= 0 && Answer.UnitId > 0)
 			{
 				RequestCastUnitAbility(Answer.AbilityId, static_cast<uint32>(Answer.UnitId), FVector::ZeroVector);

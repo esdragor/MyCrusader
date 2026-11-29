@@ -21,6 +21,7 @@ Mill,BuildingTypes,^- Moulin
 Barracks,BuildingTypes,^- Caserne
 Farm,BuildingTypes,^- Ferme \(b.timent\)
 Sanctuary,BuildingTypes,^- Sanctuaire de l.Aube
+FieldChapel,BuildingTypes,^- Chapelle de campagne de l.Aube
 ArcheryRange,BuildingTypes,^- Champ de tir
 Market,BuildingTypes,^- March.
 SiegeWorkshop,BuildingTypes,^- Atelier de si.ge
@@ -55,3 +56,4 @@ BloodAltar,BuildingTypes,^- Autel de sang
 Necromancer,UnitTypes,^- N.cromancien
 Citadel,BuildingTypes,^- Citadelle
 CrusadePreacher,UnitTypes,^- Pr.cheur de croisade
+Trapper,UnitTypes,^- Pi.ges du Pi.geur

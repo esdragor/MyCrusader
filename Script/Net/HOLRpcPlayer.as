@@ -530,6 +530,9 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 
 	bool bProbed = false;
 
+	// GALADRIEL-1435b, server only: the end (ms of the game clock) of each Necromancer's curse cool-down, by unit id (HOLNecroCurse::Decide).
+	TMap<int, int> CurseCooldownEndMs;
+
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
 	bool bRouteProved = false;
@@ -876,8 +879,10 @@ for (FString Command : Commands)
 	// ---- SAURON-0932a Crusade: the call of the Templar crusade (rassemblement, D96), the player's command (grid button / key to come, see the journal). The slot comes from the owner (D288).
 	// One door, UHOLCrusadeSubsystem::CallMainForSlot (C++ binding, NOT COMPILED: needs the C++ lot): the cooldown gate, the size, the glory and the gold paid are its and the board's.
 	// The faction check (Templars only, SAURON-0932b) is HOLRpc::CrusadeCallFactionRefusal; the target (D88: the nearest citadel's rally, D96) is still to write (journal).
+	// SAURON-1435a (D88): bHasTarget + Target = the announced target (hol.Crusade.Request <X> <Y>); once the call is made it is kept (SetCallTarget) and the rally
+	// (D96: the standing citadel nearest to it, else the main centre) is chosen by the one native ChooseRallyForSlot from HOLCrusadeCounts::LiveCitadelPoints.
 	UFUNCTION(Server)
-	void ServerCrusadeCall()
+	void ServerCrusadeCall(bool bHasTarget, FVector_NetQuantize Target)
 	{
 		const int Slot = HOLRpcBridge::GetSenderSlot(this);
 		const int Refusal = HOLRpc::CrusadeCallRefusal(Slot);
@@ -908,6 +913,16 @@ for (FString Command : Commands)
 		int Gold = 0;
 		const bool bMade = Crusade.CallMainForSlot(Slot, HOLRpc::CrusadeMainCallGold(), HOLRpc::CrusadeMainCooldownSeconds(), Troops, Gold);
 		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops} gold {Gold}");
+		if (bMade && bHasTarget)
+		{
+			// FVector_NetQuantize does not convert to FVector in script (after_commit 15:08: no matching signature for SetCallTarget).
+			Crusade.SetCallTarget(Slot, FVector(Target.X, Target.Y, Target.Z));
+			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
+			FVector Rally;
+			bool bCitadel = false;
+			if (Crusade.ChooseRallyForSlot(Slot, HOLCrusadeCounts::LiveCitadelPoints(Summary, Slot), Summary.CentreLocation, Rally, bCitadel))
+				Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} target {Target.X} {Target.Y} rally {Rally.X} {Rally.Y} citadel {bCitadel}");
+		}
 	}
 
 	// ---- T3 Match lot. ServerRequestPause / ServerRequestResume / ServerSurrender have no guard and no C++ RPC left (D845, lots B and E).
@@ -1168,9 +1183,36 @@ for (FString Command : Commands)
 	void ServerCastUnitAbility(int AbilityId, int UnitId, FVector Point)
 	{
 		const int Slot = HOLRpcBridge::GetSenderSlot(this);
-		if (Slot < 0 || (AbilityId != HOLUnitAbilityTable::LightSeal && AbilityId != HOLUnitAbilityTable::KnightChallenge))
+		if (Slot < 0 || (AbilityId != HOLUnitAbilityTable::LightSeal && AbilityId != HOLUnitAbilityTable::KnightChallenge && AbilityId != HOLUnitAbilityTable::NecroticCurse))
 		{
 			Log(n"LogHOLMatch", f"RpcUnitAbility: cast refused, slot {Slot} ability {AbilityId}");
+			return;
+		}
+		if (AbilityId == HOLUnitAbilityTable::NecroticCurse)
+		{
+			// GALADRIEL-1435b: the Necromancer's curse, no aim. The pure rule HOLNecroCurse::Decide reads the cool-down of this Necromancer (kept here, server side, per unit id);
+			// the liaison refuses another type, a dead caster or another owner. The cool-down is written only when the curse reached at least one enemy (an empty cast is not paid).
+			// bTowerResearched stays false until the Tower is a researchable technology with a per-seat state (no Technologies.csv row yet, D583): the +25 % is off for now.
+			UHOLUnitSubsystem CurseUnits = HOLUnitAbilityRead::GetUnitSubsystemOf(this);
+			const int CurseNowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+			int CurseReadyMs = 0;
+			CurseCooldownEndMs.Find(UnitId, CurseReadyMs);
+			FHOLNecroCurseDecision CurseDecision = HOLNecroCurse::Decide(true, CurseReadyMs, CurseNowMs);
+			if (CurseUnits == nullptr || !CurseDecision.bAccepted)
+			{
+				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse refused for unit {UnitId}, slot {Slot} (cool-down or no world)");
+				return;
+			}
+			const int Cursed = HOLNecroCurse::CastCurse(CurseUnits, UnitId, Slot, false);
+			if (Cursed <= 0)
+			{
+				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse reached nobody (unit {UnitId}, slot {Slot}), no cool-down");
+				return;
+			}
+			CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
+			// GALADRIEL-1435d: mirror the end into the slot's replicated cool-down so the client's cell greys (HOLGameScreen reads GetPowerCooldownEndMs).
+			HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
 			return;
 		}
 		if (AbilityId == HOLUnitAbilityTable::KnightChallenge)
