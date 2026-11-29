@@ -2,6 +2,7 @@
 # Lit les rapports Docs\Rapports\<AGENT>.md de N agents et rend UNE ligne de bilan : la session principale ne lit que cette ligne.
 # Un agent est fini quand son rapport porte les 13 champs d'agent_rules.md ; sinon la ligne nomme les champs manquants ou sans rapport.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agents "A-0932a,B-0932a" [-ReportDir <dossier>]
+# -MarkRead (AXE 1, renvois) : un rapport complet deja rendu une fois (marque dans <ReportDir>\.lu) est annonce `<AGENT> 13/13 deja lu` sans detail ; un rapport partiel ou change est rendu en entier.
 # Sortie : `BILAN LOT <finis>/<N> finis (<AGENT> 13/13 AFTER_COMMIT <ligne> ; <AGENT> 11/13 manque <champs> ; <AGENT> sans rapport)` ; code 0 si tous finis, sinon 1.
 param(
   [Parameter(Mandatory = $true)][string]$Agents,
@@ -26,9 +27,19 @@ foreach ($id in $ids) {
   }
   $n = $fields.Count - $missing.Count
   $txt = "$id $n/$($fields.Count)"
-  if ($missing.Count) { $txt += ' manque ' + ($missing -join ',') } else { $done++ }
+  $seen = $false
+  if ($missing.Count) { $txt += ' manque ' + ($missing -join ',') } else {
+    $done++
+    if ($MarkRead) {
+      # un rapport complet n'est rendu en detail qu'une fois : sa marque (hash) est dans <ReportDir>\.lu\<AGENT>.txt
+      $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+      $mark = Join-Path (Join-Path $ReportDir '.lu') ($id + '.txt')
+      if ((Test-Path -LiteralPath $mark) -and (([IO.File]::ReadAllText($mark)).Trim() -eq $hash)) { $seen = $true; $txt += ' deja lu' }
+      else { New-Item -ItemType Directory -Path (Split-Path -Parent $mark) -Force | Out-Null; [IO.File]::WriteAllText($mark, $hash) }
+    }
+  }
   $ac = @($lines | Where-Object { $_ -match '^\s*AFTER_COMMIT\s*:' } | Select-Object -Last 1)
-  if ($ac.Count) { $v = (([string]$ac[0]) -replace '^\s*AFTER_COMMIT\s*:\s*', '').Trim(); if ($v.Length -gt 60) { $v = $v.Substring(0, 60) }; $txt += ' AFTER_COMMIT ' + $v }
+  if ($ac.Count -and -not $seen) { $v = (([string]$ac[0]) -replace '^\s*AFTER_COMMIT\s*:\s*', '').Trim(); if ($v.Length -gt 60) { $v = $v.Substring(0, 60) }; $txt += ' AFTER_COMMIT ' + $v }
   $parts.Add($txt)
 }
 Write-Output ('BILAN LOT {0}/{1} finis ({2})' -f $done, $ids.Count, ($parts -join ' ; '))
