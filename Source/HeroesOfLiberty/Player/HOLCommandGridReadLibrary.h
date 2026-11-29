@@ -29,6 +29,7 @@ enum class EHOLGridCommandKind : uint8
 	UngarrisonAll,
 	LightSeal,
 	KnightChallenge,
+	NecroticCurse,
 };
 
 /** EHOLCommandFeedback as a UENUM, same order. */
@@ -126,6 +127,8 @@ struct FHOLGridContextView
 	bool bMonkUnit = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bKnightUnit = false;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	bool bNecromancerUnit = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bPrimaryForum = false;
 	/** FHOLGridContext::HeroCooldownSeconds[3], indexed by the hero ability number (GetHeroAbilityAura / CloseRanks / Banner); a missing entry is 0. */

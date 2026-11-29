@@ -54,6 +54,12 @@ namespace HOLCommandGridRules
 		return 4;
 	}
 
+	// GALADRIEL-1435c: the Necromancer's curse cell (F, cell 7: after the orders Q S D; free in unit mode). The ONLY place of this choice (default of Q-curses-1435b Q2 = A).
+	int GetNecroCurseCell()
+	{
+		return 7;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{
@@ -226,6 +232,11 @@ namespace HOLCommandGridRules
 		if (Context.bKnightUnit && Cell == GetKnightChallengeCell())
 		{
 			Result.Command = EHOLGridCommandKind::KnightChallenge;
+			return Result;
+		}
+		if (Context.bNecromancerUnit && Cell == GetNecroCurseCell())
+		{
+			Result.Command = EHOLGridCommandKind::NecroticCurse;
 			return Result;
 		}
 		if (Context.bRageUnit && Cell == GetRageCell())
