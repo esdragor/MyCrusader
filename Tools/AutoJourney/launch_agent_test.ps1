@@ -67,6 +67,17 @@ Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'D
 $bc = [IO.File]::ReadAllText((Join-Path $Here 'brief_commun.md'))
 Check ($bc -match '(?m)^3i\. .*after_commit\.ps1' -and $bc -match 'AFTER_COMMIT') 'brief_commun.md : regle 3i (after_commit.ps1, champ AFTER_COMMIT)'
 Check ($bc -match '(?m)^3j\. .*gate_test' -and $bc -match '(?m)^3j\. .*status\.ps1') 'brief_commun.md : regle 3j (diagnostic delegue : gate_test, status.ps1)'
+# -Integration (AXE 7, ELROND-0932b) : agent d'integration a 75 min qui enchaine fusion + passe suivante (brief_commun 3l) ; sans -Integration, 30 min et deux taches
+$out8 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-8' -Root $Here -Task 't8' -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$e8 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-8.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-8.txt')) } else { '' }
+Check ($out8 -match '^PASS TEST-8 arret 11:15 ' -and $e8 -match 'ARR.T DUR . 11:15') '-Integration : arret a +75 min (11:15)' "$out8 / $e8"
+Check ($e8 -match '75 min ou 45 appels' -and $e8 -notmatch '30 min ou 45 appels') '-Integration : l''enonce dit 75 min' $e8
+Check ($e8 -match 'deux passes' -and $e8 -match 'fusion' -and $e8 -match 'brief_commun\.md 3l') '-Integration : deux passes (fusion puis passe suivante), brief_commun 3l' $e8
+Check (@($e8 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Integration : l''enonce reste a 8 lignes' $e8
+$out9 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-9' -Root $Here -Task 't9' -Integration -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($out9 -match '^PASS TEST-9 arret 10:20 ') '-Integration -Minutes 20 : le -Minutes explicite gagne' $out9
+Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'deux passes') 'sans -Integration : pas de consigne de passes'
+Check ($bc -match '(?m)^3l\. .*75 min' -and $bc -match '(?m)^3l\. .*fusion' ) 'brief_commun.md : regle 3l (integration : 75 min, fusion puis passe suivante)'
 # gate en echec : UNE ligne FAIL <premiere ligne FAIL du gate>, rien d'ecrit, code 1
 $Gate = Join-Path $Tmp 'fake_gate.ps1'
 [IO.File]::WriteAllText($Gate, "Write-Output 'PASS ok'`r`nWrite-Output 'FAIL launch : IN_USE.txt de Elrond occupe'`r`nWrite-Output 'FAIL autre'`r`nexit 1`r`n")

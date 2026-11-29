@@ -15,6 +15,7 @@ param(
   [switch]$Bug,
   [switch]$After,
   [switch]$Diag,
+  [switch]$Integration,
   [string]$Domain = '',
   [string]$DomainsFile = '',
   [string]$MainRoot = 'C:\Users\baudo\Documents\MyCrusader',
