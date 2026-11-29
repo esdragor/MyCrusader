@@ -178,23 +178,23 @@ hol.Select.Report
 hol.HUD.Report
 capture deploy_far_end
 note 12. Attendu : a portee, monte, tire sur la Maison (pas de marche jusqu au mur).
-# Etape 13 (ARWEN-0932a, D939, ROUGE ATTENDU tant que ELROND-0932a n est pas fusionne) : engin MONTE avec une cible (la 2e Maison, ordre d attaque du pas 11) ; la vraie touche D le demonte : l ordre doit etre EFFACE, l engin reste sur place et sans activite (comme Stop, D882). Avant le correctif il marche vers la cible puis se remonte : la case D ne redit pas Monter (D=Deploy) a +4 s, le waitlog expire (60 s) = rouge.
+# Etape 13 (ARWEN-0932a, D939, ROUGE ATTENDU tant que ELROND-0932a n est pas fusionne) : engin MONTE avec une cible (la 2e Maison, ordre d attaque du pas 11) ; la vraie touche D le demonte : l ordre doit etre EFFACE, l engin reste sur place et sans activite (comme Stop, D882). Avant le correctif il marche vers la cible puis se remonte : hol.Units.Orders 0 dit alors #13 EHOLMovePhase::Path (vu 09:49 : slot -13215 -5840, 2882 puis 2167 cm de la Maison) au lieu de None, le waitlog expire (60 s) = rouge (le Mangonneau est l unite #13, id stable dans ce scenario).
 notereset
 hol.Camera.FocusNear 3000 -3700
 frames 2
 hol.HUD.Report
 waitlog D=Pack
-hol.Units.Orders 0
 capture deploy_target_mounted
 note 13. D939 : l'engin est monte et tire sur la 2e Maison (sa cible).
 hol.UI.Key D 0 0.1
 waitlog Order: 1 units pack up
 waitlog (delay over)
 wait 4
-hol.Units.Orders 0
 hol.Select.Report
 hol.HUD.Report
 waitlog D=Deploy
+hol.Units.Orders 0
+waitlog #13 EHOLMovePhase::None slot
 capture deploy_target_unmounted
 note 14. D939 : tu demontes (D) avec une cible : l'ordre est efface, l'engin reste sur place (il ne marche pas vers la Maison, la case redit Monter).
 hol.Test.Sanity
