@@ -1363,6 +1363,21 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 		UE_LOG(LogHOLSimulation, Display, TEXT("Gather spot: unit %u source %d rank %d of %d, spot (%.0f, %.0f) from (%.0f, %.0f), %.0f cm straight, source (%.0f, %.0f) radius %.0f, deposit %d, cost %.0f, return cost %.0f"),
 			static_cast<uint32>(Self.Index), SourceIndex, BestRank, Spots.Num(), BestSpot.X, BestSpot.Y, From.X, From.Y, FVector::Dist2D(BestSpot, From),
 			Centre.X, Centre.Y, Source.Radius, Deposit ? 1 : 0, BestCost, BestReturnCost);
+		if (Deposit)
+		{
+			// GLORFINDEL-0932d instrumentation: the return point the price used (Along 0) against the one WalkToDeposit sends the unit
+			// to (the entity's own spread along the wall): where each is, what the navmesh walk to each costs, from the spot chosen.
+			const double ReturnGap = BodyRadius + UHOLBuildingSettings::GetBodyClearance() + DepositSpotGap;
+			const FVector2D PricedPoint = HOLGather::GetDepositSpot(FVector2D(BestSpot), *Deposit, ReturnGap, 0.);
+			const FVector2D LocalFromDeposit = (FVector2D(BestSpot) - Deposit->Centre).GetRotated(-Deposit->Yaw);
+			const double WallHalf = FMath::Abs(LocalFromDeposit.X) - Deposit->HalfExtent.X >= FMath::Abs(LocalFromDeposit.Y) - Deposit->HalfExtent.Y ? Deposit->HalfExtent.Y : Deposit->HalfExtent.X;
+			const double OwnSpread = (static_cast<double>(GetTypeHash(Self) % 1001u) / 500. - 1.) * DepositSpread * WallHalf;
+			const FVector2D SentPoint = HOLGather::GetDepositSpot(FVector2D(BestSpot), *Deposit, ReturnGap, OwnSpread);
+			UE_LOG(LogHOLSimulation, Display, TEXT("Gather return: unit %u spot (%.0f, %.0f): priced point (%.0f, %.0f) %.0f cm straight, walk %.0f; sent point (%.0f, %.0f) %.0f cm straight, walk %.0f"),
+				static_cast<uint32>(Self.Index), BestSpot.X, BestSpot.Y, PricedPoint.X, PricedPoint.Y, FVector2D::Distance(FVector2D(BestSpot), PricedPoint),
+				GetSpotWalkCost(Step.NavSystem, Step.NavData, BestSpot, FVector(PricedPoint, BestSpot.Z)), SentPoint.X, SentPoint.Y, FVector2D::Distance(FVector2D(BestSpot), SentPoint),
+				GetSpotWalkCost(Step.NavSystem, Step.NavData, BestSpot, FVector(SentPoint, BestSpot.Z)));
+		}
 	}
 	SpotClaims.Add(Self.AsNumber(), SourceIndex, FVector2D(BestSpot));
 	ClaimPlace(Step, SourceIndex, Self);
