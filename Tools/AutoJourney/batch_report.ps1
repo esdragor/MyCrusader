@@ -2,6 +2,7 @@
 # Lit les rapports Docs\Rapports\<AGENT>.md de N agents et rend UNE ligne de bilan : la session principale ne lit que cette ligne.
 # Un agent est fini quand son rapport porte les 13 champs d'agent_rules.md ; sinon la ligne nomme les champs manquants ou sans rapport.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agents "A-0932a,B-0932a" [-ReportDir <dossier>]
+# -FromJour <Auto_Journey_Jour.md> [-Match <regex>] (AXE 2, veilleur) : la liste des agents vient de la colonne Agent du tableau du releve (sans doublon), filtree par -Match (ex. '-1435[a-z]$') ; releve absent = BILAN LOT 0/0, code 1. Combinable avec -Agents.
 # -MarkRead (AXE 1, renvois) : un rapport complet deja rendu une fois (marque dans <ReportDir>\.lu) est annonce `<AGENT> 13/13 deja lu` sans detail ; un rapport partiel ou change est rendu en entier.
 # Sortie : `BILAN LOT <finis>/<N> finis (<AGENT> 13/13 AFTER_COMMIT <ligne> ; <AGENT> 11/13 manque <champs> ; <AGENT> sans rapport)` ; code 0 si tous finis, sinon 1.
 param(
@@ -15,6 +16,21 @@ $ErrorActionPreference = 'Continue'
 $nv = 'NON V' + [char]0xC9 + 'RIFI' + [char]0xC9
 $fields = @('APPELS_DECLARES', 'HEURE_DEBUT', 'PREMIER_BUILD', 'TEST_ROUGE', 'COMMITS', 'TESTS', 'ESSAIS', 'QUESTIONS', 'FAIT', $nv, 'PROCESSUS_DETACHES', 'ANOMALIES_PROCESSUS', 'GIT_STATUS_PRINCIPALE')
 $ids = @($Agents -split '[,; ]+' | Where-Object { $_.Trim() })
+if ($FromJour) {
+  # AXE 2 veilleur : la liste vient du tableau `| Agent | ... |` de Auto_Journey_Jour.md (1re colonne, sans doublon, ordre du tableau), filtree par -Match ; releve absent = 0 agent.
+  $fromTable = New-Object System.Collections.Generic.List[string]
+  if (Test-Path -LiteralPath $FromJour) {
+    $inTable = $false
+    foreach ($ln in @(Get-Content -LiteralPath $FromJour -Encoding UTF8)) {
+      if ($ln -match '^\s*\|\s*Agent\s*\|') { $inTable = $true; continue }
+      if ($inTable -and $ln -notmatch '^\s*\|') { $inTable = $false; continue }
+      if (-not $inTable -or $ln -match '^\s*\|\s*[-: ]+\|') { continue }
+      $cell = (($ln.Trim().Trim('|') -split '\|')[0]).Trim()
+      if ($cell -and $cell -notin $fromTable -and (-not $Match -or $cell -match $Match)) { $fromTable.Add($cell) }
+    }
+  }
+  $ids = @($ids + $fromTable | Select-Object -Unique)
+}
 $done = 0
 $parts = New-Object System.Collections.Generic.List[string]
 foreach ($id in $ids) {
