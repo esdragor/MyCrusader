@@ -186,6 +186,11 @@ hol.HUD.Report
 waitlog D=Pack
 capture deploy_target_mounted
 note 13. D939 : l'engin est monte et tire sur la 2e Maison (sa cible).
+# Run 09:49 (order 2, walk 2) saw the bug, run 09:51 (order 3, walk 0: no order left at the D) did not : the order is given again here by a real right click on the target, so the engine ALWAYS has an attack order when D is pressed.
+hol.Select.RightClickGround -13400 -6500
+waitlog Scripted right click at
+waitlog units attack
+wait 1
 hol.UI.Key D 0 0.1
 waitlog Order: 1 units pack up
 waitlog (delay over)
