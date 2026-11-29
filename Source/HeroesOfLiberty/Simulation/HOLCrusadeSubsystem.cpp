@@ -114,10 +114,29 @@ bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 MainCallGol
 
 bool UHOLCrusadeSubsystem::CallMainForSlot(const int32 Slot, const int32 MainCallGold, const int32 CooldownSeconds, int32& OutTroops, int32& OutGold)
 {
-	// STUB (red first, SAURON-0932a): the binding exists and compiles but does nothing yet.
 	OutTroops = 0;
 	OutGold = 0;
-	return false;
+	UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() == NM_Client)
+	{
+		return false;
+	}
+	FHOLCrusadeBoardSize Size;
+	FHOLCrusadeBoardGain Gain;
+	if (!CallMainNow(Slot, MainCallGold, CooldownSeconds, &Size, &Gain))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Crusade: slot %d call refused (cooldown running or no board)"), Slot);
+		return false;
+	}
+	FHOLResources Paid;
+	Paid.Gold = Gain.Gold;
+	FHOLResources Stock;
+	const bool bPaid = AHOLGameState::AddSlotStock(*World, Slot, Paid, Stock);
+	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d called its crusade: %d troops (%d commanderies), glory rank %d, gold %d %s"),
+		Slot, Size.Troops, Size.Commanderies, Gain.Ranks, Gain.Gold, bPaid ? TEXT("paid") : TEXT("NOT paid (no stock)"));
+	OutTroops = Size.Troops;
+	OutGold = Gain.Gold;
+	return true;
 }
 
 namespace UE::HeroesOfLiberty::Crusade
@@ -142,19 +161,10 @@ namespace UE::HeroesOfLiberty::Crusade
 				{
 					continue;
 				}
-				FHOLCrusadeBoardSize Size;
-				FHOLCrusadeBoardGain Gain;
-				if (!Crusade->CallMainNow(Slot, Gold, Cooldown, &Size, &Gain))
-				{
-					UE_LOG(LogTemp, Warning, TEXT("Crusade: slot %d call refused (cooldown running or no board)"), Slot);
-					continue;
-				}
-				FHOLResources Paid;
-				Paid.Gold = Gain.Gold;
-				FHOLResources Stock;
-				const bool bPaid = AHOLGameState::AddSlotStock(*World, Slot, Paid, Stock);
-				UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d called its crusade: %d troops (%d commanderies), glory rank %d, gold %d %s"),
-					Slot, Size.Troops, Size.Commanderies, Gain.Ranks, Gain.Gold, bPaid ? TEXT("paid") : TEXT("NOT paid (no stock)"));
+				// The same door as the script RPC (one source: the call, its gold paid, the journal line).
+				int32 Troops = 0;
+				int32 PaidGold = 0;
+				Crusade->CallMainForSlot(Slot, Gold, Cooldown, Troops, PaidGold);
 			}
 		}));
 }

@@ -57,9 +57,11 @@ int DuelAnswerRefusal(int SenderSlot)
 }
 
 // Crusade (ServerCrusadeCall, SAURON-0932a): why a call is not made: 0 none, 1 the sender has no slot (spectator, out of range). The cooldown, the glory and the gold
-// are the C++ binding's and the board's (UHOLCrusadeSubsystem::CallMainForSlot). STUB (red first): returns 0 for every sender.
+// are the C++ binding's and the board's (UHOLCrusadeSubsystem::CallMainForSlot).
 int CrusadeCallRefusal(int SenderSlot)
 {
+	if (SenderSlot < 0 || SenderSlot >= HOLRpcSlots)
+		return 1;
 	return 0;
 }
 
@@ -861,6 +863,31 @@ for (FString Command : Commands)
 		const FString Answer = bAccept ? "accept" : "refuse";
 		Log(n"LogHOLMatch", f"RpcDuel: received by the server: slot {Slot} {Answer}");
 		HOLRpcBridge::QueueDuelOrder(this, HOLRpc::DuelAnswerKind(bAccept), -1);
+	}
+
+	// ---- SAURON-0932a Crusade: the call of the Templar crusade (rassemblement, D96), the player's command (grid button / key to come, see the journal). The slot comes from the owner (D288).
+	// One door, UHOLCrusadeSubsystem::CallMainForSlot (C++ binding, NOT COMPILED: needs the C++ lot): the cooldown gate, the size, the glory and the gold paid are its and the board's.
+	// The faction check (Templars only) and the target (D88: the nearest citadel's rally, D96) are still to write (journal).
+	UFUNCTION(Server)
+	void ServerCrusadeCall()
+	{
+		const int Slot = HOLRpcBridge::GetSenderSlot(this);
+		const int Refusal = HOLRpc::CrusadeCallRefusal(Slot);
+		if (Refusal != 0)
+		{
+			Log(n"LogHOLMatch", f"RpcCrusade: call refused ({Refusal}) for sender slot {Slot}");
+			return;
+		}
+		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+		if (Crusade == nullptr)
+		{
+			Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call not made (no crusade subsystem)");
+			return;
+		}
+		int Troops = 0;
+		int Gold = 0;
+		const bool bMade = Crusade.CallMainForSlot(Slot, HOLRpc::CrusadeMainCallGold(), HOLRpc::CrusadeMainCooldownSeconds(), Troops, Gold);
+		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops} gold {Gold}");
 	}
 
 	// ---- T3 Match lot. ServerRequestPause / ServerRequestResume / ServerSurrender have no guard and no C++ RPC left (D845, lots B and E).
