@@ -403,6 +403,29 @@ Git $Repo add -A | Out-Null
 Git $Repo commit -q -m 'answered question' | Out-Null
 $P = Run-Plan ($Base + @('-Greens', 'g1'))
 Check ($P.Code -eq 0) 'L32-5 an answered question does not block' "code=$($P.Code) out=$($P.Out -join ' | ')"
+# HALDIR-0932c: -Base <branch> replaces "main" as the starting point (an integration branch that is not merged into main yet, e.g. integ-127).
+# base1 = main + one commit ; gbase = a green branched from base1. Without -Base a green on top of an unmerged base would drag base1 along as a foreign commit.
+Git $Repo checkout -q -f main | Out-Null
+Git $Repo branch base1 main | Out-Null
+$Base1Sha = CommitOn $Repo 'base1' 'Script/base1.as' 'b1'
+Git $Repo branch gbase base1 | Out-Null
+CommitOn $Repo 'gbase' 'Script/gbase.as' 'gb' | Out-Null
+Git $Repo checkout -q -f main | Out-Null
+$MainBefore = (Git $Repo rev-parse main | Out-String).Trim()
+$P = Run-Plan @('-Root', $Repo, '-Branch', 'integ-b0', '-Base', 'base1', '-Greens', 'gbase', '-DryRun')
+$BranchLine = @($P.Lines | Where-Object { $_ -match ' branch ' }) -join ' '
+Check (($P.Code -eq 0) -and ($BranchLine -match 'switch -c integ-b0 base1')) '-Base DryRun: exit 0 and the branch step starts from base1' "code=$($P.Code) line=$BranchLine out=$($P.Out -join ' | ')"
+$P = Run-Plan @('-Root', $Repo, '-Branch', 'integ-b0', '-Base', 'no-such-base', '-Greens', 'gbase', '-DryRun')
+Check (($P.Code -eq 3) -and (($P.Out -join ' ') -match 'no-such-base')) '-Base unknown reference: exit 3, the base is named' "code=$($P.Code) out=$($P.Out -join ' | ')"
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-b1 -Base base1 -Greens 'gbase' -SkipBuildTests -NoGateTest 2>&1 | ForEach-Object { "$_" })
+$Rc = $LASTEXITCODE
+$FirstParent = (Git $Repo rev-parse 'integ-b1^1' | Out-String).Trim()
+$HasBase = ($FirstParent -eq $Base1Sha)
+$HasGreen = (Git $Repo cat-file -e 'integ-b1:Script/gbase.as' | Out-String).Trim() -eq ''
+$MainAfter = (Git $Repo rev-parse main | Out-String).Trim()
+Check (($Rc -eq 0) -and $HasBase -and $HasGreen) '-Base real run: exit 0, integ-b1 holds the base commit and the green file' "code=$Rc base=$HasBase green=$HasGreen out=$($Out -join ' | ')"
+Check ($MainAfter -eq $MainBefore) '-Base real run: main is untouched' "before=$MainBefore after=$MainAfter"
+Git $Repo checkout -q -f main | Out-Null
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
-Write-Output "integrate_test : $(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
+Write-Output "integrate_test :$(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }
