@@ -25,6 +25,17 @@ struct FHOLSource;
 struct FHOLUnitStateFragment;
 struct FHOLUnitTypeConstants;
 
+namespace UE::HeroesOfLiberty::Gather
+{
+	/**
+	 * GLORFINDEL-0932b test joint: when set, the price of a walk between two points (a spot's walk, outward or back to the
+	 * deposit) instead of the navmesh path / straight line; a test world has no navmesh, so the asymmetry of the real
+	 * outward and return paths (the AI's Peasants of ai_tower: 798 cm out, 1994 cm back) is only reproduced through it.
+	 * Never set outside the tests.
+	 */
+	extern HEROESOFLIBERTY_API TFunction<double(const FVector&, const FVector&)> PathCostOverride;
+}
+
 /**
  * The gathering (J5, D296), on the server (and in solo), right after the orders of the step: a gatherer walks to a free
  * spot touching its source, takes from it at its rate until it carries its load, walks to its owner's nearest deposit,

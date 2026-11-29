@@ -80,8 +80,14 @@ namespace UE::HeroesOfLiberty::Gather
 	 * The walk from From to a spot: the navmesh path's length when there is a navmesh and a path, else the straight line; a
 	 * spot no path reaches comes after every reachable one (still chosen when it is the only one: the least bad).
 	 */
+	TFunction<double(const FVector&, const FVector&)> PathCostOverride;
+
 	double GetSpotWalkCost(UNavigationSystemV1* NavSystem, const ANavigationData* NavData, const FVector& From, const FVector& Spot)
 	{
+		if (PathCostOverride)
+		{
+			return PathCostOverride(From, Spot);
+		}
 		const double Straight = FVector::Dist2D(From, Spot);
 		if (!NavSystem || !NavData)
 		{
