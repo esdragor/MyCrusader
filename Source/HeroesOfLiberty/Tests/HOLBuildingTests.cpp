@@ -16,6 +16,7 @@
 #include "Player/HOLPlayerController.h"
 #include "Misc/AutomationTest.h"
 #include "Buildings/HOLConstructionSubsystem.h"
+#include "Buildings/HOLConstructionRules.h"
 #include "Buildings/HOLRubble.h"
 #include "EngineUtils.h"
 #include "Resources/HOLSourceSubsystem.h"
@@ -1052,4 +1053,30 @@ bool FHOLBuildingCentrePickTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// D938 (CELEBORN-0932a): the footprint of a piece turned 45 degrees is the oriented box, not the bounds of the turned box (whose empty
+// corners would block the neighbour piece of a diagonal line and the Peasants that must walk beside it).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingOrientedFootprintTest, "HeroesOfLiberty.Buildings.OrientedFootprint", UE::HeroesOfLiberty::Tests::Buildings::Flags)
+bool FHOLBuildingOrientedFootprintTest::RunTest(const FString& Parameters)
+{
+	using namespace HOLConstruction;
+	// A 400 x 100 piece turned 45 degrees: long axis along (1, 1).
+	const FOrientedFootprint Long = GetOrientedFootprint(FVector2D::ZeroVector, FVector2D(400., 100.), 45.f);
+	TestTrue(TEXT("a point on the long axis, 141 cm out, is inside"), OrientedFootprintContains(Long, FVector2D(100., 100.)));
+	TestFalse(TEXT("a point on the long axis 212 cm out is outside (inside the bounds of the turned box)"), OrientedFootprintContains(Long, FVector2D(150., 150.)));
+	TestFalse(TEXT("a point 141 cm off the long axis is outside (inside the bounds of the turned box)"), OrientedFootprintContains(Long, FVector2D(100., -100.)));
+	// Two 1 m diagonal pieces (141.42 x 100, the sub-cell pitch of HOLWallDiagonal), end to end along the diagonal: they touch, they do not overlap.
+	const double Piece = 100. * UE_DOUBLE_SQRT_2;
+	const FOrientedFootprint First = GetOrientedFootprint(FVector2D(0., 0.), FVector2D(Piece, 100.), 45.f);
+	const FOrientedFootprint Next = GetOrientedFootprint(FVector2D(100., 100.), FVector2D(Piece, 100.), 45.f);
+	const FOrientedFootprint Beside = GetOrientedFootprint(FVector2D(100., -100.), FVector2D(Piece, 100.), 45.f);
+	const FOrientedFootprint Same = GetOrientedFootprint(FVector2D(50., 50.), FVector2D(Piece, 100.), 45.f);
+	TestFalse(TEXT("the next piece of the diagonal line does not overlap this one"), OrientedFootprintsOverlap(First, Next));
+	TestFalse(TEXT("the piece of the parallel line beside it does not overlap"), OrientedFootprintsOverlap(First, Beside));
+	TestTrue(TEXT("a piece half a step along it does overlap"), OrientedFootprintsOverlap(First, Same));
+	// A piece on the grid's quarter turn keeps its box: 400 x 100 along X.
+	const FOrientedFootprint Straight = GetOrientedFootprint(FVector2D(10., 20.), FVector2D(400., 100.), 0.f);
+	TestTrue(TEXT("a straight piece: the corner is inside"), OrientedFootprintContains(Straight, FVector2D(10. + 199., 20. + 49.)));
+	TestFalse(TEXT("a straight piece: beyond its width is outside"), OrientedFootprintContains(Straight, FVector2D(10., 20. + 51.)));
+	return true;
+}
 #endif
