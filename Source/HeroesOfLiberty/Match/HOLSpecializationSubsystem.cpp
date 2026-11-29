@@ -8,11 +8,25 @@
 #include "HeroesOfLibertyLog.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
+#include "Presentation/HOLCorpse.h"
 
 int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int32 Slot, const FName UnitType, const int32 BaseMs, const int32 LicesOption, const int32 PercentFaster)
 {
 	UHOLSpecializationSubsystem* Board = Find(World);
 	return Board && Slot >= 0 ? Board->ScriptTrainTimeMs(Slot, UnitType, BaseMs, LicesOption, PercentFaster) : BaseMs;
+}
+
+void UHOLSpecializationSubsystem::FeedStandingPits(const UWorld* World)
+{
+	// The Pits that stand now (finished, alive), handed to the script's registry; the script decides the rule.
+	ResetPits();
+	for (TActorIterator<AHOLBuilding> It(const_cast<UWorld*>(World)); It; ++It)
+	{
+		if (It->GetTypeName() == FName(TEXT("DamnedPit")) && It->IsFinished() && It->GetHealth() > 0)
+		{
+			PitStanding(It->GetOwnerPlayer(), static_cast<int32>(It->GetUniqueID()));
+		}
+	}
 }
 
 int32 UHOLSpecializationSubsystem::UnitCostOf(const UWorld* World, const int32 Slot, const FName UnitType, const int32 BaseCost)
@@ -22,16 +36,40 @@ int32 UHOLSpecializationSubsystem::UnitCostOf(const UWorld* World, const int32 S
 	{
 		return BaseCost;
 	}
-	// The Pits that stand now (finished, alive), handed to the script's registry; the script decides the rule.
-	Board->ResetPits();
+	Board->FeedStandingPits(World);
+	return Board->ScriptUnitCost(Slot, UnitType, BaseCost);
+}
+
+int32 UHOLSpecializationSubsystem::RageDurationOf(const UWorld* World, const int32 Slot, const int32 BaseMs)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0 || BaseMs <= 0)
+	{
+		return BaseMs;
+	}
+	Board->FeedStandingPits(World);
+	return Board->ScriptRageDurationMs(Slot, BaseMs);
+}
+
+float UHOLSpecializationSubsystem::CorpseHoldExtraOf(const UWorld* World, const int32 Slot, const FVector2D Position)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0)
+	{
+		return 0.f;
+	}
+	// The Altars that stand now (finished, alive), handed to the script's list; the script decides the rule.
+	Board->ResetAltars();
 	for (TActorIterator<AHOLBuilding> It(const_cast<UWorld*>(World)); It; ++It)
 	{
-		if (It->GetTypeName() == FName(TEXT("DamnedPit")) && It->IsFinished() && It->GetHealth() > 0)
+		if (It->GetTypeName() == FName(TEXT("BloodAltar")) && It->IsFinished() && It->GetHealth() > 0)
 		{
-			Board->PitStanding(It->GetOwnerPlayer(), static_cast<int32>(It->GetUniqueID()));
+			const FVector Place = It->GetActorLocation();
+			Board->AltarStanding(It->GetOwnerPlayer(), FVector2D(Place.X, Place.Y));
 		}
 	}
-	return Board->ScriptUnitCost(Slot, UnitType, BaseCost);
+	const int32 BaseMs = FMath::RoundToInt(HOLCorpse::HoldSeconds * 1000.f);
+	return static_cast<float>(Board->ScriptCorpseLifetimeMs(Slot, Position, BaseMs) - BaseMs) / 1000.f;
 }
 
 int32 UHOLSpecializationSubsystem::HealHpPerHonorOf(const UWorld* World, const int32 Slot, const int32 BaseHpPerHonor, const int32 MonasteryOption, const int32 MonasteryHpPerHonor)
