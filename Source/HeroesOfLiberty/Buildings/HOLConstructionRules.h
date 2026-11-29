@@ -122,6 +122,9 @@ namespace HOLConstruction
 	/** ELROND-1125mf: the footprint a piece of type TypeName really covers: a wall piece (IsWallPieceType) is the row's Footprint divided by SubDivision (1 or less = unchanged), any other type keeps Footprint. The one rule behind the placement bounds AND the visible shapes (foundation, ghost, rubble), so a 1 m piece is not drawn as a 4 m box. */
 	HEROESOFLIBERTY_API FVector2D GetPieceFootprint(FName TypeName, const FVector2D& Footprint, int32 SubDivision);
 
+	/** D938 lot C++ (CELEBORN-1435b): GetPieceFootprint of a piece turned off the grid: a wall piece (IsWallPieceType, fine grid) turned by Yaw (IsTurnedOffGrid) is sqrt(2) times longer along its own X (1.41 m x 1 m at SubDivision 4), so two pieces of a 45 degree line meet end to end with no slot, as the ghost draws them (HOLWallGhostDrawer.as). Anything else is GetPieceFootprint. */
+	HEROESOFLIBERTY_API FVector2D GetTurnedPieceFootprint(FName TypeName, const FVector2D& Footprint, int32 SubDivision, float Yaw);
+
 	/** D898 G4: the console variable hol.Wall.SubDivision of the script (1 = the 4 m grid of today); 1 when it is absent. */
 	HEROESOFLIBERTY_API int32 GetWallSubDivision();
 

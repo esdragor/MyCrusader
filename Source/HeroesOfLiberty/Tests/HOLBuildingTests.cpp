@@ -1154,4 +1154,51 @@ bool FHOLBuildingGhostYawTest::RunTest(const FString& Parameters)
 	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingFinePieceBodyTest, "HeroesOfLiberty.Buildings.FinePieceBody", UE::HeroesOfLiberty::Tests::Buildings::Flags)
+bool FHOLBuildingFinePieceBodyTest::RunTest(const FString& Parameters)
+{
+	// D938 lot C++ (CELEBORN-1435b): the body (collision, navmesh) of a FINISHED fine wall piece is its 1 m piece, and a piece turned 45 degrees is 1.41 m long, so a diagonal line has no slot.
+	const FName Palisade(TEXT("Palisade"));
+	const FHOLBuildingTypeRow* Type = UHOLBuildingSettings::FindType(Palisade);
+	if (!TestNotNull(TEXT("palisade in the building type table"), Type))
+	{
+		return false;
+	}
+	const int32 SubDivision = HOLConstruction::GetWallSubDivision();
+	TestTrue(TEXT("the fine grid is on"), SubDivision > 1);
+	const FVector2D Piece = HOLConstruction::GetPieceFootprint(Palisade, Type->Footprint, SubDivision);
+	const FVector2D Turned = HOLConstruction::GetTurnedPieceFootprint(Palisade, Type->Footprint, SubDivision, 45.f);
+	TestTrue(TEXT("a turned wall piece is sqrt(2) longer along its own X"), FMath::IsNearlyEqual(Turned.X, Piece.X * UE_DOUBLE_SQRT_2, 0.5) && FMath::IsNearlyEqual(Turned.Y, Piece.Y, 0.5));
+	TestTrue(TEXT("a quarter turn keeps the piece"), HOLConstruction::GetTurnedPieceFootprint(Palisade, Type->Footprint, SubDivision, 90.f).Equals(Piece, 0.5));
+	TestTrue(TEXT("the server snaps a piece turned 45 degrees to the turned length"),
+		FMath::IsNearlyEqual(UHOLConstructionSubsystem::SnapFootprint(*Type, FVector(100., 100., 0.), 45.f).GetSize().X, Piece.X * UE_DOUBLE_SQRT_2, 0.5));
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	AHOLBuilding* Straight = World->SpawnActor<AHOLBuilding>(FVector(1000., 0., 0.), FRotator::ZeroRotator);
+	AHOLBuilding* First = World->SpawnActor<AHOLBuilding>(FVector::ZeroVector, FRotator(0.0, 45.0, 0.0));
+	AHOLBuilding* Next = World->SpawnActor<AHOLBuilding>(FVector(100., 100., 0.), FRotator(0.0, 45.0, 0.0));
+	if (TestNotNull(TEXT("straight piece spawned"), Straight) && TestNotNull(TEXT("first turned piece spawned"), First) && TestNotNull(TEXT("next turned piece spawned"), Next))
+	{
+		Straight->Setup(Palisade, 1, 1);
+		First->Setup(Palisade, 1, 1);
+		Next->Setup(Palisade, 1, 1);
+		TestTrue(TEXT("the body of a finished 1 m palisade is its 1 m piece, not the 4 m row footprint"), Straight->GetBodySize().Equals(Piece, 0.5));
+		TestTrue(TEXT("the turned piece footprint is 1.41 m long"), FMath::IsNearlyEqual(First->GetOrientedFootprint().HalfExtent.X * 2.0, Turned.X, 0.5));
+		TestTrue(TEXT("the turned piece body is 1.41 m long"), FMath::IsNearlyEqual(First->GetOrientedBody().HalfExtent.X * 2.0, Turned.X, 0.5));
+		// Pieces 1.41 m apart along (1, 1): the point just before the joint is the first piece's, the point just after is the next piece's, for the footprint and for the body.
+		TestTrue(TEXT("no slot in the footprints at the joint (first piece)"), HOLConstruction::OrientedFootprintContains(First->GetOrientedFootprint(), FVector2D(49.6, 49.6)));
+		TestTrue(TEXT("no slot in the footprints at the joint (next piece)"), HOLConstruction::OrientedFootprintContains(Next->GetOrientedFootprint(), FVector2D(50.4, 50.4)));
+		TestTrue(TEXT("no slot in the bodies at the joint (first piece)"), HOLConstruction::OrientedFootprintContains(First->GetOrientedBody(), FVector2D(49.6, 49.6)));
+		TestTrue(TEXT("no slot in the bodies at the joint (next piece)"), HOLConstruction::OrientedFootprintContains(Next->GetOrientedBody(), FVector2D(50.4, 50.4)));
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
+	return true;
+}
 #endif
