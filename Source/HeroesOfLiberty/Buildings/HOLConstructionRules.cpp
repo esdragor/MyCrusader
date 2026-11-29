@@ -446,6 +446,44 @@ FBox2D HOLConstruction::GetFootprintBounds(const FVector2D& Centre, const FVecto
 	return FBox2D(Centre - Reach, Centre + Reach);
 }
 
+HOLConstruction::FOrientedFootprint HOLConstruction::GetOrientedFootprint(const FVector2D& Centre, const FVector2D& Footprint, const float Yaw)
+{
+	// The box itself, turned: exact on the quarter turns (no rounding left by the sine of 90 degrees), as GetFootprintBounds.
+	double Sin = 0.0, Cos = 1.0;
+	FMath::SinCos(&Sin, &Cos, FMath::DegreesToRadians(static_cast<double>(Yaw)));
+	FOrientedFootprint Box;
+	Box.Centre = Centre;
+	Box.HalfExtent = Footprint * 0.5;
+	Box.Sin = FMath::IsNearlyZero(Sin, 1e-6) ? 0.0 : Sin;
+	Box.Cos = FMath::IsNearlyZero(Cos, 1e-6) ? 0.0 : Cos;
+	return Box;
+}
+
+bool HOLConstruction::OrientedFootprintContains(const FOrientedFootprint& Box, const FVector2D& Point)
+{
+	const FVector2D Offset = Point - Box.Centre;
+	const double LocalX = Offset.X * Box.Cos + Offset.Y * Box.Sin;
+	const double LocalY = -Offset.X * Box.Sin + Offset.Y * Box.Cos;
+	return FMath::Abs(LocalX) <= Box.HalfExtent.X && FMath::Abs(LocalY) <= Box.HalfExtent.Y;
+}
+
+bool HOLConstruction::OrientedFootprintsOverlap(const FOrientedFootprint& A, const FOrientedFootprint& B)
+{
+	// Separating axis test over the four edge normals; a gap of at most Touch counts as touching (no shared area).
+	constexpr double Touch = 0.01;
+	const FVector2D Between = B.Centre - A.Centre;
+	const FVector2D Axes[4] = { FVector2D(A.Cos, A.Sin), FVector2D(-A.Sin, A.Cos), FVector2D(B.Cos, B.Sin), FVector2D(-B.Sin, B.Cos) };
+	for (const FVector2D& Axis : Axes)
+	{
+		const double ReachA = A.HalfExtent.X * FMath::Abs(FVector2D::DotProduct(FVector2D(A.Cos, A.Sin), Axis)) + A.HalfExtent.Y * FMath::Abs(FVector2D::DotProduct(FVector2D(-A.Sin, A.Cos), Axis));
+		const double ReachB = B.HalfExtent.X * FMath::Abs(FVector2D::DotProduct(FVector2D(B.Cos, B.Sin), Axis)) + B.HalfExtent.Y * FMath::Abs(FVector2D::DotProduct(FVector2D(-B.Sin, B.Cos), Axis));
+		if (FMath::Abs(FVector2D::DotProduct(Between, Axis)) >= ReachA + ReachB - Touch)
+		{
+			return false;
+		}
+	}
+	return true;
+}
 void HOLConstruction::GetNavProbes(const FBox2D& Footprint, const double Tile, const double CornerInset, TArray<FVector2D>& OutPoints)
 {
 	OutPoints.Reset();

@@ -56,6 +56,34 @@ int DuelAnswerRefusal(int SenderSlot)
 	return 0;
 }
 
+// Crusade (ServerCrusadeCall, SAURON-0932a): why a call is not made: 0 none, 1 the sender has no slot (spectator, out of range). The cooldown, the glory and the gold
+// are the C++ binding's and the board's (UHOLCrusadeSubsystem::CallMainForSlot).
+int CrusadeCallRefusal(int SenderSlot)
+{
+	if (SenderSlot < 0 || SenderSlot >= HOLRpcSlots)
+		return 1;
+	return 0;
+}
+
+// Crusade (SAURON-0932b): the call is the Templars' (GDD 13.7): 0 none, 2 the sender's faction (AHOLGameState::GetSlotFaction, an EHOLFaction index) is not the Templars.
+int CrusadeCallFactionRefusal(int SenderFaction)
+{
+	if (SenderFaction != int(EHOLFaction::Templars))
+		return 2;
+	return 0;
+}
+
+// The gold of the main call and its cooldown in seconds: TEST values (GDD D88-D96 "a regler en test", Placeholders.txt), the RPC's one source.
+int CrusadeMainCallGold()
+{
+	return 500;
+}
+
+int CrusadeMainCooldownSeconds()
+{
+	return 300;
+}
+
 // EHOLDuelOrderKind as the int the bridge takes (enum class without UENUM): 0 Challenge, 1 Accept, 2 Refuse (HOLRpcBridge::QueueDuelOrder).
 int DuelKindChallenge()
 {
@@ -843,6 +871,43 @@ for (FString Command : Commands)
 		const FString Answer = bAccept ? "accept" : "refuse";
 		Log(n"LogHOLMatch", f"RpcDuel: received by the server: slot {Slot} {Answer}");
 		HOLRpcBridge::QueueDuelOrder(this, HOLRpc::DuelAnswerKind(bAccept), -1);
+	}
+
+	// ---- SAURON-0932a Crusade: the call of the Templar crusade (rassemblement, D96), the player's command (grid button / key to come, see the journal). The slot comes from the owner (D288).
+	// One door, UHOLCrusadeSubsystem::CallMainForSlot (C++ binding, NOT COMPILED: needs the C++ lot): the cooldown gate, the size, the glory and the gold paid are its and the board's.
+	// The faction check (Templars only, SAURON-0932b) is HOLRpc::CrusadeCallFactionRefusal; the target (D88: the nearest citadel's rally, D96) is still to write (journal).
+	UFUNCTION(Server)
+	void ServerCrusadeCall()
+	{
+		const int Slot = HOLRpcBridge::GetSenderSlot(this);
+		const int Refusal = HOLRpc::CrusadeCallRefusal(Slot);
+		if (Refusal != 0)
+		{
+			Log(n"LogHOLMatch", f"RpcCrusade: call refused ({Refusal}) for sender slot {Slot}");
+			return;
+		}
+		AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
+		if (State == nullptr)
+		{
+			Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call not made (no game state)");
+			return;
+		}
+		const int FactionRefusal = HOLRpc::CrusadeCallFactionRefusal(State.GetSlotFaction(Slot));
+		if (FactionRefusal != 0)
+		{
+			Log(n"LogHOLMatch", f"RpcCrusade: call refused ({FactionRefusal}) for slot {Slot}: not a Templar seat");
+			return;
+		}
+		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+		if (Crusade == nullptr)
+		{
+			Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call not made (no crusade subsystem)");
+			return;
+		}
+		int Troops = 0;
+		int Gold = 0;
+		const bool bMade = Crusade.CallMainForSlot(Slot, HOLRpc::CrusadeMainCallGold(), HOLRpc::CrusadeMainCooldownSeconds(), Troops, Gold);
+		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops} gold {Gold}");
 	}
 
 	// ---- T3 Match lot. ServerRequestPause / ServerRequestResume / ServerSurrender have no guard and no C++ RPC left (D845, lots B and E).
