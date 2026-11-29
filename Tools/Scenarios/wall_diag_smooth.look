@@ -1,0 +1,5 @@
+# branches: wall-diag-0932
+# STATUT : a rejouer (CELEBORN-0932f) ; geste interne (hol.Wall.PlaceLine), LOGIQUE SEULEMENT pour le geste de pose.
+# OBJET attendu : une file de petites fondations de palissade tournees a 45 degres (pieces longues de 1,41 m jointes bout a bout) devant le Paysan batisseur.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_diag_smooth_line | une ligne de fondations de palissade a 45 degres, chaque piece tournee le long de la ligne (pas un escalier de cases alignees sur la grille) ; le Paysan batisseur a proximite

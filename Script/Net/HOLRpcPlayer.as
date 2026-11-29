@@ -1675,6 +1675,10 @@ for (FString Command : Commands)
 			return;
 		}
 		TArray<HOLWallLine::FHOLWallOrder> Orders = HOLWallLine::OrdersForLine(Plan, UnitIds, bQueue);
+		// D938 (CELEBORN-0932f): hol.Wall.SmoothDiagonal 1 = a 45-degree drag is posed as pieces turned 45 / 135 degrees (HOLWallDiagonal::PoseYawOfLine, the pieces of the ghost); a gate keeps its own yaw (D935).
+		const double LineYaw = HOLWallDiagonal::PoseYawOfLine(HOLWallDiagonal::SmoothIsOn(), HOLWallLine::IsGateType(TypeName), FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z), Tile, SubDivision, HOLWallLine::MaxLineCells());
+		const int LineYawInt = int(LineYaw);
+		Log(n"LogHOLMatch", f"WALLDIAG pose yaw {LineYawInt} for {Orders.Num()} pieces, sender slot {Slot}");
 		// D898 G10 (CELEBORN-1125d): a gate replaces the finished palisades of the seat under it: they are removed BEFORE the gate is laid (the cells would be taken otherwise).
 		if (HOLWallLine::IsGateType(TypeName))
 		{
@@ -1707,7 +1711,7 @@ for (FString Command : Commands)
 		for (int Index = 0; Index < Orders.Num(); Index++)
 		{
 			const FVector Point = HOLWallLine::CellToPoint(Orders[Index].Cell, Pitch, Start.Z);
-			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, HOLWallLine::LinePercent(), Index, HOLWallLine::IsGateType(TypeName) ? HOLWallLine::GateYawDegrees(HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z))) : 0.0);
+			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, HOLWallLine::LinePercent(), Index, HOLWallLine::IsGateType(TypeName) ? HOLWallLine::GateYawDegrees(HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z))) : LineYaw);
 		}
 	}
 

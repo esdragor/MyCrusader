@@ -90,9 +90,17 @@ namespace HOLWallDiagonal
 
 	// D938 (CELEBORN-0932f): the yaw the SERVER gives each piece of a wall line it lays (ServerPlaceWallLine passes it to OrderPlaceBuilding). 0 unless hol.Wall.SmoothDiagonal is on (bSmooth) and the drag
 	// is turned 45 or 135 degrees: then the yaw of the pieces of PiecesFromDrag (one source with the ghost). A gate (bGate) is never turned by this rule (D935: the gate keeps HOLWallLine::GateYawDegrees).
-	// STUB (red first): always 0.
 	double PoseYawOfLine(bool bSmooth, bool bGate, FVector Start, FVector End, double Tile, int SubDivision, int MaxCells)
 	{
-		return 0.0;
+		if (!bSmooth || bGate)
+			return 0.0;
+		TArray<FHOLWallPiece> Pieces = PiecesFromDrag(Start, End, Tile, SubDivision, MaxCells);
+		if (Pieces.Num() == 0)
+			return 0.0;
+		const double Yaw = Pieces[0].Yaw;
+		// A straight line (yaw 0 or 90) is its cells: only a line turned 45 or 135 is posed turned.
+		if (Yaw < 1.0 || Math::Abs(Yaw - 90.0) < 1.0)
+			return 0.0;
+		return Yaw;
 	}
 }
