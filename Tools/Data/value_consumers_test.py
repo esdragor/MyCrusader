@@ -123,6 +123,15 @@ def main():
                 code_unc = vc.main(["--root", str(root2), "--uncovered"])
             check("--uncovered prints them and exits 0", code_unc == 0 and "UNCOVERED UncoveredCap" in buf.getvalue())
 
+    # the game itself (FARAMIR-0932a): the live registry has no new dead value and no stale known entry. legions.pit.cost_percent_off is read
+    # in game (HOLSpecializationBoardScript.ScriptUnitCost, called by UHOLSpecializationSubsystem::UnitCostOf from HOLProductionSubsystem::GetCost),
+    # so listing it as an orphan makes the real --check fail.
+    live_root = vc.HERE.parents[1]
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        code_live = vc.main(["--root", str(live_root), "--check"])
+    check("the live registry and orphan_values_known.txt agree (no STALE line): " + buf.getvalue().strip().splitlines()[-1], code_live == 0)
+
     total = passed + len(failed)
     for name in failed:
         print("FAIL:", name)
