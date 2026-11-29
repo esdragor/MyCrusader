@@ -187,6 +187,12 @@ bool FHOLCrusadePreacherMarchTest::RunTest(const FString& Parameters)
 	TestTrue(*FString::Printf(TEXT("the tagged Preacher marched at least 4 s alive (counted %d)"), Marched), Marched >= 4);
 	TestEqual(TEXT("an untagged unit of slot 1 adds nothing"), Crusade->GetPreacherMarchSeconds(1), 0);
 
+	// Adding the tag moved the entity to another archetype: the fragment pointer taken before is stale, read it again.
+	PreacherState = EntityManager->GetFragmentDataPtr<FHOLUnitStateFragment>(PreacherEntity);
+	if (!TestNotNull(TEXT("the Preacher's state after the tag"), PreacherState))
+	{
+		return false;
+	}
 	PreacherState->CurrentHealth = 0.f;
 	RunSteps(AliveSteps);
 	TestEqual(TEXT("dead, the Preacher's count stays where it stopped"), Crusade->GetPreacherMarchSeconds(0), Marched);
