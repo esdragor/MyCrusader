@@ -770,12 +770,56 @@ bool UHOLHeroSubsystem::StartSacredLight(const int32 Slot, const FVector& Center
 
 bool UHOLHeroSubsystem::StartReinforcements(const int32 Slot, const FVector& Center, const int32 SquadSize, const int32 SquadPopulation, const int32 PopulationCap, const int32 AnnounceMs)
 {
-	// STUB (red): compiles, adds nothing.
+	if (!Sheets.IsValidIndex(Slot) || !GetWorld() || GetWorld()->GetNetMode() == NM_Client || SquadSize <= 0)
+	{
+		return false;
+	}
+	FHOLReinforcementCall Call;
+	Call.OwnerSlot = Slot;
+	Call.CenterXCm = FMath::RoundToInt32(Center.X);
+	Call.CenterYCm = FMath::RoundToInt32(Center.Y);
+	Call.ArriveMs = ZoneClockMs + FMath::Max(AnnounceMs, 0);
+	Call.SquadSize = SquadSize;
+	Call.SquadPopulation = SquadPopulation;
+	Call.PopulationCap = PopulationCap;
+	Reinforcements.Add(Call);
+	UE_LOG(LogHOLMatch, Display, TEXT("Reinforcements: slot %d calls %d Knights at (%.0f, %.0f), arrival in %d ms"), Slot, SquadSize, Center.X, Center.Y, AnnounceMs);
 	return true;
 }
 
 void UHOLHeroSubsystem::TickReinforcements()
 {
+	UHOLUnitSubsystem* Units = GetWorld() ? GetWorld()->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	for (int32 Index = 0; Index < Reinforcements.Num();)
+	{
+		if (ZoneClockMs < Reinforcements[Index].ArriveMs)
+		{
+			++Index;
+			continue;
+		}
+		const FHOLReinforcementCall Call = Reinforcements[Index];
+		Reinforcements.RemoveAt(Index);
+		// D391 / D689: the WHOLE squad or nothing. The population counts the births already queued, so two arrivals of one step do not both fit in one place.
+		TArray<int32> Population;
+		if (Units)
+		{
+			Units->GetPopulationByOwner(Population);
+		}
+		const int32 Used = Population.IsValidIndex(Call.OwnerSlot) ? Population[Call.OwnerSlot] : 0;
+		if (!Units || Used + Call.SquadPopulation > Call.PopulationCap)
+		{
+			UE_LOG(LogHOLMatch, Display, TEXT("Reinforcements: slot %d squad does not arrive (population %d + %d > %d)"), Call.OwnerSlot, Used, Call.SquadPopulation, Call.PopulationCap);
+			continue;
+		}
+		FHOLUnitSpawnRequest Request;
+		Request.TypeName = FName(TEXT("VirtuousKnight"));
+		Request.Count = Call.SquadSize;
+		Request.OwnerPlayer = static_cast<uint8>(Call.OwnerSlot);
+		Request.Radius = 300.f;
+		Request.Center = FVector(Call.CenterXCm, Call.CenterYCm, 0.);
+		Units->RequestUnits(Request);
+		UE_LOG(LogHOLMatch, Display, TEXT("Reinforcements: slot %d squad of %d Knights arrives at (%d, %d)"), Call.OwnerSlot, Call.SquadSize, Call.CenterXCm, Call.CenterYCm);
+	}
 }
 
 bool UHOLHeroSubsystem::GetBanner(const int32 Slot, FVector& OutLocation) const
