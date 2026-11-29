@@ -20,10 +20,16 @@ namespace HOLCrusadeCounts
 	}
 
 	// D88 / D96 (SAURON-1435a): where the slot's standing citadels are, the candidates of the rally (UHOLCrusadeSubsystem::ChooseRallyForSlot picks the
-	// nearest to the announced target, the main centre when the list is empty). STUB (red first): returns no point.
+	// nearest to the announced target, the main centre when the list is empty). The same filter as CountLiveCitadels (own, finished).
 	TArray<FVector> LiveCitadelPoints(const FHOLAISummary& Summary, int Slot)
 	{
 		TArray<FVector> Points;
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding& Building = Summary.Buildings[Index];
+			if (Building.OwnerPlayer == Slot && Building.TypeName == n"Citadel" && Building.State == EHOLConstructionState::Finished)
+				Points.Add(Building.Location);
+		}
 		return Points;
 	}
 

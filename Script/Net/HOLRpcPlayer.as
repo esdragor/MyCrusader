@@ -876,8 +876,10 @@ for (FString Command : Commands)
 	// ---- SAURON-0932a Crusade: the call of the Templar crusade (rassemblement, D96), the player's command (grid button / key to come, see the journal). The slot comes from the owner (D288).
 	// One door, UHOLCrusadeSubsystem::CallMainForSlot (C++ binding, NOT COMPILED: needs the C++ lot): the cooldown gate, the size, the glory and the gold paid are its and the board's.
 	// The faction check (Templars only, SAURON-0932b) is HOLRpc::CrusadeCallFactionRefusal; the target (D88: the nearest citadel's rally, D96) is still to write (journal).
+	// SAURON-1435a (D88): bHasTarget + Target = the announced target (hol.Crusade.Request <X> <Y>); once the call is made it is kept (SetCallTarget) and the rally
+	// (D96: the standing citadel nearest to it, else the main centre) is chosen by the one native ChooseRallyForSlot from HOLCrusadeCounts::LiveCitadelPoints.
 	UFUNCTION(Server)
-	void ServerCrusadeCall()
+	void ServerCrusadeCall(bool bHasTarget, FVector_NetQuantize Target)
 	{
 		const int Slot = HOLRpcBridge::GetSenderSlot(this);
 		const int Refusal = HOLRpc::CrusadeCallRefusal(Slot);
@@ -908,6 +910,15 @@ for (FString Command : Commands)
 		int Gold = 0;
 		const bool bMade = Crusade.CallMainForSlot(Slot, HOLRpc::CrusadeMainCallGold(), HOLRpc::CrusadeMainCooldownSeconds(), Troops, Gold);
 		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops} gold {Gold}");
+		if (bMade && bHasTarget)
+		{
+			Crusade.SetCallTarget(Slot, Target);
+			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
+			FVector Rally;
+			bool bCitadel = false;
+			if (Crusade.ChooseRallyForSlot(Slot, HOLCrusadeCounts::LiveCitadelPoints(Summary, Slot), Summary.CentreLocation, Rally, bCitadel))
+				Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} target {Target.X} {Target.Y} rally {Rally.X} {Rally.Y} citadel {bCitadel}");
+		}
 	}
 
 	// ---- T3 Match lot. ServerRequestPause / ServerRequestResume / ServerSurrender have no guard and no C++ RPC left (D845, lots B and E).

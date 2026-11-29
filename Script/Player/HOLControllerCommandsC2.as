@@ -170,8 +170,20 @@ namespace HOLControllerCommandsC2
 		if (Command == "hol.Spec.Cancel")
 			return Accepted("ServerCancelSpecialization");
 		// SAURON-0932b: the player's call of the Templar crusade (no argument: the slot, the gold and the cooldown are the server's, ServerCrusadeCall). Not hol.Crusade.Call, the C++ server console command [Slot] [Gold] [Cooldown].
+		// SAURON-1435a (D88): optional <X> <Y> = the announced target of the call (Ints[0] = 1, Dx / Dy); one coordinate alone is refused, none = a call without target.
 		if (Command == "hol.Crusade.Request")
-			return Accepted("ServerCrusadeCall");
+		{
+			if (Args.Num() == 1)
+				return Refused("Usage: hol.Crusade.Request [<X> <Y>]");
+			FHOLCheatPlan Plan = Accepted("ServerCrusadeCall");
+			if (Args.Num() >= 2)
+			{
+				Plan.Ints.Add(1);
+				Plan.Dx = HOLControllerCommands::ParseReal(Args[0]);
+				Plan.Dy = HOLControllerCommands::ParseReal(Args[1]);
+			}
+			return Plan;
+		}
 		return FHOLCheatPlan();
 	}
 
@@ -229,7 +241,7 @@ namespace HOLControllerCommandsC2
 		else if (Plan.Route == "ServerCheatHonor")
 			Rpc.ServerCheatHonor(Plan.Ints[0]);
 		else if (Plan.Route == "ServerCrusadeCall")
-			Rpc.ServerCrusadeCall();
+			Rpc.ServerCrusadeCall(Plan.Ints.Num() > 0, FVector(Plan.Dx, Plan.Dy, 0.0));
 		else
 			LogNotSent(Plan.Route);
 	}
