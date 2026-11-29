@@ -74,8 +74,12 @@ float UHOLSpecializationSubsystem::CorpseHoldExtraOf(const UWorld* World, const 
 
 int32 UHOLSpecializationSubsystem::CurseStrengthOf(const UWorld* World, const int32 Slot, const int32 BaseStrength, const bool bTowerResearched)
 {
-	// Stub (red commit): the script rule is not asked yet.
-	return BaseStrength;
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0 || BaseStrength <= 0)
+	{
+		return BaseStrength;
+	}
+	return Board->ScriptCurseStrength(Slot, BaseStrength, bTowerResearched);
 }
 
 int32 UHOLSpecializationSubsystem::HealHpPerHonorOf(const UWorld* World, const int32 Slot, const int32 BaseHpPerHonor, const int32 MonasteryOption, const int32 MonasteryHpPerHonor)

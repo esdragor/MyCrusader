@@ -137,6 +137,16 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLBloodAltar::CorpseLifetimeMs(OfTheSeat, Corpse, BaseMs, HOLLegionsValues::AltarCorpsePercentMore(), HOLLegionsValues::AltarRadiusCm());
 	}
 
+	// D937 (GALADRIEL-0932f): the strength of a Legions curse cast by the seat (UHOLSpecializationSubsystem::CurseStrengthOf), BaseStrength raised once by
+	// HOLLegionsValues::TowerCursePercentMore when the seat researched the Necromancers' Tower (HOLNecroTower::CurseStrength; the caller says whether it did).
+	UFUNCTION(BlueprintOverride)
+	int ScriptCurseStrength(int Slot, int BaseStrength, bool bTowerResearched)
+	{
+		if (Slot < 0)
+			return BaseStrength;
+		return HOLNecroTower::CurseStrength(bTowerResearched, BaseStrength, HOLLegionsValues::TowerCursePercentMore());
+	}
+
 	// Aube A5b + A10: the HP healed per Honor of the seat's heals (HOLHonorSources::HealHpPerHonorOf: the Monastere's rate once applied, else the base rate).
 	UFUNCTION(BlueprintOverride)
 	int ScriptHealHpPerHonor(int Slot, int BaseHpPerHonor, int MonasteryOption, int MonasteryHpPerHonor)
