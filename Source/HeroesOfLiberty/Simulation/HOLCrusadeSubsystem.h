@@ -72,8 +72,10 @@ public:
 	static FRally ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre);
 
 	/** The announced target of the slot's call (D88): kept so the column, the announcement to the opponent and the rally read the same point. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
 	void SetCallTarget(int32 Slot, const FVector& Target);
 	/** False while the slot has announced no target. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
 	bool GetCallTarget(int32 Slot, FVector& OutTarget) const;
 
 	/**
