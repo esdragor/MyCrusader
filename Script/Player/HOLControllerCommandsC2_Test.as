@@ -196,6 +196,21 @@ void Test_ControllerCommandsC2CrusadeRequest(FUnitTest& T)
 	T.AssertFalse(HOLControllerCommandsC2::ShouldSend(true, Plan.Route), "a spectator sends nothing");
 }
 
+// SAURON-1435a (D88): hol.Crusade.Request <X> <Y> announces the target of the call; one coordinate alone is refused (usage), none keeps the call without target.
+// RED with the stub (the plan ignores the arguments: no integer, Dx 0).
+void Test_ControllerCommandsC2CrusadeRequestTarget(FUnitTest& T)
+{
+	FHOLCheatPlan Plan = HOLControllerCommandsC2::PlanOf("hol.Crusade.Request", C2Args("1200", "-300"));
+	T.AssertTrue(Plan.bValid, "Crusade.Request with a target is accepted");
+	T.AssertEquals("ServerCrusadeCall", Plan.Route, "route with a target");
+	T.AssertEquals(1, Plan.Ints.Num(), "one integer: the call has a target");
+	T.AssertEquals(1200.0, Plan.Dx, "target X");
+	T.AssertEquals(-300.0, Plan.Dy, "target Y");
+	FHOLCheatPlan One = HOLControllerCommandsC2::PlanOf("hol.Crusade.Request", C2Args("1200"));
+	T.AssertFalse(One.bValid, "one coordinate alone is refused");
+	T.AssertFalse(One.Usage.IsEmpty(), "with a usage line");
+}
+
 // SAURON-1119w: a pure spectator sends nothing (the C++ Request<X> returned silently), for every command but the chat; a player sends all of them.
 void Test_ControllerCommandsC2SpectatorSendsNothing(FUnitTest& T)
 {

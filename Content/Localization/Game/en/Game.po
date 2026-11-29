@@ -3177,6 +3177,13 @@ msgctxt "HOLGameNames,CrusadePreacher"
 msgid "Prêcheur de croisade"
 msgstr "Crusade Preacher"
 
+#. Key:	Trapper
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
+msgctxt "HOLGameNames,Trapper"
+msgid "Piégeur"
+msgstr "Trapper"
+
 #. Key:	TechStatMeleeAttack
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(376)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(376)
