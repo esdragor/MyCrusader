@@ -18,6 +18,9 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - fin et mode demandés à 09:34 (réponse : 13:32, autonome).
 - check-list lue par ETAPE0 (L32) ; plan ETAPE0-0932 (`Docs\Rapports\ETAPE0-0932.md`) : palier 1 Elrond, Sauron (C++), Haldir, Arwen, Faramir, Galadriel ; palier 2 (10:07) Celeborn (C++), Glorfindel ; gate-refund non intégré (D935).
 - /context mi-séance 10:45 : 202.7k (signalé par l'utilisateur) ; à partir de là : plus de relance d'agent sans C++ hors intégration, chantier neuf interdit à 250k, clôture déléguée à CLOTURE-0932 (integ-132 = gather-zig-0932@73f442a, main 0b36b90 à 12:53, bilan ci-dessous).
+- Séance 14:35 (L30-1, fin 18:35 autonome par défaut, priorité `Docs\Priorite_Socle_Factions_2026-11-16.md`) : 0a lancé à 14:36 (JOUR 011dad0, FILE d07a91f, RETOURSDIR 5533566, PROC dc5f9b9), veilleur 7,37 * * * *.
+- fin et mode demandés à 14:37 (question dans la réponse, non bloquante ; sans réponse : 18:35, autonome).
+- sync_worktrees -NoBuild 14:40 (8 worktrees = 011dad0) ; check-list lue par ETAPE0 (L32) ; plan ETAPE0-1435 (`Docs\Rapports\ETAPE0-1435.md`) : Haldir intégrateur, Glorfindel, Sauron, Galadriel (C++), Celeborn, Elrond, Faramir, Arwen ; gate Launch sans FAIL.
 - 0a-JOUR-1435 (2026-11-29 14:3x) : tableau ci-dessous réduit de 41 à 8 lignes (la dernière de chaque worktree ; l'en-tête et ces 8 lignes suffisent à `session_gate` L15-1 et à `ForeignSession.ps1`) ; les 33 autres lignes sont copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_avant_1435.md` (lignes 23 à 63, texte des tâches de chaque vague a à f, rapports `Docs\Rapports\<AGENT>.md`).
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
