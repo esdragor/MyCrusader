@@ -69,8 +69,12 @@ FVector2D HOLConstruction::GetPieceFootprint(const FName TypeName, const FVector
 
 FVector2D HOLConstruction::GetTurnedPieceFootprint(const FName TypeName, const FVector2D& Footprint, const int32 SubDivision, const float Yaw)
 {
-	// STUB (red first): ignores the yaw.
-	return GetPieceFootprint(TypeName, Footprint, SubDivision);
+	FVector2D Piece = GetPieceFootprint(TypeName, Footprint, SubDivision);
+	if (SubDivision > 1 && IsWallPieceType(TypeName) && IsTurnedOffGrid(Yaw))
+	{
+		Piece.X *= UE_DOUBLE_SQRT_2;
+	}
+	return Piece;
 }
 
 int32 HOLConstruction::GetWallSubDivision()

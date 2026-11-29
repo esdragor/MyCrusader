@@ -138,7 +138,7 @@ namespace
 			if (Type)
 			{
 				OutFootprints.Add({ FString::Printf(TEXT("%s of slot %d"), *It->GetTypeName().ToString(), It->GetOwnerPlayer()),
-					FVector2D(It->GetActorLocation()), UHOLBuildingSettings::GetBodySize(Type->Footprint) * 0.5, It->GetActorRotation().Yaw });
+					FVector2D(It->GetActorLocation()), It->GetBodySize() * 0.5, It->GetActorRotation().Yaw });
 			}
 		}
 	}
