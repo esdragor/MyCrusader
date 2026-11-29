@@ -49,6 +49,17 @@ namespace HOLTrap
 		return Values.MaxActivePerTrapper > 0 && ActiveTraps < Values.MaxActivePerTrapper;
 	}
 
+	// SAURON-1435b stub (red first): the caller of CanPlace. Traps = the traps of ONE Trapper.
+	int ActiveCount(const TArray<FHOLTrap>& Traps)
+	{
+		return 0;
+	}
+
+	bool TryPlace(TArray<FHOLTrap>& Traps, int Team, float X, float Y, const FHOLTrapValues& Values)
+	{
+		return false;
+	}
+
 	// D159: the traps slow, they never freeze (no total immobilisation): from 0 to 99 percent.
 	int ClampSlow(int Percent)
 	{

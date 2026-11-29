@@ -113,6 +113,85 @@ void Test_ActiveTrapsAreCappedPerTrapper(FUnitTest& T)
 	T.AssertFalse(HOLTrap::CanPlace(0, Values), "a cap of 0 means the traps are off");
 }
 
+// SAURON-1435b (line 16, the Trapper's caller): the placement goes through CanPlace. EFFECT: three traps are laid at the points asked, the fourth
+// is refused and the Trapper's list stays at three.
+void Test_TryPlaceLaysTrapsUpToTheCap(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapTestValues();
+	TArray<FHOLTrap> Traps;
+	T.AssertTrue(HOLTrap::TryPlace(Traps, 1, 100.0, 200.0, Values), "first trap placed");
+	T.AssertTrue(HOLTrap::TryPlace(Traps, 1, 300.0, 400.0, Values), "second trap placed");
+	T.AssertTrue(HOLTrap::TryPlace(Traps, 1, 500.0, 600.0, Values), "third trap placed");
+	T.AssertFalse(HOLTrap::TryPlace(Traps, 1, 700.0, 800.0, Values), "fourth trap refused: the cap of 3 is reached");
+	T.AssertEquals(3, Traps.Num(), "the list holds the three traps laid");
+	if (Traps.Num() == 3)
+	{
+		T.AssertEquals(1, Traps[1].Team, "the trap belongs to the Trapper's team");
+		T.AssertTrue(Math::Abs(Traps[1].X - 300.0) < 0.01, "the second trap is at the asked X");
+		T.AssertTrue(Math::Abs(Traps[1].Y - 400.0) < 0.01, "the second trap is at the asked Y");
+		T.AssertEquals(-1, Traps[1].AlertEndsMs, "a new trap is armed, no alert yet");
+	}
+}
+
+// EFFECT: a trap that has closed (spent) no longer counts against the cap, so the Trapper can lay another; a cap of 0 places nothing.
+void Test_ASpentTrapFreesASlot(FUnitTest& T)
+{
+	FHOLTrapValues Values = TrapTestValues();
+	TArray<FHOLTrap> Traps;
+	HOLTrap::TryPlace(Traps, 1, 0.0, 0.0, Values);
+	HOLTrap::TryPlace(Traps, 1, 1000.0, 0.0, Values);
+	HOLTrap::TryPlace(Traps, 1, 2000.0, 0.0, Values);
+	T.AssertEquals(3, HOLTrap::ActiveCount(Traps), "three armed traps are active");
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(11, 2, false, 100.0));
+	TArray<FHOLTrapHit> Hits;
+	Traps[0] = HOLTrap::Step(Traps[0], Units, 0, Values);
+	Traps[0] = HOLTrap::Resolve(Traps[0], Units, 1000, Values, Hits);
+	T.AssertEquals(2, HOLTrap::ActiveCount(Traps), "the spent trap is no longer active");
+	T.AssertTrue(HOLTrap::TryPlace(Traps, 1, 3000.0, 0.0, Values), "a slot is free again: a new trap is placed");
+	Values.MaxActivePerTrapper = 0;
+	T.AssertFalse(HOLTrap::TryPlace(Traps, 1, 4000.0, 0.0, Values), "a cap of 0 means the traps are off: nothing placed");
+}
+
+// The row of a type in a CSV text: the line that starts with "<Name>,". Empty when absent.
+FString TrapTestRowText(const FString& Text, const FString& TypeName)
+{
+	TArray<FString> Lines;
+	Text.ParseIntoArray(Lines, "\n");
+	for (int Line = 0; Line < Lines.Num(); Line++)
+	{
+		if (Lines[Line].StartsWith(TypeName + ","))
+			return Lines[Line];
+	}
+	return "";
+}
+
+// SAURON-1435b (D159): the Trapper unit is in the unit table with a modest crossbow (a Ranged attack, shorter reach than the Crossbowman), the
+// Shadow faction alone, and its name in the three .po files. PROVISIONAL figures (D345, Placeholders.txt): only the SHAPE is asserted.
+void Test_TrapperUnitRowHasACrossbow(FUnitTest& T)
+{
+	FString UnitText;
+	const bool bRead = HOLMatchConfigRead::LoadProjectFileText("Tools/Data/UnitTypes.csv", UnitText);
+	T.AssertTrue(bRead, "Tools/Data/UnitTypes.csv is there");
+	if (!bRead)
+		return;
+	const FString Row = TrapTestRowText(UnitText, "Trapper");
+	T.AssertTrue(Row.Len() > 0, "Trapper: the line is in UnitTypes.csv");
+	T.AssertTrue(Row.Contains(",Piégeur,"), "Trapper: the GDD display name Piégeur");
+	T.AssertTrue(Row.Contains(",Shadow,"), "Trapper: the faction column is the Shadow circle alone");
+	T.AssertTrue(Row.Contains(",Ranged,"), "Trapper: a Ranged attack (the crossbow, GDD 13.5)");
+	TArray<FString> Cultures;
+	Cultures.Add("fr");
+	Cultures.Add("en");
+	Cultures.Add("ja");
+	for (int Culture = 0; Culture < Cultures.Num(); Culture++)
+	{
+		FString PoText;
+		const bool bPo = HOLMatchConfigRead::LoadProjectFileText("Content/Localization/Game/" + Cultures[Culture] + "/Game.po", PoText);
+		T.AssertTrue(bPo && PoText.Contains("msgctxt \"HOLGameNames,Trapper\""), Cultures[Culture] + ": Game.po has the Trapper name key");
+	}
+}
+
 // EFFECT: the slow never reaches 100 percent (no total immobilisation), whatever the value given.
 void Test_TheSlowNeverFreezesAUnit(FUnitTest& T)
 {
