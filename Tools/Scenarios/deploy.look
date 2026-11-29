@@ -18,3 +18,5 @@ deploy_far_start | VU (ELROND-1122d) : Mangonneau demonte (case D = Monter) a DR
 deploy_far_walking | VU (ELROND-1122d) : 3 s apres le clic droit sur la 2e Maison : Mangonneau DEMONTE et en marche (case D = Monter, pas d activite Attaque), a ~530 cm de son depart, encore ~4 fois la portee de la Maison a gauche
 deploy_far_midway | VU (ELROND-1122d) : APRES phase 0 -> 1 puis le 1er coup de siege : Mangonneau MONTE (case D = Demonter, activite Attaque, ligne rouge vers la 2e Maison) ~1650 cm plus a gauche que far_walking, a portee (3000) de la Maison
 deploy_far_end | VU (ELROND-1122d) : 5 s plus tard, meme position, monte, Attaque ; les PV de la Maison ne sont pas lisibles (non selectionnee) : seul le journal hits a building les prouve
+deploy_target_mounted | D939 : le Mangonneau est monte (la case D dit Demonter) et tire sur la 2e Maison, sa cible ; la Maison est a gauche, hors du panneau des notes
+deploy_target_unmounted | D939 apres la touche D et 4 s : le Mangonneau est DEMONTE et reste ou il etait (il ne marche pas vers la 2e Maison, meme place qu a deploy_target_mounted), la case D redit Monter, aucune activite
