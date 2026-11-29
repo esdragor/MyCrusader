@@ -1,7 +1,7 @@
 // Shadow Circle Trapper traps, pure rule (GDD § 13.5, D159 "the announced ambush"). No world access, tested in HOLTrapRules_Test.as.
 // A trap is hidden, but its trigger always leaves a reaction: an enemy fighting unit steps on it, a visible and audible alert
 // (about 1 s, AlertMs) starts, and only the units STILL in the zone when the alert ends are hit (slowed, revealed, poisoned). The trap
-// prepares, it does not kill: no damage here, and the slow is never a total immobilisation. Guard rails of D159: workers never trigger
+// prepares, it does not kill: the poison does a little damage and always leaves 1 health, and the slow is never a total immobilisation. Guard rails of D159: workers never trigger
 // a trap and are never hit, the number of active traps is capped per Trapper, and a unit just hit is immune for a while (D37).
 // Every number except the alert (about 1 s in the GDD) comes from the caller: 0 = off, nothing is chosen here (D345).
 
@@ -150,24 +150,81 @@ namespace HOLTrap
 		return Trap;
 	}
 
-	// STUB (red commit): the effects of the hits are not applied yet.
+	// SAURON-1435e: what the hits leave on the units. A hit on a unit that already carries an effect refreshes it (the longer end wins).
+	// Each effect is applied only when its duration in Values is above 0 (D345: 0 = off) and the hit carries it.
 	TArray<FHOLTrapEffect> ApplyHits(const TArray<FHOLTrapEffect>& Effects, const TArray<FHOLTrapHit>& Hits, int NowMs, const FHOLTrapValues& Values)
 	{
-		return Effects;
+		TArray<FHOLTrapEffect> Out = Effects;
+		for (int h = 0; h < Hits.Num(); h++)
+		{
+			int Index = -1;
+			for (int e = 0; e < Out.Num(); e++)
+			{
+				if (Out[e].UnitId == Hits[h].UnitId)
+					Index = e;
+			}
+			if (Index < 0)
+			{
+				FHOLTrapEffect Fresh;
+				Fresh.UnitId = Hits[h].UnitId;
+				Out.Add(Fresh);
+				Index = Out.Num() - 1;
+			}
+			if (Values.SlowMs > 0 && Hits[h].SlowPercent > 0)
+			{
+				Out[Index].SlowPercent = ClampSlow(Hits[h].SlowPercent);
+				Out[Index].SlowUntilMs = Math::Max(Out[Index].SlowUntilMs, NowMs + Values.SlowMs);
+			}
+			if (Values.RevealMs > 0 && Hits[h].bRevealed)
+				Out[Index].RevealUntilMs = Math::Max(Out[Index].RevealUntilMs, NowMs + Values.RevealMs);
+			if (Values.PoisonMs > 0 && Hits[h].bPoisoned)
+			{
+				if (Out[Index].PoisonUntilMs <= NowMs)
+					Out[Index].NextPoisonMs = NowMs + Math::Max(Values.PoisonTickMs, 1);
+				Out[Index].PoisonUntilMs = Math::Max(Out[Index].PoisonUntilMs, NowMs + Values.PoisonMs);
+			}
+		}
+		return Out;
 	}
 
+	// D159: the slow never freezes, so the speed stays above 0 (100 - 99 at worst).
 	int SpeedPercentOf(const TArray<FHOLTrapEffect>& Effects, int UnitId, int NowMs)
 	{
+		for (int i = 0; i < Effects.Num(); i++)
+		{
+			if (Effects[i].UnitId == UnitId && NowMs < Effects[i].SlowUntilMs)
+				return 100 - ClampSlow(Effects[i].SlowPercent);
+		}
 		return 100;
 	}
 
 	bool IsRevealed(const TArray<FHOLTrapEffect>& Effects, int UnitId, int NowMs)
 	{
+		for (int i = 0; i < Effects.Num(); i++)
+		{
+			if (Effects[i].UnitId == UnitId && NowMs < Effects[i].RevealUntilMs)
+				return true;
+		}
 		return false;
 	}
 
+	// The poison damage due at NowMs (every tick up to NowMs, each paid once, the last tick at the end of the poison included),
+	// capped so the unit keeps at least 1 health: the trap prepares, it does not kill (D159).
 	int PoisonDamageNow(TArray<FHOLTrapEffect>& Effects, int UnitId, int NowMs, int Health, const FHOLTrapValues& Values)
 	{
+		for (int i = 0; i < Effects.Num(); i++)
+		{
+			if (Effects[i].UnitId != UnitId || Effects[i].PoisonUntilMs <= 0)
+				continue;
+			const int Tick = Math::Max(Values.PoisonTickMs, 1);
+			int Ticks = 0;
+			while (Effects[i].NextPoisonMs <= NowMs && Effects[i].NextPoisonMs <= Effects[i].PoisonUntilMs)
+			{
+				Ticks++;
+				Effects[i].NextPoisonMs += Tick;
+			}
+			return Math::Min(Ticks * Math::Max(Values.PoisonDamage, 0), Math::Max(Health - 1, 0));
+		}
 		return 0;
 	}
 
