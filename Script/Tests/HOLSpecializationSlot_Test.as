@@ -130,8 +130,8 @@ void Test_SpecializationSlotClickStartsThenCancelsOnTheRealState(FUnitTest& T)
 	T.AssertTrue(Nothing.Action == EHOLSpecializationAction::Nothing, "a dark button takes no option click");
 }
 
-// SP3 widget (ARWEN-1123d): the widget reads the owner through HOLSpecializationSlot::Resolve (ReadView or an injected read). Until
-// AHOLPlayerState::GetSpecialization is a UFUNCTION, ReadView is empty: the button stays dark; an injected read built from the REAL rules lights it.
+// SP3 widget (ARWEN-1123d): the widget reads the owner through HOLSpecializationSlot::Resolve (ReadView or an injected read). With no controller
+// ReadView is empty and the button stays dark; an injected read built from the REAL rules lights it (in game ReadView is filled from GetSpecialization / GetTier / GetSlotFaction, see the specialization_slot scenario).
 void Test_SpecializationSlotWidgetReadIsDarkUntilBoundAndLitWhenInjected(FUnitTest& T)
 {
 	AHOLPlayerController NoController = nullptr;
