@@ -15,6 +15,9 @@ function Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
 }
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('gatetest-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $Tmp | Out-Null
+# L32-4 : depot jetable vide pour les appels Launch du test (le plafond L28-8 compte SES worktrees, jamais ceux du depot reel)
+$GwRepo = Join-Path $Tmp 'GwRepo'
+& git.exe init -q $GwRepo 2>&1 | Out-Null
 $A = [string][char]0xC0   # A grave
 $E = [string][char]0xE9   # e acute
 
@@ -50,11 +53,11 @@ $PyRoot = Join-Path $Tmp 'HeroesOfLiberty-FakePy'
 New-Item -ItemType Directory -Path $PyRoot | Out-Null
 $FakePyExe = Join-Path $Tmp 'pythonw.exe'
 Copy-Item (Join-Path $env:SystemRoot 'System32\cmd.exe') $FakePyExe
-$gpClean = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $PyRoot | Out-String
+$gpClean = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Root $PyRoot | Out-String
 Check ($gpClean -match '(?m)^PASS .*python' -and -not ($gpClean -match '(?m)^WARN .*python')) 'launch: aucun python orphelin -> PASS python' $gpClean
 $pyOrphan = Start-Process $FakePyExe -ArgumentList "/c `"set MARK=$PyRoot\Tools\Tests\glade_budget.py & ping -n 120 127.0.0.1 >nul`"" -PassThru -WindowStyle Hidden
 Start-Sleep -Milliseconds 1500
-$gpWarn = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $PyRoot | Out-String
+$gpWarn = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Root $PyRoot | Out-String
 Check ($gpWarn -match "(?m)^WARN .*python.*$($pyOrphan.Id)") 'launch: pythonw orphelin du Root -> WARN avec son PID' $gpWarn
 Check (-not (Get-Process -Id $pyOrphan.Id -ErrorAction SilentlyContinue) -eq $false) 'launch: le WARN ne tue pas le processus (signale seulement)'
 & powershell -NoProfile -ExecutionPolicy Bypass -File $Stray -Root $PyRoot -PythonOnly -Stop | Out-Null
@@ -66,20 +69,20 @@ New-Item -ItemType Directory -Path (Join-Path $Wt 'Binaries\Win64') -Force | Out
 $Dll = Join-Path $Wt 'Binaries\Win64\Fake.dll'
 Set-Content -Path $Dll -Value 'x'
 (Get-Item $Dll).LastWriteTime = [datetime]'2000-01-01'
-$old = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Scenarios -Root $Wt | Out-String
+$old = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Scenarios -Root $Wt | Out-String
 Check ($old -match '(?m)^FAIL .*DLL') 'launch -Scenarios: DLL ancienne -> FAIL' $old
-$oldNoScn = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $Wt | Out-String
+$oldNoScn = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Root $Wt | Out-String
 Check (-not ($oldNoScn -match '(?m)^FAIL .*DLL') -and $oldNoScn -match '(?m)^WARN .*DLL') 'launch sans -Scenarios: DLL ancienne -> WARN seulement' $oldNoScn
 (Get-Item $Dll).LastWriteTime = Get-Date
-$fresh = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Scenarios -Root $Wt | Out-String
+$fresh = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Scenarios -Root $Wt | Out-String
 Check ($fresh -match '(?m)^PASS .*DLL' -and -not ($fresh -match '(?m)^FAIL .*DLL')) 'launch -Scenarios: DLL recente -> PASS' $fresh
-$noRoot = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Scenarios | Out-String
+$noRoot = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Scenarios | Out-String
 Check ($noRoot -match '(?m)^FAIL .*-Root') 'launch -Scenarios sans -Root -> FAIL' $noRoot
 # 2026-11-23 09:13 : '-Scenarios faction_click' (nom de scenario apres le switch) etait lu comme -End (1er parametre positionnel libre) -> 'il reste -1065517033 min'.
 # Sans -End nomme : l'heure de fin doit venir de SessionEnd.txt, le nom de scenario ne doit jamais etre pris pour l'heure.
 $ScnEnd = Join-Path $Tmp 'SessionEnd_scn.txt'
 [IO.File]::WriteAllText($ScnEnd, (Get-Date).AddHours(3).ToString('yyyy-MM-dd HH:mm'), (New-Object Text.UTF8Encoding $false))
-$scnPos = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -NoCpp -SessionEndFile $ScnEnd -Root $Wt -Scenarios faction_click | Out-String
+$scnPos = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -NoCpp -SessionEndFile $ScnEnd -Root $Wt -Scenarios faction_click | Out-String
 Check ($scnPos -match '(?m)^PASS temps restant 1[0-9]{2} min' -and -not ($scnPos -match 'il reste -')) 'launch -Scenarios <nom> : le nom de scenario n est pas pris pour l heure de fin (temps restant lu de SessionEnd.txt)' $scnPos
 
 # --- L11-7 + L11-1 (2026-11-11) : plafond de 3 agents C++ compte depuis la file de build ET IN_USE.txt ; WARN (pas FAIL) si la tache est sans C++ (-NoCpp)
@@ -95,7 +98,7 @@ function New-InUse([string]$Name, [string]$Text) {
   Set-Content -Path (Join-Path $d 'IN_USE.txt') -Value $Text -Encoding ASCII
 }
 function Clear-Cap { Get-ChildItem $CapQ -File | Remove-Item -Force; Get-ChildItem $CapW -Directory | Remove-Item -Recurse -Force }
-function Run-Cap([string[]]$More = @()) { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -QueueDir $CapQ -WorktreesDir $CapW @More | Out-String }
+function Run-Cap([string[]]$More = @()) { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -QueueDir $CapQ -WorktreesDir $CapW @More | Out-String }
 New-Ticket 'T1' 'aa01'; New-Ticket 'T2' 'aa02'; New-Ticket 'T3' 'aa03'
 $cap3 = Run-Cap
 Check ($cap3 -match '(?m)^FAIL .*plafond') 'launch: 3 agents C++ dans la file -> FAIL plafond' $cap3
@@ -259,9 +262,9 @@ foreach ($ph in 'Launch', 'Merge', 'Essay', 'Report', 'Close') {
   $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase $ph -SessionEndFile $EndFile -RetoursDir $Ret | Out-String
   Check ($o -match 'fin dure 23:41') "L8-3 $ph : fin dure lue dans SessionEnd.txt (sans -End)" $o
 }
-$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 22:11 -SessionEndFile $EndFile | Out-String
+$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 22:11 -SessionEndFile $EndFile | Out-String
 Check ($o -match 'fin dure 22:11' -and -not ($o -match 'fin dure 23:41')) 'L8-3 : -End reste prioritaire sur SessionEnd.txt' $o
-$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -SessionEndFile (Join-Path $Tmp 'absent.txt') | Out-String
+$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -SessionEndFile (Join-Path $Tmp 'absent.txt') | Out-String
 Check ($o -match '(?m)^WARN .*SessionEnd') 'L8-3 : ni -End ni fichier -> WARN SessionEnd (defaut 13:30)' $o
 $real = Get-Content 'C:\Users\baudo\Documents\MyCrusader\Docs\SessionEnd.txt' -ErrorAction SilentlyContinue | Select-Object -First 1
 Check ($real -match '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$') 'L8-3 : le vrai Docs\SessionEnd.txt a le format 2026-11-07 12:00' "lu : $real"
@@ -270,22 +273,22 @@ $BadEnd = Join-Path $Tmp 'SessionEnd_bad.txt'
 $BadErr = Join-Path $Tmp 'SessionEnd_bad_err.txt'
 foreach ($bad in 'b', '2026-13-45 99:99') {
   Set-Content -Path $BadEnd -Value $bad -Encoding ASCII
-  $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
+  $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
   $e = [string](Get-Content $BadErr -Raw -ErrorAction SilentlyContinue)
   Check ($o -match '(?m)^WARN .*SessionEnd.*illisible' -and -not ($e -match 'Exception|null-valued')) "L8-3 : SessionEnd.txt illisible ('$bad') -> WARN, pas d exception" "$o $e"
 }
 [IO.File]::WriteAllBytes($BadEnd, ([byte[]](0xEF, 0xBB, 0xBF) + [Text.Encoding]::ASCII.GetBytes("$Today 23:41`r`n")))
-$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
+$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -NoCpp -SessionEndFile $BadEnd 2>$BadErr | Out-String
 Check ($o -match 'fin dure 23:41' -and -not ($o -match 'illisible')) 'L8-3 : SessionEnd.txt avec BOM + CRLF lu normalement' $o
 
 # --- L8-7 : Launch FAIL sous 3 lignes '[ ]' sans C++ dans la file
 $Q2 = Join-Path $Tmp 'queue2.md'
 Set-Content -Path $Q2 -Encoding ASCII -Value @('- [ ] (a, sans C++, outil) x', '- [ ] (b, sans C++) y', '- [x] (c, sans C++) fait', '- [ ] (d, C++) z')
-$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -QueueFile $Q2 | Out-String
+$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -QueueFile $Q2 | Out-String
 Check ($o -match "(?m)^FAIL seulement 2 ligne\(s\) '\[ \]'") 'L8-7 : 2 lignes sans C++ -> FAIL' $o
 $Q3 = Join-Path $Tmp 'queue3.md'
 Set-Content -Path $Q3 -Encoding ASCII -Value @('- [ ] (a, sans C++) x', '- [ ] (b, sans C++) y', '- [ ] (c, sans C++) z')
-$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -QueueFile $Q3 | Out-String
+$o = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -QueueFile $Q3 | Out-String
 Check ($o -match "(?m)^PASS 3 ligne\(s\) '\[ \]' sans C\+\+" -and -not ($o -match "(?m)^FAIL seulement")) 'L8-7 : 3 lignes sans C++ -> PASS' $o
 
 # --- L8-6 : fins de ligne. .gitattributes existe (CRLF dans l'arbre, LF dans l'index) ; eol_check.ps1 liste (et -Fix corrige) les fichiers MELES de l'arbre de travail
@@ -555,9 +558,9 @@ foreach ($okc in 'E-fullcmd', 'E-forbid') {
 # --- L12-1c (2026-11-12) : session_gate Launch : WARN si la memoire virtuelle libre < seuil (8 Go) ou si un cl.exe d'un AUTRE moteur compile
 $VmRoot = Join-Path $Tmp 'HeroesOfLiberty-FakeVm'
 New-Item -ItemType Directory -Path $VmRoot | Out-Null
-$vmLow = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $VmRoot -MinFreeVirtualGB 100000 | Out-String
+$vmLow = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Root $VmRoot -MinFreeVirtualGB 100000 | Out-String
 Check ($vmLow -match '(?m)^WARN .*memoire virtuelle libre') 'launch: memoire virtuelle libre < seuil -> WARN (mesure reelle, seuil 100000 Go)' $vmLow
-$vmOk = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $VmRoot -MinFreeVirtualGB 0 | Out-String
+$vmOk = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Root $VmRoot -MinFreeVirtualGB 0 | Out-String
 Check ($vmOk -match '(?m)^PASS .*memoire virtuelle libre' -and -not ($vmOk -match '(?m)^WARN .*memoire virtuelle libre')) 'launch: memoire virtuelle libre >= seuil -> PASS' $vmOk
 $FakeCl = Join-Path $Tmp 'cl.exe'
 Copy-Item (Join-Path $env:SystemRoot 'System32\cmd.exe') $FakeCl
@@ -565,7 +568,7 @@ $FakeEngine = 'C:\UE\FakeHolEngine'
 $clOther = Start-Process $FakeCl -ArgumentList "/c `"set MARK=C:\UE\FakeOtherEngine\Engine & ping -n 120 127.0.0.1 >nul`"" -PassThru -WindowStyle Hidden
 $clOurs = Start-Process $FakeCl -ArgumentList "/c `"set MARK=$FakeEngine\Engine\Binaries\DotNET & ping -n 120 127.0.0.1 >nul`"" -PassThru -WindowStyle Hidden
 Start-Sleep -Milliseconds 1500
-$clOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $VmRoot -EngineRoot $FakeEngine | Out-String
+$clOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -Root $VmRoot -EngineRoot $FakeEngine | Out-String
 Check ($clOut -match "(?m)^WARN .*cl\.exe d'un autre moteur.*\b$($clOther.Id)\b") "launch: cl.exe d'un autre moteur -> WARN avec son PID ($($clOther.Id))" $clOut
 Check (-not ($clOut -match "(?m)^WARN .*cl\.exe.*\b$($clOurs.Id)\b")) "launch: cl.exe du moteur du projet ($($clOurs.Id)) -> pas de WARN" $clOut
 foreach ($cp in $clOther, $clOurs) { Stop-Process -Id $cp.Id -Force -ErrorAction SilentlyContinue }
@@ -583,7 +586,7 @@ $LDir = Join-Path $Tmp 'l191'; New-Item -ItemType Directory -Path $LDir | Out-Nu
 $LJour = Join-Path $LDir 'Auto_Journey_Jour.md'
 [IO.File]::WriteAllText((Join-Path $LDir 'Auto_Journey_Checklist.md'), "| L3-1 | a |`r`n| L19-2 | b |`r`n| L7-9 | c |`r`n", $NoBom)
 function Set-LJour([string]$Body) { [IO.File]::WriteAllText($LJour, "# Jour`r`n`r`n## Agents du $LDate`r`n$Body`r`n`r`n## Autre section`r`n", $NoBom) }
-function Run-L([string[]]$More = @()) { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -JourFile $LJour @More | Out-String }
+function Run-L([string[]]$More = @()) { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -JourFile $LJour @More | Out-String }
 Set-LJour 'aucune lecture'
 $l1 = Run-L
 Check ($l1 -match '(?m)^FAIL .*check-list.*L19\b') 'L19-1 launch: pas de ligne check-list lue -> FAIL (derniere lecon = plus grand N numerique, L19)' $l1
@@ -711,7 +714,7 @@ function New-B1Ticket([string]$Name, [string]$Id, [int]$AgeMin) {
   $tk = [ordered]@{ id = $Id; root = "x:\$Name"; worktree = "HeroesOfLiberty-$Name"; pid = $PID; pidStart = $b1Self; parentPid = 0; parentStart = 0; priority = 'normal'; requested = $st; state = 'compiling'; started = $st }
   [IO.File]::WriteAllText((Join-Path $B1Q "$Id.json"), ($tk | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
 }
-function Run-B1 { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -NoCpp -QueueDir $B1Q -WorktreesDir $B1W | Out-String }
+function Run-B1 { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -WorktreeRepo $GwRepo -End 23:59 -NoCpp -QueueDir $B1Q -WorktreesDir $B1W | Out-String }
 New-B1Ticket 'B1' 'bb01' 12; New-B1Ticket 'B2' 'bb02' 11; New-B1Ticket 'B3' 'bb03' 10
 $b1a = Run-B1
 Check ($b1a -match '(?m)^FAIL .*L28-1.*\b3\b') 'L28-1 launch: 3 builds dont le dernier depuis 10 min -> FAIL avec le compte 3' $b1a
