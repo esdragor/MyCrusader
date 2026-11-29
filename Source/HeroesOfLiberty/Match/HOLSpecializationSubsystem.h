@@ -49,6 +49,13 @@ public:
 	static int32 UnitCostOf(const UWorld* World, int32 Slot, FName UnitType, int32 BaseCost);
 
 	/**
+	 * D937 (GALADRIEL-0932d): the duration hook of a seat's Damned Warrior rage, BaseMs after the script's rules (HOLPitEffectRules::ScaledDurationMs: 50 % longer
+	 * while one Damned Pit of the seat stands, never stacked); BaseMs without the board or with a negative slot. The standing Pits are read as UnitCostOf reads them.
+	 * Called by UHOLUnitSubsystem::CastRage on the NecroticRage row's DurationMs.
+	 */
+	static int32 RageDurationOf(const UWorld* World, int32 Slot, int32 BaseMs);
+
+	/**
 	 * Aube A5b + A10 (HOLHonorSources::HealHpPerHonorOf, script): the HP healed per Honor of Slot's heals: the Monastere's rate once the seat applied the tier 2
 	 * option MonasteryOption (-1 = none), else BaseHpPerHonor; 0 for a faction without a gauge. BaseHpPerHonor without the board (no script compiled, or no world).
 	 */
@@ -148,10 +155,18 @@ protected:
 	int32 ScriptUnitCost(int32 Slot, FName UnitType, int32 BaseCost);
 	virtual int32 ScriptUnitCost_Implementation(int32 Slot, FName UnitType, int32 BaseCost) { return BaseCost; }
 
+	/** Script side of RageDurationOf (D937, HOLPitEffectRules::ScaledDurationMs over the registry of standing Pits); BaseMs without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptRageDurationMs(int32 Slot, int32 BaseMs);
+	virtual int32 ScriptRageDurationMs_Implementation(int32 Slot, int32 BaseMs) { return BaseMs; }
+
 	/** The standing Pits handed to the script before a cost is asked: forget them all, then one PitStanding per finished living Pit (Id = its actor's unique id). */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	void ResetPits();
 	virtual void ResetPits_Implementation() {}
+
+	/** ResetPits, then one PitStanding per finished living DamnedPit of the world (shared by UnitCostOf and RageDurationOf). */
+	void FeedStandingPits(const UWorld* World);
 
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	void PitStanding(int32 Slot, int32 Id);

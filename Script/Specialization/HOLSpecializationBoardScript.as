@@ -96,6 +96,16 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLPitEffectRules::ScaledCost(PitRegistry, Slot, BaseCost, HOLLegionsValues::PitWarriorCostPercentOff());
 	}
 
+	// D937 (GALADRIEL-0932d): the Damned Warrior's rage under the seat's Pits (fed by UHOLSpecializationSubsystem::RageDurationOf before each cast), BaseMs lengthened
+	// once by HOLLegionsValues::PitRagePercentMore (HOLPitEffectRules::ScaledDurationMs, whatever the number of Pits).
+	UFUNCTION(BlueprintOverride)
+	int ScriptRageDurationMs(int Slot, int BaseMs)
+	{
+		if (Slot < 0)
+			return BaseMs;
+		return HOLPitEffectRules::ScaledDurationMs(PitRegistry, Slot, BaseMs, HOLLegionsValues::PitRagePercentMore());
+	}
+
 	// Aube A5b + A10: the HP healed per Honor of the seat's heals (HOLHonorSources::HealHpPerHonorOf: the Monastere's rate once applied, else the base rate).
 	UFUNCTION(BlueprintOverride)
 	int ScriptHealHpPerHonor(int Slot, int BaseHpPerHonor, int MonasteryOption, int MonasteryHpPerHonor)

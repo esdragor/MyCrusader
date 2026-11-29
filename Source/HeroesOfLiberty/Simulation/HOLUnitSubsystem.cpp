@@ -1118,7 +1118,10 @@ bool UHOLUnitSubsystem::CastRage(const uint32 UnitId, const int32 RequiredOwner)
 	// of the unit's morale (the NecroticRage row of Effects.csv: Dealt and Rate levers, DurationMs); the combat reads the levers and the effect, there is no RageMs.
 	if (FHOLMoraleFragment* Morale = EntityManager.GetFragmentDataPtr<FHOLMoraleFragment>(Record->Entity))
 	{
-		HOLMorale::Apply(Morale->State, HOLMorale::MakeEffectFromRow(HOLMoraleTableRows::HOLMoraleNecroticRage));
+		// D937 (GALADRIEL-0932d): the row's duration goes through the script's hook (50 % longer under a Damned Pit of the seat, HOLPitEffectRules::ScaledDurationMs).
+		HOLMorale::FHOLMoraleEffect Effect = HOLMorale::MakeEffectFromRow(HOLMoraleTableRows::HOLMoraleNecroticRage);
+		Effect.DurationMs = UHOLSpecializationSubsystem::RageDurationOf(GetWorld(), State->OwnerPlayer, Effect.DurationMs);
+		HOLMorale::Apply(Morale->State, Effect);
 	}
 	Combat->RageCooldownMs = HOLUnitAbility::RageCooldownMs;
 	UE_LOG(LogHOLSimulation, Display, TEXT("Unit ability: #%u %s casts the necrotic rage (%d health)"), UnitId, *Record->TypeName.ToString(), FMath::CeilToInt(State->CurrentHealth));
