@@ -4,11 +4,11 @@
 #   $Got = Enter-EditorSlot -Name <scenario> -Root <worktree> [-Max 2] [-WaitSeconds 1200]   # $true when a slot is held (waits otherwise)
 #   ... start the editor, wait for it, stop it ...
 #   Exit-EditorSlot                                                                           # frees the slot
-# check.ps1 (hence preflight.ps1) takes one around its game, and so do crossings.ps1 and the hinterland/cols/crown/fords_paths.ps1 tools. A ticket belongs to a process (pid + start time): when that process dies
+# check.ps1 (hence preflight.ps1) takes one around its game, quick_check.ps1 one for its whole run (FARAMIR-0932d), and so do crossings.ps1 and the hinterland/cols/crown/fords_paths.ps1 tools. A ticket belongs to a process (pid + start time): when that process dies
 # without freeing it (killed, crashed), the next one to look drops it, so a slot is never lost. Tickets: one JSON per editor under
 # C:\Users\baudo\Documents\MyCrusader\Docs\BuildQueue.state\editors (a sub-folder: build.ps1 reads the *.json of the folder above) or
 # $env:HOL_EDITOR_SLOT_DIR (tests). All reads and writes happen under an exclusive lock file (queue.lock), as build.ps1 does.
-# Tested end to end by Tools\Scenarios\editor_slot_test.ps1. Not covered: quick_check.ps1, play.ps1 (the user's own game) and a hand launch of the editor.
+# Tested end to end by Tools\Scenarios\editor_slot_test.ps1. Not covered: play.ps1 (the user's own game) and a hand launch of the editor.
 
 $script:EditorSlotTicket = $null
 $script:EditorSlotAhead = 0
