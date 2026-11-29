@@ -1142,7 +1142,7 @@ bool FHOLBuildingGhostYawTest::RunTest(const FString& Parameters)
 		const FVector2D Centre = FVector2D(Along, Along) / UE_DOUBLE_SQRT_2;
 		const FBox2D Footprint(Centre - Size * 0.5, Centre + Size * 0.5);
 		TestFalse(TEXT("the turned candidate does not overlap the turned house"),
-			HOLConstruction::OrientedFootprintsOverlap(HOLConstruction::GetOrientedFootprint(Centre, Size, 45.f), Turned->GetOrientedBody()));
+			HOLConstruction::OrientedFootprintsOverlap(HOLConstruction::GetOrientedFootprint(Centre, Size, 45.f), Turned->GetOrientedFootprint()));
 		FString Reason;
 		FHOLCommandFeedback Feedback;
 		Controller->CheckPlacementHere(HOLBuildingTypeNames::House, Footprint, Reason, &Feedback, 45.f);
