@@ -18,6 +18,7 @@
 #include "Buildings/HOLConstructionSubsystem.h"
 #include "Buildings/HOLConstructionRules.h"
 #include "Buildings/HOLRubble.h"
+#include "Match/HOLPlayerState.h"
 #include "EngineUtils.h"
 #include "Resources/HOLSourceSubsystem.h"
 #include "Resources/HOLSourceTypes.h"
@@ -1111,6 +1112,46 @@ bool FHOLBuildingOrientedPlacementTest::RunTest(const FString& Parameters)
 	CornerQuery.bOriented = true;
 	CornerQuery.OrientedFootprint = GetOrientedFootprint(FVector2D::ZeroVector, Size, 45.f);
 	TestEqual(TEXT("a turned piece next to a building in its empty corner is free"), int32(CheckPlacement(CornerQuery)), int32(EHOLPlacementRefusal::None));
+	return true;
+}
+// D938 (CELEBORN-0932c): the client's ghost asks CheckPlacementHere with the yaw the server will place with; a house turned 45 degrees at the origin and a
+// turned candidate edge to edge along the diagonal: it does not overlap the house, so the ghost must not be refused for a building.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingGhostYawTest, "HeroesOfLiberty.Buildings.GhostYaw", UE::HeroesOfLiberty::Tests::Buildings::Flags)
+bool FHOLBuildingGhostYawTest::RunTest(const FString& Parameters)
+{
+	const FHOLBuildingTypeRow* House = UHOLBuildingSettings::FindType(HOLBuildingTypeNames::House);
+	if (!TestNotNull(TEXT("house in the building type table"), House))
+	{
+		return false;
+	}
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	AHOLBuilding* Turned = World->SpawnActor<AHOLBuilding>(FVector::ZeroVector, FRotator(0.0, 45.0, 0.0));
+	AHOLPlayerState* PlayerState = World->SpawnActor<AHOLPlayerState>();
+	AHOLPlayerController* Controller = World->SpawnActor<AHOLPlayerController>();
+	if (TestNotNull(TEXT("house spawned"), Turned) && TestNotNull(TEXT("player state spawned"), PlayerState) && TestNotNull(TEXT("controller spawned"), Controller))
+	{
+		Turned->Setup(HOLBuildingTypeNames::House, 1, 1);
+		PlayerState->SetMatchSlot(0, 0);
+		Controller->PlayerState = PlayerState;
+		const FVector2D Size = UHOLConstructionSubsystem::SnapFootprint(*House, FVector::ZeroVector, 45.f).GetSize();
+		const double Along = (Size.X + Turned->GetBodySize().X) * 0.5 + 1.0; // edge to edge along (1, 1), plus a centimetre
+		const FVector2D Centre = FVector2D(Along, Along) / UE_DOUBLE_SQRT_2;
+		const FBox2D Footprint(Centre - Size * 0.5, Centre + Size * 0.5);
+		TestFalse(TEXT("the turned candidate does not overlap the turned house"),
+			HOLConstruction::OrientedFootprintsOverlap(HOLConstruction::GetOrientedFootprint(Centre, Size, 45.f), Turned->GetOrientedBody()));
+		FString Reason;
+		FHOLCommandFeedback Feedback;
+		Controller->CheckPlacementHere(HOLBuildingTypeNames::House, Footprint, Reason, &Feedback, 45.f);
+		TestFalse(TEXT("the ghost turned 45 degrees beside the turned house is not refused for a building"),
+			Feedback.Kind == EHOLCommandFeedback::PlacementRefused && Feedback.Refusal == EHOLPlacementRefusal::Building);
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
 	return true;
 }
 #endif

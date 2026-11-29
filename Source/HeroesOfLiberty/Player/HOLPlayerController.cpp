@@ -3385,7 +3385,7 @@ bool AHOLPlayerController::GetPlacementGhost(FName& OutType, FBox2D& OutFootprin
 	return true;
 }
 
-bool AHOLPlayerController::CheckPlacementHere(const FName TypeName, const FBox2D& Footprint, FString& OutReason, FHOLCommandFeedback* OutFeedback) const
+bool AHOLPlayerController::CheckPlacementHere(const FName TypeName, const FBox2D& Footprint, FString& OutReason, FHOLCommandFeedback* OutFeedback, const float Yaw) const
 {
 	OutReason.Reset();
 	if (OutFeedback)
