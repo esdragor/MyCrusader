@@ -12,6 +12,23 @@ struct FHOLTrapValues
 	int MaxActivePerTrapper = 0;
 	int ImmunityMs = 0;
 	int SlowPercent = 0;
+	// SAURON-1435e: how long each effect of a hit lasts (0 = that effect is off, D345: nothing chosen here) and the poison pace.
+	int SlowMs = 0;
+	int RevealMs = 0;
+	int PoisonMs = 0;
+	int PoisonDamage = 0;
+	int PoisonTickMs = 1000;
+}
+
+// What a hit leaves on one unit, until it expires (the Mass processor reads it each step: speed, visibility, poison damage).
+struct FHOLTrapEffect
+{
+	int UnitId = 0;
+	int SlowPercent = 0;
+	int SlowUntilMs = 0;
+	int RevealUntilMs = 0;
+	int PoisonUntilMs = 0;
+	int NextPoisonMs = 0;
 }
 
 struct FHOLTrap
@@ -131,6 +148,27 @@ namespace HOLTrap
 		}
 		Trap.bSpent = true;
 		return Trap;
+	}
+
+	// STUB (red commit): the effects of the hits are not applied yet.
+	TArray<FHOLTrapEffect> ApplyHits(const TArray<FHOLTrapEffect>& Effects, const TArray<FHOLTrapHit>& Hits, int NowMs, const FHOLTrapValues& Values)
+	{
+		return Effects;
+	}
+
+	int SpeedPercentOf(const TArray<FHOLTrapEffect>& Effects, int UnitId, int NowMs)
+	{
+		return 100;
+	}
+
+	bool IsRevealed(const TArray<FHOLTrapEffect>& Effects, int UnitId, int NowMs)
+	{
+		return false;
+	}
+
+	int PoisonDamageNow(TArray<FHOLTrapEffect>& Effects, int UnitId, int NowMs, int Health, const FHOLTrapValues& Values)
+	{
+		return 0;
 	}
 
 	// D37: a unit just hit is immune for ImmunityMs.

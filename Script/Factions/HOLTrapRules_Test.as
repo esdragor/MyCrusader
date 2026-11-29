@@ -226,3 +226,71 @@ void Test_AUnitJustHitIsImmuneForAWhile(FUnitTest& T)
 	Third = HOLTrap::Resolve(Third, Units, 7000, Values, Hits);
 	T.AssertEquals(1, Hits.Num(), "after the immunity (6000 ms): hit again");
 }
+
+FHOLTrapValues TrapEffectValues()
+{
+	FHOLTrapValues Values = TrapTestValues();
+	Values.SlowMs = 4000;
+	Values.RevealMs = 6000;
+	Values.PoisonMs = 3000;
+	Values.PoisonDamage = 2;
+	Values.PoisonTickMs = 1000;
+	return Values;
+}
+
+// Runs the real chain: alert at 400 ms, resolve at 1400 ms with unit 11 (enemy soldier) in the zone and unit 12 (enemy, far) out of it.
+TArray<FHOLTrapEffect> TrapEffectsAfterAHit(const FHOLTrapValues& Values)
+{
+	TArray<FHOLTrapUnit> Units;
+	Units.Add(TrapTestUnit(11, 2, false, 100.0));
+	Units.Add(TrapTestUnit(12, 2, false, 5000.0));
+	FHOLTrap Trap = HOLTrap::Step(TrapTestTrap(), Units, 400, Values);
+	TArray<FHOLTrapHit> Hits;
+	Trap = HOLTrap::Resolve(Trap, Units, 1400, Values, Hits);
+	TArray<FHOLTrapEffect> Effects;
+	return HOLTrap::ApplyHits(Effects, Hits, 1400, Values);
+}
+
+// EFFECT: the hit unit is slowed (never frozen) for SlowMs then back to full speed, revealed for RevealMs; a unit outside the zone is untouched.
+void Test_HitSlowsAndRevealsUntilExpiry(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapEffectValues();
+	const TArray<FHOLTrapEffect> Effects = TrapEffectsAfterAHit(Values);
+	const int HitSlow = HOLTrap::SpeedPercentOf(Effects, 11, 5399);
+	const int HitSlowOver = HOLTrap::SpeedPercentOf(Effects, 11, 5400);
+	const int Missed = HOLTrap::SpeedPercentOf(Effects, 12, 2000);
+	T.AssertEquals(40, HitSlow, "a unit hit by the trap runs at 100 - SlowPercent while the slow lasts");
+	T.AssertEquals(100, HitSlowOver, "the slow ends exactly SlowMs after the hit");
+	T.AssertEquals(100, Missed, "a unit outside the zone is not slowed");
+	T.AssertTrue(HOLTrap::IsRevealed(Effects, 11, 7399), "the hit unit is revealed while RevealMs lasts");
+	T.AssertFalse(HOLTrap::IsRevealed(Effects, 11, 7400), "the reveal ends RevealMs after the hit");
+	T.AssertFalse(HOLTrap::IsRevealed(Effects, 12, 2000), "a unit outside the zone is not revealed");
+}
+
+// EFFECT: the poison does a little damage per tick, each tick paid once, and never kills (the trap prepares, D159).
+void Test_PoisonTicksOnceAndNeverKills(FUnitTest& T)
+{
+	const FHOLTrapValues Values = TrapEffectValues();
+	TArray<FHOLTrapEffect> Effects = TrapEffectsAfterAHit(Values);
+	const int First = HOLTrap::PoisonDamageNow(Effects, 11, 3400, 100, Values);
+	const int Again = HOLTrap::PoisonDamageNow(Effects, 11, 3400, 100, Values);
+	const int Rest = HOLTrap::PoisonDamageNow(Effects, 11, 10000, 100, Values);
+	const int Spared = HOLTrap::PoisonDamageNow(Effects, 12, 10000, 100, Values);
+	T.AssertEquals(4, First, "two ticks (2400, 3400 ms) of 2 damage are due at 3400 ms");
+	T.AssertEquals(0, Again, "a tick already paid is not paid twice");
+	T.AssertEquals(2, Rest, "the last tick (4400 ms) is the only one left after the poison ends");
+	T.AssertEquals(0, Spared, "a unit outside the zone takes no poison");
+	TArray<FHOLTrapEffect> Fresh = TrapEffectsAfterAHit(Values);
+	const int Capped = HOLTrap::PoisonDamageNow(Fresh, 11, 10000, 3, Values);
+	T.AssertEquals(2, Capped, "the poison leaves at least 1 health (3 health, 6 damage due: 2 taken)");
+}
+
+// A value of 0 turns that effect off (D345: nothing is chosen here).
+void Test_ZeroDurationsMeanNoEffect(FUnitTest& T)
+{
+	FHOLTrapValues Values = TrapTestValues();
+	const TArray<FHOLTrapEffect> Effects = TrapEffectsAfterAHit(Values);
+	const int Speed = HOLTrap::SpeedPercentOf(Effects, 11, 1500);
+	T.AssertEquals(100, Speed, "SlowMs = 0: the hit does not slow");
+	T.AssertFalse(HOLTrap::IsRevealed(Effects, 11, 1500), "RevealMs = 0: the hit does not reveal");
+}
