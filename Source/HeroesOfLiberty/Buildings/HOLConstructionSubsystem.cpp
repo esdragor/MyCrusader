@@ -99,6 +99,8 @@ namespace UE::HeroesOfLiberty::Construction
 	struct FPlacementWorld
 	{
 		TArray<FBox2D> Buildings;
+		/** D938: the buildings turned off the grid, as boxes (Buildings holds the aligned ones). */
+		TArray<HOLConstruction::FOrientedFootprint> OrientedBuildings;
 		TArray<FVector2D> EnemyCentres;
 		TArray<FHOLPlacementCircle> Sources;
 		FBox2D MapArea = FBox2D(ForceInit);
@@ -130,7 +132,15 @@ namespace UE::HeroesOfLiberty::Construction
 					continue;
 				}
 				// Every player's buildings and foundations (D311: touching is fine).
-				Buildings.Add(It->GetFootprintBounds());
+				const bool bTurned = HOLConstruction::IsTurnedOffGrid(static_cast<float>(It->GetActorRotation().Yaw));
+				if (bTurned)
+				{
+					OrientedBuildings.Add(It->GetOrientedFootprint());
+				}
+				else
+				{
+					Buildings.Add(It->GetFootprintBounds());
+				}
 				bool bReplaced = false;
 				if (!ReplacingType.IsNone() && It->GetConstructionState() == EHOLConstructionState::Finished)
 				{
@@ -146,10 +156,13 @@ namespace UE::HeroesOfLiberty::Construction
 						Answers.Add(Key, bReplaced);
 					}
 				}
-				Replaced.Add(bReplaced);
-				if (bReplaced)
+				if (!bTurned)
 				{
-					ReplacedSeats.Add(Buildings.Last());
+					Replaced.Add(bReplaced);
+					if (bReplaced)
+					{
+						ReplacedSeats.Add(Buildings.Last());
+					}
 				}
 				if (It->GetTypeName() == HOLBuildingTypeNames::MainCentre)
 				{
@@ -188,6 +201,7 @@ namespace UE::HeroesOfLiberty::Construction
 			FHOLPlacementQuery Query;
 			Query.Footprint = Footprint;
 			Query.Buildings = Buildings;
+			Query.OrientedBuildings = OrientedBuildings;
 			Query.Sources = Sources;
 			Query.MapArea = MapArea;
 			Query.EnemyMainCentres = EnemyCentres;
@@ -220,13 +234,19 @@ namespace UE::HeroesOfLiberty::Construction
 }
 
 EHOLPlacementRefusal UHOLConstructionSubsystem::CheckPlacement(const UWorld& World, const FBox2D& Footprint, const int32 PlayerIndex,
-	bool* bOutNavChecked, const FName ReplacingType)
+	bool* bOutNavChecked, const FName ReplacingType, const float Yaw)
 {
 	using namespace UE::HeroesOfLiberty::Construction;
 
 	FPlacementWorld Placement;
 	Placement.Gather(World, PlayerIndex, ReplacingType);
 	FHOLPlacementQuery Query = Placement.MakeQuery(Footprint);
+	if (HOLConstruction::IsTurnedOffGrid(Yaw))
+	{
+		// D938: a piece turned off the grid is checked as its box.
+		Query.bOriented = true;
+		Query.OrientedFootprint = HOLConstruction::GetOrientedFootprint(Footprint.GetCenter(), Footprint.GetSize(), Yaw);
+	}
 
 	// The navmesh under the footprint: only the server (and a solo match) has one; a client leaves it to the server.
 	if (bOutNavChecked)
@@ -496,7 +516,7 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 		{
 			Footprint = SnapFootprint(*Type, Order.Location, Order.Yaw);
 			Centre = Footprint.GetCenter();
-			Refusal = static_cast<int32>(CheckPlacement(*World, Footprint, Order.PlayerIndex, nullptr, Order.TypeName));
+			Refusal = static_cast<int32>(CheckPlacement(*World, Footprint, Order.PlayerIndex, nullptr, Order.TypeName, Order.Yaw));
 			Cost = UHOLBuildingSettings::GetBuildCost(World, Order.TypeName, Order.PlayerIndex);
 			if (Order.CostPercent != 100)
 			{

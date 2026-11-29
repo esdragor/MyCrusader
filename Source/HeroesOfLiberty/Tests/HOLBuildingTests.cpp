@@ -1079,4 +1079,38 @@ bool FHOLBuildingOrientedFootprintTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("a straight piece: beyond its width is outside"), OrientedFootprintContains(Straight, FVector2D(10., 20. + 51.)));
 	return true;
 }
+// D938 (CELEBORN-0932b): CheckPlacement reads the oriented boxes of the pieces turned off the grid; the bounds of a 45-degree piece over-cover it (its empty corners
+// refuse the neighbour piece of the diagonal and the building standing in the corner).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingOrientedPlacementTest, "HeroesOfLiberty.Buildings.OrientedPlacement", UE::HeroesOfLiberty::Tests::Buildings::Flags)
+bool FHOLBuildingOrientedPlacementTest::RunTest(const FString& Parameters)
+{
+	using namespace HOLConstruction;
+	const double Piece = 100. * UE_DOUBLE_SQRT_2;
+	const FVector2D Size(Piece, 100.);
+	const TArray<FOrientedFootprint> Turned = { GetOrientedFootprint(FVector2D::ZeroVector, Size, 45.f) };
+	// A turned piece of the same size placed at Centre, with the (aligned) buildings already there.
+	auto Check = [&Turned, &Size](const FVector2D& Centre, const TArray<FBox2D>& Aligned)
+	{
+		FHOLPlacementQuery Query;
+		Query.Footprint = GetFootprintBounds(Centre, Size, 45.f);
+		Query.Buildings = Aligned;
+		Query.OrientedBuildings = Turned;
+		Query.bOriented = true;
+		Query.OrientedFootprint = GetOrientedFootprint(Centre, Size, 45.f);
+		return CheckPlacement(Query);
+	};
+	TestTrue(TEXT("a quarter turn is on the grid, 45 degrees is off it"), !IsTurnedOffGrid(90.f) && !IsTurnedOffGrid(0.f) && IsTurnedOffGrid(45.f));
+	TestEqual(TEXT("the next piece of the diagonal line is free"), int32(Check(FVector2D(100., 100.), {})), int32(EHOLPlacementRefusal::None));
+	TestEqual(TEXT("the piece of the parallel line beside it is free"), int32(Check(FVector2D(100., -100.), {})), int32(EHOLPlacementRefusal::None));
+	TestEqual(TEXT("a piece half a step along it is refused"), int32(Check(FVector2D(50., 50.), {})), int32(EHOLPlacementRefusal::Building));
+	// An aligned 100 x 100 building whose corner (80, 80) sits in the empty corner of the bounds of the turned piece: it does not touch the piece.
+	const TArray<FBox2D> Corner = { FBox2D(FVector2D(80., 80.), FVector2D(180., 180.)) };
+	FHOLPlacementQuery CornerQuery;
+	CornerQuery.Footprint = GetFootprintBounds(FVector2D::ZeroVector, Size, 45.f);
+	CornerQuery.Buildings = Corner;
+	CornerQuery.bOriented = true;
+	CornerQuery.OrientedFootprint = GetOrientedFootprint(FVector2D::ZeroVector, Size, 45.f);
+	TestEqual(TEXT("a turned piece next to a building in its empty corner is free"), int32(CheckPlacement(CornerQuery)), int32(EHOLPlacementRefusal::None));
+	return true;
+}
 #endif
