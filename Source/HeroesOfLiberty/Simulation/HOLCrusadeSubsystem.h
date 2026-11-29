@@ -59,6 +59,33 @@ public:
 	/** A won duel handed over by the duel bridge (UHOLDuelSubsystem::TickNow): NoteDuelVictory with the contingents the slot's last call counted (1 before any call: provisional). */
 	void NoteDuelWon(int32 Slot);
 
+	/** Where a call gathers (D96): the standing citadel nearest to the target, else the main centre (D88). */
+	struct FRally
+	{
+		FVector Point = FVector::ZeroVector;
+		/** True when Point is a citadel (Citadel is its index in the list given), false when it is the main centre. */
+		bool bCitadel = false;
+		int32 Citadel = INDEX_NONE;
+	};
+
+	/** The rally point of a call at Target (D88, D96): pure geometry, in the plane (Z ignored); the first of two equal citadels wins. */
+	static FRally ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre);
+
+	/** The announced target of the slot's call (D88): kept so the column, the announcement to the opponent and the rally read the same point. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	void SetCallTarget(int32 Slot, const FVector& Target);
+	/** False while the slot has announced no target. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	bool GetCallTarget(int32 Slot, FVector& OutTarget) const;
+
+	/**
+	 * The rally of the slot's announced call for the SCRIPT (SAURON-0932e, D88, D96; D839: the RPC is script, the geometry stays the one native ChooseRally):
+	 * false (OutPoint untouched) while the slot has announced no target; else OutPoint is the standing citadel nearest to that target (bOutCitadel true)
+	 * among the Citadels the caller counted, or MainCentre when there is none.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	bool ChooseRallyForSlot(int32 Slot, const TArray<FVector>& Citadels, const FVector& MainCentre, FVector& OutPoint, bool& bOutCitadel) const;
+
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
 
@@ -88,6 +115,8 @@ private:
 		/** The contingents (commanderies) of the slot's last call, set by ComposeCall / NoteMainCallSuccess. */
 		int32 Contingents = 1;
 		double PreacherSeconds = 0.0;
+		FVector CallTarget = FVector::ZeroVector;
+		bool bHasCallTarget = false;
 		FHOLCrusadeBoardFronts Fronts;
 	};
 

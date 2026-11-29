@@ -203,6 +203,57 @@ void UHOLCrusadeSubsystem::NoteDuelWon(const int32 Slot)
 	NoteDuelVictory(Slot, Slots.FindOrAdd(Slot).Contingents);
 }
 
+UHOLCrusadeSubsystem::FRally UHOLCrusadeSubsystem::ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre)
+{
+	// The main centre unless a citadel stands (D88); else the nearest one to the target in the plane (D96). Strict < : the first of two equal wins.
+	FRally Rally;
+	Rally.Point = MainCentre;
+	double Best = TNumericLimits<double>::Max();
+	for (int32 Index = 0; Index < Citadels.Num(); ++Index)
+	{
+		const double Distance = FVector::DistSquared2D(Citadels[Index], Target);
+		if (Distance < Best)
+		{
+			Best = Distance;
+			Rally.Point = Citadels[Index];
+			Rally.bCitadel = true;
+			Rally.Citadel = Index;
+		}
+	}
+	return Rally;
+}
+
+void UHOLCrusadeSubsystem::SetCallTarget(const int32 Slot, const FVector& Target)
+{
+	FSlotState& State = Slots.FindOrAdd(Slot);
+	State.CallTarget = Target;
+	State.bHasCallTarget = true;
+}
+
+bool UHOLCrusadeSubsystem::GetCallTarget(const int32 Slot, FVector& OutTarget) const
+{
+	const FSlotState* State = Slots.Find(Slot);
+	if (!State || !State->bHasCallTarget)
+	{
+		return false;
+	}
+	OutTarget = State->CallTarget;
+	return true;
+}
+
+bool UHOLCrusadeSubsystem::ChooseRallyForSlot(const int32 Slot, const TArray<FVector>& Citadels, const FVector& MainCentre, FVector& OutPoint, bool& bOutCitadel) const
+{
+	FVector Target;
+	if (!GetCallTarget(Slot, Target))
+	{
+		return false;
+	}
+	const FRally Rally = ChooseRally(Target, Citadels, MainCentre);
+	OutPoint = Rally.Point;
+	bOutCitadel = Rally.bCitadel;
+	return true;
+}
+
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
 {
 	// A measure, not a rule: the seconds he marched alive. Dead, the count stays where it stopped.

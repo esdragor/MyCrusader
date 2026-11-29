@@ -36,6 +36,8 @@ param(
   [int]$MaxBuilds = 2,                   # Launch (L28-1) : builds en file au-dela desquels, si le dernier tourne depuis plus de $MaxBuildMinutes min, FAIL
   [int]$MaxBuildMinutes = 5,
   [int]$MaxWorktrees = 8,                 # Launch (L28-8) : worktrees hors copie principale connus ; au-dela = FAIL (SAURON-1124sf en avait cree un neuf)
+  [switch]$Isolated,                      # Launch (L32-1, FARAMIR-0932c) : ce lancement est ISOLE (pas dans un lot de relance) ; voir -At
+  [string]$At = '',                       # Launch (L32-1) : heure 'HH:mm' a la place de l'horloge (sert aux tests)
   [string]$AgentName = '',                # Launch (L19-1) : nom de l'agent a lancer ; NETTOYAGE-* et ETAPE0-* (lances avant la lecture de la check-list) = WARN au lieu de FAIL
   [Parameter(ValueFromRemainingArguments=$true)][string[]]$ScenarioNames = @(),   # noms de scenarios apres -Scenarios : acceptes et ignores (jamais pris pour une heure)
   [int]$MinMinutes = 5  # 2026-11-05 : l'utilisateur prefere finir 15 min APRES l'heure que 15 min avant (sauf consigne contraire dans le prompt de lancement) ; l'ancien seuil de 20 min laissait la seance vide
@@ -62,6 +64,7 @@ function Say-StaleBySource([string]$Root, $Bin, [string]$Level) {
 }
 
 $now = Get-Date
+if ($At -match '^\d{1,2}:\d{2}$') { $now = [datetime]::ParseExact(((Get-Date).ToString('yyyy-MM-dd') + ' ' + $At), 'yyyy-MM-dd H:mm', [Globalization.CultureInfo]::InvariantCulture) }   # L32-1 : heure injectee (tests)
 if (-not $SessionEndFile) { $SessionEndFile = "$Main\Docs\SessionEnd.txt" }
 if (-not $QueueFile) { $QueueFile = "$Main\Auto_Journey_File.md" }
 # L8-3 : l'heure de fin vient de -End, sinon de la 1re ligne de SessionEnd.txt ('2026-11-07 12:00' ou 'HH:mm'), sinon 13:30 + WARN
@@ -101,6 +104,15 @@ if ($Phase -eq 'Launch') {
   if ($left -lt $MinMinutes) { Say 'FAIL' ("il reste {0} min (< {1}) : AUCUN lancement d'agent" -f $left, $MinMinutes) }
   else { Say 'PASS' ("temps restant {0} min ; arret dur des agents = {1} (jusqu'a +15 min toleres, jamais 15 min trop tot)" -f $left, $endAt.ToString('HH:mm')) }
 
+  # L32-1 (2026-11-28, FARAMIR-0932c) : la principale relance UNIQUEMENT aux passages du veilleur (:07 et :37, tolerance 4 min) ; un lancement ISOLE (-Isolated,
+  # pas dans un lot de relance) hors de ces minutes est refuse. Sans -Isolated (lot) la regle ne dit rien. Fenetres : les 2 listes ci-dessous, une ligne a changer.
+  if ($Isolated) {
+    $l321Starts = @(7, 37); $l321Tol = 4
+    $l321Min = $now.Minute
+    $l321In = @($l321Starts | Where-Object { $l321Min -ge $_ -and $l321Min -le ($_ + $l321Tol) }).Count -gt 0
+    if ($l321In) { Say 'PASS' ("L32-1 : lancement isole a :{0:00}, dans la fenetre de passage du veilleur (:07-:11 / :37-:41)" -f $l321Min) }
+    else { Say 'FAIL' ("L32-1 : lancement isole a :{0:00}, hors fenetre de passage du veilleur (:07-:11 / :37-:41) : attends le prochain passage et lance en lot (une fin d'agent hors passage = un message d'une ligne)" -f $l321Min) }
+  }
   # L19-1 (2026-11-20) : la session principale lit Auto_Journey_Checklist.md AVANT le premier agent de travail ; preuve = la ligne 'check-list lue (L<N>)' dans la section du jour
   # (N = plus grand numero L<N>- de la check-list). NETTOYAGE-* et ETAPE0-* sont lances avant la lecture : WARN.
   $clFile = Join-Path (Split-Path -Parent $JourFile) 'Auto_Journey_Checklist.md'

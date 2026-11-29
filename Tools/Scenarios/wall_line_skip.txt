@@ -1,4 +1,4 @@
-# ELROND-1329d: la ligne du glisser court le long de l axe X du monde a y ~ 0 (horizontal a l ecran, camera sur -17400 0) ; hol.Build.PlaceNear prend un decalage depuis le MainCentre (-16400, 0) : House -2200 0 pose la Maison SUR le trace, a x -18400 (a gauche du MainCentre, dont l empreinte refuse -1000 0 : on a building).
+# ELROND-1329d: la ligne du glisser court le long de l axe Y du monde (horizontal a l ecran) a x = x de la camera, ici -18400 (camera sur -18400 0, ARWEN-0932b : sur -17400 la ligne passait 1000 cm a l est de la Maison et ne sautait aucune case) ; hol.Build.PlaceNear prend un decalage depuis le MainCentre (-16400, 0) : House -2200 0 pose la Maison SUR le trace, a x -18400 (a gauche du MainCentre, dont l empreinte refuse -1000 0 : on a building).
 # CELEBORN-1124b (D901) : ligne de palissade qui CROISE un batiment : la case bloquee est SAUTEE (trou rouge dans la ligne verte), les autres cases sont posees. Variante de wall_line_long, meme geste reel. (D867 : pas de plafond de longueur, hol.Wall.MaxLineCells 0 = illimite ; dessin du glisser : un fantome vert plat par case, rouge si refuse). Toi (slot 0, Aube) contre une IA gelee (slot 1). 3 minutes au plus.
 # branches: main
 # Geste : un Paysan est selectionne (hol.Select.ClickUnit), A (age I) puis D (hol.Select.Grid 0 puis 6 = la touche de la Palissade dans la grille du Paysan), puis un vrai glisser de souris hol.Mouse.Drag (appui, un deplacement par image, relache). Une ligne = une fondation de 5 bois par case (D892), les Paysans les bâtissent ensuite.
@@ -29,15 +29,16 @@ hol.Camera.TestCursor off
 hol.Select.Grid 0
 hol.Select.Grid 6
 waitlog Placement: Palisade (cost
-hol.Camera.Focus -17400 0
+hol.Camera.Focus -18400 0
 frames 40
 hol.Mouse.LogDragEnd 1
-# Glisser : appui en (0.156, 0.5), relache en (0.781, 0.5) du viewport (200,360 -> 1000,360 a 1280x720), 90 images ; a ~3,8 cm par pixel : ~3000 cm, soit 7 a 8 cases de 4 m. La capture pendant (apres 70 images sur 90) tombe aux trois quarts du glisser (6 a 7 boites ; a 30 images elle n'en montrait que 4).
-hol.Mouse.Drag 0.156 0.5 0.781 0.5 90
+# Glisser : appui en (0.35, 0.5), relache en (0.97, 0.5) du viewport (ARWEN-0932b : la Maison est a 0.66 de la largeur, au milieu du glisser), 90 images ; a ~3,8 cm par pixel : ~3000 cm, soit 7 a 8 cases de 4 m. La capture pendant (apres 70 images sur 90) tombe aux trois quarts du glisser (6 a 7 boites ; a 30 images elle n'en montrait que 4).
+hol.Mouse.Drag 0.35 0.5 0.97 0.5 90
 frames 70
 note 2. PENDANT le glisser : une file de boites vertes plates, une par case, avec un TROU ROUGE (case(s) du batiment) au milieu : la ligne reste verte (acceptee).
 capture wall_line_skip_during
 waitlog Drag end: foreground=
+waitlog Placement: Palisade wall line (-18400,
 waitlog Placement: Palisade wall line (
 waitlog RpcOrder: place wall line received by the server
 wait 2

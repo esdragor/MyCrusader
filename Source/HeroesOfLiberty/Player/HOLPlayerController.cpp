@@ -3385,7 +3385,7 @@ bool AHOLPlayerController::GetPlacementGhost(FName& OutType, FBox2D& OutFootprin
 	return true;
 }
 
-bool AHOLPlayerController::CheckPlacementHere(const FName TypeName, const FBox2D& Footprint, FString& OutReason, FHOLCommandFeedback* OutFeedback) const
+bool AHOLPlayerController::CheckPlacementHere(const FName TypeName, const FBox2D& Footprint, FString& OutReason, FHOLCommandFeedback* OutFeedback, const float Yaw) const
 {
 	OutReason.Reset();
 	if (OutFeedback)
@@ -3399,7 +3399,7 @@ bool AHOLPlayerController::CheckPlacementHere(const FName TypeName, const FBox2D
 		OutReason = TEXT("unknown");
 		return false;
 	}
-	const EHOLPlacementRefusal Refusal = UHOLConstructionSubsystem::CheckPlacement(*GetWorld(), Footprint, HOLPlayerState->GetPlayerIndex(), nullptr, TypeName);
+	const EHOLPlacementRefusal Refusal = UHOLConstructionSubsystem::CheckPlacement(*GetWorld(), Footprint, HOLPlayerState->GetPlayerIndex(), nullptr, TypeName, Yaw);
 	if (Refusal != EHOLPlacementRefusal::None)
 	{
 		OutReason = UHOLConstructionSubsystem::DescribeRefusal(Refusal);
@@ -3461,7 +3461,7 @@ void AHOLPlayerController::UpdatePlacementGhost()
 	}
 	FBox2D Footprint = UHOLConstructionSubsystem::SnapFootprint(*Type, Ground, GhostYawNow);
 	FString Reason;
-	bool bValid = CheckPlacementHere(PlacementType, Footprint, Reason, &GhostFeedback);
+	bool bValid = CheckPlacementHere(PlacementType, Footprint, Reason, &GhostFeedback, GhostYawNow);
 	// On a building or a source, the ghost goes to the nearest free spot beside it, up to 4 tiles away (the user's trial
 	// of J7b, feedback 3): a click places it there (the server checks it again). Without the resources, or refused for
 	// another reason (out of the map, an enemy centre, the navmesh), it stays red under the cursor.

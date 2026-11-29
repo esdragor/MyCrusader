@@ -479,7 +479,16 @@ bool AHOLBuilding::FindNearestBodyPoint(const UWorld& World, const FVector2D& Fr
 			continue;
 		}
 		const FBox2D Box = Building->GetBodyBounds();
-		const FVector2D Point(FMath::Clamp(From.X, Box.Min.X, Box.Max.X), FMath::Clamp(From.Y, Box.Min.Y, Box.Max.Y));
+		FVector2D Point(FMath::Clamp(From.X, Box.Min.X, Box.Max.X), FMath::Clamp(From.Y, Box.Min.Y, Box.Max.Y));
+		if (HOLConstruction::IsTurnedOffGrid(static_cast<float>(Building->GetActorRotation().Yaw)))
+		{
+			// D938: the nearest point of the turned box itself, not of its bounds.
+			const HOLConstruction::FOrientedFootprint Body = Building->GetOrientedBody();
+			const FVector2D Offset = From - Body.Centre;
+			const double LocalX = FMath::Clamp(Offset.X * Body.Cos + Offset.Y * Body.Sin, -Body.HalfExtent.X, Body.HalfExtent.X);
+			const double LocalY = FMath::Clamp(-Offset.X * Body.Sin + Offset.Y * Body.Cos, -Body.HalfExtent.Y, Body.HalfExtent.Y);
+			Point = Body.Centre + FVector2D(LocalX * Body.Cos - LocalY * Body.Sin, LocalX * Body.Sin + LocalY * Body.Cos);
+		}
 		const double Distance = FVector2D::DistSquared(Point, From);
 		if (Distance <= Best)
 		{
@@ -494,6 +503,18 @@ bool AHOLBuilding::FindNearestBodyPoint(const UWorld& World, const FVector2D& Fr
 FBox2D AHOLBuilding::GetBodyBounds() const
 {
 	return HOLConstruction::GetFootprintBounds(FVector2D(GetActorLocation()), GetBodySize(), static_cast<float>(GetActorRotation().Yaw));
+}
+
+HOLConstruction::FOrientedFootprint AHOLBuilding::GetOrientedFootprint() const
+{
+	const FHOLBuildingTypeRow* Type = GetType();
+	const FVector2D Footprint = Type ? HOLConstruction::GetPieceFootprint(GetTypeName(), Type->Footprint, HOLConstruction::GetWallSubDivision()) : FVector2D::ZeroVector;
+	return HOLConstruction::GetOrientedFootprint(FVector2D(GetActorLocation()), Footprint, static_cast<float>(GetActorRotation().Yaw));
+}
+
+HOLConstruction::FOrientedFootprint AHOLBuilding::GetOrientedBody() const
+{
+	return HOLConstruction::GetOrientedFootprint(FVector2D(GetActorLocation()), GetBodySize(), static_cast<float>(GetActorRotation().Yaw));
 }
 
 FBox2D AHOLBuilding::GetVisibleBodyBounds() const

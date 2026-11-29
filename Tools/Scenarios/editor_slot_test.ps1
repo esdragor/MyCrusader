@@ -66,6 +66,40 @@ Exit-EditorSlot
 Remove-Item $Dir -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item Env:\HOL_EDITOR_SLOT_DIR
 
+# quick_check.ps1 takes a slot too (EtapeDefini: "reste : quick_check.ps1"). Real run of the script on a fake engine folder (no editor in it, so a run
+# that goes on without a slot fails at its launch): with both slots held by two other processes it must wait ("editeur occupe, 2 en file (quick_check")
+# and go on once one is freed ("editeur libre apres").
+$QcDir = Join-Path $env:TEMP ("hol_qc_slots_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$FakeEngine = Join-Path $QcDir "engine"
+New-Item -ItemType Directory -Force $FakeEngine | Out-Null
+$env:HOL_EDITOR_SLOT_DIR = Join-Path $QcDir "slots"
+New-Item -ItemType Directory -Force $env:HOL_EDITOR_SLOT_DIR | Out-Null
+$Holder = Join-Path $QcDir "holder.ps1"
+@'
+param([string]$Lib, [int]$Hold)
+. $Lib
+Enter-EditorSlot -Name "holder" -Root "test" -Max 2 -WaitSeconds 30 | Out-Null
+Start-Sleep -Seconds $Hold
+Exit-EditorSlot
+'@ | Set-Content $Holder -Encoding UTF8
+$Holders = foreach ($I in 1, 2) { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Holder`" -Lib `"$Lib`" -Hold 14" -PassThru -WindowStyle Hidden }
+for ($I = 0; $I -lt 40; $I++) {
+    if (@(Get-ChildItem $env:HOL_EDITOR_SLOT_DIR -Filter *.json -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -Raw) -match '"running"' }).Count -ge 2) { break }
+    Start-Sleep -Milliseconds 500
+}
+$QcScript = Join-Path (Split-Path $PSScriptRoot -Parent) "Tests\quick_check.ps1"
+$QcOut = Join-Path $QcDir "qc_out.txt"
+$Qc = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$QcScript`" -Parts tests -EngineDir `"$FakeEngine`"" -PassThru -WindowStyle Hidden -RedirectStandardOutput $QcOut -RedirectStandardError (Join-Path $QcDir "qc_err.txt")
+function Read-QcOut { if (Test-Path $QcOut) { return [string](Get-Content $QcOut -Raw) } else { return "" } }
+for ($I = 0; $I -lt 50 -and (Read-QcOut) -notmatch 'editeur occupe'; $I++) { Start-Sleep -Milliseconds 500 }
+Check ((Read-QcOut) -match 'editeur occupe, 2 en file \(quick_check;') "quick_check.ps1 waits for an editor slot while the 2 slots are held (output: $(((Read-QcOut) -replace '\s+', ' ').Trim()))"
+for ($I = 0; $I -lt 80 -and (Read-QcOut) -notmatch 'editeur libre apres'; $I++) { Start-Sleep -Milliseconds 500 }
+Check ((Read-QcOut) -match 'editeur libre apres \d+ s \(quick_check\)') "quick_check.ps1 goes on once a slot is freed"
+if (-not $Qc.HasExited) { Stop-Process -Id $Qc.Id -Force -ErrorAction SilentlyContinue }
+$Holders | Where-Object { -not $_.HasExited } | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
+Remove-Item $QcDir -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item Env:\HOL_EDITOR_SLOT_DIR
+
 # Every tool that starts a real editor takes a slot around it (a slot taken before Start-Process, freed after the wait/kill), not only check.ps1.
 $Tests = Join-Path (Split-Path $PSScriptRoot -Parent) "Tests"
 foreach ($Script in "crossings", "hinterland_paths", "cols_paths", "crown_paths", "fords_paths") {

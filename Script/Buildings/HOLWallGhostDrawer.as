@@ -99,6 +99,18 @@ class UHOLWallGhostDrawer : UScriptWorldSubsystem
 		UInstancedStaticMeshComponent Shown = Ghost.bValid ? GoodBoxes : BadBoxes;
 		GoodBoxes.ClearInstances();
 		BadBoxes.ClearInstances();
+		// D938 (CELEBORN-0932e): with hol.Wall.SmoothDiagonal on, a 45-degree drag is drawn as the turned pieces of the rule (1 m wide, 1.41 m long), not the staircase.
+		TArray<HOLWallDiagonal::FHOLWallPiece> Turned = HOLWallGhost::TurnedPiecesFromPoints(Start, End, Tile, Divide, HOLWallLine::MaxLineCells(), HOLWallDiagonal::SmoothIsOn());
+		if (Turned.Num() > 0)
+		{
+			for (int Piece = 0; Piece < Turned.Num(); Piece++)
+			{
+				FVector Middle = FVector(Turned[Piece].Center.X, Turned[Piece].Center.Y, Start.Z + 8.0);
+				Shown.AddInstance(FTransform(FRotator(0.0f, float(Turned[Piece].Yaw), 0.0f), Middle, FVector(float(Turned[Piece].Length) / 100.0f * 0.92f, float(Turned[Piece].Width) / 100.0f * 0.92f, 0.08f)), true);
+			}
+			Log(n"LogHOLMatch", f"Wall ghost: turned pieces={Turned.Num()} valid={Ghost.bValid}");
+			return;
+		}
 		const float Side = float(Pitch) / 100.0f * 0.92f;
 		for (int Index = 0; Index < Ghost.Cells.Num(); Index++)
 		{

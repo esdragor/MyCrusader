@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Buildings/HOLBuildingTypes.h"
+#include "Buildings/HOLConstructionRules.h"
 #include "Buildings/HOLProductionRules.h"
 #include "GameFramework/Actor.h"
 #include "HAL/ThreadSafeCounter.h"
@@ -226,6 +227,10 @@ public:
 	/** The visible size of this building's shapes (UHOLBuildingSettings::GetVisualSize of GetPieceFootprint): a wall piece is 1/hol.Wall.SubDivision of its row (ELROND-1125mf). */
 	FVector2D GetVisualPieceSize(const FHOLBuildingTypeRow& Type) const;
 	FBox2D GetBodyBounds() const;
+	/** D938: GetFootprintBounds as the box it is (turned by any yaw): what a piece turned 45 degrees covers, without the empty corners of its bounds. */
+	HOLConstruction::FOrientedFootprint GetOrientedFootprint() const;
+	/** D938: GetBodyBounds as the box it is. */
+	HOLConstruction::FOrientedFootprint GetOrientedBody() const;
 	/**
 	 * EtapeDefini J loop 8: its visible wall's box on the ground (D324): GetBodyBounds widened by BodyInset - VisualInset on
 	 * every side, as the visible-wall guard (HOLConstruction::KeepOutOfVisibleWall) reckons it.

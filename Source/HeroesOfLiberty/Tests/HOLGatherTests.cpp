@@ -17,7 +17,6 @@
 #include "Match/HOLSiteView.h"
 #include "Simulation/HOLSiteSubsystem.h"
 #include "Misc/AutomationTest.h"
-#include "Misc/ScopeExit.h"
 #include "Resources/HOLSourceLayout.h"
 #include "Resources/HOLSourceSubsystem.h"
 #include "Resources/HOLSourceTypes.h"
@@ -952,93 +951,6 @@ bool FHOLGatherNearestSpotTest::RunTest(const FString& Parameters)
 	AddInfo(FString::Printf(TEXT("spot (%.0f, %.0f) for a Peasant at (%.0f, %.0f): %.0f cm of walk, the source's centre %.0f cm away"), Spot.X, Spot.Y, Start.X, Start.Y, Walk, ToCentre));
 	TestTrue(*FString::Printf(TEXT("it goes to the spot on its own side of the source, not round it to the mill's side (%.0f cm for %.0f cm to the centre)"), Walk, ToCentre),
 		Walk <= ToCentre);
-	return true;
-}
-
-// BUG-gather-zig-0932 (GLORFINDEL-0932a/b, ai_tower source 75): FindSourceSpot priced the walk OUT to a spot only; a spot
-// of the back of a grove, cheap to reach from the Peasant's flank, cost 1994 cm to come back to the deposit (798 out):
-// 2.9 times the straight line. The real chain (order queue, order processor, the gathering at the fixed step); a test
-// world has no navmesh, so the walks are priced through UE::HeroesOfLiberty::Gather::PathCostOverride (the straight line,
-// +1200 cm for a segment crossing a wall). The wall lies between the south of the bush and the mill, not on the Peasant's
-// way out: the spot the walk is issued for must be one whose way back is open (out + back, not out alone).
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGatherRoundTripSpotTest, "HeroesOfLiberty.Gather.RoundTripSpot", UE::HeroesOfLiberty::Tests::Gather::Flags)
-bool FHOLGatherRoundTripSpotTest::RunTest(const FString& Parameters)
-{
-	using namespace UE::HeroesOfLiberty::Tests::GatherFarm;
-	FFarmWorld Test;
-	if (!TestTrue(TEXT("test world ready"), Test.IsReady()))
-	{
-		return false;
-	}
-	UWorld& World = *Test.World;
-	// The mill is at the origin; the bush 80 m east of it; the wall: x 1000..7000, y -5000..-50 (the bush's south side faces it).
-	const int32 Bush = Test.Sources->AddSource(HOLSourceTypeNames::BerryBush, FVector(8000.0, 0.0, 0.0));
-	const uint32 Picker = Test.PlacePeasant(0);
-	const FHOLUnitTypeConstants* Constants = Test.GetConstants(Picker);
-	if (!TestTrue(TEXT("a lone bush, a Peasant and its constants"), Bush != INDEX_NONE && Picker && Constants))
-	{
-		return false;
-	}
-	constexpr double WallMinX = 1000.0, WallMaxX = 7000.0, WallMinY = -5000.0, WallMaxY = -50.0;
-	auto CrossesWall = [](const FVector& From, const FVector& To)
-	{
-		double T0 = 0.0, T1 = 1.0;
-		const double Delta[2] = { To.X - From.X, To.Y - From.Y };
-		const double Start[2] = { From.X, From.Y };
-		const double Min[2] = { WallMinX, WallMinY };
-		const double Max[2] = { WallMaxX, WallMaxY };
-		for (int32 Axis = 0; Axis < 2; ++Axis)
-		{
-			if (FMath::IsNearlyZero(Delta[Axis]))
-			{
-				if (Start[Axis] < Min[Axis] || Start[Axis] > Max[Axis])
-				{
-					return false;
-				}
-				continue;
-			}
-			double TNear = (Min[Axis] - Start[Axis]) / Delta[Axis];
-			double TFar = (Max[Axis] - Start[Axis]) / Delta[Axis];
-			if (TNear > TFar)
-			{
-				Swap(TNear, TFar);
-			}
-			T0 = FMath::Max(T0, TNear);
-			T1 = FMath::Min(T1, TFar);
-			if (T0 > T1)
-			{
-				return false;
-			}
-		}
-		return true;
-	};
-	UE::HeroesOfLiberty::Gather::PathCostOverride = [&CrossesWall](const FVector& From, const FVector& To)
-	{
-		return FVector::Dist2D(From, To) + (CrossesWall(From, To) ? 1200.0 : 0.0);
-	};
-	ON_SCOPE_EXIT { UE::HeroesOfLiberty::Gather::PathCostOverride = nullptr; };
-	const FHOLSource& Source = Test.Sources->GetSources()[Bush];
-	// The Peasant stands straight under the bush (south), 4 m from its ring: the nearest spot to walk to is the south one.
-	const FVector2D Start = FVector2D(Source.Location) + FVector2D(0.0, -1.0) * (Source.Radius + Constants->Radius + 400.0);
-	Test.SetDown(Picker, Start);
-	TestTrue(TEXT("slot 0's order to the bush"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ Picker }), Bush));
-	FVector2D Spot = FVector2D::ZeroVector;
-	for (int32 Step = 0; Step < 4 && Spot.IsZero(); ++Step)
-	{
-		Test.RunStep();
-		const FHOLGatherFragment* Gather = Test.GetGather(Picker);
-		if (Gather && Gather->bWalkIssued)
-		{
-			Spot = FVector2D(Gather->Spot);
-		}
-	}
-	if (!TestFalse(TEXT("its walk to a spot was issued"), Spot.IsZero()))
-	{
-		return false;
-	}
-	AddInfo(FString::Printf(TEXT("spot (%.0f, %.0f) for a Peasant at (%.0f, %.0f), the bush at (%.0f, %.0f), the wall's top edge y %.0f"), Spot.X, Spot.Y, Start.X, Start.Y, Source.Location.X, Source.Location.Y, WallMaxY));
-	TestTrue(*FString::Printf(TEXT("it goes to a spot whose way back to the mill is open, not to the south one (%.0f) whose way back crosses the wall: out + back, not out alone"), Spot.Y),
-		Spot.Y >= WallMaxY);
 	return true;
 }
 

@@ -374,7 +374,7 @@ public:
 	 * Whether this machine sees a foundation of TypeName on Footprint as possible (the ghost's colour): the rules of
 	 * UHOLConstructionSubsystem::CheckPlacement, then the stock; OutReason says why not ("" when possible).
 	 */
-	bool CheckPlacementHere(FName TypeName, const FBox2D& Footprint, FString& OutReason, FHOLCommandFeedback* OutFeedback = nullptr) const;
+	bool CheckPlacementHere(FName TypeName, const FBox2D& Footprint, FString& OutReason, FHOLCommandFeedback* OutFeedback = nullptr, float Yaw = 0.f) const;
 	/**
 	 * Asks the server to place a foundation of TypeName around a ground point (snapped to the tiles); it checks everything
 	 * again. The player's selected units are sent to build it (J6a.4), at the end of their queue with bQueue (Shift).
