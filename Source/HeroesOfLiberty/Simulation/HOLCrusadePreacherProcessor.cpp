@@ -4,6 +4,8 @@
 
 #include "MassCommonTypes.h"
 #include "MassExecutionContext.h"
+#include "Engine/World.h"
+#include "Simulation/HOLCrusadeSubsystem.h"
 #include "Simulation/HOLSimulationFragments.h"
 
 UHOLCrusadePreacherProcessor::UHOLCrusadePreacherProcessor()
@@ -22,5 +24,19 @@ void UHOLCrusadePreacherProcessor::ConfigureQueries(const TSharedRef<FMassEntity
 
 void UHOLCrusadePreacherProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context)
 {
-	// STUB (red commit): the march is not told to the crusade subsystem yet.
+	UHOLCrusadeSubsystem* Crusade = GetWorld() ? GetWorld()->GetSubsystem<UHOLCrusadeSubsystem>() : nullptr;
+	if (!Crusade)
+	{
+		return;
+	}
+	const float DeltaSeconds = Context.GetDeltaTimeSeconds();
+	EntityQuery.ForEachEntityChunk(Context, [Crusade, DeltaSeconds](FMassExecutionContext& Chunk)
+	{
+		const TConstArrayView<FHOLUnitStateFragment> States = Chunk.GetFragmentView<FHOLUnitStateFragment>();
+		for (int32 Index = 0; Index < States.Num(); ++Index)
+		{
+			// Alive = still has health; TickPreacher counts only the living (a measure, the rule stays in the script).
+			Crusade->TickPreacher(States[Index].OwnerPlayer, States[Index].CurrentHealth > 0.f, DeltaSeconds);
+		}
+	});
 }

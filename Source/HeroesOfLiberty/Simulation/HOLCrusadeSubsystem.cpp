@@ -205,20 +205,40 @@ void UHOLCrusadeSubsystem::NoteDuelWon(const int32 Slot)
 
 UHOLCrusadeSubsystem::FRally UHOLCrusadeSubsystem::ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre)
 {
-	// STUB (red commit): always the main centre.
+	// The main centre unless a citadel stands (D88); else the nearest one to the target in the plane (D96). Strict < : the first of two equal wins.
 	FRally Rally;
 	Rally.Point = MainCentre;
+	double Best = TNumericLimits<double>::Max();
+	for (int32 Index = 0; Index < Citadels.Num(); ++Index)
+	{
+		const double Distance = FVector::DistSquared2D(Citadels[Index], Target);
+		if (Distance < Best)
+		{
+			Best = Distance;
+			Rally.Point = Citadels[Index];
+			Rally.bCitadel = true;
+			Rally.Citadel = Index;
+		}
+	}
 	return Rally;
 }
 
 void UHOLCrusadeSubsystem::SetCallTarget(const int32 Slot, const FVector& Target)
 {
-	// STUB (red commit): the target is not kept.
+	FSlotState& State = Slots.FindOrAdd(Slot);
+	State.CallTarget = Target;
+	State.bHasCallTarget = true;
 }
 
 bool UHOLCrusadeSubsystem::GetCallTarget(const int32 Slot, FVector& OutTarget) const
 {
-	return false;
+	const FSlotState* State = Slots.Find(Slot);
+	if (!State || !State->bHasCallTarget)
+	{
+		return false;
+	}
+	OutTarget = State->CallTarget;
+	return true;
 }
 
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
