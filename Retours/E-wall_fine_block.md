@@ -1,4 +1,4 @@
-# [À ESSAYER] E-wall_fine_block : une ligne de palissade en pièces de 1 m bloque un Paysan ; sur une ligne avec UN trou de 1 m, la mesure dit si le Paysan passe (résultat : il passe)
+# [LOGIQUE SEULEMENT] E-wall_fine_block : une ligne de palissade en pièces de 1 m bloque un Paysan ; sur une ligne avec UN trou de 1 m, la mesure dit si le Paysan passe (résultat : il passe)
 
 STATUT : LOGIQUE SEULEMENT
 GESTE: interne      (ligne posée par `hol.Wall.PlaceLine` : appel de ServerPlaceWallLine, pas de glisser à la souris)
@@ -16,3 +16,5 @@ NON VÉRIFIÉ : 3 PNG sur 4 non ouverts (wall_fine_block_line, wall_fine_block_a
 Commande complète (règle 13) :
 `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn\Tools\Scenarios\play.ps1 wall_fine_block -Root C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+
+Retire de la liste [À ESSAYER] (ARWEN-1435a, 2026-11-29, tri à 6 au plus, Q11 / L28-9) : STATUT LOGIQUE SEULEMENT ; la fiche reste, rien n'est supprimé ; à repasser [À ESSAYER] quand la condition est levée (preflight PASS, PNG vus, branche dans main).
