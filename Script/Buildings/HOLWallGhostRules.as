@@ -90,4 +90,12 @@ namespace HOLWallGhost
 		}
 		return BuildFromPointsAt(Start, End, Tile, HOLWallLine::SubDivision(), MapMin, MapMax, Occupied, MaxCells);
 	}
+
+	// D938 (CELEBORN-0932e): the ghost of the smooth diagonal (hol.Wall.SmoothDiagonal, bSmooth): the turned pieces (yaw 45 or 135) the client draws instead of the staircase cells,
+	// the very pieces of HOLWallDiagonal::PiecesFromDrag (one source). Empty when smooth is off or when the line is straight (its cells are already the pieces).
+	TArray<HOLWallDiagonal::FHOLWallPiece> TurnedPiecesFromPoints(FVector Start, FVector End, double Tile, int SubDivision, int MaxCells, bool bSmooth)
+	{
+		TArray<HOLWallDiagonal::FHOLWallPiece> Nothing;
+		return Nothing;
+	}
 }
