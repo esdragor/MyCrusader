@@ -102,3 +102,30 @@ void Test_WallDiagonalStepAndDefault(FUnitTest& T)
 	T.AssertTrue(!HOLWallDiagonal::SmoothIsOn(), "hol.Wall.SmoothDiagonal is 0 by default: the filled staircase (A) stays until the smooth wall is in play");
 	T.AssertTrue(HOLWallLine::FillIsOn(), "and the filled staircase is on");
 }
+
+// D938 (CELEBORN-0932f): the server lays the turned pieces under hol.Wall.SmoothDiagonal 1. The cells are those of the real server plan (PlanFromRequest at the fine pitch, as ServerPlaceWallLine reads it),
+// the yaw the server gives each cell is the yaw of the piece of the rule at that cell (centre and yaw of PiecesFromDrag), 45 or 135 for a diagonal drag; 0 when smooth is off, on a straight drag and for a gate (D935).
+void Test_WallDiagonalServerPosesTheTurnedPiecesUnderSmooth(FUnitTest& T)
+{
+	const FVector Start = FVector(50.0, 50.0, 0.0);
+	const FVector End = FVector(850.0, 850.0, 0.0);
+	TArray<FIntPoint> Taken;
+	HOLWallLine::FHOLWallLinePlan Plan = HOLWallLine::PlanFromRequest(0, Start, End, 100.0, FIntPoint(-100, -100), FIntPoint(100, 100), Taken, 1000);
+	T.AssertTrue(Plan.Refusal == HOLWallLine::EHOLWallLineRefusal::Ok, "the server plan of the 45-degree drag is accepted");
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(Start, End, 400.0, 4, 1000);
+	T.AssertEquals(Plan.Cells.Num(), Pieces.Num(), "the server lays as many cells as the rule has pieces");
+	const double Yaw = HOLWallDiagonal::PoseYawOfLine(true, false, Start, End, 400.0, 4, 1000);
+	T.AssertTrue(WallDiagonalNear(Yaw, 45.0, 0.01), "smooth on: the server turns the pieces of a 45-degree drag by 45 degrees");
+	for (int Index = 0; Index < Plan.Cells.Num() && Index < Pieces.Num(); Index++)
+	{
+		const FVector Point = HOLWallLine::CellToPoint(Plan.Cells[Index], 100.0, 0.0);
+		T.AssertTrue(WallDiagonalNear(Point.X, Pieces[Index].Center.X, 0.01) && WallDiagonalNear(Point.Y, Pieces[Index].Center.Y, 0.01), "the cell the server lays is the centre of the piece of the rule");
+		T.AssertTrue(WallDiagonalNear(Yaw, Pieces[Index].Yaw, 0.01), "and its yaw is the yaw of that piece");
+	}
+	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, false, FVector(850.0, 850.0, 0.0), Start, 400.0, 4, 1000), 45.0, 0.01), "the same line dragged the other way is turned 45 as well");
+	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, false, FVector(50.0, 850.0, 0.0), FVector(850.0, 50.0, 0.0), 400.0, 4, 1000), 135.0, 0.01), "the other diagonal is turned 135");
+	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(false, false, Start, End, 400.0, 4, 1000), 0.0, 0.01), "smooth off (the default): the pieces are not turned");
+	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, false, Start, FVector(850.0, 50.0, 0.0), 400.0, 4, 1000), 0.0, 0.01), "smooth on, a drag along x: the pieces are not turned");
+	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, false, Start, FVector(50.0, 850.0, 0.0), 400.0, 4, 1000), 0.0, 0.01), "smooth on, a drag along y: its cells are already the pieces, no turn");
+	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, true, Start, End, 400.0, 4, 1000), 0.0, 0.01), "a gate is never turned by this rule (D935)");
+}

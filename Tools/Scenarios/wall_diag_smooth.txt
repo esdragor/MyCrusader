@@ -1,0 +1,29 @@
+# CELEBORN-0932f (D938) : le SERVEUR pose les pieces tournees a 45 degres sous hol.Wall.SmoothDiagonal 1 (ServerPlaceWallLine -> HOLWallDiagonal::PoseYawOfLine -> OrderPlaceBuilding Yaw).
+# Une ligne de palissade de 6 sous-cases (1 m) a 45 degres, posee par hol.Wall.PlaceLine (meme RPC serveur que le glisser) : le journal dit `WALLDIAG pose yaw 45` ; les fondations sont tournees a l'ecran.
+# Geste interne (hol.Wall.PlaceLine, pas de souris) : LOGIQUE SEULEMENT pour le geste de pose. Les pieces ne sont que des fondations (le batisseur ne finit que la 1re d'une diagonale, voir wall_fine_diagonal).
+# branches: wall-diag-0932
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 10
+hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+frames 40
+hol.Camera.Zoom 3
+hol.Camera.Focus -15200 -5700
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+note 1. Un Paysan (le batisseur) est a l'ecran ; la ligne de palissade a 45 degres va etre posee devant lui.
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Wall.PlaceLine Palisade -15450 -5950 -14950 -5450
+waitlog WALLDIAG pose yaw 45
+frames 60
+hol.HUD.Report
+capture wall_diag_smooth_line
+note 2. La ligne est posee : des fondations de palissade tournees a 45 degres, bout a bout, du sud-ouest au nord-est.
+quit
