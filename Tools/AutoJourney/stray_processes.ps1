@@ -4,7 +4,7 @@
 #   -Stop      : arrete aussi ces processus (et leurs fils), puis relit la liste.
 #   Un processus compte pour ce worktree si sa ligne de commande ou son executable contient le chemin du worktree.
 #   Jamais comptes : ce script, son shell et leurs parents (la commande qui lance ce script contient le chemin). Les builds
-#   (build.ps1, Build.bat, UnrealBuildTool, MSBuild, dotnet, AutomationTool) sont listes avec le type Build et ne comptent pas comme restes
+#   (L32-3 : after_commit.ps1 aussi, jamais arrete par -Stop ; build.ps1, Build.bat, UnrealBuildTool, MSBuild, dotnet, AutomationTool) sont listes avec le type Build et ne comptent pas comme restes
 #   (une compilation attendue n'est pas un reste) ; TOUTE la chaine est epargnee : le processus de build porteur du chemin ET tous ses
 #   descendants (cmd, dotnet, cl, link... meme sans le chemin dans leur ligne). Un reste qui a lance un build est arrete SANS /T : ses
 #   descendants hors chaine de build sont arretes un par un, ceux de la chaine restent. -IncludeBuild compte la chaine comme restes.
@@ -41,7 +41,7 @@ while ($cur -gt 0 -and -not $skip.Contains($cur)) {
 # Une ligne de commande ou un nom qui releve d'une compilation (Tools\build.ps1 -> Build.bat -> dotnet/UnrealBuildTool -> cl/link...).
 function Test-BuildProc($p) {
   $cmd = [string]$p.CommandLine
-  return ($cmd -match 'build\.ps1|Build\.bat|RunUAT|UnrealBuildTool|MSBuild|dotnet.*build|AutomationTool') -or
+  return ($cmd -match 'build\.ps1|after_commit\.ps1|Build\.bat|RunUAT|UnrealBuildTool|MSBuild|dotnet.*build|AutomationTool') -or
          ($p.Name -match '^(dotnet|cl|link|lib|rc|MSBuild|UnrealBuildTool|UnrealHeaderTool|AutomationTool|ShaderCompileWorker)(\.exe)?$')
 }
 

@@ -2187,8 +2187,8 @@ msgstr "修道士は自身から8m以内の地面に光の封印を刻む：半�
 #. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(98)
 #: Script/Units/HOLUnitAbilityTable.as(98)
 msgctxt "HOLUnitAbilityTable,DescriptionKnightChallenge"
-msgid "Le Chevalier vertueux lance un défi : pendant 8 s, les ennemis à 8 m ou moins de lui sont défiés ; recharge de 45 s. (Le ralentissement, la provocation sont des règles de simulation, pas encore branchées.)"
-msgstr "高潔の騎士が挑戦を宣言する：8秒間、騎士から8m以内の敵が挑戦を受ける。再使用まで45秒。（減速と挑発はシミュレーションの規則で、まだ接続されていない。）"
+msgid "Le Chevalier vertueux lance un défi : pendant 8 s, les soldats ennemis à 8 m ou moins de lui le prennent pour cible, même si un autre est plus proche (les héros ennemis ne sont pas provoqués) ; recharge de 45 s."
+msgstr "高潔の騎士が挑戦を宣言する：8秒間、騎士から8m以内の敵兵は、他に近い敵がいても騎士を標的にする（敵の英雄は挑発されない）。再使用まで45秒。"
 
 #. Key:	ReplacedByNewConnection
 #. SourceLocation:	Source/HeroesOfLiberty/HeroesOfLibertyGameModeBase.cpp(342)

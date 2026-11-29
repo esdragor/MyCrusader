@@ -4,6 +4,7 @@ STATUT : VU À L'ÉCRAN (CLOTURE-1329, 2026-11-28 15:3x, rendu caché 1066x600 ;
 GESTE: réel (sélection du Mangonneau par vrai clic hol.Mouse.Click 0.5 0.5 puis glisser de boîte hol.Mouse.Drag, vraie touche D hol.UI.Key D, vrai clic droit hol.Select.RightClickGround, PV de la Maison lus par vrai clic hol.Mouse.Click 0.5 0.32 : ARWEN-1329a, fractions du viewport donc indépendantes de la taille de fenêtre ; restent internes : caméra hol.Camera.FocusNear et mise en place par triche, comme neutrals_qground)
 SON: non entendu
 branches: main
+D939 (ELROND-0932a, 2026-11-29) : correctif commite sur deploy-undo-0932 (a3e47e8 test, 0809932 fix), NON COMPILE, rejeu deploy NON FAIT : fiche gardee en BUG jusqu au rejeu apres build ; branches: deploy-undo-0932 (a ajouter a la ligne branches: au rejeu)
 
 Pré-vol (2026-11-28 15:35, CLOTURE-1329, C:\Users\baudo\Documents\MyCrusader, main 7ab5ebc) : `preflight.ps1 deploy -Root C:\Users\baudo\Documents\MyCrusader` PASS (check 86 s, 19 PNG, 0 warning, sanity OK).
 PNG OUVERTS et vus :

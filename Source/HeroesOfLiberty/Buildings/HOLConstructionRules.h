@@ -280,6 +280,28 @@ namespace HOLConstruction
 	HEROESOFLIBERTY_API FBox2D GetFootprintBounds(const FVector2D& Centre, const FVector2D& Footprint, float Yaw);
 
 	/**
+	 * D938 (smooth diagonal wall): a footprint turned by ANY yaw, kept as the box it is (centre, half sizes, the turn as Cos / Sin).
+	 * GetFootprintBounds gives the bounds of a turned box, which over-covers a 45-degree piece (its empty corners would block the
+	 * neighbour piece of the diagonal line); placement, bodies and the navmesh obstacle read this box instead.
+	 */
+	struct FOrientedFootprint
+	{
+		FVector2D Centre = FVector2D::ZeroVector;
+		FVector2D HalfExtent = FVector2D::ZeroVector;
+		double Cos = 1.;
+		double Sin = 0.;
+	};
+
+	/** The oriented box of a footprint of size Footprint centred on Centre and turned by Yaw (degrees). */
+	HEROESOFLIBERTY_API FOrientedFootprint GetOrientedFootprint(const FVector2D& Centre, const FVector2D& Footprint, float Yaw);
+
+	/** Whether Point is inside the oriented box (its edge counts as inside). */
+	HEROESOFLIBERTY_API bool OrientedFootprintContains(const FOrientedFootprint& Box, const FVector2D& Point);
+
+	/** Whether two oriented boxes share area (separating axis test); two boxes that only touch by an edge or a corner do not overlap. */
+	HEROESOFLIBERTY_API bool OrientedFootprintsOverlap(const FOrientedFootprint& A, const FOrientedFootprint& B);
+
+	/**
 	 * Where the navmesh is probed under a footprint (D311, the caller's answer of FHOLPlacementQuery::bOnNavMesh): the
 	 * middle of each of its tiles of side Tile (Tile <= 0: its middle), then its four corners moved CornerInset inside
 	 * (none if CornerInset <= 0). For 3 m tiles the middles stand 1.5 m inside the edges, and with an inset of 1 m the

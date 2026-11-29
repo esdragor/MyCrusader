@@ -1,6 +1,6 @@
-﻿# Priorité : le socle commun des factions (relevé du 2026-11-16, remis à jour le 2026-11-28)
+﻿# Priorité : le socle commun des factions (relevé du 2026-11-16, remis à jour le 2026-11-28, lots 2 à 5 et 7 corrigés le 2026-11-29 09:32 par GALADRIEL-0932c d'après `ETAPE0-0932.md` § 1, chaque lot revérifié dans main)
 
-**Pour qui** : la prochaine séance Auto Journey (orchestrateur et agents). **Ancienne version (relevé du 2026-11-26 11:25, main 5dc2318)** : `Docs\Archive\Priorite_Socle_Factions_2026-11-16_avant_1128.md`.
+**Pour qui** : la prochaine séance Auto Journey (orchestrateur et agents). **Version du 2026-11-29 avant correction (main 052f328)** : `Docs\Archive\Priorite_Socle_Factions_2026-11-16_avant_0932.md`. **Ancienne version (relevé du 2026-11-26 11:25, main 5dc2318)** : `Docs\Archive\Priorite_Socle_Factions_2026-11-16_avant_1128.md`.
 **Consigne de l'utilisateur** : concentrer la séance sur ce qui manque pour qu'**une faction quelconque** (Aube, Légions, Templiers, puis les autres) ait son identité jouable. Ce document dit **quoi faire en premier** ; le détail est dans les `*InProgress.md` et dans `Auto_Journey_File.md`.
 
 **Relevé du 2026-11-28 (session principale), main = 052f328, 356 commits depuis 5dc2318.** Chaque « fait » cite un sha vérifié par `git merge-base --is-ancestor <sha> HEAD` sur main, ou un grep de main. « Absent » = la commande a répondu non. Branches hors main vérifiées par `git cherry HEAD <branche>`. Aucun essai rejoué par moi. Avant de lancer une ligne : revérifier (`Tools\AutoJourney\status.ps1 -InMain <sha>`).
@@ -27,7 +27,7 @@
 
 ## Hors de main (`git branch --no-merged`, 2026-11-28)
 
-- **`orbit-block-1126m3`** (Galadriel, b5735ed, 6 commits absents) : freinage FinalLeg limité à la marche de retour (Bug #19 d'`ai_tower`). Ligne `[ ]` de `Auto_Journey_File.md:17` : `integ-102` avec elle = **8 régressions** (camp, cut, gap, farm, hero dawn, dropoff, dropoffshift, dropoffmove). À décider : rejouer ou abandonner, puisque la tour n'est plus posée sur le ralliement (a9cd44e).
+- **`orbit-block-1126m3`** : **FAIT, DANS main** (integ-123, `orbit-block-1126m3@70d7ce1`, vérifié `git merge-base --is-ancestor 70d7ce1 main` = oui le 2026-11-29 ; 8 régressions build rejouées PASS, GLORFINDEL-1329b). Plus rien à rejouer ni à abandonner (ancienne ligne : « b5735ed, 6 commits absents », périmée).
 - **À jeter (remplacées)** : `sacred-rules-1127m` (L9 remplacé par la source unique 41b358d, A5a/A5c déjà dans main), `deploy-far-click-1127m` (diagnostics seuls, correctif fraction dans main via `mouse-fraction-1127m`), `gate-endtext-1127m` (patches déjà dans main).
 - Anciennes, hors socle, non relues : `integ-31` à `integ-80`, `fog`, `envelope`, `selection`, `visual`, `try-as-rpc`, `mut-d882`, `port-tests`, `launcher-l18` / `-l21`, `test-world-5`, `tower-wood-shaders-1125m`, `tools-l288-1125m`.
 
@@ -36,12 +36,12 @@
 | Ordre | Lot | Ce qui reste (vérifié) | C++ ? |
 |---|---|---|---|
 | 1 | Essais joués par un humain | 15 fiches `E-*` dans `Retours\`, dont `E-faction_aim_free`, `E-spec_voie_queue`, `E-wall_gate_replace`, `E-wall_fine_ghost`, `E-wall_fine_block`, `E-monk_seal_slow`, `E-duel_challenge_accept` ; `E-deploy_far.md` porte encore une Réponse à relire. Tout ce qui précède est LOGIQUE SEULEMENT | non |
-| 2 | Zigzag de récolte des Paysans | Cause vue au journal (GLORFINDEL-1127m6) : `FindSourceSpot` choisit une place au dos du bosquet (rang 5 à 10 sur 11, route 2 à 7 fois la ligne droite). Reste : test rouge puis correctif (place la plus courte en chemin) | oui (Mass) |
-| 3 | Brancher les Templiers | `HOLCrusadeRules.as` / `HOLCrusadeCooldowns.as` sans appelant : appel de croisade, mini-croisade, recharges dans la partie | oui (lot C++) |
-| 4 | Brancher Aube et Légions | Sources d'Honneur A5x / A10 et règles L9 à L11 : vérifier une à une lesquelles ont un appelant en jeu ; valeurs L9 en attente (`Q-legions-l9-valeurs`) | selon le cas |
-| 5 | Murs | Porte orientée, D917 mur en diagonale, scénario `wall_fine_diagonal` : **aucune trace dans `Script\` ni `Tools\`** (grep du 2026-11-28) | règle script |
+| 2 | Zigzag de récolte des Paysans | **Mis à jour 2026-11-29** : `gather-switch-1329@8854367` DANS main (integ-122, cvars `hol.Gather.SwitchSource` / `SwitchRatio`), `PushedBacks` (4f3c147) et `IsPlaceWalk` (2608d69) DANS main. Reste seulement `Gather zig source 75` (File:18) : `ai_tower -Hidden` donne encore des « Gather zig », cause lue par GLORFINDEL-0932a (chiffrage aller seul de `FindSourceSpot`, plan dans `ETAPE0-0932.md`) ; le correctif est du C++ (`HOLGatherProcessor.cpp`), après le test rouge | oui (lot C++) |
+| 3 | Brancher les Templiers | **Mis à jour 2026-11-29** : pont duel -> gloire, `CrusadeCounts`, `CallMainCrusade` DANS main (integ-122 / 124). **`crusade-next-1127m8@7036333` (CallMainNow + `hol.Crusade.Call`, commits a627606 et 7036333) n'est PAS dans main** (`git merge-base --is-ancestor` = non, 2026-11-29) : à intégrer. Reste : bouton / RPC joueur, cible D88, `TickPreacher` (`HOLCrusadeSubsystem.cpp:125`), Prêcheur en jeu | oui (lot C++) |
+| 4 | Brancher Aube et Légions | **Mis à jour 2026-11-29** : Aube : soin du siège + crédit d'absorption C++ DANS main (integ-124, `aube-cpp-1329d@8ddac23`), jumeaux `ApplyHealed` retirés ; `ApplyAbsorbed` et `ApplyPerHp` retirés sur la branche `aube-cpp-1329d` (fdcd032 + fadf8f6, bf7b845 + d936bf5 ; pas encore dans main, `git merge-base` = non) ; les 3 cvars `hol.Honor.*` restent à 0 (inertes) tant que `Q-aube-valeurs-1329d` n'a pas de réponse. Légions : Fosse / Autel / Nécromancien EN DONNÉES et coût du Guerrier damné en script DANS main (integ-123, `dawn-honor-sources-1127m@25858a9`), les 2 tests C++ rouges réparés ; il manque les effets C++ de L9 (durée de rage, malédictions, magasin de cadavres : aucun lecteur, D836) | oui (lot C++) |
+| 5 | Murs | **Mis à jour 2026-11-29** : sous-division 4 par défaut DANS main (integ-125, `wall-subdiv-1329@0189f59`) ; règle script `HOLWallDiagonalRules.as` (+ `Script\Tests\HOLWallDiagonalRules_Test.as`) DANS main (grep de main) ; la ligne « aucune trace » du relevé du 2026-11-28 était fausse. Reste le C++ seul de D938 (pièce tournée, empreinte, navmesh, collision, aperçu ; CELEBORN-0932a `wall-diag-0932@1659b69`, non compilé) | oui (lot C++) |
 | 6 | Voies de spécialisation | Toujours **aucun effet en jeu** : aucun commit d'effet depuis le 2026-11-26 (détail `SpecializationInProgress.md`) | à voir |
-| 7 | `orbit-block-1126m3` | Rejouer les 8 régressions ou abandonner la branche (voir plus haut) | oui (Mass) |
+| 7 | `orbit-block-1126m3` | **FAIT 2026-11-29** : DANS main (integ-123, `70d7ce1`), 8 régressions build rejouées PASS (GLORFINDEL-1329b) ; plus rien à rejouer | non |
 | hors ordre | Publication 0.4.4 `[B]` | Notes prêtes : `Docs\Notes\notes-0.4.4*.txt` fr / en / ja (0280bc9) ; **décision de l'utilisateur** | non |
 | outils | Chaîne d'agents | 7 axes du budget de la principale (lignes AXE 1 à 7 de `Auto_Journey_File.md`) ; L14-5 essais au geste interne | non |
 
