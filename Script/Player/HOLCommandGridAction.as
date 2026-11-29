@@ -23,6 +23,9 @@ struct FHOLGridActionContext
 	// D923: a Virtuous Knight is selected and the first of them (the caster of the Challenge), -1 when none.
 	bool bKnightUnit = false;
 	int KnightUnitId = -1;
+	// GALADRIEL-1435c: a Necromancer is selected and the first of them (the caster of the curse), -1 when none.
+	bool bNecromancerUnit = false;
+	int NecromancerUnitId = -1;
 }
 
 struct FHOLGridActionView

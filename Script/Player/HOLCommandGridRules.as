@@ -54,6 +54,12 @@ namespace HOLCommandGridRules
 		return 4;
 	}
 
+	// GALADRIEL-1435c: the Necromancer's curse cell (F, cell 7: after the orders Q S D; free in unit mode). STUB of the red commit: the cell is chosen, GetCommand does not give the command yet.
+	int GetNecroCurseCell()
+	{
+		return 7;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{

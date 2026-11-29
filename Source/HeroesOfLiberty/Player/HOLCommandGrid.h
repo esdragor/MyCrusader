@@ -53,6 +53,8 @@ enum class EHOLGridCommand : uint8
 	LightSeal,
 	/** D923 (FARAMIR-1126m3): the Virtuous Knight's challenge (Context.bKnightUnit); cell HOLCommandGridRules::GetKnightChallengeCell (cell 4: key Q on the AZERTY grid, not T); cast without aim: the script's answer carries the ability id and the caster. */
 	KnightChallenge,
+	/** GALADRIEL-1435c: the Necromancer's curse (Context.bNecromancerUnit); cell HOLCommandGridRules::GetNecroCurseCell; cast without aim: the script's answer carries the ability id (HOLUnitAbilityTable::NecroticCurse) and the caster. */
+	NecroticCurse,
 };
 
 /** A cell's command and the type it names (the unit produced, the building placed). */
@@ -176,6 +178,8 @@ struct FHOLGridContext
 	bool bMonkUnit = false;
 	/** D923: a Virtuous Knight is among the units commanded (the cell is chosen by HOLCommandGridRules.as). */
 	bool bKnightUnit = false;
+	/** GALADRIEL-1435c: a Necromancer is among the units commanded (the cell is chosen by HOLCommandGridRules.as). */
+	bool bNecromancerUnit = false;
 	int32 HeroLevel = 0;
 	int32 HeroCooldownSeconds[3] = {};
 	/** The types builders build, their cell and their age (BuildGridSlot, Age of the building type table). */
