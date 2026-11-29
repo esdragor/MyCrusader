@@ -16,6 +16,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - Séance 09:32 (L30-1, fin 13:32 autonome, priorité `Docs\Priorite_Socle_Factions_2026-11-16.md`) : 0a lancé à 09:33 (JOUR 87599a1, FILE 757c8ec, RETOURSDIR ce9a5f3, PROC cfc0744), veilleur 7,37 * * * *.
 - fin et mode demandés à 09:34 (réponse : 13:32, autonome).
+- check-list lue par ETAPE0 (L32) ; plan ETAPE0-0932 (`Docs\Rapports\ETAPE0-0932.md`) : palier 1 Elrond, Sauron (C++), Haldir, Arwen, Faramir, Galadriel ; palier 2 (10:07) Celeborn (C++), Glorfindel ; gate-refund non intégré (D935).
 
 ## Agents du 2026-11-28
 
