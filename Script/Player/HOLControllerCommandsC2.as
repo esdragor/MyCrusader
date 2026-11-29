@@ -241,7 +241,13 @@ namespace HOLControllerCommandsC2
 		else if (Plan.Route == "ServerCheatHonor")
 			Rpc.ServerCheatHonor(Plan.Ints[0]);
 		else if (Plan.Route == "ServerCrusadeCall")
-			Rpc.ServerCrusadeCall(Plan.Ints.Num() > 0, FVector(Plan.Dx, Plan.Dy, 0.0));
+		{
+			FVector_NetQuantize CallTarget;
+			CallTarget.X = Plan.Dx;
+			CallTarget.Y = Plan.Dy;
+			CallTarget.Z = 0.0;
+			Rpc.ServerCrusadeCall(Plan.Ints.Num() > 0, CallTarget);
+		}
 		else
 			LogNotSent(Plan.Route);
 	}
