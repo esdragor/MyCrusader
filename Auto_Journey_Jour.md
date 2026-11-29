@@ -12,6 +12,11 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - Résumés des séances (tableaux d'agents déjà archivés, intégrations, restes) : copiés tels quels dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-28_1329_archive.md` (24 au 26) et `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-29_0932_archive.md` (27, section J1). Ce qui y était « ouvert à la reprise » est fait ou repris par les lignes de `Auto_Journey_File.md` et de `Auto_Journey_Retours.md`.
 
+## Agents du 2026-11-29
+
+- Séance 09:32 (L30-1, fin 13:32 autonome, priorité `Docs\Priorite_Socle_Factions_2026-11-16.md`) : 0a lancé à 09:33 (JOUR 87599a1, FILE 757c8ec, RETOURSDIR ce9a5f3, PROC cfc0744), veilleur 7,37 * * * *.
+- fin et mode demandés à 09:34 (réponse : 13:32, autonome).
+
 ## Agents du 2026-11-28
 
 - Séance 10:06 (relance L30-1, fin 18:00 autonome, priorité `Docs\Priorite_Socle_Factions_2026-11-16.md`) : puces d'ouverture et de suivi, tableau d'agents (51 lignes), résultats des 50 agents, bilan et leçons archivés dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-29_0932_archive.md` (J3 à J7). Reste ci-dessous : l'en-tête du tableau, la ligne CELEBORN-1128g (worktree legions-pit-rules-1127m, que la séance 13:29 n'a pas relancé) et tout ce qui concerne la séance 13:29.
