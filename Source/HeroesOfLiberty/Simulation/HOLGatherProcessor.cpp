@@ -76,12 +76,22 @@ namespace UE::HeroesOfLiberty::Gather
 	FAutoConsoleVariableRef CVarShortestSpot(TEXT("hol.Gather.ShortestSpot"), ShortestSpot,
 		TEXT("1: a gatherer takes, of the free spots of its source, the one with the shortest walk (GLORFINDEL-1128b); 0: the first free one of the ring (the side facing the deposit first)"));
 
+	int32 RoundTripSpot = 1;
+	FAutoConsoleVariableRef CVarRoundTripSpot(TEXT("hol.Gather.RoundTripSpot"), RoundTripSpot,
+		TEXT("GLORFINDEL-0932b: 1: the free spots of a source are priced out AND back to the deposit (a spot at the back of a grove cheap to reach from the flank cost 1994 cm back for 798 out): the price is the walk out plus what the way back costs over the straight line to the deposit, also what hol.Gather.SwitchRatio is measured on; 0: the walk out alone (the old rule)"));
+
 	/**
 	 * The walk from From to a spot: the navmesh path's length when there is a navmesh and a path, else the straight line; a
 	 * spot no path reaches comes after every reachable one (still chosen when it is the only one: the least bad).
 	 */
+	TFunction<double(const FVector&, const FVector&)> PathCostOverride;
+
 	double GetSpotWalkCost(UNavigationSystemV1* NavSystem, const ANavigationData* NavData, const FVector& From, const FVector& Spot)
 	{
+		if (PathCostOverride)
+		{
+			return PathCostOverride(From, Spot);
+		}
 		const double Straight = FVector::Dist2D(From, Spot);
 		if (!NavSystem || !NavData)
 		{
@@ -1269,6 +1279,7 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 	HOLGather::GetSourceSpots(Centre, Distance, MinSpacing, Towards, Spots);
 	const FVector Extent(25., 25., 300.);
 	double BestCost = TNumericLimits<double>::Max();
+	double BestReturnCost = 0.;
 	FVector BestSpot = FVector::ZeroVector;
 	int32 BestRank = INDEX_NONE;
 	for (const FVector2D& Spot : Spots)
@@ -1305,10 +1316,24 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 		// GLORFINDEL-1128b: of the free spots, the one with the shortest walk (the first of the ring faced the deposit, so a
 		// gatherer on the far side of the source walked round the grove to it: 2254 cm for 1295 cm straight). With
 		// hol.Gather.ShortestSpot 0, the first free one (the old rule).
-		const double Cost = ShortestSpot != 0 ? GetSpotWalkCost(Step.NavSystem, Step.NavData, From, Found) : 0.;
+		const double WalkOut = ShortestSpot != 0 ? GetSpotWalkCost(Step.NavSystem, Step.NavData, From, Found) : 0.;
+		// GLORFINDEL-0932b: and the way back to the deposit (where StartToDeposit sends it), not the walk out alone.
+		double ReturnCost = 0.;
+		double ReturnDetour = 0.;
+		if (ShortestSpot != 0 && RoundTripSpot != 0 && Deposit)
+		{
+			const FVector2D ReturnSpot = HOLGather::GetDepositSpot(FVector2D(Found), *Deposit, BodyRadius + UHOLBuildingSettings::GetBodyClearance() + DepositSpotGap, 0.);
+			ReturnCost = GetSpotWalkCost(Step.NavSystem, Step.NavData, Found, FVector(ReturnSpot, Found.Z));
+			// Only what the way back costs OVER the straight line to the deposit (the detour round the grove: 1994 cm for 673
+			// straight): the straight part is the geometry of the ring (a mill-facing spot is nearer the mill by definition),
+			// counting it would send every Peasant to the mill-facing side, round the source (NearestSpotNoZigzag, AISwitchSource).
+			ReturnDetour = FMath::Max(0., ReturnCost - FVector2D::Distance(FVector2D(Found), ReturnSpot));
+		}
+		const double Cost = WalkOut + ReturnDetour;
 		if (Cost < BestCost)
 		{
 			BestCost = Cost;
+			BestReturnCost = ReturnCost;
 			BestSpot = Found;
 			BestRank = Spots.IndexOfByKey(Spot);
 		}
@@ -1335,9 +1360,9 @@ bool UHOLGatherProcessor::FindSourceSpot(const FStepContext& Step, const int32 S
 	if (LogWalks != 0)
 	{
 		// GLORFINDEL-1127m6 instrumentation, hypothesis H2: the spot is on the far side of its source (a low rank = the side facing the deposit), so the route goes round the grove.
-		UE_LOG(LogHOLSimulation, Display, TEXT("Gather spot: unit %u source %d rank %d of %d, spot (%.0f, %.0f) from (%.0f, %.0f), %.0f cm straight, source (%.0f, %.0f) radius %.0f, deposit %d, cost %.0f"),
+		UE_LOG(LogHOLSimulation, Display, TEXT("Gather spot: unit %u source %d rank %d of %d, spot (%.0f, %.0f) from (%.0f, %.0f), %.0f cm straight, source (%.0f, %.0f) radius %.0f, deposit %d, cost %.0f, return cost %.0f"),
 			static_cast<uint32>(Self.Index), SourceIndex, BestRank, Spots.Num(), BestSpot.X, BestSpot.Y, From.X, From.Y, FVector::Dist2D(BestSpot, From),
-			Centre.X, Centre.Y, Source.Radius, Deposit ? 1 : 0, BestCost);
+			Centre.X, Centre.Y, Source.Radius, Deposit ? 1 : 0, BestCost, BestReturnCost);
 	}
 	SpotClaims.Add(Self.AsNumber(), SourceIndex, FVector2D(BestSpot));
 	ClaimPlace(Step, SourceIndex, Self);
@@ -1360,6 +1385,7 @@ int32 UHOLGatherProcessor::FindCheaperSource(const FStepContext& Step, const FGa
 	{
 		return INDEX_NONE;
 	}
+	// (OwnCost = the walk out + the detour of the way back over the straight line, hol.Gather.RoundTripSpot.)
 	if (OwnCost <= static_cast<double>(SwitchRatio) * FVector::Dist2D(Gatherer.Location, Sources[FromSource].Location))
 	{
 		return INDEX_NONE;
