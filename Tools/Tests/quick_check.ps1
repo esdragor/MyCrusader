@@ -366,6 +366,11 @@ if (-not $EngineDir) {
     $EngineDir = Join-Path $Root "Engine\Binaries\Win64"
 }
 Write-Host "engine: $EngineDir"
+# One of the 2 editor slots of the machine (EditorSlot.ps1, L7-3), held for the whole run (the tests process, the game and the net clients are
+# one run): wait for our turn instead of piling more editors on the others. No other tool takes a slot around quick_check (a nested call would
+# wait for itself). A slot whose owner (this process) dies is dropped by the next asker. Tested by Tools\Scenarios\editor_slot_test.ps1.
+. (Join-Path $PSScriptRoot "..\Scenarios\EditorSlot.ps1")
+if (-not (Enter-EditorSlot -Name "quick_check" -Root "$Project" -Max 2 -WaitSeconds 1500)) { Write-Host "quick_check : FAIL (no editor slot after 25 min: 2 editors already run on this machine)"; exit 1 }
 $TestSaved = Join-Path $Project "Saved_Tests"
 $Shots = Join-Path $TestSaved "Screenshots\WindowsEditor\HOL"
 $GameLog = Join-Path $TestSaved "Logs\quick_game.log"
