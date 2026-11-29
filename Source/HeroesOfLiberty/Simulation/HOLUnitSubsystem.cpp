@@ -39,6 +39,7 @@
 #include "Net/HOLNetUnitDisplay.h"
 #include "Net/HOLUnitReceptionSubsystem.h"
 #include "Simulation/HOLBuildProcessor.h"
+#include "Simulation/HOLCrusadePreacherProcessor.h"
 #include "Simulation/HOLDeployProcessor.h"
 #include "Simulation/HOLLightUnitAvoidanceTrait.h"
 #include "Simulation/HOLSimulationFragments.h"
@@ -816,6 +817,11 @@ void UHOLUnitSubsystem::CreateUnitEntities(const FHOLUnitSpawnRequest& Request, 
 		if (Request.TypeName == FName(TEXT("Mangonel")) && HOLDeployStandInEnabled())
 		{
 			EntityManager.AddFragmentToEntity(Entity, FHOLDeployFragment::StaticStruct());
+		}
+		// SAURON-0932e, D135: the Templar Preacher is born carrying the tag UHOLCrusadePreacherProcessor reads (his march counts for the crusade). Last in the body, like the fragment above.
+		if (Request.TypeName == FName(TEXT("CrusadePreacher")))
+		{
+			EntityManager.AddTagToEntity(Entity, FHOLCrusadePreacherTag::StaticStruct());
 		}
 	}
 

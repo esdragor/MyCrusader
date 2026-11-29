@@ -241,6 +241,19 @@ bool UHOLCrusadeSubsystem::GetCallTarget(const int32 Slot, FVector& OutTarget) c
 	return true;
 }
 
+bool UHOLCrusadeSubsystem::ChooseRallyForSlot(const int32 Slot, const TArray<FVector>& Citadels, const FVector& MainCentre, FVector& OutPoint, bool& bOutCitadel) const
+{
+	FVector Target;
+	if (!GetCallTarget(Slot, Target))
+	{
+		return false;
+	}
+	const FRally Rally = ChooseRally(Target, Citadels, MainCentre);
+	OutPoint = Rally.Point;
+	bOutCitadel = Rally.bCitadel;
+	return true;
+}
+
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
 {
 	// A measure, not a rule: the seconds he marched alive. Dead, the count stays where it stopped.
