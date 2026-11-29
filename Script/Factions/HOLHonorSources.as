@@ -108,9 +108,5 @@ namespace HOLHonorSources
 		return Values.HealHpPerHonor;
 	}
 
-	// A5d: damage absorbed by a Knight's Challenge (its own rate and its own carry).
-	int ApplyAbsorbed(FHOLFactionResource& Gauge, EHOLFaction Faction, int HpAbsorbed, int& HpCarry, const FHOLHonorSourceValues& Values)
-	{
-		return ApplyPerHp(Gauge, Faction, HpAbsorbed, Values.AbsorbHpPerHonor, HpCarry);
-	}
+	// A5d (damage absorbed by a Knight's Challenge): no script twin; the C++ UHOLHealProcessor::AddAbsorbHp is the one source, and ApplyPerHp the one rule at Values.AbsorbHpPerHonor (D839).
 }
