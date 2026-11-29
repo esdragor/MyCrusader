@@ -5,7 +5,7 @@
 
 namespace HOLMoraleTableRows
 {
-	constexpr int HOLMoraleRowCount = 7;
+	constexpr int HOLMoraleRowCount = 8;
 	constexpr int HOLMoraleDawnAura = 0;
 	constexpr int HOLMoraleCloseRanks = 1;
 	constexpr int HOLMoraleBanner = 2;
@@ -13,6 +13,7 @@ namespace HOLMoraleTableRows
 	constexpr int HOLMoraleDemoralised = 4;
 	constexpr int HOLMoraleHesitation = 5;
 	constexpr int HOLMoraleNecroticRage = 6;
+	constexpr int HOLMoraleNecroticCurse = 7;
 
 	struct FHOLMoraleTableRow
 	{
@@ -37,6 +38,7 @@ namespace HOLMoraleTableRows
 		{ "Demoralised", true, -10, -10, 0, false, 40000, 1200, -1, true },
 		{ "Hesitation", true, -5, 0, 0, false, 25000, 1200, -1, true },
 		{ "NecroticRage", false, 40, 0, 25, false, 10000, 0, -1, false },
+		{ "NecroticCurse", true, -20, 0, 0, false, 8000, 800, -1, true },
 	};
 
 	// The row of an id, or nullptr for an id out of the table.

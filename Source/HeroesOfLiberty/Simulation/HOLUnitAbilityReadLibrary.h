@@ -79,6 +79,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UnitAbility")
 	static bool CastKnightChallenge(UHOLUnitSubsystem* Units, int32 UnitId, int32 RequiredOwner, int64 EndStep, int32 RadiusCm, int32 CooldownMs);
 
+	/** GALADRIEL-1435a: UHOLUnitSubsystem::CastNecroCurse, the liaison of the script rule HOLNecroCurse (no rule here). Returns how many enemies were cursed. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UnitAbility")
+	static int32 CastNecroCurse(UHOLUnitSubsystem* Units, int32 UnitId, int32 RequiredOwner, bool bTowerResearched);
+
 	/** D923 (FARAMIR-1126m3): the unit subsystem of the actor's world (nullptr without one), for the script RPC that casts the Knight's challenge (HOLKnightChallenge::CastChallenge takes it). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|UnitAbility")
 	static UHOLUnitSubsystem* GetUnitSubsystemOf(const AActor* WorldActor);

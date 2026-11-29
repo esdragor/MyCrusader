@@ -1158,6 +1158,12 @@ bool UHOLUnitSubsystem::CastKnightChallenge(const uint32 UnitId, const int32 Req
 	return true;
 }
 
+int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched)
+{
+	// GALADRIEL-1435a: STUB (red test first): nothing is cursed yet.
+	return 0;
+}
+
 FMassEntityHandle UHOLUnitSubsystem::FindEntity(const uint32 UnitId) const
 {
 	const FHOLUnitRecord* Record = Units.Find(UnitId);
