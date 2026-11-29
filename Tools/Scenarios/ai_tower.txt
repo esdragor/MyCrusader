@@ -7,6 +7,7 @@
 waitlog AI brain HOLAIBrain awake
 hol.Sanity.Watch 1
 hol.Gather.LogWalks 1
+hol.Units.LogDetours 1
 hol.Gather.LogDeposits 1
 waitlog AI slot 1 step
 hol.Cheat.Resources 1000

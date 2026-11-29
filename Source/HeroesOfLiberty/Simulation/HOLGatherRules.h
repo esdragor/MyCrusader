@@ -251,6 +251,13 @@ namespace HOLGather
 	 */
 	HEROESOFLIBERTY_API FVector2D GetDepositSpot(const FVector2D& From, const FHOLGatherDeposit& Deposit, double Gap, double Along = 0.);
 
+	/**
+	 * GLORFINDEL-0932e: the point a carrier standing at From is sent to, to unload (the one place that says it, for the walk
+	 * and for the price of the way back): its own spread along the wall (EntityHash, so the crowd does not aim at one
+	 * point), slid by the tries it missed (Misses, one side then the other).
+	 */
+	HEROESOFLIBERTY_API FVector2D GetReturnPoint(const FVector2D& From, const FHOLGatherDeposit& Deposit, double Gap, uint32 EntityHash, int32 Misses);
+
 	/** Index of the deposit whose footprint is nearest Position (the first one of a tie), INDEX_NONE if there is none. */
 	HEROESOFLIBERTY_API int32 FindNearestDeposit(const FVector2D& Position, TConstArrayView<FHOLGatherDeposit> Deposits);
 
