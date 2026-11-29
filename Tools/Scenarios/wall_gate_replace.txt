@@ -22,8 +22,9 @@ hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
 hol.Camera.TestCursor off
-hol.Select.Grid 0
-hol.Select.Grid 6
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key D 0 0.1
 waitlog Placement: Palisade (cost
 hol.Camera.Focus -19200 0
 frames 40
@@ -39,8 +40,10 @@ note 2. AVANT : la palissade est finie sur la ligne (les murs pleins, pas des fo
 capture wall_gate_replace_before
 hol.Test.Sanity
 # Seconde pose : la Porte, par-dessus le milieu de la palissade finie (x ecran 480 a 620 : 2 a 3 cases).
-hol.Select.Grid 0
-hol.Select.Grid 10
+# ARWEN-1435a (vraies touches, grille AZERTY HOLGameScreen.cpp:224 : cellule 0 = A, cellule 6 = D, cellule 10 = C) : A puis C = la Porte, comme le joueur.
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key C 0 0.1
 waitlog Placement: PalisadeGate (cost
 frames 20
 # 1125e : un geste reel de porte est UNE pose isolee (ServerPlaceBuilding), pas une ligne, et le fantome quitte la palissade ("moved beside the building") : la porte tombe a COTE et le waitlog "gate line retires" ci-dessous ne vient pas = ROUGE (voir CELEBORN-1125e.md).
