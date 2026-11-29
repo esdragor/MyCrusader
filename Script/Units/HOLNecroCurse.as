@@ -43,15 +43,19 @@ namespace HOLNecroCurse
 		return 7;
 	}
 
-	// STUB (red commit): whole seconds left, rounded up, 0 once EndMs is reached.
+	// Whole seconds left, rounded up, 0 once EndMs is reached (or never cast: 0).
 	int SecondsLeft(int EndMs, int NowMs)
 	{
-		return 0;
+		const int LeftMs = EndMs - NowMs;
+		return LeftMs > 0 ? (LeftMs + 999) / 1000 : 0;
 	}
 
-	// STUB (red commit): the server writes the end of an accepted cast into the slot's replicated mirror.
+	// The server writes the end of an accepted cast into the slot's replicated mirror (authority only; no effect on a client).
 	void NoteCast(AHOLGameState State, int Slot, int EndMs)
 	{
+		if (State == nullptr)
+			return;
+		State.SetPowerCooldownEndMs(Slot, MirrorPowerIndex(), EndMs);
 	}
 
 	// The cast the curse button will make: the liaison refuses another type, a dead caster or another owner; it returns how many enemies were cursed.

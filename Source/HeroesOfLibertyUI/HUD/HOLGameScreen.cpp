@@ -1309,7 +1309,20 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 						? UHOLHeroLibrary::GetHeroLevel(PlayerController, PlayerState->GetPlayerIndex()) : 0);
 					FaceUnlockLevel = bLocked ? HOLHeroAbility::GetUnlockLevel(Command.Ability) : 0;
 				}
-				else if (Command.Command == EHOLGridCommand::KnightChallenge || Command.Command == EHOLGridCommand::NecroticCurse)
+				else if (Command.Command == EHOLGridCommand::NecroticCurse)
+				{
+					// GALADRIEL-1435d: the seconds left of the curse's cool-down: the end the server mirrored into the slot's replicated PowerCooldownEndMs at index 7
+					// (HOLNecroCurse::MirrorPowerIndex, Script/Units/HOLNecroCurse.as; same read as the Seal below). Reading only: HOLNecroCurse::SecondsLeft rounds up the same way.
+					const AHOLGameState* CurseState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+					if (CurseState && PlayerState)
+					{
+						constexpr int32 CurseMirrorIndex = 7; // HOLNecroCurse::MirrorPowerIndex.
+						const int32 CurseNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
+						const int32 CurseLeftMs = CurseState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), CurseMirrorIndex) - CurseNowMs;
+						FaceCooldownSeconds = CurseLeftMs > 0 ? FMath::CeilToInt(CurseLeftMs / 1000.f) : 0;
+					}
+				}
+				else if (Command.Command == EHOLGridCommand::KnightChallenge)
 				{
 					// D923: the seconds left of the Defi are not read yet (the Knight's cool-down lives on its combat fragment, no client read): the face shows the label without seconds.
 					FaceNumbers.Reset();
