@@ -17,7 +17,7 @@ TArray<FString> C2Args(const FString& A = "", const FString& B = "", const FStri
 void Test_ControllerCommandsC2EachNameOnceAndRouted(FUnitTest& T)
 {
 	TArray<FString> Names = HOLControllerCommandsC2::Names();
-	T.AssertEquals(13, Names.Num(), "13 hero, duel, diplomacy, signal, chat, specialization and cheat commands (11 ported, plus hol.Cheat.Specialization and hol.Cheat.Honor)");
+	T.AssertEquals(14, Names.Num(), "14 hero, duel, diplomacy, signal, chat, specialization, cheat and crusade commands (11 ported, plus hol.Cheat.Specialization, hol.Cheat.Honor and hol.Crusade.Request)");
 	TArray<FString> Seen;
 	for (int I = 0; I < Names.Num(); I++)
 	{
@@ -180,6 +180,20 @@ void Test_ControllerCommandsC2CheatHonor(FUnitTest& T)
 	FHOLCheatPlan Short = HOLControllerCommandsC2::PlanOf("hol.Cheat.Honor", C2Args());
 	T.AssertFalse(Short.bValid, "a missing value is refused");
 	T.AssertEquals(HonorUsage, Short.Usage, "Cheat.Honor usage line");
+}
+
+// SAURON-0932b: hol.Crusade.Request asks ServerCrusadeCall with no argument; the route is SENT (Send has its branch), a spectator sends nothing (the server also refuses a sender with no slot).
+// RED to see on the first commit: the plan accepts the route but IsRouted / Send do not know ServerCrusadeCall yet (the command would log "not sent").
+void Test_ControllerCommandsC2CrusadeRequest(FUnitTest& T)
+{
+	FHOLCheatPlan Plan = HOLControllerCommandsC2::PlanOf("hol.Crusade.Request", C2Args());
+	T.AssertTrue(Plan.bValid, "Crusade.Request with no argument is accepted");
+	T.AssertEquals("ServerCrusadeCall", Plan.Route, "Crusade.Request route");
+	T.AssertEquals(0, Plan.Ints.Num(), "no integer: the server reads the slot, the gold and the cooldown");
+	bool bSent = HOLControllerCommandsC2::IsRouted(Plan.Route);
+	T.AssertTrue(bSent, "Crusade.Request is SENT (Send has the ServerCrusadeCall branch)");
+	T.AssertTrue(HOLControllerCommandsC2::ShouldSend(false, Plan.Route), "a player sends the call");
+	T.AssertFalse(HOLControllerCommandsC2::ShouldSend(true, Plan.Route), "a spectator sends nothing");
 }
 
 // SAURON-1119w: a pure spectator sends nothing (the C++ Request<X> returned silently), for every command but the chat; a player sends all of them.

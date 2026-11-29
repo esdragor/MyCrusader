@@ -20,6 +20,7 @@ param(
   [string] $Reds = '',
   [string] $Greens = '',
   [string] $Parts = 'net,build',
+  [string] $AllowOpenQ = '',   # L32-5 : noms de fiches Q-*.md ouvertes que l'utilisateur laisse passer (liste a virgules)
   [switch] $DryRun,
   [switch] $SkipBuildTests,   # RESERVE AU TEST (integrate_test.ps1) : saute build.ps1 et quick_check (etapes build / tests / parts), garde toute la partie git
   [switch] $NoGateTest,        # AXE 5 : sans lui, le gate_test complet est lance DETACHE apres la fusion des verts (Docs\GATETEST-<Branch>.txt)
@@ -44,6 +45,20 @@ foreach ($RedItem in $RedList) { Git-Out rev-parse --verify -q "$RedItem^{commit
 foreach ($GreenItem in $GreenList) { Git-Out rev-parse --verify -q "$GreenItem^{commit}" | Out-Null; if ($LASTEXITCODE -ne 0) { $Bad += "vert '$GreenItem'" } }
 Git-Out rev-parse --verify -q 'main^{commit}' | Out-Null; if ($LASTEXITCODE -ne 0) { $Bad += "branche 'main' (Root '$Root' n'est pas un depot git ?)" }
 Git-Out rev-parse --verify -q "refs/heads/$Branch" | Out-Null; if ($LASTEXITCODE -eq 0) { $Bad += "branche d'integration '$Branch' existe deja (il faut une branche NEUVE)" }
+# L32-5 (2026-11-29, Pretre voie Foi fusionne sans reponse a sa Q) : un vert lie a une fiche Retours\Q-*.md ENCORE OUVERTE (titre "[... REPONDRE]") qui dit
+# "ne pas fusionner" n'entre pas dans main (regle 3h de brief_commun.md). Fiches lues dans main (git show), liees par le nom de la branche. -AllowOpenQ <fiche.md> pour passer.
+$AllowQ = Split-List $AllowOpenQ
+$QFiles = @(Git-Out ls-tree --name-only main 'Retours/' | Where-Object { $_ -match '^Retours/Q-.*\.md$' })
+foreach ($QFile in $QFiles) {
+  $QName = Split-Path $QFile -Leaf
+  if ($AllowQ -contains $QName) { continue }
+  $QText = @(Git-Out show "main:$QFile")
+  if (-not $QText.Count -or $QText[0] -notmatch 'PONDRE\]') { continue }
+  if (($QText -join ' ') -notmatch '(?i)ne pas fusionner') { continue }
+  foreach ($GreenItem in $GreenList) {
+    if (($QText -join ' ') -match ('(?<![\w/.-])' + [regex]::Escape($GreenItem) + '(?![\w-])')) { $Bad += "vert '$GreenItem' lie a la question ouverte Retours\$QName (B = ne pas fusionner) : reponds-y, ou -AllowOpenQ $QName" }
+  }
+}
 if ($Bad.Count) { Write-Output "integrate : ERROR reference inconnue ou invalide : $($Bad -join ' ; ')"; exit 3 }
 
 # Does the change set touch C++ ?

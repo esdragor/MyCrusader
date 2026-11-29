@@ -387,6 +387,22 @@ Git $Repo checkout -q -f main | Out-Null
 $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-gt3 -Greens 'g1' -SkipBuildTests -GateTestScript $FakeGate -NoGateTest 2>&1 | ForEach-Object { "$_" })
 Check ((($Out -join ' ') -notmatch 'gate_test detache') -and -not (Test-Path (Join-Path $Repo 'Docs\GATETEST-integ-gt3.txt'))) '-NoGateTest: no gate_test launched, no file' ($Out -join ' | ')
 Git $Repo checkout -q -f main | Out-Null
+# L32-5 (2026-11-29): a green linked to an OPEN question (Retours\Q-*.md, title "[A REPONDRE]") that says "ne pas fusionner" does not enter main.
+Put $Repo 'Retours/Q-open-g1.md' "# [A REPONDRE] question about g1`n`nOptions : B = ne pas fusionner la branche `g1`.`n"
+Git $Repo add -A | Out-Null
+Git $Repo commit -q -m 'open question' | Out-Null
+$P = Run-Plan ($Base + @('-Greens', 'g1'))
+Check ($P.Code -eq 3) 'L32-5 open question naming the green: exit 3' "code=$($P.Code) out=$($P.Out -join ' | ')"
+Check (($P.Out -join ' ') -match 'Q-open-g1') 'L32-5 the open question is named in the message' ($P.Out -join ' | ')
+$P = Run-Plan ($Base + @('-Greens', 'g2'))
+Check ($P.Code -eq 0) 'L32-5 an unrelated green is not blocked' "code=$($P.Code) out=$($P.Out -join ' | ')"
+$P = Run-Plan ($Base + @('-Greens', 'g1', '-AllowOpenQ', 'Q-open-g1.md'))
+Check ($P.Code -eq 0) 'L32-5 -AllowOpenQ lets the green in' "code=$($P.Code) out=$($P.Out -join ' | ')"
+Put $Repo 'Retours/Q-open-g1.md' "# [REPONDU A] question about g1`n`nOptions : B = ne pas fusionner la branche `g1`.`n"
+Git $Repo add -A | Out-Null
+Git $Repo commit -q -m 'answered question' | Out-Null
+$P = Run-Plan ($Base + @('-Greens', 'g1'))
+Check ($P.Code -eq 0) 'L32-5 an answered question does not block' "code=$($P.Code) out=$($P.Out -join ' | ')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 Write-Output "integrate_test : $(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }

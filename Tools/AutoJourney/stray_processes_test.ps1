@@ -49,9 +49,11 @@ try {
   $pyW = Start-Fake $fakePyW "/c `"set MARK=$root\Tools\Tests\glade_budget.py & $sleep`""
   $py = Start-Fake $fakePy "/c `"set MARK=$root\Tools\Tests\glade_budget.py & $sleep`""
   $pyOther = Start-Fake $fakePyW "/c `"set MARK=${root}2\Tools\Tests\glade_budget.py & $sleep`""
+  # L32-3 (2026-11-29) : un after_commit.ps1 en cours (le parent porte le Root, son fils non) ne doit JAMAIS etre arrete par -Stop.
+  $afterCommit = Start-Fake $cmdExe "/c `"set MARK=$root\Tools\AutoJourney\after_commit.ps1 & $sleep`""
   Start-Sleep -Milliseconds 1500
   $kids = @{}
-  foreach ($p in @($buildPs1, $buildBat, $buildUbt, $editor, $chain)) { $kids[$p.Id] = @(Get-ChildPids $p.Id) }
+  foreach ($p in @($buildPs1, $buildBat, $buildUbt, $editor, $chain, $afterCommit)) { $kids[$p.Id] = @(Get-ChildPids $p.Id) }
   $nestedBuild = @($kids[$chain.Id])
   Check 'precondition : faux processus vivants' ((@($buildPs1, $buildBat, $buildUbt, $editor, $chain) | Where-Object { -not (Alive $_.Id) }).Count -eq 0)
   Check 'precondition : chaque faux parent a un fils' ((@($buildPs1, $buildBat, $buildUbt, $editor) | Where-Object { $kids[$_.Id].Count -eq 0 }).Count -eq 0)
@@ -66,6 +68,8 @@ try {
   Check 'fils de Build.bat epargne' ((@($kids[$buildBat.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0)
   Check 'UnrealBuildTool epargne' (Alive $buildUbt.Id)
   Check 'fils de UnrealBuildTool epargne' ((@($kids[$buildUbt.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0)
+  Check 'L32-3 after_commit epargne' (Alive $afterCommit.Id)
+  Check 'L32-3 fils de after_commit epargne' ((@($kids[$afterCommit.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0 -and @($kids[$afterCommit.Id]).Count -gt 0)
   Check 'faux editeur tue' (-not (Alive $editor.Id))
   Check 'fils du faux editeur tue' ((@($kids[$editor.Id]) | Where-Object { Alive $_ }).Count -eq 0)
   Check 'faux script de mesure detache tue' (-not (Alive $chain.Id))

@@ -1309,4 +1309,150 @@ bool FHOLDeployNormalMarchEndMountsTest::RunTest(const FString& Parameters)
 	HOLDeployStopMarch::Run(*this, false);
 	return true;
 }
+// ELROND-0932a (D939, Retours/E-deploy.md BUG 2026-11-28): a Dismount (button D) must ERASE the order in progress, like a Stop (D882): the engine
+// stays where it is, without order, and leaves only on a new order of the player. A march order given to a DEPLOYED engine packs it up and is
+// HELD for after the packing (D861 b); the press of D while it packs used to leave that held walk alone, so the engine walked on to the target as
+// soon as it was packed. Real chain (queue, order processor, deploy processor, combat); no movement system runs in this harness, so a stand-in
+// mover advances a packed engine 50 cm a step while its walk is open (as the Mass movement would). Effects measured: the walk is closed at the
+// press, and the engine has not moved from where it packed up.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLDeployDismountErasesOrderTest, "HeroesOfLiberty.Siege.Deploy.DismountErasesTheOrderAndTheEngineStaysPut", UE::HeroesOfLiberty::Tests::DeployButton::Flags)
+
+bool FHOLDeployDismountErasesOrderTest::RunTest(const FString& Parameters)
+{
+	IConsoleVariable* CombatEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Combat.Enabled"));
+	IConsoleVariable* Deployable = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Siege.Deployable"));
+	if (!TestNotNull(TEXT("hol.Combat.Enabled"), CombatEnabled) || !TestNotNull(TEXT("hol.Siege.Deployable"), Deployable))
+	{
+		return false;
+	}
+	const int32 FormerEnabled = CombatEnabled->GetInt();
+	const int32 FormerDeployable = Deployable->GetInt();
+	CombatEnabled->Set(1, ECVF_SetByCode);
+	Deployable->Set(1, ECVF_SetByCode);
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* GameState = World->SpawnActor<AHOLGameState>();
+	World->SetGameState(GameState);
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("simulation"), Simulation) && TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		TSharedPtr<FMassEntityManager> EntityManager = EntitySubsystem->GetMutableEntityManager().AsShared();
+		UHOLUnitOrderProcessor* Orders = NewObject<UHOLUnitOrderProcessor>(Simulation);
+		Orders->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		UHOLDeployProcessor* Deploy = NewObject<UHOLDeployProcessor>(Simulation);
+		Deploy->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		UHOLCombatProcessor* Combat = NewObject<UHOLCombatProcessor>(Simulation);
+		Combat->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+		const int32 StepMs = FMath::RoundToInt(StepSeconds * 1000.f);
+		const auto RunStep = [Simulation, Units, Orders, Deploy, Combat, &EntityManager, StepSeconds]
+		{
+			const int64 Step = Simulation->AdvanceStepIndexForTests();
+			Simulation->GetOnStepStarted().Broadcast(Step);
+			Units->ServeBirthRequests();
+			FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
+			UE::Mass::Executor::Run(*Orders, ProcessingContext);
+			UE::Mass::Executor::Run(*Deploy, ProcessingContext);
+			UE::Mass::Executor::Run(*Combat, ProcessingContext);
+			Units->FlushDestructions();
+			Simulation->GetOnStepEnded().Broadcast(Step);
+		};
+		TArray<uint32> Before;
+		Units->GetAllUnitIds(Before);
+		FHOLUnitSpawnRequest Request;
+		Request.TypeName = FName(TEXT("Mangonel"));
+		Request.Count = 1;
+		Request.OwnerPlayer = 0;
+		Request.Center = FVector::ZeroVector;
+		Units->RequestUnits(Request);
+		Units->ServeBirthRequests();
+		TArray<uint32> After;
+		Units->GetAllUnitIds(After);
+		uint32 Engine = 0;
+		for (const uint32 Id : After)
+		{
+			Engine = Before.Contains(Id) ? Engine : Id;
+		}
+		if (TestTrue(TEXT("the deployable Mangonel born"), Engine != 0))
+		{
+			const FMassEntityHandle Entity = Units->FindEntity(Engine);
+			const auto PhaseOf = [&EntityManager, Entity]
+			{
+				const FHOLDeployFragment* Fragment = EntityManager->GetFragmentDataPtr<FHOLDeployFragment>(Entity);
+				return Fragment ? static_cast<int32>(Fragment->Phase) : -1;
+			};
+			const auto Walking = [&EntityManager, Entity]
+			{
+				const FHOLMoveOrderFragment* Order = EntityManager->GetFragmentDataPtr<FHOLMoveOrderFragment>(Entity);
+				return Order && Order->Phase != EHOLMovePhase::None;
+			};
+			const auto XOf = [&EntityManager, Entity]
+			{
+				const FTransformFragment* At = EntityManager->GetFragmentDataPtr<FTransformFragment>(Entity);
+				return At ? At->GetTransform().GetLocation().X : -1.0;
+			};
+			// The stand-in mover: 50 cm a step while the walk is open and the engine packed.
+			const auto MoveIfWalking = [&EntityManager, Entity]
+			{
+				const FHOLMoveOrderFragment* Order = EntityManager->GetFragmentDataPtr<FHOLMoveOrderFragment>(Entity);
+				FTransformFragment* Transform = EntityManager->GetFragmentDataPtr<FTransformFragment>(Entity);
+				const FHOLDeployFragment* Fragment = EntityManager->GetFragmentDataPtr<FHOLDeployFragment>(Entity);
+				if (Order && Transform && Fragment && Order->Phase != EHOLMovePhase::None && Fragment->Phase == static_cast<uint8>(HOLDeploy::EPhase::Packed))
+				{
+					FVector Location = Transform->GetTransform().GetLocation();
+					Location.X += 50.0;
+					Transform->GetMutableTransform().SetLocation(Location);
+				}
+			};
+			const TArray<uint32> Mine = { Engine };
+			const int32 DeploySteps = HOLDeploy::DefaultProfile().DeployMs / StepMs;
+			const int32 PackSteps = HOLDeploy::DefaultProfile().PackMs / StepMs;
+
+			// Deployed by the button, then given a march order far away: it packs up and holds the walk for after the packing.
+			TestTrue(TEXT("the mount press enters the queue"), HOLPlayerOrders::ToggleDeploy(*World, 0, Mine));
+			for (int32 Index = 0; Index < DeploySteps + 4; ++Index)
+			{
+				RunStep();
+			}
+			TestEqual(TEXT("precondition: the engine is deployed"), PhaseOf(), static_cast<int32>(HOLDeploy::EPhase::Deployed));
+			TestTrue(TEXT("the march order of the deployed engine enters the queue"), HOLPlayerOrders::Move(*World, 0, Mine, FVector(3000.0, 0.0, 0.0)));
+			RunStep();
+			TestEqual(TEXT("precondition: the march order packs the engine up"), PhaseOf(), static_cast<int32>(HOLDeploy::EPhase::Packing));
+			TestTrue(TEXT("precondition: the walk is open (held for after the packing)"), Walking());
+
+			// The player presses D while it packs: the order is erased.
+			const double PackedAtX = XOf();
+			TestTrue(TEXT("the dismount press enters the queue"), HOLPlayerOrders::ToggleDeploy(*World, 0, Mine));
+			RunStep();
+			RunStep();
+			TestFalse(TEXT("D939: the dismount press erased the order in progress (the walk is closed)"), Walking());
+			for (int32 Index = 0; Index < PackSteps + 4; ++Index)
+			{
+				MoveIfWalking();
+				RunStep();
+			}
+			TestEqual(TEXT("packed up"), PhaseOf(), static_cast<int32>(HOLDeploy::EPhase::Packed));
+			for (int32 Index = 0; Index < 40; ++Index)
+			{
+				MoveIfWalking();
+				RunStep();
+			}
+			TestFalse(TEXT("D939: packed up, the engine has no order (no walk to the old target)"), Walking());
+			TestTrue(TEXT("D939: the engine stayed where it packed up (the effect: it did not walk to the old target)"), XOf() <= PackedAtX + 1.0);
+			const TArray<uint32> Gone = { Engine };
+			Units->RequestDestroyUnits(Gone);
+			Units->FlushDestructions();
+		}
+	}
+	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
+	Deployable->Set(FormerDeployable, ECVF_SetByCode);
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
 #endif // WITH_DEV_AUTOMATION_TESTS
