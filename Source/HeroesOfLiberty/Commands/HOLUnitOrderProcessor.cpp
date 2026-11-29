@@ -1521,7 +1521,11 @@ void UHOLUnitOrderProcessor::ApplyQueuedOrders(FMassEntityManager& EntityManager
 				const uint8 Phase = Deploy->Phase;
 				// Retours/E-deploy.md: pressed on a packed engine that still walks (a march not over, a stalled walk), it stands where it is
 				// to deploy; otherwise UHOLDeployProcessor reads the walk left over as a new march order and cancels the deploying at once.
-				if (Phase == static_cast<uint8>(HOLDeploy::EPhase::Packed) && World)
+				// D939: the press erases the order in progress in EVERY phase, like a Stop (D882): a walk held by the packing (a march given to a deployed
+				// engine, D861 b) must not carry the engine to the old target once it is packed; the engine stays where it is.
+				Deploy->bWalkHeld = 0;
+				Deploy->bMarching = 0;
+				if (World)
 				{
 					if (FHOLMoveOrderFragment* MoveOrder = EntityManager.GetFragmentDataPtr<FHOLMoveOrderFragment>(Entity);
 						MoveOrder && MoveOrder->Phase != EHOLMovePhase::None)
@@ -1555,7 +1559,7 @@ void UHOLUnitOrderProcessor::ApplyQueuedOrders(FMassEntityManager& EntityManager
 					}
 				}
 				if (FHOLCombatFragment* Combat = EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(Entity);
-					Combat && (Phase == static_cast<uint8>(HOLDeploy::EPhase::Deploying) || Phase == static_cast<uint8>(HOLDeploy::EPhase::Deployed)))
+					Combat && Phase != static_cast<uint8>(HOLDeploy::EPhase::Packed))
 				{
 					Combat->Disengage();
 				}
