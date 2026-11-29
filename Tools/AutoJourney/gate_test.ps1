@@ -18,6 +18,14 @@ New-Item -ItemType Directory -Path $Tmp | Out-Null
 $A = [string][char]0xC0   # A grave
 $E = [string][char]0xE9   # e acute
 
+# --- L32-4 (2026-11-29, integ-123 : HALDIR_gw123 = 9e worktree du depot REEL -> FAIL L28-8 du gate Launch et 3 FAIL du gate_test) : un gate_test ne depend jamais
+# des worktrees du depot reel et n'en cree pas : chaque appel `-Phase Launch` du test passe -WorktreeRepo (depot jetable), et aucun `git worktree add` ne vise le depot reel.
+$SelfLines = @(Get-Content (Join-Path $Here 'gate_test.ps1'))
+$LaunchNoRepo = @($SelfLines | Where-Object { $_ -match '-Phase Launch' -and $_ -notmatch '^\s*#' -and $_ -notmatch '-WorktreeRepo' -and $_ -notmatch 'LaunchNoRepo' })
+Check ($LaunchNoRepo.Count -eq 0) "L32-4 : tout appel -Phase Launch du test passe -WorktreeRepo (sans lui, compte les worktrees du depot reel) : $($LaunchNoRepo.Count) appel(s) sans" (($LaunchNoRepo | Select-Object -First 3 | ForEach-Object { $_.Trim().Substring(0, [Math]::Min(90, $_.Trim().Length)) }) -join ' | ')
+$RealWtAdd = @($SelfLines | Where-Object { $_ -match "worktree'?,? ?'?add" -and $_ -notmatch '^\s*#' -and $_ -notmatch '-C \$(CR|S8Repo|S9Repo)|Git-C|RealWtAdd' })
+Check ($RealWtAdd.Count -eq 0) 'L32-4 : aucun git worktree add hors des depots jetables' ($RealWtAdd -join ' | ')
+
 # --- L7-4 : stray_processes.ps1
 Check (Test-Path $Stray) 'stray_processes.ps1 existe'
 if (Test-Path $Stray) {
