@@ -219,4 +219,40 @@ bool FHOLCrusadeCallCommandTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// SAURON-0932a: the binding the script calls (UFUNCTION CallMainForSlot, the door of the script RPC ServerCrusadeCall). Called by name through the
+// reflection, as the script binding does: the first call goes through (troops, the gold of the call, glory rank, cooldown), the second is refused with
+// nothing changed.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeScriptBindingTest, "HeroesOfLiberty.Crusade.ScriptBinding",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeScriptBindingTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+	if (!TestNotNull(TEXT("CallMainForSlot is a UFUNCTION (the script sees it)"), Crusade->FindFunction(TEXT("CallMainForSlot"))))
+	{
+		return false;
+	}
+
+	constexpr int32 Cooldown = 300;
+	int32 Troops = 0;
+	int32 Gold = 0;
+	TestTrue(TEXT("The first call goes through"), Crusade->CallMainForSlot(CrusadeTestSlot, /*MainCallGold*/ 500, Cooldown, Troops, Gold));
+	TestTrue(TEXT("The call has troops"), Troops > 0);
+	TestEqual(TEXT("The call pays its gold"), Gold, 500);
+	TestEqual(TEXT("The slot holds one glory rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("The main cooldown runs"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
+
+	int32 SecondTroops = -1;
+	int32 SecondGold = -1;
+	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainForSlot(CrusadeTestSlot, 500, Cooldown, SecondTroops, SecondGold));
+	TestEqual(TEXT("and pays nothing"), SecondGold, 0);
+	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

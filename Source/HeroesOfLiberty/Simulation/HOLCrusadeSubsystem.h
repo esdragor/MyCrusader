@@ -42,6 +42,14 @@ public:
 	 */
 	bool CallMainNow(int32 Slot, int32 MainCallGold, int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize = nullptr, FHOLCrusadeBoardGain* OutGain = nullptr);
 
+	/**
+	 * The binding of the call command for the SCRIPT (SAURON-0932a, D839: the player's RPC and the grid button are script; this is the one door they
+	 * call, the same code as the console command hol.Crusade.Call): CallMainNow, and the call's gold paid to the slot's stock. Server or solo only
+	 * (false on a client). OutTroops is the size of the column, OutGold the gold paid (0 when refused). False and nothing changed while the cooldown runs.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	bool CallMainForSlot(int32 Slot, int32 MainCallGold, int32 CooldownSeconds, int32& OutTroops, int32& OutGold);
+
 	/** A successful MAIN call: the slot's ranks go up (rule, capped per contingent) and the gold of the call is returned for the caller to pay. */
 	FHOLCrusadeBoardGain NoteMainCallSuccess(int32 Slot, int32 Contingents, int32 MainCallGold);
 

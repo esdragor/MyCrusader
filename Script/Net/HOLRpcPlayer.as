@@ -56,6 +56,24 @@ int DuelAnswerRefusal(int SenderSlot)
 	return 0;
 }
 
+// Crusade (ServerCrusadeCall, SAURON-0932a): why a call is not made: 0 none, 1 the sender has no slot (spectator, out of range). The cooldown, the glory and the gold
+// are the C++ binding's and the board's (UHOLCrusadeSubsystem::CallMainForSlot). STUB (red first): returns 0 for every sender.
+int CrusadeCallRefusal(int SenderSlot)
+{
+	return 0;
+}
+
+// The gold of the main call and its cooldown in seconds: TEST values (GDD D88-D96 "a regler en test", Placeholders.txt), the RPC's one source.
+int CrusadeMainCallGold()
+{
+	return 500;
+}
+
+int CrusadeMainCooldownSeconds()
+{
+	return 300;
+}
+
 // EHOLDuelOrderKind as the int the bridge takes (enum class without UENUM): 0 Challenge, 1 Accept, 2 Refuse (HOLRpcBridge::QueueDuelOrder).
 int DuelKindChallenge()
 {

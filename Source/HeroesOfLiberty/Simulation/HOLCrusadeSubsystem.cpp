@@ -112,6 +112,14 @@ bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 MainCallGol
 	return true;
 }
 
+bool UHOLCrusadeSubsystem::CallMainForSlot(const int32 Slot, const int32 MainCallGold, const int32 CooldownSeconds, int32& OutTroops, int32& OutGold)
+{
+	// STUB (red first, SAURON-0932a): the binding exists and compiles but does nothing yet.
+	OutTroops = 0;
+	OutGold = 0;
+	return false;
+}
+
 namespace UE::HeroesOfLiberty::Crusade
 {
 	// INDICATIVE values (GDD D88-D96: gold, cooldown "a regler en test"); the rules stay in the script, these are only the command's defaults.
