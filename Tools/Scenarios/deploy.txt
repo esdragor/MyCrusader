@@ -178,6 +178,25 @@ hol.Select.Report
 hol.HUD.Report
 capture deploy_far_end
 note 12. Attendu : a portee, monte, tire sur la Maison (pas de marche jusqu au mur).
+# Etape 13 (ARWEN-0932a, D939, ROUGE ATTENDU tant que ELROND-0932a n est pas fusionne) : engin MONTE avec une cible (la 2e Maison, ordre d attaque du pas 11) ; la vraie touche D le demonte : l ordre doit etre EFFACE, l engin reste sur place et sans activite (comme Stop, D882). Avant le correctif il marche vers la cible puis se remonte : la case D ne redit pas Monter (D=Deploy) a +4 s, le waitlog expire (60 s) = rouge.
+notereset
+hol.Camera.FocusNear 3000 -3700
+frames 2
+hol.HUD.Report
+waitlog D=Pack
+hol.Units.Orders 0
+capture deploy_target_mounted
+note 13. D939 : l'engin est monte et tire sur la 2e Maison (sa cible).
+hol.UI.Key D 0 0.1
+waitlog Order: 1 units pack up
+waitlog (delay over)
+wait 4
+hol.Units.Orders 0
+hol.Select.Report
+hol.HUD.Report
+waitlog D=Deploy
+capture deploy_target_unmounted
+note 14. D939 : tu demontes (D) avec une cible : l'ordre est efface, l'engin reste sur place (il ne marche pas vers la Maison, la case redit Monter).
 hol.Test.Sanity
 note 5. A toi : D monte ou demonte l'engin selectionne ; un ordre de marche le demonte, un ordre d'attaque le monte s'il est a portee (delais et portees proposes, Palier3InProgress.md G5).
 # The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.
