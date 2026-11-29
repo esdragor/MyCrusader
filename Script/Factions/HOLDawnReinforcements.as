@@ -3,7 +3,7 @@
 // squad the power is refused, at no cost (no partial squad). Nothing here reads the world: the caller passes the power row, the
 // Honor gauge, the cool-down, the tier and the population. Tested in Script/Factions/HOLDawnReinforcements_Test.as.
 // The C++ side (the order, the light column seen by the enemy, the spawn of the Knights) must call these functions, not copy them.
-// STUB (red commit): compiles, enforces nothing yet.
+// The game's squad size, cost and cool-down are NOT decided (Retours/Q-aube-renforts-valeurs-0932e.md): they are parameters here.
 enum EHOLReinforceResult
 {
 	Called,
@@ -19,47 +19,68 @@ namespace HOLDawnReinforcements
 	// D689: the arrival is announced ~5 s before the squad appears.
 	float AnnounceSeconds()
 	{
-		return 0.0f;
+		return 5.0f;
 	}
 
 	// "Renforts aguerris" (GDD talent, palier 9): +1 Virtuous Knight in the squad.
 	int SquadSizeOf(int BaseSize, bool bVeteranTalent)
 	{
+		if (bVeteranTalent)
+			return BaseSize + 1;
 		return BaseSize;
 	}
 
 	// The population the whole squad takes.
 	int SquadPopulation(int SquadSize, int PopulationPerKnight)
 	{
-		return 0;
+		return Math::Max(SquadSize, 0) * Math::Max(PopulationPerKnight, 0);
 	}
 
 	// D391 / D689: true only when the WHOLE squad fits.
 	bool HasRoomForSquad(int PopulationUsed, int PopulationCap, int SquadPopulation)
 	{
-		return true;
+		return PopulationUsed + SquadPopulation <= PopulationCap;
 	}
 
 	// Checks the order without changing anything: the power book's refusals first (Soon, tier, cool-down, Honor), then the population.
 	EHOLReinforceResult CanCall(const FHOLPowerRow& Row, int HonorStock, int CooldownLeftMs, int Tier, int PopulationUsed, int PopulationCap, int SquadPopulation)
 	{
+		const EHOLPowerState State = HOLPowerBook::StateOf(Row, HonorStock, CooldownLeftMs, Tier);
+		if (State == EHOLPowerState::Soon)
+			return EHOLReinforceResult::Soon;
+		if (State == EHOLPowerState::TierLocked)
+			return EHOLReinforceResult::TierLocked;
+		if (State == EHOLPowerState::Cooling)
+			return EHOLReinforceResult::Cooling;
+		if (State == EHOLPowerState::ShortOfResource)
+			return EHOLReinforceResult::ShortOfHonor;
+		if (!HasRoomForSquad(PopulationUsed, PopulationCap, SquadPopulation))
+			return EHOLReinforceResult::PopulationFull;
 		return EHOLReinforceResult::Called;
 	}
 
 	// The order: spends the Honor cost only when the call is accepted (a refusal costs nothing).
 	EHOLReinforceResult Call(const FHOLPowerRow& Row, FHOLFactionResource& Honor, int CooldownLeftMs, int Tier, int PopulationUsed, int PopulationCap, int SquadPopulation)
 	{
+		const EHOLReinforceResult Check = CanCall(Row, Honor.Value, CooldownLeftMs, Tier, PopulationUsed, PopulationCap, SquadPopulation);
+		if (Check != EHOLReinforceResult::Called)
+			return Check;
+		if (!HOLFactionResource::TrySpend(Honor, Row.Cost))
+			return EHOLReinforceResult::ShortOfHonor;
 		return EHOLReinforceResult::Called;
 	}
 
 	float ArrivalTime(float Now)
 	{
-		return Now;
+		return Now + AnnounceSeconds();
 	}
 
 	// The squad appears: adds its population only when the whole squad fits (D391: otherwise it does not arrive).
 	EHOLReinforceResult Arrive(int& PopulationUsed, int PopulationCap, int SquadPopulation)
 	{
+		if (!HasRoomForSquad(PopulationUsed, PopulationCap, SquadPopulation))
+			return EHOLReinforceResult::PopulationFull;
+		PopulationUsed += SquadPopulation;
 		return EHOLReinforceResult::Called;
 	}
 }
