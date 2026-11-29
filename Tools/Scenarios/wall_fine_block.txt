@@ -3,7 +3,7 @@
 # (B) la meme ligne avec UNE sous-case sautee (trou de 1 m) : le resultat (infranchissable ou non) est ENREGISTRE au journal ligne `WALLFINE gap`, ce n'est pas un choix.
 # branches: walls-fine-1124s
 # Geste : comme wall_line_skip (Paysan selectionne, A puis D de la grille, vrai glisser hol.Mouse.Drag, 3,8 cm par pixel, viewport cache 1280x720 : 1 sous-case = ~26 px).
-# Ligne A : x monde -17400, y de -1500 a +1500 (px 245 a 1035). Le Paysan mesure (slot 1, IA gelee) part a (-17800, 0), but (-17000, 0) : la ligne droite fait 8 m (~2 s), le detour par le bout de la ligne fait plus de 30 m : `wait 5` suffit a separer les deux.
+# Ligne A : x monde -17400, y de -1500 a +1500 (px 245 a 1035). Le Paysan mesure (slot 1, IA gelee) part a (-17800, 0), but (-17100, -1200) (CELEBORN-1435e : l ancien but (-17000, 0) etait dans le MainCentre) : la ligne droite coupe la ligne de palissade a y ~ -700 (7 m, ~2 s), le detour par le bout de la ligne fait plus de 30 m : `wait 5` suffit a separer les deux.
 # Ligne B : x monde -19400, deux glisses (px 245 a 627 et 653 a 1035) : le trou de 1 sous-case est a y ~ 0 (px 627 a 653). Le Paysan mesure (slot 0) part a (-19800, 0), but (-19000, 0).
 # A CALIBRER AU PREMIER LANCEMENT (non lance par l'agent, aucun build) : les pixels du glisser (le trou doit faire UNE sous-case) et la vitesse du Paysan (wait 5).
 waitlog Starting hero of slot 0 spawned at
@@ -46,7 +46,8 @@ capture wall_fine_block_line
 hol.Units.Spawn 1 -17800 0 1 Peasant 10
 frames 10
 hol.Units.Report 60
-hol.Units.Move -17000 0 1
+# CELEBORN-1435e CAUSE VUE : l ancien but (-17000, 0) est DANS l empreinte du MainCentre de slot 0 (Tools/Data/BuildingTypes.csv : 1600 x 1600 cm, centre (-16400, 0) du journal 'Main centre of slot 0', donc x de -17200 a -15600, y de -800 a 800) : un Paysan ne peut pas y entrer, il s arretait Idle au bord ouest (-17267, 652) apres la colonne des 5 Paysans de slot 0 (x -17254), et tournait autour (Sanity spin flaky). But : (-17100, -1200), libre (sud de l empreinte, a l est de la ligne x -17450).
+hol.Units.Move -17100 -1200 1
 # CELEBORN-1435d instrumentation (3g) : la trajectoire du Paysan mesure chaque seconde (Sanity FAIL spin vu au preflight de 16:18 : tour de 542 degres en 3 s pour 2400 cm) ; chaque Units report est lu au journal
 wait 1
 hol.Units.Report 60
