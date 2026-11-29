@@ -252,3 +252,31 @@ void Test_SpecializationSlotSaysToChooseWhenNothingIsChosen(FUnitTest& T)
 	FHOLSpecializationSlotView Dark = HOLSpecializationSlot::Make(Early.View, Early.PlayerTier, Early.bForumComplete, Early.OptionCount);
 	T.AssertTrue(!Dark.bVisible, "faction tier 0 and nothing chosen: nothing to show");
 }
+
+// ELROND-1435a: the permanent button is also for the factions without a gauge (only the Dawn has one). The slot's view comes from the REAL chain
+// (HOLSpecializationSlot::Resolve of a real state's read, then HOLFactionSlot::Make with the button flag SlotHasButton says): a Templars seat with the
+// tier open gets a visible slot with the button lit, one with a voie applied keeps the slot for the chosen line, one with nothing open stays empty.
+void Test_SpecializationButtonShowsInTheSlotOfAFactionWithoutAGauge(FUnitTest& T)
+{
+	TArray<FHOLPowerRow> Rows;
+	TArray<int> Cooldowns;
+	FHOLSpecializationState State = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+	FHOLSpecializationRead Open = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(State), 1, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView OpenView = HOLSpecializationSlot::Resolve(nullptr, 0, Open, true);
+	FHOLFactionSlotView OpenSlot = HOLFactionSlot::Make(EHOLFaction::Templars, HOLFactionResource::Make(0, 0, 0), Rows, Cooldowns, 1, HOLSpecializationSlot::SlotHasButton(OpenView), OpenView.bLit);
+	T.AssertTrue(OpenSlot.bVisible, "a Templars seat with a tier open: the slot shows although the faction has no gauge");
+	T.AssertTrue(OpenSlot.bSpecializationLit, "and its button is lit");
+
+	HOLSpecialization::Start(State, 1, 2, 1);
+	HOLSpecialization::Advance(State, HOLSpecialization::DelayMs(1), true);
+	FHOLSpecializationRead Done = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(State), 1, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView DoneView = HOLSpecializationSlot::Resolve(nullptr, 0, Done, true);
+	FHOLFactionSlotView DoneSlot = HOLFactionSlot::Make(EHOLFaction::Templars, HOLFactionResource::Make(0, 0, 0), Rows, Cooldowns, 1, HOLSpecializationSlot::SlotHasButton(DoneView), DoneView.bLit);
+	T.AssertTrue(DoneSlot.bVisible && !DoneSlot.bSpecializationLit, "the voie applied: the slot stays for the chosen line, the button is no longer lit");
+
+	FHOLSpecializationState Fresh = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+	FHOLSpecializationRead Early = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(Fresh), 0, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView EarlyView = HOLSpecializationSlot::Resolve(nullptr, 0, Early, true);
+	FHOLFactionSlotView EarlySlot = HOLFactionSlot::Make(EHOLFaction::Templars, HOLFactionResource::Make(0, 0, 0), Rows, Cooldowns, 0, HOLSpecializationSlot::SlotHasButton(EarlyView), EarlyView.bLit);
+	T.AssertFalse(EarlySlot.bVisible, "faction tier 0 and nothing chosen: no gauge, no button, the slot stays empty");
+}
