@@ -386,3 +386,73 @@ void Test_FollowOrdersEndFollowsCountsOnlyFollowsThatReallyEnded(FUnitTest& T)
 	T.AssertEquals(2, First, "the first manual order ends the two follows (the third unit follows nobody)");
 	T.AssertEquals(0, Second, "the same manual order again ends nothing");
 }
+
+
+// 1435a (Auto_Journey_File l.157). EFFECT: a follower far from a barely moving ally gets ONE Move on the command queue, not one per order step.
+void Test_FollowOrdersBarelyMovingAllyQueuesOneMove(FUnitTest& T)
+{
+	UHOLCommandSubsystem Commands = HOLCommandScript::MakeDetachedForTest();
+	FHOLFollowBook Book;
+	HOLFollowOrders::Begin(Book, HOLFollowOrdersTest::UnitId, HOLFollowOrdersTest::AllyId, true);
+	FVector Ally = FVector(1000.f, 0.f, 0.f);
+	int NumMoves = 0;
+	for (int Tick = 0; Tick < 30; Tick++)
+	{
+		Ally.X += 5.f;
+		HOLFollowOrders::Step(Commands, 0, Book, HOLFollowOrdersTest::UnitId, FVector(0.f, 0.f, 0.f), Ally, false, 0);
+		NumMoves += HOLCommandScript::ConsumeMoves(Commands).Num();
+	}
+	T.AssertEquals(1, NumMoves, "30 steps with an ally that moved 150 cm in all (under FollowDistance) queued one Move");
+}
+
+// EFFECT: the Move is queued again once the ally moved more than FollowDistance from the last destination (the follower still keeps up).
+void Test_FollowOrdersMoveQueuedAgainWhenAllyMovedMoreThanFollowDistance(FUnitTest& T)
+{
+	UHOLCommandSubsystem Commands = HOLCommandScript::MakeDetachedForTest();
+	FHOLFollowBook Book;
+	HOLFollowOrders::Begin(Book, HOLFollowOrdersTest::UnitId, HOLFollowOrdersTest::AllyId, true);
+	FVector Ally = FVector(1000.f, 0.f, 0.f);
+	int NumMoves = 0;
+	FVector LastTarget = FVector(0.f, 0.f, 0.f);
+	for (int Tick = 0; Tick < 10; Tick++)
+	{
+		Ally.X += 100.f;
+		HOLFollowOrders::Step(Commands, 0, Book, HOLFollowOrdersTest::UnitId, FVector(0.f, 0.f, 0.f), Ally, false, 0);
+		TArray<FHOLScriptOrderRead> Orders = HOLCommandScript::ConsumeMoves(Commands);
+		NumMoves += Orders.Num();
+		if (Orders.Num() > 0)
+			LastTarget = Orders[Orders.Num() - 1].Target;
+	}
+	T.AssertTrue(NumMoves >= 2 && NumMoves <= 4, f"the ally walked 1000 cm: a Move each time it went past FollowDistance, not every step ({NumMoves} Moves for 10 steps)");
+	T.AssertTrue((Ally - LastTarget).Size() <= HOLFollowRules::FollowDistance + 100.f, f"the last Move points near the ally (gap {(Ally - LastTarget).Size()} cm)");
+}
+
+// EFFECT: at contact the Move memory is dropped: an ally that comes back to the old spot is followed again (the unit stopped short of it).
+void Test_FollowOrdersContactResetsTheMoveMemory(FUnitTest& T)
+{
+	UHOLCommandSubsystem Commands = HOLCommandScript::MakeDetachedForTest();
+	FHOLFollowBook Book;
+	HOLFollowOrders::Begin(Book, HOLFollowOrdersTest::UnitId, HOLFollowOrdersTest::AllyId, true);
+	HOLFollowOrders::Step(Commands, 0, Book, HOLFollowOrdersTest::UnitId, FVector(0.f, 0.f, 0.f), FVector(1000.f, 0.f, 0.f), false, 0);
+	const int First = HOLCommandScript::ConsumeMoves(Commands).Num();
+	HOLFollowOrders::Step(Commands, 0, Book, HOLFollowOrdersTest::UnitId, FVector(900.f, 0.f, 0.f), FVector(1000.f, 0.f, 0.f), false, 0);
+	const int AtContact = HOLCommandScript::ConsumeMoves(Commands).Num();
+	HOLFollowOrders::Step(Commands, 0, Book, HOLFollowOrdersTest::UnitId, FVector(900.f, 0.f, 0.f), FVector(1400.f, 0.f, 0.f), false, 0);
+	const int Again = HOLCommandScript::ConsumeMoves(Commands).Num();
+	T.AssertEquals(1, First, "the first step sent a Move");
+	T.AssertEquals(0, AtContact, "no Move at contact");
+	T.AssertEquals(1, Again, "the ally walked off 400 cm from the unit: a Move at once");
+}
+
+// EFFECT: the order step of the book runs 4 to 5 times a second at 60 frames per second (it ran every frame).
+void Test_FollowOrdersStepSlotsRunAtAboutFourToFiveHz(FUnitTest& T)
+{
+	FHOLFollowBook Book;
+	int Granted = 0;
+	for (int Frame = 0; Frame < 120; Frame++)
+	{
+		if (HOLFollowOrders::ConsumeStepSlot(Book, float(Frame) / 60.f))
+			Granted++;
+	}
+	T.AssertTrue(Granted >= 8 && Granted <= 10, f"2 s of frames at 60 Hz: {Granted} order steps (4 to 5 Hz is 8 to 10)");
+}
