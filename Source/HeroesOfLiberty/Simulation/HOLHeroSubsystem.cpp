@@ -768,6 +768,16 @@ bool UHOLHeroSubsystem::StartSacredLight(const int32 Slot, const FVector& Center
 	return true;
 }
 
+bool UHOLHeroSubsystem::StartReinforcements(const int32 Slot, const FVector& Center, const int32 SquadSize, const int32 SquadPopulation, const int32 PopulationCap, const int32 AnnounceMs)
+{
+	// STUB (red): compiles, adds nothing.
+	return true;
+}
+
+void UHOLHeroSubsystem::TickReinforcements()
+{
+}
+
 bool UHOLHeroSubsystem::GetBanner(const int32 Slot, FVector& OutLocation) const
 {
 	if (!Abilities.IsValidIndex(Slot) || Abilities[Slot].BannerMs <= 0)
@@ -828,6 +838,7 @@ void UHOLHeroSubsystem::TickAbilities()
 {
 	const int32 StepMs = HOLCombat::ToMilliseconds(GetDefault<UHOLSimulationSettings>()->GetStepSeconds());
 	ZoneClockMs += StepMs; // D859: the zones' clock, counted with the cool-downs at each step's end
+	TickReinforcements();
 	for (int32 Slot = 0; Slot < Abilities.Num(); ++Slot)
 	{
 		FAbilities& Slots = Abilities[Slot];
