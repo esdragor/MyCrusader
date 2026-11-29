@@ -54,21 +54,21 @@ void Test_HonorHealedRespectsCap(FUnitTest& T)
 	T.AssertEquals(7, Carry, "the remainder below one Honor is still carried, the lost surplus is not");
 }
 
-// A5d has its own rate and its own carry: the same 45 HP give 4 when healed and 2 when absorbed.
+// A5d has its own rate and its own carry: the same 45 HP give 4 when healed and 2 when absorbed, both through the ONE rule ApplyPerHp (the ApplyAbsorbed twin of the C++ AddAbsorbHp is removed, D839).
 void Test_HonorAbsorbedUsesItsOwnRate(FUnitTest& T)
 {
 	FHOLFactionResource Gauge = HOLFactionResource::Make(0, 0, 100);
 	int HealCarry = 0;
 	int AbsorbCarry = 0;
 	const int Healed = HOLHonorSources::ApplyPerHp(Gauge, EHOLFaction::DawnOrder, 45, HonorHealFixtureValues().HealHpPerHonor, HealCarry);
-	const int Absorbed = HOLHonorSources::ApplyAbsorbed(Gauge, EHOLFaction::DawnOrder, 45, AbsorbCarry, HonorHealFixtureValues());
+	const int Absorbed = HOLHonorSources::ApplyPerHp(Gauge, EHOLFaction::DawnOrder, 45, HonorHealFixtureValues().AbsorbHpPerHonor, AbsorbCarry);
 	T.AssertEquals(4, Healed, "45 HP healed at 10 per Honor");
 	T.AssertEquals(2, Absorbed, "45 HP absorbed at 20 per Honor");
 	T.AssertEquals(6, Gauge.Value, "4 + 2");
 	T.AssertEquals(5, HealCarry, "heal remainder");
 	T.AssertEquals(5, AbsorbCarry, "absorb remainder, separate from the heal one");
 	FHOLFactionResource Other = HOLFactionResource::Make(0, 0, 100);
-	const int Legion = HOLHonorSources::ApplyAbsorbed(Other, EHOLFaction::BlackLegions, 100, AbsorbCarry, HonorHealFixtureValues());
+	const int Legion = HOLHonorSources::ApplyPerHp(Other, EHOLFaction::BlackLegions, 100, HonorHealFixtureValues().AbsorbHpPerHonor, AbsorbCarry);
 	T.AssertEquals(0, Legion, "the Legions never gain Honor");
 	T.AssertEquals(0, Other.Value, "gauge untouched");
 }
