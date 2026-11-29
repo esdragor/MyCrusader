@@ -4,5 +4,3 @@ Tenu par un agent de docs (une ligne par domaine tenu, retiree a la fusion). Lu 
 
 | Domaine | Agent | Fichiers | Depuis |
 |---|---|---|---|
-| Marche noir Cercle de l'Ombre (D69, taxe du marche) | ARWEN-1329b | Script\Economy\HOLMarketRules.as, HOLMarketRules_Test.as | 2026-11-28 14:26 |
-| Pieges du Piegeur, Cercle de l'Ombre (D159) | FARAMIR-1329d | Script\Factions\HOLTrapRules.as, HOLTrapRules_Test.as | 2026-11-28 14:38 |
