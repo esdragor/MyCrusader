@@ -20,7 +20,8 @@ namespace HOLDawnPowers
 		return RowsWith(CVar_DawnReinforcements.GetInt() != 0);
 	}
 
-	// Pure form of Rows(): tests pass the switch instead of touching the console variable.	TArray<FHOLPowerRow> RowsWith(bool bReinforcements)
+	// Pure form of Rows(): tests pass the switch instead of touching the console variable.
+	TArray<FHOLPowerRow> RowsWith(bool bReinforcements)
 	{
 		TArray<FHOLPowerRow> Result;
 		FHOLPowerRow SacredLight;
