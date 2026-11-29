@@ -50,6 +50,12 @@ namespace HOLFactionAim
 		return Step;
 	}
 
+	// STUB (red, FARAMIR-1435d): OnBox that knows the clicking Slot, so a power that needs no aim can be sent at the click.
+	FHOLFactionAimStep OnBoxFor(FHOLFactionSlotView View, int CurrentAim, int BoxIndex, int Slot)
+	{
+		return OnBox(View, CurrentAim, BoxIndex);
+	}
+
 	// The ground click the controller kept (Point) while it aims CurrentAim, for the player Slot.
 	FHOLFactionAimStep OnGround(FHOLFactionSlotView View, int CurrentAim, int Slot, FVector Point)
 	{

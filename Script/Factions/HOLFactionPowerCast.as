@@ -60,6 +60,23 @@ namespace HOLFactionPowerCast
 		return 5;
 	}
 
+	// FARAMIR-1435d: the Reinforcements order's own refusals (HOLFactionPowerServer::ReinforcementDecisionOf): the faction tier is too low, the population does
+	// not leave room for the whole squad (D391), the row has no coded effect.
+	int RefusalTier()
+	{
+		return 6;
+	}
+
+	int RefusalPopulation()
+	{
+		return 7;
+	}
+
+	int RefusalNotCoded()
+	{
+		return 8;
+	}
+
 	// Faction: the EHOLFaction index of the slot (AHOLGameState::GetSlotFaction). Gauge: the slot's gauge. CooldownEndMs: the slot's
 	// PowerCooldownEndMs for this power (0 = ready). NowMs: the clock the cool-down end is written in.
 	FHOLFactionPowerDecision Decide(int Faction, int PowerIndex, const FHOLFactionResource& Gauge, int CooldownEndMs, int NowMs,

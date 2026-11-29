@@ -22,6 +22,17 @@ namespace HOLDawnReinforcements
 		return 5.0f;
 	}
 
+	// STUB (red, FARAMIR-1435d): the game's base squad and the population of one Knight.
+	int BaseSquadSize()
+	{
+		return 0;
+	}
+
+	int KnightPopulation()
+	{
+		return 0;
+	}
+
 	// "Renforts aguerris" (GDD talent, palier 9): +1 Virtuous Knight in the squad.
 	int SquadSizeOf(int BaseSize, bool bVeteranTalent)
 	{

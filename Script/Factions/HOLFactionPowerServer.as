@@ -185,6 +185,20 @@ namespace HOLFactionPowerServer
 		return HOLFactionPowerCast::Decide(Faction, PowerIndex, Gauge, CooldownEndMs, NowMs, int(Point.X), int(Point.Y), int(Point.X), int(Point.Y));
 	}
 
+	// STUB (red, FARAMIR-1435d): the Reinforcements are found by their row key; their order is decided by the real chain.
+	bool IsReinforcementsPower(const TArray<FHOLPowerRow>& Rows, int PowerIndex)
+	{
+		return false;
+	}
+
+	FHOLFactionPowerDecision ReinforcementDecisionOf(const FHOLPowerRow& Row, int GaugeValue, int CooldownEndMs, int NowMs, int Tier, int PopulationUsed, int PopulationCap, int SquadPopulation)
+	{
+		FHOLFactionPowerDecision Result;
+		Result.NewGaugeValue = GaugeValue;
+		Result.NewCooldownEndMs = CooldownEndMs;
+		return Result;
+	}
+
 	// GLORFINDEL-1124sb (D911): the text key of the notice a refusal raises ("" = none). Only the short Honor gauge speaks for now.
 	FString RefusalNoticeKeyOf(int Refusal)
 	{
