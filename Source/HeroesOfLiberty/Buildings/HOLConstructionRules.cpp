@@ -152,11 +152,34 @@ EHOLPlacementRefusal HOLConstruction::CheckPlacement(const FHOLPlacementQuery& Q
 	{
 		return EHOLPlacementRefusal::OutOfMap;
 	}
-	for (const FBox2D& Building : Query.Buildings)
+	if (Query.bOriented || Query.OrientedBuildings.Num() > 0)
 	{
-		if (Overlaps(Footprint, Building))
+		// D938: a footprint or a building turned off the grid is compared as the box it is, not as its bounds (whose empty corners refuse the neighbour piece of a diagonal line).
+		const auto AsBox = [](const FBox2D& Box) { return GetOrientedFootprint(Box.GetCenter(), Box.GetSize(), 0.f); };
+		const FOrientedFootprint Own = Query.bOriented ? Query.OrientedFootprint : AsBox(Footprint);
+		for (const FBox2D& Building : Query.Buildings)
 		{
-			return EHOLPlacementRefusal::Building;
+			if (Query.bOriented ? OrientedFootprintsOverlap(Own, AsBox(Building)) : Overlaps(Footprint, Building))
+			{
+				return EHOLPlacementRefusal::Building;
+			}
+		}
+		for (const FOrientedFootprint& Turned : Query.OrientedBuildings)
+		{
+			if (OrientedFootprintsOverlap(Own, Turned))
+			{
+				return EHOLPlacementRefusal::Building;
+			}
+		}
+	}
+	else
+	{
+		for (const FBox2D& Building : Query.Buildings)
+		{
+			if (Overlaps(Footprint, Building))
+			{
+				return EHOLPlacementRefusal::Building;
+			}
 		}
 	}
 	for (const FHOLPlacementCircle& Source : Query.Sources)
