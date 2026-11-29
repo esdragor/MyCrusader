@@ -2243,14 +2243,18 @@ UHOLScenarioPanelScript ScenarioPanel;
 
 	// The slot's view (HOLFactionSlot::FromGameState: the state's gauge value, the Honor cap, the Dawn's rows; cool-downs 0 until the state
 	// keeps them) shown: text "30 / 100", bar, one line per power box. Hidden for a spectator and a faction without a gauge.
-	// The permanent specialization button is not in this slot's widgets (none found in the C++ HUD), so bHasSpecializationButton stays false.
+	// The permanent specialization button shares the slot (HOLSpecializationSlot::SlotHasButton), so a faction without a gauge shows the slot for it.
 	void RefreshFactionSlot()
 	{
 		const int PlayerSlot = GetLocalSlot();
 		FactionView = FHOLFactionSlotView();
 		FactionSlotTexts = "";
 		if (PlayerSlot >= 0)
-			FactionView = HOLFactionSlot::FromGameState(Cast<AHOLGameState>(Gameplay::GetGameState()), PlayerSlot, false, false);
+		{
+			// ELROND-1435a: the slot also shows for a faction without a gauge when the specialization button (or the chosen voie) has something to show.
+			const FHOLSpecializationSlotView Spec = HOLSpecializationSlot::Resolve(Cast<AHOLPlayerController>(GetOwningPlayer()), PlayerSlot, SpecInjected, bSpecInjected);
+			FactionView = HOLFactionSlot::FromGameState(Cast<AHOLGameState>(Gameplay::GetGameState()), PlayerSlot, HOLSpecializationSlot::SlotHasButton(Spec), Spec.bLit);
+		}
 		FactionPanelSlot.SetPadding(FactionSlotPlace());
 		FactionPanel.SetVisibility(FactionView.bVisible ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 		if (!FactionView.bVisible)
