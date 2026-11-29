@@ -845,3 +845,9 @@ bool HOLConstruction::EaseOutOfVisibleWalls(const TConstArrayView<FWallBody> Bod
 	Position = Stepped;
 	return true;
 }
+
+bool HOLConstruction::IsTurnedOffGrid(const float Yaw)
+{
+	const double Radians = FMath::DegreesToRadians(static_cast<double>(Yaw));
+	return FMath::Abs(FMath::Sin(Radians) * FMath::Cos(Radians)) > 0.01;
+}

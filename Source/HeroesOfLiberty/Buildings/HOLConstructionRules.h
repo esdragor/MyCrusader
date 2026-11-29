@@ -25,6 +25,22 @@ struct FHOLPlacementCircle
 	double Radius = 0.0;
 };
 
+namespace HOLConstruction
+{
+	/**
+	 * D938 (smooth diagonal wall): a footprint turned by ANY yaw, kept as the box it is (centre, half sizes, the turn as Cos / Sin).
+	 * GetFootprintBounds gives the bounds of a turned box, which over-covers a 45-degree piece (its empty corners would block the
+	 * neighbour piece of the diagonal line); placement, bodies and the navmesh obstacle read this box instead.
+	 */
+	struct FOrientedFootprint
+	{
+		FVector2D Centre = FVector2D::ZeroVector;
+		FVector2D HalfExtent = FVector2D::ZeroVector;
+		double Cos = 1.;
+		double Sin = 0.;
+	};
+}
+
 /** Everything placing one foundation is checked against (D311). */
 struct FHOLPlacementQuery
 {
@@ -42,6 +58,11 @@ struct FHOLPlacementQuery
 	double AntiRushRadius = 0.0;
 	/** The caller's answer: the footprint lies on the navmesh (its corners and middle project onto it). */
 	bool bOnNavMesh = true;
+	/** D938: the buildings turned off the grid (45 degrees), as the boxes they are; Buildings holds the aligned ones only. */
+	TArrayView<const HOLConstruction::FOrientedFootprint> OrientedBuildings;
+	/** D938: Footprint is turned off the grid: OrientedFootprint is its box (Footprint stays its bounds, for the map, the sources, the centres and the navmesh). */
+	bool bOriented = false;
+	HOLConstruction::FOrientedFootprint OrientedFootprint;
 };
 
 /**
@@ -279,19 +300,6 @@ namespace HOLConstruction
 	 */
 	HEROESOFLIBERTY_API FBox2D GetFootprintBounds(const FVector2D& Centre, const FVector2D& Footprint, float Yaw);
 
-	/**
-	 * D938 (smooth diagonal wall): a footprint turned by ANY yaw, kept as the box it is (centre, half sizes, the turn as Cos / Sin).
-	 * GetFootprintBounds gives the bounds of a turned box, which over-covers a 45-degree piece (its empty corners would block the
-	 * neighbour piece of the diagonal line); placement, bodies and the navmesh obstacle read this box instead.
-	 */
-	struct FOrientedFootprint
-	{
-		FVector2D Centre = FVector2D::ZeroVector;
-		FVector2D HalfExtent = FVector2D::ZeroVector;
-		double Cos = 1.;
-		double Sin = 0.;
-	};
-
 	/** The oriented box of a footprint of size Footprint centred on Centre and turned by Yaw (degrees). */
 	HEROESOFLIBERTY_API FOrientedFootprint GetOrientedFootprint(const FVector2D& Centre, const FVector2D& Footprint, float Yaw);
 
@@ -300,6 +308,9 @@ namespace HOLConstruction
 
 	/** Whether two oriented boxes share area (separating axis test); two boxes that only touch by an edge or a corner do not overlap. */
 	HEROESOFLIBERTY_API bool OrientedFootprintsOverlap(const FOrientedFootprint& A, const FOrientedFootprint& B);
+
+	/** Whether a footprint turned by Yaw (degrees) is off the grid: not a quarter turn, so its bounds are not its box (D938). */
+	HEROESOFLIBERTY_API bool IsTurnedOffGrid(float Yaw);
 
 	/**
 	 * Where the navmesh is probed under a footprint (D311, the caller's answer of FHOLPlacementQuery::bOnNavMesh): the
