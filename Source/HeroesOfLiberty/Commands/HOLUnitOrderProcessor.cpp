@@ -3741,6 +3741,22 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 			&& Path->GetPathPoints().Num() == 2 && Request.Entities.Num() > 1
 			&& DoesCrossBuilding(*World, Request.Start, Request.Target, NavData, Settings->PathCorridorWidth * 0.5);
 		TSharedPtr<FNavCorridor> StraightCorridor;
+		// GLORFINDEL-0932d instrumentation (hol.Units.LogDetours): the path a task's walk really follows against the one a fresh
+		// query gives for the same start and target (FindSourceSpot prices the way back with a fresh query: return cost 311, walked
+		// 2486), and whether it is a kept one (D305) taken from another walk of the same 600 cm cells.
+		if (LogDetours != 0 && Request.bReusable && NavSystem && NavData)
+		{
+			const FPathFindingResult Fresh = NavSystem->FindPathSync(FPathFindingQuery(NavData, *NavData, Request.Start, Request.Target));
+			const double FreshLength = Fresh.IsSuccessful() && Fresh.Path.IsValid() ? Fresh.Path->GetLength() : -1.;
+			const double FollowedLength = Path.IsValid() ? GetSplicedLength(Path->GetPathPoints(), Request.Start, Request.Target) : FVector::Dist2D(Request.Start, Request.Target);
+			if (FollowedLength > FVector::Dist2D(Request.Start, Request.Target) * DetourRatio + DetourSlack || FreshLength > FVector::Dist2D(Request.Start, Request.Target) * DetourRatio + DetourSlack)
+			{
+				UE_LOG(LogHOLCommands, Display, TEXT("Path walk: %s, followed %.0f cm (%d points, corridor %d, follow %d), fresh query %.0f cm (%d points), %.0f straight, from (%.0f, %.0f) to (%.0f, %.0f), %d units"),
+					Kept ? TEXT("kept") : TEXT("new"), FollowedLength, Path.IsValid() ? Path->GetPathPoints().Num() : 0, Corridor.IsValid() ? 1 : 0, bFollowPath ? 1 : 0,
+					FreshLength, Fresh.Path.IsValid() ? Fresh.Path->GetPathPoints().Num() : 0, FVector::Dist2D(Request.Start, Request.Target),
+					Request.Start.X, Request.Start.Y, Request.Target.X, Request.Target.Y, Request.Entities.Num());
+			}
+		}
 		if (LogDetours != 0 && Request.bReusable && bFollowPath && Path.IsValid())
 		{
 			const double Straight = FVector::Dist2D(Request.Start, Request.Target);
