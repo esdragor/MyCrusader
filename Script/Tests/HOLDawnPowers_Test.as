@@ -58,3 +58,45 @@ void Test_SacredLightRangeIs1200(FUnitTest& T)
 	T.AssertEquals(HOLFactionPowerCast::RefusalOutOfRange(), Far.Refusal, "the reason is the range");
 	T.AssertEquals(800, int(HOLFactionPowerCast::SealRangeCm()), "the Seal keeps its own 800 cm");
 }
+
+// FARAMIR-1435b: the Dawn's Reinforcements row sits behind hol.Dawn.Reinforcements (default 0): the book has the Sacred Light alone
+// without it, and the Reinforcements as a second row with it (default A of Q-aube-renforts-valeurs-0932e: 60 Honor, 120 s, tier 2,
+// effect not coded yet so the book shows it "Soon").
+void Test_DawnReinforcementsRowBehindSwitch(FUnitTest& T)
+{
+	T.AssertEquals(1, HOLDawnPowers::RowsWith(false).Num(), "switch off: the Sacred Light alone");
+	T.AssertEquals(1, HOLDawnPowers::Rows().Num(), "the game's book follows the switch, default 0: one row");
+	TArray<FHOLPowerRow> On = HOLDawnPowers::RowsWith(true);
+	T.AssertEquals(2, On.Num(), "switch on: two rows");
+	if (On.Num() < 2)
+	{
+		return;
+	}
+	T.AssertEquals("SacredLight", On[0].Key, "the Sacred Light stays row 0 (the casts and the AI read row 0)");
+	T.AssertEquals("DawnReinforcements", On[1].Key, "the Reinforcements are row 1");
+	T.AssertEquals(60, On[1].Cost, "default A: 60 Honor");
+	T.AssertEquals(120000, On[1].CooldownMs, "default A: 120 s");
+	T.AssertEquals(2, On[1].MinTier, "default A: tier 2 power");
+	T.AssertFalse(On[1].bEffectCoded, "the effect is not coded: the book shows it Soon");
+}
+
+// The row goes through the real chain: the order rule (HOLDawnReinforcements::CanCall over the power book) and the Honor gauge.
+void Test_DawnReinforcementsRowFeedsTheOrderRule(FUnitTest& T)
+{
+	TArray<FHOLPowerRow> On = HOLDawnPowers::RowsWith(true);
+	if (On.Num() < 2)
+	{
+		T.AssertEquals(2, On.Num(), "the Reinforcements row exists");
+		return;
+	}
+	FHOLPowerRow Row = On[1];
+	T.AssertTrue(HOLDawnReinforcements::CanCall(Row, 100, 0, 2, 0, 50, 4) == EHOLReinforceResult::Soon, "effect not coded: Soon");
+	Row.bEffectCoded = true;
+	T.AssertTrue(HOLDawnReinforcements::CanCall(Row, 100, 0, 2, 0, 50, 4) == EHOLReinforceResult::Called, "tier 2, 100 Honor, room: called");
+	T.AssertTrue(HOLDawnReinforcements::CanCall(Row, 100, 0, 1, 0, 50, 4) == EHOLReinforceResult::TierLocked, "tier 1: locked");
+	T.AssertTrue(HOLDawnReinforcements::CanCall(Row, 59, 0, 2, 0, 50, 4) == EHOLReinforceResult::ShortOfHonor, "59 Honor: short");
+	T.AssertTrue(HOLDawnReinforcements::CanCall(Row, 100, 5000, 2, 0, 50, 4) == EHOLReinforceResult::Cooling, "cooling");
+	FHOLFactionResource Honor = HOLFactionResource::Make(HOLDawnValues::HonorCap(), 0, HOLDawnValues::HonorCap());
+	T.AssertTrue(HOLFactionResource::TrySpend(Honor, Row.Cost), "the gauge pays the row's cost");
+	T.AssertEquals(HOLDawnValues::HonorCap() - Row.Cost, Honor.Value, "the bar lost exactly the row's cost");
+}
