@@ -301,4 +301,31 @@ bool FHOLAltarCorpseLifetimeTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// D937 / GALADRIEL-0932f: the Legions' curses are 25 % stronger once the seat researched the Necromancers' Tower (HOLLegionsValues::TowerCursePercentMore,
+// HOLNecroTower::CurseStrength, script), once, never stacked. The REAL chain: UHOLSpecializationSubsystem::CurseStrengthOf -> the script board's ScriptCurseStrength
+// -> the strength a curse (attack weakening, slow) will apply. No curse is cast in the game yet (the Necromancer has no ability): this is the hook the cast will call.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLTowerCurseStrengthTest, "HeroesOfLiberty.Morale.TowerStrengthensTheCurses", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLTowerCurseStrengthTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	if (TestNotNull(TEXT("the script board"), UHOLSpecializationSubsystem::Find(World)))
+	{
+		// A curse of strength 40 (a 40 % slow, say): without the Tower it stays 40, with it 50 (+25 %), the same whatever it is asked twice.
+		TestEqual(TEXT("no Tower: the curse keeps its strength"), UHOLSpecializationSubsystem::CurseStrengthOf(World, 0, 40, false), 40);
+		const int32 Strengthened = UHOLSpecializationSubsystem::CurseStrengthOf(World, 0, 40, true);
+		TestEqual(TEXT("the Tower researched: the curse is 25 % stronger"), Strengthened, 50);
+		TestEqual(TEXT("asked again: still 25 % (no stacking)"), UHOLSpecializationSubsystem::CurseStrengthOf(World, 0, 40, true), Strengthened);
+		TestEqual(TEXT("a negative slot: the strength is untouched"), UHOLSpecializationSubsystem::CurseStrengthOf(World, -1, 40, true), 40);
+		TestEqual(TEXT("a null strength stays null"), UHOLSpecializationSubsystem::CurseStrengthOf(World, 0, 0, true), 0);
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

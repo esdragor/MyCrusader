@@ -72,6 +72,16 @@ float UHOLSpecializationSubsystem::CorpseHoldExtraOf(const UWorld* World, const 
 	return static_cast<float>(Board->ScriptCorpseLifetimeMs(Slot, Position, BaseMs) - BaseMs) / 1000.f;
 }
 
+int32 UHOLSpecializationSubsystem::CurseStrengthOf(const UWorld* World, const int32 Slot, const int32 BaseStrength, const bool bTowerResearched)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0 || BaseStrength <= 0)
+	{
+		return BaseStrength;
+	}
+	return Board->ScriptCurseStrength(Slot, BaseStrength, bTowerResearched);
+}
+
 int32 UHOLSpecializationSubsystem::HealHpPerHonorOf(const UWorld* World, const int32 Slot, const int32 BaseHpPerHonor, const int32 MonasteryOption, const int32 MonasteryHpPerHonor)
 {
 	UHOLSpecializationSubsystem* Board = Find(World);
