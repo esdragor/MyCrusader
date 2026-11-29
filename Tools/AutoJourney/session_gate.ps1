@@ -36,6 +36,8 @@ param(
   [int]$MaxBuilds = 2,                   # Launch (L28-1) : builds en file au-dela desquels, si le dernier tourne depuis plus de $MaxBuildMinutes min, FAIL
   [int]$MaxBuildMinutes = 5,
   [int]$MaxWorktrees = 8,                 # Launch (L28-8) : worktrees hors copie principale connus ; au-dela = FAIL (SAURON-1124sf en avait cree un neuf)
+  [switch]$Isolated,                      # Launch (L32-1, FARAMIR-0932c) : ce lancement est ISOLE (pas dans un lot de relance) ; voir -At
+  [string]$At = '',                       # Launch (L32-1) : heure 'HH:mm' a la place de l'horloge (sert aux tests)
   [string]$AgentName = '',                # Launch (L19-1) : nom de l'agent a lancer ; NETTOYAGE-* et ETAPE0-* (lances avant la lecture de la check-list) = WARN au lieu de FAIL
   [Parameter(ValueFromRemainingArguments=$true)][string[]]$ScenarioNames = @(),   # noms de scenarios apres -Scenarios : acceptes et ignores (jamais pris pour une heure)
   [int]$MinMinutes = 5  # 2026-11-05 : l'utilisateur prefere finir 15 min APRES l'heure que 15 min avant (sauf consigne contraire dans le prompt de lancement) ; l'ancien seuil de 20 min laissait la seance vide
