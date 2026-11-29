@@ -25,3 +25,30 @@ void Test_GateConstructionStartRetiresThePalisadeBelow(FUnitTest& T)
 	T.AssertEquals(1, Gates, "the gate site itself stays");
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
+
+// D921 (Q-porte-remplacement-remboursement = B) on the REAL chain: the owner of the finished palisade piece a gate site retires is credited
+// hol.Wall.GateRefundPercent % (each resource rounded up) of the piece's table price (Palisade = 5 Wood): the effect asserted is the owner's stock read back
+// from the test world, the expected value is what the rule computes (GateRefundOf, 1 piece x 5 Wood x 25 % -> 2), never copied from the retire count.
+void Test_GateConstructionStartCreditsTheRetiredPalisadeToItsOwner(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	AHOLGameState State = HOLTestWorld::SpawnGameState(TestWorld, 1, 0);
+	AHOLPlayerState Owner = HOLTestWorld::SpawnPlayerState(TestWorld, 0, 0, "Alice");
+	T.AssertTrue(State != nullptr && Owner != nullptr, "the game state and the owner's player state exist");
+	const FVector Spot = FVector(2000.0, 2000.0, 0.0);
+	AHOLBuilding OwnPiece = HOLTestWorld::SpawnBuilding(TestWorld, n"Palisade", 0, Spot, EHOLConstructionState::Finished);
+	AHOLBuilding GateSite = HOLTestWorld::SpawnBuilding(TestWorld, n"PalisadeGate", 0, Spot, EHOLConstructionState::UnderConstruction);
+	T.AssertTrue(OwnPiece != nullptr && GateSite != nullptr, "the finished piece and the gate site are spawned");
+	FHOLResources Nothing;
+	T.AssertTrue(HOLTestWorld::SetSlotResources(TestWorld, 0, Nothing), "the owner's stock is emptied");
+	const FHOLResources Before = HOLTestWorld::GetSlotResources(TestWorld, 0);
+	const int Retired = UHOLWallLineBridge::RetireWallsUnderGate(GateSite);
+	const FHOLResources After = HOLTestWorld::GetSlotResources(TestWorld, 0);
+	const int Percent = HOLWallLine::GateRetireRefundPercent(n"PalisadeGate");
+	const int ExpectedWood = HOLWallLine::GateRefundOf(Retired, 5, Percent);
+	T.AssertEquals(1, Retired, "the finished own piece under the gate is retired");
+	T.AssertTrue(ExpectedWood > 0, "the setting refunds something at its default");
+	T.AssertEquals(Before.Wood + ExpectedWood, After.Wood, "the owner is credited the share of the retired piece's price in Wood");
+	T.AssertEquals(Before.Food, After.Food, "no Food is credited (the palisade costs none)");
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}

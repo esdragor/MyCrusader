@@ -59,6 +59,23 @@ public:
 	/** A won duel handed over by the duel bridge (UHOLDuelSubsystem::TickNow): NoteDuelVictory with the contingents the slot's last call counted (1 before any call: provisional). */
 	void NoteDuelWon(int32 Slot);
 
+	/** Where a call gathers (D96): the standing citadel nearest to the target, else the main centre (D88). */
+	struct FRally
+	{
+		FVector Point = FVector::ZeroVector;
+		/** True when Point is a citadel (Citadel is its index in the list given), false when it is the main centre. */
+		bool bCitadel = false;
+		int32 Citadel = INDEX_NONE;
+	};
+
+	/** The rally point of a call at Target (D88, D96): pure geometry, in the plane (Z ignored); the first of two equal citadels wins. */
+	static FRally ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre);
+
+	/** The announced target of the slot's call (D88): kept so the column, the announcement to the opponent and the rally read the same point. */
+	void SetCallTarget(int32 Slot, const FVector& Target);
+	/** False while the slot has announced no target. */
+	bool GetCallTarget(int32 Slot, FVector& OutTarget) const;
+
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
 
@@ -88,6 +105,8 @@ private:
 		/** The contingents (commanderies) of the slot's last call, set by ComposeCall / NoteMainCallSuccess. */
 		int32 Contingents = 1;
 		double PreacherSeconds = 0.0;
+		FVector CallTarget = FVector::ZeroVector;
+		bool bHasCallTarget = false;
 		FHOLCrusadeBoardFronts Fronts;
 	};
 

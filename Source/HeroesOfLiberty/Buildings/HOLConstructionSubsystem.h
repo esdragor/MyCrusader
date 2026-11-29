@@ -40,7 +40,7 @@ public:
 	 * has one (a client has none: the server answers; bOutNavChecked tells).
 	 * ReplacingType (D921): the type placed; a gate does not collide with the finished palisades of PlayerIndex (the server retires them before laying it).
 	 */
-	static EHOLPlacementRefusal CheckPlacement(const UWorld& World, const FBox2D& Footprint, int32 PlayerIndex, bool* bOutNavChecked = nullptr, FName ReplacingType = NAME_None);
+	static EHOLPlacementRefusal CheckPlacement(const UWorld& World, const FBox2D& Footprint, int32 PlayerIndex, bool* bOutNavChecked = nullptr, FName ReplacingType = NAME_None, float Yaw = 0.f);
 
 	/**
 	 * A footprint of Footprint's size where a foundation of PlayerIndex may go, beside what Footprint is on (the user's
