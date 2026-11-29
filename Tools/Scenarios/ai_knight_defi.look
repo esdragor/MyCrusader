@@ -1,0 +1,3 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+ai_knight_defi_before | OBJET : le Chevalier vertueux de l'IA (une figure plus grande que les Hallebardiers, couleur de l'IA) entoure de 6 Hallebardiers de l'IA pres de son forum ; aucune unite du joueur dans l'image, aucun combat
+ai_knight_defi_after | OBJET : les 8 Hommes d'armes du joueur (couleur du joueur) au contact des soldats de l'IA et de son Chevalier vertueux, le combat est lance ; le Defi n'a pas d'effet visuel au sol (provocation et ralentissement pas encore branches), la preuve est la ligne « Knight challenge launched » du journal
