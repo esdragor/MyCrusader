@@ -368,4 +368,6 @@ namespace HOLBuildingTypeNames
 	inline const FName SiegeWorkshop(TEXT("SiegeWorkshop"));
 	/** Technological, tier 0 (SC-Q1 = B, D602): the Dawn's Sanctuary; the farm fields within 30 m of it give 15 % more food (HOLGather::GetSanctuaryFarmPercent). */
 	inline const FName Sanctuary(TEXT("Sanctuary"));
+	/** Military, off the grid until the Dawn's tier 1 path unlocks it (D690): the field chapel, a small Sanctuary; its farm bonus is the Sanctuary's and does not stack with it (HOLGatherProcessor RefreshDeposits). */
+	inline const FName FieldChapel(TEXT("FieldChapel"));
 }
