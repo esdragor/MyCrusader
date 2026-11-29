@@ -8,6 +8,7 @@
 #include "HeroesOfLibertyLog.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
+#include "Presentation/HOLCorpse.h"
 
 int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int32 Slot, const FName UnitType, const int32 BaseMs, const int32 LicesOption, const int32 PercentFaster)
 {
@@ -48,6 +49,27 @@ int32 UHOLSpecializationSubsystem::RageDurationOf(const UWorld* World, const int
 	}
 	Board->FeedStandingPits(World);
 	return Board->ScriptRageDurationMs(Slot, BaseMs);
+}
+
+float UHOLSpecializationSubsystem::CorpseHoldExtraOf(const UWorld* World, const int32 Slot, const FVector2D Position)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0)
+	{
+		return 0.f;
+	}
+	// The Altars that stand now (finished, alive), handed to the script's list; the script decides the rule.
+	Board->ResetAltars();
+	for (TActorIterator<AHOLBuilding> It(const_cast<UWorld*>(World)); It; ++It)
+	{
+		if (It->GetTypeName() == FName(TEXT("BloodAltar")) && It->IsFinished() && It->GetHealth() > 0)
+		{
+			const FVector Place = It->GetActorLocation();
+			Board->AltarStanding(It->GetOwnerPlayer(), FVector2D(Place.X, Place.Y));
+		}
+	}
+	const int32 BaseMs = FMath::RoundToInt(HOLCorpse::HoldSeconds * 1000.f);
+	return static_cast<float>(Board->ScriptCorpseLifetimeMs(Slot, Position, BaseMs) - BaseMs) / 1000.f;
 }
 
 int32 UHOLSpecializationSubsystem::HealHpPerHonorOf(const UWorld* World, const int32 Slot, const int32 BaseHpPerHonor, const int32 MonasteryOption, const int32 MonasteryHpPerHonor)

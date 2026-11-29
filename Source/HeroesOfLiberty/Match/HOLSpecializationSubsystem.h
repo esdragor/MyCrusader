@@ -56,6 +56,13 @@ public:
 	static int32 RageDurationOf(const UWorld* World, int32 Slot, int32 BaseMs);
 
 	/**
+	 * D937 (GALADRIEL-0932e): the extra seconds a body of seat Slot lying at Position (cm, world XY) is held, after the script's rule (HOLBloodAltar::CorpseLifetimeMs:
+	 * HOLCorpse::HoldSeconds lengthened once by 50 % inside the radius of a standing Blood Altar of the SAME seat, never stacked); 0 without the board, with a negative slot,
+	 * or with no Altar near. The standing Altars are read from the world's buildings at each call. Called by HOLCorpse::Lay (answer A of Q-altar-cadavres-0932e).
+	 */
+	static float CorpseHoldExtraOf(const UWorld* World, int32 Slot, FVector2D Position);
+
+	/**
 	 * Aube A5b + A10 (HOLHonorSources::HealHpPerHonorOf, script): the HP healed per Honor of Slot's heals: the Monastere's rate once the seat applied the tier 2
 	 * option MonasteryOption (-1 = none), else BaseHpPerHonor; 0 for a faction without a gauge. BaseHpPerHonor without the board (no script compiled, or no world).
 	 */
@@ -159,6 +166,20 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 ScriptRageDurationMs(int32 Slot, int32 BaseMs);
 	virtual int32 ScriptRageDurationMs_Implementation(int32 Slot, int32 BaseMs) { return BaseMs; }
+
+	/** Script side of CorpseHoldExtraOf (D937, HOLBloodAltar::CorpseLifetimeMs over the Altars handed by AltarStanding); BaseMs without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptCorpseLifetimeMs(int32 Slot, FVector2D Corpse, int32 BaseMs);
+	virtual int32 ScriptCorpseLifetimeMs_Implementation(int32 Slot, FVector2D Corpse, int32 BaseMs) { return BaseMs; }
+
+	/** The standing Blood Altars handed to the script before a body's lifetime is asked: forget them all, then one AltarStanding per finished living Altar. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void ResetAltars();
+	virtual void ResetAltars_Implementation() {}
+
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void AltarStanding(int32 Slot, FVector2D Position);
+	virtual void AltarStanding_Implementation(int32 Slot, FVector2D Position) {}
 
 	/** The standing Pits handed to the script before a cost is asked: forget them all, then one PitStanding per finished living Pit (Id = its actor's unique id). */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")

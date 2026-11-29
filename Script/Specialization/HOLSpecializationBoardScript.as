@@ -106,6 +106,37 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLPitEffectRules::ScaledDurationMs(PitRegistry, Slot, BaseMs, HOLLegionsValues::PitRagePercentMore());
 	}
 
+	// D937 (GALADRIEL-0932e): the Legions' Blood Altars that stand (fed by UHOLSpecializationSubsystem::CorpseHoldExtraOf before each body), a body's hold under the
+	// Altars of its seat (HOLBloodAltar::CorpseLifetimeMs, HOLLegionsValues::AltarCorpsePercentMore / AltarRadiusCm: once, whatever the number of Altars near).
+	TArray<int> AltarSlots;
+	TArray<FVector2D> AltarPositions;
+
+	UFUNCTION(BlueprintOverride)
+	void ResetAltars()
+	{
+		AltarSlots.Empty();
+		AltarPositions.Empty();
+	}
+
+	UFUNCTION(BlueprintOverride)
+	void AltarStanding(int Slot, FVector2D Position)
+	{
+		AltarSlots.Add(Slot);
+		AltarPositions.Add(Position);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	int ScriptCorpseLifetimeMs(int Slot, FVector2D Corpse, int BaseMs)
+	{
+		TArray<FVector2D> OfTheSeat;
+		for (int Index = 0; Index < AltarSlots.Num(); Index++)
+		{
+			if (AltarSlots[Index] == Slot)
+				OfTheSeat.Add(AltarPositions[Index]);
+		}
+		return HOLBloodAltar::CorpseLifetimeMs(OfTheSeat, Corpse, BaseMs, HOLLegionsValues::AltarCorpsePercentMore(), HOLLegionsValues::AltarRadiusCm());
+	}
+
 	// Aube A5b + A10: the HP healed per Honor of the seat's heals (HOLHonorSources::HealHpPerHonorOf: the Monastere's rate once applied, else the base rate).
 	UFUNCTION(BlueprintOverride)
 	int ScriptHealHpPerHonor(int Slot, int BaseHpPerHonor, int MonasteryOption, int MonasteryHpPerHonor)
