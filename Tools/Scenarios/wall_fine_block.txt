@@ -47,7 +47,16 @@ hol.Units.Spawn 1 -17800 0 1 Peasant 10
 frames 10
 hol.Units.Report 60
 hol.Units.Move -17000 0 1
-wait 5
+# CELEBORN-1435d instrumentation (3g) : la trajectoire du Paysan mesure chaque seconde (Sanity FAIL spin vu au preflight de 16:18 : tour de 542 degres en 3 s pour 2400 cm) ; chaque Units report est lu au journal
+wait 1
+hol.Units.Report 60
+wait 1
+hol.Units.Report 60
+wait 1
+hol.Units.Report 60
+wait 1
+hol.Units.Report 60
+wait 1
 hol.Units.Report 60
 # Lecture : le Paysan de slot 1 doit rester a x < -17400 (meme cote que son depart -17800). Rouge = il est a x > -17400 (il a traverse la ligne de 1 m).
 note 3. Le Paysan de l'IA est au pied de la ligne (cote ouest) : il ne traverse pas, il contourne par le bout (30 m) et n'est pas arrive au but apres 5 s.
@@ -74,7 +83,7 @@ hol.Units.Spawn 1 -19800 0 0 Peasant 10
 # CELEBORN-1128g : la sonde B ne doit ordonner QUE le Paysan neuf (1 unite), pas tout le slot 0 (le Paysan de depart #1 contournait la ligne A : Sanity FAIL spin).
 # On selectionne le Paysan neuf (la camera cadre (-19800, -500) : le batisseur de la ligne B, vers y 1450, est hors ecran) puis un vrai ordre au sol 8 m a l'est.
 hol.Camera.Focus -19800 -500
-frames 20
+frames 9
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #

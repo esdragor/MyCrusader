@@ -67,6 +67,16 @@ FVector2D HOLConstruction::GetPieceFootprint(const FName TypeName, const FVector
 	return Footprint;
 }
 
+FVector2D HOLConstruction::GetTurnedPieceFootprint(const FName TypeName, const FVector2D& Footprint, const int32 SubDivision, const float Yaw)
+{
+	FVector2D Piece = GetPieceFootprint(TypeName, Footprint, SubDivision);
+	if (SubDivision > 1 && IsWallPieceType(TypeName) && IsTurnedOffGrid(Yaw))
+	{
+		Piece.X *= UE_DOUBLE_SQRT_2;
+	}
+	return Piece;
+}
+
 int32 HOLConstruction::GetWallSubDivision()
 {
 	const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Wall.SubDivision"));

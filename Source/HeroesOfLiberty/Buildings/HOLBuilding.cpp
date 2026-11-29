@@ -451,20 +451,40 @@ FBox2D AHOLBuilding::GetFootprintBounds() const
 {
 	const FHOLBuildingTypeRow* Type = GetType();
 	// D898 G6: a wall piece is 1/hol.Wall.SubDivision of the row's footprint (same rule as UHOLConstructionSubsystem::SnapFootprint), so the placement check and the occupied cells see the 1 m piece, not a 4 m box.
-	const FVector2D Footprint = Type ? HOLConstruction::GetPieceFootprint(GetTypeName(), Type->Footprint, HOLConstruction::GetWallSubDivision()) : FVector2D::ZeroVector;
+	const FVector2D Footprint = Type ? GetPieceBox(*Type) : FVector2D::ZeroVector;
 	return HOLConstruction::GetFootprintBounds(FVector2D(GetActorLocation()), Footprint, static_cast<float>(GetActorRotation().Yaw));
 }
 
 FVector2D AHOLBuilding::GetVisualPieceSize(const FHOLBuildingTypeRow& Type) const
 {
 	// ELROND-1125mf: the visible shapes (foundation, ghost, rubble, provisional) of a wall piece cover its 1/SubDivision footprint, as its placement bounds do (GetFootprintBounds); they drew the 4 m row footprint, so the pieces of a fine line overlapped in a lattice.
+	// D938 lot C++: a fine wall piece is drawn as its box (1.41 m long when turned: no slot between the pieces of a diagonal line).
+	if (HOLConstruction::IsWallPieceType(GetTypeName()) && HOLConstruction::GetWallSubDivision() > 1)
+	{
+		return GetPieceBox(Type);
+	}
 	return UHOLBuildingSettings::GetVisualSize(HOLConstruction::GetPieceFootprint(GetTypeName(), Type.Footprint, HOLConstruction::GetWallSubDivision()));
+}
+
+FVector2D AHOLBuilding::GetPieceBox(const FHOLBuildingTypeRow& Type) const
+{
+	return HOLConstruction::GetTurnedPieceFootprint(GetTypeName(), Type.Footprint, HOLConstruction::GetWallSubDivision(), static_cast<float>(GetActorRotation().Yaw));
+}
+
+FVector2D AHOLBuilding::GetBodySizeOf(const FHOLBuildingTypeRow& Type) const
+{
+	// D938 lot C++: the body of a FINISHED fine wall piece is its piece (it read the 4 m row footprint, inset: ~1.7 m for a 1 m piece), so collision and navmesh see the piece the player sees.
+	if (HOLConstruction::IsWallPieceType(GetTypeName()) && HOLConstruction::GetWallSubDivision() > 1)
+	{
+		return GetPieceBox(Type);
+	}
+	return UHOLBuildingSettings::GetBodySize(Type.Footprint);
 }
 
 FVector2D AHOLBuilding::GetBodySize() const
 {
 	const FHOLBuildingTypeRow* Type = GetType();
-	return Type ? UHOLBuildingSettings::GetBodySize(Type->Footprint) : FVector2D::ZeroVector;
+	return Type ? GetBodySizeOf(*Type) : FVector2D::ZeroVector;
 }
 
 bool AHOLBuilding::FindNearestBodyPoint(const UWorld& World, const FVector2D& From, const double MaxDistance, const int32 OwnerToSkip, FVector2D& OutPoint)
@@ -508,7 +528,7 @@ FBox2D AHOLBuilding::GetBodyBounds() const
 HOLConstruction::FOrientedFootprint AHOLBuilding::GetOrientedFootprint() const
 {
 	const FHOLBuildingTypeRow* Type = GetType();
-	const FVector2D Footprint = Type ? HOLConstruction::GetPieceFootprint(GetTypeName(), Type->Footprint, HOLConstruction::GetWallSubDivision()) : FVector2D::ZeroVector;
+	const FVector2D Footprint = Type ? GetPieceBox(*Type) : FVector2D::ZeroVector;
 	return HOLConstruction::GetOrientedFootprint(FVector2D(GetActorLocation()), Footprint, static_cast<float>(GetActorRotation().Yaw));
 }
 
@@ -1148,7 +1168,7 @@ void AHOLBuilding::FitNavObstacle(const FHOLBuildingTypeRow& Type)
 	// The building's body (D324), inset in its tiles, widened by the bodies' clearance (D310): the navmesh widens a forbidden
 	// area by the agent's radius (measured at J6a.1: its edge 63 to 77 cm from the sides, 82 to 95 cm from the corners), so a
 	// walker's body brushed the wall.
-	const FVector2D Body = UHOLBuildingSettings::GetBodySize(Type.Footprint);
+	const FVector2D Body = GetBodySizeOf(Type);
 	const FVector Extent(Body * 0.5 + FVector2D(UHOLBuildingSettings::GetBodyClearance()), Type.Height * 0.5);
 	const bool bBlocks = BlocksNavigation();
 	const bool bWasBlocking = NavObstacle->CanEverAffectNavigation();

@@ -1,0 +1,5 @@
+# branches: walls-1435
+# STATUT : controle sans mur (CELEBORN-1435d) ; geste interne, LOGIQUE SEULEMENT.
+# OBJET attendu : le Paysan de l'IA (slot 1) au nord-ouest de sa position de depart, sans aucune palissade a l'ecran.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_diag_smooth_nowall_after | aucune palissade ; le Paysan de l'IA est arrive pres de son but (-14100, -3300), de l'autre cote de la ligne x - y = -9500

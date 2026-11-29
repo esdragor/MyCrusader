@@ -88,7 +88,15 @@ FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type,
 	const int32 SubDivision = HOLConstruction::GetWallSubDivision();
 	if (SubDivision > 1 && (&Type == UHOLBuildingSettings::FindType(FName(TEXT("Palisade"))) || &Type == UHOLBuildingSettings::FindType(FName(TEXT("StoneWall")))))
 	{
-		return HOLConstruction::SnapWallPiece(FVector2D(Point), Type.Footprint, UHOLBuildingSettings::GetTileSize(), SubDivision);
+		const FBox2D Piece = HOLConstruction::SnapWallPiece(FVector2D(Point), Type.Footprint, UHOLBuildingSettings::GetTileSize(), SubDivision);
+		if (HOLConstruction::IsTurnedOffGrid(Yaw))
+		{
+			// D938 lot C++ (CELEBORN-1435b): the same centre, sqrt(2) longer along the piece (HOLConstruction::GetTurnedPieceFootprint), so CheckPlacement's oriented box has no slot against the next piece.
+			FVector2D Size = Piece.GetSize();
+			Size.X *= UE_DOUBLE_SQRT_2;
+			return FBox2D(Piece.GetCenter() - Size * 0.5, Piece.GetCenter() + Size * 0.5);
+		}
+		return Piece;
 	}
 	return HOLConstruction::SnapToGrid(FVector2D(Point), bTurned ? FVector2D(Type.Footprint.Y, Type.Footprint.X) : FVector2D(Type.Footprint), UHOLBuildingSettings::GetTileSize());
 }

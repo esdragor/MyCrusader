@@ -1,0 +1,56 @@
+# CELEBORN-1435c (D938 point 4) : collision des unites contre les pieces FINES TOURNEES a 45 degres (HOLSimulationProcessors.cpp:454 et :2419, qui lisent It->GetBodySize() depuis 7dfd46d).
+# Une ligne de palissade de 30 m a 45 degres posee par hol.Wall.PlaceLine sous hol.Wall.SmoothDiagonal 1 (pieces de 1 m tournees, pas de 1,41 m), Build.Instant 1 ; un Paysan de l'IA (slot 1) au sud-est, son but au nord-ouest, a 7 m en ligne droite.
+# Fente au joint : `WALLFINE diagonal crossed=1`. Pas de fente : il contourne le bout (plus de 20 m) et n'est pas passe apres 3 s : crossed=0.
+# Geste interne (hol.Wall.PlaceLine, hol.Units.Move) : LOGIQUE SEULEMENT.
+# branches: walls-1435
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 10
+hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -15200 -5700
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+note 1. Un Paysan (le batisseur) est a l'ecran ; une ligne de palissade a 45 degres de 30 m va etre posee devant lui.
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Wall.PlaceLine Palisade -14950 -5450 -11950 -2450
+waitlog WALLDIAG pose yaw 45
+hol.Camera.Focus -13500 -4000
+wait 15
+hol.Build.Report
+waitlog Build report
+note 2. La ligne est posee : des pieces tournees a 45 degres, bout a bout (compte fini / fondation lu au Build report).
+hol.HUD.Report
+capture wall_diag_smooth_cross_line
+# CELEBORN-1435d : chemin navmesh avec mur (detour attendu, sans mur ~1280 cm : voir wall_diag_smooth_nowall) et veille des corps dans les empreintes (fuite).
+hol.Nav.Path -13300 -4300 -14100 -3300
+hol.Nav.Footprints on
+hol.Units.Spawn 1 -13300 -4300 1 Peasant 10
+frames 10
+hol.Units.Report 60
+hol.Units.Move -14100 -3300 1
+wait 3
+hol.Units.Report 60
+# Lecture : le Paysan de slot 1 (depart x - y = -9000, cote sud-est) doit rester du cote sud-est (x - y > -9500). Rouge = il est passe par une fente.
+hol.Wall.DiagonalProbe -9500 1 -13300 -4300
+waitlog WALLFINE diagonal crossed=0
+# CELEBORN-1435d mesure de fuite : un Paysan pose EN PLEIN dans la piece 15 (-13450, -3950) doit etre repousse par le corps de 1 m (put back out >= 1) ; Footprint watch rapporte les corps dans une empreinte.
+hol.Units.Spawn 1 -13450 -3950 1 Peasant 1
+wait 2
+hol.Nav.Footprints report
+waitlog Footprint watch
+note 3. Le Paysan de l'IA est au pied de la diagonale (cote sud-est) : il ne la traverse pas, il contourne par le bout.
+hol.HUD.Report
+capture wall_diag_smooth_cross_after
+hol.Test.Sanity
+quit

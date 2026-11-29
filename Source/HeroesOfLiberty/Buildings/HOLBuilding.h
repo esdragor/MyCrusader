@@ -226,6 +226,10 @@ public:
 
 	/** The visible size of this building's shapes (UHOLBuildingSettings::GetVisualSize of GetPieceFootprint): a wall piece is 1/hol.Wall.SubDivision of its row (ELROND-1125mf). */
 	FVector2D GetVisualPieceSize(const FHOLBuildingTypeRow& Type) const;
+	/** D938 lot C++ (CELEBORN-1435b): the box this building's piece covers (HOLConstruction::GetTurnedPieceFootprint at its yaw): a fine wall piece is 1 m, 1.41 m long when turned 45 degrees; any other building keeps its row footprint. */
+	FVector2D GetPieceBox(const FHOLBuildingTypeRow& Type) const;
+	/** D938 lot C++ (CELEBORN-1435b): GetBodySize for this row: a fine wall piece (SubDivision > 1) is its piece box, any other building the inset body of its row footprint. */
+	FVector2D GetBodySizeOf(const FHOLBuildingTypeRow& Type) const;
 	FBox2D GetBodyBounds() const;
 	/** D938: GetFootprintBounds as the box it is (turned by any yaw): what a piece turned 45 degrees covers, without the empty corners of its bounds. */
 	HOLConstruction::FOrientedFootprint GetOrientedFootprint() const;
