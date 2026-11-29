@@ -25,14 +25,14 @@ float HOLCorpse::GetResumePosition(const float StartPosition, const double Elaps
 	return static_cast<float>(FMath::Max(FMath::Min(Position, static_cast<double>(Length)), 0.));
 }
 
-float HOLCorpse::GetSinkOffset(const double Age)
+float HOLCorpse::GetSinkOffset(const double Age, const float HoldExtraSeconds)
 {
-	return SinkDepth * static_cast<float>(FMath::Clamp((Age - HoldSeconds) / SinkSeconds, 0., 1.));
+	return SinkDepth * static_cast<float>(FMath::Clamp((Age - HoldSeconds - HoldExtraSeconds) / SinkSeconds, 0., 1.));
 }
 
-bool HOLCorpse::IsExpired(const double Age)
+bool HOLCorpse::IsExpired(const double Age, const float HoldExtraSeconds)
 {
-	return Age >= static_cast<double>(HoldSeconds + SinkSeconds);
+	return Age >= static_cast<double>(HoldSeconds + SinkSeconds + HoldExtraSeconds);
 }
 
 namespace

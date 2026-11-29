@@ -620,7 +620,7 @@ void UHOLInterpolatedInstancesProcessor::Execute(FMassEntityManager& EntityManag
 			const FHOLCorpseFragment& Corpse = Corpses[EntityIt];
 			const double Age = WorldSeconds - Corpse.LaidAt;
 			FTransform Drawn = Corpse.Base;
-			Drawn.AddToTranslation(FVector(0., 0., -HOLCorpse::GetSinkOffset(Age)));
+			Drawn.AddToTranslation(FVector(0., 0., -HOLCorpse::GetSinkOffset(Age, Corpse.HoldExtraSeconds)));
 			Fog.Apply(Corpse.OwnerPlayer, Corpse.Base.GetLocation(), Drawn);
 
 			const FMassEntityHandle Entity = Context.GetEntity(EntityIt);
@@ -676,7 +676,7 @@ void UHOLInterpolatedInstancesProcessor::Execute(FMassEntityManager& EntityManag
 		for (FMassExecutionContext::FEntityIterator EntityIt = Context.CreateEntityIterator(); EntityIt; ++EntityIt)
 		{
 			const double Age = WorldSeconds - Corpses[EntityIt].LaidAt;
-			if (HOLCorpse::IsExpired(Age))
+			if (HOLCorpse::IsExpired(Age, Corpses[EntityIt].HoldExtraSeconds))
 			{
 				ExpiredCorpses.Add(Context.GetEntity(EntityIt));
 				// Counted for hol.Units.CorpseReport: how many went, and how old.
@@ -862,7 +862,7 @@ namespace
 						const double Age = WorldSeconds - Corpse.LaidAt;
 						++NumCorpses;
 						++ByType.FindOrAdd(Corpse.TypeName);
-						NumSinking += HOLCorpse::GetSinkOffset(Age) > 0.f ? 1 : 0;
+						NumSinking += HOLCorpse::GetSinkOffset(Age, Corpse.HoldExtraSeconds) > 0.f ? 1 : 0;
 						NumFallEnded += HOLCorpse::GetResumePosition(Corpse.StartPosition, Age, Corpse.PlayRate, Corpse.Length) >= Corpse.Length ? 1 : 0;
 						Oldest = FMath::Max(Oldest, Age);
 					}

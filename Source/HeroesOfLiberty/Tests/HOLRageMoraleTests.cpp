@@ -9,6 +9,7 @@
 #include "Match/HOLSpecializationSubsystem.h"
 #include "MassProcessingContext.h"
 #include "Misc/AutomationTest.h"
+#include "Presentation/HOLCorpse.h"
 #include "Simulation/HOLCombatProcessor.h"
 #include "Simulation/HOLMoraleRules.h"
 #include "Simulation/HOLRageVisual.h"
@@ -217,6 +218,81 @@ bool FHOLPitRageDurationTest::RunTest(const FString& Parameters)
 			{
 				OtherPit->Destroy();
 			}
+		}
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
+// D937 / GALADRIEL-0932e: a body lies longer inside the radius of a standing Blood Altar of its seat (HOLLegionsValues::AltarCorpsePercentMore / AltarRadiusCm,
+// HOLBloodAltar::CorpseLifetimeMs, script), never stacked. The REAL chain: HOLCorpse::Lay -> UHOLSpecializationSubsystem::CorpseHoldExtraOf -> the script board's
+// ScriptCorpseLifetimeMs -> the body's FHOLCorpseFragment::HoldExtraSeconds -> HOLCorpse::IsExpired (what the expiry processor reads). An Altar of another seat, or too far, gives nothing.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLAltarCorpseLifetimeTest, "HeroesOfLiberty.Morale.AltarLengthensTheBodies", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLAltarCorpseLifetimeTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("entities"), EntitySubsystem) && TestNotNull(TEXT("the script board"), UHOLSpecializationSubsystem::Find(World)))
+	{
+		FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+		// One body of seat 0 laid at (1000, 0); its hold's extra seconds read off the fragment the expiry processor reads.
+		const auto LayAndRead = [&]() -> float
+		{
+			FHOLCorpseSeed Seed;
+			Seed.TypeName = FName(TEXT("ManAtArms"));
+			Seed.Corpse.TypeName = Seed.TypeName;
+			Seed.Corpse.OwnerPlayer = 0;
+			Seed.Corpse.Base = FTransform(FVector(1000.0, 0.0, 0.0));
+			TArray<FMassEntityHandle> Bodies;
+			HOLCorpse::Lay(EntityManager, *Units, MakeArrayView(&Seed, 1), &Bodies);
+			const FHOLCorpseFragment* Body = Bodies.Num() > 0 ? EntityManager.GetFragmentDataPtr<FHOLCorpseFragment>(Bodies[0]) : nullptr;
+			TestNotNull(TEXT("a body laid"), Body);
+			return Body ? Body->HoldExtraSeconds : -1.f;
+		};
+		const float PlainSeconds = HOLCorpse::HoldSeconds + HOLCorpse::SinkSeconds;
+		TestEqual(TEXT("no Altar: the body holds its 30 s alone"), LayAndRead(), 0.f);
+		TestTrue(TEXT("no Altar: a plain body is gone at 31 s"), HOLCorpse::IsExpired(PlainSeconds, LayAndRead()));
+
+		// An Altar of seat 1, and an Altar of seat 0 beyond its radius: no change.
+		AHOLBuilding* OtherAltar = World->SpawnActor<AHOLBuilding>(FVector(2000.0, 0.0, 0.0), FRotator::ZeroRotator);
+		AHOLBuilding* FarAltar = World->SpawnActor<AHOLBuilding>(FVector(9000.0, 0.0, 0.0), FRotator::ZeroRotator);
+		if (TestNotNull(TEXT("an Altar of seat 1"), OtherAltar) && TestNotNull(TEXT("a far Altar of seat 0"), FarAltar))
+		{
+			OtherAltar->Setup(FName(TEXT("BloodAltar")), 1, 1);
+			FarAltar->Setup(FName(TEXT("BloodAltar")), 0, 0);
+			TestEqual(TEXT("another seat's Altar, and a far one: nothing added"), LayAndRead(), 0.f);
+		}
+
+		// An Altar of seat 0 within its radius: the hold lasts 50 % longer, the body is still there where a plain one has gone.
+		AHOLBuilding* Altar = World->SpawnActor<AHOLBuilding>(FVector(3000.0, 0.0, 0.0), FRotator::ZeroRotator);
+		AHOLBuilding* SecondAltar = World->SpawnActor<AHOLBuilding>(FVector(-1000.0, 0.0, 0.0), FRotator::ZeroRotator);
+		if (TestNotNull(TEXT("seat 0's Altar"), Altar) && TestNotNull(TEXT("seat 0's second Altar"), SecondAltar))
+		{
+			Altar->Setup(FName(TEXT("BloodAltar")), 0, 0);
+			const float Extra = LayAndRead();
+			TestTrue(TEXT("a standing Altar near: the body is still there at 31 s"), !HOLCorpse::IsExpired(PlainSeconds, Extra));
+			TestTrue(TEXT("... lying 50 % longer (15 s more)"), FMath::IsNearlyEqual(Extra, HOLCorpse::HoldSeconds * 0.5f, 0.01f));
+			TestTrue(TEXT("... and gone once that time has passed"), HOLCorpse::IsExpired(PlainSeconds + Extra, Extra));
+			SecondAltar->Setup(FName(TEXT("BloodAltar")), 0, 0);
+			TestEqual(TEXT("two Altars near: the same 50 % (no stacking)"), LayAndRead(), Extra);
+			Altar->Destroy();
+			SecondAltar->Destroy();
+			TestEqual(TEXT("the Altars gone: the plain hold again"), LayAndRead(), 0.f);
+		}
+		if (OtherAltar)
+		{
+			OtherAltar->Destroy();
+		}
+		if (FarAltar)
+		{
+			FarAltar->Destroy();
 		}
 	}
 

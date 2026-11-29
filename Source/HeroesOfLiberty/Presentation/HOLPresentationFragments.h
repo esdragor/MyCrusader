@@ -68,6 +68,8 @@ struct HEROESOFLIBERTY_API FHOLCorpseFragment : public FMassFragment
 	FTransform Base = FTransform::Identity;
 	/** When it was laid (World->GetTimeSeconds()): it holds HOLCorpse::HoldSeconds, then sinks and goes. */
 	double LaidAt = 0.;
+	/** Seconds added to the hold before it sinks (D937 / GALADRIEL-0932e: the Blood Altar's radius, set by HOLCorpse::Lay from the script rule); 0 = HOLCorpse::HoldSeconds alone. */
+	float HoldExtraSeconds = 0.f;
 	/** Position (s) of the fall its unit was at when the body was laid, its play rate and its length (s). */
 	float StartPosition = 0.f;
 	float PlayRate = 1.f;
