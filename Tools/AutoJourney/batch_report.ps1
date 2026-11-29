@@ -5,7 +5,8 @@
 # Sortie : `BILAN LOT <finis>/<N> finis (<AGENT> 13/13 AFTER_COMMIT <ligne> ; <AGENT> 11/13 manque <champs> ; <AGENT> sans rapport)` ; code 0 si tous finis, sinon 1.
 param(
   [Parameter(Mandatory = $true)][string]$Agents,
-  [string]$ReportDir = 'C:\Users\baudo\Documents\MyCrusader\Docs\Rapports'
+  [string]$ReportDir = 'C:\Users\baudo\Documents\MyCrusader\Docs\Rapports',
+  [switch]$MarkRead
 )
 $ErrorActionPreference = 'Continue'
 $nv = 'NON V' + [char]0xC9 + 'RIFI' + [char]0xC9
