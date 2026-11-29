@@ -32,6 +32,9 @@ waitlog Build report
 note 2. La ligne est posee : des pieces tournees a 45 degres, bout a bout (compte fini / fondation lu au Build report).
 hol.HUD.Report
 capture wall_diag_smooth_cross_line
+# CELEBORN-1435d : chemin navmesh avec mur (detour attendu, sans mur ~1280 cm : voir wall_diag_smooth_nowall) et veille des corps dans les empreintes (fuite).
+hol.Nav.Path -13300 -4300 -14100 -3300
+hol.Nav.Footprints on
 hol.Units.Spawn 1 -13300 -4300 1 Peasant 10
 frames 10
 hol.Units.Report 60
@@ -41,6 +44,11 @@ hol.Units.Report 60
 # Lecture : le Paysan de slot 1 (depart x - y = -9000, cote sud-est) doit rester du cote sud-est (x - y > -9500). Rouge = il est passe par une fente.
 hol.Wall.DiagonalProbe -9500 1 -13300 -4300
 waitlog WALLFINE diagonal crossed=0
+# CELEBORN-1435d mesure de fuite : un Paysan pose EN PLEIN dans la piece 15 (-13450, -3950) doit etre repousse par le corps de 1 m (put back out >= 1) ; Footprint watch rapporte les corps dans une empreinte.
+hol.Units.Spawn 1 -13450 -3950 1 Peasant 1
+wait 2
+hol.Nav.Footprints report
+waitlog Footprint watch
 note 3. Le Paysan de l'IA est au pied de la diagonale (cote sud-est) : il ne la traverse pas, il contourne par le bout.
 hol.HUD.Report
 capture wall_diag_smooth_cross_after

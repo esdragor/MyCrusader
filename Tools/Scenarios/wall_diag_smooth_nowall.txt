@@ -1,0 +1,37 @@
+# CELEBORN-1435d : CONTROLE SANS MUR de wall_diag_smooth_cross (meme depart, meme but, meme sonde, aucune palissade posee).
+# Si la sonde ne voit pas la traversee ici (crossed=1), alors crossed=0 du scenario avec mur vient bien du mur (corps de 1 m + navmesh), pas de la sonde ni du trajet.
+# Lecture en plus : hol.Nav.Path (longueur navmesh depart -> but, ligne droite attendue ~1280 cm).
+# Geste interne (hol.Units.Move) : LOGIQUE SEULEMENT.
+# branches: walls-1435
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Build.Instant 1
+hol.Wall.SmoothDiagonal 1
+frames 10
+hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -13500 -4000
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+note 1. Aucun mur : la diagonale n'est pas posee, le terrain est libre entre le Paysan de l'IA et son but.
+hol.Nav.Path -13300 -4300 -14100 -3300
+hol.Nav.Footprints on
+hol.Units.Spawn 1 -13300 -4300 1 Peasant 10
+frames 10
+hol.Units.Report 60
+hol.Units.Move -14100 -3300 1
+wait 3
+hol.Units.Report 60
+# Lecture : sans mur le Paysan de slot 1 (depart x - y = -9000) traverse la ligne x - y = -9500 : crossed=1 attendu.
+hol.Wall.DiagonalProbe -9500 1 -13300 -4300
+waitlog WALLFINE diagonal crossed=1
+note 2. Sans mur le Paysan va droit vers son but au nord-ouest (il franchit la ligne x - y = -9500).
+hol.Nav.Footprints report
+hol.HUD.Report
+capture wall_diag_smooth_nowall_after
+hol.Test.Sanity
+quit
