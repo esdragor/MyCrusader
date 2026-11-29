@@ -49,15 +49,29 @@ namespace HOLTrap
 		return Values.MaxActivePerTrapper > 0 && ActiveTraps < Values.MaxActivePerTrapper;
 	}
 
-	// SAURON-1435b stub (red first): the caller of CanPlace. Traps = the traps of ONE Trapper.
+	// SAURON-1435b (line 16): the caller of CanPlace. Traps = the traps of ONE Trapper; a spent trap (closed) is no longer active.
 	int ActiveCount(const TArray<FHOLTrap>& Traps)
 	{
-		return 0;
+		int Count = 0;
+		for (int i = 0; i < Traps.Num(); i++)
+		{
+			if (!Traps[i].bSpent)
+				Count++;
+		}
+		return Count;
 	}
 
+	// Lays one armed trap at (X, Y) for the Trapper's team when CanPlace allows it (D159 cap); false and nothing added otherwise.
 	bool TryPlace(TArray<FHOLTrap>& Traps, int Team, float X, float Y, const FHOLTrapValues& Values)
 	{
-		return false;
+		if (!CanPlace(ActiveCount(Traps), Values))
+			return false;
+		FHOLTrap Trap;
+		Trap.Team = Team;
+		Trap.X = X;
+		Trap.Y = Y;
+		Traps.Add(Trap);
+		return true;
 	}
 
 	// D159: the traps slow, they never freeze (no total immobilisation): from 0 to 99 percent.
