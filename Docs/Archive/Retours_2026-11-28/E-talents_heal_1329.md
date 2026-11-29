@@ -14,3 +14,5 @@ NON VÉRIFIÉ : le son ; le trait de soin reste un DrawDebugString (D886, C++) ;
 
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 talents_heal -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+
+Reponse: OK (RETOURS-1128s, session principale, 2026-11-28 21:1x, main 7ab5ebc)

@@ -14,3 +14,5 @@ NON VÉRIFIÉ : le son ; le Bois (20200 -> 20161, vu au journal par ELROND-1329b
 
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 wall_line_long -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+
+Reponse: OK (RETOURS-1128s, session principale, 2026-11-28 21:1x, main 7ab5ebc)

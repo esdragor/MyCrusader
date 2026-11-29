@@ -24,6 +24,7 @@ Créé le 2026-11-25 (DOCS-1125b, demande de l'utilisateur : réduire le budget 
 - Énoncé d'agent = 8 lignes (tâche, worktree, heure d'arrêt, fichier d'énoncé) ; énoncés détaillés écrits par un agent préparateur dans `Docs\Rapports\`.
 - Pas de tableau des agents tenu à la main (agent de docs, `agents_table.ps1`) ; un message d'UNE ligne à l'utilisateur (avance de main, essai prêt, question, blocage) ; toute sortie d'outil lue est filtrée à 5 lignes.
 - Build + tests de la principale : UNE commande, `Tools\AutoJourney\after_commit.ps1` (fait : TOOLS-1125a, b11b106 ; sortie dans `Docs\Rapports\AFTER-<worktree>-<HHmm>.txt`).
+- **L32-1/L32-2 (2026-11-28, proposées)** : relances seulement aux passages du veilleur, en lot ; diagnostics IDE coupés pendant une Auto_Journey (87k/h mesurés sinon).
 
 ## Fusion et limites
 - **D888** (2026-11-22) : fusion locale dans `main` à chaque passe verte (build PASS, tests verts sur le résultat, `-Phase Merge` sans FAIL), séances autonomes comprises, JAMAIS de push (§ Pièges techniques).
