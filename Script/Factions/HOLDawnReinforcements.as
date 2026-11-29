@@ -43,6 +43,18 @@ namespace HOLDawnReinforcements
 		return BaseSize;
 	}
 
+	// FARAMIR-1435f STUB (red): "Renforts aguerris" is row 9, Captain family (Tools/Data/Talents.csv SeasonedReinforcements): found in the hero's picks.
+	bool HasVeteranTalent(const TArray<int>& Picks)
+	{
+		return false;
+	}
+
+	// FARAMIR-1435f STUB (red): the squad the order asks the population for, from the hero's picks.
+	int SquadSizeForPicks(const TArray<int>& Picks)
+	{
+		return BaseSquadSize();
+	}
+
 	// The population the whole squad takes.
 	int SquadPopulation(int SquadSize, int PopulationPerKnight)
 	{
