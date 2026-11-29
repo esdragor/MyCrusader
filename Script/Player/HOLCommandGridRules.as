@@ -54,7 +54,7 @@ namespace HOLCommandGridRules
 		return 4;
 	}
 
-	// GALADRIEL-1435c: the Necromancer's curse cell (F, cell 7: after the orders Q S D; free in unit mode). STUB of the red commit: the cell is chosen, GetCommand does not give the command yet.
+	// GALADRIEL-1435c: the Necromancer's curse cell (F, cell 7: after the orders Q S D; free in unit mode). The ONLY place of this choice (default of Q-curses-1435b Q2 = A).
 	int GetNecroCurseCell()
 	{
 		return 7;
@@ -232,6 +232,11 @@ namespace HOLCommandGridRules
 		if (Context.bKnightUnit && Cell == GetKnightChallengeCell())
 		{
 			Result.Command = EHOLGridCommandKind::KnightChallenge;
+			return Result;
+		}
+		if (Context.bNecromancerUnit && Cell == GetNecroCurseCell())
+		{
+			Result.Command = EHOLGridCommandKind::NecroticCurse;
 			return Result;
 		}
 		if (Context.bRageUnit && Cell == GetRageCell())

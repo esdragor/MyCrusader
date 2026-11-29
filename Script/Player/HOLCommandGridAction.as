@@ -206,6 +206,18 @@ namespace HOLCommandGridAction
 			Result.UnitId = Context.KnightUnitId;
 			Result.Report = n"KnightChallenge";
 		}
+		else if (Kind == EHOLGridCommandKind::NecroticCurse)
+		{
+			// GALADRIEL-1435c: the Necromancer's curse is cast at once, without aim: Send, the table's ability id and the first selected Necromancer as caster (a cooling down curse is greyed: nothing, above).
+			if (!Context.bNecromancerUnit || Context.NecromancerUnitId < 0)
+			{
+				return Result;
+			}
+			Result.Kind = EHOLGridActionKind::Send;
+			Result.AbilityId = HOLUnitAbilityTable::NecroticCurse;
+			Result.UnitId = Context.NecromancerUnitId;
+			Result.Report = n"NecroticCurse";
+		}
 		else if (Kind == EHOLGridCommandKind::HeroAbility)
 		{
 			// Close Ranks is sent at once; the Banner waits for the ground (HOLCommandGridRules::HeroAbilityBanner = 2).
