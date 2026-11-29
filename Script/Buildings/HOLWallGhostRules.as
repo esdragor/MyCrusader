@@ -95,7 +95,13 @@ namespace HOLWallGhost
 	// the very pieces of HOLWallDiagonal::PiecesFromDrag (one source). Empty when smooth is off or when the line is straight (its cells are already the pieces).
 	TArray<HOLWallDiagonal::FHOLWallPiece> TurnedPiecesFromPoints(FVector Start, FVector End, double Tile, int SubDivision, int MaxCells, bool bSmooth)
 	{
-		TArray<HOLWallDiagonal::FHOLWallPiece> Nothing;
-		return Nothing;
+		TArray<HOLWallDiagonal::FHOLWallPiece> Pieces;
+		if (!bSmooth)
+			return Pieces;
+		Pieces = HOLWallDiagonal::PiecesFromDrag(Start, End, Tile, SubDivision, MaxCells);
+		// A straight line (yaw 0 or 90) is its cells: only a line turned 45 or 135 shows pieces.
+		if (Pieces.Num() == 0 || (Pieces[0].Yaw < 1.0) || Math::Abs(Pieces[0].Yaw - 90.0) < 1.0)
+			Pieces.Empty();
+		return Pieces;
 	}
 }
