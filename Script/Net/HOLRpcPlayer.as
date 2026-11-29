@@ -912,7 +912,8 @@ for (FString Command : Commands)
 		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops} gold {Gold}");
 		if (bMade && bHasTarget)
 		{
-			Crusade.SetCallTarget(Slot, Target);
+			// FVector_NetQuantize does not convert to FVector in script (after_commit 15:08: no matching signature for SetCallTarget).
+			Crusade.SetCallTarget(Slot, FVector(Target.X, Target.Y, Target.Z));
 			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
 			FVector Rally;
 			bool bCitadel = false;
