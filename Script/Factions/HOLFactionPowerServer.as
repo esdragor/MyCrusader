@@ -185,18 +185,95 @@ namespace HOLFactionPowerServer
 		return HOLFactionPowerCast::Decide(Faction, PowerIndex, Gauge, CooldownEndMs, NowMs, int(Point.X), int(Point.Y), int(Point.X), int(Point.Y));
 	}
 
-	// STUB (red, FARAMIR-1435d): the Reinforcements are found by their row key; their order is decided by the real chain.
+	// FARAMIR-1435d: the Reinforcements are found by their row key (never by an index copied from the book).
 	bool IsReinforcementsPower(const TArray<FHOLPowerRow>& Rows, int PowerIndex)
 	{
-		return false;
+		return PowerIndex >= 0 && PowerIndex < Rows.Num() && Rows[PowerIndex].Key == "DawnReinforcements";
 	}
 
+	// FARAMIR-1435d: the Reinforcements order, pure (no write). The book's refusals first, then the population (HOLDawnReinforcements::CanCall, ONE rule): the whole squad or
+	// nothing, a refusal costs nothing (gauge and cool-down come back as they were). Accepted: the Honor after the spend and the cool-down end, for the caller to write.
 	FHOLFactionPowerDecision ReinforcementDecisionOf(const FHOLPowerRow& Row, int GaugeValue, int CooldownEndMs, int NowMs, int Tier, int PopulationUsed, int PopulationCap, int SquadPopulation)
 	{
 		FHOLFactionPowerDecision Result;
 		Result.NewGaugeValue = GaugeValue;
 		Result.NewCooldownEndMs = CooldownEndMs;
+		const EHOLReinforceResult Check = HOLDawnReinforcements::CanCall(Row, GaugeValue, Math::Max(CooldownEndMs - NowMs, 0), Tier, PopulationUsed, PopulationCap, SquadPopulation);
+		if (Check == EHOLReinforceResult::Soon)
+		{
+			Result.Refusal = HOLFactionPowerCast::RefusalNotCoded();
+			return Result;
+		}
+		if (Check == EHOLReinforceResult::TierLocked)
+		{
+			Result.Refusal = HOLFactionPowerCast::RefusalTier();
+			return Result;
+		}
+		if (Check == EHOLReinforceResult::Cooling)
+		{
+			Result.Refusal = HOLFactionPowerCast::RefusalCooldown();
+			return Result;
+		}
+		if (Check == EHOLReinforceResult::ShortOfHonor)
+		{
+			Result.Refusal = HOLFactionPowerCast::RefusalGaugeShort();
+			return Result;
+		}
+		if (Check == EHOLReinforceResult::PopulationFull)
+		{
+			Result.Refusal = HOLFactionPowerCast::RefusalPopulation();
+			return Result;
+		}
+		FHOLFactionResource Spent = HOLFactionResource::Make(GaugeValue, 0, HOLDawnValues::HonorCap());
+		if (!HOLFactionResource::TrySpend(Spent, Row.Cost))
+		{
+			Result.Refusal = HOLFactionPowerCast::RefusalGaugeShort();
+			return Result;
+		}
+		Result.bAccepted = true;
+		Result.NewGaugeValue = Spent.Value;
+		Result.NewCooldownEndMs = HOLGroundAbility::CooldownEndMs(NowMs, Row.CooldownMs);
 		return Result;
+	}
+
+	// FARAMIR-1435d: the player's Reinforcements order (after the RPC's sender check), at the slot's main centre: reads the REAL tier, population and centre, decides
+	// (ReinforcementDecisionOf), then PutDown starts the effect and writes the Honor and the cool-down. False without a state, a main centre or an accepted order.
+	bool TryCallReinforcements(int Slot, int PowerIndex)
+	{
+		AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
+		if (State == nullptr)
+			return false;
+		const TArray<FHOLPowerRow> Rows = HOLDawnPowers::Rows();
+		if (!IsReinforcementsPower(Rows, PowerIndex) || State.GetSlotFaction(Slot) != int(EHOLFaction::DawnOrder))
+			return false;
+		FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
+		if (!Summary.bHasCentre || !Summary.bHasPopulation)
+		{
+			Log(n"LogHOLMatch", f"RpcPower: Reinforcements refused for slot {Slot} (no main centre or no population)");
+			return false;
+		}
+		const int NowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+		const int Squad = HOLDawnReinforcements::SquadPopulation(HOLDawnReinforcements::BaseSquadSize(), HOLDawnReinforcements::KnightPopulation());
+		const FHOLFactionPowerDecision Decision = ReinforcementDecisionOf(Rows[PowerIndex], State.GetFactionResource(Slot), State.GetPowerCooldownEndMs(Slot, PowerIndex),
+			NowMs, State.GetTier(Slot), Summary.PopulationUsed, Summary.PopulationCap, Squad);
+		return PutDown(State, Slot, PowerIndex, Decision, Summary.CentreLocation);
+	}
+
+	// FARAMIR-1435d: the writing of an accepted Reinforcements order: the effect FIRST (a failed start costs nothing), then the Honor and the cool-down.
+	bool PutDownReinforcements(AHOLGameState State, int Slot, int PowerIndex, const FHOLFactionPowerDecision& Decision, FVector Centre)
+	{
+		const int Squad = HOLDawnReinforcements::SquadPopulation(HOLDawnReinforcements::BaseSquadSize(), HOLDawnReinforcements::KnightPopulation());
+		const int AnnounceMs = int(HOLDawnReinforcements::AnnounceSeconds() * 1000.0f);
+		FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
+		if (!HOLZoneEffect::StartReinforcements(Slot, Centre, HOLDawnReinforcements::BaseSquadSize(), Squad, Summary.PopulationCap, AnnounceMs))
+		{
+			Log(n"LogHOLMatch", f"RpcPower: Reinforcements not started for slot {Slot} (no world, subsystem or slot)");
+			return false;
+		}
+		State.SetFactionResource(Slot, Decision.NewGaugeValue);
+		State.SetPowerCooldownEndMs(Slot, PowerIndex, Decision.NewCooldownEndMs);
+		Log(n"LogHOLMatch", f"RpcPower: Reinforcements called by slot {Slot} at ({int(Centre.X)}, {int(Centre.Y)}), Honor now {Decision.NewGaugeValue}");
+		return true;
 	}
 
 	// GLORFINDEL-1124sb (D911): the text key of the notice a refusal raises ("" = none). Only the short Honor gauge speaks for now.
@@ -368,6 +445,11 @@ namespace HOLFactionPowerServer
 	// The player's cast (after the RPC's sender check) and the AI's share the ONE origin: CastOriginOf(planted banner, else the centre of the slot's living units).
 	bool TryCastPower(int Slot, int PowerIndex, FVector Point)
 	{
+		// FARAMIR-1435d: the Reinforcements are not aimed (the column stands at the main centre) and have no range: their own order, the click's point is ignored.
+		if (IsReinforcementsPower(HOLDawnPowers::Rows(), PowerIndex))
+		{
+			return TryCallReinforcements(Slot, PowerIndex);
+		}
 		FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
 		TArray<FVector> Own;
 		for (int Each = 0; Each < Summary.Army.Num(); Each++)
@@ -454,6 +536,11 @@ namespace HOLFactionPowerServer
 		{
 			Log(n"LogHOLMatch", f"RpcPower: cast refused ({Decision.Refusal}) for slot {Slot} power {PowerIndex}");
 			return false;
+		}
+		// FARAMIR-1435d: the Reinforcements row has its own effect (the light column at the main centre, then the squad); the Sacred Light below is row 0 only.
+		if (IsReinforcementsPower(HOLDawnPowers::Rows(), PowerIndex))
+		{
+			return PutDownReinforcements(State, Slot, PowerIndex, Decision, Pose);
 		}
 		// S1-b: the faction power is the book's Sacred Light (started FIRST: a failed start costs nothing), then the Honor and the row's cool-down are written.
 		if (!HOLZoneEffect::StartSacredLight(Slot, Pose))
