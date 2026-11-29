@@ -76,6 +76,14 @@ public:
 	/** False while the slot has announced no target. */
 	bool GetCallTarget(int32 Slot, FVector& OutTarget) const;
 
+	/**
+	 * The rally of the slot's announced call for the SCRIPT (SAURON-0932e, D88, D96; D839: the RPC is script, the geometry stays the one native ChooseRally):
+	 * false (OutPoint untouched) while the slot has announced no target; else OutPoint is the standing citadel nearest to that target (bOutCitadel true)
+	 * among the Citadels the caller counted, or MainCentre when there is none.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	bool ChooseRallyForSlot(int32 Slot, const TArray<FVector>& Citadels, const FVector& MainCentre, FVector& OutPoint, bool& bOutCitadel) const;
+
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
 

@@ -241,6 +241,12 @@ bool UHOLCrusadeSubsystem::GetCallTarget(const int32 Slot, FVector& OutTarget) c
 	return true;
 }
 
+bool UHOLCrusadeSubsystem::ChooseRallyForSlot(const int32 Slot, const TArray<FVector>& Citadels, const FVector& MainCentre, FVector& OutPoint, bool& bOutCitadel) const
+{
+	// Stub of the red commit (SAURON-0932e): nothing chosen yet.
+	return false;
+}
+
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
 {
 	// A measure, not a rule: the seconds he marched alive. Dead, the count stays where it stopped.
