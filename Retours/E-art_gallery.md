@@ -1,4 +1,4 @@
-# [À ESSAYER] E-art_gallery : la galerie de l'Atelier pose un exemplaire de chaque unité, bâtiment et source des tables, étiqueté au sol (nom de type, nom affiché)
+# [LOGIQUE SEULEMENT] E-art_gallery : la galerie de l'Atelier pose un exemplaire de chaque unité, bâtiment et source des tables, étiqueté au sol (nom de type, nom affiché)
 
 STATUT : VU À L'ÉCRAN
 GESTE: interne      (commande `hol.Art.Gallery All` : c'est l'outil lui-même, pas un geste de joueur)
@@ -25,3 +25,5 @@ Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en enti
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Sauron\Tools\Scenarios\play.ps1 art_gallery -Root C:\Users\baudo\Documents\HeroesOfLiberty-Sauron`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
 - AR1-d (CELEBORN-1125ar9, art-gallery3-1125ar 89d5c79) : VU A L ECRAN 22:51 : ag_light_snow (etiquettes jaunes cernees de noir, lisibles sur le sol blanc), ag_focus (hol.Art.Focus MainCentre 8 : centre principal entier, emprise cyan, lignes de 4 m, poteau orange Height, etiquette cernee ; barre rouge 1,80 m du centre principal non distinguee, cachee par la tour). hol.Art.Light accepte Steppe seche / Neige (noms affiches, FHOLBiome.Name). GESTE: interne. SON: non entendu.
+
+Retire de la liste [À ESSAYER] (ARWEN-1435a, 2026-11-29, tri à 6 au plus, Q11 / L28-9) : branche art-gallery3-1125ar pas dans main ; la fiche reste, rien n'est supprimé ; à repasser [À ESSAYER] quand la condition est levée (preflight PASS, PNG vus, branche dans main).

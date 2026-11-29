@@ -1,0 +1,23 @@
+# [À ESSAYER] E-wall_gate_replace : tu poses une palissade finie, puis la Porte de palissade (touches A puis C) par-dessus : la porte remplace les murs sous elle, le Bois est remboursé à 25 %
+
+STATUT : VU À L'ÉCRAN (ARWEN-1435a, 2026-11-29 14:48, rendu caché 1066x600 puis 1280x720 de capture, SUR main 0159b14 + commit 19d5140 de essais-1435 ; les 4 PNG du .look ouverts)
+GESTE: réel (Paysan sélectionné par hol.Select.ClickUnit, VRAIES touches hol.UI.Key A puis D = Palissade, vrai glisser hol.Mouse.Drag de la ligne ; puis VRAIES touches A puis C = Porte de palissade et second vrai glisser court par-dessus le mur ; journal « Key pressed: A / D / A / C » ; restent internes : la caméra hol.Camera.Focus et la mise en place du Paysan par hol.Units.Spawn)
+SON: non entendu
+branches: main
+
+Correction de la file (ligne 21) : la touche de la Porte est C, pas Q (grille AZERTY, HOLGameScreen.cpp:224 : case 0 = A, case 6 = D, case 10 = C ; Q = Caserne, vu sur la grille de wall_gate_replace_before.png).
+
+Pré-vol (2026-11-29, ARWEN-1435a, C:\Users\baudo\Documents\HeroesOfLiberty-Arwen, main 0159b14) : rejeu direct play.ps1 wall_gate_replace -Hidden -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen en 56 s, binaire à jour (Get-StaleBinaryProblem vide) ; preflight.ps1 wall_gate_replace -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen (ARWEN-1435b, 2026-11-29 15:09, commit 0492014 de essais-1435) : PASS (53 s, sanity OK, aucun warning ni asset manquant ; WARN seule : pas de ligne HUD overlap) ; les 4 PNG du .look rouverts et vus (before Bois 20157, pose 20147 = -10 prix de la porte, during/after 20155 = +8 : 4 pièces fines x 2, chantier de la porte d une case au milieu, murs à gauche et à droite entiers) ; le .look dit maintenant sous-division 4 / Bois +8 / touches A,D puis A,C (branches: main). Sortie : Docs\Rapports\ARWEN-1435b-preflight-wall_gate_replace.txt.
+Journal : Placement: Palisade (cost W 5) ; wall line (-19200,-1644) to (-19200,1373) ; Placement: PalisadeGate (cost W 10) ; RpcOrder: gate pose over 4 palisade pieces, kept standing until the gate's first work ; Gate construction started: retires 4 palisade pieces (sub-division 4) ; Sanity: OK (566 steps).
+Bois lu à la barre de ressources : 20161 avant, 20151 à la pose (-10, prix de la porte), 20159 après (+8 = 4 pièces x 2, remboursement 25 % de 5 arrondi haut, D921).
+PNG OUVERTS et vus :
+- wall_gate_replace_before : file de murs de palissade finis de x=160 à x=1030 sur y=350, aucun trou ; grille du Paysan montrant Porte de palissade sur la touche C ; Bois 20161.
+- wall_gate_replace_pose : la fondation de la porte (cadre clair) posée SUR le mur vers x=420-520, le mur toujours debout dessous ; Bois 20151.
+- wall_gate_replace_during : un passage d'environ une case (x=430-525) avec le chantier de la porte, les murs à gauche et à droite entiers, sans ruine ; Bois 20159.
+- wall_gate_replace_after : même image (construction instantanée, hol.Build.Instant 1) ; Bois 20159.
+NON VÉRIFIÉ : le son ; la caméra et la mise en place sont internes ; rendu caché, pas la fenêtre du joueur ; la porte vue est un provisoire du moteur (Placeholders.txt) ; le bloc de la porte finie n'a pas de battants distincts à cette taille ; le fantôme PENDANT le glisser n'est pas vu (la capture « during » est prise après le relâchement).
+Recette RECETTE-1435 (2026-11-29 17:2x, agent RECETTE-1435, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel, branche recette-1435 = main a173da7, binaire reconstruit 17:17 (build PASS 158 s, Get-StaleBinaryProblem vide)) : `preflight.ps1 wall_gate_replace -Root C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel` PASS (58 s, Sanity OK ; 2 WARN frames 40 et l'absence de hol.HUD.Report, sans effet) ; les 4 PNG du .look OUVERTS et vus : before (palissade finie, grille avec Porte de palissade sur C, Bois 20157), pose (fondation de la porte SUR le mur, mur debout dessous, Bois 20147 = -10), during et after (un bloc de porte à la place de 4 pièces, murs gauche et droite entiers, Bois 20155 = +8 de remboursement).
+Ce qu'il faut regarder : la porte posée par-dessus la palissade finie remplace les pièces sous elle (un bloc de porte, pas de ruine), les murs de part et d'autre restent, le Bois baisse de 10 puis remonte de 8 (25 % de 5 arrondi haut par pièce, D921).
+Verdict attendu : OK si la porte remplace les murs et le Bois suit -10 puis +8 ; BUG sinon.
+Commande complète (règle 13, copiable telle quelle, RECETTE-1435) : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel\Tools\Scenarios\play.ps1 wall_gate_replace -Root C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel`
+Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
