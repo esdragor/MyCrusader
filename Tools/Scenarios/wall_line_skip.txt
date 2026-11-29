@@ -38,6 +38,7 @@ frames 70
 note 2. PENDANT le glisser : une file de boites vertes plates, une par case, avec un TROU ROUGE (case(s) du batiment) au milieu : la ligne reste verte (acceptee).
 capture wall_line_skip_during
 waitlog Drag end: foreground=
+waitlog Placement: Palisade wall line (-18400,
 waitlog Placement: Palisade wall line (
 waitlog RpcOrder: place wall line received by the server
 wait 2
