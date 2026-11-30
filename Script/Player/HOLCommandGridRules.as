@@ -60,6 +60,13 @@ namespace HOLCommandGridRules
 		return 7;
 	}
 
+	// ELROND-1415 (D948, D956): the Templar crusade call cell on the main Forum (Q, cell 4: after the Forum's units 0 1 and before the 3 lanes 5 6 7; the Forum produces 2 types, a new
+	// Produce past cell 3 would win the cell, the test counts it). The ONLY place of this choice. (Commit 1: the cell exists, the rule does not answer yet.)
+	int GetCrusadeCallCell()
+	{
+		return 4;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{
