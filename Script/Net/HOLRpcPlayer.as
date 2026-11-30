@@ -888,7 +888,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcTrap: pose refused for sender slot {Slot}");
 			return;
 		}
-		const bool bQueued = UHOLTrapLibrary::PlaceTrap(this, Slot, X, Y);
+		const bool bQueued = UHOLTrapLibrary::PlaceTrap(Slot, X, Y);
 		Log(n"LogHOLMatch", f"RpcTrap: slot {Slot} pose at {X} {Y} queued {bQueued}");
 	}
 
