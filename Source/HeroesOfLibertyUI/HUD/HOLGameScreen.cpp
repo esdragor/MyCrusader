@@ -400,20 +400,6 @@ void UHOLGameScreen::NativeTick(const FGeometry& MyGeometry, const float InDelta
 
 	TickMessages();
 	TickAlert();
-	// GALADRIEL-0953b probe (cause of the curse cell staying enabled): once a second, does the periodic refresh branch take the curse cell?
-	if (ShownGridTypes.Contains(FName(TEXT("NecroticCurse"))))
-	{
-		static double NextCurseProbe = 0.0;
-		if (FPlatformTime::Seconds() >= NextCurseProbe)
-		{
-			NextCurseProbe = FPlatformTime::Seconds() + 1.0;
-			const AHOLGameState* ProbeState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
-			const int32 ProbeEnd = (ProbeState && BoundPlayerState.IsValid()) ? ProbeState->GetPowerCooldownEndMs(BoundPlayerState->GetPlayerIndex(), 7) : -1;
-			UE_LOG(LogHOLUI, Display, TEXT("GALADRIEL-0953b probe: curse cell shown, periodic branch bHero=%d rage=%d seal=%d, mirror end %d ms, world now %d ms, player bound %d"),
-				bHeroCellsShown ? 1 : 0, ShownGridTypes.Contains(FName(TEXT("NecroticRage"))) ? 1 : 0, ShownGridTypes.Contains(FName(TEXT("LightSeal"))) ? 1 : 0,
-				ProbeEnd, GetWorld() ? FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0) : -1, BoundPlayerState.IsValid() ? 1 : 0);
-		}
-	}
 	// The player state reaches a client after the HUD is up.
 	AHOLPlayerState* PlayerState = Controller.IsValid() ? Controller->GetHOLPlayerState() : nullptr;
 	if (PlayerState != BoundPlayerState.Get())
@@ -441,7 +427,9 @@ void UHOLGameScreen::NativeTick(const FGeometry& MyGeometry, const float InDelta
 		// G6 f: the engine's D cell (« Monter » / « Démonter ») follows its phase, which the simulation moves without a delegate
 		// (the deploy preflight saw « Monter » still shown once the engine was set up).
 		// HALDIR-1125me: the Monk's Seal cell (LightSeal) too, its cool-down seconds under "Sceau" move with time alone (the cast changes no selection).
+		// GALADRIEL-0953b: the Necromancer's curse cell (NecroticCurse) too: probe 09:32 showed the periodic branch skipping it (all three flags 0) while the mirrored end (41661 ms) was above the world time, so the cell never greyed.
 		else if (bHeroCellsShown || ShownGridTypes.Contains(FName(TEXT("NecroticRage"))) || ShownGridTypes.Contains(FName(TEXT("LightSeal")))
+			|| ShownGridTypes.Contains(FName(TEXT("NecroticCurse")))
 			|| ShownOrderTypes.ContainsByPredicate([](const FName& OrderType)
 			{
 				// The D cell's key is Deploy / Pack at rest and Mounting<n> / Dismounting<n> while it moves (ReadDeployFace): refresh in all four (D869).
