@@ -170,11 +170,12 @@ namespace HOLHeroTalent
 	/**
 	 * T6: whether the talent of Family in Row has an effect in the game (the table the AI draws its main family from, D424; the
 	 * others are named in Talents.csv and counted for seals and keys, but do nothing yet, D194). One line per effect coded:
-	 * GrantsAuraArmor, GrantsHealBonus and GrantsDawnStep above, the test HeroTalent.EffectTable keeps the three in step.
+	 * GrantsAuraArmor, GrantsHealBonus and GrantsDawnStep above, plus row 9 (script), the test HeroTalent.EffectTable keeps them in step.
 	 */
 	inline bool HasEffect(const int32 Row, const int32 Family)
 	{
-		return Family == FamilyCaptain && (Row == FirstRow || Row == FirstRow + 1 || Row == FirstRow + 2);
+		// Row 9, Captain: Renforts aguerris, coded in the script (HOLDawnReinforcements::HasVeteranTalent: +1 Knight in the squad).
+		return Family == FamilyCaptain && (Row == FirstRow || Row == FirstRow + 1 || Row == FirstRow + 2 || Row == LastRow);
 	}
 
 	/** A talent of Family can be taken by a hero of Level who took NumPicks already: a family of the row, a row left, a point in reserve. */
