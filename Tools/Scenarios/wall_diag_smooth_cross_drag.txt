@@ -39,6 +39,8 @@ hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 # CELEBORN-1520 : le Paysan #13 reste selectionne apres 'Placement: ended' ; SetUnitSelection rend sans BroadcastSelection quand la liste est inchangee (HOLPlayerController.cpp:1886) : AUCUNE ligne 'Selection:' au 2e clic. Preuve du clic = 'Click on unit #', effet = 'Placement: Palisade (cost' (A, D exigent un batisseur selectionne).
 waitlog Click on unit #
+# Le curseur d'essai reste a 0.5 0.5 sinon : le 2e glisser est alors reduit a un point (run 1520 : 'wall line (-12257, -2736) to (-12257, -2736)', 1 piece yaw 0).
+hol.Camera.TestCursor off
 hol.UI.Key A 0 0.1
 wait 0.15
 hol.UI.Key D 0 0.1
