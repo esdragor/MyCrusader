@@ -531,6 +531,13 @@ msgctxt "HOLFactionSlot,PowerNameSacredLight"
 msgid "Lumière sacrée"
 msgstr "Sacred Light"
 
+#. Key:	PowerNameDawnReinforcements
+#. SourceLocation:	Script/Factions/HOLPowerDisplay.as(71)
+#: Script/Factions/HOLPowerDisplay.as(71)
+msgctxt "HOLFactionSlot,PowerNameDawnReinforcements"
+msgid "Renforts de l'Aube"
+msgstr "Dawn Reinforcements"
+
 #. Key:	NameDawnAura
 #. SourceLocation:	Script/Morale/HOLMoraleTable.as(145)
 #: Script/Morale/HOLMoraleTable.as(145)

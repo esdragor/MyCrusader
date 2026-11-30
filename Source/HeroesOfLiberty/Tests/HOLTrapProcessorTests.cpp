@@ -170,4 +170,114 @@ bool FHOLTrapProcessorAlertThenHitTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// SAURON-0953a (RESTE 1 of SAURON-1435e): the hits of a trap are APPLIED in the game. The fighter hit by the trap walks at the table's
+// share (the trap's own multiplier, kept apart from ZoneSpeedPercent), is revealed, and loses health to the poison without dying; each effect
+// ends with its duration. Every expected value is read back from the entities and the processor's records.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLTrapProcessorHitsAppliedTest, "HeroesOfLiberty.Trap.HitsApplied", UE::HeroesOfLiberty::Tests::TrapProcessor::Flags)
+
+bool FHOLTrapProcessorHitsAppliedTest::RunTest(const FString& Parameters)
+{
+	UE::HeroesOfLiberty::Tests::TrapProcessor::FWorld Fixture;
+	UWorld* World = Fixture.World;
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (!TestNotNull(TEXT("units"), Units) || !TestNotNull(TEXT("simulation"), Simulation) || !TestNotNull(TEXT("entities"), EntitySubsystem)
+		|| !TestNotNull(TEXT("the script trap board"), UHOLTrapBoard::Find(World)))
+	{
+		return false;
+	}
+	TSharedPtr<FMassEntityManager> EntityManager = EntitySubsystem->GetMutableEntityManager().AsShared();
+	UHOLTrapProcessor* Processor = NewObject<UHOLTrapProcessor>(Simulation);
+	Processor->CallInitialize(Simulation, EntityManager.ToSharedRef());
+	Processor->Values.AlertMs = 1000;
+	Processor->Values.RadiusCm = 800;
+	Processor->Values.MaxActivePerTrapper = 3;
+	Processor->Values.ImmunityMs = 60000;
+	Processor->Values.SlowPercent = 40;
+	Processor->Values.SlowMs = 3000;
+	Processor->Values.RevealMs = 3000;
+	Processor->Values.PoisonMs = 3000;
+	Processor->Values.PoisonDamage = 5;
+	Processor->Values.PoisonTickMs = 500;
+	const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+	const auto RunSteps = [&](const int32 Count)
+	{
+		static int64 Step = 0;
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			++Step;
+			Simulation->GetOnStepStarted().Broadcast(Step);
+			Units->ServeBirthRequests();
+			FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
+			UE::Mass::Executor::Run(*Processor, ProcessingContext);
+			Units->FlushDestructions();
+			Simulation->GetOnStepEnded().Broadcast(Step);
+		}
+	};
+	const auto StepsFor = [StepSeconds](const int32 Ms)
+	{
+		return FMath::CeilToInt(static_cast<float>(Ms) / (StepSeconds * 1000.f)) + 2;
+	};
+	const FMassEntityHandle Trap = UHOLTrapProcessor::SpawnTrap(*EntityManager, 0, FVector(0.0, 0.0, 0.0));
+	TArray<uint32> Before;
+	Units->GetAllUnitIds(Before);
+	FHOLUnitSpawnRequest Request;
+	Request.TypeName = FName(TEXT("Spearman"));
+	Request.Count = 1;
+	Request.OwnerPlayer = 1;
+	Request.Center = FVector(150.0, 0.0, 0.0);
+	Units->RequestUnits(Request);
+	Units->ServeBirthRequests();
+	TArray<uint32> After;
+	Units->GetAllUnitIds(After);
+	uint32 Fighter = 0;
+	for (const uint32 Id : After)
+	{
+		Fighter = Before.Contains(Id) ? Fighter : Id;
+	}
+	const FMassEntityHandle Entity = Fighter != 0 ? Units->FindEntity(Fighter) : FMassEntityHandle();
+	if (!TestTrue(TEXT("the trap and the fighter exist"), EntityManager->IsEntityValid(Trap) && Entity.IsSet()))
+	{
+		return false;
+	}
+	const auto Combat = [&]() { return EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Entity); };
+	const auto Health = [&]()
+	{
+		const FHOLUnitStateFragment* State = EntityManager->GetFragmentDataPtr<FHOLUnitStateFragment>(Entity);
+		return State ? State->CurrentHealth : -1.f;
+	};
+	if (!TestNotNull(TEXT("the fighter has a combat fragment"), Combat()))
+	{
+		return false;
+	}
+	RunSteps(1);
+	TestEqual(TEXT("before the hit the fighter walks at full speed"), static_cast<int32>(Combat()->TrapSpeedPercent), 100);
+	for (int32 Guard = 0; Guard < 400 && Processor->Hits.Num() == 0; ++Guard)
+	{
+		RunSteps(1);
+	}
+	if (!TestTrue(TEXT("the trap hit the fighter"), Processor->Hits.Num() > 0))
+	{
+		return false;
+	}
+	const int32 SlowPercent = Processor->Hits[0].SlowPercent;
+	const float HealthAtHit = Health();
+	RunSteps(2);
+	TestTrue(TEXT("the slow is applied: the trap's multiplier is below 100"), Combat()->TrapSpeedPercent < 100);
+	TestEqual(TEXT("the slow is the hit's, as the rule gives it"), static_cast<int32>(Combat()->TrapSpeedPercent), 100 - SlowPercent);
+	TestTrue(TEXT("the reveal is applied"), Combat()->bTrapRevealed);
+	RunSteps(StepsFor(1200));
+	const float HealthLater = Health();
+	TestTrue(TEXT("the poison took health"), HealthLater < HealthAtHit);
+	TestTrue(TEXT("the poison never kills (1 health kept)"), HealthLater >= 1.f);
+	RunSteps(StepsFor(Processor->Values.SlowMs + Processor->Values.PoisonMs));
+	TestEqual(TEXT("the slow ended with its duration"), static_cast<int32>(Combat()->TrapSpeedPercent), 100);
+	TestFalse(TEXT("the reveal ended with its duration"), Combat()->bTrapRevealed);
+	const float HealthEnd = Health();
+	RunSteps(StepsFor(1500));
+	TestEqual(TEXT("the poison ended: no more health lost"), Health(), HealthEnd);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

@@ -876,6 +876,22 @@ for (FString Command : Commands)
 		HOLRpcBridge::QueueDuelOrder(this, HOLRpc::DuelAnswerKind(bAccept), -1);
 	}
 
+	// ---- SAURON-0953a Trapper (D159): the player's pose of a trap at (X, Y) in cm. The slot comes from the owner (D288), never from the client. The cap per Trapper and
+	// the "off" (0) are HOLTrap::TryPlace's, asked by UHOLTrapProcessor at the next step (HOLTrap::PlaceTrap, UHOLTrapLibrary in C++, queues). The trap is a server entity, never sent to the
+	// adversary (hidden); detection by scouts (D159) is another lot.
+	UFUNCTION(Server)
+	void ServerPlaceTrap(float X, float Y)
+	{
+		const int Slot = HOLRpcBridge::GetSenderSlot(this);
+		if (Slot < 0 || Slot >= HOLRpcSlots)
+		{
+			Log(n"LogHOLMatch", f"RpcTrap: pose refused for sender slot {Slot}");
+			return;
+		}
+		const bool bQueued = HOLTrap::PlaceTrap(Slot, float32(X), float32(Y));
+		Log(n"LogHOLMatch", f"RpcTrap: slot {Slot} pose at {X} {Y} queued {bQueued}");
+	}
+
 	// ---- SAURON-0932a Crusade: the call of the Templar crusade (rassemblement, D96), the player's command (grid button / key to come, see the journal). The slot comes from the owner (D288).
 	// One door, UHOLCrusadeSubsystem::CallMainForSlot (C++ binding, NOT COMPILED: needs the C++ lot): the cooldown gate, the size, the glory and the gold paid are its and the board's.
 	// The faction check (Templars only, SAURON-0932b) is HOLRpc::CrusadeCallFactionRefusal; the target (D88: the nearest citadel's rally, D96) is still to write (journal).

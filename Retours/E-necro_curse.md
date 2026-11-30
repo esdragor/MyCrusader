@@ -1,9 +1,9 @@
 # [LOGIQUE SEULEMENT] E-necro_curse : la malediction du Necromancien (malus de degats sur les ennemis proches), rien a jouer a la main tant que le bouton n'existe pas
 
-STATUT : LOGIQUE SEULEMENT   (jamais liste prete : aucun scenario ni geste possible, voir ci-dessous)
-GESTE: interne      (aucune case de grille ni touche pour la malediction : le seul chemin est le RPC `ServerCastUnitAbility` avec AbilityId 3 = NecroticCurse, Script\Net\HOLRpcPlayer.as:1174-1194 sur la branche ; aucune commande `hol.*` ne l'appelle)
-SON: sans objet   (aucun son de malediction)
-branches: legions-necro-1435
+STATUT : LOGIQUE SEULEMENT   (GALADRIEL-0953a 10:18 : scenario legions_necro_curse ecrit au geste reel, jouable jusqu'a la touche F et au lancer ; ROUGE a l'etape 'case F grisee pendant la recharge' : preflight FAIL, jamais liste pret)
+GESTE: reel      (hol.Select.Type Necromancer puis vraie touche F par hol.UI.Key, modele knight_defi / legions_warrior ; GALADRIEL-0953a)
+SON: non entendu   (-nosound, aucun son de malediction)
+branches: necro-0953
 
 Pourquoi aucun scenario (ARWEN-1435c, 2026-11-29 15:2x, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel, branche legions-necro-1435 7f6d673) :
 - le correctif existe en regle et en simulation : ligne `NecroticCurse` de `Tools\Data\Effects.csv` (malus Dealt -20 %, 8 s, 8 m, attenuable) et de `Tools\Data\UnitAbilities.csv` (recharge 40 s), `UHOLUnitSubsystem::CastNecroCurse` (+25 % avec la Tour), regle `Script\Units\HOLNecroCurse.as` (`Decide` : vivant + recharge), RPC `ServerCastUnitAbility` ;
@@ -18,3 +18,4 @@ NON VÉRIFIÉ : rien n'a ete lance a l'ecran pour la malediction (pas de scenari
 
 Commande : aucune. Reponse attendue de l'utilisateur : aucune pour l'instant.
 Recette RECETTE-1435 (2026-11-29 17:2x, agent RECETTE-1435, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel, branche recette-1435 = main a173da7, binaire reconstruit 17:17 (build PASS 158 s, Get-StaleBinaryProblem vide)) : AUCUN scénario sur main (Tools\Scenarios\ : rien dont le nom contient necro). Fait nouveau : le bouton existe maintenant dans main (Script\Player\HOLCommandGridRules.as:57 GetNecroCurseCell, case F, et :237 `Context.bNecromancerUnit && Cell == GetNecroCurseCell()`, GALADRIEL-1435c, legions-necro-1435 DANS main) : la condition « a rouvrir quand le bouton existe » est remplie, il reste à écrire le scénario `legions_necro_curse` (touche réelle hol.UI.Key sur le modèle de legions_warrior.txt). Pas de preflight possible, pas de PNG, RESTE LOGIQUE SEULEMENT, aucune commande donnée.
+GALADRIEL-0953a (2026-11-30 10:1x, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel, branche necro-0953, a355464 + f98a638) : scenario Tools\Scenarios\legions_necro_curse.txt/.json/.look. Log vu : 'Key pressed: F', 'Grid: necromancer curse (ability 3, Necromancer 9)', 'Unit ability: #9 Necromancer curses 2 enemies', 'RpcUnitAbility: Necromancer curse cast ... 2 enemies cursed'. ROUGE : apres le lancer la case F reste 'enabled' (HUD report 1 s apres) donc 'waitlog F=NecroticCurse greyed' expire (preflight 10:11 FAIL, step 36). Sonde f98a638 : cote serveur le miroir est ecrit et relu (slot 0 index 7 wrote 41632, read back 41632, authority true) ; cause cote client NON VUE ; hypothese : le rafraichissement periodique de la grille HOLGameScreen.cpp:430 ne liste pas NecroticCurse (seuls bHeroCellsShown, NecroticRage, LightSeal) = C++, lot C++ ; PNG _before et _cast pris par preflight mais NON OUVERTS (preflight FAIL, rien liste). Commande : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Tools\Scenarios\play.ps1 legions_necro_curse -Root C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel

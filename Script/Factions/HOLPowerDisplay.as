@@ -67,6 +67,8 @@ namespace HOLPowerDisplay
 	{
 		if (Key == "SacredLight")
 			return NSLOCTEXT("HOLFactionSlot", "PowerNameSacredLight", "Lumière sacrée");
+		if (Key == "DawnReinforcements")
+			return NSLOCTEXT("HOLFactionSlot", "PowerNameDawnReinforcements", "Renforts de l'Aube");
 		return FText::FromString(Key);
 	}
 
