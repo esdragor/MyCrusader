@@ -120,12 +120,18 @@ bool FHOLHeroTalentEffectTableTest::RunTest(const FString& Parameters)
 			// A hero who took only this family up to this row: its row's talent is the last pick.
 			TArray<uint8> Picks;
 			Picks.Init(static_cast<uint8>(Family), Row - HOLHeroTalent::FirstRow + 1);
-			const bool bCoded = (Row == HOLHeroTalent::FirstRow && HOLHeroTalent::GrantsAuraArmor(Picks)) || (Row == HOLHeroTalent::FirstRow + 1 && HOLHeroTalent::GrantsHealBonus(Picks)) || (Row == HOLHeroTalent::FirstRow + 2 && HOLHeroTalent::GrantsDawnStep(Picks));
+			// Row 9, Captain: "Renforts aguerris" (+1 Knight in the squad), coded in the script (HOLDawnReinforcements::HasVeteranTalent, no C++ twin).
+			const bool bSeasonedReinforcements = Row == HOLHeroTalent::LastRow && Family == HOLHeroTalent::FamilyCaptain;
+			const bool bCoded = (Row == HOLHeroTalent::FirstRow && HOLHeroTalent::GrantsAuraArmor(Picks)) || (Row == HOLHeroTalent::FirstRow + 1 && HOLHeroTalent::GrantsHealBonus(Picks)) || (Row == HOLHeroTalent::FirstRow + 2 && HOLHeroTalent::GrantsDawnStep(Picks)) || bSeasonedReinforcements;
 			TestEqual(*FString::Printf(TEXT("row %d family %d: the table says what the code does"), Row, Family), HOLHeroTalent::HasEffect(Row, Family), bCoded);
 			Effects += HOLHeroTalent::HasEffect(Row, Family) ? 1 : 0;
 		}
 	}
-	TestEqual(TEXT("three talents have an effect: Boucliers levés, Mains du guérisseur and Pas de l'Aube"), Effects, 3);
+	TestEqual(TEXT("four talents have an effect: Boucliers levés, Mains du guérisseur, Pas de l'Aube and Renforts aguerris"), Effects, 4);
+	TestTrue(TEXT("Renforts aguerris (row 9, Captain) has an effect"), HOLHeroTalent::HasEffect(9, 1));
+	TestFalse(TEXT("row 9 Guardian has none"), HOLHeroTalent::HasEffect(9, 0));
+	TestFalse(TEXT("row 9 Champion has none"), HOLHeroTalent::HasEffect(9, 2));
+	TestFalse(TEXT("row 8 Captain has none"), HOLHeroTalent::HasEffect(8, 1));
 	TestFalse(TEXT("no row 1"), HOLHeroTalent::HasEffect(1, HOLHeroTalent::FamilyCaptain));
 	TestFalse(TEXT("no family 3"), HOLHeroTalent::HasEffect(2, 3));
 	return true;
