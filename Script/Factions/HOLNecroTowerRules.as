@@ -45,4 +45,16 @@ namespace HOLNecroTower
 		}
 		return (BaseStrength * (100 + More)) / 100;
 	}
+
+	int NecropolisCount(const TArray<FName>& StandingBuildings)
+	{
+		return 0; // stub
+	}
+
+	// D957 Q2 A (GALADRIEL-1415): the Tower is researched at the Necropolis, from tier 1, in ANY standing Necropolis (several may be built):
+	// true when one of the seat's standing buildings is a Necropolis. A Necropolis still under construction or destroyed is not in the list.
+	bool CanResearchAt(const TArray<FName>& StandingBuildings)
+	{
+		return false; // stub (red first): the rule comes in the next commit
+	}
 }

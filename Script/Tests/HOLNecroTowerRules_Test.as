@@ -45,3 +45,17 @@ void Test_TowerIsResearchedFromTheDoneList(FUnitTest& T)
 	const int Curse = HOLNecroTower::CurseStrength(bResearched, 20, HOLLegionsValues::TowerCursePercentMore());
 	T.AssertEquals(25, Curse, "the flag read from the list gives the curse its +25 % (20 -> 25)");
 }
+
+// D957 Q2 A: the Tower is researchable in any standing Necropolis, whichever copy, one or several.
+void Test_TowerResearchableInAnyStandingNecropolis(FUnitTest& T)
+{
+	TArray<FName> Standing;
+	T.AssertFalse(HOLNecroTower::CanResearchAt(Standing), "no building: no Tower");
+	Standing.Add(n"Barracks");
+	T.AssertFalse(HOLNecroTower::CanResearchAt(Standing), "the Barracks no longer researches the Tower");
+	Standing.Add(n"Necropolis");
+	T.AssertTrue(HOLNecroTower::CanResearchAt(Standing), "one standing Necropolis researches the Tower");
+	Standing.Add(n"Necropolis");
+	T.AssertTrue(HOLNecroTower::CanResearchAt(Standing), "several Necropolises: still researchable (Q2 A, any copy)");
+	T.AssertEquals(2, HOLNecroTower::NecropolisCount(Standing), "the count of standing Necropolises is 2");
+}
