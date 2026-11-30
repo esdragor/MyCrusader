@@ -146,6 +146,8 @@ namespace HOLFollowOrders
 			Book.LastAttackIds[Index] = -1;
 			if (!MoveIsNeeded(Book, Index, TargetLocation))
 				return false;
+			// GLORFINDEL-1100 (follow_stuck measure): one line per Move queued, a literal text for the scenario count.
+			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowMove: unit #{UnitId} Move queued, from ({UnitLocation.X}, {UnitLocation.Y}) to target ({TargetLocation.X}, {TargetLocation.Y}) t={Gameplay::GetTimeSeconds()}");
 			return HOLPlayerOrders::Move(Commands, PlayerIndex, Units, HOLFollowRules::Destination(TargetLocation), false, FVector2D(0.0, 0.0), false);
 		}
 		if (Order == EHOLFollowOrder::Attack)
