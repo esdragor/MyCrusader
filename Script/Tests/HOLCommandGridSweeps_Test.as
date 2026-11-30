@@ -586,64 +586,128 @@ void Test_CGForgeLines(FUnitTest& T)
 	CGForgeCellsAre(T, Forge, n"MeleeAttackII", n"RangedAttackI", n"InfantryArmorII", n"CavalryArmorI", "InfantryArmorI researched: C moves to its level II");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Forge, 12).Command == EHOLGridCommandKind::None, "no fifth research cell");
 }
-// The builders' panels with the whole table: every building sits on one age page and one cell, and no key answers two buildings.
+// Whether a seat of this faction is offered the building: the game's own filter (UHOLBuildingSettings::GetBuildableTypes(FactionKey), the row's
+// `Faction` column read by FTable::Allows, HOLBuildingTypes.cpp:51), asked through HOLFactionRulesRead::Allows on the real Factions.csv text. No rule here.
+bool CGSWSeatSeesBuilding(const FString& RolesText, FName TypeName, const FString& Faction)
+{
+	FHOLBuildingTypeRow Row;
+	if (!HOLConstructionRead::FindBuildingType(TypeName, Row))
+	{
+		return true;
+	}
+	return HOLFactionRulesRead::Allows(RolesText, Row.Faction.ToString(), Faction);
+}
+
+// The table's buildables as ONE faction's seat gets them (HOLPlayerController.cpp:2450 GetBuildableTypesForSlot -> GetBuildableTypes(FactionKey)): same order,
+// only the types its faction builds. Used instead of the unfiltered table, which lists every faction together.
+FHOLGridContextView CGSWFactionBuilders(const FHOLGridContextView& WholeTable, const FString& RolesText, const FString& Faction)
+{
+	FHOLGridContextView Out = WholeTable;
+	Out.BuildableTypes.Reset();
+	Out.BuildableCells.Reset();
+	Out.BuildableAges.Reset();
+	for (int I = 0; I < WholeTable.BuildableTypes.Num(); I++)
+	{
+		if (CGSWSeatSeesBuilding(RolesText, WholeTable.BuildableTypes[I], Faction))
+		{
+			Out.BuildableTypes.Add(WholeTable.BuildableTypes[I]);
+			Out.BuildableCells.Add(WholeTable.BuildableCells[I]);
+			Out.BuildableAges.Add(WholeTable.BuildableAges[I]);
+		}
+	}
+	return Out;
+}
+
+// The builders' panels, one faction's grid at a time (a seat only lists its own faction's types, as the game does): every building sits on one age page and
+// one cell, and no key answers two buildings OF THE SAME GRID (two buildings of one faction, or a common one and a faction's, on one key still fail).
+// D957 / Q-necropole-case-test-1526 = A: the Legions' Necropolis shares page I cell 11 with the Dawn's Field Chapel, like the Citadel and the Damned Pit on
+// page II cell 9: two factions, never one grid. No pair is tolerated: the test compares only the buildings one seat is offered.
 void Test_CGSWTableCellsUnique(FUnitTest& T)
 {
-	FHOLGridContextView Builders;
-	Builders.bBuilders = true;
-	Builders.bOwnUnits = true;
-	Builders.ReachedAge = 3;
-	Builders.FirstTierOption = HOLSpecBuildingUnlock::FieldChapelOption; // HALDIR-DIAG-1526: the Field Chapel is greyed until lane B (see CGSWMakeContext)
-	Builders = HOLCommandGridRead::WithTableBuildables(Builders);
+	FHOLGridContextView WholeTable;
+	WholeTable.bBuilders = true;
+	WholeTable.bOwnUnits = true;
+	WholeTable.ReachedAge = 3;
+	WholeTable.FirstTierOption = HOLSpecBuildingUnlock::FieldChapelOption; // HALDIR-DIAG-1526: the Field Chapel is greyed until lane B (see CGSWMakeContext)
+	WholeTable = HOLCommandGridRead::WithTableBuildables(WholeTable);
+
+	FString RolesText;
+	bool bRoles = HOLMatchConfigRead::LoadProjectFileText("Tools/Data/Factions.csv", RolesText);
+	T.AssertTrue(bRoles, "Tools/Data/Factions.csv is there (the factions of the seats)");
+	if (!bRoles)
+	{
+		return;
+	}
+	TArray<FString> Factions;
+	for (int Row = 0; Row < HOLFactionRulesRead::CountRoleRows(RolesText); Row++)
+	{
+		FString Faction = HOLFactionRulesRead::GetRoleCell(RolesText, Row, "Faction");
+		if (!Faction.IsEmpty() && !Factions.Contains(Faction))
+		{
+			Factions.Add(Faction);
+		}
+	}
+	T.AssertTrue(Factions.Num() >= 3, "Factions.csv names at least the Dawn, the Legions and the Templars");
+
 	FName NoName;
 	int Bad = 0;
 	FString First;
 	int Placed = 0;
-	for (int Age = 0; Age < 4; Age++)
+	int Offered = 0;
+	for (int Seat = 0; Seat < Factions.Num(); Seat++)
 	{
-		for (int Cell = 0; Cell < 12; Cell++)
+		FString Faction = Factions[Seat];
+		FHOLGridContextView Builders = CGSWFactionBuilders(WholeTable, RolesText, Faction);
+		Offered += Builders.BuildableTypes.Num();
+		for (int Age = 0; Age < 4; Age++)
 		{
-			FHOLGridCommandView Building = HOLCommandGridRules::GetAgeBuilding(Builders, Age, Cell);
-			if (Building.Command == EHOLGridCommandKind::None)
+			for (int Cell = 0; Cell < 12; Cell++)
 			{
-				continue;
+				FHOLGridCommandView Building = HOLCommandGridRules::GetAgeBuilding(Builders, Age, Cell);
+				if (Building.Command == EHOLGridCommandKind::None)
+				{
+					continue;
+				}
+				Placed++;
+				FString Where = f"{Faction} age {Age} cell {Cell}";
+				if (Building.Command != EHOLGridCommandKind::Build || Building.TypeName == NoName || Building.Age != Age)
+				{
+					CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Where}: a panel cell that is not a named build command of its own age");
+				}
+				if (CGSWFindBuildable(Builders, Building.TypeName, Age, Cell) < 0)
+				{
+					CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Where}: {Building.TypeName} is not a building of that age and cell in the table");
+				}
+				if (Building.bGreyed)
+				{
+					CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Where}: {Building.TypeName} is greyed although every age is reached");
+				}
 			}
-			Placed++;
-			FString Where = f"age {Age} cell {Cell}";
-			if (Building.Command != EHOLGridCommandKind::Build || Building.TypeName == NoName || Building.Age != Age)
+		}
+		// No building of this seat's grid is hidden behind another one of the same grid.
+		for (int I = 0; I < Builders.BuildableTypes.Num(); I++)
+		{
+			FName Winner = HOLCommandGridRules::GetAgeBuilding(Builders, Builders.BuildableAges[I], Builders.BuildableCells[I]).TypeName;
+			if (Winner != Builders.BuildableTypes[I])
 			{
-				CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Where}: a panel cell that is not a named build command of its own age");
-			}
-			if (CGSWFindBuildable(Builders, Building.TypeName, Age, Cell) < 0)
-			{
-				CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Where}: {Building.TypeName} is not a building of that age and cell in the table");
-			}
-			if (Building.bGreyed)
-			{
-				CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Where}: {Building.TypeName} is greyed although every age is reached");
+				CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Faction}: {Builders.BuildableTypes[I]} is hidden behind {Winner} on the same key (age {Builders.BuildableAges[I]} cell {Builders.BuildableCells[I]})");
 			}
 		}
 	}
-	// GALADRIEL-1329a: the table lists every faction, a seat's grid only its own (GetBuildableTypes(FactionKey)): the Templars' Citadel and the Legions'
-	// Damned Pit share page II cell 9 on purpose (two factions, never one grid). That pair is the ONLY allowed overlap; any other shadowed building fails.
-	int Shadowed = 0;
-	for (int I = 0; I < Builders.BuildableTypes.Num(); I++)
+	// Every building of the table is offered to at least one faction (else it would escape the check above).
+	for (int I = 0; I < WholeTable.BuildableTypes.Num(); I++)
 	{
-		FName Winner = HOLCommandGridRules::GetAgeBuilding(Builders, Builders.BuildableAges[I], Builders.BuildableCells[I]).TypeName;
-		if (Winner == Builders.BuildableTypes[I])
+		bool bOffered = false;
+		for (int Seat = 0; Seat < Factions.Num() && !bOffered; Seat++)
 		{
-			continue;
+			bOffered = CGSWSeatSeesBuilding(RolesText, WholeTable.BuildableTypes[I], Factions[Seat]);
 		}
-		Shadowed++;
-		bool bTwoFactionPair = Builders.BuildableAges[I] == 1 && Builders.BuildableCells[I] == 9
-			&& ((Builders.BuildableTypes[I] == n"Citadel" && Winner == n"DamnedPit") || (Builders.BuildableTypes[I] == n"DamnedPit" && Winner == n"Citadel"));
-		if (!bTwoFactionPair)
+		if (!bOffered)
 		{
-			CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{Builders.BuildableTypes[I]} is hidden behind {Winner} on the same key (age {Builders.BuildableAges[I]} cell {Builders.BuildableCells[I]})");
+			CGSWNote(Bad, First, "Test_CGSWTableCellsUnique", f"{WholeTable.BuildableTypes[I]} is offered to no faction of Factions.csv");
 		}
 	}
-	T.AssertEquals(1, Shadowed, "exactly one building is hidden: the Citadel / Damned Pit overlap of two factions");
-	T.AssertEquals(Placed + Shadowed, Builders.BuildableTypes.Num(), "each building of the table is on one cell of one age page (two buildings on one key would lose one, but the one two-faction overlap)");
+	T.AssertEquals(Placed, Offered, "each building of a faction's grid is on one cell of one age page (two buildings of one grid on one key would lose one)");
 	T.AssertTrue(Bad == 0, f"{Bad} panel cells break an invariant; first: {First}");
 }
 
