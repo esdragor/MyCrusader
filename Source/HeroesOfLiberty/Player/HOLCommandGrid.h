@@ -190,6 +190,8 @@ struct FHOLGridContext
 	TArray<FHOLBuildable> Buildable;
 	/** The last age the player has reached (P3: AHOLGameState::GetTier, the tier his hero level opens): the panels after it greyed. */
 	int32 ReachedAge = 0;
+	/** ELROND-1415 (File:20 item 5): the option the seat applied at specialization tier 1 (FHOLSpecializationView::GetChosen(1), -1 none): the script greys the lane buildings (Field Chapel) without their lane. */
+	int32 FirstTierOption = INDEX_NONE;
 	/**
 	 * SP3: the player's own main Forum is selected alone (finished, standing): its specialization cells (GetSpecializationCell). The tier
 	 * whose choice it offers (SetSpecialization: 0 none), the option running there (INDEX_NONE none) and its match time left.

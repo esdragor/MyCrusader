@@ -107,6 +107,8 @@ struct FHOLGridContextView
 	TArray<int32> BuildableAges;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	int32 ReachedAge = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	int32 FirstTierOption = -1;
 	/** FHOLBuildable::bAlwaysOpen per buildable type (a Nomad's first forum); a missing entry is false. */
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	TArray<bool> BuildableAlwaysOpen;

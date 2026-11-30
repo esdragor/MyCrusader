@@ -2418,6 +2418,8 @@ void AHOLPlayerController::GetUnitsContext(FHOLGridContext& Context) const
 	// P3: the tier the hero's level opens (the server checks it again at the placement).
 	const AHOLGameState* TierState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
 	Context.ReachedAge = TierState && GetHOLPlayerState() ? TierState->GetTier(GetHOLPlayerState()->GetPlayerIndex()) : 0;
+	// ELROND-1415: the tier 1 option the seat applied (1 = HOLSpecialization::FirstTier in script), read by the rule that greys the lane buildings.
+	Context.FirstTierOption = GetHOLPlayerState() ? GetHOLPlayerState()->GetSpecialization().GetChosen(1) : INDEX_NONE;
 	if (GetHOLPlayerState() && !SelectedUnits.IsEmpty())
 	{
 		// The units of the active subgroup (Tab, the user's trial of J7b; all of them for « Tous »). Builders: those that
