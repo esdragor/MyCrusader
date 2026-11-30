@@ -1,5 +1,6 @@
 # branches: walls-g8-1125m
 # STATUT : a voir (CELEBORN-0953a : geste REEL de bout en bout, clic gauche hol.Select.Click 0.5 0.5 puis vraies touches hol.UI.Key A et D puis vrai glisser hol.Mouse.Drag ; play.ps1 -Hidden).
+# CELEBORN-1415 : rejeu -Root Haldir (build d'integration, hol.Wall.SmoothDiagonal = 1 par defaut, D940) ; objet nomme ci-dessous.
 # OBJET attendu : PENDANT, une file de petits fantomes verts plats d'1 m (une sous-case chacun, serres) du point d'appui au curseur ; APRES, une file de petites fondations d'1 m, les fantomes ont disparu.
 # <nom de capture> | ce que l'utilisateur doit voir
 wall_fine_ghost_during | pendant le glisser (3/4) : une file de petits fantomes verts plats de 1 m, serres, de l'appui au curseur ; pas de boites de 4 m, aucun fantome rouge

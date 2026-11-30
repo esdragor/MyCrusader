@@ -4,10 +4,10 @@ Tenu par un agent de docs (une ligne par domaine tenu, retiree a la fusion). Lu 
 
 | Domaine | Agent | Fichiers | Depuis |
 |---|---|---|---|
-| Mass suivi + recolte + ordres de deplacement | GLORFINDEL-1415 | HOLFollowOrders.as, HOLFollowOrders_Test.as, HOLGatherProcessor.cpp, HOLUnitOrderProcessor.cpp | 2026-11-30 14:20 |
-| Grille de commandes + noms du jeu | ELROND-1415 | HOLCommandGrid.h, HOLCommandGridRules.as, HOLCommandGridAction.as, HOLCommandGridFace.as, HOLCommandGridKeys.as, HOLPlayerController.cpp, HOLGameNames.cpp | 2026-11-30 14:20 |
+| Mass ordres : UE_LOG Order.Slot + verbe waitnear (C++) | GLORFINDEL-1455 | HOLUnitOrderProcessor.cpp (ligne ~1762 seulement), HOLTestSequence.cpp | 2026-11-30 14:58 |
+| IA : pose de la Chapelle de campagne (script) | ELROND-1455 | HOLAIBrain.as, HOLAIForum.as (ou fichier IA neuf), tests Script\AI | 2026-11-30 14:58 |
 | Legions : Necropole, malediction, Tour | GALADRIEL-1415 | BuildingTypes.csv, Technologies.csv, HOLRpcPlayer.as, HOLNecroTowerRules.as, HOLUnitSubsystem.cpp | 2026-11-30 14:20 |
-| Localisation + valeurs d'Honneur de l'Aube | FARAMIR-1415 | Game.po, fill_po.py, HOLDawnValues.as, HOLHonorSources.as, DefaultEngine.ini, ValueSheet.csv | 2026-11-30 14:20 |
-| Scenarios et fiches E des murs | CELEBORN-1415 | wall_fine_block.txt, wall_fine_diagonal.txt, wall_fine_ghost.txt, wall_gate_replace.txt, wall_diag_smooth_cross_drag.txt, E-wall_fine_ghost.md, E-wall_gate_replace.md | 2026-11-30 14:20 |
-| Voies : valeurs d'effet de combat | SAURON-1415 | Script\Specialization, HOLSpecEffects.as, HOLSpecEffects_Test.as | 2026-11-30 14:20 |
-| Essais et recette independante | ARWEN-1415 | crusade_button.txt, ESSAIS-A-JOUER.md, LISEZ-MOI.md | 2026-11-30 14:20 |
+| Aube : verification des valeurs d Honneur D942 + suite script | FARAMIR-1455 | HOLHonorGameValues_Test.as, HOLDawnValues.as, HOLHonorSources.as (Game.po, ValueSheet.csv, DefaultEngine.ini : lot, pas touches) | 2026-11-30 14:58 |
+| Murs : fiches E, index, scenarios (sans Haldir) | CELEBORN-1455 | wall_*.txt/.look, E-wall_fine_ghost.md, E-wall_gate_replace.md, FortificationsInProgress.md | 2026-11-30 14:58 |
+| Voies : branchement des effets au combat (C++) | SAURON-1455 | HOLCombatProcessor.cpp (~3366), nouveau HOLSpecEffectsLibrary.h/.cpp + test C++, HOLSpecEffects.as | 2026-11-30 14:58 |
+| Essais : fiches E, index, crusade_button (sans Haldir) | ARWEN-1455 | crusade_button.txt/.look, ESSAIS-A-JOUER.md, E-deploy / E-specialization_slot_templars / E-ai_knight_defi / E-renforts_column / E-fieldchapel_cell, ScenariosInProgress.md | 2026-11-30 14:58 |
