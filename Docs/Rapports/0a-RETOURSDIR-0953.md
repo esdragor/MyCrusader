@@ -1,14 +1,14 @@
 # 0a-RETOURSDIR-0953 (Auto_Journey, 2026-11-30 09:53, bloc : dossier Retours\)
 
-Resultat : RIEN ARCHIVE (meme conclusion que 0a-RETOURSDIR-1435). Retours\ : 43 fichiers avant, 44 apres (ajout de `Q-0a-retoursdir-0953.md`, le delta des doutes). Aucun `git mv`, aucune suppression.
+Resultat : RIEN ARCHIVE (meme conclusion que 0a-RETOURSDIR-1435). Retours\ : 45 fichiers avant, 46 apres (ajout de `Q-0a-retoursdir-0953.md`, le delta des doutes). Aucun `git mv`, aucune suppression.
 
-Methode : lecture de toutes les lignes `Reponse` / `Réponse` des 43 fichiers (Select-String), des 3 dernieres lignes de chaque fiche Q, de l'historique git du dossier depuis 14:00 le 11-29, puis `git grep -F` de chaque nom de fiche hors Retours\, Docs\Archive\ et Docs\Rapports\ (controle des chemins attendus). Critere : archiver seulement une fiche repondue ET traitee.
+Methode : lecture de toutes les lignes `Reponse` / `Réponse` des 45 fichiers (Select-String), des 3 dernieres lignes de chaque fiche Q, de l'historique git du dossier depuis 14:00 le 11-29, puis `git grep -F` de chaque nom de fiche hors Retours\, Docs\Archive\ et Docs\Rapports\ (controle des chemins attendus). Critere : archiver seulement une fiche repondue ET traitee.
 
 ## Fiches archivees
 Aucune.
 
 ## Fiches ouvertes (toutes gardees)
-- Essais E-* (12) : E-ai_knight_defi, E-art_editor_menus, E-art_gallery, E-art_icon, E-art_lab, E-crusade_call, E-gather_follow, E-legions_warrior, E-necro_curse, E-playtest_hero_army, E-specialization_slot_templars, E-wall_fine_block, E-wall_fine_ghost, E-wall_gate_replace : essai non joue (aucune Reponse) ; E-deploy : Reponse BUG traitee mais rejeu OK non donne. (14 fiches E au total avec E-deploy.)
+- Essais E-* (15) : E-ai_knight_defi, E-art_editor_menus, E-art_gallery, E-art_icon, E-art_lab, E-crusade_call, E-gather_follow, E-legions_warrior, E-necro_curse, E-playtest_hero_army, E-specialization_slot_templars, E-wall_fine_block, E-wall_fine_ghost, E-wall_gate_replace : essais non joues (aucune Reponse) ; E-deploy : Reponse BUG traitee mais rejeu OK non donne.
 - BUG-* (3) : BUG-ai_peasant-spin (correctif 17e7722 dans main, le rejeu Sanity de GALADRIEL-1126m2 montre un vrai bug restant #19, C++ au lot : EtapeDefini.md l.1408), BUG-melee-spin-sanity, BUG-playtest_hero_army-spin (D641, le jeu garde le defaut).
 - Q-* de fond (14), toutes sans Reponse, defaut code applique : Q-altar-cadavres-0932e, Q-aube-batiments-valeurs-1435d, Q-aube-ia-defi-1435a, Q-aube-renforts-valeurs-0932e, Q-aube-valeurs-1329d, Q-crusade-bouton-grille, Q-curses-0932f, Q-curses-1435b, Q-gate-refund-arrondi (defaut A deja dans main : b87e7a3, mais pas de Reponse), Q-preacher-voie-foi-1329b, Q-voies-effets-valeurs-1329c, Q-wall-smooth-default, Q-retours-doutes-1126m, Q-file-reste-1127m.
 - Q-0a-* (doutes de nettoyages, 12) : Q-0a-file-0932, Q-0a-file-1128, Q-0a-file-1329, Q-0a-FILE-1435, Q-0a-jour-0932, Q-0a-jour-1329, Q-0a-JOUR-1435, Q-0a-proc-0932, Q-0a-PROC-1435, Q-0a-retoursdir-0932, Q-0a-retoursdir-1435, Q-0a-retoursdir-0953 : aucune Reponse.
