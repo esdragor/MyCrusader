@@ -1,0 +1,53 @@
+# GLORFINDEL-1100 : la limite des 300 cm du suivi (mesure, pas un essai de gameplay). Un Homme d'armes (follower) est ENFERME dans un carre de palissades (600 x 600 cm) ; son
+# allie a suivre (un Paysan, IMMOBILE) est a 2000 cm a l'est. Le suivi envoie un Move au premier pas ; la regle HOLFollowOrders::MoveIsNeeded n'en renvoie un autre que si la CIBLE
+# a bouge de plus de FollowDistance (300 cm) : cible immobile + unite bloquee = aucun Move de plus. La ligne "FollowMove: unit #N Move queued" (HOLFollowOrders.as, 1100) en donne le nombre.
+# Coordonnees MONDE absolues (hol.Camera.Focus x y), builder = Paysan #1 hors du carre, target = Paysan #2, follower = Homme d'armes #3.
+hol.Follow.OwnUnits 1
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Camera.Zoom 3
+hol.Camera.Focus -14000 4500
+frames 5
+hol.Units.Spawn 1 -14000 4500 0 Peasant 10
+waitunits 1
+frames 30
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.Focus -14800 2640
+frames 30
+hol.Wall.PlaceLine Palisade -15100 2340 -14500 2340
+waitlog place wall line received by the server
+hol.Wall.PlaceLine Palisade -14500 2340 -14500 2940
+waitlog place wall line received by the server
+hol.Wall.PlaceLine Palisade -14500 2940 -15100 2940
+waitlog place wall line received by the server
+hol.Wall.PlaceLine Palisade -15100 2940 -15100 2340
+waitlog place wall line received by the server
+wait 30
+hol.Units.Where
+hol.Build.Report
+hol.Units.Spawn 1 -12800 2640 0 Peasant 10
+waitunits 2
+hol.Units.Spawn 1 -14800 2640 0 ManAtArms 0
+waitunits 3
+frames 30
+hol.Camera.Focus -14800 2640
+hol.Camera.Zoom 3
+frames 5
+capture follow_stuck_start
+hol.Select.Army
+waitlog Selection: ManAtArms #3
+hol.Units.Where
+hol.Select.RightClickGround -12800 2640
+waitlog FollowBridge: follow started
+wait 5
+hol.Units.Where
+wait 15
+hol.Units.Where
+capture follow_stuck_after20s
+note Un Homme d'armes enferme dans un carre de palissades suit un Paysan immobile a 2000 cm : lire les lignes FollowMove (combien de Move en 20 s) et la position de l'unite (hol.Units.Where).
+quit
