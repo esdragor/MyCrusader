@@ -462,3 +462,35 @@ void Test_FollowOrdersStepSlotsRunAtAboutFourToFiveHz(FUnitTest& T)
 	}
 	T.AssertTrue(Granted >= 8 && Granted <= 10, f"2 s of frames at 60 Hz: {Granted} order steps (4 to 5 Hz is 8 to 10)");
 }
+
+// EFFECT (GLORFINDEL-1100 follow_stuck: 1 Move in 20 s, the unit stood 2000 cm from its ally): a follower that does not move (walled in) while its IMMOBILE target is far
+// gets a new Move after a delay, but not at every step (a blocked crowd must not be re-ordered 4.5 times a second). 40 steps = about 9 s at the 4.5 Hz order step.
+void Test_FollowOrdersStuckFollowerFarFromImmobileTargetGetsMoveAgainAfterADelay(FUnitTest& T)
+{
+	UHOLCommandSubsystem Commands = HOLCommandScript::MakeDetachedForTest();
+	FHOLFollowBook Book;
+	HOLFollowOrders::Begin(Book, HOLFollowOrdersTest::UnitId, HOLFollowOrdersTest::AllyId, true);
+	const FVector Stuck = FVector(0.f, 0.f, 0.f);
+	const FVector Ally = FVector(2000.f, 0.f, 0.f);
+	int NumMoves = 0;
+	int FirstMoveStep = -1;
+	int SecondMoveStep = -1;
+	for (int Step = 0; Step < 40; Step++)
+	{
+		HOLFollowOrders::Step(Commands, 0, Book, HOLFollowOrdersTest::UnitId, Stuck, Ally, false, 0);
+		TArray<FHOLScriptOrderRead> Orders = HOLCommandScript::ConsumeMoves(Commands);
+		for (int Index = 0; Index < Orders.Num(); Index++)
+		{
+			if (Orders[Index].Kind != n"Move" || !Orders[Index].UnitIds.Contains(HOLFollowOrdersTest::UnitId))
+				continue;
+			NumMoves++;
+			if (FirstMoveStep < 0)
+				FirstMoveStep = Step;
+			else if (SecondMoveStep < 0)
+				SecondMoveStep = Step;
+		}
+	}
+	T.AssertTrue(NumMoves >= 2, f"the stuck follower 2000 cm from its immobile ally got a new Move (Moves in 40 steps: {NumMoves}, 1 = the 300 cm limit never lets a second one out)");
+	T.AssertTrue(NumMoves <= 5, f"but not at every step (Moves in 40 steps: {NumMoves})");
+	T.AssertTrue(SecondMoveStep < 0 || SecondMoveStep - FirstMoveStep >= 5, f"the second Move waits a delay after the first (steps {FirstMoveStep} and {SecondMoveStep})");
+}
