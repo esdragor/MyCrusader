@@ -19,3 +19,4 @@ Ce qu'il faut regarder : chez les Templiers (aucune jauge) le bouton de spécial
 Verdict attendu : OK si le bouton est là sans jauge, les 3 voies s'ouvrent et la voie choisie reste affichée ; BUG sinon.
 Commande complète (règle 13, copiable telle quelle, RECETTE-1435) : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel\Tools\Scenarios\play.ps1 specialization_slot_templars -Root C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+ARWEN-1455 (2026-11-30, consigne de l'utilisateur) : le pré-vol -Root Haldir de ARWEN-1415 sur cette fiche a été fait pendant que la principale changeait de branche dans Haldir : pré-vol sur Haldir pendant un changement de branche : NON COMPTÉ, à rejouer avec le feu vert écrit de la principale ; état = LOGIQUE SEULEMENT, aucun essai donné à l'utilisateur (aucun PNG ni rapport effacé).
