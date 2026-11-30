@@ -22,6 +22,8 @@ struct FHOLFollowBook
 	// moved more than FollowDistance from it (HOLFollowRules::MoveIsNeeded), not at every step.
 	TArray<FVector> LastMoveTargets;
 	TArray<bool> bHasLastMove;
+	// Steps taken since the last Move sent for each follower (HOLFollowOrders::MoveIsNeeded: a Move is sent again after ResendSteps when the unit is still far).
+	TArray<int> StepsSinceMove;
 	// The game time (s) from which the next order step of the whole book runs (HOLFollowRules::ConsumeStepSlot: 4 to 5 Hz instead of every Tick).
 	float NextStepTime = 0.f;
 }
@@ -59,12 +61,20 @@ namespace HOLFollowOrders
 
 	// Is a Move to TargetLocation worth queueing for the follower at Index? Only when the target moved more than FollowDistance from the last destination sent
 	// (no Move memory: always). A true answer records the destination, so the caller sends the Move it asked about.
+	const int ResendSteps = 14;
 	bool MoveIsNeeded(FHOLFollowBook& Book, int Index, const FVector& TargetLocation)
 	{
 		if (Book.bHasLastMove[Index] && (TargetLocation - Book.LastMoveTargets[Index]).Size() <= HOLFollowRules::FollowDistance)
-			return false;
+		{
+			// GLORFINDEL-1120 (follow_stuck: 1 Move in 20 s, unit 2000 cm from an immobile ally): this step only runs while the unit is still farther than FollowDistance,
+			// so a target that did not move is no reason to stay silent for ever. The same Move is queued again after ResendSteps steps (about 3 s), never at every step.
+			Book.StepsSinceMove[Index]++;
+			if (Book.StepsSinceMove[Index] < ResendSteps)
+				return false;
+		}
 		Book.LastMoveTargets[Index] = TargetLocation;
 		Book.bHasLastMove[Index] = true;
+		Book.StepsSinceMove[Index] = 0;
 		return true;
 	}
 
@@ -85,6 +95,7 @@ namespace HOLFollowOrders
 			Book.LastAttackIds.Add(-1);
 			Book.LastMoveTargets.Add(FVector(0.f, 0.f, 0.f));
 			Book.bHasLastMove.Add(false);
+			Book.StepsSinceMove.Add(0);
 		}
 		else
 		{
@@ -92,6 +103,7 @@ namespace HOLFollowOrders
 			Book.States[Index] = State;
 			Book.LastAttackIds[Index] = -1;
 			Book.bHasLastMove[Index] = false;
+			Book.StepsSinceMove[Index] = 0;
 		}
 	}
 
