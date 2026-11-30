@@ -15,7 +15,7 @@ hol.Cheat.Technology Masonry
 hol.Build.Instant 1
 hol.Wall.MaxLineCells 0
 hol.Wall.SubDivision 4
-hol.Wall.SmoothDiagonal 0
+# CELEBORN-1415 : plus de ligne hol.Wall.SmoothDiagonal explicite, le defaut D940 (1) s'applique (rejeu avec le defaut a 1)
 frames 10
 hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
 frames 40
