@@ -171,13 +171,11 @@ bool FHOLCrusadeCallReadsCountsTest::RunTest(const FString& Parameters)
 
 	// The call is the size the chain composes from those counts (another slot has no glory, so the same inputs give the same size).
 	const FHOLCrusadeBoardSize Expected = Crusade->ComposeCall(CrusadeTestSlot + 1, Counts.Commanderies, Counts.Tier, Counts.Citadels);
-	FHOLCrusadeBoardGain Gain;
-	const FHOLCrusadeBoardSize Size = Crusade->CallMainCrusade(CrusadeTestSlot, /*MainCallGold*/ 500, &Gain);
+	const FHOLCrusadeBoardSize Size = Crusade->CallMainCrusade(CrusadeTestSlot);
 	TestTrue(TEXT("The call has troops"), Size.Troops > 0);
 	TestEqual(TEXT("The call is composed from the counted commanderies"), Size.Commanderies, Expected.Commanderies);
 	TestEqual(TEXT("and has the size the counts give"), Size.Total, Expected.Total);
-	TestEqual(TEXT("The call gives no gold (D963: a success only)"), Gain.Gold, 0);
-	TestEqual(TEXT("and no glory rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
+	TestEqual(TEXT("and gives no glory rank (D963: a success only)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 
 	// The counted contingents are kept: the duel won afterwards raises the rank (a slot kept at 0 contingents would be capped at once).
 	Crusade->NoteDuelWon(CrusadeTestSlot);
@@ -185,7 +183,7 @@ bool FHOLCrusadeCallReadsCountsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-// SAURON-1329d: the call command. The first call goes through (size, glory rank, gold, cooldown running), a second one while the cooldown runs is
+// SAURON-1329d: the call command. The first call goes through (size, cooldown running, no gold and no glory: D963), a second one while the cooldown runs is
 // refused with NOTHING changed, and once the cooldown has run down (the simulation seconds, AdvanceSeconds) the call goes through again.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeCallCommandTest, "HeroesOfLiberty.Crusade.CallCommand",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -201,26 +199,24 @@ bool FHOLCrusadeCallCommandTest::RunTest(const FString& Parameters)
 
 	constexpr int32 Cooldown = 300;
 	FHOLCrusadeBoardSize Size;
-	FHOLCrusadeBoardGain Gain;
-	TestTrue(TEXT("The first call goes through"), Crusade->CallMainNow(CrusadeTestSlot, /*MainCallGold*/ 500, Cooldown, &Size, &Gain));
+	TestTrue(TEXT("The first call goes through"), Crusade->CallMainNow(CrusadeTestSlot, Cooldown, &Size));
 	TestTrue(TEXT("The call has troops"), Size.Troops > 0);
-	TestEqual(TEXT("The call gives no gold (D963)"), Gain.Gold, 0);
 	TestEqual(TEXT("The call gives no glory rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	TestEqual(TEXT("The main cooldown runs"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
 
-	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainNow(CrusadeTestSlot, 500, Cooldown));
+	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainNow(CrusadeTestSlot, Cooldown));
 	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	TestEqual(TEXT("and does not restart the cooldown"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
 
 	Crusade->AdvanceSeconds(static_cast<float>(Cooldown));
 	TestEqual(TEXT("The simulation seconds run the main cooldown down"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, 0);
-	TestTrue(TEXT("The call goes through again once it is down"), Crusade->CallMainNow(CrusadeTestSlot, 500, Cooldown));
+	TestTrue(TEXT("The call goes through again once it is down"), Crusade->CallMainNow(CrusadeTestSlot, Cooldown));
 	TestEqual(TEXT("and still gives no rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	return true;
 }
 
 // SAURON-0932a: the binding the script calls (UFUNCTION CallMainForSlot, the door of the script RPC ServerCrusadeCall). Called by name through the
-// reflection, as the script binding does: the first call goes through (troops, the gold of the call, glory rank, cooldown), the second is refused with
+// reflection, as the script binding does: the first call goes through (troops, cooldown, no glory: D963), the second is refused with
 // nothing changed.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeScriptBindingTest, "HeroesOfLiberty.Crusade.ScriptBinding",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -240,17 +236,14 @@ bool FHOLCrusadeScriptBindingTest::RunTest(const FString& Parameters)
 
 	constexpr int32 Cooldown = 300;
 	int32 Troops = 0;
-	int32 Gold = 0;
-	TestTrue(TEXT("The first call goes through"), Crusade->CallMainForSlot(CrusadeTestSlot, /*MainCallGold*/ 500, Cooldown, Troops, Gold));
+	TestTrue(TEXT("The first call goes through"), Crusade->CallMainForSlot(CrusadeTestSlot, Cooldown, Troops));
 	TestTrue(TEXT("The call has troops"), Troops > 0);
-	TestEqual(TEXT("The call gives no gold (D963)"), Gold, 0);
 	TestEqual(TEXT("The call gives no glory rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	TestEqual(TEXT("The main cooldown runs"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
 
 	int32 SecondTroops = -1;
-	int32 SecondGold = -1;
-	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainForSlot(CrusadeTestSlot, 500, Cooldown, SecondTroops, SecondGold));
-	TestEqual(TEXT("and pays nothing"), SecondGold, 0);
+	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainForSlot(CrusadeTestSlot, Cooldown, SecondTroops));
+	TestEqual(TEXT("and sends no troops"), SecondTroops, 0);
 	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	return true;
 }

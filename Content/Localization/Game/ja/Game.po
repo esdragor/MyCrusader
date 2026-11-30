@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-30 17:01\n"
-"PO-Revision-Date: 2026-11-30 17:01\n"
+"POT-Creation-Date: 2026-11-30 17:38\n"
+"PO-Revision-Date: 2026-11-30 17:38\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -650,142 +650,135 @@ msgctxt "HOLMoraleTable,DescriptionNecroticCurse"
 msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength)."
 msgstr "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加、HOLNecroTower::CurseStrength）。"
 
-#. Key:	ProduceLaneLocked
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(101)
-#: Script/Player/HOLCommandGridFace.as(101)
-msgctxt "HOLCommandGridFace,ProduceLaneLocked"
-msgid "Voie {0} requise : à choisir au palier {1} de la Spécialisation"
-msgstr "ルート{0}が必要：専門化の段階{1}で選択"
-
 #. Key:	LightSealShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(113)
-#: Script/Player/HOLCommandGridFace.as(113)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(126)
+#: Script/Player/HOLCommandGridFace.as(126)
 msgctxt "HOLCommandGridFace,LightSealShort"
 msgid "Sceau"
 msgstr "封印"
 
 #. Key:	LightSealName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(119)
-#: Script/Player/HOLCommandGridFace.as(119)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(132)
+#: Script/Player/HOLCommandGridFace.as(132)
 msgctxt "HOLCommandGridFace,LightSealName"
 msgid "Sceau de lumière"
 msgstr "光の封印"
 
 #. Key:	LightSealEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(120)
-#: Script/Player/HOLCommandGridFace.as(120)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(133)
+#: Script/Player/HOLCommandGridFace.as(133)
 msgctxt "HOLCommandGridFace,LightSealEffect"
 msgid "Puis clic au sol, à 8 m du Moine au plus : une zone de {0} m de rayon pendant {1} s ; les ennemis dedans sont ralentis de {2} % ; recharge 40 s"
 msgstr "続けて修道士から8 m以内の地面をクリック：半径{0} mの領域が{1}秒間続き、範囲内の敵の移動速度 −{2} %；再使用 40秒"
 
 #. Key:	KnightChallengeShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(125)
-#: Script/Player/HOLCommandGridFace.as(125)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(138)
+#: Script/Player/HOLCommandGridFace.as(138)
 msgctxt "HOLCommandGridFace,KnightChallengeShort"
 msgid "Défi"
 msgstr "挑戦"
 
 #. Key:	KnightChallengeName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(131)
-#: Script/Player/HOLCommandGridFace.as(131)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(144)
+#: Script/Player/HOLCommandGridFace.as(144)
 msgctxt "HOLCommandGridFace,KnightChallengeName"
 msgid "Défi du Chevalier"
 msgstr "騎士の挑戦"
 
 #. Key:	NecroticCurseShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(137)
-#: Script/Player/HOLCommandGridFace.as(137)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(150)
+#: Script/Player/HOLCommandGridFace.as(150)
 msgctxt "HOLCommandGridFace,NecroticCurseShort"
 msgid "Malédiction"
 msgstr "呪い"
 
 #. Key:	NecroticCurseName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(143)
-#: Script/Player/HOLCommandGridFace.as(143)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(156)
+#: Script/Player/HOLCommandGridFace.as(156)
 msgctxt "HOLCommandGridFace,NecroticCurseName"
 msgid "Malédiction nécrotique"
 msgstr "死霊の呪い"
 
 #. Key:	CrusadeCallShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(149)
-#: Script/Player/HOLCommandGridFace.as(149)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
 msgctxt "HOLCommandGridFace,CrusadeCallShort"
 msgid "Croisade"
 msgstr "十字軍"
 
 #. Key:	CrusadeCallName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(151)
-#: Script/Player/HOLCommandGridFace.as(151)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(164)
+#: Script/Player/HOLCommandGridFace.as(164)
 msgctxt "HOLCommandGridFace,CrusadeCallName"
 msgid "Appel de croisade"
 msgstr "十字軍の招集"
 
 #. Key:	CrusadeCallEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(152)
-#: Script/Player/HOLCommandGridFace.as(152)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(165)
+#: Script/Player/HOLCommandGridFace.as(165)
 msgctxt "HOLCommandGridFace,CrusadeCallEffect"
-msgid "Appelle la croisade des Templiers ; le coût en or et la recharge sont fixés par le serveur."
-msgstr "テンプル騎士団の十字軍を招集する。金のコストとクールダウンはサーバーが決める。"
+msgid "Appelle la croisade des Templiers ; la recharge est fixée par le serveur."
+msgstr "テンプル騎士団の十字軍を招集する。クールダウンはサーバーが決める。"
 
 #. Key:	NecroticRageShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(156)
-#: Script/Player/HOLCommandGridFace.as(156)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(169)
+#: Script/Player/HOLCommandGridFace.as(169)
 msgctxt "HOLCommandGridFace,NecroticRageShort"
 msgid "Rage"
 msgstr "怒り"
 
 #. Key:	NecroticRageName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
-#: Script/Player/HOLCommandGridFace.as(162)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(175)
+#: Script/Player/HOLCommandGridFace.as(175)
 msgctxt "HOLCommandGridFace,NecroticRageName"
 msgid "Rage nécrotique"
 msgstr "死霊の怒り"
 
 #. Key:	BannerShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(170)
-#: Script/Player/HOLCommandGridFace.as(170)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(183)
+#: Script/Player/HOLCommandGridFace.as(183)
 msgctxt "HOLCommandGridFace,BannerShort"
 msgid "Bannière"
 msgstr "旗"
 
 #. Key:	CloseRanksShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(170)
-#: Script/Player/HOLCommandGridFace.as(170)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(183)
+#: Script/Player/HOLCommandGridFace.as(183)
 msgctxt "HOLCommandGridFace,CloseRanksShort"
 msgid "Rangs"
 msgstr "隊列"
 
 #. Key:	BannerName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(173)
-#: Script/Player/HOLCommandGridFace.as(173)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(186)
+#: Script/Player/HOLCommandGridFace.as(186)
 msgctxt "HOLCommandGridFace,BannerName"
 msgid "Bannière de l'Aube"
 msgstr "暁の旗"
 
 #. Key:	CloseRanksName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(173)
-#: Script/Player/HOLCommandGridFace.as(173)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(186)
+#: Script/Player/HOLCommandGridFace.as(186)
 msgctxt "HOLCommandGridFace,CloseRanksName"
 msgid "Serrez les rangs"
 msgstr "隊列を固めよ"
 
 #. Key:	HeroAbilityLocked
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(176)
-#: Script/Player/HOLCommandGridFace.as(176)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(189)
+#: Script/Player/HOLCommandGridFace.as(189)
 msgctxt "HOLGameScreen,HeroAbilityLocked"
 msgid "Niveau {0} requis"
 msgstr "レベル {0} が必要"
 
 #. Key:	BannerEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(180)
-#: Script/Player/HOLCommandGridFace.as(180)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(193)
+#: Script/Player/HOLCommandGridFace.as(193)
 msgctxt "HOLGameScreen,BannerEffect"
 msgid "Puis clic au sol, à 16 m du héros au plus : son aura (−15 % de dégâts reçus à 12 m) pendant 45 s ; recharge 120 s"
 msgstr "続けて英雄から16 m以内の地面をクリック：45秒間オーラ（12 m以内の被ダメージ −15 %）；再使用 120秒"
 
 #. Key:	CloseRanksEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(184)
-#: Script/Player/HOLCommandGridFace.as(184)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(197)
+#: Script/Player/HOLCommandGridFace.as(197)
 msgctxt "HOLGameScreen,CloseRanksEffect"
 msgid "Immobilise 15 s les unités à 12 m du héros (formation défensive) : elles restent sur place et reçoivent −25 % de dégâts ; recharge 60 s"
 msgstr "英雄から12 m以内の味方ユニットを15秒間動けなくする（防御陣形）：その場に留まり、被ダメージ −25 %；再使用 60秒"
@@ -803,6 +796,13 @@ msgstr "{0}\n{1}秒"
 msgctxt "HOLGameScreen,NecroticRageEffect"
 msgid "{0} s : +{1} % de dégâts, +{2} % de cadence, {3} PV perdus par coup porté. Refusée sous {4} PV, elle s'arrête à {5} PV ; recharge {6} s"
 msgstr "{0}秒間：ダメージ+{1}%、攻撃速度+{2}%、攻撃ごとにHP{3}を失う。HPが{4}未満では使用不可、HP{5}で終了。再使用まで{6}秒"
+
+#. Key:	ProduceLaneLocked
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(93)
+#: Script/Player/HOLCommandGridFace.as(93)
+msgctxt "HOLCommandGridFace,ProduceLaneLocked"
+msgid "Voie {0} requise : à choisir au palier {1} de la Spécialisation"
+msgstr "ルート{0}が必要：専門化の段階{1}で選択"
 
 #. Key:	Effect80
 #. SourceLocation:	Script/Talents/HOLTalentNames.as(100)

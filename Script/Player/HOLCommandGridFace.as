@@ -158,11 +158,11 @@ namespace HOLCommandGridFace
 		}
 		else if (Command.Command == EHOLGridCommandKind::CrusadeCall)
 		{
-			// ELROND-1415 (D948): a text cell (no icon, Placeholders.txt); the cooldown and the gold are the server's (ServerCrusadeCall), the cell stays ready.
+			// ELROND-1415 (D948): a text cell (no icon, Placeholders.txt); the cooldown is the server's (ServerCrusadeCall), the call costs and gives no gold (D963), the cell stays ready.
 			Result.Label = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallShort", "Croisade");
 			Result.ReportName = n"CrusadeCall";
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallName", "Appel de croisade");
-			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallEffect", "Appelle la croisade des Templiers ; le coût en or et la recharge sont fixés par le serveur.");
+			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallEffect", "Appelle la croisade des Templiers ; la recharge est fixée par le serveur.");
 		}
 		else if (Command.Command == EHOLGridCommandKind::NecroticRage)
 		{

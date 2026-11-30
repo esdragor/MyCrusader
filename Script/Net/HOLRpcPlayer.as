@@ -73,7 +73,7 @@ int CrusadeCallFactionRefusal(int SenderFaction)
 	return 0;
 }
 
-// The gold of the main call and its cooldown in seconds: TEST values (GDD D88-D96 "a regler en test", Placeholders.txt), the RPC's one source.
+// The gold of a SUCCESSFUL main crusade (D91; D963: never at the call, read by no game code until a success is detected) and the call's cooldown in seconds: TEST values (GDD D88-D96 "a regler en test", Placeholders.txt), the RPC's one source.
 int CrusadeMainCallGold()
 {
 	return 500;
@@ -894,7 +894,7 @@ for (FString Command : Commands)
 	}
 
 	// ---- SAURON-0932a Crusade: the call of the Templar crusade (rassemblement, D96), the player's command (grid button / key to come, see the journal). The slot comes from the owner (D288).
-	// One door, UHOLCrusadeSubsystem::CallMainForSlot (C++ binding, NOT COMPILED: needs the C++ lot): the cooldown gate, the size, the glory and the gold paid are its and the board's.
+	// One door, UHOLCrusadeSubsystem::CallMainForSlot (C++ binding, NOT COMPILED: needs the C++ lot): the cooldown gate and the size are its and the board's; the call gives no gold and no glory (D963).
 	// The faction check (Templars only, SAURON-0932b) is HOLRpc::CrusadeCallFactionRefusal; the target (D88: the nearest citadel's rally, D96) is still to write (journal).
 	// SAURON-1435a (D88): bHasTarget + Target = the announced target (hol.Crusade.Request <X> <Y>); once the call is made it is kept (SetCallTarget) and the rally
 	// (D96: the standing citadel nearest to it, else the main centre) is chosen by the one native ChooseRallyForSlot from HOLCrusadeCounts::LiveCitadelPoints.
@@ -927,9 +927,8 @@ for (FString Command : Commands)
 			return;
 		}
 		int Troops = 0;
-		int Gold = 0;
-		const bool bMade = Crusade.CallMainForSlot(Slot, HOLRpc::CrusadeMainCallGold(), HOLRpc::CrusadeMainCooldownSeconds(), Troops, Gold);
-		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops} gold {Gold}");
+		const bool bMade = Crusade.CallMainForSlot(Slot, HOLRpc::CrusadeMainCooldownSeconds(), Troops);
+		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops}");
 		if (bMade && bHasTarget)
 		{
 			// FVector_NetQuantize does not convert to FVector in script (after_commit 15:08: no matching signature for SetCallTarget).
