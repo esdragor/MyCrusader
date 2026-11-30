@@ -22,6 +22,7 @@ Barracks,BuildingTypes,^- Caserne
 Farm,BuildingTypes,^- Ferme \(b.timent\)
 Sanctuary,BuildingTypes,^- Sanctuaire de l.Aube
 FieldChapel,BuildingTypes,^- Chapelle de campagne de l.Aube
+Necropolis,BuildingTypes,^- N.cropole
 ArcheryRange,BuildingTypes,^- Champ de tir
 Market,BuildingTypes,^- March.
 SiegeWorkshop,BuildingTypes,^- Atelier de si.ge

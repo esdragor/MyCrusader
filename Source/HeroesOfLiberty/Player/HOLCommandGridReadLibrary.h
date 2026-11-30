@@ -30,6 +30,7 @@ enum class EHOLGridCommandKind : uint8
 	LightSeal,
 	KnightChallenge,
 	NecroticCurse,
+	CrusadeCall,
 };
 
 /** EHOLCommandFeedback as a UENUM, same order. */
@@ -106,6 +107,8 @@ struct FHOLGridContextView
 	TArray<int32> BuildableAges;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	int32 ReachedAge = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	int32 FirstTierOption = -1;
 	/** FHOLBuildable::bAlwaysOpen per buildable type (a Nomad's first forum); a missing entry is false. */
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	TArray<bool> BuildableAlwaysOpen;
@@ -129,6 +132,8 @@ struct FHOLGridContextView
 	bool bKnightUnit = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bNecromancerUnit = false;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	bool bCrusadeSeat = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bPrimaryForum = false;
 	/** FHOLGridContext::HeroCooldownSeconds[3], indexed by the hero ability number (GetHeroAbilityAura / CloseRanks / Banner); a missing entry is 0. */

@@ -74,3 +74,8 @@ int32 UHOLUnitAbilityReadLibrary::CastNecroCurse(UHOLUnitSubsystem* Units, const
 {
 	return Units ? Units->CastNecroCurse(static_cast<uint32>(UnitId), RequiredOwner, bTowerResearched) : 0;
 }
+
+int32 UHOLUnitAbilityReadLibrary::CastNecroCurseAt(UHOLUnitSubsystem* Units, const int32 UnitId, const int32 RequiredOwner, const bool bTowerResearched, const FVector Point, const int32 AimRangeCm)
+{
+	return Units ? Units->CastNecroCurseAt(static_cast<uint32>(UnitId), RequiredOwner, bTowerResearched, Point, static_cast<float>(AimRangeCm)) : 0;
+}
