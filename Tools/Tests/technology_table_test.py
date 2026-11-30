@@ -38,7 +38,7 @@ GRID = [
     ("Masonry", 2, "Academy"), ("Veterans", 2, "Academy"), ("Logistics", 2, "Academy"),
     ("ReinforcedRam", 1, "SiegeWorkshop"), ("HeavyMunitions", 2, "SiegeWorkshop"),
     ("Liturgy", 1, "Sanctuary"), ("TemperedHalberds", 1, "Barracks"), ("BlessingOfArms", 2, "Sanctuary"), ("VowOfPoverty", 2, "Chapel"),
-    ("NecroTower", 2, "Barracks"),
+    ("NecroTower", 1, "Necropolis"),
 ]
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 # GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c).
