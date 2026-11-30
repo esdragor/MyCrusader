@@ -1,2 +1,3 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 ai_tower_built | une Tour de guet en bois de l'IA (objet attendu : la tour, quelques metres de haut, fine, a l'echelle des unites) debout, achevee, pres du forum de l'IA, posee par l'IA elle-meme ; ce scenario laisse les paysans changer de source voisine (hol.Gather.SwitchSource 1, defaut), le PNG ne montre aucune difference avec sw0 : la mesure est dans le journal (lignes Gather zig / Gather spot)
+ai_tower_close | la meme Tour de guet en bois de l'IA vue de pres (camera zoomee 8 crans sur le point 14800 -800) : la tour doit etre au centre de l'image
