@@ -40,6 +40,7 @@
 #include "Simulation/HOLOrderChainRules.h"
 #include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLSimulationSubsystem.h"
+#include "Simulation/HOLSpecEffectsLibrary.h"
 #include "Simulation/HOLUnitAbilityRules.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
@@ -3363,7 +3364,21 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Touch(Index);
 		}
 		// PLAN-MORAL-1120 step 5 (S2-a): the Dealt lever of the striker's morale (one source, the rule) scales the blow, as the Taken lever of the victim reduces it.
-			const float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType)) * static_cast<float>(MoraleDealtPercent) / 100.f;
+			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType)) * static_cast<float>(MoraleDealtPercent) / 100.f;
+			// SAURON-1455 (D941 B): the lanes' damage rule (HOLSpecEffects.as, the single source) sees the blow, behind hol.Spec.Effects.Enabled (default 0:
+			// never asked, the blow is unchanged). The blow goes to the script in hundredths of a health point (its rules are integer percents). The first blow
+			// is read BEFORE ++Combat.Hits counts it; "left the line", "engaged by a Knight" and the Marshal's distance are not in the Mass state yet (defaults).
+			if (UHOLSpecEffectsLibrary::IsActive())
+			{
+				FHOLSpecDamageInputs Inputs;
+				Inputs.Base = FMath::RoundToInt(Damage * 100.f);
+				Inputs.AttackerSlot = Fighter.State->OwnerPlayer;
+				Inputs.AttackerType = Constants.TypeName;
+				Inputs.TargetType = Enemy.Constants->TypeName;
+				Inputs.bTargetIsCavalry = Enemy.Constants->HasArmorCategory(EHOLArmorCategory::Cavalry);
+				Inputs.bFirstBlow = Combat.Hits == 0;
+				Damage = static_cast<float>(UHOLSpecEffectsLibrary::ApplyDamageRule(Inputs)) / 100.f;
+			}
 		if (bShot)
 		{
 			// An arrow (J7c.2): released now, at the strike's moment of the gesture; it lands on its target after its flight
