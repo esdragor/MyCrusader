@@ -31,3 +31,17 @@ void Test_TowerEdges(FUnitTest& T)
 	const int Odd = HOLNecroTower::RaiseTimeMs(true, 1001, 25);
 	T.AssertEquals(750, Odd, "1001 ms at 25 % faster is 750.75, rounded down");
 }
+
+// RAISE-0953: the seat's list of finished technologies says whether the Tower is researched (the flag bTowerResearched of the curse and of the raise).
+void Test_TowerIsResearchedFromTheDoneList(FUnitTest& T)
+{
+	TArray<FName> Done;
+	T.AssertFalse(HOLNecroTower::IsResearched(Done), "nothing researched: no Tower");
+	Done.Add(n"MeleeAttackI");
+	T.AssertFalse(HOLNecroTower::IsResearched(Done), "another technology is not the Tower");
+	Done.Add(n"NecroTower");
+	const bool bResearched = HOLNecroTower::IsResearched(Done);
+	T.AssertTrue(bResearched, "NecroTower in the list: the Tower is researched");
+	const int Curse = HOLNecroTower::CurseStrength(bResearched, 20, HOLLegionsValues::TowerCursePercentMore());
+	T.AssertEquals(25, Curse, "the flag read from the list gives the curse its +25 % (20 -> 25)");
+}

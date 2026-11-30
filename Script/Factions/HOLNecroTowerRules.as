@@ -5,6 +5,13 @@
 // Tested in Script/Tests/HOLNecroTowerRules_Test.as.
 namespace HOLNecroTower
 {
+	// Whether a seat researched the Tower: its list of finished technologies (UHOLAITechnologyLibrary::ReadAITechnologiesDone, any slot) holds NecroTower
+	// (Technologies.csv, the Tower is a technology of the Legions, D682). STUB of the red commit: always false.
+	bool IsResearched(const TArray<FName>& Done)
+	{
+		return false;
+	}
+
 	// The raise (channel) time with the Tower: reduced once by PercentFaster when researched, never below 0, rounded down.
 	int RaiseTimeMs(bool bResearched, int BaseMs, int PercentFaster)
 	{
