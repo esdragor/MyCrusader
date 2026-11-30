@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Malédiction du Nécromancien : valeurs et bouton (GALADRIEL-1435b)
+# [RÉPONDU 2026-11-30] Malédiction du Nécromancien : valeurs et bouton (GALADRIEL-1435b)
 
 Contexte : la règle (`HOLNecroCurse::Decide`), la ligne `UnitAbilities.csv` NecroticCurse et l'appel serveur (`ServerCastUnitAbility`, id `NecroticCurse`) sont faits côté script / données ; il n'y a pas encore de bouton : la grille de commandes dépend d'un enum C++ (`EHOLGridCommandKind`, `HOLCommandGridReadLibrary.h` / `HOLCommandGrid.h`) et d'un drapeau de contexte C++ (« unité Nécromancien »), donc le bouton est dans le lot C++ de la séance.
 
@@ -16,3 +16,5 @@ Q2 - Bouton : où et quelle touche (défaut = A)
 Conséquences visibles : A lance au clic, sans visée (la zone suit le Nécromancien) ; B demande un second clic.
 
 Recommandation : A et A.
+
+Reponse: Q1 A (-20 %, 8 s, 8 m, recharge 40 s, +25 % avec la Tour) ; Q2 B (viser au sol, portée = rayon) (2026-11-30 ; D950).
