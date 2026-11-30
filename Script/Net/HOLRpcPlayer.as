@@ -1658,7 +1658,9 @@ for (FString Command : Commands)
 	{
 		const int Slot = HOLRpcBridge::GetSenderSlot(this);
 		Log(n"LogHOLMatch", f"RpcOrder: place building received by the server: slot {Slot} type {TypeName} builders {UnitIds.Num()} queue {bQueue}");
-		const int Refusal = HOLRpc::PlaceBuildingRefusal(Slot, UnitIds.Num(), Point.X, Point.Y, Point.Z, TypeName != NAME_None);
+		int Refusal = HOLRpc::PlaceBuildingRefusal(Slot, UnitIds.Num(), Point.X, Point.Y, Point.Z, TypeName != NAME_None);
+		if (Refusal == 0)
+			Refusal = HOLRpc::PlaceBuildingLaneRefusal(UHOLSpecializationBoardScript::Get(), Slot, TypeName); // ELROND-0953a: a lane building (Field Chapel) needs its tier 1 lane
 		if (Refusal != 0)
 		{
 			Log(n"LogHOLMatch", f"RpcOrder: place building refused ({Refusal}) for sender slot {Slot}");
