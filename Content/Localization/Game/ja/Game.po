@@ -2904,6 +2904,13 @@ msgctxt "HOLGameNames,Chapel"
 msgid "Chapelle"
 msgstr "礼拝堂"
 
+#. Key:	FieldChapel
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(186)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(186)
+msgctxt "HOLGameNames,FieldChapel"
+msgid "Chapelle de campagne"
+msgstr "野戦礼拝堂"
+
 #. Key:	Citadel
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(189)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(189)

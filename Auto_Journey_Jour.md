@@ -19,6 +19,16 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - check-list lue par ETAPE0 (L32) (ETAPE0-0953, 2026-11-30 09:59 : Auto_Journey_Checklist.md lue en entier, derniere lecon L32-5)
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
+| SAURON-0953a | HeroesOfLiberty-Sauron | crusade-call-1435 | - | Piegeur : touches en jeu (vitesse, revelation, poison) puis pose joueur ServerPlaceTrap, un lot C++ | C++ : raison dite dans la tache |
+| FARAMIR-0953a | HeroesOfLiberty-Faramir | aube-faramir-1435 | - | Aube : HasEffect(9,1) puis rendu de la colonne des Renforts, un lot C++ | C++ : raison dite dans la tache |
+| CELEBORN-0953a | HeroesOfLiberty-Celeborn | wall-smooth-default-1435d | - | Murs sans C++ : cause de l arret du Paysan 14 (wall_fine_block), puis wall_fine_ghost au geste reel | sans C++ |
+| GALADRIEL-0953a | HeroesOfLiberty-Galadriel | legions-necro-1435 | - | Legions sans C++ : scenario legions_necro_curse au geste reel, puis RaiseTimeMs et Tour recherchable (part script) | sans C++ |
+| ELROND-0953a | HeroesOfLiberty-Elrond | voies-1435 | - | Voies sans C++ : noms de la Chapelle de campagne en en et ja, puis branchement du choix de voie au palier 1 | sans C++ |
+| ARWEN-0953a | HeroesOfLiberty-Arwen | essais-1435 | - | Essais : trier les fiches A ESSAYER a 6, remettre a jour ESSAIS-A-JOUER et LISEZ-MOI, wall_diag_smooth_cross au geste reel | sans C++ |
+| GLORFINDEL-0953a | HeroesOfLiberty-Glorfindel | recette-1435 | - | Suivi sans C++ : cout de follow_crowd avant et apres la cadence 4,5 Hz, puis ai_tower_sw0 et sw1 (cadre, mesure) | sans C++ |
+| GALADRIEL-0953b | HeroesOfLiberty-Galadriel | necro-0953 | - | Legions : case F de la malediction non grisee apres le lancer (C++), puis RaiseTimeMs et Tour recherchable | C++ : raison dite dans la tache |
+| ELROND-0953b | HeroesOfLiberty-Elrond | voies-1435 | - | Voies sans C++ : tests rouge et vert de la Chapelle VUS, puis Chapelle constructible (BuildGridSlot 11) | sans C++ |
+| CELEBORN-0953b | HeroesOfLiberty-Celeborn | walls-0953 | - | Murs sans C++ : rejouer wall_fine_ghost et wall_fine_hand, pre-vol, PNG et fiche E | sans C++ |
 
 ## Agents du 2026-11-29
 

@@ -47,7 +47,7 @@ namespace HOLNecroCurse
 	int SecondsLeft(int EndMs, int NowMs)
 	{
 		const int LeftMs = EndMs - NowMs;
-		return LeftMs > 0 ? (LeftMs + 999) / 1000 : 0;
+		return LeftMs > 0 ? Math::IntegerDivisionTrunc(LeftMs + 999, 1000) : 0;
 	}
 
 	// The server writes the end of an accepted cast into the slot's replicated mirror (authority only; no effect on a client).
@@ -56,6 +56,7 @@ namespace HOLNecroCurse
 		if (State == nullptr)
 			return;
 		State.SetPowerCooldownEndMs(Slot, MirrorPowerIndex(), EndMs);
+		Log(n"LogHOLMatch", f"GALADRIEL-0953a probe: necro curse mirror slot {Slot} index {MirrorPowerIndex()} wrote {EndMs}, read back {State.GetPowerCooldownEndMs(Slot, MirrorPowerIndex())}, authority {State.HasAuthority()}");
 	}
 
 	// The cast the curse button will make: the liaison refuses another type, a dead caster or another owner; it returns how many enemies were cursed.

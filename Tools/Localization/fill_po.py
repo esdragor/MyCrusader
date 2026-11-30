@@ -432,6 +432,7 @@ TRANSLATIONS = {
     "HOLGameNames,Sanctuary": ("Sanctuary of the Dawn", "暁の聖域"),
     # Q-chapelle-moine = A: the Chapel and the Monk (GDD 7.1, 11.1).
     "HOLGameNames,Chapel": ("Chapel", "礼拝堂"),
+    "HOLGameNames,FieldChapel": ("Field Chapel", "野戦礼拝堂"),
     "HOLGameNames,Monk": ("Monk", "修道士"),
     # SAURON-1128e (D95, D135): the Templars' Citadel and Crusade Preacher. The keys exist in the .po files; the LOCTEXT in HOLGameNames.cpp
     # (GetBuildingName / GetUnitName) is the C++ lot of the Templars, until then the display name is the CSV's French one.
