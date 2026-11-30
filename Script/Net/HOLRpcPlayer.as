@@ -1195,12 +1195,12 @@ for (FString Command : Commands)
 	TMap<int, int> PendingCurseExpireMs;
 
 	// A new order given to these units cancels their waiting curse (the cool-down was never started).
-	void CancelPendingCurses(const TArray<int>& UnitIds)
+	void CancelPendingCurses(const TArray<uint32>& UnitIds)
 	{
 		for (int Each = 0; Each < UnitIds.Num(); Each++)
 		{
-			PendingCursePoint.Remove(UnitIds[Each]);
-			PendingCurseExpireMs.Remove(UnitIds[Each]);
+			PendingCursePoint.Remove(int(UnitIds[Each]));
+			PendingCurseExpireMs.Remove(int(UnitIds[Each]));
 		}
 	}
 
@@ -1295,8 +1295,8 @@ for (FString Command : Commands)
 				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse refused for unit {UnitId}, slot {Slot} (cool-down)");
 				return;
 			}
-			TArray<int> Walker;
-			Walker.Add(UnitId);
+			TArray<uint32> Walker;
+			Walker.Add(uint32(UnitId));
 			const FVector Stand = HOLNecroCurse::StandOffPoint(CasterPlace, Point);
 			HOLRpcBridge::OrderMove(this, HOLRpc::OrderIds(Walker), Stand.X, Stand.Y, Stand.Z, false);
 			PendingCursePoint.Add(UnitId, Point);
