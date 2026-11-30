@@ -32,8 +32,10 @@ hol.Mouse.Drag 0.36 0.60 0.60 0.28 90
 waitlog Drag end: foreground=
 waitlog WALLDIAG pose yaw 45
 # Le mode pose finit apres un glisser (journal 'Placement: ended', Selection: none) : on reselectionne le Paysan puis A, D avant le 2e glisser (camera decalee de (+1200, +1200) : le depart ecran retombe sur l'arrivee du 1er : -12558, -4454, meme x - y = -8100).
-hol.Camera.Focus -12400 -4400
-frames 8
+hol.Units.Report 60
+hol.Camera.Focus -14900 -5700
+frames 5
+hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
 waitlog Selection: Peasant #
 hol.UI.Key A 0 0.1
