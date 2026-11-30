@@ -568,6 +568,16 @@ struct HEROESOFLIBERTY_API FHOLCombatFragment : public FMassFragment
 	uint8 ZoneSpeedPercent = 100;
 
 	/**
+	 * SAURON-0953a (D159, the Shadow Circle trap): the share of its walk it takes while a trap's slow lasts, in percent, kept APART from
+	 * ZoneSpeedPercent because the combat processor rewrites that one each step. Written by UHOLTrapProcessor from the script rule
+	 * (HOLTrap::SpeedPercentOf); the movement processor multiplies it in. 100 = no slow.
+	 */
+	uint8 TrapSpeedPercent = 100;
+
+	/** SAURON-0953a: a trap's reveal is running on it (HOLTrap::IsRevealed): the visibility gate shows it to the trap's owner. */
+	bool bTrapRevealed = false;
+
+	/**
 	 * The enemy building it attacks (D345.2b), with its building attack (FHOLUnitTypeConstants::BuildingAttack): by order,
 	 * on an attack-move with no enemy unit found, or at rest within its aggression radius. Only while it has no unit
 	 * target: an enemy unit it takes on makes it drop the building (one taken on by itself: an ordered one, never). Unset: none.
