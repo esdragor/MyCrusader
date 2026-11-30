@@ -550,6 +550,7 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 		if (HasAuthority())
 		{
 			HOLFactionPowerServer::TickPendingCasts();
+			TickPendingCurses();
 			// D911: a refusal found on arrival is told to the player of this actor (the Honor was short).
 			const int NoticeRefusal = HOLFactionPowerServer::TakeNotice(HOLRpcBridge::GetSenderSlot(this));
 			if (NoticeRefusal != 0)
@@ -1189,6 +1190,78 @@ for (FString Command : Commands)
 		HOLFactionPowerServer::TryCastPower(Slot, PowerIndex, Point);
 	}
 
+	// GALADRIEL-1415 (D958): the curses waiting for their Necromancer to come into range (unit id -> aimed point, expiry), ticked on the server.
+	TMap<int, FVector> PendingCursePoint;
+	TMap<int, int> PendingCurseExpireMs;
+
+	// A new order given to these units cancels their waiting curse (the cool-down was never started).
+	void CancelPendingCurses(const TArray<int>& UnitIds)
+	{
+		for (int Each = 0; Each < UnitIds.Num(); Each++)
+		{
+			PendingCursePoint.Remove(UnitIds[Each]);
+			PendingCurseExpireMs.Remove(UnitIds[Each]);
+		}
+	}
+
+	// The cast itself (no walk): the cool-down is written only when it reached at least one enemy. bAimed: the zone is centred on Point, else on the Necromancer.
+	void CastNecroCurseNow(int Slot, int UnitId, const FVector& Point, bool bAimed)
+	{
+		UHOLUnitSubsystem CurseUnits = HOLUnitAbilityRead::GetUnitSubsystemOf(this);
+		const int CurseNowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+		int CurseReadyMs = 0;
+		CurseCooldownEndMs.Find(UnitId, CurseReadyMs);
+		FHOLNecroCurseDecision CurseDecision = HOLNecroCurse::Decide(true, CurseReadyMs, CurseNowMs);
+		if (CurseUnits == nullptr || !CurseDecision.bAccepted)
+		{
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse refused for unit {UnitId}, slot {Slot} (cool-down or no world)");
+			return;
+		}
+		TArray<FName> CurseDone;
+		HOLAITechnology::ReadAITechnologiesDone(Slot, CurseDone);
+		const bool bTower = HOLNecroTower::IsResearched(CurseDone);
+		const int Cursed = bAimed ? HOLNecroCurse::CastCurseAt(CurseUnits, UnitId, Slot, bTower, Point) : HOLNecroCurse::CastCurse(CurseUnits, UnitId, Slot, bTower);
+		if (Cursed <= 0)
+		{
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse reached nobody (unit {UnitId}, slot {Slot}), no cool-down");
+			return;
+		}
+		CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
+		HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
+		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
+	}
+
+	// Server tick: a waiting curse whose Necromancer is now in range is cast (once); a dead / unknown Necromancer or an expired one is dropped.
+	void TickPendingCurses()
+	{
+		if (PendingCursePoint.Num() == 0)
+			return;
+		TArray<int> Ids;
+		PendingCursePoint.GetKeys(Ids);
+		const int NowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+		for (int Each = 0; Each < Ids.Num(); Each++)
+		{
+			const int UnitId = Ids[Each];
+			FVector Aimed;
+			FVector Place;
+			int ExpireMs = 0;
+			PendingCursePoint.Find(UnitId, Aimed);
+			PendingCurseExpireMs.Find(UnitId, ExpireMs);
+			if (NowMs > ExpireMs || !HOLUnitScript::GetUnitLocation(UnitId, Place))
+			{
+				PendingCursePoint.Remove(UnitId);
+				PendingCurseExpireMs.Remove(UnitId);
+				continue;
+			}
+			if (HOLNecroCurse::InAimRange(Place, Aimed))
+			{
+				PendingCursePoint.Remove(UnitId);
+				PendingCurseExpireMs.Remove(UnitId);
+				CastNecroCurseNow(HOLRpcBridge::GetSenderSlot(this), UnitId, Aimed, true);
+			}
+		}
+	}
+
 	// S1-d (D862): the Monk's Seal of Light from the command grid. AbilityId is a HOLUnitAbilityTable id (only LightSeal is cast here), UnitId the Monk,
 	// Point the aimed ground point. The slot is the sender's. The range is read from the MONK's position (HOLUnitScript::GetUnitLocation: unknown or dead
 	// Monk refused), the pure rule is HOLMonkSeal::Decide, no Honor is paid; the Seal is started FIRST (a failed start costs nothing), then the slot's
@@ -1206,31 +1279,29 @@ for (FString Command : Commands)
 		}
 		if (AbilityId == HOLUnitAbilityTable::NecroticCurse)
 		{
-			// GALADRIEL-1435b: the Necromancer's curse, no aim. The pure rule HOLNecroCurse::Decide reads the cool-down of this Necromancer (kept here, server side, per unit id);
-			// the liaison refuses another type, a dead caster or another owner. The cool-down is written only when the curse reached at least one enemy (an empty cast is not paid).
-			// bTowerResearched = the seat's finished technologies hold NecroTower (Technologies.csv row, RAISE-0953; the row is "Soon" until its research effect is coded in C++, so the +25 % stays off until then).
-			UHOLUnitSubsystem CurseUnits = HOLUnitAbilityRead::GetUnitSubsystemOf(this);
-			const int CurseNowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
-			int CurseReadyMs = 0;
-			CurseCooldownEndMs.Find(UnitId, CurseReadyMs);
-			FHOLNecroCurseDecision CurseDecision = HOLNecroCurse::Decide(true, CurseReadyMs, CurseNowMs);
-			if (CurseUnits == nullptr || !CurseDecision.bAccepted)
+			// GALADRIEL-1415 (D950 / D958): a Point (not 0, 0) aims the curse at the ground: in range it is cast now, out of range the Necromancer walks to the
+			// stand-off point and casts on arrival (PendingCursePoint, TickPendingCurses); a new order cancels it (CancelPendingCurses); the cool-down starts at the cast only.
+			const bool bAimed = Point.X != 0.0 || Point.Y != 0.0;
+			FVector CasterPlace;
+			if (!bAimed || !HOLUnitScript::GetUnitLocation(UnitId, CasterPlace) || HOLNecroCurse::InAimRange(CasterPlace, Point))
 			{
-				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse refused for unit {UnitId}, slot {Slot} (cool-down or no world)");
+				CastNecroCurseNow(Slot, UnitId, Point, bAimed);
 				return;
 			}
-			TArray<FName> CurseDone;
-			HOLAITechnology::ReadAITechnologiesDone(Slot, CurseDone);
-			const int Cursed = HOLNecroCurse::CastCurse(CurseUnits, UnitId, Slot, HOLNecroTower::IsResearched(CurseDone));
-			if (Cursed <= 0)
+			int ReadyMs = 0;
+			CurseCooldownEndMs.Find(UnitId, ReadyMs);
+			if (!HOLNecroCurse::Decide(true, ReadyMs, int(Gameplay::GetTimeSeconds() * 1000.0)).bAccepted)
 			{
-				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse reached nobody (unit {UnitId}, slot {Slot}), no cool-down");
+				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse refused for unit {UnitId}, slot {Slot} (cool-down)");
 				return;
 			}
-			CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
-			// GALADRIEL-1435d: mirror the end into the slot's replicated cool-down so the client's cell greys (HOLGameScreen reads GetPowerCooldownEndMs).
-			HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
-			Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
+			TArray<int> Walker;
+			Walker.Add(UnitId);
+			const FVector Stand = HOLNecroCurse::StandOffPoint(CasterPlace, Point);
+			HOLRpcBridge::OrderMove(this, HOLRpc::OrderIds(Walker), Stand.X, Stand.Y, Stand.Z, false);
+			PendingCursePoint.Add(UnitId, Point);
+			PendingCurseExpireMs.Add(UnitId, int(Gameplay::GetTimeSeconds() * 1000.0) + 60000);
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer {UnitId} of slot {Slot} walks into range of the aimed curse");
 			return;
 		}
 		if (AbilityId == HOLUnitAbilityTable::KnightChallenge)
@@ -1551,6 +1622,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: move refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderMove(this, HOLRpc::OrderIds(UnitIds), Target.X, Target.Y, Target.Z, bQueue);
 	}
 
@@ -1565,6 +1637,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: attack unit refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderAttackUnit(this, HOLRpc::OrderIds(UnitIds), int(TargetUnitId), bQueue);
 	}
 
@@ -1579,6 +1652,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: heal unit refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderHealUnit(this, HOLRpc::OrderIds(UnitIds), int(TargetUnitId), bQueue);
 	}
 
@@ -1593,6 +1667,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: attack building refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderAttackBuilding(this, HOLRpc::OrderIds(UnitIds), Building, bQueue);
 	}
 
@@ -1607,6 +1682,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: attack move refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderAttackMove(this, HOLRpc::OrderIds(UnitIds), Target.X, Target.Y, Target.Z, bQueue);
 	}
 
@@ -1621,6 +1697,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: stop refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderStop(this, HOLRpc::OrderIds(UnitIds), bHold);
 	}
 
@@ -1635,6 +1712,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: toggle deploy refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderToggleDeploy(this, HOLRpc::OrderIds(UnitIds));
 	}
 
@@ -1653,6 +1731,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: move in line refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderMoveInLine(this, HOLRpc::OrderIds(UnitIds), Start.X, Start.Y, Start.Z, End.X, End.Y, End.Z, bWidth, bQueue);
 	}
 
@@ -1668,6 +1747,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: gather refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderGather(this, HOLRpc::OrderIds(UnitIds), SourceIndex, bQueue);
 	}
 
@@ -1788,6 +1868,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: build units refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderBuildUnits(this, HOLRpc::OrderIds(UnitIds), Building, bQueue);
 	}
 
@@ -1802,6 +1883,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: drop off refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderDropOff(this, HOLRpc::OrderIds(UnitIds), Building, Point.X, Point.Y, Point.Z, bQueue);
 	}
 
@@ -1816,6 +1898,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: garrison refused ({Refusal}) for sender slot {Slot}");
 			return;
 		}
+		CancelPendingCurses(UnitIds);
 		HOLRpcBridge::OrderGarrison(this, HOLRpc::OrderIds(UnitIds), Building);
 	}
 

@@ -1160,6 +1160,11 @@ bool UHOLUnitSubsystem::CastKnightChallenge(const uint32 UnitId, const int32 Req
 
 int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched)
 {
+	return CastNecroCurseAt(UnitId, RequiredOwner, bTowerResearched, FVector::ZeroVector, -1.f);
+}
+
+int32 UHOLUnitSubsystem::CastNecroCurseAt(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched, const FVector& Point, const float AimRangeCm)
+{
 	static const FName NecromancerType(TEXT("Necromancer"));
 	const FHOLUnitRecord* Caster = Units.Find(UnitId);
 	UMassEntitySubsystem* EntitySubsystem = GetWorld() ? GetWorld()->GetSubsystem<UMassEntitySubsystem>() : nullptr;
@@ -1178,7 +1183,13 @@ int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 Require
 	// Q-curses-0932f = A: the strength is the row's Dealt malus, read through the script's hook (+25 % once the seat researched the Tower, never stacked).
 	HOLMorale::FHOLMoraleEffect Effect = HOLMorale::MakeEffectFromRow(HOLMoraleTableRows::HOLMoraleNecroticCurse);
 	Effect.Dealt = -UHOLSpecializationSubsystem::CurseStrengthOf(GetWorld(), CasterState->OwnerPlayer, FMath::Abs(Row->Dealt), bTowerResearched);
-	const FVector Center = CasterTransform->GetTransform().GetLocation();
+	const FVector CasterLocation = CasterTransform->GetTransform().GetLocation();
+	// GALADRIEL-1415 (D950): aimed (AimRangeCm >= 0): refused beyond the range, the zone is centred on the point; otherwise on the caster.
+	if (AimRangeCm >= 0.f && FVector::Dist2D(CasterLocation, Point) > static_cast<double>(AimRangeCm))
+	{
+		return 0;
+	}
+	const FVector Center = AimRangeCm >= 0.f ? FVector(Point.X, Point.Y, CasterLocation.Z) : CasterLocation;
 	const uint8 CasterOwner = CasterState->OwnerPlayer;
 	int32 Cursed = 0;
 	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
@@ -1200,11 +1211,6 @@ int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 Require
 	}
 	UE_LOG(LogHOLSimulation, Display, TEXT("Unit ability: #%u %s curses %d enemies (%d %% less damage dealt, %d cm)"), UnitId, *Caster->TypeName.ToString(), Cursed, -Effect.Dealt, Row->RadiusCm);
 	return Cursed;
-}
-
-int32 UHOLUnitSubsystem::CastNecroCurseAt(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched, const FVector& Point, const float AimRangeCm)
-{
-	return 0; // stub (red first, GALADRIEL-1415): the aimed zone comes in the next commit
 }
 
 FMassEntityHandle UHOLUnitSubsystem::FindEntity(const uint32 UnitId) const
