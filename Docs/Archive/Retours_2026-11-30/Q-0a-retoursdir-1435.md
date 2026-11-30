@@ -22,3 +22,5 @@ Doutes (une ligne par groupe, defaut = gardee) :
 Option A (defaut) : tout reste en place. Option B : tu reponds ici fiche par fiche (OK / archiver) et le prochain 0a archive ce qui est repondu. Autre : a preciser.
 
 Reponse:
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

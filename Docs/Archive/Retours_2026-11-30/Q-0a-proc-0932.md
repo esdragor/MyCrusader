@@ -16,3 +16,5 @@ Contexte : le nettoyage 0a n'a retiré que 4 redites prouvées d'`Auto_Journey.m
 | 10 | `Auto_Journey_Resume.md` : aucune redite à retirer (c'est un résumé voulu) ; il ne reprend pas encore L32-3 à L32-5 | rien | y ajouter L32-3 à L32-5 | hors périmètre 0a |
 
 Fichier : `C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\0a-PROC-0932.md`.
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

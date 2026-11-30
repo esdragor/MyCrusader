@@ -27,6 +27,49 @@ struct HEROESOFLIBERTY_API FHOLTrapBoardValues
 	int32 ImmunityMs = 0;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
 	int32 SlowPercent = 0;
+	/** How long each effect of a hit lasts (0 = that effect is off, D345) and the poison pace (SAURON-1435e, SAURON-0953a). */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 SlowMs = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 RevealMs = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 PoisonMs = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 PoisonDamage = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 PoisonTickMs = 1000;
+};
+
+/** As FHOLTrapEffect of HOLTrapRules.as: what a hit leaves on one unit until it expires (the processor keeps the list, the rule owns it). */
+USTRUCT(BlueprintType)
+struct HEROESOFLIBERTY_API FHOLTrapBoardEffect
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 UnitId = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 SlowPercent = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 SlowUntilMs = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 RevealUntilMs = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 PoisonUntilMs = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 NextPoisonMs = 0;
+};
+
+/** The answer of PoisonDamageNow: the damage due now and the effects after the ticks were paid. */
+USTRUCT(BlueprintType)
+struct HEROESOFLIBERTY_API FHOLTrapBoardPoison
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	int32 Damage = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Trap")
+	TArray<FHOLTrapBoardEffect> Effects;
 };
 
 /** As FHOLTrap of HOLTrapRules.as (Team = the owner player's slot). */
@@ -127,6 +170,31 @@ public:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Trap")
 	TArray<FHOLTrapBoardUnit> TrapGrantImmunity(const TArray<FHOLTrapBoardUnit>& Units, const TArray<FHOLTrapBoardHit>& Hits, int32 NowMs, const FHOLTrapBoardValues& Values);
 	virtual TArray<FHOLTrapBoardUnit> TrapGrantImmunity_Implementation(const TArray<FHOLTrapBoardUnit>& Units, const TArray<FHOLTrapBoardHit>& Hits, int32 NowMs, const FHOLTrapBoardValues& Values);
+
+	/** HOLTrap::ApplyHits (SAURON-1435e): the effects after the hits (slow, reveal, poison, each refreshed, the longer end wins). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Trap")
+	TArray<FHOLTrapBoardEffect> TrapApplyHits(const TArray<FHOLTrapBoardEffect>& Effects, const TArray<FHOLTrapBoardHit>& Hits, int32 NowMs, const FHOLTrapBoardValues& Values);
+	virtual TArray<FHOLTrapBoardEffect> TrapApplyHits_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, const TArray<FHOLTrapBoardHit>& Hits, int32 NowMs, const FHOLTrapBoardValues& Values);
+
+	/** HOLTrap::SpeedPercentOf: the share of its walk a unit takes (100 = no slow, never 0). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Trap")
+	int32 TrapSpeedPercent(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs);
+	virtual int32 TrapSpeedPercent_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs);
+
+	/** HOLTrap::IsRevealed: a reveal runs on this unit. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Trap")
+	bool TrapIsRevealed(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs);
+	virtual bool TrapIsRevealed_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs);
+
+	/** HOLTrap::PoisonDamageNow: the poison damage due now (every tick paid once, the unit keeps 1 health) and the effects after it. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Trap")
+	FHOLTrapBoardPoison TrapPoisonDamage(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs, int32 Health, const FHOLTrapBoardValues& Values);
+	virtual FHOLTrapBoardPoison TrapPoisonDamage_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs, int32 Health, const FHOLTrapBoardValues& Values);
+
+	/** HOLTrap::TryPlace (D159 cap): may one more trap be laid? Traps = the unspent traps of that Trapper (Team) only; the answer is the rule's. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Trap")
+	bool TrapTryPlace(const TArray<FHOLTrapBoardTrap>& Traps, int32 Team, float X, float Y, const FHOLTrapBoardValues& Values);
+	virtual bool TrapTryPlace_Implementation(const TArray<FHOLTrapBoardTrap>& Traps, int32 Team, float X, float Y, const FHOLTrapBoardValues& Values);
 
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;

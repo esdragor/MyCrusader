@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Renforts de l'Aube : taille de l'escouade, coût, recharge, place perdue pendant l'annonce (ELROND-0932e, 2026-11-29)
+# [RÉPONDU 2026-11-30] Renforts de l'Aube : taille de l'escouade, coût, recharge, place perdue pendant l'annonce (ELROND-0932e, 2026-11-29)
 
 Contexte : la règle script de A6b (`Script\Factions\HOLDawnReinforcements.as`, branche gdd-chap-0932) refuse l'ordre si la population ne laisse pas TOUTE l'escouade, sans coût (D689, D391), annonce l'arrivée ~5 s et ajoute +1 Chevalier avec *Renforts aguerris*. Les chiffres du jeu et un cas limite ne sont pas au GDD ; la règle les prend en paramètres (aucune valeur du jeu posée, bouton non ajouté au livre de pouvoirs).
 
@@ -20,3 +20,5 @@ La population est testée à l'ordre ET à l'arrivée (D391 : l'escouade « n'ar
 ## Valeur par défaut codée
 
 Aucune valeur du jeu : taille, coût, recharge sont des paramètres ; `Arrive` refuse (A de la question 2) sans rendre l'Honneur. Rien n'est retiré au joueur : le pouvoir n'est pas encore dans `HOLDawnPowers::Rows()`.
+
+Reponse: Q1 A (4 Chevaliers, 5 avec le talent, 60 Honneur, 120 s) ; Q2 A (Honneur perdu) (2026-11-30 ; D945).

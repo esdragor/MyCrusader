@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Autel de sang : quels cadavres durent plus longtemps ?
+# [RÉPONDU 2026-11-30] Autel de sang : quels cadavres durent plus longtemps ?
 
 Contexte : la règle script `HOLBloodAltar::CorpseLifetimeMs` allonge de 50 % le temps où un cadavre reste couché s'il est à moins de 30 m d'un Autel debout (jamais cumulé). Le branchement (GALADRIEL-0932e) doit choisir de QUELS Autels et de QUELS cadavres on parle ; le GDD 13.3 dit seulement « les cadavres durent plus longtemps dans son rayon ».
 
@@ -8,3 +8,5 @@ Contexte : la règle script `HOLBloodAltar::CorpseLifetimeMs` allonge de 50 % le
 
 Recommandation : A (le plus petit effet, un seul propriétaire par cadavre) tant que le nécromancien n'existe pas ; B quand les corps ennemis servent à relever.
 Valeur par défaut codée : A (le siège du cadavre est celui des Autels lus, `UHOLSpecializationSubsystem::CorpseHoldExtraOf`) ; passer à B = lire les Autels de tous les sièges, une ligne.
+
+Reponse: A (cadavres du propriétaire de l'Autel, 45 s au lieu de 30) (2026-11-30 ; D952).

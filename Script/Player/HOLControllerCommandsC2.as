@@ -15,7 +15,7 @@ namespace HOLControllerCommandsC2
 		Result.Add("hol.Diplomacy.Stance"); Result.Add("hol.Diplomacy.Vision");
 		Result.Add("hol.Signal.Post"); Result.Add("hol.Chat.Say");
 		Result.Add("hol.Spec.Start"); Result.Add("hol.Spec.Cancel"); Result.Add("hol.Cheat.Specialization"); Result.Add("hol.Cheat.Honor");
-		Result.Add("hol.Crusade.Request");
+		Result.Add("hol.Crusade.Request"); Result.Add("hol.Trap.Place");
 		return Result;
 	}
 
@@ -167,6 +167,16 @@ namespace HOLControllerCommandsC2
 			Plan.Ints.Add(HOLControllerCommands::ParseInt(Args[0]));
 			return Plan;
 		}
+		// SAURON-0953a (D159): hol.Trap.Place <X> <Y> lays a trap of the Trapper at (X, Y) cm (ServerPlaceTrap); the slot is the server's, the cap and the numbers are the rule's (cvars hol.Trap.*).
+		if (Command == "hol.Trap.Place")
+		{
+			if (Args.Num() != 2)
+				return Refused("Usage: hol.Trap.Place <X> <Y>");
+			FHOLCheatPlan Plan = Accepted("ServerPlaceTrap");
+			Plan.Dx = HOLControllerCommands::ParseReal(Args[0]);
+			Plan.Dy = HOLControllerCommands::ParseReal(Args[1]);
+			return Plan;
+		}
 		if (Command == "hol.Spec.Cancel")
 			return Accepted("ServerCancelSpecialization");
 		// SAURON-0932b: the player's call of the Templar crusade (no argument: the slot, the gold and the cooldown are the server's, ServerCrusadeCall). Not hol.Crusade.Call, the C++ server console command [Slot] [Gold] [Cooldown].
@@ -193,7 +203,7 @@ namespace HOLControllerCommandsC2
 		return Route == "ServerReturnHero" || Route == "ServerHeroAbility" || Route == "ServerDuelChallenge" || Route == "ServerDuelAnswer"
 			|| Route == "ServerDiplomacyStance" || Route == "ServerDiplomacyVision" || Route == "ServerPostSignal" || Route == "ServerPostChat"
 			|| Route == "ServerStartSpecialization" || Route == "ServerCancelSpecialization" || Route == "ServerCheatSpecialization" || Route == "ServerCheatHonor"
-				|| Route == "ServerCrusadeCall";
+				|| Route == "ServerCrusadeCall" || Route == "ServerPlaceTrap";
 	}
 
 	// The line of C++ LogNotSent (UE_LOG Error "RpcRoute: %s not sent: no script RPC actor / function"); the line is Error as the C++ (HOLScriptLog::LogError), the function name is the RPC's.
@@ -240,6 +250,8 @@ namespace HOLControllerCommandsC2
 			Rpc.ServerCheatSpecialization(Plan.Ints[0], Plan.Ints[1]);
 		else if (Plan.Route == "ServerCheatHonor")
 			Rpc.ServerCheatHonor(Plan.Ints[0]);
+		else if (Plan.Route == "ServerPlaceTrap")
+			Rpc.ServerPlaceTrap(float32(Plan.Dx), float32(Plan.Dy));
 		else if (Plan.Route == "ServerCrusadeCall")
 		{
 			FVector_NetQuantize CallTarget;
@@ -295,6 +307,7 @@ void HOLSpecCancelCommand(const TArray<FString>& Args) { HOLControllerCommandsC2
 void HOLCheatSpecializationCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Cheat.Specialization", Args); }
 void HOLCheatHonorCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Cheat.Honor", Args); }
 void HOLCrusadeRequestCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Crusade.Request", Args); }
+void HOLTrapPlaceCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Trap.Place", Args); }
 
 const FConsoleCommand HOLHeroReturnConsole("hol.Hero.Return", n"HOLHeroReturnCommand");
 const FConsoleCommand HOLHeroCastConsole("hol.Hero.Cast", n"HOLHeroCastCommand");
@@ -310,3 +323,4 @@ const FConsoleCommand HOLSpecCancelConsole("hol.Spec.Cancel", n"HOLSpecCancelCom
 const FConsoleCommand HOLCheatSpecializationConsole("hol.Cheat.Specialization", n"HOLCheatSpecializationCommand");
 const FConsoleCommand HOLCheatHonorConsole("hol.Cheat.Honor", n"HOLCheatHonorCommand");
 const FConsoleCommand HOLCrusadeRequestConsole("hol.Crusade.Request", n"HOLCrusadeRequestCommand");
+const FConsoleCommand HOLTrapPlaceConsole("hol.Trap.Place", n"HOLTrapPlaceCommand");

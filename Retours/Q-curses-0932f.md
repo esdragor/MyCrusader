@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Malédictions des Légions : elles n'existent pas encore en jeu (GALADRIEL-0932f)
+# [RÉPONDU 2026-11-30] Malédictions des Légions : elles n'existent pas encore en jeu (GALADRIEL-0932f)
 
 Contexte : la règle « la Tour des nécromanciens renforce les malédictions de 25 % » (HOLNecroTower::CurseStrength, D933) n'avait aucun appelant, et le jeu n'a pas encore de malédiction : le Nécromancien (UnitTypes.csv ligne 23) n'a aucune capacité (ni affaiblissement d'attaque, ni ralentissement, ni drain, ni levée), et la Tour n'est pas non plus une technologie recherchable (aucun état « Tour recherchée » par siège). Posé cette séance : le crochet C++ `UHOLSpecializationSubsystem::CurseStrengthOf(World, Slot, Base, bTourRecherchée)` -> `ScriptCurseStrength` -> règle script, testé ; rien ne l'appelle encore, donc aucun effet visible pour le joueur.
 
@@ -11,3 +11,5 @@ Options pour la suite :
 Conséquences visibles : A donne au joueur Légions ses deux premières capacités de soutien (valeurs à proposer, LQ-9) ; B ne montre rien tant que la levée n'existe pas ; C laisse le crochet sans appelant.
 
 Recommandation : A. Valeur codée : +25 % (HOLLegionsValues::TowerCursePercentMore, une ligne à changer).
+
+Reponse: A (lot Nécromancien) (2026-11-30 ; D951).

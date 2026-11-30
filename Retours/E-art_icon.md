@@ -1,4 +1,4 @@
-# [À ESSAYER] E-art_icon : la cabine d'icônes produit une icône PNG par type (51), chaque objet entier devant un mur uni
+# [LOGIQUE SEULEMENT] E-art_icon : la cabine d'icônes produit une icône PNG par type (51), chaque objet entier devant un mur uni
 
 STATUT : VU À L'ÉCRAN
 GESTE: interne      (commande `hol.Art.Icon All` : outil d'artiste, pas un geste de joueur)

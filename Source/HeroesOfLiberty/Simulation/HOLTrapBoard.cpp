@@ -50,3 +50,32 @@ TArray<FHOLTrapBoardUnit> UHOLTrapBoard::TrapGrantImmunity_Implementation(const 
 	UE_LOG(LogTemp, Error, TEXT("Trap: no script board, no immunity"));
 	return Units;
 }
+
+TArray<FHOLTrapBoardEffect> UHOLTrapBoard::TrapApplyHits_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, const TArray<FHOLTrapBoardHit>& Hits, int32 NowMs, const FHOLTrapBoardValues& Values)
+{
+	UE_LOG(LogTemp, Error, TEXT("Trap: no script board, the hits leave no effect"));
+	return Effects;
+}
+
+int32 UHOLTrapBoard::TrapSpeedPercent_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs)
+{
+	return 100;
+}
+
+bool UHOLTrapBoard::TrapIsRevealed_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs)
+{
+	return false;
+}
+
+FHOLTrapBoardPoison UHOLTrapBoard::TrapPoisonDamage_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs, int32 Health, const FHOLTrapBoardValues& Values)
+{
+	FHOLTrapBoardPoison Answer;
+	Answer.Effects = Effects;
+	return Answer;
+}
+
+bool UHOLTrapBoard::TrapTryPlace_Implementation(const TArray<FHOLTrapBoardTrap>& Traps, int32 Team, float X, float Y, const FHOLTrapBoardValues& Values)
+{
+	UE_LOG(LogTemp, Error, TEXT("Trap: no script board, no trap is laid"));
+	return false;
+}

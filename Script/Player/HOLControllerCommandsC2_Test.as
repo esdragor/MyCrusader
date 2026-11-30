@@ -17,7 +17,7 @@ TArray<FString> C2Args(const FString& A = "", const FString& B = "", const FStri
 void Test_ControllerCommandsC2EachNameOnceAndRouted(FUnitTest& T)
 {
 	TArray<FString> Names = HOLControllerCommandsC2::Names();
-	T.AssertEquals(14, Names.Num(), "14 hero, duel, diplomacy, signal, chat, specialization, cheat and crusade commands (11 ported, plus hol.Cheat.Specialization, hol.Cheat.Honor and hol.Crusade.Request)");
+	T.AssertEquals(15, Names.Num(), "15 hero, duel, diplomacy, signal, chat, specialization, cheat and crusade commands (11 ported, plus hol.Cheat.Specialization, hol.Cheat.Honor and hol.Crusade.Request)");
 	TArray<FString> Seen;
 	for (int I = 0; I < Names.Num(); I++)
 	{

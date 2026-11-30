@@ -47,6 +47,13 @@ Check (($ctx -match '3 lignes') -and ($ctx -notmatch '10 lignes')) 'rapports de 
 # 6. Agents de 30 min qui enchainent 2 taches ; enonce ecrit par launch_agent.ps1.
 Check (($ctx -match '30 min') -and ($ctx -match '2 t.ches')) 'agents de 30 min, 2 taches enchainees'
 Check ($ctx -match 'launch_agent\.ps1') 'le hook nomme launch_agent.ps1 pour les enonces'
+# 7. Defaut autonome = seances de 2 h (consigne de l'utilisateur du 2026-11-30, ARWEN-1035), plus 4 h.
+Check (($ctx -match 'lancement \+ 2 h') -and ($ctx -notmatch 'lancement \+ 4 h')) 'defaut autonome : fin = lancement + 2 h (pas 4 h)' (($ctx -replace "`n", ' ' | Select-String -Pattern 'lancement \+ \d h' | ForEach-Object { $_.Matches.Value } | Select-Object -First 1))
+
+# 7. Regle de l'utilisateur du 2026-11-30 (SAURON-1110) : chef de vague. Un sous-agent prepare la vague et la lance par launch_agent.ps1 (sans -NoGate),
+# rend un seul rapport ; la principale garde le veilleur, l'integration, l'avance de main et la cloture.
+Check ($ctx -match 'chef de vague') 'le hook dit la regle chef de vague'
+Check (($ctx -match 'chef de vague') -and ($ctx -match '-NoGate') -and ($ctx -match 'veilleur')) 'chef de vague : launch_agent.ps1 sans -NoGate, la principale garde veilleur, integration, main, cloture'
 
 Write-Output ("auto_journey_reminder_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 if ($Fails -gt 0) { exit 1 } else { exit 0 }

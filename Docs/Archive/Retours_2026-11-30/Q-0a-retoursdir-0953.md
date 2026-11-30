@@ -12,3 +12,5 @@ Doublons PROBABLES (inchanges, gardes) : Q-0a-file-1329 / Q-0a-file-0932, Q-0a-j
 Option A (defaut) : tout reste en place. Option B : tu reponds ici (OK / archiver, fiche par fiche) et le prochain 0a archive ce qui est repondu.
 
 Reponse:
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.
