@@ -64,6 +64,9 @@ public:
 	/** Every hit resolved since the processor was born, in order. */
 	TArray<FHOLTrapHitRecord> Hits;
 
+	/** What the hits left on the units (the script rule owns the list: ApplyHits, SpeedPercentOf, IsRevealed, PoisonDamageNow). */
+	TArray<FHOLTrapBoardEffect> Effects;
+
 	/** Lays one armed trap of Team at Location (the caller has already asked HOLTrap::TryPlace); returns the entity. */
 	static FMassEntityHandle SpawnTrap(FMassEntityManager& EntityManager, int32 Team, const FVector& Location);
 

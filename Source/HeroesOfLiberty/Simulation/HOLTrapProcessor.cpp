@@ -35,7 +35,8 @@ void UHOLTrapProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& E
 	TrapQuery.AddRequirement<FHOLTrapFragment>(EMassFragmentAccess::ReadWrite);
 	TrapQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
 
-	UnitQuery.AddRequirement<FHOLUnitStateFragment>(EMassFragmentAccess::ReadOnly);
+	UnitQuery.AddRequirement<FHOLUnitStateFragment>(EMassFragmentAccess::ReadWrite); // the poison takes health (SAURON-0953a)
+	UnitQuery.AddRequirement<FHOLCombatFragment>(EMassFragmentAccess::ReadWrite, EMassFragmentPresence::Optional); // slow and reveal land here
 	UnitQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
 	UnitQuery.AddConstSharedRequirement<FHOLUnitTypeConstants>(EMassFragmentPresence::All);
 	UnitQuery.AddTagRequirement<FHOLTrapTag>(EMassFragmentPresence::None);
@@ -55,7 +56,7 @@ void UHOLTrapProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 	TArray<FHOLTrapBoardUnit> Measured;
 	UnitQuery.ForEachEntityChunk(Context, [&Measured, this](FMassExecutionContext& Chunk)
 	{
-		const TConstArrayView<FHOLUnitStateFragment> States = Chunk.GetFragmentView<FHOLUnitStateFragment>();
+		const TArrayView<FHOLUnitStateFragment> States = Chunk.GetMutableFragmentView<FHOLUnitStateFragment>();
 		const TConstArrayView<FTransformFragment> Transforms = Chunk.GetFragmentView<FTransformFragment>();
 		const FHOLUnitTypeConstants& Constants = Chunk.GetConstSharedFragment<FHOLUnitTypeConstants>();
 		for (int32 Index = 0; Index < States.Num(); ++Index)
@@ -77,7 +78,8 @@ void UHOLTrapProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 	});
 
 	// 2. Per unspent trap: the script says whether the alert starts (Step), and, once over, who is hit (Resolve) and who is then immune.
-	TrapQuery.ForEachEntityChunk(Context, [Board, &Measured, Now, this](FMassExecutionContext& Chunk)
+	TArray<FHOLTrapBoardHit> NewHits; // the hits of THIS step, handed to the rule that leaves their effects
+	TrapQuery.ForEachEntityChunk(Context, [Board, &Measured, &NewHits, Now, this](FMassExecutionContext& Chunk)
 	{
 		const TArrayView<FHOLTrapFragment> Traps = Chunk.GetMutableFragmentView<FHOLTrapFragment>();
 		const TConstArrayView<FTransformFragment> Transforms = Chunk.GetFragmentView<FTransformFragment>();
@@ -110,6 +112,7 @@ void UHOLTrapProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 						Record.bRevealed = Hit.bRevealed;
 						Record.bPoisoned = Hit.bPoisoned;
 						Record.AtMs = Now;
+						NewHits.Add(Hit);
 					}
 					for (int32 UnitIndex = 0; UnitIndex < After.Num() && UnitIndex < Measured.Num(); ++UnitIndex)
 					{
@@ -123,6 +126,46 @@ void UHOLTrapProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 			}
 			Traps[Index].AlertEndsMs = Trap.AlertEndsMs;
 			Traps[Index].bSpent = Trap.bSpent;
+		}
+	});
+
+	// 3. The effects (SAURON-0953a): the rule owns them (ApplyHits, SpeedPercentOf, IsRevealed, PoisonDamageNow), this only carries them to
+	// the units. Only the units that ever carried an effect are asked (an expired one is written back to 100 / not revealed).
+	if (NewHits.Num() > 0)
+	{
+		Effects = Board->TrapApplyHits(Effects, NewHits, Now, Values);
+	}
+	if (Effects.Num() == 0)
+	{
+		return;
+	}
+	TSet<int32> Affected;
+	for (const FHOLTrapBoardEffect& Effect : Effects)
+	{
+		Affected.Add(Effect.UnitId);
+	}
+	UnitQuery.ForEachEntityChunk(Context, [Board, &Affected, Now, this](FMassExecutionContext& Chunk)
+	{
+		const TArrayView<FHOLUnitStateFragment> States = Chunk.GetMutableFragmentView<FHOLUnitStateFragment>();
+		const TArrayView<FHOLCombatFragment> Combats = Chunk.GetMutableFragmentView<FHOLCombatFragment>();
+		for (int32 Index = 0; Index < States.Num(); ++Index)
+		{
+			const int32 UnitId = static_cast<int32>(States[Index].UnitId);
+			if (!Affected.Contains(UnitId) || States[Index].CurrentHealth <= 0.f)
+			{
+				continue;
+			}
+			if (!Combats.IsEmpty())
+			{
+				Combats[Index].TrapSpeedPercent = static_cast<uint8>(FMath::Clamp(Board->TrapSpeedPercent(Effects, UnitId, Now), 1, 100));
+				Combats[Index].bTrapRevealed = Board->TrapIsRevealed(Effects, UnitId, Now);
+			}
+			const FHOLTrapBoardPoison Poison = Board->TrapPoisonDamage(Effects, UnitId, Now, FMath::FloorToInt(States[Index].CurrentHealth), Values);
+			Effects = Poison.Effects;
+			if (Poison.Damage > 0)
+			{
+				States[Index].CurrentHealth = FMath::Max(States[Index].CurrentHealth - static_cast<float>(Poison.Damage), 1.f); // the trap prepares, it does not kill (D159)
+			}
 		}
 	});
 }

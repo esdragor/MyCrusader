@@ -11,7 +11,46 @@ class UHOLTrapBoardScript : UHOLTrapBoard
 		Values.MaxActivePerTrapper = In.MaxActivePerTrapper;
 		Values.ImmunityMs = In.ImmunityMs;
 		Values.SlowPercent = In.SlowPercent;
+		Values.SlowMs = In.SlowMs;
+		Values.RevealMs = In.RevealMs;
+		Values.PoisonMs = In.PoisonMs;
+		Values.PoisonDamage = In.PoisonDamage;
+		Values.PoisonTickMs = In.PoisonTickMs;
 		return Values;
+	}
+
+	TArray<FHOLTrapEffect> ToEffects(const TArray<FHOLTrapBoardEffect>& In)
+	{
+		TArray<FHOLTrapEffect> Effects;
+		for (int i = 0; i < In.Num(); i++)
+		{
+			FHOLTrapEffect Effect;
+			Effect.UnitId = In[i].UnitId;
+			Effect.SlowPercent = In[i].SlowPercent;
+			Effect.SlowUntilMs = In[i].SlowUntilMs;
+			Effect.RevealUntilMs = In[i].RevealUntilMs;
+			Effect.PoisonUntilMs = In[i].PoisonUntilMs;
+			Effect.NextPoisonMs = In[i].NextPoisonMs;
+			Effects.Add(Effect);
+		}
+		return Effects;
+	}
+
+	TArray<FHOLTrapBoardEffect> FromEffects(const TArray<FHOLTrapEffect>& In)
+	{
+		TArray<FHOLTrapBoardEffect> Effects;
+		for (int i = 0; i < In.Num(); i++)
+		{
+			FHOLTrapBoardEffect Effect;
+			Effect.UnitId = In[i].UnitId;
+			Effect.SlowPercent = In[i].SlowPercent;
+			Effect.SlowUntilMs = In[i].SlowUntilMs;
+			Effect.RevealUntilMs = In[i].RevealUntilMs;
+			Effect.PoisonUntilMs = In[i].PoisonUntilMs;
+			Effect.NextPoisonMs = In[i].NextPoisonMs;
+			Effects.Add(Effect);
+		}
+		return Effects;
 	}
 
 	FHOLTrap ToTrap(const FHOLTrapBoardTrap& In)
@@ -93,5 +132,44 @@ class UHOLTrapBoardScript : UHOLTrapBoard
 		for (int i = 0; i < Out.Num() && i < After.Num(); i++)
 			Out[i].ImmuneUntilMs = After[i].ImmuneUntilMs;
 		return Out;
+	}
+
+	// SAURON-0953a: the effects of the hits (the rule is HOLTrap::ApplyHits and its readers; the processor only carries the answers to the units).
+	UFUNCTION(BlueprintOverride)
+	TArray<FHOLTrapBoardEffect> TrapApplyHits(const TArray<FHOLTrapBoardEffect>& Effects, const TArray<FHOLTrapBoardHit>& Hits, int NowMs, const FHOLTrapBoardValues& Values)
+	{
+		TArray<FHOLTrapHit> RuleHits;
+		for (int i = 0; i < Hits.Num(); i++)
+		{
+			FHOLTrapHit Hit;
+			Hit.UnitId = Hits[i].UnitId;
+			Hit.SlowPercent = Hits[i].SlowPercent;
+			Hit.bRevealed = Hits[i].bRevealed;
+			Hit.bPoisoned = Hits[i].bPoisoned;
+			RuleHits.Add(Hit);
+		}
+		return FromEffects(HOLTrap::ApplyHits(ToEffects(Effects), RuleHits, NowMs, ToValues(Values)));
+	}
+
+	UFUNCTION(BlueprintOverride)
+	int TrapSpeedPercent(const TArray<FHOLTrapBoardEffect>& Effects, int UnitId, int NowMs)
+	{
+		return HOLTrap::SpeedPercentOf(ToEffects(Effects), UnitId, NowMs);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	bool TrapIsRevealed(const TArray<FHOLTrapBoardEffect>& Effects, int UnitId, int NowMs)
+	{
+		return HOLTrap::IsRevealed(ToEffects(Effects), UnitId, NowMs);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	FHOLTrapBoardPoison TrapPoisonDamage(const TArray<FHOLTrapBoardEffect>& Effects, int UnitId, int NowMs, int Health, const FHOLTrapBoardValues& Values)
+	{
+		TArray<FHOLTrapEffect> RuleEffects = ToEffects(Effects);
+		FHOLTrapBoardPoison Answer;
+		Answer.Damage = HOLTrap::PoisonDamageNow(RuleEffects, UnitId, NowMs, Health, ToValues(Values));
+		Answer.Effects = FromEffects(RuleEffects);
+		return Answer;
 	}
 }
