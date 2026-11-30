@@ -412,6 +412,12 @@ namespace HOLCommandGridRules
 				Result.TypeName = Context.BuildableTypes[Index];
 				Result.Age = Age;
 				Result.bGreyed = !IsAgeReached(Context, Age) && !IsBuildableAlwaysOpen(Context, Index);
+				// ELROND-1415 (File:20 item 5): a lane building (Field Chapel) stays greyed until the seat's tier 1 lane is its own (HOLSpecBuildingUnlock, the server's gate: ServerPlaceBuilding).
+				const int Lane = HOLSpecBuildingUnlock::LaneOfBuilding(Result.TypeName);
+				if (Lane != HOLSpecBuildingUnlock::NotALaneBuilding && Context.FirstTierOption != Lane)
+				{
+					Result.bGreyed = true;
+				}
 				break;
 			}
 		}
