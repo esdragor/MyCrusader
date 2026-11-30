@@ -84,7 +84,13 @@ namespace HOLCommandGridFace
 	// Empty: no lane reason (the age's own reason stays).
 	FText GetBuildLockReason(FName BuildingType, bool bAgeReached, int FirstTierOption)
 	{
-		return FText();
+		const int Lane = HOLSpecBuildingUnlock::LaneOfBuilding(BuildingType);
+		if (!bAgeReached || Lane == HOLSpecBuildingUnlock::NotALaneBuilding || FirstTierOption == Lane)
+		{
+			return FText();
+		}
+		const FString LaneName = HOLSpecializationSlot::VoieNameOf(HOLSpecialization::OptionCountOf(EHOLFaction::DawnOrder), Lane);
+		return FText::FromString(Fill(NSLOCTEXT("HOLCommandGridFace", "ProduceLaneLocked", "Voie {0} requise : à choisir au palier {1} de la Spécialisation").ToString(), LaneName, "" + HOLSpecialization::FirstTier));
 	}
 
 	// D934 (ARWEN-1128d): the face of a PRODUCE cell the seat can never get (a lane unit whose lane the seat did not choose: the Templars' Frere infirmier
