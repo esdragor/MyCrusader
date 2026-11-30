@@ -15,3 +15,4 @@ Recommandation : A (le Précheur arrive plus tard ; la Citadelle est déjà posa
 Valeur par défaut codée : aucun bouton ; la commande console `hol.Crusade.Request` (Script\Player\HOLControllerCommandsC2.as) est le seul geste, le rejeu se fait avec elle. Changer la valeur = ajouter la cellule dans HOLCommandGridRules.as.
 
 Reponse: Autre, mot pour mot : « dans le forum » (2026-11-30 ; D948). Ce n'est PAS l'option A (Citadelle). Interprétation de la principale : un bouton sur la grille du Forum (bâtiment MainCentre, voir D948).
+Reponse: Confirmé par l'utilisateur (2026-11-30 vers 13:00 ; D956) : le bouton de croisade va sur la grille du Forum (MainCentre) ; la case libre reste à vérifier pour chaque faction.
