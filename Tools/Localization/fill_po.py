@@ -507,6 +507,10 @@ TRANSLATIONS = {
     # msgstr (Localization.Translations would fail on them).
     "HOLMoraleTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
     "HOLMoraleTable,DescriptionNecroticCurse": ("The Necromancer curses the enemies within 8 m of him: 20 % less damage for 8 s (25 % more once the Necromancers' Tower is researched, HOLNecroTower::CurseStrength).", "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加、HOLNecroTower::CurseStrength）。"),
+    # integ-144 (D948): the Templars' crusade call button of the Forum; the terms are CrusadePreacher's and Templars'. The Japanese is a proposal for the user to read again.
+    "HOLCommandGridFace,CrusadeCallShort": ("Crusade", "十字軍"),
+    "HOLCommandGridFace,CrusadeCallName": ("Call the Crusade", "十字軍の招集"),
+    "HOLCommandGridFace,CrusadeCallEffect": ("Calls the Templars' crusade; the gold cost and the cooldown are set by the server.", "テンプル騎士団の十字軍を招集する。金のコストとクールダウンはサーバーが決める。"),
     "HOLCommandGridFace,NecroticCurseShort": ("Curse", "呪い"),
     "HOLCommandGridFace,NecroticCurseName": ("Necrotic Curse", "死霊の呪い"),
     "HOLUnitAbilityTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
