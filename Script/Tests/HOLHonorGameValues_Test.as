@@ -9,6 +9,18 @@ int HonorGameValueCvar(const FString& Name)
 	return System::GetConsoleVariableIntValue(Name);
 }
 
+// A Dawn seat on the REAL choice state (HOLSpecialization::Start / Advance), the tier 2 option applied. Own copy: a global function of another
+// script file (HonorHealRateStateWith in HOLHonorHealRate_Test.as) is not visible here, so this file did not compile.
+FHOLSpecializationState HonorGameValueSeatWith(int Tier2Option)
+{
+	FHOLSpecializationState State = HOLSpecialization::NewStateFor(EHOLFaction::DawnOrder);
+	HOLSpecialization::Start(State, 1, 0, 2);
+	HOLSpecialization::Advance(State, HOLSpecialization::DelayMs(1), true);
+	HOLSpecialization::Start(State, 2, Tier2Option, 2);
+	HOLSpecialization::Advance(State, HOLSpecialization::DelayMs(2), true);
+	return State;
+}
+
 // The Monastere applied on a Dawn seat, at the rates the game runs on: a heal of 700 HP pays MORE Honor than at the base rate.
 void Test_MonasteryAtTheGameRatePaysMoreHonorThanTheBaseRate(FUnitTest& T)
 {
@@ -19,7 +31,7 @@ void Test_MonasteryAtTheGameRatePaysMoreHonorThanTheBaseRate(FUnitTest& T)
 	Values.MonasteryHealHpPerHonor = MonasteryRate;
 	T.AssertTrue(HOLHonorSources::ValuesAreCoherent(Values), "the Monastere rate is no worse than the base rate (a smaller HP-per-Honor number)");
 	T.AssertTrue(Option >= 0, "hol.Honor.MonasteryOption names a tier 2 option");
-	FHOLSpecializationState Monastery = HonorHealRateStateWith(Option, true);
+	FHOLSpecializationState Monastery = HonorGameValueSeatWith(Option);
 	const int AppliedRate = HOLHonorSources::HealHpPerHonorOf(Monastery, EHOLFaction::DawnOrder, Option, Values);
 	T.AssertTrue(AppliedRate > 0, "a rate is set for the seat");
 	T.AssertTrue(AppliedRate < Values.HealHpPerHonor, "the Monastere applied heals earn Honor at a SMALLER HP-per-Honor number than the base");
@@ -40,7 +52,7 @@ void Test_TheLicesOptionKeepsTheBaseRateAtTheGameValues(FUnitTest& T)
 	Values.HealHpPerHonor = HOLDawnValues::HonorHealPerPoint();
 	Values.MonasteryHealHpPerHonor = HonorGameValueCvar("hol.Honor.MonasteryHealHpPerPoint");
 	const int LicesOption = Option == 0 ? 1 : 0;
-	FHOLSpecializationState Lices = HonorHealRateStateWith(LicesOption, true);
+	FHOLSpecializationState Lices = HonorGameValueSeatWith(LicesOption);
 	T.AssertTrue(Option >= 0, "hol.Honor.MonasteryOption names a tier 2 option");
 	T.AssertEquals(Values.HealHpPerHonor, HOLHonorSources::HealHpPerHonorOf(Lices, EHOLFaction::DawnOrder, Option, Values), "the other tier 2 option: the base rate");
 }
