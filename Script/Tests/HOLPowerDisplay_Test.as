@@ -49,6 +49,21 @@ void Test_PowerDisplayComposesAPattern(FUnitTest& T)
 	T.AssertEquals("fixtureA / 40 / 5", Line, "name / cost / seconds");
 }
 
+// FARAMIR-1100: the Reinforcements box of the faction panel showed the raw book key "DawnReinforcements". The name and the whole line the
+// HUD builds (LineOf, from the real row of the Dawn's book) must carry the translated name, in whatever language the game runs.
+void Test_PowerDisplayNamesTheDawnReinforcements(FUnitTest& T)
+{
+	const TArray<FHOLPowerRow> Book = HOLDawnPowers::RowsWith(true);
+	T.AssertEquals("DawnReinforcements", Book[1].Key, "the Reinforcements are row 1 of the book");
+	T.AssertTrue(HOLPowerDisplay::NameOf(Book[1].Key).ToString() != "DawnReinforcements", "the name is translated, not the raw key");
+	FHOLFactionPowerBox Box;
+	Box.Key = Book[1].Key;
+	Box.Cost = Book[1].Cost;
+	Box.MinTier = Book[1].MinTier;
+	Box.State = EHOLPowerState::Ready;
+	T.AssertFalse(HOLPowerDisplay::LineOf(Box).Contains("DawnReinforcements"), "the HUD line does not show the raw key");
+}
+
 // The display never changes the stable line: it stays ASCII, "<key> cost <n> <state>".
 void Test_PowerDisplayLeavesTheStableLineAlone(FUnitTest& T)
 {

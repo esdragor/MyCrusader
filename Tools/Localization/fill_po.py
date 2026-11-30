@@ -754,6 +754,7 @@ TRANSLATIONS = {
     "HOLFactionSlot,PowerTier": ("{0}: cost {1}, tier {2} required", "{0}：コスト {1}、ティア {2} が必要"),
     "HOLFactionSlot,PowerSoon": ("{0}: cost {1}, coming soon", "{0}：コスト {1}、近日実装"),
     "HOLFactionSlot,PowerNameSacredLight": ("Sacred Light", "聖なる光"),
+    "HOLFactionSlot,PowerNameDawnReinforcements": ("Dawn Reinforcements", "暁の援軍"),
     # Other chantiers' texts (1121sj): notifications, idle groups, Knight's Challenge, pings, chat, Secondary Center, specialization, ungarrison.
     # Terms follow the AoE4 grid and the existing table (Center, Tier/段階, Idle/待機中, Challenge/挑戦, Garrison/駐留, Forum/町の中心).
     # Provisional literal translations (no established equivalent), listed in Placeholders.txt: Path (Voie), the ping labels, Unload, Secondary Center.
