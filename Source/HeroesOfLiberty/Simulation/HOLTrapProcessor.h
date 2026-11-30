@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
 #include "MassEntityQuery.h"
 #include "MassEntityTypes.h"
 #include "MassProcessor.h"
@@ -70,6 +71,15 @@ public:
 	/** Lays one armed trap of Team at Location (the caller has already asked HOLTrap::TryPlace); returns the entity. */
 	static FMassEntityHandle SpawnTrap(FMassEntityManager& EntityManager, int32 Team, const FVector& Location);
 
+	/**
+	 * The table of numbers behind cvars (hol.Trap.*, SAURON-0953a: coded defaults, no question asked): alert, radius, cap per Trapper, immunity,
+	 * slow, and the duration of each effect. Handed to the rules as Values; a test overwrites the fields it needs after construction.
+	 */
+	static FHOLTrapBoardValues MakeDefaultValues();
+
+	/** Queues the player's pose (ServerPlaceTrap): the next step asks the rule (HOLTrap::TryPlace) and, if it says yes, lays the trap (hidden: a server entity, never sent). */
+	static void QueuePlace(const UWorld* World, int32 Team, float XCm, float YCm);
+
 protected:
 	virtual void ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager) override;
 	virtual void Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context) override;
@@ -81,4 +91,16 @@ private:
 	double NowMs = 0.0;
 	/** The immunity (D37) each hit unit got: unit id -> time (ms) until which it is immune. */
 	TMap<int32, int32> ImmuneUntil;
+};
+
+/** Script access to the pose (ServerPlaceTrap, hol.Trap.Place). */
+UCLASS()
+class HEROESOFLIBERTY_API UHOLTrapLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+
+public:
+	/** Queues one trap of the Trapper in slot Slot at (XCm, YCm); the rule decides at the next step (cap, off). False: no world. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Trap", meta = (WorldContext = "WorldContextObject"))
+	static bool PlaceTrap(const UObject* WorldContextObject, int32 Slot, float XCm, float YCm);
 };

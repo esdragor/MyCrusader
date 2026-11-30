@@ -134,6 +134,16 @@ class UHOLTrapBoardScript : UHOLTrapBoard
 		return Out;
 	}
 
+	// SAURON-0953a: the player's pose: the rule is HOLTrap::TryPlace (the cap per Trapper, 0 = off); the processor lays the trap on a yes.
+	UFUNCTION(BlueprintOverride)
+	bool TrapTryPlace(const TArray<FHOLTrapBoardTrap>& Traps, int Team, float X, float Y, const FHOLTrapBoardValues& Values)
+	{
+		TArray<FHOLTrap> RuleTraps;
+		for (int i = 0; i < Traps.Num(); i++)
+			RuleTraps.Add(ToTrap(Traps[i]));
+		return HOLTrap::TryPlace(RuleTraps, Team, X, Y, ToValues(Values));
+	}
+
 	// SAURON-0953a: the effects of the hits (the rule is HOLTrap::ApplyHits and its readers; the processor only carries the answers to the units).
 	UFUNCTION(BlueprintOverride)
 	TArray<FHOLTrapBoardEffect> TrapApplyHits(const TArray<FHOLTrapBoardEffect>& Effects, const TArray<FHOLTrapBoardHit>& Hits, int NowMs, const FHOLTrapBoardValues& Values)

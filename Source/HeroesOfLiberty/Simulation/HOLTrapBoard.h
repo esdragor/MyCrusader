@@ -191,6 +191,11 @@ public:
 	FHOLTrapBoardPoison TrapPoisonDamage(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs, int32 Health, const FHOLTrapBoardValues& Values);
 	virtual FHOLTrapBoardPoison TrapPoisonDamage_Implementation(const TArray<FHOLTrapBoardEffect>& Effects, int32 UnitId, int32 NowMs, int32 Health, const FHOLTrapBoardValues& Values);
 
+	/** HOLTrap::TryPlace (D159 cap): may one more trap be laid? Traps = the unspent traps of that Trapper (Team) only; the answer is the rule's. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Trap")
+	bool TrapTryPlace(const TArray<FHOLTrapBoardTrap>& Traps, int32 Team, float X, float Y, const FHOLTrapBoardValues& Values);
+	virtual bool TrapTryPlace_Implementation(const TArray<FHOLTrapBoardTrap>& Traps, int32 Team, float X, float Y, const FHOLTrapBoardValues& Values);
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 };
