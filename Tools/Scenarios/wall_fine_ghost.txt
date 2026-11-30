@@ -20,10 +20,13 @@ hol.Camera.Focus -17400 3000
 frames 5
 note 1. Un Paysan est a l'ecran : tu le selectionnes, puis la touche A (age I) et la touche D (Palissade) de la grille, puis un glisser a la souris sur la grille fine (sous-cases de 1 m).
 hol.Camera.TestCursor 0.5 0.5
-hol.Select.ClickUnit -1
+# CELEBORN-0953a : geste REEL (modele wall_gate_replace) : clic gauche au centre de l ecran (camera centree sur le Paysan), puis la VRAIE touche A puis la VRAIE touche D (hol.UI.Key = evenement clavier Slate, plus de hol.Select.Grid)
+hol.Select.Click 0.5 0.5
 waitlog Selection: Peasant #
-hol.Select.Grid 0
-hol.Select.Grid 6
+hol.Camera.TestCursor off
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key D 0 0.1
 waitlog Placement: Palisade (cost
 # Camera a (-19400, 0) (sol libre, comme wall_fine_block ligne B) : a (-17400, 0) le glisser du viewport 1280x720 de play.ps1 traversait le MainCentre (-16400, 0) et le cachait (vu 11:15).
 hol.Camera.Focus -19400 0
@@ -39,7 +42,7 @@ waitlog Placement: Palisade wall line (
 waitlog RpcOrder: place wall line received by the server
 wait 2
 hol.Build.Report
-note 3. APRES le relache : les fantomes ont disparu, remplaces par des fondations de 1 m (une par sous-case, 5 bois chacune, le Bois a baisse).
+note 3. APRES le relache : les fantomes ont disparu, remplaces par des fondations de 1 m (une par sous-case ; le Bois a baisse : 39 bois pour 31 pieces au rejeu 0953b, soit ~1,25 par piece et non 5).
 capture wall_fine_ghost_after
 hol.Test.Sanity
 quit

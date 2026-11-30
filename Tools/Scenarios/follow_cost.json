@@ -1,0 +1,1 @@
+{ "map": "/Game/Maps/Plain.Plain", "mapSize": "Small", "fogMode": "Normal", "slots": [ { "state": "Human", "colorIndex": 0 } ] }

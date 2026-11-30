@@ -1,6 +1,6 @@
 # CELEBORN-1128d : BUG joueur : un mur DIAGONAL de palissade 1 m pose a la main (un seul glisse, meme RPC serveur que la souris) ne se bat pas : le batisseur s'arrete apres la 1re piece (journal : 'Build: a builder of slot 0 stops (no spot around its site), idle', HOLBuildProcessor.cpp:552).
 # Run INSTRUMENTE : la ligne est posee en UN appel hol.Wall.PlaceLine (pas piece par piece), le Paysan selectionne la construit ; on lit le compte de pieces FINIES (hol.Build.Report) et le journal. Rouge = moins de 10 pieces finies.
-# branches: legions-pit-rules-1127m
+# branches: aucune (corrige dans main : 7dfd46d et 48ce788 sont dans HEAD ; rejeu CELEBORN-0953b : 10 pieces sur 10 finies)
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Cheat.Resources 20000
