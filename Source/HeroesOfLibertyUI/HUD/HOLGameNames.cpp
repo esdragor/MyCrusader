@@ -52,6 +52,11 @@ namespace HOLGameNames
 			// Barracks tooltip (no table row there) and the grid show a name, not the raw type id.
 			return LOCTEXT("DamnedWarrior", "Guerrier damné");
 		}
+		if (TypeName == FName(TEXT("Necromancer")))
+		{
+			// L4 (GDD 11.1, the Legions' Necropolis): a key of its own so that the grid and tooltips show a name, not the raw type id; translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("Necromancer", "Nécromancien");
+		}
 		if (TypeName == Peasant)
 		{
 			return LOCTEXT("Peasant", "Paysan");
@@ -193,6 +198,21 @@ namespace HOLGameNames
 		{
 			// File:20 item 6 (D955): the Dawn's Field Chapel; en / ja come from Tools/Localization/fill_po.py (Field Chapel / 野戦礼拝堂 are already there; File:20 item 6 said French in en / ja: to settle).
 			return LOCTEXT("FieldChapel", "Chapelle de campagne");
+		}
+		if (TypeName == FName(TEXT("Necropolis")))
+		{
+			// GALADRIEL-1455 (GDD 11.1): the Legions' Necropolis, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("Necropolis", "Nécropole");
+		}
+		if (TypeName == FName(TEXT("DamnedPit")))
+		{
+			// GALADRIEL-1455 (GDD 11.1): the Legions' Damned Pit, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("DamnedPit", "Fosse des damnés");
+		}
+		if (TypeName == FName(TEXT("BloodAltar")))
+		{
+			// GALADRIEL-1455 (GDD 11.1): the Legions' Blood Altar, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("BloodAltar", "Autel de sang");
 		}
 		if (TypeName == FName(TEXT("Citadel")))
 		{
@@ -363,6 +383,11 @@ namespace HOLGameNames
 		if (TypeName == FName(TEXT("TemperedHalberds")))
 		{
 			return LOCTEXT("TechTemperedHalberds", "Hallebardes trempées");
+		}
+		if (TypeName == FName(TEXT("NecroTower")))
+		{
+			// GALADRIEL-1455 (GDD 11.1): the Legions' Necromancers' Tower technology, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechNecroTower", "Tour des nécromanciens");
 		}
 		if (TypeName == FName(TEXT("BlessingOfArms")))
 		{

@@ -502,6 +502,7 @@ TRANSLATIONS = {
     "HOLGameNames,DamnedPit": ("Damned Pit", "呪われた者の穴"),
     "HOLGameNames,BloodAltar": ("Blood Altar", "血の祭壇"),
     "HOLGameNames,Necromancer": ("Necromancer", "死霊術師"),
+    "HOLGameNames,Necropolis": ("Necropolis", "ネクロポリス"),
     # FARAMIR-1415 (D942 GatherText on main): the Necrotic Curse texts of the scripts, gathered from Script/ and left without an en / ja
     # msgstr (Localization.Translations would fail on them).
     "HOLMoraleTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
@@ -711,6 +712,7 @@ TRANSLATIONS = {
     "HOLGameNames,TechHeavyMunitions": ("Heavy Munitions", "重弾薬"),
     "HOLGameNames,TechLiturgy": ("Liturgy", "典礼"),
     "HOLGameNames,TechTemperedHalberds": ("Tempered Halberds", "焼き入れ戟"),
+    "HOLGameNames,TechNecroTower": ("Necromancers' Tower", "死霊術師の塔"),
     "HOLGameNames,TechBlessingOfArms": ("Blessing of Arms", "武器の祝福"),
     "HOLGameNames,TechVowOfPoverty": ("Vow of Poverty", "清貧の誓い"),
     "HOLGameNames,TechStatMeleeAttack": ("Melee damage", "近接ダメージ"),
