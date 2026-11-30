@@ -58,6 +58,9 @@ FHOLGridContextView CGSWMakeContext(int Mask)
 	Context.bDeployedAny = Mask % 5 == 0;
 	Context.HeroLevel = Mask % 2 == 0 ? 1 : 4;
 	Context.ReachedAge = Mask % 4;
+	// HALDIR-DIAG-1526: the Field Chapel (V cell) stays greyed until the seat's tier 1 lane is its own (GetAgeBuilding, ELROND-1415; D943 lane B, D690): these sweeps
+	// check the age invariants of a seat that HAS unlocked it; the lane itself is tested by Test_CGRFieldChapelGreyedWithoutLaneB.
+	Context.FirstTierOption = HOLSpecBuildingUnlock::FieldChapelOption;
 	Context.SpecializationTier = (Mask / 7) % 4;
 	Context.SpecializationPendingOption = (Mask / 5) % 3 - 1;
 	Context.SpecializationRemainingMs = (Mask / 3) % 2 == 0 ? 0 : 12345;
@@ -590,6 +593,7 @@ void Test_CGSWTableCellsUnique(FUnitTest& T)
 	Builders.bBuilders = true;
 	Builders.bOwnUnits = true;
 	Builders.ReachedAge = 3;
+	Builders.FirstTierOption = HOLSpecBuildingUnlock::FieldChapelOption; // HALDIR-DIAG-1526: the Field Chapel is greyed until lane B (see CGSWMakeContext)
 	Builders = HOLCommandGridRead::WithTableBuildables(Builders);
 	FName NoName;
 	int Bad = 0;
