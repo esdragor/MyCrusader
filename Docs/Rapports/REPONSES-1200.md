@@ -22,4 +22,13 @@ Copie principale, docs seulement : aucun code, aucune donnée, aucun build, aucu
 
 Autres : bilan du 2026-11-30 de `Auto_Journey_Jour.md` : mesure de clôture 201,1k (vers 12:00) et ligne « Réponses enregistrées » ; `Docs\Priorite_Socle_Factions_2026-11-16.md`, `EtapeDefini.md`, `Auto_Journey_Retours.md` mis à jour ; `Placeholders.txt` non touché (aucune ligne ne change ; la Nécropole ajoutera la sienne à sa création).
 
-Doutes : (1) le mot « Forum » n'est affiché dans aucun nom de bâtiment du jeu (« Centre principal » / « Main Center ») : l'interprétation « grille du centre principal » reste à confirmer en jeu ; (2) D338 (Nécropole au palier 1) et D682 (Nécropole parmi les choix exclusifs) divergent : posé en Q2 de la nouvelle fiche ; (3) D950 : le cas d'un point visé hors de portée n'est pas dit ; (4) les 14 fiches de jeu répondues restent dans `Retours\` avec `Reponse:` et le titre `[RÉPONDU 2026-11-30]` (à archiver au prochain 0a, comme le dit `Retours\LISEZ-MOI.md`).
+Doutes (état après le complément de 13:00) : (1) CORRIGÉ : `Game.po` contient 6 msgid avec « forum » et 1 « Centre principal » (le jeu dit les deux) ; le nom devient « Forum » partout (D955) ; (2) D338 / D682 : levée par D957 ; (3) D950 hors de portée : levé par D958 ; (4) les 14 fiches de jeu répondues restent dans `Retours\` avec `Reponse:` et le titre `[RÉPONDU 2026-11-30]` (à archiver au prochain 0a, comme le dit `Retours\LISEZ-MOI.md`).
+
+## Complément du 2026-11-30 vers 13:00 (4 réponses de plus)
+
+| # | Sujet | Réponse | Décision | État |
+|---|---|---|---|---|
+| 16 | Nom du bâtiment | « Forum » partout (fr Forum, en Forum, ja 町の中心) ; MainCentre inchangé | D955 | tâche [ ] en tête de la File (lot C++ si HOLGameNames.cpp) ; corrige le doute (1) |
+| 17 | Bouton de croisade | confirmé sur la grille du Forum | D956 | tâche D948 complétée ; case libre à vérifier pour chaque faction |
+| 18 | Q-necropole-valeurs-1200 | Q1 A, Q2 A | D957 | tâche D949 complétée ; divergence D338 / D682 levée ; case 11 à vérifier |
+| 19 | Malédiction hors de portée | le Nécromancien s'approche, un nouvel ordre annule, recharge au lancer | D958 | tâche D950 complétée |

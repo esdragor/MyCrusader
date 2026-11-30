@@ -18,3 +18,4 @@ Conséquences visibles : A lance au clic, sans visée (la zone suit le Nécroman
 Recommandation : A et A.
 
 Reponse: Q1 A (-20 %, 8 s, 8 m, recharge 40 s, +25 % avec la Tour) ; Q2 B (viser au sol, portée = rayon) (2026-11-30 ; D950).
+Reponse: Complément (2026-11-30 vers 13:00 ; D958) : point visé hors de portée = le Nécromancien s'approche jusqu'à être à portée puis lance ; un nouvel ordre annule le lancer ; la recharge ne commence qu'au lancer.
