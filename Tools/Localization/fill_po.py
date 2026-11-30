@@ -432,6 +432,7 @@ TRANSLATIONS = {
     "HOLGameNames,Sanctuary": ("Sanctuary of the Dawn", "暁の聖域"),
     # Q-chapelle-moine = A: the Chapel and the Monk (GDD 7.1, 11.1).
     "HOLGameNames,Chapel": ("Chapel", "礼拝堂"),
+    "HOLGameNames,FieldChapel": ("Field Chapel", "野戦礼拝堂"),
     "HOLGameNames,Monk": ("Monk", "修道士"),
     # SAURON-1128e (D95, D135): the Templars' Citadel and Crusade Preacher. The keys exist in the .po files; the LOCTEXT in HOLGameNames.cpp
     # (GetBuildingName / GetUnitName) is the C++ lot of the Templars, until then the display name is the CSV's French one.
@@ -753,6 +754,7 @@ TRANSLATIONS = {
     "HOLFactionSlot,PowerTier": ("{0}: cost {1}, tier {2} required", "{0}：コスト {1}、ティア {2} が必要"),
     "HOLFactionSlot,PowerSoon": ("{0}: cost {1}, coming soon", "{0}：コスト {1}、近日実装"),
     "HOLFactionSlot,PowerNameSacredLight": ("Sacred Light", "聖なる光"),
+    "HOLFactionSlot,PowerNameDawnReinforcements": ("Dawn Reinforcements", "暁の援軍"),
     # Other chantiers' texts (1121sj): notifications, idle groups, Knight's Challenge, pings, chat, Secondary Center, specialization, ungarrison.
     # Terms follow the AoE4 grid and the existing table (Center, Tier/段階, Idle/待機中, Challenge/挑戦, Garrison/駐留, Forum/町の中心).
     # Provisional literal translations (no established equivalent), listed in Placeholders.txt: Path (Voie), the ping labels, Unload, Secondary Center.

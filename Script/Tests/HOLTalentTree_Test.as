@@ -109,8 +109,11 @@ void Test_TalentTreeFullGameHasEightRows(FUnitTest& T)
 		T.AssertEquals(Index % 3, Cells[Index].Family, f"cell {Index}: its column");
 		T.AssertFalse(Cells[Index].Name.IsEmpty(), f"cell {Index}: the table names it");
 		T.AssertEquals(HOLTalentNames::Name(Cells[Index].Row, Cells[Index].Family).ToString(), Cells[Index].Name, f"cell {Index}: the table's name");
-		T.AssertFalse(Cells[Index].bHasEffect, f"cell {Index}: no effect yet in the prototype's rules (D194 says so in the hover)");
-		T.AssertTrue(Cells[Index].Tooltip.Contains(HOLTalentNames::NoEffectYet().ToString()), f"cell {Index}: the hover says so");
+		// Cell 22 is row 9, Captain: Renforts aguerris works (+1 Knight in the Dawn's Reinforcements squad); the others do nothing yet.
+		const bool bWorks = Index == 22;
+		const bool bSaysNotYet = Cells[Index].Tooltip.Contains(HOLTalentNames::NoEffectYet().ToString());
+		T.AssertTrue(bWorks == Cells[Index].bHasEffect, f"cell {Index}: works only for Renforts aguerris (D194 says so in the hover otherwise)");
+		T.AssertTrue(bWorks != bSaysNotYet, f"cell {Index}: the hover says 'not yet' unless it works");
 	}
 }
 

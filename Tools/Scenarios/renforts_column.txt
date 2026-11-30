@@ -1,0 +1,29 @@
+# Renforts de l'Aube (FARAMIR-1035, D689, D391) : la colonne de lumiere du rendu (UHOLReinforcementColumnSubsystem, cylindre dore qui pulse) pendant l'annonce de 5 s. Aube (slot 0, humain) contre une IA gelee (slot 1, Legions).
+# hol.Dawn.Reinforcements 1 ajoute la ligne du livre ; hol.Cheat.Tier 2 et hol.Cheat.Honor 100 donnent le palier et l'Honneur (60) ; hol.Mouse.Click FactionBox1 clique la case des Renforts par le meme chemin que la souris (pas d'ordre interne).
+# L'appel part du centre principal : la colonne se dresse a la position du centre, pendant 5 s, puis l'escouade arrive. 2 minutes au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Dawn.Reinforcements 1
+hol.Cheat.Tier 2
+hol.Cheat.Honor 100
+waitlog RpcCheat: honor set to 100 for sender slot 0
+hol.Camera.FocusSlot 0
+hol.Camera.Zoom 3
+frames 10
+hol.HUD.Report
+waitlog faction slot: slot gauge 100 / 100
+capture renforts_column_before
+note 1. Le centre de l'Aube sans colonne ; la jauge d'Honneur est a 100 et le panneau de faction montre deux cases (Lumiere sacree, Renforts).
+hol.Mouse.Click FactionBox1
+waitlog RpcPower: Reinforcements called by slot 0
+wait 1
+capture renforts_column_called
+note 2. 1 s apres le clic : un cylindre dore qui pulse se dresse au sol a la position du centre principal ; l'Honneur est tombe de 60.
+wait 1
+capture renforts_column_pulse
+note 3. 2 s apres le clic : la meme colonne, de rayon different (elle pulse).
+wait 6
+capture renforts_column_after
+note 4. 8 s apres le clic : la colonne a disparu, l'escouade de Chevaliers vertueux est au sol.
+hol.Test.Sanity
+quit

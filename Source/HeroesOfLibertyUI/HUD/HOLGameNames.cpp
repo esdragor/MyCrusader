@@ -31,6 +31,11 @@ namespace HOLGameNames
 			// Q-chapelle-moine = A (GDD 7.1, D134), translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("Monk", "Moine");
 		}
+		if (TypeName == FName(TEXT("Trapper")))
+		{
+			// SAURON-0953a (GDD 13.5, D159): the Shadow Circle Trapper; en / ja to add to Game.po by fill_po.py (journal).
+			return LOCTEXT("Trapper", "Piégeur");
+		}
 		if (TypeName == FName(TEXT("CrusadePreacher")))
 		{
 			// SAURON-1128e (GDD 13.7, D135), translated in Tools/Localization/fill_po.py.

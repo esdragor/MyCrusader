@@ -10,3 +10,5 @@ Recommandation : A pour ai_tower (fait), B pour deploy.
 Valeur par défaut : les lignes restent (aucun effet en jeu).
 
 Suite 0a-RETOURS-1127 (2026-11-27) : la ligne « ai_tower » a été archivée (option A) et la section 3 « État de main » remplacée par la tête 5dbaae1 (bilan du 2026-11-26) ; la ligne « deploy » reste (option B) jusqu'à la recette de deploy_far. Archive : `Docs\Archive\Auto_Journey_Retours_2026-11-26_archive_2026-11-27.md`.
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

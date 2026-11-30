@@ -44,7 +44,7 @@ namespace HOLDawnReinforcements
 	}
 
 	// FARAMIR-1435f: "Renforts aguerris" is row 9, Captain family (Tools/Data/Talents.csv SeasonedReinforcements, D195). The picks are the hero's families, row 2 first
-	// (HOLTalent): the pick of row 9 is the last one, index LastRow - FirstRow. The C++ table HOLHeroTalent::HasEffect does not list it yet (TYPES_A_EXPOSER of the report).
+	// (HOLTalent): the pick of row 9 is the last one, index LastRow - FirstRow. The C++ table HOLHeroTalent::HasEffect lists it (FARAMIR-0953a).
 	const int VeteranFamily = 1;
 
 	bool HasVeteranTalent(const TArray<int>& Picks)

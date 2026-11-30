@@ -9,3 +9,5 @@ Doutes :
 4. LISEZ-MOI.md et ESSAIS-A-JOUER.md : etat date du 2026-11-26 (liste d'essais perimee, E-monk_seal_slow, E-deploy_far, E-specialization_slot, etc. n'existent plus dans le dossier). Hors perimetre archivage et fichiers d'index partages (Auto_Journey_Retours.md appartient a un autre agent) : non touches.
 
 Reponse:
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.
