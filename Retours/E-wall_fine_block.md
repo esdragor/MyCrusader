@@ -1,6 +1,7 @@
 # [LOGIQUE SEULEMENT] E-wall_fine_block : une ligne de palissade en pièces de 1 m bloque un Paysan ; sur une ligne avec UN trou de 1 m, la mesure dit si le Paysan passe (résultat : il passe)
 
 STATUT : LOGIQUE SEULEMENT
+NON COMPTE (CELEBORN-1455, 2026-11-30) : le rejeu CELEBORN-1415 de wall_fine_block (-Hidden -Root Haldir, 88 pas, ligne A finie vue au PNG, WALLFINE gap crossed=1) a ete fait sur le binaire de Haldir pendant un changement de branche de la principale : NON COMPTE, a rejouer sur un build final de la principale avec son feu vert ecrit ; etat = LOGIQUE SEULEMENT (inchange).
 GESTE: interne      (ligne posée par `hol.Wall.PlaceLine` : appel de ServerPlaceWallLine, pas de glisser à la souris)
 SON: sans objet
 branches: walls-fine-1124s
