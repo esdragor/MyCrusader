@@ -20,7 +20,7 @@ Commandes completes (copiables telles quelles ; a lancer APRES le rebuild de la 
 - E-playtest_hero_army.md : LOGIQUE SEULEMENT (audit Sanity D641, preflight FAIL au pas 5) ; manque le correctif de la melee (BUG-playtest_hero_army-spin.md).
 - E-necro_curse.md : fiche de GALADRIEL-0953a (non touchee) ; a rouvrir quand le bouton existe.
 
-## Fiches Q-* sans reponse
-Les Q-* de Retours\ sont des questions de reglage (valeurs, curses, Aube) : voir chacune ; aucune n est un essai a jouer.
+## Fiches Q-*
+Aucune ouverte : les 15 Q-* repondues le 2026-11-30 (D940 a D958) sont archivees dans Docs\Archive\Retours_2026-11-30\ ; aucune n etait un essai a jouer.
 
 Regle : une fiche n est donnee qu avec un pre-vol PASS sur une copie a jour du main. Texte precedent (ETAT 2026-11-28 21:1x et plus ancien) : historique git de ce fichier et Docs\Archive\Retours_2026-11-23\ESSAIS-A-JOUER_avant_nettoyage_1123c.md.
