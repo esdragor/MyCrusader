@@ -37,6 +37,23 @@ namespace HOLDawnValues
 		return 1;
 	}
 
+	// D942 (FARAMIR-1415): the Honor game values of the cvars hol.Honor.* (set in Config/DefaultEngine.ini; declared in HOLHealProcessor.cpp with the neutral
+	// defaults -1 / 0 / 0). Tier 2 option of the Monastere, HP healed per Honor once it applied, HP absorbed by a Knight's Challenge per Honor.
+	int HonorMonasteryOption()
+	{
+		return -1;
+	}
+
+	int HonorMonasteryHealHpPerPoint()
+	{
+		return 0;
+	}
+
+	int HonorAbsorbHpPerPoint()
+	{
+		return 0;
+	}
+
 	int HonorKillRadiusCm()
 	{
 		return 1200;
