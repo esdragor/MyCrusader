@@ -52,6 +52,7 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 			Holder.Book.LastAttackIds.RemoveAt(Index);
 			Holder.Book.LastMoveTargets.RemoveAt(Index);
 			Holder.Book.bHasLastMove.RemoveAt(Index);
+			Holder.Book.StepsSinceMove.RemoveAt(Index);
 		}
 	}
 }

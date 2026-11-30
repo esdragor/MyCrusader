@@ -1,0 +1,45 @@
+# GLORFINDEL-0953a : COUT du suivi d'une foule (mesure, pas un essai de gameplay). 20 Hommes d'armes (ids 1-20, selectionnes) suivent un Homme d'armes a soi hors selection (id 21, hol.Follow.OwnUnits 1 : clic droit sur le corps d'une unite a soi = Suivre), la cible reste immobile 20 s (hol.Select.ClickUnit refuse l'id 21 : 'no own unit 21 on the screen', donc la cible ne marche pas dans cette mesure).
+# La ligne "FollowCost: window ..." (compteurs temporaires de la mesure : appels du pont, pas d'unites, ordres Move/Attack mis en file, par fenetre de 5 s) vient de l'instrumentation de GLORFINDEL-0953a_instr.ps1 ; sans elle le scenario joue sans ligne de mesure.
+# Coordonnees FocusNear / OrderNear = x monde + 16390, y inchange (voir follow_crowd.txt).
+hol.Follow.OwnUnits 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1770 2640
+frames 2
+hol.Units.SpawnHere 20 ManAtArms 0 300
+waitunits 20
+frames 30
+hol.Select.Army
+waitlog Selection: 20 units
+hol.Select.Group Add 2
+hol.Units.Spawn 1 -14000 2640 0 ManAtArms 0
+waitunits 21
+hol.Camera.FocusNear 2200 2640
+frames 10
+capture follow_cost_start
+# 1035 : la cible, encore degagee, est cliquee et rangee seule dans le groupe 1 ; les 20 suiveurs sont le groupe 2
+hol.Select.ClickUnit 20
+frames 5
+hol.Select.Group Add 1
+hol.Select.Group Select 2
+frames 2
+hol.Select.OrderNear 2390 2640
+waitlog FollowBridge: follow started
+wait 6
+wait 10
+capture follow_cost_after10s
+# GLORFINDEL-1035 : cible MOBILE (ClickUnit prend l'INDEX 0-base : 20 = unite #21). Camera replacee sur la cible avant le clic, puis la cible marche 2000 cm vers l'est (10 s) et revient (10 s) : les lignes FollowCost: Move t= donnent la cadence des Move.
+hol.Select.Group Select 1
+frames 5
+hol.Units.Where
+hol.Select.OrderNear 4390 2640
+wait 10
+hol.Units.Where
+capture follow_cost_moving_east
+hol.Select.OrderNear 2390 2640
+wait 10
+hol.Units.Where
+capture follow_cost_after_return
+hol.Units.Where
+note 20 Hommes d'armes suivent un Homme d'armes immobile : lire les lignes FollowCost (avant / apres la cadence 4,5 Hz).
+quit

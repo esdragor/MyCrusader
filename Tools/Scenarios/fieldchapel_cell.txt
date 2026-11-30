@@ -1,0 +1,29 @@
+# VOIES-1110 : la cellule V (slot 11) de la page I de la grille des Paysans = Chapelle de campagne (FieldChapel, BuildingTypes.csv l.24), et son nom a l'ecran en fr, en, ja. Plain, toi (5 Paysans) contre une IA figee, 5000 de chaque ressource, langue fr puis en puis ja (hol.UI.Language).
+waitlog Camera above the start of slot 0
+r.SetRes 1920x1080w
+hol.UI.Language fr
+hol.AI.ThinkSteps 100000
+hol.Combat.Enabled 0
+hol.Cheat.Resources 5000
+hol.Camera.FocusSlot own
+frames 5
+hol.Select.Own
+waitlog Select own:
+hol.Select.Grid 0
+waitlog Grid: age 0 chosen
+frames 30
+hol.HUD.Report
+note 1. Page I (age I) choisie, langue fr : la cellule V (4e de la rangee technologie W X C V) est la Chapelle de campagne.
+capture fieldchapel_cell_fr
+hol.UI.Language en
+frames 20
+hol.HUD.Report
+note 2. Meme page en anglais : la cellule V doit afficher Field Chapel (pas la cle FieldChapel).
+capture fieldchapel_cell_en
+hol.UI.Language ja
+frames 20
+hol.HUD.Report
+note 3. Meme page en japonais : la cellule V doit afficher le nom japonais de la Chapelle de campagne.
+capture fieldchapel_cell_ja
+hol.UI.Language fr
+frames 5
