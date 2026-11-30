@@ -2,7 +2,7 @@
 // with the price of a straight line of the same length. The default look stays the filled staircase of D898 G7 (hol.Wall.DiagonalFill) until the C++ side (footprint, navmesh,
 // collision, ghost) reads this rule and the cvar below is set. Pure script: no world access, the caller passes the drag and gets the pieces.
 
-const FConsoleVariable CVar_WallSmoothDiagonal("hol.Wall.SmoothDiagonal", 0);
+const FConsoleVariable CVar_WallSmoothDiagonal("hol.Wall.SmoothDiagonal", 1);
 
 namespace HOLWallDiagonal
 {
@@ -16,7 +16,7 @@ namespace HOLWallDiagonal
 		double Width = 0.0;
 	}
 
-	// hol.Wall.SmoothDiagonal: 0 (the default) = the filled staircase (A) stays; 1 = the turned pieces of this rule (B), read by the C++ side once it follows.
+	// hol.Wall.SmoothDiagonal: 1 (the default, D938 answer B, Q-wall-smooth-default) = the turned pieces of this rule (B); 0 = the filled staircase (A).
 	bool SmoothIsOn()
 	{
 		return CVar_WallSmoothDiagonal.GetInt() != 0;

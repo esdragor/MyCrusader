@@ -99,8 +99,8 @@ void Test_WallDiagonalStepAndDefault(FUnitTest& T)
 	T.AssertTrue(HOLWallDiagonal::IsDiagonalStep(FIntPoint(2, 2), FIntPoint(1, 3)), "(-1, +1) is a diagonal step");
 	T.AssertTrue(!HOLWallDiagonal::IsDiagonalStep(FIntPoint(2, 2), FIntPoint(3, 2)), "(+1, 0) is an axis step");
 	T.AssertTrue(!HOLWallDiagonal::IsDiagonalStep(FIntPoint(2, 2), FIntPoint(2, 2)), "no move is no step");
-	T.AssertTrue(!HOLWallDiagonal::SmoothIsOn(), "hol.Wall.SmoothDiagonal is 0 by default: the filled staircase (A) stays until the smooth wall is in play");
-	T.AssertTrue(HOLWallLine::FillIsOn(), "and the filled staircase is on");
+	T.AssertTrue(HOLWallDiagonal::SmoothIsOn(), "hol.Wall.SmoothDiagonal is 1 by default (D938 answer B: the turned pieces; 0 gives back the filled staircase A)");
+	T.AssertTrue(HOLWallLine::FillIsOn(), "and the filled staircase cvar stays on for the axis-aligned fill");
 }
 
 // D938 (CELEBORN-0932f): the server lays the turned pieces under hol.Wall.SmoothDiagonal 1. The cells are those of the real server plan (PlanFromRequest at the fine pitch, as ServerPlaceWallLine reads it),

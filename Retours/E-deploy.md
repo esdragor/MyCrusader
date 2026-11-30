@@ -28,3 +28,4 @@ Ce qu'il faut regarder : la case D du Mangonneau (Monter / Montage... + barre / 
 Verdict attendu : OK si D change de libellé et le Mangonneau ne bouge pas vers la cible après D ; BUG sinon (note du panneau 13. : un défaut mineur de libellé est déjà connu).
 Commande complète (règle 13, copiable telle quelle, RECETTE-1435) : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel\Tools\Scenarios\play.ps1 deploy -Root C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel`
 Durée : environ 2 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+ARWEN-1455 (2026-11-30, consigne de l'utilisateur) : le pré-vol -Root Haldir de ARWEN-1415 sur cette fiche a été fait pendant que la principale changeait de branche dans Haldir : pré-vol sur Haldir pendant un changement de branche : NON COMPTÉ, à rejouer avec le feu vert écrit de la principale ; état = LOGIQUE SEULEMENT, aucun essai donné à l'utilisateur (aucun PNG ni rapport effacé).

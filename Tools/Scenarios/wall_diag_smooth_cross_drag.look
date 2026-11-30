@@ -1,0 +1,6 @@
+# branches: walls-1435
+# STATUT : a rejouer (CELEBORN-1435c) ; geste interne (hol.Wall.PlaceLine, hol.Units.Move), LOGIQUE SEULEMENT.
+# OBJET attendu : une file de pieces de palissade tournees a 45 degres, jointes bout a bout sans fente, avec le Paysan de l'IA au pied de la ligne cote sud-est.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_diag_smooth_cross_line | une diagonale continue de pieces de palissade tournees a 45 degres, sans fente visible entre deux pieces
+wall_diag_smooth_cross_after | le Paysan de l'IA est reste du cote sud-est de la diagonale (il n'a pas traverse)

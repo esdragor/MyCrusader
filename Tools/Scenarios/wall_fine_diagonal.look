@@ -1,5 +1,6 @@
 # branches: legions-pit-rules-1127m
 # STATUT : preflight PASS 2026-11-28 (CELEBORN-1128c, ligne FINIE par cheat, voir l'en-tete du .txt) ; PNG _line et _after ouverts et vus ; geste interne (cheat), LOGIQUE SEULEMENT pour le geste de pose ; pose par hol.Wall.PlaceLine (chemin serveur du glisser), mesure par hol.Wall.DiagonalProbe.
+# CELEBORN-1415 : rejeu avec hol.Wall.SmoothDiagonal = 1 (defaut D940, la ligne explicite 0 du .txt est retiree) ; objet nomme ci-dessous.
 # OBJET attendu : une diagonale continue de petites fondations de palissade (1 m, a 45 degres, avec les pieces de remplissage de coin au defaut A), un Paysan colle a la diagonale cote sud-est qui ne la traverse pas.
 # <nom de capture> | ce que l'utilisateur doit voir
 wall_fine_diagonal_line | la diagonale du sud-ouest au nord-est : une file continue de petites fondations, sans fente de coin visible ; le Paysan batisseur au nord

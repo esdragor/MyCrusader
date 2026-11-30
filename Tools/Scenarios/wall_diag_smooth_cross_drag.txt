@@ -1,0 +1,64 @@
+# CELEBORN-1100 : wall_diag_smooth_cross AU GESTE REEL EN DEUX GLISSERS (reste d'ARWEN-1035). Paysan selectionne (clic), VRAIES touches A puis D, DEUX vrais glissers hol.Mouse.Drag bout a bout (camera decalee de (+1000, +1000) entre les deux : meme x - y), hol.Wall.SmoothDiagonal 1 explicite.
+# Mesure : un Paysan de l'IA (slot 1) pose au milieu de la ligne de ~24 m, but 6 m en face ; le contournement du bout (12 m de chaque cote) ne tient pas en 1,5 s : crossed=1 a 1,5 s = fente. Positions relevees a 1,5 s et a 6 s.
+# branches: aucune
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 10
+hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+frames 40
+hol.Camera.Zoom 3
+hol.Camera.Focus -15200 -5700
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+note 1. Un Paysan est a l'ecran : tu le selectionnes, puis A et D (Palissade), puis DEUX glissers diagonaux bout a bout.
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key D 0 0.1
+waitlog Placement: Palisade (cost
+hol.Camera.Focus -13450 -3950
+frames 40
+hol.Mouse.LogDragEnd 1
+hol.Mouse.Drag 0.36 0.60 0.60 0.28 90
+waitlog Drag end: foreground=
+waitlog WALLDIAG pose yaw 45
+# Le mode pose finit apres un glisser (journal 'Placement: ended', Selection: none) : on reselectionne le Paysan puis A, D avant le 2e glisser (camera decalee de (+1200, +1200) : le depart ecran retombe sur l'arrivee du 1er : -12558, -4454, meme x - y = -8100).
+hol.Camera.Focus -12400 -4400
+frames 40
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key D 0 0.1
+waitlog Placement: Palisade (cost
+hol.Camera.Focus -12257 -2736
+frames 40
+hol.Mouse.Drag 0.36 0.60 0.60 0.28 90
+waitlog Drag end: foreground=
+wait 3
+hol.Camera.Focus -12555 -4461
+frames 10
+hol.Build.Report
+waitlog Build report
+note 2. Deux glissers : une ligne de pieces tournees a 45 degres (lis les points de pose et le joint au journal).
+capture wall_diag_smooth_cross_line
+hol.Units.Spawn 1 -12343 -4673 1 Peasant 10
+frames 10
+hol.Units.Move -12767 -4249 1
+wait 1.5
+hol.Units.Report 60
+wait 4.5
+hol.Units.Report 60
+capture wall_diag_smooth_cross_after
+note 3. Le Paysan de l'IA est au pied de la ligne, cote sud-est.
+hol.Test.Sanity
+quit
