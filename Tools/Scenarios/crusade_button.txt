@@ -1,4 +1,4 @@
-# ARWEN-1415 (D948, D956) : STATUT PREPAREE, NON REJOUABLE (jamais comptee prete). Le bouton d'appel de croisade n'existe pas encore dans main : Elrond l'ecrit sur croisade-1400 (EHOLGridCommandKind + drapeau de contexte C++, regle HOLCommandGridRules.as, case libre a choisir parmi 2 / 3 / 4 = touches E / R / Q de la grille AZER-QSDF-WXCV). Ce scenario est la fiche du geste REEL attendu : vrai clic sur le Forum (MainCentre), puis la vraie touche du bouton, puis (si le bouton demande une cible, D88) un vrai clic sur le sol. Aucune commande hol.Crusade.* : c'est le bouton qui doit appeler ServerCrusadeCall. A REGLER a la fusion de croisade-1400 : la ligne `hol.UI.Key E 0 0.1` (CrusadeKey) = la touche reelle de la case choisie par Elrond, et la ligne waitlog "Grid: crusade" = le texte exact que sa regle imprime. Sans cela le scenario est rouge a l'attente (voulu). Siege Templier (slot 0), Forum fini, 5000 de chaque ressource (l'appel coute 500 d'or, valeur de test), la cible est la meme que crusade_call (-12500 -7500, pres de la Citadelle B) pour comparer le journal. 3 minutes au plus.
+# ARWEN-1455 (D948, D956) : STATUT PREPAREE, NON REJOUABLE (jamais comptee prete) tant que croisade-1400 n'est pas fusionnee dans main. Regle lue sur croisade-1400 (git show croisade-1400:Script/Player/HOLCommandGridRules.as) : HOLCommandGridRules::GetCrusadeCallCell = 4, donc touche Q de la grille AZER-QSDF-WXCV, sur le Forum principal fini d'un siege Templier ; face 'Croisade' (HOLCommandGridFace.as, infobulle 'Appel de croisade'). Le bouton s'envoie TOUT DE SUITE, sans visee ni cible : HOLCommandGridAction.as le met en Send, HOLPlayerController.cpp (EHOLGridCommand::CrusadeCall) journalise `Grid: crusade call` puis lance hol.Crusade.Request, donc ServerCrusadeCall sans cible (D88 : pas de clic sur le sol pour le bouton ; le serveur choisit le rassemblement, et le journal `RpcCrusade: slot 0 target ... rally ...` n'existe QUE quand une cible est donnee, donc il n'est pas attendu ici). Geste REEL : vrai clic sur le Forum puis la vraie touche Q. Aucune commande hol.Crusade.* dans le scenario. Effet attendu : journal `RpcCrusade: slot 0 call made` (troupes et or dans la meme ligne) et l'or du joueur qui baisse (5000 au depart, l'appel coute 500 d'or, valeur de test). 3 minutes au plus.
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Sanity.Watch 1
@@ -6,11 +6,6 @@ hol.Cheat.Resources 5000
 hol.Cheat.Population 60
 hol.Cheat.Tier 1
 frames 2
-hol.Camera.FocusNear 3500 -2000
-hol.Cheat.SpawnBuilding Citadel 0 3500 2500
-waitlog Cheat: spawned Citadel of slot 0 at (-12800, 2400)
-hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
-waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
 # 1. Camera au-dessus du Forum (centre du viewport), comme alert_population : 3000 cm.
 hol.Camera.FocusSlot own
 waitlog Camera above the start of slot 0
@@ -20,7 +15,7 @@ hol.Camera.Zoom 11
 waitlog Camera height 1500 cm
 hol.Camera.Zoom -3
 waitlog Camera height 3000 cm
-notereset 1/2 : siege Templier, deux Citadelles posees a l'est du centre (A au nord, B au sud) ; ton Forum est selectionne par un vrai clic, le bouton de croisade doit apparaitre sur sa grille.
+notereset 1/2 : siege Templier, Forum fini ; ton Forum est selectionne par un vrai clic, le bouton 'Croisade' doit apparaitre sur sa grille a la case 4 (touche Q).
 # 2. Geste reel : vrai clic gauche sur le Forum (3 s de stabilisation de la camera, ARWEN-1126m8), puis le HUD relu.
 wait 3
 hol.Mouse.Click 0.5 0.5
@@ -28,17 +23,13 @@ wait 0.5
 hol.HUD.Report
 waitlog HUD cells: A:
 capture crusade_button_grid
-# 3. La vraie touche du bouton (A REGLER : case choisie par Elrond ; E = case 2, R = case 3, Q = case 4).
-hol.UI.Key E 0 0.1
-waitlog Key pressed: E
-# 4. Si le bouton demande une cible (D88), un vrai clic sur le sol pres de la Citadelle B (fraction du viewport, a regler avec la camera) ; sinon retirer ces 2 lignes.
-hol.Camera.FocusNear 3500 -2000
-frames 40
-hol.Mouse.Click 0.5 0.7
+# 3. La vraie touche du bouton : Q = case 4 (GetCrusadeCallCell). Pas de clic sur le sol : le bouton n'a pas de cible (D88, ServerCrusadeCall sans cible).
+hol.UI.Key Q 0 0.1
+waitlog Key pressed: Q
+waitlog Grid: crusade call
 waitlog RpcCrusade: slot 0 call made
-waitlog RpcCrusade: slot 0 target -12500
 frames 20
 capture crusade_button_called
-notereset 2/2 : vrai clic sur le Forum puis la vraie touche du bouton de croisade : appel fait, cible gardee, rassemblement a la Citadelle B la plus proche de la cible (journal RpcCrusade, comme crusade_call).
+notereset 2/2 : vrai clic sur le Forum puis la vraie touche Q : appel de croisade fait (journal RpcCrusade, or depense), sans cible ni clic sur le sol.
 hol.Test.Sanity
 quit
