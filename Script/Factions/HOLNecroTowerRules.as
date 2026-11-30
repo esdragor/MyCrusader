@@ -6,10 +6,10 @@
 namespace HOLNecroTower
 {
 	// Whether a seat researched the Tower: its list of finished technologies (UHOLAITechnologyLibrary::ReadAITechnologiesDone, any slot) holds NecroTower
-	// (Technologies.csv, the Tower is a technology of the Legions, D682). STUB of the red commit: always false.
+	// (Technologies.csv, the Tower is a technology of the Legions, D682).
 	bool IsResearched(const TArray<FName>& Done)
 	{
-		return false;
+		return Done.Contains(n"NecroTower");
 	}
 
 	// The raise (channel) time with the Tower: reduced once by PercentFaster when researched, never below 0, rounded down.

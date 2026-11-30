@@ -1192,7 +1192,7 @@ for (FString Command : Commands)
 		{
 			// GALADRIEL-1435b: the Necromancer's curse, no aim. The pure rule HOLNecroCurse::Decide reads the cool-down of this Necromancer (kept here, server side, per unit id);
 			// the liaison refuses another type, a dead caster or another owner. The cool-down is written only when the curse reached at least one enemy (an empty cast is not paid).
-			// bTowerResearched stays false until the Tower is a researchable technology with a per-seat state (no Technologies.csv row yet, D583): the +25 % is off for now.
+			// bTowerResearched = the seat's finished technologies hold NecroTower (Technologies.csv row, RAISE-0953; the row is "Soon" until its research effect is coded in C++, so the +25 % stays off until then).
 			UHOLUnitSubsystem CurseUnits = HOLUnitAbilityRead::GetUnitSubsystemOf(this);
 			const int CurseNowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
 			int CurseReadyMs = 0;
@@ -1203,7 +1203,9 @@ for (FString Command : Commands)
 				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse refused for unit {UnitId}, slot {Slot} (cool-down or no world)");
 				return;
 			}
-			const int Cursed = HOLNecroCurse::CastCurse(CurseUnits, UnitId, Slot, false);
+			TArray<FName> CurseDone;
+			HOLAITechnology::ReadAITechnologiesDone(Slot, CurseDone);
+			const int Cursed = HOLNecroCurse::CastCurse(CurseUnits, UnitId, Slot, HOLNecroTower::IsResearched(CurseDone));
 			if (Cursed <= 0)
 			{
 				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse reached nobody (unit {UnitId}, slot {Slot}), no cool-down");
