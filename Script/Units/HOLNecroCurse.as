@@ -64,4 +64,22 @@ namespace HOLNecroCurse
 	{
 		return HOLUnitAbilityRead::CastNecroCurse(Units, UnitId, RequiredOwner, bTowerResearched);
 	}
+
+	// GALADRIEL-1415 (D950 / D958): the aimed curse. AimRangeCm: how far from the Necromancer the point may be (8 m, D950).
+	int AimRangeCm()
+	{
+		return 800;
+	}
+
+	// True when Point (ground, 2D) is within the aim range of Caster.
+	bool InAimRange(const FVector& Caster, const FVector& Point)
+	{
+		return false; // stub (red first)
+	}
+
+	// Where the Necromancer walks to when the point is out of range (D958): the point of the segment Point -> Caster that is AimRangeCm - margin from Point; Caster itself when already in range.
+	FVector StandOffPoint(const FVector& Caster, const FVector& Point)
+	{
+		return Caster; // stub (red first)
+	}
 }

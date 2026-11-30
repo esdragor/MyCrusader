@@ -1202,6 +1202,11 @@ int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 Require
 	return Cursed;
 }
 
+int32 UHOLUnitSubsystem::CastNecroCurseAt(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched, const FVector& Point, const float AimRangeCm)
+{
+	return 0; // stub (red first, GALADRIEL-1415): the aimed zone comes in the next commit
+}
+
 FMassEntityHandle UHOLUnitSubsystem::FindEntity(const uint32 UnitId) const
 {
 	const FHOLUnitRecord* Record = Units.Find(UnitId);
