@@ -3,7 +3,6 @@
 // The rule takes the base figure the combat already computed and returns the figure with the lane's effect; nothing here reads the world.
 // The HOOK of each rule into the per-hit / per-step combat (UHOLCombatProcessor::Execute, HOLCombatProcessor.cpp:3366 HOLCombat::GetDamage) is C++
 // per entity and per step: NOT written here (TYPES_A_EXPOSER, see SAURON-1415 report). Tested in HOLSpecEffects_Test.as.
-// STUB (red commit): the rules return the base figure unchanged.
 const FConsoleVariable CVar_SpecIronOpenRanksChargePercent("hol.Spec.Iron.OpenRanksChargePercent", 15);
 const FConsoleVariable CVar_SpecIronSergeantAntiCavalryPercent("hol.Spec.Iron.SergeantAntiCavalryPercent", 10);
 const FConsoleVariable CVar_SpecIronSecondWavePercent("hol.Spec.Iron.SecondWavePercent", 20);
@@ -27,6 +26,12 @@ namespace HOLSpecEffects
 		return Math::Max(0, CVar.GetInt());
 	}
 
+	// Base + Percent % of Base (integer arithmetic: 200 and +15 % give 230).
+	int Boost(int Base, const FConsoleVariable& CVar)
+	{
+		return Base + (Base * Percent(CVar)) / 100;
+	}
+
 	int SquadronVeterans()
 	{
 		return Percent(CVar_SpecIronSquadronVeterans);
@@ -43,46 +48,46 @@ namespace HOLSpecEffects
 	// Iron, Sergent du Temple, Ouvrir les rangs: allied cavalry that just left the Sergeants' line hits its FIRST blow with the charge bonus.
 	int OpenRanksChargeDamage(int Base, bool bFirstBlow, bool bLeftSergeantLine)
 	{
-		return Base;
+		return (bFirstBlow && bLeftSergeantLine) ? Boost(Base, CVar_SpecIronOpenRanksChargePercent) : Base;
 	}
 	// Iron, Sergent du Temple: light anti-cavalry damage (below the Spearman's).
 	int SergeantAntiCavalryDamage(int Base, bool bTargetIsCavalry)
 	{
-		return Base;
+		return bTargetIsCavalry ? Boost(Base, CVar_SpecIronSergeantAntiCavalryPercent) : Base;
 	}
 	// Iron, Sergent a cheval, Seconde vague: more damage against an enemy engaged or knocked down by a Templar Knight (SinceEngagedSeconds < window).
 	int SecondWaveDamage(int Base, bool bEngagedByKnight, int SinceEngagedSeconds)
 	{
-		return Base;
+		return (bEngagedByKnight && SinceEngagedSeconds <= SecondWaveWindowSeconds()) ? Boost(Base, CVar_SpecIronSecondWavePercent) : Base;
 	}
 	// Iron, Marechal du Temple, Escadron: Templar Knights within the radius of the Marshal charge together, first blow with a bonus.
 	int SquadronChargeDamage(int Base, bool bFirstBlow, float DistanceToMarshal)
 	{
-		return Base;
+		return (bFirstBlow && DistanceToMarshal <= float(Percent(CVar_SpecIronSquadronRadius))) ? Boost(Base, CVar_SpecIronSquadronChargePercent) : Base;
 	}
 	// Faith, Frere infirmier: heals only a unit out of combat for the idle delay, then a percent of its maximum health per second.
 	float InfirmaryHeal(float MaxHealth, int SinceCombatSeconds, float DeltaSeconds)
 	{
-		return 0.f;
+		return SinceCombatSeconds >= Percent(CVar_SpecFaithHealIdleSeconds) ? MaxHealth * float(Percent(CVar_SpecFaithHealPercentPerSecond)) / 100.f * DeltaSeconds : 0.f;
 	}
 	// Faith, Precheur de croisade, Sermon: brief morale effect on a group within the radius of the Preacher (percent added to the base morale).
 	int SermonMorale(int BaseMorale, float DistanceToPreacher)
 	{
-		return BaseMorale;
+		return DistanceToPreacher <= float(Percent(CVar_SpecFaithSermonRadius)) ? Boost(BaseMorale, CVar_SpecFaithSermonMoralePercent) : BaseMorale;
 	}
 	// Stone, Arbaletrier a pavois: damage received from a ranged attack FROM THE FRONT is reduced.
 	int PaviseDamageTaken(int Base, bool bRanged, bool bFromFront)
 	{
-		return Base;
+		return (bRanged && bFromFront) ? Base - (Base * Math::Min(100, Percent(CVar_SpecStonePaviseRangedReductionPercent))) / 100 : Base;
 	}
 	// Stone, Beffroi: more damage against walls and gates.
 	int BelfryWallDamage(int Base, bool bTargetIsWall)
 	{
-		return Base;
+		return bTargetIsWall ? Boost(Base, CVar_SpecStoneBelfryWallDamagePercent) : Base;
 	}
 	// Stone, Frere macon: repairs a percent of a building's maximum health per second.
 	float MasonRepair(float MaxHealth, float DeltaSeconds)
 	{
-		return 0.f;
+		return MaxHealth * float(Percent(CVar_SpecStoneMasonRepairPercentPerSecond)) / 100.f * DeltaSeconds;
 	}
 }
