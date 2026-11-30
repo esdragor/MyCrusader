@@ -61,7 +61,7 @@ namespace HOLCommandGridRules
 	}
 
 	// ELROND-1415 (D948, D956): the Templar crusade call cell on the main Forum (Q, cell 4: after the Forum's units 0 1 and before the 3 lanes 5 6 7; the Forum produces 2 types, a new
-	// Produce past cell 3 would win the cell, the test counts it). The ONLY place of this choice. (Commit 1: the cell exists, the rule does not answer yet.)
+	// Produce past cell 3 would win the cell, the test counts it). The ONLY place of this choice.
 	int GetCrusadeCallCell()
 	{
 		return 4;
@@ -206,6 +206,11 @@ namespace HOLCommandGridRules
 			{
 				Result.Command = EHOLGridCommandKind::Produce;
 				Result.TypeName = Context.Produces[Cell];
+			}
+			else if (Context.bCrusadeSeat && Context.bPrimaryForum && !Context.bBuildingGroup && Cell == GetCrusadeCallCell())
+			{
+				// ELROND-1415 (D948, D956): the finished main Forum of a Templar seat calls the crusade (the Produce cells above keep their cells first).
+				Result.Command = EHOLGridCommandKind::CrusadeCall;
 			}
 			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == UngarrisonAllCell)
 			{
