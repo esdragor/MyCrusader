@@ -8,7 +8,7 @@
 # <Root>\Docs\Integrate_<Branch>.txt (sortie complete : Docs\Integrate_<Branch>.log).
 # DLL (HALDIR-1127ar1) : un build sans C++ dans les rouges / verts n'est saute QUE si <Root>\Binaries\Win64\HOL_BuildSource.txt (ecrit par build.ps1)
 # vaut l'empreinte du C++ de main (Tools\AutoJourney\build_source.ps1) ; sinon il est lance, raison dans le plan et le resume.
-# Tables (GALADRIEL-1123pa, DIAG-1123a) : apres le merge des verts et avant leur build / tests, si Tools/Data/UnitTypes.csv ou BuildingTypes.csv a change sans que le .uasset
+# Tables (GALADRIEL-1123pa, DIAG-1123a) : apres le merge des verts et avant leur build / tests, si Tools/Data/UnitTypes.csv, BuildingTypes.csv ou Technologies.csv a change sans que le .uasset
 # correspondant ait ete regenere dans les verts, lance regen_tables.ps1, verifie son code, commite le .uasset ("Regen tables after merge") ; le resume dit "regen: lance / inutile / FAIL".
 # -DryRun : imprime le plan (lignes "PLAN <n> <genre> : <commande>" ou "... : SKIP (<raison>)") sans rien creer ni lancer (lit seulement git).
 # `powershell -File` passe une liste en UN SEUL argument ("a,b") : -Reds, -Greens et -Parts sont des chaines coupees aux virgules ici
@@ -80,10 +80,11 @@ function Get-BuildDecision([bool] $HasCpp, [string] $Where, [bool] $RedsBuilt = 
 }
 $DllProblem = Get-DllSourceProblem $Root $Base
 
-# Tables: a CSV of Tools/Data and the .uasset that regen_tables.ps1 builds from it (make_unit_types.py / make_building_types.py).
+# Tables: a CSV of Tools/Data and the .uasset that regen_tables.ps1 builds from it (make_unit_types.py / make_building_types.py / make_technologies.py).
 $Tables = @(
   @{ Csv = 'Tools/Data/UnitTypes.csv'; Asset = 'Content/Units/UnitTypes.uasset' },
-  @{ Csv = 'Tools/Data/BuildingTypes.csv'; Asset = 'Content/Buildings/BuildingTypes.uasset' }
+  @{ Csv = 'Tools/Data/BuildingTypes.csv'; Asset = 'Content/Buildings/BuildingTypes.uasset' },
+  @{ Csv = 'Tools/Data/Technologies.csv'; Asset = 'Content/Technologies/Technologies.uasset' }
 )
 function Get-TableAssets { return @($Tables | ForEach-Object { $_.Asset }) }
 function Get-RegenNeed([string[]] $Changed) {
