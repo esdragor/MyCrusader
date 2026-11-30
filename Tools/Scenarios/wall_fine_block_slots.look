@@ -1,0 +1,7 @@
+# branches: wallslots-1520, order-slot-1455
+# STATUT : LOGIQUE SEULEMENT (prepare, NON REJOUE : le verbe waitnear et hol.Orders.LogSlots sont non compiles, order-slot-1455). Aucun PNG vu.
+# OBJET attendu : le Paysan de l'IA (slot 1, Peasant #14 au dernier rejeu de wall_fine_block) du cote OUEST de la palissade de 1 m, puis au bord sud-est du MainCentre ; le journal porte la ligne `Order.Slot: unit #N of slot 1 ... slot place (x, y) ... order target (-17100, -1200)` : c'est elle qui dit si l'arret a 438 cm est la place de formation.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_fine_block_slots_line | la file continue de petites fondations (1 m chacune) sur 30 m, sans trou ; le Paysan batisseur au nord
+wall_fine_block_slots_walk | 5 s apres l'ordre : le Paysan de l'IA (a l'ouest de la ligne) en marche ou arrete : l'objet a voir est CE Paysan et sa distance au but (-17100, -1200)
+wall_fine_block_slots_arrived | le Paysan de l'IA au but (-17100, -1200), sud du MainCentre, a l'est de la ligne : waitnear a passe
