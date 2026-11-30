@@ -33,7 +33,7 @@ frames 4
 hol.Prod.Queue Mangonel SiegeWorkshop
 waitlog Production: slot 0 queued Mangonel
 waitlog Production: Mangonel of slot 0 done at step
-# Pas d'engin ailleurs : le Centre principal ne produit ni Belier ni Mangonneau.
+# Pas d'engin ailleurs : le Forum ne produit ni Belier ni Mangonneau.
 hol.Prod.Queue Ram MainCentre
 waitlog Production: slot 0 cannot queue Ram (not produced here)
 note 2. Belier (palier 1) et Mangonneau (palier 2) faits, couts pris : 150 bois + 75 or, 200 bois + 150 or.
