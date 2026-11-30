@@ -8,3 +8,5 @@ Contexte : ce passage a archivé la liste détaillée des archives du Sommaire, 
 | 2 | L32-1 : `session_gate.ps1:110-114` fait déjà un FAIL de lancement isolé hors fenêtre :07-:11 / :37-:41, alors que la ligne L32-1 est encore titrée « statut : proposée » | garder la ligne et son titre | passer la section L32 en « appliquée (gate Launch) » pour L32-1 | A (à décider par la principale) |
 
 Fichier : `C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\0a-PROC-1435.md`.
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

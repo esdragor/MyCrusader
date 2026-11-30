@@ -11,3 +11,5 @@ Mode autonome : aucune question posée ; défaut appliqué = ce qui est douteux 
 6. Section 2 de `Auto_Journey_Retours.md` : j'y ai ajouté les fiches Q ouvertes qui n'y figuraient pas (Q-preacher-voie-foi-1329b, Q-voies-effets-valeurs-1329c, Q-aube-valeurs-1329d, Q-0a-file-1329, Q-0a-jour-1329) ; leur état [À RÉPONDRE] est celui des fiches (non vérifié une par une, sauf que Q-0a-jour-1329 a `Reponse:` vide).
 
 Reponse:
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

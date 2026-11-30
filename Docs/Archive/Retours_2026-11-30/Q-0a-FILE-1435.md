@@ -8,3 +8,5 @@ Aucune question bloquante, aucun choix de design ; valeur par defaut = la ligne 
 | Sous-ligne FARAMIR-1128d (lot C++ Aube A5e) sous un parent [x] archive | gardee en ligne simple | la deplacer sous une ligne Aube ouverte |
 | Ligne Outils « archiver les 3 lignes [x] gardees (ARWEN-1125mc, ...) » : ces lignes n'existent plus | gardee ([ ] jamais archive) | la cocher et l'archiver |
 | Ligne D935 « PRIORITAIRE » (subdivision en 4) alors que la subdivision est DANS main (0189f59) | gardee | l'archiver apres verification du code |
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

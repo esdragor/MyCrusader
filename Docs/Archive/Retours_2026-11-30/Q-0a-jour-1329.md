@@ -10,3 +10,5 @@ Mode autonome : aucune question posée ; défaut appliqué = ce qui est douteux 
 5. Résumés des séances 11-24 à 11-26 du Jour : archivés (plus anciens que la journée précédente) ; le résumé du 2026-11-27 reste (journée précédente) bien que son « Ouvert à la reprise » soit en grande partie fait.
 
 Reponse:
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

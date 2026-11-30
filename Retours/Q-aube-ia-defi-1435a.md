@@ -1,4 +1,4 @@
-# [À RÉPONDRE] L'IA lance le Défi du Chevalier : à partir de combien d'ennemis ? (FARAMIR-1435a, 2026-11-29)
+# [RÉPONDU 2026-11-30] L'IA lance le Défi du Chevalier : à partir de combien d'ennemis ? (FARAMIR-1435a, 2026-11-29)
 
 Contexte : l'IA de l'Aube lance maintenant le Défi du Chevalier Vertueux (règle `Script\AI\HOLAIKnightChallenge.as`, même ordre que le bouton du joueur : `HOLKnightChallenge::CastChallenge`). Le déclencheur n'est pas au GDD : il est codé en une ligne (`FHOLAIKnightChallengeData.MinEnemies`).
 
@@ -10,3 +10,5 @@ Contexte : l'IA de l'Aube lance maintenant le Défi du Chevalier Vertueux (règl
 - **Autre**.
 
 Valeur par défaut codée : A (`MinEnemies = 2`). Rien n'est retiré au joueur.
+
+Reponse: A (2 ennemis, 8 m) (2026-11-30 ; D946).

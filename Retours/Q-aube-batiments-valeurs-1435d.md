@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Aube : valeurs de la Chapelle de campagne et du Bastion de l'Aube (ELROND-1435d, 2026-11-29)
+# [RÉPONDU 2026-11-30] Aube : valeurs de la Chapelle de campagne et du Bastion de l'Aube (ELROND-1435d, 2026-11-29)
 
 Contexte : aucun des 4 bâtiments / technologies de spécialisation de l'Aube sans règle (Bastion, Chapelle de campagne, Autel du Jugement, Crypte des saints) ne se code en Angelscript seul : la chaîne d'appel de chacun finit dans un .cpp (voir le rapport `Docs\Rapports\ELROND-1435d.md`). Le lot C++ est prêt à écrire pour la Chapelle (D690 tranche rayon 30 m, +15 %, sans cumul) ; seules les valeurs de la ligne de bâtiment et du Bastion manquent. L'agent n'invente aucun nombre.
 
@@ -22,3 +22,5 @@ GDD : « murs et tours plus solides ; les tours bénies soignent lentement les a
 
 Recommandation globale : A pour Q1 (ou B si tu veux la Chapelle moins fragile), A pour Q2.
 Valeur par défaut codée : aucune (aucun code livré : lot C++ non écrit, voir le rapport).
+
+Reponse: Q1 A (600 PV, 150 bois, 20 s, 2 x 2) ; Q2 B (Bastion : +25 % de PV aux murs et tours de l'Aube, tours bénies 2 PV par seconde dans 15 m, en cvar) (2026-11-30 ; D944).

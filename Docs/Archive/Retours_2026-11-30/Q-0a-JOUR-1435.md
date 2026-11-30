@@ -13,3 +13,5 @@ Mode autonome : aucune question posée ; défaut appliqué = ce qui est douteux 
 6. `Retours\ESSAIS-A-JOUER.md` et `Retours\LISEZ-MOI.md` toujours périmés (doute déjà posé par `Q-0a-jour-0932`), hors de mon bloc.
 
 Reponse:
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.
