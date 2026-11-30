@@ -47,6 +47,8 @@ Check (($ctx -match '3 lignes') -and ($ctx -notmatch '10 lignes')) 'rapports de 
 # 6. Agents de 30 min qui enchainent 2 taches ; enonce ecrit par launch_agent.ps1.
 Check (($ctx -match '30 min') -and ($ctx -match '2 t.ches')) 'agents de 30 min, 2 taches enchainees'
 Check ($ctx -match 'launch_agent\.ps1') 'le hook nomme launch_agent.ps1 pour les enonces'
+# 7. Defaut autonome = seances de 2 h (consigne de l'utilisateur du 2026-11-30, ARWEN-1035), plus 4 h.
+Check (($ctx -match 'lancement \+ 2 h') -and ($ctx -notmatch 'lancement \+ 4 h')) 'defaut autonome : fin = lancement + 2 h (pas 4 h)' (($ctx -replace "`n", ' ' | Select-String -Pattern 'lancement \+ \d h' | ForEach-Object { $_.Matches.Value } | Select-Object -First 1))
 
 Write-Output ("auto_journey_reminder_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 if ($Fails -gt 0) { exit 1 } else { exit 0 }
