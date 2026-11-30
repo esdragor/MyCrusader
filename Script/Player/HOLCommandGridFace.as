@@ -80,6 +80,13 @@ namespace HOLCommandGridFace
 		return Facts.Numbers[Index];
 	}
 
+	// D960: why a lane building (the Dawn's Field Chapel) is greyed although its age is reached: the lane it needs, in the lane units' words (D934).
+	// Empty: no lane reason (the age's own reason stays).
+	FText GetBuildLockReason(FName BuildingType, bool bAgeReached, int FirstTierOption)
+	{
+		return FText();
+	}
+
 	// D934 (ARWEN-1128d): the face of a PRODUCE cell the seat can never get (a lane unit whose lane the seat did not choose: the Templars' Frere infirmier
 	// without the Foi lane). Disabled (dark, not clickable) with the lane that unlocks it in the tooltip; every other Produce cell: the empty Ready face
 	// (the label, cost and the other greying stay the C++ switch's). The lock is the server's own gate (HOLSpecUnlock::CanProduce, one source).

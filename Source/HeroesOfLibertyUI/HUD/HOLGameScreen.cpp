@@ -1452,7 +1452,7 @@ int32 UHOLGameScreen::GetBoundTier() const
 	return BoundPlayerState.IsValid() && BoundTableState.IsValid() ? BoundTableState->GetTier(BoundPlayerState->GetPlayerIndex()) : INDEX_NONE;
 }
 
-void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const bool bGreyed)
+void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const bool bGreyed, const FText& LockReason)
 {
 	using namespace UE::HeroesOfLiberty::UI::GameScreen;
 
@@ -1469,7 +1469,9 @@ void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const
 	const FHOLResources Missing = GetMissing(Stock, Cost);
 	const FText Name = HOLGameNames::GetBuildingName(TypeName, BuildType);
 	Cell->SetCommand(Name, !bGreyed && Missing == FHOLResources() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
-	Cell->SetTooltip(Name, Cost, Missing, bGreyed ? LOCTEXT("AgeLocked", "Palier non atteint") : GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(), PlayerIndex));
+	// D960: a greyed building whose age is reached says its own reason (the lane it needs), given by the script; the age otherwise.
+	const FText GreyedReason = LockReason.IsEmpty() ? LOCTEXT("AgeLocked", "Palier non atteint") : LockReason;
+	Cell->SetTooltip(Name, Cost, Missing, bGreyed ? GreyedReason : GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(), PlayerIndex));
 }
 
 void UHOLGameScreen::SetAgesMirror(const bool bShown, const int32 Chosen, const TArray<FName>& Types, const TArray<bool>& Reached, const TArray<FString>& Tooltips)

@@ -170,6 +170,22 @@ void Test_CGFProduceLaneLock(FUnitTest& T)
 	T.AssertTrue(Monk.TypeName == n"Monk" && MonkFace.State == EHOLGridFaceState::Ready, "the Monk has no lane: never locked");
 }
 
+// D960: the Field Chapel (key V) greyed without the Dawn's lane B says which lane it needs, not "Palier non atteint" (its age is reached).
+// RED while GetBuildLockReason answers an empty text (the state quick_check's build hud showed on 2026-11-30).
+void Test_CGFBuildLaneLockReason(FUnitTest& T)
+{
+	FString NoLane = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", true, -1).ToString();
+	T.AssertTrue(NoLane.Contains("Voie B") && NoLane.Contains("palier 1"), "no lane chosen: the Field Chapel names lane B of tier 1 (" + NoLane + ")");
+	FString LaneA = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", true, 0).ToString();
+	T.AssertTrue(LaneA.Contains("Voie B"), "lane A chosen: still lane B (" + LaneA + ")");
+	FString LaneB = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", true, 1).ToString();
+	T.AssertTrue(LaneB.IsEmpty(), "lane B chosen: no lane reason (" + LaneB + ")");
+	FString AgeLocked = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", false, -1).ToString();
+	T.AssertTrue(AgeLocked.IsEmpty(), "age not reached: the age's own reason stays (" + AgeLocked + ")");
+	FString House = HOLCommandGridFace::GetBuildLockReason(n"House", true, -1).ToString();
+	T.AssertTrue(House.IsEmpty(), "the House has no lane (" + House + ")");
+}
+
 // HeroesOfLiberty.CommandGridFace.ProduceLaneLockOtherLanes (ARWEN-1128f, D934, the other two lane cells that ARWEN-1128e left unreplayed): the Barracks'
 // Temple Sergeant (cell 5, Iron lane) and the Archery range's Pavise Crossbowman (cell 3, Stone lane) are DISABLED for a Templars seat that did not choose
 // their lane, each naming ITS lane (Fer, Pierre) in the tooltip, and ready only with their own lane. The cells come from HOLCommandGridRules::GetCommand over
