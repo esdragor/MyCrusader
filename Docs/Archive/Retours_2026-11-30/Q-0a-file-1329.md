@@ -7,3 +7,5 @@ Aucune question bloquante ; ces lignes RESTENT dans le fichier (doute) :
 - Lignes 244 et 246 (essai Reglages 2026-11-17, S3-a CELEBORN-1123f tower_wood) : notes sans case [ ] / [x], gardees.
 - Plusieurs lignes [ ] de sections Glorfindel / Elrond (suivi, deploy, specialisation) portent des mentions FAIT d agents des 11-20 a 11-22, sans verification qu elles sont integrees dans main : gardees.
 - Ligne Outils « archiver les 3 lignes [x] gardees par doute (ARWEN-1125mc, CELEBORN-1125md/me, GLORFINDEL-1125mb) » : ces 3 lignes n existent plus dans le fichier (archivees le 11-28), la ligne est perimee mais gardee par doute (decision A de Q-file-reste-1126m).
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

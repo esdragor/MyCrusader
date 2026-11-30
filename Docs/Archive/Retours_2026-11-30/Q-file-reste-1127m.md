@@ -12,3 +12,5 @@ Mode autonome : aucune question posée, aucune ligne douteuse archivée (défaut
 | `[ ] (agent précédent arrêté, reprendre depuis b65d591 ...)` | « tout dans main » mais build groupé, rouge et vert non vus | gardée |
 
 Réponse :
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

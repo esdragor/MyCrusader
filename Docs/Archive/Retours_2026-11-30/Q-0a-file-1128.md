@@ -14,3 +14,5 @@ Mode autonome : aucune question posée, aucune ligne douteuse archivée (défaut
 | L11 et L50 `[x]` archivées | des shas cités sont HORS main (194e680, 909f90b, 9b80316 deploy-far-click-1127m ; 2eae2c9, 6996bef, 81bb3c5 crusade-next-1127m8) mais le contenu est dans main sous d'autres shas (c4abcf8, ceeffd1 ; e785787 .. f18dd72) | archivées (copie telle quelle, ajout de la raison dans l'en-tête de l'archive) |
 
 Réponse :
+
+Reponse: Tout garder et archiver (2026-11-30 ; D954). Les lignes douteuses restent en place ; fiche archivée dans Docs\Archive\Retours_2026-11-30\.

@@ -1,4 +1,4 @@
-# [À ESSAYER] E-art_lab : une seule commande hol.Art.Lab pose tout l'atelier (galerie, éclairage Herbe fraîche, construction rapide, ressources, combat coupé, caméra sur les unités, aide à l'écran)
+# [LOGIQUE SEULEMENT] E-art_lab : une seule commande hol.Art.Lab pose tout l'atelier (galerie, éclairage Herbe fraîche, construction rapide, ressources, combat coupé, caméra sur les unités, aide à l'écran)
 
 STATUT : VU À L'ÉCRAN
 GESTE: interne      (commande `hol.Art.Lab` tapée par le scénario)
