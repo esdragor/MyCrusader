@@ -16,6 +16,10 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - fin et mode demandés à 14:0x (défaut : autonome, fin 16:00, séance de 2 h, L30-1)
 - Séance 14:00 (L30-1, fin 16:00 autonome par défaut, priorité `Docs\Priorite_Socle_Factions_2026-11-16.md`) : 0a lancés à 14:0x (JOUR = 0a-JOUR-1400 ; FILE, RETOURSDIR et PROC par leurs agents 0a), veilleur `7,37 * * * *`.
+- check-list lue par ETAPE0 (L32)
+- fin et mode demandés à 14:01 : réponse de l'utilisateur 16:00, autonome
+- 0a fini : PROC 5be2718, FILE 9f58e96, JOUR f6c3846, RETOURSDIR 7f70d3e + f9ee671
+- constat : commit_docs.ps1 refuse Docs/Rapports/ et les sous-dossiers de Docs/Archive/ ; PROC et FILE ont commité leur rapport par git direct ; consigne : docs et archives par commit_docs.ps1, rapports non commités, ne pas contourner un refus de l'outil (le signaler)
 - Séance 09:52 du même jour (fin 11:55, bilan ci-dessous) : puces d origine (lignes « fin et mode demandés à 09:55 », « Séance 09:52 », « check-list lue par ETAPE0-0953 ») et 21 lignes du tableau (vagues 0953a, 0953b, 0953c, 1035, 1100 et 1110, hors la dernière ligne de chaque worktree) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-30_1400_archive.md` (A1, A2) et dans `Docs\Archive\Auto_Journey_Jour_avant_1400.md` (lignes 17 à 19 et 22 à 43) ; restent ci-dessous la dernière ligne de chaque worktree (8) et les lignes BILAN-1140 et PREP-1035 (0a-JOUR-1400).
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
