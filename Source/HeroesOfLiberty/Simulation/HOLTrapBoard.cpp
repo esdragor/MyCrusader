@@ -73,3 +73,9 @@ FHOLTrapBoardPoison UHOLTrapBoard::TrapPoisonDamage_Implementation(const TArray<
 	Answer.Effects = Effects;
 	return Answer;
 }
+
+bool UHOLTrapBoard::TrapTryPlace_Implementation(const TArray<FHOLTrapBoardTrap>& Traps, int32 Team, float X, float Y, const FHOLTrapBoardValues& Values)
+{
+	UE_LOG(LogTemp, Error, TEXT("Trap: no script board, no trap is laid"));
+	return false;
+}
