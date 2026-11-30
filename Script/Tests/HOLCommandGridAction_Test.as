@@ -262,3 +262,19 @@ void Test_CGANecroticCurse(FUnitTest& T)
 	FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, Facts);
 	T.AssertTrue(Face.ReportName == n"NecroticCurse", "the face of the curse cell is the curse's");
 }
+
+// ELROND-1415 (D948): the crusade call cell is sent at once (no aim, no unit), through the real chain: the command comes from the rule of a Templar main Forum.
+// HeroesOfLiberty.CommandGridAction.CrusadeCallSends
+void Test_CGACrusadeCallSends(FUnitTest& T)
+{
+	FHOLGridContextView Forum;
+	Forum.bOwnBuilding = true;
+	Forum.bBuildingFinished = true;
+	Forum.bPrimaryForum = true;
+	Forum.bCrusadeSeat = true;
+	FHOLGridCommandView Command = HOLCommandGridRules::GetCommandForFaction(Forum, HOLCommandGridRules::GetCrusadeCallCell(), int(EHOLFaction::Templars));
+	T.AssertTrue(Command.Command == EHOLGridCommandKind::CrusadeCall, "the chain gives the crusade call on the Templar Forum");
+	FHOLGridActionView Answer = HOLCommandGridAction::Decide(FHOLGridActionContext(), Command);
+	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Send, "the crusade call is sent");
+	T.AssertEquals(FName("CrusadeCall"), Answer.Report, "the report word of the call");
+}

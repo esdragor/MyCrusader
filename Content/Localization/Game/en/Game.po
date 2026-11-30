@@ -2803,8 +2803,8 @@ msgstr "Bone Mangonel"
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(130)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(130)
 msgctxt "HOLGameNames,MainCentre"
-msgid "Centre principal"
-msgstr "Main Center"
+msgid "Forum"
+msgstr "Forum"
 
 #. Key:	SecondaryCentre
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(134)

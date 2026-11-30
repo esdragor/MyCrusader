@@ -2803,8 +2803,8 @@ msgstr "骨のマンゴネル"
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(130)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(130)
 msgctxt "HOLGameNames,MainCentre"
-msgid "Centre principal"
-msgstr "本拠地"
+msgid "Forum"
+msgstr "町の中心"
 
 #. Key:	SecondaryCentre
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(134)
