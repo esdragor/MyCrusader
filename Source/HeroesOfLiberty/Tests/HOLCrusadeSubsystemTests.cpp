@@ -176,12 +176,12 @@ bool FHOLCrusadeCallReadsCountsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("The call has troops"), Size.Troops > 0);
 	TestEqual(TEXT("The call is composed from the counted commanderies"), Size.Commanderies, Expected.Commanderies);
 	TestEqual(TEXT("and has the size the counts give"), Size.Total, Expected.Total);
-	TestEqual(TEXT("The main call pays its gold"), Gain.Gold, 500);
-	TestEqual(TEXT("and the slot holds one rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("The call gives no gold (D963: a success only)"), Gain.Gold, 0);
+	TestEqual(TEXT("and no glory rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 
 	// The counted contingents are kept: the duel won afterwards raises the rank (a slot kept at 0 contingents would be capped at once).
 	Crusade->NoteDuelWon(CrusadeTestSlot);
-	TestEqual(TEXT("A won duel after the call raises the second rank (contingent kept)"), Crusade->GetGloryRanks(CrusadeTestSlot), 2);
+	TestEqual(TEXT("A won duel after the call gives the first rank (contingent kept)"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
 	return true;
 }
 
@@ -204,18 +204,18 @@ bool FHOLCrusadeCallCommandTest::RunTest(const FString& Parameters)
 	FHOLCrusadeBoardGain Gain;
 	TestTrue(TEXT("The first call goes through"), Crusade->CallMainNow(CrusadeTestSlot, /*MainCallGold*/ 500, Cooldown, &Size, &Gain));
 	TestTrue(TEXT("The call has troops"), Size.Troops > 0);
-	TestEqual(TEXT("The call pays its gold"), Gain.Gold, 500);
-	TestEqual(TEXT("The slot holds one glory rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("The call gives no gold (D963)"), Gain.Gold, 0);
+	TestEqual(TEXT("The call gives no glory rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	TestEqual(TEXT("The main cooldown runs"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
 
 	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainNow(CrusadeTestSlot, 500, Cooldown));
-	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	TestEqual(TEXT("and does not restart the cooldown"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
 
 	Crusade->AdvanceSeconds(static_cast<float>(Cooldown));
 	TestEqual(TEXT("The simulation seconds run the main cooldown down"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, 0);
 	TestTrue(TEXT("The call goes through again once it is down"), Crusade->CallMainNow(CrusadeTestSlot, 500, Cooldown));
-	TestEqual(TEXT("and raises the second rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 2);
+	TestEqual(TEXT("and still gives no rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	return true;
 }
 
@@ -243,15 +243,15 @@ bool FHOLCrusadeScriptBindingTest::RunTest(const FString& Parameters)
 	int32 Gold = 0;
 	TestTrue(TEXT("The first call goes through"), Crusade->CallMainForSlot(CrusadeTestSlot, /*MainCallGold*/ 500, Cooldown, Troops, Gold));
 	TestTrue(TEXT("The call has troops"), Troops > 0);
-	TestEqual(TEXT("The call pays its gold"), Gold, 500);
-	TestEqual(TEXT("The slot holds one glory rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("The call gives no gold (D963)"), Gold, 0);
+	TestEqual(TEXT("The call gives no glory rank (D963)"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	TestEqual(TEXT("The main cooldown runs"), Crusade->GetFronts(CrusadeTestSlot).MainCooldown, Cooldown);
 
 	int32 SecondTroops = -1;
 	int32 SecondGold = -1;
 	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainForSlot(CrusadeTestSlot, 500, Cooldown, SecondTroops, SecondGold));
 	TestEqual(TEXT("and pays nothing"), SecondGold, 0);
-	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
 	return true;
 }
 
