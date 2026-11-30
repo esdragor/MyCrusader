@@ -132,7 +132,8 @@ namespace HOLGameNames
 	{
 		if (TypeName == HOLBuildingTypeNames::MainCentre)
 		{
-			return LOCTEXT("MainCentre", "Centre principal");
+			// D955 (File:11): the main building is the Forum in fr / en and 町の中心 in ja (the type id stays MainCentre), translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("MainCentre", "Forum");
 		}
 		if (TypeName == HOLBuildingTypeNames::SecondaryCentre)
 		{
@@ -187,6 +188,11 @@ namespace HOLGameNames
 		{
 			// Q-chapelle-moine = A (GDD 11.1, D211), translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("Chapel", "Chapelle");
+		}
+		if (TypeName == FName(TEXT("FieldChapel")))
+		{
+			// File:20 item 6 (D955): the Dawn's Field Chapel; the name stays French in en / ja (translated in Tools/Localization/fill_po.py).
+			return LOCTEXT("FieldChapel", "Chapelle de campagne");
 		}
 		if (TypeName == FName(TEXT("Citadel")))
 		{
