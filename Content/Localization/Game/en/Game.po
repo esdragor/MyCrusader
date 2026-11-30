@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-28 13:27\n"
-"PO-Revision-Date: 2026-11-28 13:27\n"
+"POT-Creation-Date: 2026-11-30 13:31\n"
+"PO-Revision-Date: 2026-11-30 13:31\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -469,22 +469,22 @@ msgid "Sa posture : {0}"
 msgstr "Their stance: {0}"
 
 #. Key:	PowerRefusedHonor
-#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(203)
-#: Script/Factions/HOLFactionPowerServer.as(203)
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(327)
+#: Script/Factions/HOLFactionPowerServer.as(327)
 msgctxt "HOLFactionSlot,PowerRefusedHonor"
 msgid "Honneur insuffisant"
 msgstr "Not enough Honor"
 
 #. Key:	PowerRefusedPopulation
-#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(290)
-#: Script/Factions/HOLFactionPowerServer.as(290)
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(331)
+#: Script/Factions/HOLFactionPowerServer.as(331)
 msgctxt "HOLFactionSlot,PowerRefusedPopulation"
 msgid "Pas assez de place pour toute l'escouade"
 msgstr "Not enough population room for the whole squad"
 
 #. Key:	PowerRefusedTier
-#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(290)
-#: Script/Factions/HOLFactionPowerServer.as(290)
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(335)
+#: Script/Factions/HOLFactionPowerServer.as(335)
 msgctxt "HOLFactionSlot,PowerRefusedTier"
 msgid "Palier insuffisant"
 msgstr "Tier too low"
@@ -539,102 +539,116 @@ msgid "Renforts de l'Aube"
 msgstr "Dawn Reinforcements"
 
 #. Key:	NameDawnAura
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(145)
-#: Script/Morale/HOLMoraleTable.as(145)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(161)
+#: Script/Morale/HOLMoraleTable.as(161)
 msgctxt "HOLMoraleTable,NameDawnAura"
 msgid "Aura de l'Aube"
 msgstr "Dawn Aura"
 
 #. Key:	NameCloseRanks
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(146)
-#: Script/Morale/HOLMoraleTable.as(146)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(162)
+#: Script/Morale/HOLMoraleTable.as(162)
 msgctxt "HOLMoraleTable,NameCloseRanks"
 msgid "Serrez les rangs"
 msgstr "Close ranks"
 
 #. Key:	NameBanner
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(147)
-#: Script/Morale/HOLMoraleTable.as(147)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(163)
+#: Script/Morale/HOLMoraleTable.as(163)
 msgctxt "HOLMoraleTable,NameBanner"
 msgid "Bannière"
 msgstr "Banner"
 
 #. Key:	NameTriumph
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(148)
-#: Script/Morale/HOLMoraleTable.as(148)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(164)
+#: Script/Morale/HOLMoraleTable.as(164)
 msgctxt "HOLMoraleTable,NameTriumph"
 msgid "Triomphe"
 msgstr "Triumph"
 
 #. Key:	NameDemoralised
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(149)
-#: Script/Morale/HOLMoraleTable.as(149)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(165)
+#: Script/Morale/HOLMoraleTable.as(165)
 msgctxt "HOLMoraleTable,NameDemoralised"
 msgid "Démoralisé"
 msgstr "Demoralised"
 
 #. Key:	NameHesitation
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(150)
-#: Script/Morale/HOLMoraleTable.as(150)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(166)
+#: Script/Morale/HOLMoraleTable.as(166)
 msgctxt "HOLMoraleTable,NameHesitation"
 msgid "Hésitation"
 msgstr "Hesitation"
 
 #. Key:	NameNecroticRage
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(151)
-#: Script/Morale/HOLMoraleTable.as(151)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(167)
+#: Script/Morale/HOLMoraleTable.as(167)
 msgctxt "HOLMoraleTable,NameNecroticRage"
 msgid "Rage nécrotique"
 msgstr "Necrotic Rage"
 
+#. Key:	NameNecroticCurse
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(168)
+#: Script/Morale/HOLMoraleTable.as(168)
+msgctxt "HOLMoraleTable,NameNecroticCurse"
+msgid "Malédiction nécrotique"
+msgstr "Necrotic Curse"
+
 #. Key:	DescriptionDawnAura
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(157)
-#: Script/Morale/HOLMoraleTable.as(157)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(174)
+#: Script/Morale/HOLMoraleTable.as(174)
 msgctxt "HOLMoraleTable,DescriptionDawnAura"
 msgid "Les unités du camp près du héros subissent 15 % de dégâts en moins."
 msgstr "Units of your side near the hero take 15% less damage."
 
 #. Key:	DescriptionCloseRanks
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(158)
-#: Script/Morale/HOLMoraleTable.as(158)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(175)
+#: Script/Morale/HOLMoraleTable.as(175)
 msgctxt "HOLMoraleTable,DescriptionCloseRanks"
 msgid "Les unités du camp près du héros subissent 25 % de dégâts en moins pendant 15 s."
 msgstr "Units of your side near the hero take 25% less damage for 15 s."
 
 #. Key:	DescriptionBanner
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(159)
-#: Script/Morale/HOLMoraleTable.as(159)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(176)
+#: Script/Morale/HOLMoraleTable.as(176)
 msgctxt "HOLMoraleTable,DescriptionBanner"
 msgid "La bannière plantée donne l'Aura de l'Aube autour d'elle pendant 45 s (une seule aura compte)."
 msgstr "The planted banner gives the Dawn Aura around it for 45 s (only one aura counts)."
 
 #. Key:	DescriptionTriumph
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(160)
-#: Script/Morale/HOLMoraleTable.as(160)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(177)
+#: Script/Morale/HOLMoraleTable.as(177)
 msgctxt "HOLMoraleTable,DescriptionTriumph"
 msgid "Après un duel gagné : 10 % de dégâts en plus et 10 % de dégâts reçus en moins pendant 40 s."
 msgstr "After a won duel: 10% more damage dealt and 10% less damage taken for 40 s."
 
 #. Key:	DescriptionDemoralised
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(161)
-#: Script/Morale/HOLMoraleTable.as(161)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(178)
+#: Script/Morale/HOLMoraleTable.as(178)
 msgctxt "HOLMoraleTable,DescriptionDemoralised"
 msgid "Après un duel perdu : 10 % de dégâts en moins et 10 % de dégâts reçus en plus pendant 40 s."
 msgstr "After a lost duel: 10% less damage dealt and 10% more damage taken for 40 s."
 
 #. Key:	DescriptionHesitation
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(162)
-#: Script/Morale/HOLMoraleTable.as(162)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(179)
+#: Script/Morale/HOLMoraleTable.as(179)
 msgctxt "HOLMoraleTable,DescriptionHesitation"
 msgid "Le héros a refusé un duel : 5 % de dégâts en moins pendant 25 s."
 msgstr "The hero refused a duel: 5% less damage dealt for 25 s."
 
 #. Key:	DescriptionNecroticRage
-#. SourceLocation:	Script/Morale/HOLMoraleTable.as(163)
-#: Script/Morale/HOLMoraleTable.as(163)
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(180)
+#: Script/Morale/HOLMoraleTable.as(180)
 msgctxt "HOLMoraleTable,DescriptionNecroticRage"
 msgid "Le Guerrier damné frappe 40 % plus fort et 25 % plus vite pendant 10 s (rage lancée à la demande, voir UnitAbilities.csv)."
 msgstr "The Damned Warrior strikes 40% harder and 25% faster for 10 s (rage cast on demand, see UnitAbilities.csv)."
+
+#. Key:	DescriptionNecroticCurse
+#. SourceLocation:	Script/Morale/HOLMoraleTable.as(181)
+#: Script/Morale/HOLMoraleTable.as(181)
+msgctxt "HOLMoraleTable,DescriptionNecroticCurse"
+msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength)."
+msgstr "The Necromancer curses the enemies within 8 m of him: 20 % less damage for 8 s (25 % more once the Necromancers' Tower is researched, HOLNecroTower::CurseStrength)."
 
 #. Key:	ProduceLaneLocked
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(101)
@@ -678,65 +692,79 @@ msgctxt "HOLCommandGridFace,KnightChallengeName"
 msgid "Défi du Chevalier"
 msgstr "Knight's Challenge"
 
+#. Key:	NecroticCurseShort
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(137)
+#: Script/Player/HOLCommandGridFace.as(137)
+msgctxt "HOLCommandGridFace,NecroticCurseShort"
+msgid "Malédiction"
+msgstr "Curse"
+
+#. Key:	NecroticCurseName
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(143)
+#: Script/Player/HOLCommandGridFace.as(143)
+msgctxt "HOLCommandGridFace,NecroticCurseName"
+msgid "Malédiction nécrotique"
+msgstr "Necrotic Curse"
+
 #. Key:	NecroticRageShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(136)
-#: Script/Player/HOLCommandGridFace.as(136)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(148)
+#: Script/Player/HOLCommandGridFace.as(148)
 msgctxt "HOLCommandGridFace,NecroticRageShort"
 msgid "Rage"
 msgstr "Rage"
 
 #. Key:	NecroticRageName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(142)
-#: Script/Player/HOLCommandGridFace.as(142)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(154)
+#: Script/Player/HOLCommandGridFace.as(154)
 msgctxt "HOLCommandGridFace,NecroticRageName"
 msgid "Rage nécrotique"
 msgstr "Necrotic Rage"
 
 #. Key:	BannerShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(150)
-#: Script/Player/HOLCommandGridFace.as(150)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
 msgctxt "HOLCommandGridFace,BannerShort"
 msgid "Bannière"
 msgstr "Banner"
 
 #. Key:	CloseRanksShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(150)
-#: Script/Player/HOLCommandGridFace.as(150)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
 msgctxt "HOLCommandGridFace,CloseRanksShort"
 msgid "Rangs"
 msgstr "Ranks"
 
 #. Key:	BannerName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(153)
-#: Script/Player/HOLCommandGridFace.as(153)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(165)
+#: Script/Player/HOLCommandGridFace.as(165)
 msgctxt "HOLCommandGridFace,BannerName"
 msgid "Bannière de l'Aube"
 msgstr "Banner of the Dawn"
 
 #. Key:	CloseRanksName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(153)
-#: Script/Player/HOLCommandGridFace.as(153)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(165)
+#: Script/Player/HOLCommandGridFace.as(165)
 msgctxt "HOLCommandGridFace,CloseRanksName"
 msgid "Serrez les rangs"
 msgstr "Close Ranks"
 
 #. Key:	HeroAbilityLocked
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(156)
-#: Script/Player/HOLCommandGridFace.as(156)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(168)
+#: Script/Player/HOLCommandGridFace.as(168)
 msgctxt "HOLGameScreen,HeroAbilityLocked"
 msgid "Niveau {0} requis"
 msgstr "Requires level {0}"
 
 #. Key:	BannerEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(160)
-#: Script/Player/HOLCommandGridFace.as(160)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(172)
+#: Script/Player/HOLCommandGridFace.as(172)
 msgctxt "HOLGameScreen,BannerEffect"
 msgid "Puis clic au sol, à 16 m du héros au plus : son aura (−15 % de dégâts reçus à 12 m) pendant 45 s ; recharge 120 s"
 msgstr "Then click the ground, up to 16 m from the hero: his aura (−15 % damage taken within 12 m) for 45 s; cooldown 120 s"
 
 #. Key:	CloseRanksEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(164)
-#: Script/Player/HOLCommandGridFace.as(164)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(176)
+#: Script/Player/HOLCommandGridFace.as(176)
 msgctxt "HOLGameScreen,CloseRanksEffect"
 msgid "Immobilise 15 s les unités à 12 m du héros (formation défensive) : elles restent sur place et reçoivent −25 % de dégâts ; recharge 60 s"
 msgstr "Immobilizes your units within 12 m of the hero for 15 s (defensive formation): they hold their ground and take −25 % damage; cooldown 60 s"
@@ -1960,57 +1988,57 @@ msgid "Sites sacrés : {0} gagne dans 10 secondes"
 msgstr "Sacred Sites: {0} wins in 10 seconds"
 
 #. Key:	ToChoose
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(137)
-#: Script/UI/HOLSpecializationSlot.as(137)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(144)
+#: Script/UI/HOLSpecializationSlot.as(144)
 msgctxt "HOLSpecializationSlot,ToChoose"
 msgid "Spécialisation : à choisir"
 msgstr "Specialization: to choose"
 
 #. Key:	VoieFer
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(145)
-#: Script/UI/HOLSpecializationSlot.as(145)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(152)
+#: Script/UI/HOLSpecializationSlot.as(152)
 msgctxt "HOLSpecializationSlot,VoieFer"
 msgid "Fer"
 msgstr "Iron"
 
 #. Key:	VoieFaith
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(147)
-#: Script/UI/HOLSpecializationSlot.as(147)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(154)
+#: Script/UI/HOLSpecializationSlot.as(154)
 msgctxt "HOLSpecializationSlot,VoieFaith"
 msgid "Foi"
 msgstr "Faith"
 
 #. Key:	VoieStone
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(149)
-#: Script/UI/HOLSpecializationSlot.as(149)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(156)
+#: Script/UI/HOLSpecializationSlot.as(156)
 msgctxt "HOLSpecializationSlot,VoieStone"
 msgid "Pierre"
 msgstr "Stone"
 
 #. Key:	ChosenVoie
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(156)
-#: Script/UI/HOLSpecializationSlot.as(156)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(163)
+#: Script/UI/HOLSpecializationSlot.as(163)
 msgctxt "HOLSpecializationSlot,ChosenVoie"
 msgid "Spécialisation : Voie {0} (palier {1})"
 msgstr "Specialization: Path {0} (tier {1})"
 
 #. Key:	SpecializationOptionA
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(163)
-#: Script/UI/HOLSpecializationSlot.as(163)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(170)
+#: Script/UI/HOLSpecializationSlot.as(170)
 msgctxt "HOLGameNames,SpecializationOptionA"
 msgid "Voie A du palier {0}"
 msgstr "Path A of tier {0}"
 
 #. Key:	SpecializationOptionB
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(165)
-#: Script/UI/HOLSpecializationSlot.as(165)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(172)
+#: Script/UI/HOLSpecializationSlot.as(172)
 msgctxt "HOLGameNames,SpecializationOptionB"
 msgid "Voie B du palier {0}"
 msgstr "Path B of tier {0}"
 
 #. Key:	SpecializationOptionC
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(167)
-#: Script/UI/HOLSpecializationSlot.as(167)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(174)
+#: Script/UI/HOLSpecializationSlot.as(174)
 msgctxt "HOLGameNames,SpecializationOptionC"
 msgid "Voie C du palier {0}"
 msgstr "Path C of tier {0}"
@@ -2170,46 +2198,60 @@ msgid "En attente de {Players} ({Time})"
 msgstr "Waiting for {Players} ({Time})"
 
 #. Key:	NameNecroticRage
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(88)
-#: Script/Units/HOLUnitAbilityTable.as(88)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(105)
+#: Script/Units/HOLUnitAbilityTable.as(105)
 msgctxt "HOLUnitAbilityTable,NameNecroticRage"
 msgid "Rage nécrotique"
 msgstr "Necrotic Rage"
 
 #. Key:	NameLightSeal
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(89)
-#: Script/Units/HOLUnitAbilityTable.as(89)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(106)
+#: Script/Units/HOLUnitAbilityTable.as(106)
 msgctxt "HOLUnitAbilityTable,NameLightSeal"
 msgid "Sceau de lumière"
 msgstr "Seal of Light"
 
 #. Key:	NameKnightChallenge
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(90)
-#: Script/Units/HOLUnitAbilityTable.as(90)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(107)
+#: Script/Units/HOLUnitAbilityTable.as(107)
 msgctxt "HOLUnitAbilityTable,NameKnightChallenge"
 msgid "Défi du Chevalier"
 msgstr "Knight's Challenge"
 
+#. Key:	NameNecroticCurse
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(108)
+#: Script/Units/HOLUnitAbilityTable.as(108)
+msgctxt "HOLUnitAbilityTable,NameNecroticCurse"
+msgid "Malédiction nécrotique"
+msgstr "Necrotic Curse"
+
 #. Key:	DescriptionNecroticRage
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(96)
-#: Script/Units/HOLUnitAbilityTable.as(96)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(114)
+#: Script/Units/HOLUnitAbilityTable.as(114)
 msgctxt "HOLUnitAbilityTable,DescriptionNecroticRage"
 msgid "Le Guerrier damné se jette dans le combat pendant 10 s : 40 % de dégâts en plus, 25 % de cadence en plus, au prix de 3 PV par coup porté. Refusée sous 30 PV, elle s'arrête à 20 PV ; recharge de 40 s."
 msgstr "The Damned Warrior throws itself into the fight for 10 s: 40% more damage, 25% more attack rate, at the cost of 3 HP per blow dealt. Refused under 30 HP, it stops at 20 HP; 40 s cooldown."
 
 #. Key:	DescriptionLightSeal
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(97)
-#: Script/Units/HOLUnitAbilityTable.as(97)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(115)
+#: Script/Units/HOLUnitAbilityTable.as(115)
 msgctxt "HOLUnitAbilityTable,DescriptionLightSeal"
 msgid "Le Moine pose un sceau de lumière sur le sol, à 8 m au plus de lui : une zone de 6 m de rayon qui dure 10 s ; recharge de 40 s. Les ennemis dans la zone sont ralentis : la règle de simulation est lue par le combat."
 msgstr "The Monk lays a seal of light on the ground, at most 8 m from him: a zone of 6 m radius that lasts 10 s; 40 s cooldown. (Slowing the enemies in the zone is a simulation rule, not wired yet.)"
 
 #. Key:	DescriptionKnightChallenge
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(98)
-#: Script/Units/HOLUnitAbilityTable.as(98)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(116)
+#: Script/Units/HOLUnitAbilityTable.as(116)
 msgctxt "HOLUnitAbilityTable,DescriptionKnightChallenge"
 msgid "Le Chevalier vertueux lance un défi : pendant 8 s, les soldats ennemis à 8 m ou moins de lui le prennent pour cible, même si un autre est plus proche (les héros ennemis ne sont pas provoqués) ; recharge de 45 s."
-msgstr "The Virtuous Knight issues a challenge: for 8 s, enemy soldiers within 8 m of the Knight target him, even if another is closer (enemy heroes are not provoked); 45 s cooldown."
+msgstr "The Virtuous Knight issues a challenge: for 8 s, enemies within 8 m of the Knight are challenged; 45 s cooldown. (The slowdown and the taunt are simulation rules, not wired yet.)"
+
+#. Key:	DescriptionNecroticCurse
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(117)
+#: Script/Units/HOLUnitAbilityTable.as(117)
+msgctxt "HOLUnitAbilityTable,DescriptionNecroticCurse"
+msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée) ; recharge de 40 s."
+msgstr "The Necromancer curses the enemies within 8 m of him: 20 % less damage for 8 s (25 % more once the Necromancers' Tower is researched); 40 s cooldown."
 
 #. Key:	ReplacedByNewConnection
 #. SourceLocation:	Source/HeroesOfLiberty/HeroesOfLibertyGameModeBase.cpp(342)
@@ -2751,270 +2793,242 @@ msgid "Vainqueurs : {0}"
 msgstr "Winners: {0}"
 
 #. Key:	Legions_Spearman
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(110)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(110)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(115)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(115)
 msgctxt "HOLGameNames,Legions_Spearman"
 msgid "Lancier squelette"
 msgstr "Skeleton Spearman"
 
 #. Key:	Legions_ManAtArms
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(111)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(111)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(116)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(116)
 msgctxt "HOLGameNames,Legions_ManAtArms"
 msgid "Garde noire"
 msgstr "Black Guard"
 
 #. Key:	Legions_Archer
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(112)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(112)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(117)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(117)
 msgctxt "HOLGameNames,Legions_Archer"
 msgid "Archer squelette"
 msgstr "Skeleton Archer"
 
 #. Key:	Legions_Crossbowman
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(113)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(113)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(118)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(118)
 msgctxt "HOLGameNames,Legions_Crossbowman"
 msgid "Arbalétrier squelette"
 msgstr "Skeleton Crossbowman"
 
 #. Key:	Legions_LightCavalry
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(114)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(114)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(119)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(119)
 msgctxt "HOLGameNames,Legions_LightCavalry"
 msgid "Cavalier funeste"
 msgstr "Dread Rider"
 
 #. Key:	Legions_Ram
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(115)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(115)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(120)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(120)
 msgctxt "HOLGameNames,Legions_Ram"
 msgid "Bélier d'os"
 msgstr "Bone Ram"
 
 #. Key:	Legions_Mangonel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(116)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(116)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(121)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(121)
 msgctxt "HOLGameNames,Legions_Mangonel"
 msgid "Mangonneau d'os"
 msgstr "Bone Mangonel"
 
 #. Key:	MainCentre
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(130)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(130)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(135)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(135)
 msgctxt "HOLGameNames,MainCentre"
 msgid "Centre principal"
 msgstr "Main Center"
 
 #. Key:	SecondaryCentre
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(134)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(134)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(139)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(139)
 msgctxt "HOLGameNames,SecondaryCentre"
 msgid "Centre secondaire"
 msgstr "Secondary Center"
 
 #. Key:	House
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(138)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(138)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(143)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(143)
 msgctxt "HOLGameNames,House"
 msgid "Maison"
 msgstr "House"
 
 #. Key:	LumberCamp
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(142)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(142)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(147)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(147)
 msgctxt "HOLGameNames,LumberCamp"
 msgid "Camp de bûcherons"
 msgstr "Lumber Camp"
 
 #. Key:	MiningCamp
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(146)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(146)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(151)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(151)
 msgctxt "HOLGameNames,MiningCamp"
 msgid "Camp de mineurs"
 msgstr "Mining Camp"
 
 #. Key:	Mill
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(150)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(150)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(155)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(155)
 msgctxt "HOLGameNames,Mill"
 msgid "Moulin"
 msgstr "Mill"
 
 #. Key:	Barracks
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(154)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(154)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(159)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(159)
 msgctxt "HOLGameNames,Barracks"
 msgid "Caserne"
 msgstr "Barracks"
 
-#. Key:	BloodAltar
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
-msgctxt "HOLGameNames,BloodAltar"
-msgid "Autel de sang"
-msgstr "Blood Altar"
-
-#. Key:	DamnedPit
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
-msgctxt "HOLGameNames,DamnedPit"
-msgid "Fosse des damnés"
-msgstr "Damned Pit"
-
 #. Key:	Farm
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(159)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(159)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(164)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(164)
 msgctxt "HOLGameNames,Farm"
 msgid "Ferme"
 msgstr "Farm"
 
 #. Key:	ArcheryRange
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(164)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(164)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(169)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(169)
 msgctxt "HOLGameNames,ArcheryRange"
 msgid "Champ de tir"
 msgstr "Archery Range"
 
 #. Key:	SiegeWorkshop
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(169)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(169)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(174)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(174)
 msgctxt "HOLGameNames,SiegeWorkshop"
 msgid "Atelier de siège"
 msgstr "Siege Workshop"
 
 #. Key:	Market
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(174)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(174)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
 msgctxt "HOLGameNames,Market"
 msgid "Marché"
 msgstr "Market"
 
 #. Key:	Forge
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
 msgctxt "HOLGameNames,Forge"
 msgid "Forge"
 msgstr "Forge"
 
 #. Key:	Chapel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(184)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(189)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(189)
 msgctxt "HOLGameNames,Chapel"
 msgid "Chapelle"
 msgstr "Chapel"
 
-#. Key:	FieldChapel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(186)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(186)
-msgctxt "HOLGameNames,FieldChapel"
-msgid "Chapelle de campagne"
-msgstr "Field Chapel"
-
 #. Key:	Citadel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(189)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(189)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(194)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(194)
 msgctxt "HOLGameNames,Citadel"
 msgid "Citadelle"
 msgstr "Citadel"
 
 #. Key:	Sanctuary
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(194)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(194)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(199)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(199)
 msgctxt "HOLGameNames,Sanctuary"
 msgid "Sanctuaire de l'Aube"
 msgstr "Sanctuary of the Dawn"
 
 #. Key:	Tree
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(207)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(207)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(212)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(212)
 msgctxt "HOLGameNames,Tree"
 msgid "Arbre"
 msgstr "Tree"
 
 #. Key:	BerryBush
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(211)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(211)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(216)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(216)
 msgctxt "HOLGameNames,BerryBush"
 msgid "Buisson de baies"
 msgstr "Berry Bush"
 
 #. Key:	StoneVein
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(215)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(215)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(220)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(220)
 msgctxt "HOLGameNames,StoneVein"
 msgid "Filon de pierre"
 msgstr "Stone Vein"
 
 #. Key:	GoldVein
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(219)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(219)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(224)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(224)
 msgctxt "HOLGameNames,GoldVein"
 msgid "Filon d'or"
 msgstr "Gold Vein"
 
 #. Key:	StoneVeinSmall
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(224)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(224)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(229)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(229)
 msgctxt "HOLGameNames,StoneVeinSmall"
 msgid "Petit filon de pierre"
 msgstr "Small Stone Vein"
 
 #. Key:	StoneVeinMedium
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(228)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(228)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(233)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(233)
 msgctxt "HOLGameNames,StoneVeinMedium"
 msgid "Filon de pierre moyen"
 msgstr "Medium Stone Vein"
 
 #. Key:	StoneVeinBig
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(232)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(232)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(237)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(237)
 msgctxt "HOLGameNames,StoneVeinBig"
 msgid "Gros filon de pierre"
 msgstr "Large Stone Vein"
 
 #. Key:	GoldVeinSmall
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(236)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(236)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(241)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(241)
 msgctxt "HOLGameNames,GoldVeinSmall"
 msgid "Petit filon d'or"
 msgstr "Small Gold Vein"
 
 #. Key:	GoldVeinMedium
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(240)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(240)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 msgctxt "HOLGameNames,GoldVeinMedium"
 msgid "Filon d'or moyen"
 msgstr "Medium Gold Vein"
 
 #. Key:	GoldVeinBig
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(244)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(244)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(249)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(249)
 msgctxt "HOLGameNames,GoldVeinBig"
 msgid "Gros filon d'or"
 msgstr "Large Gold Vein"
 
 #. Key:	FarmField
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(249)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(249)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(254)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(254)
 msgctxt "HOLGameNames,FarmField"
 msgid "Champ"
 msgstr "Field"
 
 #. Key:	TechMeleeAttackI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
 msgctxt "HOLGameNames,TechMeleeAttackI"
 msgid "Lames affûtées"
 msgstr "Sharpened Blades"
-
-#. Key:	TechMeleeAttackII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
-msgctxt "HOLGameNames,TechMeleeAttackII"
-msgid "Lames affûtées II"
-msgstr "Sharpened Blades II"
 
 #. Key:	Ram
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(27)
@@ -3023,96 +3037,96 @@ msgctxt "HOLGameNames,Ram"
 msgid "Bélier"
 msgstr "Ram"
 
+#. Key:	TechMeleeAttackII
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(271)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(271)
+msgctxt "HOLGameNames,TechMeleeAttackII"
+msgid "Lames affûtées II"
+msgstr "Sharpened Blades II"
+
 #. Key:	TechRangedAttackI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(270)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(270)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(275)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(275)
 msgctxt "HOLGameNames,TechRangedAttackI"
 msgid "Empennage"
 msgstr "Fletching"
 
 #. Key:	TechRangedAttackII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(274)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(274)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(279)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(279)
 msgctxt "HOLGameNames,TechRangedAttackII"
 msgid "Empennage II"
 msgstr "Fletching II"
 
 #. Key:	TechInfantryArmorI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(278)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(278)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(283)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(283)
 msgctxt "HOLGameNames,TechInfantryArmorI"
 msgid "Maille"
 msgstr "Mail"
 
 #. Key:	TechInfantryArmorII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(282)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(282)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(287)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(287)
 msgctxt "HOLGameNames,TechInfantryArmorII"
 msgid "Maille II"
 msgstr "Mail II"
 
 #. Key:	TechCavalryArmorI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(286)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(286)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(291)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(291)
 msgctxt "HOLGameNames,TechCavalryArmorI"
 msgid "Barde"
 msgstr "Horse Barding"
 
 #. Key:	TechCavalryArmorII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(290)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(290)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(295)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(295)
 msgctxt "HOLGameNames,TechCavalryArmorII"
 msgid "Barde II"
 msgstr "Horse Barding II"
 
 #. Key:	TechDoubleAxesI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(294)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(294)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(299)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(299)
 msgctxt "HOLGameNames,TechDoubleAxesI"
 msgid "Haches doubles"
 msgstr "Double Axes"
 
 #. Key:	TechDoubleAxesII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(298)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(298)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(303)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(303)
 msgctxt "HOLGameNames,TechDoubleAxesII"
 msgid "Haches doubles II"
 msgstr "Double Axes II"
 
 #. Key:	TechMinerPicksI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(302)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(302)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(307)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(307)
 msgctxt "HOLGameNames,TechMinerPicksI"
 msgid "Pics de mineur"
 msgstr "Miner's Picks"
 
 #. Key:	TechMinerPicksII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(306)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(306)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(311)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(311)
 msgctxt "HOLGameNames,TechMinerPicksII"
 msgid "Pics de mineur II"
 msgstr "Miner's Picks II"
 
 #. Key:	TechPloughI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(310)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(310)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(315)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(315)
 msgctxt "HOLGameNames,TechPloughI"
 msgid "Charrue"
 msgstr "Plough"
 
 #. Key:	TechPloughII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(314)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(314)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(319)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(319)
 msgctxt "HOLGameNames,TechPloughII"
 msgid "Charrue II"
 msgstr "Plough II"
-
-#. Key:	TechWheelbarrowI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(318)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(318)
-msgctxt "HOLGameNames,TechWheelbarrowI"
-msgid "Brouette"
-msgstr "Wheelbarrow"
 
 #. Key:	Monk
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(32)
@@ -3121,89 +3135,89 @@ msgctxt "HOLGameNames,Monk"
 msgid "Moine"
 msgstr "Monk"
 
+#. Key:	TechWheelbarrowI
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(323)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(323)
+msgctxt "HOLGameNames,TechWheelbarrowI"
+msgid "Brouette"
+msgstr "Wheelbarrow"
+
 #. Key:	TechWheelbarrowII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(322)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(322)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(327)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(327)
 msgctxt "HOLGameNames,TechWheelbarrowII"
 msgid "Brouette II"
 msgstr "Wheelbarrow II"
 
 #. Key:	TechImprovedAlarmBell
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(326)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(326)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(331)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(331)
 msgctxt "HOLGameNames,TechImprovedAlarmBell"
 msgid "Cloche d'alarme améliorée"
 msgstr "Improved Alarm Bell"
 
 #. Key:	TechMasonry
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(330)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(330)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(335)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(335)
 msgctxt "HOLGameNames,TechMasonry"
 msgid "Maçonnerie"
 msgstr "Masonry"
 
 #. Key:	TechVeterans
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(334)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(334)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(339)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(339)
 msgctxt "HOLGameNames,TechVeterans"
 msgid "Vétérans"
 msgstr "Veterans"
 
 #. Key:	TechLogistics
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(338)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(338)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(343)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(343)
 msgctxt "HOLGameNames,TechLogistics"
 msgid "Logistique"
 msgstr "Logistics"
 
 #. Key:	TechReinforcedRam
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(342)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(342)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(347)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(347)
 msgctxt "HOLGameNames,TechReinforcedRam"
 msgid "Bélier renforcé"
 msgstr "Reinforced Ram"
 
 #. Key:	TechHeavyMunitions
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(346)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(346)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(351)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(351)
 msgctxt "HOLGameNames,TechHeavyMunitions"
 msgid "Munitions lourdes"
 msgstr "Heavy Munitions"
 
 #. Key:	TechLiturgy
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(350)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(350)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(355)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(355)
 msgctxt "HOLGameNames,TechLiturgy"
 msgid "Liturgie"
 msgstr "Liturgy"
 
 #. Key:	TechTemperedHalberds
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(354)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(354)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(359)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(359)
 msgctxt "HOLGameNames,TechTemperedHalberds"
 msgid "Hallebardes trempées"
 msgstr "Tempered Halberds"
 
 #. Key:	TechBlessingOfArms
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(358)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(358)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(363)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(363)
 msgctxt "HOLGameNames,TechBlessingOfArms"
 msgid "Bénédiction des armes"
 msgstr "Blessing of Arms"
 
 #. Key:	TechVowOfPoverty
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(362)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(362)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(367)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(367)
 msgctxt "HOLGameNames,TechVowOfPoverty"
 msgid "Vœu de pauvreté"
 msgstr "Vow of Poverty"
-
-#. Key:	CrusadePreacher
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
-msgctxt "HOLGameNames,CrusadePreacher"
-msgid "Prêcheur de croisade"
-msgstr "Crusade Preacher"
 
 #. Key:	Trapper
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
@@ -3213,253 +3227,246 @@ msgid "Piégeur"
 msgstr "Trapper"
 
 #. Key:	TechStatMeleeAttack
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(376)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(376)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(381)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(381)
 msgctxt "HOLGameNames,TechStatMeleeAttack"
 msgid "Dégâts de mêlée"
 msgstr "Melee damage"
 
 #. Key:	TechStatRangedAttack
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(380)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(380)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(385)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(385)
 msgctxt "HOLGameNames,TechStatRangedAttack"
 msgid "Dégâts à distance"
 msgstr "Ranged damage"
 
 #. Key:	TechStatInfantryArmor
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(384)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(384)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(389)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(389)
 msgctxt "HOLGameNames,TechStatInfantryArmor"
 msgid "Armure de l'infanterie"
 msgstr "Infantry armour"
 
 #. Key:	TechStatCavalryArmor
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(388)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(388)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(393)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(393)
 msgctxt "HOLGameNames,TechStatCavalryArmor"
 msgid "Armure de la cavalerie"
 msgstr "Cavalry armour"
 
 #. Key:	TechStatGatherWood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(392)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(392)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(397)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(397)
 msgctxt "HOLGameNames,TechStatGatherWood"
 msgid "Récolte du bois"
 msgstr "Wood gathering"
 
 #. Key:	TechStatGatherStone
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(396)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(396)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(401)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(401)
 msgctxt "HOLGameNames,TechStatGatherStone"
 msgid "Récolte de la pierre"
 msgstr "Stone gathering"
 
 #. Key:	TechStatGatherGold
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(400)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(400)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(405)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(405)
 msgctxt "HOLGameNames,TechStatGatherGold"
 msgid "Récolte de l'or"
 msgstr "Gold gathering"
 
 #. Key:	TechStatGatherFood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(404)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(404)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(409)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(409)
 msgctxt "HOLGameNames,TechStatGatherFood"
 msgid "Récolte de nourriture"
 msgstr "Food gathering"
 
 #. Key:	TechStatWorkerSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(408)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(408)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(413)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(413)
 msgctxt "HOLGameNames,TechStatWorkerSpeed"
 msgid "Vitesse des travailleurs"
 msgstr "Worker speed"
 
 #. Key:	TechStatWorkerCarry
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(412)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(412)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(417)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(417)
 msgctxt "HOLGameNames,TechStatWorkerCarry"
 msgid "Charge des travailleurs"
 msgstr "Worker carrying capacity"
 
+#. Key:	CrusadePreacher
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(42)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(42)
+msgctxt "HOLGameNames,CrusadePreacher"
+msgid "Prêcheur de croisade"
+msgstr "Crusade Preacher"
+
 #. Key:	TechStatGarrisonSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(416)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(416)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(421)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(421)
 msgctxt "HOLGameNames,TechStatGarrisonSpeed"
 msgid "Vitesse de garnison"
 msgstr "Garrison speed"
 
-#. Key:	Mangonel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(42)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(42)
-msgctxt "HOLGameNames,Mangonel"
-msgid "Mangonneau"
-msgstr "Mangonel"
-
 #. Key:	TechStatWallTowerHealth
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(420)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(420)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(425)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(425)
 msgctxt "HOLGameNames,TechStatWallTowerHealth"
 msgid "Points de vie des murs et des tours"
 msgstr "Wall and tower health"
 
 #. Key:	TechStatCoreUnitHealth
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(424)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(424)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(429)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(429)
 msgctxt "HOLGameNames,TechStatCoreUnitHealth"
 msgid "Points de vie des unités de base"
 msgstr "Core unit health"
 
 #. Key:	TechStatArmyMarchSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(428)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(428)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(433)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(433)
 msgctxt "HOLGameNames,TechStatArmyMarchSpeed"
 msgid "Vitesse de marche de l'armée"
 msgstr "Army march speed"
 
 #. Key:	TechStatRamHealth
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(432)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(432)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(437)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(437)
 msgctxt "HOLGameNames,TechStatRamHealth"
 msgid "Points de vie du bélier"
 msgstr "Ram health"
 
 #. Key:	TechStatMangonelDamage
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(436)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(436)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(441)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(441)
 msgctxt "HOLGameNames,TechStatMangonelDamage"
 msgid "Dégâts du mangonneau"
 msgstr "Mangonel damage"
 
-#. Key:	DamnedWarrior
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(43)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(43)
-msgctxt "HOLGameNames,DamnedWarrior"
-msgid "Guerrier damné"
-msgstr "Damned Warrior"
-
-#. Key:	Necromancer
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
-msgctxt "HOLGameNames,Necromancer"
-msgid "Nécromancien"
-msgstr "Necromancer"
-
 #. Key:	TechStatHonourGain
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(440)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(440)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(445)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(445)
 msgctxt "HOLGameNames,TechStatHonourGain"
 msgid "Gain d'Honneur"
 msgstr "Honour gain"
 
 #. Key:	TechStatHalberdierBonusVsHeavyInfantry
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(444)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(444)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(449)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(449)
 msgctxt "HOLGameNames,TechStatHalberdierBonusVsHeavyInfantry"
 msgid "Bonus du hallebardier contre l'infanterie lourde"
 msgstr "Halberdier bonus against heavy infantry"
 
 #. Key:	TechStatKnightAndHalberdierBonusVsProfane
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(448)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(448)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(453)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(453)
 msgctxt "HOLGameNames,TechStatKnightAndHalberdierBonusVsProfane"
 msgid "Bonus du chevalier et du hallebardier contre les profanes"
 msgstr "Knight and halberdier bonus against the Profane"
 
 #. Key:	TechStatMonkCostDiscount
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(452)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(452)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(457)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(457)
 msgctxt "HOLGameNames,TechStatMonkCostDiscount"
 msgid "Réduction du coût des moines"
 msgstr "Monk cost reduction"
 
 #. Key:	TechEffectLine
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(462)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(462)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(467)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(467)
 msgctxt "HOLGameNames,TechEffectLine"
 msgid "{0} +{1} %"
 msgstr "{0} +{1}%"
 
-#. Key:	DamnedWarrior
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(48)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(48)
-msgctxt "HOLGameNames,DamnedWarrior"
-msgid "Guerrier damné"
-msgstr "Damned Warrior"
+#. Key:	Mangonel
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(47)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(47)
+msgctxt "HOLGameNames,Mangonel"
+msgid "Mangonneau"
+msgstr "Mangonel"
 
 #. Key:	SpecializationRunningCell
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(484)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(484)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(489)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(489)
 msgctxt "HOLGameNames,SpecializationRunningCell"
 msgid "{0} s\nAnnuler"
 msgstr "{0} s\nCancel"
 
+#. Key:	DamnedWarrior
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(53)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(53)
+msgctxt "HOLGameNames,DamnedWarrior"
+msgid "Guerrier damné"
+msgstr "Damned Warrior"
+
 #. Key:	Peasant
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(52)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(52)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(57)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(57)
 msgctxt "HOLGameNames,Peasant"
 msgid "Paysan"
 msgstr "Peasant"
 
 #. Key:	Spearman
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(56)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(56)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(61)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(61)
 msgctxt "HOLGameNames,Spearman"
 msgid "Lancier"
 msgstr "Spearman"
 
 #. Key:	Halberdier
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(61)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(61)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
 msgctxt "HOLGameNames,Halberdier"
 msgid "Hallebardier"
 msgstr "Halberdier"
 
 #. Key:	VirtuousKnight
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(71)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(71)
 msgctxt "HOLGameNames,VirtuousKnight"
 msgid "Chevalier Vertueux"
 msgstr "Virtuous Knight"
 
 #. Key:	ManAtArms
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(70)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(70)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(75)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(75)
 msgctxt "HOLGameNames,ManAtArms"
 msgid "Homme d'armes"
 msgstr "Man-at-Arms"
 
 #. Key:	Archer
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(74)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(74)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(79)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(79)
 msgctxt "HOLGameNames,Archer"
 msgid "Archer"
 msgstr "Archer"
 
 #. Key:	Crossbowman
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(79)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(79)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(84)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(84)
 msgctxt "HOLGameNames,Crossbowman"
 msgid "Arbalétrier"
 msgstr "Crossbowman"
 
 #. Key:	Arquebusier
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(84)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(84)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(89)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(89)
 msgctxt "HOLGameNames,Arquebusier"
 msgid "Arquebusier"
 msgstr "Arquebusier"
 
 #. Key:	King
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(89)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(89)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(94)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(94)
 msgctxt "HOLGameNames,King"
 msgid "Roi"
 msgstr "King"
 
 #. Key:	Hero
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(94)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(94)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(99)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(99)
 msgctxt "HOLGameNames,Hero"
 msgid "Paladin-Commandant"
 msgstr "Paladin-Commander"
@@ -3472,15 +3479,15 @@ msgid "+{0} population"
 msgstr "+{0} population"
 
 #. Key:	SpecializationRunningEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1176)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1176)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1179)
 msgctxt "HOLGameScreen,SpecializationRunningEffect"
 msgid "Déblocage en cours au Forum. Cliquer annule sans coût ; le choix reste ouvert."
 msgstr "Unlock in progress at the Forum. Clicking cancels at no cost; the choice stays open."
 
 #. Key:	SpecializationEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1177)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1177)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1180)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1180)
 msgctxt "HOLGameScreen,SpecializationEffect"
 msgid "Gratuit. Se débloque au Forum en 30 / 45 / 60 s (palier I / II / III), en parallèle de sa file. Définitif une fois appliqué."
 msgstr "Free. Unlocks at the Forum in 30 / 45 / 60 s (tier I / II / III), in parallel with its queue. Final once applied."
@@ -3500,176 +3507,176 @@ msgid ", "
 msgstr ", "
 
 #. Key:	MarketBuyName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1205)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1205)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1208)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1208)
 msgctxt "HOLGameScreen,MarketBuyName"
 msgid "Acheter : {0}"
 msgstr "Buy: {0}"
 
 #. Key:	MarketSellName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1205)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1205)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1208)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1208)
 msgctxt "HOLGameScreen,MarketSellName"
 msgid "Vendre : {0}"
 msgstr "Sell: {0}"
 
 #. Key:	MarketNoBook
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1207)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1207)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1210)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1210)
 msgctxt "HOLGameScreen,MarketNoBook"
 msgid "Le cours n'est pas encore connu"
 msgstr "The price is not known yet"
 
 #. Key:	MarketBuyEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1237)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1237)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1240)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1240)
 msgctxt "HOLGameScreen,MarketBuyEffect"
 msgid "100 or contre {0} {1}, taxe comprise ; le cours monte à {2}. Maj : 500 or d'un coup"
 msgstr "100 gold for {0} {1}, tax included; the price rises to {2}. Shift: 500 gold at once"
 
 #. Key:	MarketSellEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1239)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1239)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1242)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1242)
 msgctxt "HOLGameScreen,MarketSellEffect"
 msgid "100 {0} contre {1} or, taxe déduite ; le cours baisse à {2}. Maj : 500 {0} d'un coup"
 msgstr "100 {0} for {1} gold, tax deducted; the price falls to {2}. Shift: 500 {0} at once"
 
 #. Key:	UngarrisonAll
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1255)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1255)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1258)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1258)
 msgctxt "HOLGameScreen,UngarrisonAll"
 msgid "Sortir"
 msgstr "Unload"
 
 #. Key:	UngarrisonAllEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1256)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1256)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1259)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1259)
 msgctxt "HOLGameScreen,UngarrisonAllEffect"
 msgid "Toute la garnison sort du bâtiment"
 msgstr "The whole garrison leaves the building"
 
 #. Key:	UngarrisonAllName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1256)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1256)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1259)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1259)
 msgctxt "HOLGameScreen,UngarrisonAllName"
 msgid "Sortir tous"
 msgstr "Unload all"
 
 #. Key:	Cancel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1262)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1262)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1265)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1265)
 msgctxt "HOLGameScreen,Cancel"
 msgid "Annuler"
 msgstr "Cancel"
 
 #. Key:	CancelSite
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1263)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1263)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1266)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1266)
 msgctxt "HOLGameScreen,CancelSite"
 msgid "Annuler la construction"
 msgstr "Cancel construction"
 
 #. Key:	AttackMove
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1267)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1267)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1270)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1270)
 msgctxt "HOLGameScreen,AttackMove"
 msgid "Attaque"
 msgstr "Attack"
 
 #. Key:	AttackMoveName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1268)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1268)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1271)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1271)
 msgctxt "HOLGameScreen,AttackMoveName"
 msgid "Attaque-déplacement"
 msgstr "Attack-move"
 
 #. Key:	AttackMoveEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1269)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1269)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1272)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1272)
 msgctxt "HOLGameScreen,AttackMoveEffect"
 msgid "Puis clic au sol : attaque les ennemis en chemin"
 msgstr "Then click the ground: attacks the enemies on the way"
 
 #. Key:	Stop
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1272)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1272)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1275)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1275)
 msgctxt "HOLGameScreen,Stop"
 msgid "Arrêt"
 msgstr "Stop"
 
 #. Key:	StopEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1273)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1273)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1276)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1276)
 msgctxt "HOLGameScreen,StopEffect"
 msgid "Annule les ordres et le combat"
 msgstr "Cancels the orders and the fight"
 
 #. Key:	StopName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1273)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1273)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1276)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1276)
 msgctxt "HOLGameScreen,StopName"
 msgid "Arrêt"
 msgstr "Stop"
 
 #. Key:	Hold
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1276)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1276)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1279)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1279)
 msgctxt "HOLGameScreen,Hold"
 msgid "Tenir"
 msgstr "Hold"
 
 #. Key:	HoldName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1277)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1277)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1280)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1280)
 msgctxt "HOLGameScreen,HoldName"
 msgid "Tenir la position"
 msgstr "Hold position"
 
 #. Key:	HoldEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1278)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1278)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1281)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1281)
 msgctxt "HOLGameScreen,HoldEffect"
 msgid "N'attaque qu'à portée, ne poursuit pas"
 msgstr "Attacks only in range, never chases"
 
 #. Key:	Deploy
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1285)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1285)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
 msgctxt "HOLGameScreen,Deploy"
 msgid "Monter"
 msgstr "Deploy"
 
 #. Key:	Pack
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1285)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1285)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
 msgctxt "HOLGameScreen,Pack"
 msgid "Démonter"
 msgstr "Pack up"
 
 #. Key:	DeployName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1286)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1286)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
 msgctxt "HOLGameScreen,DeployName"
 msgid "Monter l'engin"
 msgstr "Deploy the engine"
 
 #. Key:	PackName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1286)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1286)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
 msgctxt "HOLGameScreen,PackName"
 msgid "Démonter l'engin"
 msgstr "Pack up the engine"
 
 #. Key:	PackEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
 msgctxt "HOLGameScreen,PackEffect"
 msgid "Replie l'engin : il ne tire plus, il peut marcher"
 msgstr "Folds the engine: it stops firing, it can walk"
 
 #. Key:	DeployEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
 msgctxt "HOLGameScreen,DeployEffect"
 msgid "Installe l'engin : il tire, il ne marche plus"
 msgstr "Sets the engine up: it fires, it no longer walks"
@@ -5214,3 +5221,30 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quit"
 
+#. Key:	DamnedPit
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,DamnedPit"
+msgid "Fosse des damnés"
+msgstr "Damned Pit"
+
+#. Key:	FieldChapel
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(186)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(186)
+msgctxt "HOLGameNames,FieldChapel"
+msgid "Chapelle de campagne"
+msgstr "Field Chapel"
+
+#. Key:	BloodAltar
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,BloodAltar"
+msgid "Autel de sang"
+msgstr "Blood Altar"
+
+#. Key:	Necromancer
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(179)
+msgctxt "HOLGameNames,Necromancer"
+msgid "Nécromancien"
+msgstr "Necromancer"

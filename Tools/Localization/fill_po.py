@@ -502,6 +502,14 @@ TRANSLATIONS = {
     "HOLGameNames,DamnedPit": ("Damned Pit", "呪われた者の穴"),
     "HOLGameNames,BloodAltar": ("Blood Altar", "血の祭壇"),
     "HOLGameNames,Necromancer": ("Necromancer", "死霊術師"),
+    # FARAMIR-1415 (D942 GatherText on main): the Necrotic Curse texts of the scripts, gathered from Script/ and left without an en / ja
+    # msgstr (Localization.Translations would fail on them).
+    "HOLMoraleTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
+    "HOLMoraleTable,DescriptionNecroticCurse": ("The Necromancer curses the enemies within 8 m of him: 20 % less damage for 8 s (25 % more once the Necromancers' Tower is researched, HOLNecroTower::CurseStrength).", "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加、HOLNecroTower::CurseStrength）。"),
+    "HOLCommandGridFace,NecroticCurseShort": ("Curse", "呪い"),
+    "HOLCommandGridFace,NecroticCurseName": ("Necrotic Curse", "死霊の呪い"),
+    "HOLUnitAbilityTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
+    "HOLUnitAbilityTable,DescriptionNecroticCurse": ("The Necromancer curses the enemies within 8 m of him: 20 % less damage for 8 s (25 % more once the Necromancers' Tower is researched); 40 s cooldown.", "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加）。再使用まで40秒。"),
     "HOLGameScreen,NecroticRageShort": ("Rage", "怒り"),
     "HOLGameScreen,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
     "HOLGameScreen,NecroticRageCooldown": ("{0}\n{1} s", "{0}\n{1}秒"),
