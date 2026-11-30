@@ -586,12 +586,7 @@ void Test_CGTables(FUnitTest& T)
 	// ELROND-0953c: the Dawn's Field Chapel is the V cell of page I (BuildingTypes.csv: Military, age I, grid slot 11).
 	FHOLGridCommandView FieldChapelCell = HOLCommandGridRules::GetAgeBuilding(Context, 0, 11);
 	T.AssertTrue(FieldChapelCell.TypeName == n"FieldChapel" && FieldChapelCell.Command == EHOLGridCommandKind::Build && FieldChapelCell.Age == 0, "V: the Field Chapel (Military slot 11 age I)");
-	TArray<int> EmptyI;
-	EmptyI.Add(11);
-	for (int I = 0; I < EmptyI.Num(); I++)
-	{
-		T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, EmptyI[I]).Command == EHOLGridCommandKind::None, "panel I: no building on the other cells");
-	}
+	// Panel I now has no empty cell: cell 11 (the old "free cell") is the Field Chapel, asserted just above.
 	T.AssertEquals(0, HOLCommandGridRules::GetCategoryRow(EHOLBuildingCategory::Economic), "economic: row 1");
 	T.AssertEquals(1, HOLCommandGridRules::GetCategoryRow(EHOLBuildingCategory::Military), "military: row 2");
 	T.AssertEquals(2, HOLCommandGridRules::GetCategoryRow(EHOLBuildingCategory::Technological), "technology: row 3");
