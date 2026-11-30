@@ -340,7 +340,8 @@ if ($RegenBlocked -or -not $RegenNow.Count) {
   Log "integrate : regen des tables ($($RegenNow -join ', ')) ..."
   $Run = Run-Native $RegenCmd
   if ($Run.Code -ne 0) { $script:RegenNote = 'FAIL'; Log "integrate : regen FAIL (code $($Run.Code)) : $(($Run.Out | Select-Object -Last 3) -join ' | ')"; Write-Summary 'FAIL (regen)'; exit 1 }
-  $AssetPaths = @($Tables | ForEach-Object { $_.Asset })
+  # integ-144: one missing path makes the whole git add fail (nothing staged), so only the assets present in the tree are added.
+  $AssetPaths = @($Tables | ForEach-Object { $_.Asset } | Where-Object { Test-Path -LiteralPath (Join-Path $Root $_) })
   Git-Out add -- @AssetPaths | Out-Null
   Git-Out diff --cached --quiet | Out-Null
   if ($LASTEXITCODE -ne 0) {

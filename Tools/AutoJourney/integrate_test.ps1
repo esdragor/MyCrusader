@@ -235,6 +235,13 @@ Check (($L.Count -eq 1) -and ($L[0] -match 'SKIP')) 'no table CSV changed: the r
 $P = Run-Plan ($Base + @('-Greens', 'gboth') + $RegenArgs)
 $L = @(Regen-Line $P)
 Check (($L.Count -eq 1) -and ($L[0] -match 'SKIP')) 'UnitTypes.csv AND UnitTypes.uasset changed in the greens: the regen step is SKIP (already regenerated)' ($P.Lines -join ' | ')
+# integ-144: Technologies.csv is a table too. Its .uasset is absent from this test repo: the real runs below also prove that a missing asset does not stop the commit.
+Git $Repo branch gtech main | Out-Null
+CommitOn $Repo 'gtech' 'Tools/Data/Technologies.csv' 'id,cost' | Out-Null
+Git $Repo checkout -q -f main | Out-Null
+$P = Run-Plan ($Base + @('-Greens', 'gtech') + $RegenArgs)
+$L = @(Regen-Line $P)
+Check (($L.Count -eq 1) -and ($L[0] -notmatch 'SKIP') -and ($L[0] -match 'fake_regen\.ps1')) 'a green changes Technologies.csv without its .uasset: the plan has a real regen step' ($P.Lines -join ' | ')
 function Run-Regen([string]$Greens, [string]$Code) {
   $script:CaseNo++
   Git $Repo checkout -q -f main | Out-Null
