@@ -60,6 +60,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | HALDIR-DIAG-1526 | HeroesOfLiberty-Haldir | integ-144 | c9a1ddc, 3248568 | 4 rouges de integ-144 diagnostiques ; 3 corriges, Test_CGSWTableCellsUnique reste rouge (patch refuse par le classifieur) ; RealChain corrige non compile (HALDIR-DIAG-1526.md) | C++ test non compile |
 | HALDIR integ-142 / 143 / 144 | HeroesOfLiberty-Haldir | integ-142, integ-143, integ-144 | 4834db6, 0370f42, 3248568 | 142 et 143 DANS main (net,build PASS, 2585/2585 et 2595/2595) ; 144 NON fusionnee (build C++ PASS 460 s, tests 2604/2606) ; 141 refusee (Test_CGResearch) | voir bilan |
 | DOCS-1452 | MyCrusader | main | 8322e82, 8159f93 | Docs : main 4834db6, integ-141 FAIL, lecon proposee (DOCS-1452.md) | non |
+| REPONSES-1553 | MyCrusader + HeroesOfLiberty-Haldir | main (docs) + integ-144 | e369605 | Réponses de l'utilisateur 15:51 : Nécropole option A (D959), case V grisée sans voie B (D960) ; Test_CGSWTableCellsUnique par faction, NON COMPILÉ, non lancé (REPONSES-1553.md) | sans C++ |
 | BILAN-1545 | MyCrusader | main | voir bilan | Docs de cloture 15:4x : bilan, lecons, File, Priorite, Retours, Q-necropole-case-test-1526 (BILAN-1545.md) | non |
 
 ## Bilan du 2026-11-30 (séance 14:00, fin 16:00 autonome, écrit par BILAN-1545 à 15:4x ; heures = Get-Date)

@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Le test des cases de la grille accepte-t-il la Nécropole et la Chapelle de campagne sur la même case ?
+# [RÉPONDUE : A, fiche non archivée tant que le test n'est pas vert] Le test des cases de la grille accepte-t-il la Nécropole et la Chapelle de campagne sur la même case ?
 
 Contexte (5 lignes) :
 1. D957 a placé la Nécropole (Légions) en `BuildGridSlot=11, Age=0` (`Tools/Data/BuildingTypes.csv`), la seule case libre de la page I : c'est la case de la Chapelle de campagne (Aube, `FieldChapel`).
@@ -20,4 +20,4 @@ Valeur par défaut codée : AUCUNE. Le test reste rouge (`Test_CGSWTableCellsUni
 
 Fichiers : `Docs\Rapports\HALDIR-DIAG-1526.md`, `C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Script\Tests\HOLCommandGridSweeps_Test.as` (branche integ-144, commits c9a1ddc et 3248568).
 
-Reponse:
+Reponse: A (le test filtre par faction comme le jeu) ET OUI pour la case V grisée sans la voie B. Citation de l'utilisateur, 2026-11-30 vers 15:51, REPONSES-1553 : « option A pour le test, et oui grise la case V ». Enregistré en D959 et D960 (GDD.md). Appliqué : integ-144 e369605 (Test_CGSWTableCellsUnique par faction, aucune paire tolérée, NON COMPILÉ, non lancé). Fiche NON archivée tant que le test n'est pas vert.
