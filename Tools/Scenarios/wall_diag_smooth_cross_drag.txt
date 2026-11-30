@@ -37,7 +37,8 @@ hol.Camera.Focus -14900 -5700
 frames 5
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
-waitlog Selection: Peasant #
+# CELEBORN-1520 : le Paysan #13 reste selectionne apres 'Placement: ended' ; SetUnitSelection rend sans BroadcastSelection quand la liste est inchangee (HOLPlayerController.cpp:1886) : AUCUNE ligne 'Selection:' au 2e clic. Preuve du clic = 'Click on unit #', effet = 'Placement: Palisade (cost' (A, D exigent un batisseur selectionne).
+waitlog Click on unit #
 hol.UI.Key A 0 0.1
 wait 0.15
 hol.UI.Key D 0 0.1
