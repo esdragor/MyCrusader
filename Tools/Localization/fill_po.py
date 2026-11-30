@@ -420,7 +420,6 @@ TRANSLATIONS = {
 
     "HOLGameNames,Peasant": ("Peasant", "農民"),
     "HOLGameNames,MainCentre": ("Forum", "町の中心"),
-    "HOLGameNames,FieldChapel": ("Chapelle de campagne", "Chapelle de campagne"),
     "HOLGameNames,House": ("House", "家"),
     "HOLGameNames,LumberCamp": ("Lumber Camp", "伐採所"),
     "HOLGameNames,MiningCamp": ("Mining Camp", "採掘所"),

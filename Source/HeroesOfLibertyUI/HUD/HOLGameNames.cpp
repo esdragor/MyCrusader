@@ -191,7 +191,7 @@ namespace HOLGameNames
 		}
 		if (TypeName == FName(TEXT("FieldChapel")))
 		{
-			// File:20 item 6 (D955): the Dawn's Field Chapel; the name stays French in en / ja (translated in Tools/Localization/fill_po.py).
+			// File:20 item 6 (D955): the Dawn's Field Chapel; en / ja come from Tools/Localization/fill_po.py (Field Chapel / 野戦礼拝堂 are already there; File:20 item 6 said French in en / ja: to settle).
 			return LOCTEXT("FieldChapel", "Chapelle de campagne");
 		}
 		if (TypeName == FName(TEXT("Citadel")))
