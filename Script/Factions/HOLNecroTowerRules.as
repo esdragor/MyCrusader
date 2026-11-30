@@ -1,4 +1,4 @@
-// Legions L9, tier 2 choice "Necromancers' Tower" (GDD 13.3, D127, LQ-14), pure rules: a TECHNOLOGY, not a building, so no count and no
+// Legions L9, tier 1 research "Necromancers' Tower" (D957: at the Necropolis) (GDD 13.3, D127, LQ-14), pure rules: a TECHNOLOGY, not a building, so no count and no
 // stacking question: researched or not, per owner. Necromancers raise faster and their curses are stronger once it is researched.
 // Percentages are the caller's inputs (L9 values, Retours/Q-legions-l9-valeurs.md). The choice itself and the closing of the Damned Pit
 // is the common mechanism HOLSpecialization (D690), the raise and curse numbers are applied by the caller (C++ Mass, see LegionsInProgress.md).
@@ -48,13 +48,21 @@ namespace HOLNecroTower
 
 	int NecropolisCount(const TArray<FName>& StandingBuildings)
 	{
-		return 0; // stub
+		int Count = 0;
+		for (int I = 0; I < StandingBuildings.Num(); I++)
+		{
+			if (StandingBuildings[I] == n"Necropolis")
+			{
+				Count++;
+			}
+		}
+		return Count;
 	}
 
 	// D957 Q2 A (GALADRIEL-1415): the Tower is researched at the Necropolis, from tier 1, in ANY standing Necropolis (several may be built):
 	// true when one of the seat's standing buildings is a Necropolis. A Necropolis still under construction or destroyed is not in the list.
 	bool CanResearchAt(const TArray<FName>& StandingBuildings)
 	{
-		return false; // stub (red first): the rule comes in the next commit
+		return NecropolisCount(StandingBuildings) > 0;
 	}
 }
