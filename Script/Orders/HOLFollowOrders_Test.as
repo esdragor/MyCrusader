@@ -402,13 +402,14 @@ void Test_FollowOrdersBarelyMovingAllyQueuesOneMove(FUnitTest& T)
 	HOLFollowOrders::Begin(Book, HOLFollowOrdersTest::UnitId, HOLFollowOrdersTest::AllyId, true);
 	FVector Ally = FVector(1000.f, 0.f, 0.f);
 	int NumMoves = 0;
-	for (int Tick = 0; Tick < 30; Tick++)
+	// 13 steps = under the resend delay (HOLFollowOrders::ResendSteps, 14): since 34f0c5a a Move is sent again every 14 steps while the unit is still far, so 30 steps now queue 3.
+	for (int Tick = 0; Tick < 13; Tick++)
 	{
 		Ally.X += 5.f;
 		HOLFollowOrders::Step(Commands, 0, Book, HOLFollowOrdersTest::UnitId, FVector(0.f, 0.f, 0.f), Ally, false, 0);
 		NumMoves += HOLCommandScript::ConsumeMoves(Commands).Num();
 	}
-	T.AssertEquals(1, NumMoves, "30 steps with an ally that moved 150 cm in all (under FollowDistance) queued one Move");
+	T.AssertEquals(1, NumMoves, "13 steps with an ally that moved 65 cm in all (under FollowDistance, under the resend delay) queued one Move");
 }
 
 // EFFECT: the Move is queued again once the ally moved more than FollowDistance from the last destination (the follower still keeps up).
