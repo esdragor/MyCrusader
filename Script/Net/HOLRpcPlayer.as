@@ -877,7 +877,7 @@ for (FString Command : Commands)
 	}
 
 	// ---- SAURON-0953a Trapper (D159): the player's pose of a trap at (X, Y) in cm. The slot comes from the owner (D288), never from the client. The cap per Trapper and
-	// the "off" (0) are HOLTrap::TryPlace's, asked by UHOLTrapProcessor at the next step (UHOLTrapLibrary::PlaceTrap queues). The trap is a server entity, never sent to the
+	// the "off" (0) are HOLTrap::TryPlace's, asked by UHOLTrapProcessor at the next step (HOLTrap::PlaceTrap, UHOLTrapLibrary in C++, queues). The trap is a server entity, never sent to the
 	// adversary (hidden); detection by scouts (D159) is another lot.
 	UFUNCTION(Server)
 	void ServerPlaceTrap(float X, float Y)
@@ -888,7 +888,7 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcTrap: pose refused for sender slot {Slot}");
 			return;
 		}
-		const bool bQueued = UHOLTrapLibrary::PlaceTrap(Slot, float32(X), float32(Y));
+		const bool bQueued = HOLTrap::PlaceTrap(Slot, float32(X), float32(Y));
 		Log(n"LogHOLMatch", f"RpcTrap: slot {Slot} pose at {X} {Y} queued {bQueued}");
 	}
 
