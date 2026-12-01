@@ -51,6 +51,11 @@ if (-not $RetoursDir) { $RetoursDir = "$Main\Retours" }
 if (-not $JourFile) { $JourFile = "$Main\Auto_Journey_Jour.md" }
 $Fails = 0
 function Say([string]$Level, [string]$Msg) { if ($Level -eq 'FAIL') { $script:Fails++ }; Write-Output ("{0,-4} {1}" -f $Level, $Msg) }
+# Suivi genere (2026-12-01) : blocs de la file et d'EtapeDefini.md a jour avec les documents de sujet ; FAIL seulement (aucune ligne PASS).
+function Test-Tracking([string]$Copy) {
+  $tk = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'make_tracking.ps1') -Root $Copy -Check 2>&1 | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0) { Say 'FAIL' $tk }
+}
 # Elrond-8 (2026-11-07) : le plus recent des fichiers C++/config d'un worktree (heure d'ECRITURE). Une fusion ecrit les fichiers qu'elle apporte a l'heure
 # de la fusion alors que leur commit garde sa date d'auteur : comparer le binaire a la DATE DE COMMIT laisse passer un binaire compile AVANT la fusion
 # (faux rouges comme 'camera 2p/8p right edge got 0 m', 2026-11-06). On compare donc aussi a l'heure d'ecriture des fichiers.
@@ -243,8 +248,9 @@ if ($Phase -eq 'Launch') {
   else { Say 'FAIL' "pas de tableau '$marker' dans Auto_Journey_Jour.md : l'ecrire AVANT de lancer ou d'envoyer un message (colonnes : nom, id, worktree, branche, tache, heure de lancement)" }
 
   $st = git -C $Main status --short 2>$null
-  $untracked = @($st | Where-Object { $_ -match '^\?\? .*InProgress\.md' })
-  if ($untracked.Count -gt 0) { Say 'FAIL' ("dossiers non suivis dans la copie principale (bloquent la fusion) : " + (($untracked | ForEach-Object { $_.Substring(3) }) -join ', ') + ' -> demander l''accord de les commiter') } else { Say 'PASS' 'aucun *InProgress.md non suivi' }
+  Test-Tracking $Main
+  $untracked = @($st | Where-Object { $_ -match '^\?\? (.*InProgress\.md|"?Docs/(GDD|Sujets)/)' })
+  if ($untracked.Count -gt 0) { Say 'FAIL' ("dossiers non suivis dans la copie principale (bloquent la fusion) : " + (($untracked | ForEach-Object { $_.Substring(3) }) -join ', ') + ' -> demander l''accord de les commiter') } else { Say 'PASS' 'aucun *InProgress.md ni document de sujet non suivi' }
   $dirty = @($st | Where-Object { $_ -match '^ ?M ' })
   if ($dirty.Count -gt 0) { Say 'WARN' ("fichiers suivis modifies dans la copie principale : " + (($dirty | ForEach-Object { $_.Substring(3) }) -join ', ')) } else { Say 'PASS' 'copie principale propre' }
   $file = Get-Content $QueueFile -ErrorAction SilentlyContinue
@@ -279,7 +285,8 @@ if ($Phase -eq 'Launch') {
 }
 
 if ($Phase -eq 'Report') {
-  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt)$'   # + Placeholders / SessionEnd comme $mdocOk de Merge (regle CLAUDE.md)
+  Test-Tracking $Main
+  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|Docs/(GDD|Sujets)/.+\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt)$'   # + Placeholders / SessionEnd comme $mdocOk de Merge (regle CLAUDE.md)
   $bad = @(git -C $Main status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') } | Where-Object { $_ -notmatch $docOk })
   if ($bad.Count -gt 0) { Say 'FAIL' ("la copie principale porte des fichiers modifies hors docs voulus (ecriture au mauvais endroit ?) : " + ($bad -join ', ')) } else { Say 'PASS' 'copie principale : seulement des docs voulus' }
   if (-not $Root -or -not (Test-Path $Root)) { Say 'FAIL' 'donner -Root <worktree de l agent>' }
@@ -339,7 +346,8 @@ if ($Phase -eq 'Report' -and $AgentName) {
 if ($Phase -eq 'Merge') {
   # L9-5 : des docs non commites de la copie principale ont bloque l'avance rapide deux fois ; du CODE modifie dans la copie principale ne doit jamais s'y trouver
   $mr = if ($MainRoot) { $MainRoot } else { $Main }
-  $mdocOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|[A-Za-z0-9_]+InProgress\.md|Docs/SessionEnd\.txt|Docs/Priorite_[A-Za-z0-9_]+\.md)$'   # = Specs de commit_docs.ps1
+  Test-Tracking $mr
+  $mdocOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|Docs/(GDD|Sujets)/.+\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|[A-Za-z0-9_]+InProgress\.md|Docs/SessionEnd\.txt|Docs/Priorite_[A-Za-z0-9_]+\.md)$'   # = Specs de commit_docs.ps1
   $mst = @(git -C $mr -c core.quotepath=false status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') })
   $mcode = @($mst | Where-Object { $_ -notmatch $mdocOk })
   $mdocs = @($mst | Where-Object { $_ -match $mdocOk })

@@ -55,15 +55,15 @@ R2.2 ; décisions M6-Q1 à M6-Q9 de `NetPlaytestInProgress.md`.
 
 ## Généralités
 
-- Adresse : `http://<adresse du PC hôte>:7700`, lue par le jeu dans `servers.json` (M6-Q5). Pas de HTTPS : Tailscale
-  chiffre déjà le trafic.
+- Adresse : `http://<adresse du PC hôte>:7700`, lue par le jeu dans `servers.json` (M6-Q5). Pas de HTTPS. Depuis D482, les amis passent par la redirection de ports et la clé d'accès ; avant, Tailscale
+  chiffrait le trafic.
 - Corps des requêtes et des réponses en **JSON UTF-8**, noms de champs en `camelCase`. Pas de WebSocket : les clients
   **lisent** l'état (2 fois par seconde dans un salon).
 - Un joueur dans un salon est identifié par un **jeton** (`token`) rendu à l'entrée, renvoyé ensuite dans l'en-tête
   **`X-Player-Token`**. Pourquoi un jeton plutôt que le nom : c'est simple (une chaîne tirée au hasard, gardée par le
   client le temps du salon), cela ne dépend pas d'un nom qu'un autre client pourrait taper par erreur, et cela
   distingue deux entrées successives du même nom. Ce **n'est pas un secret** ni un mot de passe : pas de compte, pas
-  de chiffrement ; c'est **Tailscale** qui décide qui peut joindre le PC.
+  de chiffrement ; c'est la **clé d'accès** (L11, D482) qui décide qui peut joindre le PC, et non plus Tailscale.
 - Identifiants : `lobbyId` (ex. `"L7"`), `matchId` (ex. `"M20261023-153012-3"` : `M`, date et heure UTC du
   lancement, numéro d'ordre), `token` (32 caractères
   hexadécimaux). Les jetons et identifiants ne sont valables que tant que le gestionnaire tourne.
