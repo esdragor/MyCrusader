@@ -226,8 +226,12 @@ def gdd_gaps(gdd_path, rows):
     gaps = []
     for path in gdd_files(gdd_path):
         name = path.relative_to(Path(gdd_path).parent).as_posix()
-        section, heading_ds = "", set()
+        section, heading_ds, tracking = "", set(), False
         for n, line in enumerate(read_text(path).splitlines(), 1):
+            if re.match(r"#{1,2}\s", line):  # progress and tasks of a subject document are not rules
+                tracking = line.strip() in ("## Avancement", "## Tâches")
+            if tracking:
+                continue
             if line.startswith("#"):
                 heading_ds = {int(x) for x in re.findall(r"\bD(\d+)", line)}
                 m = re.match(r"#+\s+(\d+(?:\.\d+)*)\.?(\s|$)", line)

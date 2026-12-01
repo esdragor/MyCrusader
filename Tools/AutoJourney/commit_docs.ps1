@@ -11,6 +11,9 @@
 # modifiees dans l'arbre, hors du commit (index temporaire : read-tree HEAD + apply --cached du patch filtre + commit-tree + update-ref, puis reset du
 # chemin). Aucun texte trouve = code 5, plusieurs fichiers / fichier non suivi = code 4, aucun commit. Sans -Lines : comportement inchange.
 # Un commit qui emporte EtapeDefini.md lance d'abord eol_check.ps1 -Root <Root> -Fix (arbre en CRLF, jamais de fins de ligne melees ni de LF).
+# Documents de sujet (2026-12-01) : + Docs\GDD\**, Docs\Sujets\** (pas GDD.md, commite par son nom). Avant de commiter (hors -DryRun, et hors -Only
+# sans document de sujet, file ni EtapeDefini), make_tracking.ps1 regenere les blocs ; s'il echoue : code 6, aucun commit. Avec -Only, les fichiers
+# generes non nommes restent modifies (le prochain commit_docs les prend). Test : tracking_tools_test.ps1.
 param(
   [string]$Root = 'C:\Users\baudo\Documents\MyCrusader',
   [string]$Message = '',
@@ -22,17 +25,22 @@ $ErrorActionPreference = 'Continue'
 $inside = (& git.exe -C $Root rev-parse --is-inside-work-tree 2>$null | Out-String).Trim()
 if ($inside -ne 'true') { Write-Output "ERREUR : $Root n'est pas un depot git"; exit 2 }
 # L10-tool (2026-11-11) : + Placeholders*.txt/md, *InProgress.md SUIVIS (un *InProgress.md neuf non suivi reste hors du commit), Docs/SessionEnd.txt (meme liste que $mdocOk de session_gate -Phase Merge)
-$Specs = @(':(glob)Auto_Journey*.md', 'EtapeDefini.md', 'Retours', ':(glob)Placeholders*.txt', ':(glob)Placeholders*.md', ':(glob)*InProgress.md', 'Docs/SessionEnd.txt')
+$Specs = @(':(glob)Auto_Journey*.md', 'EtapeDefini.md', 'Retours', ':(glob)Placeholders*.txt', ':(glob)Placeholders*.md', ':(glob)*InProgress.md', 'Docs/SessionEnd.txt', ':(glob)Docs/GDD/**/*.md', ':(glob)Docs/Sujets/**/*.md')
 $UntrackedSkip = '(^|/)[^/]*InProgress\.md$'
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().Replace('\', '/') } | Where-Object { $_ })
 $LineTexts = @($LineTexts | ForEach-Object { $_ -split '\|\|' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($LineTexts.Count -gt 0 -and $Only.Count -ne 1) { Write-Output 'ERREUR : -Lines demande -Only avec UN SEUL fichier'; exit 4 }
 if ($Only.Count -gt 0) {
-  $DocRe = '^(Auto_Journey[^/]*\.md|EtapeDefini\.md|Retours/.+|Placeholders[^/]*\.(txt|md)|[^/]*InProgress\.md|Docs/SessionEnd\.txt|Docs/Archive/[^/]+\.(md|txt)|Docs/Priorite_[^/]+\.md)$'   # = $Specs + Docs/Priorite_*.md (survey des priorites, nomme seulement ; SAURON-1124si)
+  $DocRe = '^(Auto_Journey[^/]*\.md|EtapeDefini\.md|Retours/.+|Placeholders[^/]*\.(txt|md)|[^/]*InProgress\.md|Docs/SessionEnd\.txt|Docs/Archive/[^/]+\.(md|txt)|Docs/Priorite_[^/]+\.md|Docs/(GDD|Sujets)/.+\.md)$'   # = $Specs + Docs/Priorite_*.md (survey des priorites, nomme seulement ; SAURON-1124si)
   $bad = @($Only | Where-Object { $_ -notmatch $DocRe })
   if ($bad.Count -gt 0) { Write-Output ("ERREUR : -Only hors des docs (jamais du code ni un autre fichier) : " + ($bad -join ', ')); exit 3 }
   $Specs = @($Only | ForEach-Object { ':(literal)' + $_ })
   $UntrackedSkip = '^$never'
+}
+if (-not $DryRun -and ($Only.Count -eq 0 -or @($Only | Where-Object { $_ -match '^(Docs/(GDD|Sujets)/|EtapeDefini\.md$|Auto_Journey_File\.md$)' }).Count -gt 0)) {
+  $gen = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'make_tracking.ps1') -Root $Root 2>&1 | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0) { Write-Output $gen; Write-Output 'ERREUR : generation du suivi en echec, rien commite'; exit 6 }
+  if ($gen -match 'ecrit : [A-Z]') { Write-Output $gen }
 }
 $lines = @(& git.exe -C $Root -c core.quotepath=false status --porcelain -uall -- @Specs 2>$null | Where-Object { $_ } | Where-Object { -not ($_ -match '^\?\? ' -and $_.Substring(3).Trim('"') -match $UntrackedSkip) })
 if ($lines.Count -eq 0) { Write-Output 'rien a committer (aucun doc modifie)'; exit 0 }
