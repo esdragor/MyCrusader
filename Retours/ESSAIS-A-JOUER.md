@@ -22,7 +22,7 @@ Commandes completes (copiables telles quelles ; a lancer APRES le rebuild de la 
 - E-necro_curse.md : fiche de GALADRIEL-0953a (non touchee) ; a rouvrir quand le bouton existe.
 
 ## Fiches Q-*
-Aucune ouverte : les 15 Q-* repondues le 2026-11-30 (D940 a D958) sont archivees dans Docs\Archive\Retours_2026-11-30\ ; aucune n etait un essai a jouer.
+Aucune ouverte : les 15 Q-* repondues le 2026-11-30 (D940 a D958) sont archivees dans Docs\Archive\Retours_2026-11-30\, et Q-necropole-case-test-1526 (D959 / D960), Q-ai-chapelle-1455 (D961), Q-voies-effets-valeurs-1415 (D962) dans Docs\Archive\Retours_2026-12-01\ (0a-RETOURSDIR-1027) ; aucune n etait un essai a jouer.
 
 Regle : une fiche n est donnee qu avec un pre-vol PASS sur une copie a jour du main. Texte precedent (ETAT 2026-11-28 21:1x et plus ancien) : historique git de ce fichier et Docs\Archive\Retours_2026-11-23\ESSAIS-A-JOUER_avant_nettoyage_1123c.md.
 - E-necropolis_build.md : PREPAREE, NON PRETE (ARWEN-1520) : le joueur Legions pose la Necropole (A puis V) et produit le Necromancien ; NON REJOUABLE tant que necropole-1400 n est pas fusionnee et le build du lot fait ; jamais [A ESSAYER] ; commande dans la fiche.

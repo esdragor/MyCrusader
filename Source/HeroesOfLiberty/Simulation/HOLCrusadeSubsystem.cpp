@@ -73,7 +73,7 @@ FHOLCrusadeBoardSize UHOLCrusadeSubsystem::ComposeCall(const int32 Slot, const i
 	return Board->CrusadeCompose(Inputs);
 }
 
-FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot, const int32 MainCallGold, FHOLCrusadeBoardGain* OutGain)
+FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot)
 {
 	UHOLCrusadeBoard* Board = UHOLCrusadeBoard::Find(GetWorld());
 	if (!Board)
@@ -81,78 +81,60 @@ FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot, con
 		UE_LOG(LogTemp, Error, TEXT("Crusade: no script board, no call"));
 		return FHOLCrusadeBoardSize();
 	}
-	// The size is composed from the state BEFORE this call's own glory.
 	const FHOLCrusadeBoardCounts Counts = Board->CrusadeReadCounts(Slot);
 	const FHOLCrusadeBoardSize Size = ComposeCall(Slot, Counts.Commanderies, Counts.Tier, Counts.Citadels);
-	const FHOLCrusadeBoardGain Gain = NoteMainCallSuccess(Slot, Counts.Commanderies, MainCallGold);
-	if (OutGain)
-	{
-		*OutGain = Gain;
-	}
+	// D963: no gold and no glory at the call (a success gives them, D90 / D91); the contingents are kept for the glory cap of a won duel.
+	Slots.FindOrAdd(Slot).Contingents = Counts.Commanderies;
 	return Size;
 }
 
-bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 MainCallGold, const int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize, FHOLCrusadeBoardGain* OutGain)
+bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize)
 {
-	// The cooldown gate FIRST (Launch asks the board's CanLaunchMain): a refused call changes nothing, not even the glory.
+	// The cooldown gate FIRST (Launch asks the board's CanLaunchMain): a refused call changes nothing.
 	if (!LaunchMain(Slot, CooldownSeconds))
 	{
 		return false;
 	}
-	FHOLCrusadeBoardGain Gain;
-	const FHOLCrusadeBoardSize Size = CallMainCrusade(Slot, MainCallGold, &Gain);
+	const FHOLCrusadeBoardSize Size = CallMainCrusade(Slot);
 	if (OutSize)
 	{
 		*OutSize = Size;
 	}
-	if (OutGain)
-	{
-		*OutGain = Gain;
-	}
 	return true;
 }
 
-bool UHOLCrusadeSubsystem::CallMainForSlot(const int32 Slot, const int32 MainCallGold, const int32 CooldownSeconds, int32& OutTroops, int32& OutGold)
+bool UHOLCrusadeSubsystem::CallMainForSlot(const int32 Slot, const int32 CooldownSeconds, int32& OutTroops)
 {
 	OutTroops = 0;
-	OutGold = 0;
 	UWorld* World = GetWorld();
 	if (!World || World->GetNetMode() == NM_Client)
 	{
 		return false;
 	}
 	FHOLCrusadeBoardSize Size;
-	FHOLCrusadeBoardGain Gain;
-	if (!CallMainNow(Slot, MainCallGold, CooldownSeconds, &Size, &Gain))
+	if (!CallMainNow(Slot, CooldownSeconds, &Size))
 	{
 		UE_LOG(LogTemp, Warning, TEXT("Crusade: slot %d call refused (cooldown running or no board)"), Slot);
 		return false;
 	}
-	FHOLResources Paid;
-	Paid.Gold = Gain.Gold;
-	FHOLResources Stock;
-	const bool bPaid = AHOLGameState::AddSlotStock(*World, Slot, Paid, Stock);
-	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d called its crusade: %d troops (%d commanderies), glory rank %d, gold %d %s"),
-		Slot, Size.Troops, Size.Commanderies, Gain.Ranks, Gain.Gold, bPaid ? TEXT("paid") : TEXT("NOT paid (no stock)"));
+	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d called its crusade: %d troops (%d commanderies), glory rank %d, no gold and no glory at the call (D963)"),
+		Slot, Size.Troops, Size.Commanderies, GetGloryRanks(Slot));
 	OutTroops = Size.Troops;
-	OutGold = Gain.Gold;
 	return true;
 }
 
 namespace UE::HeroesOfLiberty::Crusade
 {
-	// INDICATIVE values (GDD D88-D96: gold, cooldown "a regler en test"); the rules stay in the script, these are only the command's defaults.
-	constexpr int32 IndicativeMainCallGold = 500;
+	// INDICATIVE value (GDD D88-D96: cooldown "a regler en test"); the rules stay in the script, this is only the command's default.
 	constexpr int32 IndicativeMainCooldownSeconds = 300;
 
-	/** The player's call command (SAURON-1329d, server or solo): the slot's main call, its gold paid to the slot's stock. */
+	/** The player's call command (SAURON-1329d, server or solo): the slot's main call. */
 	FAutoConsoleCommandWithWorldAndArgs CallCommand(TEXT("hol.Crusade.Call"),
-		TEXT("hol.Crusade.Call [Slot] [Gold] [CooldownSeconds]: the Templar slot calls its main crusade (refused while its cooldown runs); the call's gold is paid to the slot (server or solo)"),
+		TEXT("hol.Crusade.Call [Slot] [CooldownSeconds]: the Templar slot calls its main crusade (refused while its cooldown runs); no gold and no glory at the call, D963 (server or solo)"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* InWorld)
 		{
 			const int32 Slot = Args.Num() >= 1 ? FCString::Atoi(*Args[0]) : 0;
-			const int32 Gold = Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : IndicativeMainCallGold;
-			const int32 Cooldown = Args.Num() >= 3 ? FCString::Atoi(*Args[2]) : IndicativeMainCooldownSeconds;
+			const int32 Cooldown = Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : IndicativeMainCooldownSeconds;
 			for (const FWorldContext& WorldContext : GEngine->GetWorldContexts())
 			{
 				UWorld* World = WorldContext.World();
@@ -161,10 +143,9 @@ namespace UE::HeroesOfLiberty::Crusade
 				{
 					continue;
 				}
-				// The same door as the script RPC (one source: the call, its gold paid, the journal line).
+				// The same door as the script RPC (one source: the call, the journal line).
 				int32 Troops = 0;
-				int32 PaidGold = 0;
-				Crusade->CallMainForSlot(Slot, Gold, Cooldown, Troops, PaidGold);
+				Crusade->CallMainForSlot(Slot, Cooldown, Troops);
 			}
 		}));
 }

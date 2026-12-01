@@ -508,7 +508,7 @@ class UHOLAgePanelsPanel : UObject
 				if (Building.TypeName == NAME_None)
 					Cells[AgeIndex].ClearUnit();
 				else
-					Screen.FillAgeCell(Cells[AgeIndex], Building); // name, cost, missing, effect, tooltip: C++ (cost rule, names)
+					Screen.FillAgeCellWithReason(Cells[AgeIndex], Building, HOLCommandGridFace::GetBuildLockReason(Building.TypeName, bReached, Context.FirstTierOption)); // name, cost, missing, effect, tooltip: C++ (cost rule, names); the lane reason: the rule (D960)
 			}
 		}
 		if (bChanged)

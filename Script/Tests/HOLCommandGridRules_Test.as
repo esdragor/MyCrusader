@@ -267,3 +267,36 @@ void Test_CGMonkSealButton(FUnitTest& T)
 	FHOLGridCommandView WithoutMonk = HOLCommandGridRules::GetCommand(Selection, SealCell);
 	T.AssertTrue(WithoutMonk.Command != EHOLGridCommandKind::LightSeal, "... and none for another selection");
 }
+
+
+// ELROND-1415 (D955 / File:20 item 5): the V cell (Field Chapel, a lane building) is greyed on the builders' grid until the seat's tier 1 lane is the Chapelle de campagne
+// (option B = index 1, HOLSpecBuildingUnlock::LaneOfBuilding), through the real chain GetAgeBuilding; a plain building of the same page is never greyed by the lane.
+// NOT COMPILED when written (needs the C++ field FHOLGridContextView::FirstTierOption). RED before the rule: the V cell is open whatever the lane.
+FHOLGridContextView MakeLaneBuildersContext(int FirstTierOption)
+{
+	FHOLGridContextView Builders;
+	Builders.bBuilders = true;
+	Builders.ReachedAge = 0;
+	Builders.FirstTierOption = FirstTierOption;
+	Builders.BuildableTypes.Add(n"FieldChapel");
+	Builders.BuildableCells.Add(11);
+	Builders.BuildableAges.Add(0);
+	Builders.BuildableTypes.Add(n"Barracks");
+	Builders.BuildableCells.Add(5);
+	Builders.BuildableAges.Add(0);
+	return Builders;
+}
+
+// HeroesOfLiberty.CommandGridRules.FieldChapelGreyedWithoutLaneB
+void Test_CGRFieldChapelGreyedWithoutLaneB(FUnitTest& T)
+{
+	FHOLGridCommandView NoLane = HOLCommandGridRules::GetAgeBuilding(MakeLaneBuildersContext(-1), 0, 11);
+	T.AssertTrue(NoLane.TypeName == n"FieldChapel" && NoLane.Command == EHOLGridCommandKind::Build, "no lane chosen: the V cell still names the Field Chapel");
+	T.AssertTrue(NoLane.bGreyed, "no lane chosen: the Field Chapel cell is greyed");
+	FHOLGridCommandView LaneA = HOLCommandGridRules::GetAgeBuilding(MakeLaneBuildersContext(0), 0, 11);
+	T.AssertTrue(LaneA.bGreyed, "lane A (Bastion de l'Aube) chosen: the Field Chapel cell stays greyed");
+	FHOLGridCommandView LaneB = HOLCommandGridRules::GetAgeBuilding(MakeLaneBuildersContext(HOLSpecBuildingUnlock::FieldChapelOption), 0, 11);
+	T.AssertTrue(!LaneB.bGreyed, "lane B (Chapelle de campagne) chosen: the Field Chapel cell is open");
+	FHOLGridCommandView Plain = HOLCommandGridRules::GetAgeBuilding(MakeLaneBuildersContext(-1), 0, 5);
+	T.AssertTrue(Plain.TypeName == n"Barracks" && !Plain.bGreyed, "a building that is not a lane building is not greyed by the lane");
+}
