@@ -12,7 +12,7 @@ Tout code NEUF s'écrit **directement en Angelscript** (règles, IA, interface, 
 migration ensuite ». Le C++ reste l'exception et s'écrit seulement pour une raison dite dans la tâche : processeur Mass ou
 code appelé par entité et par pas, réplication réseau, Slate / widget de base, mesure de performance, ou liaison à exposer au
 script. Une règle n'a qu'une seule source (pas de jumeau C++ et script) ; sens de chaque règle existante : D836
-(`Docs/GDD/Historique/`).
+(`Docs/Sujets/MigrationAngelscript.md`).
 Les tests de la simulation Mass restent en C++ (D838) ; tout autre test neuf s'écrit en script. Une tâche qui a besoin de C++
 neuf le regroupe dans le lot C++ de la séance (un build) au lieu d'ouvrir un build par fichier.
 
