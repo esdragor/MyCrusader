@@ -17,7 +17,7 @@
 
 ## Avancement
 
-- Frère convers : décidé (D966), pas encore commencé ; voir les tâches.
+- Frere convers : D966/D1028, unite + art provisoire + role Templiers (templiers-1520 : 28e49199, 683eb96f vert, d7683870 test) ; les 2 rouges (Test_FactionTablesBuiltIn, Art.Visual.MigrationKeepsEveryType) sont VERTS (after_commit 2625/2625, ELROND-2210) ; reste : chaine en monde (bois, Forum, maison, coups reels) = lot C++ a exposer, prio:15 hors lot (D963).
 
 ## Tâches
 
@@ -36,3 +36,4 @@
 Détail daté, le plus récent en dernier.
 - 2026-12-01 18:4x ELROND-1818 (templiers-1520, 28e49199, sans C++) : cause du rouge Art.Visual.MigrationKeepsEveryType = le Frere convers n'avait ni asset d'art DA_Art_LayBrother ni reference gelee. Asset provisoire (copie du Peasant) + ligne ArtVisuals.csv livres ; after_commit 2612/2614, le test reste rouge d'UNE erreur : la reference gelee est dans Source\...\HOLArtMigrationFrozen.inl (C++, lot de la seance : copier le bloc Peasant L98-120 avec LayBrother). Lot aussi : HOLFactionRules.cpp:30 Templars_Worker,...,Peasant -> LayBrother (Test_FactionTablesBuiltIn). Detail : Docs\Rapports\ELROND-1818.md.
 - 2026-12-01 19:1x BILAN-1852 : `Q-frere-convers-1250` RÉPONDUE par l'utilisateur (AskUserQuestion) : Q1 = A, Q2 = A = D1028 ; fiche archivée dans `Docs\Archive\Retours_2026-12-01\`. Aucune donnée ni code changés.
+- 2026-12-01 22:2x ELROND-2210 (templiers-1520, sans autre C++ que le lot) : 683eb96f = HOLFactionRules.cpp:30 Templars_Worker -> LayBrother + bloc LayBrother (23 lignes, copie du Peasant) dans HOLArtMigrationFrozen.inl ; after_commit PASS build 48 s, tests 2625/2625 (rouges VUS avant : AFTER-Elrond-1751/1834, 2612/2614). d7683870 = test script HOLTemplarsBrother_Test.as (Test_LayBrotherCountsAsAWorkerLikeThePeasant, Test_LayBrotherTakesMoreBlowsThanAPeasantFromATempleSergeant, lignes reelles via ReadAIUnitFigures, aucune valeur a la main) : PASS d'emblee 2627/2627 (donnees deja en place, pas de rouge possible sans affaiblir le test, aucun correctif). NON prouve en monde : couper du bois et rendre au Forum, bati une maison, coups reels (HOLAIArmy::HitDamage est la copie script de HOLCombat::GetDamage ; la regle reelle avec armure n'est pas exposee) : TYPES_A_EXPOSER = apparition d'unite + pas de simulation du monde de test, HOLCombat::GetDamage avec armure. 'Peasant' en dur vus (non testes) : HOLStartRules.cpp:9 PeasantTypeName, HOLFactionRules.cpp:391 (repli du role Worker), HOLUnitSubsystem.cpp:106, HOLVolcanoSubsystem.cpp:307 (poids ouvrier de l'autel), HOLAIArmy/HOLAIAltar/HOLAIRelay.as (Type != Peasant = soldat : un Frere convers compterait comme soldat), HOLAIBrain.as:489 (l'IA produit un Peasant), HOLControllerCommands.as:472.
