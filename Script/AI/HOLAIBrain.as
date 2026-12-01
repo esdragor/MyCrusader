@@ -342,7 +342,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		NumScriptThoughts++;
 		FHOLAISummary Summary = HOLAISummary::ReadAISummary(PlayerIndex);
 		FHOLAIOpeningData Data = HOLAIOpening::DefaultData();
-		ReadFigures(Data);
+		ReadFigures(Data, Summary.Faction);
 		// Palier 3 G14: the army plans only what the slot's faction makes (a summary without a faction keeps the data's default, the Dawn).
 		if (Summary.Faction != NAME_None)
 		{
@@ -486,9 +486,9 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 					RallySources.Add(PlayerIndex, Produce.RallySource);
 				}
 			}
-			if (HOLAIOrder::IssueAIProduceOrder(PlayerIndex, Produce.Centre, n"Peasant"))
+			if (HOLAIOrder::IssueAIProduceOrder(PlayerIndex, Produce.Centre, Produce.Type))
 			{
-				Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: queue a Peasant, rally on source #{Produce.RallySource}");
+				Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: queue a {Produce.Type}, rally on source #{Produce.RallySource}");
 			}
 		}
 
@@ -1550,10 +1550,14 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 
 	// The costs and rates of the data from the type tables (UnitTypes.csv, BuildingTypes.csv), over the values DefaultData holds as
 	// a fallback: nothing of the tables is copied in the script any more (IA1.6).
-	void ReadFigures(FHOLAIOpeningData& Data)
+	void ReadFigures(FHOLAIOpeningData& Data, FName Faction)
 	{
 		FHOLAITypeFigures Figures;
-		if (HOLAIOrder::ReadAIUnitFigures(n"Peasant", Figures))
+		if (Faction != NAME_None)
+		{
+			Data.Army.Faction = Faction;
+		}
+		if (HOLAIOrder::ReadAIUnitFigures(HOLAIWorker::TypeOf(Faction), Figures))
 		{
 			Data.Peasant = Figures;
 		}

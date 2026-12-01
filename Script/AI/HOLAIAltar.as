@@ -68,7 +68,7 @@ namespace HOLAIAltar
 		int Count = 0;
 		for (int Index = 0; Index < Summary.Army.Num(); Index++)
 		{
-			if (Summary.Army[Index].Type != n"Peasant" && Summary.Army[Index].Health > 0)
+			if (!HOLAIWorker::IsWorkerOf(Summary.Faction, Summary.Army[Index].Type) && Summary.Army[Index].Health > 0)
 			{
 				Count++;
 			}
@@ -196,7 +196,7 @@ namespace HOLAIAltar
 				for (int Soldier = 0; Soldier < Summary.Army.Num(); Soldier++)
 				{
 					const FHOLAIUnit Unit = Summary.Army[Soldier];
-					if (Unit.Type == n"Peasant" || Unit.Health <= 0 || Memory.Ids.Contains(Unit.Id))
+					if (HOLAIWorker::IsWorkerOf(Summary.Faction, Unit.Type) || Unit.Health <= 0 || Memory.Ids.Contains(Unit.Id))
 					{
 						continue;
 					}

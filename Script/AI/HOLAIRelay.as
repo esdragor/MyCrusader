@@ -163,7 +163,7 @@ namespace HOLAIRelay
 		int Count = 0;
 		for (int Index = 0; Index < Summary.Army.Num(); Index++)
 		{
-			if (Summary.Army[Index].Type != n"Peasant" && Summary.Army[Index].Health > 0)
+			if (!HOLAIWorker::IsWorkerOf(Summary.Faction, Summary.Army[Index].Type) && Summary.Army[Index].Health > 0)
 			{
 				Count++;
 			}
@@ -319,7 +319,7 @@ namespace HOLAIRelay
 		const int Count = Math::Max(1, Math::IntegerDivisionTrunc(Soldiers * Share + 99, 100));
 		for (int Soldier = 0; Soldier < Summary.Army.Num() && Memory.Ids.Num() < Count; Soldier++)
 		{
-			if (Summary.Army[Soldier].Type != n"Peasant" && Summary.Army[Soldier].Health > 0)
+			if (!HOLAIWorker::IsWorkerOf(Summary.Faction, Summary.Army[Soldier].Type) && Summary.Army[Soldier].Health > 0)
 			{
 				Memory.Ids.Add(Summary.Army[Soldier].Id);
 			}
