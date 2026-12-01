@@ -301,3 +301,25 @@ void Test_CGACrusadeCallSends(FUnitTest& T)
 	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Send, "the crusade call is sent");
 	T.AssertEquals(FName("CrusadeCall"), Answer.Report, "the report word of the call");
 }
+
+// GALADRIEL-2210 (D996, Q-ecarts-docs-1201 question 6 = A): the Necromancer's curse moves from F to X; F keeps the Patrouille (a command common to all units keeps the same key).
+// The key letters are read off the grid's rows ("AZERQSDFWXCV", as HOLCommandGridPanel / HOLRebindRules), the cell the chain answers is CALCULATED by HOLCommandGridRules::GetCommand.
+// HeroesOfLiberty.CommandGridAction.NecroticCurseOnX
+void Test_CGANecroticCurseOnX(FUnitTest& T)
+{
+	const FString GridLetters = "AZERQSDFWXCV";
+	int XCell = GridLetters.Find("X");
+	int FCell = GridLetters.Find("F");
+	T.AssertTrue(XCell >= 0 && FCell >= 0, "the grid has an X and an F");
+
+	FHOLGridContextView Selection;
+	Selection.bOwnUnits = true;
+	Selection.bNecromancerUnit = true;
+	FHOLGridCommandView OnX = HOLCommandGridRules::GetCommand(Selection, XCell);
+	T.AssertTrue(OnX.Command == EHOLGridCommandKind::NecroticCurse, "D996: the Necromancer's curse is on X");
+	FHOLGridCommandView OnF = HOLCommandGridRules::GetCommand(Selection, FCell);
+	T.AssertTrue(OnF.Command != EHOLGridCommandKind::NecroticCurse, "D996: F no longer holds the curse (it stays the Patrouille's key)");
+	int CurseCell = HOLCommandGridRules::GetNecroCurseCell();
+	T.AssertEquals(XCell, CurseCell, "the single place of the choice, GetNecroCurseCell, is the X cell");
+	T.AssertTrue(CurseCell != HOLCommandGridRules::GetHoldCell() && CurseCell != HOLCommandGridRules::GetStopCell() && CurseCell != HOLCommandGridRules::GetAttackMoveCell() && CurseCell != HOLCommandGridRules::GetDeployCell(), "X is free of the other unit orders");
+}
