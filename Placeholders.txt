@@ -201,6 +201,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 == RÈGLES DE JEU À VALEURS PROVISOIRES (pour mémoire, pas des assets)
 - Valeurs des tables CSV (coûts, PV, vitesses) : « provisoires par nature », réglées à l'essai
 - Technologies grisées « Bientôt » (sans effet) : suivies dans TechnologiesInProgress.md
+- IA de l'Aube : voie du palier 1 selon le niveau (Facile / Normal B Chapelle de campagne, Difficile aucune voie puis A quand les effets du Bastion existeront, Evolutive aucune) ; PROVISOIRE jusqu'aux simulations (D961, HOLAISpecialization.as, SAURON-2210)
 
 - Libelle Victoire sacree et annonces 60 s / 10 s (Sites sacres S10, bandeau + ligne sous le volcan) : texte provisoire, cloche AlertVolcano en attente de son propre son [style]
 - Guerrier damné Légions (même corps que l'Homme d'armes) [mannequin]
