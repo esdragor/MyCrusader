@@ -218,6 +218,29 @@ void Test_CGAKnightChallenge(FUnitTest& T)
 	T.AssertTrue(GreyVerdict.Kind == EHOLGridActionKind::None, "a Defi cooling down does nothing");
 }
 
+// D997 (Q-ecarts-docs-1201 question 7, option A): the Knight's Defi is on W (cell 8, first of the third row), and Q stays the attack-move for ANY selection, a Knight included.
+// The test goes through the real chain: the orders' panel (GetOrder), the grid (GetCommand) and the key router (PressKey) for a mixed army with a Virtuous Knight.
+// HeroesOfLiberty.CommandGridAction.KnightChallengeOnW
+void Test_CGAKnightChallengeOnW(FUnitTest& T)
+{
+	FHOLGridContextView Army;
+	Army.bOwnUnits = true;
+	Army.bKnightUnit = true;
+	Army.bSoldiers = true;
+	int AttackMoveCell = HOLCommandGridRules::GetAttackMoveCell();
+	int ChallengeCell = HOLCommandGridRules::GetKnightChallengeCell();
+	T.AssertEquals(8, ChallengeCell, "the Defi is on W: cell 8, first of the third row of the AZERTY grid (A Z E R / Q S D F / W X C V)");
+	T.AssertEquals(4, AttackMoveCell, "the attack-move stays on Q (cell 4)");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Army, AttackMoveCell).Command != EHOLGridCommandKind::KnightChallenge, "Q never gives the Defi, even with a Knight in the army");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Army, AttackMoveCell).Command == EHOLGridCommandKind::AttackMove, "Q is the attack-move of the army with a Knight");
+	T.AssertTrue(HOLCommandGridKeys::PressKey(Army, -1, AttackMoveCell).Target == EHOLGridKeyTargetKind::Orders, "the key Q goes to the orders (attack-move), not to the grid");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Army, ChallengeCell).Command == EHOLGridCommandKind::KnightChallenge, "W gives the Defi for a selection with a Knight");
+	T.AssertTrue(HOLCommandGridKeys::PressKey(Army, -1, ChallengeCell).Target == EHOLGridKeyTargetKind::Grid, "the key W goes to the grid (the Defi)");
+	FHOLGridContextView NoKnight = Army;
+	NoKnight.bKnightUnit = false;
+	T.AssertTrue(HOLCommandGridRules::GetCommand(NoKnight, ChallengeCell).Command != EHOLGridCommandKind::KnightChallenge, "without a Knight, W gives no Defi");
+}
+
 // GALADRIEL-1435c: the Necromancer's curse button. The chain gives the NecroticCurse command at GetNecroCurseCell for a selection with a Necromancer; the verdict is a Send (no aim)
 // carrying the ability id of HOLUnitAbilityTable and the Necromancer as caster; the bridge (what the controller calls) copies it into the answer; a greyed curse or no Necromancer does nothing.
 // HeroesOfLiberty.CommandGridAction.NecroticCurse
