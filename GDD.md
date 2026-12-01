@@ -948,7 +948,7 @@ Cela évite le schéma : « Je monte d'âge et tout est instantanément débloqu
 
 | Palier | Bâtiments débloqués | Unités du socle débloquées | Emblématiques (prototype) |
 |---|---|---|---|
-| **0 — Fondation** | Centre principal, Maison, Camps de collecte (bois, pierre, or), **Moulin** *(D346)*, Ferme, **Caserne**, **Champ de tir**, Palissade, Tour de guet en bois ; *Sanctuaire* (Aube) ; *Nid élémentaire* (Dragon, D339) | Paysan / Zombie, Lancier / Hallebardier, Archer | — |
+| **0 — Fondation** | Forum, Maison, Camps de collecte (bois, pierre, or), **Moulin** *(D346)*, Ferme, **Caserne**, **Champ de tir**, Palissade, Tour de guet en bois ; *Sanctuaire* (Aube) ; *Nid élémentaire* (Dragon, D339) | Paysan / Zombie, Lancier / Hallebardier, Archer | — |
 | **1 — Essor** | **Écurie**, **Forge**, Marché, **Atelier de siège**, Centre secondaire, Murs de pierre, Porte, Tour de pierre, ***Chapelle*** *(D211, D212 ; sauf Légions)* ; bâtiment des lanceurs de sorts *(D338 : Nécropole, Tour des mages, Salle des voiles, Pyrée)* ; spécialisation (D123, D126) | Homme d'armes, Arbalétrier, Cavalier léger, Bélier, **Moine** *(D134, D212 ; Chapelle)* | Chevalier Vertueux, Moine Lumineux ; Guerrier Damné, Nécromancien, Spectre Assassin *(D394, D395 : Caserne)* |
 | **2 — Puissance** | **Académie** (technologies avancées), Tour renforcée ; spécialisation (D124, D127) | Cavalier lourd (hors prototype), Mangonneau | — |
 
@@ -960,7 +960,7 @@ Réponses aux contres garanties (D07) : le Lancier (anti-cavalerie) dès le pali
 |---|---|---|
 | **Forge** | Lames affûtées (attaque mêlée I), Empennage (attaque à distance I), Maille (armure infanterie I), Barde (armure cavalerie I) | les mêmes en II |
 | **Camps et ferme** | Haches doubles (bois), Pics de mineur (pierre et or), Charrue (nourriture), Brouette (vitesse et capacité des travailleurs) | les mêmes en II |
-| **Centre principal** | Milice de défense (les travailleurs se défendent mieux près des centres) | Cloche d'alarme améliorée (garnison plus rapide) |
+| **Forum** | Milice de défense (les travailleurs se défendent mieux près des centres) | Cloche d'alarme améliorée (garnison plus rapide) |
 | **Académie** | — | Maçonnerie (murs et tours +PV), Vétérans (unités du socle +PV), Logistique (vitesse hors combat de l'armée) |
 | **Atelier de siège** | Bélier renforcé | Munitions lourdes (dégâts du Mangonneau) |
 
@@ -971,7 +971,7 @@ Réponses aux contres garanties (D07) : le Lancier (anti-cavalerie) dès le pali
 | **Aube** | *Liturgie* (gains d'Honneur +10 %) ; *Hallebardes trempées* (Hallebardier : bonus contre l'infanterie lourde accru) | *Bénédiction des armes* (Chevaliers et Hallebardiers +attaque contre le « profane » : morts-vivants et unités invoquées ou temporaires *(D316)*) ; *Vœu de pauvreté* (Moines moins chers) |
 | **Légions** | *Os taillés* (Squelettes +armure) ; *Chair putride* (Zombies +PV) | *Rites funèbres* (chaque levée d'un Nécromancien soigne les Squelettes proches de ~10 % de leurs PV *(D317)*) ; *Lames empoisonnées* (Guerriers Damnés : dégâts sur la durée) |
 
-**Où se cherchent les technologies hors grille *(décision D583)*** : *Liturgie* et *Bénédiction des armes* au Sanctuaire, *Hallebardes trempées* à la Caserne, *Vœu de pauvreté* à la Chapelle ; *Charrue* et *Brouette* à la **Ferme** (la Brouette n'est pas au Centre principal). Condition de niveau = **palier** seul ; une recherche paye comme une production et suit une **file de 5** par bâtiment (D283).
+**Où se cherchent les technologies hors grille *(décision D583)*** : *Liturgie* et *Bénédiction des armes* au Sanctuaire, *Hallebardes trempées* à la Caserne, *Vœu de pauvreté* à la Chapelle ; *Charrue* et *Brouette* à la **Ferme** (la Brouette n'est pas au Forum). Condition de niveau = **palier** seul ; une recherche paye comme une production et suit une **file de 5** par bâtiment (D283).
 
 *Bénédiction des armes* *(D316)* vise le « profane » : morts-vivants, serviteurs relevés, illusions de l'Ombre, dragons de l'*Appel de la Couvée* ; ni les troupes de croisade ni les mercenaires templiers. **Au prototype *(décision D393)*** : une **catégorie d'armure « Profane »**, portée en plus de la catégorie normale (D345), sur le **Zombie**, le **Squelette**, le **Guerrier Damné**, les **serviteurs temporaires** et le **Champion damné** ; **pas** le Nécromancien (sorcier vivant) ni le héros ; *Bénédiction des armes* ajoute un bonus contre « Profane ». Les autres factions : en écrivant leurs unités. Elle reste surtout tournée contre les Légions (voulu au prototype). Recoupements avec les talents *(D317)* : *Os taillés* (armure) et le sceau *Os durcis* (PV) s'additionnent, *Liturgie* (tous les gains d'Honneur) et les Serments (une source chacun) aussi : cumuls voulus entre un effet général et un effet de build. *Rites funèbres* ne touche plus la durée des cadavres, qui reste à *Charnier fertile* et à l'*Autel de sang*.
 
@@ -997,7 +997,7 @@ Réponses aux contres garanties (D07) : le Lancier (anti-cavalerie) dès le pali
 | **Camps et ferme** | collecte et Brouette en **III** |
 | **Académie** | *Fortifications* (murs, portes et Bastions +PV) ; *Balistique* (tireurs et tours tirent plus loin *(D715 : aucun tir ne rate aujourd'hui, la formule « touchent mieux les cibles en mouvement » est remplacée par la portée)*) |
 | **Atelier de siège** | *Contrepoids* (Trébuchet monté et démonté plus vite) |
-| **Centre principal** | *Levée de la garnison* (centres et Bastions garnis tirent plus de projectiles) |
+| **Forum** | *Levée de la garnison* (centres et Bastions garnis tirent plus de projectiles) |
 
 Technologies propres du palier 3 : vues avec la spécialisation de chaque faction.
 
@@ -1137,8 +1137,8 @@ L'équilibrage ne cherche pas à rendre les factions identiques : chacune est fo
 | | ***Chapelle de campagne*** *(bâtiment)* : petit bâtiment constructible loin de la base ; étend l'effet du *Sanctuaire* aux fermes proches, sert de point de ralliement et forme des Moines Lumineux | **projection** : l'Aube s'étend (répond à la vigilance de D67) |
 | **2 — Puissance** *(D124)* | ***Lices de l'Aube*** *(technologie)* : Chevaliers Vertueux formés plus vite, *Défi du Chevalier* renforcé Marque visible (D336) : banderoles et barrière de joute dans la cour de la Caserne (le Chevalier Vertueux est de l'infanterie lourde). | **l'Acier** |
 | | ***Monastère*** *(technologie)* : Moines Lumineux qui soignent mieux, atténuent plus fortement les malus de moral et les malédictions (D125), et dont les soins rapportent plus d'Honneur Marque visible (D336) : une cloche au fronton des Chapelles. | **la Foi** |
-| **3 — Légende** *(D182)* | ***Autel du Jugement*** *(technologie)* : le pouvoir *Jugement* (D85) coûte moins d'Honneur, frappe une zone plus large et fait de gros dégâts aux bâtiments Marque visible (D336) : un autel lumineux devant le Centre principal. | **finir** (D179) : la lumière qui conclut |
-| | ***Crypte des saints*** *(technologie)* : un second pouvoir d'Honneur au palier 3, ***Veille des saints*** *(D183)* : pendant ~10 s, aucun bâtiment de la zone (centre principal compris) ne descend sous 1 PV, et les paysans y réparent ~50 % plus vite. Zone annoncée ; ne touche jamais les unités (distinct de *Dernier Rempart*) Marque visible (D336) : des statues de saints autour du Centre principal. | **renverser** (D179) : tenir le temps que l'armée revienne |
+| **3 — Légende** *(D182)* | ***Autel du Jugement*** *(technologie)* : le pouvoir *Jugement* (D85) coûte moins d'Honneur, frappe une zone plus large et fait de gros dégâts aux bâtiments Marque visible (D336) : un autel lumineux devant le Forum. | **finir** (D179) : la lumière qui conclut |
+| | ***Crypte des saints*** *(technologie)* : un second pouvoir d'Honneur au palier 3, ***Veille des saints*** *(D183)* : pendant ~10 s, aucun bâtiment de la zone (centre principal compris) ne descend sous 1 PV, et les paysans y réparent ~50 % plus vite. Zone annoncée ; ne touche jamais les unités (distinct de *Dernier Rempart*) Marque visible (D336) : des statues de saints autour du Forum. | **renverser** (D179) : tenir le temps que l'armée revienne |
 
 Le palier 1 décide de la forme de la partie (repli ou expansion), le palier 2 de la composition de l'armée. Les deux se lisent à l'éclairage. Valeurs à régler en test.
 
@@ -2197,7 +2197,7 @@ Avant de créer les six factions complètes :
 | Unités emblématiques *(D82)* | **au moins 2 par faction** : Chevalier Vertueux + Moine Lumineux (Aube) ; Guerrier Damné + Nécromancien + **Spectre Assassin** *(D394)* (Légions). Ce n'est pas un plafond : d'autres peuvent s'ajouter si de bonnes idées apparaissent. Archer de l'Aube prévu après. |
 | Siège *(D77)* | **Bélier** (palier 1) + **Mangonneau** (palier 2) : de quoi tester toute la boucle fortifications / siège de D23 et D24 (portes, segments abattus, cible prioritaire sur rempart, chute des occupants) |
 | Ressources | 4 |
-| Centre principal | 1 |
+| Forum | 1 |
 | Bâtiments économiques *(D83, D84)* | maison, camps de collecte (bois, pierre, or), moulin (D346), ferme, marché (D70) ; *Sanctuaire* pour l'Aube (D67) |
 | Bâtiments militaires | Caserne, Champ de tir, Écurie, Atelier de siège (D128 ; un bâtiment unique possible au tout début du développement, données conçues pour le découpage) ; *Chapelle* (Moine Lumineux, D211, D212) ; *Nécropole* (Nécromancien, D338). Emblématiques : depuis le bâtiment de leur catégorie (Chevalier Vertueux, Guerrier Damné et Spectre Assassin : Caserne, D395) |
 | Bâtiments technologiques | Forge (palier 1), Académie (palier 2) (§ 11.1) |

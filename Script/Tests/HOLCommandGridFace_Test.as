@@ -313,3 +313,59 @@ void Test_CGFCrusadeCallButton(FUnitTest& T)
 	FHOLGridCommandView OtherSeat = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(true, false), CallCell, int(EHOLFaction::DawnOrder));
 	T.AssertTrue(OtherSeat.Command != EHOLGridCommandKind::CrusadeCall, "a Forum of another faction has no Crusade call");
 }
+
+// ELROND-1139 (D956, Auto_Journey_File L22): the Q cell of the Crusade button is FREE for EVERY faction. Real chain: the Forum's Produces and Researches come from the
+// building table (MainCentre, a superset of what FilterProduces keeps), the seat flag is the game's (HOLPlayerController.cpp:2319: SpecializationFaction == Templars),
+// the command from HOLCommandGridRules::GetCommandForFaction. Worst case: the garrison cell is on, the technology row is full.
+// HeroesOfLiberty.CommandGridFace.CrusadeCellFreeForEveryFaction
+void Test_CGFCrusadeCellFreeForEveryFaction(FUnitTest& T)
+{
+	const int CallCell = HOLCommandGridRules::GetCrusadeCallCell();
+	TArray<FName> ForumProduces = HOLCommandGridRead::GetProducesOf(n"MainCentre");
+	TArray<FName> ForumResearches = HOLCommandGridRead::GetBuildingResearches(n"MainCentre");
+	T.AssertTrue(ForumProduces.Num() > 0, "the Forum of the table trains units");
+	T.AssertTrue(ForumProduces.Num() <= CallCell, "the Forum's units stay before the Crusade cell (a unit past it would win the cell)");
+
+	for (int Faction = 0; Faction <= int(EHOLFaction::Templars); Faction++)
+	{
+		FHOLGridContextView Forum;
+		Forum.bOwnBuilding = true;
+		Forum.bBuildingFinished = true;
+		Forum.bPrimaryForum = true;
+		Forum.bGarrisonOccupied = true;
+		Forum.SpecializationTier = 1;
+		Forum.SpecializationPendingOption = -1;
+		Forum.Produces = ForumProduces;
+		Forum.Researches = ForumResearches;
+
+		// 1. Free: with no seat flag, nothing else claims the Q cell of this faction's Forum.
+		Forum.bCrusadeSeat = false;
+		FHOLGridCommandView Without = HOLCommandGridRules::GetCommandForFaction(Forum, CallCell, Faction);
+		T.AssertTrue(Without.Command == EHOLGridCommandKind::None, f"faction {Faction}: the Crusade cell of its Forum is free (no other command on it)");
+
+		// 2. Effect: with the game's seat flag, the cell is the call for the Templar seat and for no other faction.
+		Forum.bCrusadeSeat = Faction == int(EHOLFaction::Templars);
+		FHOLGridCommandView Seat = HOLCommandGridRules::GetCommandForFaction(Forum, CallCell, Faction);
+		bool bCall = Seat.Command == EHOLGridCommandKind::CrusadeCall;
+		T.AssertTrue(bCall == Forum.bCrusadeSeat, f"faction {Faction}: the Crusade call shows on the Forum if and only if the seat is Templar");
+
+		// 3. Never a cell already taken: every other cell is the same command with and without the seat flag, and the call is on exactly one cell.
+		FHOLGridContextView NoSeat = Forum;
+		NoSeat.bCrusadeSeat = false;
+		int CallCells = 0;
+		for (int Cell = 0; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+		{
+			FHOLGridCommandView Seated = HOLCommandGridRules::GetCommandForFaction(Forum, Cell, Faction);
+			FHOLGridCommandView Plain = HOLCommandGridRules::GetCommandForFaction(NoSeat, Cell, Faction);
+			if (Seated.Command == EHOLGridCommandKind::CrusadeCall)
+			{
+				CallCells++;
+			}
+			else
+			{
+				T.AssertTrue(Seated.Command == Plain.Command, f"faction {Faction}: cell {Cell} keeps its command when the Crusade cell exists");
+			}
+		}
+		T.AssertEquals(Forum.bCrusadeSeat ? 1 : 0, CallCells, f"faction {Faction}: number of Crusade call cells on its Forum");
+	}
+}

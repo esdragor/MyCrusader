@@ -24,7 +24,7 @@ waitlog Production: slot 0 cannot research PloughI (already queued)
 # Charrue II : le palier 2 manque, et la Charrue I n'est pas faite.
 hol.Prod.Queue PloughII Farm
 waitlog Production: slot 0 cannot research PloughII (tier too low)
-# Pas au bon bâtiment : la Brouette se cherche à la Ferme, pas au Centre principal.
+# Pas au bon bâtiment : la Brouette se cherche à la Ferme, pas au Forum.
 hol.Prod.Queue WheelbarrowI MainCentre
 waitlog Production: slot 0 cannot research WheelbarrowI (no building)
 note 2. Charrue en file (2 s) : refusée deux fois (déjà en file, Charrue II trop tôt), Brouette refusée au Centre.

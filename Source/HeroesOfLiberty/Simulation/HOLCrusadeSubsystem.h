@@ -86,6 +86,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
 	bool ChooseRallyForSlot(int32 Slot, const TArray<FVector>& Citadels, const FVector& MainCentre, FVector& OutPoint, bool& bOutCitadel) const;
 
+	/** The unit type the crusaders are born as (PROVISIONAL: the Temple Sergeant stands in until the crusader has its own row, Placeholders.txt). */
+	static FName GetCrusaderTypeName();
+
+	/**
+	 * The crusaders of the slot's call are BORN at the rally (D96, D88/D89): Troops units of GetCrusaderTypeName() of the slot, outside its population
+	 * (no place used), at the standing citadel nearest to the announced target among the Citadels the caller counted, else at MainCentre; with a target
+	 * announced (SetCallTarget) they march to it by themselves, without one they stand at the main centre. Call it after CallMainForSlot made the call
+	 * (Troops is its size). Server or solo only. Returns how many were asked for (0: client, no troops, no unit subsystem).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	int32 BirthCrusaders(int32 Slot, int32 Troops, const TArray<FVector>& Citadels, const FVector& MainCentre);
+
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
 
