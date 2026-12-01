@@ -52,12 +52,11 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 		const double Turn = Math::Abs(Math::Fmod(Gate.GetActorRotation().Yaw, 180.0));
 		const bool bAlongX = Turn < 45.0 || Turn > 135.0;
 		TArray<int> ToRetire = HOLWallLine::GateRetireIndices(Types[GateIndex], Gate.GetActorLocation(), Pitch, SubDivision, bAlongX, Owners[GateIndex], Cells, Types, Owners, Finished);
-		int Removed = 0;
+		// D1003: ONE call for all the pieces, the refund is taken on the total PAID (rounded down), never per piece.
+		TArray<AHOLBuilding> Pieces;
 		for (int RetireIndex = 0; RetireIndex < ToRetire.Num(); RetireIndex++)
-		{
-			if (HOLRpcBridge::RetireBuildingForGate(Buildings[ToRetire[RetireIndex]], HOLWallLine::GateRetireRefundPercent(Types[GateIndex])))
-				Removed++;
-		}
+			Pieces.Add(Buildings[ToRetire[RetireIndex]]);
+		const int Removed = HOLRpcBridge::RetireBuildingsForGate(Pieces, HOLWallLine::GateRetireRefundPercent(Types[GateIndex]));
 		Log(n"LogHOLMatch", f"Gate construction started: retires {Removed} palisade pieces (gate cell {Cells[GateIndex].X},{Cells[GateIndex].Y}, along X {bAlongX}, {ToRetire.Num()} found, sub-division {SubDivision})");
 		return Removed;
 	}
