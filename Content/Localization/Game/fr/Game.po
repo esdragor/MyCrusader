@@ -3142,6 +3142,13 @@ msgctxt "HOLGameNames,Monk"
 msgid "Moine"
 msgstr "Moine"
 
+#. Key:	LuminousMonk
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
+msgctxt "HOLGameNames,LuminousMonk"
+msgid "Moine Lumineux"
+msgstr "Moine Lumineux"
+
 #. Key:	TechCavalryArmorII
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(321)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(321)

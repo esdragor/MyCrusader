@@ -114,10 +114,10 @@ namespace HOLCommandGrid
 		return 2;
 	}
 
-	// RED STUB (D1011): only the common Monk for now.
+	// D1011: the Seal of Light is cast by the common Monk and by the Dawn's Luminous Monk.
 	bool IsSealCasterType(const FName TypeName)
 	{
-		return TypeName == FName(TEXT("Monk"));
+		return TypeName == FName(TEXT("Monk")) || TypeName == FName(TEXT("LuminousMonk"));
 	}
 
 	void NoteSelectedUnitType(FHOLGridContext& Context, const FName TypeName)

@@ -23,7 +23,7 @@ namespace HOLFactionRules
 			"Dawn_Worker,Dawn,Worker,Peasant\n"
 			"Dawn_Hero,Dawn,Hero,Hero\n"
 			"Dawn_MainCentre,Dawn,MainCentre,MainCentre\n"
-			"Dawn_Holy_Monk,Dawn,Holy,Monk\n"
+			"Dawn_Holy_Monk,Dawn,Holy,LuminousMonk\n"
 			"Legions_Worker,Legions,Worker,Zombie\n"
 			"Legions_Hero,Legions,Hero,Hero\n"
 			"Legions_MainCentre,Legions,MainCentre,MainCentre\n"

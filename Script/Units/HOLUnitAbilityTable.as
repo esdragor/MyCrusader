@@ -52,7 +52,7 @@ namespace HOLUnitAbilityTable
 		if (Id == 1)
 		{
 			R.Key = "LightSeal";
-			R.UnitType = "Monk";
+			R.UnitType = "LuminousMonk";
 			R.Faction = "Dawn";
 			R.Effect = "";
 			R.CooldownMs = 40000;
