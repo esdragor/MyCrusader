@@ -1,0 +1,150 @@
+[GDD](../../../GDD.md) > Duel de héros
+
+> **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI (ou dans un sous-document lié) ; les autres documents n'ont qu'un lien.
+
+## 10. Duel de héros
+
+Le duel est une interaction volontaire entre deux héros. Il ne constitue pas une condition obligatoire de victoire.
+
+### 10.1 Déclenchement
+
+Un héros peut cibler un héros adverse et lancer un défi. Le duel est une proposition de risque, pas une obligation permanente.
+
+**Conditions de base proposées :**
+
+- les deux héros sont vivants ;
+- les deux héros sont dans une zone compatible avec le duel ;
+- un héros en récupération ne peut pas défier ;
+- un héros déjà en duel ne peut pas être défié ;
+- certaines capacités ou certains événements peuvent empêcher temporairement un duel.
+
+**L'adversaire peut accepter ou refuser *(décision D80)*.** La réponse est définitive : pas de retrait après coup.
+
+- **Fenêtre de réponse :** ~5 à 8 s (indicatif), signalée par une alerte sonore et visuelle.
+- **Fenêtre de défi à l'écran *(décision D117, demande de l'utilisateur)* :** un défi reçu ouvre une **fenêtre dans l'interface** (popup), impossible à manquer.
+  - Contenu : portrait et niveau du héros qui défie, ses sceaux et talents clés visibles (D103), barre du temps de réponse restant ; boutons **Accepter** et **Refuser**, chacun avec un raccourci clavier.
+  - La fenêtre **ne met pas le jeu en pause** et ne bloque pas le reste de l'écran : le joueur peut continuer à donner des ordres pendant qu'il décide. Un bouton ou un raccourci centre la caméra sur le duel proposé.
+  - Le défi est aussi signalé sur la minimap. Le joueur qui défie voit de son côté un indicateur « défi envoyé » avec le même compte à rebours.
+  - Détails de présentation indicatifs, à valider en test.
+- **Accepter :** le duel commence immédiatement ; le cercle de duel (D18) se pose entre les deux héros.
+- **Refuser, ou ne pas répondre à temps :** c'est un **refus**, avec ses coûts (*Hésitation*, Honneur pour l'Aube). Ignorer un défi n'est jamais gratuit.
+- **Celui qui défie ne peut pas annuler** son défi : son temps de recharge de défi est consommé.
+
+**Coût du refus *(décision D16)* : une petite pénalité de moral.**
+
+- Refuser applique *Hésitation* aux unités de celui qui refuse, autour de son héros : un malus de moral **nettement plus faible que *Démoralisé*** (§ 10.5), pendant environ 20 à 30 s.
+- La hiérarchie est : **duel perdu > refus > duel gagné**. On refuse quand on pense perdre le duel, on accepte quand on pense le gagner ou quand le malus tomberait au pire moment.
+- **Anti-harcèlement :** chaque héros a un temps de recharge sur ses défis (indicatif : 2 à 3 min), pour qu'on ne puisse pas cumuler les refus imposés à l'adversaire.
+- **Selon la faction *(D81)* :** une seule exception : l'Ordre de l'Aube perd en plus de l'Honneur s'il refuse (D76). Toutes les autres factions, Cercle de l'Ombre compris, paient la même *Hésitation*.
+
+**Bénéfice propre au duel *(décision D35)* :** basculement de moral commun + effet de victoire propre à chaque faction (§ 10.5).
+
+### 10.2 Arène
+
+Le duel a lieu directement sur la carte, pour éviter d'en faire un mini-jeu séparé qui déconnecte le joueur du RTS. La caméra peut mettre l'affrontement en avant, mais la partie continue autour.
+
+**Duel protégé *(décision D18)* :**
+
+- **Pendant le duel, les deux héros ne peuvent être ciblés que l'un par l'autre.** Rien d'autre ne peut les toucher : unités, tours, autres héros, capacités, événements mondiaux.
+- La bataille continue normalement autour ; les auras des deux héros restent actives (D14).
+- Un **cercle de duel** visible, de rayon court, matérialise l'affrontement.
+- **Parties à plusieurs :** un héros ne peut être que dans un seul duel à la fois, et aucun troisième héros ne peut intervenir. Pas de 2 contre 1.
+
+**Zone compatible :**
+
+- les deux héros sont à courte distance l'un de l'autre et visibles l'un pour l'autre ;
+- **pas de duel dans le rayon de défense d'un centre principal**, pour qu'on ne puisse pas dueller sous ses propres tours. **Précisé *(D403)*** : le forum principal **de n'importe quel joueur** (à soi, allié ou ennemi), même en ruine (D351) ; **les centres secondaires ne comptent pas** (sinon le boom de D384 mettrait une base entière à l'abri des défis).
+
+### 10.3 Contrôle et kit de duel *(décision D14)*
+
+**Duel semi-automatique tactique.**
+
+- **Le héros attaque automatiquement.** Le joueur gère :
+  - une **posture** : offensive / défensive / équilibrée ;
+  - **4 capacités de duel** avec temps de recharge : la parade commune et 3 capacités propres, plus l'ultime de duel au niveau 10 (D119).
+- **Les attaques fortes sont annoncées** par une animation de préparation (~0,5 à 1 s). Cela permet de lire et de contrer malgré la latence du réseau (modèle client-serveur, D29).
+- **Arbitrage d'attention :** le joueur peut détourner les yeux pour gérer sa base pendant le duel, mais un duel suivi attentivement se gagne plus souvent.
+- **L'IA** joue les duels avec les mêmes temps de réaction qu'un humain, sans réflexes surhumains. **Ses décisions de duel *(décision D423)*** : elle estime ses chances (niveau, PV, recharges du kit, héros contre héros) et les **pondère par le moment** : ce que coûterait un refus maintenant (*Hésitation* en pleine bataille, Honneur pour l'Aube) et ce que rapporterait une victoire ici (*Triomphe* sur son armée proche). Elle **défie juste avant ou pendant un combat**, accepte un duel serré quand un refus tomberait au pire moment, et se sert du duel **comme protection** quand son héros est en danger. Le curseur « choix des duels » (D422) règle la justesse de son estimation (en Facile, elle se trompe souvent) ; dans l'arène, son temps de réaction et son taux d'erreur suivent le niveau.
+
+**Pendant un duel :**
+
+- les **capacités RTS actives** du héros sont remplacées par son **kit de duel** ;
+- son **aura de commandement reste active**, puisqu'il est physiquement sur la carte.
+
+**Gabarit commun des kits *(décision D119)* : une parade commune, 3 capacités propres, l'ultime.**
+
+- **Parade (commune aux six héros) :** touche fixe, courte fenêtre ; elle **réduit fortement** une attaque forte annoncée, **sans l'annuler**, et a une courte recharge. Sa fenêtre dépend de la posture (D118). Toute attaque annoncée peut donc être lue et contrée, quel que soit le héros, IA comprise.
+- **3 capacités propres :** elles portent le style du héros (attaques, défenses, mobilité, contrôle, au choix de chaque héros). Une capacité propre peut **améliorer la parade** (riposte du Paladin) ou **la tromper** (feintes de la Voix).
+- **Ultime de duel :** au niveau 10 (D43).
+- **Le triangle repose sur la parade :** la feinte trompe la parade, la riposte l'améliore, l'agression la sature.
+- ⚠️ Vigilance : la parade commune ne doit pas éclipser les défenses propres ; elle reste imparfaite (réduction partielle, recharge).
+
+**Déplacement *(décision D120)* : contact automatique.** Les deux héros restent au corps à corps sans action du joueur ; on ne se déplace dans le cercle qu'avec une **capacité propre** (bond, recul, charge). Regarder sa base ne coûte pas de terrain ; la mobilité devient une signature de certains héros (la Voix, le Dragon), pas un acquis de tous.
+
+Le kit de duel est séparé du kit RTS.
+
+**Déblocage *(décision D43)* : kit de duel complet dès le niveau 1, sauf l'ultime de duel, débloqué au niveau 10.**
+
+- Du niveau 1 au niveau 9, le niveau donne un avantage de **statistiques** en duel, pas d'**outils** : un héros en retard de quelques niveaux garde une vraie chance s'il lit mieux son adversaire.
+- Au niveau 10, l'ultime de duel s'ajoute : c'est la récompense de fin de progression, en miroir de l'ultime RTS.
+- Le prototype (niveaux 1 à 6) teste donc le kit de duel complet, sans ultime de duel.
+- ⚠️ **Point de vigilance :** un héros de niveau 10 a un outil de plus que son adversaire. L'ultime de duel doit rester puissant mais lisible et contrable (annoncé, comme les attaques fortes), pour ne pas décider seul l'issue d'un duel. À régler en test.
+
+**Postures *(décision D118)* :** on change de posture en un clic, à tout moment ; c'est le geste de base du duel, même quand le joueur regarde ailleurs (« je gère ma base, je passe en défensive »).
+
+| Posture | Effet |
+|---|---|
+| **Offensive** | plus de dégâts, fenêtres de défense (parade, riposte) plus courtes |
+| **Équilibrée** | valeurs de référence |
+| **Défensive** | moins de dégâts, fenêtres de défense plus larges |
+
+Valeurs à régler en test. Exception : le Seigneur-Dragon remplace les trois postures par trois éléments (D49).
+
+**Le duel teste :** timing, lecture de l'adversaire, gestion des temps de recharge et de la posture, connaissance du héros.
+
+**Exemple sur les héros du prototype :** le Paladin-Commandant (riposte) gagne en posture défensive en contrant les attaques annoncées. Le Seigneur Damné (agression, drain de vie) gagne en maintenant la pression sans s'exposer aux contres. Hors prototype, la Voix du Cercle de l'Ombre (feintes, D45) ferme un triangle : la feinte bat la riposte, l'agression bat la feinte, la riposte bat l'agression. Les autres styles : montée en Chaleur pour le Champion Héritier (D47), duel élémentaire pour le Seigneur-Dragon (D49), *La Règle* (l'inébranlable) pour le Grand Maître des Templiers (D99).
+
+### 10.4 Durée
+
+Objectif de prototype : **30 à 90 secondes**.
+
+Assez long pour permettre la lecture de l'adversaire, l'usage de plusieurs capacités, des décisions de positionnement et un retournement potentiel. Pas assez long pour déconnecter les joueurs du RTS : la partie continue pendant le duel.
+
+Un duel trop court devient une animation de burst ; trop long, un mini-jeu qui prend le dessus sur le RTS. La durée réelle sera validée par les tests.
+
+**Temps écoulé (D18) :** si aucun héros n'est tombé à la durée maximale, le duel se termine **sans vainqueur**. Les deux héros survivent, sans récompense, et le temps de recharge des défis s'applique.
+
+### 10.5 Issue
+
+- **Victoire :** héros adverse mort, temps de récupération déclenché, le gagnant reste actif.
+- **Défaite :** héros mort, récupération, progression conservée.
+
+**Récompense propre au duel *(décisions D15, D17, D35)* :**
+
+La valeur principale du duel vient de D17 : c'est la manière normale et la plus sûre d'abattre un héros. La récompense ci-dessous s'y ajoute.
+
+- **Basculement de moral (commun à toutes les factions).** À la fin du duel, les unités alliées du vainqueur dans un rayon autour du duel reçoivent *Triomphe* (bonus de moral et d'attaque), et celles du perdant subissent *Démoralisé*. Durée indicative : 30 à 45 s.
+- **Bonus d'XP de duel** modéré pour le vainqueur.
+- **Effet de victoire propre à la faction** du vainqueur, un seul par faction :
+  - **Ordre de l'Aube :** gros gain d'Honneur et recharge immédiate de la *Bannière de l'Aube*.
+  - **Légions Noires :** un *Champion damné* temporaire (~45 s) surgit du corps du héros vaincu, et la *Moisson* est portée immédiatement à son maximum de cumuls. Le Champion damné est un serviteur générique, pas le héros vaincu : la règle « jamais les héros » (D37, D57) est respectée.
+  - **Cercle de l'Ombre *(D45)* :** *Voix usurpée*, la Voix prend l'aura du héros vaincu pour sa propre armée (~45 s).
+  - **Héritiers du Feu *(D47)* :** *Armes chauffées à blanc*, les alliés proches du Champion Héritier ont des armes incandescentes (~45 s).
+  - **Templiers *(D100)* :** *La gloire du Temple*, un rang de gloire pour un contingent de la croisade (permanent, plafonné ; sans or).
+  - **Enfants du Dragon *(D49)* :** *Furie du wyrm*, le dragon fond sur l'armée adverse proche et combat seul (~30 s, plafonné), puis le Seigneur-Dragon peut remonter sans délai de bascule.
+- **Garde-fous :** effets temporaires (§ 10.6) et de valeur comparable d'une faction à l'autre ; le Champion damné a une puissance plafonnée et une durée courte, pour ne pas faire boule de neige. Valeurs à régler en test.
+- **Technique :** l'effet de victoire est un `GameplayEffect` (ou une capacité) référencé dans le HeroData de chaque faction, appliqué par le serveur à la fin du duel.
+- **Usage visé :** le duel est un outil tactique, idéalement lancé juste avant ou pendant une bataille.
+- **Duel comme protection** *(acquis avec D18)* : pendant le duel, rien d'autre ne peut cibler les héros, ce qui permet à un joueur en infériorité militaire de régler le sort des héros sans exposer son armée.
+
+**Pistes écartées pour le moment** (à reconsidérer plus tard ou pour un mode dédié) : enjeux déclarés par celui qui défie (lourd en interface et pour l'IA), trophée personnel sur le vainqueur, basculement d'un point stratégique, récupération allongée après une mort en duel.
+
+### 10.6 Principes de balance
+
+Le duel doit être : risqué, lisible, court, spectaculaire, optionnel, important.
+
+Le joueur doit toujours peser : « Est-ce que je peux me permettre de risquer mon héros maintenant ? »
+
+Le duel ne doit pas devenir une obligation de build. Le joueur doit pouvoir gagner sans duel. *Exception assumée et mesurée :* l'Aube perd de l'Honneur en refusant (D76) ; cette perte reste modérée.
+
+Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintenant ») et non permanent (« j'ai supprimé définitivement ton développement »).

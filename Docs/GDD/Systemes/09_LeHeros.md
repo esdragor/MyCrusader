@@ -1,0 +1,268 @@
+[GDD](../../../GDD.md) > Le héros
+
+> **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI (ou dans un sous-document lié) ; les autres documents n'ont qu'un lien.
+
+## 9. Le héros
+
+**Un héros unique par faction *(décision D10)*.** Le héros incarne sa faction. La variété entre parties vient des spécialisations de palier (D07) et des talents (D08). L'équipement a été supprimé (D102). Les fiches `HeroData` permettront d'ajouter d'autres héros plus tard sans refonte.
+
+**Héros du prototype :** Paladin-Commandant de l'Ordre de l'Aube (§ 13.2, D12) et Seigneur Damné des Légions Noires (§ 13.3, D13).
+
+**Capacité ultime *(décision D36)* :** voir § 9.5. Ultimes du prototype décrits aux § 13.2 et § 13.3.
+
+**Héros hors prototype :** Seigneur-Dragon des Enfants du Dragon (§ 13.4, D41), la Voix du Cercle de l'Ombre (§ 13.5, D44), le Champion Héritier des Héritiers du Feu (§ 13.6, D46). le Grand Maître des Templiers (§ 13.7, D94).
+
+### 9.1 Rôle
+
+Le héros est un multiplicateur, pas une armée à lui seul. Il amplifie une armée plutôt que la remplacer.
+
+**Trois axes de balance :**
+
+- **Puissance personnelle :** capacité à combattre.
+- **Puissance de commandement :** capacité à améliorer l'armée.
+- **Valeur stratégique :** capacité à modifier les décisions du joueur.
+
+Un héros peut être moyen en combat mais extrêmement puissant comme commandant. Cela permet d'avoir des héros différents sans hiérarchie basée uniquement sur les dégâts.
+
+### 9.1 bis Résistance héroïque *(décision D17)*
+
+**Le héros est un Sauron défensivement, un capitaine offensivement.**
+
+| | Règle |
+|---|---|
+| **Puissance offensive** | Environ **5 à 6 unités standard**, mesurée en équivalent d'unités standard, identique pour toutes les factions (≈ 3 unités des Héritiers du Feu). Le héros **ne peut pas raser une armée** et fait peu de dégâts aux bâtiments : pas de raid solitaire sur une base. |
+| **Défense face aux troupes** | **Dégâts fortement réduits** de la part des unités ordinaires (indicatif ×0,3). Une armée *peut* tuer un héros, mais il lui faut beaucoup d'unités concentrées sur lui pendant longtemps (~20-30 s), avec des pertes. |
+| **Dégâts normaux reçus de** | autres héros, tours, siège *(D345 : toute attaque de type Siège échappe au ×0,3 ; les attaques d'un héros sont de type Héros, que retire l'armure Héros des troupes)*. **Pas de contre-mesure dédiée** *(D62)* : aucune unité n'est « tueuse de héros » ; les tireurs à gros dégâts de base (Arbalétrier, Arquebusier) font mal en nombre, malgré la réduction. Exception : le Seigneur-Dragon monté reçoit les dégâts normaux des tireurs (D41). |
+| **Héros contre héros hors duel** | Un héros frappe un autre héros plus fort qu'un homme d'armes, mais **ce sont les compétences de duel qui font la différence**. Hors duel, deux héros s'usent lentement ; en duel, ils peuvent se vaincre. |
+
+**Conséquences :**
+
+- **Le duel est la manière normale et la plus sûre d'abattre un héros.** C'est ce qui donne au duel sa valeur propre (Q16).
+- **La logique de refus est intuitive :** le héros adverse est plus fort, je refuse et je le tiens à distance ; je suis plus fort, je défie.
+- **Héritiers du Feu :** un héros de même valeur absolue pèse proportionnellement plus dans leur petite armée (~45-50 unités). C'est cohérent avec leur identité « qualité plutôt que quantité ».
+
+### 9.2 Commandement
+
+Le héros fournit un **rayon de commandement** autour de lui.
+
+- **Dans la zone :** unités plus efficaces, moral amélioré, certaines formations disponibles, bonus propres à la faction.
+- **Hors de la zone :** armée toujours contrôlable, mais perte d'une partie des bonus.
+
+Le compromis : **héros près du front** = plus de puissance mais plus de risque ; **héros en retrait** = plus de sécurité mais moins d'impact.
+
+**Force de l'aura *(décision D26)* : aura moyenne.**
+
+| Élément | Valeur indicative |
+|---|---|
+| Bonus de base | **+10 à 15 %** sur 1 ou 2 statistiques, selon la faction (Aube : armure et moral ; Légions : dégâts et terreur) |
+| Fin de partie | jusqu'à **+20 à 25 %** avec les talents |
+| Rayon | un **groupe de bataille** (~20 à 30 unités), pas toute l'armée |
+
+**Valeur totale du héros :** sur une armée d'environ 90 places de population, +15 % vaut environ 13 unités. Ajoutée à sa puissance personnelle (~5-6 unités, D17), elle donne un héros qui vaut **environ 20 unités**. Il est important sans être indispensable : sa mort se ressent dans une bataille sans la décider à elle seule.
+
+### 9.3 Capacités RTS
+
+Capacités possibles : aura, charge, cri de guerre, soin, renforcement, mobilité, reconnaissance, invocation, capacité de faction.
+
+Toutes les capacités ont des temps de recharge. Le héros ne doit pas pouvoir enchaîner ses capacités jusqu'à résoudre tous les combats.
+
+**Déblocage *(décision D42)* : progressif, façon BFME, en décalé des paliers.**
+
+| Niveau | Kit RTS | Moment indicatif (1v1) |
+|---|---|---|
+| 1 | **aura + capacité 1** | début |
+| 4 | **capacité 2** | ~ 9-11 min |
+| 7 | **capacité 3** | ~ 16-18 min |
+| 10 | **ultime** (D36) | ~ 25 min et plus |
+
+- **Kit RTS cible :** une aura, 3 capacités actives et un ultime, pour tous les héros. Exception : le Seigneur-Dragon (aura + 4 capacités réparties sur deux formes exclusives, D51).
+- **Rythme :** la civilisation progresse aux niveaux 3, 6 et 9 (paliers), le héros aux niveaux 1, 4, 7 et 10. Les deux types de moments forts ne tombent jamais au même niveau : le choix de spécialisation de palier (D07) n'est pas noyé sous une nouvelle capacité, et il se passe quelque chose de marquant entre deux paliers.
+- **Prototype (niveaux 1 à 6) :** aura + capacités 1 et 2, soit les kits déjà décrits pour le Paladin-Commandant et le Seigneur Damné. La capacité 3 et l'ultime viennent après le prototype ; ils sont prévus dans `HeroData` dès le départ.
+- Les déblocages sont conditionnés par l'attribut `Level` du héros (§ 16.1).
+
+### 9.4 Sources d'XP
+
+| Source | Exemples |
+|---|---|
+| **Combat** | dégâts infligés, ennemis vaincus, héros adverses, monstres puissants |
+| **Commandement** | présence dans des combats, participation à une victoire, maintien d'une armée sous commandement, objectifs tactiques |
+| **Exploration** | découverte de zones, de lieux importants, d'événements |
+| **Développement** | construction de structures majeures, amélioration de la civilisation, recherche de technologies |
+| **Territoire** | contrôle de points stratégiques, prise d'objectifs, expansion |
+| **Événements** | participation à certains événements mondiaux, objectifs spécifiques |
+
+Le but est d'éviter que « tuer le plus d'unités » soit la seule voie de progression.
+
+**XP de territoire *(décision D388)* : l'expansion et des relais neutres.** Comptent pour l'XP de territoire, au prototype : les **centres secondaires** (D384) et des **relais** (nom provisoire), lieux **neutres posés par la carte** (placement symétrique, nombre : level design), façon bâtiments capturables de BFME. Un relais se **prend en s'y tenant sans ennemi** (règle de la ruine, D348, et de l'autel, D380) et reste à son preneur jusqu'à ce qu'un ennemi le reprenne. Il donne **de l'XP par minute** au héros, **rien d'autre** (pas de vision : pas d'effet trop fort). Part de chaque source dans les ~15 % à régler en test.
+
+**Répartition *(décision D05)* : un socle de développement, un bonus militaire.**
+
+| Famille | Part indicative de l'XP d'une partie |
+|---|---|
+| Développement | ~ 35 % |
+| Territoire | ~ 15 % |
+| Combat + Commandement | ~ 35 % |
+| Exploration + Événements | ~ 15 % |
+
+- Un joueur qui se développe correctement atteint ses paliers **à peu près à l'heure** (§ 9.5). Celui qui domine militairement les atteint **plus tôt**, sans pouvoir s'envoler.
+- **Commander une armée en combat rapporte de l'XP** : les unités qui combattent dans le rayon de commandement en font gagner au héros. Cela encourage le héros à se placer au front (§ 9.2).
+- **Rattrapage :** tuer un héros de niveau supérieur rapporte beaucoup d'XP ; tuer un héros de niveau inférieur en rapporte peu.
+- Les pourcentages sont des cibles d'équilibrage, à mesurer en test sur des parties de référence (humaines et IA).
+
+**XP pendant la récupération *(décision D06)* :** les sources liées à la civilisation (développement, territoire, exploration par les unités, événements) continuent de rapporter de l'XP. Seuls le combat et le commandement s'arrêtent. Le héros peut monter de niveau et ouvrir un palier pendant sa mort.
+
+### 9.5 Niveaux
+
+Le niveau du héros définit le potentiel de développement de la civilisation. Il ne doit pas fonctionner comme un simple bouton d'âge : il ouvre un potentiel, mais les bâtiments, les ressources et les choix du joueur déterminent ce qui est réellement développé.
+
+**Structure *(décision D04)* : 10 niveaux de héros, dont 3 paliers de civilisation.**
+
+La progression du **héros** et celle de la **civilisation** sont distinctes :
+
+- **Chaque niveau** fait grandir le héros : point de talent, statistiques, capacités. Sensation de progression fréquente, environ toutes les 2 à 3 minutes.
+- **Les niveaux 3, 6 et 9** ouvrent en plus un **palier de civilisation** (accès à de nouveaux bâtiments et technologies).
+- **Le niveau 10** débloque la capacité ultime du héros et son ultime de duel (D43).
+
+**Forme de l'ultime *(décision D36)* : une capacité de bataille active du kit RTS.**
+
+- Effet massif sur une zone, de courte durée, avec une longue recharge (indicatif : 3 à 4 min).
+- **Annoncé et contrable :** un signal visuel clair au lancement, et une réponse possible pour l'adversaire (reculer, changer de terrain, etc.).
+- Le héros doit être sur place : pas d'effet à l'échelle de la carte, pas de transformation (pour garder le repère de D17).
+- **L'ultime de duel est distinct :** c'est une capacité du kit de duel (§ 10.3), séparée de l'ultime RTS. *Révision D43 :* il se débloque lui aussi au niveau 10 (D36 le prévoyait indépendant du niveau).
+- **Serviteurs temporaires** (ultimes, *Éclats d'os*, *Cimetière maudit*, *Relève impie*…) : hors population. **Plafond commun par joueur *(décision D392)*** (indicatif : ~20, à régler en test) : au-delà, une nouvelle levée fait **s'effondrer le serviteur temporaire le plus ancien** (l'effet n'est jamais perdu, la horde se renouvelle). Le *Champion damné* (victoire en duel, unique) n'y entre pas.
+- Hors prototype (niveaux 1 à 6) ; la capacité est prévue dans `HeroData` dès le départ.
+
+| Niveau | Héros | Civilisation (noms temporaires) | Moment indicatif (1v1, joueur actif) |
+|---|---|---|---|
+| 1 | aura + capacité 1 | **Palier 0 — Fondation** : technologies fondamentales, bâtiments de départ, unités de base | début |
+| 2 | talent | — | |
+| 3 | talent | **Palier 1 — Essor** : premières infrastructures avancées, nouvelles améliorations, nouvelles unités | ~ 6-8 min |
+| 4 | talent, **capacité 2** (D42) | — | ~ 9-11 min |
+| 5 | talent | — | |
+| 6 | talent | **Palier 2 — Puissance** : bâtiments avancés, technologies spécialisées, unités élites | ~ 13-15 min |
+| 7 | talent, **capacité 3** (D42) | — | ~ 16-18 min |
+| 8 | talent | — | |
+| 9 | talent | **Palier 3 — Légende** : technologies finales, bâtiments majeurs, options de fin de partie | ~ 20-23 min |
+| 10 | **ultime** + ultime de duel (D43) | — | ~ 25 min et plus |
+
+Le calendrier des capacités est fixé (D42, § 9.3) ; les gains de statistiques par niveau et les moments indicatifs restent à régler en test.
+
+**Important :** un palier ne donne rien automatiquement. Il ouvre un niveau d'accès ; le joueur doit encore construire et rechercher.
+
+**Ouverture d'un palier *(décision D07)* : un tronc commun et une spécialisation.**
+
+Chaque palier (1, 2 et 3) ouvre :
+
+1. **Un tronc commun**, garanti pour toute la faction : bâtiments et technologies essentiels, dont **les réponses de base aux contres**. Un joueur n'est jamais privé de réponse à cause d'un choix de spécialisation.
+2. **Le choix d'une spécialisation parmi 2** : un bâtiment majeur, ou une branche de technologies et d'unités. Ce choix est définitif pour la partie. *Templiers :* la spécialisation est le choix d'une commanderie (D90, § 13.7).
+   - **Comment on choisit *(décision D332)* : dans l'interface, quand on veut.** À l'ouverture du palier, un bouton s'allume dans le HUD (emplacement de faction, D201) ; le joueur choisit **quand il le décide**, **gratuitement**, mais **définitivement** une fois appliqué ; **le déblocage prend du temps** *(D684, révise « instantanément »)* : on clique, le déblocage se lance au Forum et **au bout de 30 / 45 / 60 s (paliers 1 / 2 / 3)** le choix est appliqué ; **annulable sans coût avant la fin**. Ce qui dépend du choix (bâtiments, unités, contingent templier) arrive à ce moment-là. Le choix est **séparé des bâtiments** : un bâtiment débloqué par une spécialisation (*Chapelle de campagne*, D335) reste un bâtiment ordinaire, constructible autant de fois que sa règle le permet *(remarque de l'utilisateur : un bâtiment qu'on construit plusieurs fois ne peut pas servir de choix de palier)*. Attendre a de la valeur : s'adapter après avoir éclairé l'adversaire, comme garder des points de talent (D103). Modèle : le groupement tactique de *Company of Heroes 3* ; nos paliers arrivent avec le niveau du héros (§ 9.1), sans recherche de passage d'âge sur laquelle greffer le choix (façon *Age of Mythology*). L'IA choisit selon ses profils de build. 
+   - **Lisibilité pour l'adversaire *(décision D333)* : un signe dans le monde.** Comme le veut D203 (inspection seulement), l'adversaire lit la spécialisation à ce qu'il voit : son bâtiment ou son unité quand elle en débloque, sinon **une marque visuelle sur ce qu'elle modifie** *(précision de l'utilisateur : peu coûteuse à fabriquer, par exemple un mur de pierre qui reçoit des bannières)*. Rien sur la fiche du héros, aucune information publique. Écartés : spécialisations listées sur la fiche du héros adverse (seule ou en plus du signe).
+   - **Une spécialisation est une technologie ou un bâtiment, et chaque tableau de § 13 le dit *(décisions D335, révisée par D683)*.** *Technologie* : un effet appliqué au choix, rien à construire (choisir dans l'interface suffit : gratuit, appliqué après le délai de déblocage de D684, définitif ensuite). *Bâtiment* : le choix débloque un bâtiment ordinaire, constructible en plusieurs exemplaires et payé en ressources comme tout bâtiment (D683). Son nom (*Lices de l'Aube*, *Monastère*, *Grande Forge*…) reste le nom du choix. **Bâtiment** quand l'effet a besoin d'un **lieu sur la carte** : *Chapelle de campagne*, *Autel de sang*, *Fosse des damnés*, *Cimetière maudit* ; *Passages secrets* et *Nids gardiens* sont des **technologies** (D683, ils étaient des bâtiments en D335). Le signe de D333 se pose **sur ce que l'effet modifie ou sur le bâtiment qui forme les unités concernées** *(précision de l'utilisateur : une icône de trompette au-dessus des Écuries, ou des banderoles dans la cour de l'Écurie)*. Écarté : un bâtiment par spécialisation (~20 à fabriquer, à placer et à faire jouer par l'IA).
+   - Écartés (D332) : **choix par la construction**, façon monuments d'AoE4 (la première fondation posée verrouille l'autre option) ; **recherche dans un bâtiment du tronc commun** (taxe de plus à chaque palier).
+
+Conséquences :
+
+- Chaque partie produit un build différent : 2 × 2 × 2 = 8 combinaisons par faction.
+- **L'éclairage des troupes adverses gagne de la valeur** : identifier la spécialisation adverse permet de s'adapter.
+- Au prototype, chaque palier ouvre son tronc commun et 2 spécialisations.
+- L'IA choisit ses spécialisations selon des profils de build.
+
+**Palier 3 *(décision D179)* : « Finir ou renverser ».** Le tronc commun du palier 3 donne à toutes les factions les outils de fin de partie (siège lourd, poudre, technologies finales). Les deux spécialisations de chaque faction sont **opposées** : l'une sert à **conclure** (percée, siège, pression), l'autre à **renverser** (tenir, contre-attaquer, reprendre l'avantage). Le joueur choisit en lisant l'état de la partie ; l'éclairage de l'adversaire gagne encore en valeur. C'est l'application directe des leviers de retour du § 14.2.
+
+- **Exception *(D193, revue par D337)* :** les Héritiers du Feu n'ont pas de choix au palier 3 : une seule option, *L'Héritage* (statistiques de toutes les unités), appliquée automatiquement.
+- ⚠️ Vigilance : la voie « renverser » n'est jamais un *rubber band* frustrant pour celui qui mène. Elle aide à tenir et à contre-attaquer, sans punir l'avance adverse (pas de bonus indexé sur le retard).
+
+⚠️ Courbe d'XP par niveau à définir en test **[Q04]**.
+
+### 9.6 Arbre de talents
+
+**Décision D08 : un arbre de talents entièrement propre à chaque faction.** Les familles, la structure et le contenu sont spécifiques. Ordre de l'Aube *(D106)* : les trois Serments, Gardien / Capitaine / Champion (§ 13.2). Légions Noires *(D112)* : les trois Rites, Moisson / Charnier / Effroi (§ 13.3). Templiers *(D101)* : Croisade / Chevalerie / Trésor / Les Citadelles. Enfants du Dragon *(D153)* : Le Ciel / La Lignée / La Mue (§ 13.4). Cercle de l'Ombre *(D163)* : La Lame / Le Miroir / La Toile (§ 13.5). Héritiers du Feu *(D173)* : Le Marteau / L'Enclume / La Flamme (§ 13.6).
+
+Le héros gagne environ **8 points de talent** par partie (niveaux 2 à 9, D04).
+
+**Rangées 7 à 9 *(décision D194)* : continuité des rangées 4 à 6.** Elles modifient des capacités, avec une valeur comparable dans chaque rangée. Cibles : la **capacité 3** (niveau 7), les capacités plus anciennes et le **contenu fixe** de la faction (jamais une spécialisation). **Aucun talent sur l'ultime** (inactif avant le niveau 10). Le contenu du palier 3 ne peut être visé qu'à partir de la rangée 9 (niveau 9). Pas de talent mort. Il ne peut pas prendre toutes les améliorations : le choix crée une spécialisation.
+
+**Forme de l'arbre *(décision D103)* : des rangées avec seuils de famille** (hybride entre *Heroes of the Storm* et un arbre à profondeur).
+
+- **Une rangée par niveau** (niveaux 2 à 9) : le joueur y choisit **1 talent parmi 3**, chacun rattaché à une famille (code couleur). Le choix est rapide et lisible, même en plein combat.
+- **Les familles récompensent la constance :**
+  - **3 talents** pris dans une même famille donnent son **sceau**, un bonus passif marquant ;
+  - **5 talents** donnent son **talent clé**, qui transforme une capacité ou l'aura du héros (exemple indicatif : *Relève impie* lève aussi des Squelettes).
+- **Le dilemme de chaque niveau :** prendre le meilleur talent de la rangée, ou rester fidèle à sa famille pour atteindre le sceau puis le talent clé.
+- Avec 8 points, le maximum est **un talent clé et un sceau** (5 + 3), ou deux sceaux et deux talents isolés.
+- **Prototype (niveaux 1 à 6, 5 points) :** le talent clé n'est atteignable qu'en restant dans une seule famille du niveau 2 au niveau 6.
+- **Lisibilité pour l'adversaire :** les sceaux et talents clés obtenus sont signalés (à l'écran, sur le héros), ce qui donne de la valeur à l'éclairage, comme les spécialisations de palier (D07).
+- **IA :** un profil de build désigne une famille principale et une famille secondaire. **Adaptation *(décision D424)*** : le profil est **tiré au début de la partie** ; la famille principale reste la sienne, mais l'IA **choisit sa spécialisation de palier contre ce qu'elle a éclairé** de l'armée adverse et peut **garder un point en réserve** (D105) pour répondre à un sceau ou un talent clé repéré. Le curseur de difficulté règle l'adaptation (Facile : aucune ; Difficile : bonne). **Table de contres et profil (D662)** : voir D662 (archétypes armée / héros / tenue, secondaire après 5 talents). **Conduite du héros *(décision D425)*** : le profil décide aussi de son rôle (voir § 9.8).
+- Contenu à écrire par faction : environ 24 talents (8 rangées × 3), 3 sceaux et 3 talents clés.
+
+**Nombre de familles *(décision D104)* : 3, sauf exception templière.** Les Templiers gardent leurs 4 familles (D101) : leurs rangées proposent **4 talents**, un par famille, avec les mêmes seuils (3 et 5). Contenu templier : 32 talents, 4 sceaux, 4 talents clés. Vigilance : plus d'options par rangée, plus de risque d'une option dominante, à surveiller en test.
+
+**Moment du choix *(décision D105)* : réserve libre.**
+
+- Le point de talent reste **en réserve sans limite de temps** et se dépense quand le joueur le veut, y compris pendant la récupération du héros mort.
+- Les rangées se remplissent **dans l'ordre** (celle du niveau 2 avant celle du niveau 3). L'effet est immédiat.
+- Un **rappel** reste affiché tant qu'un point n'est pas dépensé, avec un bouton **« choix conseillé »** qui prend en un clic le talent de la famille la plus remplie.
+- Garder un point permet de **s'adapter** après avoir éclairé l'adversaire (spécialisation, sceau, talent clé), ce qui renforce la valeur de l'éclairage voulue par D103.
+
+**Garde-fous proposés**, pour que 6 arbres différents restent lisibles et équilibrables :
+
+- même nombre de points disponibles et **même structure** pour toutes les factions : rangées par niveau, seuils de sceau et de talent clé (D103). Seul le nombre de talents par rangée varie : 3, ou 4 chez les Templiers (D104) ;
+- chaque arbre permet au moins un build orienté **commandement** (le héros comme multiplicateur, pilier 2) et un build orienté **duel / combat personnel** ;
+- chaque arbre propose au moins une voie **stratégique** : vision, économie, mobilité ou autre, selon l'identité de la faction ;
+- chaque arbre reflète la mécanique signature de sa faction (§ 13).
+
+Ancienne proposition commune, à garder comme grille de référence pour vérifier les 6 arbres :
+
+- **Commandant :** auras, efficacité des formations, vitesse de déplacement de l'armée, moral, résistance.
+- **Guerrier :** survie, dégâts, duel, capacités personnelles.
+- **Stratège :** vision, reconnaissance, capacités tactiques, économie, mobilité, soutien.
+
+Au prototype, seuls les arbres des 2 factions retenues sont conçus : Ordre de l'Aube et Légions Noires (D11).
+
+### 9.7 Équipement *(supprimé, décision D102)*
+
+**Pas d'équipement de héros.** Le système d'équipement de D09 (3 emplacements, objets achetés en bâtiment, reliques uniques de carte) est supprimé. La progression du héros passe par ses niveaux, ses capacités (D42) et son arbre de talents (D08). Les reliques n'existent plus que comme objectifs du mode Reliques (§ 14.3).
+
+### 9.8 Présence, mort et résurrection
+
+**Héros actif :** bonus de commandement et capacités disponibles.
+**Héros absent ou mort :** l'armée reste fonctionnelle, mais les bonus et capacités du héros sont indisponibles. Le joueur ne doit jamais être complètement paralysé par la mort du héros.
+
+**À la mort, sont conservés :** niveau, XP, talents, déblocages, progression de la civilisation.
+
+**Pendant la récupération :** pas de contrôle du héros, pas d'aura, pas de capacités de héros, certains bonus d'armée disparaissent. Puis le héros revient.
+
+La civilisation continue de progresser : l'XP de développement, de territoire, d'exploration et d'événements reste acquise (D06). **La mort est une fenêtre de faiblesse militaire, pas un retard de civilisation.**
+
+**Temps de retour *(décision D25)* :**
+
+| Élément | Règle |
+|---|---|
+| **Durée** | **selon le niveau**. Indicatif : 30 s + 8 s × niveau, soit ≈ 40 s au niveau 1 et ≈ 110 s au niveau 10 (2 à 6 % d'une partie de 30 min). |
+| **Rachat** | **aucun** : le temps de récupération ne peut pas être réduit en payant |
+| **Prix** | **prix de résurrection obligatoire, payé à la fin du délai.** Base selon le niveau, modérée (un prix fixe reste l'alternative à comparer en test). |
+| **Prix dégressif** | si le joueur ne paie pas à la fin du délai, **le prix baisse progressivement jusqu'à zéro** (indicatif : sur 60 s). Le joueur peut payer à tout moment pendant cette baisse. Un joueur ruiné récupère donc toujours son héros, simplement plus tard. |
+| **Ressource et paiement *(D397)*** | **de l'or**, payé par un **bouton « Ramener le héros »** dans le bloc du héros (D201), prix affiché qui baisse sous les yeux du joueur ; clic = paiement, au forum par défaut ; clic sur un centre secondaire ou sur la ruine (D351) pour un autre lieu. Payer tout de suite et cher, ou plus tard et moins cher : la décision est au joueur. Alerte mineure (D202) quand le héros est prêt à revenir |
+| **Lieu de réapparition** | au choix : le centre principal ou un centre secondaire contrôlé |
+| **Morts répétées** | aucune aggravation |
+| **Bâtiment dédié** | non par défaut ; possible comme mécanique propre à une faction |
+| **Mode de jeu** | les durées peuvent être modulées par mode (le mode Catastrophe, par exemple) |
+
+
+**Principe :** plus le héros est important, plus sa mort doit créer une vraie fenêtre stratégique. La mort ne doit jamais supprimer plusieurs niveaux de progression.
+
+**Momentum — exemple :** le joueur A tue le héros de B.
+
+- A gagne : présence de héros, commandement, pression, possibilité d'attaque.
+- B perd : aura, capacités, commandement.
+- B conserve : niveau, XP, technologies, infrastructure, civilisation.
+
+La fenêtre de vulnérabilité doit être assez longue pour être exploitable, mais assez courte pour permettre un retour.
+
+La mort coûte du **temps** (délai selon le niveau) et des **ressources** (prix de résurrection), jamais de progression.
+
+**Conduite du héros par l'IA *(décision D425)*** : de base, un héros **prudent** : avec l'armée principale, **dans le rayon d'aura mais derrière la mêlée** ; il **recule** quand ses PV baissent ou que la bataille tourne mal, ou se protège par un duel (D423). **Capacités** : une règle par capacité pour le bon moment (soin quand plusieurs alliés sont blessés, charge sur une ligne de tireurs…). **Résurrection** : payée tout de suite si une bataille approche ou est en cours, sinon le prix baisse pendant que l'or sert ailleurs ; réapparition au centre le plus proche du front. **Le rôle suit le profil de build (D424)** : profil **commandement** = ce comportement de base ; profil **duel / combat personnel** = héros **en avant**, qui cherche les duels et les héros adverses ; profil **stratège** = héros qui **éclaire et prend les relais** (D388) entre deux batailles. Le rôle découle des talents, visibles de l'adversaire (sceaux, D103) : comportement lisible, chaque voie de l'arbre jouée par l'IA. Le niveau règle la justesse de l'ensemble.
+
+### 9.9 Progression hors partie
+
+Mode compétitif : aucune progression persistante obligatoire entre les parties. Le héros recommence chaque partie au niveau initial. Cela évite que le jeu devienne un RPG avec un avantage permanent entre joueurs.
