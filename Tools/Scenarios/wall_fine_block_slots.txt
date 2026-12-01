@@ -50,7 +50,7 @@ capture wall_fine_block_slots_walk
 # Le Paysan doit etre a moins de 150 cm du but : s'il s'arrete a 438 cm (Paysan #14), waitnear reste en attente jusqu'au delai du scenario (rouge) ; les lignes Order.Slot et Units report ci-dessus disent pourquoi
 wait 10
 hol.Units.Report 60
-waitnear -17100 -1200 150
+waitnear -17100 -1200 150 14
 note 3. Le Paysan de l'IA est arrive a moins de 150 cm de son but (-17100, -1200) : waitnear est passe.
 capture wall_fine_block_slots_arrived
 hol.Test.Sanity
