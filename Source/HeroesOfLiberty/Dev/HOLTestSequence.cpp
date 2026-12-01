@@ -1,4 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Dev/HOLTestSequence.h"
 
@@ -39,6 +39,8 @@
  *   waitmap <Name>       waits for a game world whose map name holds Name to have begun play
  *   waitplayers <N>      waits for the game world to know N players (a client waits for the others to join)
  *   waitunits <N>        waits for N units at least: simulated (solo, server) or displayed (client, D271)
+ *   waitnear <X> <Y> <R> waits for a living unit within R cm of the point (X, Y), on the ground plane: simulated units only (solo,
+ *                        server); a scenario waits for a worker to reach its place before it looks (wall_fine_block)
  *   waitidle <N>         waits for the local player to have N idle workers at least, as the HUD counts them (J5b, D307)
  *   waitshaders [Seconds] waits for the shader compiler to have no job left (default 60 s; then goes on with a warning): a capture
  *                        of a thing drawn for the first time is not grey ("Shaders en préparation"); editor builds only
@@ -143,7 +145,7 @@ namespace UE::HeroesOfLiberty::Dev
 	{
 		FString Verb = Step;
 		Step.Split(TEXT(" "), &Verb, nullptr);
-		return Verb == TEXT("wait") || Verb == TEXT("waitclock") || Verb == TEXT("waitlog") || Verb == TEXT("waitunits") || Verb == TEXT("waitidle")
+		return Verb == TEXT("wait") || Verb == TEXT("waitclock") || Verb == TEXT("waitlog") || Verb == TEXT("waitunits") || Verb == TEXT("waitnear") || Verb == TEXT("waitidle")
 			|| Verb == TEXT("waitshaders") || Verb == TEXT("waitmap") || Verb == TEXT("waitplayers");
 	}
 
@@ -358,6 +360,43 @@ namespace UE::HeroesOfLiberty::Dev
 				const int32 NumUnits = World && World->GetNetMode() == NM_Client
 					? (Reception ? Reception->GetNumDisplayed() : 0) : (Units ? Units->GetNumUnits() : 0);
 				bDone = NumUnits >= FCString::Atoi(*Rest);
+			}
+			else if (Verb == TEXT("waitnear"))
+			{
+				// waitnear <X> <Y> <Radius>: a living unit (any owner) within Radius cm of (X, Y) on the ground plane. The simulation's
+				// units (solo, server): a client has no simulated unit to look at, the step then holds until its timeout.
+				TArray<FString> Args;
+				Rest.ParseIntoArrayWS(Args);
+				if (Args.Num() < 3)
+				{
+					UE_LOG(LogHOLTest, Error, TEXT("waitnear: needs <X> <Y> <Radius>, got \"%s\""), *Rest);
+					bDone = true;
+				}
+				else
+				{
+					const FVector2D Center(FCString::Atod(*Args[0]), FCString::Atod(*Args[1]));
+					const double Radius = FCString::Atod(*Args[2]);
+					const UWorld* World = GetGameWorld();
+					const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+					bool bFound = false;
+					if (Units)
+					{
+						Units->ForEachLivingUnitWithType([&bFound, &Center, Radius](const uint32 UnitId, const FName TypeName, const uint8 Owner, const FVector& Location)
+						{
+							const double Distance = FVector2D::Distance(FVector2D(Location), Center);
+							const bool bWithin = Distance <= Radius;
+							// Diagnostic (3g, L29-3): which unit satisfies the radius, where it is, how far from the goal. One line per
+							// unit within 1000 cm of the goal (not per frame spam: the step ends at the first unit within Radius).
+							if (bWithin || Distance <= 1000.0)
+							{
+								UE_LOG(LogHOLTest, Log, TEXT("WaitNearUnit: unit #%u %s owner=%u pos=(%.0f, %.0f) distance=%.0f cm radius=%.0f within=%d"),
+									UnitId, *TypeName.ToString(), static_cast<uint32>(Owner), Location.X, Location.Y, Distance, Radius, bWithin ? 1 : 0);
+							}
+							bFound = bFound || bWithin;
+						});
+					}
+					bDone = bFound;
+				}
 			}
 			else if (Verb == TEXT("waitidle"))
 			{

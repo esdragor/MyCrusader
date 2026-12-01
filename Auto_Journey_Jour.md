@@ -16,7 +16,10 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 **Séance de 17:12 (fin 19:12, 2e séance du jour ; 0a lancés 17:12, JOUR = 0a-JOUR-1712)**
 
-- défaut L30-1 appliqué à 17:12 (autonome, fin 19:12 = `Docs\SessionEnd.txt`) ; question fin/mode pas encore posée
+- défaut L30-1 appliqué à 17:12 (autonome, fin 19:12 = `Docs\SessionEnd.txt`)
+- fin et mode demandés à 17:19 : réponse de l'utilisateur : fin 19:12, autonome (confirmés par l'utilisateur ; relevé de la session principale, transmis à ETAPE0-1718)
+- check-list lue par ETAPE0 (L32-5) à 17:21 : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-1718 ; dernière leçon = L32-5 (séance 13:29 du 2026-11-28)
+- Programme au 17:2x (ETAPE0-1718, état réel ; détail `Docs\Rapports\ETAPE0-1718.md`) : main = 806bff6b (docs) ; code = a76f574 ; 8 worktrees à jour de main, 7 builds de synchro PASS à 17:18:49 (`Docs\BuildQueue.csv`, 0 action : plus de dépendance au build de synchro) ; branches hors main : aube-1520 (+5 commits d'agent, tests jamais lancés, GatherText à faire), legions-1520 (+2, tests script jamais lancés), wallslots-1520 (+7, C++, rouge WaitNearHoldsWithoutUnit), voies-cpp-1455 (+4, C++, vert jamais vu, `BindDamageRule` bloquée) : AUCUNE prête à intégrer ; vague 1 proposée : Celeborn (C++, remboursement des murs, prio:10), Elrond (Frère convers 1a puis 1b), Faramir (ja + GatherText puis Lumière sacrée), Galadriel (tests de legions-1520 puis Autel de sang), Glorfindel (C++, WaitNearHoldsWithoutUnit), Sauron (C++, vert de HEAD + liaison), Arwen (recette de la croisade `-Root` Arwen), Haldir (intégrateur, tracking-all)
 - demande de l'utilisateur (17:1x) : à la clôture, lui demander la valeur de /context avant le bilan, pour l'évaluer ensemble
 
 **Séance de 10:27 (fin 12:27, close : bilan et leçons plus bas ; ses lignes `check-list lue` et `fin et mode demandés` valent pour 10:27, PAS pour 17:12)**
@@ -45,6 +48,23 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | FUSION-146 (HALDIR, session principale) | HeroesOfLiberty-Haldir | integ-146 | efabada, 429da6e, a76f574 (DANS main) | main a76f574 (12:16, ff-only, rien poussé) = templiers-1520@4094ad7 + essais-1520@e6d521f + walls-1520@4ff69b6 ; INTEGRATE PASS 831 s, build verts PASS 217 s, tests 2613/2613, net,build PASS 395 s, gate Merge sur integ-146 : 0 FAIL ; gate_test 158 PASS 0 FAIL (12:20) ; PAS REJOUÉ EN JEU | C++ (templiers-1520) |
 | SYNC-CLOTURE-1217 | toutes | main a76f574 | merges de synchro | Synchro de clôture lancée 12:16-12:17 : Arwen, Celeborn, Elrond, Galadriel, Glorfindel mis à jour (builds en file, un à la fois), Faramir et Sauron SAUTÉS (1 fichier suivi non commité chacun), Haldir déjà à jour (SYNC-CLOTURE-1217.txt) | builds C++ |
 | BILAN-1220 | MyCrusader | main (docs) | voir commit | Bilan, leçons, Retours, File, EtapeDefini, Placeholders relu (BILAN-1220.md) | non |
+| CELEBORN-1726 | HeroesOfLiberty-Celeborn | walls-1520 | - | murs : rembourser le prix PAYE (prio:10), puis porte sur palissades (D1003) | C++ : raison dite dans la tache |
+| GLORFINDEL-1726 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | WaitNearHoldsWithoutUnit rouge (prio:27), puis rejeu wall_fine_block_slots | C++ : raison dite dans la tache |
+| SAURON-1726 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | vert de HEAD SpecEffects (prio:24), puis blocage de BindDamageRule | C++ : raison dite dans la tache |
+| ELROND-1726 | HeroesOfLiberty-Elrond | templiers-1520 | - | Templiers : unite LayBrother (prio:11), puis la chaine (prio:12) | sans C++ |
+| FARAMIR-1726 | HeroesOfLiberty-Faramir | aube-1520 | - | Aube : ja_terms_test et GatherText (prio:32), puis Lumiere sacree (prio:16) | sans C++ |
+| GALADRIEL-1726 | HeroesOfLiberty-Galadriel | legions-1520 | - | Legions : tests Necropole (prio:32), puis Autel de sang et Fosse (prio:16) | sans C++ |
+| ARWEN-1726 | HeroesOfLiberty-Arwen | essais-1520 | - | essais : rejeu croisade (prio:34), puis pre-vols (prio:35) | sans C++ |
+| GLORFINDEL-1802 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | suite wall_fine_block_slots : unite du waitnear et cause du Paysan #14 | C++ : raison dite dans la tache |
+| ARWEN-1802 | HeroesOfLiberty-Arwen | essais-1520 | - | essais lot 2 : merge main, rejeu croisade (prio:34), deploy et wall_gate_replace (prio:35) | sans C++ |
+| ELROND-1818 | HeroesOfLiberty-Elrond | templiers-1520 | - | Templiers : cause du rouge Art.Visual.MigrationKeepsEveryType, correction si script ou donnees | sans C++ |
+| GALADRIEL-1818 | HeroesOfLiberty-Galadriel | legions-1520 | - | Legions : fiche Q-necro-tour-test-1726, puis IA Facile garnit sa tour attaquee (prio:60) | sans C++ |
+| FARAMIR-1818 | HeroesOfLiberty-Faramir | aube-1520 | - | Aube : Defi du Chevalier de Q a W (prio:45, GetKnightChallengeCell) | sans C++ |
+| CELEBORN-1818 | HeroesOfLiberty-Celeborn | walls-1520 | - | Murs : porte D1003 (decoupage du lot C++, lecture seule) | sans C++ |
+| GLORFINDEL-1818 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | Murs : diagnostic de H2 (arret du Paysan 14), lecture seule, avec preuves | sans C++ |
+| SAURON-1818 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Voies : diagnostic BindDamageRule (Binds.Cache sans UHOLSpecEffectsLibrary) et verdict sur la fusion de b7a8993c, lecture seule | sans C++ |
+| ARWEN-1818 | HeroesOfLiberty-Arwen | essais-1520 | - | Essais : rejeu crusade_call (marche vers la cible), question renforts_column | sans C++ |
+| DOCS-1844 | HeroesOfLiberty-MyCrusader | main | - | Docs : ligne perimee Fortifications (D1003) et audit des decisions D994 a D1025 sans tache | sans C++ |
 
 ## Bilan du 2026-12-01 (séance 10:26, fin 12:27 autonome, clôture demandée par l'utilisateur après l'intégration, écrit par BILAN-1220 à 12:2x ; heures = Get-Date)
 

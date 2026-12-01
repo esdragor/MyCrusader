@@ -36,9 +36,11 @@ Réalisation 2026-11-26 (AR7-c, art-lfs-1126ar) : sources d'art rangées sous `A
 ## Avancement
 
 ## Tâches
+- [ ] {prio:262 wt:libre} (docs seulement, sans C++, D1025 ; `Q-ecarts-docs-1201` question 35, DOCS-1844 2026-12-01) corriger les textes D928 et D929 (qui disent encore import à la volée de FBX / glTF, décor et accessoires) pour dire ce que fait l'atelier : l'artiste envoie un dossier ou son zip (`Tools/Art/apply_art_send.ps1:49-51`), bâtiments et ressources seulement (`HOLAtelierScreen.as:114-117, 627-660`) ; décor et accessoires : l'équipe les ajoute elle-même, aucune table ni famille `Content/Art` n'existe pour eux.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 
 - 2026-12-01, vérification d'un écart entre les textes et le jeu (E49, D928, D929) : QUESTION POSÉE. L'écart avec D928 et D929 est réel, et aucune réponse plus récente trouvée ne les réduit (D930 fixe l'entrée, D931 la copie du modèle) : l'atelier enregistre un dossier (`HOLAtelierScreen.as:627-660`), « ou son zip » étant fait à la main (`:46`), et ne propose que bâtiments et ressources (`:114-117`). L'outil accepte un dossier ou un zip (`apply_art_send.ps1:49-51`), mais seulement ces deux familles (`:66`) ; le dossier sans zip automatique vient du plan de travail du 2026-11-27 (`Docs/Archive/Journaux/ArtistesInProgress.md:339-340`, zip dans le jeu = liaison C++), pas d'une réponse de l'utilisateur. Aucune table de `Tools/Data` ni famille de `Content/Art` n'existe pour le décor ou les accessoires seuls : les ajouter demande d'abord de choisir les objets et leur rangement ; l'atelier n'a pas été lancé.
+- 2026-12-01 18:5x DOCS-1844 (docs seulement, sans C++) : tâche D1025 ajoutée (corriger les textes D928 et D929, prio 262) ; audit des questions 4, 8, 9, 10, 12, 23, 24, 25, 29 à 35 de `Q-ecarts-docs-1201` : une seule tâche manquait (question 35) ; preuves dans Docs/Rapports/DOCS-1844.md.

@@ -718,7 +718,7 @@ msgstr "十字軍の招集"
 #: Script/Player/HOLCommandGridFace.as(165)
 msgctxt "HOLCommandGridFace,CrusadeCallEffect"
 msgid "Appelle la croisade des Templiers ; la recharge est fixée par le serveur."
-msgstr "テンプル騎士団の十字軍を招集する。クールダウンはサーバーが決める。"
+msgstr "テンプル騎士団の十字軍を招集する。再使用時間はサーバーが決める。"
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(169)
