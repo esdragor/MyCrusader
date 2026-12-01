@@ -29,7 +29,7 @@ Check ($e -match '30 min ou 45 appels' -and $e -match 'deux t.ches de ta file . 
 Check ($e -match 'brief_commun\.md' -and $e -match 'agent_rules\.md') 'enonce : cite brief_commun.md et agent_rules.md' $e
 Check ($e -match 'cha.ne d.appel' -and $e -match 'brief_commun\.md 3f') 'enonce sans C++ : prouve par la chaine d''appel (brief_commun 3f, L29-2)' $e
 Check ($e -match 'Tu es TEST-1124x' -and $e -match 'tache de test' -and $e -match 'sans C\+\+') 'enonce : agent, tache, sans C++' $e
-$n = @($e -split "`r?`n" | Where-Object { $_ -match '^(Tu es|ARR|Worktree|Lis la fin|T.CHE|Fichiers|Commits|Rapport)' }).Count
+$n = @($e -split "`r?`n" | Where-Object { $_ -match '^(Tu es|ARR|Worktree|Lis ta ligne|T.CHE|Fichiers|Commits|Rapport)' }).Count
 Check ($n -eq 8) 'enonce : 8 lignes' "n=$n"
 Check ($e -match 'reponse finale de 3 lignes' -and $e -notmatch '6 lignes') 'enonce : reponse finale de 3 lignes (brief_commun : 3, pas 6)' $e
 Check ($e -match "(?m)^Ligne un de la tache\r?\nLigne deux\r?\n") 'enonce : -Tache multi-ligne ajoute a la suite' $e

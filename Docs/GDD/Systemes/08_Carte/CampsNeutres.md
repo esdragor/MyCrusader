@@ -1,0 +1,56 @@
+# 8.4 Camps neutres *(D32, D611 à D613)*
+
+[GDD](../../../../GDD.md) > [Carte](../08_Carte.md) > Camps neutres
+
+> **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI (ou dans un sous-document lié) ; les autres documents n'ont qu'un lien.
+
+## Règle
+
+Les créatures neutres peuvent protéger des ressources, occuper des ruines, bloquer des passages, devenir des objectifs, ou être exploitées par certaines factions :
+
+- Enfants du Dragon : interaction avec les créatures **mise de côté *(D315)*** (la faction n'a plus de bêtes depuis D149 ; à reprendre avec les camps) ;
+- Cercle de l'Ombre : utilisation de créatures comme diversion ;
+- Légions Noires : réanimation éventuelle de certains cadavres.
+
+**Présence légère et ciblée *(décision D32)* ; des brigands au prototype, de vraies créatures ensuite *(D613)* :**
+
+- **Quelques camps par carte**, placés symétriquement, qui **gardent quelque chose de précieux** : gisement riche, passage stratégique.
+- **Pas de réapparition :** un camp nettoyé l'est pour la partie.
+- **XP modérée**, comptée dans la part « Exploration + Événements » (~15 %, D05).
+- Point d'appui pour les mécaniques de faction : cadavres (Légions Noires), diversion (Cercle de l'Ombre) ; celle des Enfants du Dragon est mise de côté avec les camps *(D315)*.
+- Pas de chasse aux monstres façon Warcraft 3 : le combat contre les neutres reste une décision ponctuelle, pas une voie de progression.
+
+## Décisions
+
+**D758** (§ 8 et § 14.4, camps neutres, précise D611 à D613, réponse du 2026-11-09 à `Q-neutrals-ia-camps`) : **option B : l'IA évalue les camps neutres** (`CampPolicy` 1, valeur déjà codée dans `FHOLAIArmyData`) : un camp vu compte comme n'importe quel ennemi dans la marge de la vague (1,5), la vague attend d'être assez forte pour battre adversaires et camps vus, sans aller au camp exprès. Rien à changer. **Option C (nettoyer d'abord, cible de vague en plus) : après le prototype**, avec les vraies créatures. Écartée : A (ignorer).
+
+**D776** (§ 8.4 et § 15, indicateur des camps neutres N7, précise D381 à D383, 2026-11-12, réponse du 2026-11-11 à `Q-neutrals-camp-indicator`, comme recommandé) : **Q1 = C : un client ne reçoit l'état que des camps déjà vus par lui** (le camp entre dans sa liste quand son brouillard l'a découvert, puis suit comme un bâtiment vu ; B, hôte et solo seulement, reste en place tant qu'aucune carte ne pose de camp) ; **Q2 = B : un point sur la minicarte, rouge = vivant, gris = nettoyé**, à la position du camp, aucun point pour un camp non découvert ; libellé de survol à fixer. Écartés : réplication de tous les camps, ligne de texte sous les sites, les deux. Dossier : `NeutralsInProgress.md`.
+
+**D789** (§ 8.4 et § 15, minicarte, complète D776, 2026-11-12, réponse du 2026-11-12 à `Q-neutrals-camp-hover`, comme recommandé) : **A : rien au survol d'un point de camp neutre pour le prototype** (la minicarte n'a pas de survol ; la couleur rouge / gris porte l'information). Écartés : B (infobulle « Camp neutre : N gardes »), C (survol de tous les points). Dossier : `NeutralsInProgress.md`.
+
+**D863** (Brigands, complète D858 ; 2026-11-20 ~12:30, réponse à `Q-brigands-lancier`, option A) : les Brigands gardent le Lancier (`Camps.csv` garde `Spearman`), aucun changement. Fiche : `Docs\Archive\Retours_2026-11-20\Q-brigands-lancier.md` ; `NeutralsInProgress.md`.
+
+**D611** (Neutres — Un camp charge à vue, 2026-11-01, § 8.4) : **NQ1 = A** (réponse de l'utilisateur, conforme à la recommandation) : **un camp neutre charge à vue** : dès qu'une unité adverse entre à ~15 m du poste, tout le camp charge, et rentre quand la menace est partie (laisse ~30 m) ; un camp est un obstacle actif, on l'évite ou on le prépare, l'éclaireur isolé se fait tuer, un passage gardé est vraiment fermé. Réglage `hol.Camp.Aggro` 0 (par défaut). Écartés : B (seulement quand on l'attaque) ; C (à vue pour les armées seulement). Précise D32. Journal : `NeutralsInProgress.md`.
+
+**D612** (Neutres — L'XP d'un camp nettoyé est partagée au prorata des dégâts, 2026-11-01, § 8.4) : **NQ2 = C** (réponse de l'utilisateur, conforme à la recommandation) : l'XP d'un camp nettoyé (modérée, famille « Exploration + Événements », D05) est **partagée au prorata des dégâts** de chaque propriétaire (les points perdus à l'arrondi vont au plus gros) ; personne n'est volé ni ne perd tout ; la somme fait toujours l'XP du camp. Réglage `hol.Camp.Credit` 2 (par défaut). Écartés : A (le dernier coup) ; B (le plus de dégâts prend tout). Précise D32. Journal : `NeutralsInProgress.md`.
+
+**D613** (Neutres — Des brigands au prototype, des créatures ensuite, 2026-11-01, § 8.4) : **NQ3 = C** (réponse de l'utilisateur, conforme à la recommandation) : au prototype, un camp neutre est fait de **« brigands »** : les types existants (Lancier, Homme d'armes, Archer, Arbalétrier) appartenant au neutre, de couleur grise ; **de vraies créatures** (loups, ogres...) viendront après le prototype, avec leurs stats et modèles. Les camps sont une liste de types dans une table `Tools/Data/Camps.csv` : on y met les créatures le jour où elles existent, sans rien refaire. Écartés : A seule (jamais de créatures) ; B seule (créatures avant le prototype). Précise D32. Journal : `NeutralsInProgress.md`.
+
+> Note de lecture (découpage des docs, D613) : « Après le prototype » (ancien texte du § 8.4, D32) ne vaut plus que pour les vraies créatures ; les Brigands gardent le Lancier (D863).
+
+## Avancement
+
+### Unités neutres et camps *(`NeutralsInProgress.md`)*
+
+- N1-N5 et table `Camps.csv` dans `main` ; NQ1 / NQ2 tranchés (D611-D612) ; reste N2 (placement dans les cartes), N7 (affichage)
+- Camps neutres, N7 (indicateur) : `HOLCampSubsystem::GetCampState` n'est pas appelé par le script (2026-12-01) ; liaison C++ et pose des camps (N2) à vérifier
+
+### Retours d'essai
+
+- Neutres : `melee_loops` partiel, allers-retours #7 / #9 et rotations du siège 0 (2026-11-06) ; état plus récent dans les tâches de mêlée
+
+## Tâches
+
+## Journal
+
+Détail daté, le plus récent en dernier.

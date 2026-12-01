@@ -1,0 +1,59 @@
+# 8.2 Brouillard, vue et furtivité *(D381 à D383, D518, D522, D824)*
+
+[GDD](../../../../GDD.md) > [Carte](../08_Carte.md) > Brouillard, vue et furtivité
+
+> **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI (ou dans un sous-document lié) ; les autres documents n'ont qu'un lien.
+
+## Règle
+
+Le joueur ne voit pas toute la carte. La vision dépend des unités, bâtiments, héros, tours, éclaireurs et capacités.
+
+La reconnaissance est une ressource stratégique. Le Cercle de l'Ombre doit exceller dans cette dimension.
+
+**Règles du brouillard** *(séance du 2026-10-23, § 22)* :
+
+- **Carte au départ *(décision D381)*** : **noire** (inexplorée : ni terrain, ni ressources, ni bases), comme AoE2 et AoE4 ; option de partie **« Carte explorée »** cochable au lancement (terrain et ressources révélés, unités et bâtiments ennemis cachés hors de vue), pour l'entraînement, les tournois ou les parties rapides.
+- **Mémoire sous le brouillard *(décision D382)*** : comme AoE, une zone explorée hors de vue garde le **terrain**, les **ressources** et les **bâtiments ennemis tels qu'au dernier coup d'œil** (« fantômes », parfois déjà détruits), sur la carte et la mini-carte ; **jamais les unités**. Une destruction hors de vue ne s'apprend qu'en retournant voir (sauf le forum, D353).
+- **Vue et terrain *(décision D383)*** : la vue est un **cercle par unité** ; une unité en **hauteur voit plus loin** (bonus modéré, comme AoE4) ; la **forêt bloque la vue à travers elle** (D33) sans rendre furtives les unités qui s'y trouvent. **La furtivité vient, pour l'instant, de zones dédiées posées par la carte** *(précision de l'utilisateur)*, ni forêt ni hautes herbes : les unités qui s'y tiennent sont cachées, sauf pour un ennemi tout proche ou entré dans la zone (comme les bosquets d'AoE4). Placement symétrique (level design).
+- **Protection par le réseau *(décision D518)*** : le serveur n'envoie à chaque joueur que ce que **son camp voit ou a exploré** (unités, bâtiments, ressources) ; la réplication des unités se fait **par camp** (D270 refaite), pas à tous. Un client modifié ne lit pas la carte. Les règles de jeu restent aussi côté serveur.
+- **Trois modes *(décision D522)*** : **Normal** (défaut), **Carte explorée** et **Sans brouillard** (tout visible), tous trois au menu et au salon ; Sans brouillard est aussi le défaut des tests et des scénarios. *Réalisation (F8, 2026-10-31)* : le mode est le champ `fogMode` de la configuration de partie (menu « Brouillard », réglage du salon `settings.fog`, `match.json`) ; absent du fichier = Sans brouillard ; la console `hol.Fog.Mode` (0 à 2) le remplace, -1 suit la configuration.
+
+## Décisions
+
+**D824** (Zones de furtivité, § 8.2, D383, 2026-11-15, réponse à `Q-stealth`) : **Q1 A** : un ennemi « tout proche » (qui voit l'unité cachée) = **2 cases, 800 cm** (`hol.Stealth.RevealDistance 800`, défaut codé). **Q2 B** : **certaines cartes seulement**, celles à bosquets (par exemple une carte forestière, 2 à 4 zones symétriques) ; une carte ouverte reste sans zone (aucune carte n'en pose aujourd'hui : level design, `MapsInProgress.md`). **Q3 B** : un **bosquet d'arbres bas** distinct de la forêt **+ contour discret au sol** quand on survole ou qu'une de ses unités y entre ; ses propres unités dans la zone sont à demi transparentes. Rien n'est dessiné à ce stade. Journal : `StealthInProgress.md`.
+
+**D887** (Furtivité, rendu de « à demi transparentes », précise D824 Q3 B ; 2026-11-22 ~22:05, réponse à `Q-stealth-rendu`, dans la conversation : « comme recommandé ») : **A, Masked + tramage**, lu dans le 5e float d'instance par les trois matériaux `M_UnitPlayerColor*`, **si la mesure de charge à 2000 unités est acceptable** ; sinon **C** (teinte / désaturation sans transparence). Aucun seuil n'est fixé : mesurer avant / après et montrer les chiffres. Écarté : B Translucent. Fiche : `Docs\Archive\Retours_2026-11-22\Q-stealth-rendu.md`.
+
+**D520** (Brouillard — Mémoire et reconnexion, 2026-10-29, § 8.2) : **Le serveur garde, par camp, l'exploré et la liste des fantômes de bâtiments, et les renvoie à la reconnexion** (choix de l'utilisateur, conforme à la recommandation) ; le client fabrique ses fantômes quand l'acteur s'en va et les efface quand sa case revient en vue sans lui. Précise D382, D518. Écartés : l'exploré seul (carte grise sans bâtiments mémorisés), rien (reconnexion = carte noire).
+
+**D521** (Brouillard — Cadence de la vue, 2026-10-29, § 8.2) : **Au pas fixe, seulement pour les observateurs qui changent de case** (choix de l'utilisateur, conforme à la recommandation) : un compteur par case et par camp, un disque ôté et un disque posé au changement de case, rien tant qu'un observateur reste dans sa case. Écartés : tout recalculer toutes les 0,2 s, tout reconstruire à chaque pas.
+
+**D523** (Brouillard — Rayons de vue, 2026-10-29, § 8.2, § 8.3) : **Vue longue, façon AoE4** (choix de l'utilisateur, contre la recommandation A) : de départ, en cases de 4 m, **mêlée, Paysan et Homme d'armes 8**, **tireurs 10**, **héros 12**, **maison et camps 5**, **caserne et bâtiments de production 8**, **forum et centre secondaire 16**, chantier la moitié du fini, ruine 0 ; la vue dépasse toujours la portée d'au moins une case ; **valeurs provisoires, à régler en test** (colonne `SightRadius`, UnitStats.md). Écartés : vue plus courte façon AoE2, tableau de départ (6, 8, 9, 12).
+
+**D525** (Brouillard — La texture chez le client, 2026-10-29, § 8.2) : **Le client calcule la texture du brouillard par la règle pure** depuis ce qu'il reçoit (observateurs de son camp, arbres des cases explorées), sans trafic (choix de l'utilisateur, conforme à la recommandation) ; un écart d'une case au bord de la vue est sans conséquence, ce que le serveur envoie restant la vérité. Précise D518. Écartés : grille envoyée par le serveur, calcul client avec empreinte de correction.
+
+**D526** (Brouillard — Le bord de la vue, 2026-10-29, § 8.2) : **Délai de grâce d'environ 0,5 s avant de libérer l'emplacement d'une unité qui sort de la vue d'un camp** (choix de l'utilisateur, conforme à la recommandation) : l'unité reste envoyée, cachée à l'affichage, pendant ce délai ; si elle revient avant, rien ne change ; valeur à régler en test. Précise D518. Écartés : libérer tout de suite, grâce seulement pour les unités en mouvement.
+
+**D562** (Brouillard — Le noir à l'écran, 2026-10-30, § 8.2) : **Le brouillard se dessine par un post-process** (F-Q3, choix de l'utilisateur après comparaison sur captures, conforme à la recommandation) : une texture de la grille (une valeur par case : 0 inexploré, environ 0,45 exploré, 1 en vue) du camp du joueur local, lue par la position du monde que le post-process reconstruit depuis la profondeur ; elle couvre le sol, les arbres, les rochers, les bâtiments et le ciel, aux bords doux d'une case. La même texture servira la mini-carte. Vérifié sur une scène chargée (centre, forêt, bande explorée, bord). Précise D381, D382. Écarté : un plan dédié au-dessus des objets (laisse le ciel, ne couvre pas ce qui dépasse sa hauteur).
+
+**D518** (Brouillard — Protection par le réseau, 2026-10-29, § 8.2, § 15) : **La réplication est filtrée par camp dès le chantier du brouillard** (choix de l'utilisateur, contre la recommandation C « affichage d'abord, protection après le prototype ») : le serveur n'envoie à un client que les unités, bâtiments et ressources que **son camp voit ou a explorés** ; un client modifié ne peut plus lire la carte. Les règles de jeu restent aussi côté serveur (ordres sur cible cachée refusés, visée automatique limitée à la vue du camp). Refait la réplication des unités (D269-D270) par camp. Écartés : affichage seul (triche possible), affichage d'abord et protection après le prototype.
+
+**D969** (Brouillard, lignes d'ordre, § 8.2 et § 15, précise D562 et D328 ; 2026-11-01, réponse écrite à FQ-L : « Dessiner les lignes d'ordre AU-DESSUS du brouillard (pas d'épaisseur/halo à régler : le grésillement vient du post-process). » ; essai `fog_orders` : « 12,5 cm, c'est tres bien mais ca gresille comme strié de noir, meme avec 25, 50 et 70, pourquoi ca peut pas etre dessiné au dessus ? ») : **les lignes d'ordre se dessinent au-dessus du brouillard.** Écartés : A (6,25 cm), B (12,5 cm sous brouillard) et C (12,5 cm partout) comme réponse au grésillement, et le halo. Essais `fog_orders` et `fog_orders_compare` validés « works » le 2026-11-01 à 17:25 ; `fog_orders` rejoué OK le 2026-11-14.
+
+**D991** (Brouillard, bâtiment vu en mémoire ; 2026-10-30 ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **Teinte gris-bleu aux 3/5.**
+
+**D993** (Brouillard ; 2026-11-01, essai « works » ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **Gris du brouillard à la puissance 1,6.**
+
+## Avancement
+
+### Brouillard de guerre *(`FogInProgress.md`)*
+
+- F0-F9 dans `main` ; reste `-Full` et mesures de clôture, essai de l'utilisateur sur les fantômes / arbres (à vérifier), contrôle `netfogview` (coupe d'arbres vue) écrit, à jouer ; image du brouillard d'un éliminé non vue
+
+## Tâches
+
+- [ ] {prio:244 wt:Haldir} (cartes, D824 Q-stealth Q2 = B) poser 2 a 4 zones de furtivite symetriques sur quelques cartes a bosquets (carte forestiere), pas sur les cartes ouvertes ; level design, MapsInProgress.md ; regle dans StealthInProgress.md ; FAIT HALDIR-1122a (regle ZonesForMap, Forest = 4 zones, table a valider, f1b4bc9 / 19139aa / 5e9e381, tests NON LANCES) ; reste : valider la table, centre sur les positions de depart des camps (liaison C++ si besoin) | DOCS-1122c : f1b4bc9, 19139aa, 5e9e381 DANS integ-50 (integ-49 : zones de Forest), tests 2083/2083, main non avancé ; reste réel : valider la table (4 zones relevées au journal par ARWEN-1122e : (6600,7700) (-6600,-7700) (7700,-5500) (-7700,5500)), centre sur les départs des camps, rendu (Q-stealth-rendu) ; non coché
+
+## Journal
+
+Détail daté, le plus récent en dernier.

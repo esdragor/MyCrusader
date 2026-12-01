@@ -78,6 +78,7 @@ class Gap:
     line: int
     section: str
     text: str
+    file: str = "GDD.md"
 
 
 @dataclass
@@ -212,27 +213,39 @@ def section_covered(sec, secs):
     return any(sec == s or sec.startswith(s + ".") for s in secs)
 
 
-def gdd_gaps(gdd_path, rows):
-    if not Path(gdd_path).is_file():
+def gdd_files(gdd_path):
+    """The GDD, then its sub-documents (Docs/GDD/**/*.md next to it): a rule lives in one of them only."""
+    top = Path(gdd_path)
+    if not top.is_file():
         return []
+    return [top] + sorted((top.parent / "Docs" / "GDD").rglob("*.md"))
+
+
+def gdd_gaps(gdd_path, rows):
     ds, secs = registry_keys(rows)
     gaps = []
-    section, heading_ds = "", set()
-    for n, line in enumerate(read_text(gdd_path).splitlines(), 1):
-        if line.startswith("#"):
-            heading_ds = {int(x) for x in re.findall(r"\bD(\d+)", line)}
-            m = re.match(r"#+\s+(\d+(?:\.\d+)*)\.?(\s|$)", line)
-            if m:
-                section = m.group(1)
-            continue
-        if not GDD_MARKER.search(line):
-            continue
-        line_ds = {int(x) for x in re.findall(r"\bD(\d+)", line)}
-        if (line_ds | heading_ds) & ds:
-            continue
-        if section and section_covered(section, secs):
-            continue
-        gaps.append(Gap(n, section, line.strip()))
+    for path in gdd_files(gdd_path):
+        name = path.relative_to(Path(gdd_path).parent).as_posix()
+        section, heading_ds, tracking = "", set(), False
+        for n, line in enumerate(read_text(path).splitlines(), 1):
+            if re.match(r"#{1,2}\s", line):  # the tracking sections of a subject document are not rules
+                tracking = line.strip() in ("## Avancement", "## Tâches", "## Journal")
+            if tracking:
+                continue
+            if line.startswith("#"):
+                heading_ds = {int(x) for x in re.findall(r"\bD(\d+)", line)}
+                m = re.match(r"#+\s+(\d+(?:\.\d+)*)\.?(\s|$)", line)
+                if m:
+                    section = m.group(1)
+                continue
+            if not GDD_MARKER.search(line):
+                continue
+            line_ds = {int(x) for x in re.findall(r"\bD(\d+)", line)}
+            if (line_ds | heading_ds) & ds:
+                continue
+            if section and section_covered(section, secs):
+                continue
+            gaps.append(Gap(n, section, line.strip(), name))
     return gaps
 
 
@@ -374,7 +387,7 @@ def print_report(rep, check):
     for r in rep.ready:
         p(f"PRET {r.id}: le fichier {r.file} existe maintenant, passer la ligne en « provisoire »")
     for g in rep.gdd_gaps:
-        p(f"GDD {g.line} (§ {g.section or '?'}): {g.text[:100]}")
+        p(f"GDD {g.file}:{g.line} (§ {g.section or '?'}): {g.text[:100]}")
     p(f"{len(rep.rows)} lignes, {len(rep.errors)} erreurs, {len(rep.drifts)} dérives, {len(rep.orphans)} orphelins, "
       f"{len(rep.gdd_gaps)} lignes du GDD sans réglage, {len(rep.ready)} prêtes.")
 
