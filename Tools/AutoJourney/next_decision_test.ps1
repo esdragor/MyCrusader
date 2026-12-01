@@ -26,6 +26,12 @@ try {
   Remove-Item "$r\Docs\GDD\neuf.md"
   [IO.File]::AppendAllText("$w\GDD.md", "D150 pas encore commite`n")
   $n = Next; Ok 'numero ecrit mais non commite dans un worktree' ($n -eq 'D151') $n
+  [void][IO.Directory]::CreateDirectory("$r\Docs\Sujets")
+  Set-Content "$r\Docs\Sujets\audio.md" '**D160** (Audio) : pas encore commite'
+  $n = Next; Ok 'numero non commite d un document de Docs\Sujets' ($n -eq 'D161') $n
+  G -C $r add -A; G -C $r commit -q -m d
+  Remove-Item "$r\Docs\Sujets\audio.md"
+  $n = Next; Ok 'numero de Docs\Sujets commite dans main, fichier absent du disque' ($n -eq 'D161') $n
 } finally { Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue }
 if ($script:fails) { Write-Output "next_decision_test : $($script:fails) FAIL"; exit 1 }
 Write-Output 'next_decision_test : PASS'; exit 0
