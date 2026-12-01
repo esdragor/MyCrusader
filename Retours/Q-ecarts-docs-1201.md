@@ -1,14 +1,14 @@
 # [À RÉPONDRE] 35 questions sur des écarts entre les règles et le jeu
 
 Elles viennent du rangement des documents du 2026-12-01 : deux règles se contredisent, ou aucune décision ne tranche. Rien n'a été essayé
-en jeu : « le code » veut dire « d'après une lecture du code ». Seule la question 1 bloque la prochaine publication. Les bugs dont la règle est claire ont déjà leur tâche.
+en jeu : « le code » veut dire « d'après une lecture du code ». Rien n'est bloqué. **Les questions 1 et 2 (sons) sont fermées (D986) : il en reste 33.** Les bugs dont la règle est claire ont déjà leur tâche.
 
 Pour répondre vite : « comme recommandé », puis seulement les numéros où tu choisis autre chose (par exemple « 4 B, 12 C »).
-**Commence par la question 1 : elle concerne la version proposée aux joueurs.**
+**Commence à la question 3.**
 
-## Sons et versions publiées (à lire en premier)
+## Sons et versions publiées (FERMÉ, D986 : les sons seront refaits, plus une priorité)
 
-### 1. URGENT : les versions 0.4.3 et 0.4.4 contiennent le bruit de cheval (D967)
+### 1. [FERMÉE, D986] les versions 0.4.3 et 0.4.4 contiennent le bruit de cheval (D967)
 
 La 0.4.4 est la version proposée aux joueurs. Le CC0 de ce son n'est annoncé que par la personne qui a numérisé les bandes. Détail : `Docs/Rapports/SONS-LICENCES-1201.md`. Retirer une version ne change pas les jeux déjà installés.
 
@@ -21,7 +21,7 @@ La 0.4.4 est la version proposée aux joueurs. Le CC0 de ce son n'est annoncé q
 
 Document : `Docs/Sujets/Audio.md`
 
-### 2. Les sons du Champ de tir et de la Caserne, licence non prouvée (D967)
+### 2. [FERMÉE, D986] Les sons du Champ de tir et de la Caserne, licence non prouvée (D967)
 
 `s_shot6_bow_full` (auteur et licence douteux) et `s_barr6_draw_a` (le CC0 vient du déposant, pas de l'auteur) sont aussi dans la 0.4.3 et la 0.4.4.
 
