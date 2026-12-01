@@ -64,6 +64,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | GLORFINDEL-1818 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | Murs : diagnostic de H2 (arret du Paysan 14), lecture seule, avec preuves | sans C++ |
 | SAURON-1818 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Voies : diagnostic BindDamageRule (Binds.Cache sans UHOLSpecEffectsLibrary) et verdict sur la fusion de b7a8993c, lecture seule | sans C++ |
 | ARWEN-1818 | HeroesOfLiberty-Arwen | essais-1520 | - | Essais : rejeu crusade_call (marche vers la cible), question renforts_column | sans C++ |
+| DOCS-1844 | HeroesOfLiberty-MyCrusader | main | - | Docs : ligne perimee Fortifications (D1003) et audit des decisions D994 a D1025 sans tache | sans C++ |
 
 ## Bilan du 2026-12-01 (séance 10:26, fin 12:27 autonome, clôture demandée par l'utilisateur après l'intégration, écrit par BILAN-1220 à 12:2x ; heures = Get-Date)
 

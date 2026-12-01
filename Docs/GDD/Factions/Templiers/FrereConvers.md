@@ -31,3 +31,4 @@
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-01 18:4x ELROND-1818 (templiers-1520, 28e49199, sans C++) : cause du rouge Art.Visual.MigrationKeepsEveryType = le Frere convers n'avait ni asset d'art DA_Art_LayBrother ni reference gelee. Asset provisoire (copie du Peasant) + ligne ArtVisuals.csv livres ; after_commit 2612/2614, le test reste rouge d'UNE erreur : la reference gelee est dans Source\...\HOLArtMigrationFrozen.inl (C++, lot de la seance : copier le bloc Peasant L98-120 avec LayBrother). Lot aussi : HOLFactionRules.cpp:30 Templars_Worker,...,Peasant -> LayBrother (Test_FactionTablesBuiltIn). Detail : Docs\Rapports\ELROND-1818.md.
