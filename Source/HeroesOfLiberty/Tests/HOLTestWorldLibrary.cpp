@@ -674,6 +674,14 @@ FHOLResources UHOLTestWorldLibrary::GetBuildingCancelRefund(const AHOLBuilding* 
 	return FHOLResources();
 }
 
+void UHOLTestWorldLibrary::SetBuildingPaidCost(AHOLBuilding* Building, const FHOLResources& Paid)
+{
+	if (Building)
+	{
+		Building->SetPaidCost(Paid);
+	}
+}
+
 int32 UHOLTestWorldLibrary::DepositLoad(UHOLTestWorldHandle* TestWorld, const int32 Owner, const int32 Resource, const int32 Amount)
 {
 #if WITH_DEV_AUTOMATION_TESTS

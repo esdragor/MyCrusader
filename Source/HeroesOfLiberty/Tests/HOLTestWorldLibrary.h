@@ -260,6 +260,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static FHOLResources GetBuildingCancelRefund(const AHOLBuilding* Building);
 
+	/** CELEBORN-1726: AHOLBuilding::SetPaidCost(Paid), the price the placement of a wall piece made its owner pay (a cancel and a destroyed site refund from it, not from the type's price). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static void SetBuildingPaidCost(AHOLBuilding* Building, const FHOLResources& Paid);
+
 	/** UHOLGatherProcessor::DepositLoad(World, Owner, Load{Resource as EHOLResource, Amount}, Out): the amount deposited (the load is emptied: Amount minus it stays). */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static int32 DepositLoad(UHOLTestWorldHandle* TestWorld, int32 Owner, int32 Resource, int32 Amount);
