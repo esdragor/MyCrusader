@@ -46,6 +46,8 @@ struct FHOLUnitSpawnRequest
 	float Radius = 0.f;
 	/** Player the units belong to (D233). */
 	uint8 OwnerPlayer = 0;
+	/** The units take no population place (the Templar crusaders, D88 / D96: a call's column does not use the slot's cap). */
+	bool bOutsidePopulation = false;
 	/** Once born, the units go there (a building's rally point, J4, D288). */
 	bool bHasMoveTarget = false;
 	FVector MoveTarget = FVector::ZeroVector;
@@ -265,6 +267,8 @@ private:
 		uint8 OwnerPlayer = 0;
 		/** At 0 health, waiting for its destruction (MarkUnitDying): no population place. */
 		bool bDying = false;
+		/** Born outside the population (FHOLUnitSpawnRequest::bOutsidePopulation): no place, ever. */
+		bool bOutsidePopulation = false;
 		/** F7 lot 2: the building it is garrisoned in (SetGarrison); null on the field. A building gone lets it back into the views. */
 		TWeakObjectPtr<AHOLBuilding> Garrison;
 	};

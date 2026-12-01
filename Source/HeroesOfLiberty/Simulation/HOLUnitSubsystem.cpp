@@ -805,7 +805,8 @@ void UHOLUnitSubsystem::CreateUnitEntities(const FHOLUnitSpawnRequest& Request, 
 		MoveTarget.DesiredSpeed.Set(0.f);
 		MoveTarget.CreateNewAction(EMassMovementAction::Stand, *World);
 
-		Units.Add(UnitId, FHOLUnitRecord{Entity, Request.TypeName, Request.OwnerPlayer});
+		FHOLUnitRecord& Record = Units.Add(UnitId, FHOLUnitRecord{Entity, Request.TypeName, Request.OwnerPlayer});
+		Record.bOutsidePopulation = Request.bOutsidePopulation;
 		EntityToId.Add(Entity, UnitId);
 		if (HOLIsHero(Constants.ArmorCategoryMask))
 		{
@@ -1616,11 +1617,11 @@ void UHOLUnitSubsystem::GetPopulationByOwner(TArray<int32>& OutPopulation) const
 	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
 	{
 		// A dying unit's places are free at its death (the user's trial of J7b), its destruction ~1 s later.
-		Add(Unit.Value.TypeName, Unit.Value.OwnerPlayer, Unit.Value.bDying ? 0 : 1);
+		Add(Unit.Value.TypeName, Unit.Value.OwnerPlayer, Unit.Value.bDying || Unit.Value.bOutsidePopulation ? 0 : 1);
 	}
 	for (const FHOLUnitSpawnRequest& Request : BirthQueue)
 	{
-		Add(Request.TypeName, Request.OwnerPlayer, Request.Count);
+		Add(Request.TypeName, Request.OwnerPlayer, Request.bOutsidePopulation ? 0 : Request.Count);
 	}
 }
 

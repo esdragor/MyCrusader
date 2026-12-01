@@ -32,10 +32,15 @@ hol.Mouse.Drag 0.36 0.60 0.60 0.28 90
 waitlog Drag end: foreground=
 waitlog WALLDIAG pose yaw 45
 # Le mode pose finit apres un glisser (journal 'Placement: ended', Selection: none) : on reselectionne le Paysan puis A, D avant le 2e glisser (camera decalee de (+1200, +1200) : le depart ecran retombe sur l'arrivee du 1er : -12558, -4454, meme x - y = -8100).
-hol.Camera.Focus -12400 -4400
-frames 40
+hol.Units.Report 60
+hol.Camera.Focus -14900 -5700
+frames 5
+hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
-waitlog Selection: Peasant #
+# CELEBORN-1520 : le Paysan #13 reste selectionne apres 'Placement: ended' ; SetUnitSelection rend sans BroadcastSelection quand la liste est inchangee (HOLPlayerController.cpp:1886) : AUCUNE ligne 'Selection:' au 2e clic. Preuve du clic = 'Click on unit #', effet = 'Placement: Palisade (cost' (A, D exigent un batisseur selectionne).
+waitlog Click on unit #
+# Le curseur d'essai reste a 0.5 0.5 sinon : le 2e glisser est alors reduit a un point (run 1520 : 'wall line (-12257, -2736) to (-12257, -2736)', 1 piece yaw 0).
+hol.Camera.TestCursor off
 hol.UI.Key A 0 0.1
 wait 0.15
 hol.UI.Key D 0 0.1
