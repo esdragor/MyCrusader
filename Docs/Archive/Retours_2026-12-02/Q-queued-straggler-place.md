@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Un traînard mis en file s'arrête-t-il au fond de la formation, loin du clic ?
+# [RÉPONDU 2026-12-02, D1030] Un traînard mis en file s'arrête-t-il au fond de la formation, loin du clic ?
 
 Contexte (GLORFINDEL-2210, scénario wall_fine_block_slots, journal vu 2026-12-01 22:21) : le Paysan #14, à 1822 cm du bloc, est un traînard « queued behind it » ; la marche en bloc (ReserveRearSlots) lui donne la dernière rangée, place (-16663, -1259), au lieu de sa place d'ordre (-16903, -916) : il s'arrête à 438 cm du clic (-17100, -1200) et attend. C'est le comportement décrit dans HOLUnitOrderProcessor.h:215 ; aucun défaut prouvé, la question est le choix de jeu.
 
@@ -13,3 +13,5 @@ Conséquences visibles : A = un ouvrier lent s'arrête derrière les autres, par
 Recommandation : A tant qu'aucun essai ne montre une gêne (un mur ou un chantier devant la rangée du fond).
 
 Valeur par défaut : A (comportement actuel, aucun réglage ajouté).
+
+Réponse (2026-12-02 00:02, conversation) : « A » = **A, garder** (D1030).
