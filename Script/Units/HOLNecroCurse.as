@@ -56,7 +56,6 @@ namespace HOLNecroCurse
 		if (State == nullptr)
 			return;
 		State.SetPowerCooldownEndMs(Slot, MirrorPowerIndex(), EndMs);
-		Log(n"LogHOLMatch", f"GALADRIEL-0953a probe: necro curse mirror slot {Slot} index {MirrorPowerIndex()} wrote {EndMs}, read back {State.GetPowerCooldownEndMs(Slot, MirrorPowerIndex())}, authority {State.HasAuthority()}");
 	}
 
 	// The cast the curse button will make: the liaison refuses another type, a dead caster or another owner; it returns how many enemies were cursed.
