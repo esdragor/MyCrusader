@@ -573,8 +573,8 @@ void Test_CGTables(FUnitTest& T)
 	FHOLGridCommandView CitadelCell = HOLCommandGridRules::GetAgeBuilding(Context, 1, 9);
 	// GALADRIEL-1329a: this context lists every faction's buildings (no faction filter), so page II cell 9 holds the Templars' Citadel AND the Legions'
 	// Damned Pit (a seat's grid only lists its own faction's types, GetBuildableTypes(FactionKey)); the first of the table answers the cell.
-	T.AssertTrue((CitadelCell.TypeName == n"Citadel" || CitadelCell.TypeName == n"DamnedPit") && CitadelCell.Command == EHOLGridCommandKind::Build && CitadelCell.Age == 1 && CitadelCell.bGreyed, "II cell 9: the Citadel or the Damned Pit, greyed (age II not reached)");
-	T.AssertTrue(CGTablesHasBuildable(Context, n"Citadel", 1, 9) && CGTablesHasBuildable(Context, n"DamnedPit", 1, 9), "II cell 9: both the Citadel (Templars) and the Damned Pit (Legions) are in the table there");
+	T.AssertTrue(CitadelCell.TypeName == n"Citadel" && CitadelCell.Command == EHOLGridCommandKind::Build && CitadelCell.Age == 1 && CitadelCell.bGreyed, "II cell 9: the Citadel, greyed (age II not reached); GALADRIEL-1726: the Damned Pit is Age 2, page III");
+	T.AssertTrue(CGTablesHasBuildable(Context, n"Citadel", 1, 9) && CGTablesHasBuildable(Context, n"DamnedPit", 2, 9), "cell 9: the Citadel (Templars) is on page II, the Damned Pit (Legions, tier 2 of the choice, Age 2) on page III");
 	T.AssertTrue(CGTablesHasBuildable(Context, n"BloodAltar", 1, 10), "II cell 10: the Blood Altar (Legions) is in the table there");
 	FHOLGridCommandView AltarCell = HOLCommandGridRules::GetAgeBuilding(Context, 1, 10);
 	T.AssertTrue(AltarCell.TypeName == n"BloodAltar" && AltarCell.Command == EHOLGridCommandKind::Build && AltarCell.Age == 1 && AltarCell.bGreyed, "II cell 10: the Blood Altar, greyed (age II not reached)");

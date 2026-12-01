@@ -47,3 +47,71 @@ void Test_RpcPlaceFieldChapelOtherSeatAndOrdinaryBuildingsAreUntouched(FUnitTest
 	T.AssertEquals(0, HOLRpc::PlaceBuildingLaneRefusal(Board, 1, n"Chapel"), "the common Chapel is not the Field Chapel: it goes on");
 	T.AssertEquals(0, HOLRpc::PlaceBuildingLaneRefusal(nullptr, 1, n"FieldChapel"), "no board (a test world): the order goes on, as the production gate");
 }
+
+// GALADRIEL-1726 (D127, D682, D957; GDD 13.3 table): the Legions' Blood Altar and Damned Pit follow the choice of specialization, through the SAME gate as the
+// Field Chapel (the real chain PlaceBuildingLaneRefusal, the server's refusal of ServerPlaceBuilding). Tier 1: option 0 = Fosses de labeur, option 1 = Autel de
+// sang (opens the Blood Altar). Tier 2: option 0 = Fosse des damnes (opens the Damned Pit), option 1 = Tour des necromanciens. 0 = goes on, 5 = refused.
+UHOLSpecializationBoardScript PLLegionsBoard()
+{
+	UHOLSpecializationBoardScript Board = NewObject(GetTransientPackage(), UHOLSpecializationBoardScript);
+	Board.SetSeatFaction(0, int(EHOLFaction::Templars));
+	Board.SetSeatFaction(1, int(EHOLFaction::BlackLegions));
+	return Board;
+}
+
+void PLChooseTier(UHOLSpecializationBoardScript Board, int Slot, int Tier, int Option)
+{
+	FHOLSpecializationState& State = Board.StateOf(Slot);
+	HOLSpecialization::Start(State, Tier, Option, Tier);
+	HOLSpecialization::Advance(State, HOLSpecialization::DelayMs(Tier), true);
+}
+
+void Test_RpcPlaceLegionsBuildingsClosedBeforeAnyChoice(FUnitTest& T)
+{
+	UHOLSpecializationBoardScript Board = PLLegionsBoard();
+	T.AssertEquals(5, HOLRpc::PlaceBuildingLaneRefusal(Board, 1, n"BloodAltar"), "a Legions seat with no choice cannot place the Blood Altar");
+	T.AssertEquals(5, HOLRpc::PlaceBuildingLaneRefusal(Board, 1, n"DamnedPit"), "a Legions seat with no choice cannot place the Damned Pit");
+	T.AssertEquals(0, HOLRpc::PlaceBuildingLaneRefusal(Board, 1, n"Barracks"), "an ordinary building still goes on for a Legions seat");
+}
+
+void Test_RpcPlaceBloodAltarOpensOnlyWithTheAltarOptionOfTier1(FUnitTest& T)
+{
+	UHOLSpecializationBoardScript Altar = PLLegionsBoard();
+	PLChooseTier(Altar, 1, 1, 1);
+	T.AssertEquals(0, HOLRpc::PlaceBuildingLaneRefusal(Altar, 1, n"BloodAltar"), "tier 1 option 1 (Autel de sang) applied: the Blood Altar goes on");
+	T.AssertEquals(5, HOLRpc::PlaceBuildingLaneRefusal(Altar, 1, n"DamnedPit"), "the tier 1 choice does not open the Damned Pit (tier 2)");
+
+	UHOLSpecializationBoardScript Labour = PLLegionsBoard();
+	PLChooseTier(Labour, 1, 1, 0);
+	T.AssertEquals(5, HOLRpc::PlaceBuildingLaneRefusal(Labour, 1, n"BloodAltar"), "tier 1 option 0 (Fosses de labeur) applied: the Blood Altar stays closed");
+
+	T.AssertEquals(5, HOLRpc::PlaceBuildingLaneRefusal(Altar, 0, n"BloodAltar"), "a Templars seat never places the Legions' Blood Altar");
+}
+
+void Test_RpcPlaceDamnedPitOpensOnlyWithThePitOptionOfTier2(FUnitTest& T)
+{
+	UHOLSpecializationBoardScript Pit = PLLegionsBoard();
+	PLChooseTier(Pit, 1, 1, 0);
+	PLChooseTier(Pit, 1, 2, 0);
+	T.AssertEquals(0, HOLRpc::PlaceBuildingLaneRefusal(Pit, 1, n"DamnedPit"), "tier 2 option 0 (Fosse des damnes) applied: the Damned Pit goes on");
+
+	UHOLSpecializationBoardScript Tower = PLLegionsBoard();
+	PLChooseTier(Tower, 1, 1, 0);
+	PLChooseTier(Tower, 1, 2, 1);
+	T.AssertEquals(5, HOLRpc::PlaceBuildingLaneRefusal(Tower, 1, n"DamnedPit"), "tier 2 option 1 (Tour des necromanciens) applied: the Damned Pit stays closed");
+
+	UHOLSpecializationBoardScript Tier1Only = PLLegionsBoard();
+	PLChooseTier(Tier1Only, 1, 1, 0);
+	T.AssertEquals(5, HOLRpc::PlaceBuildingLaneRefusal(Tier1Only, 1, n"DamnedPit"), "tier 1 applied, tier 2 not chosen: the Damned Pit stays closed");
+}
+
+void Test_DamnedPitIsAnAgeTwoBuilding(FUnitTest& T)
+{
+	FHOLBuildingTypeRow Row;
+	const bool bFound = HOLConstructionRead::FindBuildingType(n"DamnedPit", Row);
+	T.AssertTrue(bFound, "DamnedPit: a row of the building table");
+	if (bFound)
+	{
+		T.AssertEquals(2, Row.Age, "DamnedPit: Age 2 (tier 2 of the specialization, D127)");
+	}
+}

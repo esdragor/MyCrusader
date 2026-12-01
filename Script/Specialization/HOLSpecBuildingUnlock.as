@@ -7,24 +7,58 @@ namespace HOLSpecBuildingUnlock
 {
 	const int NotALaneBuilding = -1;
 	const int FieldChapelOption = 1;
+	// GALADRIEL-1726 (D127, D682, D957, GDD 13.3): the Legions' buildings of the choice. Tier 1: option 0 = Fosses de labeur, option 1 = Autel de sang
+	// (opens the Blood Altar). Tier 2: option 0 = Fosse des damnes (opens the Damned Pit), option 1 = Tour des necromanciers.
+	const int BloodAltarOption = 1;
+	const int DamnedPitOption = 0;
+	const int DamnedPitTier = 2;
 
-	// The tier 1 option that unlocks a building type, or NotALaneBuilding when the type is not a lane building (always open).
-	int LaneOfBuilding(FName BuildingType)
+	// The tier whose applied option unlocks a building type (FirstTier for every lane building but the Damned Pit).
+	int TierOfBuilding(FName BuildingType)
+	{
+		if (BuildingType == n"DamnedPit")
+			return DamnedPitTier;
+		return HOLSpecialization::FirstTier;
+	}
+
+	// The option of that tier that unlocks a building type, or NotALaneBuilding when the type is not a lane building (always open).
+	int OptionOfBuilding(FName BuildingType)
 	{
 		if (BuildingType == n"FieldChapel")
 			return FieldChapelOption;
+		if (BuildingType == n"BloodAltar")
+			return BloodAltarOption;
+		if (BuildingType == n"DamnedPit")
+			return DamnedPitOption;
 		return NotALaneBuilding;
 	}
 
-	// The building type may be placed by a seat of this faction whose specialization read is Spec (tier 1 applied option in Spec.Chosen, -1 = none).
+	// The faction a lane building belongs to (a seat of another faction never places it).
+	EHOLFaction FactionOfBuilding(FName BuildingType)
+	{
+		if (BuildingType == n"BloodAltar" || BuildingType == n"DamnedPit")
+			return EHOLFaction::BlackLegions;
+		return EHOLFaction::DawnOrder;
+	}
+
+	// The TIER 1 option that unlocks a building type, or NotALaneBuilding when the type is not a tier 1 lane building. The grid (FirstTierOption) reads this
+	// alone: the Damned Pit (tier 2) is NotALaneBuilding here, the server's gate (CanBuild) is what refuses it.
+	int LaneOfBuilding(FName BuildingType)
+	{
+		if (TierOfBuilding(BuildingType) != HOLSpecialization::FirstTier)
+			return NotALaneBuilding;
+		return OptionOfBuilding(BuildingType);
+	}
+
+	// The building type may be placed by a seat of this faction whose specialization read is Spec (applied option per tier in Spec.Chosen, -1 = none).
 	bool CanBuild(FName BuildingType, const FHOLSpecializationView& Spec, EHOLFaction Faction)
 	{
-		const int Lane = LaneOfBuilding(BuildingType);
-		if (Lane == NotALaneBuilding)
+		const int Option = OptionOfBuilding(BuildingType);
+		if (Option == NotALaneBuilding)
 			return true;
-		const int Tier = HOLSpecialization::FirstTier;
+		const int Tier = TierOfBuilding(BuildingType);
 		const int Chosen = Tier < Spec.Chosen.Num() ? Spec.Chosen[Tier] : HOLSpecialization::None;
-		return Faction == EHOLFaction::DawnOrder && Chosen == Lane;
+		return Faction == FactionOfBuilding(BuildingType) && Chosen == Option;
 	}
 }
 
