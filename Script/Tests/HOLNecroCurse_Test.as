@@ -125,3 +125,23 @@ void Test_NecroCurseDeadNeverCasts(FUnitTest& T)
 	T.AssertTrue(HOLNecroCurse::CanCast(true, 0), "CanCast: alive and ready allowed");
 	T.AssertFalse(HOLNecroCurse::CanCast(true, 1), "CanCast: one millisecond of cool-down left refused");
 }
+
+// GALADRIEL-1415 (D950 / D958): the aim range (8 m) and the walk-to-range point.
+void Test_AimRangeIsEightMetres(FUnitTest& T)
+{
+	const FVector Caster(0.0, 0.0, 0.0);
+	T.AssertTrue(HOLNecroCurse::InAimRange(Caster, FVector(800.0, 0.0, 0.0)), "exactly 8 m: in range");
+	T.AssertTrue(HOLNecroCurse::InAimRange(Caster, FVector(300.0, 400.0, 90.0)), "5 m (the height does not count): in range");
+	T.AssertFalse(HOLNecroCurse::InAimRange(Caster, FVector(801.0, 0.0, 0.0)), "801 cm: out of range");
+}
+
+void Test_StandOffPointBringsTheNecromancerInRange(FUnitTest& T)
+{
+	const FVector Caster(0.0, 0.0, 0.0);
+	const FVector Near(500.0, 0.0, 0.0);
+	T.AssertTrue(HOLNecroCurse::StandOffPoint(Caster, Near).Equals(Caster), "already in range: he stays where he is");
+	const FVector Far(2000.0, 0.0, 0.0);
+	const FVector Stand = HOLNecroCurse::StandOffPoint(Caster, Far);
+	T.AssertTrue(HOLNecroCurse::InAimRange(Stand, Far), "out of range: the stand-off point is within 8 m of the aimed point");
+	T.AssertTrue(Stand.X > 1000.0 && Stand.X < 2000.0, "and it lies on the way (between the Necromancer and the point), not behind him");
+}

@@ -203,12 +203,17 @@ void UHOLScriptScreen::ClickAge(const int32 Age, const int32 Cell)
 
 bool UHOLScriptScreen::FillAgeCell(UHOLGridCell* Cell, const FHOLGridCommandView& Building)
 {
+	return FillAgeCellWithReason(Cell, Building, FText());
+}
+
+bool UHOLScriptScreen::FillAgeCellWithReason(UHOLGridCell* Cell, const FHOLGridCommandView& Building, const FText& LockReason)
+{
 	UHOLGameScreen* GameScreen = GetTypedOuter<UHOLGameScreen>();
 	if (!GameScreen || !Cell || Building.TypeName.IsNone())
 	{
 		return false;
 	}
-	GameScreen->FillAgeCell(Cell, Building.TypeName, Building.bGreyed);
+	GameScreen->FillAgeCell(Cell, Building.TypeName, Building.bGreyed, LockReason);
 	return true;
 }
 

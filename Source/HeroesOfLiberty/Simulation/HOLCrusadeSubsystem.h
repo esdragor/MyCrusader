@@ -31,24 +31,24 @@ public:
 
 	/**
 	 * The native caller of the call command (rassemblement, D96; SAURON-1329c): the board's script counts the slot's commanderies, tier and
-	 * citadels (CrusadeReadCounts), the call is composed from them, and a successful main call is noted with the counted contingents (so the
-	 * glory cap and a later NoteDuelWon use them). The size is returned; OutGain, if given, gets the glory and the gold of the call.
+	 * citadels (CrusadeReadCounts), the call is composed from them, and the counted contingents are kept (the glory cap of a later NoteDuelWon uses them).
+	 * D963: the call itself gives no gold and no glory, a SUCCESSFUL crusade does (D90 / D91, NoteMainCallSuccess: no caller yet). The size is returned.
 	 */
-	FHOLCrusadeBoardSize CallMainCrusade(int32 Slot, int32 MainCallGold, FHOLCrusadeBoardGain* OutGain = nullptr);
+	FHOLCrusadeBoardSize CallMainCrusade(int32 Slot);
 
 	/**
 	 * The call COMMAND (rassemblement, D96; SAURON-1329d): false and nothing changed while the slot's main-call cooldown runs; else the main
-	 * cooldown of CooldownSeconds starts and the call is made by CallMainCrusade (size in OutSize, glory raised, gold in OutGain for the caller to pay).
+	 * cooldown of CooldownSeconds starts and the call is made by CallMainCrusade (size in OutSize; no gold, no glory: D963).
 	 */
-	bool CallMainNow(int32 Slot, int32 MainCallGold, int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize = nullptr, FHOLCrusadeBoardGain* OutGain = nullptr);
+	bool CallMainNow(int32 Slot, int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize = nullptr);
 
 	/**
 	 * The binding of the call command for the SCRIPT (SAURON-0932a, D839: the player's RPC and the grid button are script; this is the one door they
-	 * call, the same code as the console command hol.Crusade.Call): CallMainNow, and the call's gold paid to the slot's stock. Server or solo only
-	 * (false on a client). OutTroops is the size of the column, OutGold the gold of the call, paid to the slot's stock when it has one (0 when refused). False and nothing changed while the cooldown runs.
+	 * call, the same code as the console command hol.Crusade.Call): CallMainNow. Server or solo only
+	 * (false on a client). OutTroops is the size of the column (0 when refused). False and nothing changed while the cooldown runs. The slot's stock never changes (D963).
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
-	bool CallMainForSlot(int32 Slot, int32 MainCallGold, int32 CooldownSeconds, int32& OutTroops, int32& OutGold);
+	bool CallMainForSlot(int32 Slot, int32 CooldownSeconds, int32& OutTroops);
 
 	/** A successful MAIN call: the slot's ranks go up (rule, capped per contingent) and the gold of the call is returned for the caller to pay. */
 	FHOLCrusadeBoardGain NoteMainCallSuccess(int32 Slot, int32 Contingents, int32 MainCallGold);
