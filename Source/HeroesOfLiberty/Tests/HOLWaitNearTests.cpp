@@ -35,6 +35,11 @@ bool FHOLWaitNearHoldsWithoutUnitTest::RunTest(const FString& Parameters)
 		const HOLTestHooks::FScenarioDisplay& Display = HOLTestHooks::GetScenarioDisplay();
 		const bool bAtStep = Display.Notes.Contains(TEXT("Before"));
 		const bool bPastStep = Display.Notes.Contains(TEXT("After"));
+			// Instrumentation (cause first): WaitingForKey on the first frame (stale from before the run?) and when it is set.
+			if (*Frames == 0 || !Display.WaitingForKey.IsEmpty())
+			{
+				UE_LOG(LogTemp, Warning, TEXT("WaitNearDiag frame=%d atStep=%d pastStep=%d waitingForKey=\"%s\" notes=%d"), *Frames, bAtStep ? 1 : 0, bPastStep ? 1 : 0, *Display.WaitingForKey, Display.Notes.Num());
+			}
 		if (bAtStep && *FramesAtStep < 0)
 		{
 			*FramesAtStep = *Frames;
