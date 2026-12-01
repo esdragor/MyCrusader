@@ -146,6 +146,13 @@ public:
 	 */
 	int32 CastNecroCurse(uint32 UnitId, int32 RequiredOwner, bool bTowerResearched);
 
+	/**
+	 * GALADRIEL-1415 (D950 / D958): the curse AIMED at the ground. Same rules as CastNecroCurse, but the zone (the NecroticCurse radius) is centred on Point, not on the
+	 * caster; refused (0) when Point is further than AimRangeCm (2D) from the caster (a negative AimRangeCm = not aimed: centred on the caster, what CastNecroCurse does) (the script rule HOLNecroCurse::AimRangeCm sends it; the walk to the range is the
+	 * script's pending cast, HOLRpcPlayer.as).
+	 */
+	int32 CastNecroCurseAt(uint32 UnitId, int32 RequiredOwner, bool bTowerResearched, const FVector& Point, float AimRangeCm);
+
 	/** Entity of a unit identifier (D223); an invalid handle when the unit is gone. */
 	FMassEntityHandle FindEntity(uint32 UnitId) const;
 	/** Identifier of an entity, 0 when it is not a unit (the reverse table of D223). */

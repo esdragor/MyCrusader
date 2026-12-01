@@ -27,10 +27,10 @@ void Test_RpcCrusadeCallTemplarsOnly(FUnitTest& T)
 	}
 }
 
-// The RPC's gold and cooldown are the ones the board's rule pays and the cooldown rule starts: a call made with them must give back exactly that gold (not a copy of 500).
+// The value of a successful main crusade (D91) is the one the board's rule gives back (not a copy of 500), never at the call (D963); the call's cooldown is positive.
 void Test_RpcCrusadeCallValuesFeedTheRule(FUnitTest& T)
 {
 	const FHOLGloryGain Gain = HOLCrusadeBonuses::MainCallSuccess(0, 1, HOLCrusadeBonuses::MaxGloryRanksPerContingent, HOLRpc::CrusadeMainCallGold());
-	T.AssertEquals(HOLRpc::CrusadeMainCallGold(), Gain.Gold, "the call pays the gold the RPC asks");
+	T.AssertEquals(HOLRpc::CrusadeMainCallGold(), Gain.Gold, "a successful main crusade gives the gold of the value");
 	T.AssertTrue(HOLRpc::CrusadeMainCooldownSeconds() > 0, "the main cooldown runs a positive number of seconds");
 }

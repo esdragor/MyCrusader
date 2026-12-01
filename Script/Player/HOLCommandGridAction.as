@@ -218,6 +218,12 @@ namespace HOLCommandGridAction
 			Result.UnitId = Context.NecromancerUnitId;
 			Result.Report = n"NecroticCurse";
 		}
+		else if (Kind == EHOLGridCommandKind::CrusadeCall)
+		{
+			// ELROND-1415 (D948): the crusade call is sent at once, no aim, no unit: the C++ executor runs hol.Crusade.Request (the server owns the gold and the cooldown).
+			Result.Kind = EHOLGridActionKind::Send;
+			Result.Report = n"CrusadeCall";
+		}
 		else if (Kind == EHOLGridCommandKind::HeroAbility)
 		{
 			// Close Ranks is sent at once; the Banner waits for the ground (HOLCommandGridRules::HeroAbilityBanner = 2).
