@@ -84,6 +84,8 @@ bool FHOLBindingsLightSealTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("LightSeal follows UngarrisonAll"), static_cast<int32>(EHOLGridCommand::LightSeal), static_cast<int32>(EHOLGridCommand::UngarrisonAll) + 1);
 	TestEqual(TEXT("NecroticCurse has the same number in the rule's enum and the script's UENUM"), static_cast<uint8>(EHOLGridCommandKind::NecroticCurse), static_cast<uint8>(EHOLGridCommand::NecroticCurse));
 	TestEqual(TEXT("NecroticCurse follows KnightChallenge"), static_cast<int32>(EHOLGridCommand::NecroticCurse), static_cast<int32>(EHOLGridCommand::KnightChallenge) + 1);
+	TestEqual(TEXT("CrusadeCall has the same number in the rule's enum and the script's UENUM"), static_cast<uint8>(EHOLGridCommandKind::CrusadeCall), static_cast<uint8>(EHOLGridCommand::CrusadeCall));
+	TestEqual(TEXT("CrusadeCall follows NecroticCurse"), static_cast<int32>(EHOLGridCommand::CrusadeCall), static_cast<int32>(EHOLGridCommand::NecroticCurse) + 1);
 	FHOLGridContext Context;
 	TestFalse(TEXT("bMonkUnit false by default"), Context.bMonkUnit);
 	FHOLGridContextView View;

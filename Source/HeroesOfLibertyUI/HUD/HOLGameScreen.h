@@ -173,7 +173,7 @@ public:
 	/** HUD H-8: the shown player's tier (BoundTableState->GetTier), INDEX_NONE without one. */
 	int32 GetBoundTier() const;
 	/** HUD H-8: RefreshAges' cell filling (name, Ready or Greyed by the stock, tooltip with cost and effect) for a building of an age panel. */
-	void FillAgeCell(UHOLGridCell* Cell, FName TypeName, bool bGreyed);
+	void FillAgeCell(UHOLGridCell* Cell, FName TypeName, bool bGreyed, const FText& LockReason = FText());
 
 	/** HUD H-10: the command column's GridPanelHost, an empty vertical box the script's command grid is put in. */
 	UVerticalBox* GetGridPanelHost() const { return GridPanelHost; }

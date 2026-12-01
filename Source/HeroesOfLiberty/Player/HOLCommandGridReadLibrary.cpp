@@ -24,6 +24,7 @@ namespace HOLCommandGridReadLibraryPrivate
 		Out.bHero = View.bHero;
 		Out.HeroLevel = View.HeroLevel;
 		Out.ReachedAge = View.ReachedAge;
+		Out.FirstTierOption = View.FirstTierOption;
 		Out.Researches = View.Researches;
 		Out.Researched = View.Researched;
 		Out.bDeployables = View.bDeployables;
@@ -33,6 +34,7 @@ namespace HOLCommandGridReadLibraryPrivate
 		Out.bMonkUnit = View.bMonkUnit;
 		Out.bKnightUnit = View.bKnightUnit;
 		Out.bNecromancerUnit = View.bNecromancerUnit;
+		Out.bCrusadeSeat = View.bCrusadeSeat;
 		Out.bPrimaryForum = View.bPrimaryForum;
 		Out.SpecializationTier = View.SpecializationTier;
 		Out.SpecializationPendingOption = View.SpecializationPendingOption;

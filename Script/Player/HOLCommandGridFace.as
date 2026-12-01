@@ -80,6 +80,19 @@ namespace HOLCommandGridFace
 		return Facts.Numbers[Index];
 	}
 
+	// D960: why a lane building (the Dawn's Field Chapel) is greyed although its age is reached: the lane it needs, in the lane units' words (D934).
+	// Empty: no lane reason (the age's own reason stays).
+	FText GetBuildLockReason(FName BuildingType, bool bAgeReached, int FirstTierOption)
+	{
+		const int Lane = HOLSpecBuildingUnlock::LaneOfBuilding(BuildingType);
+		if (!bAgeReached || Lane == HOLSpecBuildingUnlock::NotALaneBuilding || FirstTierOption == Lane)
+		{
+			return FText();
+		}
+		const FString LaneName = HOLSpecializationSlot::VoieNameOf(HOLSpecialization::OptionCountOf(EHOLFaction::DawnOrder), Lane);
+		return FText::FromString(Fill(NSLOCTEXT("HOLCommandGridFace", "ProduceLaneLocked", "Voie {0} requise : à choisir au palier {1} de la Spécialisation").ToString(), LaneName, "" + HOLSpecialization::FirstTier));
+	}
+
 	// D934 (ARWEN-1128d): the face of a PRODUCE cell the seat can never get (a lane unit whose lane the seat did not choose: the Templars' Frere infirmier
 	// without the Foi lane). Disabled (dark, not clickable) with the lane that unlocks it in the tooltip; every other Produce cell: the empty Ready face
 	// (the label, cost and the other greying stay the C++ switch's). The lock is the server's own gate (HOLSpecUnlock::CanProduce, one source).
@@ -142,6 +155,14 @@ namespace HOLCommandGridFace
 			Result.ReportName = n"NecroticCurse";
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "NecroticCurseName", "Malédiction nécrotique");
 			Result.TooltipEffect = HOLUnitAbilityTable::Description(HOLUnitAbilityTable::NecroticCurse);
+		}
+		else if (Command.Command == EHOLGridCommandKind::CrusadeCall)
+		{
+			// ELROND-1415 (D948): a text cell (no icon, Placeholders.txt); the cooldown is the server's (ServerCrusadeCall), the call costs and gives no gold (D963), the cell stays ready.
+			Result.Label = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallShort", "Croisade");
+			Result.ReportName = n"CrusadeCall";
+			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallName", "Appel de croisade");
+			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallEffect", "Appelle la croisade des Templiers ; la recharge est fixée par le serveur.");
 		}
 		else if (Command.Command == EHOLGridCommandKind::NecroticRage)
 		{

@@ -414,6 +414,29 @@ bool FHOLNecromancerCurseTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("the curse removed, the enemy is back to normal"), DealtOf(Near), 0);
 			TestEqual(TEXT("with the Tower researched, the same enemy is cursed again"), Units->CastNecroCurse(Necromancer, 0, true), 1);
 			TestEqual(TEXT("the Tower makes the curse 25 % stronger (once, never stacked)"), DealtOf(Near), HOLMorale::Scale(Weak, 125));
+
+			// GALADRIEL-1415 (D950 / D958): the curse AIMED at the ground. The zone (radius 800 cm) is centred on the POINT (600, 0), not on the caster:
+			// ZoneFar (1300, 0) is 1300 cm from the caster but 700 from the point -> cursed; Near (400, 0) is 200 from the point -> cursed; Behind (-500, 0) is 500 from the
+			// caster (inside a caster-centred zone) but 1100 from the point -> NOT cursed. A point beyond the aim range (1500 > 800 cm) is refused.
+			const uint32 ZoneFar = Place(FName(TEXT("Peasant")), 1, FVector(1300.0, 0.0, 0.0));
+			const uint32 Behind = Place(FName(TEXT("Peasant")), 1, FVector(-500.0, 0.0, 0.0));
+			if (TestTrue(TEXT("two more enemy Peasants placed for the aimed curse"), ZoneFar != 0 && Behind != 0 && MoraleOf(ZoneFar) != nullptr && MoraleOf(Behind) != nullptr))
+			{
+				for (const uint32 Cleared : { Near, ZoneFar, Behind })
+				{
+					if (FHOLMoraleFragment* ClearedMorale = MoraleOf(Cleared))
+					{
+						HOLMorale::RemoveById(ClearedMorale->State, HOLMoraleTableRows::HOLMoraleNecroticCurse);
+					}
+				}
+				TestEqual(TEXT("a point beyond the aim range is refused"), Units->CastNecroCurseAt(Necromancer, 0, false, FVector(1500.0, 0.0, 0.0), 800.f), 0);
+				TestEqual(TEXT("refused for another owner"), Units->CastNecroCurseAt(Necromancer, 1, false, FVector(600.0, 0.0, 0.0), 800.f), 0);
+				TestEqual(TEXT("the zone centred on the point curses the two enemies around it"), Units->CastNecroCurseAt(Necromancer, 0, false, FVector(600.0, 0.0, 0.0), 800.f), 2);
+				TestTrue(TEXT("the enemy near the point is weakened"), DealtOf(Near) < 0);
+				TestTrue(TEXT("the enemy 1300 cm from the caster but inside the zone of the point is weakened"), DealtOf(ZoneFar) < 0);
+				TestEqual(TEXT("the enemy behind the caster, outside the zone of the point, is NOT weakened"), DealtOf(Behind), 0);
+				TestEqual(TEXT("the caster's own Peasant is not touched by the aimed curse"), DealtOf(Own), 0);
+			}
 		}
 	}
 
