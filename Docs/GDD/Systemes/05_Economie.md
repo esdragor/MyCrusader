@@ -82,3 +82,33 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 - **Cercle de l'Ombre :** meilleur taux, grâce au *marché noir* (D69, § 13.5).
 - **Tributs *(décision D372)*** : un Marché permet de **donner des ressources à n'importe quel joueur** (allié ou non), depuis le tableau des postures ; don **taxé d'environ 30 %** (indicatif, à régler en test ; technologies de réduction possibles plus tard, façon *Coinage* / *Banking* d'AoE2) ; chaque tribut est **annoncé à tous**.
 - C'est un bâtiment à protéger et à cibler. L'IA doit savoir s'en servir.
+
+## Avancement
+
+### Historique encore ouvert
+
+- FARAMIR-1125 (2026-11-30 11:31-11:40, renforts-1035 b65c807, sans C++ ni build) : faute 援军 inexistante (tous les Game.po, fill_po.py et docs sont deja en 援軍 U+8ECD ; aucun caractere simplifie dans les lignes ja) ; GatherText lance sans arreter aucun processus (147 s), Game.locres en/fr/ja recompiles ; renforts_column rejoue en en et ja, nom VU a l'ecran ; branche hors de main ; rapport Docs\Rapports\FARAMIR-1125.md
+- GLORFINDEL-1435a/b (2026-11-29 15:38, worktree Glorfindel, gather-follow-1435, script seul) : Suivi 4,5 Hz + Move seulement si la cible a bouge (ligne 157) ; rouge 219aea0 VU, vert 12ce654 after_commit PASS 2546/2546 ; scenarios ai_tower_sw0/sw1 0861c2a ; lignes 17+156 mesure N>=16 et follow_crowd NON FAITES (non concluant) ; branche prete. Rapports GLORFINDEL-1435a.md / 1435b.md
+  - GLORFINDEL-1035 (2026-11-30 10:57, follow-0953 4813ed1 + 5e2851c, scenarios seuls, sans C++) : Suivi cible mobile ~26 Move/s pour 20 suiveurs (cout en ms NON MESURE, horloge murale a exposer) ; ai_tower_sw0/sw1 cadre juste (la tour est un bloc du moteur), ab_matrix N=8 non lance. Rapport Docs\Rapports\GLORFINDEL-1035.md
+  - GLORFINDEL-1120 (2026-11-30 11:3x, follow-0953 a0993d6 rouge + 34f0c5a correctif, script seul, sans C++) : limite des 300 cm corrigee (Move renvoye apres 14 pas ~3 s si l'unite est encore loin) ; rouge ecrit, non vu a l'execution ; sw1 2e essai absent = non conclu ; branche prete. Rapport Docs\Rapports\GLORFINDEL-1120.md
+  - GLORFINDEL-1415 (follow-0953, script seul) : ROUGE VU a0993d6 (2585/2586 14:34, avec 34f0c5a retire) ; avec 34f0c5a un AUTRE test rouge (BarelyMovingAllyQueuesOneMove, 3 Move au lieu de 1 sur 30 pas) ; corrige 2442882 (13 pas) ; VERT VU 14:48 : tests 2586/2586 ; follow-0953 fusionnable. Tache 2 (zigzag recolte) DEJA FAITE dans main (RoundTripSpot + GetReturnPoint, rouge a40f36e / 74731bd), aucun code neuf ; Order.Slot + waitnear non faits (temps). Rapport Docs\Rapports\GLORFINDEL-1415.md
+   - GLORFINDEL-1455 (order-slot-1455, C++ NON COMPILE, lot suivant) : test rouge NEUF 2f7538b (HOLWaitNearTests.cpp, rouge NON VU) puis 1fd9e29 : UE_LOG Order.Slot derriere hol.Orders.LogSlots (HOLUnitOrderProcessor.cpp ~1767) + verbe waitnear x y rayon (HOLTestSequence.cpp) ; aucun correctif de wall_fine_block ; reste : build, rouge a voir, mesure wall_fine_block avec les deux outils. Detail : Docs\Rapports\GLORFINDEL-1455.md
+    - GLORFINDEL-1106 (wallslots-1520 36a962b, test C++ seulement) : rouge VU 11:14 2607/2608 (Map.Steppe, fuite du run de WaitNearHoldsWithoutUnit), 36a962b corrige Steppe mais after_commit FAIL 2607/2608 (WaitNearHoldsWithoutUnit, waitkey d'un autre run dans le meme affichage) ; suite : PressContinueKey avant le Run ; T2 rejeu murs non fait
+  - GLORFINDEL-1520 (wallslots-1520 785c294, sans C++) : scenario wall_fine_block_slots prepare (waitnear + hol.Orders.LogSlots), NON REJOUE avant le lot C++
+
+### Marché et tributs *(GDD § 5.5, D372, `MarketInProgress.md`)*
+
+- Marché (A Z E acheter / Q S D vendre), IA Difficile, tributs, alertes de la mini-carte : dans `main`, essai validé
+- Reste : icône d'or (« 100 [icône or] -> X », avec les icônes de ressources), MK-Q4 (pas du cours à l'achat), tribut à toutes les ressources (voir Bugs)
+
+## Tâches
+
+- [ ] {prio:52 wt:libre} (CLOTURE-0932 2026-11-29 : GetReturnPoint gather-zig-0932@73f442a DANS main par integ-132, gain marginal 7/28 -> 6/30 retours > 2x la ligne droite, la ligne RESTE ouverte) (PLAN ECRIT GLORFINDEL-0932a 2026-11-29 : cause = chiffrage aller seul de FindSourceSpot, plan dans Docs\Rapports\ETAPE0-0932.md ; reste le lot C++ : test rouge + correctif) (instrumenter d'abord, L29-3, CLOTURE-1329 d'apres GLORFINDEL-1329a) Gather zig source 75 : ai_tower -Hidden donne encore des 'Gather zig' (source 75, unit 26) = detour hors changement de source, cause non vue ; ajouter les journaux (un par hypothese), rejouer, lire la ligne qui nomme la cause, puis test rouge et correctif ; hol.Gather.SwitchSource / SwitchRatio 1.5 derriere cvar
+  - GLORFINDEL-0932e 2026-11-29 12:4x (gather-zig-0932, C++ lot unique) : GetReturnPoint commune (WalkToDeposit + FindSourceSpot) ; rouge a40f36e VU 12:35 (2539/2540, nearest priced point 102 cm from the sent one), vert ade159f (after_commit PASS 2540/2540) ; rejeu ai_tower -Hidden : retours > 2x la droite 6 places sur 30 (avant 7 sur 28), restes = geometrie du bosquet, prix = marche ; branche prete, a integrer avec 25114a7 (RoundTripSpot remis). Rapport Docs\Rapports\GLORFINDEL-0932e.md
+  - GLORFINDEL-1035 2026-11-30 10:57 (follow-0953 5e2851c, scenarios seuls) : sw0 / sw1 rejoues, cadre juste (tour = bloc du moteur, position -800 / -1200 variable), zig N=1 sw0 11 lignes max 813 cm / sw1 9 lignes max 342 cm ; reste : ab_matrix N=8 puis fermer. Rapport Docs\Rapports\GLORFINDEL-1035.md
+  - GLORFINDEL-1120 (2026-11-30 11:3x, follow-0953 34f0c5a, script seul) : limite des 300 cm corrigee en script (MoveIsNeeded, renvoi apres 14 pas), test rouge a0993d6 non vu a l'execution (lancer quick_check -Parts tests) ; sw1 2e essai absent : non conclu.
+
+## Journal
+
+Détail daté, le plus récent en dernier.
+Ancien journal (archivé tel quel) : [MarketInProgress.md](../../../Docs/Archive/Journaux/MarketInProgress.md).

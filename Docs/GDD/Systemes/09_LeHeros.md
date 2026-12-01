@@ -266,3 +266,34 @@ La mort coûte du **temps** (délai selon le niveau) et des **ressources** (prix
 ### 9.9 Progression hors partie
 
 Mode compétitif : aucune progression persistante obligatoire entre les parties. Le héros recommence chaque partie au niveau initial. Cela évite que le jeu devienne un RPG avec un avantage permanent entre joueurs.
+
+## Avancement
+
+### Historique encore ouvert
+
+- ARWEN-1329a (2026-11-28 14:07-14:2x, worktree Arwen, branche scenarios-real-1329 depuis main af25f76, sans C++) : talents_heal (touche T reelle, 770c8fb) et deploy (glisser de boite + vrais clics, 330e062) en geste reel ; tests rouges 2173c57 / 7b45199 VUS ; preflight PASS x2 ; rapport Docs\Rapports\ARWEN-1329a.md ; reste recette 16:30
+
+### Unités et héros
+
+- Clôture de J8 (héros) : J8a, J8b, J8c et leurs correctifs sont dans `main` ; mesures au repos refaites le 2026-11-06 (main 4a8e6e1, `Saved_Tests/Logs/rest_measures_1106_0838.txt`) : S1, S7, S5 PASS ; S2 3,56, S3 6,86, S4 7,01 ms en FAIL (seuil S3 / S4 déjà à 6,5 dans `chapter_measures.ps1`), ~10 % au-dessus du 2026-10-31 : bissection à faire ; reste le paquet / serveur à recuire *(`JourneyInProgress.md`, `Docs/Mesures_2026-10-31.md`)*
+
+### Talents du héros *(`TalentsInProgress.md`)*
+
+- T1-T6, fenêtre d'arbre (TQ4 = A), rangées 7-9 grisées « plus tard », profil de l'IA 5 + 3 et table de contres D662 : dans `main`
+- Reste : adaptation de l'IA aux sceaux repérés codée mais DÉSACTIVÉE (variable `hol.AI.TalentAdapt` à porter en C++, éclairage des héros adverses absent) ; (collecte de textes `HOLTalentTree,Later` faite : en/fr/ja présents dans `Game.po` / `Game.archive`, vérifié 2026-11-09) ; effets des rangées 7-9 et courbe d'XP (après le prototype) ; *Étendard du rempart* et *Double étendard* (briques absentes) ; liste des passifs pris (TQ5) faite et validée (icônes)
+- 2026-11-09 (Haldir-10, `maps`, sans C++) : toutes les étapes ouvertes demandent du C++ ; lot T4b *Mains du guérisseur* (Moine : soins +20 % dans l'aura, brique du soin maintenant présente) écrit dans `TalentsInProgress.md` pour un agent C++ ; `tests` 1127/1127
+- 2026-11-11 13:51 (Galadriel-T4b, galadriel-tab, C++) : **T4b Mains du guerisseur FAIT ET VERT** : test rouge 902dad0 (rouge pour la bonne raison), correctif 864a1f5, build PASS, tests 1147/1147 ; trait de soin dore (Q-talents-heal-visual, defaut A) VU a l'ecran le 2026-11-11 14:0x (scenario talents_heal, preflight PASS, 3 PNG, essai Retours\E-talents_heal.md) ; reste cas bannieres, 2 asserts de regle ; Q-talents-heal-visual TRANCHEE A (2026-11-11 soir, reportee dans TalentsInProgress.md et archivee le 2026-11-12) ; Q-legions-ai-warrior TRANCHEE A et A (defauts codes, reportee dans LegionsInProgress.md et archivee le 2026-11-12) ; commits sur galadriel-tab, DANS main (fusionné avant les fusions groupées du 2026-11-13 soir)
+
+### GDD
+
+- Review du GDD : séances closes, reste la courbe d'XP (Q04, à régler en test) ; prochain numéro **D723** ; D659-D660 (valeurs fraîches, biomes) et D665 (couleurs des sols, autel non vu) « à confirmer » ; TB-Q1, TB-Q2, MM-Q1, AIQ-H numérotées D667-D670
+
+## Tâches
+
+- [ ] {prio:259 wt:Sauron} (C++, D809 Q-exploration-xp = Q1 C, Q2 B) XP d'exploration : preset C garde (tranche 3, lieu 25) ; les lieux ne paient a la 1re vue que sans autre paiement (autel du Volcan, futurs lieux), pas relais ni camps ; `ExplorationXPInProgress.md` (migration finie D857 : à écrire en Angelscript, D839 ; C++ seulement si une liaison manque)
+
+## Journal
+
+Détail daté, le plus récent en dernier.
+Ancien journal (archivé tel quel) : [ExplorationXPInProgress.md](../../../Docs/Archive/Journaux/ExplorationXPInProgress.md).
+Ancien journal (archivé tel quel) : [TalentsInProgress.md](../../../Docs/Archive/Journaux/TalentsInProgress.md).
