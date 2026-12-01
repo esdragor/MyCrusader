@@ -34,7 +34,7 @@
   - Piste : un talent ou une capacité du héros templier pour que les croisés le suivent.
 - **Commanderies *(D90)* : les paliers donnent l'accès, les victoires donnent la gloire.**
   - **Palier 0 :** la croisade n'a qu'une base, les *Pèlerins armés* (masse légère).
-  - ***Pèlerins armés*** *(décision D330)* : **seulement un contingent, jamais recrutables.** Une foule de pèlerins mal armés (bâtons, faux, gourdins, sans armure), présente dans **chaque** croisade : beaucoup de corps, peu de dégâts. Ils encaissent les premières volées et occupent les lanciers pendant que les contingents des commanderies frappent. Fidèle à l'histoire (les pèlerins suivaient les croisades, ils n'étaient pas des troupes de l'Ordre, D93) ; ce sont eux que le *Prêcheur* (D135), *Foule des pèlerins* et *Haltes de pèlerins* ajoutent à la colonne. Signature visuelle de la croisade face à l'Aube (pilier 5) : la foule devant, les chevaliers derrière. Fabrication : un Paysan dérivé. Hors des « 2 fixes + 3 de commanderie » (D92), puisqu'on ne les recrute pas. Écartés : **unité recrutable en plus** (doublon de l'infanterie légère du socle et du frère convers, D91) ; **socle commun aux couleurs templières** (le Prêcheur et les talents parleraient de pèlerins absents, croisade de palier 0 sans visage).
+  - **[Pèlerins armés](Templiers/PelerinsArmes.md)** *(D330)* : le contingent de base.
   - **Paliers 1, 2 et 3 :** le Templier choisit **une commanderie parmi 3**, définitivement (dans l'interface, quand il le décide, D332). *(Décision D131)* : les trois commanderies proposées sont **fixes pour chaque palier** (9 commanderies au total, 27 croisades possibles) ; chaque commanderie n'est équilibrée que face aux deux autres de son palier. Chacune **ajoute un contingent** à la croisade. Pour les Templiers, **ce choix tient lieu de spécialisation de palier** (D07) : pas de double choix. *Nature de chaque commanderie : **technologie** (D683).*
   - Exemples (noms et rôles provisoires) : commanderie **du Temple** (chevaliers lourds, choc) ; **de l'Hôpital** (frères hospitaliers, soin de la colonne) ; **des Arbalétriers** (tireurs anti-armure) ; **des Bâtisseurs** (engins de siège pour abattre la cible).
   - **Gloire :** chaque croisade **réussie** donne un **rang de gloire** à un contingent existant (plus de troupes, ou version vétérane). **Plafond** : ~2 rangs par contingent (indicatif). Un échec ne retire rien.
@@ -71,16 +71,9 @@
     - Au palier 3, trois choix nettement opposés : Maréchal (croisade plus forte et dirigeable), Sénéchal (second front), Beffroi (prise des murs). *(D185, « Finir ou renverser », D179)* : **Maréchal et Beffroi pour finir, Sénéchal pour renverser** (*Contre-croisade*).
   - ***Frère infirmier*** (soin) : ne soigne que les unités **hors combat depuis quelques secondes**, mais vite, y compris la colonne de croisade en marche. Pas de magie.
   - ***Prêcheur de croisade*** *(D135)* (soutien) : **contingent** : toutes les croisades **grossissent en marchant** (des pèlerins rejoignent la colonne) ; c'est la valeur de cette commanderie. Favorise les cibles lointaines ; contre-jeu : intercepter tôt, tuer le Prêcheur de la colonne. **Recruté** : *Sermon*, effet de moral bref sur un groupe. ⚠️ Plafond commun avec le bonus des citadelles (D96) dans le plafond de croisade (D89).
-  - ***Sénéchal*** *(D135)* (officier unique, second du Grand Maître) : **exception à la règle du contingent : il n'entre pas dans la croisade.** Son pouvoir : ***Mini-croisade*** *(proposition de l'utilisateur)* : il prend avec lui **une partie de l'armée** et lance sa propre croisade ; les troupes engagées deviennent autonomes ; **en cas de victoire, elles redeviennent contrôlables**. Distinction avec *Prendre la croix* (héros, D97) : celle-ci rejoint la croisade en cours, le Sénéchal en crée une seconde, plus petite.
-    - **Règles *(décision D136)* : une croisade en miniature.** **Taille :** au plus **~30 % du maximum d'une croisade** *(précision de l'utilisateur ; indicatif, à régler en test)*. Les troupes de la mini-croisade **restent dans la population du joueur** (D139) : ce sont ses propres unités. **Annonce :** cible annoncée à l'adversaire, comme l'appel (D88). **Succès :** or réduit, **sans rang de gloire** (réservé à l'appel principal, D90) ; troupes de nouveau contrôlables. **Échec** (délai écoulé ou Sénéchal tué) : troupes **rendues au joueur** avec *Désillusion*, longue recharge. **Recharge propre**, indépendante de l'appel : deux fronts possibles.
-    - Conséquence : choisir le Sénéchal au palier 3, c'est échanger un contingent de plus dans la grande croisade contre un second front.
+  - **[Sénéchal](Templiers/Senechal.md)** *(D135, D136, D185)* : officier unique ; *Mini-croisade* et *Contre-croisade*.
   - **Poudre maltaise *(décision D187)* :** au palier 3, les Templiers ont l'*Arquebusier maltais* et le *Canon maltais* (noms provisoires), plus primitifs que la poudre du socle, donc moins forts. Ils **s'intègrent à la croisade** *(D189)* : à partir du palier 3, chaque croisade reçoit un **contingent maltais hors enveloppe** de **3 Canons maltais et 5 Arquebusiers maltais** *(précision de l'utilisateur)*, soit ~48 croisés au maximum. ⚠️ Vigilance : la croisade grossit à son sommet (D130) et le plafond de performance (D139) recule ; valeurs à régler en test. **Statut *(D188)* :** écart de statistiques (moins forts **et moins chers**), pas une variante (§ 7.1).
-  - ***Reliquaire*** *(décision D186)* : **unité fixe du palier 3, hors commanderies**, débloquée automatiquement (D180) pour tous les Templiers. Char processionnel **unique, lent et cher**, portant une relique (une relique de l'Ordre, **pas la Vraie Croix**, *précision de l'utilisateur*).
-    - **Effet :** les alliés proches gagnent **de l'armure** et **~+25 % de dégâts aux bâtiments et aux murs**. Pas de moral : il reste au Porte-gonfanon (distinction).
-    - **Procession :** s'il accompagne une croisade, celle-ci marche un peu plus lentement mais son **délai est allongé** (~+20 %) : cibles lointaines ou fortifiées.
-    - **Non réparable** *(nuance de l'utilisateur)* : ses PV perdus ne reviennent pas (ni frères convers, ni Frère maçon, ni soins). Détruit, il peut être reconstruit après un long délai ; **sa perte n'applique pas *Désillusion*** *(nuance de l'utilisateur)*.
-    - Contre-jeu : l'abattre (lent, visible, chaque dégât compte). Rôle : surtout **finir**, chaque commanderie l'utilise à sa manière.
-    - ***Contre-croisade*** *(décision D185, « les cloches »)* : quand les Templiers **repoussent un assaut** contre une citadelle ou leur base, la mini-croisade du Sénéchal est **aussitôt disponible** (recharge remise à zéro), avec pour cible le camp ou la base de l'attaquant. Déclencheur : un succès défensif, jamais un retard (pas de *rubber band*, D179).
+  - **[Reliquaire](Templiers/Reliquaire.md)** *(D186)* : unité fixe du palier 3.
   - ***Arbalétrier à pavois*** (tir) : *Planter le pavois* : immobile et très résistant aux tirs. Fort en siège et pour tenir une ligne ; plus lent que l'Arbalétrier du socle.
   - ***Frère maçon*** (ingénieur) : *Sape* : creuse sous un mur ou une tour, qui s'effondre après un délai visible ; l'adversaire l'interrompt en tuant les sapeurs. Répare aussi.
   - ***Beffroi*** (tour de siège mobile, absente du socle) : collé à un mur, il laisse les troupes **passer par-dessus**. Avec le Frère maçon, piste de réponse au comportement de la croisade face aux murs (D89).
@@ -92,73 +85,9 @@
 - **Écarté :** archer monté (*Turcopole*), à la demande de l'utilisateur.
 - ⚠️ Vigilance : beaucoup d'unités à concevoir (9 + 2), et à distinguer du socle commun et de l'Aube (Sergent du Temple ≠ Homme d'armes, Frère infirmier ≠ Moine Lumineux).
 
-**Citadelles templières *(D95)* :** bâtiment propre aux Templiers, **construit librement** (règles de construction de D22). C'est une **place forte** (solide, garnison) **et** elle a un **effet sur la civilisation** :
-  - **Les citadelles nourrissent la croisade *(D96)* :** chaque citadelle **grossit chaque appel** (+X croisés par citadelle, plafonné ; valeurs à régler en test).
-  - **Les croisades se rassemblent à la citadelle la plus proche de la cible** (à défaut, au centre principal, D88).
-  - Raser une citadelle affaiblit toutes les croisades suivantes : c'est une cible stratégique claire pour l'adversaire.
-  - Plafond : le bonus des citadelles remplit l'enveloppe des contingents, le surplus devient de la vétérance (D139, D140). Pistes écartées : citadelle fondée par une croisade réussie ; citadelle-trésor.
+**[Citadelles templières](Templiers/Citadelles.md)** *(D95, D96)* : le bâtiment propre aux Templiers.
 
-**Héros *(D94, D97, D98)* : LE GRAND MAÎTRE** *(nom temporaire)*
-
-- ***La Règle du Temple*** (aura) : les Templiers proches gagnent de l'armure et sont immunisés à la peur (D37).
-- ***Prendre la croix*** *(D97)* : les unités contrôlées dans une zone autour du héros **rejoignent la croisade en cours** ; elles deviennent autonomes, marchent sur la cible avec les bonus de croisade et partagent la gloire ; le joueur en reprend le contrôle à la fin de la croisade. Décision : renoncer au contrôle pour la puissance de la croisade.
-- ***Compagnie franche*** : le héros **achète une compagnie de mercenaires** (sergents, arbalétriers…) qui arrive immédiatement près de lui ; dans la population, payée en or seulement.
-- ***Sortie*** *(D97)* : la citadelle la plus proche du héros lance une sortie : sa garnison sort combattre ~30 s (troupes temporaires, hors population), puis rentre.
-- **Capacité ultime (niveau 10) *(D98)* : *Deus lo vult !*** Une **grande zone** autour du héros (assez grande pour qu'aucun cavalier ne soit exclu pour quelques mètres) : pendant quelques secondes, **la cavalerie alliée gagne une charge non interruptible**, avec une **réduction des dégâts reçus pendant la charge**. Les Lanciers et Hallebardiers **n'annulent pas** cette charge ; les troupes traversées sont probablement **renversées** (proposition de l'utilisateur, à valider en test).
-  - Annoncé (cri visible et sonore). Contre-jeu : se disperser, s'écarter de l'axe de charge ; durée courte et longue recharge (D36).
-  - ⚠️ Vigilance : neutralise brièvement le contre anti-cavalerie (D21), à garder court. Marais (D33) : la charge y reste-t-elle impossible ? À trancher en test. Distinction avec la *Charge de l'Aube* (D52), capacité menée par le Paladin : *Deus lo vult !* rend toute la cavalerie d'une zone inarrêtable.
-
-  | Niveau | Kit RTS |
-  |---|---|
-  | 1 | *La Règle du Temple* (aura) + *Prendre la croix* |
-  | 4 | *Compagnie franche* |
-  | 7 | *Sortie* |
-  | 10 | *Deus lo vult !* |
-
-- Écartés : *Solde*, *Mise à prix*, *Trésor du Temple*, *Rançon*, *La Brèche*. Piste pour l'arbre de talents : *Camp retranché* (palissade et pieux instantanés, ~60 s).
-- **Kit de duel *(D99)* : style *La Règle*, l'inébranlable.** La Règle interdisait de fuir : le Grand Maître **ne peut être ni repoussé ni interrompu** par les attaques fortes adverses ; il encaisse et continue. **Plus ses PV baissent, plus il frappe fort** (comme le Chevalier du Temple). Le duel se joue sur l'usure : l'adversaire doit le finir vite ou ne pas le laisser au seuil dangereux. Distinction : le Paladin **pare** (riposte), le Grand Maître **encaisse** ; le Champion Héritier accumule par ses coups, le Grand Maître devient dangereux en en recevant.
-  - **Kit *(décision D142)* : « Le Martyr », la puissance par la douleur.** Parade commune (D119) + passif *La Règle* (D99 : ni repoussé ni interrompu ; dégâts croissants avec les PV manquants) +
-    - ***Pas un pas en arrière*** : ~5 s, ~40 % de dégâts reçus en moins, mais **pas de parade** possible. Il encaisse sans esquiver et descend vers son seuil sans mourir trop vite.
-    - ***Serrer les dents*** : **sacrifie ~10 % de ses PV** pour gagner aussitôt le bonus de dégâts correspondant. L'ascèse de la Règle devient un pari contrôlé par le joueur.
-    - ***Frappe de la Règle*** : attaque forte annoncée, dégâts selon les **PV manquants**. Le coup de grâce.
-    - Ultime de duel (niveau 10) ***Non nobis*** (devise de l'Ordre) : ~6 s pendant lesquelles **les dégâts reçus sont différés** (appliqués à la fin) et il frappe comme à son seuil maximal. Contre-jeu : parer et survivre ; si le duel n'est pas gagné à la fin, il encaisse tout d'un coup.
-  - Arc du duel : descendre vers le seuil (encaisser ou se blesser), puis frapper. L'adversaire doit l'achever avant le seuil ou se défendre une fois qu'il l'a atteint. Face au Juge (D121) : *Coup de bouclier* sans effet, mais la parade et les Fautes le punissent toujours. ⚠️ Vigilance : pic de dégâts de *Serrer les dents* + *Frappe de la Règle* ; valeurs à régler en test.
-- **Victoire en duel *(D100)* : *La gloire du Temple*.** Le duel gagné donne **un rang de gloire** à un contingent de la croisade, comme une croisade réussie (D90), **sans l'or** (D91). Effet permanent, mais borné par le plafond de gloire : exception mesurée au § 10.6 (gain temporaire).
-
-**Arbre de talents *(D101)* : quatre familles**, **Croisade** (taille, vitesse et gloire des croisades, *Prendre la croix*), **Chevalerie** (combat, duel *La Règle*, Chevaliers du Temple, *Deus lo vult !*), **Trésor** (or des croisades, *Compagnie franche*, frères convers) et **Les Citadelles** (solidité, *Sortie*, *Camp retranché*). Contenu des talents à concevoir plus tard (D08).
-
-- **Forme *(D103, D104)* :** rangées de **4 talents** (une par famille), contre 3 dans les autres factions ; mêmes seuils (sceau à 3, talent clé à 5). Exception assumée au garde-fou « même structure » (§ 9.6). Vigilance : risque d'une option dominante, à surveiller en test.
-- **Sceaux et talents clés :**
-
-  | Famille | Thème | Sceau (3 talents) | Talent clé (5 talents) |
-  |---|---|---|---|
-  | **Croisade** *(D143)* : « Dieu le veut » | taille, vitesse, gloire, *Prendre la croix* | ***Appel fervent*** : croisades rassemblées plus vite, marche ~+10 %, délai ~+15 % | ***Pèlerinage armé*** (transforme *Prendre la croix*) : les unités qui ont pris la croix **reviennent vétéranes** après une croisade réussie (rang de vétérance permanent, plafonné) |
-  | **Chevalerie** *(D144)* : « Frères du Temple » | combat, duel, Chevaliers du Temple, *Deus lo vult !* | ***Vœux de chevalerie*** : Chevaliers du Temple formés ~15 % plus vite, ~+10 % PV | ***Beauséant*** (transforme *La Règle du Temple*) : toutes les unités templières dans l'aura gagnent **« on ne recule pas »** (plus de dégâts en infériorité numérique). Contre-jeu : sortir l'armée de l'aura, combattre à effectifs égaux |
-  | **Trésor** *(D145)* : « Les banquiers de la chrétienté » | or des croisades, *Compagnie franche*, frères convers | ***Commanderies rurales*** : frères convers ~+10 % de collecte **en permanence** (en plus du bonus de croisade, D91) | ***Solde du Temple*** (transforme *Compagnie franche*) : la compagnie arrive **vétérane** et **hors population**, pour ~+30 % d'or ; une seule à la fois. Convertit l'or de fin de partie en troupes quand la population est pleine |
-  | **Les Citadelles** *(D146)* : « Le réseau du Temple » | solidité, *Sortie*, *Camp retranché* | ***Routes du Temple*** : hors combat, unités templières ~+10 % de vitesse entre deux citadelles alliées | ***Camp retranché*** (transforme *Sortie*) : *Sortie* peut aussi se lancer **n'importe où** près du héros ; elle dresse un camp retranché (~60 s, palissade et pieux) dont la garnison sort combattre. **Le camp ne compte pas comme citadelle pour les croisades** *(nuance de l'utilisateur)*. Actif à partir du niveau 7 (déblocage de *Sortie*) |
-
-- **Rangées 2 à 6 *(décision D147)*** : grille validée d'un bloc (méthode D110 : rangées 2-3 en bonus simples, 4-6 en modifications ; valeur comparable dans une rangée). Valeurs indicatives, à régler en test. Rangées 7 à 9 : plus tard (bloc 4).
-
-  | Rangée | **Croisade** | **Chevalerie** | **Trésor** | **Citadelles** |
-  |---|---|---|---|---|
-  | **2** | ***Marche forcée*** : croisés +8 % de vitesse de marche | ***Lance couchée*** : Chevaliers du Temple +10 % de dégâts de charge | ***Dîme*** : +5 % d'or collecté | ***Maçons du Temple*** : citadelles construites 15 % plus vite |
-  | **3** | ***Foule des pèlerins*** : contingent de base +2 croisés (dans l'enveloppe, D140) | ***Haubert renforcé*** : Chevaliers du Temple et Sergents +1 armure | ***Frères armés*** : frères convers +15 % PV et attaque | ***Garnison renforcée*** : citadelles +2 places de garnison, tirs +10 % |
-  | **4** | ***Croix cousue*** (*Prendre la croix*) : rayon +30 %, unités qui la prennent soignées de 20 % | ***Discipline de fer*** (*La Règle du Temple*) : l'aura protège aussi des ralentissements | ***Recrutement rapide*** (*Compagnie franche*) : recharge −25 % | ***Appel aux armes*** : les frères convers peuvent entrer dans une citadelle et renforcer ses tirs |
-  | **5** | ***Foi éprouvée*** : après un échec, *Désillusion* −50 % de durée et recharge −20 % | ***Mépris de la mort*** (duel) : bonus de PV manquants ~10 % plus tôt | ***Solde à crédit*** (*Compagnie franche*) : achat possible sans assez d'or ; dette remboursée sur les revenus suivants, collecte réduite jusqu'au remboursement | ***Commanderie fortifiée*** : bâtiments templiers dans le rayon d'une citadelle +5 % d'armure |
-  | **6** | ***Martyrs*** : chaque croisé tombé donne à sa croisade un petit bonus de moral cumulable (plafonné) | ***Charge du Temple*** : Chevaliers du Temple, charge récupérée 25 % plus vite | ***Frères de métier*** : frères convers, réparation des bâtiments et engins +30 % | ***Ralliement*** : croisade rassemblée à une citadelle, bouclier de ~5 % de ses PV au départ |
-
-  - Garde-fous : *Foi éprouvée* adoucit l'échec sans accélérer les succès (D138) ; ni vision ni harcèlement des travailleurs ; pas de citadelle-trésor (écartée avec D96).
-
-- **Rangées 7 à 9 *(décision D197)*** (règles D194 ; valeurs indicatives, à régler en test) :
-
-  | Rangée | **Croisade** | **Chevalerie** | **Trésor** | **Citadelles** |
-  |---|---|---|---|---|
-  | **7** | ***Croix de rappel*** (*Prendre la croix*) : après une croisade **réussie**, les unités qui ont pris la croix reviennent avec tous leurs PV | ***Sortie des chevaliers*** (*Sortie*) : la garnison sort avec 2 Chevaliers du Temple en plus | ***Compagnie aguerrie*** (*Compagnie franche*) : +2 hommes dans la compagnie | ***Sortie prolongée*** (*Sortie*) : durée ~30 s → ~40 s |
-  | **8** | ***Haltes de pèlerins*** (croisade) : les croisés régénèrent lentement leurs PV pendant la marche, hors combat | ***Gonfanon haut*** (Porte-gonfanon) : rayon du *Beauséant* +20 % | ***Frères de la commanderie*** (frères convers) : pendant une croisade, bonus de collecte ~+15-20 % → ~+25 % | ***Mâchicoulis*** (citadelles) : +30 % de dégâts aux unités au pied de leurs murs |
-  | **9** | ***Grande procession*** (*Reliquaire*) : avec une croisade, délai gagné ~+20 % → ~+30 % | ***Règle de fer*** (duel, *Frappe de la Règle*) : +15 % de dégâts | ***Poudre payée comptant*** (poudre maltaise) : Arquebusiers et Canons maltais ~−15 % d'or | ***Arsenal de la citadelle*** (poudre maltaise) : les citadelles peuvent former les unités de poudre maltaises |
-
-  - **La *Sortie* reste défensive** *(nuance de l'utilisateur)* : aucun talent ne la fait rejoindre la croisade (*Sortie croisée* écartée).
-  - ⚠️ Vigilances : *Frères de la commanderie* + or des croisades (boule de neige, D91) ; *Poudre payée comptant* sur une poudre déjà moins chère (D188) ; *Croix de rappel* recoupe en partie *Croix cousue* et *Pèlerinage armé*.
+**Héros : [le Grand Maître](Templiers/GrandMaitre.md)** *(D94, D97 à D101)* : kit RTS, duel et arbre de talents.
 
 ## Avancement
 
@@ -168,8 +97,6 @@
 - SAURON-1329c (14:39, crusade-next-1127m8, C++ 1 build) : Templiers, appelant natif CallMainCrusade + evenement CrusadeReadCounts lu du script (test rouge a6874ea vu 2490/2491, correctif e7c3733, after_commit PASS 2492/2492). SAURON-1329d (14:53) : commande d'appel hol.Crusade.Call + CallMainNow (porte de recharge, or paye) ; rouge a627606 vu 2492/2493, correctif 7036333, after_commit PASS 2493/2493 ; reste : bouton/RPC joueur, cible D88, Precheur (TickPreacher).
 - SAURON-0932b (09:5x, crusade-next-1127m8, sans C++) : route client hol.Crusade.Request -> ServerCrusadeCall + refus hors Templiers (script) ; rouge 3ecec29 (NON VU, pas de build), correctif 00f197b ; reste : bouton de grille (Q-crusade-bouton-grille), cible D88, TickPreacher ; a compiler/tester par la principale
 - SAURON-1127m6 (2026-11-27 18:2x-18:3x, worktree Sauron, branche crusade-size-1127m6 depuis main, sans C++) : Templiers, taille de la croisade en regle pure script (HOLCrusadeRules.as : 6/10 par commanderie, bonus jusqu a l enveloppe, surplus en veterance, Maltais au palier 3, max 48), test rouge a35d84d VU 18:26 (2375/2379), correctif b41f515, tests 2379/2379 PASS ; non branchee ; branche prete, pas fusionnee ; detail SpecializationInProgress.md
-- SAURON-1127m7 (2026-11-27 18:4x-18:5x, branche crusade-next-1127m7 depuis crusade-size-1127m6, sans C++) : Templiers, taille de la mini-croisade du Senechal (D136) en regle pure script (HOLCrusadeRules::MiniCrusadeTroops : 30 % de l enveloppe, plafonne par l armee disponible, pourcentage en parametre), rouge 75c6df6 vu 18:52 (tests 2379/2381), correctif 7b730c0 ; reste : or reduit, Desillusion, recharge propre, branchement = lot C++ Templiers ; a integrer
-- SAURON-1127m8 (2026-11-27 19:1x-19:3x, branche crusade-next-1127m8 depuis crusade-next-1127m7, sans C++) : Templiers, issue de la mini-croisade en regle pure script (HOLCrusadeRules::ResolveMiniCrusade : succes = or reduit 40 % de l'appel principal, 0 gloire, troupes controlables, recharge normale ; echec = 0 or, Desillusion, recharge longue) et recharges propres (HOLCrusadeCooldowns.as : appel principal et mini-croisade independants, Tick borne a 0, ResetMini de la Contre-croisade D185) ; rouge 6996bef vu 19:23 (2381/2384), correctif 8717814 ; rouge 81bb3c5 vu 19:29 (2384/2389), correctif 2eae2c9, tests 2389/2389 ; valeurs indicatives en parametres ; reste : branchement (Senechal, Desillusion moral, or reel) = lot C++ Templiers ; a integrer
 
 ### Notes de la file
 
