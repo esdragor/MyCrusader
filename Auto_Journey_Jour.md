@@ -14,6 +14,9 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 ## Agents du 2026-12-01
 
+- check-list lue par ETAPE0 (L32)
+- fin et mode demandés à 10:28 : fin 12:27, autonome (réponse de l'utilisateur vue à 10:47)
+
 - fin 12:27 et mode autonome par défaut (`Docs\SessionEnd.txt` = 2026-12-01 12:27 ; séance de 2 h, L30-1) ; 0a lancés vers 10:27, JOUR = 0a-JOUR-1027
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
