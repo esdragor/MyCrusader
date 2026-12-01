@@ -66,7 +66,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Écurie [forme]
 - Forge [forme]
 - Sanctuaire de l'Aube [forme]
-- Chapelle de campagne de l'Aube (DANS main a00e5f7, voies-1435@a64f6b4 : voie B du palier 1, case 11 de la grille ; forme du moteur, aucun art ; son nom reste en francais en en / ja : LOCTEXT FieldChapel absent de HOLGameNames.cpp, lot C++ ; valeurs = Q-aube-batiments-valeurs-1435d ; l'IA ne la pose pas) [forme]
+- Chapelle de campagne de l'Aube (DANS main a00e5f7, voies-1435@a64f6b4 : voie B du palier 1, case 11 de la grille ; forme du moteur, aucun art ; son nom reste en francais en en / ja : LOCTEXT FieldChapel absent de HOLGameNames.cpp, lot C++ ; valeurs = Q-aube-batiments-valeurs-1435d ; l'IA de l'Aube la pose si sa voie du palier 1 est B (c3da750, DANS main 06ad519), pas rejoué en jeu) [forme]
 - Nécropole des Légions (necropole-1400@d8a4206, GALADRIEL-1415 : case 11, produit le Nécromancien, Tour des nécromanciens ; forme du moteur, aucun art ; son nom reste en français tant que LOCTEXT Necropolis manque à HOLGameNames.cpp (Elrond) ; valeurs D957) [forme] ; FUSION-144 : DANS main e98de7a, LOCTEXT Necropolis faite (Necropolis / ネクロポリス)
 - Chapelle (Aube) [forme]
 - Citadelle Templiers (ligne de table provisoire, SAURON-1128e : 3 000 PV, 100 bois + 300 pierre, 60 s, garnison 10, tirs copiés de la Tour de bois ; forme du moteur, aucun art ; pas encore appelée par la croisade (C++ Mass) ; valeurs derrière BuildingTypes.csv) [forme]
