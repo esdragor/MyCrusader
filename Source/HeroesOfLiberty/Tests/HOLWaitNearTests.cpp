@@ -48,7 +48,12 @@ bool FHOLWaitNearHoldsWithoutUnitTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("the run reached the waitnear step"), bAtStep);
 		TestFalse(TEXT("waitnear held the run: no unit near (0, 0), the step after it did not run"), bPastStep);
 		TestTrue(TEXT("no waitkey is waiting: the run is still at waitnear"), Display.WaitingForKey.IsEmpty());
-		// The run is left at its waitnear: the next run of the same Owner stops it.
+		// The run is at its waitnear, which times out after the step timeout: the error would land in the next test of the
+		// session (Map.Steppe, 2607/2608 at 11:14). A run of the same Owner stops the one still going: end it with a short one.
+		HOLTestSequence::FRunOptions EndOptions;
+		EndOptions.bQuitOnTimeout = false;
+		TArray<FString> EndSteps = { TEXT("note End") };
+		HOLTestSequence::Run(TEXT("WaitNearTest"), MoveTemp(EndSteps), MoveTemp(EndOptions));
 		return true;
 	}));
 	return true;
