@@ -21,6 +21,7 @@ waitlog Knight challenge launched by
 wait 2
 hol.Units.Where 1
 hol.Test.Sanity
+frames 10
 capture ai_knight_defi_after
 note 2. Tes 8 Hommes d'armes sont sur les soldats de l'IA : son Chevalier vertueux lance le Defi tout seul, journal « AI slot 1 step N: Knight challenge launched by 1 Virtuous Knight(s) » (une seule fois : recharge 45 s).
 quit
