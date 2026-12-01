@@ -8,6 +8,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLResources.h"
 #include "Simulation/HOLSimulationSubsystem.h"
+#include "Simulation/HOLUnitSubsystem.h"
 
 bool UHOLCrusadeSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
@@ -242,8 +243,37 @@ FName UHOLCrusadeSubsystem::GetCrusaderTypeName()
 
 int32 UHOLCrusadeSubsystem::BirthCrusaders(const int32 Slot, const int32 Troops, const TArray<FVector>& Citadels, const FVector& MainCentre)
 {
-	// STUB (red commit): nothing is born yet.
-	return 0;
+	UWorld* World = GetWorld();
+	UHOLUnitSubsystem* Units = World && World->GetNetMode() != NM_Client ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	if (!Units || Troops <= 0)
+	{
+		return 0;
+	}
+	// D96: the standing citadel nearest to the announced target, else the main centre; with a target they march to it by themselves (D88).
+	FVector Rally = MainCentre;
+	FVector Target = FVector::ZeroVector;
+	const bool bHasTarget = GetCallTarget(Slot, Target);
+	if (bHasTarget)
+	{
+		bool bCitadel = false;
+		ChooseRallyForSlot(Slot, Citadels, MainCentre, Rally, bCitadel);
+	}
+	FHOLUnitSpawnRequest Request;
+	Request.TypeName = GetCrusaderTypeName();
+	Request.Count = Troops;
+	Request.OwnerPlayer = static_cast<uint8>(Slot);
+	Request.Center = FVector(Rally.X, Rally.Y, 0.);
+	Request.Radius = 300.f;
+	Request.bOutsidePopulation = true;
+	if (bHasTarget)
+	{
+		Request.bHasMoveTarget = true;
+		Request.MoveTarget = FVector(Target.X, Target.Y, 0.);
+	}
+	Units->RequestUnits(Request);
+	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d, %d crusaders born at (%.0f, %.0f), %s, outside the population (D96)"), Slot, Troops, Rally.X, Rally.Y,
+		bHasTarget ? TEXT("marching to the announced target") : TEXT("no target announced, they stand there"));
+	return Troops;
 }
 
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)

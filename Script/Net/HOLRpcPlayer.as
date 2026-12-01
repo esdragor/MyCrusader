@@ -929,15 +929,25 @@ for (FString Command : Commands)
 		int Troops = 0;
 		const bool bMade = Crusade.CallMainForSlot(Slot, HOLRpc::CrusadeMainCooldownSeconds(), Troops);
 		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops}");
-		if (bMade && bHasTarget)
+		if (bMade)
 		{
-			// FVector_NetQuantize does not convert to FVector in script (after_commit 15:08: no matching signature for SetCallTarget).
-			Crusade.SetCallTarget(Slot, FVector(Target.X, Target.Y, Target.Z));
+			if (bHasTarget)
+			{
+				// FVector_NetQuantize does not convert to FVector in script (after_commit 15:08: no matching signature for SetCallTarget).
+				Crusade.SetCallTarget(Slot, FVector(Target.X, Target.Y, Target.Z));
+			}
 			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
-			FVector Rally;
-			bool bCitadel = false;
-			if (Crusade.ChooseRallyForSlot(Slot, HOLCrusadeCounts::LiveCitadelPoints(Summary, Slot), Summary.CentreLocation, Rally, bCitadel))
-				Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} target {Target.X} {Target.Y} rally {Rally.X} {Rally.Y} citadel {bCitadel}");
+			const TArray<FVector> Citadels = HOLCrusadeCounts::LiveCitadelPoints(Summary, Slot);
+			if (bHasTarget)
+			{
+				FVector Rally;
+				bool bCitadel = false;
+				if (Crusade.ChooseRallyForSlot(Slot, Citadels, Summary.CentreLocation, Rally, bCitadel))
+					Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} target {Target.X} {Target.Y} rally {Rally.X} {Rally.Y} citadel {bCitadel}");
+			}
+			// ELROND-1106 (D96): the crusaders are BORN at the rally (outside the population) and march to the target.
+			const int Born = Crusade.BirthCrusaders(Slot, Troops, Citadels, Summary.CentreLocation);
+			Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} {Born} crusaders asked at the rally");
 		}
 	}
 

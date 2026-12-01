@@ -267,6 +267,8 @@ private:
 		uint8 OwnerPlayer = 0;
 		/** At 0 health, waiting for its destruction (MarkUnitDying): no population place. */
 		bool bDying = false;
+		/** Born outside the population (FHOLUnitSpawnRequest::bOutsidePopulation): no place, ever. */
+		bool bOutsidePopulation = false;
 		/** F7 lot 2: the building it is garrisoned in (SetGarrison); null on the field. A building gone lets it back into the views. */
 		TWeakObjectPtr<AHOLBuilding> Garrison;
 	};
