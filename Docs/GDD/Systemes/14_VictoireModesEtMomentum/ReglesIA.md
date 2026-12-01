@@ -53,10 +53,12 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D811, D918, D696) : Garnison de l'IA Facile : D696 ne lui donne aucune fortification et D811 réserve la garnison à Normal (3 s) et Difficile (1 s) ; D918, plus récente (option B de Q-ai-towers), dit « même Facile garnit une tour attaquée », sans délai de réaction pour Facile. Vérifié : les tours sont codées 1 / 1 / 2 (`HOLAITower.as`), mais `LevelGarrisons` (`HOLAIGarrisonRules.as:64`) n'accepte que Normal et Difficile, et deux fichiers de tests exigent que Facile ne garnisse jamais. À trancher : garnison en Facile ou non, et avec quel délai. Non vérifié : en partie.
-
 ## Tâches
+
+- [ ] {prio:60 wt:libre} (script, sans C++, IA, D918, D811 ; vérification du 2026-12-01, E39) L'IA Facile garnit sa tour de guet attaquée (D918, plus récente que D696 et D811). Test rouge d'abord : dans `HOLAIGarrisonRules_Test.as` (l. 90 et 115) et `HOLAIGarrisonCall_Test.as` (l. 167), remplacer « Facile ne garnit jamais » par « Facile appelle les tireurs à pied proches d'une tour attaquée », puis faire accepter Facile à `LevelGarrisons` (`HOLAIGarrisonRules.as:64`) et corriger les commentaires (l. 1-2, 62). Garder les tireurs, les 15 m et la sortie après 15 s de D811 ; ne pas créer de délai pour Facile (`ReactSeconds` rend déjà les 3 s de Normale, sans effet tant que le premier coup n'est pas lu) et noter cette valeur « à confirmer ». Essai : tour attaquée d'une IA Facile, avec un Archer à moins de 15 m.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E39, D811, D918, D696) : BUG À LA LECTURE (rien joué), tâche de priorité 60. D918 (2026-11-25), plus récente que D696 et D811, tranche : l'utilisateur a choisi B dans `Docs/Archive/Retours_2026-11-25/Q-ai-towers.md`, option dont l'effet écrit est « même Facile garnit une tour attaquée ». L'IA Facile bâtit bien sa tour (`HOLAITower.as:11`, 3 places dans `BuildingTypes.csv:17`), mais ne la garnit jamais : `HOLAIBrain.as:1311` -> `ThinkGarrison` (`:91-97`) -> `TowerCalls` -> `LevelGarrisons` (`HOLAIGarrisonRules.as:64-67`, `:81`) refuse Facile, ce que figent `HOLAIGarrisonRules_Test.as:90` et `:115` et `HOLAIGarrisonCall_Test.as:167`. Aucun délai n'est fixé pour Facile : `ReactSeconds` (`:70-75`) lui rendrait les 3 s de Normale, mais aucun délai ne joue en partie, car le premier coup n'est pas lu (`HOLAIGarrisonCall.as:36-44`, limite déjà notée dans la tâche de priorité 110 de `Auto_Journey_File.md`) ; aucune tâche ouverte trouvée ne demande la garnison en Facile.

@@ -152,7 +152,7 @@ Un seuil dépassé bloque l'étape. Un seuil ne se révise que par une décision
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D29, D34, D260, D535) : Place de GAS : D535 remplace D34 pour Level et XP du héros (le § 16.1 dit encore « attributs GAS ») et fait du héros une unité de la simulation (le § 16.4, D29, dit encore « acteur avec GAS ») ; pour les engins de siège et les bâtiments (D29, D260 : « GAS plus tard ») et pour les tags de palier Civ.Tier.* (D34 ; D535 : « se décideront avec les paliers »), aucune décision plus récente trouvée. Vérifié : ni Civ.Tier, ni GameplayAbilities, ni UAbilitySystemComponent dans Source, Script et Config. Question pour l'utilisateur : GAS est-il abandonné pour eux aussi ?
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E41, D29, D34, D260, D535) : Technique : abandonner GAS pour les bâtiments, les engins de siège et les tags de palier ?
 
 ### Performance
 
@@ -171,3 +171,5 @@ Un seuil dépassé bloque l'étape. Un seuil ne se révise que par une décision
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [PerfSpikeInProgress.md](../../../Docs/Archive/Journaux/PerfSpikeInProgress.md).
 Ancien journal (archivé tel quel) : [PerformanceInProgress.md](../../../Docs/Archive/Journaux/PerformanceInProgress.md).
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E41, D29, D34, D260, D535) : QUESTION POSÉE. D535 retire GAS au héros, le laisse possible pour le duel et dit que les tags de palier « se décideront avec les paliers » ; D569 décide ensuite que le palier vient du niveau du héros, sans parler des tags. Aucun texte trouvé n'abandonne GAS pour les bâtiments et les engins de siège (D29, D260) ni les tags `Civ.Tier.*` (D34). Le jeu s'en passe : palier calculé (`HOLGameState.cpp:323-332`), Bélier et Mangonneau dans la table des unités (`UnitTypes.csv:14-15`), et ni `Civ.Tier`, ni module `GameplayAbilities` dans le projet (`GameplayTags` n'apparaît que dans `HeroesOfLibertyUI.Build.cs:26`).

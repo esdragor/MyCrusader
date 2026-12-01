@@ -28,7 +28,7 @@
 
 **D460** (Technique — Flèches chez le client, 2026-10-20, § 16.6) : **Flèches déduites chez le client** (choix de l'utilisateur, conforme à la recommandation ; J7c-Q4) : lâchées au même moment du geste que le serveur, vol de D458 en cloche légère vers la cible suivie, disparition à l'impact ; un maillage instancié pour toutes les flèches, rien au serveur dédié, 0 bit de plus. *Précisé en route* : **lâcher au quart pour les tireurs** (élan par type dans la table : Archer ~25 %, mêlée à 50 % ; recharge rejouée pendant la marche). Écartés : événement « tir » envoyé (~600 envois/s dans S4) ; pas de flèche.
 
-> Note de lecture (découpage des docs, D460) : Partie périmée : « lâcher au quart » et « Archer ~25 % » ; après l'essai `archer_kite`, l'élan de l'Archer est de 12 % (sans numéro de décision ; `AttackWindUpPercent` dans `UnitTypes.csv`), comme celui de l'Arbalétrier (D486). Le carreau a son propre maillage (D489).
+> Note de lecture (découpage des docs, D460) : Partie périmée : « lâcher au quart » et « Archer ~25 % » ; après l'essai `archer_kite`, l'élan de l'Archer est de 12 % (D968 ; `AttackWindUpPercent` dans `UnitTypes.csv`), comme celui de l'Arbalétrier (D486). Le carreau a son propre maillage (D489).
 
 **D462** (Combat — Cible des tireurs, 2026-10-20, § 16.6) : **La règle de la mêlée, sans limite d'assaillants** (choix de l'utilisateur, conforme à la recommandation ; J7c-Q6) : le plus proche, cible gardée tant qu'elle est à portée (tir concentré, flèches perdues sur une cible morte en vol, comme AoE4). Écartés : limite comprise (Archer qui part plus loin sans raison visible) ; tir « intelligent » (micro automatisée).
 
@@ -40,12 +40,16 @@
 
 **D468** (Technique — Simulation reproductible, 2026-10-21, § 16.6) : **Mêmes entrées, même partie** (choix de l'utilisateur, conforme à la recommandation) : **graine fixée par scénario** dans les tests (`hol.Units.SpawnSeed`), ordre de visite des unités par identifiant, rien qui dépende de la charge de la machine ; deux passes d'un stress test donnent la même empreinte. Écarté : le noter pour plus tard.
 
+**D968** (Combat, élan de l'Archer, § 7.2 et § 16.6, révise le « ~25 % » de D460 pour l'Archer ; 2026-10-21, retour de l'utilisateur sur l'essai `archer_kite`, cité par `Docs/Archive/Journaux/JourneyInProgress.md` l. 7258) : réponse de l'utilisateur, citation : « divise par 2 le temps de lancer d'une flèche ». **Le temps de lancer d'une flèche de l'Archer est divisé par 2.** Noté par le journal, pas dans ses mots : la cadence ne change pas, et l'élan passe de 25 à 12 % (`UnitTypes.csv`).
+
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D465) : d'après une lecture du code, la zone de contrôle ignore un ennemi déjà entouré, sauf la cible déjà tenue (`hol.Combat.ZoneSkipFull`) ; le suivi du document 07 dit ce correctif validé, mais aucune décision numérotée ne l'écrit.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E42, D465) : Mêlée : ignorer un ennemi déjà entouré
 
 ## Tâches
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E42, D465) : QUESTION POSÉE. Pas de contradiction trouvée : `ZoneSkipFull` (1 par défaut, `HOLCombatProcessor.cpp:152-153`, employé l. 2479-2485) précise la zone de contrôle de D465, car un ennemi dont toutes les places sont prises, autre que la cible du soldat, n'est plus choisi par la zone (seulement si `PreferFreeTarget` et la grille dense sont actifs, l. 1364) ; un ennemi déjà à portée de coup peut toujours être pris (l. 2468-2472). Cela corrige le bug signalé par l'utilisateur le 2026-11-06 (la cible changeait sans arrêt et l'attaque ne partait pas) ; après l'essai du 2026-11-10, avec ce correctif dans `main` (3321d17) et ceux de D769, il a répondu « ça a l'air bon » (`Docs/Archive/Retours_2026-11-11/BUG-melee-stuck-attack.md`, fin). Cette citation confirme l'ensemble de l'essai, pas ce réglage seul, qui n'a pas de numéro ; attendre derrière la ligne sans place libre est déjà décidé par D641, et les blocages rares qui restent sont un autre sujet.

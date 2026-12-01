@@ -30,10 +30,10 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D669, D630) : Durée d'une passe du cercle d'alerte de la mini-carte : D669 dit 1 s (numéro plus grand, mais réponse du 2026-11-01), D630 dit 0,75 s (réponse du 2026-11-02, maintenant dans les décisions de ce document ; D669 est restée dans l'historique) ; vérifié : le code vaut 0,75 s (`hol.Minimap.AlertShrinkSeconds`, HOLMinimapView.cpp) et le journal archivé InterfaceInProgress.md (2026-11-02) confirme la réponse « 24 px, 0,75 s », donc 0,75 s est très probablement la règle ; non vérifié : pourquoi D669 a été numérotée après D630 avec l'ancienne valeur.
-
 ## Tâches
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E40, D669, D630) : RÉGLÉ. La réponse la plus récente de l'utilisateur tranche : « Autre : 24 px, 0,75 s » (`Q-minimap-alerts-vitesse`, 2026-11-02, citée dans `Docs/Archive/Journaux/InterfaceInProgress.md:230`) ; D630 l'écrit, tandis que D669 note après coup la réponse antérieure du 2026-11-01 (18:25, 1 s, même journal l. 228), donc son numéro plus grand ne la rend pas plus récente. Le code suit D630 : 24 px, 0,75 s et 6 s (`HOLMinimapView.cpp:29`, `:35`, `:37`, employés l. 170 et 222), et `HOLMinimapRules_Test.as:214` vérifie 0,75 s. D669 est remplacée pour la durée d'une passe.

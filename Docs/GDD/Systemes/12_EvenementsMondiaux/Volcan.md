@@ -37,7 +37,7 @@
 
 **D659** (D649 appliquée, § 12 Volcan, rapport d'Arwen du 2026-11-03, **valeurs provisoires à confirmer**) : le gisement neuf du refroidissement est tiré de la graine : place entre 30 % et 70 % de la longueur de la coulée (`FreshDepositAlongMin/Max` 0,3 / 0,7), type or ou pierre à 50 % chacun, taille petite (500) ou grande (5 000) à 50 % chacune (lignes `GoldVeinSmall/Big` et `StoneVeinSmall/Big`). Le site du volcan est répliqué au client (`VolcanoViews`, V9a) ; V9b (traces au sol de l'alerte) et V9c (lave, basalte, sons) restent à faire.
 
-> Note de lecture (découpage des docs, D659) : en partie périmée : les tailles 500 (petite) et 5 000 (grande) sont celles des lignes de SourceTypes.csv, passées à 2 000 et 4 000 le 2026-11-05 (réponse Q-Maps-Budget = B, sans numéro D ; montants « À VÉRIFIER » avec D674 dans 08_Carte.md) ; restent la place entre 30 % et 70 %, les tirages à 50 % et les quatre types de filon.
+> Note de lecture (découpage des docs, D659) : en partie périmée : les tailles 500 (petite) et 5 000 (grande) sont celles des lignes de SourceTypes.csv, passées à 2 000 et 4 000 le 2026-11-05 (réponse Q-Maps-Budget = B, D971 ; montants « À VÉRIFIER » avec D674 dans 08_Carte.md) ; restent la place entre 30 % et 70 %, les tirages à 50 % et les quatre types de filon.
 
 **D628** (Volcan V5) : couloir de lave de **16 m** (demi-largeur 800 cm).
 
@@ -57,9 +57,11 @@
 
 > Note de lecture (découpage des docs, D573) : Précisée par D644, qui fixe les tracés possibles (un tracé droit vers chaque base, sans directions au hasard) ; à chaque éruption, le code (`HOLVolcano::DrawFlow`) tire toujours lequel de ces tracés coule, à chances égales et sans mémoire.
 
+**D970** (Volcan, compte de l'autel, § 12.1, précise D380 ; 2026-11-02 21:2x, réglage de l'utilisateur sur l'essai `E-volcano-ai` : « si l'IA était à 48 % et que je la bats, je recommence à 0 %, pas à 48 % ») : **un camp qui bat celui qui tenait l'autel recommence le compte à 0 %, il ne reprend pas le pourcentage du vaincu.**
+
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D399, D665) : Autel hors Catastrophe : D399 dit « pas d'autel » en standard (volcan endormi), D665 fait dessiner l'autel sur chaque carte à volcan sans parler du mode ; dans le code, AHOLVolcanoLayout::BeginPlay dessine l'autel de chaque site où bAltar est vrai, sans lire l'option Catastrophe ; aucun autre code C++ ou script trouvé qui le cache (recherche par nom de classe), non vérifié à l'écran ; à trancher : le cacher en standard ou l'accepter comme décor.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E35, D399, D665) : Faut-il montrer l'autel du volcan quand Catastrophe est désactivée ?
 
 ### Volcan et option Catastrophe *(D205, D208, D377-D380, D398-D400, D427, D649, `VolcanoInProgress.md`)*
 
@@ -70,3 +72,5 @@
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E35, D399, D665) : QUESTION POSÉE. D399 (choix de l'utilisateur) dit « pas d'autel » en standard ; D665 (réponse du 2026-11-04, plus récente) le fait dessiner sur chaque carte à volcan sans parler du mode ni remplacer D399. Aucune citation de l'utilisateur sur ce cas n'a été trouvée : les textes lus rapportent sa demande de voir l'autel, sans ses mots exacts sur le mode. Dans le code, AHOLVolcanoLayout::BeginPlay dessine l'autel sans lire l'option (HOLVolcanoLayout.cpp:21-28 et 67-79), alors que HOLVolcanoSubsystem.cpp s'arrête sans bCatastrophe (l. 198, 274 et 339) : le dessin n'est pas caché en standard, mais l'autel ne réveille rien. L'autel a été vu dans maps_review (E-maps-review.md), sans mode indiqué dans la fiche ; partie standard non essayée.

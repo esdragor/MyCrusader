@@ -87,10 +87,12 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D681) : Fiche propre du Seigneur Damné : D681 (1) la demande « maintenant » et écarte un héros provisoire de l'Aube sans fiche propre, mais Factions.csv donne encore aux Légions la ligne commune Hero (Legions_Hero = Hero, « Paladin-Commander » dans UnitTypes.csv). Vérifié : ces deux tables, et aucun nom DamnedLord, « Damned Lord » ou « Seigneur Damné » trouvé dans Script, Source et les CSV de Tools/Data ; aucune décision trouvée n'abandonne cette fiche ; non vérifié : les fichiers .uasset, les branches non fusionnées et le jeu lancé.
-
 ## Tâches
+
+- [ ] {prio:60 wt:libre} (données + script, C++ (nom affiché et rôles intégrés), Légions, D681, L8a ; vérification du 2026-12-01, E07) Seigneur Damné, fiche du héros sans kit (L8a). Test rouge d'abord, sur la vraie chaîne des rôles : un siège des Légions démarre avec DamnedLord et non Hero ; mort, retour et XP du héros marchent pour lui ; il n'a ni capacité, ni talent, ni kit de duel. Ajouter la ligne DamnedLord à UnitTypes.csv (chiffres de Hero, faction Legions), passer Legions_Hero à DamnedLord dans Factions.csv et la copie intégrée de HOLFactionRules.cpp, ajouter les noms fr / en / ja, régénérer les tables et mettre à jour la ligne du héros des Légions dans Placeholders.txt. Remplacer les comparaisons directes à Hero par le rôle (au moins HOLAIBrain.as:762 et 781 ; chercher les autres) et vérifier que les capacités du Paladin ne suivent pas le nouveau type. Kit et talents restent hors tâche (D681 (2)).
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E07, D681) : BUG À LA LECTURE (rien joué), tâche de priorité 60. D681 (1) demande maintenant une fiche propre au Seigneur Damné, avec les chiffres du Paladin mais sans kit, et écarte le héros provisoire de l'Aube ; le plan L8a du journal archivé nomme ce type DamnedLord et en fait le héros des Légions. Le jeu garde Legions_Hero = Hero (Factions.csv:7, copie intégrée HOLFactionRules.cpp:28), dont le nom est « Paladin-Commandant » (HOLGameNames.cpp:104). DamnedLord n'a été trouvé ni dans Script, ni dans Source, ni dans les CSV de Tools/Data ; aucune décision trouvée n'abandonne la fiche et aucune tâche ouverte ne la demande. Non vérifié : les branches non fusionnées, les .uasset et une partie lancée.

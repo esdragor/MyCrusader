@@ -39,7 +39,7 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D687, D862, D920) : Moine de l'Aube : D687 (3) demande un type propre `LuminousMonk`, distinct du Moine commun ; D862 parle du Moine Lumineux, mais D920 garde le « Moine » filtré par sa colonne `Dawn`, et les données n'ont que `Monk` (`UnitTypes.csv` : faction `Dawn` seule ; `UnitAbilities.csv` : `LightSeal` sur `Monk` ; Chapelle et Chapelle de campagne produisent `Monk`) ; aucune décision trouvée n'abandonne le type propre. Vérifié : `LuminousMonk` absent de `Script`, `Source` et `Tools/Data` ; non vérifié : le jeu lancé.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E10, D687, D862, D920) : Moine Lumineux : une unité à part pour l'Aube, ou le Moine actuel renommé ?
 - FARAMIR-1520 (2026-11-30 15:2x-15:4x, aube-1520 d18b09e, sans C++) : 2 tests du Defi IA (chaque Chevalier juge seul, rayon inclusif) ; tests 2591/2591 vert d'emblee, aucun rouge, pas de correctif ; journal AubeInProgress.md
 
 ## Tâches
@@ -47,3 +47,5 @@
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E10, D687, D862, D920) : QUESTION POSÉE. D687 (3) demande un type propre LuminousMonk et écarte le Moine commun ; D134 et le GDD 07 (ligne 41) donnent le Moine commun aux Templiers. D920, plus récente, garde pourtant Monk à l'Aube et donne le Frère infirmier aux Templiers, mais sa fiche ne portait que sur la Chapelle. Dans les données, Monk est réservé à l'Aube (UnitTypes.csv:13), porte le Sceau (UnitAbilities.csv:3) et s'affiche « Moine » (HOLGameNames.cpp:32) ; Placeholders.txt annonce encore le Moine Lumineux « à venir ». Factions.csv nomme quand même Monk comme unité sainte des Templiers, alors que la colonne Faction de Monk le réserve à l'Aube ; le test des unités saintes ne vérifie que l'Aube et les Légions (HOLSiteSubsystemTests.cpp:298). Non vérifié : une partie avec les Templiers.

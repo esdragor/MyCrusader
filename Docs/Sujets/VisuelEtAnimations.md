@@ -32,7 +32,7 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D746, D749, D763) : Forum final : D749 laisse à l'utilisateur l'élection finale parmi les variantes aimées (D746, D749) et D763 la place avant la fusion de `visual`, mais le suivi dit Forum « K » retenu (texte d'avant ces revues, recopié d'un ancien suivi) et « revue K à T : avis à vérifier » alors que D746 donne cet avis. Aucune élection trouvée dans Docs ; `SM_Forum` était K le 2026-11-08 (`Docs/Archive/Journaux/VisualInProgress.md`, ligne 59) ; modèle actuel non vérifié. À trancher : quelle variante est le Forum final.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E48, D746, D749, D763) : Forum : quelle variante devient le modèle final ?
 
 ### Animations
 
@@ -64,3 +64,5 @@ Ancien journal (archivé tel quel) : [AnimationsInProgress.md](../../Docs/Archiv
 Ancien journal (archivé tel quel) : [ArtistesInProgress.md](../../Docs/Archive/Journaux/ArtistesInProgress.md).
 Ancien journal (archivé tel quel) : [BiomeInProgress.md](../../Docs/Archive/Journaux/BiomeInProgress.md).
 Ancien journal (archivé tel quel) : [VisualInProgress.md](../../Docs/Archive/Journaux/VisualInProgress.md).
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E48, D746, D749, D763) : QUESTION POSÉE. Aucune élection finale trouvée après D749 (2026-11-08), que D763 voulait avant la fusion de `visual` ; l'utilisateur avait gardé K « pour l'instant » le 2026-11-03 (`Docs/Archive/Journaux/VisualInProgress.md:76`, `Tools/Editor/forum_layout.py:471`). Le jeu montre toujours K avec bannières : la fiche `DA_Art_MainCentre` pointe vers `/Game/Buildings/Forum/SM_Forum`, dont le fichier n'a pas changé depuis le 2026-11-04 (119c616c, avant les revues) ; le Centre secondaire emploie aussi ce modèle. L'avis sur K à T est déjà connu (D746), et les essais `forum_review` et `forum_review2` existent encore ; aucun n'a été lancé.

@@ -38,6 +38,8 @@ La reconnaissance est une ressource stratégique. Le Cercle de l'Ombre doit exce
 
 **D518** (Brouillard — Protection par le réseau, 2026-10-29, § 8.2, § 15) : **La réplication est filtrée par camp dès le chantier du brouillard** (choix de l'utilisateur, contre la recommandation C « affichage d'abord, protection après le prototype ») : le serveur n'envoie à un client que les unités, bâtiments et ressources que **son camp voit ou a explorés** ; un client modifié ne peut plus lire la carte. Les règles de jeu restent aussi côté serveur (ordres sur cible cachée refusés, visée automatique limitée à la vue du camp). Refait la réplication des unités (D269-D270) par camp. Écartés : affichage seul (triche possible), affichage d'abord et protection après le prototype.
 
+**D969** (Brouillard, lignes d'ordre, § 8.2 et § 15, précise D562 et D328 ; 2026-11-01, réponse écrite à FQ-L : « Dessiner les lignes d'ordre AU-DESSUS du brouillard (pas d'épaisseur/halo à régler : le grésillement vient du post-process). » ; essai `fog_orders` : « 12,5 cm, c'est tres bien mais ca gresille comme strié de noir, meme avec 25, 50 et 70, pourquoi ca peut pas etre dessiné au dessus ? ») : **les lignes d'ordre se dessinent au-dessus du brouillard.** Écartés : A (6,25 cm), B (12,5 cm sous brouillard) et C (12,5 cm partout) comme réponse au grésillement, et le halo. Essais `fog_orders` et `fog_orders_compare` validés « works » le 2026-11-01 à 17:25 ; `fog_orders` rejoué OK le 2026-11-14.
+
 ## Avancement
 
 ### Brouillard de guerre *(`FogInProgress.md`)*

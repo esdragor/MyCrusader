@@ -41,7 +41,7 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D33, D810, D844) : Gué hors de la carte Les Gués : le tableau du § 8.1 (D33) dit « ralentissement » et « défense réduite » ; D810, D841 et D844 ne donnent que les 120 % de dégâts reçus, sans valeur de ralentissement ni suppression écrite, et le code (HOLTerrainRules.cpp) ne ralentit que le marais (la forêt est à 100 %) ; à trancher : le ralentissement au gué est-il abandonné ou reste-t-il à chiffrer ?
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E30, D33, D810, D844) : Sur une future carte, un gué doit-il aussi ralentir les unités ?
 ### Forêt et gué, reste de D33 (chapitre B4) *(`ForestFordInProgress.md`, worktree Haldir, branche `maps`, DANS main depuis la fusion groupée 2026-11-13 21:23 (15bbd25) : règle pure F1 `InForest` dans `Script/Terrain/HOLTerrainRules.as`)*
 
 - Forêt et gué : D810 tranché, branchement F4 / F5 en tâche ; F2 (couvert en forêt contre les tirs, lu par le combat) à vérifier
@@ -53,3 +53,5 @@
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E30, D33, D810, D844) : QUESTION POSÉE. D33 prévoit un ralentissement au gué, sauf sur Les Gués (D496), mais aucune décision lue ne le chiffre ni ne le supprime : Q-forest-ford (Docs/Archive/Retours_2026-11-15), D810, D841 et D844 ne fixent que les 120 % de dégâts reçus. Dans le code, aucune zone Ford ne change la vitesse (HOLTerrainRules.cpp:13-30 et 69-74). Parmi les recettes, seule fords.py pose des gués, et cette carte est exemptée du ralentissement : aucun joueur n'est touché aujourd'hui. La zone Ford qui manque sur Les Gués est traitée dans E27.

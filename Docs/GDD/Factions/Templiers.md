@@ -45,7 +45,7 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D962, D133, D141) : Voie Pierre : D962 dit que son détail « est muet au GDD » et fixe pavois -30 % des tirs de face, Frère maçon 2 % des PV max de bâtiment par seconde (réparation, d'après la fiche) et Beffroi +50 % contre murs et portes ; or la règle (D133) décrit déjà *Planter le pavois*, la *Sape* du Frère maçon et le passage des troupes par-dessus le mur avec le Beffroi. À trancher : les valeurs de D962 s'ajoutent-elles à ces effets, ou les remplacent-elles ? Non vérifié : le code de ces unités hors de `HOLSpecEffects.as`.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E12, D962, D133, D141) : Voie Pierre : les valeurs de D962 s'ajoutent-elles aux effets de D133 ?
 
 - ELROND-1415 (2026-11-30 14:2x-14:4x, worktree HeroesOfLiberty-Elrond, branche croisade-1400 depuis main f23118d, C++ NON COMPILE) : bouton d'appel de croisade du Forum Templier (D948, D956) code en branche (stub + test rouge d646578 non vu, correctif af186e2) ; champ voie dans le contexte + case V grisee sans voie B (17047c1 rouge non vu, d79ec63) ; Forum + LOCTEXT FieldChapel (d486646, a7daba9) ; RESTE : build principale, quick_check tests, GatherText, noms de Galadriel (CommandGridInProgress.md)
 
@@ -54,3 +54,5 @@
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E12, D962, D133, D141) : QUESTION POSÉE. D962 précise D941, qui précise D133 : aucun des deux ne dit remplacer Planter le pavois (encore exigé par D331), la Sape ou le passage par-dessus le mur ; mais D962 et sa fiche (Q-voies-effets-valeurs-1415, réponse « Valeurs actuelles (Recommended) ») croyaient le GDD muet sur la voie Pierre, alors que D133 la décrit : le lien entre les deux n'a donc pas été tranché. Dans le jeu, aucun de ces effets n'existe : les trois règles Pierre (HOLSpecEffects.as:79, 84 et 89) ne sont appelées que par leurs tests, PaviseCrossbowman n'a que sa ligne de table et son déblocage (HOLSpecUnlock.as:17), et UnitTypes.csv n'a ni Frère maçon ni Beffroi. Vérifié par lecture seulement.

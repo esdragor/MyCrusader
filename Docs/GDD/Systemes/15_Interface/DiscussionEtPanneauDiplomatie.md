@@ -26,6 +26,8 @@
 
 **D872** (Chat, destinataire du message privé, complète D807 et D387 ; 2026-11-20 ~15:5x, réponse à la question du destinataire privé de `Docs\Rapports\GALADRIEL-1120pa.md`, par l'interface de choix) : « A ET B » : un **clic sur la ligne d'un joueur du panneau Diplomatie** le choisit comme destinataire du canal privé, **et** la commande **« /w Nom message »** envoie un message privé à ce joueur. Sans destinataire choisi, Tab saute le privé (défaut `ChosenSlot = -1`). `ChatInProgress.md`.
 
+**D972** (Panneau Diplomatie, boutons de tribut, § 15 et § 14.3, précise D671 point 3 « une ligne ou un sélecteur par ressource » ; 2026-11-05 11:05, réponse à l'essai `E-diplomacy_locked` : « REGLAGE: pas un bouton de switch, 4 boutons pour chaque ressource ») : **pas de bouton qui change de ressource : quatre boutons de tribut, un par ressource** (or, nourriture, bois, pierre).
+
 ## Avancement
 
 ## Tâches

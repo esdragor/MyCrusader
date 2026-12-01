@@ -33,10 +33,12 @@ Réalisation 2026-11-26 (AR7-c, art-lfs-1126ar) : sources d'art rangées sous `A
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D928, D929) : Atelier léger, envoi : D928 et D929 disent que l'enregistrement produit un zip et D929 couvre bâtiments, ressources, décor et accessoires sans squelette ; `Docs/ARTISTES.md` (11 bis et 11 ter) décrit un dossier (zip fait à la main, facultatif) et seulement bâtiments et ressources ; vérifié par lecture : `Tools/Art/apply_art_send.ps1:66` n'accepte que Buildings et Sources, `Script/Art/Atelier/HOLAtelierScreen.as:46` dit « ce dossier (ou son zip) » ; aucune décision plus récente trouvée dans Docs/GDD ; atelier non lancé.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E49, D928, D929) : Atelier des artistes : compléter le zip, le décor et les accessoires ?
 
 ## Tâches
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E49, D928, D929) : QUESTION POSÉE. L'écart avec D928 et D929 est réel, et aucune réponse plus récente trouvée ne les réduit (D930 fixe l'entrée, D931 la copie du modèle) : l'atelier enregistre un dossier (`HOLAtelierScreen.as:627-660`), « ou son zip » étant fait à la main (`:46`), et ne propose que bâtiments et ressources (`:114-117`). L'outil accepte un dossier ou un zip (`apply_art_send.ps1:49-51`), mais seulement ces deux familles (`:66`) ; le dossier sans zip automatique vient du plan de travail du 2026-11-27 (`Docs/Archive/Journaux/ArtistesInProgress.md:339-340`, zip dans le jeu = liaison C++), pas d'une réponse de l'utilisateur. Aucune table de `Tools/Data` ni famille de `Content/Art` n'existe pour le décor ou les accessoires seuls : les ajouter demande d'abord de choisir les objets et leur rangement ; l'atelier n'a pas été lancé.

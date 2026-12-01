@@ -68,9 +68,9 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D208, D378, D400, D644) : Nombre et place des sites de volcan : D378 laisse le placement au level design, à varier selon les cartes, D208 prévoit plusieurs sites volcaniques et D400 parle de 1 ou 2 volcans par carte, mais D644 (plus récente) décrit un seul site, le cratère au milieu de la carte, sans dire qu'elle remplace ces règles ; dans les recettes (`Tools/Editor/maps/`, fonction `volcano`), les 8 cartes ont ce seul site au milieu ; cartes non ouvertes. À trancher : un site au milieu partout, ou plusieurs sites placés selon la carte plus tard.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E33, D208, D378, D400, D644) : Un seul volcan au milieu de chaque carte, ou des places variées ?
 
-- À VÉRIFIER (découpage des docs, rien changé ; D658) : question pour l'utilisateur : D658 laisse « à décider » le relais du milieu posé sur une coulée (El Dorado et Couronne Petite et Normale, Gués Petite, d'après une relecture des documents) ; `relay_middle_test.py` l'affiche sans échouer. Aucune réponse trouvée ; cartes non vérifiées.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E34, D658) : Que faire du relais du milieu placé sur une coulée de lave ?
 
 ## Tâches
 
@@ -78,3 +78,6 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [VolcanoInProgress.md](../../../Docs/Archive/Journaux/VolcanoInProgress.md).
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E33, D208, D378, D400, D644) : QUESTION POSÉE. D644 (réponse de l'utilisateur du 2026-11-03 à Q-volcan-site-trace = A) fixe « le cratère au milieu », mais le journal décrit cette question comme portant sur la direction de la lave (« où part la lave ») ; la fiche a été supprimée, et rien ne montre qu'elle demandait le nombre de sites. D208 parle de plusieurs sites, D378 d'un placement à varier selon la carte, et D400 accepte 1 ou 2 volcans. Les 8 recettes renvoient un seul common.volcano_site, au milieu, et common.py:1638 l'appelle « PROVISIONAL LEVEL DESIGN ». Les fichiers .umap n'ont pas été ouverts. Un seul site peut suffire aux éruptions, puisqu'il se réarme (D400, D580), mais cela n'a pas été mesuré en partie.
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E34, D658) : QUESTION POSÉE. Écart confirmé par un calcul en lecture seule sur les plans exportés le 2026-11-06 (worktree Haldir, Saved/MapLayouts), avec les coulées de common.volcano_site : la zone du relais du milieu coupe une coulée sur El Dorado Petite et Normale, Les Gués Petite, La Couronne Petite et Normale. Autre constat, à 2 joueurs : ce relais est sur l'axe des bases, donc plus près d'une base. Distances aux centres des deux bases : El Dorado Petite 85 m et 245 m, Les Gués Petite 139 m et 191 m, La Couronne Petite 110 m et 220 m. D658, « confirmée telle quelle » le 2026-11-04, laisse leurs règles à ces cartes, mais met « à décider » leur relais sur une coulée ; aucune réponse trouvée. relay_middle_test.py:73-76 affiche ce cas sans échouer. La lave n'est active qu'avec Catastrophe (HOLVolcanoSubsystem.cpp:198 et 339), et ce fichier ne cite pas les relais. Le même calcul trouve aussi des relais extérieurs sur une coulée (Les Cols aux 5 tailles, Les Gués Petite), hors de cette ligne. Fichiers .umap non ouverts, effet non essayé en jeu ; le placement exact reste à chercher.

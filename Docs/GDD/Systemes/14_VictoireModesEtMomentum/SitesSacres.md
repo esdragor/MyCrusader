@@ -42,6 +42,8 @@
 
 > Note de lecture (découpage des docs, D757) : « à coder » est périmé : `SITES_CLEAR_SOURCES = True` est dans `Tools\Editor\maps\common.py` (la régénération des cartes n'a pas été vérifiée) ; la règle reste valable.
 
+**D985** (Sites sacrés avec Nomade, distance minimale de départ, § 14.3, chiffre D702 ; 2026-11-13 ~19:12, réponse à `Q-sites-nomade-distance`, dans la conversation) : **B : « La zone plus la vue d'un Paysan (12 + 32 = 44 m) »** : un groupe de départ Nomade est à 44 m au moins du centre d'un site ; « aucun groupe ne voit un site au départ, la course démarre à égalité pour tous ». Écartés : A (juste hors de la zone, 12 m), C (40 m du centre).
+
 ## Avancement
 
 ## Tâches

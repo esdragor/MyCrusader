@@ -32,6 +32,8 @@
 
 **D799** (Réseau Nomade, 2026-11-14, réponse à `Q-nomad-net`) : **A** : le serveur réplique l'état Nomade de chaque siège (un booléen par siège dans l'état de partie) ; le joueur distant voit la case Forum et son vrai prix comme l'hôte. Journal : `NomadInProgress.md`.
 
+**D979** (Nomade, prix du forum ajouté au stock de départ, § 14.3, chiffre D402 ; 2026-11-13 ~17:10, réponse à `Q-nomad-forum` Q1, dans la conversation) : **A : « Le prix du centre secondaire, 150 bois + 400 pierre (D783) »** ; « poser son premier forum vide presque toute la pierre ; un seul chiffre à régler pour les deux forums ». Écartés : B (un prix propre, 300 bois + 100 pierre), C (stock reçu, mais premier forum gratuit).
+
 ## Avancement
 
 ### Option Nomade D207/D354/D402 *(`NomadInProgress.md`, dans main 4851635 (2026-11-12))*

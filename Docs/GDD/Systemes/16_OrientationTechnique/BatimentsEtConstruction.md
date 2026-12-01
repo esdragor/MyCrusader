@@ -24,10 +24,10 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D324, D938) : d'après une lecture du code (`HOLBuilding.cpp:476`), les pièces finies d'un mur fin ne suivent pas la marge de 115 cm de D324 ; le commentaire cite D938, dont le texte n'en parle pas. Aucune décision trouvée : exception voulue ou non ?
-
 ## Tâches
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E43, D324, D938) : RÉGLÉ. Ce n'est pas un oubli : D910 (2026-11-24) donne aux murs 1 m d'épaisseur en pièces de 1 m, et D917 (2026-11-25) demande pour la diagonale des pièces de 1 m x 1,41 m et un « mur lisse », avec empreinte, navmesh et collision adaptés (travail repris par D938) ; ces règles sont plus récentes et plus précises que D324, dont la marge de 115 cm par côté ne peut pas s'appliquer à une pièce de 1 m et sert à laisser passer un Paysan entre deux bâtiments. Le code donne à la pièce finie un corps égal à sa boîte (`HOLBuilding.cpp:474-482`, `HOLConstructionRules.cpp:70-78`), lu par la collision (`HOLSimulationProcessors.cpp:454` et `:2419`) et le contrôle de navigation (`HOLNavReport.cpp:141`) ; avant, la marge était calculée sur la case de 4 m, d'où un corps de 1,7 m (`Docs/Rapports/CELEBORN-1435b.md`). Non vérifié en jeu : le passage entre un mur fin et un bâtiment voisin, et l'absence de fuite sur une longue ligne droite.

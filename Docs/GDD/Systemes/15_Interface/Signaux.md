@@ -22,6 +22,8 @@
 
 **D870** (Marque du signal, taille, complète D860 ; 2026-11-20 ~13:05, réponses à `E-signals_altclick` et `E-signals_minimap_alt`, REGLAGE : « divise par 3 la taille et c'est bon, pas besoin de refaire un essai pour valider ») : la marque du signal est **trois fois plus petite** (taille ÷ 3), au sol et sur la mini-carte ; **validée sans nouvel essai**. Fiches : `Docs\Archive\Retours_2026-11-20\E-signals_altclick.md` et `E-signals_minimap_alt.md` ; `SignalsInProgress.md` (H2, H3).
 
+**D981** (Signaux, éliminé en chacun pour soi ou en *Diplomatie* et spectateur pur, § 15, précise D386, D376 et D784 ; 2026-11-13 ~17:10, réponse à `Q-signals-spectators`, dans la conversation) : **A : « Il voit tous les signaux de tous les joueurs (comme il voit toute la carte) »**, pour l'éliminé en chacun pour soi ou en *Diplomatie* comme pour le spectateur pur ; en partie à équipes, D784 ne change pas. Écartés : B (aucun signal), C (seulement ceux de ses anciens alliés).
+
 ## Avancement
 
 ### Signaux sur la carte D386 *(`SignalsInProgress.md`, dans main 4851635 (2026-11-12))*

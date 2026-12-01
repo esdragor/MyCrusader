@@ -70,10 +70,12 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D609, D783, D879) : question pour l'utilisateur : D609 reportait un plan de secours de l'IA Normale (bâtir un centre secondaire au refuge) jusqu'à l'arrivée de ce bâtiment. Il est maintenant dans `BuildingTypes.csv`, mais aucun script de `Script/AI` trouvé par recherche ne l'utilise : faut-il coder ce plan ?
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E38, D609, D783, D879) : IA Normale : bâtir un Centre secondaire au refuge quand elle se sait perdante ?
 
 ## Tâches
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E38, D609, D783, D879) : QUESTION POSÉE. À IA4-Q1, l'utilisateur a répondu seulement « A : Withdraw » (2026-11-01, `Auto_Journey_Retours.md` avant 0686808b, l. 333-339) ; la suite (« B s'ajoute quand D384 est faite ») vient de la recommandation, reprise dans D609, et l'option B (bâtir un centre au refuge) n'a pas été choisie. Le Centre secondaire existe maintenant (D783, D879), mais aucun fichier de `Script/AI` ni de `Source/HeroesOfLiberty/AI` n'emploie `SecondaryCentre`, et aucune tâche ouverte trouvée dans `Auto_Journey_File.md` ne demande ce plan ; ni son déclencheur ni l'attente des ressources ne sont fixés.

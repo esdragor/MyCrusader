@@ -43,9 +43,9 @@
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D85, D686, D944) : *Rempart béni* (palier 1) : D686 le fait attendre le dossier des fortifications parce qu'il n'existe « ni mur, ni porte, ni tour » ; `BuildingTypes.csv` a maintenant la palissade, sa porte, le mur de pierre et la tour de bois ; D944 ne rouvre que le Bastion de l'Aube. Aucune décision trouvée ne dit si l'attente de *Rempart béni* est finie, et ni son code (seulement deux textes de talents) ni sa tâche n'ont été trouvés.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E08, D85, D686, D944) : Rempart béni : peut-on le faire maintenant, ou faut-il attendre la suite des fortifications ?
 
-- À VÉRIFIER (découpage des docs, rien changé ; D19, D687, D865, D919) : Défi du Chevalier actif, redirection de 100 % des dégâts : D687 (2) met dans le bouton actif la redirection totale ET la provocation, et D865 garde « l'actif à 100 % sur 8 m » ; D919, plus récente, dit « provocation seule », mais la question ne comparait que provocation et ralentissement, jamais la redirection. Vérifié : la ligne `KnightChallenge` (`UnitAbilities.csv`) ne décrit que la provocation, et `GetDamageRedirect` (`HOLCombatProcessor.cpp`) ne lit que le pourcentage du type (30 %) ; non vérifié : le jeu lancé.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E09, D19, D687, D865, D919) : Défi du Chevalier : le bouton doit-il aussi rediriger 100 % des dégâts des alliés vers le Chevalier ?
 
 ### Notes de la file
 
@@ -69,3 +69,6 @@
 
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [AubeInProgress.md](../../../Docs/Archive/Journaux/AubeInProgress.md).
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E08, D85, D686, D944) : QUESTION POSÉE. D686 fait attendre Rempart béni jusqu'au « dossier des fortifications », sans nommer d'étape. L'ancien journal des fortifications (FortificationsInProgress.md:185) le lie à F10 et F12, mais ce n'est pas une réponse de l'utilisateur. Dans les données, la palissade, sa porte, le mur de pierre et la tour de bois existent ; la porte et les tours de pierre n'ont pas de ligne, et les remparts praticables (F12) sont encore une tâche ouverte (prio 251). D944 ne débloque que le Bastion de l'Aube. Le livre de pouvoirs (HOLDawnPowers.as) n'a que la Lumière sacrée, plus les Renforts derrière un réglage ; seuls deux textes de talents citent Rempart béni (HOLTalentNames.as:82 et 100), et aucune tâche ouverte ne le demande.
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E09, D19, D687, D865, D919) : QUESTION POSÉE. Le jeu ne fait que provoquer : CastKnightChallenge écrit la fin et le rayon du Défi (HOLUnitSubsystem.cpp:1155), lus pour choisir la cible (HOLCombatProcessor.cpp:2187 et 2208). GetDamageRedirect (HOLCombatProcessor.cpp:730-760) ne lit jamais ChallengeEndStep et garde les 30 % du passif. D687 (2) demande aussi la redirection totale, et la recommandation retenue en D865 citait « l'actif à 100 % sur 8 m ». D919 dit « provocation seule », mais sa fiche Q-chevalier-defi-effet demandait seulement ce que subit un ennemi défié (provocation ou ralentissement) ; aucune réponse trouvée ne parle ensuite de la redirection, ni D922, ni D923, ni D946.

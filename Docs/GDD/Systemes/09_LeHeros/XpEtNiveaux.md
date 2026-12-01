@@ -51,7 +51,7 @@ Le but est d'éviter que « tuer le plus d'unités » soit la seule voie de prog
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D809) : question pour l'utilisateur : D809 laisse « à décider » le partage de l'XP d'exploration entre alliés (aujourd'hui, chaque siège d'un camp est payé). Aucune réponse trouvée par recherche dans `Docs/GDD`.
+- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E32, D809) : En équipe, qui reçoit l'XP d'exploration ?
 
 ## Tâches
 
@@ -60,3 +60,5 @@ Le but est d'éviter que « tuer le plus d'unités » soit la seule voie de prog
 ## Journal
 
 Détail daté, le plus récent en dernier.
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E32, D809) : QUESTION POSÉE. D809 laisse ce partage « à décider », et la fiche Q-exploration-xp (Docs/Archive/Retours_2026-11-15) le note comme un défaut codé hors des deux questions auxquelles l'utilisateur a répondu ; aucune réponse plus récente trouvée. Dans le code, chaque tranche ne paie qu'une fois par camp, puis chaque siège du camp reçoit la totalité de cette XP (HOLVisionSubsystem.cpp:406-445, AddXP l. 443) : à 4 alliés, une tranche de 3 XP donne 3 XP à chacun des 4 héros, quel que soit l'éclaireur. Lu dans le code, pas d'essai en équipe.

@@ -131,8 +131,6 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D606, D671, D781) : Suivi « Marché et tributs », ligne « Reste » : ses trois points semblent faits ou tranchés : MK-Q4 par D606 (valeur déjà en place), le texte des cases par D781 (codé, `HOLCommandGridRules.as:114`), le tribut de toutes les ressources par D671 (quatre boutons, `HOLDiplomacyPanel.as`) ; vérifié par lecture seulement, jeu non lancé ; il resterait les vraies icônes de ressources (`HOLGridCell.cpp:31`).
-
 ### Historique encore ouvert
 
 - FARAMIR-1125 (2026-11-30 11:31-11:40, renforts-1035 b65c807, sans C++ ni build) : faute 援军 inexistante (tous les Game.po, fill_po.py et docs sont deja en 援軍 U+8ECD ; aucun caractere simplifie dans les lignes ja) ; GatherText lance sans arreter aucun processus (147 s), Game.locres en/fr/ja recompiles ; renforts_column rejoue en en et ja, nom VU a l'ecran ; branche hors de main ; rapport Docs\Rapports\FARAMIR-1125.md
@@ -159,3 +157,5 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [MarketInProgress.md](../../../Docs/Archive/Journaux/MarketInProgress.md).
+
+- 2026-12-01, vérification d'un écart entre les textes et le jeu (E16, D606, D671, D781) : RÉGLÉ. Les trois points sont tranchés et codés. D606 : Step = 3 (Tools/Data/Market.csv:2, lu par HOLMarketRules.cpp:16, appliqué par HOLMarketRules.as:177, 201 et 234). D781 : « +X » et le repère de la ressource reçue (HOLGameScreen.cpp:1238, Widgets/HOLGridCell.cpp:262-264). D671 : quatre boutons de tribut (HOLDiplomacyPanel.as:117) dont la ressource part avec la demande (HOLGameScreenScript.as:988-993) jusqu'à ServerTribute (HOLRpcPlayer.as:1595-1605). Il ne reste que les vraies icônes de ressources : un carré de couleur les remplace, déjà noté dans Placeholders.txt:160 ; la ligne « Reste » peut donc être remplacée par ce seul point. Jeu non lancé ; les valeurs du fichier .uasset n'ont pas été relues.
