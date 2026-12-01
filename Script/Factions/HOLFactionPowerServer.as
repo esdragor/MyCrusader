@@ -483,6 +483,12 @@ namespace HOLFactionPowerServer
 		return HOLHero::GetHeroLocation(Slot, OutPlace);
 	}
 
+	// FARAMIR-1726 (D1012), STUB (red first): the PLAYER's origin; for now the same as the AI's.
+	FVector PlayerCastOriginOf(const FIntPoint& Banner, const TArray<FVector>& Own, bool bHeroKnown, const FVector& HeroPlace)
+	{
+		return CastOriginOf(Banner, Own, bHeroKnown, HeroPlace);
+	}
+
 	// The player's cast (after the RPC's sender check) and the AI's share the ONE origin: CastOriginOf(planted banner, else the centre of the slot's living units).
 	bool TryCastPower(int Slot, int PowerIndex, FVector Point)
 	{
@@ -502,7 +508,7 @@ namespace HOLFactionPowerServer
 		}
 		FVector HeroPlace = FVector(0.0, 0.0, 0.0);
 		const bool bHeroKnown = HeroPlaceOf(Slot, HeroPlace);
-		const FVector Origin = CastOriginOf(HOLHero::GetHeroBannerLocation(Slot), Own, bHeroKnown, HeroPlace);
+		const FVector Origin = PlayerCastOriginOf(HOLHero::GetHeroBannerLocation(Slot), Own, bHeroKnown, HeroPlace);
 		// D897: the zone is put down AT THE AIMED POINT; the origin only measures the range (HOLFactionPowerCast::DecideAimed, measured here on the server).
 		AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
 		if (State == nullptr)
