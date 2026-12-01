@@ -23,7 +23,7 @@ hol.Crusade.Request -12500 -13500
 waitlog RpcCrusade: slot 0 call made
 waitlog RpcCrusade: slot 0 target -12500
 waitlog crusaders born
-frames 20
+wait 1
 frames 10
 capture crusade_call_made
 notereset 2/3 : hol.Crusade.Request -12500 -13500 : appel fait, les croises viennent de naitre au rassemblement (Citadelle B, journal RpcCrusade : rally -12800.0 -6000.0).
