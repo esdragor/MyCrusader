@@ -510,7 +510,7 @@ TRANSLATIONS = {
     # integ-144 (D948): the Templars' crusade call button of the Forum; the terms are CrusadePreacher's and Templars'. The Japanese is a proposal for the user to read again.
     "HOLCommandGridFace,CrusadeCallShort": ("Crusade", "十字軍"),
     "HOLCommandGridFace,CrusadeCallName": ("Call the Crusade", "十字軍の招集"),
-    "HOLCommandGridFace,CrusadeCallEffect": ("Calls the Templars' crusade; the cooldown is set by the server.", "テンプル騎士団の十字軍を招集する。クールダウンはサーバーが決める。"),
+    "HOLCommandGridFace,CrusadeCallEffect": ("Calls the Templars' crusade; the cooldown is set by the server.", "テンプル騎士団の十字軍を招集する。再使用時間はサーバーが決める。"),
     "HOLCommandGridFace,NecroticCurseShort": ("Curse", "呪い"),
     "HOLCommandGridFace,NecroticCurseName": ("Necrotic Curse", "死霊の呪い"),
     "HOLUnitAbilityTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
