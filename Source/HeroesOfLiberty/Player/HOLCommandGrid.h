@@ -55,6 +55,8 @@ enum class EHOLGridCommand : uint8
 	KnightChallenge,
 	/** GALADRIEL-1435c: the Necromancer's curse (Context.bNecromancerUnit); cell HOLCommandGridRules::GetNecroCurseCell; cast without aim: the script's answer carries the ability id (HOLUnitAbilityTable::NecroticCurse) and the caster. */
 	NecroticCurse,
+	/** ELROND-1415 (D948, D956): the Templar crusade call, on the finished main Forum of a Templar seat (Context.bCrusadeSeat); cell HOLCommandGridRules::GetCrusadeCallCell; no aim, the executor runs the gesture hol.Crusade.Request (ServerCrusadeCall: the slot, the gold and the cooldown are the server's). */
+	CrusadeCall,
 };
 
 /** A cell's command and the type it names (the unit produced, the building placed). */
@@ -180,12 +182,16 @@ struct FHOLGridContext
 	bool bKnightUnit = false;
 	/** GALADRIEL-1435c: a Necromancer is among the units commanded (the cell is chosen by HOLCommandGridRules.as). */
 	bool bNecromancerUnit = false;
+	/** ELROND-1415 (D948): the selected building is the main Forum of a Templar seat (the crusade call cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */
+	bool bCrusadeSeat = false;
 	int32 HeroLevel = 0;
 	int32 HeroCooldownSeconds[3] = {};
 	/** The types builders build, their cell and their age (BuildGridSlot, Age of the building type table). */
 	TArray<FHOLBuildable> Buildable;
 	/** The last age the player has reached (P3: AHOLGameState::GetTier, the tier his hero level opens): the panels after it greyed. */
 	int32 ReachedAge = 0;
+	/** ELROND-1415 (File:20 item 5): the option the seat applied at specialization tier 1 (FHOLSpecializationView::GetChosen(1), -1 none): the script greys the lane buildings (Field Chapel) without their lane. */
+	int32 FirstTierOption = INDEX_NONE;
 	/**
 	 * SP3: the player's own main Forum is selected alone (finished, standing): its specialization cells (GetSpecializationCell). The tier
 	 * whose choice it offers (SetSpecialization: 0 none), the option running there (INDEX_NONE none) and its match time left.

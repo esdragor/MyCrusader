@@ -64,4 +64,39 @@ namespace HOLNecroCurse
 	{
 		return HOLUnitAbilityRead::CastNecroCurse(Units, UnitId, RequiredOwner, bTowerResearched);
 	}
+
+	// GALADRIEL-1415 (D950 / D958): the aimed curse. AimRangeCm: how far from the Necromancer the point may be (8 m, D950).
+	int AimRangeCm()
+	{
+		return 800;
+	}
+
+	// True when Point (ground, 2D) is within the aim range of Caster.
+	bool InAimRange(const FVector& Caster, const FVector& Point)
+	{
+		const double Dx = Point.X - Caster.X;
+		const double Dy = Point.Y - Caster.Y;
+		const double Range = double(AimRangeCm());
+		return Dx * Dx + Dy * Dy <= Range * Range;
+	}
+
+	// Where the Necromancer walks to when the point is out of range (D958): the point of the segment Point -> Caster that is AimRangeCm - margin from Point; Caster itself when already in range.
+	FVector StandOffPoint(const FVector& Caster, const FVector& Point)
+	{
+		if (InAimRange(Caster, Point))
+		{
+			return Caster;
+		}
+		const double Dx = Caster.X - Point.X;
+		const double Dy = Caster.Y - Point.Y;
+		const double Length = Math::Sqrt(Dx * Dx + Dy * Dy);
+		const double Stop = double(AimRangeCm() - 100); // 1 m inside the range so that he really is in range when he stops
+		return FVector(Point.X + Dx / Length * Stop, Point.Y + Dy / Length * Stop, Caster.Z);
+	}
+
+	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
+	int CastCurseAt(UHOLUnitSubsystem Units, int UnitId, int RequiredOwner, bool bTowerResearched, const FVector& Point)
+	{
+		return HOLUnitAbilityRead::CastNecroCurseAt(Units, UnitId, RequiredOwner, bTowerResearched, Point, AimRangeCm());
+	}
 }

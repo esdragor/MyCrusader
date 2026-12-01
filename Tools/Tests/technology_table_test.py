@@ -22,6 +22,7 @@ import argparse
 import csv
 import io
 import os
+import re
 import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -37,13 +38,17 @@ GRID = [
     ("Masonry", 2, "Academy"), ("Veterans", 2, "Academy"), ("Logistics", 2, "Academy"),
     ("ReinforcedRam", 1, "SiegeWorkshop"), ("HeavyMunitions", 2, "SiegeWorkshop"),
     ("Liturgy", 1, "Sanctuary"), ("TemperedHalberds", 1, "Barracks"), ("BlessingOfArms", 2, "Sanctuary"), ("VowOfPoverty", 2, "Chapel"),
+    ("NecroTower", 1, "Necropolis"),
 ]
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
+# GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c).
+LEGIONS_OWN = {"NecroTower"}
 PLANNED_BUILDINGS = {"Academy"}
 CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "GatherWood", "GatherStone", "GatherGold", "GatherFood",
                "WorkerSpeed", "WorkerCarry", "MonkCostDiscount"}
 KNOWN_STATS = CODED_STATS | {"GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed", "RamHealth", "MangonelDamage",
-                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane"}
+                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
+                             "NecromancerRaiseSpeed", "CurseStrength"}
 EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
@@ -126,7 +131,7 @@ def check(techs_text, buildings_text):
             problems.append("%s: tier %d expected, got %s" % (name, tier, row["MinTier"]))
         if row["Building"] != building:
             problems.append("%s: building %s expected, got %s" % (name, building, row["Building"]))
-        faction = "Dawn" if name in DAWN_OWN else "Common"
+        faction = "Dawn" if name in DAWN_OWN else ("Legions" if name in LEGIONS_OWN else "Common")
         if row["Faction"] != faction:
             problems.append("%s: faction %s expected, got %s" % (name, faction, row["Faction"]))
 
@@ -235,7 +240,28 @@ def run(techs_path, buildings_path):
     wrong_flag = techs_text.replace("(MonkCostDiscount),20,True", "(MonkCostDiscount),20,False")
     if wrong_flag == techs_text or not any("VowOfPoverty" in problem for problem in check(wrong_flag, buildings_text)):
         errors.append("a table with a wrong Implemented flag is refused")
+    errors.extend(tower_percent_problems(techs_text))
     return errors
+
+
+def tower_percent_problems(techs_text):
+    """The Tower's Percent is the number HOLLegionsValues.as holds (raise faster AND curses stronger): one source, the CSV mirrors it."""
+    path = os.path.join(ROOT, "Script", "Factions", "HOLLegionsValues.as")
+    with open(path, encoding="utf-8-sig") as handle:
+        source = handle.read()
+    values = []
+    for function in ("TowerRaisePercentFaster", "TowerCursePercentMore"):
+        found = re.search(r"int\s+" + function + r"\s*\(\)\s*\{\s*return\s+(-?\d+)\s*;", source)
+        if found is None:
+            return ["HOLLegionsValues.as: %s() not found" % function]
+        values.append(found.group(1))
+    rows, _ = read_rows(techs_text)
+    tower = [row for row in rows if row["Name"] == "NecroTower"]
+    if not tower:
+        return ["NecroTower: no row to compare with HOLLegionsValues.as"]
+    if len(set(values)) != 1 or tower[0]["Percent"] != values[0]:
+        return ["NecroTower: Percent %s differs from HOLLegionsValues.as (raise %s, curse %s)" % (tower[0]["Percent"], values[0], values[-1])]
+    return []
 
 
 def main():
