@@ -235,6 +235,17 @@ bool UHOLCrusadeSubsystem::ChooseRallyForSlot(const int32 Slot, const TArray<FVe
 	return true;
 }
 
+FName UHOLCrusadeSubsystem::GetCrusaderTypeName()
+{
+	return FName(TEXT("TempleSergeant"));
+}
+
+int32 UHOLCrusadeSubsystem::BirthCrusaders(const int32 Slot, const int32 Troops, const TArray<FVector>& Citadels, const FVector& MainCentre)
+{
+	// STUB (red commit): nothing is born yet.
+	return 0;
+}
+
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
 {
 	// A measure, not a rule: the seconds he marched alive. Dead, the count stays where it stopped.

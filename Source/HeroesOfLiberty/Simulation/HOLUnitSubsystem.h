@@ -46,6 +46,8 @@ struct FHOLUnitSpawnRequest
 	float Radius = 0.f;
 	/** Player the units belong to (D233). */
 	uint8 OwnerPlayer = 0;
+	/** The units take no population place (the Templar crusaders, D88 / D96: a call's column does not use the slot's cap). */
+	bool bOutsidePopulation = false;
 	/** Once born, the units go there (a building's rally point, J4, D288). */
 	bool bHasMoveTarget = false;
 	FVector MoveTarget = FVector::ZeroVector;
