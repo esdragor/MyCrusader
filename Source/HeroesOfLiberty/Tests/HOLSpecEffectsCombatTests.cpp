@@ -178,14 +178,27 @@ bool FHOLSpecEffectsInputsTest::RunTest(const FString& Parameters)
 	const FRun Lane = Fight(*this, 1);
 	if (TestTrue(TEXT("the fight ran and the rule was asked at least twice"), Lane.bValid && Lane.Calls.Num() >= 2))
 	{
-		const FHOLSpecDamageInputs& First = Lane.Calls[0];
+		// Both units fight (the Man-at-arms of slot 0 strikes too and its blow comes first in the list): the Spearman's own calls are picked by attacker slot.
+		TArray<FHOLSpecDamageInputs> StrikerCalls;
+		for (const FHOLSpecDamageInputs& Call : Lane.Calls)
+		{
+			if (Call.AttackerSlot == 1)
+			{
+				StrikerCalls.Add(Call);
+			}
+		}
+		if (!TestTrue(TEXT("the Spearman's rule was asked at least twice"), StrikerCalls.Num() >= 2))
+		{
+			return true;
+		}
+		const FHOLSpecDamageInputs& First = StrikerCalls[0];
 		TestEqual(TEXT("the striker's slot"), First.AttackerSlot, 1);
 		TestEqual(TEXT("the striker's type"), First.AttackerType, FName(TEXT("Spearman")));
 		TestEqual(TEXT("the target's type"), First.TargetType, FName(TEXT("ManAtArms")));
 		TestFalse(TEXT("a Man-at-arms is not cavalry"), First.bTargetIsCavalry);
 		TestTrue(TEXT("the first call is the first blow"), First.bFirstBlow);
 		TestTrue(TEXT("the base handed over is the plain blow (positive)"), First.Base > 0);
-		TestFalse(TEXT("the second call is not the first blow"), Lane.Calls[1].bFirstBlow);
+		TestFalse(TEXT("the second call is not the first blow"), StrikerCalls[1].bFirstBlow);
 	}
 	return true;
 }
