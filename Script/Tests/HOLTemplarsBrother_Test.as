@@ -47,6 +47,26 @@ bool TBChapelColumnHas(FName Key)
 	return Column.Contains(";" + Key.ToString() + ";");
 }
 
+// ELROND-1726 (D966, D91, Q-frere-convers-1250 defaults A; Auto_Journey_File prio:11): the Templars' own worker, the Lay Brother (`LayBrother`).
+// Real chains: the Forum's Produces from the compiled building table (HOLCommandGridRead::GetProducesOf, the list the command grid shows), the
+// verdict of the queue per seat (TBVerdictForSeat: the Faction column of the unit row through HOLFactionRules::Allows, then
+// HOLProductionBoard::QueueVerdict), and the start-of-match unit of a Templars seat = the Worker role of the real Factions.csv text
+// (what HeroesOfLibertyGameModeBase.cpp:1001 asks through HOLFactionRules::GetRoleTypeName). Red while no `LayBrother` row/role exists.
+void Test_TemplarsForumTrainsTheLayBrotherAndTheMatchStartsWithIt(FUnitTest& T)
+{
+	const TArray<FName> ForumProduces = HOLCommandGridRead::GetProducesOf(n"MainCentre");
+	T.AssertTrue(ForumProduces.Contains(n"LayBrother"), "the Forum's Produces holds LayBrother (the Templars' worker is trained at the Forum)");
+	// 0 = Enqueue (accepted), 8 = UnitFaction (refused: the faction does not field the unit).
+	T.AssertEquals(0, TBVerdictForSeat(n"LayBrother", n"Templars"), "a Templars seat: the order for a Lay Brother is accepted (queued)");
+	T.AssertEquals(8, TBVerdictForSeat(n"LayBrother", n"Dawn"), "a Dawn seat: the Lay Brother (column Templars) is refused by faction");
+	T.AssertEquals(8, TBVerdictForSeat(n"LayBrother", n"Legions"), "a Legions seat: the Lay Brother (column Templars) is refused by faction");
+	FString RolesText;
+	const bool bRoles = HOLMatchConfigRead::LoadProjectFileText("Tools/Data/Factions.csv", RolesText);
+	T.AssertTrue(bRoles, "Tools/Data/Factions.csv is readable");
+	T.AssertEquals("LayBrother", HOLFactionRulesRead::FindRoleType(RolesText, "Templars", "Worker"), "a Templars match starts with a Lay Brother (the Worker role)");
+	T.AssertEquals("Peasant", HOLFactionRulesRead::FindRoleType(RolesText, "Dawn", "Worker"), "a Dawn match keeps the Peasant (the Worker role)");
+}
+
 void Test_ChapelIsBuiltByDawnAndTemplarsOnly(FUnitTest& T)
 {
 	T.AssertTrue(TBChapelColumnHas(n"Templars"), "Chapel Faction column holds Templars (D920): a Templars seat builds the Chapel");
