@@ -16,4 +16,4 @@ Contexte : le Frère convers (D91, créé en priorité, D966) « se défend bien
 Recommandation : Q1 = A, Q2 = A.
 Valeur par défaut codée : AUCUNE à ce jour (rien n'est écrit) ; les lignes `[ ]` de `Auto_Journey_File.md` portent A / A, chaque valeur en une cellule de données (Q1) ou une constante (Q2), à changer en une ligne. Le bonus (Q2) attend en plus la détection de fin de croisade (ligne D963 de la file).
 
-Réponse : (à remplir)
+Réponse : Q1 = A, Q2 = A (l'utilisateur, 2026-12-01 vers 19:15, par AskUserQuestion) = D1028 ; reporté dans Docs\GDD\Factions\Templiers\FrereConvers.md.
