@@ -22,11 +22,11 @@
 
 **D630** (précise D624) : alerte de mini-carte = cercle de **24 px**, une passe de **0,75 s** en boucle, vie 6 s.
 
-> Note de lecture (découpage des docs, D630) : D669, restée dans l'historique, dit 1 s ; voir la ligne « À VÉRIFIER ».
+> Note de lecture (découpage des docs, D630) : D669, restée dans l'historique, dit 1 s ; 0,75 s est la réponse la plus récente (2026-11-02, voir le journal).
 
 **D624** (Interface — L'alerte « attaque vue » de la mini-carte est un cercle qui se rétrécit, 2026-11-01, § 15) : **MM-Q1** (réponse de l'utilisateur, une forme qui n'était pas dans les quatre options, précisée : « cercle qui se rétrécit ») : quand une chose du joueur est frappée, un **grand cercle rouge se resserre vers le point frappé** sur la mini-carte (façon ping), à répétition tant que dure l'alerte. L'alerte vaut aussi pour les bâtiments ; un clic gauche sur l'alerte envoie la caméra (D386). **Valeurs provisoires**, non dites par l'utilisateur : départ 24 px vers 8 px, 6 s, derrière `hol.Minimap.AlertShape`, `AlertSize`, `AlertSeconds` et la période de rétrécissement. Écartés : A (carré avec cœur), B (carré plein), C (carrés emboîtés), D (croix). Journal : `InterfaceInProgress.md`.
 
-> Note de lecture (découpage des docs, D624) : Valeurs précisées par D630 ; la durée d'une passe (D630 ou D669) est déjà notée « À VÉRIFIER » dans ce document.
+> Note de lecture (découpage des docs, D624) : Valeurs précisées par D630 ; la durée d'une passe est celle de D630 (0,75 s, voir le journal).
 
 ## Avancement
 

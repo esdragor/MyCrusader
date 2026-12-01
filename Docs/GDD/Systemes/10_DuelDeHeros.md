@@ -32,7 +32,7 @@ Un héros peut cibler un héros adverse et lancer un défi. Le duel est une prop
 
 **Coût du refus *(décision D16)* : une petite pénalité de moral.**
 
-- Refuser applique *Hésitation* aux unités de celui qui refuse, autour de son héros : un malus de moral **nettement plus faible que *Démoralisé*** (§ 10.5), pendant environ 20 à 30 s.
+- Refuser applique *Hésitation* aux unités de celui qui refuse (jamais les Paysans, D705, D709), autour de son héros : un malus de moral **nettement plus faible que *Démoralisé*** (§ 10.5), pendant environ 20 à 30 s.
 - La hiérarchie est : **duel perdu > refus > duel gagné**. On refuse quand on pense perdre le duel, on accepte quand on pense le gagner ou quand le malus tomberait au pire moment.
 - **Anti-harcèlement :** chaque héros a un temps de recharge sur ses défis (indicatif : 2 à 3 min), pour qu'on ne puisse pas cumuler les refus imposés à l'adversaire.
 - **Selon la faction *(D81)* :** une seule exception : l'Ordre de l'Aube perd en plus de l'Honneur s'il refuse (D76). Toutes les autres factions, Cercle de l'Ombre compris, paient la même *Hésitation*.
@@ -123,7 +123,7 @@ Un duel trop court devient une animation de burst ; trop long, un mini-jeu qui p
 
 La valeur principale du duel vient de D17 : c'est la manière normale et la plus sûre d'abattre un héros. La récompense ci-dessous s'y ajoute.
 
-- **Basculement de moral (commun à toutes les factions).** À la fin du duel, les unités alliées du vainqueur dans un rayon autour du duel reçoivent *Triomphe* (bonus de moral et d'attaque), et celles du perdant subissent *Démoralisé*. Durée indicative : 30 à 45 s.
+- **Basculement de moral (commun à toutes les factions).** À la fin du duel, les unités alliées du vainqueur (jamais les Paysans, des deux côtés, D705, D709) dans un rayon autour du duel reçoivent *Triomphe* (bonus de moral et d'attaque), et celles du perdant subissent *Démoralisé*. Durée indicative : 30 à 45 s.
 - **Bonus d'XP de duel** modéré pour le vainqueur.
 - **Effet de victoire propre à la faction** du vainqueur, un seul par faction :
   - **Ordre de l'Aube :** gros gain d'Honneur et recharge immédiate de la *Bannière de l'Aube*.
@@ -161,7 +161,7 @@ Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintena
 
 ### Duel de héros *(GDD § 10, `DuelInProgress.md`)*
 
-- Reste : capacités propres des héros (D121, D122), récompenses de fin de duel branchées (D7), textes de la fenêtre non localisés (à vérifier), ordre d'origine non repris après `ClearCircle` (à vérifier)
+- Reste : capacités propres des héros (D121, D122), récompenses de fin de duel (étape D7) : moral, Honneur, XP et gloire de croisade branchés (`HOLDuelLedger.as:131-139` et `:341-365`), effets de faction hors Honneur et gloire (recharge de la Bannière, Champion damné et *Moisson*...) non trouvés dans `Script/Duel` (à vérifier), textes de la fenêtre non localisés (à vérifier), ordre d'origine non repris après `ClearCircle` (à vérifier)
 
 ## Tâches
 

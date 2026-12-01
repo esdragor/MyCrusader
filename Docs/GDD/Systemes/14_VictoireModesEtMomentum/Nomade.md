@@ -6,7 +6,7 @@
 
 ## Règle
 
-- **Nomade *(D207)*** (façon AoE2) : départ **sans centre principal** ; les cinq travailleurs sont **dispersés, chacun seul, à des endroits aléatoires de toute la carte** *(D786, D797)*, et chaque joueur a de quoi construire un centre : **comme AoE2, le prix d'un forum est ajouté au stock de départ *(D402)*** (pas de forum offert ; le joueur le pose où et quand il veut, ou dépense autrement à ses risques, D354 ; un forum détruit en chantier ne coûte pas de vie mais ses ressources sont perdues). **Le héros apparaît avec l'un des groupes.** Avec Régicide, **le Roi apparaît avec un travailleur** *(nuance de l'utilisateur)*, pas forcément avec le héros. ⚠️ Vigilance : distance minimale entre les groupes de joueurs différents (surtout à 8 joueurs).
+- **Nomade *(D207)*** (façon AoE2) : départ **sans centre principal** ; les cinq travailleurs sont **dispersés, chacun seul, à des endroits aléatoires de toute la carte** *(D786, D797)*, et chaque joueur a de quoi construire un centre : **comme AoE2, le prix d'un forum est ajouté au stock de départ *(D402)*** (pas de forum offert ; le joueur le pose où et quand il veut, ou dépense autrement à ses risques, D354 ; un forum détruit en chantier ne coûte pas de vie mais ses ressources sont perdues). **Le héros apparaît avec l'un des groupes.** Avec Régicide, **le Roi apparaît avec un travailleur** *(nuance de l'utilisateur)*, pas forcément avec le héros. ⚠️ Vigilance (surtout à 8 joueurs) : au moins 40 cases (4 000 cm) entre un groupe de départ et un groupe d'un autre camp *(D786)*.
 
   - **Nomade *(décision D354)*** : **tant qu'aucun forum n'est achevé, le joueur perd s'il n'a plus aucun Paysan.** Un forum détruit pendant sa construction ne coûte pas de vie (on le rebâtit). Dès le premier forum achevé, les règles normales s'appliquent (vies selon le palier). Avant lui, le héros réapparaît **auprès du groupe de Paysans le plus nombreux**.
 
@@ -38,7 +38,7 @@
 
 ### Option Nomade D207/D354/D402 *(`NomadInProgress.md`, dans main 4851635 (2026-11-12))*
 
-- Nomade : IA du premier forum branchée (`HOLAIBrain.as:357`) ; D796 à vérifier
+- Nomade : IA du premier forum branchée (`HOLAIBrain.as:357`) ; D796 (couvert des forêts, sans lien avec le Nomade) : fait dans main
 
 ## Tâches
 

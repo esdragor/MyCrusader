@@ -21,7 +21,7 @@
 
 **D704** (MQ-1 et MQ-2, § 7.2, précise D74, réponses de l'utilisateur du 2026-11-04) : **leviers et plafonds du moral.** Un effet de moral agit sur **trois leviers en pourcentage** : dégâts infligés, dégâts reçus, cadence d'attaque ; la vitesse de marche reste hors moral (la règle du cri, D581, reste à part). **Un plafond par levier, bonus et malus séparés** (départ : 50 % sur les dégâts reçus, valeur existante ; ±30 % sur les dégâts infligés et la cadence, à régler en test). Écartés : la vitesse comme levier de moral, deux leviers seulement, un plafond net par levier, un plafond global tous leviers confondus.
 
-> Note de lecture (découpage des docs, D704) : plafond du bonus de dégâts infligés passé à 40 % (D771, D791), malus à 30 % ; D704 remplace le plafond global du § 7.2.
+> Note de lecture (découpage des docs, D704) : plafond du bonus de dégâts infligés passé à 40 % (D771, D791), malus à 30 % ; D704 remplace le plafond global de l'ancien texte du § 7.2.
 
 **D705** (MQ-3 et MQ-14, § 7.2, précise D74 et D115, réponses de l'utilisateur du 2026-11-04) : **cibles et camps.** Les effets de moral touchent les **unités militaires et les héros, jamais les Paysans** ; **un bonus va au propriétaire seul** (comme l'aura et le cri, pas aux alliés de la Diplomatie) ; **un malus touche tous les adversaires, le Neutre de camp compris** (D401). Écartés : héros jamais touché par un malus, Paysans compris, bonus aux alliés mutuels, malus aux joueurs adversaires seulement.
 

@@ -61,7 +61,7 @@ Le multijoueur jusqu'à 8 joueurs, humains et IA mélangés, est une cible dès 
 - **Unités ordinaires = entités légères**, pas des `ACharacter` :
   - simulées sur le serveur, avec une **architecture hybride *(D215)*** : **Mass** pour le cœur (stockage des entités, traitements multicœurs, suivi de chemin sur le navmesh, évitement, représentation en instances avec niveaux de détail, StateTree pour les comportements) et une **couche RTS maison** (ordres de groupe et formations, combat, réplication compacte via Iris, brouillard de guerre). Garde-fou : un essai d'environ deux jours ouvre le chantier (2 000 entités en mouvement sur le navmesh, affichées en instances) ; si Mass résiste trop, repli sur un gestionnaire maison orienté données ;
   - répliquées sous forme compacte (positions et états compressés), interpolées côté client ;
-  - affichées en **instances** avec des animations optimisées : **squelettes instanciés** animés par le GPU, à l'essai, avec les textures d'animation en repli *(D232)*.
+  - affichées en **instances** avec des animations optimisées : **squelettes instanciés** animés par le GPU, en chemin classique, tranché sur mesure le 2026-10-14 *(D235)* ; les textures d'animation étaient le repli de l'essai *(D232)*.
 - **Bâtiments et engins de siège = acteurs classiques avec GAS**, car peu nombreux. Le **héros** est une **unité de la simulation**, aura et effets des capacités compris ; le duel aura sa propre question (GAS possible alors) *(D535)*.
 - **Le brouillard de guerre est appliqué par le serveur**, qui n'envoie à chaque client que ce qu'il voit. Cela protège contre la triche « maphack » et réduit la bande passante.
 - **Cible de performance *(D190)* : au minimum 2 000 unités simultanées**, comme marge de sécurité *(exigence de l'utilisateur)*. Le pire cas de population est de ~1 400 (8 × 175, D03), auquel s'ajoutent les unités hors population (croisades jusqu'à ~48, contingent maltais compris, D189 ; serviteurs, Squelettes temporaires, invocations, troupes de *Sortie*). Cette valeur ne sera jamais atteinte en partie : c'est une sécurité.
@@ -162,7 +162,7 @@ Un seuil dépassé bloque l'étape. Un seuil ne se révise que par une décision
 ### Moteur
 
 - Moteur propre HeroesOfLiberty `C:\UE\UE_5.8_HOL` (avec cible Server) ; AS_3 appartient à ProjectShiva (ne pas l'écraser) ; serveur dédié cuit de nouveau ; `C:\UE\Src` nettoyé le 2026-11-14 (seul reste `HZ\Engine\Plugins\Angelscript`, lecture seule) *(`NetPlaytestInProgress.md`)*
-- Angelscript au fil des chantiers : le neuf en script *(D483, D484 ; `AngelscriptInProgress.md`, en veille)*
+- Angelscript au fil des chantiers : le neuf en script *(D839 ; étape 5 de la migration close, D857 ; D483 et D484 à relire, voir `Docs/Sujets/MigrationAngelscript.md`)*
 
 ## Tâches
 

@@ -20,7 +20,7 @@
 
 **D735** (Palier 3 G5, § 11 et § 9.6, réponse de l'utilisateur du 2026-11-05 soir) : **le Trébuchet se monte en 8 s, se démonte en 5 s, portée minimale 12 m, maximale 50 m ; Contrepoids raccourcit les deux délais de 25 % ; un ordre de marche donné pendant le montage annule le montage** (l'engin redevient démonté tout de suite). Écartés : l'ordre attend la fin du montage. Valeurs : `HOLDeploy::Proposed*`. Dossier : `Palier3InProgress.md`.
 
-> Note de lecture (découpage des docs, D735) : en partie remplacée : durées 8 s et 5 s, voir D869 et la ligne « À VÉRIFIER » ; portées, Contrepoids -25 % et annulation du montage restent.
+> Note de lecture (découpage des docs, D735) : en partie remplacée : durées 8 s et 5 s, voir D869 et la ligne « QUESTION POSÉE » ; portées, Contrepoids -25 % et annulation du montage restent.
 
 **D777** (§ 7.2 et § 15, Palier 3 G6 d, bouton du Trébuchet, précise D712, 2026-11-12, réponse du 2026-11-11 à `Q-palier3-deploy-button`, comme recommandé) : **Q1 = A : la case « Monter / Démonter » est D** (cellule 6 du panneau des ordres, à côté de S Arrêt), visible seulement si la sélection contient un engin qui se monte ; **Q2 = A : libellés « Monter » / « Démonter »** (EN « Deploy » / « Pack up »). Écartés : case W, case de Tenir (V), « Installer » / « Replier ». Dossier : `Palier3InProgress.md`.
 

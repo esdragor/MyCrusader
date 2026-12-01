@@ -36,7 +36,7 @@ Les créatures neutres peuvent protéger des ressources, occuper des ruines, blo
 
 **D613** (Neutres — Des brigands au prototype, des créatures ensuite, 2026-11-01, § 8.4) : **NQ3 = C** (réponse de l'utilisateur, conforme à la recommandation) : au prototype, un camp neutre est fait de **« brigands »** : les types existants (Lancier, Homme d'armes, Archer, Arbalétrier) appartenant au neutre, de couleur grise ; **de vraies créatures** (loups, ogres...) viendront après le prototype, avec leurs stats et modèles. Les camps sont une liste de types dans une table `Tools/Data/Camps.csv` : on y met les créatures le jour où elles existent, sans rien refaire. Écartés : A seule (jamais de créatures) ; B seule (créatures avant le prototype). Précise D32. Journal : `NeutralsInProgress.md`.
 
-> Note de lecture (découpage des docs, D613) : « Après le prototype » (§ 8.4, D32) ne vaut plus que pour les vraies créatures ; les Brigands gardent le Lancier (D863).
+> Note de lecture (découpage des docs, D613) : « Après le prototype » (ancien texte du § 8.4, D32) ne vaut plus que pour les vraies créatures ; les Brigands gardent le Lancier (D863).
 
 ## Avancement
 

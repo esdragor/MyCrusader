@@ -37,7 +37,7 @@
 
 **D659** (D649 appliquée, § 12 Volcan, rapport d'Arwen du 2026-11-03, **valeurs provisoires à confirmer**) : le gisement neuf du refroidissement est tiré de la graine : place entre 30 % et 70 % de la longueur de la coulée (`FreshDepositAlongMin/Max` 0,3 / 0,7), type or ou pierre à 50 % chacun, taille petite (500) ou grande (5 000) à 50 % chacune (lignes `GoldVeinSmall/Big` et `StoneVeinSmall/Big`). Le site du volcan est répliqué au client (`VolcanoViews`, V9a) ; V9b (traces au sol de l'alerte) et V9c (lave, basalte, sons) restent à faire.
 
-> Note de lecture (découpage des docs, D659) : en partie périmée : les tailles 500 (petite) et 5 000 (grande) sont celles des lignes de SourceTypes.csv, passées à 2 000 et 4 000 le 2026-11-05 (réponse Q-Maps-Budget = B, D971 ; montants « À VÉRIFIER » avec D674 dans 08_Carte.md) ; restent la place entre 30 % et 70 %, les tirages à 50 % et les quatre types de filon.
+> Note de lecture (découpage des docs, D659) : en partie périmée : les tailles 500 (petite) et 5 000 (grande) sont celles des lignes de SourceTypes.csv, passées à 2 000 et 4 000 le 2026-11-05 (réponse Q-Maps-Budget = B, D971) ; restent la place entre 30 % et 70 %, les tirages à 50 % et les quatre types de filon.
 
 **D628** (Volcan V5) : couloir de lave de **16 m** (demi-largeur 800 cm).
 
@@ -65,7 +65,7 @@
 
 ### Volcan et option Catastrophe *(D205, D208, D377-D380, D398-D400, D427, D649, `VolcanoInProgress.md`)*
 
-- Reste V9b (traces au sol de l'alerte), V9c (lave, basalte : aujourd'hui ni lave ni autel dessinés en jeu), V4b sur le chargement des cartes (avec `maps`) ; valeurs du gisement provisoires
+- Reste V9b (traces au sol de l'alerte), V9c (lave, basalte) ; autel provisoire dessiné (D665, `HOLVolcanoLayout.cpp:28-80`) et sites lus au chargement de la carte (V4b, 1d904d0a) : faits dans main, fichiers de carte non vérifiés ; valeurs du gisement provisoires
 
 ## Tâches
 

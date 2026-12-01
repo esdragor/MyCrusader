@@ -31,7 +31,7 @@
 - **Capacité ultime (niveau 10) *(D36)* : *Dernier Rempart*.** Pendant ~10 s, les alliés dans une large zone autour du héros ne peuvent pas descendre sous 1 PV ; à la fin, ils récupèrent une partie des dégâts subis pendant l'effet. Contre : reculer et attendre la fin au lieu de frapper. Valeurs à régler en test.
 - **Arbre de talents *(D106)* : les trois Serments.** Chaque famille correspond à une grande source d'Honneur (D76) : choisir un Serment, c'est choisir **comment son Aube gagne l'Honneur**.
 
-  | Serment | Rôle (garde-fous D08) | Contenu | Talent clé (piste, à valider) |
+  | Serment | Rôle (garde-fous D08) | Contenu | Talent clé (D107 à D109) |
   |---|---|---|---|
   | **Serment du Gardien** | stratégique : défendre et tenir | *Bannière de l'Aube*, murs et tours, *Sanctuaire* ; plus d'Honneur en tenant un point et en défendant | ***Bannière inébranlable*** (D107) |
   | **Serment du Capitaine** | commandement : protéger | *Aura de l'Aube*, *Serrez les rangs*, Chevaliers Vertueux, Moines ; plus d'Honneur par les dégâts absorbés et les soins | ***Mur de boucliers*** (D108) |

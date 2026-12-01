@@ -23,7 +23,7 @@
   | 7 | *Sortie* |
   | 10 | *Deus lo vult !* |
 
-- Écartés : *Solde*, *Mise à prix*, *Trésor du Temple*, *Rançon*, *La Brèche*. Piste pour l'arbre de talents : *Camp retranché* (palissade et pieux instantanés, ~60 s).
+- Écartés : *Solde*, *Mise à prix*, *Trésor du Temple*, *Rançon*, *La Brèche*. *Camp retranché* (palissade et pieux, ~60 s) n'est plus une piste : c'est le talent clé de la famille Les Citadelles *(D146)*.
 - **Kit de duel *(D99)* : style *La Règle*, l'inébranlable.** La Règle interdisait de fuir : le Grand Maître **ne peut être ni repoussé ni interrompu** par les attaques fortes adverses ; il encaisse et continue. **Plus ses PV baissent, plus il frappe fort** (comme le Chevalier du Temple). Le duel se joue sur l'usure : l'adversaire doit le finir vite ou ne pas le laisser au seuil dangereux. Distinction : le Paladin **pare** (riposte), le Grand Maître **encaisse** ; le Champion Héritier accumule par ses coups, le Grand Maître devient dangereux en en recevant.
   - **Kit *(décision D142)* : « Le Martyr », la puissance par la douleur.** Parade commune (D119) + passif *La Règle* (D99 : ni repoussé ni interrompu ; dégâts croissants avec les PV manquants) +
     - ***Pas un pas en arrière*** : ~5 s, ~40 % de dégâts reçus en moins, mais **pas de parade** possible. Il encaisse sans esquiver et descend vers son seuil sans mourir trop vite.
@@ -33,7 +33,7 @@
   - Arc du duel : descendre vers le seuil (encaisser ou se blesser), puis frapper. L'adversaire doit l'achever avant le seuil ou se défendre une fois qu'il l'a atteint. Face au Juge (D121) : *Coup de bouclier* sans effet, mais la parade et les Fautes le punissent toujours. ⚠️ Vigilance : pic de dégâts de *Serrer les dents* + *Frappe de la Règle* ; valeurs à régler en test.
 - **Victoire en duel *(D100)* : *La gloire du Temple*.** Le duel gagné donne **un rang de gloire** à un contingent de la croisade, comme une croisade réussie (D90), **sans l'or** (D91). Effet permanent, mais borné par le plafond de gloire : exception mesurée au § 10.6 (gain temporaire).
 
-**Arbre de talents *(D101)* : quatre familles**, **Croisade** (taille, vitesse et gloire des croisades, *Prendre la croix*), **Chevalerie** (combat, duel *La Règle*, Chevaliers du Temple, *Deus lo vult !*), **Trésor** (or des croisades, *Compagnie franche*, frères convers) et **Les Citadelles** (solidité, *Sortie*, *Camp retranché*). Contenu des talents à concevoir plus tard (D08).
+**Arbre de talents *(D101)* : quatre familles**, **Croisade** (taille, vitesse et gloire des croisades, *Prendre la croix*), **Chevalerie** (combat, duel *La Règle*, Chevaliers du Temple, *Deus lo vult !*), **Trésor** (or des croisades, *Compagnie franche*, frères convers) et **Les Citadelles** (solidité, *Sortie*, *Camp retranché*). Contenu des talents (D08) : D143 à D147 et D197, ci-dessous.
 
 - **Forme *(D103, D104)* :** rangées de **4 talents** (une par famille), contre 3 dans les autres factions ; mêmes seuils (sceau à 3, talent clé à 5). Exception assumée au garde-fou « même structure » (§ 9.6). Vigilance : risque d'une option dominante, à surveiller en test.
 - **Sceaux et talents clés :**
@@ -45,7 +45,7 @@
   | **Trésor** *(D145)* : « Les banquiers de la chrétienté » | or des croisades, *Compagnie franche*, frères convers | ***Commanderies rurales*** : frères convers ~+10 % de collecte **en permanence** (en plus du bonus de croisade, D91) | ***Solde du Temple*** (transforme *Compagnie franche*) : la compagnie arrive **vétérane** et **hors population**, pour ~+30 % d'or ; une seule à la fois. Convertit l'or de fin de partie en troupes quand la population est pleine |
   | **Les Citadelles** *(D146)* : « Le réseau du Temple » | solidité, *Sortie*, *Camp retranché* | ***Routes du Temple*** : hors combat, unités templières ~+10 % de vitesse entre deux citadelles alliées | ***Camp retranché*** (transforme *Sortie*) : *Sortie* peut aussi se lancer **n'importe où** près du héros ; elle dresse un camp retranché (~60 s, palissade et pieux) dont la garnison sort combattre. **Le camp ne compte pas comme citadelle pour les croisades** *(nuance de l'utilisateur)*. Actif à partir du niveau 7 (déblocage de *Sortie*) |
 
-- **Rangées 2 à 6 *(décision D147)*** : grille validée d'un bloc (méthode D110 : rangées 2-3 en bonus simples, 4-6 en modifications ; valeur comparable dans une rangée). Valeurs indicatives, à régler en test. Rangées 7 à 9 : plus tard (bloc 4).
+- **Rangées 2 à 6 *(décision D147)*** : grille validée d'un bloc (méthode D110 : rangées 2-3 en bonus simples, 4-6 en modifications ; valeur comparable dans une rangée). Valeurs indicatives, à régler en test. Rangées 7 à 9 : D197, ci-dessous.
 
   | Rangée | **Croisade** | **Chevalerie** | **Trésor** | **Citadelles** |
   |---|---|---|---|---|

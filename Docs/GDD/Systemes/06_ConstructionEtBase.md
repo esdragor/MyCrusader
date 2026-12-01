@@ -93,7 +93,7 @@ La base doit être plus qu'un amas de bâtiments : défense, production, économ
 
 ### Relais neutres et centres secondaires *(`RelaysInProgress.md`)*
 
-- R0-R6 dans `main` ; reste la vérification en vrai réseau à 2 clients, essai `relays_map` à rejouer sur les cartes de `maps`, RQ3 (IA des relais : défaut B provisoire) (à vérifier)
+- R0-R6 dans `main` ; reste la vérification en vrai réseau à 2 clients, essai `relays_map` à rejouer sur les cartes de `maps` (à vérifier) ; RQ3 tranchée : B (D589)
 
 ### Centres secondaires D384 *(`SecondaryCentersInProgress.md`, dans main 4851635 (2026-11-12))*
 
