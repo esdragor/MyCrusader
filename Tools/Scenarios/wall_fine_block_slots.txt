@@ -1,0 +1,57 @@
+# GLORFINDEL-1520 (3g, L29-3) : wall_fine_block, ligne A SEULE, avec le journal des places d'ordre et un waitnear sur le Paysan mesure.
+# QUESTION : pourquoi le Paysan #14 (slot 1, depart (-17800, 0), but (-17100, -1200)) s'arrete-t-il a 438 cm du but ? La cause n'est pas vue (CELEBORN-1435e a deplace le but ; l'arret a 438 cm n'est pas prouve explique).
+# HYPOTHESES (une ligne de journal chacune) : (H1) la place de slot (Order.Slot) n'est pas le but du clic : la ligne `Order.Slot: unit #14 ... slot place (x, y) ... order target (-17100, -1200)` donne la place reelle ; si elle est a ~438 cm du but, l'arret est la place de formation ;
+# (H2) la place est le but mais une piece de palissade ou l'empreinte du MainCentre la bloque : `Units report` chaque seconde (position, etat) ; (H3) le Paysan est arrive : le waitnear du but (rayon 150) passe.
+# NON REJOUABLE avant le lot C++ : le verbe `waitnear` (HOLTestSequence.cpp) et le cvar hol.Orders.LogSlots (HOLUnitOrderProcessor.cpp) sont ecrits dans order-slot-1455, NON COMPILES. Preparé, non rejoué.
+# branches: wallslots-1520, order-slot-1455
+# Modele : wall_fine_block.txt (meme palissade A, meme Paysan, meme but, meme viewport) ; la ligne B (trou) n'est pas rejouee ici.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+# Le journal des places d'ordre (defaut 0) : une ligne `Order.Slot:` par unite qui recoit un ordre de marche
+hol.Orders.LogSlots 1
+frames 10
+# ---- ligne A : pleine, aucun trou (identique a wall_fine_block)
+hol.Units.Spawn 1 -17400 3000 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -17400 3000
+frames 5
+note 1. Un Paysan (le batisseur) est a l'ecran : il pose la ligne de palissade A (30 sous-cases de 1 m) sur x -17450, y de -1500 a 1500.
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.Focus -17400 0
+frames 60
+hol.Wall.PlaceLine Palisade -17450 -1500 -17450 1500
+waitlog place wall line received by the server
+waitlog finished Palisade at (-17450, 1450)
+hol.Build.Report
+note 2. La ligne A est posee et finie (30 sous-cases de 1 m).
+capture wall_fine_block_slots_line
+# ---- le Paysan mesure (slot 1), IA gelee, part a (-17800, 0) ; but (-17100, -1200), libre (sud du MainCentre, a l'est de la ligne)
+hol.Units.Spawn 1 -17800 0 1 Peasant 10
+frames 10
+hol.Units.Report 60
+hol.Units.Move -17100 -1200 1
+# La ligne `Order.Slot: unit #N of slot 1 ... slot place (x, y) ... order target (-17100, -1200)` est ecrite au pas qui applique l'ordre : on la lit apres la 1re seconde
+wait 1
+hol.Units.Report 60
+wait 4
+hol.Units.Report 60
+# Lecture a 5 s (la meme duree que wall_fine_block) : position et etat du Paysan de slot 1
+capture wall_fine_block_slots_walk
+# Le Paysan doit etre a moins de 150 cm du but : s'il s'arrete a 438 cm (Paysan #14), waitnear reste en attente jusqu'au delai du scenario (rouge) ; les lignes Order.Slot et Units report ci-dessus disent pourquoi
+wait 10
+hol.Units.Report 60
+waitnear -17100 -1200 150
+note 3. Le Paysan de l'IA est arrive a moins de 150 cm de son but (-17100, -1200) : waitnear est passe.
+capture wall_fine_block_slots_arrived
+hol.Test.Sanity
+quit

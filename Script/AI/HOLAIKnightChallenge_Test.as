@@ -70,3 +70,40 @@ void Test_AIKnightChallengeWaitsForTheCooldown(FUnitTest& T)
 	const TArray<int> Ready = HOLAIKnightChallenge::Casters(Fight, Data, Memory, 100.f + CooldownS);
 	T.AssertEquals(1, Ready.Num(), "the cool-down over: the Knight casts again");
 }
+
+// FARAMIR-1520: the rule judges EACH Knight alone (its own position, its own cast memory), and the radius is inclusive.
+void Test_AIKnightChallengeJudgesEachKnightAlone(FUnitTest& T)
+{
+	const FHOLAIKnightChallengeData Data = HOLAIKnightChallenge::DefaultData();
+	const float Radius = float(HOLDawnValues::RadiusCm());
+	FHOLAISummary Fight = KnightWithEnemies(3, Radius - 100.f, Data.KnightType, 100);
+	FHOLAIUnit Far;
+	Far.Id = 10;
+	Far.Type = Data.KnightType;
+	Far.Health = 100;
+	Far.Location = FVector(2000.f - 5.f * Radius, 2000.f, 0.f);
+	Fight.Army.Add(Far);
+	FHOLAIUnit Tired;
+	Tired.Id = 11;
+	Tired.Type = Data.KnightType;
+	Tired.Health = 100;
+	Tired.Location = FVector(2000.f + Radius - 100.f, 2000.f, 0.f);
+	Fight.Army.Add(Tired);
+	FHOLAIRageMemory Memory;
+	HOLAIRage::Remember(Memory, 11, 100.f);
+	const TArray<int> Who = HOLAIKnightChallenge::Casters(Fight, Data, Memory, 100.f + 1.f);
+	T.AssertEquals(1, Who.Num(), "only the Knight near the group whose cool-down is over casts: the far one and the one that just cast do not");
+	if (Who.Num() == 1)
+		T.AssertEquals(9, Who[0], "the Knight that casts is the one next to the group");
+}
+
+void Test_AIKnightChallengeRadiusIsInclusive(FUnitTest& T)
+{
+	FHOLAIKnightChallengeData Data = HOLAIKnightChallenge::DefaultData();
+	// The fixture spreads the enemies 20 cm apart on Y: only the first one stands exactly at the radius, so one enemy is enough here.
+	Data.MinEnemies = 1;
+	const float Radius = float(HOLDawnValues::RadiusCm());
+	const FHOLAIRageMemory Memory;
+	const TArray<int> OnTheEdge = HOLAIKnightChallenge::Casters(KnightWithEnemies(1, Radius, Data.KnightType, 100), Data, Memory, 100.f);
+	T.AssertEquals(1, OnTheEdge.Num(), "enemies exactly at the challenge radius are inside it (<=)");
+}

@@ -483,6 +483,17 @@ namespace HOLFactionPowerServer
 		return HOLHero::GetHeroLocation(Slot, OutPlace);
 	}
 
+	// FARAMIR-1726 (D1012): the PLAYER's origin is ALWAYS the hero (the 12 m are counted from him, as in the preview: no longer the banner nor the army's centre);
+	// without a living hero found, the old origin (CastOriginOf). The AI keeps CastOriginOf (D891). The walk of D900 (hero beyond 1200 cm) is unchanged: it starts from the hero.
+	FVector PlayerCastOriginOf(const FIntPoint& Banner, const TArray<FVector>& Own, bool bHeroKnown, const FVector& HeroPlace)
+	{
+		if (bHeroKnown)
+		{
+			return FVector(HeroPlace.X, HeroPlace.Y, 0.0);
+		}
+		return CastOriginOf(Banner, Own, bHeroKnown, HeroPlace);
+	}
+
 	// The player's cast (after the RPC's sender check) and the AI's share the ONE origin: CastOriginOf(planted banner, else the centre of the slot's living units).
 	bool TryCastPower(int Slot, int PowerIndex, FVector Point)
 	{
@@ -502,7 +513,7 @@ namespace HOLFactionPowerServer
 		}
 		FVector HeroPlace = FVector(0.0, 0.0, 0.0);
 		const bool bHeroKnown = HeroPlaceOf(Slot, HeroPlace);
-		const FVector Origin = CastOriginOf(HOLHero::GetHeroBannerLocation(Slot), Own, bHeroKnown, HeroPlace);
+		const FVector Origin = PlayerCastOriginOf(HOLHero::GetHeroBannerLocation(Slot), Own, bHeroKnown, HeroPlace);
 		// D897: the zone is put down AT THE AIMED POINT; the origin only measures the range (HOLFactionPowerCast::DecideAimed, measured here on the server).
 		AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
 		if (State == nullptr)

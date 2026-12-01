@@ -65,7 +65,13 @@ bool FHOLScenarioReadyAtWaitKeyTest::RunTest(const FString& Parameters)
 		}
 		TestFalse(TEXT("the run reached its first waitkey"), Display.WaitingForKey.IsEmpty());
 		TestTrue(TEXT("the scenario is ready at its first waitkey"), Display.State == HOLTestHooks::FScenarioDisplay::EState::Ready);
-		HOLTestHooks::PressContinueKey();
+		// End the run here: pressing the key would let it go on to its SECOND waitkey, which sets WaitingForKey a frame after the
+		// next test reset the display (WaitNearHoldsWithoutUnit saw the key prompt from its frame 0, 2613/2614 at 18:05).
+		// A run of the same Owner stops the one still going (as in HOLWaitNearTests.cpp).
+		HOLTestSequence::FRunOptions EndOptions;
+		EndOptions.bQuitOnTimeout = false;
+		TArray<FString> EndSteps = { TEXT("note End") };
+		HOLTestSequence::Run(TEXT("ScenarioNoteTest"), MoveTemp(EndSteps), MoveTemp(EndOptions));
 		return true;
 	}));
 	return true;

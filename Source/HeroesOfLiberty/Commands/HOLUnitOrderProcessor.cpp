@@ -85,6 +85,11 @@ namespace UE::HeroesOfLiberty::Orders
 	FAutoConsoleVariableRef CVarLogDetours(TEXT("hol.Units.LogDetours"), LogDetours,
 		TEXT("1: every task walk much longer than the straight line is logged (D308: kept or new path, lengths)."));
 
+	int32 LogSlots = 0;
+	FAutoConsoleVariableRef CVarLogSlots(TEXT("hol.Orders.LogSlots"), LogSlots,
+		TEXT("1: each unit given a move order logs its slot (Order.Slot: the unit, the player's slot, the slot place, the order's target), ")
+		TEXT("to find which unit of a group stops short (wall_fine_block, a worker that never reaches its place)."));
+
 	int32 ThroughWays = 1;
 	FAutoConsoleVariableRef CVarThroughWays(TEXT("hol.Units.ThroughWays"), ThroughWays,
 		TEXT("1: a path that goes around buildings is compared with the path through the way between two neighbours near its line ")
@@ -1760,6 +1765,12 @@ void UHOLUnitOrderProcessor::ApplyQueuedOrders(FMassEntityManager& EntityManager
 			// combat processor, after this one in the step, sees it walking an order and takes on nobody until it is done.
 			FHOLCombatFragment* Combat = Order.bFromTask ? nullptr : EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(Entity);
 			MoveOrder.Slot = SlotOfUnit[Unit] != INDEX_NONE ? Slots[SlotOfUnit[Unit]] : Order.Target;
+			if (LogSlots != 0)
+			{
+				UE_LOG(LogHOLSimulation, Display, TEXT("Order.Slot: unit #%u of slot %d, group index %d, slot place (%.0f, %.0f) %s, order target (%.0f, %.0f)"),
+					Units ? Units->FindUnitId(Entity) : 0u, Order.PlayerIndex, SlotOfUnit[Unit], MoveOrder.Slot.X, MoveOrder.Slot.Y,
+					SlotOfUnit[Unit] != INDEX_NONE ? TEXT("from the formation") : TEXT("= the target (no slot)"), Order.Target.X, Order.Target.Y);
+			}
 			if (Combat)
 			{
 				// Any move lets a hold go (J7b.3); an attack-move's units remember their slot, walked on to after a fight.

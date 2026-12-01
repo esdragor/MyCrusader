@@ -96,6 +96,13 @@ public:
 	bool BlocksNavigation() const;
 	/** Work done on it (HOLConstruction::WorkPerBuilder per builder and step, J6a.4); 0 for a foundation. */
 	int64 GetConstructionWork() const { return ConstructionWork; }
+	/**
+	 * CELEBORN-1726 (server only): the price its placement made the owner PAY (a wall piece pays its share of the line, D915). A cancel and a destroyed site refund from it,
+	 * not from the whole price of the type. Unset (a building that paid the table price, or spawned by a test): HasPaidCost false, the type's price applies.
+	 */
+	void SetPaidCost(const FHOLResources& Paid) { PaidCost = Paid; bPaidCostKnown = true; }
+	bool HasPaidCost() const { return bPaidCostKnown; }
+	const FHOLResources& GetPaidCost() const { return PaidCost; }
 	/** Some work has been done (D345: a cancel refunds the share not built). */
 	bool HasWorkStarted() const;
 	/** Work it needs from nothing to finished (its type's BuildTime for one builder, J6a.2); 0 without a type. */
@@ -517,6 +524,10 @@ private:
 
 	/** The server's alone: the site of each waypoint (null: the ground or a source), as RallySite. */
 	TArray<TWeakObjectPtr<AHOLBuilding>> RallyWaypointSites;
+
+	/** CELEBORN-1726, the server's alone (never replicated): what the placement made the owner pay, see SetPaidCost. */
+	FHOLResources PaidCost;
+	bool bPaidCostKnown = false;
 
 	UPROPERTY(ReplicatedUsing = OnRep_Construction)
 	EHOLConstructionState ConstructionState = EHOLConstructionState::Finished;
