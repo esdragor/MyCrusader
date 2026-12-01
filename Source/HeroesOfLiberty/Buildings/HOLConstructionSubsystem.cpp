@@ -611,6 +611,11 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 		EHOLConstructionState::Foundation);
 	Foundation->FinishSpawning(Transform);
 	Foundation->ForceNetUpdate();
+	// CELEBORN-1726: remember the price PAID (a wall piece pays its share of the line, D915) for a cancel or a destroyed site. Only a wall line pays less than the table price.
+	if (Order.CostPercent != 100)
+	{
+		Foundation->SetPaidCost(Cost);
+	}
 	UE_LOG(LogHOLCommands, Display, TEXT("Construction: slot %d placed %s foundation at (%.0f, %.0f), paid %s (%s)"), Order.PlayerIndex,
 		*Order.TypeName.ToString(), Centre.X, Centre.Y, *Cost.ToString(), *Stock.ToString());
 
@@ -662,7 +667,9 @@ void UHOLConstructionSubsystem::Cancel(const FHOLConstructionCommand& Order, AHO
 		return;
 	}
 	const FHOLBuildingTypeRow* Type = Building->GetType();
-	const FHOLResources BuildCost = Type ? UHOLBuildingSettings::GetBuildCost(World, Building->GetTypeName(), Building->GetOwnerPlayer()) : FHOLResources();
+	// CELEBORN-1726: a wall piece paid its share of the line (D915): the refund starts from what was PAID, never the whole price of the type.
+	const FHOLResources BuildCost = Building->HasPaidCost() ? Building->GetPaidCost()
+		: Type ? UHOLBuildingSettings::GetBuildCost(World, Building->GetTypeName(), Building->GetOwnerPlayer()) : FHOLResources();
 	const FHOLResources Refund = UHOLConstructionBoard::AskCancelRefund(World, Type != nullptr, BuildCost, State, Building->GetConstructionWork(), Building->GetTotalWork());
 	FHOLResources Stock = PlayerState.GetResources();
 	Stock += Refund;
@@ -770,7 +777,9 @@ void UHOLConstructionSubsystem::DestroyBuilding(AHOLBuilding& Building, const bo
 	FHOLResources SiteRefund;
 	if (Type)
 	{
-		const FHOLResources SiteCost = UHOLBuildingSettings::GetBuildCost(Building.GetWorld(), Building.GetTypeName(), Building.GetOwnerPlayer());
+		// CELEBORN-1726: the share not built of the price PAID (a wall piece pays its share of the line), the type's price when nothing was recorded.
+		const FHOLResources SiteCost = Building.HasPaidCost() ? Building.GetPaidCost()
+			: UHOLBuildingSettings::GetBuildCost(Building.GetWorld(), Building.GetTypeName(), Building.GetOwnerPlayer());
 		SiteRefund = UHOLConstructionBoard::AskCancelRefund(World, true, SiteCost, static_cast<int32>(Building.GetConstructionState()), Building.GetConstructionWork(), Building.GetTotalWork());
 		Refund += SiteRefund;
 	}
