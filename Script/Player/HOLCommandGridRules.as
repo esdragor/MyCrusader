@@ -25,6 +25,8 @@ namespace HOLCommandGridRules
 	const int DeployCell = 6;
 	// D813 (Q-garrison-ui Q1 C, Q-garrison-cell): the Sortir tous cell of a finished building with occupants; one line to move it (F on the AZERTY grid, second row, last column).
 	const int UngarrisonAllCell = 7;
+	// D1005: the main Forum's Sortir tous cell (R, cell 3: free there, the Forum's units are cells 0 1, the Crusade call 4, the lanes 5 6 7).
+	const int ForumUngarrisonAllCell = 3;
 	const int HeroAbilityCloseRanks = 1;
 	const int HeroAbilityBanner = 2;
 	const float LockedAgePanelOpacity = 0.55f;
@@ -33,6 +35,9 @@ namespace HOLCommandGridRules
 	int GetGridColumns() { return GridColumns; }
 	int GetCancelCell() { return CancelCell; }
 	int GetUngarrisonAllCell() { return UngarrisonAllCell; }
+	// SAURON-2240 (D1005, Q-ecarts-docs-1201 question 15): the Sortir tous cell of a garrison: case 3 (R) on the main Forum ONLY (its case 7 is the third lane), case 7 (F)
+	// elsewhere. The ONLY place of this choice (the rule below reads it).
+	int GetUngarrisonAllCellFor(bool bPrimaryForum) { return bPrimaryForum ? ForumUngarrisonAllCell : UngarrisonAllCell; }
 	int GetResearchFirstCell() { return ResearchFirstCell; }
 	int GetNumAges() { return NumAges; }
 	int GetTradableGoods() { return TradableGoods; }
@@ -212,7 +217,7 @@ namespace HOLCommandGridRules
 				// ELROND-1415 (D948, D956): the finished main Forum of a Templar seat calls the crusade (the Produce cells above keep their cells first).
 				Result.Command = EHOLGridCommandKind::CrusadeCall;
 			}
-			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == UngarrisonAllCell)
+			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == GetUngarrisonAllCellFor(Context.bPrimaryForum))
 			{
 				// D813 (Q-garrison-ui Q1 C): the garrison's Sortir tous cell (HOLControllerCommand::RequestUngarrisonAllSelected).
 				Result.Command = EHOLGridCommandKind::UngarrisonAll;

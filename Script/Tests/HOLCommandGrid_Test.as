@@ -1083,6 +1083,35 @@ void Test_GridUngarrisonAllCellOfAGarrisonedBuilding(FUnitTest& T)
 	Units.bGarrisonOccupied = true;
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Units, Cell).Command != EHOLGridCommandKind::UngarrisonAll, "units selected, no building: no Sortir tous cell");
 }
+// SAURON-2240 (D1005, Q-ecarts-docs-1201 question 15): "Sortir tous" sits on the case 3 (R) of the main Forum ONLY, case 7 (F) on every other garrison.
+// Red until the rule moves the Forum's cell: on the Forum, case 7 is the third lane of the Templars (Specialize), so the old cell hid it.
+void Test_GridUngarrisonAllCellIsRThreeOnTheForumOnly(FUnitTest& T)
+{
+	FHOLGridContextView Forum;
+	Forum.bOwnBuilding = true;
+	Forum.bBuildingFinished = true;
+	Forum.bPrimaryForum = true;
+	Forum.bGarrisonOccupied = true;
+	Forum.SpecializationTier = 1;
+	Forum.SpecializationPendingOption = -1;
+	Forum.Produces = HOLCommandGridRead::GetProducesOf(n"MainCentre");
+	int ForumCell = HOLCommandGridRules::GetUngarrisonAllCellFor(true);
+	T.AssertEquals(3, ForumCell, "the Forum's Sortir tous is the case 3 (R)");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Forum, ForumCell).Command == EHOLGridCommandKind::UngarrisonAll, "Forum with occupants: its case 3 sends everyone out");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Forum, 7).Command != EHOLGridCommandKind::UngarrisonAll, "Forum: the case 7 (F) is no longer Sortir tous (the third lane keeps it)");
+
+	FHOLGridContextView Chapel;
+	Chapel.bOwnBuilding = true;
+	Chapel.bBuildingFinished = true;
+	Chapel.bGarrisonOccupied = true;
+	Chapel.Produces = HOLCommandGridRead::GetProducesOf(n"Chapel");
+	int OtherCell = HOLCommandGridRules::GetUngarrisonAllCellFor(false);
+	T.AssertEquals(7, OtherCell, "the other garrisons keep the case 7 (F)");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, OtherCell).Command == EHOLGridCommandKind::UngarrisonAll, "Chapel with occupants: its case 7 sends everyone out");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, 3).Command != EHOLGridCommandKind::UngarrisonAll, "Chapel: the case 3 (R) is not Sortir tous");
+	Forum.bGarrisonOccupied = false;
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Forum, ForumCell).Command != EHOLGridCommandKind::UngarrisonAll, "Forum with nobody inside: no Sortir tous");
+}
 // D893 (ARWEN-1125f, A3): the three units of tier 1 of the Templars (Sergent du Temple, Frere infirmier, Arbaletrier a pavois) need NO technology.
 // Every value is READ from the compiled tables: the producers through HOLCommandGridRead::GetProducesOf (the list the command grid shows), the tier
 // through the rule's column reader, the technologies from the text of Tools/Data/Technologies.csv (no row may name one of the three in its name, its
