@@ -5,6 +5,8 @@
 #include "Misc/AutomationTest.h"
 #include "Simulation/HOLCrusadeBoard.h"
 #include "Simulation/HOLCrusadeSubsystem.h"
+#include "Simulation/HOLUnitSubsystem.h"
+#include "Simulation/HOLUnitView.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -245,6 +247,93 @@ bool FHOLCrusadeScriptBindingTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("A second call while the cooldown runs is refused"), Crusade->CallMainForSlot(CrusadeTestSlot, Cooldown, SecondTroops));
 	TestEqual(TEXT("and sends no troops"), SecondTroops, 0);
 	TestEqual(TEXT("and changes no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
+	return true;
+}
+
+// ELROND-1106 (D96, D88/D89, D963): the call BIRTHS the crusaders. Through the real chain (CallMainForSlot gives the size, BirthCrusaders asks the
+// births, UHOLUnitSubsystem serves them): that many soldiers of the slot stand at the citadel nearest to the announced target (the expected
+// citadel is found here by an independent loop), they use no population place, and without a target they stand at the main centre.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeBirthAtRallyTest, "HeroesOfLiberty.Crusade.BirthAtRally",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeBirthAtRallyTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+	const FName CrusaderType = UHOLCrusadeSubsystem::GetCrusaderTypeName();
+	const FVector MainCentre(-5000.0, -5000.0, 0.0);
+	const FVector Target(4000.0, 3000.0, 0.0);
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0), FVector(3500.0, 3200.0, 0.0), FVector(-2000.0, 100.0, 0.0) };
+	FVector ExpectedRally = MainCentre;
+	double Best = TNumericLimits<double>::Max();
+	for (const FVector& Citadel : Citadels)
+	{
+		const double Distance = FVector::DistSquared2D(Citadel, Target);
+		if (Distance < Best)
+		{
+			Best = Distance;
+			ExpectedRally = Citadel;
+		}
+	}
+
+	const auto Population = [Units](const int32 Slot)
+	{
+		TArray<int32> ByOwner;
+		Units->GetPopulationByOwner(ByOwner);
+		return ByOwner.IsValidIndex(Slot) ? ByOwner[Slot] : 0;
+	};
+	// Serves the queue until it is empty (the per-step budget may be smaller than the column).
+	const auto ServeAll = [Units]()
+	{
+		for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+		{
+		}
+	};
+	// The slot's crusaders: their count and the farthest distance (plane) from a point.
+	const auto Measure = [Units, CrusaderType](const int32 Slot, const FVector& Point, double& OutFarthest)
+	{
+		TArray<uint32> Ids;
+		Units->GetAllUnitIds(Ids);
+		int32 Count = 0;
+		OutFarthest = 0.0;
+		for (const uint32 Id : Ids)
+		{
+			FHOLUnitView View;
+			if (Units->GetUnitView(Id, View) && View.OwnerPlayer == Slot && View.TypeName == CrusaderType)
+			{
+				++Count;
+				OutFarthest = FMath::Max(OutFarthest, FVector::Dist2D(View.Location, Point));
+			}
+		}
+		return Count;
+	};
+	constexpr double RallySpread = 301.0;
+
+	// Slot 0: a target is announced; the column gathers at the nearest citadel.
+	Crusade->SetCallTarget(0, Target);
+	int32 Troops = 0;
+	TestTrue(TEXT("the call goes through"), Crusade->CallMainForSlot(0, 300, Troops));
+	TestTrue(TEXT("the call has troops"), Troops > 0);
+	const int32 PopulationBefore = Population(0);
+	TestEqual(TEXT("BirthCrusaders asks for the size of the call"), Crusade->BirthCrusaders(0, Troops, Citadels, MainCentre), Troops);
+	ServeAll();
+	double Farthest = 0.0;
+	TestEqual(TEXT("as many crusaders are born as the call has troops"), Measure(0, ExpectedRally, Farthest), Troops);
+	TestTrue(*FString::Printf(TEXT("they stand at the citadel nearest to the target (farthest %.0f cm)"), Farthest), Farthest <= RallySpread);
+	TestEqual(TEXT("they use no population place"), Population(0), PopulationBefore);
+
+	// Slot 1: no target announced; the column stands at the main centre.
+	int32 OtherTroops = 0;
+	TestTrue(TEXT("a call without a target goes through"), Crusade->CallMainForSlot(1, 300, OtherTroops));
+	TestEqual(TEXT("and its births are asked"), Crusade->BirthCrusaders(1, OtherTroops, Citadels, MainCentre), OtherTroops);
+	ServeAll();
+	TestEqual(TEXT("without a target the crusaders are born at the main centre"), Measure(1, MainCentre, Farthest), OtherTroops);
+	TestTrue(*FString::Printf(TEXT("all at the main centre (farthest %.0f cm)"), Farthest), Farthest <= RallySpread);
 	return true;
 }
 

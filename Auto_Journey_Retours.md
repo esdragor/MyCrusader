@@ -32,3 +32,4 @@ Toutes les fiches `Retours\Q-*.md` ont reçu leur ligne Reponse: et sont archiv�
 
 ## 3. État de main
 - main : dernier code = e98de7a (FUSION-144, 2026-11-30 18:49 : integ-144 DANS main, tests 2607/2607, `net,build` PASS ; rien poussé, D888), au-dessus seulement des docs (49889a2 : GDD D963) ; avant : 60a804e (HALDIR-1140), 32d3e99 (recette-1435), 75958fc (integ-139) ; bilan : `Auto_Journey_Jour.md` (« Bilan du 2026-11-30 »). Anciens états : archive A6 de `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-01_1027_archive.md`, `Docs\Archive\Auto_Journey_Retours_avant_1435.md` et `Docs\Archive\Auto_Journey_Jour_2026-11-29_0932_et_tableau_archive_2026-11-30.md` (A3).
+- main : dernier code = 06ad519 (FUSION-145, 2026-12-01 11:40 : integ-145 DANS main, honor-1455@584baa0 + ai-chapel-1455@702ffa4, build PASS, tests 2611/2611, gate_test 158 PASS 0 FAIL, rien pousse ; PAS REJOUE EN JEU).

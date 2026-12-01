@@ -18,16 +18,20 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - fin et mode demandés à 10:28 : fin 12:27, autonome (réponse de l'utilisateur vue à 10:47)
 
 - fin 12:27 et mode autonome par défaut (`Docs\SessionEnd.txt` = 2026-12-01 12:27 ; séance de 2 h, L30-1) ; 0a lancés vers 10:27, JOUR = 0a-JOUR-1027
+- FUSION-145 (2026-12-01 11:40, worktree Haldir, HALDIR-1106 puis session principale) : integ-145 DANS main 06ad519 (ff-only, rien pousse) = honor-1455@584baa0 + ai-chapel-1455@702ffa4 ; integ-145 : build PASS, tests 2611/2611, net,build PASS (1115 s), gate_test 158 PASS 0 FAIL, session_gate Merge integ-145 = 1 PASS 2 WARN 0 FAIL ; PAS REJOUE EN JEU (aucun essai fait). Vague 1 CHEF-1105 (lancee 11:07) : 8 agents PASS, Haldir seul a fini l'integration ; lot sans C++ 11:40 : CELEBORN-1139, ELROND-1139, GLORFINDEL-1139.
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
-| ARWEN-1106 | HeroesOfLiberty-Arwen | essais-1520 | - | Essais : rÃ©soudre le conflit de fusion main/essais-1520 (crusade_button.txt/.look), commit, build | sans C++ |
-| CELEBORN-1106 | HeroesOfLiberty-Celeborn | walls-1520 | - | MÃ©lÃ©e : mouvement de groupe Ã  la vitesse du plus lent (D617), run instrumentÃ© d'abord | sans C++ |
-| ELROND-1106 | HeroesOfLiberty-Elrond | templiers-1520 | - | Croisade Templiers : naissance des croisÃ©s au rassemblement (D96, D88/89), puis case Q libre pour chaque faction | C++ : raison dite dans la tache |
-| FARAMIR-1106 | HeroesOfLiberty-Faramir | aube-1520 | - | Localisation : relire le japonais des 3 textes du bouton Croisade ; clore L31 (GatherText dÃ©jÃ  fait sur main) | sans C++ |
-| GALADRIEL-1106 | HeroesOfLiberty-Galadriel | legions-1520 | - | LÃ©gions : relire la NÃ©cropole dans main (D949/D957), ralentissement de la malÃ©diction | sans C++ |
-| GLORFINDEL-1106 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | Murs / ordres : lancer les tests de order-slot (rouge 2f7538b), puis rejeu wall_fine_block / wall_fine_diagonal avec SmoothDiagonal=1 | C++ : raison dite dans la tache |
-| HALDIR-1106 | HeroesOfLiberty-Haldir | integ-144 | - | IntÃ©gration passe 1 : honor-1455@584baa0 + ai-chapel-1455@702ffa4 (tests non vÃ©rifiÃ©s), sans avancer main | sans C++ |
-| SAURON-1106 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Voies de combat : lancer les 2 tests C++ SpecEffects.* (rouge 206d369), appeler BindDamageRule au dÃ©marrage | C++ : raison dite dans la tache |
+| ARWEN-1106 | HeroesOfLiberty-Arwen | essais-1520 | e55cdb6, e6d521f | Essais : résoudre le conflit de fusion main/essais-1520 (crusade_button.txt/.look), commit, build | sans C++ |
+| CELEBORN-1106 | HeroesOfLiberty-Celeborn | walls-1520 | 0e8c3c0, 9e83544 | Mélée : mouvement de groupe à la vitesse du plus lent (D617), run instrumenté d'abord | sans C++ |
+| ELROND-1106 | HeroesOfLiberty-Elrond | templiers-1520 | 9d68fd2, 025fbbc, b7ec775 | Croisade Templiers : naissance des croisés au rassemblement (D96, D88/89), puis case Q libre pour chaque faction | C++ : raison dite dans la tache |
+| FARAMIR-1106 | HeroesOfLiberty-Faramir | aube-1520 | 4d1f083, 06e8f38 | Localisation : relire le japonais des 3 textes du bouton Croisade ; clore L31 (GatherText déjà fait sur main) | sans C++ |
+| GALADRIEL-1106 | HeroesOfLiberty-Galadriel | legions-1520 | 1cc42f9, 7e7f0b0 | Légions : relire la Nécropole dans main (D949/D957), ralentissement de la malédiction | sans C++ |
+| GLORFINDEL-1106 | HeroesOfLiberty-Glorfindel | wallslots-1520 | 36a962b (after_commit FAIL) | Murs / ordres : lancer les tests de order-slot (rouge 2f7538b), puis rejeu wall_fine_block / wall_fine_diagonal avec SmoothDiagonal=1 | C++ : raison dite dans la tache |
+| HALDIR-1106 | HeroesOfLiberty-Haldir | integ-144 | integ-145 06ad519 (DANS main) | Intégration passe 1 : honor-1455@584baa0 + ai-chapel-1455@702ffa4 (tests non vérifiés), sans avancer main | sans C++ |
+| SAURON-1106 | HeroesOfLiberty-Sauron | voies-cpp-1455 | aucun (rouge vu, non commite) | Voies de combat : lancer les 2 tests C++ SpecEffects.* (rouge 206d369), appeler BindDamageRule au démarrage | C++ : raison dite dans la tache |
+| CELEBORN-1139 | HeroesOfLiberty-Celeborn | walls-1520 | 4ff69b6 | Mélée : rejouer melee_stuck x16 (résidu #2), mettre à jour les journaux de CELEBORN-1106 | sans C++ |
+| ELROND-1139 | HeroesOfLiberty-Elrond | templiers-1520 | 57cb220, 4094ad7 | Croisade : test script, la case Q du bouton Croisade est libre pour chaque faction (D956) | sans C++ |
+| GLORFINDEL-1139 | HeroesOfLiberty-Glorfindel | wallslots-1520 | 062ce66, 970b22e | Murs : rejouer wall_fine_block / wall_fine_diagonal avec hol.Wall.SmoothDiagonal=1 | sans C++ |
 
 ## Agents du 2026-11-30
 

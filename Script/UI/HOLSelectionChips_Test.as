@@ -30,8 +30,8 @@ void Test_SelectionChipsLabelWithoutCountIsKeptAsIs(FUnitTest& T)
 	TArray<FString> Labels;
 	Labels.Add("Tous (7)");
 	Labels.Add("Maison (3)");
-	Labels.Add("Centre principal");
-	T.AssertEquals(HOLSelectionChipsRules::ShownLabel(Labels, 2), "Centre principal", "a main centre alone: the name without a count");
+	Labels.Add("Forum");
+	T.AssertEquals(HOLSelectionChipsRules::ShownLabel(Labels, 2), "Forum", "a main centre alone: the name without a count");
 	T.AssertEquals(HOLSelectionChipsRules::ShownLabel(Labels, 1), "Maison (3)", "a type: its name and its count");
 }
 
