@@ -16,7 +16,10 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 **Séance de 17:12 (fin 19:12, 2e séance du jour ; 0a lancés 17:12, JOUR = 0a-JOUR-1712)**
 
-- défaut L30-1 appliqué à 17:12 (autonome, fin 19:12 = `Docs\SessionEnd.txt`) ; question fin/mode pas encore posée
+- défaut L30-1 appliqué à 17:12 (autonome, fin 19:12 = `Docs\SessionEnd.txt`)
+- fin et mode demandés à 17:19 : réponse de l'utilisateur : fin 19:12, autonome (confirmés par l'utilisateur ; relevé de la session principale, transmis à ETAPE0-1718)
+- check-list lue par ETAPE0 (L32-5) à 17:21 : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-1718 ; dernière leçon = L32-5 (séance 13:29 du 2026-11-28)
+- Programme au 17:2x (ETAPE0-1718, état réel ; détail `Docs\Rapports\ETAPE0-1718.md`) : main = 806bff6b (docs) ; code = a76f574 ; 8 worktrees à jour de main, 7 builds de synchro PASS à 17:18:49 (`Docs\BuildQueue.csv`, 0 action : plus de dépendance au build de synchro) ; branches hors main : aube-1520 (+5 commits d'agent, tests jamais lancés, GatherText à faire), legions-1520 (+2, tests script jamais lancés), wallslots-1520 (+7, C++, rouge WaitNearHoldsWithoutUnit), voies-cpp-1455 (+4, C++, vert jamais vu, `BindDamageRule` bloquée) : AUCUNE prête à intégrer ; vague 1 proposée : Celeborn (C++, remboursement des murs, prio:10), Elrond (Frère convers 1a puis 1b), Faramir (ja + GatherText puis Lumière sacrée), Galadriel (tests de legions-1520 puis Autel de sang), Glorfindel (C++, WaitNearHoldsWithoutUnit), Sauron (C++, vert de HEAD + liaison), Arwen (recette de la croisade `-Root` Arwen), Haldir (intégrateur, tracking-all)
 - demande de l'utilisateur (17:1x) : à la clôture, lui demander la valeur de /context avant le bilan, pour l'évaluer ensemble
 
 **Séance de 10:27 (fin 12:27, close : bilan et leçons plus bas ; ses lignes `check-list lue` et `fin et mode demandés` valent pour 10:27, PAS pour 17:12)**
