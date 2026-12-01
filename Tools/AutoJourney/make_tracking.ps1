@@ -4,9 +4,10 @@
 #   "## Avancement" : chaque ligne "- ..." (et ses lignes en retrait) -> EtapeDefini.md, dans l'ordre des documents ;
 #   "## Taches" (avec l'accent) : "- [ ] {prio:10 wt:libre} (etiquettes) texte" -> Auto_Journey_File.md, par priorite croissante.
 #     Etats comme dans la file ; les [x] ne sont pas reprises ; {prio:N wt:Nom} est obligatoire sur une tache ouverte (wt:libre = aucun worktree).
-# Chaque ligne generee finit par " -> <document>" : c'est la qu'on la modifie. Les lignes hors des balises ne sont jamais touchees (pilote
-# Templiers, 2026-12-01 : les sujets pas encore migres restent ecrits a la main). Les balises sont posees a la migration, jamais par ce script.
-# -Check : n'ecrit rien ; code 1 si un bloc est perime ou modifie a la main. Codes : 0 a jour / ecrit / rien a generer ; 1 -Check perime ;
+# Chaque ligne generee finit par " -> <document>" : c'est la qu'on la modifie. Le reste du document (dont "## Journal") n'est pas repris.
+# Hors des balises, les fichiers generes n'ont qu'un en-tete ; une ligne ecrite APRES le bloc n'est jamais effacee, mais -Check la signale
+# (code 1) : la mettre dans un document de sujet, puis l'enlever. Les balises ne sont jamais posees par ce script.
+# -Check : n'ecrit rien ; code 1 si un bloc est perime ou modifie a la main, ou si une ligne suit le bloc. Codes : 0 a jour / ecrit / rien a generer ; 1 -Check perime ;
 # 2 erreur (balises absentes ou en double, tache sans {prio wt}) : aucun fichier ecrit. Test : make_tracking_test.ps1.
 param([string]$Root = 'C:\Users\baudo\Documents\MyCrusader', [switch]$Check)
 $ErrorActionPreference = 'Stop'
@@ -63,13 +64,14 @@ function Get-Generated([string]$Name, [string[]]$Content) {
   $b = [regex]::Matches($text, '(?m)^' + [regex]::Escape($begin) + '[^\r\n]*(\r?\n)')
   $f = [regex]::Matches($text, '(?m)^' + [regex]::Escape($end))
   $bad = ($b.Count -ne 1 -or $f.Count -ne 1 -or $f[0].Index -lt $b[0].Index)
-  $new = $text
+  $new = $text; $after = ''
   if (-not $bad) {
+    $after = $text.Substring($f[0].Index + $end.Length).Trim()
     $eol = $b[0].Groups[1].Value; $from = $b[0].Index + $b[0].Length
     $body = if (@($Content).Count) { (@($Content) -join $eol) + $eol } else { '' }
     $new = $text.Substring(0, $from) + $body + $text.Substring($f[0].Index)
   }
-  [pscustomobject]@{ Name = $Name; Path = $path; Bom = $bom; Markers = $b.Count + $f.Count; Bad = $bad; Old = $text; New = $new }
+  [pscustomobject]@{ Name = $Name; Path = $path; Bom = $bom; Markers = $b.Count + $f.Count; Bad = $bad; Old = $text; New = $new; After = $after }
 }
 $plan = @(@('Auto_Journey_File.md', $queue), @('EtapeDefini.md', $steps.ToArray()))
 $state = @($plan | ForEach-Object { Get-Generated $_[0] $_[1] })
@@ -79,6 +81,8 @@ if ($errors.Count) { $errors | ForEach-Object { Write-Output "make_tracking : ER
 if ($Check) {
   $stale = @($state | Where-Object { $_.Old -cne $_.New } | ForEach-Object { $_.Name })
   if ($stale.Count) { Write-Output ('make_tracking : PERIME ou modifie a la main : ' + ($stale -join ', ') + ' ; modifier le document de sujet, puis lancer make_tracking.ps1'); exit 1 }
+  $extra = @($state | Where-Object { $_.After } | ForEach-Object { $_.Name })
+  if ($extra.Count) { Write-Output ('make_tracking : LIGNES HORS DU BLOC (apres la balise de fin) : ' + ($extra -join ', ') + ' ; les mettre dans un document de sujet'); exit 1 }
   Write-Output 'make_tracking : a jour'; exit 0
 }
 $written = @()

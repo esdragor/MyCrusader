@@ -19,8 +19,8 @@
 #   aucune pour la derniere) ; une ligne inseree prend la fin de la ligne qui la precede (sinon CRLF si le fichier en a, et la derniere ligne
 #   sans fin en recoit une : rien de colle) ; le fichier est relu juste avant l'ecriture (pas de copie perimee), en UTF-8, sans BOM ajoute
 #   (un BOM deja present est garde : aucun diff parasite).
-# Documents de sujet (2026-12-01) : dans Auto_Journey_File.md et EtapeDefini.md, une ligne du bloc genere par make_tracking.ps1 est REFUSEE
-#   (modifier le document de sujet nomme en fin de ligne) ; apres l'edition d'un document de sujet (Docs\GDD, Docs\Sujets) de la copie
+# Documents de sujet (2026-12-01) : dans Auto_Journey_File.md et EtapeDefini.md, une ligne du bloc genere par make_tracking.ps1 est REFUSEE,
+#   ainsi que tout ajout apres ce bloc (modifier le document de sujet nomme en fin de ligne) ; apres l'edition d'un document de sujet (Docs\GDD, Docs\Sujets) de la copie
 #   principale, make_tracking.ps1 est lance (son resultat est imprime, le code de sortie reste celui de l'ecriture) ; dans un worktree,
 #   avertissement seulement. Test : tracking_tools_test.ps1.
 # Sortie : "edit_line : <fichier> ligne N" + avant / apres / relu (la ligne RELUE dans le fichier apres l'ecriture) ; code 0 = ecrit et
@@ -101,9 +101,9 @@ if ((Split-Path -Leaf $Path) -match '^(Auto_Journey_File|EtapeDefini)\.md$') {
     }
 }
 function Refuse-Generated([int]$At, [bool]$Insert) {
-    if ($GenBegin -lt 0 -or $GenEnd -lt $GenBegin -or $At -lt $GenBegin -or $At -gt $GenEnd) { return }
-    if ($Insert -and $At -eq $GenEnd) { return }
-    Refuse ('ligne {0} dans le bloc genere par make_tracking.ps1 : modifier le document de sujet nomme en fin de ligne (" -> Docs/...")' -f ($At + 1))
+    if ($GenBegin -lt 0 -or $GenEnd -lt $GenBegin -or $At -lt $GenBegin) { return }
+    if (-not $Insert -and $At -gt $GenEnd) { return }
+    Refuse ('ligne {0} dans le bloc genere par make_tracking.ps1, ou ajout apres lui : ecrire dans le document de sujet (celui nomme en fin de ligne, " -> Docs/...", ou celui du sujet)' -f ($At + 1))
 }
 $NormNote = ' (comparaison essayee aussi apres normalisation Unicode NFC et espaces)'
 $DefaultEol = if ($Text.Contains("`r`n")) { "`r`n" } elseif ($Text.Contains("`n")) { "`n" } else { "`r`n" }

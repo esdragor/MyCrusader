@@ -228,8 +228,8 @@ def gdd_gaps(gdd_path, rows):
         name = path.relative_to(Path(gdd_path).parent).as_posix()
         section, heading_ds, tracking = "", set(), False
         for n, line in enumerate(read_text(path).splitlines(), 1):
-            if re.match(r"#{1,2}\s", line):  # progress and tasks of a subject document are not rules
-                tracking = line.strip() in ("## Avancement", "## Tâches")
+            if re.match(r"#{1,2}\s", line):  # the tracking sections of a subject document are not rules
+                tracking = line.strip() in ("## Avancement", "## Tâches", "## Journal")
             if tracking:
                 continue
             if line.startswith("#"):
