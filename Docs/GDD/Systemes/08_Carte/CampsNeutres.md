@@ -12,7 +12,7 @@ Les créatures neutres peuvent protéger des ressources, occuper des ruines, blo
 - Cercle de l'Ombre : utilisation de créatures comme diversion ;
 - Légions Noires : réanimation éventuelle de certains cadavres.
 
-**Présence légère et ciblée *(décision D32)*, après le prototype :**
+**Présence légère et ciblée *(décision D32)* ; des brigands au prototype, de vraies créatures ensuite *(D613)* :**
 
 - **Quelques camps par carte**, placés symétriquement, qui **gardent quelque chose de précieux** : gisement riche, passage stratégique.
 - **Pas de réapparition :** un camp nettoyé l'est pour la partie.

@@ -11,7 +11,7 @@
 
 | Unité | Rôle | Traits |
 |---|---|---|
-| **Chevalier Vertueux** | frontline / tank | armure lourde, épée et bouclier, aura défensive, *Défi du Chevalier* (voir ci-dessous) |
+| **Chevalier Vertueux** | frontline / tank | armure lourde, épée et bouclier, aura défensive (le passif du *Défi*, sans bonus d'armure, D687), *Défi du Chevalier* (voir ci-dessous) |
 | **Moine Lumineux** | soutien | soins, **atténuation** des malus de moral et des malédictions (sans les retirer, D125), sceaux lumineux ralentissant les ennemis |
 | **Archer de l'Aube** | distance / contrôle | arc long sacré, tirs précis, flèches de lumière, zones réduisant l'efficacité offensive ennemie |
 

@@ -90,7 +90,7 @@ Les contres reposent sur des **bonus de dégâts par catégorie d'armure**, comm
 | **Homme d'armes** | infanterie lourde, **tank** : pas de bonus, une forte armure | — (gagne à l'usure contre Lanciers et Archers) | **Arbalétrier** |
 | **Archer** | tireur léger de masse | **infanterie légère** (Lancier…, pas le Paysan, D345) et **infanterie à poudre** (Arquebusier, D345) | Cavalerie légère, Cavalerie lourde ; peu efficace contre les armures |
 | **Arbalétrier** | tireur anti-armure | **armures lourdes** (catégorie Lourd, D428 : Homme d'armes, Cavalerie lourde) | Cavalerie légère, Cavalerie lourde |
-| **Arquebusier** *(D58, palier 3)* | tireur **lourd** de fin de partie : gros dégâts par tir, recharge lente, courte portée, cher en or | aucun bonus de catégorie, mais **ignore une partie de l'armure** de toutes les cibles  | Cavalerie légère, Cavalerie lourde, Archer (plus longue portée) |
+| **Arquebusier** *(D58, palier 3)* | tireur **lourd** de fin de partie : gros dégâts par tir, recharge lente, courte portée, cher en or | aucun bonus de catégorie, mais **ignore une partie de l'armure** de toutes les unités, pas des bâtiments *(D754)*  | Cavalerie légère, Cavalerie lourde, Archer (plus longue portée) |
 | **Cavalier léger** | raid, harcèlement, éclairage | **tireurs** et **siège** | Lancier, Cavalier lourd |
 | **Cavalier lourd** | choc, **charge** dévastatrice | infanterie légère et tireurs (bonus de charge) | Lancier, Arbalétrier |
 | **Siège** | anti-bâtiments, anti-groupes | bâtiments, formations serrées | toute unité au contact, Cavalier léger |

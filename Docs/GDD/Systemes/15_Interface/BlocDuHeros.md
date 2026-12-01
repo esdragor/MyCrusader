@@ -6,7 +6,7 @@
 
 ## Règle
 
-- **Bloc du héros, permanent**, près de la mini-carte : portrait, niveau et XP, barre de vie, capacités, indicateur de récupération ou de duel. Clic sur le portrait : sélection du héros ; double-clic : caméra centrée sur lui (comme `F4`, D30).
+- **Bloc du héros, permanent**, en bas à gauche, au-dessus du bloc de sélection *(D541)* : portrait, niveau et XP, barre de vie, capacités, indicateur de récupération ou de duel. Clic sur le portrait : sélection du héros ; double-clic : caméra centrée sur lui (comme `F4`, D30).
 
 ## Décisions
 

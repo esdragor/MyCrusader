@@ -8,7 +8,7 @@
 
 Chaque technologie peut avoir trois conditions :
 
-1. niveau minimum du héros ;
+1. palier minimum, déduit du niveau du héros *(D569, D583)* ;
 2. bâtiment requis ;
 3. coût en ressources.
 
@@ -42,8 +42,8 @@ Cela évite le schéma : « Je monte d'âge et tout est instantanément débloqu
 
 | Palier | Bâtiments débloqués | Unités du socle débloquées | Emblématiques (prototype) |
 |---|---|---|---|
-| **0 — Fondation** | Forum, Maison, Camps de collecte (bois, pierre, or), **Moulin** *(D346)*, Ferme, **Caserne**, **Champ de tir**, Palissade, Tour de guet en bois ; *Sanctuaire* (Aube) ; *Nid élémentaire* (Dragon, D339) | Paysan / Zombie, Lancier / Hallebardier, Archer | — |
-| **1 — Essor** | **Écurie**, **Forge**, Marché, **Atelier de siège**, Centre secondaire, Murs de pierre, Porte, Tour de pierre, ***Chapelle*** *(D211, D212 ; sauf Légions)* ; bâtiment des lanceurs de sorts *(D338 : Nécropole, Tour des mages, Salle des voiles, Pyrée)* ; spécialisation (D123, D126) | Homme d'armes, Arbalétrier, Cavalier léger, Bélier, **Moine** *(D134, D212 ; Chapelle)* | Chevalier Vertueux, Moine Lumineux ; Guerrier Damné, Nécromancien, Spectre Assassin *(D394, D395 : Caserne)* |
+| **0 — Fondation** | Forum, Maison, Camps de collecte (bois, pierre, or), **Moulin** *(D346)*, Ferme, **Caserne**, **Champ de tir**, Palissade, **Porte de bois** *(D691)*, Tour de guet en bois ; *Sanctuaire* (Aube) ; *Nid élémentaire* (Dragon, D339) | Paysan / Zombie, Lancier / Hallebardier, Archer | — |
+| **1 — Essor** | **Écurie**, **Forge**, Marché, **Atelier de siège**, Centre secondaire, Murs de pierre, Porte de pierre *(D691)*, Tour de pierre, ***Chapelle*** *(D211, D212 ; sauf Légions)* ; bâtiment des lanceurs de sorts *(D338 : Nécropole, Tour des mages, Salle des voiles, Pyrée)* ; spécialisation (D123, D126) | Homme d'armes, Arbalétrier, Cavalier léger, Bélier, **Moine** *(D134, D212 ; Chapelle)* | Chevalier Vertueux, Moine Lumineux ; Guerrier Damné, Nécromancien, Spectre Assassin *(D394, D395 : Caserne)* |
 | **2 — Puissance** | **Académie** (technologies avancées), Tour renforcée ; spécialisation (D124, D127) | Cavalier lourd (hors prototype), Mangonneau | — |
 
 Réponses aux contres garanties (D07) : le Lancier (anti-cavalerie) dès le palier 0, l'Arbalétrier (anti-armure) et l'Homme d'armes au palier 1.
@@ -54,8 +54,8 @@ Réponses aux contres garanties (D07) : le Lancier (anti-cavalerie) dès le pali
 |---|---|---|
 | **Forge** | Lames affûtées (attaque mêlée I), Empennage (attaque à distance I), Maille (armure infanterie I), Barde (armure cavalerie I) | les mêmes en II |
 | **Camps et ferme** | Haches doubles (bois), Pics de mineur (pierre et or), Charrue (nourriture), Brouette (vitesse et capacité des travailleurs) | les mêmes en II |
-| **Forum** | Milice de défense (les travailleurs se défendent mieux près des centres) | Cloche d'alarme améliorée (garnison plus rapide) |
-| **Académie** | — | Maçonnerie (murs et tours +PV), Vétérans (unités du socle +PV), Logistique (vitesse hors combat de l'armée) |
+| **Forum** | — *(Milice de défense abandonnée, D600)* | Cloche d'alarme améliorée (garnison plus rapide) |
+| **Académie** | — | Maçonnerie (murs, portes, tours et Bastions +PV, D715), Vétérans (unités du socle +PV), Logistique (vitesse hors combat de l'armée) |
 | **Atelier de siège** | Bélier renforcé | Munitions lourdes (dégâts du Mangonneau) |
 
 **Technologies propres (D27 : ~20-30 %)**, hors spécialisations :
@@ -115,7 +115,7 @@ Réponses aux contres garanties (D07) : le Lancier (anti-cavalerie) dès le pali
 
 ### Technologies et Moines *(GDD § 11, `TechnologiesInProgress.md`)*
 
-- Reste : icônes (attendent l'art), soin du Moine vu à l'écran d'un client réel (à vérifier) ; WorkerDefence abandonnée (D600), GarrisonSpeed et le reste « Bientôt » (D601) ; armures Maille / Barde = Forge F2 CODEES et vertes dans Haldir (branche `maps`, d880439, 2026-11-09 10:25, DANS main (fusionné avant les fusions groupées du 2026-11-13 soir) : tests 1107/1107, tech_armor 3.2 et 21.6, défaut A de `Retours\Q-forge-armure.md` toujours à confirmer par l'utilisateur) ; vérifié 2026-11-09 (Haldir) : rien d'autre sans C++
+- Reste : icônes (attendent l'art), soin du Moine vu à l'écran d'un client réel (à vérifier) ; WorkerDefence abandonnée (D600), GarrisonSpeed et le reste « Bientôt » (D601) ; armures Maille / Barde = Forge F2 CODEES et vertes dans Haldir (branche `maps`, d880439, 2026-11-09 10:25, DANS main (fusionné avant les fusions groupées du 2026-11-13 soir) : tests 1107/1107, tech_armor 3.2 et 21.6, `Retours\Q-forge-armure.md` tranchée depuis : B (D755)) ; vérifié 2026-11-09 (Haldir) : rien d'autre sans C++
 - Technologies : recherche des armures par l'IA à vérifier (absente le 2026-11-10)
 
 ### Choix de spécialisation de palier, mécanisme commun D07/D332/D684 *(`SpecializationInProgress.md`, dans main 4851635 (2026-11-12))*

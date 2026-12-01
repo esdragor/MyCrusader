@@ -12,7 +12,7 @@
 
 | Terrain | Effet |
 |---|---|
-| **Forêt** | bloque la vision (embuscades) ; ralentit la cavalerie et le siège ; **pas de couvert** (supprimé, D796) |
+| **Forêt** | bloque la vision (embuscades) ; ne ralentit personne *(D844)* ; **pas de couvert** (supprimé, D796) |
 | **Marais** | ralentit tout le monde ; **empêche la charge** de la cavalerie lourde |
 | **Gué / rivière** | passage étroit, ralentissement ; défense réduite pour les unités dans l'eau *(écart sur la carte Les Gués, D496 : eau infranchissable hors des gués, gués sans ralentissement, pont large, § 8.5)* |
 | **Route** | vitesse augmentée |

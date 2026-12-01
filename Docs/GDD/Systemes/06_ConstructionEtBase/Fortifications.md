@@ -59,6 +59,8 @@ Conséquence technique : navigation sur plusieurs niveaux (§ 16.5).
 
 ## Avancement
 
+- À VÉRIFIER (découpage des docs, rien changé ; D24, D694, D892) : remparts praticables : D24 et D694 font monter des unités sur les murs de pierre ; D892, plus récente, dit le Mur de pierre « non praticable » sans dire si c'est provisoire, et la tâche de priorité 251 demande encore les remparts praticables. « (héros compris) » de D694 est aussi ambigu.
+
 - À VÉRIFIER (découpage des docs, rien changé ; D915, D921, D953) : Remboursement de la porte supérieur au prix payé : D915 fait payer 25 % du prix de la case par pièce (4 palissades de 1 m = 5 Bois), alors que D921 et D953 rendent 25 % du prix de la case par pièce, arrondi en haut (2 par pièce, donc 8 Bois pour ces 4 pièces), et D921 écarte pourtant le remboursement total. Vérifié : CostOfLine et GateRefundOf (HOLWallLineRules.as), la formule C++ GetPercentRefund (HOLConstructionRules.cpp:463), et le journal ARWEN-1435a (Bois 20151 puis 20159) ; la fiche de D953 compare l'arrondi au prix de la case (40 %), pas au prix payé. Non vérifié : aucun rejeu en jeu, ni l'appel C++ qui verse le crédit.
 
 - À VÉRIFIER (découpage des docs, rien changé ; D694, D892) : Qui passe une porte : D694 ouvre la porte aux unités du joueur ET de ses coéquipiers, D892, plus récente, donne à la Porte de palissade un « passage pour le propriétaire seul » sans citer D694 ; la fiche Q-porte-palissade recommandait de reprendre le passage des alliés plus tard. Vérifié : HOLWallLine::GatePassesUnit (HOLWallLineRules.as:666) compare seulement les propriétaires. Non vérifié : le passage réel en jeu, ni si D892 voulait remplacer D694 pour cette porte.

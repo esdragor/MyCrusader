@@ -7,7 +7,7 @@
 ## Règle
 
 - Le joueur **désigne une cible** : bâtiment ou centre ennemi, ou point stratégique. La croisade est **annoncée à l'adversaire**, qui voit la cible.
-- L'appel **réunit une armée de croisade** au centre principal ou à la citadelle la plus proche de la cible (D96), qui marche vers la cible. L'armée qui avance vers la cible reçoit un effet de moral (D74).
+- L'appel **réunit une armée de croisade** au Forum *(D955)* ou à la citadelle la plus proche de la cible (D96), qui marche vers la cible. L'armée qui avance vers la cible reçoit un effet de moral (D74).
 - **Succès** (cible détruite ou prise) : un **rang de gloire** (D90), beaucoup d'**or** (D91) et *(décision D138)* une **XP modérée pour le héros**, comptée comme un fait d'armes (D05), même s'il n'a pas suivi la croisade ; **recharge normale**. **Échec** (délai écoulé) : pas d'XP, contrecoup (*Désillusion*, malus de moral) et **longue recharge**. Un succès ne raccourcit pas la recharge (pas d'accélération de l'effet boule de neige).
 - **Les commanderies définissent la croisade *(précision de l'utilisateur)* :** au fil de la partie, le Templier **débloque des commanderies** ; ce sont elles qui déterminent **la composition** de l'armée de croisade. Deux Templiers n'appellent pas la même croisade.
 - Contre-jeu : défendre la cible, tenir jusqu'à la fin du délai, intercepter l'armée en marche.

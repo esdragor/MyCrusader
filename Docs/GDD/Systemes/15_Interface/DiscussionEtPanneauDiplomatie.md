@@ -6,7 +6,7 @@
 
 ## Règle
 
-- **Canaux de discussion *(décision D385)*** : **Alliés** et **Tous** (Entrée pour écrire, un raccourci pour basculer), plus des **messages privés à un joueur précis** (choisi dans une liste ou par son nom), invisibles des autres, comme le choix des destinataires d'AoE2 : en *Diplomatie*, on négocie et l'on complote en secret. Les spectateurs ont leur canal (D376). Les annonces de diplomatie (postures, tributs) passent dans le fil.
+- **Canaux de discussion *(décision D385)*** : **Alliés** et **Tous** (Entrée pour écrire, un raccourci pour basculer), plus des **messages privés à un joueur précis** (choisi dans une liste ou par son nom), invisibles des autres, comme le choix des destinataires d'AoE2 : en *Diplomatie*, on négocie et l'on complote en secret. Les spectateurs ont leur canal (D376). Les annonces de diplomatie (postures) passent dans le fil ; un tribut n'est annoncé qu'au joueur qui le reçoit *(D667)*.
 
 - **Panneau « Diplomatie » *(décision D387)*** : comme AoE2, un **bouton dans la barre du haut** (et un raccourci clavier) ouvre un panneau **par-dessus la partie, qui continue** : **une ligne par joueur** (couleur, nom, faction, vies du forum ; posture Allié / Neutre / Ennemi, D369 ; case « partager ma vision », D371 ; tribut : quatre ressources et « Envoyer », grisé sans Marché, taxe affichée, D372 ; bouton « message privé », D385). En standard, même panneau, postures **verrouillées et grisées** (équipes fixes), tributs et messages disponibles.
 

@@ -21,7 +21,7 @@ Le héros gagne environ **8 points de talent** par partie (niveaux 2 à 9, D04).
 - **Le dilemme de chaque niveau :** prendre le meilleur talent de la rangée, ou rester fidèle à sa famille pour atteindre le sceau puis le talent clé.
 - Avec 8 points, le maximum est **un talent clé et un sceau** (5 + 3), ou deux sceaux et deux talents isolés.
 - **Prototype (niveaux 1 à 6, 5 points) :** le talent clé n'est atteignable qu'en restant dans une seule famille du niveau 2 au niveau 6.
-- **Lisibilité pour l'adversaire :** les sceaux et talents clés obtenus sont signalés (à l'écran, sur le héros), ce qui donne de la valeur à l'éclairage, comme les spécialisations de palier (D07).
+- **Lisibilité pour l'adversaire :** les sceaux et talents clés obtenus sont visibles sur la fiche du héros, en l'inspectant *(D203)*, ce qui donne de la valeur à l'éclairage, comme les spécialisations de palier (D07).
 - **IA :** un profil de build désigne une famille principale et une famille secondaire. **Adaptation *(décision D424)*** : le profil est **tiré au début de la partie** ; la famille principale reste la sienne, mais l'IA **choisit sa spécialisation de palier contre ce qu'elle a éclairé** de l'armée adverse et peut **garder un point en réserve** (D105) pour répondre à un sceau ou un talent clé repéré. Le curseur de difficulté règle l'adaptation (Facile : aucune ; Difficile : bonne). **Table de contres et profil (D662)** : voir D662 (archétypes armée / héros / tenue, secondaire après 5 talents). **Conduite du héros *(décision D425)*** : le profil décide aussi de son rôle (voir § 9.8).
 - Contenu à écrire par faction : environ 24 talents (8 rangées × 3), 3 sceaux et 3 talents clés.
 

@@ -21,7 +21,7 @@ La civilisation continue de progresser : l'XP de développement, de territoire, 
 |---|---|
 | **Durée** | **selon le niveau**. Indicatif : 30 s + 8 s × niveau, soit ≈ 40 s au niveau 1 et ≈ 110 s au niveau 10 (2 à 6 % d'une partie de 30 min). |
 | **Rachat** | **aucun** : le temps de récupération ne peut pas être réduit en payant |
-| **Prix** | **prix de résurrection obligatoire, payé à la fin du délai.** Base selon le niveau, modérée (un prix fixe reste l'alternative à comparer en test). |
+| **Prix** | **prix de résurrection obligatoire, payé à la fin du délai.** Base de 100 + 50 × niveau or, à régler en test ; prix fixe écarté *(D539)*. |
 | **Prix dégressif** | si le joueur ne paie pas à la fin du délai, **le prix baisse progressivement jusqu'à zéro** (indicatif : sur 60 s). Le joueur peut payer à tout moment pendant cette baisse. Un joueur ruiné récupère donc toujours son héros, simplement plus tard. |
 | **Ressource et paiement *(D397)*** | **de l'or**, payé par un **bouton « Ramener le héros »** dans le bloc du héros (D201), prix affiché qui baisse sous les yeux du joueur ; clic = paiement, au forum par défaut ; clic sur un centre secondaire ou sur la ruine (D351) pour un autre lieu. Payer tout de suite et cher, ou plus tard et moins cher : la décision est au joueur. Alerte mineure (D202) quand le héros est prêt à revenir |
 | **Lieu de réapparition** | au choix : le centre principal ou un centre secondaire contrôlé |

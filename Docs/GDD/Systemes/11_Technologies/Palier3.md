@@ -26,7 +26,7 @@
 |---|---|
 | **Forge** | les quatre technologies de Forge en **III** (attaque mêlée, attaque à distance, armure infanterie, armure cavalerie) ; *Poudre raffinée* (armes à poudre +dégâts ; sans objet pour les Légions) *(D181)* |
 | **Camps et ferme** | collecte et Brouette en **III** |
-| **Académie** | *Fortifications* (murs, portes et Bastions +PV) ; *Balistique* (tireurs et tours tirent plus loin *(D715 : aucun tir ne rate aujourd'hui, la formule « touchent mieux les cibles en mouvement » est remplacée par la portée)*) |
+| **Académie** | *Fortifications* (murs, portes, tours et Bastions +PV ; exige *Maçonnerie* *(D715)*) ; *Balistique* (tireurs et tours tirent plus loin *(D715 : aucun tir ne rate aujourd'hui, la formule « touchent mieux les cibles en mouvement » est remplacée par la portée)*) |
 | **Atelier de siège** | *Contrepoids* (Trébuchet monté et démonté plus vite) |
 | **Forum** | *Levée de la garnison* (centres et Bastions garnis tirent plus de projectiles) |
 

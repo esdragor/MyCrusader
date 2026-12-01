@@ -56,7 +56,7 @@ Le compromis : **héros près du front** = plus de puissance mais plus de risque
 
 | Élément | Valeur indicative |
 |---|---|
-| Bonus de base | **+10 à 15 %** sur 1 ou 2 statistiques, selon la faction (Aube : armure et moral ; Légions : dégâts et terreur) |
+| Bonus de base | **+10 à 15 %** sur 1 ou 2 statistiques, selon la faction (Aube : 15 % de dégâts reçus en moins, effet de moral, D546 ; Légions : dégâts et terreur) |
 | Fin de partie | jusqu'à **+20 à 25 %** avec les talents |
 | Rayon | un **groupe de bataille** (~20 à 30 unités), pas toute l'armée |
 

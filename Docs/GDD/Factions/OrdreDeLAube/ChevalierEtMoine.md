@@ -9,7 +9,7 @@
 **Défi du Chevalier *(décision D19)* : le Chevalier prend les coups à la place des autres.**
 
 - Dans une zone autour du Chevalier, **une partie des dégâts subis par les unités alliées est redirigée vers lui**. Une version active peut rediriger **la totalité** des dégâts pendant quelques secondes.
-- Effet complémentaire : les unités ennemies proches sont **provoquées** et l'attaquent en priorité.
+- Effet complémentaire, dans la version active *(D687, D919)* : les unités ennemies proches sont **provoquées** et l'attaquent en priorité.
 - **Les héros ne sont pas concernés**, ni comme protégés ni comme provoqués. Le héros est déjà résistant aux troupes (D17), et le protéger en plus le rendrait quasi intuable. Le duel reste aussi lisible.
 - **Synergie :** les dégâts se concentrent sur l'unité la plus blindée, que le Moine Lumineux soigne.
 - **Contre-jeu :** unités perforantes ou anti-lourdes, dégâts de zone (qui frappent aussi le Chevalier, plusieurs fois), et éliminer le Moine en priorité.

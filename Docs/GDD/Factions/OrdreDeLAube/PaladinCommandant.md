@@ -14,7 +14,7 @@
 
 - **Rôle :** commandant défensif, multiplicateur d'une armée qui tient ses positions.
 - **Kit RTS (pistes) :**
-  - *Aura de l'Aube* : large aura défensive (armure, moral).
+  - *Aura de l'Aube* : large aura défensive (effet de moral : 15 % de dégâts reçus en moins à 12 m, D546).
   - *Bannière de l'Aube* : plante un point de commandement fixe qui prolonge son aura dans une zone pendant qu'il se déplace ailleurs. Cela donne une réponse partielle au problème des fronts multiples.
   - *Serrez les rangs* : cri de guerre qui réduit les dégâts reçus et met les unités en formation défensive.
   - *Charge de l'Aube* *(D52)* : façon Gandalf et les Rohirrim à l'aube au Gouffre de Helm. Le Paladin mène une charge ; les cavaliers et fantassins proches le suivent avec un bonus d'impact, et les ennemis au point d'impact sont brièvement aveuglés. Tenir la ligne, puis contre-attaquer. Contre-jeu : charge visible au départ, Lanciers (D21), repli.
@@ -42,7 +42,7 @@
     - Talent clé ***Bannière inébranlable*** : la Bannière ne disparaît plus tant que des alliés se tiennent dans sa zone ; plus ils y restent, plus ils gagnent d'armure (cumuls plafonnés) ; la zone produit de l'Honneur en continu. Crée un objectif visible à briser. Contre-jeu : déloger les troupes, siège ou dégâts de zone, contourner.
     - ⚠️ Vigilance : Aube « tortue » trop solide ; le plafond des cumuls et le contournement doivent l'empêcher. Valeurs à régler en test.
   - **Serment du Capitaine *(D108)* : « Un pour tous ».**
-    - Sceau ***Discipline de l'Aube*** : les unités dans l'aura résistent aux effets de moral négatifs (durée réduite d'environ moitié) ; les dégâts absorbés rapportent plus d'Honneur. Répond à l'*Aura de terreur* des Légions.
+    - Sceau ***Discipline de l'Aube*** : les unités dans l'aura résistent aux effets de moral négatifs (durée des effets temporaires et intensité des effets d'aura réduites de moitié, D706) ; les dégâts absorbés rapportent plus d'Honneur. Répond à l'*Aura de terreur* des Légions.
     - Talent clé ***Mur de boucliers*** : pendant *Serrez les rangs*, les dégâts subis par une unité de la formation sont **répartis entre toutes les unités de la formation** ; aucune ne tombe seule. Contre la concentration de tirs et les assassins. Contre-jeu : les dégâts de zone, répartis à chaque coup, deviennent redoutables (*Sacrifice*, *Cracheur de bile*). Distinct du *Défi du Chevalier* (une unité encaisse) et de *Dernier Rempart* (plancher à 1 PV).
   - **Serment du Champion *(D109)* : « Jugement des armes ».**
     - Sceau ***Vœu du Champion*** : le temps de recharge du défi est réduit d'environ un tiers ; accepter et gagner un duel rapportent plus d'Honneur.

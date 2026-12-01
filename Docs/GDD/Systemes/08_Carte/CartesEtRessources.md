@@ -26,15 +26,15 @@
 **Cartes du prototype *(D496, D498)*** — retenues pour le prototype, chacune avec sa recette appelée par taille :
 
 - **El Dorado** : pas d'or dans les bases, un amas de filons d'or au centre, entouré de marais.
-- **Les Gués** : une rivière coupe la carte, et **l'eau ne se traverse pas**, sauf aux **passages où l'eau est basse**. Au milieu, un **pont large** : une armée y passe en formation, alors qu'aux passages elle défile en file. Le pont peut être détruit par le siège, et les villageois le refont **gratuitement**.
+- **Les Gués** : à 2 joueurs, une rivière droite coupe la carte ; de 4 à 8, un anneau d'eau entoure le centre *(D595)* ; **l'eau ne se traverse pas**, sauf aux **passages où l'eau est basse**. Un **pont large** (à 2 joueurs, au milieu ; de 4 à 8 joueurs, devant chaque base ; *D595*) : une armée y passe en formation, alors qu'aux passages elle défile en file. Le pont peut être détruit par le siège, et les villageois le refont **gratuitement**.
   - **Écart avec D33** : sur cette carte, les gués **ne ralentissent pas**.
 - **La Forêt profonde** : une forêt dense entre les bases, avec des clairières et des routes ; les routes sont rapides mais exposées.
-- **La Couronne** : les bases sont sur des plateaux autour d'une cuvette centrale riche, avec peu de rampes.
+- **La Couronne** : un anneau de falaises de roche, sans hauteur, entoure chaque base, avec une rampe de 16 m par base vers une cuvette centrale riche *(D596)*.
 - **La Steppe** : une plaine ouverte, avec des ressources éparpillées en petits gisements ; on s'étend tôt et il n'y a aucun point unique à tenir.
-- **Les Cols** : des montagnes découpent la carte en 2 ou 3 couloirs entre les bases, chacun avec ses ressources et ses hauteurs.
-- **L'Arrière-pays** : le centre est vide. Les richesses sont derrière chaque base, en bord de carte, et on y accède par des chemins qui longent les bords.
+- **Les Cols** : une chaîne de montagnes entre chaque paire de bases voisines laisse 3 couloirs (une place centrale et 2 cols, *D594*), chacun avec ses ressources et ses hauteurs (hauteurs après le prototype, *D567, D693*).
+- **L'Arrière-pays** : le centre est chargé de ressources ; les gros filons et une grande forêt sont derrière chaque base *(D568)*, en bord de carte, et on y accède par des chemins qui longent les bords.
 
-**Décor et vides *(D566, D576, D578)*** — rien qui ne serve au jeu : pas de décor générique ni de remplissage. Une carte peut avoir **son** décor d'identité si elle en a besoin pour se lire (rochers en montagne, sable ou terre brune en terrain aride, sable ou roseaux au bord de l'eau), décidé carte par carte. Les grands espaces vides sont acceptés pour l'instant (à rediscuter avec le gibier et les points d'intérêt).
+**Décor et vides *(D566, D576, D578)*** — rien qui ne serve au jeu : pas de décor générique (sauf celui du biome, D656) ni de remplissage. Une carte peut avoir **son** décor d'identité si elle en a besoin pour se lire (rochers en montagne, sable ou terre brune en terrain aride, sable ou roseaux au bord de l'eau), décidé carte par carte. Les grands espaces vides sont acceptés pour l'instant (à rediscuter avec le gibier et les points d'intérêt).
 
 ## Décisions
 

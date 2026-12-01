@@ -15,7 +15,7 @@ Quatre ressources de base. Valeurs, taux de collecte et coûts restent à équil
 | **Pierre** | fortifications, bâtiments avancés, centres secondaires, murs, défenses | — | ressource **contestable** pour créer des points de tension |
 | **Or** | unités avancées, technologies, héros / capacités selon faction, unités élites | — | devient progressivement la ressource stratégique majeure |
 
-**La ferme *(décision D390)* : inépuisable, comme AoE4.** **Un Paysan** par ferme ; coût en bois ; posée librement, de préférence près d'un **moulin** (dépôt de nourriture, D346) ou d'un forum ; collecte **plus lente** que les baies ou la chasse mais **sans fin**, rien à ressemer : la nourriture du milieu et de la fin de partie. Le *Sanctuaire* de l'Aube (D67) augmente le rendement des fermes dans son rayon. **Taille 2 × 2 cases, 75 bois, 15 s, 0,55 /s, traversable *(décision D527, valeurs provisoires à régler en test)*.**
+**La ferme *(décision D390)* : inépuisable, comme AoE4.** **Un Paysan** par ferme ; coût en bois ; posée librement, de préférence près d'un **moulin** (dépôt de nourriture, D346) ou d'un forum ; collecte **plus lente** que les baies ou la chasse mais **sans fin**, rien à ressemer : la nourriture du milieu et de la fin de partie. Le *Sanctuaire* de l'Aube (D67) augmente le rendement des fermes dans son rayon. **Taille 2 × 2 cases, 75 bois, 7,5 s *(D557)*, 0,55 /s, traversable *(décision D527, valeurs provisoires à régler en test)*.**
 
 ### 5.2 Ressources spéciales
 
@@ -80,7 +80,7 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 - **Au prototype *(D84)* :** oui, pour régler les taux avant d'y ajouter le *marché noir* du Cercle.
 - **Prix et réglages *(décision D582)* :** prix de base **nourriture 80, bois 80, pierre 120, or 100** ; taxe **30 %** (l'écart entre ce que rend une vente et ce que coûte un achat) ; le cours bouge de **3 points par lot de 100** ; retour à l'équilibre d'**1 point toutes les 10 s** ; bornes **20 à 300**. Valeurs de table, à régler au premier essai.
 - **Cercle de l'Ombre :** meilleur taux, grâce au *marché noir* (D69, § 13.5).
-- **Tributs *(décision D372)*** : un Marché permet de **donner des ressources à n'importe quel joueur** (allié ou non), depuis le tableau des postures ; don **taxé d'environ 30 %** (indicatif, à régler en test ; technologies de réduction possibles plus tard, façon *Coinage* / *Banking* d'AoE2) ; chaque tribut est **annoncé à tous**.
+- **Tributs *(décision D372)*** : un Marché permet de **donner des ressources à n'importe quel joueur** (allié ou non), depuis le tableau des postures ; don **taxé d'environ 30 %** (indicatif, à régler en test ; technologies de réduction possibles plus tard, façon *Coinage* / *Banking* d'AoE2) ; un tribut n'est **pas annoncé à tous** : seul le joueur qui le reçoit est informé *(D622, D667)*.
 - C'est un bâtiment à protéger et à cibler. L'IA doit savoir s'en servir.
 
 ## Décisions

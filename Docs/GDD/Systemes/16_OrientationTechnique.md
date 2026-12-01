@@ -27,7 +27,7 @@ Event.Volcano.Active
 
 **Niveau et paliers *(décision D34)* :**
 
-- Le **niveau** et l'**XP** du héros sont des **attributs GAS** (`Level`, `XP`) dans l'`AttributeSet` du héros. Les capacités et effets qui dépendent du niveau les lisent, par exemple via une `CurveTable` indexée sur `Level`.
+- Le **niveau** et l'**XP** du héros sont des **données de la simulation** (`Level`, `XP`), pas des attributs GAS *(D535, qui révise D34)*. Les capacités et effets qui dépendent du niveau les lisent, par exemple via une `CurveTable` indexée sur `Level`.
 - Seuls les **3 paliers de civilisation** sont des tags (`Civ.Tier.1` à `Civ.Tier.3`), ajoutés une fois et jamais retirés.
 - Les tags de palier sont portés par le **joueur / la civilisation**, pas par le héros. Ils restent valides pendant sa mort (D06).
 - Les conditions de bâtiment et de technologie testent les tags de palier (par exemple : « requiert `Civ.Tier.2` »).
@@ -57,12 +57,12 @@ Le multijoueur jusqu'à 8 joueurs, humains et IA mélangés, est une cible dès 
 **Modèle retenu : client-serveur, avec des unités légères.**
 
 - **Le serveur fait autorité.** C'est un **serveur dédié** dès M2.5 *(D231)* : un processus séparé, sans rendu, dont tous les joueurs sont les clients, celui qui lance la partie compris ; il peut tourner sur le PC d'un joueur. L'IA tourne sur le serveur, ce qui facilite les emplacements IA et la reprise d'un joueur déconnecté (fenêtre de reconnexion, D71, § 14.4).
-- **Serveurs sur le PC de l'utilisateur *(D499 à D502, D511 à D513)*** : un **gestionnaire de salons** (C#, .NET 8, HTTP, démarré avec Windows) tient les salons et lance **un serveur neuf par partie**, qui donne à chacun l'emplacement de son nom et s'éteint une fois vide ; **quatre parties au plus** à la fois, limitées par le processeur (mesuré, D502) ; le débit montant, ~2,5 Mbit/s par partie à 8 au pire, ne limite rien. Même version obligatoire, contrôlée par le gestionnaire et par le serveur ; un serveur par version publiée, les parties en cours finissent sur la leur. Le serveur refuse les triches (sauf `-HOLCheats`) et décide de la pause (D513). Les amis joignent le PC par le **kit du lanceur** (redirection de ports, DuckDNS, clé d'accès), qui installe et met à jour le jeu (D475 à D482) ; accueil illustré, fr / en / ja, zone de notification et mises à jour en arrière-plan (D912 à D914).
+- **Serveurs sur le PC de l'utilisateur *(D499 à D502, D511 à D513)*** : un **gestionnaire de salons** (C#, .NET 8, HTTP, démarré avec Windows) tient les salons et lance **un serveur neuf par partie**, qui donne à chacun l'emplacement de son nom et s'éteint une fois vide ; **quatre parties au plus** à la fois, c'est le plafond des essais, pas une limite trouvée (mesuré, D502) ; le débit montant, ~2,5 Mbit/s par partie à 8 au pire, ne limite rien. Même version obligatoire, contrôlée par le gestionnaire et par le serveur ; un serveur par version publiée, les parties en cours finissent sur la leur. Le serveur refuse les triches (sauf `-HOLCheats`) et décide de la pause (D513). Les amis joignent le PC par le **kit du lanceur** (redirection de ports, DuckDNS, clé d'accès), qui installe et met à jour le jeu (D475 à D482) ; accueil illustré, fr / en / ja, zone de notification et mises à jour en arrière-plan (D912 à D914).
 - **Unités ordinaires = entités légères**, pas des `ACharacter` :
   - simulées sur le serveur, avec une **architecture hybride *(D215)*** : **Mass** pour le cœur (stockage des entités, traitements multicœurs, suivi de chemin sur le navmesh, évitement, représentation en instances avec niveaux de détail, StateTree pour les comportements) et une **couche RTS maison** (ordres de groupe et formations, combat, réplication compacte via Iris, brouillard de guerre). Garde-fou : un essai d'environ deux jours ouvre le chantier (2 000 entités en mouvement sur le navmesh, affichées en instances) ; si Mass résiste trop, repli sur un gestionnaire maison orienté données ;
   - répliquées sous forme compacte (positions et états compressés), interpolées côté client ;
   - affichées en **instances** avec des animations optimisées : **squelettes instanciés** animés par le GPU, à l'essai, avec les textures d'animation en repli *(D232)*.
-- **Héros, bâtiments et engins de siège = acteurs classiques avec GAS.** Ils sont peu nombreux : GAS reste utilisé là où il compte (capacités, duels, auras).
+- **Bâtiments et engins de siège = acteurs classiques avec GAS**, car peu nombreux. Le **héros** est une **unité de la simulation**, aura et effets des capacités compris ; le duel aura sa propre question (GAS possible alors) *(D535)*.
 - **Le brouillard de guerre est appliqué par le serveur**, qui n'envoie à chaque client que ce qu'il voit. Cela protège contre la triche « maphack » et réduit la bande passante.
 - **Cible de performance *(D190)* : au minimum 2 000 unités simultanées**, comme marge de sécurité *(exigence de l'utilisateur)*. Le pire cas de population est de ~1 400 (8 × 175, D03), auquel s'ajoutent les unités hors population (croisades jusqu'à ~48, contingent maltais compris, D189 ; serviteurs, Squelettes temporaires, invocations, troupes de *Sortie*). Cette valeur ne sera jamais atteinte en partie : c'est une sécurité.
 - **Stress tests *(D190)* :** une **batterie de tests de charge** accompagnera tout le développement pour garantir ce plancher (à concevoir le moment venu).
@@ -84,7 +84,7 @@ Les remparts praticables (D24) imposent une navigation à deux niveaux : le sol 
 
 Principe : la **simulation** fait autorité (serveur) et reste séparée de la **présentation** (ce que voit le client, interpolé). Les ordres passent toujours par une file de commandes, même en solo.
 
-**Fréquence *(D217)* :** la simulation (Mass et couche RTS) tourne à **pas fixe de 20 Hz**, indépendamment des images par seconde de l'hôte ; le client interpole à la fréquence de l'écran. **Pilotage *(D219)* :** les processeurs de simulation sont retirés des phases automatiques de Mass et lancés par l'accumulateur (0 à N pas par image) ; les processeurs de présentation tournent à chaque image et interpolent. **Cadence des processeurs *(D220)* :** un processeur peut tourner moins souvent que le pas fixe (liste `ThrottledProcessors` et intervalle dans la configuration) ; les deux solveurs d'évitement des agents en profitent — marche et arrêt tournent un pas sur six (3,33 Hz) — et la distance de détection des obstacles des unités légères est ramenée de 400 à 250 cm, ce qui ramène le pas fixe de 11 à 2-3 ms à 2 000 unités et tient le seuil de D218. Les états sont envoyés à 10 ou 20 Hz selon le budget mesuré à M2.5. La fréquence est un réglage de configuration.
+**Fréquence *(D217)* :** la simulation (Mass et couche RTS) tourne à **pas fixe de 20 Hz**, indépendamment des images par seconde de l'hôte ; le client interpole à la fréquence de l'écran. **Pilotage *(D219)* :** les processeurs de simulation sont retirés des phases automatiques de Mass et lancés par l'accumulateur (0 à N pas par image) ; les processeurs de présentation tournent à chaque image et interpolent. **Cadence des processeurs *(D220)* :** un processeur peut tourner moins souvent que le pas fixe (liste `ThrottledProcessors` et intervalle dans la configuration) ; les deux solveurs d'évitement des agents en profitent — marche et arrêt tournent un pas sur six (3,33 Hz) — et la distance de détection des obstacles des unités légères est ramenée de 400 à 250 cm, ce qui ramène le pas fixe de 11 à 2-3 ms à 2 000 unités et tient le seuil de D218. Les états sont envoyés à 10 Hz *(D274, budget mesuré à M2.5)*. La fréquence est un réglage de configuration.
 
 | Étape | Contenu | Stress test |
 |---|---|---|
@@ -121,7 +121,7 @@ Principe : la **simulation** fait autorité (serveur) et reste séparée de la *
 
 | Mesure | Seuil |
 |---|---|
-| Simulation serveur (tick de 50 ms) | ≤ 3 ms en moyenne ; **≤ 6 ms** pour les batailles S3 et S4 *(D342)* |
+| Simulation serveur (tick de 50 ms) | ≤ 3 ms en moyenne ; **≤ 6,5 ms** pour les batailles S3 et S4 *(D586 ; 6 avant, D342)* |
 | Rendu client (1080p, qualité haute, 2 000 unités à l'écran) | ≥ 144 i/s en moyenne (1 % bas suivi, sans seuil) |
 | Bande passante par client | ≤ 34 Ko/s *(D450 ; 32 avant)* |
 | Envoi du serveur (8 clients, D231) | ≤ ~272 Ko/s *(D450)* |

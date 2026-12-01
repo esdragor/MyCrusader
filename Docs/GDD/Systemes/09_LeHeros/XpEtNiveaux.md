@@ -8,7 +8,7 @@
 
 | Source | Exemples |
 |---|---|
-| **Combat** | dégâts infligés, ennemis vaincus, héros adverses, monstres puissants |
+| **Combat** | ennemis vaincus *(D543 : pas d'XP aux dégâts infligés)*, héros adverses, monstres puissants |
 | **Commandement** | présence dans des combats, participation à une victoire, maintien d'une armée sous commandement, objectifs tactiques |
 | **Exploration** | découverte de zones, de lieux importants, d'événements |
 | **Développement** | construction de structures majeures, amélioration de la civilisation, recherche de technologies |
@@ -19,7 +19,7 @@ Le but est d'éviter que « tuer le plus d'unités » soit la seule voie de prog
 
 **XP de territoire *(décision D388)* : l'expansion et des relais neutres.** Comptent pour l'XP de territoire, au prototype : les **centres secondaires** (D384) et des **relais** (nom provisoire), lieux **neutres posés par la carte** (placement symétrique, nombre : level design), façon bâtiments capturables de BFME. Un relais se **prend en s'y tenant sans ennemi** (règle de la ruine, D348, et de l'autel, D380) et reste à son preneur jusqu'à ce qu'un ennemi le reprenne. Il donne **de l'XP par minute** au héros, **rien d'autre** (pas de vision : pas d'effet trop fort). Part de chaque source dans les ~15 % à régler en test.
 
-**Répartition *(décision D05)* : un socle de développement, un bonus militaire.**
+**Répartition *(décision D05, infléchie par D543)* : un socle de développement, un bonus militaire.**
 
 | Famille | Part indicative de l'XP d'une partie |
 |---|---|
@@ -28,14 +28,14 @@ Le but est d'éviter que « tuer le plus d'unités » soit la seule voie de prog
 | Combat + Commandement | ~ 35 % |
 | Exploration + Événements | ~ 15 % |
 
-- Un joueur qui se développe correctement atteint ses paliers **à peu près à l'heure** (§ 9.5). Celui qui domine militairement les atteint **plus tôt**, sans pouvoir s'envoler.
+- Un joueur qui se développe sans se battre atteint ses paliers **un peu plus tard** que les moments indicatifs (§ 9.5) *(D543)*. Celui qui domine militairement les atteint **plus tôt**, sans pouvoir s'envoler.
 - **Commander une armée en combat rapporte de l'XP** : les unités qui combattent dans le rayon de commandement en font gagner au héros. Cela encourage le héros à se placer au front (§ 9.2).
 - **Rattrapage :** tuer un héros de niveau supérieur rapporte beaucoup d'XP ; tuer un héros de niveau inférieur en rapporte peu.
 - Les pourcentages sont des cibles d'équilibrage, à mesurer en test sur des parties de référence (humaines et IA).
 
 **XP pendant la récupération *(décision D06)* :** les sources liées à la civilisation (développement, territoire, exploration par les unités, événements) continuent de rapporter de l'XP. Seuls le combat et le commandement s'arrêtent. Le héros peut monter de niveau et ouvrir un palier pendant sa mort.
 
-⚠️ Courbe d'XP par niveau à définir en test **[Q04]**.
+⚠️ Courbe d'XP par niveau : seuils indicatifs des niveaux 2 à 6 donnés par D543, à régler en test ; niveaux suivants à définir en test **[Q04]**.
 
 ## Décisions
 

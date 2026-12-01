@@ -6,7 +6,7 @@
 
 ## Règle
 
-- **Signaux sur la carte *(décision D386)*** : **roue de signaux typés** (Alt maintenu + clic, sur le monde ou la mini-carte) : **Attaque ici**, **Défends ici**, **Besoin d'aide**, **Regroupement**, **Éclaire ici** ; chacun avec son icône, son son et une ligne dans le fil (traduite d'office, fr / en / ja) ; un simple Alt + clic pose un signal neutre. Vus des **alliés seulement** (en *Diplomatie*, des alliés mutuels, D369) ; nombre limité contre le spam (indicatif : 3 toutes les 5 s). Une IA alliée pourra plus tard y réagir.
+- **Signaux sur la carte *(décision D386)*** : **signaux typés** (Alt + clic glissé du côté du type, sans roue dessinée : D821 ; sur le monde ou la mini-carte) : **Attaque ici**, **Défends ici**, **Besoin d'aide**, **Regroupement**, **Éclaire ici** ; chacun avec sa couleur (D821 ; des pictogrammes restent possibles plus tard), son son et une ligne dans le fil (traduite d'office, fr / en / ja) ; un simple Alt + clic pose un signal neutre. Vus des **alliés seulement** (en *Diplomatie*, des alliés mutuels, D369) ; nombre limité contre le spam (indicatif : 3 toutes les 5 s). Une IA alliée pourra plus tard y réagir.
 
 ## Décisions
 

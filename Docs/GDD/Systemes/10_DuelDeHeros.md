@@ -27,7 +27,7 @@ Un héros peut cibler un héros adverse et lancer un défi. Le duel est une prop
   - Le défi est aussi signalé sur la minimap. Le joueur qui défie voit de son côté un indicateur « défi envoyé » avec le même compte à rebours.
   - Détails de présentation indicatifs, à valider en test.
 - **Accepter :** le duel commence immédiatement ; le cercle de duel (D18) se pose entre les deux héros.
-- **Refuser, ou ne pas répondre à temps :** c'est un **refus**, avec ses coûts (*Hésitation*, Honneur pour l'Aube). Ignorer un défi n'est jamais gratuit.
+- **Refuser, ou ne pas répondre à temps :** c'est un **refus**, avec ses coûts (*Hésitation*, Honneur pour l'Aube). Ignorer un défi n'est jamais gratuit, sauf si le héros défié se met à l'abri pendant la fenêtre de réponse (il entre dans le rayon d'un forum, ou sort de la vue du défieur) : le défi tombe alors sans coût pour lui *(D591)*.
 - **Celui qui défie ne peut pas annuler** son défi : son temps de recharge de défi est consommé.
 
 **Coût du refus *(décision D16)* : une petite pénalité de moral.**
