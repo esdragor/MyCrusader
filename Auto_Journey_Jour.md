@@ -85,6 +85,13 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | GALADRIEL-2210 | HeroesOfLiberty-Galadriel | legions-1520 | - | Legions : branche legions-int-2206 (4 commits verts de legions-1520 sur main) puis malediction F vers X | sans C++ |
 | SAURON-2210 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Voies Fer / Foi / Pierre : regles script par effet (D941, D962) puis IA de l'Aube si StartSpecialization est appelable | sans C++ |
 | ARWEN-2210 | HeroesOfLiberty-Arwen | essais-1520 | - | Scenarios : crusade_call avec capture apres l'appel, puis rejeux caches ai_knight_defi et deploy | sans C++ |
+| ARWEN-2240 | HeroesOfLiberty-Arwen | essais-1520 | - | scenarios crusade_call (marche visible), ai_knight_defi, deploy : rejeux caches, captures lues | sans C++ |
+| CELEBORN-2240 | HeroesOfLiberty-Celeborn | walls-1520 | - | rejeu wall_gate_replace (porte D1003 a 50 % du paye) puis commentaires perimes des murs | sans C++ |
+| GLORFINDEL-2240 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | rejeu wall_fine_block_slots : le verbe waitnear avec identifiant d'unite (4e argument) | sans C++ |
+| FARAMIR-2240 | HeroesOfLiberty-Faramir | aube-1520 | - | lot C++ du Moine Lumineux (Sceau de l'Aube) + regen_tables, branche aube-1520 | C++ : raison dite dans la tache |
+| GALADRIEL-2240 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | rejeu legions_necro_curse (touche X) sur legions-int-2206, puis retrait de la sonde NoteCast | sans C++ |
+| SAURON-2240 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | case Sortir tous du Forum en R (script), puis contournement de talents_heal | sans C++ |
+| ELROND-2240 | HeroesOfLiberty-Elrond | templiers-1520 | - | IA des Templiers : le Frere convers au lieu du Paysan en dur, puis donnees de la forme provisoire | sans C++ |
 
 ## Bilan du 2026-12-01 (séance 10:26, fin 12:27 autonome, clôture demandée par l'utilisateur après l'intégration, écrit par BILAN-1220 à 12:2x ; heures = Get-Date)
 
