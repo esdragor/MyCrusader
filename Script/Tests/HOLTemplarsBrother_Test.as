@@ -82,3 +82,49 @@ void Test_TemplarsBrotherStaysClosedToOtherSeats(FUnitTest& T)
 	const int Legions = TBVerdictForSeat(n"InfirmaryBrother", n"Legions");
 	T.AssertEquals(8, Legions, "a Legions seat: the Infirmary Brother (column Templars) is refused by faction");
 }
+
+// ELROND-2210 (prio:12, D1028 values fixed in Tools/Data/UnitTypes.csv; no figure is typed here: every number is read from the real rows through
+// HOLAIOrder::ReadAIUnitFigures, the row the combat and gather code read). The Lay Brother must work like the Peasant it replaces for the Templars.
+// Not reachable from script (a unit in a world needs the Mass simulation, D838): the walk to a tree, the carry back to the Forum and the house built
+// on the ground stay a C++ test (TYPES_A_EXPOSER: a unit spawn + step for the test world). What is checked here: the rows those chains read.
+bool TBFigures(FName Type, FHOLAITypeFigures& Out)
+{
+	return HOLAIOrder::ReadAIUnitFigures(Type, Out);
+}
+
+void Test_LayBrotherCountsAsAWorkerLikeThePeasant(FUnitTest& T)
+{
+	FHOLAITypeFigures Brother;
+	FHOLAITypeFigures Peasant;
+	T.AssertTrue(TBFigures(n"LayBrother", Brother), "the Lay Brother is a row of the unit table");
+	T.AssertTrue(TBFigures(n"Peasant", Peasant), "the Peasant is a row of the unit table");
+	// One place of population (the worker's), and the Peasant's load: what the deposit at the Forum reads.
+	T.AssertTrue(Brother.Population == Peasant.Population && Brother.Population > 0, "the Lay Brother takes the population of a worker (the Peasant's)");
+	T.AssertTrue(Brother.CarryCapacity == Peasant.CarryCapacity && Brother.CarryCapacity > 0, "the Lay Brother carries the Peasant's load (CarryCapacity)");
+	// D1028: "harvest of the Peasant": the four gather rates are the Peasant's, wood in particular (cuts wood, then deposit at the Forum).
+	T.AssertTrue(Brother.GatherWood > 0.f && Brother.GatherWood == Peasant.GatherWood, "the Lay Brother cuts wood at the Peasant's rate");
+	T.AssertTrue(Brother.GatherFood == Peasant.GatherFood && Brother.GatherStone == Peasant.GatherStone && Brother.GatherGold == Peasant.GatherGold, "the other three gather rates are the Peasant's");
+	// The armour categories decide who is a worker for the bonuses of the others (Peasant = category 5): the Lay Brother keeps it.
+	FHOLUnitTypeSummary BrotherRow;
+	T.AssertTrue(HOLProductionTables::FindUnitType(n"LayBrother", BrotherRow), "the Lay Brother row is read by the production tables");
+	T.AssertTrue(BrotherRow.ArmorCategories.Contains(5), "the Lay Brother has the Peasant armour category (a worker for the bonuses)");
+}
+
+int TBHitsToKill(FHOLAITypeFigures& Attacker, FHOLAITypeFigures& Defender)
+{
+	const float Hit = HOLAIArmy::HitDamage(Attacker, Defender);
+	return Math::CeilToInt(float(Defender.Health) / Hit);
+}
+
+void Test_LayBrotherTakesMoreBlowsThanAPeasantFromATempleSergeant(FUnitTest& T)
+{
+	FHOLAITypeFigures Brother;
+	FHOLAITypeFigures Peasant;
+	FHOLAITypeFigures Sergeant;
+	T.AssertTrue(TBFigures(n"LayBrother", Brother) && TBFigures(n"Peasant", Peasant) && TBFigures(n"TempleSergeant", Sergeant), "the three rows are in the unit table");
+	// HOLAIArmy::HitDamage is the script copy of HOLCombat::GetDamage (the armour of the hit's kind is taken off, never under 1): the real combat rule
+	// with armour is not exposed to the script (TYPES_A_EXPOSER: HOLCombat::GetDamage with the defender's armour), so this is the rule's copy on the real rows.
+	const int BrotherBlows = TBHitsToKill(Sergeant, Brother);
+	const int PeasantBlows = TBHitsToKill(Sergeant, Peasant);
+	T.AssertTrue(BrotherBlows > PeasantBlows, "a Temple Sergeant needs more blows to kill a Lay Brother than a Peasant");
+}
