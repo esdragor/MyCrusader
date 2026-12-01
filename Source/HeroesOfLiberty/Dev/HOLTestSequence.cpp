@@ -381,9 +381,18 @@ namespace UE::HeroesOfLiberty::Dev
 					bool bFound = false;
 					if (Units)
 					{
-						Units->ForEachLivingUnit([&bFound, &Center, Radius](uint8 Owner, const FVector& Location)
+						Units->ForEachLivingUnitWithType([&bFound, &Center, Radius](const uint32 UnitId, const FName TypeName, const uint8 Owner, const FVector& Location)
 						{
-							bFound = bFound || FVector2D::Distance(FVector2D(Location), Center) <= Radius;
+							const double Distance = FVector2D::Distance(FVector2D(Location), Center);
+							const bool bWithin = Distance <= Radius;
+							// Diagnostic (3g, L29-3): which unit satisfies the radius, where it is, how far from the goal. One line per
+							// unit within 1000 cm of the goal (not per frame spam: the step ends at the first unit within Radius).
+							if (bWithin || Distance <= 1000.0)
+							{
+								UE_LOG(LogHOLTest, Log, TEXT("WaitNearUnit: unit #%u %s owner=%u pos=(%.0f, %.0f) distance=%.0f cm radius=%.0f within=%d"),
+									UnitId, *TypeName.ToString(), static_cast<uint32>(Owner), Location.X, Location.Y, Distance, Radius, bWithin ? 1 : 0);
+							}
+							bFound = bFound || bWithin;
 						});
 					}
 					bDone = bFound;
