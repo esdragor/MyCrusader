@@ -343,6 +343,8 @@ namespace HOLCommandGrid
 	HEROESOFLIBERTY_API int32 GetRageCell();
 	/** B2: reads one selected unit's type into the grid context: a Damned Warrior sets bRageUnit, a Monk sets bMonkUnit (what the player controller calls per selected unit). */
 	HEROESOFLIBERTY_API void NoteSelectedUnitType(FHOLGridContext& Context, FName TypeName);
+	/** D1011: true for a unit type that can cast the Seal of Light: the Monk and the Dawn's Luminous Monk (the grid cell and the player controller's caster filter). */
+	HEROESOFLIBERTY_API bool IsSealCasterType(FName TypeName);
 
 	/** SP3: the default options of a tier's choice (D07: 2); a Templar seat has 3 commanderies (D131), drawn from FHOLGridContext::SpecializationFaction by HOLCommandGridRules.as. */
 	inline constexpr int32 SpecializationOptions = 2;

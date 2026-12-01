@@ -114,10 +114,16 @@ namespace HOLCommandGrid
 		return 2;
 	}
 
+	// RED STUB (D1011): only the common Monk for now.
+	bool IsSealCasterType(const FName TypeName)
+	{
+		return TypeName == FName(TEXT("Monk"));
+	}
+
 	void NoteSelectedUnitType(FHOLGridContext& Context, const FName TypeName)
 	{
 		Context.bRageUnit |= TypeName == FName(TEXT("DamnedWarrior"));
-		Context.bMonkUnit |= TypeName == FName(TEXT("Monk"));
+		Context.bMonkUnit |= IsSealCasterType(TypeName);
 		Context.bKnightUnit |= TypeName == FName(TEXT("VirtuousKnight"));
 		Context.bNecromancerUnit |= TypeName == FName(TEXT("Necromancer"));
 	}
