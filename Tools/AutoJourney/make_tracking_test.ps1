@@ -34,6 +34,10 @@ try {
   Ok 'file : ouvertes seulement, triees par priorite, suites gardees, lignes manuelles intactes' ($code -eq 0 -and $q -ceq $want) ("code $code`n" + $q)
   Ok 'EtapeDefini : avancement (accents), lignes manuelles intactes' ((Get 'EtapeDefini.md') -ceq "# Etapes`r`n$begin`r`n- cr$($e)ation (branche x, pas dans main) -> Docs/GDD/Factions/T.md`r`n$end`r`n- manuel`r`n") (Get 'EtapeDefini.md')
   Run @('-Check')
+  Ok 'ligne ecrite apres le bloc : -Check code 1, fichier nomme, rien efface' ($code -eq 1 -and $out -match 'HORS DU BLOC.*Auto_Journey_File\.md' -and (Get 'Auto_Journey_File.md') -ceq $q) "code $code $out"
+  Put 'Auto_Journey_File.md' @($q.Replace('- [ ] (manuel)', '').TrimEnd() -split "`r`n"); Put 'EtapeDefini.md' @((Get 'EtapeDefini.md').Replace('- manuel', '').TrimEnd() -split "`r`n")
+  $q = Get 'Auto_Journey_File.md'
+  Run @('-Check')
   Ok '-Check a jour : code 0' ($code -eq 0) "code $code $out"
   Run @()
   Ok 'deuxieme generation : aucun octet change' ((Get 'Auto_Journey_File.md') -ceq $q)

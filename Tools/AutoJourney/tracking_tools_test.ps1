@@ -14,7 +14,7 @@ $begin = '<!-- GENERE debut : make_tracking.ps1'; $end = '<!-- GENERE fin -->'
 $q = "$r\Auto_Journey_File.md"; $s = "$r\Docs\GDD\S.md"
 try {
   G init -q -b main $r; G -C $r config user.name t; G -C $r config user.email t@t; G -C $r config core.autocrlf false
-  Put $q @('# File', 'avant', $begin, $end, '- [ ] (manuel)')
+  Put $q @('# File', 'avant', $begin, $end)
   Put "$r\EtapeDefini.md" @('# Etapes', $begin, $end)
   Put $s @('# S', '## Avancement', '- pilote', "## $T", '- [ ] {prio:1 wt:libre} (sans C++) un')
   Tool 'make_tracking.ps1' @('-Root', $r); G -C $r add -A; G -C $r commit -q -m a; G -C $r worktree add -q -b autre $w
@@ -27,7 +27,11 @@ try {
   Tool 'edit_line.ps1' @('-File', $q, '-Match', 'GENERE fin', '-Delete')
   Ok 'edit_line refuse de supprimer une balise' ($code -eq 1 -and [IO.File]::ReadAllText($q) -ceq $before) "code $code $out"
   Tool 'edit_line.ps1' @('-File', $q, '-Append', '- [ ] apres le bloc', '-After', 'GENERE fin')
-  Ok 'edit_line accepte une ligne juste apres le bloc' ($code -eq 0) "code $code $out"
+  Ok 'edit_line refuse une ligne juste apres le bloc' ($code -eq 1) "code $code $out"
+  Tool 'edit_line.ps1' @('-File', $q, '-Append', '- [ ] en fin de fichier')
+  Ok 'edit_line refuse un ajout en fin de fichier' ($code -eq 1 -and $out -match 'document de sujet' -and [IO.File]::ReadAllText($q) -ceq $before) "code $code $out"
+  Tool 'edit_line.ps1' @('-File', $q, '-Match', 'avant', '-NewLine', 'entete')
+  Ok 'edit_line accepte l en-tete, avant le bloc' ($code -eq 0) "code $code $out"
   Tool 'edit_line.ps1' @('-File', $s, '-Append', '- [ ] {prio:2 wt:libre} (C++) deux', '-After', 'un')
   Ok 'edit_line sur un document de sujet regenere la file' ($code -eq 0 -and [IO.File]::ReadAllText($q) -match 'deux -> Docs/GDD/S\.md') "code $code $out"
   $wq = [IO.File]::ReadAllText("$w\Auto_Journey_File.md")

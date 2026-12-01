@@ -234,7 +234,7 @@ class GddCoverage(unittest.TestCase):
     def test_progress_and_task_sections_are_not_rules(self):
         with tempfile.TemporaryDirectory() as t:
             sub = ("# 13.7 Templiers\n\n## Avancement\n\n- valeur à régler en test (suivi)\n\n## Tâches\n\n### Lot\n\n"
-                   "- [ ] {prio:1 wt:libre} à régler en test (tâche)\n\n## Règles\n\n- Le seuil est à régler en test.\n")
+                   "- [ ] {prio:1 wt:libre} à régler en test (tâche)\n\n## Journal\n\n- à régler en test (journal)\n\n## Règles\n\n- Le seuil est à régler en test.\n")
             root = make_repo(t, [row("a", decision="D99"), row("p", "gdd", "", "", "pas codé", decision="D40, D74", gddref="§ 5.3")],
                              extra={"Docs/GDD/Factions/Templiers.md": sub})
             self.assertEqual([g.text for g in run(root).gdd_gaps], ["- Le seuil est à régler en test."])
