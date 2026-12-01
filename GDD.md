@@ -397,4 +397,4 @@ Contenu : **[Journal des décisions](Docs/GDD/Historique/21_JournalDesDecisions.
 
 Contenu : **[Reprise de la review](Docs/GDD/Historique/22_RepriseDeLaReview.md)**.
 
-Prochain numéro : **D967**.
+Prochain numéro de décision : lancer `Tools\AutoJourney\next_decision.ps1` (plus de compteur écrit à la main).

@@ -36,7 +36,7 @@ Constat : à 17:02 la principale était à 646,5k tokens (`/context`, 1M) ; l'ut
 - **Un agent par worktree, tous les chantiers du tableau lancés dès le départ, en parallèle.**
 - **« Pris » dans `IN_USE.txt` n'est pas un interdit.** Un worktree « Pris » avec du travail non commité se **reprend sans l'écraser** : `git status`, vérifier que ça compile et que les tests passent, commiter par lots cohérents, jamais `git checkout`/`reset` sur du travail non commité. Seul cas où on ne touche pas : le chantier n'a rien d'ouvert (ex. réseau avant l'essai E5).
 - **Quand « À faire » d'`EtapeDefini.md` est vide ou ne convient pas** : prendre un **chapitre du GDD non commencé** dont les décisions sont tranchées (Volcan/Catastrophe, Technologies, Arbre de talents...), ouvrir son `*InProgress.md` (plan en étapes de 15 min, premier test rouge), coder la première étape. « Après le prototype » exclut seulement ce que le GDD marque ainsi. Le relevé est dans la section « Chapitres du GDD non commencés » de `Auto_Journey_Jour.md`.
-- **Le GDD (`GDD.md`) est éditable même s'il est modifié et non commité par d'autres sessions** : éditions ciblées après relecture, commit selon l'accord permanent de « Les docs de la copie principale » (seulement si le diff ne contient que ses propres lignes). Avant d'utiliser un numéro de décision, relire § 22.
+- **Le GDD (`GDD.md`) est éditable même s'il est modifié et non commité par d'autres sessions** : éditions ciblées après relecture, commit selon l'accord permanent de « Les docs de la copie principale » (seulement si le diff ne contient que ses propres lignes). Une nouvelle décision s'écrit dans le document de son sujet (`Docs/GDD/...`). Son numéro vient de `Tools\AutoJourney\next_decision.ps1`, lancé juste avant de l'écrire.
 - Jamais de nouveau worktree. Les agents ne **tranchent jamais** une décision de design : ils la posent **en début de session** (pas au bilan) ; options peu coûteuses derrière un réglage : `agent_rules.md` règle 17, `brief_commun.md` point 7.
 
 ### Comment écrire l'énoncé d'un agent
@@ -98,6 +98,8 @@ L'étape 0 lance `Tools\AutoJourney\status.ps1`, lit la file (`Auto_Journey_File
 
 ## La file de travail (`Auto_Journey_File.md`)
 
+**Bloc généré (2026-12-01, pilote Templiers)** : les lignes entre les balises `GENERE` de la file et d'`EtapeDefini.md` viennent des sections `## Tâches` et `## Avancement` des documents de sujet (`Docs/GDD`, `Docs/Sujets`). On les modifie dans le document nommé en fin de ligne (` -> Docs/...`), dans la copie principale, avec `edit_line.ps1`, qui relance `make_tracking.ps1`. Tâche : `- [ ] {prio:N wt:Nom} (étiquettes) texte` ; la plus petite priorité passe en premier ; `wt:libre` = aucun worktree. Dans le bloc, « coche », « ajoute la suivante » et « en tête de file » se font dans ce document (une petite `prio` pour la tête). Un bloc périmé est un FAIL de `session_gate.ps1` (Launch, Report, Merge). Les autres lignes s'écrivent à la main, comme avant.
+
 Une liste ordonnée par worktree, de tâches **déjà préparées** (une phrase, le fichier journal à lire, le premier test rouge, 15-30 min). États : `[ ]` à faire, `[~]` en cours (agent X, heure), `[x]` faite (commit), `[?]` attend une réponse de l'utilisateur (renvoi vers `Auto_Journey_Retours.md`), `[B]` bloquée par une autre tâche. L'agent qui finit une tâche **ajoute la suivante** qu'il voit venir et coche la sienne. Une correction demandée par l'utilisateur (`Reponse:`) devient une ligne `[ ]` en tête de file. **Quand un agent finit, la session principale lance l'agent suivant du même worktree sans réfléchir : première ligne `[ ]` de sa file.**
 
 ## Le veilleur (un seul, pas de minuteur par agent)
@@ -114,7 +116,7 @@ Depuis le 2026-11-16 l'énoncé tient en quelques lignes de tâche : le bloc com
 ```
 Tu es <AGENT> (<tâche en une ligne>). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
 ARRÊT DUR à <HH:MM> (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels vus par toi, le premier atteint).
-Worktree <chemin absolu> (branche <b>, <commits>) ; <sans C++ | C++ : raison dite>. Lis la fin de <chemin>\<Chantier>InProgress.md et la ligne <n> de <chemin>\Auto_Journey_File.md.
+Worktree <chemin absolu> (branche <b>, <commits>) ; <sans C++ | C++ : raison dite>. Lis la fin de <chemin>\<Chantier>InProgress.md et la ligne <n> de <chemin>\Auto_Journey_File.md (ligne générée : lis aussi le document de sujet nommé à la fin).
 TÂCHE : <la ligne de la file ; fichiers à lire avec numéros de ligne ; premier test rouge ; un premier Edit avant le 8e appel (L20-8)>.
 Fichiers déjà pris par un autre agent de la vague : <liste> (L21-2).
 ```
@@ -135,7 +137,7 @@ Un premier build après un header prend ~200 s et la file de `Tools\build.ps1` e
 
 **Test 2, leçon : les fusions sont le goulot de fin de séance.** `main` bouge pendant les tests (3 refusions + rebuilds chez plusieurs agents) et le `GDD.md` non commité de la copie principale bloque tout fast-forward d'une branche qui le touche (3 branches sur 7 non fusionnées). Donc : (1) **avant la journée, commiter `GDD.md`** (accord permanent pour les décisions dictées, « Les docs de la copie principale » ; lignes d'une autre session : demander à l'utilisateur) ; (2) les agents **ne fusionnent pas eux-mêmes** : ils commitent sur leur branche et le disent ; (3) **un seul agent de fusion** en fin de créneau (ou toutes les heures), dans l'ordre fixe, qui refusionne `main` en dernier juste avant chaque fast-forward ; (4) un chantier qui change des chemins/cartes ne se fusionne qu'après ses vérifications (chemins, `crossings.ps1`, `aiduel` pour les cartes).
 
-**Docs dans le commit de fusion (L12-6)** : l'agent de fusion (ou l'agent de docs qui le suit) met à jour l'index de `Retours\`, le `LISEZ-MOI` et les lignes d'`EtapeDefini.md` des branches fusionnées (« pas dans main » -> « dans main <sha> ») dans le MÊME commit que la fusion (contrôle de `-Phase Close` : L12-6 de la check-list).
+**Docs dans le commit de fusion (L12-6)** (une ligne du bloc généré se corrige dans son document de sujet) : l'agent de fusion (ou l'agent de docs qui le suit) met à jour l'index de `Retours\`, le `LISEZ-MOI` et les lignes d'`EtapeDefini.md` des branches fusionnées (« pas dans main » -> « dans main <sha> ») dans le MÊME commit que la fusion (contrôle de `-Phase Close` : L12-6 de la check-list).
 
 Procédure branche par branche du test 2 archivée : `Docs/Archive/Auto_Journey_Nettoyage_2026-11-12.md` (la fusion groupée de « Builds : ne pas saturer la file » est la règle par défaut). Restent en vigueur : fusion seulement si l'énoncé de l'agent l'autorise (accord de l'utilisateur permanent, D888), jamais dans la copie principale, une correction du **script de test** qui fait échouer les autres branches passe en premier, rien n'est poussé.
 
@@ -143,7 +145,7 @@ Procédure branche par branche du test 2 archivée : `Docs/Archive/Auto_Journey_
 
 ## Les docs de la copie principale
 
-`GDD.md`, `EtapeDefini.md` et les journaux mêlent plusieurs sessions. La session principale commite en fin de boucle **seulement les fichiers qu'elle a elle-même touchés** (`git add <fichier>` précis, jamais `-A`) ; `GDD.md` : **accord PERMANENT de l'utilisateur (2026-11-22)** pour commiter les décisions qu'il vient de dicter, sans redemander, dès qu'elles sont écrites ; relire `git diff GDD.md` avant : si le diff contient des lignes d'une autre session, ne pas commiter et le demander.
+`GDD.md`, les documents de `Docs/GDD` et `Docs/Sujets`, `EtapeDefini.md` et les journaux mêlent plusieurs sessions (`commit_docs.ps1` prend les documents de sujet et régénère les blocs ; `GDD.md` se commite toujours par son nom). L'accord et la relecture du diff ci-dessous valent aussi pour les règles de `Docs/GDD`. La session principale commite en fin de boucle **seulement les fichiers qu'elle a elle-même touchés** (`git add <fichier>` précis, jamais `-A`) ; `GDD.md` : **accord PERMANENT de l'utilisateur (2026-11-22)** pour commiter les décisions qu'il vient de dicter, sans redemander, dès qu'elles sont écrites ; relire `git diff GDD.md` avant : si le diff contient des lignes d'une autre session, ne pas commiter et le demander.
 
 ## Mode interactif (demandé par l'utilisateur le 2026-11-01, essayé depuis ; jamais par défaut)
 
