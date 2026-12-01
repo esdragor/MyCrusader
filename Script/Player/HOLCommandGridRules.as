@@ -48,10 +48,10 @@ namespace HOLCommandGridRules
 		return 3;
 	}
 
-	// D923 (Q-chevalier-defi-bouton = A, GDD D923): the Virtuous Knight's Defi cell (Q, cell 4, right after the Seal's R); the ONLY place of this choice.
+	// D997 (Q-ecarts-docs-1201 question 7 = A, after D923): the Virtuous Knight's Defi cell (W, cell 8, first of the third row; Q stays the attack-move); the ONLY place of this choice.
 	int GetKnightChallengeCell()
 	{
-		return 4;
+		return 8;
 	}
 
 	// GALADRIEL-1435c: the Necromancer's curse cell (F, cell 7: after the orders Q S D; free in unit mode). The ONLY place of this choice (default of Q-curses-1435b Q2 = A).
