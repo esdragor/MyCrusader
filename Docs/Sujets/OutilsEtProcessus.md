@@ -6,13 +6,15 @@
 
 ## Avancement
 
+- PUSH-1408 (2026-12-01 14:08, copie principale, aucun code) : main 66acb89 POUSSE (195 commits, origin/main 0/0) ; BUG trouve, NON corrige : .git/hooks/reference-transaction (deverrouillage LFS) se relance sans fin (git remote set-head --auto reecrit origin/HEAD, qui relance le hook), le push ne rend pas la main ; processus arretes, hook inchange, correctif a valider
+
 ### Notes de la file
 
 - (Outils, 2026-11-22 DOCS-1122c) gate Close / agents : un 0/0 d'integrate (ELROND-1122g)
 
 ### Historique encore ouvert
 
-- Découpage des docs (2026-12-01, worktree Haldir, libre) : GDD découpé DANS main a7f1a97 ; pilote Templiers du suivi généré FAIT, outils et consignes DANS main 0c1b4ae (tests 2613/2613, gate_test 158 PASS, rien poussé), tâches et avancement migrés, À VALIDER par l'utilisateur ; suivant : les autres sujets ; 5 orphelins du registre de valeurs, déjà là avant, non corrigés ; détail dans DocsSplitInProgress.md
+- Découpage des docs et suivi généré (2026-12-01, worktree Haldir, branche tracking-all) : tous les sujets migrés ; suivant : relire `Docs/Sujets/AClasser.md` et les lignes classées par mots-clés ; détail dans DocsSplitInProgress.md
 - REPONSES-1240 (2026-12-01 12:4x, copie principale, docs seulement, rien code) : deux reponses enregistrees : `Q-necro-ralentissement-1106` « comme recommande » = D964 (marche -30 % 8 s zone 8 m, levier C++ `HOLUnitOrderProcessor.cpp` au lot C++ ; UN lancer case F, une recharge 40 s) ; « ouvrier des Templiers : le paysan commun » = D965 (Paysan ouvert aux Templiers, `UnitTypes.csv` `Dawn;Templars`, case A, Croisade reste Q) ; question ouverte `Retours\Q-templiers-ouvrier-1240.md` (Frere convers de D91 abandonne ou reporte, defaut reporte) ; lignes `[ ]` en tete de `Auto_Journey_File.md` ; rapport `Docs\Rapports\REPONSES-1240.md`
 - FUSION-145 (2026-12-01 11:40, worktree Haldir, HALDIR-1106 puis session principale) : integ-145 DANS main 06ad519 (ff-only, rien pousse) = honor-1455@584baa0 + ai-chapel-1455@702ffa4 ; integ-145 : build PASS, tests 2611/2611, net,build PASS (1115 s), gate_test 158 PASS 0 FAIL, session_gate Merge integ-145 = 1 PASS 2 WARN 0 FAIL ; PAS REJOUE EN JEU (aucun essai fait).
 - FUSION-146 (2026-12-01 12:16, worktree Haldir, HALDIR-1106 puis session principale) : integ-146 DANS main a76f574 (ff-only, rien pousse) = templiers-1520@4094ad7 + essais-1520@e6d521f + walls-1520@4ff69b6 ; INTEGRATE PASS 831 s, build PASS, tests 2613/2613, net,build PASS, gate_test 158 PASS 0 FAIL, gate Merge 0 FAIL ; PAS REJOUE EN JEU ; hors main : aube-1520, legions-1520, wallslots-1520, voies-cpp-1455
