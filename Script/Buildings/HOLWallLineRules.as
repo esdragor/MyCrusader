@@ -106,7 +106,7 @@ namespace HOLWallLine
 		return Value < 0 ? 0 : Value;
 	}
 
-	// D921 (Q-porte-remplacement-remboursement = B): the share of the 4 m tile price refunded per palisade piece a gate retires, hol.Wall.GateRefundPercent (default 25, 0 = the old behaviour: nothing refunded).
+	// D1003 (replaces D921, 25 % of the table price per piece): the share of the price actually PAID refunded for the palisade pieces a gate retires, rounded down on the TOTAL, hol.Wall.GateRefundPercent (default 50, 0 = the old behaviour: nothing refunded).
 	int GateRefundPercent()
 	{
 		const int Value = CVar_WallGateRefundPercent.GetInt();
@@ -122,7 +122,7 @@ namespace HOLWallLine
 		return (PaidTotal * Clamped) / 100;
 	}
 
-	// D921: the percent of its build cost the server credits for each finished palisade piece a laid GATE retires (ServerPlaceWallLine and ServerPlaceBuilding both read it, one source, and pass it to HOLRpcBridge::OrderRemoveOwnBuildingRefund).
+	// D1003 (replaces D921, 25 % per piece): the percent of the price PAID that the server credits, once on the TOTAL rounded down, for the finished palisade pieces a laid GATE retires (ServerPlaceWallLine and ServerPlaceBuilding both read it, one source, and pass it to HOLRpcBridge::RetireBuildingsForGate / OrderRemoveOwnBuildingsRefund).
 	// Any other wall type retires nothing, so 0.
 	int GateRetireRefundPercent(FName WallType)
 	{

@@ -959,7 +959,7 @@ void Test_IsolatedGatePoseRetiresTheFinishedPalisadesUnderIt(FUnitTest& T)
 	TArray<int> ByPalisade = HOLWallLine::GatePoseRetireIndices(n"Palisade", OnRow, 100.0, 4, 0, Cells, Types, Owners, Finished);
 	T.AssertEquals(0, ByPalisade.Num(), "laying a palisade alone retires nothing");
 }
-// D921 wiring (ELROND-1127m1): the percent the RPC hands to OrderRemoveOwnBuildingRefund for a gate is GateRetireRefundPercent. The pieces come from the REAL retire rule (GateRetireIndices), the credit from the rule fed
+// D921 wiring (ELROND-1127m1, rule now D1003 = 50 % of the PAID total): the percent the RPC hands to OrderRemoveOwnBuildingsRefund for a gate is GateRetireRefundPercent. The pieces come from the REAL retire rule (GateRetireIndices), the credit from the rule fed
 // with that percent: 6 finished own palisade pieces under a 4-sub-cell gate -> the stock gets a non-zero refund; a palisade laid alone retires nothing so it gets 0; the percent follows the cvar.
 void Test_GateRetireRefundPercentFeedsTheCredit(FUnitTest& T)
 {
@@ -984,8 +984,8 @@ void Test_GateRetireRefundPercentFeedsTheCredit(FUnitTest& T)
 	T.AssertEquals(0, HOLWallLine::GateRetireRefundPercent(n"Palisade"), "a palisade laid alone retires nothing: no refund percent");
 }
 
-// D921 (Q-porte-remplacement-remboursement = B): a gate refunds a share (hol.Wall.GateRefundPercent, default 25) of the tile price per palisade piece it retires. The count of pieces comes from the REAL
-// retire rule (GateRetireIndices), the refund from GateRefundOf: 6 finished own palisade pieces under a 4-sub-cell gate -> 4 retired x 5 Wood x 25 / 100 = 5.0 -> 5; 0 percent = the old behaviour (nothing).
+// D1003 (replaces D921, 25 % of the table price per piece): a gate refunds a share (hol.Wall.GateRefundPercent, default 50) of the PAID total of the palisade pieces it retires, rounded down once on the total. The count of pieces comes from the REAL
+// retire rule (GateRetireIndices), the refund from GateRefundOf: 6 finished own palisade pieces under a 4-sub-cell gate -> the retired pieces x 5 Wood paid x 50 / 100, rounded down; 0 percent = the old behaviour (nothing).
 void Test_GateRefundsAShareOfTheRetiredPalisades(FUnitTest& T)
 {
 	TArray<FIntPoint> Cells;
