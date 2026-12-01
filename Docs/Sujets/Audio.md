@@ -36,15 +36,21 @@
 
 **D834** (Audio des bâtiments, D832, 2026-11-16 17:2x, réécoute de l'utilisateur) : son de sélection de l'**Écurie = s_horse6_snort** (le B du tour 6 coupé à 0,48 s : seulement l'ébrouement « pfff » de la fin, 0,94 s, sans le hennissement).
 
+> Note de lecture (D834) : révisée par D967 : `s_horse6_snort` est à supprimer au prochain Auto_Journey.
+
+**D967** (Audio, son de l'Écurie et licences, révise D834, précise D805 ; réponse de l'utilisateur, 2026-12-01) : réponse de l'utilisateur, citation : « marque de supprimer s_horse6_snort au prochain auto_journey et de faire attention a la licence ». **`s_horse6_snort` est supprimé du jeu au prochain Auto_Journey.** **Licence : y faire attention** ; lecture de la session, pas une citation : un son n'entre dans le jeu que si sa licence est vérifiée chez son auteur et permet de le publier, avec la source, l'auteur et la licence notés ; un CC0 annoncé par un site qui n'est pas l'auteur ne suffit pas (D805), et dans le doute le son n'entre pas. **Non dit, à demander à l'utilisateur** : le son de remplacement (défaut : Écurie muette en attendant) et quoi faire de la version 0.4.3 déjà publiée. Tâche de priorité 10 de ce document.
+
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D805, D834) : Licence du son de l'Écurie : D805 demande un enregistrement CC0 sûr avant de publier si une lettre A-H est élue ; D834 élit `s_horse6_snort`, coupé dans le même enregistrement Red Library (`rl_snort_vocal.flac`, lettre G du tour 5, `make_round6_candidates.py`), sans dire si D805 est levée. Vérifié : `SW_s_horse6_snort.uasset` (ff668a90, 2026-11-20) est dans le code `ff48d76` de la version 0.4.3 publiée le 2026-11-24, qui empaquette tout `/Game/Audio` ; aucun remplacement ni accord trouvé dans les documents, les journaux audio et les retours archivés. Non vérifié : le contenu du paquet 0.4.3 lui-même, la licence réelle et un accord donné seulement dans une conversation.
+- À VÉRIFIER (découpage des docs, rien changé ; D805, D834) : Licence du son de l'Écurie : D805 demande un enregistrement CC0 sûr avant de publier si une lettre A-H est élue ; D834 élit `s_horse6_snort`, coupé dans le même enregistrement Red Library (`rl_snort_vocal.flac`, lettre G du tour 5, `make_round6_candidates.py`), sans dire si D805 est levée. Vérifié : `SW_s_horse6_snort.uasset` (ff668a90, 2026-11-20) est dans le code `ff48d76` de la version 0.4.3 publiée le 2026-11-24, qui empaquette tout `/Game/Audio` ; aucun remplacement ni accord trouvé dans les documents, les journaux audio et les retours archivés. Non vérifié : le contenu du paquet 0.4.3 lui-même, la licence réelle et un accord donné seulement dans une conversation. DÉCIDÉ (D967, 2026-12-01) : le son est supprimé au prochain Auto_Journey (tâche de priorité 10) ; reste à demander : que faire de la version 0.4.3.
 
 ### Sons
 
 - Audio : A0 à A2 avancés ; ordres, sélection et alertes (côté C++), puis A3 : à vérifier dans le journal archivé
 
 ## Tâches
+
+- [ ] {prio:10 wt:libre} (script + données, sans C++, Audio, D967, D805, PRIORITÉ : prochain Auto_Journey, avant toute nouvelle version publiée) supprimer `s_horse6_snort` du jeu : `Select.BuildingStable` (`Script/Audio/HOLAudioTable.as:181-182`), candidats (`HOLAudioCandidates.as:73` et `:100`) et l'asset `SW_s_horse6_snort`, après une recherche de toutes ses références ; test rouge d'abord (`HOLAudioElected_Test.as`). Défaut : Écurie muette en attendant un son à licence sûre, et sa ligne dans `Placeholders.txt`. LICENCE : vérifier aussi `s_horse6_vocal_full` et tout autre son venu de la Red Library, dans le jeu ou parmi les candidats ; pour chaque son ajouté, noter la source, l'auteur et la licence vérifiée chez l'auteur ; dans le doute, ne pas l'ajouter (D967). Contrôler que le paquet ne contient plus ce son, et ne pas publier avant. Version 0.4.3 déjà publiée : poser la question à l'utilisateur, ne rien retirer sans son accord.
 
 
 ## Journal

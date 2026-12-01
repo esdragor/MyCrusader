@@ -213,6 +213,18 @@ Le joueur doit pouvoir contrôler plusieurs fronts.
 
 **D641** (Q-sanity-boucles = A, précise D636 et D632) : un soldat sans place libre autour de sa cible **attend derrière la ligne (ou la longe d'un seul côté sans revenir sur ses pas)** au lieu de la contourner en boucle ; les contournements par l'arrière acceptés (D632) ne changent pas.
 
+**D631** (confirme et précise D625) : armure distance **60** pour le Bélier et le Mangonneau, à plat avec minimum 1 : Archers et Arbalétriers font 1 dégât aux engins, voulu.
+
+**D632** (L114) : le contournement des soldats bloqués derrière la ligne est gardé (plafond 600 cm, seulement s'il y a un ennemi libre au bout) et l'audit de mouvement le tolère.
+
+> Note de lecture (découpage des docs, D632) : précisée par D641 pour un soldat sans place libre.
+
+**D634** : Chapelle (200 bois, 3 x 3 cases, 30 s, 1 500 PV) et Moine (100 nourriture + 100 or, 80 PV, soigne 5 PV/s un allié à la fois, 8 m) aux valeurs « AoE4 » ; icônes des technologies : noms seuls tant qu'il n'y a pas d'art.
+
+**D636** (Q-sanity-motion = A) : les petites boucles de 25 cm au front de la mêlée et l'à-coup de 7 cm en marche de groupe se corrigent dans le jeu (recherche de place du combat contre séparation des corps ; glissement vers la file), l'audit de mouvement n'est pas abaissé ; l'essai `neutrals` n'est donné qu'une fois l'audit vert 3 fois sur 3.
+
+> Note de lecture (découpage des docs, D636) : précisée par D641.
+
 ## Avancement
 
 - À VÉRIFIER (découpage des docs, rien changé ; D735, D869) : D735 donne au Trébuchet 8 s de montage et 5 s de démontage ; D869, plus récente, dit 1 à 2 s chacun, mais son titre parle du Mangonneau, alors que D712 et le § 6.1 ne font monter et démonter que le Trébuchet. Vérifié : HOLDeployRules.h:75-77 applique D869 au profil du Trébuchet (1,5 s et 1 s), et le Mangonneau ne se déploie que comme remplaçant d'essai (hol.Siege.Deployable, 0 par défaut). À trancher : 1 à 2 s vaut-il pour le vrai Trébuchet, et le Mangonneau se monte-t-il en jeu ? Non vérifié : la fiche E-deploy et le comportement à l'écran.

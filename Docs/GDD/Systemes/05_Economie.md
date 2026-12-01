@@ -107,6 +107,10 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 
 > Note de lecture (découpage des docs, D829) : remplace, dans D282 (`16_OrientationTechnique.md`), « la population est vérifiée au début de chaque production (pleine, la file attend) » ; l'alerte « Population pleine » est précisée par D833 (15 s et son court). Le constat final est celui de l'essai d'avant la correction.
 
+**D627** (TB-Q2) : l'IA ne donne jamais de tribut (elle prend celui qu'on lui envoie sans réagir).
+
+> Note de lecture (découpage des docs, D627) : même règle que D668 (TB-Q2 = A).
+
 ## Avancement
 
 ### Historique encore ouvert

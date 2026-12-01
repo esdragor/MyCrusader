@@ -101,9 +101,15 @@ Le joueur doit comprendre immédiatement :
 
 **D843** (Écran Multijoueur, `Q-ecran-multijoueur-fond`, 2026-11-17 ~15:3x, réponse de l'utilisateur) : **Q1 A** : « Créer un salon » **reste actif sans gestionnaire** (comportement codé de `CanCreateLobbyAfter`, grisé seulement sur `bad_key`) ; on corrige le `.look` et le `.txt` en « actif ». **Q2 B** : un **voile sombre derrière l'écran Multijoueur seulement** (pas dans `MakeCenteredColumn`, les autres menus ne changent pas) ; à jouer depuis le titre.
 
+**D630** (précise D624) : alerte de mini-carte = cercle de **24 px**, une passe de **0,75 s** en boucle, vie 6 s.
+
+> Note de lecture (découpage des docs, D630) : D669, restée dans l'historique, dit 1 s ; voir la ligne « À VÉRIFIER ».
+
+**D633** : sous 700 px de haut, le panneau Triches démarre replié (aucun chevauchement n'existait à 600 px : sans effet visible).
+
 ## Avancement
 
-- À VÉRIFIER (découpage des docs, rien changé ; D669, D630) : Durée d'une passe du cercle d'alerte de la mini-carte : D669 dit 1 s (numéro plus grand, mais réponse du 2026-11-01), D630 dit 0,75 s (réponse du 2026-11-02, restée dans l'historique) ; vérifié : le code vaut 0,75 s (`hol.Minimap.AlertShrinkSeconds`, HOLMinimapView.cpp) et le journal archivé InterfaceInProgress.md (2026-11-02) confirme la réponse « 24 px, 0,75 s », donc 0,75 s est très probablement la règle ; non vérifié : pourquoi D669 a été numérotée après D630 avec l'ancienne valeur.
+- À VÉRIFIER (découpage des docs, rien changé ; D669, D630) : Durée d'une passe du cercle d'alerte de la mini-carte : D669 dit 1 s (numéro plus grand, mais réponse du 2026-11-01), D630 dit 0,75 s (réponse du 2026-11-02, maintenant dans les décisions de ce document ; D669 est restée dans l'historique) ; vérifié : le code vaut 0,75 s (`hol.Minimap.AlertShrinkSeconds`, HOLMinimapView.cpp) et le journal archivé InterfaceInProgress.md (2026-11-02) confirme la réponse « 24 px, 0,75 s », donc 0,75 s est très probablement la règle ; non vérifié : pourquoi D669 a été numérotée après D630 avec l'ancienne valeur.
 
 ### Notes de la file
 

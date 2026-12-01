@@ -85,6 +85,20 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 > Note de lecture (découpage des docs, D659) : en partie périmée : les tailles 500 (petite) et 5 000 (grande) sont celles des lignes de SourceTypes.csv, passées à 2 000 et 4 000 le 2026-11-05 (réponse Q-Maps-Budget = B, sans numéro D ; montants « À VÉRIFIER » avec D674 dans 08_Carte.md) ; restent la place entre 30 % et 70 %, les tirages à 50 % et les quatre types de filon.
 
+**D626** (relais des cartes, R2) : **4 relais fixes + un par joueur** (un par paire de places voisines pour l'anneau ; les 4 fixes en croix autour du milieu, emplacement provisoire à confirmer à l'essai `relays_map`).
+
+> Note de lecture (découpage des docs, D626) : en partie remplacée par D637 : 5 relais fixes au lieu de 4, étalés sur la carte et plus en croix ; l'anneau d'un relais par paire de places voisines reste.
+
+**D628** (Volcan V5) : couloir de lave de **16 m** (demi-largeur 800 cm).
+
+**D629** : la lave détruit un Forum principal comme tout bâtiment (ruine, une vie perdue).
+
+**D635** (D380) : tenir l'autel du volcan **lance l'alerte tout de suite**.
+
+**D637** (E-relays-carte, précise D626) : les relais fixes **ne sont plus en croix** : leurs positions sont **étalées sur toute la carte** (un au centre, une paire en coins opposés, une paire à mi-hauteur sur les côtés, symétrie de 180° ; image de l'utilisateur du 2026-11-02 15:3x), avec une part de hasard tirée une fois par carte (graine de la carte, donc stables d'une partie à l'autre), équilibrées par rapport aux places de départ ; **5 relais fixes** (le centre + 2 paires symétriques ; Q-relais-nombre = A, précise D626 qui disait 4), plus l'anneau d'un relais par paire de places voisines (7 relais à 2 joueurs, 9 à 4, 11 à 6, 13 à 8) ; **essai v4 validé (« OK », graine 1) le 2026-11-02 15:4x** : la symétrie par rapport aux spawns n'est exacte qu'à 2 joueurs (à 4, 6 et 8, une base et son opposée sont égales, pas les autres) ; la zone de 4 m proposée en premier a été **refusée à l'essai : le rayon reste 12 m**.
+
+> Note de lecture (découpage des docs, D637) : sur une carte à volcan, D647 éloigne le relais du milieu du centre, et D658 le dispense de la symétrie.
+
 ## Avancement
 
 - À VÉRIFIER (découpage des docs, rien changé ; D658) : question pour l'utilisateur : D658 laisse « à décider » le relais du milieu posé sur une coulée (El Dorado et Couronne Petite et Normale, Gués Petite, d'après une relecture des documents) ; `relay_middle_test.py` l'affiche sans échouer. Aucune réponse trouvée ; cartes non vérifiées.

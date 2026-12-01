@@ -279,9 +279,33 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **Réponses de l'utilisateur du 2026-11-01 (suite) : D618 à D621** (TQ5 = A : un point sur une rangée sans talent actif est pris et le dit ; IAQ-S précision 1/4 : après 30 s, les Paysans de l'IA vont à la source la plus loin de l'ennemi ; EV-Q1 = B : commande d'essai `hol.AI.SetEvolveTimes` et ligne HUD du niveau de l'IA ; **D621** : IAQ-S-2 = A, IAQ-S-3 = B, IAQ-S-4 = A, l'IA rebâtit son moulin et ses fermes détruits près du refuge de 40 m, les 8 Paysans des fermes comptent parmi les Paysans libres, à coder maintenant et à revoir avec les garnisons). *Plus aucune question ouverte.*
 
-**Réponses de l'utilisateur de la séance interactive du 2026-11-02 : D626 à D635.** **D626** (relais des cartes, R2) : **4 relais fixes + un par joueur** (un par paire de places voisines pour l'anneau ; les 4 fixes en croix autour du milieu, emplacement provisoire à confirmer à l'essai `relays_map`). **D627** (TB-Q2) : l'IA ne donne jamais de tribut (elle prend celui qu'on lui envoie sans réagir). **D628** (Volcan V5) : couloir de lave de **16 m** (demi-largeur 800 cm). **D629** : la lave détruit un Forum principal comme tout bâtiment (ruine, une vie perdue). **D630** (précise D624) : alerte de mini-carte = cercle de **24 px**, une passe de **0,75 s** en boucle, vie 6 s. **D631** (confirme et précise D625) : armure distance **60** pour le Bélier et le Mangonneau, à plat avec minimum 1 : Archers et Arbalétriers font 1 dégât aux engins, voulu. **D632** (L114) : le contournement des soldats bloqués derrière la ligne est gardé (plafond 600 cm, seulement s'il y a un ennemi libre au bout) et l'audit de mouvement le tolère. **D633** : sous 700 px de haut, le panneau Triches démarre replié (aucun chevauchement n'existait à 600 px : sans effet visible). **D634** : Chapelle (200 bois, 3 x 3 cases, 30 s, 1 500 PV) et Moine (100 nourriture + 100 or, 80 PV, soigne 5 PV/s un allié à la fois, 8 m) aux valeurs « AoE4 » ; icônes des technologies : noms seuls tant qu'il n'y a pas d'art. **D635** (D380) : tenir l'autel du volcan **lance l'alerte tout de suite**.
+**Réponses de l'utilisateur de la séance interactive du 2026-11-02 : D626 à D635.**
 
-**Réponses de l'après-midi du 2026-11-02 (séance interactive 14:10-17:00).** **D636** (Q-sanity-motion = A) : les petites boucles de 25 cm au front de la mêlée et l'à-coup de 7 cm en marche de groupe se corrigent dans le jeu (recherche de place du combat contre séparation des corps ; glissement vers la file), l'audit de mouvement n'est pas abaissé ; l'essai `neutrals` n'est donné qu'une fois l'audit vert 3 fois sur 3. **D637** (E-relays-carte, précise D626) : les relais fixes **ne sont plus en croix** : leurs positions sont **étalées sur toute la carte** (un au centre, une paire en coins opposés, une paire à mi-hauteur sur les côtés, symétrie de 180° ; image de l'utilisateur du 2026-11-02 15:3x), avec une part de hasard tirée une fois par carte (graine de la carte, donc stables d'une partie à l'autre), équilibrées par rapport aux places de départ ; **5 relais fixes** (le centre + 2 paires symétriques ; Q-relais-nombre = A, précise D626 qui disait 4), plus l'anneau d'un relais par paire de places voisines (7 relais à 2 joueurs, 9 à 4, 11 à 6, 13 à 8) ; **essai v4 validé (« OK », graine 1) le 2026-11-02 15:4x** : la symétrie par rapport aux spawns n'est exacte qu'à 2 joueurs (à 4, 6 et 8, une base et son opposée sont égales, pas les autres) ; la zone de 4 m proposée en premier a été **refusée à l'essai : le rayon reste 12 m**.
+**D626** (Relais des cartes, nombre et emplacement) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+
+**D627** (IA et tributs) : voir [Économie](../Systemes/05_Economie.md).
+
+**D628** (Volcan, largeur du couloir de lave) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+
+**D629** (Volcan, lave sur un Forum principal) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+
+**D630** (Alerte de la mini-carte, cercle de 24 px) : voir [Interface](../Systemes/15_Interface.md).
+
+**D631** (Armure à distance des engins de siège) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+
+**D632** (Mêlée, contournement des soldats bloqués) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+
+**D633** (Panneau Triches replié sur petit écran) : voir [Interface](../Systemes/15_Interface.md).
+
+**D634** (Chapelle et Moine, valeurs, icônes des technologies) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+
+**D635** (Volcan, alerte à la prise de l'autel) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+
+**Réponses de l'après-midi du 2026-11-02 (séance interactive 14:10-17:00).**
+
+**D636** (Mêlée, petites boucles et à-coups de marche) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+
+**D637** (Relais des cartes, positions étalées et nombre) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
 **D638** (Volcan, ligne d'autel en pourcentage sans décompte) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
@@ -932,3 +956,5 @@ La courbe d'XP (Q04) reste à régler en test.
 **D964** (Légions, ralentissement de la malédiction) : voir [Nécromancien](../Factions/LegionsNoires/Necromancien.md).
 
 **D965** et **D966** (Templiers, Frère convers) : voir [Frère convers](../Factions/Templiers/FrereConvers.md).
+
+**D967** (Audio, son de l'Écurie et licences) : voir [Audio](../../Sujets/Audio.md).
