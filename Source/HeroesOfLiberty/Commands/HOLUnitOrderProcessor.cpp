@@ -2129,6 +2129,14 @@ void UHOLUnitOrderProcessor::StartBlockMarch(FMassEntityManager& EntityManager, 
 		const FMassEntityHandle Entity = Entities[Unit];
 		FHOLMoveOrderFragment& MoveOrder = EntityManager.GetFragmentDataChecked<FHOLMoveOrderFragment>(Entity);
 		const FVector Place = UpOfUnit[Unit] != INDEX_NONE && Places.IsValidIndex(UpOfUnit[Unit]) ? Places[UpOfUnit[Unit]] : MoveOrder.Slot;
+		if (LogSlots != 0)
+		{
+			// Diagnostic (3g, L29-3): the place the block march gives this unit (UpOfUnit, after ReserveRearSlots) against the place
+			// Order.Slot logged for it (MoveOrder.Slot, not yet overwritten here).
+			const UHOLUnitSubsystem* LogUnits = World.GetSubsystem<UHOLUnitSubsystem>();
+			UE_LOG(LogHOLSimulation, Display, TEXT("Order.Slot reassigned: unit #%u Order.Slot place (%.0f, %.0f), block march place (%.0f, %.0f), up index %d, straggler %d"),
+				LogUnits ? LogUnits->FindUnitId(Entity) : 0u, MoveOrder.Slot.X, MoveOrder.Slot.Y, Place.X, Place.Y, UpOfUnit[Unit], IsStraggler[Unit] ? 1 : 0);
+		}
 		if (IsStraggler[Unit])
 		{
 			// A straggler (of the body's block): its slot kept, out of the block from the start, on its own path to its
@@ -2228,6 +2236,19 @@ void UHOLUnitOrderProcessor::StartBlockMarch(FMassEntityManager& EntityManager, 
 				Each.Offsets[ByUnit[Rank]] = Offsets0[Rank];
 				Each.Places[ByUnit[Rank]] = Places0[Rank];
 				Each.Depths[ByUnit[Rank]] = Offsets0[Rank].X;
+			}
+		}
+	}
+	if (LogSlots != 0)
+	{
+		// Diagnostic (3g, L29-3): the FINAL place of each unit of a block, after the per-file reordering above.
+		const UHOLUnitSubsystem* LogUnits = World.GetSubsystem<UHOLUnitSubsystem>();
+		for (const FBlockMarch& Each : NewBlocks)
+		{
+			for (int32 Unit = 0; Unit < Each.Entities.Num(); ++Unit)
+			{
+				UE_LOG(LogHOLSimulation, Display, TEXT("Order.Slot final: unit #%u block %d final place (%.0f, %.0f), offset (%.0f, %.0f)"),
+					LogUnits ? LogUnits->FindUnitId(Each.Entities[Unit]) : 0u, Each.Index, Each.Places[Unit].X, Each.Places[Unit].Y, Each.Offsets[Unit].X, Each.Offsets[Unit].Y);
 			}
 		}
 	}

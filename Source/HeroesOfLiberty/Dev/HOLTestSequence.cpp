@@ -39,8 +39,9 @@
  *   waitmap <Name>       waits for a game world whose map name holds Name to have begun play
  *   waitplayers <N>      waits for the game world to know N players (a client waits for the others to join)
  *   waitunits <N>        waits for N units at least: simulated (solo, server) or displayed (client, D271)
- *   waitnear <X> <Y> <R> waits for a living unit within R cm of the point (X, Y), on the ground plane: simulated units only (solo,
- *                        server); a scenario waits for a worker to reach its place before it looks (wall_fine_block)
+ *   waitnear <X> <Y> <R> [<UnitId>] waits for a living unit (only unit #UnitId when given: owner-blind otherwise) within R cm of the
+ *                        point (X, Y), on the ground plane: simulated units only (solo, server); a scenario waits for a worker to
+ *                        reach its place before it looks (wall_fine_block)
  *   waitidle <N>         waits for the local player to have N idle workers at least, as the HUD counts them (J5b, D307)
  *   waitshaders [Seconds] waits for the shader compiler to have no job left (default 60 s; then goes on with a warning): a capture
  *                        of a thing drawn for the first time is not grey ("Shaders en préparation"); editor builds only
@@ -376,12 +377,15 @@ namespace UE::HeroesOfLiberty::Dev
 				{
 					const FVector2D Center(FCString::Atod(*Args[0]), FCString::Atod(*Args[1]));
 					const double Radius = FCString::Atod(*Args[2]);
+					// Optional 4th argument: only this unit id counts (0 = any unit, the owner-blind behaviour: its first user was
+					// satisfied by an enemy hero, GLORFINDEL-1802).
+					const uint32 OnlyUnitId = Args.Num() >= 4 ? static_cast<uint32>(FCString::Atoi(*Args[3])) : 0u;
 					const UWorld* World = GetGameWorld();
 					const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
 					bool bFound = false;
 					if (Units)
 					{
-						Units->ForEachLivingUnitWithType([&bFound, &Center, Radius](const uint32 UnitId, const FName TypeName, const uint8 Owner, const FVector& Location)
+						Units->ForEachLivingUnitWithType([&bFound, &Center, Radius, OnlyUnitId](const uint32 UnitId, const FName TypeName, const uint8 Owner, const FVector& Location)
 						{
 							const double Distance = FVector2D::Distance(FVector2D(Location), Center);
 							const bool bWithin = Distance <= Radius;
@@ -392,7 +396,7 @@ namespace UE::HeroesOfLiberty::Dev
 								UE_LOG(LogHOLTest, Log, TEXT("WaitNearUnit: unit #%u %s owner=%u pos=(%.0f, %.0f) distance=%.0f cm radius=%.0f within=%d"),
 									UnitId, *TypeName.ToString(), static_cast<uint32>(Owner), Location.X, Location.Y, Distance, Radius, bWithin ? 1 : 0);
 							}
-							bFound = bFound || bWithin;
+							bFound = bFound || (bWithin && (OnlyUnitId == 0u || UnitId == OnlyUnitId));
 						});
 					}
 					bDone = bFound;
