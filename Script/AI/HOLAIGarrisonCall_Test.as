@@ -1,4 +1,4 @@
-// The AI's garrison call (HOLAIGarrisonCall.as, S4-b): an attacked tower of the AI calls the units near it, a calm one or an Easy AI
+﻿// The AI's garrison call (HOLAIGarrisonCall.as, S4-b): an attacked tower of the AI calls the units near it, a calm one
 // calls nobody, and a unit is never promised to two towers. The towers and units are plain inputs; the call runs the real rule chain
 // (HOLAIGarrison::TowerCalls then Entrants then HOLGarrison::AdmittedWith).
 
@@ -160,11 +160,14 @@ void Test_AIGarrisonsAttackedTower(FUnitTest& T)
 		T.AssertEquals(AgcList(Calls[0].UnitIds), "100,101,102", "the nearest own Archers, nearest first, never the foe's");
 	}
 
-	// A calm tower, then an Easy AI: nobody is called.
+	// A calm tower calls nobody; an Easy AI calls the Archers near an attacked tower (D918).
 	TArray<FHOLAIGarrisonTower> Calm;
 	Calm.Add(AgcTower(Free, 40.f, HOLAIGarrison::AttackedSecondsFromCVar() + 1.f, FVector(0.f, 0.f, 0.f)));
 	T.AssertEquals(HOLAIGarrisonCall::Plan(HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Normal, Calm, Ids, Slots, Kinds, Places, Radius).Num(), 0, "a calm tower calls nobody");
-	T.AssertEquals(HOLAIGarrisonCall::Plan(HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Easy, Towers, Ids, Slots, Kinds, Places, Radius).Num(), 0, "an Easy AI never garrisons");
+	const TArray<FHOLAIGarrisonCall> EasyCalls = HOLAIGarrisonCall::Plan(HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Easy, Towers, Ids, Slots, Kinds, Places, Radius);
+	T.AssertEquals(EasyCalls.Num(), 1, "an Easy AI calls the ranged foot near an attacked tower");
+	if (EasyCalls.Num() == 1)
+		T.AssertEquals(AgcList(EasyCalls[0].UnitIds), "100,101,102", "the same nearest own Archers as Normal");
 
 	// Two attacked towers with one place each: a unit goes to one tower only.
 	TArray<FHOLAIGarrisonTower> Two;

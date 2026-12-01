@@ -25,6 +25,8 @@ namespace HOLCommandGridRules
 	const int DeployCell = 6;
 	// D813 (Q-garrison-ui Q1 C, Q-garrison-cell): the Sortir tous cell of a finished building with occupants; one line to move it (F on the AZERTY grid, second row, last column).
 	const int UngarrisonAllCell = 7;
+	// D1005: the main Forum's Sortir tous cell (R, cell 3: free there, the Forum's units are cells 0 1, the Crusade call 4, the lanes 5 6 7).
+	const int ForumUngarrisonAllCell = 3;
 	const int HeroAbilityCloseRanks = 1;
 	const int HeroAbilityBanner = 2;
 	const float LockedAgePanelOpacity = 0.55f;
@@ -33,6 +35,9 @@ namespace HOLCommandGridRules
 	int GetGridColumns() { return GridColumns; }
 	int GetCancelCell() { return CancelCell; }
 	int GetUngarrisonAllCell() { return UngarrisonAllCell; }
+	// SAURON-2240 (D1005, Q-ecarts-docs-1201 question 15): the Sortir tous cell of a garrison: case 3 (R) on the main Forum ONLY (its case 7 is the third lane), case 7 (F)
+	// elsewhere. The ONLY place of this choice (the rule below reads it).
+	int GetUngarrisonAllCellFor(bool bPrimaryForum) { return bPrimaryForum ? ForumUngarrisonAllCell : UngarrisonAllCell; }
 	int GetResearchFirstCell() { return ResearchFirstCell; }
 	int GetNumAges() { return NumAges; }
 	int GetTradableGoods() { return TradableGoods; }
@@ -54,10 +59,10 @@ namespace HOLCommandGridRules
 		return 8;
 	}
 
-	// GALADRIEL-1435c: the Necromancer's curse cell (F, cell 7: after the orders Q S D; free in unit mode). The ONLY place of this choice (default of Q-curses-1435b Q2 = A).
+	// GALADRIEL-1435c, moved by GALADRIEL-2210 (D996, Q-ecarts-docs-1201 question 6 = A): the Necromancer's curse cell is X (cell 9: second of the third row W X C V; F, cell 7, stays the Patrouille's key). The ONLY place of this choice.
 	int GetNecroCurseCell()
 	{
-		return 7;
+		return 9;
 	}
 
 	// ELROND-1415 (D948, D956): the Templar crusade call cell on the main Forum (Q, cell 4: after the Forum's units 0 1 and before the 3 lanes 5 6 7; the Forum produces 2 types, a new
@@ -212,7 +217,7 @@ namespace HOLCommandGridRules
 				// ELROND-1415 (D948, D956): the finished main Forum of a Templar seat calls the crusade (the Produce cells above keep their cells first).
 				Result.Command = EHOLGridCommandKind::CrusadeCall;
 			}
-			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == UngarrisonAllCell)
+			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == GetUngarrisonAllCellFor(Context.bPrimaryForum))
 			{
 				// D813 (Q-garrison-ui Q1 C): the garrison's Sortir tous cell (HOLControllerCommand::RequestUngarrisonAllSelected).
 				Result.Command = EHOLGridCommandKind::UngarrisonAll;

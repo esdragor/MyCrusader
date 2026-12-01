@@ -103,3 +103,96 @@ void Test_WallRefundOtherBuildingsKeepTheFullPrice(FUnitTest& T)
 	T.AssertEquals(Expected.Stone, After.Stone, "same for Stone");
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
+
+// D1003 (CELEBORN-2210, plan CELEBORN-1818.md): the gate that replaces wall pieces refunds 50 % of the price actually PAID, rounded DOWN on the TOTAL of the retired pieces
+// (never per piece). The chain is the real one: UHOLWallLineBridge::RetireWallsUnderGate runs the real GateRetireIndices rule on real standing pieces of the test world,
+// then the C++ credit; the effect asserted is the owner's stock read back. The gate sits at (2000, 2000) = sub-cells 20..23 of its row (pitch 100, gate = 4 sub-cells aligned on 4).
+
+// Spawns Count finished own palisade pieces, one per sub-cell from FirstRank (x = 2000 + 100 x Rank), each holding its D915 share of the line (WRShare) as paid price when bPaid.
+void WRPieces(UHOLTestWorldHandle TestWorld, int FirstRank, int Count, bool bPaid)
+{
+	for (int Rank = FirstRank; Rank < FirstRank + Count; Rank++)
+	{
+		AHOLBuilding Piece = HOLTestWorld::SpawnBuilding(TestWorld, n"Palisade", 0, FVector(2000.0 + Rank * 100.0, 2000.0, 0.0), EHOLConstructionState::Finished);
+		if (bPaid)
+		{
+			FHOLResources Paid;
+			Paid.Wood = WRShare(5, 25, Rank);
+			HOLTestWorld::SetBuildingPaidCost(Piece, Paid);
+		}
+	}
+}
+
+// 4 palisade pieces paid 2 + 1 + 1 + 1 = 5 Wood: the gate gives back floor(5 x 50 / 100) = 2 Wood (the D921 rule, per piece on the table price rounded up, gave 4 x 2 = 8: more than paid).
+void Test_GateRefundsHalfOfThePaidTotalRoundedDown(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	AHOLGameState State = WRState(TestWorld);
+	WRPieces(TestWorld, 0, 4, true);
+	AHOLBuilding GateSite = HOLTestWorld::SpawnBuilding(TestWorld, n"PalisadeGate", 0, FVector(2000.0, 2000.0, 0.0), EHOLConstructionState::UnderConstruction);
+	T.AssertTrue(GateSite != nullptr, "the gate site is spawned");
+	T.AssertEquals(4, HOLTestWorld::CountBuildings(TestWorld, n"Palisade", 0), "seat 0 holds the 4 paid pieces before the gate starts");
+	const int Retired = UHOLWallLineBridge::RetireWallsUnderGate(GateSite);
+	T.AssertEquals(4, Retired, "the gate retires its 4 sub-cell pieces (the placement is right)");
+	const FHOLResources After = HOLTestWorld::GetSlotResources(TestWorld, 0);
+	T.AssertEquals(2, After.Wood, "50 % of the 5 Wood paid, rounded down: 2 Wood back (not 8)");
+	T.AssertEquals(0, After.Food, "no Food credited");
+	T.AssertEquals(0, After.Stone, "no Stone credited");
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// 3 pieces of ranks 1..3 paid 1 + 1 + 1 = 3 Wood: floor(3 x 50 / 100) = 1 on the total (per piece rounded down would give 0, rounded up 3, the D921 rule 6).
+void Test_GateRefundRoundsOnTheTotalNotPerPiece(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	AHOLGameState State = WRState(TestWorld);
+	WRPieces(TestWorld, 1, 3, true);
+	AHOLBuilding GateSite = HOLTestWorld::SpawnBuilding(TestWorld, n"PalisadeGate", 0, FVector(2000.0, 2000.0, 0.0), EHOLConstructionState::UnderConstruction);
+	T.AssertTrue(GateSite != nullptr, "the gate site is spawned");
+	const int Retired = UHOLWallLineBridge::RetireWallsUnderGate(GateSite);
+	T.AssertEquals(3, Retired, "the gate retires the 3 pieces under it");
+	const FHOLResources After = HOLTestWorld::GetSlotResources(TestWorld, 0);
+	T.AssertEquals(1, After.Wood, "50 % of the 3 Wood paid in all, rounded down on the total: 1 Wood back");
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// A piece with no recorded paid price (not born of a line at a share) falls back to the table price: floor(5 x 50 / 100) = 2. Green before and after (guard of the fallback).
+void Test_GateRefundUnpaidPieceUsesTheTablePrice(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	AHOLGameState State = WRState(TestWorld);
+	WRPieces(TestWorld, 0, 1, false);
+	AHOLBuilding GateSite = HOLTestWorld::SpawnBuilding(TestWorld, n"PalisadeGate", 0, FVector(2000.0, 2000.0, 0.0), EHOLConstructionState::UnderConstruction);
+	T.AssertTrue(GateSite != nullptr, "the gate site is spawned");
+	const int Retired = UHOLWallLineBridge::RetireWallsUnderGate(GateSite);
+	T.AssertEquals(1, Retired, "the gate retires the piece under it");
+	const FHOLResources After = HOLTestWorld::GetSlotResources(TestWorld, 0);
+	T.AssertEquals(2, After.Wood, "no paid price recorded: 50 % of the table price (5 Wood) rounded down = 2");
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// A palisade of another seat and a piece still in foundation are not retired: seat 0 gets nothing. Green before and after (regression guard).
+void Test_GateRefundOtherSeatAndUnfinishedPiecesGiveNothing(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	AHOLGameState State = WRState(TestWorld);
+	AHOLBuilding OtherSeat = HOLTestWorld::SpawnBuilding(TestWorld, n"Palisade", 1, FVector(2000.0, 2000.0, 0.0), EHOLConstructionState::Finished);
+	AHOLBuilding Unfinished = HOLTestWorld::SpawnBuilding(TestWorld, n"Palisade", 0, FVector(2100.0, 2000.0, 0.0), EHOLConstructionState::Foundation);
+	FHOLResources Paid;
+	Paid.Wood = 2;
+	HOLTestWorld::SetBuildingPaidCost(OtherSeat, Paid);
+	HOLTestWorld::SetBuildingPaidCost(Unfinished, Paid);
+	AHOLBuilding GateSite = HOLTestWorld::SpawnBuilding(TestWorld, n"PalisadeGate", 0, FVector(2000.0, 2000.0, 0.0), EHOLConstructionState::UnderConstruction);
+	T.AssertTrue(OtherSeat != nullptr && Unfinished != nullptr && GateSite != nullptr, "the three buildings are spawned");
+	const int Retired = UHOLWallLineBridge::RetireWallsUnderGate(GateSite);
+	T.AssertEquals(0, Retired, "nothing of seat 0 is finished under the gate");
+	const FHOLResources After = HOLTestWorld::GetSlotResources(TestWorld, 0);
+	T.AssertEquals(0, After.Wood, "seat 0's stock does not change");
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// The gate's default share is 50 % of the paid price (D1003; it was 25 % of the table price per piece, D921). RED before the fix (25).
+void Test_GateRefundPercentDefaultIs50(FUnitTest& T)
+{
+	T.AssertEquals(50, HOLWallLine::GateRefundPercent(), "hol.Wall.GateRefundPercent defaults to 50 (the share of the PAID price)");
+}

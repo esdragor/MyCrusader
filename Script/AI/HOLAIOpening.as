@@ -196,6 +196,8 @@ struct FHOLAIBuildChoice
 struct FHOLAIProduceChoice
 {
 	bool bProduce = false;
+	// The worker the centre queues: the Worker role of the seat's faction (HOLAIWorker::TypeOf).
+	FName Type;
 	// The centre's ground point (names the building to the order library).
 	FVector Centre;
 	// Why nothing: "no centre", "queue full", "no room", "no food", "target reached"; empty with an order.
@@ -1250,7 +1252,8 @@ namespace HOLAIOpening
 		}
 
 		Choice.bProduce = true;
-		Choice.Centre = Centre.Location;
+		Choice.Type = HOLAIWorker::TypeOf(Summary.Faction);
+			Choice.Centre = Centre.Location;
 		TArray<int> Counts = GatherersOf(Summary);
 		// IA1.7b: the sources whose places are all held are left out (a new Peasant would stand idle in front of them).
 		const FHOLAISummary Open = OpenSummary(Summary, Data);

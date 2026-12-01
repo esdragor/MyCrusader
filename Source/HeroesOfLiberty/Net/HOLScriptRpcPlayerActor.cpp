@@ -508,33 +508,57 @@ bool UHOLRpcBridgeLibrary::OrderRemoveOwnBuilding(AActor* RpcActor, AHOLBuilding
 	return true;
 }
 
-bool UHOLRpcBridgeLibrary::OrderRemoveOwnBuildingRefund(AActor* RpcActor, AHOLBuilding* Building, const int32 RefundPercent)
+int32 UHOLRpcBridgeLibrary::OrderRemoveOwnBuildingsRefund(AActor* RpcActor, const TArray<AHOLBuilding*>& Buildings, const int32 RefundPercent)
 {
 	const int32 Slot = GetSenderSlot(RpcActor);
-	if (!Building || Slot == INDEX_NONE || static_cast<int32>(Building->GetOwnerPlayer()) != Slot)
+	if (Slot == INDEX_NONE)
 	{
-		return false;
+		return 0;
 	}
-	return RetireBuildingForGate(Building, RefundPercent);
+	TArray<AHOLBuilding*> Own;
+	for (AHOLBuilding* Building : Buildings)
+	{
+		if (Building && static_cast<int32>(Building->GetOwnerPlayer()) == Slot)
+		{
+			Own.AddUnique(Building);
+		}
+	}
+	return RetireBuildingsForGate(Own, RefundPercent);
 }
 
-bool UHOLRpcBridgeLibrary::RetireBuildingForGate(AHOLBuilding* Building, const int32 RefundPercent)
+int32 UHOLRpcBridgeLibrary::RetireBuildingsForGate(const TArray<AHOLBuilding*>& Pieces, const int32 RefundPercent)
 {
-	UWorld* World = Building ? Building->GetWorld() : nullptr;
-	if (!World || !Building->HasAuthority() || !Building->IsFinished())
+	UWorld* World = nullptr;
+	int32 Retired = 0;
+	// D1003: the PAID prices add up per owner, the share is taken ONCE on the total (rounded down), never per piece.
+	TMap<int32, FHOLResources> PaidBySlot;
+	TMap<int32, int32> CountBySlot;
+	for (AHOLBuilding* Piece : Pieces)
 	{
-		return false;
+		UWorld* PieceWorld = Piece ? Piece->GetWorld() : nullptr;
+		if (!PieceWorld || !Piece->HasAuthority() || !Piece->IsFinished())
+		{
+			continue;
+		}
+		World = PieceWorld;
+		const int32 Slot = static_cast<int32>(Piece->GetOwnerPlayer());
+		// The price paid is read before the piece is gone (the table price when none was recorded: a piece not born of a line at a share).
+		const FHOLResources Paid = Piece->HasPaidCost() ? Piece->GetPaidCost() : UHOLBuildingSettings::GetBuildCost(PieceWorld, Piece->GetTypeName(), Piece->GetOwnerPlayer());
+		FHOLResources& Total = PaidBySlot.FindOrAdd(Slot);
+		Total = FHOLResources(Total.Food + Paid.Food, Total.Wood + Paid.Wood, Total.Stone + Paid.Stone, Total.Gold + Paid.Gold);
+		CountBySlot.FindOrAdd(Slot) += 1;
+		// D932 (ELROND-1128c): the wall pieces under a gate disappear WITHOUT rubble (no ruin where the gate rises).
+		UHOLConstructionSubsystem::DestroyBuilding(*Piece, false);
+		++Retired;
 	}
-	const int32 Slot = static_cast<int32>(Building->GetOwnerPlayer());
-	// The cost is read before the building is gone.
-	const FHOLResources Cost = UHOLBuildingSettings::GetBuildCost(World, Building->GetTypeName(), Building->GetOwnerPlayer());
-	const FHOLResources Refund = HOLConstruction::GetPercentRefund(Cost, RefundPercent);
-	// D932 (ELROND-1128c): the wall pieces under a gate disappear WITHOUT rubble (no ruin where the gate rises).
-	UHOLConstructionSubsystem::DestroyBuilding(*Building, false);
-	FHOLResources Stock;
-	const bool bCredited = AHOLGameState::AddSlotStock(*World, Slot, Refund, Stock);
-	UE_LOG(LogHOLCommands, Display, TEXT("Building removed with refund: slot %d, %d %% of %s = %s (%s)"), Slot, RefundPercent, *Cost.ToString(), *Refund.ToString(), bCredited ? *Stock.ToString() : TEXT("no stock"));
-	return true;
+	for (const TPair<int32, FHOLResources>& Entry : PaidBySlot)
+	{
+		const FHOLResources Refund = HOLConstruction::GetPercentRefundDown(Entry.Value, RefundPercent);
+		FHOLResources Stock;
+		const bool bCredited = AHOLGameState::AddSlotStock(*World, Entry.Key, Refund, Stock);
+		UE_LOG(LogHOLCommands, Display, TEXT("Buildings removed with refund: slot %d, %d pieces, paid %s, %d %% rounded down = %s (%s)"), Entry.Key, CountBySlot.FindRef(Entry.Key), *Entry.Value.ToString(), RefundPercent, *Refund.ToString(), bCredited ? *Stock.ToString() : TEXT("no stock"));
+	}
+	return Retired;
 }
 bool UHOLRpcBridgeLibrary::OrderCancelBuilding(AActor* RpcActor, AHOLBuilding* Building)
 {

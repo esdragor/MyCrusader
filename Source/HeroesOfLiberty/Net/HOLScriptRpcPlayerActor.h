@@ -222,15 +222,19 @@ public:
 	static bool OrderRemoveOwnBuilding(AActor* RpcActor, AHOLBuilding* Building);
 
 	/**
-	 * D921: as OrderRemoveOwnBuilding (same guards), and the sender's stock is credited RefundPercent % (0..100, each resource rounded up, HOLConstruction::GetPercentRefund) of the
-	 * table cost of the removed building. 0 gives the old behaviour (nothing back). The percentage is decided by the script (cvar hol.Wall.GateRefundPercent), not here.
+	 * D1003 (was D921, per piece): the pieces of the sender (the others are skipped) leave as RetireBuildingsForGate says: ONE credit of RefundPercent % of the total price PAID, rounded down.
+	 * Returns the number removed. The percentage is decided by the script (cvar hol.Wall.GateRefundPercent), not here.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
-	static bool OrderRemoveOwnBuildingRefund(AActor* RpcActor, AHOLBuilding* Building, int32 RefundPercent);
+	static int32 OrderRemoveOwnBuildingsRefund(AActor* RpcActor, const TArray<AHOLBuilding*>& Buildings, int32 RefundPercent);
 
-	/** D932 (ELROND-1128c): the building (finished, server) leaves WITHOUT rubble and its owner is credited RefundPercent % of its cost; no RPC actor needed (the slot is the building's owner). Called by the gate bridge at the first work of a gate. */
+	/**
+	 * D932 (ELROND-1128c), D1003 (CELEBORN-2210): the finished buildings (server) leave WITHOUT rubble and each owner is credited, ONCE for all the pieces, RefundPercent % of the total price actually PAID
+	 * (AHOLBuilding::GetPaidCost, the table price when none was recorded), each resource rounded DOWN (HOLConstruction::GetPercentRefundDown). No RPC actor needed (the slot is each building's owner).
+	 * Called by the gate bridge at the first work of a gate. Returns the number removed.
+	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
-	static bool RetireBuildingForGate(AHOLBuilding* Building, int32 RefundPercent);
+	static int32 RetireBuildingsForGate(const TArray<AHOLBuilding*>& Pieces, int32 RefundPercent);
 
 	/** TypeName is the FName of the building type; the builders are UnitIds. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")

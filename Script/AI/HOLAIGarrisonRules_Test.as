@@ -1,4 +1,4 @@
-// The garrison rule of the AI alone (F7 lot 4c, HOLAIGarrisonRules.as; D696 Normal and Hard garrison their towers, Easy never; D793
+﻿// The garrison rule of the AI alone (F7 lot 4c, HOLAIGarrisonRules.as; D696 Normal and Hard garrison their towers, D918 Easy too; D793
 // who may enter; D374 never an ally's building). The places come from HOLGarrison::SlotsOf (the building table, else the tower settings),
 // the admission from HOLGarrison::AdmittedWith (own slot, kind, free places): the asserted lists are computed by the rules, never retyped.
 // Not wired to the game: no tower row exists in BuildingTypes.csv (GarrisonSlots 0 everywhere), FortificationsInProgress.md F7 lot 4c.
@@ -87,7 +87,7 @@ void Test_AIGarrisonOnlyWhenTheTowerIsAttackedAndByLevel(FUnitTest& T)
 	const int Slots = HOLGarrison::SlotsOf(n"TowerWood");
 	FHOLAIGarrisonTower Tower = AgrTower(Slots, 0);
 	T.AssertTrue(HOLAIGarrison::TowerCalls(EHOLAIDifficulty::Normal, Tower), "Normal: a finished tower hit 1 s ago, first hit 4 s ago, calls");
-	T.AssertFalse(HOLAIGarrison::TowerCalls(EHOLAIDifficulty::Easy, Tower), "Easy never garrisons (D696)");
+	T.AssertTrue(HOLAIGarrison::TowerCalls(EHOLAIDifficulty::Easy, Tower), "Easy calls the ranged foot near an attacked tower (D918, newer than D696)");
 	Tower.SinceFirstHit = (HOLAIGarrison::ReactSeconds(EHOLAIDifficulty::Normal) + HOLAIGarrison::ReactSeconds(EHOLAIDifficulty::Hard)) / 2.f;
 	Tower.SinceLastHit = 0.f;
 	T.AssertTrue(HOLAIGarrison::TowerCalls(EHOLAIDifficulty::Hard, Tower), "Hard reacts sooner (D696)");
@@ -112,8 +112,12 @@ void Test_AIGarrisonOnlyWhenTheTowerIsAttackedAndByLevel(FUnitTest& T)
 	TArray<int> UKinds;
 	TArray<FVector> UPlaces;
 	AgrUnits(USlots, UKinds, UPlaces);
-	T.AssertEquals(HOLAIGarrison::Entrants(HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Easy, AgrTower(Slots, 0), USlots, UKinds,
-		UPlaces, HOLAIGarrison::RadiusFromCVar()).Num(), 0, "Easy sends nobody in");
+	const TArray<int> NormalIn = HOLAIGarrison::Entrants(HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Normal, AgrTower(Slots, 0), USlots, UKinds,
+		UPlaces, HOLAIGarrison::RadiusFromCVar());
+	const TArray<int> EasyIn = HOLAIGarrison::Entrants(HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Easy, AgrTower(Slots, 0), USlots, UKinds,
+		UPlaces, HOLAIGarrison::RadiusFromCVar());
+	T.AssertTrue(NormalIn.Num() > 0, "the fixture has ranged foot within 15 m of the tower");
+	T.AssertEquals(EasyIn.Num(), NormalIn.Num(), "Easy calls the ranged foot near an attacked tower, as many as Normal does");
 }
 
 void Test_AIGarrisonOccupantsLeaveOnceTheTowerIsCalm(FUnitTest& T)

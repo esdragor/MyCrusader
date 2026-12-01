@@ -19,8 +19,8 @@ const FConsoleVariable CVar_WallDiagonalFill("hol.Wall.DiagonalFill", 1);
 const FConsoleVariable CVar_WallGateAlongLine("hol.Wall.GateAlongLine", 1);
 // D915 (fine grid, wall price): the share of the 4 m tile price paid per 1 m sub-cell (25 = a quarter: a 20 m palisade = 25 Wood), the rounding is up on the total of the line. 100 = the full price per sub-cell.
 const FConsoleVariable CVar_WallSubCellCostPercent("hol.Wall.SubCellCostPercent", 25);
-// D921 (Q-porte-remplacement-remboursement = B): the share of the tile price a gate refunds per palisade piece it retires (25 default, 0 = no refund, the behaviour before D921).
-const FConsoleVariable CVar_WallGateRefundPercent("hol.Wall.GateRefundPercent", 25);
+// D1003 (was D921, 25 % of the table price per piece): the share of the price actually PAID that a gate refunds for the palisade pieces it retires, rounded down on the total (50 default, 0 = no refund).
+const FConsoleVariable CVar_WallGateRefundPercent("hol.Wall.GateRefundPercent", 50);
 
 namespace HOLWallLine
 {
@@ -106,23 +106,23 @@ namespace HOLWallLine
 		return Value < 0 ? 0 : Value;
 	}
 
-	// D921 (Q-porte-remplacement-remboursement = B): the share of the 4 m tile price refunded per palisade piece a gate retires, hol.Wall.GateRefundPercent (default 25, 0 = the old behaviour: nothing refunded).
+	// D1003 (replaces D921, 25 % of the table price per piece): the share of the price actually PAID refunded for the palisade pieces a gate retires, rounded down on the TOTAL, hol.Wall.GateRefundPercent (default 50, 0 = the old behaviour: nothing refunded).
 	int GateRefundPercent()
 	{
 		const int Value = CVar_WallGateRefundPercent.GetInt();
 		return Value < 0 ? 0 : Value;
 	}
 
-	// D921 (Q-gate-refund-arrondi = A): the refund for the pieces a gate retires, the SAME arithmetic as the C++ credit (HOLConstruction::GetPercentRefund): the share of ONE piece's price rounds UP, then x the pieces (5 Wood at 25 percent = 2 per piece, 6 pieces = 12).
-	int GateRefundOf(int RetiredPieces, int PricePerTile, int Percent)
+	// D1003: the refund for the pieces a gate retires, the SAME arithmetic as the C++ credit (HOLConstruction::GetPercentRefundDown): Percent of the TOTAL paid, rounded DOWN, once (5 Wood paid in all at 50 percent = 2).
+	int GateRefundOf(int PaidTotal, int Percent)
 	{
-		if (RetiredPieces <= 0 || PricePerTile <= 0 || Percent <= 0)
+		if (PaidTotal <= 0 || Percent <= 0)
 			return 0;
-		const int PerPiece = (PricePerTile * Percent + 99) / 100;
-		return RetiredPieces * PerPiece;
+		const int Clamped = Percent > 100 ? 100 : Percent;
+		return (PaidTotal * Clamped) / 100;
 	}
 
-	// D921: the percent of its build cost the server credits for each finished palisade piece a laid GATE retires (ServerPlaceWallLine and ServerPlaceBuilding both read it, one source, and pass it to HOLRpcBridge::OrderRemoveOwnBuildingRefund).
+	// D1003 (replaces D921, 25 % per piece): the percent of the price PAID that the server credits, once on the TOTAL rounded down, for the finished palisade pieces a laid GATE retires (ServerPlaceWallLine and ServerPlaceBuilding both read it, one source, and pass it to HOLRpcBridge::RetireBuildingsForGate / OrderRemoveOwnBuildingsRefund).
 	// Any other wall type retires nothing, so 0.
 	int GateRetireRefundPercent(FName WallType)
 	{

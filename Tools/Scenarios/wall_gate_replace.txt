@@ -61,7 +61,7 @@ note 3. PENDANT le glisser de la porte : le fantome de la porte sur les cases de
 capture wall_gate_replace_during
 wait 6
 hol.Build.Report
-note 4. APRES : la porte remplace les murs sous elle (un passage dans la palissade), les murs a gauche et a droite restent ; le Bois = avant moins le prix des portes (10 par case) plus le remboursement des murs retires (25 % du prix de chaque piece, hol.Wall.GateRefundPercent, D921).
+note 4. APRES : la porte remplace les murs sous elle (un passage dans la palissade), les murs a gauche et a droite restent ; le Bois = avant moins le prix des portes (10 par case) plus le remboursement des murs retires (50 % du prix PAYE des pieces retirees, arrondi en bas sur le total, hol.Wall.GateRefundPercent, D1003).
 capture wall_gate_replace_after
 hol.Test.Sanity
 quit
