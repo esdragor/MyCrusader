@@ -1,4 +1,4 @@
-# [À RÉPONDRE] 35 questions sur des écarts entre les règles et le jeu
+# [RÉPONDU 2026-12-01] 35 questions sur des écarts entre les règles et le jeu
 
 Elles viennent du rangement des documents du 2026-12-01 : deux règles se contredisent, ou aucune décision ne tranche. Rien n'a été essayé
 en jeu : « le code » veut dire « d'après une lecture du code ». Rien n'est bloqué. **Les questions 1 et 2 (sons) sont fermées (D986) : il en reste 33.** Les bugs dont la règle est claire ont déjà leur tâche.
@@ -472,4 +472,4 @@ D928 et D929 prévoient un zip à l'enregistrement, et D929 ajoute le décor et 
 
 Document : `Docs/Sujets/VisuelEtAnimations/Artistes.md`
 
-Reponse:
+Reponse: « ok, pousse et comme recommandé » (2026-12-01) : l'option recommandée pour les questions 3 à 35 (D987 à D1025 ; la question 3 = les 7 premières). Questions 1 et 2 fermées par D986.

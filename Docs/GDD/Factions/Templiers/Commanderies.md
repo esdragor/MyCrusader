@@ -64,12 +64,13 @@
 
 > Note de lecture (découpage des docs, D902) : « Sanctuaire » est périmé : le Frère infirmier se forme à la Chapelle, bâtiment de l'unité copiée, le Moine (D334, confirmé par D920, plus récente ; BuildingTypes.csv le dit aussi). D934 précise l'affichage : sans la voie requise, la case est visible mais grisée, avec la raison dans l'infobulle. Le branchement de la production par voie est fait.
 
-## Avancement
+**D1005** (Où mettre « Sortir tous » quand le Forum aura une garnison, précise D868, D876, D365, D715 ; 2026-12-01, `Q-ecarts-docs-1201` question 15, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : « Sortir tous » en case 3 (touche R) sur le Forum seulement, case 7 (F) ailleurs. Tout reste visible, mais la touche change pour ce bâtiment. Recommandation suivie : A, parce que rien n'est caché et que D876 reste valable sur les autres bâtiments ; à régler avant d'ouvrir la garnison du Forum.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E15, D868, D876, D365, D715) : Où mettre « Sortir tous » quand le Forum aura une garnison ?
+## Avancement
 
 ## Tâches
 
+- [ ] {prio:150 wt:libre} (script, sans C++, Forum, D1005 ; `Q-ecarts-docs-1201` question 15) « Sortir tous » en case 3 (R) sur le Forum seulement, case 7 (F) ailleurs ; à faire avant d'ouvrir la garnison du Forum. Test rouge d'abord.
 - [ ] {prio:60 wt:libre} (script puis C++, Templiers, D90, D133, D330, D893 ; vérification du 2026-12-01, E14) Croisade : un contingent par commanderie choisie, plus les Pèlerins armés, au lieu de Sergents du Temple seuls. Test rouge d'abord sur la vraie chaîne : sans voie = Pèlerins armés seuls ; voie Fer, Foi ou Pierre du palier 1 = Pèlerins armés + Sergent du Temple, Frère infirmier ou Arbalétrier à pavois ; total inchangé et hors population. Script : composition (type, nombre) tirée des voies choisies et des règles HOLCrusadeRules ; C++ : BirthCrusaders reçoit cette liste (une demande par type). À demander à l'utilisateur sans choisir à sa place : valeurs des Pèlerins armés, répartition des bonus entre contingents, contingent d'une commanderie dont l'unité n'existe pas encore (paliers 2 et 3). Le Sénéchal n'a pas de contingent (D135) ; tenir Placeholders.txt à jour.
 
 ## Journal

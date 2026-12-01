@@ -45,9 +45,11 @@
 
 **D916** (Moral, durée restante d'un effet côté client, précise le masque d'effets répliqué de S2-d ; Q-moral-duree-client = B, 2026-11-25 13:0x) : le client reçoit les **secondes de l'effet temporaire le plus long** (1 octet, 255 max, derrière le masque seulement : +8 bits sous effet, +0 sinon) ; la pastille décompte cet effet, les autres effets d'une même unité n'ont pas leur propre décompte ; la valeur n'entre pas dans `IsSameAction`. **Déjà le défaut codé** (GALADRIEL-1125md, branche morale-r1-1125m, `bEffectSecondsOnWire`, dans main b792910) : aucun travail neuf ; l'immunité en 1 bit (option C) n'est pas codée.
 
-## Avancement
+**D992** (Moral du duel ; 2026-11-05, `Q-Morale-DuelValues` ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **Triomphe +10 / +10, Démoralisé -10 / -10, Hésitation -5.**
 
-- QUESTION POSÉE (2026-12-01, `Retours/Q-ecarts-docs-1201.md`, D371, D705) : Auras de moral et alliés : D371 (règle de 14, « Ce que partagent des alliés », et de Diplomatie) partage les auras, dont la *Bannière*, avec les coéquipiers et les alliés de *Diplomatie* ; D705, plus récente, donne un bonus de moral « au propriétaire seul » et écarte les alliés, mais ne cite que la *Diplomatie* et ne dit pas qu'elle révise D371 : les coéquipiers du standard ne sont pas tranchés clairement. Vérifié : le code ne pose l'aura et la bannière que sur les unités du propriétaire (`HOLMoraleProcessor.cpp`, `Source.Owner == States[Index].OwnerPlayer`) ; non vérifié : le jeu lancé à plusieurs.
+**D994** (Aura et Bannière : pour les coéquipiers aussi, précise D371, D705 ; 2026-12-01, `Q-ecarts-docs-1201` question 4, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : propriétaire seul, dans tous les modes. Rien ne change en jeu. Recommandation suivie : A, parce que c'est la décision la plus récente et le jeu actuel.
+
+## Avancement
 
 - Moral : M1 et M2 dans main ; suite dans les tâches S2 de `SocleDesFactions.md`, M3 à M11 à comparer au journal archivé ; chiffres (plafonds, intensités, rayons) à régler à chaque étape
 

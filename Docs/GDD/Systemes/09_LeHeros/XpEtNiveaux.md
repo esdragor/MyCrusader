@@ -49,9 +49,9 @@ Le but est d'éviter que « tuer le plus d'unités » soit la seule voie de prog
 
 **D587** (Relais — XP par minute, 2026-11-01, § 9.4) : **RQ1 = A** (réponse de l'utilisateur, conforme à la recommandation) : un relais tenu et un centre secondaire tenu donnent chacun **10 XP par minute** au héros du propriétaire (constantes de `Script/Relays/HOLRelayRules.as`, déjà codées) ; tenir trois relais quinze minutes vaut 450 XP (le niveau 2 passé, le 3 en vue) : le territoire compte sans remplacer le combat ni le développement (~15 % de l'XP d'une partie de 30 minutes, D388). Valeur de départ, à régler en test. Écartés : B, 20 XP par minute (une course aux relais dès le début, le joueur qui les tient « s'envole », contraire à D05) ; C, 5 XP par minute (les relais ne changent presque rien au niveau du héros). Précise D388. Journal : `RelaysInProgress.md`.
 
-## Avancement
+**D1019** (En équipe, qui reçoit l'XP d'exploration, précise D809 ; 2026-12-01, `Q-ecarts-docs-1201` question 29, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : chaque allié reçoit toute l'XP, comme aujourd'hui ; un seul éclaireur profite à tous, et une grande équipe gagne plus d'XP au total. Recommandation suivie : A, parce qu'éclairer reste utile à toute l'équipe sans concurrence entre alliés ; à revoir si les héros montent trop vite en équipe.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E32, D809) : En équipe, qui reçoit l'XP d'exploration ?
+## Avancement
 
 ## Tâches
 

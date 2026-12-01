@@ -66,13 +66,15 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 > Note de lecture (découpage des docs, D637) : sur une carte à volcan, D647 éloigne le relais du milieu du centre, et D658 le dispense de la symétrie.
 
+**D1015** (Un seul volcan au milieu de chaque carte, ou des places variées, précise D208, D378, D400, D644 ; 2026-12-01, `Q-ecarts-docs-1201` question 25, option B) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **B** : un seul volcan au milieu pour le prototype, puis 1 ou 2 sites placés selon la carte ; plus de variété ensuite, mais il faudra refaire et vérifier chaque carte. Recommandation suivie : B, parce que le placement actuel convient au prototype et laisse possible la variété voulue par D378.
+
+**D1016** (Que faire du relais du milieu placé sur une coulée de lave, précise D658 ; 2026-12-01, `Q-ecarts-docs-1201` question 26, option B) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **B** : déplacer ces relais hors des coulées à la prochaine régénération et, sur les cartes Petites, à égale distance des deux bases si la place existe ; c'est plus équitable, mais il faut adapter les recettes et vérifier les cartes. Recommandation suivie : B, parce qu'un relais disputé ne doit pas avantager un côté, et que les cartes doivent déjà être régénérées ; si la place manque, te montrer le meilleur emplacement avant de changer la carte.
+
 ## Avancement
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E33, D208, D378, D400, D644) : Un seul volcan au milieu de chaque carte, ou des places variées ?
-
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E34, D658) : Que faire du relais du milieu placé sur une coulée de lave ?
-
 ## Tâches
+
+- [ ] {prio:60 wt:libre} (recettes de cartes, sans C++, D1016 ; `Q-ecarts-docs-1201` question 26) à la prochaine régénération, sortir des coulées les relais du milieu et, sur les cartes Petites, les mettre à égale distance des deux bases ; si la place manque, montrer le meilleur emplacement à l'utilisateur avant de changer la carte. Test rouge d'abord.
 
 ## Journal
 

@@ -37,12 +37,15 @@
 
 **D946** (Aube, IA et Défi du Chevalier, précise D923 ; `Q-aube-ia-defi-1435a` = A, 2026-11-30, REPONSES-1200) : **l'IA lance le Défi à partir de 2 ennemis vivants dans le rayon du Défi (8 m)**, recharge de la table. **Déjà dans main** : `MinEnemies = 2` (`Script\AI\HOLAIKnightChallenge.as:9`), rayon lu de `HOLDawnValues::RadiusCm`. Aucune tâche.
 
+**D1011** (Moine Lumineux : une unité à part pour l'Aube, ou le Moine actuel renommé, précise D687, D862, D920 ; 2026-12-01, `Q-ecarts-docs-1201` question 21, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : créer le Moine Lumineux de l'Aube (Honneur et Sceau) et donner le Moine commun, sans ces bonus, aux Templiers en plus du Frère infirmier. Les Templiers gagnent un soigneur en combat ; demande des données et l'adaptation du code qui reconnaît le Moine, et remplace le filtre du Moine de D920. Recommandation suivie : A, parce qu'elle suit D687 et D134 et rend aux Templiers le soigneur commun prévu ; D920 serait à préciser sur ce seul point.
+
 ## Avancement
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E10, D687, D862, D920) : Moine Lumineux : une unité à part pour l'Aube, ou le Moine actuel renommé ?
 - FARAMIR-1520 (2026-11-30 15:2x-15:4x, aube-1520 d18b09e, sans C++) : 2 tests du Defi IA (chaque Chevalier juge seul, rayon inclusif) ; tests 2591/2591 vert d'emblee, aucun rouge, pas de correctif ; journal AubeInProgress.md
 
 ## Tâches
+
+- [ ] {prio:60 wt:libre} (données + script, C++ si une liaison manque, Aube et Templiers, D1011 ; `Q-ecarts-docs-1201` question 21) créer le Moine Lumineux de l'Aube (Honneur et Sceau) et donner le Moine commun, sans ces bonus, aux Templiers en plus du Frère infirmier ; adapter le code qui reconnaît le Moine. Test rouge d'abord.
 
 ## Journal
 

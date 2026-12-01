@@ -40,10 +40,11 @@
 
 **D984** (Engins de siège montables, tir au repos, § 7.2, précise D712 et, pour un engin monté, « un engin ne frappe que sur ordre » de D625 ; 2026-11-13 ~18:50, réponse à `Q-deployed-engine-autofire`, dans la conversation) : **B : « Monté, il prend seul un bâtiment ennemi à sa portée de tir sur bâtiment (3000 cm) »** ; « il enchaîne les bâtiments à portée sans ordre, le plus proche d'abord ; démonté, il ne cherche rien (pas de montage automatique). Il ne prend toujours pas seul une unité. » Les mots « pas de montage automatique » se lisent avec D861 et D877, plus récentes : l'engin se monte sur un ordre d'attaque et à la fin d'un déplacement. Réglage `hol.Siege.DeployedAutoFire` (défaut 1). Écartés : A (seulement sur ordre), C (B + les unités).
 
-## Avancement
+**D998** (Combien de temps le vrai Trébuchet met-il à se monter et à se démonter, précise D735, D869 ; 2026-12-01, `Q-ecarts-docs-1201` question 8, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : 1,5 s et 1 s, comme dans le code ; le Trébuchet change vite de position et laisse peu de temps à l'adversaire pour le surprendre. Recommandation suivie : A pour commencer, parce que c'est la valeur déjà codée et demandée après l'essai le plus récent sur ces durées ; à revoir quand le vrai Trébuchet sera jouable.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E25, D735, D869) : Combien de temps le vrai Trébuchet met-il à se monter et à se démonter ?
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E26, D778, D869, D877) : Dans le vrai jeu, le Mangonneau doit-il se monter avant de tirer ?
+**D999** (Dans le vrai jeu, le Mangonneau doit-il se monter avant de tirer, précise D778, D869, D877 ; 2026-12-01, `Q-ecarts-docs-1201` question 9, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : non, seul le Trébuchet se monte ; le Mangonneau reste mobile et tire sans montage, comme aujourd'hui. Recommandation suivie : A, parce que le tableau des engins ne demande le montage que pour le Trébuchet et que cela garde une vraie différence entre les deux.
+
+## Avancement
 
 ## Tâches
 

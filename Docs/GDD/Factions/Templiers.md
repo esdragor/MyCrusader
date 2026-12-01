@@ -43,13 +43,15 @@
 
 ## Décisions
 
-## Avancement
+**D1004** (Voie Pierre : les valeurs de D962 s'ajoutent-elles aux effets de D133, précise D962, D133, D141 ; 2026-12-01, `Q-ecarts-docs-1201` question 14, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : les deux ensemble. Le pavois planté réduit de 30 % les tirs de face, le Frère maçon sape et répare à 2 % par seconde, le Beffroi fait passer les troupes et frappe murs et portes à +50 %. Chaque unité garde son rôle propre ; la voie Pierre est la plus forte en siège. Recommandation suivie : A, parce que D962 se présente comme des valeurs pour les effets de D133 et que D331 a encore besoin de Planter le pavois.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E12, D962, D133, D141) : Voie Pierre : les valeurs de D962 s'ajoutent-elles aux effets de D133 ?
+## Avancement
 
 - ELROND-1415 (2026-11-30 14:2x-14:4x, worktree HeroesOfLiberty-Elrond, branche croisade-1400 depuis main f23118d, C++ NON COMPILE) : bouton d'appel de croisade du Forum Templier (D948, D956) code en branche (stub + test rouge d646578 non vu, correctif af186e2) ; champ voie dans le contexte + case V grisee sans voie B (17047c1 rouge non vu, d79ec63) ; Forum + LOCTEXT FieldChapel (d486646, a7daba9) ; RESTE : build principale, quick_check tests, GatherText, noms de Galadriel (CommandGridInProgress.md)
 
 ## Tâches
+
+- [ ] {prio:60 wt:libre} (script et C++ à répartir, Templiers, D1004 ; `Q-ecarts-docs-1201` question 14) voie Pierre : effets de D133 ET valeurs de D962 (pavois planté -30 % de face, Frère maçon qui sape et répare à 2 %/s, Beffroi qui fait passer les troupes et frappe murs et portes à +50 %) ; à coordonner avec la tâche de priorité 46. Test rouge d'abord.
 
 ## Journal
 

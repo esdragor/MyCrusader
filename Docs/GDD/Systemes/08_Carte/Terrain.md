@@ -14,7 +14,7 @@
 |---|---|
 | **Forêt** | bloque la vision (embuscades) ; ne ralentit personne *(D844)* ; **pas de couvert** (supprimé, D796) |
 | **Marais** | ralentit tout le monde ; **empêche la charge** de la cavalerie lourde |
-| **Gué / rivière** | passage étroit, ralentissement ; défense réduite pour les unités dans l'eau *(écart sur la carte Les Gués, D496 : eau infranchissable hors des gués, gués sans ralentissement, pont large, § 8.5)* |
+| **Gué / rivière** | passage étroit, sans ralentissement *(D1014)* ; défense réduite pour les unités dans l'eau *(écart sur la carte Les Gués, D496 : eau infranchissable hors des gués, gués sans ralentissement, pont large, § 8.5)* |
 | **Route** | vitesse augmentée |
 | **Hauteur** | bonus des unités à distance (D23) |
 | **Zones sacrées / corrompues** | bonus pour la faction alignée, léger malus pour la faction opposée ; **sur les cartes compétitives, créées uniquement par des capacités de faction** (D40) |
@@ -39,9 +39,10 @@
 
 **D844** (Terrain, forêt, `Q-terrain-formation`, modifie D810 et D841, 2026-11-17 ~15:3x, réponse de l'utilisateur « on enlève le ralentissement en forêt ») : **la forêt (F4) ne ralentit plus personne** (ni la cavalerie 80 %, ni le siège 70 %, isolés ou en bloc de formation) ; la question du bloc mixte disparaît. Le **gué F5 garde ses 120 % de dégâts reçus** (D810 Q2) et le **marais** (arrêt de charge, vitesse) reste. Le branchement de D841 ne lit donc plus F4 ; le code de F4 est à retirer ou neutraliser dans `HOLTerrainRules.as` / `FHOLTerrainSettings` (tâche à part).
 
+**D1014** (Sur une future carte, un gué doit-il aussi ralentir les unités, précise D33, D810, D844 ; 2026-12-01, `Q-ecarts-docs-1201` question 24, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : pas de ralentissement au gué, sur aucune carte ; il reste un passage étroit où l'on reçoit 120 % des dégâts, partout pareil. Recommandation suivie : A, parce que le passage étroit et les 120 % de dégâts suffisent à rendre la traversée risquée, avec la même règle partout.
+
 ## Avancement
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E30, D33, D810, D844) : Sur une future carte, un gué doit-il aussi ralentir les unités ?
 ### Forêt et gué, reste de D33 (chapitre B4) *(`ForestFordInProgress.md`, worktree Haldir, branche `maps`, DANS main depuis la fusion groupée 2026-11-13 21:23 (15bbd25) : règle pure F1 `InForest` dans `Script/Terrain/HOLTerrainRules.as`)*
 
 - Forêt et gué : D810 tranché, branchement F4 / F5 en tâche ; F2 (couvert en forêt contre les tirs, lu par le combat) à vérifier

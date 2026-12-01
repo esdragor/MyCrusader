@@ -59,15 +59,21 @@
 
 **D970** (Volcan, compte de l'autel, § 12.1, précise D380 ; 2026-11-02 21:2x, réglage de l'utilisateur sur l'essai `E-volcano-ai` : « si l'IA était à 48 % et que je la bats, je recommence à 0 %, pas à 48 % ») : **un camp qui bat celui qui tenait l'autel recommence le compte à 0 %, il ne reprend pas le pourcentage du vaincu.**
 
-## Avancement
+**D989** (Volcan, IA, précise D639 ; 2026-11-02, `Q-ia-autel-diversion` ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **L'IA Difficile contre-attaque tout de suite quand une grosse armée ennemie tient l'autel.**
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E35, D399, D665) : Faut-il montrer l'autel du volcan quand Catastrophe est désactivée ?
+**D990** (Volcan, IA, précise D639 ; 2026-11-02, `Q-ia-autel-distance` ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **Les 40 m de l'IA autour de l'autel se mesurent depuis ses bâtiments.**
+
+**D1017** (Faut-il montrer l'autel du volcan quand Catastrophe est désactivée, précise D399, D665 ; 2026-12-01, `Q-ecarts-docs-1201` question 27, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : cacher l'autel sans Catastrophe ; les joueurs ne perdent pas de temps à tenir un autel qui ne fait rien, et le volcan endormi et ses ressources restent. Recommandation suivie : A, parce qu'un objet sans effet peut tromper les joueurs et que cela garde ton choix de D399.
+
+## Avancement
 
 ### Volcan et option Catastrophe *(D205, D208, D377-D380, D398-D400, D427, D649, `VolcanoInProgress.md`)*
 
 - Reste V9b (traces au sol de l'alerte), V9c (lave, basalte) ; autel provisoire dessiné (D665, `HOLVolcanoLayout.cpp:28-80`) et sites lus au chargement de la carte (V4b, 1d904d0a) : faits dans main, fichiers de carte non vérifiés ; valeurs du gisement provisoires
 
 ## Tâches
+
+- [ ] {prio:60 wt:libre} (C++ (`AHOLVolcanoLayout::BeginPlay`), D1017 ; `Q-ecarts-docs-1201` question 27) cacher l'autel quand l'option Catastrophe est désactivée ; le volcan endormi et ses ressources restent. Test rouge d'abord.
 
 ## Journal
 

@@ -41,11 +41,11 @@
 
 **D602** (Économie de l'Aube — Le Sanctuaire : coût, taille, effet, 2026-11-01, § 13.1, § 13.2) : **SC-Q1 = B** (réponse de l'utilisateur, contre la recommandation A de l'agent) : le **Sanctuaire de l'Aube** (palier 0) coûte **250 bois**, fait **3 × 3 cases (12 m)**, se bâtit en **30 s** par un Paysan, **1 500 PV** ; les fermes dans son **rayon de 30 m** produisent **+15 % de nourriture**. Valeurs de table, à régler à l'essai ; le bâtiment se pose d'abord, l'effet sur les fermes (un rayon) est un second pas. *Liturgie* et *Bénédiction des armes* s'y cherchent (D583). Écartés : A (150 bois, 2 × 2 cases, 20 s, 1 000 PV, rayon 20 m, +20 %). Précise D67 et D390. Journal : `TechnologiesInProgress.md`.
 
+**D1009** (Rempart béni : peut-on le faire maintenant, ou faut-il attendre la suite des fortifications, précise D85, D686, D944 ; 2026-12-01, `Q-ecarts-docs-1201` question 19, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : le faire maintenant sur les murs existants ; longueur protégée, durée, coût en Honneur et recharge te seront proposés avant le code. L'Aube a un pouvoir au palier 1 pour tenir une brèche, à revoir quand les remparts arriveront. Recommandation suivie : A, parce que les murs à protéger existent déjà et que l'Aube n'a toujours pas de pouvoir au palier 1.
+
+**D1010** (Défi du Chevalier : le bouton doit-il aussi rediriger 100 % des dégâts des alliés vers le Chevalier, précise D19, D687, D865, D919 ; 2026-12-01, `Q-ecarts-docs-1201` question 20, option B) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **B** : provocation et 100 % des dégâts des alliés à 8 m ou moins pendant 8 s, héros exclus (D687). Très protecteur, mais le Chevalier peut mourir vite sans soin ; l'effet demande du C++ et un réglage en essai. Recommandation suivie : B, parce que c'est l'effet prévu par D687 et que la question de D919 ne demandait pas de le retirer ; à confirmer en essai, car le Chevalier peut mourir vite.
+
 ## Avancement
-
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E08, D85, D686, D944) : Rempart béni : peut-on le faire maintenant, ou faut-il attendre la suite des fortifications ?
-
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E09, D19, D687, D865, D919) : Défi du Chevalier : le bouton doit-il aussi rediriger 100 % des dégâts des alliés vers le Chevalier ?
 
 ### Notes de la file
 
@@ -64,6 +64,9 @@
 - Aube, règles pures A5 (a à e) et A10 : dans main ; branchement et valeurs D345 à vérifier
 
 ## Tâches
+
+- [ ] {prio:60 wt:libre} (C++, dégâts par entité, Aube, D1010 ; `Q-ecarts-docs-1201` question 20) Défi du Chevalier actif : provocation ET 100 % des dégâts des alliés à 8 m ou moins redirigés pendant 8 s, héros exclus ; à confirmer en essai (le Chevalier peut mourir vite). Test rouge d'abord.
+- [ ] {prio:60 wt:libre} (script, C++ si une liaison manque, Aube, D1009 ; `Q-ecarts-docs-1201` question 19) Rempart béni sur les murs existants ; proposer d'abord à l'utilisateur la longueur protégée, la durée, le coût en Honneur et la recharge. Test rouge d'abord.
 
 ## Journal
 

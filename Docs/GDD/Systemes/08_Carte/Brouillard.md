@@ -40,6 +40,10 @@ La reconnaissance est une ressource stratégique. Le Cercle de l'Ombre doit exce
 
 **D969** (Brouillard, lignes d'ordre, § 8.2 et § 15, précise D562 et D328 ; 2026-11-01, réponse écrite à FQ-L : « Dessiner les lignes d'ordre AU-DESSUS du brouillard (pas d'épaisseur/halo à régler : le grésillement vient du post-process). » ; essai `fog_orders` : « 12,5 cm, c'est tres bien mais ca gresille comme strié de noir, meme avec 25, 50 et 70, pourquoi ca peut pas etre dessiné au dessus ? ») : **les lignes d'ordre se dessinent au-dessus du brouillard.** Écartés : A (6,25 cm), B (12,5 cm sous brouillard) et C (12,5 cm partout) comme réponse au grésillement, et le halo. Essais `fog_orders` et `fog_orders_compare` validés « works » le 2026-11-01 à 17:25 ; `fog_orders` rejoué OK le 2026-11-14.
 
+**D991** (Brouillard, bâtiment vu en mémoire ; 2026-10-30 ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **Teinte gris-bleu aux 3/5.**
+
+**D993** (Brouillard ; 2026-11-01, essai « works » ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **Gris du brouillard à la puissance 1,6.**
+
 ## Avancement
 
 ### Brouillard de guerre *(`FogInProgress.md`)*

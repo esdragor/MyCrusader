@@ -28,9 +28,9 @@ Event.Volcano.Active
 **Niveau et paliers *(décision D34)* :**
 
 - Le **niveau** et l'**XP** du héros sont des **données de la simulation** (`Level`, `XP`), pas des attributs GAS *(D535, qui révise D34)*. Les capacités et effets qui dépendent du niveau les lisent, par exemple via une `CurveTable` indexée sur `Level`.
-- Seuls les **3 paliers de civilisation** sont des tags (`Civ.Tier.1` à `Civ.Tier.3`), ajoutés une fois et jamais retirés.
+- Seuls les **3 paliers de civilisation** devaient être des tags GAS (`Civ.Tier.1` à `Civ.Tier.3`) ; ces tags sont abandonnés *(D1022)*, un palier ouvert ne se referme jamais.
 - Les tags de palier sont portés par le **joueur / la civilisation**, pas par le héros. Ils restent valides pendant sa mort (D06).
-- Les conditions de bâtiment et de technologie testent les tags de palier (par exemple : « requiert `Civ.Tier.2` »).
+- Les conditions de bâtiment et de technologie testent le palier (par exemple : « requiert le palier 2 »), sans tag GAS *(D1022)*.
 
 **Gameplay Effects :** bonus d'attaque, bonus d'armure, moral, ralentissement, malédiction, aura, récupération, dégâts de zone.
 
@@ -62,7 +62,7 @@ Le multijoueur jusqu'à 8 joueurs, humains et IA mélangés, est une cible dès 
   - simulées sur le serveur, avec une **architecture hybride *(D215)*** : **Mass** pour le cœur (stockage des entités, traitements multicœurs, suivi de chemin sur le navmesh, évitement, représentation en instances avec niveaux de détail, StateTree pour les comportements) et une **couche RTS maison** (ordres de groupe et formations, combat, réplication compacte via Iris, brouillard de guerre). Garde-fou : un essai d'environ deux jours ouvre le chantier (2 000 entités en mouvement sur le navmesh, affichées en instances) ; si Mass résiste trop, repli sur un gestionnaire maison orienté données ;
   - répliquées sous forme compacte (positions et états compressés), interpolées côté client ;
   - affichées en **instances** avec des animations optimisées : **squelettes instanciés** animés par le GPU, en chemin classique, tranché sur mesure le 2026-10-14 *(D235)* ; les textures d'animation étaient le repli de l'essai *(D232)*.
-- **Bâtiments et engins de siège = acteurs classiques avec GAS**, car peu nombreux. Le **héros** est une **unité de la simulation**, aura et effets des capacités compris ; le duel aura sa propre question (GAS possible alors) *(D535)*.
+- **Bâtiments et engins de siège = acteurs classiques, sans GAS** *(D1022)*, car peu nombreux. Le **héros** est une **unité de la simulation**, aura et effets des capacités compris ; le duel aura sa propre question (GAS possible alors) *(D535)*.
 - **Le brouillard de guerre est appliqué par le serveur**, qui n'envoie à chaque client que ce qu'il voit. Cela protège contre la triche « maphack » et réduit la bande passante.
 - **Cible de performance *(D190)* : au minimum 2 000 unités simultanées**, comme marge de sécurité *(exigence de l'utilisateur)*. Le pire cas de population est de ~1 400 (8 × 175, D03), auquel s'ajoutent les unités hors population (croisades jusqu'à ~48, contingent maltais compris, D189 ; serviteurs, Squelettes temporaires, invocations, troupes de *Sortie*). Cette valeur ne sera jamais atteinte en partie : c'est une sécurité.
 - **Stress tests *(D190)* :** une **batterie de tests de charge** accompagnera tout le développement pour garantir ce plancher (à concevoir le moment venu).
@@ -150,9 +150,9 @@ Un seuil dépassé bloque l'étape. Un seuil ne se révise que par une décision
 
 **D586** (Technique — Seuil des batailles S3 et S4 relevé à 6,5 ms, 2026-11-01, § 16.6) : **PQ1 = A** (réponse de l'utilisateur, conforme à la recommandation) : avec un héros par camp dans la bataille, le seuil de S3 et S4 passe de ≤ 6 à **≤ 6,5 ms** de simulation serveur par tick (mesuré après le correctif du bloc de marche, `0defad4` : S3 6,30 ms, S4 6,37 ms ; environ 0,2 ms viennent du héros, de rayon 72 cm contre 60, qui agrandit les cases de la grille de séparation) ; le seuil dit « une bataille de 2 000 unités avec ses deux héros ». **S2 reste à 3 ms** (3,25 mesuré contre 3,15 pour l'ancienne version de référence rejouée le même jour : la machine est plus lente de 0,2 à 0,45 ms qu'aux mesures des 24 et 25 octobre, ce n'est pas le code ; à remesurer machine froide). Écartés : B (retirer le coût du héros de la grille : un gain de 0,2 ms contre toutes les empreintes de bataille S3, S4 et des duels à refaire, à garder si le jeu devient lent avec le héros) ; C (garder le rouge). Précise D342. Journal : `JourneyInProgress.md` (mesures S2-S4), `Docs/Mesures_2026-10-31.md`.
 
-## Avancement
+**D1022** (Technique : abandonner GAS pour les bâtiments, les engins de siège et les tags de palier, précise D29, D34, D260, D535 ; 2026-12-01, `Q-ecarts-docs-1201` question 32, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : oui pour les bâtiments, les engins et les tags de palier ; rien ne change pour les joueurs, les documents suivent le code, et la question du duel reste ouverte (D535). Recommandation suivie : A, parce que ces trois parties fonctionnent sans GAS et que D535 réserve au duel sa propre question.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E41, D29, D34, D260, D535) : Technique : abandonner GAS pour les bâtiments, les engins de siège et les tags de palier ?
+## Avancement
 
 ### Performance
 

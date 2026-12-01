@@ -31,9 +31,9 @@ Réalisation 2026-11-26 (AR7-c, art-lfs-1126ar) : sources d'art rangées sous `A
 
 **D931** (Artistes, fichiers de l'atelier léger, précise D930 ; question posée en séance = « liaison C++ », 2026-11-27) : l'écran d'atelier liste le dossier d'entrée et copie le modèle de l'artiste dans l'envoi par **deux fonctions C++ exposées au script** (copier un fichier, lister les fichiers d'un dossier par extension), petites et testées ; pas de greffon BlueprintFileUtils, pas de copie à la main. C++ par exception (liaison à exposer au script) ; build et republication du kit d'éditeur après intégration. Lot AR8-c, chantier `ArtistesInProgress.md`.
 
-## Avancement
+**D1025** (Atelier des artistes : compléter le zip, le décor et les accessoires, précise D928, D929 ; 2026-12-01, `Q-ecarts-docs-1201` question 35, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : garder l'atelier actuel et corriger D928 et D929 ; rien ne change pour les joueurs, l'artiste envoie le dossier ou son zip et l'équipe ajoute elle-même décor et accessoires. Recommandation suivie : A, parce que l'envoi actuel suffit, que l'outil accepte déjà le dossier et le zip, et que décor et accessoires n'ont pas encore de liste de types à remplacer.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E49, D928, D929) : Atelier des artistes : compléter le zip, le décor et les accessoires ?
+## Avancement
 
 ## Tâches
 

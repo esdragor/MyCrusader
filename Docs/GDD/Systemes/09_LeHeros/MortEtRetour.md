@@ -50,13 +50,13 @@ La mort coûte du **temps** (délai selon le niveau) et des **ressources** (prix
 
 > Note de lecture (découpage des docs, D540) : « Au prototype aucun second forum ne se construit encore » est périmé : le Centre secondaire se construit (D783, D879).
 
-## Avancement
+**D1018** (Peut-on choisir un Centre secondaire pour le retour du héros quand le forum principal est debout, précise D540, D351, D397, D425 ; 2026-12-01, `Q-ecarts-docs-1201` question 28, option B) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **B** : oui, le joueur peut cliquer sur un de ses Centres secondaires debout, et l'IA choisit le centre le plus proche du front ; le héros rejoint plus vite le combat et les centres avancés valent plus. Sans clic, il revient au forum principal. Recommandation suivie : B, parce que la réapparition fait partie du Centre secondaire (D384) et que ce choix rend les expansions plus utiles.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E31, D540, D351, D397, D425) : Peut-on choisir un Centre secondaire pour le retour du héros quand le forum principal est debout ?
+## Avancement
 
 ## Tâches
 
-- [ ] {prio:45 wt:libre} (C++, raison : liste des lieux et naissance du héros déjà en C++, Haldir, D540, D384, D783 ; vérification du 2026-12-01, E31) Retour du héros au Centre secondaire quand le forum principal est à terre. Test rouge d'abord, en script si les liaisons le permettent : forum principal à terre et deux Centres secondaires finis et debout, le héros revient au plus proche du forum principal, au retour payé comme au retour gratuit ; centre en chantier, détruit ou d'un autre joueur ignoré ; aucun centre valable, pas de retour. Ensuite faire rendre ces centres par GetOtherForumPositions dans un ordre stable, et faire accepter le même index par RequestReturn, qui revérifie le centre avant la naissance ; vérifier en jeu, en solo et avec un client. Ne pas ajouter de choix du lieu : question séparée.
+- [ ] {prio:16 wt:libre} (C++, raison : liste des lieux et naissance du héros déjà en C++, Haldir, D540, D384, D783 ; vérification du 2026-12-01, E31 ; AVANT la croisade et le Nécromancien (choix de l'utilisateur, 2026-12-01)) Retour du héros au Centre secondaire quand le forum principal est à terre. Test rouge d'abord, en script si les liaisons le permettent : forum principal à terre et deux Centres secondaires finis et debout, le héros revient au plus proche du forum principal, au retour payé comme au retour gratuit ; centre en chantier, détruit ou d'un autre joueur ignoré ; aucun centre valable, pas de retour. Ensuite faire rendre ces centres par GetOtherForumPositions dans un ordre stable, et faire accepter le même index par RequestReturn, qui revérifie le centre avant la naissance ; vérifier en jeu, en solo et avec un client. Ne pas ajouter de choix du lieu : question séparée. Réponse D1018 : quand le forum principal est debout, le joueur peut aussi choisir au clic un de ses Centres secondaires debout (sans clic : forum principal), et l'IA choisit le centre le plus proche du front.
 
 ## Journal
 

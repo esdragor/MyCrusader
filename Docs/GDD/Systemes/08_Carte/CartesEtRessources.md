@@ -94,6 +94,8 @@
 
 **D977** (Cartes, zones sans ressource, § 8.5 ; D757 a fait de même plus tard pour les sites sacrés ; 2026-11-06 14:30, réponse à l'essai `maps_painted_compare`, sur une zone capturable recouverte d'arbres peints : « l'autel, les camps, les zones capturables... ne doivent pas avoir de ressource dessus ; sinon tout est bon ») : **l'autel, les camps et les zones capturables n'ont pas de ressource dessus.**
 
+**D1013** (Cartes avec moins d'arbres que « x3 », précise D973 ; 2026-12-01, `Q-ecarts-docs-1201` question 23, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : garder ces facteurs réduits. Ces cartes ont moins de bois par joueur que les autres. Recommandation suivie : A, jusqu'à ce que tu joues ces cartes.
+
 ## Avancement
 
 - Cartes : faites et dans main ; reste en tâches : la régénération unique et `bSitesLaidByMaps` (encore `false` dans main le 2026-12-01)

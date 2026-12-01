@@ -19,12 +19,13 @@
 
 > Note de lecture (découpage des docs, D959) : L'état « Branche integ-144 (e369605), NON COMPILÉ, non lancé » est périmé (suivi, aucun Dxxx) : d'après Docs/Sujets/OutilsEtProcessus.md, integ-144 est dans main (e98de7a) et le test est vert.
 
-## Avancement
+**D1008** (Tour des nécromanciens : comment s'articulent le choix au Forum et la recherche payante à la Nécropole, précise D683, D684, D949, D957 ; 2026-12-01, `Q-ecarts-docs-1201` question 18, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : le choix gratuit au Forum (45 s) ferme la Fosse et débloque la recherche payante à la Nécropole (45 s), qui donne l'effet. Comme pour la Fosse, on choisit puis on paie ; la Tour demande 45 s de plus après le choix. Recommandation suivie : A, parce qu'elle garde tes valeurs de D949 et le même choix au Forum pour toutes les spécialisations ; D683 (4) serait à préciser, car la Tour serait une technologie payante.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E05, D683, D684, D949, D957) : Tour des nécromanciens : comment s'articulent le choix au Forum et la recherche payante à la Nécropole ?
+## Avancement
 
 ## Tâches
 
+- [ ] {prio:60 wt:libre} (script + données, Légions, D1008 ; `Q-ecarts-docs-1201` question 18) Tour des nécromanciens : le choix gratuit au Forum (45 s) ferme la Fosse et débloque la recherche payante à la Nécropole (45 s), qui donne l'effet ; `NecroTower` MinTier 2 au lieu de 1 (D957). Test rouge d'abord.
 - [ ] {prio:42 wt:libre} (C++ + données, D949, REPONSES-1200, Légions) créer la Nécropole (ligne `Necropolis` de `BuildingTypes.csv`, noms en / ja, produit le Nécromancien, icône provisoire dans `Placeholders.txt`) valeurs RÉPONDUES (D957, Q1 A : 1200 x 1200, 1500 PV, 150 bois + 100 or, 30 s, âge 1, case 11 à vérifier contre la Chapelle de campagne de l'Aube ; Q2 A : dès le palier 1, plusieurs exemplaires, la Tour dans n'importe quel exemplaire debout) ; reprendre `raise-0953` : `NecroTower` dans la Nécropole (200 nourriture, 200 or, 45 s), pas à la Caserne. **FUSION-144 : le travail d'integ-144 sur ce point est dans main e98de7a ; à relire point par point avant de cocher.**
   - (GALADRIEL-1106 2026-12-01) L26 relue : 1cc42f9 (legions-1520) ajoute la lecture .uasset + grille de la Necropole, a lancer ; L27 ralentissement : Retours\Q-necro-ralentissement-1106.md (valeur, marche ou cadence, un lancer ou deux), marche ralentie = lot C++ (levier de vitesse, HOLUnitOrderProcessor.cpp)
 

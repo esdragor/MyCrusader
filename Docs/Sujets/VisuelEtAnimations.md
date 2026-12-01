@@ -30,9 +30,9 @@
 
 **D488** (Unités — Allure et gestes de l'Arbalétrier, 2026-10-26, § 7.1) : **Arbalète à étrier** (AR-Q3, A) tenue à deux mains, couchée devant le buste au repos et en marche, **carquois de carreaux à la hanche droite**, corps à la couleur du joueur. **Tir** (AR-Q4, A) : boucle de 2,125 s qui démarre chargée, épaule et tire à 12 %, puis **recharge à l'étrier** (pied droit dedans, corde tirée à la noix, carreau pris à la hanche et posé) ; carreau chargé caché du tir à sa pose ; un ordre de marche coupe le geste (hit and run, comme l'Archer). **Chute à lui** (AR-Q6, C, choix de l'utilisateur ; précisée A) : touché de flanc, quart de tour, à genoux puis **face contre terre**, l'arbalète lui échappe et tombe devant sa tête. Écartés : pavois dans le dos (identité de l'Arbalétrier à pavois des Templiers), chapel de fer, tir à 25 %, pas de recharge montrée, chute des soldats ou calque de l'Archer, chute à genoux puis sur le flanc (trop proche du Paysan).
 
-## Avancement
+**D1024** (Forum : quelle variante devient le modèle final, précise D746, D749, D763 ; 2026-12-01, `Q-ecarts-docs-1201` question 34, option C) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **C** : revoir `forum_review` (K à T) et `forum_review2` (U à AD) avant de choisir ; les joueurs gardent K jusque-là. Recommandation suivie : C, parce que le choix se fait à l'œil, que les deux essais existent déjà et que la dernière revue date du 2026-11-08.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E48, D746, D749, D763) : Forum : quelle variante devient le modèle final ?
+## Avancement
 
 ### Animations
 
@@ -49,6 +49,7 @@
 
 ## Tâches
 
+- [?] {prio:210 wt:libre} (attend l'utilisateur, D1024) choisir le Forum final après avoir revu les essais `forum_review` (K à T) et `forum_review2` (U à AD) ; K reste en jeu jusque-là.
 - [ ] {prio:97 wt:libre} (à décider par l'utilisateur, 2026-11-13 soir) voie de l'Arquebusier (les GIF n'ont ni lettres ni animation neuve : pas de choix, voir la ligne Sauron), projectile visible des engins de siège (C++ de présentation), largeur « proche » de BUILD LENT (N/2..2N).
 - [ ] {prio:260 wt:Sauron} (sans C++) rochers D802 : FAIT EN PARTIE 2026-11-15 SAURON-1115a (visual 36a4be8, test rouge bf9d823) : ROCK_STYLE (A/C/D, defaut C) + FacetBoulder/FacetStone dans DECOR_KINDS + mapSize sur rocks_compare/resources_compare + resources_game.* au .gitignore ; reste : regeneration des cartes (editeur seul), Q-rocks-proportion REPONDU (Q1 C, Q2 C : D820)
 - [ ] {prio:261 wt:Sauron} VOIE A VALIDEE par l'utilisateur 2026-11-14 ; DANS LE JEU sur `visual` (8fd7cef, scenario arquebusier_gestes preflight PASS, a essayer par l'utilisateur, a fusionner) ; FAIT 2026-11-14 SAURON-1114f (83396ea) : bras droit 0 cm, balle SM_Bullet, fumee (MuzzleSmoke), test MuzzleSmoke, test des soldats armes etendu ; ESSAI JOUE OK par l'utilisateur 2026-11-14 (apres reglage : fumee divisee par 5) ; FUMEE TRANSLUCIDE FAITE 2026-11-14 SAURON-1114h (cc69bac, ESSAI JOUE OK par l'utilisateur 2026-11-14) ; FUSIONNE dans main b61178a (2026-11-14) ; reste : son (attend le chantier audio de combat A4), corps propre (attend l'artiste), mort neuve (chute de l'Arbalétrier gardee par l'utilisateur) ; FAIT EN PARTIE 2026-11-14 SAURON-1114c (voie A : gestes neufs + GIF avec lettres `Saved\AnimPreviewrquebus_new_A.gif`, question à reposer, non commité ; reste : réponse de l'utilisateur, voie B/C si choisies, bras droit 4 cm dans le tronc image 56) ; ligne d'origine : (sans C++, hors jeu, 2026-11-14, Q-arquebusier-modele restée ouverte) Arquebusier : l'utilisateur dit que les GIF n'ont pas de lettres et ne montrent que les gestes de l'Arbalétrier ; créer de VRAIS gestes neufs (tir + recul + fumée, rechargement à la baguette ; marche arme sur l'épaule en option), refaire des GIF avec la lettre du candidat écrite à l'écran, puis reposer la question ; `AnimationsInProgress.md`.

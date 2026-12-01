@@ -123,11 +123,11 @@ Les modes secondaires seront développés après validation du mode standard.
 
 > Note de lecture (découpage des docs, D447) : Partie périmée : « Son camp seulement » valait sans brouillard ; avec le brouillard, D353 s'applique : l'alerte de la chute, de la tenue et du rasé va aussi à qui voit le forum, et celle de la tenue aux alliés de l'attaquant (`HOLForumMessages.cpp`).
 
+**D1020** (Sites sacrés : l'option fait-elle partie du prototype, précise D359, D697, D822 ; 2026-12-01, `Q-ecarts-docs-1201` question 30, option C) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **C** : elle reste cochable comme option en essai, hors du prototype ; les joueurs peuvent l'essayer, mais l'IA ignore les sites jusqu'après le prototype. Recommandation suivie : C, parce que la case est éteinte par défaut et l'option déjà jouable entre humains : rien n'est retiré, et l'IA des sites ne retarde pas le prototype.
+
 ## Avancement
 
 - À VÉRIFIER (découpage des docs, rien changé ; D353) : anneau « tenir la ruine » : D353 ne le montre qu'à qui a la vision du forum ; la partie lue du code (`AHOLSelectionMarkers::UpdateForumRings`) n'a pas de filtre par la vision. Non vérifié : si le brouillard ou la réplication le cache ailleurs, et ce que voit un client distant (essai en jeu).
-
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E37, D359, D697, D822) : Sites sacrés : l'option fait-elle partie du prototype ?
 
 ### Fin de partie et paliers
 

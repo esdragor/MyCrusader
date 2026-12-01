@@ -68,9 +68,9 @@
 
 > Note de lecture (découpage des docs, D621) : « à coder, rien n'est encore codé » et « on code maintenant » sont périmés : la règle est dans HOLAIBrain.as et HOLAIOpening.as (fermes reconstruites pas encore vues en vraie partie, voir Docs/Sujets/IA.md).
 
-## Avancement
+**D1021** (IA Normale : bâtir un Centre secondaire au refuge quand elle se sait perdante, précise D609, D783, D879 ; 2026-12-01, `Q-ecarts-docs-1201` question 31, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : pas maintenant, à revoir avec l'IA tirée des simulations ; les joueurs continuent de voir ses Paysans se replier, sans nouveau centre. Recommandation suivie : A, parce que l'IA actuelle est provisoire jusqu'aux simulations, que le repli fonctionne déjà et que le bon moment pour dépenser 400 pierre se règle mieux avec des parties mesurées.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E38, D609, D783, D879) : IA Normale : bâtir un Centre secondaire au refuge quand elle se sait perdante ?
+## Avancement
 
 ## Tâches
 

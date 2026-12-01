@@ -34,9 +34,9 @@
 
 > Note de lecture (découpage des docs, D484) : Précisée : les tests qui restent en C++ sont fixés par D838 et D854 (et non plus par « les règles restées en C++ gardent leurs tests C++ ») ; la question de la réécriture de D483 et D484 (D835) est dans la ligne « QUESTION POSÉE » de ce document.
 
-## Avancement
+**D1023** (Angelscript : faut-il encore réécrire D483 et D484, précise D483, D484, D835 ; 2026-12-01, `Q-ecarts-docs-1201` question 33, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : non, D835 est close sur ce point ; rien ne change pour les joueurs, les décisions récentes l'emportent et le cache de D484 reste valable. Recommandation suivie : A, parce que les règles récentes sont déjà complètes et reprises dans `CLAUDE.md` ; un texte de plus répéterait les mêmes choses.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E45, D483, D484, D835) : Angelscript : faut-il encore réécrire D483 et D484 ?
+## Avancement
 
 ### Notes de la file
 

@@ -42,9 +42,9 @@
 
 **D968** (Combat, élan de l'Archer, § 7.2 et § 16.6, révise le « ~25 % » de D460 pour l'Archer ; 2026-10-21, retour de l'utilisateur sur l'essai `archer_kite`, cité par `Docs/Archive/Journaux/JourneyInProgress.md` l. 7258) : réponse de l'utilisateur, citation : « divise par 2 le temps de lancer d'une flèche ». **Le temps de lancer d'une flèche de l'Archer est divisé par 2.** Noté par le journal, pas dans ses mots : la cadence ne change pas, et l'élan passe de 25 à 12 % (`UnitTypes.csv`).
 
-## Avancement
+**D1000** (Mêlée : ignorer un ennemi déjà entouré, précise D465 ; 2026-12-01, `Q-ecarts-docs-1201` question 10, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : garder. Les soldats cherchent une cible libre au lieu de changer sans arrêt de cible. Recommandation suivie : A, parce que ce réglage corrige un bug que tu as signalé.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E42, D465) : Mêlée : ignorer un ennemi déjà entouré
+## Avancement
 
 ## Tâches
 

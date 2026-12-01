@@ -67,9 +67,9 @@ La base doit être plus qu'un amas de bâtiments : défense, production, économ
 
 > Note de lecture (découpage des docs, D615) : Complétée par D625 et D631 (armure de 60 contre la distance pour les deux engins).
 
-## Avancement
+**D1001** (La mêlée abîme-t-elle le Mur de pierre, précise D692, D892 ; 2026-12-01, `Q-ecarts-docs-1201` question 11, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : D692 s'applique et D892 ne fixe que les chiffres : seul le siège abîme la pierre. Sans Bélier ni Mangonneau, un mur fermé arrête toute armée ; les engins deviennent indispensables. Recommandation suivie : A, parce que D692 rend exprès le Bélier et le Mangonneau indispensables, et que la fiche de D892 demandait des chiffres.
 
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E18, D692, D892) : La mêlée abîme-t-elle le Mur de pierre ?
+## Avancement
 
 ### Notes de la file
 
@@ -101,6 +101,7 @@ La base doit être plus qu'un amas de bâtiments : défense, production, économ
 
 ## Tâches
 
+- [ ] {prio:60 wt:libre} (C++, dégâts calculés par coup, Fortifications, D1001 ; `Q-ecarts-docs-1201` question 11) Mur de pierre abîmé seulement par le siège (D692) ; dans le même lot, la part « bois » de D692, pas codée non plus. Test rouge d'abord.
 - [ ] {prio:37 wt:libre} (C++ si le nom vient de `HOLGameNames.cpp:130`, D955, REPONSES-1200, Forum) renommer le bâtiment `MainCentre` « Forum » en fr, en et 町の中心 en ja (l'identifiant ne change pas) : `BuildingTypes.csv` `DisplayName`, `Game.po` (1 « Centre principal » / « Main Center » / 本拠地), les 6 msgid avec forum à relire, autres occurrences des 3 anciens noms (textes, données, GDD, tests de noms) ; GatherText sans perdre les clés Trapper ; vérification à l'écran en fr, en, ja. **FUSION-144 : le travail d'integ-144 sur ce point est dans main e98de7a ; à relire point par point avant de cocher.**
 - [B] {prio:243 wt:Haldir} (D883, réponse 2026-11-22) Centre secondaire : case cloche d'alarme (W) en plus du Paysan, quand ses garnisons (D384) sont jouables ; SecondaryCentersInProgress.md
 - [ ] {prio:248 wt:Haldir} (C++, Haldir) Centres secondaires SC3 : type de bâtiment propre au centre secondaire (la zone anti-rush de `HOLConstructionSubsystem.cpp:100` ne doit pas s'y appliquer, D22) ; 104 emplois de `MainCentre` à classer « forum principal seul » / « tout centre » ; `SecondaryCentersInProgress.md`. (migration finie D857 : à écrire en Angelscript, D839 ; C++ seulement si une liaison manque)

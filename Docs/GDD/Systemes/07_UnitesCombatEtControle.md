@@ -135,11 +135,13 @@ Les contres reposent sur des **bonus de dégâts par catégorie d'armure**, comm
 
 > Note de lecture (découpage des docs, D345) : Partie périmée : la torche « au contact » et l'approche de la mêlée à 1,5 m du mur sont remplacées par une portée de 1 case (D497) et par la foule qui avance vers le mur (D517) ; l'armure de 40 partout et « au moins 1 dégât » à tout bâtiment ne valent plus pour les murs, portes et tours (D692) ; l'Homme d'armes porte aussi Lourd (D428), et la catégorie Profane s'ajoute (D393) ; la charge vient aussi avec le Cavalier léger (D672) ; l'Arquebusier ignore une part de l'armure, sauf contre un bâtiment (D713, D754) ; « le centre principal est détruit comme les autres et la partie continue » est remplacé par le forum à vies (D347) ; les valeurs à jour sont dans Tools/Data/UnitTypes.csv.
 
+**D995** (Charge du Cavalier léger : quelles valeurs, précise D672 ; 2026-12-01, `Q-ecarts-docs-1201` question 5, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : la session propose des valeurs de départ, à régler dans un essai. Recommandation suivie : A, parce que les valeurs se règlent mieux en jouant.
+
+**D996** (Touche F : Patrouille ou Malédiction du Nécromancien, précise D818, D951, D964 ; 2026-12-01, `Q-ecarts-docs-1201` question 6, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : la Patrouille garde F et la Malédiction passe sur X ; F ferait toujours la même chose, mais les joueurs des Légions changent une habitude. Recommandation suivie : A, parce qu'un ordre commun à toutes les unités doit garder la même touche, et que la Patrouille n'est pas encore branchée : seule la case de la Malédiction est à changer (GetNecroCurseCell), avec les textes et tests qui citent F.
+
+**D997** (Touche Q avec un Chevalier Vertueux : Défi ou attaque-déplacement, précise D340, D923 ; 2026-12-01, `Q-ecarts-docs-1201` question 7, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : le Défi passe sur W et Q reste toujours l'attaque-déplacement ; le Défi change de touche. Recommandation suivie : A, parce que l'attaque-déplacement est un ordre de base de l'armée et doit garder sa touche ; la case du Défi se change à un seul endroit (GetKnightChallengeCell), puis les textes et tests qui citent Q.
+
 ## Avancement
-
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E23, D818, D951, D964) : Touche F : Patrouille ou Malédiction du Nécromancien ?
-
-- QUESTION POSÉE (2026-12-01, `Retours\Q-ecarts-docs-1201.md`, E24, D340, D923) : Touche Q avec un Chevalier Vertueux : Défi ou attaque-déplacement ?
 
 ### Notes de la file
 
@@ -159,6 +161,8 @@ Les contres reposent sur des **bonus de dégâts par catégorie d'armure**, comm
 
 ## Tâches
 
+- [ ] {prio:45 wt:libre} (script, sans C++, Aube, D997 ; `Q-ecarts-docs-1201` question 7) Défi du Chevalier de Q à W (`GetKnightChallengeCell`), Q reste toujours l'attaque-déplacement ; textes fr / en / ja et tests qui citent Q. Test rouge d'abord.
+- [ ] {prio:45 wt:libre} (script, sans C++, Légions, D996 ; `Q-ecarts-docs-1201` question 6) Malédiction du Nécromancien de F à X (`GetNecroCurseCell`), F reste à la Patrouille ; textes fr / en / ja et tests qui citent F, et les tâches 18 et 41 qui disent « case F ». Test rouge d'abord.
 - [ ] {prio:27 wt:libre} (C++, lot, `order-slot-1455@2284fcd`, NON dans main) UE_LOG Order.Slot + verbe `waitnear` (HOLWaitNearTests.cpp) ; rouge 2f7538b NON VU ; débloque wallslots-1520 (`wall_fine_block_slots`, non rejouable avant). **CLOTURE-1130 : COMPILÉ dans Glorfindel (wallslots-1520 le contient ; PASS, 34 s, 17:48) ; tests NON lancés, rouge 2f7538b toujours NON VU.**
   - GLORFINDEL-1106 / 1139 (2026-12-01, BILAN-1220) : wallslots-1520@970b22e, tests 2607/2608 : HeroesOfLiberty.Dev.Scenario.WaitNearHoldsWithoutUnit rouge (3e assertion, HOLWaitNearTests.cpp, no waitkey is waiting ; piste non verifiee : HOLTestHooks::PressContinueKey() en debut de test, lot C++) ; avec hol.Wall.SmoothDiagonal=1 : wall_fine_diagonal VERT (crossed=0, pose par cheat), wall_fine_block Sanity OK (Paysan #14 a 441 cm, cause non prouvee) ; wall_diag_smooth_cross a rejouer pour le yaw 45 reel.
 - [ ] {prio:51 wt:libre} (C++, CLOTURE-1329) appelant du Piegeur : FAIT cote script par SAURON-1435b (e2ac834 : TryPlace / ActiveCount, ligne Trapper) ; RESTE le lot C++ : uasset regenere + cle HOLGameNames, RPC de pose + fragment/tag Mass, UHOLTrapProcessor Step/Resolve (plan : Docs\Rapports\SAURON-1435b.md), detection par eclaireurs ; et TradeOnce du marche noir (ARWEN-1329b : UHOLMarketBoardScript::TradeOnce / FHOLMarketBridgeSettings sans faction du joueur : ajouter la faction au pont puis appeler HOLMarket::FeePercentFor) ; valeurs a faire choisir (Placeholders.txt)
