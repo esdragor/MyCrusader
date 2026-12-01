@@ -24,6 +24,10 @@
 
 **D732** (§ 14.4 et § 16.4, précise D717 à D722 et D513, réponse de l'utilisateur du 2026-11-05 soir) : **l'IA qui tient la position d'un siège absent peut produire de la cavalerie légère** (la cavalerie lourde non) ; le siège tenu garde le stock et les technologies de l'absent, rendus au retour ; **le même nom qui revient alors que son ancienne connexion est vivante la remplace** (l'ancienne est expulsée, le siège ne repasse pas « absent ») ; à la fin de la fenêtre d'un camp qui a d'autres sièges, l'IA passe en cerveau complet. Dossier : `DisconnectInProgress.md` (T2, T4, T5).
 
+**D510** (Réseau (M6) — Déconnexion au prototype, 2026-10-23, § 14.4) : **La fenêtre de D71 (~3 min, réglable), puis la défaite** comme un abandon (effondrement de V1) (R-Q5 = B, choix de l'utilisateur, conforme à la recommandation) : bandeau à tous « Bob : connexion perdue — 2:41 » puis « Bob : de retour » (*forme neutre, 2026-10-26, choix de l'utilisateur* : le jeu ne connaît pas le genre) ; **retour sous le même nom** dans la fenêtre, par « Revenir » dans la liste : il reprend emplacement, bâtiments, unités, file de production et ressources. *Précisé le 2026-10-24 (M6-Q13)* : **perte de connexion détectée en 20 s** (au lieu de 60). *Précisé le 2026-10-26 (M6-Q16, réponse de l'utilisateur)* : **les gains de l'absent sont gardés** (dépôts de ses Paysans, remboursements, production pendant l'absence) et retrouvés au retour. L'IA qui tient la place en équipe (D71) viendra avec l'IA.
+
+> Note de lecture (découpage des docs, D510) : Parties périmées : « puis la défaite » ne vaut que pour un joueur seul dans son camp quand il n'y a que deux camps (D718) ; l'IA tient la place dès l'ouverture de la fenêtre (D717) ; les technologies et les recherches sont gardées aussi (D719).
+
 ## Avancement
 
 - Déconnexion : T0 à T9 faits ; reste T10 (scénarios, dont `disconnect_look` à rejouer), à vérifier

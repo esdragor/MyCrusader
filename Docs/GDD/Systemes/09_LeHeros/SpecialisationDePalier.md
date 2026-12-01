@@ -41,6 +41,10 @@ Conséquences :
 
 > Note de lecture (découpage des docs, D785) : « Q1 A (... codé par défaut, à changer) » est périmé : l'ordre imposé (Q1 C) est codé (`PreviousTierFirst = true`, `HOLSpecializationRules.as`).
 
+**D336** (Spécialisations de palier — Marques visibles, 2026-10-20, § 9.5, § 13) : **Une marque par spécialisation** (proposition validée par l'utilisateur, faction par faction), peu coûteuse, sur ce que l'effet modifie ou sur le bâtiment qui forme les unités concernées ; notée dans chaque tableau des spécialisations (§ 13). Règle pour les cas sans support permanent : un **pouvoir** de faction se marque sur le **Centre principal** (*Autel du Jugement*, *Crypte des saints*), une amélioration du **héros** sur le **héros** (*Perchoir du dragon*, *Pierre de résonance*). **Nuances de l'utilisateur :** *Fosses de labeur* sur les épaules des Zombies (carcan), pas aux chevilles, trop bas pour la caméra ; *Fosse des damnés* en **halo verdâtre**, d'où la *Tour des nécromanciens* en flamme **violette** (deux options d'un palier qui se distinguent d'un coup d'œil) ; *Halle des serments* : boucliers gravés **à la Forge**. Templiers : rien à ajouter (unités et contingents, D334).
+
+> Note de lecture (découpage des docs, D336) : Partie périmée : le halo verdâtre de la *Fosse des damnés* (D682 en fait un vrai bâtiment, qui est lui-même la marque visible).
+
 ## Avancement
 
 ## Tâches

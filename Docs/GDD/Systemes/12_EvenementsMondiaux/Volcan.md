@@ -53,6 +53,10 @@
 
 **D608** (Volcan — La graine de l'éruption vient du salon, 2026-11-01, § 12.1, § 12.2) : **V4-Q2 = C** (réponse de l'utilisateur, conforme à la recommandation) : **la graine du volcan est tirée au hasard par le salon, et peut être imposée pour les essais et les scénarios** (option cachée) ; elle est dans la config du match (champ `seed`, `HOLMatchConfig`) et publiée dans l'état du match avec l'heure de début : chaque joueur calcule la même éruption sans rien recevoir d'autre. Deux parties d'une même carte n'ont donc pas la même éruption, sauf graine imposée. Écartés : A (graine tirée par le serveur, jamais imposable) ; B (graine toujours dans la config). Précise D208 et D580. Journal : `VolcanoInProgress.md`.
 
+**D573** (Volcan — Tirage de la direction, 2026-10-31, § 12.1, § 12.2 bis) : **Tirage libre, l'équité vient de tracés symétriques** (V-Q2 = B, choix de l'utilisateur, contre la recommandation de tirage avec mémoire) : à chaque éruption chaque tracé du site a la même chance, sans mémoire des éruptions précédentes ; un même côté peut donc être visé deux fois de suite. L'équité se règle au **level design** : les tracés d'un site sont symétriques entre les camps (autant de tracés vers chaque camp). Précise D379 (« tirage à équilibrer entre les côtés »).
+
+> Note de lecture (découpage des docs, D573) : Précisée par D644, qui fixe les tracés possibles (un tracé droit vers chaque base, sans directions au hasard) ; à chaque éruption, le code (`HOLVolcano::DrawFlow`) tire toujours lequel de ces tracés coule, à chances égales et sans mémoire.
+
 ## Avancement
 
 - À VÉRIFIER (découpage des docs, rien changé ; D399, D665) : Autel hors Catastrophe : D399 dit « pas d'autel » en standard (volcan endormi), D665 fait dessiner l'autel sur chaque carte à volcan sans parler du mode ; dans le code, AHOLVolcanoLayout::BeginPlay dessine l'autel de chaque site où bAltar est vrai, sans lire l'option Catastrophe ; aucun autre code C++ ou script trouvé qui le cache (recherche par nom de classe), non vérifié à l'écran ; à trancher : le cacher en standard ou l'accepter comme décor.

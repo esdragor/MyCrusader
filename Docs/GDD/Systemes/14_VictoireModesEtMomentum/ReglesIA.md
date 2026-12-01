@@ -49,6 +49,8 @@
 
 > Note de lecture (découpage des docs, D605) : Le « palier II » est la page II de la grille, donc le palier 1 (`BuildTier` = 1) ; la règle et `MinDifficulty` sont maintenant en script (`HOLAIMarket.as`), source du Marché d'après D836 (4).
 
+**D515** (IA (IA0.6) — L'IA dans « Nouvelle partie », 2026-10-28, § 14.4, § 16.4) : **Une seule colonne « Joueur »** : la liste de chaque ligne montre le nom que la place aura en partie (« Vous », « IA Normal 2 », « Joueur 3 », « Fermé ») et se déroule sur Fermé / Humain / IA ; **une liste « Niveau » grisée sur Normal** sur les seules lignes IA, jusqu'aux niveaux (IA4) (IA0.6-Q1 = A revue, choix de l'utilisateur) ; nom d'une IA « IA <Niveau> <N> », N = numéro de la ligne, le même qu'en partie (IA0.1-Q1) ; **pas de partie solo sans humain** (Q2 = A) ; « Humain » gardé sur les lignes 1 à 7 (Q7 = A) (pris sur recommandation). Fait le 2026-10-28/29 (S1-S3), essai `ai_menu` validé.
+
 ## Avancement
 
 - À VÉRIFIER (découpage des docs, rien changé ; D811, D918, D696) : Garnison de l'IA Facile : D696 ne lui donne aucune fortification et D811 réserve la garnison à Normal (3 s) et Difficile (1 s) ; D918, plus récente (option B de Q-ai-towers), dit « même Facile garnit une tour attaquée », sans délai de réaction pour Facile. Vérifié : les tours sont codées 1 / 1 / 2 (`HOLAITower.as`), mais `LevelGarrisons` (`HOLAIGarrisonRules.as:64`) n'accepte que Normal et Difficile, et deux fichiers de tests exigent que Facile ne garnisse jamais. À trancher : garnison en Facile ou non, et avec quel délai. Non vérifié : en partie.

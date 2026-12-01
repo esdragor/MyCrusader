@@ -36,6 +36,8 @@ La reconnaissance est une ressource stratégique. Le Cercle de l'Ombre doit exce
 
 **D562** (Brouillard — Le noir à l'écran, 2026-10-30, § 8.2) : **Le brouillard se dessine par un post-process** (F-Q3, choix de l'utilisateur après comparaison sur captures, conforme à la recommandation) : une texture de la grille (une valeur par case : 0 inexploré, environ 0,45 exploré, 1 en vue) du camp du joueur local, lue par la position du monde que le post-process reconstruit depuis la profondeur ; elle couvre le sol, les arbres, les rochers, les bâtiments et le ciel, aux bords doux d'une case. La même texture servira la mini-carte. Vérifié sur une scène chargée (centre, forêt, bande explorée, bord). Précise D381, D382. Écarté : un plan dédié au-dessus des objets (laisse le ciel, ne couvre pas ce qui dépasse sa hauteur).
 
+**D518** (Brouillard — Protection par le réseau, 2026-10-29, § 8.2, § 15) : **La réplication est filtrée par camp dès le chantier du brouillard** (choix de l'utilisateur, contre la recommandation C « affichage d'abord, protection après le prototype ») : le serveur n'envoie à un client que les unités, bâtiments et ressources que **son camp voit ou a explorés** ; un client modifié ne peut plus lire la carte. Les règles de jeu restent aussi côté serveur (ordres sur cible cachée refusés, visée automatique limitée à la vue du camp). Refait la réplication des unités (D269-D270) par camp. Écartés : affichage seul (triche possible), affichage d'abord et protection après le prototype.
+
 ## Avancement
 
 ### Brouillard de guerre *(`FogInProgress.md`)*

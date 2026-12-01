@@ -47,6 +47,8 @@
 
 ## Avancement
 
+- À VÉRIFIER (découpage des docs, rien changé ; D371, D705) : Auras de moral et alliés : D371 (règle de 14, « Ce que partagent des alliés », et de Diplomatie) partage les auras, dont la *Bannière*, avec les coéquipiers et les alliés de *Diplomatie* ; D705, plus récente, donne un bonus de moral « au propriétaire seul » et écarte les alliés, mais ne cite que la *Diplomatie* et ne dit pas qu'elle révise D371 : les coéquipiers du standard ne sont pas tranchés clairement. Vérifié : le code ne pose l'aura et la bannière que sur les unités du propriétaire (`HOLMoraleProcessor.cpp`, `Source.Owner == States[Index].OwnerPlayer`) ; non vérifié : le jeu lancé à plusieurs.
+
 - Moral : M1 et M2 dans main ; suite dans les tâches S2 de `SocleDesFactions.md`, M3 à M11 à comparer au journal archivé ; chiffres (plafonds, intensités, rayons) à régler à chaque étape
 
 ## Tâches

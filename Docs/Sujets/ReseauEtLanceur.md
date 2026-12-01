@@ -26,6 +26,20 @@
 
 **D482** (Lanceur — Comment les amis joignent le PC, 2026-10-25, § 16.4) : **Ils ne reçoivent que le kit du lanceur : redirection de ports de la box (TCP 7700, UDP 7777-7799), nom DuckDNS tenu à jour par le PC, clé d'accès partagée dans le kit** (L-Q8 = A, choix de l'utilisateur : « je veux juste lui donner le launcher ») ; le gestionnaire et les serveurs de partie refusent qui n'a pas la clé (sauf le PC lui-même) et journalisent les refus. Revient sur R-Q2 (Tailscale) pour les amis. Écartés : Tailscale caché dans le lanceur, serveur loué.
 
+**D480** (Lanceur — Sa propre mise à jour, 2026-10-25, § 16.4) : **Sur son bouton** (L-Q6, tranchée par D478) : nouvel exe téléchargé à côté, empreinte vérifiée, bascule avec retour arrière, relance.
+
+> Note de lecture (découpage des docs, D480) : La mise à jour du lanceur est dans le menu ⚙ (D913) ; un nouveau lanceur est seulement signalé, même si le jeu s'installe automatiquement (D914).
+
+**D500** (Réseau (M6) — Le gestionnaire de salons, 2026-10-23, § 16.4) : **Un gestionnaire toujours allumé sur le PC, démarré avec Windows** (M6-Q6 = B, choix de l'utilisateur ; revoit M6-Q2, raccourci du dossier Démarrage) : il tient les salons, lance un serveur de partie à la demande sur un port libre (7777 et suivants), l'éteint quand il est vide, refuse au-delà d'un maximum (D502), signale un serveur arrêté en pleine partie (« Le serveur de la partie s'est arrêté », salon rendu). **C# (.NET 8), un seul exe sans installation, HTTP (port 7700), protocole versionné** (M6-Q6b = B, choix de l'utilisateur, conforme à la recommandation) ; le jeu lui parle par le module HTTP d'Unreal. Écartés : salons fixes (un serveur par salon permanent), relance automatique d'un serveur planté (M6-Q2 C, gardée pour le cas où des plantages arriveraient).
+
+**D501** (Réseau (M6) — Un serveur par partie, 2026-10-23, § 16.4) : **Le salon vit dans le gestionnaire ; un serveur Unreal ne fait qu'une partie** (M6-Q9 = C, choix de l'utilisateur, conforme à la recommandation) : lancé neuf avec `-MatchConfig=` (chemin de M2.5, D243), il donne à chacun **l'emplacement de son nom** (`FHOLMatchConfig` version 2) ; un nom absent de la configuration = spectateur. **Départ ensemble** : la partie attend tous les noms ~60 s au plus, simulation et ordres gelés, bandeau « En attente de Bob (0:57) » ; les absents entrent ensuite dans la fenêtre de déconnexion (D510). **Le serveur s'arrête quand il est vide, seulement** (*2026-10-28, choix de l'utilisateur, conforme à la recommandation* : l'arrêt ~2 min après la fin du plan R3.8 est retiré, il coupait les joueurs restés dans la partie finie, contre D506) ; une partie finie mais encore ouverte garde sa place parmi les deux de D502.
+
+> Note de lecture (découpage des docs, D501) : Partie périmée : « les deux de D502 » ; le maximum est de quatre parties (D502, remesure du 2026-10-30). La configuration de partie est passée à la version 3 avec les tailles de carte (D490 à D496).
+
+**D511** (Réseau (M6) — Même version pour tous, 2026-10-23, § 16.4) : **Jeu et serveur à la même version, sinon refus clair** (R-Q8, choix de l'utilisateur ; le zip de R-Q8 est remplacé par le lanceur, D475-D479) : version (`<date>-<commit>` ou nom de publication) affichée en bas à droite de l'écran titre et dans le journal ; **contrôlée deux fois**, par le gestionnaire à l'entrée du salon et par le serveur à la connexion. *Fait le 2026-10-27 (R8a, applique D481)* : le gestionnaire relit la dernière version publiée **à chaque nouveau salon** et lance chaque partie depuis le serveur de sa version ; les parties en cours finissent sur la leur ; le serveur d'une ancienne version est supprimé à la fin de sa dernière partie.
+
+**D512** (Réseau (M6) — Version livrée et triches, 2026-10-23, § 16.4) : **Le jeu est livré en Development, le serveur refuse les triches** (`hol.Cheat.*`, `hol.Victory.Defeat`, scénarios, stress test) **sauf lancé avec `-HOLCheats`** (scripts de test) (R-Q7 = A, choix de l'utilisateur, conforme à la recommandation) ; la console reste ouverte.
+
 ## Avancement
 
 ### Réseau et lanceur *(`NetPlaytestInProgress.md`, `LauncherInProgress.md`)*

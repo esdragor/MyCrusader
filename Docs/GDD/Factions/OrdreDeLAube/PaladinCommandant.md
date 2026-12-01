@@ -89,6 +89,14 @@
 
 > Note de lecture (découpage des docs, D581) : « Vitesse réduite et détail de la formation à régler au code » : réglé au code (`HOLHeroAbilityRules.h`, `hol.Hero.CloseRanksSpeed`) : unités immobiles sous le cri (0 %), au moins 50 % de leur vitesse avec *Pas de l'Aube*. TQ1 concerne le bouton « choix conseillé » du § 9.6 (D105).
 
+**D546** (Héros — *Aura de l'Aube*, 2026-10-29, § 13.2, § 7.2) : **−15 % de dégâts reçus à 12 m** (choix de l'utilisateur, conforme à la recommandation ; J8c-Q1 ; indicatif, à régler en test ; précise D26). **Passive** dès le niveau 1, **coupée pendant la mort du héros** (§ 9.8). Les unités du joueur à **12 m (3 cases)** ou moins du héros, **héros compris**, subissent **15 % de dégâts en moins**, quelle que soit l'arme (dans la santé en float, après l'armure et le ×0,3 de D17 ; flèches réduites à l'impact). **Effet de moral** (D74) : ne se cumule pas avec lui-même (deux sources d'aura, héros ou bannière : une seule compte), s'additionne aux autres effets dans le plafond global. Même rayon que le commandement (D542). Vérifié en partie réelle : le 12 de l'Homme d'armes arrive à 10,2 sur un Lancier et à 3,06 sur le héros. Écartés : **+1 armure** (fidèle au mot du GDD, mais −20 % contre l'Archer, −8 % contre l'Homme d'armes, −33 % contre le Paysan) ; **−10 % de dégâts et +10 % d'attaque** (offensive, bonus plutôt des Légions).
+
+> Note de lecture (découpage des docs, D546) : « Les unités du joueur » : unités militaires et héros, jamais les Paysans (D705). L'aura passive n'est posée que par un héros de l'Aube (D880). Le « plafond global » est remplacé par un plafond par levier, bonus et malus séparés (D704).
+
+**D548** (Héros — *Bannière de l'Aube*, 2026-10-29, § 13.2) : **Plantée à 4 cases, 45 s, invulnérable, recharge 120 s** (choix de l'utilisateur, conforme à la recommandation ; J8c-Q3 ; indicatif, à régler en test). Capacité du **niveau 4** : le joueur vise un point à **4 cases (16 m)** ou moins du héros ; une bannière y apparaît et donne **l'aura** (−15 %, 12 m, D546) pendant **45 s**, sans se cumuler avec l'aura du héros (même effet). **Une seule à la fois**, **recharge 120 s** dès la pose. **Invulnérable** ; elle **reste si le héros meurt** (elle est plantée) jusqu'à la fin de ses 45 s. Vérifié en partie réelle : bannière refusée à 17 m, plantée à 16 m, 10,2 sur un Lancier à 22 m du héros et 6 m de la bannière. Écartés : **aux pieds du héros, 30 s** (pas de pose sur un autre front sans y mener le héros) ; **jusqu'à abattue** (300 PV, nouvelle sorte d'entité à cibler, envoyer et montrer).
+
+> Note de lecture (découpage des docs, D548) : Les Paysans ne sont pas couverts (D705). Exceptions des talents : *Double étendard* permet deux bannières (D111) et *Bannière inébranlable* prolonge la bannière tant que des alliés tiennent sa zone (D107). Un duel gagné recharge aussitôt la bannière (D35). Les factions dont le héros pose la bannière ne sont pas tranchées (D880).
+
 ## Avancement
 
 ## Tâches
