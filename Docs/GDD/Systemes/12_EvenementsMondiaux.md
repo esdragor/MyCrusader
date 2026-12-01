@@ -99,6 +99,14 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 > Note de lecture (découpage des docs, D637) : sur une carte à volcan, D647 éloigne le relais du milieu du centre, et D658 le dispense de la symétrie.
 
+**D580** (Volcan — Fenêtres de Catastrophe : valeurs A, provisoires, 2026-10-30, § 12.2 bis) : **V-Q1 = A** (réponse de l'utilisateur : « A et on verra lors de vraies parties si c'est trop ou pas assez ») : première fenêtre entre la **6e et la 9e minute**, repos de **6 à 8 min** entre éruptions (D400), **3 à 4 éruptions** sur une partie d'environ 35 min ; préavis inchangé (D208). **Valeurs de table, à régler en vraie partie** (pas de constante dans le code). Précise D208. Journal : VolcanoInProgress.md.
+
+**D607** (Volcan — Où vit un site : dans la recette de carte, 2026-11-01, § 12.1) : **V4-Q1 = A** (réponse de l'utilisateur, conforme à la recommandation) : la position du cratère et les **tracés de lave** d'un site de volcan sont écrits **dans la recette de la carte** (le script Python des cartes, `Tools/Editor/maps/`, comme les arbres et les ors), avec des tracés symétriques par construction : un volcan sur une carte = une ligne de recette ; l'équité entre côtés (D573) vient du dessin symétrique, vérifiée par un contrôle automatique ; on ne retouche pas à la main. Écartés : B (acteurs posés à la main dans le niveau) ; C (un fichier de données `Volcano.csv` par carte). Précise D573. Journal : `VolcanoInProgress.md`.
+
+> Note de lecture (découpage des docs, D607) : Précisée par D644 : cratère au milieu de la carte et un tracé droit vers chaque base.
+
+**D608** (Volcan — La graine de l'éruption vient du salon, 2026-11-01, § 12.1, § 12.2) : **V4-Q2 = C** (réponse de l'utilisateur, conforme à la recommandation) : **la graine du volcan est tirée au hasard par le salon, et peut être imposée pour les essais et les scénarios** (option cachée) ; elle est dans la config du match (champ `seed`, `HOLMatchConfig`) et publiée dans l'état du match avec l'heure de début : chaque joueur calcule la même éruption sans rien recevoir d'autre. Deux parties d'une même carte n'ont donc pas la même éruption, sauf graine imposée. Écartés : A (graine tirée par le serveur, jamais imposable) ; B (graine toujours dans la config). Précise D208 et D580. Journal : `VolcanoInProgress.md`.
+
 ## Avancement
 
 - À VÉRIFIER (découpage des docs, rien changé ; D658) : question pour l'utilisateur : D658 laisse « à décider » le relais du milieu posé sur une coulée (El Dorado et Couronne Petite et Normale, Gués Petite, d'après une relecture des documents) ; `relay_middle_test.py` l'affiche sans échouer. Aucune réponse trouvée ; cartes non vérifiées.

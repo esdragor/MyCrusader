@@ -149,6 +149,14 @@ Le duel ne doit pas devenir une obligation de build. Le joueur doit pouvoir gagn
 
 Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintenant ») et non permanent (« j'ai supprimé définitivement ton développement »).
 
+## Décisions
+
+**D590** (Duel — Les deux héros tombent en même temps, 2026-11-01, § 10) : **DU-Q1 = A** (réponse de l'utilisateur, conforme à la recommandation) : si les deux héros tombent exactement au même instant, **les deux meurent**, tous deux en récupération ; personne n'a de *Triomphe*, d'XP de duel ni d'effet de faction. Le duel est perdu des deux côtés et la prise de risque reste punie. Déjà codé (`bDoubleKnockOutBothFall` vrai par défaut). Écartés : B (personne ne meurt, les deux à 1 PV comme un temps écoulé) ; C (le dernier à avoir touché gagne). Précise § 10. Journal : `DuelInProgress.md`.
+
+**D591** (Duel — Le défié se met à l'abri pendant la réponse, 2026-11-01, § 10.1) : **DU-Q2 = A** (réponse de l'utilisateur, conforme à la recommandation) : si le héros défié se met à l'abri pendant la fenêtre de réponse (il entre dans le rayon d'un forum, ou sort de la vue du défieur), **le défi tombe sans coût pour le défié** (ni *Hésitation* ni Honneur) ; la recharge du défieur reste consommée, il est puni d'avoir mal choisi son moment. Codé derrière `FHOLDuelSettings.LostConditions` (`DropsFree` par défaut) : la réponse lève le caractère provisoire. Écartés : B (le défi tient, le duel peut démarrer sous les tours d'un forum, ce que D403 voulait éviter) ; C (compté comme refus avec ses coûts). Précise D403. Journal : `DuelInProgress.md`.
+
+**D592** (Duel — Rayon de la zone anti-duel, 2026-11-01, § 10.1) : **DU-Q3 = A** (réponse de l'utilisateur, conforme à la recommandation) : le « rayon de défense » du forum principal où l'on ne peut pas dueller (D403) est de **25 m (2 500 cm)** autour du forum principal de n'importe quel joueur, même en ruine (`FHOLDuelSettings.ForumZoneRadiusCm`) : on ne défie qu'à plus de 25 m de tout forum principal. Les héros du prototype partent à ~16 m de leur forum, donc dans la zone au début. Écartés : B (15 m) ; C (la portée de tir réelle du forum, le forum ne tirant pas encore). Précise D403. Journal : `DuelInProgress.md`.
+
 ## Avancement
 
 ### Duel de héros *(GDD § 10, `DuelInProgress.md`)*
