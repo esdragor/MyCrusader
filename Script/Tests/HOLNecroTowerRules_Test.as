@@ -31,3 +31,31 @@ void Test_TowerEdges(FUnitTest& T)
 	const int Odd = HOLNecroTower::RaiseTimeMs(true, 1001, 25);
 	T.AssertEquals(750, Odd, "1001 ms at 25 % faster is 750.75, rounded down");
 }
+
+// RAISE-0953: the seat's list of finished technologies says whether the Tower is researched (the flag bTowerResearched of the curse and of the raise).
+void Test_TowerIsResearchedFromTheDoneList(FUnitTest& T)
+{
+	TArray<FName> Done;
+	T.AssertFalse(HOLNecroTower::IsResearched(Done), "nothing researched: no Tower");
+	Done.Add(n"MeleeAttackI");
+	T.AssertFalse(HOLNecroTower::IsResearched(Done), "another technology is not the Tower");
+	Done.Add(n"NecroTower");
+	const bool bResearched = HOLNecroTower::IsResearched(Done);
+	T.AssertTrue(bResearched, "NecroTower in the list: the Tower is researched");
+	const int Curse = HOLNecroTower::CurseStrength(bResearched, 20, HOLLegionsValues::TowerCursePercentMore());
+	T.AssertEquals(25, Curse, "the flag read from the list gives the curse its +25 % (20 -> 25)");
+}
+
+// D957 Q2 A: the Tower is researchable in any standing Necropolis, whichever copy, one or several.
+void Test_TowerResearchableInAnyStandingNecropolis(FUnitTest& T)
+{
+	TArray<FName> Standing;
+	T.AssertFalse(HOLNecroTower::CanResearchAt(Standing), "no building: no Tower");
+	Standing.Add(n"Barracks");
+	T.AssertFalse(HOLNecroTower::CanResearchAt(Standing), "the Barracks no longer researches the Tower");
+	Standing.Add(n"Necropolis");
+	T.AssertTrue(HOLNecroTower::CanResearchAt(Standing), "one standing Necropolis researches the Tower");
+	Standing.Add(n"Necropolis");
+	T.AssertTrue(HOLNecroTower::CanResearchAt(Standing), "several Necropolises: still researchable (Q2 A, any copy)");
+	T.AssertEquals(2, HOLNecroTower::NecropolisCount(Standing), "the count of standing Necropolises is 2");
+}

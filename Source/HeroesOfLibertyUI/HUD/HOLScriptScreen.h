@@ -595,6 +595,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	bool FillAgeCell(UHOLGridCell* Cell, const FHOLGridCommandView& Building);
 
+	/** FillAgeCell, with the reason a greyed building shows instead of its age's (D960: the lane it needs); an empty reason: the age's. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
+	bool FillAgeCellWithReason(UHOLGridCell* Cell, const FHOLGridCommandView& Building, const FText& LockReason);
+
 	/** What the age panels show, for UHOLGameScreen::Describe and ClickWidget (hol.HUD.Report's "grid ages" line, read without widgets). */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void SetAgesReport(bool bShown, int32 Chosen, const TArray<FName>& Types, const TArray<bool>& Reached, const TArray<FString>& Tooltips);

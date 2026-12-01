@@ -16,10 +16,10 @@ if (Test-Path $Tool) {
   $Code = $LASTEXITCODE
   Check ($Code -eq 0) 'DryRun : code 0' "code=$Code sortie=$($Out -join ' | ')"
   $Cmds = @($Out | Where-Object { $_ -match 'UnrealEditor-Cmd\.exe' })
-  Check ($Cmds.Count -eq 2) 'DryRun : deux commandes imprimees' "n=$($Cmds.Count)"
-  if ($Cmds.Count -eq 2) {
-    Check ($Cmds[0] -match 'make_unit_types\.py' -and $Cmds[1] -match 'make_building_types\.py') 'ordre : make_unit_types puis make_building_types'
-    foreach ($i in 0, 1) {
+  Check ($Cmds.Count -eq 4) 'DryRun : quatre commandes imprimees' "n=$($Cmds.Count)"
+  if ($Cmds.Count -eq 4) {
+    Check ($Cmds[0] -match 'make_unit_types\.py' -and $Cmds[1] -match 'make_building_types\.py' -and $Cmds[2] -match 'make_source_types\.py' -and $Cmds[3] -match 'make_technologies\.py') 'ordre : unit, building, source, technologies'
+    foreach ($i in 0, 1, 2, 3) {
       $c = $Cmds[$i]
       Check ($c -match 'HeroesOfLiberty\.uproject') "commande $($i + 1) : uproject du -Root"
       Check ($c.Contains($Tmp)) "commande $($i + 1) : chemin du script sous -Root" $c

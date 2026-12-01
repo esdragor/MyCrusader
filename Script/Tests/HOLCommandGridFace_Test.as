@@ -170,6 +170,22 @@ void Test_CGFProduceLaneLock(FUnitTest& T)
 	T.AssertTrue(Monk.TypeName == n"Monk" && MonkFace.State == EHOLGridFaceState::Ready, "the Monk has no lane: never locked");
 }
 
+// D960: the Field Chapel (key V) greyed without the Dawn's lane B says which lane it needs, not "Palier non atteint" (its age is reached).
+// RED while GetBuildLockReason answers an empty text (the state quick_check's build hud showed on 2026-11-30).
+void Test_CGFBuildLaneLockReason(FUnitTest& T)
+{
+	FString NoLane = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", true, -1).ToString();
+	T.AssertTrue(NoLane.Contains("Voie B") && NoLane.Contains("palier 1"), "no lane chosen: the Field Chapel names lane B of tier 1 (" + NoLane + ")");
+	FString LaneA = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", true, 0).ToString();
+	T.AssertTrue(LaneA.Contains("Voie B"), "lane A chosen: still lane B (" + LaneA + ")");
+	FString LaneB = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", true, 1).ToString();
+	T.AssertTrue(LaneB.IsEmpty(), "lane B chosen: no lane reason (" + LaneB + ")");
+	FString AgeLocked = HOLCommandGridFace::GetBuildLockReason(n"FieldChapel", false, -1).ToString();
+	T.AssertTrue(AgeLocked.IsEmpty(), "age not reached: the age's own reason stays (" + AgeLocked + ")");
+	FString House = HOLCommandGridFace::GetBuildLockReason(n"House", true, -1).ToString();
+	T.AssertTrue(House.IsEmpty(), "the House has no lane (" + House + ")");
+}
+
 // HeroesOfLiberty.CommandGridFace.ProduceLaneLockOtherLanes (ARWEN-1128f, D934, the other two lane cells that ARWEN-1128e left unreplayed): the Barracks'
 // Temple Sergeant (cell 5, Iron lane) and the Archery range's Pavise Crossbowman (cell 3, Stone lane) are DISABLED for a Templars seat that did not choose
 // their lane, each naming ITS lane (Fer, Pierre) in the tooltip, and ready only with their own lane. The cells come from HOLCommandGridRules::GetCommand over
@@ -242,4 +258,58 @@ void Test_CGFProduceLaneLockPreacherTier(FUnitTest& T)
 	FaithAtTwo.Chosen.Add(-1);
 	FHOLGridCellLookView PreacherReady = HOLCommandGridFace::GetProduceLockFace(Preacher, FaithAtTwo, EHOLFaction::Templars);
 	T.AssertTrue(PreacherReady.State == EHOLGridFaceState::Ready && PreacherReady.TooltipEffect.IsEmpty(), "Foi chosen at tier 2: the Crusade Preacher cell is ready");
+}
+
+// ELROND-1415 (D948, D956): the Crusade call button on the grid of a finished Templar main Forum (MainCentre), through the real chain: the command comes from
+// HOLCommandGridRules::GetCommandForFaction (never written by hand), the face from HOLCommandGridFace::GetCellFace. NOT COMPILED when written (needs the C++ lot:
+// EHOLGridCommandKind::CrusadeCall, FHOLGridContextView::bCrusadeSeat). RED before the rule: the stub gives no command on the cell.
+// To SEE RED again: make HOLCommandGridRules::GetCrusadeCallCell never match.
+
+FHOLGridContextView MakeTemplarForum(bool bFinished, bool bTemplarSeat)
+{
+	FHOLGridContextView Forum;
+	Forum.bOwnBuilding = true;
+	Forum.bBuildingFinished = bFinished;
+	Forum.bPrimaryForum = true;
+	Forum.bCrusadeSeat = bTemplarSeat;
+	Forum.SpecializationTier = 1;
+	Forum.Produces.Add(n"Peasant");
+	Forum.Produces.Add(n"Zombie");
+	return Forum;
+}
+
+// HeroesOfLiberty.CommandGridFace.CrusadeCallButton
+void Test_CGFCrusadeCallButton(FUnitTest& T)
+{
+	const int TemplarFaction = int(EHOLFaction::Templars);
+	int CallCell = HOLCommandGridRules::GetCrusadeCallCell();
+	FHOLGridCommandView Command = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(true, true), CallCell, TemplarFaction);
+	T.AssertTrue(Command.Command == EHOLGridCommandKind::CrusadeCall, "a finished Templar main Forum shows the Crusade call on its cell");
+
+	FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, FHOLGridFaceFacts());
+	FString Label = Face.Label.ToString();
+	T.AssertEquals("Croisade", Label, "the label of the Crusade call cell");
+	T.AssertEquals(FName("CrusadeCall"), Face.ReportName, "the report name of the cell");
+	T.AssertTrue(Face.State == EHOLGridFaceState::Ready, "the Crusade call is ready (the server owns the cooldown and the gold)");
+
+	// Only that cell: no other cell of the Templar Forum carries it, and the Forum's own cells (units, lanes 5 6 7, research row) are untouched.
+	int Count = 0;
+	for (int Cell = 0; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	{
+		FHOLGridCommandView Other = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(true, true), Cell, TemplarFaction);
+		if (Other.Command == EHOLGridCommandKind::CrusadeCall)
+		{
+			Count++;
+		}
+	}
+	T.AssertEquals(1, Count, "exactly one cell of the Templar Forum is the Crusade call");
+	FHOLGridCommandView FirstLane = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(true, true), 5, TemplarFaction);
+	T.AssertTrue(FirstLane.Command == EHOLGridCommandKind::Specialize, "the first of the 3 Templar lanes (cell 5) is still the specialization");
+	FHOLGridCommandView Peasant = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(true, true), 0, TemplarFaction);
+	T.AssertTrue(Peasant.Command == EHOLGridCommandKind::Produce, "the Peasant cell (0) is still the production");
+
+	FHOLGridCommandView Building = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(false, true), CallCell, TemplarFaction);
+	T.AssertTrue(Building.Command != EHOLGridCommandKind::CrusadeCall, "a Forum still under construction has no Crusade call");
+	FHOLGridCommandView OtherSeat = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(true, false), CallCell, int(EHOLFaction::DawnOrder));
+	T.AssertTrue(OtherSeat.Command != EHOLGridCommandKind::CrusadeCall, "a Forum of another faction has no Crusade call");
 }

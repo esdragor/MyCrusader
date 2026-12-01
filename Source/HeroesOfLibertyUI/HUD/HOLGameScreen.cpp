@@ -1100,6 +1100,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::LightSeal ? FName(TEXT("LightSeal"))
 			: Command.Command == EHOLGridCommand::KnightChallenge ? FName(TEXT("KnightChallenge"))
 			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
+			: Command.Command == EHOLGridCommand::CrusadeCall ? FName(TEXT("CrusadeCall"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
 : Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : TEXT("CloseRanks"))
 			: Command.Command == EHOLGridCommand::Trade ? FName(*FString::Printf(TEXT("%s%s"), Command.bBuy ? TEXT("Buy") : TEXT("Sell"),
@@ -1296,6 +1297,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::LightSeal:
 			case EHOLGridCommand::KnightChallenge:
 			case EHOLGridCommand::NecroticCurse:
+			case EHOLGridCommand::CrusadeCall:
 			case EHOLGridCommand::NecroticRage:
 			{
 				// G-5b (SAURON-1125md, D839): the FACE of these three cells (label, greyed or ready, tooltip) is the script's rule
@@ -1341,6 +1343,12 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 						FaceCooldownSeconds = SealLeftMs > 0 ? FMath::CeilToInt(SealLeftMs / 1000.f) : 0;
 					}
 					FaceNumbers = { HOLZoneEffect::LightSealRadiusCm / 100, HOLZoneEffect::LightSealDurationMs / 1000, HOLZoneEffect::LightSealSlowPercent };
+				}
+				else if (Command.Command == EHOLGridCommand::CrusadeCall)
+				{
+					// GALADRIEL-1455 (ELROND-1415, D948): the crusade call has no cool-down or number to read here (the gold and the cooldown are the server's, ServerCrusadeCall);
+					// the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.
+					FaceNumbers.Reset();
 				}
 				else
 				{
@@ -1444,7 +1452,7 @@ int32 UHOLGameScreen::GetBoundTier() const
 	return BoundPlayerState.IsValid() && BoundTableState.IsValid() ? BoundTableState->GetTier(BoundPlayerState->GetPlayerIndex()) : INDEX_NONE;
 }
 
-void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const bool bGreyed)
+void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const bool bGreyed, const FText& LockReason)
 {
 	using namespace UE::HeroesOfLiberty::UI::GameScreen;
 
@@ -1461,7 +1469,9 @@ void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const
 	const FHOLResources Missing = GetMissing(Stock, Cost);
 	const FText Name = HOLGameNames::GetBuildingName(TypeName, BuildType);
 	Cell->SetCommand(Name, !bGreyed && Missing == FHOLResources() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
-	Cell->SetTooltip(Name, Cost, Missing, bGreyed ? LOCTEXT("AgeLocked", "Palier non atteint") : GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(), PlayerIndex));
+	// D960: a greyed building whose age is reached says its own reason (the lane it needs), given by the script; the age otherwise.
+	const FText GreyedReason = LockReason.IsEmpty() ? LOCTEXT("AgeLocked", "Palier non atteint") : LockReason;
+	Cell->SetTooltip(Name, Cost, Missing, bGreyed ? GreyedReason : GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(), PlayerIndex));
 }
 
 void UHOLGameScreen::SetAgesMirror(const bool bShown, const int32 Chosen, const TArray<FName>& Types, const TArray<bool>& Reached, const TArray<FString>& Tooltips)

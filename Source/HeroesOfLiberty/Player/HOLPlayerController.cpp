@@ -2315,6 +2315,8 @@ void AHOLPlayerController::GetGridCommands(TArray<FHOLGridCommand>& OutCommands)
 			{
 				HOLCommandGrid::SetSpecialization(Context, SpecGameState->GetTier(HOLPlayerState->GetPlayerIndex()), HOLPlayerState->GetSpecialization());
 				Context.SpecializationFaction = SpecGameState->GetSlotFaction(HOLPlayerState->GetPlayerIndex());
+				// ELROND-1415 (D948): the Templar seat's main Forum carries the crusade call cell (the rule asks it finished).
+				Context.bCrusadeSeat = Context.SpecializationFaction == static_cast<int32>(EHOLFaction::Templars);
 			}
 		}
 		if (Type)
@@ -2416,6 +2418,8 @@ void AHOLPlayerController::GetUnitsContext(FHOLGridContext& Context) const
 	// P3: the tier the hero's level opens (the server checks it again at the placement).
 	const AHOLGameState* TierState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
 	Context.ReachedAge = TierState && GetHOLPlayerState() ? TierState->GetTier(GetHOLPlayerState()->GetPlayerIndex()) : 0;
+	// ELROND-1415: the tier 1 option the seat applied (1 = HOLSpecialization::FirstTier in script), read by the rule that greys the lane buildings.
+	Context.FirstTierOption = GetHOLPlayerState() ? GetHOLPlayerState()->GetSpecialization().GetChosen(1) : INDEX_NONE;
 	if (GetHOLPlayerState() && !SelectedUnits.IsEmpty())
 	{
 		// The units of the active subgroup (Tab, the user's trial of J7b; all of them for « Tous »). Builders: those that
@@ -2624,6 +2628,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	case EHOLGridCommand::LightSeal:
 	case EHOLGridCommand::KnightChallenge:
 	case EHOLGridCommand::NecroticCurse:
+	case EHOLGridCommand::CrusadeCall:
 	case EHOLGridCommand::AttackMove:
 	case EHOLGridCommand::Stop:
 	case EHOLGridCommand::Hold:
@@ -2702,6 +2707,11 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 			{
 				RequestCastUnitAbility(Answer.AbilityId, static_cast<uint32>(Answer.UnitId), FVector::ZeroVector);
 			}
+			return;
+		case EHOLGridCommand::CrusadeCall:
+			// ELROND-1415 (D948): the crusade call button runs the same gesture as hol.Crusade.Request (script HOLControllerCommandsC2 -> ServerCrusadeCall, no target: the server picks the rally).
+			UE_LOG(LogHOLMatch, Display, TEXT("Grid: crusade call"));
+			ConsoleCommand(TEXT("hol.Crusade.Request"));
 			return;
 		case EHOLGridCommand::NecroticRage:
 			UE_LOG(LogHOLMatch, Display, TEXT("Grid: necrotic rage"));

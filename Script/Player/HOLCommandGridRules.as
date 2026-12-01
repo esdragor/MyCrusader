@@ -60,6 +60,13 @@ namespace HOLCommandGridRules
 		return 7;
 	}
 
+	// ELROND-1415 (D948, D956): the Templar crusade call cell on the main Forum (Q, cell 4: after the Forum's units 0 1 and before the 3 lanes 5 6 7; the Forum produces 2 types, a new
+	// Produce past cell 3 would win the cell, the test counts it). The ONLY place of this choice.
+	int GetCrusadeCallCell()
+	{
+		return 4;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{
@@ -199,6 +206,11 @@ namespace HOLCommandGridRules
 			{
 				Result.Command = EHOLGridCommandKind::Produce;
 				Result.TypeName = Context.Produces[Cell];
+			}
+			else if (Context.bCrusadeSeat && Context.bPrimaryForum && !Context.bBuildingGroup && Cell == GetCrusadeCallCell())
+			{
+				// ELROND-1415 (D948, D956): the finished main Forum of a Templar seat calls the crusade (the Produce cells above keep their cells first).
+				Result.Command = EHOLGridCommandKind::CrusadeCall;
 			}
 			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == UngarrisonAllCell)
 			{
@@ -400,6 +412,12 @@ namespace HOLCommandGridRules
 				Result.TypeName = Context.BuildableTypes[Index];
 				Result.Age = Age;
 				Result.bGreyed = !IsAgeReached(Context, Age) && !IsBuildableAlwaysOpen(Context, Index);
+				// ELROND-1415 (File:20 item 5): a lane building (Field Chapel) stays greyed until the seat's tier 1 lane is its own (HOLSpecBuildingUnlock, the server's gate: ServerPlaceBuilding).
+				const int Lane = HOLSpecBuildingUnlock::LaneOfBuilding(Result.TypeName);
+				if (Lane != HOLSpecBuildingUnlock::NotALaneBuilding && Context.FirstTierOption != Lane)
+				{
+					Result.bGreyed = true;
+				}
 				break;
 			}
 		}
