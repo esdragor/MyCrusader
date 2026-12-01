@@ -1,4 +1,4 @@
-# D923 Defi du Chevalier (FARAMIR-1127m1) : le Chevalier Vertueux selectionne, la touche de la case du Defi (case 4 = Q sur le clavier AZERTY de la grille, hol.UI.Key = vrai evenement clavier Slate) lance le Defi sans visee : HOLKnightChallenge::CastChallenge par ServerCastUnitAbility. Geste reel (touche), pas d'appel interne.
+# D923 Defi du Chevalier (FARAMIR-1127m1) : le Chevalier Vertueux selectionne, la touche de la case du Defi (case 8 = W sur le clavier AZERTY de la grille, hol.UI.Key = vrai evenement clavier Slate) lance le Defi sans visee : HOLKnightChallenge::CastChallenge par ServerCastUnitAbility. Geste reel (touche), pas d'appel interne.
 # ROUGE TANT QUE la chaine touche -> PressGridKey -> ExecuteGridCommand(KnightChallenge) -> RequestCastUnitAbility -> ServerCastUnitAbility n'est pas compilee et branchee (13ca144 NOT COMPILED) : la ligne "RpcUnitAbility: Knight challenge cast by the Knight" n'arrive pas.
 # Plain, toi (slot 0) contre une IA gelee (slot 1). 3 minutes au plus.
 waitlog Starting hero of slot 0 spawned at
@@ -15,16 +15,16 @@ hol.Select.Type VirtuousKnight last
 waitlog Selection: VirtuousKnight
 frames 20
 hol.HUD.Report
-waitlog Q=KnightChallenge enabled
+waitlog W=KnightChallenge enabled
 capture knight_defi_before
-note 1. Le Chevalier Vertueux est selectionne : la case Q (premiere de la 2e rangee) porte le libelle Defi.
-hol.UI.Key Q 0 0.1
-waitlog Key pressed: Q
+note 1. Le Chevalier Vertueux est selectionne : la case W (premiere de la 3e rangee) porte le libelle Defi.
+hol.UI.Key W 0 0.1
+waitlog Key pressed: W
 waitlog Grid: knight challenge
 waitlog RpcUnitAbility: Knight challenge cast by the Knight
 frames 30
 capture knight_defi_cast
 hol.Units.Where 0
 hol.Test.Sanity
-note 2. A toi : Chevalier selectionne, touche Q : le Defi est lance au journal (provocation et ralentissement pas encore branches en simulation, rien de visible au sol).
+note 2. A toi : Chevalier selectionne, touche W : le Defi est lance au journal (provocation et ralentissement pas encore branches en simulation, rien de visible au sol).
 quit
