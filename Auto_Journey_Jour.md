@@ -55,6 +55,8 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | FARAMIR-1726 | HeroesOfLiberty-Faramir | aube-1520 | - | Aube : ja_terms_test et GatherText (prio:32), puis Lumiere sacree (prio:16) | sans C++ |
 | GALADRIEL-1726 | HeroesOfLiberty-Galadriel | legions-1520 | - | Legions : tests Necropole (prio:32), puis Autel de sang et Fosse (prio:16) | sans C++ |
 | ARWEN-1726 | HeroesOfLiberty-Arwen | essais-1520 | - | essais : rejeu croisade (prio:34), puis pre-vols (prio:35) | sans C++ |
+| GLORFINDEL-1802 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | suite wall_fine_block_slots : unite du waitnear et cause du Paysan #14 | C++ : raison dite dans la tache |
+| ARWEN-1802 | HeroesOfLiberty-Arwen | essais-1520 | - | essais lot 2 : merge main, rejeu croisade (prio:34), deploy et wall_gate_replace (prio:35) | sans C++ |
 
 ## Bilan du 2026-12-01 (séance 10:26, fin 12:27 autonome, clôture demandée par l'utilisateur après l'intégration, écrit par BILAN-1220 à 12:2x ; heures = Get-Date)
 

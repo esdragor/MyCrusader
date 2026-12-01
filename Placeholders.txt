@@ -17,6 +17,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 == UNITÉS (communes aux deux factions aujourd'hui)
 - Paysan Aube [mannequin]
 - Zombie Légions (même corps que le Paysan) [mannequin]
+- Frère convers Templiers (même corps que le Paysan) [mannequin]
 - Lancier Légion (Lancier squelette) [mannequin]
 - Garde (Homme d'armes) Aube [mannequin]
 - Garde noire Légions [mannequin]
