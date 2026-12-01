@@ -43,7 +43,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Light infantry / Nanite (unités d'essai) [mannequin]
 - Hallebardier Aube [mannequin]
 - Chevalier Vertueux Aube (stats provisoires = Homme d'armes, corps de l'Homme d'armes ; redirection 30 % / 8 m réelle, D864) [mannequin]
-- Moine Lumineux Aube [à venir]
+- Moine Lumineux Aube (ligne de table provisoire, FARAMIR-2210, branche aube-1520 : copie du Moine, mannequin ; Honneur et Sceau pas encore lies a ce type, lot C++ de la seance) [mannequin]
 - Squelette (levé d'un cadavre) Légions [à venir]
 - Nécromancien Légions, palier 1 (ligne de table provisoire, GALADRIEL-1128f : copie du Moine sans soin, 90 nourriture + 60 or, 70 PV, mannequin ; ni levée de Squelette ni malédiction en jeu (règles script HOLRaiseRules.as, appel Mass en C++) ; pas encore produit par un bâtiment ; valeurs derrière UnitTypes.csv) [mannequin]
 - Spectre Assassin Légions [à venir]
