@@ -558,6 +558,11 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		{
 			Free.Remove(ChapelBuilder);
 		}
+		// 3b7. The Dawn's tier 1 lane by level (D961, PROVISIONAL, HOLAISpecialization::Think): the server's call after the tier and the finished Forum.
+		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Siege))
+		{
+			ThinkSpecialization(PlayerIndex, Step, Summary);
+		}
 
 		// 3c. The King (IA3.4, Regicide): behind the forum, away from the enemy soldiers that come near him.
 		FHOLAIKingMemory KingMemory;
@@ -1133,6 +1138,20 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		return Builder;
 	}
 
+	// The Dawn AI's tier 1 lane (D961, SAURON-2210, PROVISIONAL until the simulations): the same rule as the player's click on the seat's state of the board.
+	void ThinkSpecialization(int PlayerIndex, int64 Step, const FHOLAISummary& Summary)
+	{
+		UHOLSpecializationBoardScript Seats = UHOLSpecializationBoardScript::Get();
+		if (Seats == nullptr)
+		{
+			return;
+		}
+		const int Answer = HOLAISpecialization::Think(Seats.StateOf(PlayerIndex), FHOLAISpecializationSettings(), EHOLFaction(Seats.SeatFactionOf(PlayerIndex)), Summary.Level, Summary.Tier, HOLSpecializationRead::IsForumCompleteForSlot(PlayerIndex));
+		if (Answer != HOLAISpecialization::NoCall)
+		{
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: starts its tier 1 lane (level {int(Summary.Level)}), answer {Answer}");
+		}
+	}
 	// The Dawn's Field Chapel (ELROND-1455, HOLAIChapel::WantsChapel, NOT COMPILED, NOT RUN): when the seat's specialization read opens it (option B at tier 1) and the wood is there,
 	// one Peasant places it on the military side like the Watch Tower. Returns that Peasant (-1: none).
 	int ThinkChapelBuild(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
