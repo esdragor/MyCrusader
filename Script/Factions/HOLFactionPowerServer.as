@@ -483,9 +483,14 @@ namespace HOLFactionPowerServer
 		return HOLHero::GetHeroLocation(Slot, OutPlace);
 	}
 
-	// FARAMIR-1726 (D1012), STUB (red first): the PLAYER's origin; for now the same as the AI's.
+	// FARAMIR-1726 (D1012): the PLAYER's origin is ALWAYS the hero (the 12 m are counted from him, as in the preview: no longer the banner nor the army's centre);
+	// without a living hero found, the old origin (CastOriginOf). The AI keeps CastOriginOf (D891). The walk of D900 (hero beyond 1200 cm) is unchanged: it starts from the hero.
 	FVector PlayerCastOriginOf(const FIntPoint& Banner, const TArray<FVector>& Own, bool bHeroKnown, const FVector& HeroPlace)
 	{
+		if (bHeroKnown)
+		{
+			return FVector(HeroPlace.X, HeroPlace.Y, 0.0);
+		}
 		return CastOriginOf(Banner, Own, bHeroKnown, HeroPlace);
 	}
 
