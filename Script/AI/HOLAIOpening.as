@@ -1252,7 +1252,8 @@ namespace HOLAIOpening
 		}
 
 		Choice.bProduce = true;
-		Choice.Centre = Centre.Location;
+		Choice.Type = HOLAIWorker::TypeOf(Summary.Faction);
+			Choice.Centre = Centre.Location;
 		TArray<int> Counts = GatherersOf(Summary);
 		// IA1.7b: the sources whose places are all held are left out (a new Peasant would stand idle in front of them).
 		const FHOLAISummary Open = OpenSummary(Summary, Data);

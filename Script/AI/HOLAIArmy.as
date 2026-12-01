@@ -324,7 +324,7 @@ namespace HOLAIArmy
 			HOLAIOrder::ReadAIUnitFigures(Data.Types[Index], Figures);
 			Data.Figures.Add(Figures);
 		}
-		HOLAIOrder::ReadAIUnitFigures(n"Peasant", Data.PeasantFigures);
+		HOLAIOrder::ReadAIUnitFigures(HOLAIWorker::TypeOf(Data.Faction), Data.PeasantFigures);
 		Data.ExtraTypes.Empty();
 		Data.ExtraFigures.Empty();
 		for (int Index = 0; Index < Data.Candidates.Num(); Index++)
@@ -470,7 +470,7 @@ namespace HOLAIArmy
 		for (int Index = 0; Index < Units.Num(); Index++)
 		{
 			const int At = TypeIndex(Data, Units[Index].Type);
-			if (At >= 0 && Units[Index].Type != n"Peasant")
+			if (At >= 0 && !HOLAIWorker::IsWorkerOf(Data.Faction, Units[Index].Type))
 			{
 				Values[At] = Values[At] + UnitValue(Data, Data.Figures[At]) * HealthFraction(Data.Figures[At], Units[Index].Health);
 			}
@@ -690,7 +690,7 @@ namespace HOLAIArmy
 	// An enemy that threatens a base: any unit that is not a Peasant (a scout or a builder is no attack).
 	bool IsThreatening(const FHOLAIUnit& Enemy)
 	{
-		return Enemy.Type != n"Peasant" && Enemy.Health > 0;
+		return !HOLAIWorker::IsEnemyWorker(Enemy.Type) && Enemy.Health > 0;
 	}
 
 	// The enemy soldiers within the defence radius of a building of the slot or of its centre; their place is that of the nearest to the
@@ -1004,7 +1004,7 @@ namespace HOLAIArmy
 		TArray<int> Ids;
 		for (int Index = 0; Index < Summary.Army.Num(); Index++)
 		{
-			if (Summary.Army[Index].Type != n"Peasant" && Summary.Army[Index].Health > 0)
+			if (!HOLAIWorker::IsWorkerOf(Summary.Faction, Summary.Army[Index].Type) && Summary.Army[Index].Health > 0)
 			{
 				Ids.Add(Summary.Army[Index].Id);
 			}
@@ -1018,7 +1018,7 @@ namespace HOLAIArmy
 		TArray<FHOLAIUnit> Units;
 		for (int Index = 0; Index < Summary.Army.Num(); Index++)
 		{
-			if (Summary.Army[Index].Type != n"Peasant" && Summary.Army[Index].Health > 0 && Wave.Ids.Contains(Summary.Army[Index].Id))
+			if (!HOLAIWorker::IsWorkerOf(Summary.Faction, Summary.Army[Index].Type) && Summary.Army[Index].Health > 0 && Wave.Ids.Contains(Summary.Army[Index].Id))
 			{
 				Units.Add(Summary.Army[Index]);
 			}

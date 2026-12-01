@@ -72,7 +72,7 @@ namespace HOLAINeeds
 		{
 			for (int InQueue = 0; InQueue < Summary.Buildings[Index].Queue.Num(); InQueue++)
 			{
-				if (Summary.Buildings[Index].Queue[InQueue] == n"Peasant")
+				if (HOLAIWorker::IsWorkerOf(Summary.Faction, Summary.Buildings[Index].Queue[InQueue]))
 				{
 					Queued++;
 				}
