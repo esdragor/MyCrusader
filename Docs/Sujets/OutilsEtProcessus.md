@@ -6,7 +6,7 @@
 
 ## Avancement
 
-- PUSH-1408 (2026-12-01 14:08, copie principale, aucun code) : main 66acb89 POUSSE (195 commits, origin/main 0/0) ; BUG trouve, NON corrige : .git/hooks/reference-transaction (deverrouillage LFS) se relance sans fin (git remote set-head --auto reecrit origin/HEAD, qui relance le hook), le push ne rend pas la main ; processus arretes, hook inchange, correctif a valider
+- PUSH-1408 (2026-12-01 14:08-14:35, copie principale, aucun code du jeu) : main 66acb89 POUSSE (195 commits) ; BUG trouve et CORRIGE (ce clone et ses worktrees, hook non versionne) : .git/hooks/reference-transaction (deverrouillage LFS) se relancait sans fin via git remote set-head --auto ; origin/HEAD est maintenant ignore (depot jetable : avant = boucle, apres = profondeur 2, push OK) ; .git/objects/maintenance.lock du 2026-10-31 supprime, la maintenance automatique de git est repartie a 14:34:09 ; reste : meme hook dans le modele global ~/.git-templates, non modifie
 
 ### Notes de la file
 
