@@ -4,5 +4,5 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 wall_gate_replace_before | une file de murs de palissade finis (pas de fondations) de x=200 a x=1000 environ sur y=360, aucun trou ; le Bois de la barre de ressources a baisse (5 par piece)
 wall_gate_replace_during | apres le relache de la porte (instantane) : le chantier de la porte sur environ 1 case (4 pieces fines) de la palissade, allonge dans le sens du mur (yaw 90 sur ce mur le long de Y du monde), les autres murs entiers, sans ruine
-wall_gate_replace_after | idem : la porte a la place de 4 murs fins (sous-division 4, journal "retires 4 palisade pieces"), les murs a gauche et a droite restent, le Bois +8 (credit D921 : 4 pieces x 25 % de 5 arrondi haut = 4 x 2)
+wall_gate_replace_after | idem : la porte a la place de 4 murs fins (sous-division 4, journal "retires 4 palisade pieces"), les murs a gauche et a droite restent, le Bois +2 (credit D1003 : 4 pieces payees 5 en tout, 50 % arrondi en bas sur le total = 2)
 wall_gate_replace_pose | 3 images apres la pose de la porte : la fondation de la porte SUR la palissade, le mur du milieu est toujours debout (pas de ruine, pas de trou)
