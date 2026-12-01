@@ -4,6 +4,10 @@
 
 > **Source unique** du suivi de ce sujet hors GDD : avancement, tâches et journal s'écrivent ICI, dans la copie principale.
 
+## Décisions
+
+**D739** (§ 7, mêlée, réponse de l'utilisateur du 2026-11-07 à `Q-melee-stall`) : **option A : l'audit `hol.Test.Sanity.Stall` tolère la fin d'une marche `FinalLeg`** (limite = pas de la marche + 0,2 s, réglage `hol.Test.SanityStallFinalLeg`, -1 pour couper) ; le comportement du jeu ne change pas. Code : Celeborn-20 (`3fd4ac7`, branche `hero-j8-close`).
+
 ## Avancement
 
 - PUSH-1408 (2026-12-01 14:08-14:35, copie principale, aucun code du jeu) : main 66acb89 POUSSE (195 commits) ; BUG trouve et CORRIGE (ce clone et ses worktrees, hook non versionne) : .git/hooks/reference-transaction (deverrouillage LFS) se relancait sans fin via git remote set-head --auto ; origin/HEAD est maintenant ignore (depot jetable : avant = boucle, apres = profondeur 2, push OK) ; .git/objects/maintenance.lock du 2026-10-31 supprime, la maintenance automatique de git est repartie a 14:34:09 ; reste : meme hook dans le modele global ~/.git-templates, non modifie
@@ -14,7 +18,7 @@
 
 ### Historique encore ouvert
 
-- Découpage des docs et suivi généré (2026-12-01) : GDD et suivi rangés par sujet, main b900765d poussé ; sous-documents des Templiers et des Légions faits (10, commits locaux) ; anciennes décisions commencées (Nécromancien, Nécropole, Prêcheur faits) ; suivant : les autres sujets quand on travaille dessus, puis Auto_Journey ; reste aussi : lignes « à vérifier » et historique classé par règles à relire ; détail dans DocsSplitInProgress.md
+- Découpage des docs et suivi généré (2026-12-01) : GDD et suivi rangés par sujet, main b900765d poussé ; sous-documents des Templiers et des Légions faits (10, commits locaux) ; anciennes décisions : 231 déplacées (Nécromancien, Nécropole, Prêcheur, puis vague 1) ; suivant : vague 2 (75 décisions), décisions groupées, puis Auto_Journey ; reste aussi : lignes « à vérifier » et historique classé par règles à relire ; détail dans DocsSplitInProgress.md
 - REPONSES-1240 (2026-12-01 12:4x, copie principale, docs seulement, rien code) : deux reponses enregistrees : `Q-necro-ralentissement-1106` « comme recommande » = D964 (marche -30 % 8 s zone 8 m, levier C++ `HOLUnitOrderProcessor.cpp` au lot C++ ; UN lancer case F, une recharge 40 s) ; « ouvrier des Templiers : le paysan commun » = D965 (Paysan ouvert aux Templiers, `UnitTypes.csv` `Dawn;Templars`, case A, Croisade reste Q) ; question ouverte `Retours\Q-templiers-ouvrier-1240.md` (Frere convers de D91 abandonne ou reporte, defaut reporte) ; lignes `[ ]` en tete de `Auto_Journey_File.md` ; rapport `Docs\Rapports\REPONSES-1240.md`
 - FUSION-145 (2026-12-01 11:40, worktree Haldir, HALDIR-1106 puis session principale) : integ-145 DANS main 06ad519 (ff-only, rien pousse) = honor-1455@584baa0 + ai-chapel-1455@702ffa4 ; integ-145 : build PASS, tests 2611/2611, net,build PASS (1115 s), gate_test 158 PASS 0 FAIL, session_gate Merge integ-145 = 1 PASS 2 WARN 0 FAIL ; PAS REJOUE EN JEU (aucun essai fait).
 - FUSION-146 (2026-12-01 12:16, worktree Haldir, HALDIR-1106 puis session principale) : integ-146 DANS main a76f574 (ff-only, rien pousse) = templiers-1520@4094ad7 + essais-1520@e6d521f + walls-1520@4ff69b6 ; INTEGRATE PASS 831 s, build PASS, tests 2613/2613, net,build PASS, gate_test 158 PASS 0 FAIL, gate Merge 0 FAIL ; PAS REJOUE EN JEU ; hors main : aube-1520, legions-1520, wallslots-1520, voies-cpp-1455

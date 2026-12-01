@@ -4,6 +4,10 @@
 
 > **Source unique** du suivi de ce sujet hors GDD : avancement, tâches et journal s'écrivent ICI, dans la copie principale.
 
+## Décisions
+
+**D676** (AU-Q1 = A, AU-Q3 = A, § 15 Audio, réponses de l'utilisateur du 2026-11-04) : **la musique du prototype vient de pistes CC0** (ni ElevenLabs Music, ni musique au prototype), choisies à l'oreille parmi des échantillons ; remplaçables après le prototype. **Les sons qui manquent** (arcs, chevaux, foules, volcan, ambiances) viennent du bundle Sonniss, rangé hors dépôt dans `C:\Users\baudo\Documents\MyCrusader_Audio\Sonniss\<année>` ; seuls les sons utilisés entrent dans le jeu.
+
 ## Avancement
 
 ### Sons

@@ -65,6 +65,8 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 ## Avancement
 
+- À VÉRIFIER (découpage des docs, rien changé ; D399, D665) : Autel hors Catastrophe : D399 dit « pas d'autel » en standard (volcan endormi), D665 fait dessiner l'autel sur chaque carte à volcan sans parler du mode ; dans le code, AHOLVolcanoLayout::BeginPlay dessine l'autel de chaque site où bAltar est vrai, sans lire l'option Catastrophe ; aucun autre code C++ ou script trouvé qui le cache (recherche par nom de classe), non vérifié à l'écran ; à trancher : le cacher en standard ou l'accepter comme décor.
+
 ### Volcan et option Catastrophe *(D205, D208, D377-D380, D398-D400, D427, D649, `VolcanoInProgress.md`)*
 
 - Reste V9b (traces au sol de l'alerte), V9c (lave, basalte : aujourd'hui ni lave ni autel dessinés en jeu), V4b sur le chargement des cartes (avec `maps`) ; valeurs du gisement provisoires

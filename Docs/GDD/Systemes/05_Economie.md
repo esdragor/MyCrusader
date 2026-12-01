@@ -83,6 +83,14 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 - **Tributs *(décision D372)*** : un Marché permet de **donner des ressources à n'importe quel joueur** (allié ou non), depuis le tableau des postures ; don **taxé d'environ 30 %** (indicatif, à régler en test ; technologies de réduction possibles plus tard, façon *Coinage* / *Banking* d'AoE2) ; chaque tribut est **annoncé à tous**.
 - C'est un bâtiment à protéger et à cibler. L'IA doit savoir s'en servir.
 
+## Décisions
+
+**D879** (Centre secondaire, durée de construction et PV, complète D384 et D783 ; 2026-11-21 14:09, réponse à `Q-secondary-centre`, par l'interface de choix) : **A** : comme le forum, **150 s pour un bâtisseur, 2400 PV** (emprise 16 m x 16 m, case 1 de l'onglet II, Paysan seulement, provisoires modifiables dans le CSV). Valeur déjà codée par défaut dans la ligne `SecondaryCentre` de `Tools\Data\BuildingTypes.csv` (4599ab8, branche wall-line) : rien à changer dans le code. Fiche : `Docs\Archive\Retours_2026-11-21\Q-secondary-centre.md`.
+
+**D883** (Centre secondaire, grille de commandes, précise D384 et D879 ; 2026-11-22, réponse à `Q-secondary-centre-grid`, par l'interface de choix) : **A pour le prototype, B ensuite** : le Centre secondaire fini propose le **Paysan seul** (valeur déjà codée, ligne `SecondaryCentre` de `BuildingTypes.csv`, rien à changer) ; la **cloche d'alarme (W)** s'ajoute quand les garnisons du centre secondaire sont jouables ; la montée de palier reste au forum principal. Écarté : C mêmes commandes que le forum. Fiche : `Docs\Archive\Retours_2026-11-22\Q-secondary-centre-grid.md`.
+
+**D936** (Paysans, détour vers une source du bosquet, précise le défaut `hol.Gather.ShortestSpot 1` ; Q-gather-detour-1128 = B pour l'IA seulement et A pour le joueur, 2026-11-28 12:4x) : quand la meilleure place libre d'une source coûte trop de marche (seuil à régler, ex. 1,5 x la distance droite), le Paysan **de l'IA** prend la source voisine du même massif dont la place libre coûte le moins ; le Paysan envoyé par le **joueur** garde l'arbre désigné (règle A actuelle, aucun changement). Réglage `hol.Gather.SwitchSource` (0 = A partout). C++ dans `HOLGatherProcessor.cpp` (lot C++ de la séance suivante).
+
 ## Avancement
 
 ### Historique encore ouvert

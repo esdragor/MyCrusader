@@ -45,7 +45,13 @@ Pendant inversé de l'Aube : l'Aube choisit entre se replier et s'étendre, les 
   - ***Cracheur de bile*** (palier 3, à la place du Canon) : engin de siège ; l'acide inflige des dégâts à l'impact, puis reste un court temps au sol et inflige des dégâts sur la durée.
   - **[Ossuaire](LegionsNoires/Ossuaire.md)** *(D60, D65)* : le bâtiment économique propre aux Légions.
 
+## Décisions
+
+**D677** (LQ-1, LQ-2 et LQ-8, § 7.1, § 11.1 et § 13.3, précise D20, D66 et D345, réponses de l'utilisateur du 2026-11-04) : **le socle des Légions Noires.** (1) **Reskin du socle** (LQ-2) : les Légions ont les unités du socle commun de D20 (Lancier, Homme d'armes, Archer, Arbalétrier, Cavalier léger, Bélier, Mangonneau ; Cavalier lourd hors prototype), **avec une apparence propre et les mêmes rôles**, comme toutes les factions ; leurs seules variantes du socle restent le **Zombie** (D66) et le **Cracheur de bile** (D59) ; elles n'ont ni Hallebardier (propre à l'Aube), ni Moine ni Chapelle (D210), ni Sanctuaire, ni poudre (D59). La cavalerie de D672 est donc aussi la leur. (2) **Un coût propre par unité** (LQ-1), choisi unité par unité (D345), **toujours inférieur** à celui du socle commun (D66) ; pas de multiplicateur global. (3) **Le Zombie ne coûte pas de nourriture** (LQ-8) : il se paie en bois et en or (D66 lu comme un coût, pas comme une règle de ration). Écartés : un multiplicateur global, des unités propres aux noms morts-vivants, un Zombie qui paie de la nourriture réduite. Chantier : `LegionsInProgress.md`.
+
 ## Avancement
+
+- À VÉRIFIER (découpage des docs, rien changé ; D677, D126) : Coût du Zombie : D677 point 3 (2026-11-04) dit qu'il se paie en bois et en or, mais la réponse de l'utilisateur du 2026-11-05 à Q-Legions-ZombieValues (journal archivé LegionsInProgress.md:232, aucune décision numérotée trouvée) le rend gratuit, et UnitTypes.csv a un coût de 0 ; avec un coût de 0, « coûtent moins cher » des Fosses de labeur (D126) n'a plus d'effet. Vérifié : D666 et suivantes, données, journal archivé ; non vérifié : le code des Fosses de labeur et la fiche de la question.
 
 - À VÉRIFIER (2026-12-01, découpage des docs, rien changé) : durée des cadavres. D679 (1) dit 75 s ; D952 dit 45 s « au lieu de 30 s » avec l'Autel de sang et cite `HOLCorpse.cpp:170` ; 30 s est la durée du corps affiché chez le client (D463). L'Autel allonge-t-il le cadavre utilisable (75 s) ou seulement le corps affiché (30 s) ? Lire le code, puis poser la question à l'utilisateur.
 

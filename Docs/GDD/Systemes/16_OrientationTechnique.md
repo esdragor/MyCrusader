@@ -166,6 +166,10 @@ Un seuil dépassé bloque l'étape. Un seuil ne se révise que par une décision
 
 **Chantier rochers *(D439 à D444, fait le 2026-10-23)*** — trois essais de `ridge_army` (une armée qui passe la crête de `Plain`) : soldats dans la pierre, armée collée au bout du rocher, armée coupée en deux aux traversées répétées. Aucun corps dans un rocher ni un tronc, comme dans un bâtiment (D439) ; un membre collé à un obstacle quitte le bloc pour son propre chemin (D440) ; pas de retenue tant que l'arrière tourne au dernier coin, et un bloc qui se traîne lâche ses lents (D441) ; un marcheur bloqué près de sa place s'y arrête (D442) ; pas de court déplacement à travers un obstacle (D443) ; un retardataire n'est attendu que 0,5 s (D444). Garde-fous, demandés « hyper exigeants » par l'utilisateur : partie « rocks » de la vérification rapide (17 cas autour de la crête et dans le bosquet, par `-Parts` seulement) et test de charge `hol.Test.Crossings` / `Tools/Tests/crossings.ps1` (la même armée traverse la crête vers des points tirés au hasard, chaque image contrôlée : dans un obstacle, gel, arrivée à temps), rouge à 6 échecs sur 20, vert à 520 traversées sur 520.
 
+## Décisions
+
+**D894** (Simulation, empreinte et jauge d'Honneur / recharges de pouvoirs ; 2026-11-23 ~12:05, réponse à `Q-empreinte-jauge`, par l'interface de choix) : **B** : une **colonne « faction » séparée** dans `FPartHashes` (journal à `StepHashes >= 2`) ; l'**empreinte principale (`HashUnits`) est inchangée**. Ligne de file du socle commun.
+
 ## Avancement
 
 ### Performance
