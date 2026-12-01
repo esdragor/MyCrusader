@@ -17,6 +17,8 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 **Séance de 21:56 (3e séance du jour)**
 
 - défaut L30-1 appliqué à 21:56 (autonome, fin = `Docs\SessionEnd.txt`)
+- fin et mode demandés à 21:56 : réponse de l'utilisateur : fin 23:55, autonome (confirmés par l'utilisateur ; relevé de la session principale, transmis à ETAPE0-2159 ; `Docs\SessionEnd.txt` = 2026-12-01 23:55)
+- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-2159 à 22:0x ; plus grand numéro `L<N>-` de la check-list = 32 (contrôle L19-1 de `session_gate.ps1`, ligne 125-130) ; pour la séance de 21:56 seulement, les lignes du matin portant le même texte ne valent pas
 
 **Séance de 17:12 (fin 19:12, 2e séance du jour ; 0a lancés 17:12, JOUR = 0a-JOUR-1712)**
 
