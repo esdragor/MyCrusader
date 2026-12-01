@@ -120,6 +120,7 @@ on modifie une ligne dans le document nommé à sa fin. Une ligne disparaît dè
 - Diplomatie : « Sa posture » est dans main ; validation de l'utilisateur à confirmer -> Docs/GDD/Systemes/14_VictoireModesEtMomentum/Diplomatie.md
 - Diplomatie : auras entre alliés non faites (choix à poser) -> Docs/GDD/Systemes/14_VictoireModesEtMomentum/Diplomatie.md
 - Nomade : IA du premier forum branchée (`HOLAIBrain.as:357`) ; D796 (couvert des forêts, sans lien avec le Nomade) : fait dans main -> Docs/GDD/Systemes/14_VictoireModesEtMomentum/Nomade.md
+- GALADRIEL-1818 : Facile garnit sa tour attaquee FAIT sur legions-1520 (test rouge 4378a612 vu 18:35, correctif d262f907 ; apres correctif 2618/2619, seul reste Test_LegionsNecropolisGrid, rouge connu Q-necro-tour-test-1726) ; essai non fait ; delai Facile = 3 s de Normale, a confirmer -> Docs/GDD/Systemes/14_VictoireModesEtMomentum/ReglesIA.md
 - Mini-carte faite, essai validé (« très bien », meilleure résolution plus tard : terrain 480 x 480 fait, rendu 1920 x 1080 et coût non mesurés)  ; icônes de ressources à venir -> Docs/GDD/Systemes/15_Interface.md
 - 2026-11-17 ~16:2x (écran Réglages, D840 lot 2) : essai joué par l'utilisateur, réponse OK (`Retours\E-ecran-reglages.md`) ; fusion dans main en cours (fusion groupée n°5, Sauron, visual) ; Multijoueur reste à essayer. -> Docs/GDD/Systemes/15_Interface/MenusReglagesEtSalon.md
 - Signaux : marque au sol faite ; H2 (mini-carte animée) et H3 (Alt + clic sur la mini-carte) à vérifier -> Docs/GDD/Systemes/15_Interface/Signaux.md
