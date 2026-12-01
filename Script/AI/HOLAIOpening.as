@@ -196,6 +196,8 @@ struct FHOLAIBuildChoice
 struct FHOLAIProduceChoice
 {
 	bool bProduce = false;
+	// The worker the centre queues: the Worker role of the seat's faction (HOLAIWorker::TypeOf).
+	FName Type;
 	// The centre's ground point (names the building to the order library).
 	FVector Centre;
 	// Why nothing: "no centre", "queue full", "no room", "no food", "target reached"; empty with an order.
