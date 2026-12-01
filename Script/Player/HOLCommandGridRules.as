@@ -33,6 +33,8 @@ namespace HOLCommandGridRules
 	int GetGridColumns() { return GridColumns; }
 	int GetCancelCell() { return CancelCell; }
 	int GetUngarrisonAllCell() { return UngarrisonAllCell; }
+	// SAURON-2240 (D1005): the Sortir tous cell of a garrison; stub for the red (returns the one cell for every building).
+	int GetUngarrisonAllCellFor(bool bPrimaryForum) { return UngarrisonAllCell; }
 	int GetResearchFirstCell() { return ResearchFirstCell; }
 	int GetNumAges() { return NumAges; }
 	int GetTradableGoods() { return TradableGoods; }
