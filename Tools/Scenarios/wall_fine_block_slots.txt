@@ -40,6 +40,10 @@ hol.Units.Spawn 1 -17800 0 1 Peasant 10
 frames 10
 hol.Units.Report 60
 hol.Units.Move -17100 -1200 1
+# Attend le Paysan #14 NOMME (4e argument), pas l'unite la plus proche : #14 est un trainard, il s'arrete a sa place de marche en bloc (-16663, -1260), a 438 cm du but (journal GLORFINDEL-2210) ; rayon 450. Le Heros IA #12 (owner 1) passe pres du but mais ne compte pas. #14 est tue par le Heros #6 vers 10 s apres : l'attente se fait AVANT.
+waitnear -17100 -1200 450 14
+note 3. Le Paysan #14 (le trainard) est arrive a 450 cm du but (-17100, -1200) : waitnear avec son identifiant est passe (une autre unite proche ne suffit pas).
+capture wall_fine_block_slots_arrived
 # La ligne `Order.Slot: unit #N of slot 1 ... slot place (x, y) ... order target (-17100, -1200)` est ecrite au pas qui applique l'ordre : on la lit apres la 1re seconde
 wait 1
 hol.Units.Report 60
@@ -47,11 +51,8 @@ wait 4
 hol.Units.Report 60
 # Lecture a 5 s (la meme duree que wall_fine_block) : position et etat du Paysan de slot 1
 capture wall_fine_block_slots_walk
-# Le Paysan doit etre a moins de 150 cm du but : s'il s'arrete a 438 cm (Paysan #14), waitnear reste en attente jusqu'au delai du scenario (rouge) ; les lignes Order.Slot et Units report ci-dessus disent pourquoi
+# (le waitnear du Paysan #14 est plus haut, juste apres l'ordre ; les lignes Order.Slot et Units report disent pourquoi il s'arrete a 438 cm)
 wait 10
 hol.Units.Report 60
-waitnear -17100 -1200 150
-note 3. Le Paysan de l'IA est arrive a moins de 150 cm de son but (-17100, -1200) : waitnear est passe.
-capture wall_fine_block_slots_arrived
 hol.Test.Sanity
 quit
