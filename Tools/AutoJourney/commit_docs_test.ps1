@@ -129,6 +129,23 @@ $o6 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -O
 Check ($LASTEXITCODE -eq 3 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -eq $HeadP2) '-Only Docs/Autre.md (hors Priorite_*): refuse code 3, aucun commit' $o6
 Git $Repo checkout -q -- Docs/Autre.md Docs/Priorite_X.md | Out-Null   # l'etat du depot jetable sert encore aux cas session_gate ci-dessous
 
+# --- 2026-12-01 (accord de l'utilisateur) : une fiche rangee par git mv dans un sous-dossier de Docs/Archive/ est commitee par -Only ; rien d'autre n'est ouvert
+Put $Repo 'Retours/Q-mv.md' 'v1'
+Git $Repo add -- Retours/Q-mv.md | Out-Null
+Git $Repo commit -q -m 'mv setup' -- Retours/Q-mv.md | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $Repo 'Docs/Archive/Retours_X') | Out-Null
+Git $Repo mv Retours/Q-mv.md Docs/Archive/Retours_X/Q-mv.md | Out-Null
+$HeadM = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$o7 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Retours/Q-mv.md,Docs/Archive/Retours_X/Q-mv.md' -Message 'Docs: archive' | Out-String
+$c7 = $LASTEXITCODE
+$f7 = @(Git $Repo show --name-only --no-renames --format= HEAD | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+Check ($c7 -eq 0 -and (Git $Repo rev-list --count "$HeadM..HEAD" | Out-String).Trim() -eq '1' -and ($f7 -join '|') -eq 'Docs/Archive/Retours_X/Q-mv.md|Retours/Q-mv.md') '-Only: un git mv vers un sous-dossier de Docs/Archive/ est commite (les deux chemins, rien d''autre)' "code=$c7 files=$($f7 -join ', ') out=$o7"
+$HeadM2 = (Git $Repo rev-parse HEAD | Out-String).Trim()
+foreach ($badPath in 'Docs/Archive/Retours_X/x.cpp', 'Docs/Archive/../Autre.md', 'Docs/Rapports/X.md') {
+  $o8 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only $badPath | Out-String
+  Check ($LASTEXITCODE -eq 3 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -eq $HeadM2) "-Only $badPath : toujours refuse code 3, aucun commit" $o8
+}
+
 # --- L29-8 (2026-11-26, SAURON-1126m) : des commits de docs emportaient les lignes d'autres sessions (EtapeDefini.md, Auto_Journey_Jour.md) et
 # EtapeDefini.md est reparti avec des fins de ligne melees. -Lines "<texte>||<texte>" (avec -Only d'UN fichier) ne commite que les blocs modifies qui
 # portent un de ces textes ; le reste reste modifie dans l'arbre. EtapeDefini.md passe par eol_check.ps1 -Fix avant l'add (arbre en CRLF, blob en LF).
