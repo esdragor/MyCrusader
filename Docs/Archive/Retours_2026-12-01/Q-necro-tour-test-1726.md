@@ -12,3 +12,4 @@ Valeur par défaut codée : la donnée reste MinTier=1 / Implemented=False et le
 
 Note sur l'âge de la Nécropole (même tâche) : `Test_LegionsNecropolisRow` est VERT, la donnée (BuildingTypes.csv:25) et le test (HOLLegionsData_Test.as:176) portent tous deux Age=0 ; D957 (« âge 1, case 11 ») donnerait Age=1. Pas de rouge pour cette raison, donc rien changé ; l'écart reste signalé par Necropole.md:37.
 Statut 2026-12-01 (GALADRIEL-1818) : D1008 tranche MinTier=2 mais la technologie reste non jouable sans C++ (effet stats et RaiseTimeMs = lot C++) ; rien change, test laisse ROUGE (valeur par defaut). Le MinTier=2 revient a la tache prio 60 Tour des necromanciens.
+Réponse : A (l'utilisateur, 2026-12-01 vers 19:15, par AskUserQuestion) = D1026 ; reporté dans Docs\GDD\Factions\LegionsNoires\Necropole.md.

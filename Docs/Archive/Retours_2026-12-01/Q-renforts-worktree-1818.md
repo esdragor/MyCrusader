@@ -11,3 +11,4 @@ Options :
 Recommandation : A. Un essai se joue sur le build de main fusionne (regle 19) ; fusionner une branche dans le worktree d essais pour un seul rejeu ajoute un build et un melange de branches.
 
 Valeur par defaut (appliquee) : renforts_column NON JOUE, statut de la fiche inchange (VU A L ECRAN du pre-vol FARAMIR-1035 du 2026-11-30, mais GESTE interne), aucune commande donnee a l utilisateur. Changer = une ligne : le -Root de la commande de E-renforts_column.md.
+Réponse : A (l'utilisateur, 2026-12-01 vers 19:15, par AskUserQuestion) = D1027 ; reporté dans Docs\Sujets\OutilsEtProcessus.md.
