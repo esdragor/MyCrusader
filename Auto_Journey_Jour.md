@@ -48,6 +48,13 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | FUSION-146 (HALDIR, session principale) | HeroesOfLiberty-Haldir | integ-146 | efabada, 429da6e, a76f574 (DANS main) | main a76f574 (12:16, ff-only, rien poussé) = templiers-1520@4094ad7 + essais-1520@e6d521f + walls-1520@4ff69b6 ; INTEGRATE PASS 831 s, build verts PASS 217 s, tests 2613/2613, net,build PASS 395 s, gate Merge sur integ-146 : 0 FAIL ; gate_test 158 PASS 0 FAIL (12:20) ; PAS REJOUÉ EN JEU | C++ (templiers-1520) |
 | SYNC-CLOTURE-1217 | toutes | main a76f574 | merges de synchro | Synchro de clôture lancée 12:16-12:17 : Arwen, Celeborn, Elrond, Galadriel, Glorfindel mis à jour (builds en file, un à la fois), Faramir et Sauron SAUTÉS (1 fichier suivi non commité chacun), Haldir déjà à jour (SYNC-CLOTURE-1217.txt) | builds C++ |
 | BILAN-1220 | MyCrusader | main (docs) | voir commit | Bilan, leçons, Retours, File, EtapeDefini, Placeholders relu (BILAN-1220.md) | non |
+| CELEBORN-1726 | HeroesOfLiberty-Celeborn | walls-1520 | - | murs : rembourser le prix PAYE (prio:10), puis porte sur palissades (D1003) | C++ : raison dite dans la tache |
+| GLORFINDEL-1726 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | WaitNearHoldsWithoutUnit rouge (prio:27), puis rejeu wall_fine_block_slots | C++ : raison dite dans la tache |
+| SAURON-1726 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | vert de HEAD SpecEffects (prio:24), puis blocage de BindDamageRule | C++ : raison dite dans la tache |
+| ELROND-1726 | HeroesOfLiberty-Elrond | templiers-1520 | - | Templiers : unite LayBrother (prio:11), puis la chaine (prio:12) | sans C++ |
+| FARAMIR-1726 | HeroesOfLiberty-Faramir | aube-1520 | - | Aube : ja_terms_test et GatherText (prio:32), puis Lumiere sacree (prio:16) | sans C++ |
+| GALADRIEL-1726 | HeroesOfLiberty-Galadriel | legions-1520 | - | Legions : tests Necropole (prio:32), puis Autel de sang et Fosse (prio:16) | sans C++ |
+| ARWEN-1726 | HeroesOfLiberty-Arwen | essais-1520 | - | essais : rejeu croisade (prio:34), puis pre-vols (prio:35) | sans C++ |
 
 ## Bilan du 2026-12-01 (séance 10:26, fin 12:27 autonome, clôture demandée par l'utilisateur après l'intégration, écrit par BILAN-1220 à 12:2x ; heures = Get-Date)
 
