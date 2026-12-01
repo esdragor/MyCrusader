@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+necropolis_build_ghost | NECROPOLE (PREPAREE NON REJOUABLE) : un Paysan Legions selectionne, apres A puis V le fantome de la Necropole (grand batiment 12 m x 12 m, bloc et tour) suit la souris, le panneau donne le cout 150 Bois + 100 Or
+necropolis_build_done | Apres le vrai clic gauche au sol : la Necropole finie (Legions), Bois et Or plus bas de 150 et 100 ; la note 2/3 est affichee
+necropolis_build_necromancer | Apres le vrai clic sur la Necropole puis la touche A : un Necromancien (Legions) sort a cote, Nourriture et Or plus bas de 90 et 60 ; la note 3/3 est affichee
