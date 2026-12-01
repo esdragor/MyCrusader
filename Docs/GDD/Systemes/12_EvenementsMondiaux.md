@@ -67,7 +67,6 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 ### Volcan et option Catastrophe *(D205, D208, D377-D380, D398-D400, D427, D649, `VolcanoInProgress.md`)*
 
-- V1-V8, V10-V12, gisement neuf tiré de la graine (D649), réplication du site au client (V9a), IA qui évacue et tient l'autel : dans `main`, essai volcan validé
 - Reste V9b (traces au sol de l'alerte), V9c (lave, basalte : aujourd'hui ni lave ni autel dessinés en jeu), V4b sur le chargement des cartes (avec `maps`) ; valeurs du gisement provisoires
 
 ## Tâches

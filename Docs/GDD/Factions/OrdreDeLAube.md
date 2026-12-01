@@ -157,12 +157,7 @@ Le palier 1 décide de la forme de la partie (repli ou expansion), le palier 2 d
 
 ### En tête de file (Galadriel, `Auto_Journey_File.md`)
 
-- ARWEN-1128f (mouse-fraction-1127m, sans C++, 2026-11-28 11:4x) : test des cases de voie Fer / Pierre (Test_CGFProduceLaneLockOtherLanes) VERT d'emblee 2465/2465, mutation vue 2463/2465 ; pas de rouge a corriger ; A5 / A10 Honneur : branchement = C++ ; detail Docs\Rapports\ARWEN-1128f.md
-- GALADRIEL-1127m3 (suite, sacred-rules-1127m, worktree Galadriel, sans C++, 2026-11-27 18:1x) : Aube A5a Defendre + A5c Duels en regles pures script (HOLHonorSources.as, 7 tests, test 8810105, rouge non vu, a compiler, valeurs en parametres) ; suite : A5b / A5d / A5e, branchement ; detail AubeInProgress.md
-- GALADRIEL-1127m4 (dawn-honor-sources-1127m, worktree Galadriel, d91b638, sans C++, 2026-11-27 18:1x) : Aube A5a / A5c reprises de sacred-rules-1127m (1e522f2, de2806d) + A5b soins et A5d Defi absorbe en regles pures script (HOLHonorSources.as, 5 tests HOLHonorHeal_Test.as, test b244f5b rouge non vu, regle d91b638, NON COMPILE, a lancer quick_check -Parts tests) ; suite : A5e relais, branchement ; detail AubeInProgress.md
-- GALADRIEL-1127m5 (dawn-honor-sources-1127m, worktree Galadriel, d3bc9ff, sans C++, 2026-11-27 18:4x) : Aube A5e (tenir un relais sous pression) en regle pure script (HOLHonorSources.as ApplyHoldPoint, 5 tests HOLHonorHold_Test.as, test 078e269 rouge non vu, regle d3bc9ff, NON COMPILE, quick_check -Parts tests a lancer) ; suite : branchement, valeurs D345 ; detail AubeInProgress.md
-- GALADRIEL-1127m6 (dawn-honor-sources-1127m, worktree Galadriel, cf8eb93 test+bouchon, correctif commite, sans C++, 2026-11-27 19:3x) : Aube A10 Monastere (soins qui rapportent plus d'Honneur) en regle pure script (HOLHonorSources.as IsMonasteryActive + ApplyHealedAs, 4 tests HOLHonorMonastery_Test.as) ; rouge VU 19:23 (2391/2395), VERT 2395/2395 19:29 ; suite : A10 Lices, branchement ; detail AubeInProgress.md
-- GLORFINDEL-1128e (ai-gather-spin-1127m, 2026-11-28 11:1x) : Aube A10 Lices en regle pure script ANNULEE par GLORFINDEL-1128f (doublon : GALADRIEL garde Script\Factions\HOLLicesRules.as) ; reverts 5a949d5 (de fc48324) et 6f67643 (de 580c0de), main non touche ; detail AubeInProgress.md
+- Aube, règles pures A5 (a à e) et A10 : dans main ; branchement et valeurs D345 à vérifier
 
 ## Tâches
 

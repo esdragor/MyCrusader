@@ -171,7 +171,7 @@ Un seuil dépassé bloque l'étape. Un seuil ne se révise que par une décision
 ### Performance
 
 - Revue de performance : P1 (registre de bâtiments) et P2 (cache du terrain de la mini-carte) commités (fe5dca4) ; mesures S1 / S2 avant / après non faites ; P3-P5 en réserve *(`PerformanceInProgress.md`)*
-- Soin en veille FAIT le 2026-11-06 dans Arwen (branche `heal-sleep` = main 4a8e6e1, COMMITÉ 0063901 après validation de l'utilisateur sur le scénario `monk` et FUSIONNÉ dans main (avance rapide, 2026-11-06, rien poussé), Arwen libre : pré-passe de chunks dans `HOLHealProcessor`, test `Monk.HealSleep` rouge puis vert, `tests` 1039/1039 ; gain en ms pas encore mesuré, machine occupée par Haldir) ; pointe du pas à 6 EN RÉSERVE (2026-11-06, trop risqué pour le gain) : dossier préparé le 2026-11-06, PS-Q4 tranchée (worktree libre) ; avant le Soin : le tableau de toutes les unités est construit même sans Moine (~0,1 ms par pas partout) ; pointe : S3 pas moyen 6,8 ms mais plus lourd 9,2 ms ; questions PS-Q1 à PS-Q4 à trancher *(`PerfSpikeInProgress.md`)*
+- Performance : gain du Soin en veille non mesuré ; tableau des unités construit même sans Moine (~0,1 ms par pas) ; pointe du pas à 6 en réserve ; PS-Q1 à PS-Q3 à trancher
 
 ### Moteur
 

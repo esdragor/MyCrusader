@@ -153,7 +153,6 @@ Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintena
 
 ### Duel de héros *(GDD § 10, `DuelInProgress.md`)*
 
-- D1-D5, D4 (défier / répondre), D8 (fenêtre), D9 (IA), cercle dessiné et sortie des non-duellistes (`hol.Duel.ClearCircle`) : dans `main`
 - Reste : capacités propres des héros (D121, D122), récompenses de fin de duel branchées (D7), textes de la fenêtre non localisés (à vérifier), ordre d'origine non repris après `ClearCircle` (à vérifier)
 
 ## Tâches

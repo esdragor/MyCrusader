@@ -279,14 +279,12 @@ Mode compétitif : aucune progression persistante obligatoire entre les parties.
 
 ### Talents du héros *(`TalentsInProgress.md`)*
 
-- T1-T6, fenêtre d'arbre (TQ4 = A), rangées 7-9 grisées « plus tard », profil de l'IA 5 + 3 et table de contres D662 : dans `main`
 - Reste : adaptation de l'IA aux sceaux repérés codée mais DÉSACTIVÉE (variable `hol.AI.TalentAdapt` à porter en C++, éclairage des héros adverses absent) ; (collecte de textes `HOLTalentTree,Later` faite : en/fr/ja présents dans `Game.po` / `Game.archive`, vérifié 2026-11-09) ; effets des rangées 7-9 et courbe d'XP (après le prototype) ; *Étendard du rempart* et *Double étendard* (briques absentes) ; liste des passifs pris (TQ5) faite et validée (icônes)
-- 2026-11-09 (Haldir-10, `maps`, sans C++) : toutes les étapes ouvertes demandent du C++ ; lot T4b *Mains du guérisseur* (Moine : soins +20 % dans l'aura, brique du soin maintenant présente) écrit dans `TalentsInProgress.md` pour un agent C++ ; `tests` 1127/1127
-- 2026-11-11 13:51 (Galadriel-T4b, galadriel-tab, C++) : **T4b Mains du guerisseur FAIT ET VERT** : test rouge 902dad0 (rouge pour la bonne raison), correctif 864a1f5, build PASS, tests 1147/1147 ; trait de soin dore (Q-talents-heal-visual, defaut A) VU a l'ecran le 2026-11-11 14:0x (scenario talents_heal, preflight PASS, 3 PNG, essai Retours\E-talents_heal.md) ; reste cas bannieres, 2 asserts de regle ; Q-talents-heal-visual TRANCHEE A (2026-11-11 soir, reportee dans TalentsInProgress.md et archivee le 2026-11-12) ; Q-legions-ai-warrior TRANCHEE A et A (defauts codes, reportee dans LegionsInProgress.md et archivee le 2026-11-12) ; commits sur galadriel-tab, DANS main (fusionné avant les fusions groupées du 2026-11-13 soir)
+- Talents, T4b *Mains du guérisseur* : fait ; reste le cas des bannières et 2 vérifications de la règle (à vérifier)
 
 ### GDD
 
-- Review du GDD : séances closes, reste la courbe d'XP (Q04, à régler en test) ; prochain numéro **D723** ; D659-D660 (valeurs fraîches, biomes) et D665 (couleurs des sols, autel non vu) « à confirmer » ; TB-Q1, TB-Q2, MM-Q1, AIQ-H numérotées D667-D670
+- Review du GDD : close ; reste la courbe d'XP (Q04, à régler en test) ; D659-D660 et D665 « à confirmer »
 
 ## Tâches
 

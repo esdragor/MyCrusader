@@ -98,7 +98,6 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 
 ### Marché et tributs *(GDD § 5.5, D372, `MarketInProgress.md`)*
 
-- Marché (A Z E acheter / Q S D vendre), IA Difficile, tributs, alertes de la mini-carte : dans `main`, essai validé
 - Reste : icône d'or (« 100 [icône or] -> X », avec les icônes de ressources), MK-Q4 (pas du cours à l'achat), tribut à toutes les ressources (voir Bugs)
 
 ## Tâches
