@@ -297,6 +297,9 @@ namespace HOLConstruction
 	 */
 	HEROESOFLIBERTY_API FHOLResources GetPercentRefund(const FHOLResources& Cost, int32 Percent);
 
+	/** D1003 (CELEBORN-2210): Percent (0..100, clamped) of a TOTAL of paid prices given back, each resource rounded DOWN (5 Wood paid in all at 50 % -> 2). The credit of the pieces a gate retires. */
+	HEROESOFLIBERTY_API FHOLResources GetPercentRefundDown(const FHOLResources& Total, int32 Percent);
+
 	/**
 	 * The ground box a footprint of size Footprint covers, centred on Centre and turned by Yaw (degrees): the footprint
 	 * itself on the grid's quarter turns (a turned square is the same square), its bounds otherwise.

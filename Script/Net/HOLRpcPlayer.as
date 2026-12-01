@@ -1851,12 +1851,11 @@ for (FString Command : Commands)
 						ToRetire.Add(Found[FoundIndex]);
 				}
 			}
-			int Removed = 0;
+			// D1003: ONE call for all the pieces, the refund is taken on the total PAID (rounded down), never per piece.
+			TArray<AHOLBuilding> Pieces;
 			for (int RetireIndex = 0; RetireIndex < ToRetire.Num(); RetireIndex++)
-			{
-				if (HOLRpcBridge::OrderRemoveOwnBuildingRefund(this, StandingBuildings[ToRetire[RetireIndex]], HOLWallLine::GateRetireRefundPercent(TypeName)))
-					Removed++;
-			}
+				Pieces.Add(StandingBuildings[ToRetire[RetireIndex]]);
+			const int Removed = HOLRpcBridge::OrderRemoveOwnBuildingsRefund(this, Pieces, HOLWallLine::GateRetireRefundPercent(TypeName));
 			Log(n"LogHOLMatch", f"RpcOrder: gate line retires {Removed} palisade pieces for sender slot {Slot}");
 		}
 		for (int Index = 0; Index < Orders.Num(); Index++)

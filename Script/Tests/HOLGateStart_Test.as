@@ -45,7 +45,8 @@ void Test_GateConstructionStartCreditsTheRetiredPalisadeToItsOwner(FUnitTest& T)
 	const int Retired = UHOLWallLineBridge::RetireWallsUnderGate(GateSite);
 	const FHOLResources After = HOLTestWorld::GetSlotResources(TestWorld, 0);
 	const int Percent = HOLWallLine::GateRetireRefundPercent(n"PalisadeGate");
-	const int ExpectedWood = HOLWallLine::GateRefundOf(Retired, 5, Percent);
+	// D1003: the piece has no recorded paid price (spawned by the test), so the table price (5 Wood) is what it paid: 50 % rounded down = 2.
+	const int ExpectedWood = HOLWallLine::GateRefundOf(5 * Retired, Percent);
 	T.AssertEquals(1, Retired, "the finished own piece under the gate is retired");
 	T.AssertTrue(ExpectedWood > 0, "the setting refunds something at its default");
 	T.AssertEquals(Before.Wood + ExpectedWood, After.Wood, "the owner is credited the share of the retired piece's price in Wood");

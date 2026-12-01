@@ -978,7 +978,7 @@ void Test_GateRetireRefundPercentFeedsTheCredit(FUnitTest& T)
 	TArray<int> Retired = HOLWallLine::GateRetireIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
 	T.AssertTrue(Retired.Num() > 0, "the gate retires some finished palisade pieces (the chain under test)");
 	const int GatePercent = HOLWallLine::GateRetireRefundPercent(n"PalisadeGate");
-	const int Credit = HOLWallLine::GateRefundOf(Retired.Num(), 5, GatePercent);
+	const int Credit = HOLWallLine::GateRefundOf(5 * Retired.Num(), GatePercent);
 	T.AssertTrue(Credit > 0, "a gate that retires palisades credits the stock (the RPC passes this percent to OrderRemoveOwnBuildingRefund)");
 	T.AssertEquals(HOLWallLine::GateRefundPercent(), GatePercent, "the gate percent is the hol.Wall.GateRefundPercent setting");
 	T.AssertEquals(0, HOLWallLine::GateRetireRefundPercent(n"Palisade"), "a palisade laid alone retires nothing: no refund percent");
@@ -1002,16 +1002,16 @@ void Test_GateRefundsAShareOfTheRetiredPalisades(FUnitTest& T)
 	const FVector Point = HOLWallLine::CellToPoint(FIntPoint(5, 0), 100.0, 0.0);
 	TArray<int> Retired = HOLWallLine::GateRetireIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
 	T.AssertTrue(Retired.Num() > 0, "the gate retires some finished palisade pieces (the chain under test)");
-	// Q-gate-refund-arrondi = A: the credit is the C++ one (HOLConstruction::GetPercentRefund rounds UP, per piece): each piece refunds ceil(5 x 25 / 100) = 2.
-	const int PerPiece = (5 * 25 + 99) / 100;
-	const int Expected = Retired.Num() * PerPiece;
+	// D1003 (replaces D921 / Q-gate-refund-arrondi = A, per piece rounded up): the credit is the C++ one (HOLConstruction::GetPercentRefundDown): Percent of the TOTAL paid, rounded DOWN, once.
+	const int Expected = (5 * Retired.Num() * 50) / 100;
 	T.AssertTrue(Expected > 0, "the expected refund is not zero (the test would pass on the stub otherwise)");
-	T.AssertEquals(Expected, HOLWallLine::GateRefundOf(Retired.Num(), 5, 25), "retired pieces x (tile price x 25 percent rounded UP per piece, as the C++ credit)");
-	T.AssertEquals(0, HOLWallLine::GateRefundOf(Retired.Num(), 5, 0), "0 percent: the old behaviour, nothing refunded");
-	T.AssertEquals(0, HOLWallLine::GateRefundOf(0, 5, 25), "no piece retired: nothing refunded");
-	T.AssertEquals(12, HOLWallLine::GateRefundOf(6, 5, 25), "6 pieces x ceil(5 x 25 / 100 = 1.25) = 6 x 2 = 12, what the C++ credits");
-	T.AssertEquals(8, HOLWallLine::GateRefundOf(4, 8, 25), "an exact share is not rounded up: 4 x 2 = 8");
-	T.AssertEquals(25, HOLWallLine::GateRefundPercent(), "the cvar default is 25");
+	T.AssertEquals(Expected, HOLWallLine::GateRefundOf(5 * Retired.Num(), 50), "50 percent of the total paid by the retired pieces");
+	T.AssertEquals(0, HOLWallLine::GateRefundOf(5 * Retired.Num(), 0), "0 percent: nothing refunded");
+	T.AssertEquals(0, HOLWallLine::GateRefundOf(0, 50), "nothing paid: nothing refunded");
+	T.AssertEquals(2, HOLWallLine::GateRefundOf(5, 50), "5 Wood paid in all at 50 percent: 2.5 rounded DOWN = 2 (the 4 palisade pieces paid 2 + 1 + 1 + 1)");
+	T.AssertEquals(1, HOLWallLine::GateRefundOf(3, 50), "3 Wood paid in all: 1.5 rounded down on the total = 1, not per piece");
+	T.AssertEquals(8, HOLWallLine::GateRefundOf(16, 50), "an exact share is not changed by the rounding: 8");
+	T.AssertEquals(50, HOLWallLine::GateRefundPercent(), "the cvar default is 50");
 }
 // ELROND-1128b: the axis of a gate laid alone (the yaw the server gives OrderPlaceBuilding, the orientation of the ghost) follows the finished palisade of its seat under it, the same rule as the pieces it retires.
 // The axis is CALCULATED from the standing pieces (GatePoseAlongX), then the footprint box from that axis (GateFootprint): a column gives the 100x400 box, a row the 400x100 one.
