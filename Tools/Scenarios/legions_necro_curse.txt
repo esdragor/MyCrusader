@@ -1,4 +1,4 @@
-# GALADRIEL-0953a (RESTE de CLOTURE-1435) : la malediction du Necromancien des Legions, au geste REEL. Le Necromancien est selectionne (hol.Select.Type), la grille montre la case F (cellule 7) "Malediction", la touche F (hol.UI.Key = vrai evenement clavier Slate, modele knight_defi / legions_warrior) lance la malediction sans visee : ServerCastUnitAbility NecroticCurse maudit les ennemis a 8 m (-20 % de degats, 8 s), puis la case F se grise et compte la recharge de 40 s (GALADRIEL-1435d). Aucun appel interne.
+# GALADRIEL-0953a (RESTE de CLOTURE-1435) : la malediction du Necromancien des Legions, au geste REEL. Le Necromancien est selectionne (hol.Select.Type), la grille montre la case X (cellule 9) "Malediction", la touche X (hol.UI.Key = vrai evenement clavier Slate, modele knight_defi / legions_warrior) lance la malediction sans visee : ServerCastUnitAbility NecroticCurse maudit les ennemis a 8 m (-20 % de degats, 8 s), puis la case X se grise et compte la recharge de 40 s (GALADRIEL-1435d). Aucun appel interne.
 # Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1) : 2 Lanciers de l'Aube a 3 m du Necromancien. 3 minutes au plus.
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
@@ -16,23 +16,23 @@ hol.Select.Type Necromancer last
 waitlog Selection: Necromancer
 frames 20
 hol.HUD.Report
-# Language-independent: the grid's id in the HUD report (cell F = key F), not the translated label.
-waitlog F=NecroticCurse enabled
+# Language-independent: the grid's id in the HUD report (cell X = key X, D996), not the translated label.
+waitlog X=NecroticCurse enabled
 capture legions_necro_curse_before
-note 1. Le Necromancien est selectionne, seul au centre avec 2 Lanciers de l'Aube tout pres : la case F (derniere de la 2e rangee) porte le libelle Malediction, active.
-hol.UI.Key F 0 0.1
-waitlog Key pressed: F
+note 1. Le Necromancien est selectionne, seul au centre avec 2 Lanciers de l'Aube tout pres : la case X (2e de la 3e rangee) porte le libelle Malediction, active.
+hol.UI.Key X 0 0.1
+waitlog Key pressed: X
 waitlog RpcUnitAbility: Necromancer curse cast by the Necromancer
 waitlog 2 enemies cursed
 frames 30
 capture legions_necro_curse_cast
-note 2. A toi : Necromancien selectionne, touche F : la malediction part sans visee, 2 ennemis maudits au journal (rien de visible au sol : pas d'effet visuel ni d'icone encore, voir Placeholders.txt).
-# GALADRIEL-1435d: the HUD rereads the cell with the time (4 times a second), F greyed with the seconds of the 40 s recharge.
+note 2. A toi : Necromancien selectionne, touche X : la malediction part sans visee, 2 ennemis maudits au journal (rien de visible au sol : pas d'effet visuel ni d'icone encore, voir Placeholders.txt).
+# GALADRIEL-1435d: the HUD rereads the cell with the time (4 times a second), X greyed with the seconds of the 40 s recharge.
 wait 1
 hol.HUD.Report
-waitlog F=NecroticCurse greyed
+waitlog X=NecroticCurse greyed
 capture legions_necro_curse_cooldown
 hol.Units.Where 0
 hol.Test.Sanity
-note 3. La case F est GRISEE et compte la recharge (Malediction, puis ex. 39 s dessous) : une 2e touche F ne relance rien tant qu'elle recharge.
+note 3. La case X est GRISEE et compte la recharge (Malediction, puis ex. 39 s dessous) : une 2e touche X ne relance rien tant qu'elle recharge.
 quit

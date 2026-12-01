@@ -54,10 +54,10 @@ namespace HOLCommandGridRules
 		return 8;
 	}
 
-	// GALADRIEL-1435c: the Necromancer's curse cell (F, cell 7: after the orders Q S D; free in unit mode). The ONLY place of this choice (default of Q-curses-1435b Q2 = A).
+	// GALADRIEL-1435c, moved by GALADRIEL-2210 (D996, Q-ecarts-docs-1201 question 6 = A): the Necromancer's curse cell is X (cell 9: second of the third row W X C V; F, cell 7, stays the Patrouille's key). The ONLY place of this choice.
 	int GetNecroCurseCell()
 	{
-		return 7;
+		return 9;
 	}
 
 	// ELROND-1415 (D948, D956): the Templar crusade call cell on the main Forum (Q, cell 4: after the Forum's units 0 1 and before the 3 lanes 5 6 7; the Forum produces 2 types, a new
