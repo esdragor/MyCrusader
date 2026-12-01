@@ -11,15 +11,24 @@ hol.Cheat.SpawnBuilding Citadel 0 3500 2500
 waitlog Cheat: spawned Citadel of slot 0 at (-12800, 2400)
 hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
 waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
-hol.Camera.FocusNear 3500 -2000
-hol.Camera.Zoom -9
+# ARWEN-2210 : camera au RASSEMBLEMENT (Citadelle B = centre + 3500 -6000, cible 1500 cm plus au sud), zoom 3000 cm comme crusade_button ; population relue avant l'appel.
+hol.Camera.FocusNear 3600 -6500
+hol.Camera.Zoom -10
+hol.Camera.Zoom 11
+hol.Camera.Zoom -3
 frames 40
-notereset 1/2 : siege Templier, deux Citadelles posees a l'est du centre (A au nord, B au sud) ; appel de croisade vers un point juste au sud de B.
+hol.HUD.Report
+notereset 1/3 : siege Templier, deux Citadelles posees a l'est du centre ; camera sur la Citadelle B (la plus au sud) ; population relue avant l'appel (journal HUD report) ; appel de croisade vers un point juste au sud de B.
 hol.Crusade.Request -12500 -7500
 waitlog RpcCrusade: slot 0 call made
 waitlog RpcCrusade: slot 0 target -12500
+waitlog crusaders born
 frames 20
 capture crusade_call_made
-notereset 2/2 : hol.Crusade.Request -12500 -7500 : appel fait, cible gardee, rassemblement a la Citadelle B la plus proche de la cible (journal RpcCrusade).
+notereset 2/3 : hol.Crusade.Request -12500 -7500 : appel fait, les croises viennent de naitre au rassemblement (Citadelle B, journal RpcCrusade : rally -12800.0 -6000.0).
+wait 3
+capture crusade_call_march
+hol.HUD.Report
+notereset 3/3 : 3 s plus tard, meme camera : les croises avancent vers la cible ; la population relue (journal HUD report) est la meme qu'avant l'appel (croises hors population, D89).
 hol.Test.Sanity
 quit
