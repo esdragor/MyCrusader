@@ -78,6 +78,13 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | FUSION-148 (HALDIR, session principale) | HeroesOfLiberty-Haldir | integ-148 | (DANS main 14a28bc2) | main 14a28bc2 (~18:55, ff-only, rien poussé) = aube-1520@559c6243 (Défi du Chevalier Q vers W) ; build sauté (aucun C++), tests 2624/2624, net,build PASS 413 s, gate_test PASS 0 FAIL (19:07) ; knight_defi NON rejoué en jeu | sans C++ |
 | SYNC-1856 | toutes | main f92347be | merges de synchro | Synchro 18:56 avec builds : 8 worktrees à jour avec f92347be sans conflit, 7 builds PASS (lus 19:07) ; templiers-1520 @ 48878ad6, legions-1520 @ 201f6b5a, voies-cpp-1455 @ 248b4e86 hors main | builds C++ |
 | BILAN-1852 | MyCrusader | main (docs) | voir commit | Bilan, leçons, Retours, tableau des agents, Placeholders relu (Docs\Rapports\BILAN-1852.md) | non |
+| ELROND-2210 | HeroesOfLiberty-Elrond | templiers-1520 | - | Templiers : Frere convers, les 2 rouges de templiers-1520 au vert (C++ du lot) puis prio:12 | C++ : raison dite dans la tache |
+| CELEBORN-2210 | HeroesOfLiberty-Celeborn | walls-1520 | - | Murs : porte D1003 qui remplace des palissades (C++ du lot) puis rejeu wall_gate_replace | C++ : raison dite dans la tache |
+| GLORFINDEL-2210 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | Murs : diagnostic Order.Slot (Paysan #14 de wall_fine_block_slots), correctif seulement si la cause est vue | C++ : raison dite dans la tache |
+| FARAMIR-2210 | HeroesOfLiberty-Faramir | aube-1520 | - | GatherText sans perdre les cles Trapper + renforts-1035 ancetre de Faramir (D1027) puis Moine Lumineux | sans C++ |
+| GALADRIEL-2210 | HeroesOfLiberty-Galadriel | legions-1520 | - | Legions : branche legions-int-2206 (4 commits verts de legions-1520 sur main) puis malediction F vers X | sans C++ |
+| SAURON-2210 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Voies Fer / Foi / Pierre : regles script par effet (D941, D962) puis IA de l'Aube si StartSpecialization est appelable | sans C++ |
+| ARWEN-2210 | HeroesOfLiberty-Arwen | essais-1520 | - | Scenarios : crusade_call avec capture apres l'appel, puis rejeux caches ai_knight_defi et deploy | sans C++ |
 
 ## Bilan du 2026-12-01 (séance 10:26, fin 12:27 autonome, clôture demandée par l'utilisateur après l'intégration, écrit par BILAN-1220 à 12:2x ; heures = Get-Date)
 
