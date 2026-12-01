@@ -57,6 +57,13 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | ARWEN-1726 | HeroesOfLiberty-Arwen | essais-1520 | - | essais : rejeu croisade (prio:34), puis pre-vols (prio:35) | sans C++ |
 | GLORFINDEL-1802 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | suite wall_fine_block_slots : unite du waitnear et cause du Paysan #14 | C++ : raison dite dans la tache |
 | ARWEN-1802 | HeroesOfLiberty-Arwen | essais-1520 | - | essais lot 2 : merge main, rejeu croisade (prio:34), deploy et wall_gate_replace (prio:35) | sans C++ |
+| ELROND-1818 | HeroesOfLiberty-Elrond | templiers-1520 | - | Templiers : cause du rouge Art.Visual.MigrationKeepsEveryType, correction si script ou donnees | sans C++ |
+| GALADRIEL-1818 | HeroesOfLiberty-Galadriel | legions-1520 | - | Legions : fiche Q-necro-tour-test-1726, puis IA Facile garnit sa tour attaquee (prio:60) | sans C++ |
+| FARAMIR-1818 | HeroesOfLiberty-Faramir | aube-1520 | - | Aube : Defi du Chevalier de Q a W (prio:45, GetKnightChallengeCell) | sans C++ |
+| CELEBORN-1818 | HeroesOfLiberty-Celeborn | walls-1520 | - | Murs : porte D1003 (decoupage du lot C++, lecture seule) | sans C++ |
+| GLORFINDEL-1818 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | Murs : diagnostic de H2 (arret du Paysan 14), lecture seule, avec preuves | sans C++ |
+| SAURON-1818 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Voies : diagnostic BindDamageRule (Binds.Cache sans UHOLSpecEffectsLibrary) et verdict sur la fusion de b7a8993c, lecture seule | sans C++ |
+| ARWEN-1818 | HeroesOfLiberty-Arwen | essais-1520 | - | Essais : rejeu crusade_call (marche vers la cible), question renforts_column | sans C++ |
 
 ## Bilan du 2026-12-01 (séance 10:26, fin 12:27 autonome, clôture demandée par l'utilisateur après l'intégration, écrit par BILAN-1220 à 12:2x ; heures = Get-Date)
 
