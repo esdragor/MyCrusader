@@ -674,6 +674,11 @@ FHOLResources UHOLTestWorldLibrary::GetBuildingCancelRefund(const AHOLBuilding* 
 	return FHOLResources();
 }
 
+void UHOLTestWorldLibrary::SetBuildingPaidCost(AHOLBuilding* Building, const FHOLResources& Paid)
+{
+	// CELEBORN-1726 stub (red commit): nothing stored yet, the refund still starts from the type's price.
+}
+
 int32 UHOLTestWorldLibrary::DepositLoad(UHOLTestWorldHandle* TestWorld, const int32 Owner, const int32 Resource, const int32 Amount)
 {
 #if WITH_DEV_AUTOMATION_TESTS
