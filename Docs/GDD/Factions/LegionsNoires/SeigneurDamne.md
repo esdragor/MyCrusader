@@ -81,7 +81,13 @@
 
     ⚠️ Vigilances : *Relève nombreuse* et le plafond commun des serviteurs temporaires (performance, D190) ; *Linceul* + *Commandant des morts* (recyclage très fort) ; *Marque funeste* et *Bile maudite* dans le plafond des terres maudites (D115), travailleurs jamais touchés.
 
+## Décisions
+
+**D681** (LQ-4, LQ-5 et LQ-12, § 13.3 et § 9, précise D13, D42 et D122, réponses de l'utilisateur du 2026-11-04) : **le Seigneur Damné vient en deux temps.** (1) **Maintenant** : sa **fiche de données** (LQ-12) aux **mêmes chiffres que le Paladin-Commandant** (450 PV, attaque 30, cadence 1,25 s, vitesse et armures du Paladin), réglée à l'essai, **sans kit** ; (2) **plus tard, après la clôture du chantier global du héros** (J8) : *Aura de terreur*, *Moisson*, *Sacrifice*, kit de duel « Le Boucher » (D122) et son arbre de talents. **Ordre du chantier** (LQ-4) : socle multi-faction, puis Aube contre Légions jouable (Zombie, socle en reskin, Guerrier Damné, héros sans kit), puis cadavres, Nécromancien et Squelette. Écartés : le cœur de la faction d'abord, un héros provisoire de l'Aube sans fiche propre.
+
 ## Avancement
+
+- À VÉRIFIER (découpage des docs, rien changé ; D681) : Fiche propre du Seigneur Damné : D681 (1) la demande « maintenant » et écarte un héros provisoire de l'Aube sans fiche propre, mais Factions.csv donne encore aux Légions la ligne commune Hero (Legions_Hero = Hero, « Paladin-Commander » dans UnitTypes.csv). Vérifié : ces deux tables, et aucun nom DamnedLord, « Damned Lord » ou « Seigneur Damné » trouvé dans Script, Source et les CSV de Tools/Data ; aucune décision trouvée n'abandonne cette fiche ; non vérifié : les fichiers .uasset, les branches non fusionnées et le jeu lancé.
 
 ## Tâches
 

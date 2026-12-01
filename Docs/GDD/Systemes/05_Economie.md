@@ -91,6 +91,22 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 
 **D936** (Paysans, détour vers une source du bosquet, précise le défaut `hol.Gather.ShortestSpot 1` ; Q-gather-detour-1128 = B pour l'IA seulement et A pour le joueur, 2026-11-28 12:4x) : quand la meilleure place libre d'une source coûte trop de marche (seuil à régler, ex. 1,5 x la distance droite), le Paysan **de l'IA** prend la source voisine du même massif dont la place libre coûte le moins ; le Paysan envoyé par le **joueur** garde l'arbre désigné (règle A actuelle, aucun changement). Réglage `hol.Gather.SwitchSource` (0 = A partout). C++ dans `HOLGatherProcessor.cpp` (lot C++ de la séance suivante).
 
+**D667** (TB-Q1, § 5.5 et § 14.3, amende D372, réponse de l'utilisateur du 2026-11-01) : **un tribut n'est PAS annoncé à tous** : seul le joueur qui le reçoit est informé (alerte ou message pour lui seul, avec ce qui arrive après la taxe, par exemple « Joueur 1 vous a offert 70 or (taxe 30) », son léger) ; ni l'envoyeur ni les autres joueurs ne voient d'annonce. Une confirmation locale de l'ordre pour l'envoyeur n'est pas tranchée : à coder seulement si elle est triviale.
+
+> Note de lecture (découpage des docs, D667) : même règle que D622 (journal des décisions) ; « annoncé à tous » (D372), encore écrit aux § 5.5, § 14.1 et § 14.3, est périmé. D671 (2) et (3) complète : taxe écrite une fois dans le panneau, tribut de toutes les ressources.
+
+**D668** (TB-Q2 = A, § 5.5 et § 14.3, précise D372, réponse de l'utilisateur du 2026-11-02) : **l'IA ne donne jamais de tribut**, à aucun niveau ; si un joueur lui en envoie un, elle le prend sans réagir. Aucun code.
+
+**D781** (§ 5 et § 15, cases du Marché, 2026-11-12, réglage du 2026-11-11 sur l'essai `market`) : **la case Acheter affiche « +X » suivi du logo de la ressource, sans « 100 or = X » ; la case Vendre affiche « +X » suivi du logo de l'or, sans « 100 = X or »**. Dossier : `MarketInProgress.md`.
+
+**D783** (§ 5.4, centre secondaire, chiffre D384, 2026-11-12, réponse du 2026-11-12 à `Q-secondary-centers`) : **Q1 B : un centre secondaire coûte 150 bois + 400 pierre** (presque tout en pierre : sans camp de mineurs, pas de centre ; la pierre devient le goulot de l'expansion) ; **Q2 A : il donne 10 de population, comme le forum principal**. Écartés : Q1 A (300 + 300, recommandé et codé par défaut, à changer), C (200 + 250) ; Q2 B (5), C (0). Dossier : `SecondaryCentersInProgress.md`.
+
+> Note de lecture (découpage des docs, D783) : valeurs valables, complétées par D879 (durée, PV) et D883 (grille de commandes) ; « codé par défaut, à changer » (300 + 300) est périmé : `BuildingTypes.csv` et `HOLSecondaryCentreRules.as` ont 150 bois, 400 pierre et 10 de population.
+
+**D829** (Production et population, D202, D804, 2026-11-16, BUG de l'utilisateur sur l'essai alert_population) : la population se vérifie à la FIN de la production, pas à la mise en file : on peut mettre en file Paysans et soldats même à population pleine ; une unité qui atteint 100 % vérifie la population avant de sortir ; s'il n'y a pas de place, elle RESTE à 100 % sans sortir, la file indique « population maximale » (et l'alerte « Population pleine » entre dans le fil), et elle sort dès qu'une place se libère. Constat de l'utilisateur : la ligne « Population pleine » n'est jamais apparue dans le fil pendant l'essai.
+
+> Note de lecture (découpage des docs, D829) : remplace, dans D282 (`16_OrientationTechnique.md`), « la population est vérifiée au début de chaque production (pleine, la file attend) » ; l'alerte « Population pleine » est précisée par D833 (15 s et son court). Le constat final est celui de l'essai d'avant la correction.
+
 ## Avancement
 
 ### Historique encore ouvert

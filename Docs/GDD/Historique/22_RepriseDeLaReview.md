@@ -283,11 +283,11 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **Réponses de l'après-midi du 2026-11-02 (séance interactive 14:10-17:00).** **D636** (Q-sanity-motion = A) : les petites boucles de 25 cm au front de la mêlée et l'à-coup de 7 cm en marche de groupe se corrigent dans le jeu (recherche de place du combat contre séparation des corps ; glissement vers la file), l'audit de mouvement n'est pas abaissé ; l'essai `neutrals` n'est donné qu'une fois l'audit vert 3 fois sur 3. **D637** (E-relays-carte, précise D626) : les relais fixes **ne sont plus en croix** : leurs positions sont **étalées sur toute la carte** (un au centre, une paire en coins opposés, une paire à mi-hauteur sur les côtés, symétrie de 180° ; image de l'utilisateur du 2026-11-02 15:3x), avec une part de hasard tirée une fois par carte (graine de la carte, donc stables d'une partie à l'autre), équilibrées par rapport aux places de départ ; **5 relais fixes** (le centre + 2 paires symétriques ; Q-relais-nombre = A, précise D626 qui disait 4), plus l'anneau d'un relais par paire de places voisines (7 relais à 2 joueurs, 9 à 4, 11 à 6, 13 à 8) ; **essai v4 validé (« OK », graine 1) le 2026-11-02 15:4x** : la symétrie par rapport aux spawns n'est exacte qu'à 2 joueurs (à 4, 6 et 8, une base et son opposée sont égales, pas les autres) ; la zone de 4 m proposée en premier a été **refusée à l'essai : le rayon reste 12 m**.
 
-**D638** (E-volcan-autel OK, libellés du HUD de l'autel) : la ligne d'autel montre **le pourcentage sans décompte en secondes** (« Autel ancien : tenu 33 % » ; « disputé (33 %) ») ; le compte à rebours de l'éruption (« Volcan : éruption dans m:ss ») reste.
+**D638** (Volcan, ligne d'autel en pourcentage sans décompte) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
-**D639** (Q-ia-autel-escouade = Autre, précise D427) : l'IA envoie à l'autel **un effectif qui dépend de la situation, pas une escouade fixe** : une grosse armée adverse sur l'autel signale un camp adverse dégarni (l'IA ne s'y jette pas, elle peut contre-attaquer ou renforcer), peu d'adversaires sur l'autel : elle en envoie plus qu'eux pour gagner ; « un minimum stratégique », réévalué sans va-et-vient ; seuils provisoires dans VolcanoInProgress.md. **D640** (Q-ia-autel-tenir = C, précise D427) : l'IA **tient l'autel libre elle-même aux trois niveaux** (un soldat libre sur 4, Facile moins, quand le tracé possible le plus proche de ses positions est à plus de 40 m et qu'aucun adversaire n'est dans la zone) ; inerte tant que les cartes n'ont pas de site de volcan (V4b).
+**D639** (IA et autel du volcan, effectif et autel libre, avec D640) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
-**D641** (Q-sanity-boucles = A, précise D636 et D632) : un soldat sans place libre autour de sa cible **attend derrière la ligne (ou la longe d'un seul côté sans revenir sur ses pas)** au lieu de la contourner en boucle ; les contournements par l'arrière acceptés (D632) ne changent pas.
+**D641** (Mêlée, attente derrière la ligne sans place libre) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
 **Spectateur de salon (D642, demande de l'utilisateur du 2026-11-02, réponses : chef = « il reste chef en spectateur », entrée = « oui, sans plafond », lancement = « ils suivent la partie, puis reviennent spectateurs »).** Dans un salon, on peut **se mettre en spectateur : on ne prend alors aucun emplacement** (l'emplacement et la couleur sont libérés, « Prêt » retombe). **Entrée** : un bouton « Observer » dans la liste (en plus de « Rejoindre ») entre directement en spectateur, **même si les 8 emplacements sont tenus, sans plafond de spectateurs** ; « Spectateur » / « Jouer » bascule depuis le salon (« Jouer » refusé s'il n'y a plus d'emplacement ouvert). **Chef** : le chef qui se met en spectateur **le reste** et règle et lance sans jouer (« 2 joueurs ou IA » pour lancer ne compte pas les spectateurs ; ils ne bloquent jamais « Prêt » ; si le chef part, le présent entré le plus tôt, joueur ou spectateur, prend la main). **Lancement** : les spectateurs de salon sont envoyés sur le serveur avec leur nom, absent de la configuration, donc **spectateurs de la partie** (vision complète, D376) ; à la fin, leur « Retour au salon » les remet **spectateurs**. Le nom reste unique parmi tous les présents. Protocole : `spectator` à l'entrée et dans `PUT /me`, `spectators` dans l'état du salon et la liste (Manager/PROTOCOL.md). Écartés : chef qui passe la main d'office, chef qui ne peut pas être spectateur, plafond de 8 spectateurs, entrée par le seul salon, spectateurs qui restent au salon pendant la partie.
 
@@ -295,17 +295,17 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **Réponses de l'utilisateur du 2026-11-03 aux six questions de Retours\ : D644 à D649.**
 
-**D644** (Q-volcan-site-trace = A, § 12 Volcan, précise D573 et D607, **remplace** la réponse partielle « directions aléatoires » du 2026-11-02) : le site du volcan est le **cratère au milieu de la carte** avec **un tracé droit vers chaque base** (2 joueurs : 2 tracés ; 8 joueurs : 8), de longueur **0,5 de la distance milieu-base**. **Le tirage aléatoire des directions n'est pas voulu** (`HOL_VOLCANO_AIM` reste `bases`, `HOL_VOLCANO_REACH` 0,5) ; l'équité reste celle des tracés symétriques (D573).
+**D644** (Volcan, cratère au milieu et un tracé par base) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
 **D645** (Diplomatie, posture de départ Ennemi envers tous) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D646** (Spectateur dont l'équipe entière est tombée) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D647** (Q-volcan-autel-relais = B, § 12 Volcan, précise D573 et D626/D637) : quand la carte porte un volcan, **le relais du milieu est déplacé à au moins 24 m du centre** (comme El Dorado), pour ne plus superposer le relais et l'autel du cratère : deux enjeux distincts, l'armée doit se partager ou choisir. **Les relais des cartes sont à régénérer, chaque carte gardant sa symétrie.**
+**D647** (Volcan, relais du milieu à 24 m ou plus) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
 **D648** (IA, recherche des technologies à tous les niveaux) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D649** (Q-volcan-gisement-neuf, § 12 Volcan, précise D379, **remplace** l'option A du milieu à 2 500 fixe) : à la fin du refroidissement, le **gisement neuf apparaît le long de la coulée à une position un peu aléatoire** (tirée de la graine), de **type or ou pierre** et de **taille aléatoire** (petit ou grand, « donne de tout »), tirés de la graine de l'éruption : rejouable et identique pour tous les clients.
+**D649** (Volcan, gisement neuf tiré de la graine) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
 **D650** (Panneau Diplomatie, présentation 1 et Ctrl + D) : voir [Interface](../Systemes/15_Interface.md).
 
@@ -325,15 +325,15 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D657** (IA, retard avant la première recherche) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D658** (D647 appliquée, § 12 Volcan et § 8 Cartes, rapport de Haldir du 2026-11-03, code `far_middle` de `Tools/Editor/maps/common.py`, **confirmée par l'utilisateur le 2026-11-04, telle quelle**) : sur une carte à volcan, le relais du milieu est à 24 / 32 / 44 / 56 m du centre selon la taille, **hors de la zone de l'autel et hors du couloir de lave** quand la place existe ; à 2 places il est **en travers de l'axe, du côté opposé à l'autel**, à égale distance des deux bases ; **le milieu est exempt de la symétrie à 180°** (les deux paires de relais la gardent). El Dorado, la Couronne et les Gués Petite gardent leur propre règle (26 à 108 m, déjà >= 24 m). Le test `relay_middle_test.py` signale encore le relais du milieu SUR une coulée à El Dorado Petite et Normale, aux Gués Petite et à la Couronne Petite et Normale (recettes non touchées) : à décider.
+**D658** (Volcan, place du relais du milieu selon la taille) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
-**D659** (D649 appliquée, § 12 Volcan, rapport d'Arwen du 2026-11-03, **valeurs provisoires à confirmer**) : le gisement neuf du refroidissement est tiré de la graine : place entre 30 % et 70 % de la longueur de la coulée (`FreshDepositAlongMin/Max` 0,3 / 0,7), type or ou pierre à 50 % chacun, taille petite (500) ou grande (5 000) à 50 % chacune (lignes `GoldVeinSmall/Big` et `StoneVeinSmall/Big`). Le site du volcan est répliqué au client (`VolcanoViews`, V9a) ; V9b (traces au sol de l'alerte) et V9c (lave, basalte, sons) restent à faire.
+**D659** (Volcan, valeurs provisoires du gisement neuf) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
 **D660** (Biomes, défaut de la carte et valeurs provisoires) : voir [Carte](../Systemes/08_Carte.md).
 
 **D661** (Diplomatie, devenir Neutres en plein combat) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D662** (Q-talents-ia Q1 = A, Q2 = B et Q-talents-contres Q1 = A, Q2 = A, § 9.6 et § 14.4, précise D424, réponses de l'utilisateur du 2026-11-04) : **profil de talents de l'IA et table de contres.** (1) **Profil** : une famille principale tirée, une secondaire (une des autres familles) ; l'IA prend la principale jusqu'à 5 talents (son talent clé), puis la secondaire (3 talents, son sceau) : le maximum de D103. Au prototype (5 points) elle ne quitte pas la principale. (2) **Table de contres par ARCHÉTYPE** de la famille adverse qui porte un sceau ou un talent clé repéré : **armée en masse** (Charnier, Chevalerie, La Lignée, Le Marteau ; le Capitaine de l'Aube) -> **Capitaine** ; **héros et duel** (Effroi, La Lame, La Flamme, Trésor ; le Champion de l'Aube) -> **Champion** ; **tenue, économie et siège** (Moisson, Croisade, Citadelles, La Toile, L'Enclume, Le Miroir, Le Ciel, La Mue ; le Gardien de l'Aube) -> **Gardien**. (3) **Quand l'IA répond** : **Facile ignore** ; **Normal** donne son PROCHAIN point à la famille qui répond, une fois par sceau repéré, puis reprend sa voie ; **Difficile** pareil et **garde en plus un point en réserve** (D105, jamais plus d'un) à partir du niveau 6 tant qu'aucun sceau adverse n'est repéré. (4) **Branchement** : règles en script (`HOLAITalent::ChooseAdapted`), **désactivées par défaut** (réglage `hol.AI.TalentAdapt`, à porter par une variable console) jusqu'à l'essai de l'utilisateur ; l'IA n'a pas encore d'éclairage des héros adverses (la lecture des sceaux et clés repérés reste à brancher, D203). Écarté : table unique (toujours la famille qui a un effet), Normal qui garde aussi un point en réserve.
+**D662** (IA, profil de talents et table de contres) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D663** (budget d'arbres, § 8 Cartes, précise D496 et M-Q10b, réponse de l'utilisateur du 2026-11-04 sur `E-maps-steppe` et `E-maps-plain`, rapport de Haldir) : **budget d'arbres = 400 par joueur** (il était 150 dans la mémoire du projet, 300 dans le code après le x2 de M-Q10b), **Immense x 1,5 = 600**.
 
@@ -343,9 +343,9 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D666** (Couleur du joueur en bannières sur le Forum) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D667** (TB-Q1, § 5.5 et § 14.3, amende D372, réponse de l'utilisateur du 2026-11-01) : **un tribut n'est PAS annoncé à tous** : seul le joueur qui le reçoit est informé (alerte ou message pour lui seul, avec ce qui arrive après la taxe, par exemple « Joueur 1 vous a offert 70 or (taxe 30) », son léger) ; ni l'envoyeur ni les autres joueurs ne voient d'annonce. Une confirmation locale de l'ordre pour l'envoyeur n'est pas tranchée : à coder seulement si elle est triviale.
+**D667** (Tribut connu du seul destinataire) : voir [Économie](../Systemes/05_Economie.md).
 
-**D668** (TB-Q2 = A, § 5.5 et § 14.3, précise D372, réponse de l'utilisateur du 2026-11-02) : **l'IA ne donne jamais de tribut**, à aucun niveau ; si un joueur lui en envoie un, elle le prend sans réagir. Aucun code.
+**D668** (L'IA ne donne jamais de tribut) : voir [Économie](../Systemes/05_Economie.md).
 
 **D669** (MM-Q1, § 15, précise D386 et D202, réponse de l'utilisateur du 2026-11-01, précisée à 18:25) : **l'alerte de la mini-carte est un cercle rouge qui se resserre** (ping, radar), aucune des formes A à D de la comparaison : un anneau de 24 px qui se resserre vers 8 px en 1 s, en boucle pendant 6 s, sans clignotement. Réglages de console `hol.Minimap.AlertShape` (0 = cercle, défaut), `AlertSize`, `AlertShrinkSeconds`, `AlertSeconds`, `AlertBlink` ; les anciennes formes carrées restent accessibles (1 à 4). Le resserrement n'a pas été vu en vrai (logique seulement).
 
@@ -365,19 +365,19 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D677** (Socle des Légions et coût propre par unité) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D678** (LQ-3 et LQ-7, § 16.1 et § 16.3, précise D227 et D483, réponses de l'utilisateur du 2026-11-04) : **socle technique multi-faction.** (1) **Rôles et surcharges** (LQ-7) : les types d'unités et de bâtiments gardent leurs noms ; une colonne `Faction` (défaut `Common` = toutes) sur les tables d'unités et de bâtiments filtre ce qu'une faction produit ou construit, comme celle des technologies ; une table de **rôles par faction** donne le travailleur (Paysan, Zombie), le héros et le centre de départ ; une table de **surcharges par faction** habille un type du socle (nom affiché, maillage, coût, temps). Écarté : une ligne de type dupliquée par faction (2 à 6 fois plus de lignes, l'IA et les tests devraient connaître chaque nom). (2) **Capacités des unités ordinaires** (LQ-3) : un petit cadre commun en Angelscript (D483), avec du C++ seulement pour ce qui touche à la simulation (rendre intangible, consommer un cadavre) ; écartés : tout en C++, ou attendre les capacités actives pour jouer Aube contre Légions.
+**D678** (Socle technique multi-faction, rôles, surcharges et capacités) : voir [Socle commun des factions](../../Sujets/SocleDesFactions.md).
 
 **D679** (Légions, cadavres et Nécromancien) : voir [Nécromancien](../Factions/LegionsNoires/Necromancien.md).
 
-**D680** (LQ-11, § 13.3, précise D396, réponse de l'utilisateur du 2026-11-04) : **le marquage du Spectre Assassin** fait que **la cible marquée prend plus de dégâts** de toutes les unités alliées au Spectre pendant quelques secondes (valeur à proposer) ; le talent *Marque funeste* (D196) s'y accroche. Écartés : la cible révélée à travers le brouillard, les deux effets.
+**D680** (Spectre Assassin, effet du marquage) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D681** (LQ-4, LQ-5 et LQ-12, § 13.3 et § 9, précise D13, D42 et D122, réponses de l'utilisateur du 2026-11-04) : **le Seigneur Damné vient en deux temps.** (1) **Maintenant** : sa **fiche de données** (LQ-12) aux **mêmes chiffres que le Paladin-Commandant** (450 PV, attaque 30, cadence 1,25 s, vitesse et armures du Paladin), réglée à l'essai, **sans kit** ; (2) **plus tard, après la clôture du chantier global du héros** (J8) : *Aura de terreur*, *Moisson*, *Sacrifice*, kit de duel « Le Boucher » (D122) et son arbre de talents. **Ordre du chantier** (LQ-4) : socle multi-faction, puis Aube contre Légions jouable (Zombie, socle en reskin, Guerrier Damné, héros sans kit), puis cadavres, Nécromancien et Squelette. Écartés : le cœur de la faction d'abord, un héros provisoire de l'Aube sans fiche propre.
+**D681** (Seigneur Damné en deux temps, ordre du chantier) : voir [Seigneur Damné](../Factions/LegionsNoires/SeigneurDamne.md).
 
-**D682** (LQ-14, § 13.3, **révise D335 pour les Légions**, réponse de l'utilisateur du 2026-11-04) : **spécialisations des Légions : technologie ou bâtiment.** ***Fosses de labeur*** (palier 1) et ***Tour des nécromanciens*** (palier 2) sont des **technologies** ; ***Autel de sang*** (palier 1), ***Fosse des damnés*** (palier 2) et la ***Nécropole*** sont de **vrais bâtiments, constructibles en plusieurs exemplaires** ; le choix d'un palier reste exclusif (D07 : bâtiment OU technologie). Lecture à confirmer au chantier : l'effet d'un bâtiment est actif tant qu'au moins un exemplaire tient, sans cumul. Écarté : trois « effets sans bâtiment » (D335) et quatre bâtiments. Le marquage « technologie ou bâtiment » pour **toutes** les factions est en D683.
+**D682** (Spécialisations des Légions, technologie ou bâtiment) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D683** (§ 9.5 et § 13, révise D332 et D335, demande et réponses de l'utilisateur du 2026-11-04) : **chaque spécialisation de palier est une technologie ou un bâtiment, et le GDD le dit.** (1) **Règle** : *bâtiment* quand l'effet a besoin d'un lieu à poser et à défendre (le choix débloque alors un bâtiment ordinaire, constructible en plusieurs exemplaires, D332) ; *technologie* sinon (un effet appliqué au choix, rien à construire) ; chaque tableau de § 13.2 à § 13.6 porte l'étiquette en italique à côté du nom. (2) **Classement** : **bâtiments** : *Chapelle de campagne* (Aube), *Autel de sang*, *Fosse des damnés* et *Cimetière maudit* (Légions) ; **technologies** : toutes les autres, dont ***Nids gardiens*** (Dragon, sur les Nids existants) et ***Passages secrets*** (Ombre), que D335 rangeait parmi les bâtiments (réponse de l'utilisateur : « Nids gardiens, techno » ; « Passages secrets techno »). (3) ***Passages secrets*** (réponse de l'utilisateur) : **chaque bâtiment du Cercle reçoit un point d'entrée et de sortie** ; les unités entrent dans l'un et ressortent d'un autre, **le délai pour ressortir étant la distance** entre les deux ; sorties visibles par tous, aucune vision. (4) **Coût** (réponses de l'utilisateur : « si on le choisit dans nos choix, c'est bon » ; « le bâtiment se paie en ressources comme tout bâtiment, il faut juste le débloquer ») : **une technologie de spécialisation ne coûte rien de plus que le choix** (gratuit, aucun point de talent ni ressource en plus ; le délai de déblocage est de D684) ; **un bâtiment de spécialisation se paie en ressources comme tout bâtiment**, le choix ne fait que le débloquer. (Une première lecture « ça coûte le point de talent » a été écartée.) (5) **Templiers** (séance du même jour, « go le faire maintenant ») : les **9 commanderies sont des technologies** : le choix débloque l'unité dans son bâtiment existant (Caserne, Écurie, Champ de tir, Atelier de siège, Chapelle, D334) et son contingent de croisade ; aucune ne demande de lieu à poser. Écartés : tout bâtiment, ou ne marquer que les exceptions de D335.
+**D683** (Spécialisation de palier, technologie ou bâtiment) : voir [Le héros](../Systemes/09_LeHeros.md).
 
-**D684** (§ 9.5, révise D332, réponses de l'utilisateur du 2026-11-04) : **un choix de palier prend du temps.** « On clique, le déblocage se lance dans le Forum et après X secondes c'est appliqué » : (1) **durée croissante : 30 s (palier 1), 45 s (palier 2), 60 s (palier 3)**, valeurs à régler en test ; elle vaut pour les technologies **et** pour les bâtiments débloqués (qui se construisent ensuite, payés en ressources, D683) ; (2) **en parallèle** : le Forum continue de produire, **une barre à part** dans le HUD de faction (D201) montre le compte à rebours ; écarté : une place dans la file du Forum (D283) ; (3) **annulable sans coût avant la fin** : on peut annuler et rouvrir le choix tant qu'il n'est pas appliqué ; il devient **définitif une fois appliqué** (D07). Reste à régler au chantier : le compte à rebours quand le Forum est à terre, l'IA (choix selon son profil, D332) et le signe visible de la spécialisation (D333) qui n'apparaît qu'à l'application. Écartés : instantané (D332 d'origine), choix non annulable.
+**D684** (Choix de palier, délai de déblocage annulable) : voir [Le héros](../Systemes/09_LeHeros.md).
 
 **D685** (Socle de l'Aube, Hallebardier et ordre du chantier) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
@@ -455,21 +455,21 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D722** (Déconnexion, tableau des joueurs et Diplomatie) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D723** (VQ-1 et VQ-10, § 17.1, précise D508, réponses de l'utilisateur du 2026-11-05) : **rapport de partie sur disque.** À la fin de chaque partie **réelle** (solo, serveur de salon donc sur le PC de l'utilisateur en réseau, lots d'IA contre IA), l'enregistreur de statistiques de D508, étendu, écrit **un JSON et les échantillons en CSV** dans `Saved/MatchReports/` (secondes de jeu, jamais de temps réel : même graine et même configuration, même rapport) ; une partie arrêtée avant la fin écrit un rapport `Finished=false` avec sa raison ; les tests automatiques et les scénarios n'en écrivent pas (option `-MatchReport`) ; dossier purgé aux N derniers (N proposé à l'étape) ; **rien envoyé hors du PC**. Un script de lecture répond aux dix questions de § 17.1 avec les chiffres. Écartés : écran de statistiques seulement (rien de comparable entre parties), lecture des lignes de journal (fragile, sans dépenses ni durée de duel), rapport seulement si le chef coche « Enregistrer » au salon, toutes les parties tests comprises.
+**D723** (Rapport de partie sur disque) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
-**D724** (VQ-2, § 17.1, précise D508 et D342, réponse de l'utilisateur du 2026-11-05) : **compteurs neufs, dégâts du héros seulement.** Héros (morts, durée morte, or de résurrection, XP par source, niveau et palier dans le temps, dégâts infligés et reçus, soins), duels (défis, accepté / refusé, issue, durée), dépenses par catégorie, armée par type, pertes du volcan, faction et gagnant ; les passages de palier de D508 sont faits. Les dégâts ne sont comptés que quand l'attaquant ou la cible est un héros : aucun compteur dans la boucle de combat (S3 / S4 à ~6 ms, D342). Écartés : dégâts de toutes les unités par type (après le prototype, à mesurer contre D342), seulement héros / mort / duel.
+**D724** (Compteurs du rapport, dégâts du héros seulement) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
 **D725** (Questionnaire de fin de partie, par joueur) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
 **D726** (Écran de statistiques, onglet Héros et duels) : voir [Interface](../Systemes/15_Interface.md).
 
-**D727** (VQ-4 et VQ-6, § 17.1, précise D217 et D315, réponses de l'utilisateur du 2026-11-05) : **la fiche de valeurs est générée depuis un registre.** `Tools/Data/ValueSheet.csv` déclare chaque réglage (où il vit : table + colonne ou constante de code ; état *pas codé* / *provisoire* / *réglé à l'essai* / *validé* ; question de § 17.1 servie) ; un outil lit les vraies valeurs et écrit `Valeurs.md`, et signale les valeurs absentes du registre (marqueurs « à régler » orphelins dans le code, mentions du GDD non couvertes) et celles qui ont dérivé. **Périmètre : tout** : chaque valeur « à régler en test » du GDD (~110 mentions), en ligne « pas codé » tant que son chantier ne l'a pas livrée. Le `REGLAGE:` d'un essai passe la ligne à « réglé à l'essai » (journal des réglages sans fichier de plus, déduit). Écartés : fiche écrite à la main (dérive), migrer d'abord les constantes de code en tables (chantier à part, après le prototype), fiche courte aux seules dix questions.
+**D727** (Fiche de valeurs générée depuis un registre) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
-**D728** (VQ-7, § 17.1, précise D345, réponse de l'utilisateur du 2026-11-05) : **chiffre à côté de l'attendu du GDD.** Le script de lecture affiche chaque indicateur à côté de l'attendu écrit au GDD quand il y en a un (1v1 de 25 à 35 min D02 ; mort 2 à 6 % de la partie et retour 30 s + 8 s × niveau D25 ; offensive du héros ~5-6 unités standard § 18 ; héros ≈ 20 unités D26 ; parts d'XP D05 ; duel 30 à 90 s § 10.4), avec un signe « dans / hors plage » ; sans attendu, le chiffre est seul. **Le verdict reste à l'utilisateur** ; aucun seuil inventé, un seuil par indicateur est proposé puis choisi à l'étape (D345). Écartés : chiffres seuls, seuils vert / orange / rouge avec verdict automatique.
+**D728** (Chiffre à côté de l'attendu du GDD) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
 **D729** (Lanceur par lots de parties IA contre IA) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
-**D730** (Légions L2, § 5, précise D345, réponse de l'utilisateur du 2026-11-05 soir) : **les 7 unités du socle des Légions coûtent 25 % de moins que celles de l'Aube** (Lancier 45 N / 15 B, Homme d'armes 75 N / 15 O, Archer 25 N / 40 B, Arbalétrier et Cavalier léger 60 N / 30 O, Bélier 110 B / 55 O, Mangonneau 150 B / 110 O ; temps de production inchangé) ; **noms provisoires jusqu'à L13** : Legion Spearman, Black Guard, Legion Archer, Legion Crossbowman, Dread Rider, Bone Ram, Bone Mangonel. Écartés : -15 %, -35 %, « Légion » partout, noms neutres sans « Légion ». Données : `Tools/Data/FactionOverrides.csv`.
+**D730** (Légions, coûts du socle à -25 %) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
 **D731** (Attaque-déplacement et bâtiments d'un joueur Neutre) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
@@ -477,29 +477,29 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D733** (Attaque-déplacement qui engage les neutres rencontrés) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D734** (Sites sacrés, § 13, précise D429 à D431, réponse de l'utilisateur du 2026-11-05 soir) : **un soldat adverse seul sur un site dont un autre camp a commencé le compte le gèle** (option A) ; **un preneur d'un autre camp repart de zéro** (option B), alors qu'un allié du même camp continue le compte. Écartés : sans effet, fait reculer le compte, le compte hérité. Dossier : `SacredSitesInProgress.md`.
+**D734** (Sites sacrés, gel par un soldat et preneur adverse) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D735** (Trébuchet, portées, Contrepoids et annulation du montage) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
-**D736** (Audio A2b, § 19, réponse de l'utilisateur du 2026-11-05 soir) : **les 79 sons Kenney importés (`.ogg` en `SW_<nom>`, classe `SC_Effects`, 1,89 Mo, CC0) sont commités dans le dépôt** (`Content/Audio/Kenney/`) ; sons provisoires, l'utilisateur valide à l'écoute. Écarté : les régénérer par machine. Dossier : `AudioInProgress.md`.
+**D736** (Sons Kenney provisoires commités dans le dépôt) : voir [Audio](../../Sujets/Audio.md).
 
 **D737** (Panneau Diplomatie, 8 joueurs sans défilement) : voir [Interface](../Systemes/15_Interface.md).
 
-**D738** (§ 17.2, précise D729, réponse de l'utilisateur du 2026-11-05 soir) : **la séance d'essai du prototype (PT7) enchaîne les 5 scénarios d'affilée (~15 min : `playtest_hero_army`, `playtest_hero_death`, `duel_challenge`, `hero_xp`, `volcano`) puis les 3 parties.** Écartés : un scénario par question à la demande, seulement les 2 scénarios neufs avant les parties. Page : `Docs/Seance_Essai_Prototype.md`.
+**D738** (Séance d'essai du prototype, cinq scénarios puis trois parties) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
 **D739** (Audit Sanity Stall, tolérance de fin de marche) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
-**D740** (§ 17, Sites sacrés, réponse du 2026-11-07 à `Q-sites-nombre`) : **2 à 3 sites AU TOTAL par carte, variable selon la carte** (et non un site par place). **D741** (réponse du 2026-11-08 à `Q-sites-symetrie`) : **option A : symétrie par un demi-tour**, 2 sites par carte sur un diamètre (`SITE_COUNT_DEFAULT = 2`, `SITE_COUNTS` par carte), le 3ᵉ site au milieu reste impossible dès 4 places (autel du volcan) ; B (3 sites sans symétrie exacte) possible plus tard. Code : `Tools/Editor/maps/common.py`, `sites_test.py` (branche `maps`).
+**D740** (Sites sacrés, nombre par carte et symétrie, avec D741) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D742** (§ 17.2, essais, réponse du 2026-11-07 à `Q-scenario-panel-covers-world`) : **option B : deux lignes `panel hide` / `panel show` autour des captures des scénarios** dont le panneau recouvre le monde (`ai_evolving` fait). **D743** (§ audio, réponse du 2026-11-07) : **sons de sélection des bâtiments : Bois = F (`s_wood_door`), Sacré = H (`s_sacred_book`), gain ×2 à ×3 (250 % codé, à écouter : écrêtage possible), Pierre et Métal refaits (dix nouveaux candidats doux chacun), Pièces : réutiliser le son d'achat.** **D744** (réponse du 2026-11-08 à `Q-audio-market-select`) : **option A : `handleCoins` devient le son de SÉLECTION du Marché et l'achat / vente se tait** (`Alert.Trade` muet). Câblage C++ : Audio B5 (`c763c6e`, branche `galadriel-tab`).
+**D742** (Panneau caché aux captures, puis sons des bâtiments, D743 et D744) : voir [Audio](../../Sujets/Audio.md).
 
 **D745** (Colonne MinTier, unités qui attendent le palier 1) : voir [Technologies](../Systemes/11_Technologies.md).
 
 **D746** (Forum, avis sur les échantillons K à T) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D747** (§ 17, Sites sacrés S10, précise D699, réponse du 2026-11-08 à `Q-sites-victoire`) : **option C : il faut tenir TOUS les sites sacrés 600 s (10 min) pour gagner** (et non 300 s) ; le compte gèle quand un adversaire est dans la zone d'un site et repart de zéro quand un site change de main ou qu'une alliance rompt ; le forum reste une voie de victoire en parallèle. Réglage `hol.Site.VictorySeconds` (`HOLSite::DefaultVictorySeconds`, `VictorySeconds` dans `Script\Sites\HOLSiteVictory.as`).
+**D747** (Sites sacrés, 600 s pour gagner) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D748** (§ 17, Sites sacrés S6, précise D699, réponse du 2026-11-08 à `Q-sites-or-par-minute`) : **option A : un site tenu verse 30 or par minute à son propriétaire seul, le même taux pour tous les sites** (deux sites = 60 / min), report des fractions ; réglage `hol.Site.GoldPerMinute` (`HOLSite::DefaultGoldPerMinute`), à ajuster après une partie 1c1 avec un site tenu 10 minutes. Code : S6, branche `net-playtest` (`48b9831`).
+**D748** (Sites sacrés, 30 or par minute) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D749** (Forum, avis sur les échantillons U à AD) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
@@ -515,15 +515,15 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D756** (Forge, armures en pourcentage après l'armure plate) : voir [Technologies](../Systemes/11_Technologies.md).
 
-**D757** (§ 17, Sites sacrés, précise D740 et D741, réponse du 2026-11-09 à `Q-sites-arbres-zone`) : **option B : les arbres et mines dans la zone d'un site sacré sont retirés des sources** (celles dont le centre est dans le disque de 12 m d'un site, comme `drop_reserved` le fait pour les relais, les camps et l'autel) : zone toujours dégagée, les tirages ne bougent pas. Réglage `SITES_CLEAR_SOURCES = True` dans `Tools\Editor\maps\common.py`, à coder avant la régénération des cartes. Écartées : A (ne rien retirer), C (réserver le disque avant le tirage des bosquets).
+**D757** (Sites sacrés, ni arbre ni mine dans la zone) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D758** (L'IA évalue les camps neutres vus) : voir [Carte](../Systemes/08_Carte.md).
 
-**D759** (§ 13.3, Légions, Guerrier Damné L4, précise D395 et D345, réponse du 2026-11-09 à `Q-legions-l4` Q1) : **option A : berserker fragile.** 130 PV, attaque 16 toutes les 1,5 s (10,7 dégâts/s), armures 2 / 2 / 0 / 1 (mêlée / distance / siège / héros), vitesse 740, coût 90 N + 25 O, 24 s ; Infanterie lourde + Lourd + Profane, Caserne, palier 1, 1 place de population. Sans la rage, il perd de peu contre un Homme d'armes de l'Aube. Écartés : B (bruiser, 170 PV), C (canon de verre, 100 PV, attaque 22). Ligne `DamnedWarrior` de `Tools\Data\UnitTypes.csv`.
+**D759** (Guerrier Damné, berserker fragile, valeurs) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D760** (§ 13.3, Légions, rage nécrotique, précise D127 et D678, réponse du 2026-11-09 à `Q-legions-l4` Q2) : **option A : rage à la demande**, premier usage du cadre de capacités d'unités (LQ-3). Bouton dans la sélection (tous les Guerriers sélectionnés) ; **10 s** (15 s avec la *Fosse des damnés*, D127) ; dégâts +40 %, cadence +25 % (intervalle 1,5 s devient 1,2 s) ; coût **3 PV par coup porté** ; recharge 40 s depuis le début ; refusée sous 30 PV, s'arrête à 20 PV, ne tue jamais le Guerrier ; l'IA la lance si un ennemi de mêlée est à 2 cases et ses PV au-dessus de 60 %. Une ligne dans `Tools\Data\UnitAbilities.csv` et une ligne `NecroticRage` dans `Effects.csv`, chiffres à régler à l'essai (`legions_warrior`). Écartées : B (automatique, +15 %), C (bascule marche / arrêt). La rage du héros (Seigneur Damné, D122) reste un autre sujet (L8b).
+**D760** (Rage nécrotique du Guerrier Damné, à la demande) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D761** (§ outils, registre des valeurs, réponse du 2026-11-09 à `Q-valeurs-orphelins`) : **option A : de vraies lignes dans `Tools\Data\ValueSheet.csv`** pour chaque réglage chiffré des Sites sacrés, du Hold de l'IA, du moral et des biomes (Id, libellé, groupe, question, source `code`, fichier, expression du nombre, état `provisoire`, décision D, § du GDD) ; une ligne `note.<Fichier>` (source `ignore`, la Note dit pourquoi) pour ce qui n'est pas une valeur à régler (forme provisoire, libellés de `HOLGameNames.h`, lecteur audio). `make_value_sheet.py` régénère `Valeurs.md` et `Valeurs.csv` ; `quick_check -Parts values` doit repasser au vert. Écartées : B (une note par fichier), C (restreindre le marqueur, le contrôle deviendrait aveugle).
+**D761** (Registre des valeurs, lignes de ValueSheet.csv) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
 **D762** (Placeholders, direction artistique, logo et contrôle automatique) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
@@ -541,17 +541,17 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D769** (Un soldat Neutre aide son voisin frappé) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D770** (§ 13.3 et § 14.4, Légions L4, IA du Guerrier Damné, précise D759 et D760, 2026-11-12, réponse du 2026-11-11 à `Q-legions-ai-warrior`, comme recommandé) : **Q1 = A : l'IA des Légions produit 1 Guerrier Damné sur 8 soldats** dans son mélange fixe (`CandidateRatios` de `HOLAIArmy.as`) ; **Q2 = A : elle lance la rage si un ennemi de mêlée est à 6 m, les PV du Guerrier au-dessus de 60 % et au moins 40 s après le dernier lancer** (`FHOLAIRageData` de `HOLAIRage.as`). Écartés : 2 sur 9, aucun Guerrier pour l'IA, rage seulement contre un ennemi plus robuste. Dossier : `LegionsInProgress.md`.
+**D770** (IA des Légions, Guerrier Damné et rage) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
 **D771** (Moral, bonus de dégâts plafonné à 40 %) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
-**D772** (§ 13.3 et § 15, rendu de la rage nécrotique, précise D760, 2026-11-12, réponse du 2026-11-11 à `Q-legions-warrior-rage-visual`, essai `legions_warrior_compare`) : **A + C : teinte rouge sombre du corps du Guerrier tant que la rage court, et état de la rage (temps restant, recharge) sur la case « Rage » (E)** ; le réglage `hol.Rage.Visual` passe à 4 par défaut. Écartés : B (anneau au sol), D (rien). Dossier : `LegionsInProgress.md`.
+**D772** (Rendu de la rage nécrotique, teinte et case) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
 **D773** (Infobulle de bâtiment, unités de sa faction seulement) : voir [Interface](../Systemes/15_Interface.md).
 
 **D774** (Mains du guérisseur, marque dorée du soin renforcé) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
-**D775** (§ 9 et § 15, icônes des talents, 2026-11-12, réglage du 2026-11-11 sur l'essai `talents_icons_compare`) : **les talents ont de vraies icônes, du même style que les icônes des capacités**, dans l'Arbre de talents et dans le bloc du héros. Écartées : A (cases teintées avec le nom) et B (pastilles-lettres). Le scénario `talents_icons_compare` est à refaire ; provisoire noté dans `Placeholders.txt`. Dossier : `TalentsInProgress.md`.
+**D775** (Talents, vraies icônes du style des capacités) : voir [Le héros](../Systemes/09_LeHeros.md).
 
 **D776** (Camps neutres, état connu et point de minicarte) : voir [Carte](../Systemes/08_Carte.md).
 
@@ -559,19 +559,19 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D778** (Engins montables, réglage Deployable et refus de tir) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
-**D779** (§ 13, Palier 3 G4, variantes de faction des rôles, précise D712 et D753, 2026-11-12, réponse du 2026-11-11 à `Q-palier3-g4-roles`, comme recommandé) : **option C : on garde la colonne `Faction` de `UnitTypes.csv`** (une variante = une ligne d'unité de sa faction dans le `Produces` du même bâtiment, filtrée par la grille, le serveur et l'IA) ; **une table de rôles (`Cannon`, `Gunner`) seulement si les variantes de Légions, Héritiers ou Templiers montrent un besoin de touche stable**. Dossier : `Palier3InProgress.md`.
+**D779** (Variantes de faction par la colonne Faction) : voir [Socle commun des factions](../../Sujets/SocleDesFactions.md).
 
-**D780** (§ 5, § 14.3 et § 15, revenu affiché, remplace la ligne « +N or/min » du plan S6, précise D748, 2026-11-12, réponse du 2026-11-11 à `Q-sites-gold-line`, option Autre) : **pas de ligne fixe : « +N / min » est une infobulle qui apparaît au survol d'une ressource de la barre des ressources et additionne toutes les sources de revenu de cette ressource**, y compris les Paysans qui la récoltent (pas seulement les sites). La ligne S6 codée en script (`HOLSiteBanner::GoldLine`) et son test rouge `0c8792c` sont à abandonner ou à refondre dans cette infobulle. Écartés : A (ligne sous le bandeau), B (ligne fixe dans la barre), C (bloc du site seul). Dossiers : `SacredSitesInProgress.md`, `InterfaceInProgress.md`.
+**D780** (Revenu par minute en infobulle de ressource) : voir [Interface](../Systemes/15_Interface.md).
 
-**D781** (§ 5 et § 15, cases du Marché, 2026-11-12, réglage du 2026-11-11 sur l'essai `market`) : **la case Acheter affiche « +X » suivi du logo de la ressource, sans « 100 or = X » ; la case Vendre affiche « +X » suivi du logo de l'or, sans « 100 = X or »**. Dossier : `MarketInProgress.md`.
+**D781** (Marché, gain affiché sur les cases) : voir [Économie](../Systemes/05_Economie.md).
 
 **D782** (Styles de l'arbre, des baies et des filons) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D783** (§ 5.4, centre secondaire, chiffre D384, 2026-11-12, réponse du 2026-11-12 à `Q-secondary-centers`) : **Q1 B : un centre secondaire coûte 150 bois + 400 pierre** (presque tout en pierre : sans camp de mineurs, pas de centre ; la pierre devient le goulot de l'expansion) ; **Q2 A : il donne 10 de population, comme le forum principal**. Écartés : Q1 A (300 + 300, recommandé et codé par défaut, à changer), C (200 + 250) ; Q2 B (5), C (0). Dossier : `SecondaryCentersInProgress.md`.
+**D783** (Centre secondaire, coût et population) : voir [Économie](../Systemes/05_Economie.md).
 
 **D784** (Signaux, durée de 5 s et coéquipier éliminé) : voir [Interface](../Systemes/15_Interface.md).
 
-**D785** (§ 9.5 et § 13, choix de spécialisation de palier, précise D332 et D684, 2026-11-12, réponse du 2026-11-12 à `Q-specialization`) : **Q1 C : le palier 1 d'abord : le bouton du palier 2 ne s'allume qu'une fois le palier 1 appliqué** (l'ordre est imposé, une seule barre) ; **Q2 A : le compte à rebours se met en pause quand le Forum est à terre** et reprend où il en était quand le Forum est relevé. Écartés : Q1 A (un déblocage à la fois, recommandé et codé par défaut, à changer), B (deux barres en parallèle) ; Q2 B (le compte continue), C (annulé). Dossier : `SpecializationInProgress.md`.
+**D785** (Choix de palier, ordre imposé et Forum à terre) : voir [Le héros](../Systemes/09_LeHeros.md).
 
 **D786** (Nomade, un Paysan par groupe et 40 cases) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
@@ -597,13 +597,13 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D797** (Nomade, groupes dispersés sur toute la carte) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D798** (Audio des bâtiments, 2026-11-14, écoute de l'utilisateur sur `audio_compare_buildings_stone` et `_metal`, 3e tour) : **retenus** : Atelier de siège = **Building.Stone A** ; Forum (Centre principal) = **Building.Metal B** ; Forge = **Building.Stone G**. Le reste des candidats n'est « pas intéressant ». **À chercher ensuite** (tour 4, sons nouveaux et non des variantes de pierre / métal) : des **voix** pour la Caserne, des **tirs** (arcs / armes à distance) pour le Champ de tir, un **cheval** pour l'Écurie. Journal : `AudioBuildingsInProgress.md`.
+**D798** (Sons de sélection : Atelier de siège, Forum et Forge) : voir [Audio](../../Sujets/Audio.md).
 
-**D799** (Réseau Nomade, 2026-11-14, réponse à `Q-nomad-net`) : **A** : le serveur réplique l'état Nomade de chaque siège (un booléen par siège dans l'état de partie) ; le joueur distant voit la case Forum et son vrai prix comme l'hôte. Journal : `NomadInProgress.md`.
+**D799** (Nomade en réseau, état de chaque siège répliqué) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D800** (Décor des cartes, 2026-11-14, réponse à `Q-rocks_compare`, tour 1 A-J) : l'utilisateur aime **B (rochers à facettes, fourré de cubes) ET D (grappes de pierres rondes, souche à racines, fourré de boules)**, « très bien » : ce n'est pas encore un choix unique ; tour 2 : B, D et leur mélange sur un vrai sol de biome. Les défauts vus par l'agent (couleurs trop claires, souche minuscule à ce zoom) sont à corriger au tour 2. Journal : `PlaceholdersInProgress.md`, `VisualInProgress.md`.
 
-**D801** (Audio des bâtiments, tour 4, 2026-11-14, écoute de l'utilisateur) : le tour 4 de sons synthétiques est **rejeté** : Caserne (voix) : « horrible, distordu, loin d'un homme qui s'entraîne dans un camp » ; Champ de tir (tirs) : « soit des tirs de vaisseau spatial, soit des notes aléatoires » (note : l'utilisateur a écrit `audio_compare_buildings_barracks` pour ce retour, à confirmer : Champ de tir probable) ; Écurie (cheval) : « il y a de l'idée mais c'est en mode jeu vidéo d'arcade et pas fantasy ». **Piste retenue : l'Écurie** (le cheval) a une idée à garder ; Caserne et Champ de tir : sons à refaire, plus naturels, ancrés dans la fantasy médiévale (pas de synthèse « bip »). Journal : `AudioBuildingsInProgress.md`.
+**D801** (Sons de bâtiments naturels, sans synthèse d'arcade) : voir [Audio](../../Sujets/Audio.md).
 
 **D802** (Décor des cartes, tour 2, 2026-11-14, réponse à `Q-rocks_compare2`) : l'utilisateur aime **A (= G), C et D** : rochers à facettes dominants (B seul, surtout B, moitié-moitié), pas les variantes surtout rondes (B/E de la fiche). Pas de choix unique encore ; la proportion exacte reste à fixer (A, C ou D) avant l'import dans `DECOR_KINDS`. Journal : `VisualInProgress.md`.
 
@@ -611,19 +611,19 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D804** (Alertes mineures dans le fil et sur la mini-carte) : voir [Interface](../Systemes/15_Interface.md).
 
-**D805** (Audio des bâtiments, tour 5, licences du cheval, 2026-11-15, réponse à `Q-audio-licences-tour5`) : **A** : les 8 sons de cheval de la Red Library (archive.org marqué CC0, marquage qui n'est pas celui de l'auteur) sont **gardés pour l'écoute** des 10 lettres de l'Écurie ; si une lettre A-H est élue, on cherche un enregistrement CC0 sûr qui lui ressemble avant de publier ; **aucune publication avant l'élection** (rien n'a changé : `Building.Stable` de `HOLAudioCandidates.as`). Crédits CC-BY 3.0 à prévoir si élus : Champ de tir H (copyc4t) et J (spookymodem). Journal : `AudioBuildingsInProgress.md`.
+**D805** (Licence des sons de cheval Red Library) : voir [Audio](../../Sujets/Audio.md).
 
 **D806** (Discussion, spectateur sans siège) : voir [Interface](../Systemes/15_Interface.md).
 
 **D807** (Discussion, Entrée, Tab et forme des lignes) : voir [Interface](../Systemes/15_Interface.md).
 
-**D808** (Outils, gate de fin de séance L15-1, 2026-11-15, réponse à `Q-close-gate-l15-1`) : **Q1 B** : à la clôture, « commits Source plus récents que la DLL » ne fait **FAIL** que si `Get-StaleBinaryProblem` est aussi non vide (un fichier plus récent que la DLL prouve un build manquant), sinon **WARN**. **Q2 B** : la copie principale (docs seulement) n'est contrôlée que sur **« à main »** (+0/-0), pas sur la DLL. À changer dans le bloc L15-1 de `session_gate.ps1`. Journal : `ScenariosInProgress.md`.
+**D808** (Contrôle de clôture L15-1, FAIL ou WARN) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
-**D809** (XP d'exploration, § 9.4, D05, D06, 2026-11-15, réponse à `Q-exploration-xp`) : **Q1 C** : l'exploration paie **par tranche** (3 XP, carré de 16 x 16 cases à sa 1re case explorée) **et par lieu** (25 XP à sa 1re vue) : préréglage `HOLExplorationXP::Preset(0)`, défaut codé. **Q2 B** : le lieu ne paie à la 1re vue que s'il n'a **pas d'autre paiement** (l'autel du Volcan, les futurs lieux) ; relais (XP de territoire à la minute, D388) et camps neutres (récompense de nettoyage) ne sont **pas payés deux fois**. Dans un camp à plusieurs sièges, chaque siège est payé (défaut codé) ; le partage entre alliés reste à décider. Journal : `ExplorationXPInProgress.md`.
+**D809** (XP d'exploration, par tranche et par lieu) : voir [Le héros](../Systemes/09_LeHeros.md).
 
 **D810** (Zones peintes de forêt et dégâts au gué) : voir [Carte](../Systemes/08_Carte.md).
 
-**D811** (IA, garnison des tours, D696, D793, 2026-11-15, réponse à `Q-garrison-ia`) : **Q1 A** : l'IA Normal et Difficile garnit une tour attaquée avec les **tireurs à pied seulement** (Archers, Arquebusiers…), les plus proches d'abord, dans 15 m (`hol.AI.GarrisonRule 1`, `hol.AI.GarrisonRadius 1500`) ; Lanciers et cavaliers restent dehors. **Q2 A** : les occupants **ressortent après 15 s sans coup** sur la tour (`hol.AI.GarrisonExitCalmSeconds 15`). Réaction : Normal 3 s après le premier coup, Difficile 1 s. Branchement C++ de l'IA à faire (aucune tour n'existe en jeu, F8). Journal : `FortificationsInProgress.md`.
+**D811** (IA, garnison des tours attaquées) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D812** (Garnison : pas de soin à l'intérieur) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
@@ -653,23 +653,23 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D825** (Signaux animés, marque au sol et clic sur la mini-carte) : voir [Interface](../Systemes/15_Interface.md).
 
-**D826** (Audio des bâtiments, tour 5, D801, D805, 2026-11-16, écoute de l'utilisateur) : **Caserne : aucune lettre** : « ce sont des cris de douleur, et de mauvaise qualité » : le tour 6 de la Caserne ne doit contenir **aucun cri de douleur ni grognement de blessé** (D801 : des hommes qui s'entraînent dans un camp). **Champ de tir : G** (`s_shot5_bow`, tir d'arc) et **Écurie : G** (`s_horse5_vocal_b`, ébrouement + voix de cheval) : **la sorte de son est élue**, mais l'enregistrement donné est « de mauvaise qualité » : il faut une **version propre** du même son (meilleure source, ou un traitement moins destructeur que la coupe à 0,6-0,8 s et le passe-bas ≤ 800 Hz du tour 5), à réécouter avant d'entrer dans `HOLAudioTable.as`. Rien n'est élu dans la table à ce stade. Journal : `AudioBuildingsInProgress.md`.
+**D826** (Caserne sans cri de douleur, tir et cheval propres) : voir [Audio](../../Sujets/Audio.md).
 
-**D827** (Scénarios de comparaison, règle 15 de « Qualité des essais », 2026-11-16, réponse de l'utilisateur à Retours\Q-waitkey-texte.md Q1) : « Backspace = option précédente » est annoncé par le PANNEAU (C++, HOLTestSequence.cpp) : dans un scénario `_compare`, quand une option précédente existe, le texte de l'attente reçoit « · Backspace : option précédente » (absent à la 1re option) ; aucun .txt n'est modifié.
+**D827** (Scénarios de comparaison, Backspace annoncé par le panneau) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
-**D828** (Scénarios de comparaison, 2026-11-16, Q-waitkey-texte Q2) : une option commence JUSTE APRÈS l'attente précédente (C++, `FindPreviousOptionStart`) ; le `notereset` ne délimite plus que la 1re option ; Backspace rejoue donc la commande qui règle l'option (8 scénarios aujourd'hui fautifs : rocks_compare, rocks_compare2, resources_compare, forest_stretch_compare, trees_rocks_compare, orders_marks_compare, talents_icons_compare, legions_warrior_compare). Risque accepté : une option qui fait apparaître des unités avant sa note les refait apparaître.
+**D828** (Scénarios de comparaison, début d'une option) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
-**D829** (Production et population, D202, D804, 2026-11-16, BUG de l'utilisateur sur l'essai alert_population) : la population se vérifie à la FIN de la production, pas à la mise en file : on peut mettre en file Paysans et soldats même à population pleine ; une unité qui atteint 100 % vérifie la population avant de sortir ; s'il n'y a pas de place, elle RESTE à 100 % sans sortir, la file indique « population maximale » (et l'alerte « Population pleine » entre dans le fil), et elle sort dès qu'une place se libère. Constat de l'utilisateur : la ligne « Population pleine » n'est jamais apparue dans le fil pendant l'essai.
+**D829** (Population vérifiée à la fin de la production) : voir [Économie](../Systemes/05_Economie.md).
 
-**D830** (Méthode de développement, C++ et Angelscript, 2026-11-16 16:3x, décision de l'utilisateur après la séance du jour : un build de 51 min au lieu de 45 s, 5 agents C++ bloqués) : on ARRÊTE le développement de fonctionnalités en C++ et on passe le MAXIMUM du code en Angelscript, TESTS COMPRIS (les tests automatisés C++ passent en Angelscript autant que possible). Ne reste en C++ que ce qu'Angelscript ne peut pas porter (à établir par le plan de migration Docs\Rapports\ANALYSE-1116a.md, validé par l'utilisateur à la prochaine séance avant toute migration). Les builds C++ en cours le 2026-11-16 se terminent et sont commités ; aucune nouvelle tâche C++ n'est lancée en attendant le plan.
+**D830** (Arrêt du C++ par défaut, maximum en Angelscript) : voir [Migration Angelscript](../../Sujets/MigrationAngelscript.md).
 
 **D831** (Nomade, forum posé par la touche E) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
-**D832** (Audio des bâtiments, tour 6, D801, D826, 2026-11-16 16:5x, écoute de l'utilisateur) : son de sélection du **Champ de tir = B** du tour 6 (tir d'arc G du tour 5, version propre sans filtre) ; **Caserne = A** du tour 6 (une lame tirée, sans voix) ; **Écurie = B** du tour 6 MAIS seulement l'ébrouement (« pfff ») de la fin, SANS le hennissement du début (à couper, puis réécoute par l'utilisateur).
+**D832** (Sons de sélection : Champ de tir et Caserne) : voir [Audio](../../Sujets/Audio.md).
 
 **D833** (Alerte Population pleine, 15 s et son court) : voir [Interface](../Systemes/15_Interface.md).
 
-**D834** (Audio des bâtiments, D832, 2026-11-16 17:2x, réécoute de l'utilisateur) : son de sélection de l'**Écurie = s_horse6_snort** (le B du tour 6 coupé à 0,48 s : seulement l'ébrouement « pfff » de la fin, 0,94 s, sans le hennissement).
+**D834** (Son de sélection de l'Écurie, ébrouement seul) : voir [Audio](../../Sujets/Audio.md).
 
 **D835** (Méthode de développement, D830, 2026-11-16 18:0x, validation du plan Docs\Rapports\ANALYSE-1116a.md par l'utilisateur) : l'ORDRE du plan est validé tel quel : étape 0 = deux pilotes (1. le chat : tests en script, suppression de HOLChatRules.cpp, essai d'une RPC écrite en script ; 2. HOLGameMenu), étape 1 = un seul lot C++ (liaisons script, points d'appel génériques), puis étapes 2 à 6. **Q1 (tests de la simulation Mass) : décidée APRÈS le pilote** (harnais C++ si il tient en un lot). **Q2 (rythme) : A, confirmée par l'utilisateur le 2026-11-16 à 19:5x** (lancement de la première séance de migration, interface de choix) : migration SEULE dans des séances dédiées pendant 3 à 5 séances (étapes 0 à 3, celles qui suppriment le plus de builds), puis moitié migration, moitié fonctions. Première séance : 2026-11-16 19:48-23:00, autonome, fusion groupée sans push. Les décisions D483 et D484 sont à réécrire avec l'utilisateur à la sortie de l'étape 0 (mesures des pilotes).
 
@@ -687,7 +687,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D842** (RPC du joueur dans un acteur script par joueur) : voir [Migration Angelscript](../../Sujets/MigrationAngelscript.md).
 
-**D843** (Écran Multijoueur, `Q-ecran-multijoueur-fond`, 2026-11-17 ~15:3x, réponse de l'utilisateur) : **Q1 A** : « Créer un salon » **reste actif sans gestionnaire** (comportement codé de `CanCreateLobbyAfter`, grisé seulement sur `bad_key`) ; on corrige le `.look` et le `.txt` en « actif ». **Q2 B** : un **voile sombre derrière l'écran Multijoueur seulement** (pas dans `MakeCenteredColumn`, les autres menus ne changent pas) ; à jouer depuis le titre.
+**D843** (Écran Multijoueur, bouton Créer un salon et voile sombre) : voir [Interface](../Systemes/15_Interface.md).
 
 **D844** (La forêt ne ralentit plus personne) : voir [Carte](../Systemes/08_Carte.md).
 
@@ -699,7 +699,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D848** (Ordres du joueur par la seule route script) : voir [Migration Angelscript](../../Sujets/MigrationAngelscript.md).
 
-**D849** (Factions, septième faction, 2026-11-18, séance de débat avec l'utilisateur) : une **septième faction, l'Illustre Théâtre**, est retenue **au stade du concept**. Fond : l'Allégresse (« tu choisis d'en rire ou d'en pleurer, mais tu avances ») ; costume : le théâtre. Elle **se fera après les six autres** (choix de l'utilisateur) : ni chantier, ni valeur, ni code d'ici là, et elle n'entre pas encore dans les tableaux du § 13.1. Signature : deux jauges (le Rire pour ce qui lui réussit, les Pleurs pour ce qui lui nuit), deux masques qui donnent chacun une posture et deux pouvoirs, et le retournement (une victoire change des Pleurs en Rire, une défaite du Rire en Pleurs). Tours : le Décor (faux bâtiments) et le Canular (pouvoir annoncé à blanc). Prix : à armée égale et sans pouvoirs, elle perd le combat. Concept complet et décisions de détail : `Docs/Concept_Faction_Theatre_2026-11-18.md`. Prochain numéro : D850.
+**D849** (Septième faction, l'Illustre Théâtre, au stade du concept) : voir [Socle commun des factions](../../Sujets/SocleDesFactions.md).
 
 **D850** (Migration, déblocage des restes, 2026-11-18 ~17:1x, réponses de l'utilisateur par l'interface de choix) : (1) Garnison : preuve des ordres Garrison / UngarrisonAll sur un bâtiment de TEST seulement (places données dans le scénario de preuve, aucune donnée de jeu ne change : BuildingTypes.csv garde GarrisonSlots = 0) ; (2) l'aperçu de prix du Marché (Sell/BuyWithGold) reste lu en C++ par le HUD, pas de lot C++ ni d'essai pour lui ; (3) GDD.md commité localement (D845-D849, rien poussé) ; (4) critère B de D846 : essai à 2 clients avec perte et latence simulées en local, avant la sortie publique.
 
@@ -719,7 +719,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D858** (Hallebardier, valeurs et remplacement du Lancier) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
-**D859** (Socle commun des factions, valeurs de départ ; 2026-11-19 ~22:55, réponse de l'utilisateur par l'interface de choix à `Retours\Q-socle-factions-valeurs.md` : « OK recommandées partout ») : dix valeurs de départ, toutes réglables après essai (D345). **Honneur de l'Aube** : plafond **100**, départ **0** ; duel : **+10** en acceptant, **+30 de plus** en gagnant, **−5** en refusant ; au combat : **+1 par ennemi tué à moins de 12 m d'un bâtiment de l'Aube** et **+1 par 50 PV soignés** par le Moine Lumineux. **Lumière sacrée** : coût **25** d'Honneur, recharge **20 s**. **Sceau de lumière** (Moine Lumineux) : rayon **6 m**, durée **10 s**, portée de lancer **8 m**, recharge **40 s**, ralentissement **−40 %**. **Fin de duel** : rayon des effets *Triomphe*, *Démoralisé* et *Hésitation* **12 m** ; **150 XP** au vainqueur. **Défi du Chevalier** (actif) : durée **8 s**, rayon **8 m**, recharge **45 s**. Les règles en script du 2026-11-19 (`Script\Factions\`, `Script\Units\HOLGroundAbilityRules.as`, `Script\Duel\HOLDuelRewards.as`) ne portaient que des valeurs de test ; où chaque valeur ira : `Docs\Rapports\CELEBORN-1119n2.md`.
+**D859** (Honneur, pouvoirs et Chevalier, valeurs de départ) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
 **D860** (Marque du signal animée, clic sur la mini-carte) : voir [Interface](../Systemes/15_Interface.md).
 
@@ -777,7 +777,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D887** (Furtivité, rendu à demi transparent) : voir [Carte](../Systemes/08_Carte.md).
 
-**D888** (Processus, fusions des séances Auto_Journey, étend D838 ; 2026-11-22 ~22:05, réponse à `Q-accord-fusion`, dans la conversation : « accord permanent, jamais de push ») : **B** : accord **permanent** : `main` avance **en local** à chaque passe d'intégration verte (build PASS, tests tous verts sur le résultat de la fusion), sans redemander, séances autonomes comprises ; **jamais de push**. Fiche : `Docs\Archive\Retours_2026-11-22\Q-accord-fusion.md`.
+**D888** (Fusion locale dans main, accord permanent, jamais de push) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
 **D889** (Case de la grille, Coming soon sur deux lignes) : voir [Interface](../Systemes/15_Interface.md).
 
@@ -787,13 +787,13 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D892** (Palissade, porte de palissade et mur de pierre : valeurs) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
-**D893** (Spécialisation, premier effet des voies de commanderie des Templiers, précise D133, D683 et D868 ; 2026-11-23 ~12:05, réponse à `Q-spec-voies`, par l'interface de choix) : **d'abord créer les 3 unités du palier 1** des voies Fer / Foi / Pierre (**provisoires** : données, mannequin, coût ; chaque ajout inscrit sa ligne dans `Placeholders.txt`), **puis leur déblocage dans leur bâtiment quand la voie est choisie** ; le **contingent de croisade plus tard**. Journal `SpecializationInProgress.md`, ligne de file du socle commun.
+**D893** (Voies de commanderie, unités du palier 1 d'abord) : voir [Templiers](../Factions/Templiers.md).
 
 **D894** (Simulation, empreinte et colonne faction séparée) : voir [Orientation technique](../Systemes/16_OrientationTechnique.md).
 
 **D895** (Suivi mutuel, le dernier ordre gagne) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
-**D896** (Spécialisation, valeurs des 3 unités du palier 1 des voies de commanderie des Templiers, précise D893 et D133 ; 2026-11-23 15:28, réponse à `Q-commanderie-palier1`, dans la conversation, mot pour mot « A pour les 3 ») : **A pour les trois** : on **garde les copies provisoires** (Sergent du Temple = copie de l'Hallebardier, 75 nourriture + 30 bois, 100 PV, palier 0 ; Frère infirmier = copie du Moine, 100 nourriture + 100 or, 80 PV, palier 1 ; Arbalétrier à pavois = copie de l'Arbalétrier, 80 nourriture + 40 or, 80 PV, palier 1), lignes `TempleSergeant`, `InfirmaryBrother` et `PaviseCrossbowman` de `Tools/Data/UnitTypes.csv`. Valeurs **provisoires, à régler en test de jeu** (GDD § 13.7 : « valeurs à régler en test »). C'est déjà le défaut codé (CELEBORN-1123pa, 638a4ed sur integ-41) : aucun travail de code n'en découle. Les capacités du GDD non codées (Ouvrir les rangs, soin hors combat rapide, Planter le pavois) restent chacune une règle à part, et le déblocage par la voie reste la ligne suivante de la file (D893). Journal `SpecializationInProgress.md`.
+**D896** (Unités du palier 1, copies provisoires et valeurs) : voir [Templiers](../Factions/Templiers.md).
 
 **D897** (Lumière sacrée, zone posée au point visé) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
@@ -805,7 +805,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D901** (Murs en ligne : la case bloquée est sautée) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
-**D902** (Spécialisation, bâtiment de production des 3 unités de commanderie des Templiers, précise D133, D683, D334 et D896 ; 2026-11-23 18:1x, réponse à `Q-commanderie-batiment`, par l'interface de choix) : **A, le bâtiment de l'unité copiée** : le Sergent du Temple sort de la Caserne, le Frère infirmier du Sanctuaire, l'Arbalétrier à pavois du bâtiment de l'Arbalétrier. Effet en jeu : la case de chaque unité apparaît dans un bâtiment que le joueur a déjà, à côté de ses sœurs, pour le seul Templier qui a choisi la voie ; aucun bâtiment à construire de plus. C'est la recommandation et le défaut codé : aucun travail neuf n'en découle par cette décision (le branchement de la production par voie reste la ligne de la file, D893). Journal `SpecializationInProgress.md`.
+**D902** (Bâtiment de production des unités de commanderie) : voir [Templiers](../Factions/Templiers.md).
 
 **D903** (Moral, pas d'estompe d'un effet) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
@@ -825,11 +825,11 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D911** (Lumière sacrée, message si l'Honneur manque à l'arrivée) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
-**D912** (Lanceur, nouveautés dans la langue du lanceur et traductions OBLIGATOIRES, précise D478 et D479 ; 2026-11-24, retour sur une capture du lanceur 2 en japonais, mot pour mot « le texte en historique ne suit pas la langue », puis « marque que c'est obligatoire d'avoir les versions dans toutes les langues ») : les nouveautés de chaque version s'écrivent en français (`notes.txt`) **et** en anglais et japonais (`notes.en.txt`, `notes.ja.txt`) ; le lanceur les demande dans sa langue (`GET /versions/latest?lang=`, repli français version par version pour les versions d'avant la règle). **Obligatoire** : `publish.ps1 -Notes x.txt` refuse (avant le paquet) un `x.en.txt` ou `x.ja.txt` absent ou vide, HOLPublish aussi ; même règle pour les annonces de l'accueil (`home.ps1`). Règle écrite dans `CLAUDE.md` (« Nouveautés publiées dans toutes les langues »). Lanceur 3, journal `LauncherInProgress.md`.
+**D912** (Lanceur, nouveautés obligatoires en trois langues) : voir [Réseau et lanceur](../../Sujets/ReseauEtLanceur.md).
 
-**D913** (Lanceur, refonte de l'accueil, précise D477 et D478 ; 2026-11-24, après une analyse de deux lanceurs du commerce faite à la demande de l'utilisateur, mot pour mot « vas y, fais tout », puis pour deux propositions « ca, on enleve ») : la fenêtre passe en **WPF** (même .NET, un seul exe, rien à installer chez les amis ; WinForms ne savait pas faire panneaux translucides ni cadre personnalisé) : **fond illustré plein écran** (illustration vectorielle originale provisoire, remplaçable par une image publiée), cadre de fenêtre personnalisé, à gauche le titre et **un seul gros bouton** qui suit l'état (Installer / Mettre à jour / Jouer / Pause / Reprendre / En cours) avec un ⚙ pour le reste (réglages, vérifier, dossiers, rapport, désinstaller, mettre à jour le lanceur), à droite un panneau **« Informations »** (onglets Mises à jour, une carte par version, et **Annonces** écrites par l'hôte) et les **liens de la communauté** en icônes ; annonces, liens et fond servis par le gestionnaire (`GET /launcher/home?lang=`, outil `Tools\Manager\home.ps1`, textes en fr / en / ja obligatoires, D912) ; après « Jouer » **le lanceur reste ouvert** (« En cours ») et propose le rapport si le jeu plante (réglage « fermer au lancement »). **Retirés par l'utilisateur** : la carte « prochaine séance » avec compte à rebours et le panneau « qui joue » (salons et joueurs en direct). Lanceur 5, journal `LauncherInProgress.md`.
+**D913** (Lanceur, refonte de l'accueil en WPF) : voir [Réseau et lanceur](../../Sujets/ReseauEtLanceur.md).
 
-**D914** (Lanceur, fonctions L15 à L23, périmètre validé le 2026-11-03 (14 fonctions) ; défauts proposés par la session et non contredits, 2026-11-24) : réglages dans `HOLLauncher.settings.json` à côté de l'exe (jamais touché par une mise à jour du jeu) ; **langue** = réglage, sinon celle de Windows si fr / en / ja, sinon anglais ; dossier du jeu au choix (`servers.json` recopié, le jeu installé n'est pas déplacé) ; **options de lancement** (fenêtré / plein écran, résolution, arguments en plus ; `-ServersFile=` refusé) ; « Fichiers » : vérifier / réparer, ouvrir les dossiers du jeu et des journaux, désinstaller (seulement les fichiers d'une liste, jamais `Saved\` ni les fichiers du lanceur) ; **pause / reprise** sans retélécharger ; **envoyer un rapport** (zip à donner à la main, 50 Mo au plus, clé d'accès effacée) et **plantage détecté** au démarrage (dossier `Saved\Crashes` ou journal sans « Log file closed ») ; **historique des nouveautés** de chaque version manquée ; thème clair / sombre / comme Windows ; **zone de notification** ; vérification des mises à jour toutes les 30 min, réglage **prévenir** par défaut (installer automatiquement en option, jamais pendant une partie ; un nouveau lanceur est seulement signalé) ; fermer = cacher **activé** par défaut (choix de l'utilisateur le 2026-11-24 après essai, mot pour mot « oui » à « cochée par défaut ? » ; lanceur 7) ; démarrer avec Windows **désactivé** par défaut ; une seule instance par dossier de jeu. Lanceurs 2 à 6, journal `LauncherInProgress.md`.
+**D914** (Lanceur, réglages, fichiers, rapport et mises à jour) : voir [Réseau et lanceur](../../Sujets/ReseauEtLanceur.md).
 
 **D915** (Grille fine : prix du mur par mètre de ligne) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
@@ -837,11 +837,11 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D917** (Murs : diagonale en pièces tournées à 45 degrés) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
-**D918** (IA, tours de guet, précise S4-b ; Q-ai-towers = B, 2026-11-25 13:0x) : l'IA bâtit **1 tour en Facile, 1 en Normal, 2 en Difficile** (même Facile garnit une tour attaquée) ; une ligne de `FHOLAITowerSettings` de `Script\AI\HOLAITower.as` (`EasyMax` 0 passe à 1, `NormalMax` 1, `HardMax` 2 ; `MinSoldiers` et `BuildTier` inchangés) ; le défaut codé A (0 / 1 / 2) est à changer, avec son test. Ligne `[ ]` en tête de la file.
+**D918** (IA, tours de guet par niveau) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D919** (Défi du Chevalier, provocation seule) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
-**D920** (Templiers et Aube, la Chapelle est commune, précise D334 et D690 ; Q-chapel-faction = A, 2026-11-25 18:1x) : la colonne `Faction` de la ligne `Chapel` de `Tools\Data\BuildingTypes.csv` devient **`Dawn;Templars`** : l'Aube et les Templiers bâtissent tous deux la Chapelle ; le **Moine** reste filtré par sa propre colonne (`Dawn`), le **Frère infirmier** par la sienne (`Templars`). Un siège Templiers pose donc de nouveau la Chapelle (`IsBuildingOpenTo(Chapel)` vrai, que le repli sur l'Aube donnait par accident avant que `Factions.csv` ait des lignes Templiers) et y forme le Frère ; pas de Chapelle des Templiers à part (option B écartée), pas de Chapelle réservée aux Templiers (option C écartée). **Pas encore codé** (le classifieur avait refusé le défaut, c'était une décision de design) : une ligne de CSV, puis régénérer `Content\Buildings\BuildingTypes.uasset` depuis le CSV (éditeur, file de build vide), puis intégrer `spec-voie-1125m` au-delà de c32f6a0 (743e78f, 6cbbdbe, fc3b85f) ; ligne `[ ]` en tête de la file.
+**D920** (Chapelle commune à l'Aube et aux Templiers) : voir [Socle commun des factions](../../Sujets/SocleDesFactions.md).
 
 **D921** (Porte : remboursement partiel des palissades remplacées) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
@@ -867,7 +867,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D932** (Porte posée sur un mur sans le détruire) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
-**D933** (Légions, valeurs de L9, Q-legions-l9-valeurs = A et A, 2026-11-28) : **Autel de sang** : cadavres +50 % de durée dans un rayon de 30 m ; **Fosse des damnés** : Guerrier damné −20 % de coût, rage +50 % de durée (15 s au lieu de 10 s) ; tous deux actifs tant qu'un exemplaire tient, sans cumul (LQ-14). **Tour des nécromanciens** : levée 25 % plus rapide (4 s → 3 s), malédictions +25 % de force ; arrondis vers le bas. Valeurs à écrire dans les données au branchement (lot C++), règles déjà en script (`HOLPitEffectRules.as`, `HOLBloodAltarRules.as`, `HOLNecroTowerRules.as`). Chantier `LegionsInProgress.md`.
+**D933** (Valeurs de l'Autel, de la Fosse et de la Tour) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
 **D934** (Case de production impossible à obtenir, grisée) : voir [Interface](../Systemes/15_Interface.md).
 
@@ -897,7 +897,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D947** (Templiers, le Prêcheur de croisade exige la voie Foi au palier 2) : voir [Prêcheur de croisade](../Factions/Templiers/Precheur.md).
 
-**D948** (Templiers, bouton d'appel de croisade, précise la valeur codée « aucun bouton » ; `Q-crusade-bouton-grille` = réponse libre, mot pour mot **« dans le forum »**, 2026-11-30, REPONSES-1200) : ce n'est **pas** l'option A (Citadelle). **Interprétation de la principale, CONFIRMÉE par l'utilisateur le 2026-11-30 vers 13:00 (D956)** : **un bouton sur la grille du Forum**. **Vérifié** : le Forum est le **centre principal**, identifiant de données **`MainCentre`** (GDD l.1875 « Le centre principal (le forum) » ; `Tools\Data\placeholders_map.csv` « Forum (Centre principal) » ; `BuildingTypes.csv` ligne `MainCentre`, 1600 x 1600, produit Peasant et Zombie, pas de case de construction) ; **mais le nom du bâtiment est encore « Centre principal » / « Main Center » / « 本拠地 »** (`Game.po`, `HOLGameNames,MainCentre`) alors que `Game.po` contient déjà 6 msgid avec « forum » (« Votre forum est tombé », « Déblocage en cours au Forum », « Forum de {0} tombé »...) : le jeu dit les deux ; le nom est unifié par D955 (correction du 2026-11-30 : la première version de cette décision disait à tort que « Forum » n'était affiché nulle part). **Aucun bouton de croisade n'existe sur la grille dans main** (aucune occurrence de Crusade dans `HOLCommandGridRules/Action/Face/Keys.as`) : le seul geste est la commande console `hol.Crusade.Request` (`HOLControllerCommandsC2.as`) ; il n'y a donc **rien à déplacer**, il faut **ajouter** la cellule. Cases de la grille d'un bâtiment fini du joueur (`HOLCommandGridRules.as`, 12 cases, 4 colonnes) : Produce 0 et 1 (Paysan, Zombie), Sortir tous 7 (garnison occupée), options de spécialisation à la case de `hol.UI.SpecializationCell` (défaut 6 ; Templiers 5 6 7, D868), recherches 8 à 10, annuler 11 : **cases libres probables 2, 3 et 4** (non prouvé par faction : les Produce viennent de la ligne de données). Visible seulement pour un siège Templier, Forum fini et sélectionné ; grisé pendant la recharge. Une nouvelle sorte de commande de grille (`EHOLGridCommandKind`) et un drapeau de contexte sont du C++ (comme la malédiction, f7e9828) : ligne `[ ]` du lot C++ en tête de la file. Le choix exact de la case reste à faire en test (une constante, comme `GetNecroCurseCell`).
+**D948** (Bouton d'appel de croisade sur la grille du Forum) : voir [Templiers](../Factions/Templiers.md).
 
 **D949** (Légions, où se recherche la Tour des nécromanciens) : voir [Nécropole](../Factions/LegionsNoires/Necropole.md).
 
@@ -905,21 +905,21 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D951** (Légions, lot Nécromancien) : voir [Nécromancien](../Factions/LegionsNoires/Necromancien.md).
 
-**D952** (Légions, Autel de sang et cadavres, précise D937 ; `Q-altar-cadavres-0932e` = A, 2026-11-30, REPONSES-1200) : **A, les cadavres du propriétaire de l'Autel** restent **45 s au lieu de 30 s** (+50 %, jamais cumulé, rayon 30 m) ; les cadavres ennemis ne sont pas allongés. **Déjà dans main** : `HOLBloodAltarRules.as` `CorpseLifetimeMs`, Autels classés par siège (`HOLSpecializationBoardScript.as:110`), `UHOLSpecializationSubsystem::CorpseHoldExtraOf` appelée par `HOLCorpse.cpp:170`. Aucune tâche.
+**D952** (Autel de sang, cadavres de son propriétaire) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
 **D953** (Remboursement de la porte : arrondi par pièce) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
-**D954** (Processus, nettoyage 0a, les 15 fiches de doutes ; réponse « Tout garder et archiver », 2026-11-30, REPONSES-1200) : les 13 `Q-0a-*`, `Q-file-reste-1127m` et `Q-retours-doutes-1126m` sont **archivées** dans `Docs\Archive\Retours_2026-11-30\` (déplacement git, rien supprimé, vérifié qu'aucun script de `Tools\` ne lit leur chemin) ; **les lignes douteuses restent en place** ; l'étape 0a de `Auto_Journey.md` dit de **ne pas reposer ces mêmes doutes** (aucun ID perdu).
+**D954** (Nettoyage 0a, doutes tranchés à ne pas reposer) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
 **D955** (Forum : un seul nom pour le bâtiment principal) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
-**D956** (Templiers, bouton d'appel de croisade, confirme D948 ; réponse de l'utilisateur, 2026-11-30 vers 13:00) : **l'utilisateur confirme que le bouton de croisade va sur la grille du Forum (`MainCentre`)**. **La case libre reste à vérifier pour chaque faction** (les cases 2 à 4 sont libres d'après les lignes de données du Forum lues pour les Templiers ; non prouvé pour les autres factions, le bouton n'étant visible que pour un siège Templier). Complète la tâche de D948.
+**D956** (Bouton de croisade au Forum, confirmé) : voir [Templiers](../Factions/Templiers.md).
 
 **D957** (Légions, Nécropole : valeurs et moment) : voir [Nécropole](../Factions/LegionsNoires/Necropole.md).
 
 **D958** (Légions, malédiction visée hors de portée) : voir [Nécromancien](../Factions/LegionsNoires/Necromancien.md).
 
-**D959** (Légions / grille, test des cases, précise D957 ; `Q-necropole-case-test-1526` = A, 2026-11-30 vers 15:51, REPONSES-1553) : réponse de l'utilisateur, citation : « option A pour le test, et oui grise la case V ». **A** : `Test_CGSWTableCellsUnique` (`HOLCommandGridSweeps_Test.as`) cherche les cases en double **par faction**, avec le filtre du jeu (la colonne `Faction` du type lue par `FTable::Allows`, comme `GetBuildableTypes(FactionKey)`, HOLPlayerController.cpp:2450 -> HOLBuildingTypes.cpp:39-55) ; la Nécropole (Légions, case 11 âge 0) et la Chapelle de campagne (Aube) ne sont plus comparées, car jamais dans la même grille (réponse à la vérification que D957 laissait ouverte : oui, la grille se filtre par faction) ; **aucune paire n'est tolérée** (l'option B est écartée) : deux bâtiments d'une même faction, ou un bâtiment commun et un bâtiment de faction, sur la même case font toujours échouer le test ; les tolérances de la Citadelle / Fosse des damnés disparaissent (même cas, deux factions). Branche integ-144 (e369605), NON COMPILÉ, non lancé. La case 11 de D957 est confirmée.
+**D959** (Nécropole, test des cases de la grille par faction) : voir [Nécropole](../Factions/LegionsNoires/Necropole.md).
 
 **D960** (Chapelle de campagne, case V grisée hors voie B) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
@@ -927,7 +927,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D962** (Voies Fer, Foi et Pierre, valeurs des effets) : voir [Templiers](../Factions/Templiers.md).
 
-**D963** (Templiers, appel de croisade, précise D88, D90 et D91 ; question posée par l'interface de choix avant la fusion d'integ-144, 2026-11-30 vers 18:32) : réponse de l'utilisateur, citation de l'option : « Aucun gain à l'appel (Recommended) ». **L'appel de croisade ne donne ni or ni rang de gloire** : ces gains viennent d'une croisade RÉUSSIE (D90, D91) et attendent le code qui la détecte. L'infobulle du bouton ne parle plus de coût en or. Avant (capture du 2026-11-30) : chaque appel donnait 500 d'or (5200 -> 5700) et un rang de gloire. Code : `UHOLCrusadeSubsystem::CallMainCrusade` n'appelle plus `NoteMainCallSuccess` (gardée, sans appelant) ; les commanderies comptées restent retenues (plafond de gloire d'un duel) ; rouges 4bc38da vus (2604/2607), correctif e98de7a.
+**D963** (Appel de croisade sans or ni gloire) : voir [Templiers](../Factions/Templiers.md).
 
 **D964** (Légions, ralentissement de la malédiction) : voir [Nécromancien](../Factions/LegionsNoires/Necromancien.md).
 

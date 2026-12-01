@@ -63,7 +63,31 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 - **Retirée :** corruption magique (contraire à D40 : pas de zone corrompue posée par la carte en compétitif).
 - Tous suivent le § 12.2 et D28 (sites neutres et symétriques, préavis de 60 à 90 s).
 
+## Décisions
+
+**D638** (E-volcan-autel OK, libellés du HUD de l'autel) : la ligne d'autel montre **le pourcentage sans décompte en secondes** (« Autel ancien : tenu 33 % » ; « disputé (33 %) ») ; le compte à rebours de l'éruption (« Volcan : éruption dans m:ss ») reste.
+
+**D639** (Q-ia-autel-escouade = Autre, précise D427) : l'IA envoie à l'autel **un effectif qui dépend de la situation, pas une escouade fixe** : une grosse armée adverse sur l'autel signale un camp adverse dégarni (l'IA ne s'y jette pas, elle peut contre-attaquer ou renforcer), peu d'adversaires sur l'autel : elle en envoie plus qu'eux pour gagner ; « un minimum stratégique », réévalué sans va-et-vient ; seuils provisoires dans VolcanoInProgress.md. **D640** (Q-ia-autel-tenir = C, précise D427) : l'IA **tient l'autel libre elle-même aux trois niveaux** (un soldat libre sur 4, Facile moins, quand le tracé possible le plus proche de ses positions est à plus de 40 m et qu'aucun adversaire n'est dans la zone) ; inerte tant que les cartes n'ont pas de site de volcan (V4b).
+
+> Note de lecture (découpage des docs, D639) : précisée le 2026-11-02 par deux réponses de l'utilisateur sans numéro D (`Docs/Archive/Journaux/VolcanoInProgress.md`) : Q-ia-autel-diversion = B, l'IA Difficile contre-attaque tout de suite devant une grosse armée adverse sur l'autel (`hol.AI.AltarStrikeBack`) ; Q-ia-autel-distance = A, les 40 m se comptent depuis les bâtiments de l'IA.
+
+**D644** (Q-volcan-site-trace = A, § 12 Volcan, précise D573 et D607, **remplace** la réponse partielle « directions aléatoires » du 2026-11-02) : le site du volcan est le **cratère au milieu de la carte** avec **un tracé droit vers chaque base** (2 joueurs : 2 tracés ; 8 joueurs : 8), de longueur **0,5 de la distance milieu-base**. **Le tirage aléatoire des directions n'est pas voulu** (`HOL_VOLCANO_AIM` reste `bases`, `HOL_VOLCANO_REACH` 0,5) ; l'équité reste celle des tracés symétriques (D573).
+
+**D647** (Q-volcan-autel-relais = B, § 12 Volcan, précise D573 et D626/D637) : quand la carte porte un volcan, **le relais du milieu est déplacé à au moins 24 m du centre** (comme El Dorado), pour ne plus superposer le relais et l'autel du cratère : deux enjeux distincts, l'armée doit se partager ou choisir. **Les relais des cartes sont à régénérer, chaque carte gardant sa symétrie.**
+
+> Note de lecture (découpage des docs, D647) : en partie précisée par D658 : « chaque carte gardant sa symétrie » ne vaut plus pour le relais du milieu (exempt de la symétrie à 180°, les deux paires de relais la gardent) ; reste le relais du milieu à au moins 24 m du centre.
+
+**D649** (Q-volcan-gisement-neuf, § 12 Volcan, précise D379, **remplace** l'option A du milieu à 2 500 fixe) : à la fin du refroidissement, le **gisement neuf apparaît le long de la coulée à une position un peu aléatoire** (tirée de la graine), de **type or ou pierre** et de **taille aléatoire** (petit ou grand, « donne de tout »), tirés de la graine de l'éruption : rejouable et identique pour tous les clients.
+
+**D658** (D647 appliquée, § 12 Volcan et § 8 Cartes, rapport de Haldir du 2026-11-03, code `far_middle` de `Tools/Editor/maps/common.py`, **confirmée par l'utilisateur le 2026-11-04, telle quelle**) : sur une carte à volcan, le relais du milieu est à 24 / 32 / 44 / 56 m du centre selon la taille, **hors de la zone de l'autel et hors du couloir de lave** quand la place existe ; à 2 places il est **en travers de l'axe, du côté opposé à l'autel**, à égale distance des deux bases ; **le milieu est exempt de la symétrie à 180°** (les deux paires de relais la gardent). El Dorado, la Couronne et les Gués Petite gardent leur propre règle (26 à 108 m, déjà >= 24 m). Le test `relay_middle_test.py` signale encore le relais du milieu SUR une coulée à El Dorado Petite et Normale, aux Gués Petite et à la Couronne Petite et Normale (recettes non touchées) : à décider.
+
+**D659** (D649 appliquée, § 12 Volcan, rapport d'Arwen du 2026-11-03, **valeurs provisoires à confirmer**) : le gisement neuf du refroidissement est tiré de la graine : place entre 30 % et 70 % de la longueur de la coulée (`FreshDepositAlongMin/Max` 0,3 / 0,7), type or ou pierre à 50 % chacun, taille petite (500) ou grande (5 000) à 50 % chacune (lignes `GoldVeinSmall/Big` et `StoneVeinSmall/Big`). Le site du volcan est répliqué au client (`VolcanoViews`, V9a) ; V9b (traces au sol de l'alerte) et V9c (lave, basalte, sons) restent à faire.
+
+> Note de lecture (découpage des docs, D659) : en partie périmée : les tailles 500 (petite) et 5 000 (grande) sont celles des lignes de SourceTypes.csv, passées à 2 000 et 4 000 le 2026-11-05 (réponse Q-Maps-Budget = B, sans numéro D ; montants « À VÉRIFIER » avec D674 dans 08_Carte.md) ; restent la place entre 30 % et 70 %, les tirages à 50 % et les quatre types de filon.
+
 ## Avancement
+
+- À VÉRIFIER (découpage des docs, rien changé ; D658) : question pour l'utilisateur : D658 laisse « à décider » le relais du milieu posé sur une coulée (El Dorado et Couronne Petite et Normale, Gués Petite, d'après une relecture des documents) ; `relay_middle_test.py` l'affiche sans échouer. Aucune réponse trouvée ; cartes non vérifiées.
 
 - À VÉRIFIER (découpage des docs, rien changé ; D399, D665) : Autel hors Catastrophe : D399 dit « pas d'autel » en standard (volcan endormi), D665 fait dessiner l'autel sur chaque carte à volcan sans parler du mode ; dans le code, AHOLVolcanoLayout::BeginPlay dessine l'autel de chaque site où bAltar est vrai, sans lire l'option Catastrophe ; aucun autre code C++ ou script trouvé qui le cache (recherche par nom de classe), non vérifié à l'écran ; à trancher : le cacher en standard ou l'accepter comme décor.
 

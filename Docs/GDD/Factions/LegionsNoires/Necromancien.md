@@ -7,7 +7,7 @@
 ## Règle
 
 - **Le Nécromancien consomme un cadavre pour lever un Squelette :** unité **permanente**, faible, gratuite, qui **compte dans la population**. Les Légions bâtissent une armée durable à partir de l'attrition ; la population limite l'effet boule de neige.
-- Voir aussi : D933 (effets de la Tour des nécromanciens ; pour la durée de la levée, lire D937), dans l'[historique](../../Historique/22_RepriseDeLaReview.md) ; [Nécropole](Necropole.md), son bâtiment.
+- Voir aussi : D933 (effets de la Tour des nécromanciens ; pour la durée de la levée, lire D937), dans [Légions Noires](../LegionsNoires.md) ; [Nécropole](Necropole.md), son bâtiment.
 
 ## Décisions
 

@@ -95,6 +95,12 @@ Le joueur doit comprendre immédiatement :
 
 **D934** (Interface, unité réservée à une voie de spécialisation, essai `spec_voie_queue` joué par l'utilisateur = REGLAGE, 2026-11-28) : une case de production **impossible à obtenir** (ex. le Frère infirmier de la Chapelle templière tant que la voie requise n'est pas choisie) est **grisée** ; elle n'est plus cliquable pour se faire refuser. L'infobulle dit ce qui manque. Chantier `SpecializationInProgress.md` / grille de commandes.
 
+**D780** (§ 5, § 14.3 et § 15, revenu affiché, remplace la ligne « +N or/min » du plan S6, précise D748, 2026-11-12, réponse du 2026-11-11 à `Q-sites-gold-line`, option Autre) : **pas de ligne fixe : « +N / min » est une infobulle qui apparaît au survol d'une ressource de la barre des ressources et additionne toutes les sources de revenu de cette ressource**, y compris les Paysans qui la récoltent (pas seulement les sites). La ligne S6 codée en script (`HOLSiteBanner::GoldLine`) et son test rouge `0c8792c` sont à abandonner ou à refondre dans cette infobulle. Écartés : A (ligne sous le bandeau), B (ligne fixe dans la barre), C (bloc du site seul). Dossiers : `SacredSitesInProgress.md`, `InterfaceInProgress.md`.
+
+> Note de lecture (découpage des docs, D780) : règle valable, complétée par D788 (taux des Paysans) et D814 (style de l'infobulle) ; la phrase sur `HOLSiteBanner::GoldLine` et son test rouge est périmée : cette ligne n'existe plus dans le code, l'infobulle de D780 et D788 la remplace.
+
+**D843** (Écran Multijoueur, `Q-ecran-multijoueur-fond`, 2026-11-17 ~15:3x, réponse de l'utilisateur) : **Q1 A** : « Créer un salon » **reste actif sans gestionnaire** (comportement codé de `CanCreateLobbyAfter`, grisé seulement sur `bad_key`) ; on corrige le `.look` et le `.txt` en « actif ». **Q2 B** : un **voile sombre derrière l'écran Multijoueur seulement** (pas dans `MakeCenteredColumn`, les autres menus ne changent pas) ; à jouer depuis le titre.
+
 ## Avancement
 
 - À VÉRIFIER (découpage des docs, rien changé ; D669, D630) : Durée d'une passe du cercle d'alerte de la mini-carte : D669 dit 1 s (numéro plus grand, mais réponse du 2026-11-01), D630 dit 0,75 s (réponse du 2026-11-02, restée dans l'historique) ; vérifié : le code vaut 0,75 s (`hol.Minimap.AlertShrinkSeconds`, HOLMinimapView.cpp) et le journal archivé InterfaceInProgress.md (2026-11-02) confirme la réponse « 24 px, 0,75 s », donc 0,75 s est très probablement la règle ; non vérifié : pourquoi D669 a été numérotée après D630 avec l'ancienne valeur.
