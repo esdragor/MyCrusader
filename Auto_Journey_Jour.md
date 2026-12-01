@@ -20,6 +20,14 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - fin 12:27 et mode autonome par défaut (`Docs\SessionEnd.txt` = 2026-12-01 12:27 ; séance de 2 h, L30-1) ; 0a lancés vers 10:27, JOUR = 0a-JOUR-1027
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
+| ARWEN-1106 | HeroesOfLiberty-Arwen | essais-1520 | - | Essais : rÃ©soudre le conflit de fusion main/essais-1520 (crusade_button.txt/.look), commit, build | sans C++ |
+| CELEBORN-1106 | HeroesOfLiberty-Celeborn | walls-1520 | - | MÃ©lÃ©e : mouvement de groupe Ã  la vitesse du plus lent (D617), run instrumentÃ© d'abord | sans C++ |
+| ELROND-1106 | HeroesOfLiberty-Elrond | templiers-1520 | - | Croisade Templiers : naissance des croisÃ©s au rassemblement (D96, D88/89), puis case Q libre pour chaque faction | C++ : raison dite dans la tache |
+| FARAMIR-1106 | HeroesOfLiberty-Faramir | aube-1520 | - | Localisation : relire le japonais des 3 textes du bouton Croisade ; clore L31 (GatherText dÃ©jÃ  fait sur main) | sans C++ |
+| GALADRIEL-1106 | HeroesOfLiberty-Galadriel | legions-1520 | - | LÃ©gions : relire la NÃ©cropole dans main (D949/D957), ralentissement de la malÃ©diction | sans C++ |
+| GLORFINDEL-1106 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | Murs / ordres : lancer les tests de order-slot (rouge 2f7538b), puis rejeu wall_fine_block / wall_fine_diagonal avec SmoothDiagonal=1 | C++ : raison dite dans la tache |
+| HALDIR-1106 | HeroesOfLiberty-Haldir | integ-144 | - | IntÃ©gration passe 1 : honor-1455@584baa0 + ai-chapel-1455@702ffa4 (tests non vÃ©rifiÃ©s), sans avancer main | sans C++ |
+| SAURON-1106 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Voies de combat : lancer les 2 tests C++ SpecEffects.* (rouge 206d369), appeler BindDamageRule au dÃ©marrage | C++ : raison dite dans la tache |
 
 ## Agents du 2026-11-30
 
