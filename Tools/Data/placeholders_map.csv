@@ -10,6 +10,7 @@ King,UnitTypes,^- Roi
 Hero,UnitTypes,^- H.ros Paladin-Commandant
 Crossbowman,UnitTypes,^- Arbal.trier Aube
 Monk,UnitTypes,^- Moine \(commun\)
+LuminousMonk,UnitTypes,^- Moine Lumineux
 Ram,UnitTypes,^- B.lier Aube
 Mangonel,UnitTypes,^- Mangonneau Aube
 LightCavalry,UnitTypes,^- Cavalier l.ger Aube
