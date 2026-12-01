@@ -57,6 +57,8 @@ téléchargement. Aucun son n'a été comparé à l'original en ligne.
 
 ## 6. Choix laissés à l'utilisateur
 
+**Fermé le 2026-12-01 (D986) : les sons seront refaits, ce n'est plus une priorité. Les choix ci-dessous sont gardés pour mémoire.**
+
 1. Version 0.4.4 proposée aux joueurs : publier vite une version sans le son, ou retirer la 0.4.4 en attendant, ou attendre. Les
    versions 0.4.3 et 0.4.4 sont concernées.
 2. `s_shot6_bow_full` et `s_barr6_draw_a` : les vérifier (pages à ouvrir), les remplacer, ou les rendre muets dans la même version.
