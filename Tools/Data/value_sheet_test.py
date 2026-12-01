@@ -219,6 +219,26 @@ class GddCoverage(unittest.TestCase):
             self.assertFalse(any("D99" in g.text for g in gaps))
             self.assertFalse(any(g.section == "7.2" for g in gaps))  # heading carries D74
 
+    def test_lines_moved_to_a_sub_document_are_still_seen(self):
+        with tempfile.TemporaryDirectory() as t:
+            sub = "# 13.7 Templiers\n\n- Le montant est à régler en test.\n"
+            root = make_repo(t, [row("a", decision="D99"), row("p", "gdd", "", "", "pas codé", decision="D40, D74", gddref="§ 5.3")],
+                             extra={"Docs/GDD/Factions/Templiers.md": sub})
+            self.assertEqual([(g.section, g.file) for g in run(root).gdd_gaps], [("13.7", "Docs/GDD/Factions/Templiers.md")])
+            root2 = Path(t) / "b"
+            root2.mkdir()
+            make_repo(root2, [row("p", "gdd", "", "", "pas codé", decision="D40, D74, D99", gddref="§ 5.3, § 13.7")],
+                      extra={"Docs/GDD/Factions/Templiers.md": sub})
+            self.assertEqual(run(root2).gdd_gaps, [])
+
+    def test_progress_and_task_sections_are_not_rules(self):
+        with tempfile.TemporaryDirectory() as t:
+            sub = ("# 13.7 Templiers\n\n## Avancement\n\n- valeur à régler en test (suivi)\n\n## Tâches\n\n### Lot\n\n"
+                   "- [ ] {prio:1 wt:libre} à régler en test (tâche)\n\n## Journal\n\n- à régler en test (journal)\n\n## Règles\n\n- Le seuil est à régler en test.\n")
+            root = make_repo(t, [row("a", decision="D99"), row("p", "gdd", "", "", "pas codé", decision="D40, D74", gddref="§ 5.3")],
+                             extra={"Docs/GDD/Factions/Templiers.md": sub})
+            self.assertEqual([g.text for g in run(root).gdd_gaps], ["- Le seuil est à régler en test."])
+
     def test_gdd_missing_is_not_a_crash(self):
         with tempfile.TemporaryDirectory() as t:
             root = make_repo(t, [row("a")])

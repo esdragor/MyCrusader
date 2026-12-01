@@ -19,6 +19,10 @@
 #   aucune pour la derniere) ; une ligne inseree prend la fin de la ligne qui la precede (sinon CRLF si le fichier en a, et la derniere ligne
 #   sans fin en recoit une : rien de colle) ; le fichier est relu juste avant l'ecriture (pas de copie perimee), en UTF-8, sans BOM ajoute
 #   (un BOM deja present est garde : aucun diff parasite).
+# Documents de sujet (2026-12-01) : dans Auto_Journey_File.md et EtapeDefini.md, une ligne du bloc genere par make_tracking.ps1 est REFUSEE,
+#   ainsi que tout ajout apres ce bloc (modifier le document de sujet nomme en fin de ligne) ; apres l'edition d'un document de sujet (Docs\GDD, Docs\Sujets) de la copie
+#   principale, make_tracking.ps1 est lance (son resultat est imprime, le code de sortie reste celui de l'ecriture) ; dans un worktree,
+#   avertissement seulement. Test : tracking_tools_test.ps1.
 # Sortie : "edit_line : <fichier> ligne N" + avant / apres / relu (la ligne RELUE dans le fichier apres l'ecriture) ; code 0 = ecrit et
 #   relu ; 1 refus (fichier absent, 0 ou plusieurs lignes, fin de ligne dans le texte neuf, -After introuvable, fichier change) ;
 #   2 "edit_line : ECHEC (...)" (ecriture impossible, erreur inattendue) ; 3 relecture differente (original restaure). Jamais 255.
@@ -88,6 +92,19 @@ function Find-Lines([string]$Needle) {
     }
     $hits
 }
+# Bloc genere : indices des balises (-1 si absentes) ; une ligne du bloc, balises comprises, ne se change pas ici.
+$GenBegin = -1; $GenEnd = -1
+if ((Split-Path -Leaf $Path) -match '^(Auto_Journey_File|EtapeDefini)\.md$') {
+    for ($k = 0; $k -lt $Lines.Count; $k++) {
+        if ($GenBegin -lt 0 -and $Lines[$k].Body.StartsWith('<!-- GENERE debut : make_tracking.ps1')) { $GenBegin = $k }
+        if ($GenEnd -lt 0 -and $Lines[$k].Body.StartsWith('<!-- GENERE fin -->')) { $GenEnd = $k }
+    }
+}
+function Refuse-Generated([int]$At, [bool]$Insert) {
+    if ($GenBegin -lt 0 -or $GenEnd -lt $GenBegin -or $At -lt $GenBegin) { return }
+    if (-not $Insert -and $At -gt $GenEnd) { return }
+    Refuse ('ligne {0} dans le bloc genere par make_tracking.ps1, ou ajout apres lui : ecrire dans le document de sujet (celui nomme en fin de ligne, " -> Docs/...", ou celui du sujet)' -f ($At + 1))
+}
 $NormNote = ' (comparaison essayee aussi apres normalisation Unicode NFC et espaces)'
 $DefaultEol = if ($Text.Contains("`r`n")) { "`r`n" } elseif ($Text.Contains("`n")) { "`n" } else { "`r`n" }
 function Insert-After([int]$At, [string]$Body) {
@@ -104,6 +121,7 @@ if ($IsAppend) {
         if ($AHits.Count -eq 0) { Refuse "aucune ligne ne contient -After '$After'$NormNote" }
         $At = $AHits[$AHits.Count - 1]
     } else { $At = $Lines.Count - 1 }
+    Refuse-Generated $At $true
     $i = Insert-After $At $NewText
     $Old = ''
     $Mode = ' (ajout)'
@@ -112,6 +130,7 @@ if ($IsAppend) {
     if ($Hits.Count -eq 0) { Refuse ("aucune ligne ne contient '$Match'" + $(if ($Regex) { '' } else { $NormNote }) + $Hint) }
     if ($Hits.Count -gt 1) { Refuse (("{0} lignes correspondent (lignes {1}) : preciser -Match" -f $Hits.Count, (($Hits | ForEach-Object { $_ + 1 }) -join ', ')) + $Hint) }
     $i = $Hits[0]
+    Refuse-Generated $i ([bool]$InsertAfter)
     $Old = $Lines[$i].Body
     $Mode = ''
     if ($Delete) {
@@ -172,4 +191,11 @@ Say ("edit_line : {0} ligne {1}{2}" -f $Path, ($i + 1), $Mode)
 if (-not $IsAppend) { Say ("  avant : " + $Old) }
 if (-not $Delete) { Say ("  apres : " + $NewText) }
 Say ("  relu : " + $Read)
+if ($Path -match '^(.+)\\Docs\\(GDD|Sujets)\\.+\.md$') {
+    $SubjectRoot = $Matches[1]
+    if (Test-Path -LiteralPath (Join-Path $SubjectRoot '.git') -PathType Container) {
+        $Gen = Join-Path (Split-Path -Parent $PSCommandPath) '..\AutoJourney\make_tracking.ps1'
+        if (Test-Path -LiteralPath $Gen) { Say ((& powershell -NoProfile -ExecutionPolicy Bypass -File $Gen -Root $SubjectRoot | Out-String).Trim()) }
+    } else { Say '  ATTENTION : document de sujet d un worktree ; avancement et taches s ecrivent dans la copie principale (rien genere)' }
+}
 exit 0

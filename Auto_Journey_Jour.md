@@ -14,6 +14,13 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 ## Agents du 2026-12-01
 
+**Séance de 17:12 (fin 19:12, 2e séance du jour ; 0a lancés 17:12, JOUR = 0a-JOUR-1712)**
+
+- défaut L30-1 appliqué à 17:12 (autonome, fin 19:12 = `Docs\SessionEnd.txt`) ; question fin/mode pas encore posée
+- demande de l'utilisateur (17:1x) : à la clôture, lui demander la valeur de /context avant le bilan, pour l'évaluer ensemble
+
+**Séance de 10:27 (fin 12:27, close : bilan et leçons plus bas ; ses lignes `check-list lue` et `fin et mode demandés` valent pour 10:27, PAS pour 17:12)**
+
 - check-list lue par ETAPE0 (L32)
 - fin et mode demandés à 10:28 : fin 12:27, autonome (réponse de l'utilisateur vue à 10:47)
 
