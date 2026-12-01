@@ -285,33 +285,33 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D627** (IA et tributs) : voir [Économie](../Systemes/05_Economie.md).
 
-**D628** (Volcan, largeur du couloir de lave) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D628** (Volcan, largeur du couloir de lave) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
-**D629** (Volcan, lave sur un Forum principal) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D629** (Volcan, lave sur un Forum principal) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
-**D630** (Alerte de la mini-carte, cercle de 24 px) : voir [Interface](../Systemes/15_Interface.md).
+**D630** (Alerte de la mini-carte, cercle de 24 px) : voir [Alertes](../Systemes/15_Interface/Alertes.md).
 
-**D631** (Armure à distance des engins de siège) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D631** (Armure à distance des engins de siège) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
-**D632** (Mêlée, contournement des soldats bloqués) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D632** (Mêlée, contournement des soldats bloqués) : voir [Mêlée et marche en bloc](../Systemes/07_UnitesCombatEtControle/MeleeEtMarcheEnBloc.md).
 
 **D633** (Panneau Triches replié sur petit écran) : voir [Interface](../Systemes/15_Interface.md).
 
 **D634** (Chapelle et Moine, valeurs, icônes des technologies) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
-**D635** (Volcan, alerte à la prise de l'autel) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D635** (Volcan, alerte à la prise de l'autel) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
 **Réponses de l'après-midi du 2026-11-02 (séance interactive 14:10-17:00).**
 
-**D636** (Mêlée, petites boucles et à-coups de marche) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D636** (Mêlée, petites boucles et à-coups de marche) : voir [Mêlée et marche en bloc](../Systemes/07_UnitesCombatEtControle/MeleeEtMarcheEnBloc.md).
 
 **D637** (Relais des cartes, positions étalées et nombre) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
-**D638** (Volcan, ligne d'autel en pourcentage sans décompte) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D638** (Volcan, ligne d'autel en pourcentage sans décompte) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
-**D639** (IA et autel du volcan, effectif et autel libre, avec D640) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D639** (IA et autel du volcan, effectif et autel libre, avec D640) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
-**D641** (Mêlée, attente derrière la ligne sans place libre) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D641** (Mêlée, attente derrière la ligne sans place libre) : voir [Mêlée et marche en bloc](../Systemes/07_UnitesCombatEtControle/MeleeEtMarcheEnBloc.md).
 
 **Spectateur de salon (D642, demande de l'utilisateur du 2026-11-02, réponses : chef = « il reste chef en spectateur », entrée = « oui, sans plafond », lancement = « ils suivent la partie, puis reviennent spectateurs »).** Dans un salon, on peut **se mettre en spectateur : on ne prend alors aucun emplacement** (l'emplacement et la couleur sont libérés, « Prêt » retombe). **Entrée** : un bouton « Observer » dans la liste (en plus de « Rejoindre ») entre directement en spectateur, **même si les 8 emplacements sont tenus, sans plafond de spectateurs** ; « Spectateur » / « Jouer » bascule depuis le salon (« Jouer » refusé s'il n'y a plus d'emplacement ouvert). **Chef** : le chef qui se met en spectateur **le reste** et règle et lance sans jouer (« 2 joueurs ou IA » pour lancer ne compte pas les spectateurs ; ils ne bloquent jamais « Prêt » ; si le chef part, le présent entré le plus tôt, joueur ou spectateur, prend la main). **Lancement** : les spectateurs de salon sont envoyés sur le serveur avec leur nom, absent de la configuration, donc **spectateurs de la partie** (vision complète, D376) ; à la fin, leur « Retour au salon » les remet **spectateurs**. Le nom reste unique parmi tous les présents. Protocole : `spectator` à l'entrée et dans `PUT /me`, `spectators` dans l'état du salon et la liste (Manager/PROTOCOL.md). Écartés : chef qui passe la main d'office, chef qui ne peut pas être spectateur, plafond de 8 spectateurs, entrée par le seul salon, spectateurs qui restent au salon pendant la partie.
 
@@ -319,51 +319,51 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **Réponses de l'utilisateur du 2026-11-03 aux six questions de Retours\ : D644 à D649.**
 
-**D644** (Volcan, cratère au milieu et un tracé par base) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D644** (Volcan, cratère au milieu et un tracé par base) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
-**D645** (Diplomatie, posture de départ Ennemi envers tous) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D645** (Diplomatie, posture de départ Ennemi envers tous) : voir [Diplomatie](../Systemes/14_VictoireModesEtMomentum/Diplomatie.md).
 
 **D646** (Spectateur dont l'équipe entière est tombée) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
 
 **D647** (Volcan, relais du milieu à 24 m ou plus) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
-**D648** (IA, recherche des technologies à tous les niveaux) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D648** (IA, recherche des technologies à tous les niveaux) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
-**D649** (Volcan, gisement neuf tiré de la graine) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D649** (Volcan, gisement neuf tiré de la graine) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
-**D650** (Panneau Diplomatie, présentation 1 et Ctrl + D) : voir [Interface](../Systemes/15_Interface.md).
+**D650** (Panneau Diplomatie, présentation 1 et Ctrl + D) : voir [Discussion et panneau Diplomatie](../Systemes/15_Interface/DiscussionEtPanneauDiplomatie.md).
 
 **Décisions de l'utilisateur du 2026-11-03 sur les biomes (§ 8 Carte, chantier `BiomeInProgress.md`) : D651 à D656.**
 
-**D651** (Biome choisi par l'hôte pour tous les joueurs) : voir [Carte](../Systemes/08_Carte.md).
+**D651** (Biome choisi par l'hôte pour tous les joueurs) : voir [Biomes](../Systemes/08_Carte/Biomes.md).
 
-**D652** (Le biome change aussi le décor posé) : voir [Carte](../Systemes/08_Carte.md).
+**D652** (Le biome change aussi le décor posé) : voir [Biomes](../Systemes/08_Carte/Biomes.md).
 
-**D653** (Cinq biomes pour commencer) : voir [Carte](../Systemes/08_Carte.md).
+**D653** (Cinq biomes pour commencer) : voir [Biomes](../Systemes/08_Carte/Biomes.md).
 
-**D654** (N'importe quel biome sur n'importe quelle carte) : voir [Carte](../Systemes/08_Carte.md).
+**D654** (N'importe quel biome sur n'importe quelle carte) : voir [Biomes](../Systemes/08_Carte/Biomes.md).
 
-**D655** (Mini-carte sans la couleur du sol du biome) : voir [Carte](../Systemes/08_Carte.md).
+**D655** (Mini-carte sans la couleur du sol du biome) : voir [Biomes](../Systemes/08_Carte/Biomes.md).
 
-**D656** (Biome, décor d'identité recoloré et décor générique remplacé) : voir [Carte](../Systemes/08_Carte.md).
+**D656** (Biome, décor d'identité recoloré et décor générique remplacé) : voir [Biomes](../Systemes/08_Carte/Biomes.md).
 
-**D657** (IA, retard avant la première recherche) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D657** (IA, retard avant la première recherche) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
 **D658** (Volcan, place du relais du milieu selon la taille) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
 
-**D659** (Volcan, valeurs provisoires du gisement neuf) : voir [Événements mondiaux](../Systemes/12_EvenementsMondiaux.md).
+**D659** (Volcan, valeurs provisoires du gisement neuf) : voir [Volcan](../Systemes/12_EvenementsMondiaux/Volcan.md).
 
-**D660** (Biomes, défaut de la carte et valeurs provisoires) : voir [Carte](../Systemes/08_Carte.md).
+**D660** (Biomes, défaut de la carte et valeurs provisoires) : voir [Biomes](../Systemes/08_Carte/Biomes.md).
 
-**D661** (Diplomatie, devenir Neutres en plein combat) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D661** (Diplomatie, devenir Neutres en plein combat) : voir [Diplomatie](../Systemes/14_VictoireModesEtMomentum/Diplomatie.md).
 
-**D662** (IA, profil de talents et table de contres) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D662** (IA, profil de talents et table de contres) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
 **D663** (budget d'arbres, § 8 Cartes, précise D496 et M-Q10b, réponse de l'utilisateur du 2026-11-04 sur `E-maps-steppe` et `E-maps-plain`, rapport de Haldir) : **budget d'arbres = 400 par joueur** (il était 150 dans la mémoire du projet, 300 dans le code après le x2 de M-Q10b), **Immense x 1,5 = 600**.
 
-**D664** (Vraies forêts de 200 arbres, bosquets de la Steppe) : voir [Carte](../Systemes/08_Carte.md).
+**D664** (Vraies forêts de 200 arbres, bosquets de la Steppe) : voir [Cartes, tailles et ressources](../Systemes/08_Carte/CartesEtRessources.md).
 
-**D665** (Sol texturé par carte et autel provisoire) : voir [Carte](../Systemes/08_Carte.md).
+**D665** (Sol texturé par carte et autel provisoire) : voir [Cartes, tailles et ressources](../Systemes/08_Carte/CartesEtRessources.md).
 
 **D666** (Couleur du joueur en bannières sur le Forum) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
@@ -373,17 +373,17 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D669** (MM-Q1, § 15, précise D386 et D202, réponse de l'utilisateur du 2026-11-01, précisée à 18:25) : **l'alerte de la mini-carte est un cercle rouge qui se resserre** (ping, radar), aucune des formes A à D de la comparaison : un anneau de 24 px qui se resserre vers 8 px en 1 s, en boucle pendant 6 s, sans clignotement. Réglages de console `hol.Minimap.AlertShape` (0 = cercle, défaut), `AlertSize`, `AlertShrinkSeconds`, `AlertSeconds`, `AlertBlink` ; les anciennes formes carrées restent accessibles (1 à 4). Le resserrement n'a pas été vu en vrai (logique seulement).
 
-**D670** (IA, repli de la vague punitive au ralliement) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D670** (IA, repli de la vague punitive au ralliement) : voir [Combat et défense de l'IA](../Systemes/14_VictoireModesEtMomentum/CombatIA.md).
 
-**D671** (Diplomatie, passage à Ennemi immédiat et tributs) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D671** (Diplomatie, passage à Ennemi immédiat et tributs) : voir [Diplomatie](../Systemes/14_VictoireModesEtMomentum/Diplomatie.md).
 
 **D672** (Cavalerie du prototype, charge du Cavalier léger) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
-**D673** (Les Gués à 2 joueurs, autel sur le pont) : voir [Carte](../Systemes/08_Carte.md).
+**D673** (Les Gués à 2 joueurs, autel sur le pont) : voir [Cartes, tailles et ressources](../Systemes/08_Carte/CartesEtRessources.md).
 
-**D674** (El Dorado, tout l'or au centre et marais) : voir [Carte](../Systemes/08_Carte.md).
+**D674** (El Dorado, tout l'or au centre et marais) : voir [Cartes, tailles et ressources](../Systemes/08_Carte/CartesEtRessources.md).
 
-**D675** (Une famille de teinte de sol par carte) : voir [Carte](../Systemes/08_Carte.md).
+**D675** (Une famille de teinte de sol par carte) : voir [Cartes, tailles et ressources](../Systemes/08_Carte/CartesEtRessources.md).
 
 **D676** (Musique CC0 et sons manquants du bundle Sonniss) : voir [Audio](../../Sujets/Audio.md).
 
@@ -399,85 +399,85 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D682** (Spécialisations des Légions, technologie ou bâtiment) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D683** (Spécialisation de palier, technologie ou bâtiment) : voir [Le héros](../Systemes/09_LeHeros.md).
+**D683** (Spécialisation de palier, technologie ou bâtiment) : voir [Spécialisation de palier](../Systemes/09_LeHeros/SpecialisationDePalier.md).
 
-**D684** (Choix de palier, délai de déblocage annulable) : voir [Le héros](../Systemes/09_LeHeros.md).
+**D684** (Choix de palier, délai de déblocage annulable) : voir [Spécialisation de palier](../Systemes/09_LeHeros/SpecialisationDePalier.md).
 
 **D685** (Socle de l'Aube, Hallebardier et ordre du chantier) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
 **D686** (Rempart béni et Bastion en attente des fortifications) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
-**D687** (Chevalier Vertueux, Défi et Moine Lumineux) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D687** (Chevalier Vertueux, Défi et Moine Lumineux) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D688** (Honneur, plafond, sources, points stratégiques et IA) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D688** (Honneur, plafond, sources, points stratégiques et IA) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D689** (Pouvoirs d'Honneur, Lumière sacrée et Renforts) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D689** (Pouvoirs d'Honneur, Lumière sacrée et Renforts) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D690** (Spécialisations de l'Aube et Chapelle de campagne) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D690** (Spécialisations de l'Aube et Chapelle de campagne) : voir [Spécialisations de l'Aube](../Factions/OrdreDeLAube/Specialisations.md).
 
-**D691** (Fortifications, Forge et Académie : périmètre, ordre et pose) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D691** (Fortifications, Forge et Académie : périmètre, ordre et pose) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D692** (Fortifications : quels dégâts touchent bois et pierre) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D692** (Fortifications : quels dégâts touchent bois et pierre) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D693** (Garnison, bâtiment qui tire et bonus de hauteur) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D693** (Garnison, bâtiment qui tire et bonus de hauteur) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
-**D694** (Portes, tours, remparts et réparation) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D694** (Portes, tours, remparts et réparation) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
 **D695** (Forge et Académie, les six effets à brancher) : voir [Technologies](../Systemes/11_Technologies.md).
 
-**D696** (IA et fortifications selon le niveau) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D696** (IA et fortifications selon le niveau) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
-**D697** (Sites sacrés, objet distinct du relais) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D697** (Sites sacrés, objet distinct du relais) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D698** (Sites sacrés, prise, gel et propriété) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D698** (Sites sacrés, prise, gel et propriété) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D699** (Sites sacrés, or au preneur et compte constant) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D699** (Sites sacrés, or au preneur et compte constant) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D700** (Sites sacrés, ni duel ni construction) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D700** (Sites sacrés, ni duel ni construction) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D701** (Sites sacrés, visibilité et annonces) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D701** (Sites sacrés, visibilité et annonces) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D702** (Sites sacrés, IA, unités saintes et options) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D702** (Sites sacrés, IA, unités saintes et options) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D703** (Sites sacrés, fin de partie et camps) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D703** (Sites sacrés, fin de partie et camps) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D704** (Moral, trois leviers et un plafond par levier) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D704** (Moral, trois leviers et un plafond par levier) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D705** (Moral, cibles et camps) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D705** (Moral, cibles et camps) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D706** (Moral, atténuation et Moine Lumineux) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D706** (Moral, atténuation et Moine Lumineux) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D707** (Moral, pastille, liste des effets et masque répliqué) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D707** (Moral, pastille, liste des effets et masque répliqué) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D708** (Moral, migration de l'aura et table des effets) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D708** (Moral, migration de l'aura et table des effets) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D709** (Moral, IA et effets de fin de duel) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D709** (Moral, IA et effets de fin de duel) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D710** (Palier 3 commun, périmètre, plafond de niveau et ordre) : voir [Technologies](../Systemes/11_Technologies.md).
+**D710** (Palier 3 commun, périmètre, plafond de niveau et ordre) : voir [Tronc commun du palier 3](../Systemes/11_Technologies/Palier3.md).
 
 **D711** (Palier d'une unité, colonne MinTier) : voir [Technologies](../Systemes/11_Technologies.md).
 
-**D712** (Trébuchet et Canon : montage et cibles) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D712** (Trébuchet et Canon : montage et cibles) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
 **D713** (Arquebusier, pénétration d'armure en pourcentage) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
-**D714** (Bastion : tour lourde du palier 3) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D714** (Bastion : tour lourde du palier 3) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D715** (Technologies communes du palier 3) : voir [Technologies](../Systemes/11_Technologies.md).
+**D715** (Technologies communes du palier 3) : voir [Tronc commun du palier 3](../Systemes/11_Technologies/Palier3.md).
 
-**D716** (IA et palier 3 selon le niveau) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D716** (IA et palier 3 selon le niveau) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
-**D717** (Déconnexion, IA qui tient la position) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D717** (Déconnexion, IA qui tient la position) : voir [Déconnexion](../Systemes/14_VictoireModesEtMomentum/Deconnexion.md).
 
-**D718** (Déconnexion, fin de fenêtre et retour tardif) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D718** (Déconnexion, fin de fenêtre et retour tardif) : voir [Déconnexion](../Systemes/14_VictoireModesEtMomentum/Deconnexion.md).
 
-**D719** (Déconnexion, le retour rend les technologies) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D719** (Déconnexion, le retour rend les technologies) : voir [Déconnexion](../Systemes/14_VictoireModesEtMomentum/Deconnexion.md).
 
-**D720** (Déconnexion, fenêtre figée pendant une pause) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D720** (Déconnexion, fenêtre figée pendant une pause) : voir [Déconnexion](../Systemes/14_VictoireModesEtMomentum/Deconnexion.md).
 
-**D721** (Déconnexion, ancienne connexion expulsée et reprise automatique) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D721** (Déconnexion, ancienne connexion expulsée et reprise automatique) : voir [Déconnexion](../Systemes/14_VictoireModesEtMomentum/Deconnexion.md).
 
-**D722** (Déconnexion, tableau des joueurs et Diplomatie) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D722** (Déconnexion, tableau des joueurs et Diplomatie) : voir [Déconnexion](../Systemes/14_VictoireModesEtMomentum/Deconnexion.md).
 
 **D723** (Rapport de partie sur disque) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
@@ -485,7 +485,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D725** (Questionnaire de fin de partie, par joueur) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
-**D726** (Écran de statistiques, onglet Héros et duels) : voir [Interface](../Systemes/15_Interface.md).
+**D726** (Écran de statistiques, onglet Héros et duels) : voir [Menus, réglages et salon](../Systemes/15_Interface/MenusReglagesEtSalon.md).
 
 **D727** (Fiche de valeurs générée depuis un registre) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
@@ -495,25 +495,25 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D730** (Légions, coûts du socle à -25 %) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D731** (Attaque-déplacement et bâtiments d'un joueur Neutre) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D731** (Attaque-déplacement et bâtiments d'un joueur Neutre) : voir [Diplomatie](../Systemes/14_VictoireModesEtMomentum/Diplomatie.md).
 
-**D732** (Déconnexion, cavalerie légère et connexion remplacée) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D732** (Déconnexion, cavalerie légère et connexion remplacée) : voir [Déconnexion](../Systemes/14_VictoireModesEtMomentum/Deconnexion.md).
 
-**D733** (Attaque-déplacement qui engage les neutres rencontrés) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D733** (Attaque-déplacement qui engage les neutres rencontrés) : voir [Diplomatie](../Systemes/14_VictoireModesEtMomentum/Diplomatie.md).
 
-**D734** (Sites sacrés, gel par un soldat et preneur adverse) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D734** (Sites sacrés, gel par un soldat et preneur adverse) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D735** (Trébuchet, portées, Contrepoids et annulation du montage) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D735** (Trébuchet, portées, Contrepoids et annulation du montage) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
 **D736** (Sons Kenney provisoires commités dans le dépôt) : voir [Audio](../../Sujets/Audio.md).
 
-**D737** (Panneau Diplomatie, 8 joueurs sans défilement) : voir [Interface](../Systemes/15_Interface.md).
+**D737** (Panneau Diplomatie, 8 joueurs sans défilement) : voir [Discussion et panneau Diplomatie](../Systemes/15_Interface/DiscussionEtPanneauDiplomatie.md).
 
 **D738** (Séance d'essai du prototype, cinq scénarios puis trois parties) : voir [Mesures et équilibrage](../../Sujets/MesuresEtEquilibrage.md).
 
 **D739** (Audit Sanity Stall, tolérance de fin de marche) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
-**D740** (Sites sacrés, nombre par carte et symétrie, avec D741) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D740** (Sites sacrés, nombre par carte et symétrie, avec D741) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
 **D742** (Panneau caché aux captures, puis sons des bâtiments, D743 et D744) : voir [Audio](../../Sujets/Audio.md).
 
@@ -521,15 +521,15 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D746** (Forum, avis sur les échantillons K à T) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D747** (Sites sacrés, 600 s pour gagner) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D747** (Sites sacrés, 600 s pour gagner) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D748** (Sites sacrés, 30 or par minute) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D748** (Sites sacrés, 30 or par minute) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
 **D749** (Forum, avis sur les échantillons U à AD) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
 **D750** (Bloc de stats, ligne Attaque bâtiments) : voir [Interface](../Systemes/15_Interface.md).
 
-**D751** (Vague de siège de l'IA, marche en groupe et D752) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D751** (Vague de siège de l'IA, marche en groupe et D752) : voir [Combat et défense de l'IA](../Systemes/14_VictoireModesEtMomentum/CombatIA.md).
 
 **D753** (Arquebusier, valeurs de départ) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
 
@@ -539,9 +539,9 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D756** (Forge, armures en pourcentage après l'armure plate) : voir [Technologies](../Systemes/11_Technologies.md).
 
-**D757** (Sites sacrés, ni arbre ni mine dans la zone) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D757** (Sites sacrés, ni arbre ni mine dans la zone) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
-**D758** (L'IA évalue les camps neutres vus) : voir [Carte](../Systemes/08_Carte.md).
+**D758** (L'IA évalue les camps neutres vus) : voir [Camps neutres](../Systemes/08_Carte/CampsNeutres.md).
 
 **D759** (Guerrier Damné, berserker fragile, valeurs) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
@@ -553,35 +553,35 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D763** (Placeholders, ordre des lots de remplacement) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D764** (Vague de siège de l'IA, écart toléré WaveSpread) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D764** (Vague de siège de l'IA, écart toléré WaveSpread) : voir [Combat et défense de l'IA](../Systemes/14_VictoireModesEtMomentum/CombatIA.md).
 
 **D765** (Bloc de stats du Mangonneau, Attaque 45 seule) : voir [Interface](../Systemes/15_Interface.md).
 
 **D766** (§ 7.2, Palier 3 G2, précise D713 et D754, réponse du 2026-11-09, Q12) : **G2 est autorisé** : la pénétration d'armure (colonne `ArmorPenetration`, C++ de simulation, `GetDamage` et test d'accord) peut être codée au prochain Auto_Journey, dans l'ordre G2, puis G3 (ligne `Arquebusier`, D753), puis G4 (test de faction de substitution), test rouge d'abord.
 
-**D767** (Un style de clairières différent par carte) : voir [Carte](../Systemes/08_Carte.md).
+**D767** (Un style de clairières différent par carte) : voir [Cartes, tailles et ressources](../Systemes/08_Carte/CartesEtRessources.md).
 
-**D768** (Diplomatie, baisse mutuelle et posture de l'autre affichée) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D768** (Diplomatie, baisse mutuelle et posture de l'autre affichée) : voir [Diplomatie](../Systemes/14_VictoireModesEtMomentum/Diplomatie.md).
 
-**D769** (Un soldat Neutre aide son voisin frappé) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D769** (Un soldat Neutre aide son voisin frappé) : voir [Diplomatie](../Systemes/14_VictoireModesEtMomentum/Diplomatie.md).
 
 **D770** (IA des Légions, Guerrier Damné et rage) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D771** (Moral, bonus de dégâts plafonné à 40 %) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D771** (Moral, bonus de dégâts plafonné à 40 %) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
 **D772** (Rendu de la rage nécrotique, teinte et case) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
 **D773** (Infobulle de bâtiment, unités de sa faction seulement) : voir [Interface](../Systemes/15_Interface.md).
 
-**D774** (Mains du guérisseur, marque dorée du soin renforcé) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D774** (Mains du guérisseur, marque dorée du soin renforcé) : voir [Paladin-Commandant](../Factions/OrdreDeLAube/PaladinCommandant.md).
 
-**D775** (Talents, vraies icônes du style des capacités) : voir [Le héros](../Systemes/09_LeHeros.md).
+**D775** (Talents, vraies icônes du style des capacités) : voir [Talents](../Systemes/09_LeHeros/Talents.md).
 
-**D776** (Camps neutres, état connu et point de minicarte) : voir [Carte](../Systemes/08_Carte.md).
+**D776** (Camps neutres, état connu et point de minicarte) : voir [Camps neutres](../Systemes/08_Carte/CampsNeutres.md).
 
-**D777** (Engins montables, case et libellés Monter et Démonter) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D777** (Engins montables, case et libellés Monter et Démonter) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
-**D778** (Engins montables, réglage Deployable et refus de tir) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D778** (Engins montables, réglage Deployable et refus de tir) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
 **D779** (Variantes de faction par la colonne Faction) : voir [Socle commun des factions](../../Sujets/SocleDesFactions.md).
 
@@ -593,37 +593,37 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D783** (Centre secondaire, coût et population) : voir [Économie](../Systemes/05_Economie.md).
 
-**D784** (Signaux, durée de 5 s et coéquipier éliminé) : voir [Interface](../Systemes/15_Interface.md).
+**D784** (Signaux, durée de 5 s et coéquipier éliminé) : voir [Signaux sur la carte](../Systemes/15_Interface/Signaux.md).
 
-**D785** (Choix de palier, ordre imposé et Forum à terre) : voir [Le héros](../Systemes/09_LeHeros.md).
+**D785** (Choix de palier, ordre imposé et Forum à terre) : voir [Spécialisation de palier](../Systemes/09_LeHeros/SpecialisationDePalier.md).
 
-**D786** (Nomade, un Paysan par groupe et 40 cases) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D786** (Nomade, un Paysan par groupe et 40 cases) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
 **D787** (Animation d'attaque du Lancier, prise de la lance) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
 **D788** (Infobulle de revenu, taux des Paysans corrigé des trajets) : voir [Interface](../Systemes/15_Interface.md).
 
-**D789** (Camps neutres, rien au survol de la minicarte) : voir [Carte](../Systemes/08_Carte.md).
+**D789** (Camps neutres, rien au survol de la minicarte) : voir [Camps neutres](../Systemes/08_Carte/CampsNeutres.md).
 
 **D790** (Taille de l'arbre) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D791** (Moral, malus de dégâts plafonné à 30 %) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D791** (Moral, malus de dégâts plafonné à 30 %) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D792** (Discussion, ce que lisent les spectateurs) : voir [Interface](../Systemes/15_Interface.md).
+**D792** (Discussion, ce que lisent les spectateurs) : voir [Discussion et panneau Diplomatie](../Systemes/15_Interface/DiscussionEtPanneauDiplomatie.md).
 
-**D793** (Garnison des tours : places et unités admises) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D793** (Garnison des tours : places et unités admises) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
-**D794** (Nomade, plafond de population nul au départ) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D794** (Nomade, plafond de population nul au départ) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
 **D795** (Prise du Lancier et tolérance de l'Homme d'armes) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D796** (Forêt sans couvert contre les tirs) : voir [Carte](../Systemes/08_Carte.md).
+**D796** (Forêt sans couvert contre les tirs) : voir [Effets de terrain](../Systemes/08_Carte/Terrain.md).
 
-**D797** (Nomade, groupes dispersés sur toute la carte) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D797** (Nomade, groupes dispersés sur toute la carte) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
 **D798** (Sons de sélection : Atelier de siège, Forum et Forge) : voir [Audio](../../Sujets/Audio.md).
 
-**D799** (Nomade en réseau, état de chaque siège répliqué) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D799** (Nomade en réseau, état de chaque siège répliqué) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
 **D800** (Décor des cartes, 2026-11-14, réponse à `Q-rocks_compare`, tour 1 A-J) : l'utilisateur aime **B (rochers à facettes, fourré de cubes) ET D (grappes de pierres rondes, souche à racines, fourré de boules)**, « très bien » : ce n'est pas encore un choix unique ; tour 2 : B, D et leur mélange sur un vrai sol de biome. Les défauts vus par l'agent (couleurs trop claires, souche minuscule à ce zoom) sont à corriger au tour 2. Journal : `PlaceholdersInProgress.md`, `VisualInProgress.md`.
 
@@ -631,51 +631,51 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D802** (Décor des cartes, tour 2, 2026-11-14, réponse à `Q-rocks_compare2`) : l'utilisateur aime **A (= G), C et D** : rochers à facettes dominants (B seul, surtout B, moitié-moitié), pas les variantes surtout rondes (B/E de la fiche). Pas de choix unique encore ; la proportion exacte reste à fixer (A, C ou D) avant l'import dans `DECOR_KINDS`. Journal : `VisualInProgress.md`.
 
-**D803** (Nomade, forum rangé page Palier II) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D803** (Nomade, forum rangé page Palier II) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
-**D804** (Alertes mineures dans le fil et sur la mini-carte) : voir [Interface](../Systemes/15_Interface.md).
+**D804** (Alertes mineures dans le fil et sur la mini-carte) : voir [Alertes](../Systemes/15_Interface/Alertes.md).
 
 **D805** (Licence des sons de cheval Red Library) : voir [Audio](../../Sujets/Audio.md).
 
-**D806** (Discussion, spectateur sans siège) : voir [Interface](../Systemes/15_Interface.md).
+**D806** (Discussion, spectateur sans siège) : voir [Discussion et panneau Diplomatie](../Systemes/15_Interface/DiscussionEtPanneauDiplomatie.md).
 
-**D807** (Discussion, Entrée, Tab et forme des lignes) : voir [Interface](../Systemes/15_Interface.md).
+**D807** (Discussion, Entrée, Tab et forme des lignes) : voir [Discussion et panneau Diplomatie](../Systemes/15_Interface/DiscussionEtPanneauDiplomatie.md).
 
 **D808** (Contrôle de clôture L15-1, FAIL ou WARN) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
-**D809** (XP d'exploration, par tranche et par lieu) : voir [Le héros](../Systemes/09_LeHeros.md).
+**D809** (XP d'exploration, par tranche et par lieu) : voir [XP et niveaux](../Systemes/09_LeHeros/XpEtNiveaux.md).
 
-**D810** (Zones peintes de forêt et dégâts au gué) : voir [Carte](../Systemes/08_Carte.md).
+**D810** (Zones peintes de forêt et dégâts au gué) : voir [Effets de terrain](../Systemes/08_Carte/Terrain.md).
 
-**D811** (IA, garnison des tours attaquées) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D811** (IA, garnison des tours attaquées) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
-**D812** (Garnison : pas de soin à l'intérieur) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D812** (Garnison : pas de soin à l'intérieur) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
-**D813** (Garnison : sortie, portraits et clic droit) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D813** (Garnison : sortie, portraits et clic droit) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
 **D814** (Infobulle de revenu au style du HUD) : voir [Interface](../Systemes/15_Interface.md).
 
 **D815** (Mêlée, marche en bloc, D617, 2026-11-15, réponse à `Q-march-member-detour`) : **A** : le détour autour d'un membre du même bloc est gardé **8 pas** au plus (`hol.Units.MarchMemberDetourSteps 8`, défaut codé) ; mesure x16 : le tremblement de la marche en bloc n'est sorti dans aucune des 24 passes avec 8 (3 avec 0) ; les « spins » restants sont les boucles de seconde ligne de D641, inchangées. Risque borné : écart de file d'environ 25 cm. Journal : `NeutralsInProgress.md`.
 
-**D816** (Nomade, durée du premier forum 150 s) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D816** (Nomade, durée du premier forum 150 s) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
-**D817** (Nomade, premier forum fondé par l'IA) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D817** (Nomade, premier forum fondé par l'IA) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
-**D818** (Ordres Patrouille, Suivre et focus) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D818** (Ordres Patrouille, Suivre et focus) : voir [Contrôle et ordres](../Systemes/07_UnitesCombatEtControle/ControleEtOrdres.md).
 
-**D819** (Raccourcis reconfigurables, onglet Commandes) : voir [Interface](../Systemes/15_Interface.md).
+**D819** (Raccourcis reconfigurables, onglet Commandes) : voir [Menus, réglages et salon](../Systemes/15_Interface/MenusReglagesEtSalon.md).
 
 **D820** (Décor des cartes, part de rochers à facettes) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
 
-**D821** (Signaux, geste Alt + clic et couleur par type) : voir [Interface](../Systemes/15_Interface.md).
+**D821** (Signaux, geste Alt + clic et couleur par type) : voir [Signaux sur la carte](../Systemes/15_Interface/Signaux.md).
 
-**D822** (Sites sacrés, case grisée selon la carte) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D822** (Sites sacrés, case grisée selon la carte) : voir [Sites sacrés](../Systemes/14_VictoireModesEtMomentum/SitesSacres.md).
 
 **D823** (Spécialisation, bouton permanent à l'emplacement de faction) : voir [Technologies](../Systemes/11_Technologies.md).
 
-**D824** (Zones de furtivité, distance, cartes et aspect) : voir [Carte](../Systemes/08_Carte.md).
+**D824** (Zones de furtivité, distance, cartes et aspect) : voir [Brouillard, vue et furtivité](../Systemes/08_Carte/Brouillard.md).
 
-**D825** (Signaux animés, marque au sol et clic sur la mini-carte) : voir [Interface](../Systemes/15_Interface.md).
+**D825** (Signaux animés, marque au sol et clic sur la mini-carte) : voir [Signaux sur la carte](../Systemes/15_Interface/Signaux.md).
 
 **D826** (Caserne sans cri de douleur, tir et cheval propres) : voir [Audio](../../Sujets/Audio.md).
 
@@ -687,11 +687,11 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D830** (Arrêt du C++ par défaut, maximum en Angelscript) : voir [Migration Angelscript](../../Sujets/MigrationAngelscript.md).
 
-**D831** (Nomade, forum posé par la touche E) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D831** (Nomade, forum posé par la touche E) : voir [Nomade](../Systemes/14_VictoireModesEtMomentum/Nomade.md).
 
 **D832** (Sons de sélection : Champ de tir et Caserne) : voir [Audio](../../Sujets/Audio.md).
 
-**D833** (Alerte Population pleine, 15 s et son court) : voir [Interface](../Systemes/15_Interface.md).
+**D833** (Alerte Population pleine, 15 s et son court) : voir [Alertes](../Systemes/15_Interface/Alertes.md).
 
 **D834** (Son de sélection de l'Écurie, ébrouement seul) : voir [Audio](../../Sujets/Audio.md).
 
@@ -707,13 +707,13 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D840** (Migration, étape 4 : écrans et HUD, `Q-migration-ui`, 2026-11-17 09:3x, réponse de l'utilisateur) : option **B**. Les écrans passent en script **un par un, avec un essai de 3 minutes joué par l'utilisateur à chaque fois** (`play.ps1 <nom>`, réponse OK ou BUG), les écrans simples d'abord (titre, salon, options), le HUD de jeu en dernier, par panneaux. Aucun écran n'est migré sans essai prévu ; la base Slate/UMG (HOLScreen, RootLayout, Style, Button...) reste en C++ (D838/D839).
 
-**D841** (Branchement du gué et de l'arrêt de charge) : voir [Carte](../Systemes/08_Carte.md).
+**D841** (Branchement du gué et de l'arrêt de charge) : voir [Effets de terrain](../Systemes/08_Carte/Terrain.md).
 
 **D842** (RPC du joueur dans un acteur script par joueur) : voir [Migration Angelscript](../../Sujets/MigrationAngelscript.md).
 
-**D843** (Écran Multijoueur, bouton Créer un salon et voile sombre) : voir [Interface](../Systemes/15_Interface.md).
+**D843** (Écran Multijoueur, bouton Créer un salon et voile sombre) : voir [Menus, réglages et salon](../Systemes/15_Interface/MenusReglagesEtSalon.md).
 
-**D844** (La forêt ne ralentit plus personne) : voir [Carte](../Systemes/08_Carte.md).
+**D844** (La forêt ne ralentit plus personne) : voir [Effets de terrain](../Systemes/08_Carte/Terrain.md).
 
 **D845** (Pas de repli C++ des RPC, corps serveur en C++) : voir [Migration Angelscript](../../Sujets/MigrationAngelscript.md).
 
@@ -735,7 +735,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D854** (Dix tests de monde gardés en C++) : voir [Migration Angelscript](../../Sujets/MigrationAngelscript.md).
 
-**D855** (Marche en bloc, détour gardé 2 pas) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D855** (Marche en bloc, détour gardé 2 pas) : voir [Mêlée et marche en bloc](../Systemes/07_UnitesCombatEtControle/MeleeEtMarcheEnBloc.md).
 
 **D856** (Rangée de recherche, une case par ligne de technologies) : voir [Technologies](../Systemes/11_Technologies.md).
 
@@ -745,109 +745,109 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D859** (Honneur, pouvoirs et Chevalier, valeurs de départ) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
 
-**D860** (Marque du signal animée, clic sur la mini-carte) : voir [Interface](../Systemes/15_Interface.md).
+**D860** (Marque du signal animée, clic sur la mini-carte) : voir [Signaux sur la carte](../Systemes/15_Interface/Signaux.md).
 
-**D861** (Engins montables, ordre jamais perdu) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D861** (Engins montables, ordre jamais perdu) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
-**D862** (Sceau de lumière sans coût en Honneur) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D862** (Sceau de lumière sans coût en Honneur) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D863** (Brigands, le Lancier gardé) : voir [Carte](../Systemes/08_Carte.md).
+**D863** (Brigands, le Lancier gardé) : voir [Camps neutres](../Systemes/08_Carte/CampsNeutres.md).
 
-**D864** (Défi passif, pas de cumul entre Chevaliers) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D864** (Défi passif, pas de cumul entre Chevaliers) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D865** (Défi passif, part redirigée et rayon) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D865** (Défi passif, part redirigée et rayon) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D866** (Moteur de moral, source C++ et bonus additifs) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D866** (Moteur de moral, source C++ et bonus additifs) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D867** (Murs en ligne : sans plafond, chaque case est un chantier) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D867** (Murs en ligne : sans plafond, chaque case est un chantier) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D868** (Trois voies aux cases 5, 6, 7 du Forum) : voir [Templiers](../Factions/Templiers.md).
+**D868** (Trois voies aux cases 5, 6, 7 du Forum) : voir [Commanderies](../Factions/Templiers/Commanderies.md).
 
-**D869** (Engins montables, montage et démontage de 1 à 2 s) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D869** (Engins montables, montage et démontage de 1 à 2 s) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
-**D870** (Marque du signal trois fois plus petite) : voir [Interface](../Systemes/15_Interface.md).
+**D870** (Marque du signal trois fois plus petite) : voir [Signaux sur la carte](../Systemes/15_Interface/Signaux.md).
 
-**D871** (Engins montables, affichage du montage) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D871** (Engins montables, affichage du montage) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
-**D872** (Discussion, choix du destinataire du message privé) : voir [Interface](../Systemes/15_Interface.md).
+**D872** (Discussion, choix du destinataire du message privé) : voir [Discussion et panneau Diplomatie](../Systemes/15_Interface/DiscussionEtPanneauDiplomatie.md).
 
-**D873** (Chevalier Vertueux, ligne de table provisoire) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D873** (Chevalier Vertueux, ligne de table provisoire) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D874** (Garnison : icône du type pour chaque occupant) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D874** (Garnison : icône du type pour chaque occupant) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
-**D875** (Défi du Chevalier, ligne KnightChallenge de la table) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D875** (Défi du Chevalier, ligne KnightChallenge de la table) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D876** (Garnison : case 7, touche F, pour Sortir tous) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D876** (Garnison : case 7, touche F, pour Sortir tous) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
-**D877** (Engins montables, ordre sur cible et montage automatique) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D877** (Engins montables, ordre sur cible et montage automatique) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
-**D878** (Tour de guet en bois : valeurs) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D878** (Tour de guet en bois : valeurs) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
 **D879** (Centre secondaire : durée de construction et PV) : voir [Économie](../Systemes/05_Economie.md).
 
-**D880** (Aura de l'Aube, héros de l'Aube seulement) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D880** (Aura de l'Aube, héros de l'Aube seulement) : voir [Paladin-Commandant](../Factions/OrdreDeLAube/PaladinCommandant.md).
 
 **D881** (Interface, marque de soin « + / ++ » et fenêtre Arbre de talents ; 2026-11-22, réponse à `Q-heal-mark-couche`, par l'interface de choix) : **A** : le fond de la fenêtre **Arbre de talents devient opaque** (réglage d'interface, sans C++) ; le dessin des marques de soin ne change pas. La cause (fenêtre translucide) est probable et **non vérifiée** : un PNG de `talents_heal_cell` sans le contournement la confirme d'abord ; s'il l'infirme, la question se repose. Écartés : B masquer les marques pendant une fenêtre modale ; C laisser tel quel. Fiche : `Docs\Archive\Retours_2026-11-22\Q-heal-mark-couche.md`.
 
-**D882** (Engins montables, Stop pendant la marche) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D882** (Engins montables, Stop pendant la marche) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
 **D883** (Centre secondaire : grille de commandes) : voir [Économie](../Systemes/05_Economie.md).
 
-**D884** (Tour de guet en bois : tir) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D884** (Tour de guet en bois : tir) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
-**D885** (Suivre, unités d'un coéquipier seulement) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D885** (Suivre, unités d'un coéquipier seulement) : voir [Contrôle et ordres](../Systemes/07_UnitesCombatEtControle/ControleEtOrdres.md).
 
 **D886** (Marque de soin dessinée sous les fenêtres) : voir [Interface](../Systemes/15_Interface.md).
 
-**D887** (Furtivité, rendu à demi transparent) : voir [Carte](../Systemes/08_Carte.md).
+**D887** (Furtivité, rendu à demi transparent) : voir [Brouillard, vue et furtivité](../Systemes/08_Carte/Brouillard.md).
 
 **D888** (Fusion locale dans main, accord permanent, jamais de push) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
-**D889** (Case de la grille, Coming soon sur deux lignes) : voir [Interface](../Systemes/15_Interface.md).
+**D889** (Case de la grille, Coming soon sur deux lignes) : voir [Barre du bas et grille de commandes](../Systemes/15_Interface/GrilleDeCommandes.md).
 
-**D890** (Lumière sacrée, portée propre de 1200 cm) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D890** (Lumière sacrée, portée propre de 1200 cm) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D891** (Lumière sacrée, bannière comme origine du lancer) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D891** (Lumière sacrée, bannière comme origine du lancer) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D892** (Palissade, porte de palissade et mur de pierre : valeurs) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D892** (Palissade, porte de palissade et mur de pierre : valeurs) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D893** (Voies de commanderie, unités du palier 1 d'abord) : voir [Templiers](../Factions/Templiers.md).
+**D893** (Voies de commanderie, unités du palier 1 d'abord) : voir [Commanderies](../Factions/Templiers/Commanderies.md).
 
-**D894** (Simulation, empreinte et colonne faction séparée) : voir [Orientation technique](../Systemes/16_OrientationTechnique.md).
+**D894** (Simulation, empreinte et colonne faction séparée) : voir [Cœur de la simulation et réseau](../Systemes/16_OrientationTechnique/SimulationEtReseau.md).
 
-**D895** (Suivi mutuel, le dernier ordre gagne) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D895** (Suivi mutuel, le dernier ordre gagne) : voir [Contrôle et ordres](../Systemes/07_UnitesCombatEtControle/ControleEtOrdres.md).
 
-**D896** (Unités du palier 1, copies provisoires et valeurs) : voir [Templiers](../Factions/Templiers.md).
+**D896** (Unités du palier 1, copies provisoires et valeurs) : voir [Commanderies](../Factions/Templiers/Commanderies.md).
 
-**D897** (Lumière sacrée, zone posée au point visé) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D897** (Lumière sacrée, zone posée au point visé) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D898** (Murs : grille fine et tracé du début à la fin) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D898** (Murs : grille fine et tracé du début à la fin) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D899** (Tour garnie : une flèche plus une par occupant) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D899** (Tour garnie : une flèche plus une par occupant) : voir [Garnison et tir des tours](../Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).
 
-**D900** (Lumière sacrée hors de portée, le héros s'approche) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D900** (Lumière sacrée hors de portée, le héros s'approche) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D901** (Murs en ligne : la case bloquée est sautée) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D901** (Murs en ligne : la case bloquée est sautée) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D902** (Bâtiment de production des unités de commanderie) : voir [Templiers](../Factions/Templiers.md).
+**D902** (Bâtiment de production des unités de commanderie) : voir [Commanderies](../Factions/Templiers/Commanderies.md).
 
-**D903** (Moral, pas d'estompe d'un effet) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D903** (Moral, pas d'estompe d'un effet) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D904** (Grille fine pour la palissade et les murs) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D904** (Grille fine pour la palissade et les murs) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
 **D905** (Libellés du bouton permanent de spécialisation) : voir [Technologies](../Systemes/11_Technologies.md).
 
-**D906** (Grille fine : une pièce de mur, un acteur) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D906** (Grille fine : une pièce de mur, un acteur) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D907** (Grille fine : PV et durée par sous-case) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D907** (Grille fine : PV et durée par sous-case) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D908** (Lumière sacrée à distance, paiement à l'arrivée) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D908** (Lumière sacrée à distance, paiement à l'arrivée) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D909** (Lumière sacrée à distance, annulation du lancer) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D909** (Lumière sacrée à distance, annulation du lancer) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D910** (Grille fine : sous-cases de 1 m) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D910** (Grille fine : sous-cases de 1 m) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D911** (Lumière sacrée, message si l'Honneur manque à l'arrivée) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D911** (Lumière sacrée, message si l'Honneur manque à l'arrivée) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
 **D912** (Lanceur, nouveautés obligatoires en trois langues) : voir [Réseau et lanceur](../../Sujets/ReseauEtLanceur.md).
 
@@ -855,45 +855,45 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D914** (Lanceur, réglages, fichiers, rapport et mises à jour) : voir [Réseau et lanceur](../../Sujets/ReseauEtLanceur.md).
 
-**D915** (Grille fine : prix du mur par mètre de ligne) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D915** (Grille fine : prix du mur par mètre de ligne) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D916** (Moral, durée restante côté client) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D916** (Moral, durée restante côté client) : voir [Moral](../Systemes/07_UnitesCombatEtControle/Moral.md).
 
-**D917** (Murs : diagonale en pièces tournées à 45 degrés) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D917** (Murs : diagonale en pièces tournées à 45 degrés) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D918** (IA, tours de guet par niveau) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D918** (IA, tours de guet par niveau) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
-**D919** (Défi du Chevalier, provocation seule) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D919** (Défi du Chevalier, provocation seule) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
 **D920** (Chapelle commune à l'Aube et aux Templiers) : voir [Socle commun des factions](../../Sujets/SocleDesFactions.md).
 
-**D921** (Porte : remboursement partiel des palissades remplacées) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D921** (Porte : remboursement partiel des palissades remplacées) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D922** (Défi du Chevalier, héros ennemis non provoqués) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D922** (Défi du Chevalier, héros ennemis non provoqués) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D923** (Défi du Chevalier, bouton case 4 touche Q) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D923** (Défi du Chevalier, bouton case 4 touche Q) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D924** (Artistes, où vit le visuel d'un type) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D924** (Artistes, où vit le visuel d'un type) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D925** (Artistes, DA_Art source unique du visuel) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D925** (Artistes, DA_Art source unique du visuel) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D926** (Artistes, Git LFS et verrous des fichiers d'art) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D926** (Artistes, Git LFS et verrous des fichiers d'art) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D927** (Artistes, kit d'éditeur sans Visual Studio) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D927** (Artistes, kit d'éditeur sans Visual Studio) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D928** (Artistes, atelier sans git ni éditeur) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D928** (Artistes, atelier sans git ni éditeur) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D929** (Artistes, atelier léger réduit aux modèles fixes) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D929** (Artistes, atelier léger réduit aux modèles fixes) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D930** (Artistes, atelier léger ouvert par l'argument -Atelier) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D930** (Artistes, atelier léger ouvert par l'argument -Atelier) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D931** (Artistes, fichiers de l'atelier léger) : voir [Visuel et animations](../../Sujets/VisuelEtAnimations.md).
+**D931** (Artistes, fichiers de l'atelier léger) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
-**D932** (Porte posée sur un mur sans le détruire) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D932** (Porte posée sur un mur sans le détruire) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
 **D933** (Valeurs de l'Autel, de la Fosse et de la Tour) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D934** (Case de production impossible à obtenir, grisée) : voir [Interface](../Systemes/15_Interface.md).
+**D934** (Case de production impossible à obtenir, grisée) : voir [Barre du bas et grille de commandes](../Systemes/15_Interface/GrilleDeCommandes.md).
 
 **D935** (Fortifications, chantier porte/palissade SUSPENDU jusqu'à la subdivision des cases en 4, précise D932, D921 et D917 ; essai `wall_gate_replace` rejoué par l'utilisateur sur le build D932 = BUG, 2026-11-28 12:4x) : l'utilisateur constate, verbatim : « la prévisu du fantôme de la porte ne se superpose pas au fantôme de la palissade mais se met au-dessus, elle est tournée vers la gauche ou la droite alors qu'elle devrait être dans l'orientation de la palissade ; quand la porte est posée, le fantôme se met aussi au-dessus ; quand elle est construite, elle se pose devant la case et pas au centre ». **Décision : tout le chantier porte/palissade (D921, D932, porte orientée, porte tracée en ligne `gate-refund-credit-1126m3@628ef4d`) est SUSPENDU jusqu'à ce que la subdivision des cases en 4 soit faite** (D898 / D910 : sous-cases de 1 m, 4 x 4 par case de 4 m ; `hol.Wall.SubDivision` vaut encore 1 par défaut) ; on ne corrige pas les 4 symptômes avant. La ligne des 4 symptômes passe derrière la tâche « subdivision en 4 » de la file (section Celeborn) ; la branche `gate-refund-credit-1126m3` reste prête, non intégrée. Chantier `FortificationsInProgress.md`. **Suite (2026-11-28 21:1x)** : subdivision en 4 faite (wall-subdiv-1329, dans main 7ab5ebc) ; essais `wall_gate_replace` (la porte remplace les 4 pièces de mur sous elle) et `wall_line_long` joués par l'utilisateur = **OK** : la suspension est levée, le reste du chantier (crédit de la porte tracée en ligne, diagonale lisse D938) reprend par la file.
 
@@ -901,27 +901,27 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D937** (Légions, levée et branchement de L9) : voir [Nécromancien](../Factions/LegionsNoires/Necromancien.md).
 
-**D938** (Murs : pose au pas fin et diagonale lisse) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D938** (Murs : pose au pas fin et diagonale lisse) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D939** (Engins montables, démonter efface l'ordre) : voir [Unités, combat et contrôle](../Systemes/07_UnitesCombatEtControle.md).
+**D939** (Engins montables, démonter efface l'ordre) : voir [Engins de siège, montage et armure](../Systemes/07_UnitesCombatEtControle/EnginsDeSiege.md).
 
-**D940** (Murs : diagonale lissée par défaut) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D940** (Murs : diagonale lissée par défaut) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
-**D941** (Effets de combat des voies, valeurs de départ en cvar) : voir [Templiers](../Factions/Templiers.md).
+**D941** (Effets de combat des voies, valeurs de départ en cvar) : voir [Commanderies](../Factions/Templiers/Commanderies.md).
 
-**D942** (Honneur, valeurs du Monastère et du Défi absorbé) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D942** (Honneur, valeurs du Monastère et du Défi absorbé) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D943** (Chapelle de campagne, voie B et noms traduits) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D943** (Chapelle de campagne, voie B et noms traduits) : voir [Spécialisations de l'Aube](../Factions/OrdreDeLAube/Specialisations.md).
 
-**D944** (Chapelle de campagne et Bastion, valeurs) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D944** (Chapelle de campagne et Bastion, valeurs) : voir [Spécialisations de l'Aube](../Factions/OrdreDeLAube/Specialisations.md).
 
-**D945** (Renforts de l'Aube, valeurs et place perdue) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D945** (Renforts de l'Aube, valeurs et place perdue) : voir [Honneur et pouvoirs](../Factions/OrdreDeLAube/HonneurEtPouvoirs.md).
 
-**D946** (Défi du Chevalier lancé par l'IA) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D946** (Défi du Chevalier lancé par l'IA) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
 **D947** (Templiers, le Prêcheur de croisade exige la voie Foi au palier 2) : voir [Prêcheur de croisade](../Factions/Templiers/Precheur.md).
 
-**D948** (Bouton d'appel de croisade sur la grille du Forum) : voir [Templiers](../Factions/Templiers.md).
+**D948** (Bouton d'appel de croisade sur la grille du Forum) : voir [Appel à la croisade](../Factions/Templiers/AppelDeCroisade.md).
 
 **D949** (Légions, où se recherche la Tour des nécromanciens) : voir [Nécropole](../Factions/LegionsNoires/Necropole.md).
 
@@ -931,13 +931,13 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D952** (Autel de sang, cadavres de son propriétaire) : voir [Légions Noires](../Factions/LegionsNoires.md).
 
-**D953** (Remboursement de la porte : arrondi par pièce) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
+**D953** (Remboursement de la porte : arrondi par pièce) : voir [Fortifications](../Systemes/06_ConstructionEtBase/Fortifications.md).
 
 **D954** (Nettoyage 0a, doutes tranchés à ne pas reposer) : voir [Outils et processus](../../Sujets/OutilsEtProcessus.md).
 
 **D955** (Forum : un seul nom pour le bâtiment principal) : voir [Construction et base](../Systemes/06_ConstructionEtBase.md).
 
-**D956** (Bouton de croisade au Forum, confirmé) : voir [Templiers](../Factions/Templiers.md).
+**D956** (Bouton de croisade au Forum, confirmé) : voir [Appel à la croisade](../Factions/Templiers/AppelDeCroisade.md).
 
 **D957** (Légions, Nécropole : valeurs et moment) : voir [Nécropole](../Factions/LegionsNoires/Necropole.md).
 
@@ -945,13 +945,13 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D959** (Nécropole, test des cases de la grille par faction) : voir [Nécropole](../Factions/LegionsNoires/Necropole.md).
 
-**D960** (Chapelle de campagne, case V grisée hors voie B) : voir [Ordre de l'Aube](../Factions/OrdreDeLAube.md).
+**D960** (Chapelle de campagne, case V grisée hors voie B) : voir [Spécialisations de l'Aube](../Factions/OrdreDeLAube/Specialisations.md).
 
-**D961** (IA de l'Aube, voie du palier 1 selon le niveau) : voir [Victoire, modes et momentum](../Systemes/14_VictoireModesEtMomentum.md).
+**D961** (IA de l'Aube, voie du palier 1 selon le niveau) : voir [Règles et niveaux de l'IA](../Systemes/14_VictoireModesEtMomentum/ReglesIA.md).
 
-**D962** (Voies Fer, Foi et Pierre, valeurs des effets) : voir [Templiers](../Factions/Templiers.md).
+**D962** (Voies Fer, Foi et Pierre, valeurs des effets) : voir [Commanderies](../Factions/Templiers/Commanderies.md).
 
-**D963** (Appel de croisade sans or ni gloire) : voir [Templiers](../Factions/Templiers.md).
+**D963** (Appel de croisade sans or ni gloire) : voir [Appel à la croisade](../Factions/Templiers/AppelDeCroisade.md).
 
 **D964** (Légions, ralentissement de la malédiction) : voir [Nécromancien](../Factions/LegionsNoires/Necromancien.md).
 

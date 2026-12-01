@@ -1,0 +1,35 @@
+# 15 Signaux sur la carte *(D386, D784, D821, D825, D860, D870)*
+
+[GDD](../../../../GDD.md) > [Interface](../15_Interface.md) > Signaux sur la carte
+
+> **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI (ou dans un sous-document lié) ; les autres documents n'ont qu'un lien.
+
+## Règle
+
+- **Signaux sur la carte *(décision D386)*** : **roue de signaux typés** (Alt maintenu + clic, sur le monde ou la mini-carte) : **Attaque ici**, **Défends ici**, **Besoin d'aide**, **Regroupement**, **Éclaire ici** ; chacun avec son icône, son son et une ligne dans le fil (traduite d'office, fr / en / ja) ; un simple Alt + clic pose un signal neutre. Vus des **alliés seulement** (en *Diplomatie*, des alliés mutuels, D369) ; nombre limité contre le spam (indicatif : 3 toutes les 5 s). Une IA alliée pourra plus tard y réagir.
+
+## Décisions
+
+**D784** (§ 15, signaux sur la carte, précise D386 et D357, 2026-11-12, réponse du 2026-11-12 à `Q-signals`) : **Q1 A : un signal reste 5 s sur la carte** (la fenêtre de la limite de 3 ; le fil garde la trace) ; **Q2 A : un coéquipier éliminé en partie à équipes voit les signaux de son équipe mais n'en pose plus** (il conseille par écrit seulement). Écartés : Q1 B (10 s), C (jusqu'au 4e signal) ; Q2 B (oui comme sa discussion, recommandé et codé par défaut, à changer), C (signal neutre seul). Dossier : `SignalsInProgress.md`.
+
+**D821** (Signaux SG3, § 15, D386, D784, 2026-11-15, réponse à `Q-signals-ui`) : **Q1 A** : **Alt + clic bref** = signal neutre ; **Alt + clic glissé** (plus de 16 px, `hol.Signal.WheelPixels`) = le type de ce côté, dans le sens des aiguilles depuis le haut : Attaque ici, Défends ici, Besoin d'aide, Regroupement, Éclaire ici ; aucune roue dessinée (manière LoL). **Q2 A** : carré arrondi de 10 px, **une couleur par type** (neutre blanc, Attaque rouge, Défends bleu, Besoin d'aide orange, Regroupement vert, Éclaire ici jaune ; `hol.Signal.IconStyle 0`) ; des pictogrammes (B) restent possibles plus tard. Journal : `SignalsInProgress.md`.
+
+> Note de lecture (découpage des docs, D821) : geste et couleurs valables ; le carré fixe de 10 px est remplacé : animé (D825, D860) et trois fois plus petit (D870).
+
+**D825** (Signaux SG3, § 15, D386, D784, D821, 2026-11-16, essai `signals_altclick` joué : REGLAGE) : le geste Alt + clic est bon, mais le signal doit être plus visible : (1) **animé** sur la mini-carte (pas un simple carré fixe : par exemple un anneau qui pulse ou un clignotement, la couleur par type de D821 gardée) ; (2) **visible aussi dans le monde**, au point visé : une **marque au sol** (bannière, « ! », croix... : forme provisoire au choix de l'agent, une par type plus tard) qui dure comme la marque de la mini-carte (5 s, D784) ; (3) **Alt + clic sur la mini-carte** pose aussi le signal, au point de la carte cliqué (même type, même glisser que sur le sol). Journal : `SignalsInProgress.md`.
+
+**D860** (Signaux sur la carte, complète D386 et D825 ; 2026-11-19 ~22:55, réponse de l'utilisateur à l'essai `signals_altclick` : « OK mais REGLAGE : une animation serait bien + clic sur la minimap doit faire la même chose que clic sur le sol ») : la marque du signal au sol est validée ; elle doit être **animée** (forme de l'animation à proposer en balayage, D345), et **Alt + clic sur la mini-carte pose le même signal** qu'Alt + clic au sol, au point correspondant de la carte. `SignalsInProgress.md`.
+
+**D870** (Marque du signal, taille, complète D860 ; 2026-11-20 ~13:05, réponses à `E-signals_altclick` et `E-signals_minimap_alt`, REGLAGE : « divise par 3 la taille et c'est bon, pas besoin de refaire un essai pour valider ») : la marque du signal est **trois fois plus petite** (taille ÷ 3), au sol et sur la mini-carte ; **validée sans nouvel essai**. Fiches : `Docs\Archive\Retours_2026-11-20\E-signals_altclick.md` et `E-signals_minimap_alt.md` ; `SignalsInProgress.md` (H2, H3).
+
+## Avancement
+
+### Signaux sur la carte D386 *(`SignalsInProgress.md`, dans main 4851635 (2026-11-12))*
+
+- Signaux : marque au sol faite ; H2 (mini-carte animée) et H3 (Alt + clic sur la mini-carte) à vérifier
+
+## Tâches
+
+## Journal
+
+Détail daté, le plus récent en dernier.

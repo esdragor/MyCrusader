@@ -2,6 +2,8 @@
 
 > **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI (ou dans un sous-document lié) ; les autres documents n'ont qu'un lien.
 
+> **Sous-documents** : [Tronc commun du palier 3](11_Technologies/Palier3.md).
+
 ## 11. Technologies
 
 Chaque technologie peut avoir trois conditions :
@@ -67,41 +69,13 @@ Réponses aux contres garanties (D07) : le Lancier (anti-cavalerie) dès le pali
 
 *Bénédiction des armes* *(D316)* vise le « profane » : morts-vivants, serviteurs relevés, illusions de l'Ombre, dragons de l'*Appel de la Couvée* ; ni les troupes de croisade ni les mercenaires templiers. **Au prototype *(décision D393)*** : une **catégorie d'armure « Profane »**, portée en plus de la catégorie normale (D345), sur le **Zombie**, le **Squelette**, le **Guerrier Damné**, les **serviteurs temporaires** et le **Champion damné** ; **pas** le Nécromancien (sorcier vivant) ni le héros ; *Bénédiction des armes* ajoute un bonus contre « Profane ». Les autres factions : en écrivant leurs unités. Elle reste surtout tournée contre les Légions (voulu au prototype). Recoupements avec les talents *(D317)* : *Os taillés* (armure) et le sceau *Os durcis* (PV) s'additionnent, *Liturgie* (tous les gains d'Honneur) et les Serments (une source chacun) aussi : cumuls voulus entre un effet général et un effet de build. *Rites funèbres* ne touche plus la durée des cadavres, qui reste à *Charnier fertile* et à l'*Autel de sang*.
 
-### 11.2 Tronc commun du palier 3 *(décision D180)*
-
-**Grille validée avec amendements** (noms, coûts et valeurs indicatifs, à régler en test). Principe du palier : « Finir ou renverser » (D179). Le tronc commun penche volontairement vers la défense (*Bastion*, *Fortifications*, *Levée de la garnison*) : c'est le socle de « renverser », garanti à tous ; le siège lourd et la poudre forment le socle de « finir ».
-
-**Règle *(D180)* : aucune unité ne demande de recherche pour être débloquée** (sauf contre-ordre). Les unités du palier sont disponibles dès qu'il est atteint, dans leur bâtiment de production. La technologie « Armes à poudre » de D38 est supprimée, et avec elle la *Fonderie* (D181).
-
-| Palier | Bâtiments débloqués | Unités du socle débloquées (automatiquement) |
-|---|---|---|
-| **3 — Légende** | ***Bastion*** (tour lourde, défense de fin de partie) ; spécialisation (D179) | **Trébuchet** et **Canon** (Atelier de siège) ; **Arquebusier** (Champ de tir) |
-
-- **Légions :** pas de poudre (D59) ; le *Cracheur de bile* remplace le Canon à l'Atelier de siège, débloqué avec le palier ; l'*Ossuaire* (D60) est leur bâtiment en plus.
-- **Héritiers :** *Bombarde* et *Arquebusier de la Forge* (D61) à la place du Canon et de l'Arquebusier, débloqués avec le palier.
-- **Templiers *(D187)* :** poudre **maltaise** (*Arquebusier maltais*, *Canon maltais*, noms provisoires) : plus primitive que le socle, donc moins forte ; intégrée à la croisade. Justification : l'Ordre de Malte (les Hospitaliers, ordre militaire voisin) a connu la poudre à canon (sièges de Rhodes en 1480 et 1522, de Malte en 1565). Voir § 7.1.
-
-**Technologies communes du palier 3**
-
-| Bâtiment | Technologies |
-|---|---|
-| **Forge** | les quatre technologies de Forge en **III** (attaque mêlée, attaque à distance, armure infanterie, armure cavalerie) ; *Poudre raffinée* (armes à poudre +dégâts ; sans objet pour les Légions) *(D181)* |
-| **Camps et ferme** | collecte et Brouette en **III** |
-| **Académie** | *Fortifications* (murs, portes et Bastions +PV) ; *Balistique* (tireurs et tours tirent plus loin *(D715 : aucun tir ne rate aujourd'hui, la formule « touchent mieux les cibles en mouvement » est remplacée par la portée)*) |
-| **Atelier de siège** | *Contrepoids* (Trébuchet monté et démonté plus vite) |
-| **Forum** | *Levée de la garnison* (centres et Bastions garnis tirent plus de projectiles) |
-
-Technologies propres du palier 3 : vues avec la spécialisation de chaque faction.
+**[Tronc commun du palier 3](11_Technologies/Palier3.md)** : § 11.2, bâtiments, unités, variantes de faction et technologies communes du palier 3 ; aussi le filtre de faction de toutes les technologies *(D715)*
 
 ## Décisions
 
 **D695** (FQ-13, § 11.1, précise D129 et D601, réponse de l'utilisateur du 2026-11-04) : **Forge et Académie : tout brancher.** Les deux bâtiments **et leurs six effets** : *Maille* (armure d'infanterie) et *Barde* (armure de cavalerie), que la simulation ne lit pas encore ; *Maçonnerie* (PV des murs et tours), *Vétérans* (PV des unités du socle) et *Logistique* (vitesse hors combat de l'armée), sans consommateur aujourd'hui ; les quatre attaques de Forge marchent déjà et deviennent recherchables avec la Forge. Écartés : bâtiments et attaques seulement, avec *Maçonnerie* seule.
 
-**D710** (PQ-1, PQ-2 et PQ-14, § 11.2 et § 17, précise D180, D181, D337 et D690, réponses de l'utilisateur du 2026-11-04) : **palier 3 commun : périmètre, plafond de niveau, ordre.** (1) Le dossier `Palier3InProgress.md` couvre le **socle commun seul** : *Bastion*, Trébuchet, Canon, Arquebusier et les technologies communes (Forge III, camps et ferme III, *Poudre raffinée*, *Fortifications*, *Balistique*, *Contrepoids*, *Levée de la garnison*) ; les variantes (*Cracheur de bile*, *Bombarde*, *Arquebusier de la Forge*, poudre maltaise, *Ossuaire*) restent aux dossiers de faction, branchées sur un **emplacement de surcharge par faction** posé ici. (2) Le palier 3 (niveau 9 du héros) est **inatteignable** aujourd'hui (niveau maximal 6, § 17) : le dossier construit tout derrière une **commande de développement qui force le palier**, et sa **dernière étape lève le plafond à 9** (table d'XP prolongée, valeurs provisoires, niveaux 7 à 9 sans capacité nouvelle : elles viennent du chantier héros). (3) Si le mécanisme du choix de palier (D690) n'existe pas à ce moment, le palier 3 s'ouvre avec le **seul tronc commun** (comme les Héritiers, D337) et la spécialisation s'y ajoutera. Écartés : palier 3 par commande seulement (invisible aux joueurs), plafond levé en première étape, Cracheur de bile dans ce dossier, dossier sans Bastion, attendre le choix de palier.
-
 **D711** (PQ-9, § 7.1 et § 11.1, précise D180, réponse de l'utilisateur du 2026-11-04) : **le palier d'une unité devient une colonne.** Seuls les engins ont aujourd'hui un palier de déblocage (vérifié dans le code) : l'**Homme d'armes**, l'**Arbalétrier** et le **Cavalier léger** sont produits dès le palier 0, alors que le § 11.1 les place au palier 1. Une colonne **`MinTier`** de `UnitTypes.csv` et **une seule règle de déblocage** (celle des engins, généralisée) s'appliquent à **toutes les unités** ; **conséquence assumée** : ces trois unités attendent le palier 1, comme le dit le § 11.1 ; tests, scénarios et IA concernés sont repris en première étape du dossier. Écartés : colonne appliquée aux seules nouvelles unités (écart gardé comme dette), filtre codé du palier 3 seulement.
-
-**D715** (PQ-6, PQ-7, PQ-10 et PQ-11, § 11.2, précise D180, D181 et D583, réponses de l'utilisateur du 2026-11-04) : **technologies du palier 3.** (1) ***Balistique*** = **portée des tireurs et des tours** : aucun tir ne rate aujourd'hui, la formule « touchent mieux les cibles en mouvement » est remplacée (écartés : bonus de dégâts contre cible en mouvement, tir manqué à créer). (2) ***Levée de la garnison*** = **plus de flèches par occupant** (départ +50 %, arrondi) pour le **forum, les centres secondaires et les Bastions** seulement (écartés : toutes les tours, cadence). (3) ***Fortifications*** = **la même ligne que *Maçonnerie*** : même statistique (PV des murs, portes, tours et Bastions), elle exige *Maçonnerie*, son pourcentage est le **total de la ligne** (D583) ; le Bastion compte comme une tour pour *Maçonnerie* (écartés : deux techs indépendantes, Bastion hors *Maçonnerie*). (4) ***Poudre raffinée*** est **cachée aux Légions par un filtre de faction réel** : la colonne `Faction` de `Technologies.csv` n'est lue aujourd'hui que par les tests, donc toute technologie est offerte à tous, y compris celles de l'Aube ; le filtre devient réel pour toutes (écartés : grisée chez les Légions, offerte à tous).
 
 **D745** (§ 11.1, Palier 3 G1 / D711, réponse du 2026-11-08) : **« fais G1 » : la colonne `MinTier` s'applique à toutes les unités ; Homme d'armes, Arbalétrier, Cavalier léger (et Moine) attendent le palier 1.** Branche `tiers` (en cours : `quick_check` `aiwave` rouge antérieur à G1, voir `SiegeInProgress.md`).
 
@@ -139,12 +113,6 @@ Technologies propres du palier 3 : vues avec la spécialisation de chaque factio
 - ELROND-1110 (2026-11-30 11:17-11:29, voies-1110 cfb15c8, depuis voies-1435, sans C++, branche prete) : scenario fieldchapel_cell preflight PASS, VU a l ecran : cellule V page I = Chapelle de campagne, nom reste francais en en et ja (LOCTEXT FieldChapel manquant) ; 2 lignes de lot C++ ajoutees a la File ; Retours/E-fieldchapel_cell.md (LOGIQUE SEULEMENT). Rapport Docs/Rapports/ELROND-1110.md
 - GALADRIEL-1110 (2026-11-30 11:29, raise-0953, sans C++) : tests 2580/2580 dont Test_TowerIsResearchedFromTheDoneList VERT vu ; Technologies.uasset regenere (c2af81b) ; reste : LOCTEXT, effet C++, RaiseTimeMs
 
-### Unités et héros
-
-- Palier 3 : G1 à G6 et G14 avancés, suite en tâches ; autres étapes et test de substitution du Canon (G8) à vérifier dans le journal archivé
-- Palier 3 G6 f : fiche `Retours\E-deploy.md` encore ouverte (tâche dans `07_UnitesCombatEtControle.md`) ; textes .po de Monter / Démonter à vérifier
-- Palier 3 G14 : faction du siège pour l'Arquebusier de l'IA à vérifier (le cerveau lit maintenant `State.GetSlotFaction`)
-
 ### Technologies et Moines *(GDD § 11, `TechnologiesInProgress.md`)*
 
 - Reste : icônes (attendent l'art), soin du Moine vu à l'écran d'un client réel (à vérifier) ; WorkerDefence abandonnée (D600), GarrisonSpeed et le reste « Bientôt » (D601) ; armures Maille / Barde = Forge F2 CODEES et vertes dans Haldir (branche `maps`, d880439, 2026-11-09 10:25, DANS main (fusionné avant les fusions groupées du 2026-11-13 soir) : tests 1107/1107, tech_armor 3.2 et 21.6, défaut A de `Retours\Q-forge-armure.md` toujours à confirmer par l'utilisateur) ; vérifié 2026-11-09 (Haldir) : rien d'autre sans C++
@@ -167,14 +135,6 @@ Technologies propres du palier 3 : vues avec la spécialisation de chaque factio
   - ELROND-1435c 16:1x (voies-1435 depuis main c6a68e7, sans commit) : lignes 110 et 66(b) FAITES (ReadView lit GetSpecialization + GetTier + GetSlotFaction + IsForumCompleteForSlot, HOLSpecializationSlot.as:85-110 ; tests HOLSpecializationSlot_Test.as:182 ; scenarios specialization_slot et specialization_slot_templars) : a cocher [x] par la session principale ; ligne 115 : reste C++ (infobulle sur le bas de la case) et net a 2 clients ; 66(a) = C++ (AHOLBuilding sans lecteur de coups) ; effets Templiers = Q-voies-effets-valeurs-1329c ; effets Aube Bastion / Chapelle de campagne / Autel du Jugement / Crypte des saints (Veille des saints) : aucun code script, valeurs GDD 13.2 a regler en test (non sur la file).
   - ELROND-1435d 16:1x (voies-1435 c6a68e7, sans commit, sans code) : ordre 4 Aube : Bastion / Chapelle de campagne / Autel du Jugement / Crypte des saints, AUCUN ne se code en script seul (chaine : HOLGatherProcessor.cpp:380 pour la ferme de la Chapelle, aucun appel de soin ou de PV de batiment cote script, Jugement et Veille = HOLDawnPowers hors perimetre) ; Q posee : Retours\Q-aube-batiments-valeurs-1435d.md (ligne FieldChapel + valeurs du Bastion, defaut A) ; lot C++ a ecrire : voir Docs\Rapports\ELROND-1435d.md
 - [ ] {prio:164 wt:Elrond} (C++) SP3 bouton de specialisation du Forum (SpecializationInProgress.md) : ELROND-1115h SP3 VERT (a28395b, DANS main 78891c6) ; ELROND-1115i scenario specialization_button preflight PASS (76600b7, E-specialization_button [A ESSAYER]) ; suivant : texte de la case en cours qui deborde (C++), libelles GDD 13, net a 2 clients (worktree Elrond, tiers) ; essai specialization_button joue par l'utilisateur 2026-11-16 : OK (migration finie D857 : à écrire en Angelscript, D839 ; C++ seulement si une liaison manque)
-- [ ] {prio:166 wt:Elrond} (C++, Elrond) Palier 3 : G6 fini cote agent, E-deploy [À ESSAYER] VU À L'ÉCRAN ; aucun agent actif ; reste = decision du projectile du coup de siege (presentation) + essai E-deploy par l'utilisateur ; tiers DANS main ; Palier3InProgress.md.
-  - ELROND-1120pe 16:0x : aucune ligne Elrond sans C++ restante ; D869b : scenario deploy corrige (wait 0.3 avant deploying / packing, test deploy_timing_test.ps1 rouge 737a45a puis vert, integ-25), non rejoue ; reste rejeu cache + PNG
-  - ELROND-1121a 10:56 : FAIT sans C++ (integ-25 0acd77c test rouge + 5375b7a) : deploy.txt wait 0.3 avant deploy_move_unmounting, FocusNear 3000 1500 (l. 10, 17) ; preflight deploy PASS, PNG vus ; Placeholders.txt l. 203 couvrait deja T_Unit_*.
-  - ELROND-1121b 11:0x : verifie sans code : ligne garnison portrait DANS main (56c4496, 65ebacd, d3fcb3e : cadre, icones, case 7) ; F7 4c IA : HOLPlayerOrders est maintenant script (l appelant n est plus C++) mais AUCUNE tour a places en table (GarrisonSlots 0 partout) -> bloque par TowerWood F8, 4d idem ; SP3 DANS main ; aucune ligne Elrond sans essai / reponse / TowerWood / C++ ; Docs\Rapports\ELROND-1121b.md
-  - ELROND-1120sa 23:0x : D869b barre de montage a 0 a 0,3 s + 2e cycle sur Montage : FWatch (horloge a l ordre), rouge c7affed, vert 5cbbf40 (integ-25) ; reste quick_check -Parts tests puis rejeu deploy ; Docs\Rapports\ELROND-1120sa.md
-  - ELROND-1122a 16:3x : FAIT sans C++ (integ-25 90ff8d3) : deploy.txt waitlog phase 0 -> 1 + hits a building apres l ordre lointain, deploy.look 4 points deploy_far_* ; rouge NON vu (rejeu cache vert, montage 16 s apres l ordre) ; reste etape 9 moitie B ; Docs\Rapports\ELROND-1122a.md
-  - ELROND-1122c/1122d 17:0x : FAIT sans C++ (integ-25 57082ea) : 2e Maison a (3000,-6500), marche ~2300 cm (11,5 s) prouvee par le journal, OrderGround, camera replacee avant chaque clic droit (pan exposure) ; reste : un preflight deploy final (le dernier correctif de camera n est pas rejoue), recette independante ; Docs\Rapports\ELROND-1122d.md
-  - ELROND-1122b 16:4x : FAIT sans C++ (integ-25 d578f88) : etape 9 moitie B VERTE (montage tout seul a l arrivee), far_* recadre, preflight PASS 91 s ; reste far_walking/midway a re-sequencer ; Docs\Rapports\ELROND-1122b.md
 - [?] {prio:229 wt:Glorfindel} (C++, dire à l'utilisateur AVANT) Palier 3 G1 : points d'appel de MinTier (production, grille, IA) ; Homme d'armes, Arbalétrier, Cavalier léger au palier 1 ; `Palier3InProgress.md`.
 - [ ] {prio:306 wt:libre} (avec C++, lot, HALDIR-0953c, voies-1435 dans main) griser la case V (Chapelle de campagne) sans la voie B du palier 1 : champ voie dans FHOLGridContextView (HOLCommandGrid.h) + remplissage C++ + regle script GetAgeBuilding (HOLCommandGridRules.as:402) ; LOCTEXT FieldChapel dans HOLGameNames.cpp ; l'IA ne pose pas la Chapelle (decision de design, Q-voies-chapelle-0953b sans reponse : defaut code applique)
 

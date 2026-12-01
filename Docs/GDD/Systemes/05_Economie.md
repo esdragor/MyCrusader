@@ -131,6 +131,8 @@ Le joueur choisit entre investir dans sa base, prendre une expansion, investir d
 
 ## Avancement
 
+- À VÉRIFIER (découpage des docs, rien changé ; D606, D671, D781) : Suivi « Marché et tributs », ligne « Reste » : ses trois points semblent faits ou tranchés : MK-Q4 par D606 (valeur déjà en place), le texte des cases par D781 (codé, `HOLCommandGridRules.as:114`), le tribut de toutes les ressources par D671 (quatre boutons, `HOLDiplomacyPanel.as`) ; vérifié par lecture seulement, jeu non lancé ; il resterait les vraies icônes de ressources (`HOLGridCell.cpp:31`).
+
 ### Historique encore ouvert
 
 - FARAMIR-1125 (2026-11-30 11:31-11:40, renforts-1035 b65c807, sans C++ ni build) : faute 援军 inexistante (tous les Game.po, fill_po.py et docs sont deja en 援軍 U+8ECD ; aucun caractere simplifie dans les lignes ja) ; GatherText lance sans arreter aucun processus (147 s), Game.locres en/fr/ja recompiles ; renforts_column rejoue en en et ja, nom VU a l'ecran ; branche hors de main ; rapport Docs\Rapports\FARAMIR-1125.md

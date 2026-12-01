@@ -165,7 +165,6 @@ Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintena
 
 ## Tâches
 
-
 ## Journal
 
 Détail daté, le plus récent en dernier.
