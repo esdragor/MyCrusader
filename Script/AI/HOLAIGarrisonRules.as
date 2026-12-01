@@ -1,5 +1,5 @@
-// Garrison in the AI's rules (F7 lot 4c, FortificationsInProgress.md; D696: Normal and Hard garrison their towers, Hard reacts sooner,
-// Easy never; D793: who may enter; D374: never an ally's building). When one of the AI's finished towers with free places is under attack,
+﻿// Garrison in the AI's rules (F7 lot 4c, FortificationsInProgress.md; D696: Normal and Hard garrison their towers, Hard reacts sooner; D918, newer: Easy garrisons too,
+// with the Normal reaction time (to be confirmed); D793: who may enter; D374: never an ally's building). When one of the AI's finished towers with free places is under attack,
 // which of its units nearby enter, in which order, and when they come out. Pure functions on plain inputs, tested in
 // HOLAIGarrisonRules_Test.as. The admission itself (own slot, kind, free places) is HOLGarrison::AdmittedWith, the same rule the server
 // applies to the right click (HOLPlayerOrders::Garrison).
@@ -59,14 +59,14 @@ namespace HOLAIGarrison
 		return float(Math::Max(0, CVar_AIGarrisonExitCalmSeconds.GetInt()));
 	}
 
-	// Does this level garrison at all (D696: Normal and Hard; Easy never)? The caller passes the level played (HOLAILives::Played, so an
+	// Does this level garrison at all (D918: every level, Easy included; D696 had Easy never)? The caller passes the level played (HOLAILives::Played, so an
 	// Evolving AI answers with its current level).
 	bool LevelGarrisons(EHOLAIDifficulty Level)
 	{
-		return Level == EHOLAIDifficulty::Normal || Level == EHOLAIDifficulty::Hard;
+		return Level == EHOLAIDifficulty::Easy || Level == EHOLAIDifficulty::Normal || Level == EHOLAIDifficulty::Hard;
 	}
 
-	// Seconds between the first hit and the call (D696: Hard sooner than Normal).
+	// Seconds between the first hit and the call (D696: Hard sooner than Normal; Easy has no delay of its own: it takes the Normal 3 s, value to be confirmed).
 	float ReactSeconds(EHOLAIDifficulty Level)
 	{
 		if (Level == EHOLAIDifficulty::Hard)
