@@ -485,6 +485,22 @@ float UHOLGridCell::GetNameZoneHeight() const
 {
 	return NameZoneHeight;
 }
+
+// GALADRIEL-1110 stub (red commit): compiles, does not reduce anything yet.
+float UHOLGridCell::MeasureNameWordWidth() const
+{
+	return 0.f;
+}
+
+void UHOLGridCell::FitNameToWidth(const float CellWidth)
+{
+}
+
+float UHOLGridCell::GetNameScale() const
+{
+	return AppliedNameScale;
+}
+
 float UHOLGridCell::MeasureStatusWidth() const
 {
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
