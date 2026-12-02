@@ -1237,9 +1237,7 @@ for (FString Command : Commands)
 		}
 		CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
 		// D964 (GLORFINDEL-1720): the same cast also slows the walk of the enemies in the zone (one cast, one cool-down).
-		FVector SlowCentre = Point;
-		if (bAimed || HOLUnitScript::GetUnitLocation(UnitId, SlowCentre))
-			HOLNecroCurse::LaySlow(Slot, SlowCentre);
+		HOLNecroCurse::LaySlowAfterCast(Slot, Cursed, UnitId, bAimed, Point);
 		HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
 		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
 	}

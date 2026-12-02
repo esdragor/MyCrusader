@@ -100,6 +100,13 @@ namespace HOLNecroCurse
 		return HOLZoneEffect::StartNecroCurseSlow(Slot, Center, HOLZoneEffect::GetNecroCurseSlowRadiusCm(), HOLZoneEffect::GetNecroCurseSlowDurationMs(), HOLZoneEffect::GetNecroCurseSlowPercent());
 	}
 
+	// GLORFINDEL-1805 (D964): what a cast does AFTER the weakening: when it reached at least one enemy (Cursed > 0) the walk slow zone is laid, centred on the aimed
+	// point, else on the Necromancer (UnitId); true when a zone was laid. CastNecroCurseNow (HOLRpcPlayer.as) calls it, so the call is testable without the RPC actor.
+	bool LaySlowAfterCast(int Slot, int Cursed, int UnitId, bool bAimed, const FVector& Point)
+	{
+		return false;
+	}
+
 	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
 	int CastCurseAt(UHOLUnitSubsystem Units, int UnitId, int RequiredOwner, bool bTowerResearched, const FVector& Point)
 	{
