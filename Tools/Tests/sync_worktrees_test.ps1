@@ -170,6 +170,31 @@ try {
     Check ($cline -notmatch 'System\.Object') 'conflict: no System.Object[] in the line' $cline
     Check ($cline -match 'conf1\.txt' -and $cline -match 'conf2\.txt') 'conflict: both file names are printed' $cline
     Check ((RunGit $cdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $cBefore) 'conflict: HEAD unchanged' $cline
+
+    # prio:33 (BILAN-1220, 2026-12-01) : Arwen a bloque la commande 10 min. (a) `git merge-tree --write-tree` juge le conflit AVANT
+    # toute fusion : le worktree en conflit est saute (ligne CONFLIT) sans merge ni merge --abort ; (b) chaque worktree est borne
+    # (-WorktreeTimeoutSec, 120 par defaut) : un worktree qui pend est saute et nomme, les suivants sont traites.
+    Write-Output '--- 11a. conflict is detected by merge-tree BEFORE any merge: worktree skipped, HEAD unchanged'
+    $o = Sync @('-NoBuild')
+    $cline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-C1 \|' }) -join ' '
+    Check ($cline -match 'CONFLIT' -and $cline -match 'merge-tree' -and $cline -match 'conf1\.txt') 'merge-tree: CONFLIT line names merge-tree and the file' $cline
+    Check ($cline -match 'fusion non tentee') 'merge-tree: the line says the merge was not attempted' $cline
+    Check ((RunGit $cdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $cBefore -and -not (Test-Path (Join-Path (RunGit $cdir @('rev-parse', '--git-dir') | Out-String).Trim() 'MERGE_HEAD'))) 'merge-tree: HEAD unchanged, no MERGE_HEAD left' $cline
+
+    Write-Output '--- 11b. a worktree that hangs is skipped after -WorktreeTimeoutSec, the next ones are still processed'
+    $hdir = Join-Path $Docs 'HeroesOfLiberty-H1'
+    RunGit $Main @('worktree', 'add', $hdir, '-b', 'b-H1') | Out-Null
+    Commit-OnMain 'Docs\after_hang.md' 'later' 'main moves after H1 was cut'
+    [IO.File]::WriteAllText((Join-Path $Main 'Auto_Journey_Jour.md'), ("## Agents du " + (Get-Date -Format 'yyyy-MM-dd') + "`r`n`r`n| Agent | id | worktree |`r`n|---|---|---|`r`n| TESTEUR-1114a | a1 | HeroesOfLiberty-T |`r`n| TESTEUR-1202c | a2 | HeroesOfLiberty-C1 |`r`n| TESTEUR-1202d | a3 | HeroesOfLiberty-H1 |`r`n"))
+    $hBefore = (RunGit $hdir @('rev-parse', 'HEAD') | Out-String).Trim()
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $o = Sync @('-NoBuild', '-WorktreeTimeoutSec', '3', '-FakeHang', 'HeroesOfLiberty-H1')
+    $sw.Stop()
+    $hline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-H1 \|' }) -join ' '
+    Check ($hline -match 'SAUTE' -and $hline -match 'delai de 3 s') 'timeout: the hanging worktree is skipped and the bound is named' $hline
+    Check ($sw.Elapsed.TotalSeconds -lt 40) 'timeout: the run did not wait for the 60 s hang' ("{0:N0} s" -f $sw.Elapsed.TotalSeconds)
+    Check ((RunGit $hdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $hBefore) 'timeout: the hanging worktree HEAD is unchanged'
+    Check ($o -match 'HeroesOfLiberty-C1 \|' -and $o -match 'HeroesOfLiberty-U3 \|') 'timeout: the other worktrees are still reported' $o
 } catch {
     $Fails++; Write-Output ('FAIL exception : ' + $_)
 } finally {
