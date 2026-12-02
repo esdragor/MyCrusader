@@ -19,6 +19,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - défaut L30-1 appliqué à 10:51 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-02 12:51)
 - fin et mode demandés à 10:53 : réponse de l'utilisateur : fin 12:51, autonome (confirmés)
 - 0a fait à 10:5x : 0a-JOUR-1051 (79bcb839), 0a-FILE-1051 (b9b41f17), 0a-PROC-1051 (b4f5b5d9), 0a-RETOURSDIR-1051 (4bcaa693) ; aucun doute nouveau
+- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-1101 à 11:0x ; plus grand numéro `L<N>-` de la check-list = 32 (L33 / L34 du Jour sont des leçons PROPOSÉES, absentes de la check-list) ; Jour, Retours et File lus en entier ; sync des worktrees 11:01 : 8 mis à jour, 0 saut, 0 conflit (`Docs\Rapports\SYNC-1101.txt`, EXIT 0) ; plan : `Docs\Rapports\ETAPE0-1101.md`
 
 ## Agents du 2026-12-01
 
