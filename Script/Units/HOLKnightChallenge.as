@@ -43,18 +43,24 @@ namespace HOLKnightChallenge
 	// Whole seconds left, rounded up, 0 once EndMs is reached (or never cast: 0).
 	int SecondsLeft(int EndMs, int NowMs)
 	{
-		return 0;
+		const int LeftMs = EndMs - NowMs;
+		return LeftMs > 0 ? Math::IntegerDivisionTrunc(LeftMs + 999, 1000) : 0;
 	}
 
 	// The 8 s of provocation still run (the ring is drawn): the mirrored end is in the future.
 	bool IsActive(int ActiveEndMs, int NowMs)
 	{
-		return false;
+		return ActiveEndMs > NowMs;
 	}
 
 	// The server writes an accepted cast into the slot's mirror (authority only; no effect on a client). The numbers are the table row, never typed here.
 	void NoteCast(AHOLGameState State, int Slot, int NowMs)
 	{
+		if (State == nullptr)
+			return;
+		State.SetPowerCooldownEndMs(Slot, MirrorCooldownIndex(), NowMs + HOLDawnValues::CooldownMs());
+		State.SetPowerCooldownEndMs(Slot, MirrorActiveIndex(), NowMs + HOLDawnValues::KnightChallengeDurationMs());
+		State.SetPowerCooldownEndMs(Slot, MirrorRadiusIndex(), HOLDawnValues::RadiusCm());
 	}
 
 	// The Knight may cast: alive, and its cool-down over.
