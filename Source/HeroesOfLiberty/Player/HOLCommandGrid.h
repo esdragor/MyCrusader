@@ -51,7 +51,7 @@ enum class EHOLGridCommand : uint8
 	UngarrisonAll,
 	/** Sceau de lumiere (Monk, GLORFINDEL-1123a): the selection holds a Monk (Context.bMonkUnit); the cell and the ground aim stay in HOLCommandGridRules.as, the RPC call in script. */
 	LightSeal,
-	/** D923 (FARAMIR-1126m3): the Virtuous Knight's challenge (Context.bKnightUnit); cell HOLCommandGridRules::GetKnightChallengeCell (cell 4: key Q on the AZERTY grid, not T); cast without aim: the script's answer carries the ability id and the caster. */
+	/** D923 (FARAMIR-1126m3): the Virtuous Knight's challenge (Context.bKnightUnit); cell HOLCommandGridRules::GetKnightChallengeCell (cell 8: key W, D997; Q stays the attack-move); cast without aim: the script's answer carries the ability id and the caster. */
 	KnightChallenge,
 	/** GALADRIEL-1435c: the Necromancer's curse (Context.bNecromancerUnit); cell HOLCommandGridRules::GetNecroCurseCell; cast without aim: the script's answer carries the ability id (HOLUnitAbilityTable::NecroticCurse) and the caster. */
 	NecroticCurse,
