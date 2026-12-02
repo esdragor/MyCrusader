@@ -85,7 +85,7 @@ bool FHOLBindingsLightSealTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("NecroticCurse has the same number in the rule's enum and the script's UENUM"), static_cast<uint8>(EHOLGridCommandKind::NecroticCurse), static_cast<uint8>(EHOLGridCommand::NecroticCurse));
 	TestEqual(TEXT("NecroticCurse follows KnightChallenge"), static_cast<int32>(EHOLGridCommand::NecroticCurse), static_cast<int32>(EHOLGridCommand::KnightChallenge) + 1);
 	TestEqual(TEXT("CrusadeCall has the same number in the rule's enum and the script's UENUM"), static_cast<uint8>(EHOLGridCommandKind::CrusadeCall), static_cast<uint8>(EHOLGridCommand::CrusadeCall));
-TestEqual(TEXT("CrusadeCall follows NecroticCurse"), static_cast<int32>(EHOLGridCommand::CrusadeCall), static_cast<int32>(EHOLGridCommand::NecroticCurse) + 1);
+	TestEqual(TEXT("CrusadeCall follows NecroticCurse"), static_cast<int32>(EHOLGridCommand::CrusadeCall), static_cast<int32>(EHOLGridCommand::NecroticCurse) + 1);
 	TestEqual(TEXT("RaiseCorpse has the same number in the rule's enum and the script's UENUM"), static_cast<uint8>(EHOLGridCommandKind::RaiseCorpse), static_cast<uint8>(EHOLGridCommand::RaiseCorpse));
 	TestEqual(TEXT("RaiseCorpse follows CrusadeCall (GALADRIEL-2230, D1029)"), static_cast<int32>(EHOLGridCommand::RaiseCorpse), static_cast<int32>(EHOLGridCommand::CrusadeCall) + 1);
 	FHOLGridContext Context;

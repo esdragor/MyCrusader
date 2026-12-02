@@ -34,7 +34,16 @@ namespace HOLRaiseOrder
 	// The Sequence of the logged death a raise from From takes at time Now (nearest fresh body within 12 m, HOLCorpseRules::FindNearest), -1 when none.
 	int PickSequence(const TArray<FHOLUnitDeathRecord>& Deaths, const FVector& From, float Now)
 	{
-		return -1; // STUB (red first, GALADRIEL-2230)
+		FHOLCorpseStore Store = StoreOf(Deaths);
+		const int Index = HOLCorpseRules::FindNearest(Store, From, HOLCorpseRules::DefaultRaiseRange(), Now);
+		if (Index < 0)
+			return -1;
+		for (int Each = 0; Each < Deaths.Num(); Each++)
+		{
+			if (Deaths[Each].OwnerSlot == Store.Corpses[Index].Owner && Deaths[Each].TimeSeconds == Store.Corpses[Index].Born && Deaths[Each].Location.X == Store.Corpses[Index].Where.X && Deaths[Each].Location.Y == Store.Corpses[Index].Where.Y)
+				return Deaths[Each].Sequence;
+		}
+		return -1;
 	}
 
 	// Where the logged death of Sequence lies (zero when it is not in the list).
