@@ -746,6 +746,12 @@ bool UHOLHeroSubsystem::StartLightSeal(const int32 Slot, const FVector& Center)
 	return true;
 }
 
+bool UHOLHeroSubsystem::StartNecroCurseSlow(const int32 Slot, const FVector& Center, const int32 RadiusCm, const int32 DurationMs, const int32 SlowPercent)
+{
+	// GLORFINDEL-1110 stub (red first): lays nothing.
+	return false;
+}
+
 bool UHOLHeroSubsystem::StartSacredLight(const int32 Slot, const FVector& Center)
 {
 	if (!Sheets.IsValidIndex(Slot) || !GetWorld() || GetWorld()->GetNetMode() == NM_Client)

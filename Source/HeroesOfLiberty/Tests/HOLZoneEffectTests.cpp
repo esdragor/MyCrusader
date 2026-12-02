@@ -197,6 +197,119 @@ bool FHOLZoneEffectSlowTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GLORFINDEL-1110 (D964, Q-necro-ralentissement-1106 Q1 = A), the Necromancer's curse slows the WALK, the EFFECT: the slot lays the curse's slow zone (8 m, 8 s,
+// -30 %) at a point (UHOLHeroSubsystem::StartNecroCurseSlow); through the real combat processor an ENEMY unit in it takes 70 % of its walk (ZoneSpeedPercent, applied
+// by the movement processor), an enemy 12 m away and the slot's own unit keep 100 %, the slot's Seal of Light laid afterwards does NOT remove it (two zones active),
+// and once the 8 s are over the enemy walks at 100 % again. Nobody fights (hol.Combat.Enabled 0).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLZoneEffectNecroCurseSlowTest, "HeroesOfLiberty.Zone.NecroCurseSlow", UE::HeroesOfLiberty::Tests::ZoneEffect::Flags)
+
+bool FHOLZoneEffectNecroCurseSlowTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::ZoneEffect;
+	IConsoleVariable* CombatEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Combat.Enabled"));
+	if (!TestNotNull(TEXT("hol.Combat.Enabled"), CombatEnabled))
+	{
+		return false;
+	}
+	const int32 FormerEnabled = CombatEnabled->GetInt();
+	CombatEnabled->Set(0, ECVF_SetByCode);
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UHOLHeroSubsystem* Heroes = World->GetSubsystem<UHOLHeroSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("simulation"), Simulation) && TestNotNull(TEXT("heroes"), Heroes)
+		&& TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		Heroes->BindSteps();
+		TSharedPtr<FMassEntityManager> EntityManager = EntitySubsystem->GetMutableEntityManager().AsShared();
+		UHOLCombatProcessor* Combat = NewObject<UHOLCombatProcessor>(Simulation);
+		Combat->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+		int64 Step = 0;
+		const auto RunStep = [Simulation, Units, Combat, &EntityManager, StepSeconds, &Step]
+		{
+			++Step;
+			Simulation->GetOnStepStarted().Broadcast(Step);
+			Units->ServeBirthRequests();
+			FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
+			UE::Mass::Executor::Run(*Combat, ProcessingContext);
+			Units->FlushDestructions();
+			Simulation->GetOnStepEnded().Broadcast(Step);
+		};
+		const auto Place = [Units](const FName Type, const int32 Owner, const FVector& Location)
+		{
+			for (int32 Attempt = 0; Attempt < 8; ++Attempt)
+			{
+				TArray<uint32> Before;
+				Units->GetAllUnitIds(Before);
+				FHOLUnitSpawnRequest Request;
+				Request.TypeName = Type;
+				Request.Count = 1;
+				Request.OwnerPlayer = static_cast<uint8>(Owner);
+				Request.Center = Location;
+				Units->RequestUnits(Request);
+				Units->ServeBirthRequests();
+				TArray<uint32> After;
+				Units->GetAllUnitIds(After);
+				uint32 Born = 0;
+				for (const uint32 Id : After)
+				{
+					Born = Before.Contains(Id) ? Born : Id;
+				}
+				if (Born == 0 || Born % 4 == 0)
+				{
+					return Born;
+				}
+				const uint32 Again[] = { Born };
+				Units->RequestDestroyUnits(Again);
+				Units->FlushDestructions();
+			}
+			return 0u;
+		};
+		const auto SpeedOf = [Units, &EntityManager](const uint32 Id)
+		{
+			const FMassEntityHandle Entity = Id != 0 ? Units->FindEntity(Id) : FMassEntityHandle();
+			const FHOLCombatFragment* Fragment = Entity.IsSet() ? EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Entity) : nullptr;
+			return Fragment ? static_cast<int32>(Fragment->ZoneSpeedPercent) : -1;
+		};
+
+		// The curse of slot 0 at the origin (8 m): an enemy (slot 1) 3 m from the centre, another 12 m from it, a unit of slot 0 3 m from it.
+		const uint32 EnemyIn = Place(Spearman, 1, FVector(300.0, 0.0, 0.0));
+		const uint32 EnemyOut = Place(Spearman, 1, FVector(1200.0, 0.0, 0.0));
+		const uint32 Own = Place(Spearman, 0, FVector(0.0, 300.0, 0.0));
+		if (TestTrue(TEXT("the three units born"), EnemyIn != 0 && EnemyOut != 0 && Own != 0))
+		{
+			RunStep();
+			TestEqual(TEXT("before the curse: the enemy in the future zone walks at 100"), SpeedOf(EnemyIn), 100);
+			TestTrue(TEXT("slot 0 lays the curse's slow zone at the origin (8 m, 8 s, -30 %)"), Heroes->StartNecroCurseSlow(0, FVector(0.0, 0.0, 0.0), 800, 8000, 30));
+			RunStep();
+			TestEqual(TEXT("the enemy 3 m from the centre: -30 %, 70"), SpeedOf(EnemyIn), 70);
+			TestEqual(TEXT("the enemy 12 m from the centre, out of the 8 m zone: 100"), SpeedOf(EnemyOut), 100);
+			TestEqual(TEXT("the slot's own unit in the zone: 100"), SpeedOf(Own), 100);
+			// The slot's Seal of Light (one per slot) must not take the curse's zone away.
+			TestTrue(TEXT("slot 0 then puts a Seal of Light"), Heroes->StartLightSeal(0, FVector(0.0, 0.0, 0.0)));
+			RunStep();
+			TestEqual(TEXT("the curse and the Seal are both laid"), Heroes->GetZones().Num(), 2);
+			// Both over (the Seal lasts 10 s): the whole speed again.
+			for (int32 Steps = 0; Steps < FMath::CeilToInt(HOLZoneEffect::LightSealDurationMs / 1000.f / StepSeconds) + 2; ++Steps)
+			{
+				RunStep();
+			}
+			TestEqual(TEXT("the zones over: the enemy walks at 100 again"), SpeedOf(EnemyIn), 100);
+		}
+	}
+	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
 // D689, Sacred Light, the EFFECT (S1-a): the slot puts a Sacred Light at a point (UHOLHeroSubsystem::StartSacredLight); through the real heal
 // processor (no healer on the field: it must wake for the zone) a WOUNDED ALLY in the zone gains health over the steps at the zone's rate, a
 // wounded ally out of the zone and a wounded ENEMY in it gain nothing, and once the ~5 s are over the heal stops. The health read is the

@@ -122,6 +122,13 @@ public:
 	 */
 	bool StartLightSeal(int32 Slot, const FVector& Center);
 
+	/**
+	 * GLORFINDEL-1110 (D964, the Necromancer's curse slows the WALK): the slot lays a slow zone of RadiusCm at Center for DurationMs that slows the units hostile to
+	 * the slot by SlowPercent (-30 % -> they walk at 70 %), read by the same step as the Seal of Light (ZoneSpeedPercent). Not one per slot (two Necromancers both
+	 * slow); the slot's Seal of Light and Sacred Light stay. Server or solo only; false on a client or a bad slot / radius / duration / percent.
+	 */
+	bool StartNecroCurseSlow(int32 Slot, const FVector& Center, int32 RadiusCm, int32 DurationMs, int32 SlowPercent);
+
 	/** D689, Sacred Light: the slot puts a healing zone at Center (S1-a). One per slot and per kind: the slot's Seal stays. Server or solo only. */
 	bool StartSacredLight(int32 Slot, const FVector& Center);
 
