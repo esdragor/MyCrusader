@@ -149,6 +149,27 @@ try {
             Check ($line -match 'mis a jour' -and $line -notmatch 'pris') 'IN_USE libre without mention: reported as mis a jour' $line
         }
     }
+
+    # SUIVI-2323 (2026-12-01) : un worktree en conflit affichait « CONFLIT annule (2 fichier(s) : System.Object[]) » : la liste des fichiers
+    # n'etait pas jointe avant d'etre formatee. L'EFFET juge ici est le texte de la ligne CONFLIT : les NOMS des fichiers en conflit y sont.
+    Write-Output '--- 10. conflicting worktree: the CONFLIT line names the files (no System.Object[]), HEAD unchanged'
+    Commit-OnMain 'conf1.txt' 'base' 'conflict base 1'
+    Commit-OnMain 'conf2.txt' 'base' 'conflict base 2'
+    $cdir = Join-Path $Docs 'HeroesOfLiberty-C1'
+    RunGit $Main @('worktree', 'add', $cdir, '-b', 'b-C1') | Out-Null
+    foreach ($f in 'conf1.txt', 'conf2.txt') { [IO.File]::WriteAllText((Join-Path $cdir $f), 'branch side') }
+    RunGit $cdir @('add', 'conf1.txt', 'conf2.txt') | Out-Null
+    RunGit $cdir @('commit', '-m', 'branch edits both files') | Out-Null
+    Commit-OnMain 'conf1.txt' 'main side' 'main edits conf1'
+    Commit-OnMain 'conf2.txt' 'main side' 'main edits conf2'
+    [IO.File]::WriteAllText((Join-Path $Main 'Auto_Journey_Jour.md'), ("## Agents du " + (Get-Date -Format 'yyyy-MM-dd') + "`r`n`r`n| Agent | id | worktree |`r`n|---|---|---|`r`n| TESTEUR-1114a | a1 | HeroesOfLiberty-T |`r`n| TESTEUR-1202c | a2 | HeroesOfLiberty-C1 |`r`n"))
+    $cBefore = (RunGit $cdir @('rev-parse', 'HEAD') | Out-String).Trim()
+    $o = Sync @('-NoBuild')
+    $cline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-C1 \|' }) -join ' '
+    Check ($cline -match 'CONFLIT') 'conflict: the line says CONFLIT' $cline
+    Check ($cline -notmatch 'System\.Object') 'conflict: no System.Object[] in the line' $cline
+    Check ($cline -match 'conf1\.txt' -and $cline -match 'conf2\.txt') 'conflict: both file names are printed' $cline
+    Check ((RunGit $cdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $cBefore) 'conflict: HEAD unchanged' $cline
 } catch {
     $Fails++; Write-Output ('FAIL exception : ' + $_)
 } finally {
