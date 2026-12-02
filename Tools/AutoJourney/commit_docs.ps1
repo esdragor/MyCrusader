@@ -14,6 +14,7 @@
 # Documents de sujet (2026-12-01) : + Docs\GDD\**, Docs\Sujets\** (pas GDD.md, commite par son nom). Avant de commiter (hors -DryRun, et hors -Only
 # sans document de sujet, file ni EtapeDefini), make_tracking.ps1 regenere les blocs ; s'il echoue : code 6, aucun commit. Avec -Only, les fichiers
 # generes non nommes restent modifies (le prochain commit_docs les prend). Test : tracking_tools_test.ps1.
+# Octet NUL (2026-12-02, GALADRIEL-1750) : un doc qui contient un octet NUL (fichier corrompu) est refuse : code 7, aucun commit, le fichier est nomme.
 param(
   [string]$Root = 'C:\Users\baudo\Documents\MyCrusader',
   [string]$Message = '',
@@ -45,6 +46,18 @@ if (-not $DryRun -and ($Only.Count -eq 0 -or @($Only | Where-Object { $_ -match 
 $lines = @(& git.exe -C $Root -c core.quotepath=false status --porcelain -uall -- @Specs 2>$null | Where-Object { $_ } | Where-Object { -not ($_ -match '^\?\? ' -and $_.Substring(3).Trim('"') -match $UntrackedSkip) })
 if ($lines.Count -eq 0) { Write-Output 'rien a committer (aucun doc modifie)'; exit 0 }
 foreach ($l in $lines) { Write-Output ("  " + $l) }
+# Lecon du 2026-11-30 (GALADRIEL-1750) : un doc qui contient un octet NUL (ecriture UTF-16 ou binaire, fichier corrompu) n'est jamais commite : code 7, aucun commit
+$nulFiles = @()
+foreach ($l in $lines) {
+  $rel = $l.Substring(3).Trim()
+  if ($rel -match ' -> ') { $rel = ($rel -split ' -> ')[-1] }
+  $rel = $rel.Trim('"')
+  $abs = Join-Path $Root ($rel.Replace('/', '\'))
+  if (Test-Path -LiteralPath $abs -PathType Leaf) {
+    if ([Array]::IndexOf([IO.File]::ReadAllBytes($abs), [byte]0) -ge 0) { $nulFiles += $rel }
+  }
+}
+if ($nulFiles.Count -gt 0) { Write-Output ('ERREUR : octet NUL dans ' + ($nulFiles -join ', ') + ' : rien commite (fichier corrompu : le reecrire en UTF-8)'); exit 7 }
 if ($DryRun) { Write-Output ("DryRun : {0} fichier(s) seraient commites" -f $lines.Count); exit 0 }
 # L29-8 : EtapeDefini.md passe par eol_check -Fix avant tout add (un LF seul y est reparti dans un commit de docs)
 if (@($lines | Where-Object { $_ -match '(^|[ /])EtapeDefini\.md$' }).Count -gt 0) { & (Join-Path $PSScriptRoot 'eol_check.ps1') -Root $Root -Fix | Out-Null }
