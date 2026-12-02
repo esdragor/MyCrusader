@@ -58,7 +58,7 @@ waitlog Selection: Mangonel
 frames 10
 hol.UI.Key D 0 0.1
 waitlog Order: 1 units pack up
-wait 0.3
+wait 0.6
 hol.HUD.Report
 waitlog D=Dismounting
 capture deploy_packing
