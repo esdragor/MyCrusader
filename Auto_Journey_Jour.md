@@ -21,6 +21,15 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - 0a fait à 10:5x : 0a-JOUR-1051 (79bcb839), 0a-FILE-1051 (b9b41f17), 0a-PROC-1051 (b4f5b5d9), 0a-RETOURSDIR-1051 (4bcaa693) ; aucun doute nouveau
 - check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-1101 à 11:0x ; plus grand numéro `L<N>-` de la check-list = 32 (L33 / L34 du Jour sont des leçons PROPOSÉES, absentes de la check-list) ; Jour, Retours et File lus en entier ; sync des worktrees 11:01 : 8 mis à jour, 0 saut, 0 conflit (`Docs\Rapports\SYNC-1101.txt`, EXIT 0) ; plan : `Docs\Rapports\ETAPE0-1101.md`
 
+| Agent | Worktree | Branche | Commits | Tache | C++ |
+| ARWEN-1110 | HeroesOfLiberty-Arwen | essais-1520 | - | essais deploy (rejeu du BUG de Retours, prio:3) puis crusade_call (distance a la cible lue) | sans C++ |
+| CELEBORN-1110 | HeroesOfLiberty-Celeborn | walls-1520 | - | preuve par la pose reelle du prix paye et de la porte a 50 % (prio:10, IssuePlaceLine, CELEBORN-1818 C4) | sans C++ |
+| ELROND-1110 | HeroesOfLiberty-Elrond | templiers-1520 | - | Frere convers : construit/recolte/encaisse (prio:12, rouge d'abord) puis textes Game.po fr/en/ja, NAMES, placeholders_map.csv (prio:13) | sans C++ |
+| SAURON-1110 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | Autel de sang / Fosse lies au choix de voie (prio:16, test rouge) puis tests de l'IA des Legions (prio:60, DIAG-ZOMBIE-2305) | sans C++ |
+| FARAMIR-1110 | HeroesOfLiberty-Faramir | aube-1520 | - | lot C++ AUBE de PREP-2316 §3 (Moine Lumineux) : 16 rouges -> 0, branche integrable | C++ : raison dite dans la tache |
+| GALADRIEL-1110 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | levee des cadavres jouable par le Necromancien (prio:5, D1029 = A) puis libelle Malediction tronque (prio:19, C++ HOLGridCell) | C++ : raison dite dans la tache |
+| GLORFINDEL-1110 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | levier de marche -30 % / 8 s (prio:17, C++ HOLUnitOrderProcessor, D964) puis lancer unique en script (prio:18) | C++ : raison dite dans la tache |
+
 ## Agents du 2026-12-01
 
 **Séance de 21:56 (3e séance du jour)**
