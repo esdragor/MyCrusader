@@ -51,7 +51,7 @@ enum class EHOLGridCommand : uint8
 	UngarrisonAll,
 	/** Sceau de lumiere (Monk, GLORFINDEL-1123a): the selection holds a Monk (Context.bMonkUnit); the cell and the ground aim stay in HOLCommandGridRules.as, the RPC call in script. */
 	LightSeal,
-	/** D923 (FARAMIR-1126m3): the Virtuous Knight's challenge (Context.bKnightUnit); cell HOLCommandGridRules::GetKnightChallengeCell (cell 4: key Q on the AZERTY grid, not T); cast without aim: the script's answer carries the ability id and the caster. */
+	/** D923 (FARAMIR-1126m3): the Virtuous Knight's challenge (Context.bKnightUnit); cell HOLCommandGridRules::GetKnightChallengeCell (cell 8: key W, D997; Q stays the attack-move); cast without aim: the script's answer carries the ability id and the caster. */
 	KnightChallenge,
 	/** GALADRIEL-1435c: the Necromancer's curse (Context.bNecromancerUnit); cell HOLCommandGridRules::GetNecroCurseCell; cast without aim: the script's answer carries the ability id (HOLUnitAbilityTable::NecroticCurse) and the caster. */
 	NecroticCurse,
@@ -343,6 +343,8 @@ namespace HOLCommandGrid
 	HEROESOFLIBERTY_API int32 GetRageCell();
 	/** B2: reads one selected unit's type into the grid context: a Damned Warrior sets bRageUnit, a Monk sets bMonkUnit (what the player controller calls per selected unit). */
 	HEROESOFLIBERTY_API void NoteSelectedUnitType(FHOLGridContext& Context, FName TypeName);
+	/** D1011: true for a unit type that can cast the Seal of Light: the Monk and the Dawn's Luminous Monk (the grid cell and the player controller's caster filter). */
+	HEROESOFLIBERTY_API bool IsSealCasterType(FName TypeName);
 
 	/** SP3: the default options of a tier's choice (D07: 2); a Templar seat has 3 commanderies (D131), drawn from FHOLGridContext::SpecializationFaction by HOLCommandGridRules.as. */
 	inline constexpr int32 SpecializationOptions = 2;

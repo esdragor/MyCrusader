@@ -50,7 +50,7 @@ namespace UnitTierWorldTest
 		HOLTestWorld::IssueProductionOrder(TestWorld, Slot, Buildings[Base + 1], n"Archer");
 		HOLTestWorld::IssueProductionOrder(TestWorld, Slot, Buildings[Base + 1], n"Crossbowman");
 		HOLTestWorld::IssueProductionOrder(TestWorld, Slot, Buildings[Base + 2], n"LightCavalry");
-		HOLTestWorld::IssueProductionOrder(TestWorld, Slot, Buildings[Base + 3], n"Monk");
+		HOLTestWorld::IssueProductionOrder(TestWorld, Slot, Buildings[Base + 3], n"LuminousMonk");
 		HOLTestWorld::IssueProductionOrder(TestWorld, Slot, Buildings[Base + 4], n"Ram");
 		HOLTestWorld::IssueProductionOrder(TestWorld, Slot, Buildings[Base + 4], n"Mangonel");
 	}
@@ -64,7 +64,7 @@ namespace UnitTierWorldTest
 	int Tier1Lot(UHOLTestWorldHandle TestWorld)
 	{
 		return Cost(TestWorld, n"Halberdier") + Cost(TestWorld, n"ManAtArms") + Cost(TestWorld, n"Archer") + Cost(TestWorld, n"Crossbowman")
-			+ Cost(TestWorld, n"LightCavalry") + Cost(TestWorld, n"Monk") + Cost(TestWorld, n"Ram");
+			+ Cost(TestWorld, n"LightCavalry") + Cost(TestWorld, n"LuminousMonk") + Cost(TestWorld, n"Ram");
 	}
 }
 
@@ -108,7 +108,7 @@ void Test_UnitTierProductionWorld(FUnitTest& T)
 	T.AssertEquals(0, HOLTestWorld::GetSlotTier(TestWorld, 0), "slot 0 is at tier 0");
 	T.AssertEquals(1, HOLTestWorld::GetSlotTier(TestWorld, 1), "slot 1 is at tier 1");
 
-	// 1. Tier 0, the same orders for both: the server refuses the Man-at-arms, the Crossbowman, the Light cavalry, the Monk, the Ram and the Mangonel
+	// 1. Tier 0, the same orders for both: the server refuses the Man-at-arms, the Crossbowman, the Light cavalry, the Luminous Monk, the Ram and the Mangonel
 	// of slot 0, and queues what tier 0 opens (Halberdier, Archer). Slot 1 (tier 1) queues all but the Mangonel (tier 2). The stock moves by exactly the
 	// price of what was queued.
 	UnitTierWorldTest::OrderAll(TestWorld, Buildings, 0);
@@ -117,7 +117,7 @@ void Test_UnitTierProductionWorld(FUnitTest& T)
 	FString Queues0 = UnitTierWorldTest::Queues(Buildings, 0);
 	FString Queues1 = UnitTierWorldTest::Queues(Buildings, 1);
 	T.AssertTrue(Queues0 == "1/1/0/0/0", f"tier 0: Barracks / range / stable / chapel / workshop queues: the Halberdier and the Archer only (got {Queues0})");
-	T.AssertTrue(Queues1 == "2/2/1/1/1", f"tier 1: the Man-at-arms, the Crossbowman, the Light cavalry, the Monk and the Ram come out too, not the Mangonel (got {Queues1})");
+	T.AssertTrue(Queues1 == "2/2/1/1/1", f"tier 1: the Man-at-arms, the Crossbowman, the Light cavalry, the Luminous Monk (D1011) and the Ram come out too, not the Mangonel (got {Queues1})");
 	int Spent0 = 20000 - UnitTierWorldTest::Total(HOLTestWorld::GetSlotResources(TestWorld, 0));
 	int Spent1 = 20000 - UnitTierWorldTest::Total(HOLTestWorld::GetSlotResources(TestWorld, 1));
 	int PriceLow = UnitTierWorldTest::Cost(TestWorld, n"Halberdier") + UnitTierWorldTest::Cost(TestWorld, n"Archer");
@@ -133,7 +133,7 @@ void Test_UnitTierProductionWorld(FUnitTest& T)
 	FString QueuesLater = UnitTierWorldTest::Queues(Buildings, 0);
 	T.AssertTrue(QueuesLater == "3/3/1/1/1", f"tier 1 for slot 0: what tier 1 opens is queued on top of the first lot; the workshop holds the Ram only (got {QueuesLater})");
 	int SpentLater = Before - UnitTierWorldTest::Total(HOLTestWorld::GetSlotResources(TestWorld, 0));
-	T.AssertEquals(UnitTierWorldTest::Tier1Lot(TestWorld), SpentLater, "slot 0 paid the Man-at-arms, the Crossbowman, the Light cavalry, the Monk, the Ram and one more Halberdier and Archer");
+	T.AssertEquals(UnitTierWorldTest::Tier1Lot(TestWorld), SpentLater, "slot 0 paid the Man-at-arms, the Crossbowman, the Light cavalry, the Luminous Monk, the Ram and one more Halberdier and Archer");
 
 	// 3. Tier 2: the Mangonel is queued at the workshop.
 	HOLTestWorld::SetSlotTierOverride(TestWorld, 0, 2);

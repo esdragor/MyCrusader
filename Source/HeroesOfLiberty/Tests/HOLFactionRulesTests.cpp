@@ -88,7 +88,7 @@ Legions_Spearman_Health,Legions,Spearman,MaxHealth,777
 	const FName Spearman(TEXT("Spearman"));
 	const FName Halberdier(TEXT("Halberdier"));
 	const FName Peasant(TEXT("Peasant"));
-	const FName Monk(TEXT("Monk"));
+	const FName Monk(TEXT("LuminousMonk"));
 	const FName Chapel(TEXT("Chapel"));
 
 	/** Slot 0 an AI of the Dawn, slot 1 an AI of the Legions, the rest closed. */

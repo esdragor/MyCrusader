@@ -19,3 +19,45 @@ void Test_KnightChallengeCanCast(FUnitTest& T)
 	T.AssertFalse(HOLKnightChallenge::CanCast(false, 0), "dead");
 	T.AssertTrue(HOLDawnValues::CooldownMs() > HOLDawnValues::KnightChallengeDurationMs(), "the cool-down outlasts the challenge");
 }
+
+// FARAMIR-1800: the client read. An accepted cast writes the cool-down end, the provocation end and the radius into the slot's replicated mirror; the values are
+// the table row's (UnitAbilities.csv KnightChallenge), the expected ones are computed here from the same row by plain arithmetic.
+// RED on the first commit (NoteCast, SecondsLeft and IsActive are stubs).
+void Test_KnightChallengeMirror(FUnitTest& T)
+{
+	const int Now = 100000;
+	const int Slot = 1;
+	T.AssertTrue(HOLKnightChallenge::MirrorCooldownIndex() != 0, "the cool-down index is not the Seal's");
+	T.AssertTrue(HOLKnightChallenge::MirrorCooldownIndex() != HOLKnightChallenge::MirrorActiveIndex(), "the indices differ");
+
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "a test world is created");
+	if (TestWorld == nullptr)
+		return;
+	AHOLGameState State = HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+	T.AssertTrue(State != nullptr, "game state");
+	if (State != nullptr)
+	{
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorCooldownIndex()), "a challenge never cast is ready");
+		HOLKnightChallenge::NoteCast(State, Slot, Now);
+		const int CooldownEnd = State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorCooldownIndex());
+		const int ActiveEnd = State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorActiveIndex());
+		T.AssertEquals(Now + HOLDawnValues::CooldownMs(), CooldownEnd, "the cool-down end is the cast plus the table's cool-down");
+		T.AssertEquals(Now + HOLDawnValues::KnightChallengeDurationMs(), ActiveEnd, "the provocation end is the cast plus the table's duration");
+		T.AssertEquals(HOLDawnValues::RadiusCm(), State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorRadiusIndex()), "the radius is the table's");
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(0, HOLKnightChallenge::MirrorCooldownIndex()), "another slot is untouched");
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, 0), "the Seal of Light's index is untouched");
+
+		const int FullSeconds = (HOLDawnValues::CooldownMs() + 999) / 1000;
+		T.AssertEquals(FullSeconds, HOLKnightChallenge::SecondsLeft(CooldownEnd, Now), "just after the cast the whole cool-down shows, rounded up");
+		T.AssertEquals(1, HOLKnightChallenge::SecondsLeft(CooldownEnd, CooldownEnd - 1), "one millisecond left shows 1 s");
+		T.AssertEquals(0, HOLKnightChallenge::SecondsLeft(CooldownEnd, CooldownEnd), "ready at the end");
+		T.AssertEquals(0, HOLKnightChallenge::SecondsLeft(0, Now), "never cast: ready");
+
+		T.AssertTrue(HOLKnightChallenge::IsActive(ActiveEnd, Now), "the ring shows at the cast");
+		T.AssertTrue(HOLKnightChallenge::IsActive(ActiveEnd, ActiveEnd - 1), "the ring shows until the last millisecond of the challenge");
+		T.AssertFalse(HOLKnightChallenge::IsActive(ActiveEnd, ActiveEnd), "the ring is gone when the challenge ends");
+		T.AssertFalse(HOLKnightChallenge::IsActive(0, Now), "never cast: no ring");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}

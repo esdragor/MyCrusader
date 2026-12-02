@@ -2,6 +2,7 @@
 
 #include "Engine/DataTable.h"
 #include "Misc/AutomationTest.h"
+#include "Player/HOLCommandGrid.h"
 #include "Simulation/HOLCombatRules.h"
 #include "Simulation/HOLHealRules.h"
 #include "Simulation/HOLSimulationSettings.h"
@@ -46,11 +47,21 @@ bool FHOLMonkTableTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Monk: a production time"), Monk->BuildTime > 0.f);
 	TestTrue(TEXT("Monk: sees at least as far as the Spearman"), Monk->SightRadius >= Spearman->SightRadius);
 
+	// D1011: the Dawn's Luminous Monk heals like the common Monk (D687: "same heal"), a healer with no attack.
+	const FHOLUnitTypeRow* Luminous = UnitTypes->FindRow<FHOLUnitTypeRow>(TEXT("LuminousMonk"), TEXT("Monk test"), false);
+	if (TestNotNull(TEXT("LuminousMonk in the unit type table (D1011)"), Luminous))
+	{
+		TestEqual(TEXT("LuminousMonk: heals 5 health per second (same heal as the Monk, D687)"), Luminous->HealRate, Monk->HealRate);
+		TestEqual(TEXT("LuminousMonk: heals 5 health per second"), Luminous->HealRate, 5.f);
+		TestEqual(TEXT("LuminousMonk: within 8 m"), Luminous->HealRange, 800.f);
+		TestEqual(TEXT("LuminousMonk: no attack on units"), Luminous->Attack, 0);
+		TestEqual(TEXT("LuminousMonk: no attack on buildings"), Luminous->BuildingAttack, 0);
+	}
 	// No other type heals (the column is new): the Monk alone, and the Templars' Frere infirmier (InfirmaryBrother), a provisional copy of
 	// the Monk kept by D896 (D893, tier 1 of the Faith lane, GDD 13.7: "soin hors combat").
 	UnitTypes->ForeachRow<FHOLUnitTypeRow>(TEXT("Monk test"), [this](const FName& Name, const FHOLUnitTypeRow& Row)
 	{
-		if (Name != FName(TEXT("Monk")) && Name != FName(TEXT("InfirmaryBrother")))
+		if (Name != FName(TEXT("Monk")) && Name != FName(TEXT("InfirmaryBrother")) && Name != FName(TEXT("LuminousMonk")))
 		{
 			TestEqual(*FString::Printf(TEXT("%s: heals nobody"), *Name.ToString()), Row.HealRate, 0.f);
 		}
@@ -236,6 +247,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLMonkDiscountTest, "HeroesOfLiberty.Monk.Cos
 bool FHOLMonkDiscountTest::RunTest(const FString& Parameters)
 {
 	TestEqual(TEXT("the Monk's cost is lowered by MonkCostDiscount"), HOLTechnology::GetCostDiscountStat(TEXT("Monk")), FName(TEXT("MonkCostDiscount")));
+	TestEqual(TEXT("the Dawn's Luminous Monk is lowered too (D1011)"), HOLTechnology::GetCostDiscountStat(TEXT("LuminousMonk")), FName(TEXT("MonkCostDiscount")));
 	TestTrue(TEXT("no other unit's is"), HOLTechnology::GetCostDiscountStat(TEXT("Spearman")).IsNone() && HOLTechnology::GetCostDiscountStat(TEXT("Peasant")).IsNone());
 	const FHOLResources Cost(100, 0, 0, 100);
 	TestTrue(TEXT("20 %: 80 food + 80 gold"), HOLTechnology::GetDiscountedCost(Cost, 20) == FHOLResources(80, 0, 0, 80));
@@ -243,6 +255,25 @@ bool FHOLMonkDiscountTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("a free resource stays free"), HOLTechnology::GetDiscountedCost(FHOLResources(0, 0, 0, 50), 20).Food == 0);
 	TestTrue(TEXT("rounded to the nearest unit: 15 % of 50 = 42.5 -> 43"), HOLTechnology::GetDiscountedCost(FHOLResources(50, 0, 0, 0), 15).Food == 43);
 	TestTrue(TEXT("never below 10 % of the cost"), HOLTechnology::GetDiscountedCost(Cost, 400).Food == 10);
+	return true;
+}
+
+// D1011: the Dawn's Luminous Monk casts the Seal of Light (grid cell and caster filter) like the common Monk; the Spearman never does.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLLuminousMonkSealTest, "HeroesOfLiberty.Monk.LuminousMonkSealCaster", UE::HeroesOfLiberty::Tests::Monk::Flags)
+bool FHOLLuminousMonkSealTest::RunTest(const FString& Parameters)
+{
+	FHOLGridContext Luminous;
+	HOLCommandGrid::NoteSelectedUnitType(Luminous, FName(TEXT("LuminousMonk")));
+	TestTrue(TEXT("a selected Luminous Monk sets bMonkUnit"), Luminous.bMonkUnit);
+	FHOLGridContext Common;
+	HOLCommandGrid::NoteSelectedUnitType(Common, FName(TEXT("Monk")));
+	TestTrue(TEXT("a selected Monk still sets bMonkUnit"), Common.bMonkUnit);
+	FHOLGridContext Spear;
+	HOLCommandGrid::NoteSelectedUnitType(Spear, FName(TEXT("Spearman")));
+	TestFalse(TEXT("a Spearman does not"), Spear.bMonkUnit);
+	TestTrue(TEXT("the Seal caster filter accepts the Luminous Monk"), HOLCommandGrid::IsSealCasterType(FName(TEXT("LuminousMonk"))));
+	TestTrue(TEXT("and the Monk"), HOLCommandGrid::IsSealCasterType(FName(TEXT("Monk"))));
+	TestFalse(TEXT("not the Necromancer"), HOLCommandGrid::IsSealCasterType(FName(TEXT("Necromancer"))));
 	return true;
 }
 

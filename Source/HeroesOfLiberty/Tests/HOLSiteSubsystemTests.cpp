@@ -175,7 +175,7 @@ bool FHOLSiteSubsystemViewsTest::RunTest(const FString& Parameters)
 	const int32 SiteB = Fixture.Sites->AddSite(FVector2D(30000., 0.), 1500.f);
 	const uint32 Watcher = Fixture.Place(TEXT("Spearman"), 0, FVector(0., 0., 0.));
 	TestTrue(TEXT("a Spearman of slot 0 on site A"), Watcher != 0);
-	TestTrue(TEXT("a Monk of slot 1 on site B"), Fixture.Place(TEXT("Monk"), 1, FVector(30000., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on site B"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(30000., 0., 0.)) != 0);
 	auto Step = [&](const int32 Count)
 	{
 		for (int32 Index = 0; Index < Count; ++Index)
@@ -205,7 +205,7 @@ bool FHOLSiteSubsystemViewsTest::RunTest(const FString& Parameters)
 
 	// Slot 0's Spearman leaves and a Monk of slot 1 takes A: A is explored by slot 0 but out of its sight, so its view stays as last seen (nobody's).
 	Fixture.Remove(Watcher);
-	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("Monk"), 1, FVector(0., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(0., 0., 0.)) != 0);
 	Step(HoldSteps() + 5);
 	TestTrue(TEXT("slot 1 owns A in its view"), Find(Players[1], SiteA) && Find(Players[1], SiteA)->Owner == 1);
 	TestEqual(TEXT("slot 1 knows both sites"), Players[1]->GetSiteViews().Num(), 2);
@@ -234,7 +234,7 @@ bool FHOLSiteSubsystemOffByDefaultTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	Fixture.Sites->AddSite(FVector2D(Here), 1500.f);
-	TestTrue(TEXT("a Monk of slot 0 born in the zone"), Fixture.Place(TEXT("Monk"), 0, Here) != 0);
+	TestTrue(TEXT("a Monk of slot 0 born in the zone"), Fixture.Place(TEXT("LuminousMonk"), 0, Here) != 0);
 	Fixture.Tick(3 * HoldSteps());
 	TestEqual(TEXT("off: nobody owns the site"), Fixture.State(0).Owner, static_cast<int32>(INDEX_NONE));
 	TestEqual(TEXT("off: no one fills its count"), Fixture.State(0).Held, 0);
@@ -258,7 +258,7 @@ bool FHOLSiteSubsystemBoxTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		Fixture.Sites->AddSite(FVector2D(Here), 1500.f);
-		TestTrue(TEXT("a Monk of slot 0 born in the zone"), Fixture.Place(TEXT("Monk"), 0, Here) != 0);
+		TestTrue(TEXT("a Monk of slot 0 born in the zone"), Fixture.Place(TEXT("LuminousMonk"), 0, Here) != 0);
 		Fixture.Tick(3 * HoldSteps());
 		TestEqual(bBox ? TEXT("box ticked: slot 0 owns the site") : TEXT("box unticked: nobody owns the site"), Fixture.State(0).Owner,
 			bBox ? 0 : static_cast<int32>(INDEX_NONE));
@@ -282,7 +282,7 @@ bool FHOLSiteHolyColumnTest::RunTest(const FString& Parameters)
 	FScopedVariable Hold(TEXT("hol.Site.HoldSeconds"), TEXT("1"));
 	const FName Dawn = HOLFactionRules::Dawn;
 	const FName Legions(TEXT("Legions"));
-	const FName Monk(TEXT("Monk"));
+	const FName Monk(TEXT("LuminousMonk"));
 
 	// 1. The game's table.
 	{
@@ -317,7 +317,7 @@ bool FHOLSiteHolyColumnTest::RunTest(const FString& Parameters)
 		const int32 DawnMonkSite = Fixture.Sites->AddSite(FVector2D(0., 0.), 1500.f);
 		const int32 LegionsMonkSite = Fixture.Sites->AddSite(FVector2D(4000., 0.), 1500.f);
 		const int32 LegionsHeroSite = Fixture.Sites->AddSite(FVector2D(8000., 0.), 1500.f);
-		TestTrue(TEXT("a Monk of slot 0 (Dawn)"), Fixture.Place(TEXT("Monk"), 0, FVector(0., 0., 0.)) != 0);
+		TestTrue(TEXT("a Monk of slot 0 (Dawn)"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(0., 0., 0.)) != 0);
 		TestTrue(TEXT("a Monk of slot 1 (Legions)"), Fixture.Place(TEXT("Monk"), 1, FVector(4000., 0., 0.)) != 0);
 		TestTrue(TEXT("a hero of slot 1 (Legions)"), Fixture.Place(TEXT("Hero"), 1, FVector(8000., 0., 0.)) != 0);
 		Fixture.Tick(3 * HoldSteps());
@@ -381,15 +381,15 @@ bool FHOLSiteSubsystemTakeTest::RunTest(const FString& Parameters)
 	const int32 HeroSite = Fixture.Sites->AddSite(FVector2D(8000., 0.), 1500.f);
 	const int32 PeasantSite = Fixture.Sites->AddSite(FVector2D(12000., 0.), 1500.f);
 	const int32 FrozenSite = Fixture.Sites->AddSite(FVector2D(16000., 0.), 1500.f);
-	TestTrue(TEXT("a Monk of slot 0 on the first site"), Fixture.Place(TEXT("Monk"), 0, FVector(0., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 0 on the first site"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(0., 0., 0.)) != 0);
 	TestTrue(TEXT("a Spearman of slot 0 on the second"), Fixture.Place(TEXT("Spearman"), 0, FVector(4000., 0., 0.)) != 0);
 	TestTrue(TEXT("a hero of slot 1 on the third"), Fixture.Place(TEXT("Hero"), 1, FVector(8000., 0., 0.)) != 0);
 	TestTrue(TEXT("a Peasant of slot 0 on the fourth"), Fixture.Place(TEXT("Peasant"), 0, FVector(12000., 0., 0.)) != 0);
-	TestTrue(TEXT("a Monk of slot 0 on the fifth"), Fixture.Place(TEXT("Monk"), 0, FVector(16000., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 0 on the fifth"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(16000., 0., 0.)) != 0);
 	const uint32 Blocker = Fixture.Place(TEXT("Spearman"), 1, FVector(16000., 0., 0.));
 	TestTrue(TEXT("with a Spearman of slot 1"), Blocker != 0);
 	// A Monk of slot 1 beside a Peasant of slot 0 on the fourth site: the Peasant freezes nothing.
-	TestTrue(TEXT("a Monk of slot 1 on the fourth"), Fixture.Place(TEXT("Monk"), 1, FVector(12000., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on the fourth"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(12000., 0., 0.)) != 0);
 
 	Fixture.Tick(Hold1 / 2);
 	TestEqual(TEXT("half the hold: the Monk's site is not taken yet"), Fixture.State(MonkSite).Owner, static_cast<int32>(INDEX_NONE));
@@ -424,14 +424,14 @@ bool FHOLSiteSubsystemKeepTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	Fixture.Sites->AddSite(FVector2D(Here), 1500.f);
-	const uint32 First = Fixture.Place(TEXT("Monk"), 0, Here);
+	const uint32 First = Fixture.Place(TEXT("LuminousMonk"), 0, Here);
 	Fixture.Tick(HoldSteps() + 3);
 	TestEqual(TEXT("slot 0 took it"), Fixture.State(0).Owner, 0);
 	Fixture.Remove(First);
 	Fixture.Tick(3 * HoldSteps());
 	TestEqual(TEXT("the Monk gone for three holds, the site is still slot 0's"), Fixture.State(0).Owner, 0);
 	TestEqual(TEXT("no count left"), Fixture.State(0).Held, 0);
-	TestTrue(TEXT("a Monk of slot 1 arrives"), Fixture.Place(TEXT("Monk"), 1, Here) != 0);
+	TestTrue(TEXT("a Monk of slot 1 arrives"), Fixture.Place(TEXT("LuminousMonk"), 1, Here) != 0);
 	Fixture.Tick(HoldSteps() / 2);
 	TestEqual(TEXT("half the hold: still slot 0's"), Fixture.State(0).Owner, 0);
 	Fixture.Tick(HoldSteps());
@@ -470,7 +470,7 @@ bool FHOLSiteSubsystemGoldTest::RunTest(const FString& Parameters)
 	const int32 Minute = 60 * GetDefault<UHOLSimulationSettings>()->SimulationRateHz;
 	const int32 SiteA = Fixture.Sites->AddSite(FVector2D(0., 0.), 1500.f);
 	const int32 SiteB = Fixture.Sites->AddSite(FVector2D(4000., 0.), 1500.f);
-	const uint32 MonkA = Fixture.Place(TEXT("Monk"), 0, FVector(0., 0., 0.));
+	const uint32 MonkA = Fixture.Place(TEXT("LuminousMonk"), 0, FVector(0., 0., 0.));
 	TestTrue(TEXT("a Monk of slot 0 on site A"), MonkA != 0);
 
 	Fixture.Tick(HoldSteps() + 3);
@@ -482,7 +482,7 @@ bool FHOLSiteSubsystemGoldTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("a player who holds nothing gets nothing"), Players[1]->GetResources().Gold - Before1, 0);
 
 	// A second site: two sites pay twice.
-	const uint32 MonkB = Fixture.Place(TEXT("Monk"), 0, FVector(4000., 0., 0.));
+	const uint32 MonkB = Fixture.Place(TEXT("LuminousMonk"), 0, FVector(4000., 0., 0.));
 	TestTrue(TEXT("a Monk of slot 0 on site B"), MonkB != 0);
 	Fixture.Tick(HoldSteps() + 3);
 	TestEqual(TEXT("slot 0 took site B"), Fixture.State(SiteB).Owner, 0);
@@ -492,7 +492,7 @@ bool FHOLSiteSubsystemGoldTest::RunTest(const FString& Parameters)
 
 	// Site A changes hands: slot 0's Monk leaves it, a Monk of slot 1 takes it. Then slot 0 is paid for B alone and slot 1 for A alone.
 	Fixture.Remove(MonkA);
-	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("Monk"), 1, FVector(0., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(0., 0., 0.)) != 0);
 	Fixture.Tick(HoldSteps() + 3);
 	TestEqual(TEXT("slot 1 took site A from slot 0"), Fixture.State(SiteA).Owner, 1);
 	Before0 = Players[0]->GetResources().Gold;
@@ -520,7 +520,7 @@ bool FHOLSiteSubsystemSameTwiceTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		Fixture.Sites->AddSite(FVector2D(Here), 1500.f);
-		Fixture.Place(TEXT("Monk"), 0, Here);
+		Fixture.Place(TEXT("LuminousMonk"), 0, Here);
 		for (int32 Index = 0; Index < 3 * HoldSteps(); ++Index)
 		{
 			Fixture.Tick(1);
@@ -556,8 +556,8 @@ bool FHOLSiteSubsystemVictoryTest::RunTest(const FString& Parameters)
 	const int32 Rate = GetDefault<UHOLSimulationSettings>()->SimulationRateHz;
 	Fixture.Sites->AddSite(FVector2D(0., 0.), 1500.f);
 	Fixture.Sites->AddSite(FVector2D(4000., 0.), 1500.f);
-	TestTrue(TEXT("a Monk of slot 0 on site A"), Fixture.Place(TEXT("Monk"), 0, FVector(0., 0., 0.)) != 0);
-	TestTrue(TEXT("a Monk of slot 0 on site B"), Fixture.Place(TEXT("Monk"), 0, FVector(4000., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 0 on site A"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(0., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 0 on site B"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(4000., 0., 0.)) != 0);
 	Fixture.Tick(Rate + 3);
 	TestEqual(TEXT("slot 0 took site A"), Fixture.State(0).Owner, 0);
 	TestEqual(TEXT("slot 0 took site B"), Fixture.State(1).Owner, 0);
@@ -598,8 +598,8 @@ bool FHOLSiteSubsystemCountTest::RunTest(const FString& Parameters)
 	const int32 Rate = GetDefault<UHOLSimulationSettings>()->SimulationRateHz;
 	Fixture.Sites->AddSite(FVector2D(0., 0.), 1500.f);
 	Fixture.Sites->AddSite(FVector2D(4000., 0.), 1500.f);
-	TestTrue(TEXT("a Monk of slot 0 on site A"), Fixture.Place(TEXT("Monk"), 0, FVector(0., 0., 0.)) != 0);
-	TestTrue(TEXT("a Monk of slot 0 on site B"), Fixture.Place(TEXT("Monk"), 0, FVector(4000., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 0 on site A"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(0., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 0 on site B"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(4000., 0., 0.)) != 0);
 	Fixture.Tick(2);
 	TestEqual(TEXT("sites not taken yet: nobody leads"), Fixture.GameState->GetSiteCount().Leader, static_cast<int32>(INDEX_NONE));
 	Fixture.Tick(Rate + 3);

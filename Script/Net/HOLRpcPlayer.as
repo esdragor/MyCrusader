@@ -1322,6 +1322,8 @@ for (FString Command : Commands)
 				Log(n"LogHOLMatch", f"RpcUnitAbility: Knight challenge refused for unit {UnitId}, slot {Slot}");
 				return;
 			}
+			// FARAMIR-1800: the client read (cell seconds, ground ring), the slot's replicated mirror.
+			HOLKnightChallenge::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, int(Gameplay::GetTimeSeconds() * 1000.0));
 			Log(n"LogHOLMatch", f"RpcUnitAbility: Knight challenge cast by the Knight {UnitId} of slot {Slot}");
 			return;
 		}

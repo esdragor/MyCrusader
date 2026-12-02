@@ -114,10 +114,16 @@ namespace HOLCommandGrid
 		return 2;
 	}
 
+	// D1011: the Seal of Light is cast by the common Monk and by the Dawn's Luminous Monk.
+	bool IsSealCasterType(const FName TypeName)
+	{
+		return TypeName == FName(TEXT("Monk")) || TypeName == FName(TEXT("LuminousMonk"));
+	}
+
 	void NoteSelectedUnitType(FHOLGridContext& Context, const FName TypeName)
 	{
 		Context.bRageUnit |= TypeName == FName(TEXT("DamnedWarrior"));
-		Context.bMonkUnit |= TypeName == FName(TEXT("Monk"));
+		Context.bMonkUnit |= IsSealCasterType(TypeName);
 		Context.bKnightUnit |= TypeName == FName(TEXT("VirtuousKnight"));
 		Context.bNecromancerUnit |= TypeName == FName(TEXT("Necromancer"));
 	}
