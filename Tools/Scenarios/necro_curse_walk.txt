@@ -1,0 +1,49 @@
+# GLORFINDEL-2230 (BUG Malediction sans effet) : MESURE de l'effet reel de la Malediction du Necromancien sur la marche d'un ennemi, par le geste reel (touche X).
+# Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1). Le Necromancien est au centre ; UN Lancier ennemi (le seul de slot 1) est pose a 6 m de lui (dans le rayon de 8 m), la touche X le maudit (1 ennemi maudit), puis le Lancier marche vers l'est a travers la zone (y=300) : ses pas par seconde (hol.Units.Where 1, une ligne par seconde) doivent valoir ~70 % dedans (-30 %, D964) contre ~100 % dehors.
+# Controle sans malediction : necro_curse_walk_control (meme marche, pas de touche X).
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 1 Necromancer 0 50
+waitlog SpawnHere: 1 Necromancer of slot 0
+hol.Units.Where 0
+hol.Units.Spawn 1 -13050 300 1 Spearman 1
+waitlog Spawn
+hol.Camera.FocusNear 4000 0
+hol.Camera.Zoom 3
+frames 20
+hol.Select.Type Necromancer last
+waitlog Selection: Necromancer
+frames 20
+hol.Units.Where 1
+hol.UI.Key X 0 0.1
+waitlog Key pressed: X
+waitlog RpcUnitAbility: Necromancer curse cast by the Necromancer
+waitlog 1 enemies cursed
+hol.Units.Where 1
+hol.Units.Move -9000 300 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+wait 1
+hol.Units.Where 1
+quit

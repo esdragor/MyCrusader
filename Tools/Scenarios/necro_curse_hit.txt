@@ -1,0 +1,33 @@
+# GLORFINDEL-2230 (BUG Malediction sans effet) : MESURE de l'effet reel de la Malediction sur les DEGATS (-20 %, 8 s), par le geste reel (touche X).
+# Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1) : 1 Lancier ennemi a 3 m du Necromancien le frappe ; la touche X le maudit (1 ennemi maudit) puis on lit les PV du Necromancien (hol.HUD.Report, "hp N/70") toutes les 2 s ; le controle necro_curse_hit_control est identique sans la touche X : les PV perdus doivent etre ~20 % moindres avec la malediction.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 1 Necromancer 0 50
+waitlog SpawnHere: 1 Necromancer of slot 0
+hol.Camera.FocusNear 4000 0
+hol.Camera.Zoom 3
+frames 20
+hol.Select.Type Necromancer last
+waitlog Selection: Necromancer
+frames 20
+hol.Units.SpawnHere 1 Spearman 1 300
+waitlog SpawnHere: 1 Spearman of slot 1
+frames 5
+hol.UI.Key X 0 0.1
+waitlog Key pressed: X
+waitlog 1 enemies cursed
+hol.HUD.Report
+wait 2
+hol.HUD.Report
+wait 2
+hol.HUD.Report
+wait 2
+hol.HUD.Report
+wait 2
+hol.HUD.Report
+wait 2
+hol.HUD.Report
+quit
