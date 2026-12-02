@@ -145,3 +145,35 @@ void Test_StandOffPointBringsTheNecromancerInRange(FUnitTest& T)
 	T.AssertTrue(HOLNecroCurse::InAimRange(Stand, Far), "out of range: the stand-off point is within 8 m of the aimed point");
 	T.AssertTrue(Stand.X > 1000.0 && Stand.X < 2000.0, "and it lies on the way (between the Necromancer and the point), not behind him");
 }
+
+// GLORFINDEL-1110 (D964): ONE cast lays the weakening AND the walk slow. The slow is a zone on the ground (read by the combat step: enemies in it walk at 70 %, the C++ test
+// HeroesOfLiberty.Zone.NecroCurseSlow); here the script rule puts it down and the world holds one more active zone. RED on the first commit (LaySlow lays nothing).
+void Test_NecroCurseLaysTheWalkSlow(FUnitTest& T)
+{
+	T.AssertEquals(30, HOLZoneEffect::GetNecroCurseSlowPercent(), "the curse slows the walk by 30 %");
+	T.AssertEquals(8000, HOLZoneEffect::GetNecroCurseSlowDurationMs(), "for 8 s");
+	T.AssertEquals(800, HOLZoneEffect::GetNecroCurseSlowRadiusCm(), "over the curse's 8 m");
+	const int Before = HOLZoneEffect::GetActiveZoneCount();
+	const bool bLaid = HOLNecroCurse::LaySlow(1, FVector(0.0, 0.0, 0.0));
+	T.AssertTrue(bLaid, "the slow zone is laid at the aimed point");
+	T.AssertEquals(Before + 1, HOLZoneEffect::GetActiveZoneCount(), "the world holds one more active zone");
+}
+
+// GLORFINDEL-1805 (D964): the call CastNecroCurseNow makes after the weakening (HOLNecroCurse::LaySlowAfterCast): a cast that reached enemies lays the slow zone ONCE at
+// the aimed point; a cast that reached nobody lays nothing; an unaimed cast of a Necromancer the world does not know lays nothing (no centre). RED on the first commit
+// (LaySlowAfterCast is a stub that lays nothing).
+void Test_CastNowLaysTheSlowOnlyWhenItReachedEnemies(FUnitTest& T)
+{
+	const int Slot = 1;
+	const int NoSuchUnit = 987654;
+	const int Start = HOLZoneEffect::GetActiveZoneCount();
+	const bool bNobody = HOLNecroCurse::LaySlowAfterCast(Slot, 0, NoSuchUnit, true, FVector(500.0, 0.0, 0.0));
+	T.AssertFalse(bNobody, "a cast that reached nobody lays no slow");
+	T.AssertEquals(Start, HOLZoneEffect::GetActiveZoneCount(), "and the world holds no new zone");
+	const bool bNoCentre = HOLNecroCurse::LaySlowAfterCast(Slot, 3, NoSuchUnit, false, FVector(0.0, 0.0, 0.0));
+	T.AssertFalse(bNoCentre, "an unaimed cast of an unknown Necromancer has no centre: no slow");
+	T.AssertEquals(Start, HOLZoneEffect::GetActiveZoneCount(), "and the world holds no new zone either");
+	const bool bAimedCast = HOLNecroCurse::LaySlowAfterCast(Slot, 3, NoSuchUnit, true, FVector(500.0, 0.0, 0.0));
+	T.AssertTrue(bAimedCast, "an aimed cast that cursed 3 enemies lays the slow at the point");
+	T.AssertEquals(Start + 1, HOLZoneEffect::GetActiveZoneCount(), "one zone, one cast");
+}

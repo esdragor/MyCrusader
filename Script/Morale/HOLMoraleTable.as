@@ -178,7 +178,7 @@ namespace HOLMoraleTable
 		if (Id == 4) return NSLOCTEXT("HOLMoraleTable", "DescriptionDemoralised", "Après un duel perdu : 10 % de dégâts en moins et 10 % de dégâts reçus en plus pendant 40 s.");
 		if (Id == 5) return NSLOCTEXT("HOLMoraleTable", "DescriptionHesitation", "Le héros a refusé un duel : 5 % de dégâts en moins pendant 25 s.");
 		if (Id == 6) return NSLOCTEXT("HOLMoraleTable", "DescriptionNecroticRage", "Le Guerrier damné frappe 40 % plus fort et 25 % plus vite pendant 10 s (rage lancée à la demande, voir UnitAbilities.csv).");
-		if (Id == 7) return NSLOCTEXT("HOLMoraleTable", "DescriptionNecroticCurse", "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength).");
+		if (Id == 7) return NSLOCTEXT("HOLMoraleTable", "DescriptionNecroticCurse", "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength) et 30 % de marche en moins, pendant 8 s.");
 		return FText();
 	}
 

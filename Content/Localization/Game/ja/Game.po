@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-30 17:38\n"
-"PO-Revision-Date: 2026-11-30 17:38\n"
+"POT-Creation-Date: 2026-12-02 17:27\n"
+"PO-Revision-Date: 2026-12-02 17:27\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -647,8 +647,8 @@ msgstr "呪われた戦士は10秒間、40%強く、25%速く攻撃する（任�
 #. SourceLocation:	Script/Morale/HOLMoraleTable.as(181)
 #: Script/Morale/HOLMoraleTable.as(181)
 msgctxt "HOLMoraleTable,DescriptionNecroticCurse"
-msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength)."
-msgstr "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加、HOLNecroTower::CurseStrength）。"
+msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength) et 30 % de marche en moins, pendant 8 s."
+msgstr "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加、HOLNecroTower::CurseStrength）、移動速度30 %減少。"
 
 #. Key:	LightSealShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(126)
@@ -2271,8 +2271,8 @@ msgstr "高潔の騎士が挑戦を宣言する：8秒間、騎士から8m以内
 #. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(117)
 #: Script/Units/HOLUnitAbilityTable.as(117)
 msgctxt "HOLUnitAbilityTable,DescriptionNecroticCurse"
-msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée) ; recharge de 40 s."
-msgstr "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加）。再使用まで40秒。"
+msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée) et 30 % de marche en moins pendant 8 s ; recharge de 40 s."
+msgstr "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加）、移動速度30 %減少。再使用まで40秒。"
 
 #. Key:	ReplacedByNewConnection
 #. SourceLocation:	Source/HeroesOfLiberty/HeroesOfLibertyGameModeBase.cpp(342)

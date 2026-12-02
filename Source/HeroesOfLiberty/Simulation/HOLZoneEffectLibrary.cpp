@@ -53,6 +53,27 @@ bool UHOLZoneEffectLibrary::StartLightSeal(const UObject* WorldContextObject, co
 	return Heroes && Heroes->StartLightSeal(Slot, Center);
 }
 
+bool UHOLZoneEffectLibrary::StartNecroCurseSlow(const UObject* WorldContextObject, const int32 Slot, const FVector Center, const int32 RadiusCm, const int32 DurationMs, const int32 SlowPercent)
+{
+	UHOLHeroSubsystem* Heroes = FindHeroSubsystem(WorldContextObject);
+	return Heroes && Heroes->StartNecroCurseSlow(Slot, Center, RadiusCm, DurationMs, SlowPercent);
+}
+
+int32 UHOLZoneEffectLibrary::GetNecroCurseSlowPercent()
+{
+	return HOLZoneEffect::NecroCurseSlowPercent;
+}
+
+int32 UHOLZoneEffectLibrary::GetNecroCurseSlowDurationMs()
+{
+	return HOLZoneEffect::NecroCurseSlowDurationMs;
+}
+
+int32 UHOLZoneEffectLibrary::GetNecroCurseSlowRadiusCm()
+{
+	return HOLZoneEffect::NecroCurseSlowRadiusCm;
+}
+
 bool UHOLZoneEffectLibrary::StartSacredLight(const UObject* WorldContextObject, const int32 Slot, const FVector Center)
 {
 	UHOLHeroSubsystem* Heroes = FindHeroSubsystem(WorldContextObject);

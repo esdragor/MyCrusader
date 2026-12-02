@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-11-30 17:38\n"
-"PO-Revision-Date: 2026-11-30 17:38\n"
+"POT-Creation-Date: 2026-12-02 17:27\n"
+"PO-Revision-Date: 2026-12-02 17:27\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -647,8 +647,8 @@ msgstr "Le Guerrier damné frappe 40 % plus fort et 25 % plus vite pendant 10 s 
 #. SourceLocation:	Script/Morale/HOLMoraleTable.as(181)
 #: Script/Morale/HOLMoraleTable.as(181)
 msgctxt "HOLMoraleTable,DescriptionNecroticCurse"
-msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength)."
-msgstr "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength)."
+msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength) et 30 % de marche en moins, pendant 8 s."
+msgstr "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée, HOLNecroTower::CurseStrength) et 30 % de marche en moins, pendant 8 s."
 
 #. Key:	LightSealShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(126)
@@ -2271,8 +2271,8 @@ msgstr "Le Chevalier vertueux lance un défi : pendant 8 s, les soldats ennemis 
 #. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(117)
 #: Script/Units/HOLUnitAbilityTable.as(117)
 msgctxt "HOLUnitAbilityTable,DescriptionNecroticCurse"
-msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée) ; recharge de 40 s."
-msgstr "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée) ; recharge de 40 s."
+msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée) et 30 % de marche en moins pendant 8 s ; recharge de 40 s."
+msgstr "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée) et 30 % de marche en moins pendant 8 s ; recharge de 40 s."
 
 #. Key:	ReplacedByNewConnection
 #. SourceLocation:	Source/HeroesOfLiberty/HeroesOfLibertyGameModeBase.cpp(342)
