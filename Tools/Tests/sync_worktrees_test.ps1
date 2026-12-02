@@ -149,6 +149,92 @@ try {
             Check ($line -match 'mis a jour' -and $line -notmatch 'pris') 'IN_USE libre without mention: reported as mis a jour' $line
         }
     }
+
+    # SUIVI-2323 (2026-12-01) : un worktree en conflit affichait « CONFLIT annule (2 fichier(s) : System.Object[]) » : la liste des fichiers
+    # n'etait pas jointe avant d'etre formatee. L'EFFET juge ici est le texte de la ligne CONFLIT : les NOMS des fichiers en conflit y sont.
+    Write-Output '--- 10. conflicting worktree: the CONFLIT line names the files (no System.Object[]), HEAD unchanged'
+    Commit-OnMain 'conf1.txt' 'base' 'conflict base 1'
+    Commit-OnMain 'conf2.txt' 'base' 'conflict base 2'
+    $cdir = Join-Path $Docs 'HeroesOfLiberty-C1'
+    RunGit $Main @('worktree', 'add', $cdir, '-b', 'b-C1') | Out-Null
+    foreach ($f in 'conf1.txt', 'conf2.txt') { [IO.File]::WriteAllText((Join-Path $cdir $f), 'branch side') }
+    RunGit $cdir @('add', 'conf1.txt', 'conf2.txt') | Out-Null
+    RunGit $cdir @('commit', '-m', 'branch edits both files') | Out-Null
+    Commit-OnMain 'conf1.txt' 'main side' 'main edits conf1'
+    Commit-OnMain 'conf2.txt' 'main side' 'main edits conf2'
+    [IO.File]::WriteAllText((Join-Path $Main 'Auto_Journey_Jour.md'), ("## Agents du " + (Get-Date -Format 'yyyy-MM-dd') + "`r`n`r`n| Agent | id | worktree |`r`n|---|---|---|`r`n| TESTEUR-1114a | a1 | HeroesOfLiberty-T |`r`n| TESTEUR-1202c | a2 | HeroesOfLiberty-C1 |`r`n"))
+    $cBefore = (RunGit $cdir @('rev-parse', 'HEAD') | Out-String).Trim()
+    $o = Sync @('-NoBuild')
+    $cline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-C1 \|' }) -join ' '
+    Check ($cline -match 'CONFLIT') 'conflict: the line says CONFLIT' $cline
+    Check ($cline -notmatch 'System\.Object') 'conflict: no System.Object[] in the line' $cline
+    Check ($cline -match 'conf1\.txt' -and $cline -match 'conf2\.txt') 'conflict: both file names are printed' $cline
+    Check ((RunGit $cdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $cBefore) 'conflict: HEAD unchanged' $cline
+
+    # prio:33 (BILAN-1220, 2026-12-01) : Arwen a bloque la commande 10 min. (a) `git merge-tree --write-tree` juge le conflit AVANT
+    # toute fusion : le worktree en conflit est saute (ligne CONFLIT) sans merge ni merge --abort ; (b) chaque worktree est borne
+    # (-WorktreeTimeoutSec, 120 par defaut) : un worktree qui pend est saute et nomme, les suivants sont traites.
+    Write-Output '--- 11a. conflict is detected by merge-tree BEFORE any merge: worktree skipped, HEAD unchanged'
+    $o = Sync @('-NoBuild')
+    $cline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-C1 \|' }) -join ' '
+    Check ($cline -match 'CONFLIT' -and $cline -match 'merge-tree' -and $cline -match 'conf1\.txt') 'merge-tree: CONFLIT line names merge-tree and the file' $cline
+    Check ($cline -match 'fusion non tentee') 'merge-tree: the line says the merge was not attempted' $cline
+    Check ((RunGit $cdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $cBefore -and -not (Test-Path (Join-Path (RunGit $cdir @('rev-parse', '--git-dir') | Out-String).Trim() 'MERGE_HEAD'))) 'merge-tree: HEAD unchanged, no MERGE_HEAD left' $cline
+
+    Write-Output '--- 11b. a worktree that hangs is skipped after -WorktreeTimeoutSec, the next ones are still processed'
+    $hdir = Join-Path $Docs 'HeroesOfLiberty-H1'
+    RunGit $Main @('worktree', 'add', $hdir, '-b', 'b-H1') | Out-Null
+    Commit-OnMain 'Docs\after_hang.md' 'later' 'main moves after H1 was cut'
+    [IO.File]::WriteAllText((Join-Path $Main 'Auto_Journey_Jour.md'), ("## Agents du " + (Get-Date -Format 'yyyy-MM-dd') + "`r`n`r`n| Agent | id | worktree |`r`n|---|---|---|`r`n| TESTEUR-1114a | a1 | HeroesOfLiberty-T |`r`n| TESTEUR-1202c | a2 | HeroesOfLiberty-C1 |`r`n| TESTEUR-1202d | a3 | HeroesOfLiberty-H1 |`r`n"))
+    $hBefore = (RunGit $hdir @('rev-parse', 'HEAD') | Out-String).Trim()
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    # SAURON-1800 : la borne de 3 s ne vaut QUE pour le worktree qui pend (-FakeHangTimeoutSec) ; les vrais worktrees gardent 120 s
+    # (sur cette machine chargee, T et U3 depassaient 3 s : le test dependait de la vitesse de git, pas de la borne).
+    $o = Sync @('-NoBuild', '-WorktreeTimeoutSec', '120', '-FakeHang', 'HeroesOfLiberty-H1', '-FakeHangTimeoutSec', '3')
+    $sw.Stop()
+    $hline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-H1 \|' }) -join ' '
+    Check ($hline -match 'SAUTE' -and $hline -match 'delai de 3 s') 'timeout: the hanging worktree is skipped and the bound is named' $hline
+    Check ($o -notmatch '(?m)^HeroesOfLiberty-(T|C1|U\d) \|.*delai de') 'timeout: no real worktree is skipped by the delay, however slow git is' $o
+    Check ($sw.Elapsed.TotalSeconds -lt 300) 'timeout: the run did not wait for the 600 s hang (sync of ~12 worktrees alone takes ~45 s here)' ("{0:N0} s" -f $sw.Elapsed.TotalSeconds)
+    Check ((RunGit $hdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $hBefore) 'timeout: the hanging worktree HEAD is unchanged'
+    Check ($o -match 'HeroesOfLiberty-C1 \|' -and $o -match 'HeroesOfLiberty-U3 \|') 'timeout: the other worktrees are still reported' $o
+    # SAURON-1800 (prio:33, partie demarrage) : au lancement de la seance, sync_worktrees part en arriere-plan dans le MEME tour que
+    # ETAPE0 et la question fin/mode : -Background rend la main tout de suite (pid + fichier), le travail continue detache et le
+    # resultat arrive dans -OutFile, termine par « FIN sync (code N) ». -HoldUntilFile (test) retient l'enfant : l'asynchronisme
+    # se juge sur l'ETAT (fichier sans FIN, processus vivant), pas sur une duree.
+    Write-Output '--- 12. -Background: returns at once, the run continues detached, the result lands in the file'
+    $hold = Join-Path $Root 'hold.flag'; $bgOut = Join-Path $Root 'bg_out.txt'
+    $o = Sync @('-NoBuild', '-DryRun', '-Background', '-OutFile', $bgOut, '-HoldUntilFile', $hold)
+    $bgPid = if ($o -match 'pid (\d+)') { [int]$Matches[1] } else { 0 }
+    Check ($o -match 'arriere-plan' -and $bgPid -gt 0 -and $o.Contains($bgOut)) 'background: the call names the pid and the output file' $o
+    $early = if (Test-Path $bgOut) { Get-Content $bgOut -Raw } else { '' }
+    Check ($early -notmatch 'FIN sync') 'background: no result yet at return (the child is held)' $early
+    Check ($bgPid -gt 0 -and $null -ne (Get-Process -Id $bgPid -ErrorAction SilentlyContinue)) 'background: the detached run is alive after the call returned' "pid $bgPid"
+    Set-Content $hold 'go'
+    $deadline = (Get-Date).AddSeconds(150); $res = ''
+    while ((Get-Date) -lt $deadline) { $res = if (Test-Path $bgOut) { Get-Content $bgOut -Raw } else { '' }; if ($res -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
+    Check ($res -match 'FIN sync \(code 0\)') 'background: the file ends with FIN sync (code 0)' $res
+    Check ($res -match 'HeroesOfLiberty-T \|' -and $res -match 'HeroesOfLiberty-C1 \|') 'background: the per-worktree lines are in the file' $res
+
+    # SAURON-1825 : -SkipReadyBranches est un [bool] ; lance par `powershell -File` (comme la principale), « -SkipReadyBranches false » ne se
+    # lie pas ("Cannot convert value System.String to type System.Boolean") et -Background ne pouvait pas le passer a l'enfant detache.
+    # L'EFFET juge : le fichier resultat se termine par FIN sync, son .err est vide, et la branche PRETE (U2, commits hors de main) n'est
+    # plus sautee (retard de N commit(s) : a fusionner) ; par defaut (sans l'option) elle reste sautee.
+    Write-Output '--- 13. -Background -SkipReadyBranches false: the option reaches the detached child, the READY branch is no longer skipped'
+    [IO.File]::WriteAllText((Join-Path $Main 'Auto_Journey_Jour.md'), ("## Agents du " + (Get-Date -Format 'yyyy-MM-dd') + "`r`n`r`n| Agent | id | worktree |`r`n|---|---|---|`r`n| TESTEUR-1114a | a1 | HeroesOfLiberty-T |`r`n| TESTEUR-1202c | a2 | HeroesOfLiberty-C1 |`r`n| TESTEUR-1202d | a3 | HeroesOfLiberty-H1 |`r`n| TESTEUR-1825a | a4 | HeroesOfLiberty-U2 |`r`n"))
+    foreach ($case in @(@{ Name = 'default'; Extra = @(); Skipped = $true }, @{ Name = 'false'; Extra = @('-SkipReadyBranches', 'false'); Skipped = $false })) {
+        $out13 = Join-Path $Root ('bg13_' + $case.Name + '.txt')
+        $o = Sync (@('-NoBuild', '-DryRun', '-Background', '-OutFile', $out13) + $case.Extra)
+        Check ($o -match 'pid \d+' -and $o -match 'arriere-plan' -and $o -notmatch 'Cannot') ("background $($case.Name): the call returned the pid and the file (no binding error)") $o
+        $dl = (Get-Date).AddSeconds(150); $r13 = ''
+        while ((Get-Date) -lt $dl) { $r13 = if (Test-Path $out13) { Get-Content $out13 -Raw } else { '' }; if ($r13 -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
+        $errText = if (Test-Path "$out13.err") { (Get-Content "$out13.err" -Raw) } else { '' }
+        Check ($r13 -match 'FIN sync \(code 0\)') ("background $($case.Name): the result file ends with FIN sync (code 0)") ("file [$r13] err [$errText]")
+        Check ([string]::IsNullOrWhiteSpace($errText)) ("background $($case.Name): the .err file is empty") $errText
+        $u2 = @($r13 -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-U2 \|' }) -join ' '
+        if ($case.Skipped) { Check ($u2 -match 'SAUTE' -and $u2 -match 'pris') 'background default: the READY branch U2 is skipped (pris)' $u2 }
+        else { Check ($u2 -match 'retard de \d+ commit' -and $u2 -notmatch 'SAUTE') 'background -SkipReadyBranches false: the READY branch U2 is no longer skipped' $u2 }
+    }
 } catch {
     $Fails++; Write-Output ('FAIL exception : ' + $_)
 } finally {
