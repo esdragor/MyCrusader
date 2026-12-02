@@ -3,6 +3,7 @@
 # Regles : jamais de push ; un worktree avec des fichiers SUIVIS modifies (travail non commite) est saute et signale (ni fusion ni build) ;
 # un worktree PRIS (1re ligne d'IN_USE.txt : OCCUPE, ou branche PRETE tant que -SkipReadyBranches vaut $true, L29-6) est saute (ni fusion ni build) ;
 # un conflit annule la fusion (merge --abort) et est signale ; main lui-meme est ignore.
+# prio:33 : git merge-tree --write-tree avant la fusion (conflit = ligne CONFLIT (merge-tree ...), fusion non tentee) ; chaque worktree est borne a -WorktreeTimeoutSec (120) : SAUTE (delai ... depasse).
 # BUILD (2026-11-05, Auto_Journey_Checklist L6-5) : un binaire perime donne 3 a 5 faux rouges (CommandGrid, Technologies, Map.Table).
 # Apres la fusion, chaque worktree dont le CODE a change (Source, Script, Content, Tools/Data entre l'ancien et le nouveau HEAD),
 # et chaque worktree deja a jour dont le binaire est plus ancien que le dernier commit de code (meme test que
@@ -28,7 +29,11 @@ param(
     [string]$JourFile = '',
     # L29-6 (2026-11-26) : un worktree dont IN_USE.txt dit OCCUPE, ou annonce une branche PRETE (elle attend integrate.ps1), est saute ;
     # $false = seul OCCUPE saute (Retours\Q-sync-branche-prete-1126m.md : une ligne a changer).
-    [bool]$SkipReadyBranches = $true
+    [bool]$SkipReadyBranches = $true,
+    # prio:33 (BILAN-1220) : chaque worktree est borne ; au-dela, il est saute et nomme (Arwen avait bloque la commande 10 min).
+    [int]$WorktreeTimeoutSec = 120,
+    # Test seulement : le nom d'un worktree dont le premier appel git est remplace par une attente de 60 s.
+    [string]$FakeHang = ''
 )
 
 $main = Join-Path $Docs 'MyCrusader'
@@ -38,9 +43,36 @@ $dirs = @(Get-ChildItem $Docs -Directory -Filter 'HeroesOfLiberty-*' | ForEach-O
 $CodePaths = @('Source', 'Script', 'Content', 'Tools/Data')   # les memes que session_gate.ps1 -Phase Report
 $Builds = New-Object System.Collections.Generic.List[object]
 
+# prio:33 : `git` est redefini ici (une fonction passe avant git.exe, aussi dans ForeignSession.ps1) : meme sortie qu'un git natif
+# (lignes de stdout, $LASTEXITCODE), mais chaque appel est borne par l'echeance du worktree en cours ($script:WtDeadline, UTC) ;
+# a l'echeance l'arbre de processus est tue et 'WORKTREE_TIMEOUT' est leve (attrape dans la boucle). Sans echeance : pas de borne.
+$script:WtDeadline = $null
+$script:CurrentName = ''
+function git {
+    $exe = 'git'; $argList = @($args | ForEach-Object { "$_" })
+    if ($FakeHang -and $script:CurrentName -eq $FakeHang) { $exe = Join-Path $PSHOME 'powershell.exe'; $argList = @('-NoProfile', '-Command', 'Start-Sleep -Seconds 60') }
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $exe
+    $psi.Arguments = (($argList | ForEach-Object { if ($_ -eq '' -or $_ -match '[\s"]') { '"' + $_.Replace('"', '\"') + '"' } else { $_ } }) -join ' ')
+    $psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.CreateNoWindow = $true
+    $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $outTask = $p.StandardOutput.ReadToEndAsync(); $errTask = $p.StandardError.ReadToEndAsync()
+    $ms = -1
+    if ($script:WtDeadline) { $ms = [int][Math]::Max(1, ($script:WtDeadline - [DateTime]::UtcNow).TotalMilliseconds) }
+    if (-not $p.WaitForExit($ms)) {
+        & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null
+        throw 'WORKTREE_TIMEOUT'
+    }
+    $p.WaitForExit()
+    $global:LASTEXITCODE = $p.ExitCode
+    $text = $outTask.Result
+    if ($text) { $text.TrimEnd("`r", "`n") -split "`r?`n" }
+}
+
 # Vrai si le binaire du worktree est plus ancien que son dernier commit de code ($null si pas de binaire ou pas de commit de code).
 function Test-StaleBinary([string]$Dir) {
-    $lastCode = git -C $Dir log -1 --format=%ct -- @CodePaths 2>$null
+    $lastCode = git -C $Dir log -1 --format=%ct '--' @CodePaths 2>$null
     $bin = Get-ChildItem (Join-Path $Dir 'Binaries\Win64') -Filter '*.dll' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $bin -or -not $lastCode) { return $null }
     return ($bin.LastWriteTime -lt [DateTimeOffset]::FromUnixTimeSeconds([int64]$lastCode).LocalDateTime)
@@ -70,6 +102,10 @@ function Start-LowPriorityBuild([string]$Dir, [string]$Name) {
 Write-Output ("Heure PowerShell : " + (Get-Date -Format 'HH:mm') + "  main = " + (git -C $main rev-parse --short HEAD))
 foreach ($d in $dirs) {
     $name = Split-Path $d -Leaf
+    $branch = $null
+    $script:CurrentName = $name
+    $script:WtDeadline = [DateTime]::UtcNow.AddSeconds($WorktreeTimeoutSec)
+    try {
     $branch = (git -C $d rev-parse --abbrev-ref HEAD 2>$null)
     if (-not $branch) { Write-Output "$name | ? | pas un worktree git"; continue }
     $dirty = @(git -C $d status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -notmatch 'IN_USE\.txt' -and $_ -notmatch 'HeroesOfLiberty\.uproject' })
@@ -89,10 +125,18 @@ foreach ($d in $dirs) {
         Write-Output "$name | $branch | deja a jour, $why : $(Start-LowPriorityBuild $d $name)"
         continue
     }
-    $codeChanged = @(git -C $d diff --name-only 'HEAD...main' -- @CodePaths 2>$null).Count -gt 0
+    $codeChanged = @(git -C $d diff --name-only 'HEAD...main' '--' @CodePaths 2>$null).Count -gt 0
     if ($DryRun) { Write-Output ("$name | $branch | retard de $behind commit(s) : a fusionner" + $(if ($codeChanged -and -not $NoBuild) { ', puis build (code change)' } else { '' })); continue }
+    # prio:33 : le conflit est juge AVANT de fusionner (git merge-tree --write-tree : code 1 = conflit, 1re ligne = arbre, puis les
+    # fichiers en conflit jusqu'a la ligne vide) : le worktree est saute, aucun merge ni merge --abort n'est tente.
+    $mt = @(git -C $d merge-tree --write-tree --name-only HEAD main 2>$null)
+    if ($LASTEXITCODE -eq 1) {
+        $cf = @(); foreach ($ln in ($mt | Select-Object -Skip 1)) { if (-not $ln) { break }; $cf += $ln }
+        Write-Output ("{0} | {1} | CONFLIT (merge-tree, {2} fichier(s) : {3}) : fusion non tentee" -f $name, $branch, $cf.Count, ((@($cf | Select-Object -First 3)) -join ', '))
+        continue
+    }
     $uproj = @(git -C $d status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -match 'HeroesOfLiberty\.uproject' })
-    if ($uproj.Count -gt 0) { git -C $d checkout -- HeroesOfLiberty.uproject 2>$null }
+    if ($uproj.Count -gt 0) { git -C $d checkout '--' HeroesOfLiberty.uproject 2>$null }
     $before = git -C $d rev-parse HEAD 2>$null
     $null = git -C $d merge main -m "Merge branch 'main' into $branch" 2>&1
     $code = $LASTEXITCODE
@@ -106,11 +150,18 @@ foreach ($d in $dirs) {
     $now = [int]((git -C $d rev-list --count 'HEAD..main' 2>$null))
     if ($now -ne 0) { Write-Output "$name | $branch | ECHEC fusion (code $code), retard restant $now"; continue }
     $line = "$name | $branch | mis a jour (+$behind de main) = $(git -C $d rev-parse --short HEAD)"
-    $codeNow = @(git -C $d diff --name-only $before HEAD -- @CodePaths 2>$null).Count -gt 0
+    $codeNow = @(git -C $d diff --name-only $before HEAD '--' @CodePaths 2>$null).Count -gt 0
     if ($codeNow -and -not $NoBuild) { $line += " ; code change : $(Start-LowPriorityBuild $d $name)" }
     elseif ($codeNow) { $line += ' ; code change, MAIS -NoBuild : binaire perime, lancer Tools\build.ps1' }
     Write-Output $line
+    } catch {
+        if ($_.Exception.Message -ne 'WORKTREE_TIMEOUT') { throw }
+        $script:WtDeadline = [DateTime]::UtcNow.AddSeconds(20)   # nettoyage borne d'une fusion eventuellement commencee
+        try { git -C $d merge --abort 2>$null | Out-Null } catch { }
+        Write-Output ("{0} | {1} | SAUTE (delai de {2} s depasse) : fusion et build abandonnes pour ce worktree, a refaire a la main" -f $name, $(if ($branch) { $branch } else { '?' }), $WorktreeTimeoutSec)
+    }
 }
+$script:WtDeadline = $null
 
 if ($WaitBuilds -and $Builds.Count -gt 0) {
     foreach ($b in $Builds) {
