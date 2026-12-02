@@ -110,3 +110,23 @@ void Test_ProductionStopsAtTheTargetWithZombies(FUnitTest& T)
 	T.AssertFalse(Reached.bProduce, "target reached with a Zombie in production: nothing more");
 	T.AssertEquals("target reached", Reached.Nothing, "the reason");
 }
+
+// An enemy Zombie (the Legions' worker, D987) is a worker like the Peasant and the Lay Brother: no attack for the AI (Q-ia-zombie-ennemi-1815,
+// default A). A Spearman stays a threat; the type of the Zombie comes from the roles table, not typed.
+void Test_AnEnemyZombieIsNoThreat(FUnitTest& T)
+{
+	FHOLAIUnit Zombie;
+	Zombie.Id = 1;
+	Zombie.Type = HOLAIWorker::TypeOf(n"Legions");
+	Zombie.Health = 35;
+	FHOLAIUnit Spearman;
+	Spearman.Id = 2;
+	Spearman.Type = n"Spearman";
+	Spearman.Health = 100;
+	const bool bWorker = HOLAIWorker::IsEnemyWorker(Zombie.Type);
+	const bool bZombieThreat = HOLAIArmy::IsThreatening(Zombie);
+	const bool bSpearmanThreat = HOLAIArmy::IsThreatening(Spearman);
+	T.AssertTrue(bWorker, "an enemy Zombie is a worker");
+	T.AssertFalse(bZombieThreat, "an enemy Zombie is no attack for the AI (default A of Q-ia-zombie-ennemi-1815)");
+	T.AssertTrue(bSpearmanThreat, "an enemy Spearman is still a threat");
+}
