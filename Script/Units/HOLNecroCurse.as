@@ -93,6 +93,14 @@ namespace HOLNecroCurse
 		return FVector(Point.X + Dx / Length * Stop, Point.Y + Dy / Length * Stop, Caster.Z);
 	}
 
+	// GLORFINDEL-1110 (D964, Q1 = A): the curse also slows the WALK of the enemies in its zone: -30 % for 8 s over the 8 m radius (the numbers are HOLZoneEffect::NecroCurseSlow*,
+	// one line of data in HOLZoneEffectRules.h). LaySlow puts the slow zone of slot Slot at Center; false when refused (client, no world).
+	bool LaySlow(int Slot, const FVector& Center)
+	{
+		// GLORFINDEL-1110 stub (red first): lays nothing.
+		return false;
+	}
+
 	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
 	int CastCurseAt(UHOLUnitSubsystem Units, int UnitId, int RequiredOwner, bool bTowerResearched, const FVector& Point)
 	{
