@@ -33,7 +33,13 @@ param(
     # prio:33 (BILAN-1220) : chaque worktree est borne ; au-dela, il est saute et nomme (Arwen avait bloque la commande 10 min).
     [int]$WorktreeTimeoutSec = 120,
     # Test seulement : le nom d'un worktree dont le premier appel git est remplace par une attente de 60 s.
-    [string]$FakeHang = ''
+    [string]$FakeHang = '',
+    # prio:33, partie demarrage (SAURON-1800) : -Background, -OutFile, -HoldUntilFile, -Child et -FakeHangTimeoutSec (stub : sans effet).
+    [switch]$Background,
+    [string]$OutFile = '',
+    [string]$HoldUntilFile = '',
+    [switch]$Child,
+    [int]$FakeHangTimeoutSec = 0
 )
 
 $main = Join-Path $Docs 'MyCrusader'

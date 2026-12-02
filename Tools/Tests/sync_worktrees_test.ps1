@@ -188,13 +188,33 @@ try {
     [IO.File]::WriteAllText((Join-Path $Main 'Auto_Journey_Jour.md'), ("## Agents du " + (Get-Date -Format 'yyyy-MM-dd') + "`r`n`r`n| Agent | id | worktree |`r`n|---|---|---|`r`n| TESTEUR-1114a | a1 | HeroesOfLiberty-T |`r`n| TESTEUR-1202c | a2 | HeroesOfLiberty-C1 |`r`n| TESTEUR-1202d | a3 | HeroesOfLiberty-H1 |`r`n"))
     $hBefore = (RunGit $hdir @('rev-parse', 'HEAD') | Out-String).Trim()
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    $o = Sync @('-NoBuild', '-WorktreeTimeoutSec', '3', '-FakeHang', 'HeroesOfLiberty-H1')
+    # SAURON-1800 : la borne de 3 s ne vaut QUE pour le worktree qui pend (-FakeHangTimeoutSec) ; les vrais worktrees gardent 120 s
+    # (sur cette machine chargee, T et U3 depassaient 3 s : le test dependait de la vitesse de git, pas de la borne).
+    $o = Sync @('-NoBuild', '-WorktreeTimeoutSec', '120', '-FakeHang', 'HeroesOfLiberty-H1', '-FakeHangTimeoutSec', '3')
     $sw.Stop()
     $hline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-H1 \|' }) -join ' '
     Check ($hline -match 'SAUTE' -and $hline -match 'delai de 3 s') 'timeout: the hanging worktree is skipped and the bound is named' $hline
+    Check ($o -notmatch '(?m)^HeroesOfLiberty-(T|C1|U\d) \|.*delai de') 'timeout: no real worktree is skipped by the delay, however slow git is' $o
     Check ($sw.Elapsed.TotalSeconds -lt 40) 'timeout: the run did not wait for the 60 s hang' ("{0:N0} s" -f $sw.Elapsed.TotalSeconds)
     Check ((RunGit $hdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $hBefore) 'timeout: the hanging worktree HEAD is unchanged'
     Check ($o -match 'HeroesOfLiberty-C1 \|' -and $o -match 'HeroesOfLiberty-U3 \|') 'timeout: the other worktrees are still reported' $o
+    # SAURON-1800 (prio:33, partie demarrage) : au lancement de la seance, sync_worktrees part en arriere-plan dans le MEME tour que
+    # ETAPE0 et la question fin/mode : -Background rend la main tout de suite (pid + fichier), le travail continue detache et le
+    # resultat arrive dans -OutFile, termine par « FIN sync (code N) ». -HoldUntilFile (test) retient l'enfant : l'asynchronisme
+    # se juge sur l'ETAT (fichier sans FIN, processus vivant), pas sur une duree.
+    Write-Output '--- 12. -Background: returns at once, the run continues detached, the result lands in the file'
+    $hold = Join-Path $Root 'hold.flag'; $bgOut = Join-Path $Root 'bg_out.txt'
+    $o = Sync @('-NoBuild', '-DryRun', '-Background', '-OutFile', $bgOut, '-HoldUntilFile', $hold)
+    $bgPid = if ($o -match 'pid (\d+)') { [int]$Matches[1] } else { 0 }
+    Check ($o -match 'arriere-plan' -and $bgPid -gt 0 -and $o.Contains($bgOut)) 'background: the call names the pid and the output file' $o
+    $early = if (Test-Path $bgOut) { Get-Content $bgOut -Raw } else { '' }
+    Check ($early -notmatch 'FIN sync') 'background: no result yet at return (the child is held)' $early
+    Check ($bgPid -gt 0 -and $null -ne (Get-Process -Id $bgPid -ErrorAction SilentlyContinue)) 'background: the detached run is alive after the call returned' "pid $bgPid"
+    Set-Content $hold 'go'
+    $deadline = (Get-Date).AddSeconds(150); $res = ''
+    while ((Get-Date) -lt $deadline) { $res = if (Test-Path $bgOut) { Get-Content $bgOut -Raw } else { '' }; if ($res -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
+    Check ($res -match 'FIN sync \(code 0\)') 'background: the file ends with FIN sync (code 0)' $res
+    Check ($res -match 'HeroesOfLiberty-T \|' -and $res -match 'HeroesOfLiberty-C1 \|') 'background: the per-worktree lines are in the file' $res
 } catch {
     $Fails++; Write-Output ('FAIL exception : ' + $_)
 } finally {
