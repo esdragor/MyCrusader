@@ -71,6 +71,9 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | ELROND-2230 | HeroesOfLiberty-Elrond | templiers-1520 | - | Frere convers construit et recolte comme un ouvrier, prouve sur la vraie chaine (File prio:12) | sans C++ |
 | SAURON-2230 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | scenario monk_luminous (File prio:45) puis tests IA des Legions (prio:60) | sans C++ |
 | INTEG-2230 | HeroesOfLiberty-Haldir | integ-152 | - | integration essais-1520 puis 2e passe 23:55 (D888) | sans C++ |
+| INTEG-2230b | HeroesOfLiberty-Haldir | integ-154 | - | avance de main (integ-154) puis passe C++ aube-1520 + legions-int-2206 | sans C++ |
+| CELEBORN-2230b | HeroesOfLiberty-Celeborn | walls-1520 | - | lot C++ IssuePlaceLine : poser une ligne, remboursement du paye (File prio:10) | C++ : raison dite dans la tache |
+| ARWEN-2230b | HeroesOfLiberty-Arwen | essais-1520 | - | E-crusade_button a refaire (clic sur un batiment ennemi, sol refuse) sans le donner | sans C++ |
 
 **Séance de 17:15 (2e séance du jour)**
 
