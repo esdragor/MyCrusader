@@ -76,6 +76,8 @@ namespace HOLCommandGridAction
 	int GetAimAttackMove() { return 100; }
 	int GetAimBanner() { return 101; }
 	int GetAimSeal() { return 102; }
+	// DIAG-CROISADE-1925 (D88): the crusade call waits for the player's target on the ground.
+	int GetAimCrusade() { return 103; }
 
 	// The farthest whole cm the server lets the hero plant his Banner (HOLHeroAbilityRead::CanPlantBanner is the ONE source, no copied 1600; found by halving, as HOLAIPowerCall does).
 	int GetBannerReachCm()
@@ -220,8 +222,10 @@ namespace HOLCommandGridAction
 		}
 		else if (Kind == EHOLGridCommandKind::CrusadeCall)
 		{
-			// ELROND-1415 (D948): the crusade call is sent at once, no aim, no unit: the C++ executor runs hol.Crusade.Request (the server owns the gold and the cooldown).
-			Result.Kind = EHOLGridActionKind::Send;
+			// DIAG-CROISADE-1925 (D88: the player DESIGNATES the target; the call sent at once had no aim, so the next ground click did nothing, the user's bug of crusade_button):
+			// the cell arms the aim, the ground click is the target (HOLGridGroundClick -> hol.Crusade.Request <X> <Y> -> ServerCrusadeCall with a target). The server still owns the slot, the cooldown and the size.
+			Result.Kind = EHOLGridActionKind::Arm;
+			Result.AimMode = GetAimCrusade();
 			Result.Report = n"CrusadeCall";
 		}
 		else if (Kind == EHOLGridCommandKind::HeroAbility)

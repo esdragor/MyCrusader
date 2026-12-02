@@ -8,7 +8,8 @@ enum EHOLGridGroundKind
 	None,
 	CastUnitAbility,
 	HeroAbility,
-	AttackMove
+	AttackMove,
+	CrusadeCall
 }
 
 struct FHOLGridGroundOrder
@@ -47,6 +48,11 @@ namespace HOLGridGroundClick
 			Order.Kind = EHOLGridGroundKind::HeroAbility;
 			Order.AbilityId = int(EHOLHeroAbility::Banner);
 		}
+		else if (Mode == HOLCommandGridAction::GetAimCrusade())
+		{
+			// DIAG-CROISADE-1925 (D88): the ground click is the crusade's announced target.
+			Order.Kind = EHOLGridGroundKind::CrusadeCall;
+		}
 		else if (Mode == AttackMode)
 		{
 			if (SelectedUnitIds.Num() == 0)
@@ -74,6 +80,15 @@ namespace HOLGridGroundClick
 		if (Order.Kind == EHOLGridGroundKind::HeroAbility)
 		{
 			return HOLControllerCommand::RequestHeroAbilityAt(Controller, Order.AbilityId, Order.Point.X, Order.Point.Y, Order.Point.Z);
+		}
+		if (Order.Kind == EHOLGridGroundKind::CrusadeCall)
+		{
+			// The same gesture as the console command hol.Crusade.Request <X> <Y> (SAURON-1435a): ServerCrusadeCall with the target; the server owns the slot, the cooldown and the size.
+			TArray<FString> Args;
+			Args.Add(f"{Order.Point.X}");
+			Args.Add(f"{Order.Point.Y}");
+			HOLControllerCommandsC2::Send(Controller, HOLControllerCommandsC2::PlanOf("hol.Crusade.Request", Args));
+			return true;
 		}
 		if (Order.Kind == EHOLGridGroundKind::AttackMove)
 		{

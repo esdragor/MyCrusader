@@ -26,7 +26,8 @@ capture crusade_button_grid
 # 3. La vraie touche du bouton : Q = case 4 (GetCrusadeCallCell). Pas de clic sur le sol : le bouton n'a pas de cible (D88, ServerCrusadeCall sans cible).
 hol.UI.Key Q 0 0.1
 waitlog Key pressed: Q
-waitlog Grid: crusade call
+waitlog Grid: armed mode 103
+hol.Mouse.Click 0.85 0.8
 waitlog RpcCrusade: slot 0 call made
 frames 20
 capture crusade_button_called

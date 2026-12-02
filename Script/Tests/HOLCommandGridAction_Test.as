@@ -298,8 +298,14 @@ void Test_CGACrusadeCallSends(FUnitTest& T)
 	FHOLGridCommandView Command = HOLCommandGridRules::GetCommandForFaction(Forum, HOLCommandGridRules::GetCrusadeCallCell(), int(EHOLFaction::Templars));
 	T.AssertTrue(Command.Command == EHOLGridCommandKind::CrusadeCall, "the chain gives the crusade call on the Templar Forum");
 	FHOLGridActionView Answer = HOLCommandGridAction::Decide(FHOLGridActionContext(), Command);
-	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Send, "the crusade call is sent");
+	// DIAG-CROISADE-1925 (D88): the cell ARMS the aim (103), the ground click is the target; before it was Send and the click after it did nothing.
+	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Arm, "the crusade call arms the aim");
+	T.AssertEquals(HOLCommandGridAction::GetAimCrusade(), Answer.AimMode, "the crusade aim mode");
 	T.AssertEquals(FName("CrusadeCall"), Answer.Report, "the report word of the call");
+	TArray<int> NoUnits;
+	FHOLGridGroundOrder Order = HOLGridGroundClick::OnGroundClick(Answer.AimMode, Answer.UnitId, FVector(1200.0, -800.0, 0.0), NoUnits);
+	T.AssertTrue(Order.Kind == EHOLGridGroundKind::CrusadeCall, "the ground click of the crusade aim is the crusade call");
+	T.AssertEquals(1200.0, Order.Point.X, "the target X is the click's");
 }
 
 // GALADRIEL-2210 (D996, Q-ecarts-docs-1201 question 6 = A): the Necromancer's curse moves from F to X; F keeps the Patrouille (a command common to all units keeps the same key).
