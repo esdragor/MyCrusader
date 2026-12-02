@@ -9,7 +9,9 @@ enum EHOLGridGroundKind
 	CastUnitAbility,
 	HeroAbility,
 	AttackMove,
-	CrusadeCall
+	CrusadeCall,
+	// ARWEN-1940: the click on the crusade aim hit no enemy building (ground, an ally's building): nothing is sent, the aim stays armed.
+	CrusadeRefused
 }
 
 struct FHOLGridGroundOrder
@@ -67,6 +69,15 @@ namespace HOLGridGroundClick
 			return Order;
 		}
 		Order.Point = Point;
+		return Order;
+	}
+
+	// ARWEN-1940 (user's decision 2026-12-02, replaces D948's ground target): the crusade targets a BUILDING, never the ground. STUB (red): the click is still the target.
+	FHOLGridGroundOrder OnCrusadeClick(const FVector& Click, int OwnSlot, const TArray<FHOLAIBuilding>& Buildings)
+	{
+		FHOLGridGroundOrder Order;
+		Order.Kind = EHOLGridGroundKind::CrusadeCall;
+		Order.Point = Click;
 		return Order;
 	}
 
