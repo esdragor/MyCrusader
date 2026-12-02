@@ -230,6 +230,41 @@ void Test_AIResearchesTheForgeAttacksAfterTheEconomyLines(FUnitTest& T)
 	T.AssertFalse(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).bResearch, "the four attack lines are done: nothing left (the armour is not coded, F2)");
 }
 
+// F2 (Fortifications, D755; EtapeDefini 11_Technologies: "recherche des armures par l'IA a verifier", absent on 2026-11-10): the armour lines are coded (Maille, Barde:
+// Technologies.csv, bImplemented) so a finished Forge of the AI researches them after the four attack lines: the level I of the infantry then of the cavalry armour,
+// then their level II (tier 2, the level I done first). The table is the real one; the order is the Rule's.
+void Test_AIResearchesTheForgeArmourAfterTheAttackLines(FUnitTest& T)
+{
+	TArray<FHOLAITechnology> Table;
+	HOLAITechnology::ReadAITechnologyTable(Table);
+	TArray<FHOLAIBuilding> Buildings;
+	Buildings.Add(AITechBuilding(n"Farm", 700, true, NAME_None));
+	Buildings.Add(AITechBuilding(n"Forge", 900, true, NAME_None));
+	const FHOLAITechSettings Rule = HOLAITech::DefaultSettings();
+	const TArray<int> Rich = AITechStock(900, 900, 0, 900);
+	TArray<FName> Done;
+	Done.Add(n"PloughI");
+	Done.Add(n"WheelbarrowI");
+	Done.Add(n"PloughII");
+	Done.Add(n"WheelbarrowII");
+	Done.Add(n"MeleeAttackI");
+	Done.Add(n"RangedAttackI");
+	Done.Add(n"MeleeAttackII");
+	Done.Add(n"RangedAttackII");
+	FHOLAITechChoice Infantry = HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1);
+	T.AssertTrue(Infantry.bResearch, "the four attack lines done: the armour is next");
+	T.AssertTrue(Infantry.Technology == n"InfantryArmorI", "the infantry armour (Maille) first");
+	T.AssertEquals(900.f, float(Infantry.BuildingAt.X), "in the Forge");
+	Done.Add(n"InfantryArmorI");
+	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"CavalryArmorI", "then the cavalry armour (Barde)");
+	Done.Add(n"CavalryArmorI");
+	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"InfantryArmorII", "then the level II of the infantry armour");
+	Done.Add(n"InfantryArmorII");
+	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"CavalryArmorII", "then the level II of the cavalry armour");
+	Done.Add(n"CavalryArmorII");
+	T.AssertFalse(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).bResearch, "every line of the Forge is done: nothing left");
+}
+
 // Without a finished Forge nothing changes for the AI (it builds none until F14): the attacks are passed over, as a technology of an absent building is.
 void Test_AIForgeAttacksNeedAFinishedForge(FUnitTest& T)
 {
