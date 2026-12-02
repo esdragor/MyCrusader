@@ -30,12 +30,21 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | GALADRIEL-1110 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | levee des cadavres jouable par le Necromancien (prio:5, D1029 = A) puis libelle Malediction tronque (prio:19, C++ HOLGridCell) | C++ : raison dite dans la tache |
 | GLORFINDEL-1110 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | levier de marche -30 % / 8 s (prio:17, C++ HOLUnitOrderProcessor, D964) puis lancer unique en script (prio:18) | C++ : raison dite dans la tache |
 | CELEBORN-1120 | HeroesOfLiberty-Celeborn | walls-1520 | - | tests script jamais lances (legions/aube, prio:32) puis rejeu des 7 hash dans main (prio:29), sans C++ | sans C++ |
+| INTEG-1720 | HeroesOfLiberty-Haldir | integ-150 | - | integrer dans integ-150 : passe 1 essais-1520 + templiers-1520 + voies-cpp-1455, passe 2 legions-int-2206 (C++ non compile) ; DryRun, merge, gate_test, lecture des AFTER | C++ : raison dite dans la tache |
+| FARAMIR-1720 | HeroesOfLiberty-Faramir | aube-1520 | - | lot C++ AUBE de PREP-2316 3 : Moine Lumineux (HOLArtMigrationFrozen.inl, HOLMonkTests.cpp:54, make_luminousmonk_art.py + uasset, 4 tests script D1011), 16 rouges -> 0 ; puis tache 2 : reste du lot (Defi du Chevalier cell 8 / W, D997) si l'heure le permet | C++ : raison dite dans la tache |
+| GLORFINDEL-1720 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | prio:17 compiler et prouver StartNecroCurseSlow (rouge VU 2 tests, lot C++), puis prio:18 un lancer = affaiblissement + ralentissement (HOLNecroCurse.as) | C++ : raison dite dans la tache |
+| CELEBORN-1720 | HeroesOfLiberty-Celeborn | walls-1520 | - | prio:32 commiter le test indexe, merge main, lancer Test_LegionsNecropolisRow / Grid + ja_terms_test + GatherText ; puis prio:29 rejeu des 7 hash dans main | sans C++ |
+| ARWEN-1720 | HeroesOfLiberty-Arwen | essais-1520 | - | prio:3 barre de MONTAGE a 0 (D=Mounting0) + preflight deploy et crusade_call + fiches E ; puis prio:34 rejeu de la croisade apres integration | sans C++ |
+| ELROND-1720 | HeroesOfLiberty-Elrond | templiers-1520 | - | prio:12 (1b) Frere convers construit / recolte / encaisse prouve sur la vraie chaine, rouge d'abord ; faire tourner les 2 tests HOLLayBrother_Test.as jamais compiles ; puis le reste de la file Templiers | sans C++ |
+| GALADRIEL-1720 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | prio:150 Guerrier Damne 1 sur 8 dans le melange de l'IA des Legions (rouge d'abord, HOLAIRage_Test.as WarriorPicks) ; puis prio:5 levee du Necromancien (partie script seulement) | sans C++ |
+| SAURON-1720 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | prio:34 sync_worktrees.ps1 System.Object[] a l'affichage d'un conflit ; puis prio:33 merge-tree avant merge + borne de 120 s, tests rouges dans Tools\Tests | sans C++ |
 
 **Séance de 17:15 (2e séance du jour)**
 
 - défaut L30-1 appliqué à 17:15 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-02 19:15)
 - fin et mode demandés à 17:16 : réponse de l'utilisateur : fin 19:15, autonome (confirmés)
 - 0a fait à 17:2x : 0a-JOUR-1715 (b509f552), 0a-FILE-1715 (10cc4751), 0a-PROC-1715 (commit sur main), 0a-RETOURSDIR-1715 (rien à archiver, pas de commit) ; aucun doute nouveau
+- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-1720 à 17:2x ; plus grand numéro `L<N>-` de la check-list = 32 (L33 / L34 du Jour sont des leçons PROPOSÉES, absentes de la check-list) ; Jour, Retours, File, Domaines_pris, brief_commun et agent_rules lus ; sync de 17:18 : 5 mis à jour, 3 sauts (Celeborn 1 fichier indexé = copie de `legions-1520` `HOLLegionsData_Test.as`, Faramir 2 fichiers = lot AUBE en cours, Glorfindel = verrou IN_USE périmé de 11:08), 0 conflit (`Docs\Rapports\SYNC-1720.txt`) ; plan : `Docs\Rapports\ETAPE0-1720.md`
 
 ## Agents du 2026-12-01
 
