@@ -3770,7 +3770,7 @@ msgstr "Produces: {0}"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(143)
 msgctxt "HOLGameScreen,LayBrotherEffect"
 msgid "Se défend bien ; collecte plus vite pendant une croisade"
-msgstr ""
+msgstr "Defends itself well; gathers faster during a crusade"
 
 #. Key:	PeasantEffect
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(145)
