@@ -1,0 +1,18 @@
+# ARWEN-2230 (D1033) : le SERVEUR refuse une croisade dont la cible n'est pas dans un batiment ennemi (appel REEL du RPC : hol.Crusade.Request -> ServerCrusadeCall). Un point de sol nu est refuse (journal "call refused (3)") et aucun appel n'est fait ; la meme demande sur le Centre ennemi est acceptee.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+frames 2
+hol.Cheat.SpawnBuilding Citadel 0 3500 2500
+waitlog Cheat: spawned Citadel of slot 0 at
+hol.Cheat.SpawnBuilding Citadel 1 0 0
+waitlog Cheat: spawned Citadel of slot 1 at
+hol.Crusade.Request -12500 -13500
+waitlog RpcCrusade: call refused (3) for slot 0
+frames 10
+hol.HUD.Report
+hol.Test.Sanity
+quit

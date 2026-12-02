@@ -298,8 +298,54 @@ void Test_CGACrusadeCallSends(FUnitTest& T)
 	FHOLGridCommandView Command = HOLCommandGridRules::GetCommandForFaction(Forum, HOLCommandGridRules::GetCrusadeCallCell(), int(EHOLFaction::Templars));
 	T.AssertTrue(Command.Command == EHOLGridCommandKind::CrusadeCall, "the chain gives the crusade call on the Templar Forum");
 	FHOLGridActionView Answer = HOLCommandGridAction::Decide(FHOLGridActionContext(), Command);
-	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Send, "the crusade call is sent");
+	// DIAG-CROISADE-1925 (D88): the cell ARMS the aim (103), the ground click is the target; before it was Send and the click after it did nothing.
+	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Arm, "the crusade call arms the aim");
+	T.AssertEquals(HOLCommandGridAction::GetAimCrusade(), Answer.AimMode, "the crusade aim mode");
 	T.AssertEquals(FName("CrusadeCall"), Answer.Report, "the report word of the call");
+}
+
+// ARWEN-1940 (user's decision 2026-12-02, replaces D948 and option A of Q-crusade-visee-bouton): the crusade targets a BUILDING, never the ground.
+// A click on an enemy building = the call toward that building (its point, not the click's); a click on the ground or on an ally's building is refused (nothing sent, the aim stays).
+// The armed mode comes from the real chain (Decide of the Forum's cell), the footprint from the real BuildingTypes row.
+// HeroesOfLiberty.CommandGridAction.CrusadeTargetsABuilding
+void Test_CGACrusadeTargetsABuilding(FUnitTest& T)
+{
+	FHOLGridContextView Forum;
+	Forum.bOwnBuilding = true;
+	Forum.bBuildingFinished = true;
+	Forum.bPrimaryForum = true;
+	Forum.bCrusadeSeat = true;
+	FHOLGridCommandView Command = HOLCommandGridRules::GetCommandForFaction(Forum, HOLCommandGridRules::GetCrusadeCallCell(), int(EHOLFaction::Templars));
+	FHOLGridActionView Armed = HOLCommandGridAction::Decide(FHOLGridActionContext(), Command);
+	T.AssertEquals(HOLCommandGridAction::GetAimCrusade(), Armed.AimMode, "the crusade cell arms the crusade aim");
+
+	FHOLBuildingTypeRow Row;
+	T.AssertTrue(HOLBuildingType::FindRow(n"MainCentre", Row), "the data row of the main centre");
+	FHOLAIBuilding Enemy;
+	Enemy.OwnerPlayer = 1;
+	Enemy.TypeName = n"MainCentre";
+	Enemy.State = EHOLConstructionState::Finished;
+	Enemy.Location = FVector(5000.0, 3000.0, 0.0);
+	FHOLAIBuilding Ally;
+	Ally.OwnerPlayer = 0;
+	Ally.TypeName = n"MainCentre";
+	Ally.State = EHOLConstructionState::Finished;
+	Ally.Location = FVector(-4000.0, 0.0, 0.0);
+	TArray<FHOLAIBuilding> Buildings;
+	Buildings.Add(Enemy);
+	Buildings.Add(Ally);
+
+	FVector OnEnemy = FVector(5000.0 + Row.Footprint.X * 0.25, 3000.0, 0.0);
+	FHOLGridGroundOrder Hit = HOLGridGroundClick::OnCrusadeClick(OnEnemy, 0, Buildings);
+	T.AssertTrue(Hit.Kind == EHOLGridGroundKind::CrusadeCall, "a click on an enemy building calls the crusade");
+	T.AssertEquals(5000.0, Hit.Point.X, "the target is the building's point, X");
+	T.AssertEquals(3000.0, Hit.Point.Y, "the target is the building's point, Y");
+
+	FHOLGridGroundOrder Ground = HOLGridGroundClick::OnCrusadeClick(FVector(0.0, -9000.0, 0.0), 0, Buildings);
+	T.AssertTrue(Ground.Kind == EHOLGridGroundKind::CrusadeRefused, "a click on the ground is refused");
+
+	FHOLGridGroundOrder OnAlly = HOLGridGroundClick::OnCrusadeClick(Ally.Location, 0, Buildings);
+	T.AssertTrue(OnAlly.Kind == EHOLGridGroundKind::CrusadeRefused, "a click on an ally's own building is refused");
 }
 
 // GALADRIEL-2210 (D996, Q-ecarts-docs-1201 question 6 = A): the Necromancer's curse moves from F to X; F keeps the Patrouille (a command common to all units keeps the same key).

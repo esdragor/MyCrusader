@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+crusade_target_armed | Apres vrai clic sur le Forum puis Q : le Forum selectionne, mode de visee de croisade arme (journal Grid: armed mode 103)
+crusade_target_refused | Apres un clic sur le sol : refuse, la visee reste armee (journal Crusade: click refused ; ligne courte a l'ecran)
+crusade_target_called | Apres le clic sur le Forum ennemi : appel de croisade fait avec cette cible (journal RpcCrusade target), les croises naissent au rassemblement

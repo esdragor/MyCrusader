@@ -19,9 +19,12 @@ hol.Camera.Zoom -3
 frames 40
 hol.HUD.Report
 notereset 1/3 : siege Templier, deux Citadelles posees a l'est du centre ; camera sur la Citadelle B (la plus au sud) ; population relue avant l'appel (journal HUD report) ; appel de croisade vers un point juste au sud de B.
-hol.Crusade.Request -12500 -13500
+# ARWEN-2230 (D1033) : le serveur n'accepte qu'une cible DANS un batiment ennemi : une Citadelle ennemie est posee au sud (slot 1, decalage 3500 -7500) et l'appel la vise (point -12800 -7500 lu au journal Cheat: spawned).
+hol.Cheat.SpawnBuilding Citadel 1 3500 -7500
+waitlog Cheat: spawned Citadel of slot 1 at
+hol.Crusade.Request -12800 -7500
 waitlog RpcCrusade: slot 0 call made
-waitlog RpcCrusade: slot 0 target -12500
+waitlog RpcCrusade: slot 0 target -12800
 waitlog crusaders born
 wait 1
 frames 10

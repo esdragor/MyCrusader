@@ -1,0 +1,40 @@
+# DIAG-CROISADE-1925 : BUG de l'utilisateur sur crusade_button : le bouton Croisade existe mais le clic de cible ensuite ne fait rien. GDD (AppelDeCroisade.md, regle) : le joueur DESIGNE une cible ; le code envoie l'appel tout de suite (HOLCommandGridAction.as, Decide : CrusadeCall = Send, aucune visee) donc le clic suivant sur le sol n'est qu'un clic ordinaire. Geste REEL : clic sur le Forum, touche Q, puis clic sur le sol. Effet attendu : journal `Grid: armed mode 103 (CrusadeCall)` apres Q, puis `RpcCrusade: slot 0 target` apres le clic sur le sol.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+frames 2
+hol.Camera.FocusSlot own
+waitlog Camera above the start of slot 0
+hol.Camera.Zoom -10
+waitlog Camera height 7000 cm
+hol.Camera.Zoom 11
+waitlog Camera height 1500 cm
+hol.Camera.Zoom -3
+waitlog Camera height 3000 cm
+notereset 1/2 : Forum templier selectionne par un vrai clic ; touche Q = visee de la croisade ; clic sur le sol = cible.
+wait 3
+hol.Mouse.Click 0.5 0.5
+wait 0.5
+hol.HUD.Report
+waitlog Q: Croisade
+hol.UI.Key Q 0 0.1
+waitlog Key pressed: Q
+waitlog Grid: armed mode 103
+capture crusade_target_armed
+hol.Mouse.Click 0.85 0.8
+waitlog Crusade: click refused
+capture crusade_target_refused
+hol.Camera.FocusSlot 1
+waitlog Camera above the start of slot 1
+wait 3
+hol.Mouse.Click 0.5 0.5
+waitlog RpcCrusade: slot 0 target
+waitlog RpcCrusade: slot 0 call made
+frames 20
+capture crusade_target_called
+notereset 2/2 : Q arme la visee ; clic sur le sol = refuse (ligne courte, visee gardee) ; clic sur le Forum ennemi (camera sur le slot 1) = appel de croisade avec cette cible (journal RpcCrusade target).
+hol.Test.Sanity
+quit
