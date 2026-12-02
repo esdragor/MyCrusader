@@ -1,0 +1,30 @@
+# GALADRIEL-1800 (D955, prio:37) : le nom du batiment principal (MainCentre) a l'ecran en fr, en, ja = Forum, Forum, 町の中心. Plain, toi seul contre une IA figee ; ton forum est selectionne (vrai clic), le bloc de selection du bas affiche son nom ; langue fr puis en puis ja (hol.UI.Language). 1 min environ.
+waitlog Camera above the start of slot 0
+r.SetRes 1920x1080w
+hol.UI.Language fr
+hol.AI.ThinkSteps 100000
+hol.Combat.Enabled 0
+hol.Cheat.Population 200
+hol.Cheat.Resources 5000
+hol.Camera.FocusSlot own
+waitlog Camera above the start of slot 0
+frames 3
+hol.Select.Click 0.5 0.5
+waitlog Selection: MainCentre of slot 0 (own)
+frames 30
+hol.HUD.Report
+hol.Select.Report
+note 1. Ton forum est selectionne, langue fr : le bloc du bas affiche le nom « Forum » (ni « Centre principal » ni la cle MainCentre).
+capture forum_name_fr
+hol.UI.Language en
+frames 20
+hol.HUD.Report
+note 2. Meme selection en anglais : le bloc affiche « Forum » (pas « Main Center »).
+capture forum_name_en
+hol.UI.Language ja
+frames 20
+hol.HUD.Report
+note 3. Meme selection en japonais : le bloc affiche 町の中心 (pas 本拠地).
+capture forum_name_ja
+hol.UI.Language fr
+frames 5

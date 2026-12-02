@@ -22,7 +22,8 @@ namespace HOLAIWorker
 	}
 
 	// Whether an enemy unit of unknown faction is a Peasant-like worker (the Dawn's Peasant, the Templars' Lay Brother or the Legions' Zombie): a scout or a
-	// builder is no attack (DIAG-ZOMBIE-2305: the Zombie has the Peasant's melee 3, UnitTypes.csv, and no other role in the Legions' roster).
+	// builder is no attack (DIAG-ZOMBIE-2305: the Zombie has the Peasant's melee 3, UnitTypes.csv, and no other role in the Legions' roster). The Zombie is
+	// a worker by default A of Retours\Q-ia-zombie-ennemi-1815.md; B = drop the third comparison.
 	bool IsEnemyWorker(FName Type)
 	{
 		return Type == TypeOf(n"Dawn") || Type == TypeOf(n"Templars") || Type == TypeOf(n"Legions");
