@@ -13,7 +13,7 @@
 // What a piece of rank Rank pays on a line at Percent of PricePerTile: ceil(Price x Percent x (Rank + 1) / 100) - ceil(Price x Percent x Rank / 100) (D915, the C++ rule at HOLConstructionSubsystem.cpp:529-535).
 int WPShare(int PricePerTile, int Percent, int Rank)
 {
-	return (PricePerTile * Percent * (Rank + 1) + 99) / 100 - (PricePerTile * Percent * Rank + 99) / 100;
+	return Math::IntegerDivisionTrunc(PricePerTile * Percent * (Rank + 1) + 99, 100) - Math::IntegerDivisionTrunc(PricePerTile * Percent * Rank + 99, 100);
 }
 
 // Real chain: IssuePlaceLine (25 percent, rank 0..3) -> AdvanceSteps (Place pays each share and stores it, SetPaidCost) -> IssueConstructionCancel -> AdvanceSteps (Cancel refunds the PAID).
@@ -78,6 +78,6 @@ void Test_GateOnAPlacedLineCreditsHalfThePaid(FUnitTest& T)
 	for (int Rank = 0; Rank < Retired; Rank++)
 		PaidByRetired += WPShare(5, 25, Rank);
 	const int Credit = HOLTestWorld::GetSlotResources(TestWorld, 0).Wood - StockAfterPlacing;
-	T.AssertEquals(PaidByRetired * 50 / 100, Credit, "the gate credits 50 percent of what the retired pieces PAID (rounded down on the total), not 50 percent of the table price");
+	T.AssertEquals(Math::IntegerDivisionTrunc(PaidByRetired * 50, 100), Credit, "the gate credits 50 percent of what the retired pieces PAID (rounded down on the total), not 50 percent of the table price");
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }

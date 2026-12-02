@@ -269,6 +269,11 @@ void UHOLCommandScriptLibrary::IssueRally(UHOLCommandSubsystem* Commands, const 
 
 void UHOLCommandScriptLibrary::IssuePlace(UHOLCommandSubsystem* Commands, const int32 PlayerIndex, const FName TypeName, const FVector& Location, const TArray<int32>& UnitIds, const bool bQueue)
 {
+	IssuePlaceLine(Commands, PlayerIndex, TypeName, Location, UnitIds, bQueue, FHOLPlaceCostScope::Percent, FHOLPlaceCostScope::CellIndex);
+}
+
+void UHOLCommandScriptLibrary::IssuePlaceLine(UHOLCommandSubsystem* Commands, const int32 PlayerIndex, const FName TypeName, const FVector& Location, const TArray<int32>& UnitIds, const bool bQueue, const int32 CostPercent, const int32 CostCellIndex)
+{
 	if (Commands)
 	{
 		FHOLConstructionCommand Command;
@@ -278,8 +283,8 @@ void UHOLCommandScriptLibrary::IssuePlace(UHOLCommandSubsystem* Commands, const 
 		Command.Location = Location;
 		Command.UnitIds = ScriptToUnitIds(UnitIds);
 		Command.bQueue = bQueue;
-		Command.CostPercent = FHOLPlaceCostScope::Percent;
-		Command.CostCellIndex = FHOLPlaceCostScope::CellIndex;
+		Command.CostPercent = CostPercent;
+		Command.CostCellIndex = CostCellIndex;
 		Command.Yaw = FHOLPlaceYawScope::Yaw;
 		Commands->IssueConstructionOrder(Command);
 	}
