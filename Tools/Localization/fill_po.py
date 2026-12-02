@@ -506,7 +506,7 @@ TRANSLATIONS = {
     # FARAMIR-1415 (D942 GatherText on main): the Necrotic Curse texts of the scripts, gathered from Script/ and left without an en / ja
     # msgstr (Localization.Translations would fail on them).
     "HOLMoraleTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
-    "HOLMoraleTable,DescriptionNecroticCurse": ("The Necromancer curses the enemies within 8 m of him: 20 % less damage for 8 s (25 % more once the Necromancers' Tower is researched, HOLNecroTower::CurseStrength).", "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加、HOLNecroTower::CurseStrength）。"),
+    "HOLMoraleTable,DescriptionNecroticCurse": ("The Necromancer curses the enemies within 8 m of him: 20 % less damage (25 % once the Necromancers' Tower is researched, HOLNecroTower::CurseStrength) and a 30 % slower walk, for 8 s.", "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加、HOLNecroTower::CurseStrength）、移動速度30 %減少。"),
     # integ-144 (D948): the Templars' crusade call button of the Forum; the terms are CrusadePreacher's and Templars'. The Japanese is a proposal for the user to read again.
     "HOLCommandGridFace,CrusadeCallShort": ("Crusade", "十字軍"),
     "HOLCommandGridFace,CrusadeCallName": ("Call the Crusade", "十字軍の招集"),
@@ -514,7 +514,7 @@ TRANSLATIONS = {
     "HOLCommandGridFace,NecroticCurseShort": ("Curse", "呪い"),
     "HOLCommandGridFace,NecroticCurseName": ("Necrotic Curse", "死霊の呪い"),
     "HOLUnitAbilityTable,NameNecroticCurse": ("Necrotic Curse", "死霊の呪い"),
-    "HOLUnitAbilityTable,DescriptionNecroticCurse": ("The Necromancer curses the enemies within 8 m of him: 20 % less damage for 8 s (25 % more once the Necromancers' Tower is researched); 40 s cooldown.", "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加）。再使用まで40秒。"),
+    "HOLUnitAbilityTable,DescriptionNecroticCurse": ("The Necromancer curses the enemies within 8 m of him: 20 % less damage (25 % once the Necromancers' Tower is researched) and a 30 % slower walk for 8 s; 40 s cooldown.", "死霊術師は8 m以内の敵を呪う：8秒間、与ダメージ20 %減少（死霊術師の塔を研究すると25 %増加）、移動速度30 %減少。再使用まで40秒。"),
     "HOLGameScreen,NecroticRageShort": ("Rage", "怒り"),
     "HOLGameScreen,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
     "HOLGameScreen,NecroticRageCooldown": ("{0}\n{1} s", "{0}\n{1}秒"),

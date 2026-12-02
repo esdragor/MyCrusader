@@ -114,7 +114,7 @@ namespace HOLUnitAbilityTable
 		if (Id == 0) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionNecroticRage", "Le Guerrier damné se jette dans le combat pendant 10 s : 40 % de dégâts en plus, 25 % de cadence en plus, au prix de 3 PV par coup porté. Refusée sous 30 PV, elle s'arrête à 20 PV ; recharge de 40 s.");
 		if (Id == 1) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionLightSeal", "Le Moine pose un sceau de lumière sur le sol, à 8 m au plus de lui : une zone de 6 m de rayon qui dure 10 s ; recharge de 40 s. Les ennemis dans la zone sont ralentis : la règle de simulation est lue par le combat.");
 		if (Id == 2) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionKnightChallenge", "Le Chevalier vertueux lance un défi : pendant 8 s, les soldats ennemis à 8 m ou moins de lui le prennent pour cible, même si un autre est plus proche (les héros ennemis ne sont pas provoqués) ; recharge de 45 s.");
-		if (Id == 3) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionNecroticCurse", "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins pendant 8 s (25 % de plus une fois la Tour des nécromanciens recherchée) ; recharge de 40 s.");
+		if (Id == 3) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionNecroticCurse", "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée) et 30 % de marche en moins pendant 8 s ; recharge de 40 s.");
 		return FText();
 	}
 
