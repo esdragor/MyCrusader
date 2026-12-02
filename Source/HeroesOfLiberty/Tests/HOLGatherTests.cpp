@@ -21,6 +21,7 @@
 #include "Resources/HOLSourceLayout.h"
 #include "Resources/HOLSourceSubsystem.h"
 #include "Resources/HOLSourceTypes.h"
+#include "Simulation/HOLCrusadeSubsystem.h"
 #include "Simulation/HOLGatherProcessor.h"
 #include "Simulation/HOLGatherRules.h"
 #include "Simulation/HOLSimulationFragments.h"
@@ -361,12 +362,12 @@ namespace UE::HeroesOfLiberty::Tests::GatherFarm
 		}
 
 		/** A Peasant born for Owner (far from every source); its identifier, 0 if none was born. */
-		uint32 PlacePeasant(const int32 Owner)
+		uint32 PlacePeasant(const int32 Owner, const FName TypeName = Peasant)
 		{
 			TArray<uint32> Before;
 			Units->GetAllUnitIds(Before);
 			FHOLUnitSpawnRequest Request;
-			Request.TypeName = Peasant;
+			Request.TypeName = TypeName;
 			Request.Count = 1;
 			Request.OwnerPlayer = static_cast<uint8>(Owner);
 			Request.Center = FVector(-20000.0, -20000.0, 0.0);
@@ -1246,6 +1247,86 @@ bool FHOLGatherAISwitchSourceTest::RunTest(const FString& Parameters)
 		HumanGather->Spot.X, HumanGather->Spot.Y, HumanGather->SourceIndex, BotGather->Spot.X, BotGather->Spot.Y, BotGather->SourceIndex, BushA, BushB));
 	TestEqual(TEXT("the human's Peasant keeps the bush it was sent to, A, the walk round it as it is"), HumanGather->SourceIndex, BushA);
 	TestEqual(TEXT("the AI's Peasant takes the neighbouring bush B, whose free spot costs less than the walk round A"), BotGather->SourceIndex, BushB);
+	return true;
+}
+
+// D91 / D1028 (ELROND-1805c, Q-frere-convers-1250 Q2 = A): the Templars' Lay Brother gathers 15 % faster from the call of its seat's crusade to
+// its end; the Peasant never does. The real chain, as a match's server: a Lay Brother and a Peasant of slot 0 at their own farm field, 5 s before
+// the crusade (the plain rate), 5 s during it (the Lay Brother at +15 %, the Peasant at the plain rate), 5 s after its end (the plain rate again).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGatherLayBrotherCrusadeTest, "HeroesOfLiberty.Gather.LayBrotherCrusade", UE::HeroesOfLiberty::Tests::Gather::Flags)
+bool FHOLGatherLayBrotherCrusadeTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::GatherFarm;
+	const FName LayBrotherName(TEXT("LayBrother"));
+	// The rule alone.
+	TestEqual(TEXT("the Lay Brother on a crusade: +15 %"), HOLGather::GetCrusadeGatherPercent(LayBrotherName, true), 15);
+	TestEqual(TEXT("the Lay Brother at home: nothing"), HOLGather::GetCrusadeGatherPercent(LayBrotherName, false), 0);
+	TestEqual(TEXT("the Peasant on a crusade: nothing"), HOLGather::GetCrusadeGatherPercent(Peasant, true), 0);
+
+	FFarmWorld Test;
+	if (!TestTrue(TEXT("test world ready"), Test.IsReady()))
+	{
+		return false;
+	}
+	UWorld& World = *Test.World;
+	UHOLSourceSubsystem& Registry = *Test.Sources;
+	UHOLCrusadeSubsystem* Crusade = World.GetSubsystem<UHOLCrusadeSubsystem>();
+	const int32 BrotherField = Registry.AddSource(HOLSourceTypeNames::FarmField, FVector(1000.0, 0.0, 0.0), INDEX_NONE, 0);
+	const int32 PeasantField = Registry.AddSource(HOLSourceTypeNames::FarmField, FVector(1000.0, 8000.0, 0.0), INDEX_NONE, 0);
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestTrue(TEXT("two fields"), BrotherField != INDEX_NONE && PeasantField != INDEX_NONE))
+	{
+		return false;
+	}
+	const TArray<FHOLSource>& Sources = Registry.GetSources();
+	const FHOLSourceTypeRow* FieldRow = Registry.GetType(Sources[BrotherField].TypeIndex);
+	const uint32 Brother = Test.PlacePeasant(0, LayBrotherName);
+	const uint32 Peasant0 = Test.PlacePeasant(0);
+	const FHOLUnitTypeConstants* BrotherConstants = Brother ? Test.GetConstants(Brother) : nullptr;
+	const FHOLUnitTypeConstants* PeasantConstants = Peasant0 ? Test.GetConstants(Peasant0) : nullptr;
+	if (!TestNotNull(TEXT("the field's row"), FieldRow) || !TestTrue(TEXT("a Lay Brother and a Peasant born"), BrotherConstants && PeasantConstants))
+	{
+		return false;
+	}
+	const float TestStepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+	const float BrotherRate = FieldRow->GatherRate(BrotherConstants->GatherRates[EHOLResource::Food]);
+	const float PeasantRate = FieldRow->GatherRate(PeasantConstants->GatherRates[EHOLResource::Food]);
+	const int32 PhaseSteps = TestSteps / 2;
+	const double PhaseSeconds = PhaseSteps * TestStepSeconds;
+	const double Slack = FMath::Max(BrotherRate, PeasantRate) * TestStepSeconds * 1.15 + 1e-3;
+	const auto Touching = [&Sources](const int32 SourceIndex, const double BodyRadius)
+	{
+		return FVector2D(Sources[SourceIndex].Location) + FVector2D(-1.0, 0.0) * (Sources[SourceIndex].Radius + BodyRadius + 10.0);
+	};
+	Test.SetDown(Brother, Touching(BrotherField, BrotherConstants->Radius));
+	Test.SetDown(Peasant0, Touching(PeasantField, PeasantConstants->Radius));
+	TestTrue(TEXT("order of the Lay Brother to its field"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ Brother }), BrotherField));
+	TestTrue(TEXT("order of the Peasant to its field"), HOLPlayerOrders::Gather(World, 0, TArray<uint32>({ Peasant0 }), PeasantField));
+	const auto Run = [&Test, PhaseSteps]()
+	{
+		for (int32 Step = 0; Step < PhaseSteps; ++Step)
+		{
+			Test.RunStep();
+		}
+	};
+
+	Run();
+	const double BrotherBefore = Test.GetFoodGathered(Brother);
+	const double PeasantBefore = Test.GetFoodGathered(Peasant0);
+	TestEqual(TEXT("before the crusade: the Lay Brother at the field's rate"), BrotherBefore, BrotherRate * PhaseSeconds, Slack);
+
+	Crusade->BeginCrusade(0);
+	TestTrue(TEXT("the seat is on a crusade"), Crusade->IsCrusading(0));
+	Run();
+	const double BrotherDuring = Test.GetFoodGathered(Brother) - BrotherBefore;
+	const double PeasantDuring = Test.GetFoodGathered(Peasant0) - PeasantBefore;
+	TestEqual(TEXT("during the crusade: the Lay Brother's field rate + 15 %"), BrotherDuring, BrotherRate * 1.15 * PhaseSeconds, Slack);
+	TestEqual(TEXT("during the crusade: the Peasant's field rate, unchanged"), PeasantDuring, PeasantRate * PhaseSeconds, Slack);
+
+	Crusade->EndCrusade(0);
+	TestFalse(TEXT("the crusade is over"), Crusade->IsCrusading(0));
+	const double BrotherMid = Test.GetFoodGathered(Brother);
+	Run();
+	TestEqual(TEXT("after the crusade: the Lay Brother back at the field's rate"), Test.GetFoodGathered(Brother) - BrotherMid, BrotherRate * PhaseSeconds, Slack);
 	return true;
 }
 #endif

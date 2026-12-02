@@ -178,6 +178,12 @@ namespace HOLGather
 	/** The food percent a farm field at Field gains from the Sanctuaries (their centres, the owner's finished ones): SanctuaryFarmPercent when one is within SanctuaryRadius, else 0. */
 	HEROESOFLIBERTY_API int32 GetSanctuaryFarmPercent(TConstArrayView<FVector2D> Sanctuaries, const FVector2D& Field);
 
+	/** D91 / D1028 (Q-frere-convers-1250, Q2 = A): the Templars' Lay Brother gathers this percent faster while its seat is on a crusade. */
+	inline constexpr int32 LayBrotherCrusadePercent = 15;
+
+	/** The gather percent a unit of TypeName gains from its seat's crusade: LayBrotherCrusadePercent for the Lay Brother while bCrusading, else 0. */
+	HEROESOFLIBERTY_API int32 GetCrusadeGatherPercent(FName TypeName, bool bCrusading);
+
 	/**
 	 * Distance (cm) between the centres of two sources of one resource linked in a massif (D309): the trees side by side
 	 * in a wood, the bushes of one patch, never two veins. A gatherer with no room at its source, or whose source is used

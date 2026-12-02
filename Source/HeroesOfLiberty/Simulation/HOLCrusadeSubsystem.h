@@ -115,6 +115,14 @@ public:
 	/** DeltaSeconds of simulation go by: the cooldowns of every slot tick (whole seconds; the rest is kept for the next call). */
 	void AdvanceSeconds(float DeltaSeconds);
 
+	/**
+	 * D1028 (Q2 = A): the slot's seat is on a crusade, from its call (CallMainCrusade) to its end (NoteMainCallSuccess, or EndCrusade: the failure
+	 * and the elapsed delay, D963, call it). Read by the gathering (the Lay Brother's +15 %).
+	 */
+	void BeginCrusade(int32 Slot);
+	void EndCrusade(int32 Slot);
+	bool IsCrusading(int32 Slot) const;
+
 	int32 GetGloryRanks(int32 Slot) const;
 	/** Whole seconds the slot's Preacher has marched alive. */
 	int32 GetPreacherMarchSeconds(int32 Slot) const;
@@ -129,6 +137,8 @@ private:
 		double PreacherSeconds = 0.0;
 		FVector CallTarget = FVector::ZeroVector;
 		bool bHasCallTarget = false;
+		/** D1028: the seat's crusade is on (BeginCrusade .. EndCrusade). */
+		bool bCrusading = false;
 		FHOLCrusadeBoardFronts Fronts;
 	};
 
