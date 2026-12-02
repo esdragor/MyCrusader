@@ -29,7 +29,9 @@ param(
     [string]$JourFile = '',
     # L29-6 (2026-11-26) : un worktree dont IN_USE.txt dit OCCUPE, ou annonce une branche PRETE (elle attend integrate.ps1), est saute ;
     # $false = seul OCCUPE saute (Retours\Q-sync-branche-prete-1126m.md : une ligne a changer).
-    [bool]$SkipReadyBranches = $true,
+    # SAURON-1825 : [string] et non [bool] : `powershell -File ... -SkipReadyBranches false` ne se lie pas a un [bool] (« Cannot convert value
+    # System.String to type System.Boolean »), ni pour la principale ni pour l'enfant de -Background. Acceptes : true/false/1/0/$true/$false.
+    [string]$SkipReadyBranches = 'true',
     # prio:33 (BILAN-1220) : chaque worktree est borne ; au-dela, il est saute et nomme (Arwen avait bloque la commande 10 min).
     [int]$WorktreeTimeoutSec = 120,
     # Test seulement : le nom d'un worktree dont le premier appel git est remplace par une attente de 60 s.
@@ -151,7 +153,7 @@ foreach ($d in $dirs) {
     if (-not $branch) { Write-Output "$name | ? | pas un worktree git"; continue }
     $dirty = @(git -C $d status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -notmatch 'IN_USE\.txt' -and $_ -notmatch 'HeroesOfLiberty\.uproject' })
     if ($dirty.Count -gt 0) { Write-Output ("{0} | {1} | SAUTE : {2} fichier(s) suivi(s) modifie(s) non commite(s)" -f $name, $branch, $dirty.Count); continue }
-    $taken = Get-InUseTakenNote $d $SkipReadyBranches
+    $taken = Get-InUseTakenNote $d ($SkipReadyBranches.Trim() -notmatch '^(?i:\$?false|0|no|non)$')
     if ($taken) { Write-Output ("{0} | {1} | SAUTE ({2}) : ni fusion ni build" -f $name, $branch, $taken); continue }
     $foreign = Get-ForeignSessionNote $d $JourFile
     if ($foreign) { Write-Output ("{0} | {1} | SAUTE ({2}) : ni fusion ni build ; ajouter le worktree au tableau s'il est de la seance" -f $name, $branch, $foreign); continue }
