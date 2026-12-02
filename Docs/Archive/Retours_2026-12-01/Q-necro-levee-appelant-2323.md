@@ -1,4 +1,4 @@
-# [À RÉPONDRE] La Tour des nécromanciens accélère la levée : la levée existe-t-elle déjà comme action du joueur ?
+# [RÉPONDU 2026-12-01, D1029] La Tour des nécromanciens accélère la levée : la levée existe-t-elle déjà comme action du joueur ?
 
 Contexte (PREP-2316, lecture seule 2026-12-01 23:2x) : D1026 (`Necropole.md:23`) veut `NecroTower` en MinTier=2 et Implemented=True EN MÊME TEMPS que son effet (stats, `RaiseTimeMs`). `HOLNecroTower::RaiseTimeMs` (`Script/Factions/HOLNecroTowerRules.as:16`) et `HOLRaiseRules::CanRaise` / `CompleteRaise` (`HOLRaiseRules.as:33/44`) n'ont aucun appelant hors tests ; GALADRIEL-0953c l'avait noté (« aucun ordre de levée », `Necromancien.md:32`). Aucune ligne du GDD lue (D679, D933, D937, D964, `Necromancien.md`, `GrilleDeCommandes.md`) ne place la capacité « lever un cadavre » en jeu : ni touche, ni case de la grille, ni portée.
 
@@ -15,3 +15,5 @@ Recommandation : C jusqu'à ce que la capacité de levée soit décidée (touche
 Valeur par défaut : C (comportement actuel ; D1026 : jamais jouable sans effet). Rien n'est codé pour A ni B.
 
 Sources : `Docs/Rapports/PREP-2316.md` §2 et §6 Q2 ; `Docs/GDD/Factions/LegionsNoires/Necropole.md:23` (D1026), `:14`, `:16` (D949, D957) ; `Necromancien.md:9`, `:32` ; `Script/Factions/HOLNecroTowerRules.as:16`, `HOLRaiseRules.as:33/44`, `HOLCorpseRules.as:128`.
+
+Réponse (2026-12-01 23:58, conversation) : « Tour nécromancienne: faire la levée des cadavres en prio » = **A**, en priorité (D1029).
