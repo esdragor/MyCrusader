@@ -34,6 +34,7 @@ NAMES = {
     "Monk": "Moine",
     "LightCavalry": "Cavalier léger",
     "Peasant": "Paysan",
+    "LayBrother": "Frère convers",
     "Spearman": "Piquier",
     "ManAtArms": "Homme d'armes",
     "King": "Roi",

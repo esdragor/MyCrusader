@@ -35,6 +35,15 @@ void Test_RageLegionsAIPlansTheDamnedWarrior(FUnitTest& T)
 	T.AssertEquals(0, WarriorPicks(HOLAIArmy::DefaultData(), 32), "a Dawn AI never plans one (the server refuses it)");
 }
 
+// D770: the Damned Warrior is 1 in 8 of the Legions AI's fixed mix (it was 1 in 7): 48 choices at tier 3 with no enemy in sight hold exactly 6.
+void Test_RageWarriorIsOneInEightOfTheLegionsMix(FUnitTest& T)
+{
+	FHOLAIArmyData Legions = HOLAIArmy::DefaultData();
+	Legions.Faction = n"Legions";
+	const int Made = WarriorPicks(Legions, 48);
+	T.AssertEquals(6, Made, "tier 3, Legions AI: 48 units of the fixed mix hold 6 Damned Warriors (1 in 8, D770)");
+}
+
 FHOLAISummary WarriorInAMelee(float EnemyDistance, FName EnemyType, int Health)
 {
 	FHOLAISummary Summary;
