@@ -672,3 +672,9 @@ int32 HOLGather::GetSanctuaryFarmPercent(const TConstArrayView<FVector2D> Sanctu
 	}
 	return 0;
 }
+
+int32 HOLGather::GetCrusadeGatherPercent(const FName TypeName, const bool bCrusading)
+{
+	// Red stub (ELROND-1805c): compiles and gives nothing; the rule comes with the correction.
+	return 0;
+}
