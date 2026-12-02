@@ -591,6 +591,7 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 		{
 			HOLFactionPowerServer::TickPendingCasts();
 			TickPendingCurses();
+			TickPendingRaises();
 			// D911: a refusal found on arrival is told to the player of this actor (the Honor was short).
 			const int NoticeRefusal = HOLFactionPowerServer::TakeNotice(HOLRpcBridge::GetSenderSlot(this));
 			if (NoticeRefusal != 0)
@@ -1260,6 +1261,84 @@ for (FString Command : Commands)
 		HOLFactionPowerServer::TryCastPower(Slot, PowerIndex, Point);
 	}
 
+	// GALADRIEL-2230 (D1029 = A): the raises channeling (Necromancer id -> end of the channel in ms, place it began), ticked on the server.
+	TMap<int, int> PendingRaiseEndMs;
+	TMap<int, FVector> PendingRaiseSpot;
+
+	// The raise order: a Necromancer of the sender's slot with a fresh body within 12 m starts the channel (3 s, 2.25 s with the Tower, HOLRaiseRules::ChannelMs).
+	void StartRaise(int Slot, int UnitId)
+	{
+		int Owner = -1;
+		FVector Place;
+		if (!HOLUnitScript::GetUnitOwner(UnitId, Owner) || Owner != Slot || HOLUnitScript::GetUnitType(UnitId) != n"Necromancer" || !HOLUnitScript::GetUnitLocation(UnitId, Place))
+		{
+			Log(n"LogHOLMatch", f"RpcUnitAbility: raise refused for unit {UnitId}, slot {Slot} (not its Necromancer)");
+			return;
+		}
+		int Running = 0;
+		if (PendingRaiseEndMs.Find(UnitId, Running))
+		{
+			return;
+		}
+		TArray<FHOLUnitDeathRecord> Deaths;
+		HOLUnitScript::GetRecentDeaths(Deaths);
+		if (HOLRaiseOrder::PickSequence(Deaths, Place, float(Gameplay::GetTimeSeconds())) < 0)
+		{
+			Log(n"LogHOLMatch", f"RpcUnitAbility: raise refused for Necromancer {UnitId}: no body within range");
+			return;
+		}
+		TArray<FName> RaiseDone;
+		HOLAITechnology::ReadAITechnologiesDone(Slot, RaiseDone);
+		const bool bRaiseTower = HOLNecroTower::IsResearched(RaiseDone);
+		PendingRaiseEndMs.Add(UnitId, int(Gameplay::GetTimeSeconds() * 1000.0) + HOLRaiseRules::ChannelMs(bRaiseTower, false));
+		PendingRaiseSpot.Add(UnitId, Place);
+		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer {UnitId} of slot {Slot} channels a raise");
+	}
+
+	// Server tick: a channel that ended raises the nearest body into a Skeleton (the body leaves the log); a Necromancer dead or walked away loses it.
+	void TickPendingRaises()
+	{
+		if (PendingRaiseEndMs.Num() == 0)
+			return;
+		TArray<int> RaiseIds;
+		PendingRaiseEndMs.GetKeys(RaiseIds);
+		const int RaiseNowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+		for (int Each = 0; Each < RaiseIds.Num(); Each++)
+		{
+			const int UnitId = RaiseIds[Each];
+			int EndMs = 0;
+			FVector Start;
+			FVector Place;
+			PendingRaiseEndMs.Find(UnitId, EndMs);
+			PendingRaiseSpot.Find(UnitId, Start);
+			if (!HOLUnitScript::GetUnitLocation(UnitId, Place) || HOLRaiseOrder::MovedAway(Start, Place))
+			{
+				PendingRaiseEndMs.Remove(UnitId);
+				PendingRaiseSpot.Remove(UnitId);
+				Log(n"LogHOLMatch", f"RpcUnitAbility: raise of Necromancer {UnitId} cancelled (dead or moved)");
+				continue;
+			}
+			if (RaiseNowMs < EndMs)
+				continue;
+			PendingRaiseEndMs.Remove(UnitId);
+			PendingRaiseSpot.Remove(UnitId);
+			int Owner = -1;
+			HOLUnitScript::GetUnitOwner(UnitId, Owner);
+			TArray<FHOLUnitDeathRecord> Deaths;
+			HOLUnitScript::GetRecentDeaths(Deaths);
+			const int Sequence = HOLRaiseOrder::PickSequence(Deaths, Place, float(Gameplay::GetTimeSeconds()));
+			if (Sequence < 0)
+			{
+				Log(n"LogHOLMatch", f"RpcUnitAbility: raise of Necromancer {UnitId} found no body at the end of the channel");
+				continue;
+			}
+			if (HOLUnitScript::SpawnUnitFor(Owner, HOLRaiseOrder::SkeletonType(), HOLRaiseOrder::WhereOf(Deaths, Sequence)))
+			{
+				HOLUnitScript::TakeDeath(Sequence);
+				Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer {UnitId} of slot {Owner} raised body {Sequence} into a Skeleton");
+			}
+		}
+	}
 	// GALADRIEL-1415 (D958): the curses waiting for their Necromancer to come into range (unit id -> aimed point, expiry), ticked on the server.
 	TMap<int, FVector> PendingCursePoint;
 	TMap<int, int> PendingCurseExpireMs;
@@ -1344,9 +1423,14 @@ for (FString Command : Commands)
 	void ServerCastUnitAbility(int AbilityId, int UnitId, FVector Point)
 	{
 		const int Slot = HOLRpcBridge::GetSenderSlot(this);
-		if (Slot < 0 || (AbilityId != HOLUnitAbilityTable::LightSeal && AbilityId != HOLUnitAbilityTable::KnightChallenge && AbilityId != HOLUnitAbilityTable::NecroticCurse))
+		if (Slot < 0 || (AbilityId != HOLUnitAbilityTable::LightSeal && AbilityId != HOLUnitAbilityTable::KnightChallenge && AbilityId != HOLUnitAbilityTable::NecroticCurse && AbilityId != HOLRaiseOrder::AbilityId))
 		{
 			Log(n"LogHOLMatch", f"RpcUnitAbility: cast refused, slot {Slot} ability {AbilityId}");
+			return;
+		}
+		if (AbilityId == HOLRaiseOrder::AbilityId)
+		{
+			StartRaise(Slot, UnitId);
 			return;
 		}
 		if (AbilityId == HOLUnitAbilityTable::NecroticCurse)

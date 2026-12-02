@@ -2628,6 +2628,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	case EHOLGridCommand::LightSeal:
 	case EHOLGridCommand::KnightChallenge:
 	case EHOLGridCommand::NecroticCurse:
+	case EHOLGridCommand::RaiseCorpse:
 	case EHOLGridCommand::CrusadeCall:
 	case EHOLGridCommand::AttackMove:
 	case EHOLGridCommand::Stop:
@@ -2643,7 +2644,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		TArray<int32> SelectedIds;
 		for (const uint32 SelectedId : GetOwnSelectedUnits())
 		{
-			if (Command.Command == EHOLGridCommand::LightSeal || Command.Command == EHOLGridCommand::KnightChallenge || Command.Command == EHOLGridCommand::NecroticCurse)
+			if (Command.Command == EHOLGridCommand::LightSeal || Command.Command == EHOLGridCommand::KnightChallenge || Command.Command == EHOLGridCommand::NecroticCurse || Command.Command == EHOLGridCommand::RaiseCorpse)
 			{
 				FHOLUnitView Selected;
 				if (!HOLUnitView::Find(*GetWorld(), SelectedId, Selected) || !(Command.Command == EHOLGridCommand::LightSeal ? HOLCommandGrid::IsSealCasterType(Selected.TypeName) : Selected.TypeName == FName(Command.Command == EHOLGridCommand::KnightChallenge ? TEXT("VirtuousKnight") : TEXT("Necromancer"))))
@@ -2700,6 +2701,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 				RequestCastUnitAbility(Answer.AbilityId, static_cast<uint32>(Answer.UnitId), FVector::ZeroVector);
 			}
 			return;
+		case EHOLGridCommand::RaiseCorpse: // GALADRIEL-2230 (D1029): same send as the curse, the script's answer names the ability (HOLRaiseOrder::AbilityId) and the Necromancer.
 		case EHOLGridCommand::NecroticCurse:
 			// GALADRIEL-1435c: the Necromancer's curse, no aim: the script's answer names the ability (HOLUnitAbilityTable) and the caster; ServerCastUnitAbility casts it (HOLNecroCurse::Decide / CastCurse).
 			UE_LOG(LogHOLMatch, Display, TEXT("Grid: necromancer curse (ability %d, Necromancer %d)"), Answer.AbilityId, Answer.UnitId);

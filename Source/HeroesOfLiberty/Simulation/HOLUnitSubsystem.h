@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Mass/EntityHandle.h"
+#include "Simulation/HOLUnitScriptLibrary.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "HOLUnitSubsystem.generated.h"
@@ -103,6 +104,12 @@ public:
 	 * (C2), a kill for KillerPlayer (INDEX_NONE: nobody's).
 	 */
 	void MarkUnitDying(uint32 UnitId, int32 KillerPlayer = INDEX_NONE);
+	/** GALADRIEL-2230 (D1029): logs the death of a living unit (owner, type, place, time) in a bounded list the script reads (UHOLUnitScriptLibrary::GetRecentDeaths); no rule here (lifetime, range and cap are HOLCorpseRules / HOLRaiseOrder). Call before MarkUnitDying. */
+	void RecordUnitDeath(uint32 UnitId, const FVector& Location);
+	/** The logged deaths, oldest first. */
+	void GetDeathLog(TArray<FHOLUnitDeathRecord>& OutDeaths) const { OutDeaths = DeathLog; }
+	/** A raised body leaves the log; false when the sequence is no longer there. */
+	bool TakeDeath(int32 Sequence);
 	void RequestDestroyAllUnits();
 	/**
 	 * D358: a defeated slot collapses. Every living unit of Owner goes to 0 health and Dying (MarkUnitDying): the combat
@@ -322,4 +329,7 @@ private:
 	/** Birth positions come from a fixed seed, so two runs of a stress test are comparable (D230). */
 	static constexpr int32 SpawnSeed = 1066;
 	FRandomStream SpawnRandom{ SpawnSeed };
+	/** GALADRIEL-2230: the bounded log of deaths (RecordUnitDeath), 512 at most. */
+	TArray<FHOLUnitDeathRecord> DeathLog;
+	int32 NextDeathSequence = 1;
 };
