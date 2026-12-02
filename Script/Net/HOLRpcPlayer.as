@@ -73,6 +73,14 @@ int CrusadeCallFactionRefusal(int SenderFaction)
 	return 0;
 }
 
+// ARWEN-2230 (D1033): the crusade targets an ENEMY BUILDING, never the ground, a teammate or its own building; the server owns the rule (the client's refusal is only a courtesy).
+// 0 = the target is inside the footprint of a building whose owner the sender's stance sees as an enemy (Stances[owner] == 0); 3 = it is not. No target (bHasTarget false) = 0 (the call without a target is unchanged).
+// STUB (red): refuses nothing.
+int CrusadeTargetRefusal(bool bHasTarget, const FVector& Target, int SenderSlot, const TArray<FHOLAIBuilding>& Buildings, const TArray<int>& Stances)
+{
+	return 0;
+}
+
 // The gold of a SUCCESSFUL main crusade (D91; D963: never at the call, read by no game code until a success is detected) and the call's cooldown in seconds: TEST values (GDD D88-D96 "a regler en test", Placeholders.txt), the RPC's one source.
 int CrusadeMainCallGold()
 {
