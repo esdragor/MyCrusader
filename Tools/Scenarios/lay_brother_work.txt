@@ -1,0 +1,34 @@
+# ELROND-2230 (D966, D1028, prio:12 1b): the Templars' Lay Brother works like a worker on the REAL chain (logic only, no capture): a Templars seat starts with Lay Brothers (the Worker role of Factions.csv), they cut wood and unload it at the Forum (the stock of slot 0 rises: "unloaded" of the gather report), they raise a House (Construction: slot 0 finished House). Plain, you (slot 0, Templars) against a frozen AI (slot 1).
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Gather.LogDeposits 1
+hol.Gather.SpeedScale 5
+hol.Cheat.Resources 5000
+# 1. The seat's own workers are Lay Brothers (not Peasants): the Templars' start unit is the Worker role.
+hol.Select.Own
+waitlog Selection:
+# 2. They go to the wood nearest the Forum, cut it, carry it back: the report says gathering / to deposit and what slot 0 has unloaded so far.
+hol.Units.Gather -14221 -1816 0
+waitlog Gather: slot 0
+hol.Gather.Report 1
+wait 20
+hol.Gather.Report 1
+waitlog unloaded
+# 3. They raise a House (a worker of the seat takes the order).
+hol.Build.Instant 1
+hol.Build.PlaceNear House 2000 2400
+waitlog Construction: slot 0 placed House
+hol.Select.Own
+hol.Select.OrderNear 2000 2400
+waitlog Construction: slot 0 finished House
+hol.Build.Instant 0
+hol.Gather.Report 1
+# 4. Two duels, 100 m apart, the same Temple Sergeant (slot 1) against a Peasant and against a Lay Brother (slot 0): the real combat rule (armour of the hit's kind) kills the Peasant first, and the log counts the hits struck ("(N hits struck)").
+hol.Units.Spawn 1 -8000 5000 0 Peasant 50
+hol.Units.Spawn 1 -7700 5000 1 TempleSergeant 50
+hol.Units.Spawn 1 -8000 -5000 0 LayBrother 50
+hol.Units.Spawn 1 -7700 -5000 1 TempleSergeant 50
+waitlog Peasant of slot 0 killed by
+waitlog LayBrother of slot 0 killed by
+frames 5
+quit
