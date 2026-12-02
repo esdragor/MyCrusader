@@ -235,6 +235,8 @@ void UHOLGridCell::SetCommand(const FText& InName, const EHOLGridCellState InSta
 		UnitName->SetText(Face.bName ? InName : FText::GetEmpty());
 		UnitName->SetVisibility(Face.bName ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 		UnitName->SetRenderOpacity(Opacity);
+		// GALADRIEL-1110: the new name is fitted at once on the last known width (NativeTick keeps it on the laid-out one).
+		FitNameToWidth(FittedCellWidth);
 	}
 	if (GainLine)
 	{
@@ -486,14 +488,54 @@ float UHOLGridCell::GetNameZoneHeight() const
 	return NameZoneHeight;
 }
 
-// GALADRIEL-1110 stub (red commit): compiles, does not reduce anything yet.
 float UHOLGridCell::MeasureNameWordWidth() const
 {
-	return 0.f;
+	using namespace UE::HeroesOfLiberty::UI::GridCell;
+
+	if (!UnitName)
+	{
+		return 0.f;
+	}
+	// GALADRIEL-1110: a name wraps at its spaces, so only its widest word can be wider than the cell (« Malédiction », one word, was cut on both sides).
+	TArray<FString> Words;
+	UnitName->GetText().ToString().ParseIntoArrayWS(Words);
+	const bool bCanMeasure = FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer();
+	float Widest = 0.f;
+	for (const FString& Word : Words)
+	{
+		float WordWidth = 0.f;
+		if (bCanMeasure)
+		{
+			const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+			WordWidth = static_cast<float>(Measure->Measure(Word, UnitName->GetFont()).X);
+		}
+		if (WordWidth <= 0.f)
+		{
+			for (const TCHAR Character : Word)
+			{
+				WordWidth += Character >= 0x2E80 ? FallbackWideCharWidth : FallbackCharWidth;
+			}
+		}
+		Widest = FMath::Max(Widest, WordWidth);
+	}
+	return Widest;
 }
 
 void UHOLGridCell::FitNameToWidth(const float CellWidth)
 {
+	using namespace UE::HeroesOfLiberty::UI::GridCell;
+
+	FittedCellWidth = CellWidth;
+	// Same rule and same readable bound as the status line; the name is centred, so the default pivot keeps a word wider than the box inside it.
+	const float Scale = ComputeStatusFit(MeasureNameWordWidth(), CellWidth - 2.f * StatusSidePad).Scale;
+	if (!FMath::IsNearlyEqual(Scale, AppliedNameScale))
+	{
+		AppliedNameScale = Scale;
+		if (UnitName)
+		{
+			UnitName->SetRenderScale(FVector2D(Scale, Scale));
+		}
+	}
 }
 
 float UHOLGridCell::GetNameScale() const
@@ -563,6 +605,11 @@ void UHOLGridCell::NativeTick(const FGeometry& MyGeometry, const float InDeltaTi
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
+	// GALADRIEL-1110: the name follows the real width of the cell too (the label of a cell without status, « Malédiction »).
+	if (MyGeometry.GetLocalSize().X > 1.0)
+	{
+		FitNameToWidth(static_cast<float>(MyGeometry.GetLocalSize().X));
+	}
 	// Only a cell showing a status is measured; the others are not touched.
 	if (!StatusText || StatusText->GetVisibility() == ESlateVisibility::Collapsed)
 	{
