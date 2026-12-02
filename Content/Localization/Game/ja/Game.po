@@ -1308,6 +1308,13 @@ msgctxt "HOLGameScreen,MinorBuildingDone"
 msgid "Bâtiment achevé"
 msgstr "建設完了"
 
+#. Key:	CrusadeNeedsBuilding
+#. SourceLocation:	Script/Player/HOLGridGroundClick.as(0)
+#: Script/Player/HOLGridGroundClick.as(0)
+msgctxt "HOLGameScreen,CrusadeNeedsBuilding"
+msgid "La croisade vise un bâtiment ennemi"
+msgstr "十字軍は敵の建物を目標にしなければなりません"
+
 #. Key:	PopulationFull
 #. SourceLocation:	Script/UI/HOLAlertRules.as(44)
 #: Script/UI/HOLAlertRules.as(44)

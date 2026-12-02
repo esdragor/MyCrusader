@@ -2395,7 +2395,11 @@ UHOLScenarioPanelScript ScenarioPanel;
 		// ELROND-1125mc (G-3): an armed grid mode (100 attack-move, 101 Banner, 102 Seal) is the grid's, not a faction power's.
 		if (Controller != nullptr && Controller.GetFactionAim() >= HOLCommandGridAction::GetAimAttackMove())
 		{
-			HOLGridGroundClick::ConsumeGridGroundClick(Controller);
+			FText Refusal;
+			HOLGridGroundClick::ConsumeGridGroundClick(Controller, GetLocalSlot(), Refusal);
+			// ARWEN-1940: a crusade click that hit no enemy building is refused with a short line; the aim stays armed.
+			if (!Refusal.IsEmpty())
+				AddThreadLine(Refusal, HOLAlertRules::PopulationFullLineSeconds);
 			return;
 		}
 		if (!FactionView.bVisible)

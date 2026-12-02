@@ -50,11 +50,6 @@ namespace HOLGridGroundClick
 			Order.Kind = EHOLGridGroundKind::HeroAbility;
 			Order.AbilityId = int(EHOLHeroAbility::Banner);
 		}
-		else if (Mode == HOLCommandGridAction::GetAimCrusade())
-		{
-			// DIAG-CROISADE-1925 (D88): the ground click is the crusade's announced target.
-			Order.Kind = EHOLGridGroundKind::CrusadeCall;
-		}
 		else if (Mode == AttackMode)
 		{
 			if (SelectedUnitIds.Num() == 0)
@@ -72,13 +67,43 @@ namespace HOLGridGroundClick
 		return Order;
 	}
 
-	// ARWEN-1940 (user's decision 2026-12-02, replaces D948's ground target): the crusade targets a BUILDING, never the ground. STUB (red): the click is still the target.
+	// ARWEN-1940 (user's decision 2026-12-02, replaces D948's ground target and option A of Q-crusade-visee-bouton): the crusade targets a BUILDING, never the ground.
+	// The click on the crusade aim (mode 103) is the call toward the enemy building whose footprint (the BuildingTypes row) holds the click: the target is the building's
+	// point. A click on the ground, on the player's own building or on a neighbour's slot (< 0) is refused (CrusadeRefused: nothing sent, the aim stays armed).
 	FHOLGridGroundOrder OnCrusadeClick(const FVector& Click, int OwnSlot, const TArray<FHOLAIBuilding>& Buildings)
 	{
 		FHOLGridGroundOrder Order;
-		Order.Kind = EHOLGridGroundKind::CrusadeCall;
-		Order.Point = Click;
+		Order.Kind = EHOLGridGroundKind::CrusadeRefused;
+		double BestDistance = 0.0;
+		bool bFound = false;
+		for (int Index = 0; Index < Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding& Building = Buildings[Index];
+			if (Building.OwnerPlayer < 0 || Building.OwnerPlayer == OwnSlot)
+				continue;
+			FVector2D Footprint = FVector2D(1200.0, 1200.0);
+			FHOLBuildingTypeRow Row;
+			if (HOLBuildingType::FindRow(Building.TypeName, Row))
+				Footprint = Row.Footprint;
+			const double DeltaX = Click.X - Building.Location.X;
+			const double DeltaY = Click.Y - Building.Location.Y;
+			if (Math::Abs(DeltaX) > Footprint.X * 0.5 || Math::Abs(DeltaY) > Footprint.Y * 0.5)
+				continue;
+			const double Distance = DeltaX * DeltaX + DeltaY * DeltaY;
+			if (!bFound || Distance < BestDistance)
+			{
+				bFound = true;
+				BestDistance = Distance;
+				Order.Kind = EHOLGridGroundKind::CrusadeCall;
+				Order.Point = Building.Location;
+			}
+		}
 		return Order;
+	}
+
+	FText CrusadeRefusedText()
+	{
+		return NSLOCTEXT("HOLGameScreen", "CrusadeNeedsBuilding", "La croisade vise un bâtiment ennemi");
 	}
 
 	// Sends the order through the C++ bindings; false when there is nothing to send.
@@ -109,7 +134,8 @@ namespace HOLGridGroundClick
 	}
 
 	// The kept ground click of an armed grid mode (>= 100) becomes its order; the mode is then disarmed. True when a click was consumed.
-	bool ConsumeGridGroundClick(AHOLPlayerController Controller)
+	// ARWEN-1940: the crusade aim (103) is a click on an ENEMY BUILDING; a refused click (ground, own building) leaves the aim armed and gives its short message in OutRefusal (empty otherwise).
+	bool ConsumeGridGroundClick(AHOLPlayerController Controller, int OwnSlot, FText&out OutRefusal)
 	{
 		FVector Point;
 		int Mode = -1;
@@ -117,6 +143,27 @@ namespace HOLGridGroundClick
 		if (!Controller.ConsumeArmedClick(Point, Mode))
 		{
 			return false;
+		}
+		if (Mode == HOLCommandGridAction::GetAimCrusade())
+		{
+			TArray<FHOLAIBuilding> Others;
+			for (int Slot = 0; Slot < HOLCommandScript::GetMaxSlots(); Slot++)
+			{
+				if (Slot == OwnSlot)
+					continue;
+				FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
+				for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+					Others.Add(Summary.Buildings[Index]);
+			}
+			FHOLGridGroundOrder CrusadeOrder = OnCrusadeClick(Point, OwnSlot, Others);
+			if (CrusadeOrder.Kind == EHOLGridGroundKind::CrusadeRefused)
+			{
+				OutRefusal = CrusadeRefusedText();
+				return true;
+			}
+			Execute(Controller, CrusadeOrder);
+			Controller.SetArmedMode(-1, 0.0, 0);
+			return true;
 		}
 		TArray<int> Selected;
 		HOLControllerCommand::OwnSelectedUnitIds(Controller, Selected);
