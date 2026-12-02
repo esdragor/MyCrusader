@@ -70,35 +70,27 @@ namespace HOLGridGroundClick
 	// ARWEN-1940 (user's decision 2026-12-02, replaces D948's ground target and option A of Q-crusade-visee-bouton): the crusade targets a BUILDING, never the ground.
 	// The click on the crusade aim (mode 103) is the call toward the enemy building whose footprint (the BuildingTypes row) holds the click: the target is the building's
 	// point. A click on the ground, on the player's own building or on a neighbour's slot (< 0) is refused (CrusadeRefused: nothing sent, the aim stays armed).
-	FHOLGridGroundOrder OnCrusadeClick(const FVector& Click, int OwnSlot, const TArray<FHOLAIBuilding>& Buildings)
+	// ARWEN-2230 (D1033): the rule is the server's (HOLRpc::CrusadeTargetBuilding, one source): Stances[slot] = the player's stance toward that slot; a teammate's or a neutral's building is refused too.
+	FHOLGridGroundOrder OnCrusadeClick(const FVector& Click, int OwnSlot, const TArray<FHOLAIBuilding>& Buildings, const TArray<int>& Stances)
 	{
 		FHOLGridGroundOrder Order;
 		Order.Kind = EHOLGridGroundKind::CrusadeRefused;
-		double BestDistance = 0.0;
-		bool bFound = false;
-		for (int Index = 0; Index < Buildings.Num(); Index++)
+		const int Hit = HOLRpc::CrusadeTargetBuilding(Click, OwnSlot, Buildings, Stances);
+		if (Hit >= 0)
 		{
-			const FHOLAIBuilding& Building = Buildings[Index];
-			if (Building.OwnerPlayer < 0 || Building.OwnerPlayer == OwnSlot)
-				continue;
-			FVector2D Footprint = FVector2D(1200.0, 1200.0);
-			FHOLBuildingTypeRow Row;
-			if (HOLBuildingType::FindRow(Building.TypeName, Row))
-				Footprint = Row.Footprint;
-			const double DeltaX = Click.X - Building.Location.X;
-			const double DeltaY = Click.Y - Building.Location.Y;
-			if (Math::Abs(DeltaX) > Footprint.X * 0.5 || Math::Abs(DeltaY) > Footprint.Y * 0.5)
-				continue;
-			const double Distance = DeltaX * DeltaX + DeltaY * DeltaY;
-			if (!bFound || Distance < BestDistance)
-			{
-				bFound = true;
-				BestDistance = Distance;
-				Order.Kind = EHOLGridGroundKind::CrusadeCall;
-				Order.Point = Building.Location;
-			}
+			Order.Kind = EHOLGridGroundKind::CrusadeCall;
+			Order.Point = Buildings[Hit].Location;
 		}
 		return Order;
+	}
+
+	// Without stances (a test of the footprint alone): every other slot is an enemy.
+	FHOLGridGroundOrder OnCrusadeClick(const FVector& Click, int OwnSlot, const TArray<FHOLAIBuilding>& Buildings)
+	{
+		TArray<int> Stances;
+		for (int Slot = 0; Slot < 8; Slot++)
+			Stances.Add(HOLDiplomacyRead::GetStanceEnemy());
+		return OnCrusadeClick(Click, OwnSlot, Buildings, Stances);
 	}
 
 	FText CrusadeRefusedText()
@@ -147,15 +139,17 @@ namespace HOLGridGroundClick
 		if (Mode == HOLCommandGridAction::GetAimCrusade())
 		{
 			TArray<FHOLAIBuilding> Others;
+			TArray<int> Stances;
 			for (int Slot = 0; Slot < HOLCommandScript::GetMaxSlots(); Slot++)
 			{
+				Stances.Add(Slot == OwnSlot ? HOLDiplomacyRead::GetStanceAlly() : HOLDiplomacyRead::GetStance(OwnSlot, Slot));
 				if (Slot == OwnSlot)
 					continue;
 				FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
 				for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
 					Others.Add(Summary.Buildings[Index]);
 			}
-			FHOLGridGroundOrder CrusadeOrder = OnCrusadeClick(Point, OwnSlot, Others);
+			FHOLGridGroundOrder CrusadeOrder = OnCrusadeClick(Point, OwnSlot, Others, Stances);
 			if (CrusadeOrder.Kind == EHOLGridGroundKind::CrusadeRefused)
 			{
 				OutRefusal = CrusadeRefusedText();

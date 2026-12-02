@@ -75,10 +75,42 @@ int CrusadeCallFactionRefusal(int SenderFaction)
 
 // ARWEN-2230 (D1033): the crusade targets an ENEMY BUILDING, never the ground, a teammate or its own building; the server owns the rule (the client's refusal is only a courtesy).
 // 0 = the target is inside the footprint of a building whose owner the sender's stance sees as an enemy (Stances[owner] == 0); 3 = it is not. No target (bHasTarget false) = 0 (the call without a target is unchanged).
-// STUB (red): refuses nothing.
+// The ONE rule (the server's refusal and the client's courtesy, HOLGridGroundClick::OnCrusadeClick, both use it): the index in Buildings of the enemy building whose footprint (the BuildingTypes row) holds Click, the
+// nearest centre when several do, else -1. Stances[slot] is the sender's stance toward that slot (0 enemy, 1 neutral, 2 ally); a slot outside Stances, the sender's own and a negative owner never count.
+int CrusadeTargetBuilding(const FVector& Click, int SenderSlot, const TArray<FHOLAIBuilding>& Buildings, const TArray<int>& Stances)
+{
+	int Best = -1;
+	double BestDistance = 0.0;
+	for (int Index = 0; Index < Buildings.Num(); Index++)
+	{
+		const FHOLAIBuilding& Building = Buildings[Index];
+		if (Building.OwnerPlayer < 0 || Building.OwnerPlayer == SenderSlot || Building.OwnerPlayer >= Stances.Num())
+			continue;
+		if (Stances[Building.OwnerPlayer] != HOLDiplomacyRead::GetStanceEnemy())
+			continue;
+		FVector2D Footprint = FVector2D(1200.0, 1200.0);
+		FHOLBuildingTypeRow Row;
+		if (HOLBuildingType::FindRow(Building.TypeName, Row))
+			Footprint = Row.Footprint;
+		const double DeltaX = Click.X - Building.Location.X;
+		const double DeltaY = Click.Y - Building.Location.Y;
+		if (Math::Abs(DeltaX) > Footprint.X * 0.5 || Math::Abs(DeltaY) > Footprint.Y * 0.5)
+			continue;
+		const double Distance = DeltaX * DeltaX + DeltaY * DeltaY;
+		if (Best < 0 || Distance < BestDistance)
+		{
+			Best = Index;
+			BestDistance = Distance;
+		}
+	}
+	return Best;
+}
+
 int CrusadeTargetRefusal(bool bHasTarget, const FVector& Target, int SenderSlot, const TArray<FHOLAIBuilding>& Buildings, const TArray<int>& Stances)
 {
-	return 0;
+	if (!bHasTarget)
+		return 0;
+	return CrusadeTargetBuilding(Target, SenderSlot, Buildings, Stances) >= 0 ? 0 : 3;
 }
 
 // The gold of a SUCCESSFUL main crusade (D91; D963: never at the call, read by no game code until a success is detected) and the call's cooldown in seconds: TEST values (GDD D88-D96 "a regler en test", Placeholders.txt), the RPC's one source.
@@ -927,6 +959,27 @@ for (FString Command : Commands)
 		{
 			Log(n"LogHOLMatch", f"RpcCrusade: call refused ({FactionRefusal}) for slot {Slot}: not a Templar seat");
 			return;
+		}
+		if (bHasTarget)
+		{
+			// ARWEN-2230 (D1033): the server owns "an enemy building, never the ground": the buildings of the other slots and the sender's stance toward each.
+			TArray<FHOLAIBuilding> Others;
+			TArray<int> Stances;
+			for (int Other = 0; Other < HOLRpcSlots; Other++)
+			{
+				Stances.Add(Other == Slot ? HOLDiplomacyRead::GetStanceAlly() : HOLDiplomacyRead::GetStance(Slot, Other));
+				if (Other == Slot)
+					continue;
+				const FHOLAISummary OtherSummary = HOLAISummary::ReadAISummary(Other);
+				for (int Index = 0; Index < OtherSummary.Buildings.Num(); Index++)
+					Others.Add(OtherSummary.Buildings[Index]);
+			}
+			const int TargetRefusal = HOLRpc::CrusadeTargetRefusal(bHasTarget, FVector(Target.X, Target.Y, Target.Z), Slot, Others, Stances);
+			if (TargetRefusal != 0)
+			{
+				Log(n"LogHOLMatch", f"RpcCrusade: call refused ({TargetRefusal}) for slot {Slot}: target {Target.X} {Target.Y} is not inside an enemy building");
+				return;
+			}
 		}
 		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
 		if (Crusade == nullptr)
