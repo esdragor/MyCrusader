@@ -104,7 +104,12 @@ namespace HOLNecroCurse
 	// point, else on the Necromancer (UnitId); true when a zone was laid. CastNecroCurseNow (HOLRpcPlayer.as) calls it, so the call is testable without the RPC actor.
 	bool LaySlowAfterCast(int Slot, int Cursed, int UnitId, bool bAimed, const FVector& Point)
 	{
-		return false;
+		if (Cursed <= 0)
+			return false;
+		FVector SlowCentre = Point;
+		if (!bAimed && !HOLUnitScript::GetUnitLocation(UnitId, SlowCentre))
+			return false;
+		return LaySlow(Slot, SlowCentre);
 	}
 
 	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
