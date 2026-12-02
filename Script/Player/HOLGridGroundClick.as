@@ -159,6 +159,7 @@ namespace HOLGridGroundClick
 			if (CrusadeOrder.Kind == EHOLGridGroundKind::CrusadeRefused)
 			{
 				OutRefusal = CrusadeRefusedText();
+				Log("Crusade: click refused, no enemy building under it (the aim stays armed)");
 				return true;
 			}
 			Execute(Controller, CrusadeOrder);
