@@ -614,7 +614,7 @@ void UHOLConstructionSubsystem::Place(const FHOLConstructionCommand& Order, AHOL
 	// CELEBORN-1726: remember the price PAID (a wall piece pays its share of the line, D915) for a cancel or a destroyed site. Only a wall line pays less than the table price.
 	if (Order.CostPercent != 100)
 	{
-		Foundation->SetPaidCost(Cost);
+		// RED STUB (CELEBORN-2230b, falsification to SEE the red; restored by the next commit): Foundation->SetPaidCost(Cost);
 	}
 	UE_LOG(LogHOLCommands, Display, TEXT("Construction: slot %d placed %s foundation at (%.0f, %.0f), paid %s (%s)"), Order.PlayerIndex,
 		*Order.TypeName.ToString(), Centre.X, Centre.Y, *Cost.ToString(), *Stock.ToString());

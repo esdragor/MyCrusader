@@ -113,6 +113,9 @@ public:
 	static void IssueRally(UHOLCommandSubsystem* Commands, int32 PlayerIndex, AHOLBuilding* Building, const FVector& Location, int32 SourceIndex, AHOLBuilding* RallySite);
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Commands")
 	static void IssuePlace(UHOLCommandSubsystem* Commands, int32 PlayerIndex, FName TypeName, const FVector& Location, const TArray<int32>& UnitIds, bool bQueue = false);
+	// One piece of a wall line (CELEBORN-2230b, D915): IssuePlace with the line's CostPercent / CostCellIndex given by the caller instead of the FHOLPlaceCostScope statics.
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Commands")
+	static void IssuePlaceLine(UHOLCommandSubsystem* Commands, int32 PlayerIndex, FName TypeName, const FVector& Location, const TArray<int32>& UnitIds, bool bQueue, int32 CostPercent, int32 CostCellIndex);
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Commands")
 	static void IssueConstructionCancel(UHOLCommandSubsystem* Commands, int32 PlayerIndex, AHOLBuilding* Building);
 
