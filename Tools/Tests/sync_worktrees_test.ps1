@@ -215,6 +215,26 @@ try {
     while ((Get-Date) -lt $deadline) { $res = if (Test-Path $bgOut) { Get-Content $bgOut -Raw } else { '' }; if ($res -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
     Check ($res -match 'FIN sync \(code 0\)') 'background: the file ends with FIN sync (code 0)' $res
     Check ($res -match 'HeroesOfLiberty-T \|' -and $res -match 'HeroesOfLiberty-C1 \|') 'background: the per-worktree lines are in the file' $res
+
+    # SAURON-1825 : -SkipReadyBranches est un [bool] ; lance par `powershell -File` (comme la principale), « -SkipReadyBranches false » ne se
+    # lie pas ("Cannot convert value System.String to type System.Boolean") et -Background ne pouvait pas le passer a l'enfant detache.
+    # L'EFFET juge : le fichier resultat se termine par FIN sync, son .err est vide, et la branche PRETE (U2, commits hors de main) n'est
+    # plus sautee (retard de N commit(s) : a fusionner) ; par defaut (sans l'option) elle reste sautee.
+    Write-Output '--- 13. -Background -SkipReadyBranches false: the option reaches the detached child, the READY branch is no longer skipped'
+    [IO.File]::WriteAllText((Join-Path $Main 'Auto_Journey_Jour.md'), ("## Agents du " + (Get-Date -Format 'yyyy-MM-dd') + "`r`n`r`n| Agent | id | worktree |`r`n|---|---|---|`r`n| TESTEUR-1114a | a1 | HeroesOfLiberty-T |`r`n| TESTEUR-1202c | a2 | HeroesOfLiberty-C1 |`r`n| TESTEUR-1202d | a3 | HeroesOfLiberty-H1 |`r`n| TESTEUR-1825a | a4 | HeroesOfLiberty-U2 |`r`n"))
+    foreach ($case in @(@{ Name = 'default'; Extra = @(); Skipped = $true }, @{ Name = 'false'; Extra = @('-SkipReadyBranches', 'false'); Skipped = $false })) {
+        $out13 = Join-Path $Root ('bg13_' + $case.Name + '.txt')
+        $o = Sync (@('-NoBuild', '-DryRun', '-Background', '-OutFile', $out13) + $case.Extra)
+        Check ($o -match 'pid \d+' -and $o -match 'arriere-plan' -and $o -notmatch 'Cannot') ("background $($case.Name): the call returned the pid and the file (no binding error)") $o
+        $dl = (Get-Date).AddSeconds(150); $r13 = ''
+        while ((Get-Date) -lt $dl) { $r13 = if (Test-Path $out13) { Get-Content $out13 -Raw } else { '' }; if ($r13 -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
+        $errText = if (Test-Path "$out13.err") { (Get-Content "$out13.err" -Raw) } else { '' }
+        Check ($r13 -match 'FIN sync \(code 0\)') ("background $($case.Name): the result file ends with FIN sync (code 0)") ("file [$r13] err [$errText]")
+        Check ([string]::IsNullOrWhiteSpace($errText)) ("background $($case.Name): the .err file is empty") $errText
+        $u2 = @($r13 -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-U2 \|' }) -join ' '
+        if ($case.Skipped) { Check ($u2 -match 'SAUTE' -and $u2 -match 'pris') 'background default: the READY branch U2 is skipped (pris)' $u2 }
+        else { Check ($u2 -match 'retard de \d+ commit' -and $u2 -notmatch 'SAUTE') 'background -SkipReadyBranches false: the READY branch U2 is no longer skipped' $u2 }
+    }
 } catch {
     $Fails++; Write-Output ('FAIL exception : ' + $_)
 } finally {
