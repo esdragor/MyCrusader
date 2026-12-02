@@ -1,0 +1,54 @@
+# D1011 (D687, D862) Moine Lumineux : le Moine de l'Aube est un type propre (LuminousMonk) : la Chapelle de l'Aube le forme, son bloc de selection dit "Moine Lumineux", sa grille porte le Sceau de lumiere, il soigne 5 PV/s comme le Moine commun.
+# Plain, toi (Aube, slot 0) contre une IA gelee (Legions, slot 1). 3 minutes au plus. Le Moine est selectionne par type (hol.Select.Type), pas par un clic : un clic prend ce qui est dessus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 5000
+hol.Cheat.Tier 1
+hol.Cheat.Population 40
+hol.Prod.BuildTime 2
+hol.Camera.FocusNear 2500 2500
+frames 2
+hol.Cheat.SpawnBuilding Chapel 0 2500 2500
+waitlog Cheat: spawned Chapel of slot 0
+hol.Camera.Zoom -2
+frames 40
+hol.Select.Category Military
+waitlog Selection: Chapel
+frames 20
+hol.HUD.Report
+waitlog HUD selection name: Chapelle
+capture monk_luminous_chapel
+note 1. La Chapelle de l'Aube est selectionnee : la case A de sa grille forme le Moine Lumineux (100 nourriture + 100 or).
+hol.Prod.Queue LuminousMonk
+waitlog Production: LuminousMonk of slot 0 done
+frames 20
+note 2. Le Moine Lumineux est sorti de la Chapelle (production de 2 s pour l'essai).
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 3 Spearman 0 300
+waitlog SpawnHere: 3 Spearman of slot 0
+hol.Units.SpawnHere 1 LuminousMonk 0 100
+waitlog SpawnHere: 1 LuminousMonk of slot 0
+frames 20
+hol.Camera.Zoom 5
+frames 20
+hol.Select.Type LuminousMonk last
+waitlog Select type LuminousMonk: 1 units
+hol.Select.Category Military
+frames 5
+hol.Select.Type LuminousMonk last
+waitlog Selection: LuminousMonk
+frames 10
+hol.HUD.Report
+waitlog HUD selection name: Moine Lumineux
+hol.Units.Where 0
+capture monk_luminous_selected
+note 3. Le Moine Lumineux est selectionne : le bloc du bas dit "Moine Lumineux" et sa grille porte le Sceau (derniere case de la rangee).
+hol.Cheat.Wound 70
+waitlog Cheat: slot 0 wound to 70 %
+waitlog heals #
+frames 5
+capture monk_luminous_heal
+waitlog is healed to 80
+hol.Test.Sanity
+note 4. A toi : le Moine Lumineux selectionne, la touche du Sceau puis un clic sur le sol a 8 m pose la zone de lumiere (comme le Moine de monk_seal) ; clic droit sur un Lancier blesse : il le soigne en premier.

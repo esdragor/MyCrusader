@@ -1,0 +1,7 @@
+# DIAG-ZOMBIE-2305 (D966, D987), the chain in a world, no C++: since 0868356e the AI reads the Worker role of its seat's faction. A Legions AI seat (slot 1)
+# must queue a ZOMBIE (not a Peasant) at its Forum after a few thoughts: HOLAIBrain -> HOLAIOpening::ChooseProduction -> the production command of the server.
+# The script tests (Script\AI\HOLAIWorker_Test.as) hold the rules on hand-made summaries; this one holds the real seat. You (slot 0, Dawn) against the Legions AI.
+waitlog AI brain HOLAIBrain awake
+waitlog AI slot 1 step
+waitlog Production: slot 1 queued Zombie
+note L'IA des Legions (slot 1) a mis un Zombie en file au Forum (pas un Paysan) : la chaine reelle du siege, sans C++.
