@@ -60,6 +60,7 @@ hol.UI.Key D 0 0.1
 waitlog Order: 1 units pack up
 wait 0.3
 hol.HUD.Report
+waitlog D=Dismounting
 capture deploy_packing
 note 4. Tu appuies encore sur D : l'engin se demonte (1 s), il ne tire plus et peut marcher.
 wait 2
@@ -89,6 +90,7 @@ waitlog Order: 1 units to (
 wait 0.3
 # ELROND-1121a : wait (temps du jeu) et non frames : 20 images = 125 ms a ~150 images/s, la case disait encore Demonter ; a 0.3 s le demontage (1 s) est commence.
 hol.HUD.Report
+hol.Units.Orders 0
 capture deploy_move_unmounting
 note 7. Clic droit au sol : l'engin commence par se demonter (1 s), sans que tu appuies sur D.
 waitlog (delay over)
@@ -99,6 +101,7 @@ hol.HUD.Report
 waitlog D=Deploy
 wait 3
 hol.Select.Report
+hol.Units.Orders 0
 capture deploy_move_walked
 note 8. Sans second clic, l'engin demonte part vers le point : il est visiblement plus bas qu'a deploy_move_start.
 # ELROND-1122b (D877 moitie B) : le deplacement n est pas fini (order lines 1 a deploy_move_walked) ; on attend son ARRIVEE sans nouvel ordre : l engin demonte, a portee de la Maison (2500 cm < 3000), doit se monter TOUT SEUL (texte exact du journal : Deploy: #N phase 0 -> 1 (order ...), HOLDeployProcessor.cpp:139). Expire (60 s) tant que ce n est pas le cas : ROUGE.
@@ -129,7 +132,9 @@ frames 2
 hol.Select.RightClickGround -11100 0
 waitlog Scripted right click at
 waitlog units attack
-frames 20
+wait 0.3
+hol.HUD.Report
+waitlog D=Mounting
 capture deploy_attack_mounting
 note 9. D861 (a) : clic droit sur la Maison ennemie, engin demonte : il commence a se monter.
 waitlog (delay over)
