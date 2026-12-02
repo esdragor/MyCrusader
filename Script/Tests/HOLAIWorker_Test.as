@@ -85,3 +85,44 @@ void Test_AIWorkersCountedInTheQueueAreTheFactionsWorkers(FUnitTest& T)
 	Dawn.Buildings[0].Queue.Add(n"Peasant");
 	T.AssertEquals(1, HOLAINeeds::PeasantsCounted(Dawn), "Dawn: a Peasant waiting in the queue counts as a worker");
 }
+
+// SAURON-1110 (DIAG-ZOMBIE-2305, prio:60): the Legions' Worker role is the Zombie (Factions.csv: Legions_Worker); the AI must read it from the faction like
+// the Lay Brother, with the real figures of that type (the Zombie costs no food: UnitTypes.csv Cost Food=0, so a Legions seat at 0 food still queues one).
+void Test_AILegionsWorkerIsTheZombieAndIsQueuedAtZeroFood(FUnitTest& T)
+{
+	const FName LegionsWorker = WKRoleWorker("Legions");
+	T.AssertTrue(LegionsWorker == n"Zombie", "the roles file names the Zombie as the Legions' Worker");
+	T.AssertTrue(HOLAIWorker::TypeOf(n"Legions") == LegionsWorker, "the AI reads the Legions' worker from the roles table: the Zombie");
+	FHOLAIOpeningData Data = HOLAIOpening::DefaultData();
+	FHOLAITypeFigures Figures;
+	T.AssertTrue(HOLAIOrder::ReadAIUnitFigures(HOLAIWorker::TypeOf(n"Legions"), Figures), "the unit table has the figures of the Legions' worker");
+	Data.Peasant = Figures;
+	FHOLAISummary Legions = WKSummary(n"Legions");
+	Legions.Food.Stock = 0;
+	FHOLAIProduceChoice Choice = HOLAIOpening::ChooseProduction(Legions, Data);
+	T.AssertTrue(Choice.bProduce, "a Legions seat with a finished Forum, room and 0 food queues a worker (the Zombie costs no food)");
+	T.AssertTrue(Choice.Type == LegionsWorker, "a Legions seat queues the Zombie, not a Peasant the server would refuse");
+}
+
+// The Zombie waiting in a Legions queue counts as a worker; a Zombie of the Legions army is no soldier (nor of its altar's or relay's squads).
+void Test_AILegionsZombieCountsAsWorkerNotSoldier(FUnitTest& T)
+{
+	FHOLAISummary Queue = WKSummary(n"Legions");
+	Queue.Buildings[0].Queue.Add(n"Zombie");
+	T.AssertEquals(1, HOLAINeeds::PeasantsCounted(Queue), "Legions: a Zombie waiting in the Forum's queue counts as a worker");
+	FHOLAISummary Legions = WKSummary(n"Legions");
+	Legions.Army.Add(WKUnit(1, n"Zombie", 35));
+	Legions.Army.Add(WKUnit(2, n"DamnedWarrior", 100));
+	T.AssertEquals(1, HOLAIArmy::SoldierIds(Legions).Num(), "Legions army: the Damned Warrior is the only soldier, the Zombie is a worker");
+	T.AssertEquals(1, HOLAIAltar::SoldierCount(Legions), "Legions altar: the Zombie is not counted as a soldier");
+	T.AssertEquals(1, HOLAIRelay::SoldierCount(Legions), "Legions relay: the Zombie is not counted as a soldier");
+}
+
+// An enemy Zombie is the Legions' builder, like an enemy Peasant or Lay Brother: it is no attack (same melee 3 as the Peasant, UnitTypes.csv), so the
+// threat test, the flight of our workers and the defence radius ignore it. Decision documented here: IsEnemyWorker covers every faction's Worker role.
+void Test_AIEnemyZombieIsAWorkerNotAThreat(FUnitTest& T)
+{
+	T.AssertTrue(HOLAIWorker::IsEnemyWorker(HOLAIWorker::TypeOf(n"Legions")), "the Legions' worker (the Zombie) is an enemy worker, like the Peasant and the Lay Brother");
+	T.AssertFalse(HOLAIArmy::IsThreatening(WKUnit(6, n"Zombie", 35)), "an enemy Zombie is no attack (a builder, like the Peasant)");
+	T.AssertTrue(HOLAIArmy::IsThreatening(WKUnit(7, n"DamnedWarrior", 100)), "an enemy Damned Warrior is a threat");
+}

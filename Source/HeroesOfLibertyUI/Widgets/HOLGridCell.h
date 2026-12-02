@@ -133,6 +133,12 @@ public:
 	void FitStatusToWidth(float CellWidth);
 	/** The name's zone and the room taken at the bottom for the status' lines (one or two), from the status shown and its line count. */
 	void RefreshNameZone();
+	/** GALADRIEL-1110: the width of the widest WORD of the name (a single word cannot wrap, so it decides whether the name is cut), on the name's font; 0: no name. Estimated without a renderer. */
+	float MeasureNameWordWidth() const;
+	/** GALADRIEL-1110: reduces the name to the cell's width when its widest word is wider than CellWidth - 2 * StatusSidePad (ComputeStatusFit, same bound as the status); a name that fits keeps scale 1. */
+	void FitNameToWidth(float CellWidth);
+	/** The scale applied to the name by FitNameToWidth (1: not reduced), for the checks. */
+	float GetNameScale() const;
 	/**
 	 * The reduction of the status line so that its text fits in AvailableWidth (a cell at 1280x720 is about 51 px wide, "Coming soon" is wider):
 	 * Scale is 1 when it fits, else AvailableWidth / TextWidth bounded below by MinStatusScale; Width is the text's width once reduced.
@@ -216,6 +222,8 @@ private:
 	TObjectPtr<USizeBox> StatusClip;
 
 	float AppliedStatusScale = 1.f;
+	/** GALADRIEL-1110: the scale the name is shown at (FitNameToWidth). */
+	float AppliedNameScale = 1.f;
 	/** The cell's width the status was last fitted to (D889): the default size until the cell is laid out. */
 	float FittedCellWidth = DefaultCellSize;
 

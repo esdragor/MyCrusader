@@ -419,6 +419,8 @@ TRANSLATIONS = {
     "HOLGameScreen,SelectionChip": ("{0} ({1})", "{0} ({1})"),
 
     "HOLGameNames,Peasant": ("Peasant", "農民"),
+    "HOLGameNames,LayBrother": ("Lay brother", "助修士"),
+    "HOLGameScreen,LayBrotherEffect": ("Defends itself well; gathers faster during a crusade", "防御に優れる。十字軍の間は採集が速くなる"),
     "HOLGameNames,MainCentre": ("Forum", "町の中心"),
     "HOLGameNames,House": ("House", "家"),
     "HOLGameNames,LumberCamp": ("Lumber Camp", "伐採所"),

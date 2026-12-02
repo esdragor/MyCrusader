@@ -3485,6 +3485,13 @@ msgctxt "HOLGameNames,Peasant"
 msgid "Paysan"
 msgstr "農民"
 
+#. Key:	LayBrother
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(62)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(62)
+msgctxt "HOLGameNames,LayBrother"
+msgid "Frère convers"
+msgstr "助修士"
+
 #. Key:	Spearman
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
@@ -3764,6 +3771,13 @@ msgstr "生産：{0}"
 msgctxt "HOLGameScreen,PeasantEffect"
 msgid "Récolte et bâtit"
 msgstr "採集と建設"
+
+#. Key:	LayBrotherEffect
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(140)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(140)
+msgctxt "HOLGameScreen,LayBrotherEffect"
+msgid "Se défend bien ; collecte plus vite pendant une croisade"
+msgstr "防御に優れる。十字軍の間は採集が速くなる"
 
 #. Key:	ResearchSoon
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)

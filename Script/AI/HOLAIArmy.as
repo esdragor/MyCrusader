@@ -282,29 +282,31 @@ namespace HOLAIArmy
 		Data.Types.Add(n"LightCavalry");
 		Data.Candidates.Add(n"Spearman");
 		Data.CandidateBuildings.Add(n"Barracks");
-		Data.CandidateRatios.Add(2);
-		// D858: the Dawn's AI makes the Halberdier with the Spearman's share (2); the Spearman is the Legions' (see CandidateFactions below).
+		Data.CandidateRatios.Add(14);
+		// D858: the Dawn's AI makes the Halberdier with the Spearman's share (14); the Spearman is the Legions' (see CandidateFactions below).
+		// D770: every share is multiplied by 7 so the Damned Warrior can be exactly 1 in 8 of the Legions' mix (Spearman 14, Man-at-arms 7, Archer 14,
+		// Crossbowman 7, Warrior 6 = 48) while the Dawn's mix (Halberdier 14, Man-at-arms 7, Archer 14, Crossbowman 7, Arquebusier 7 = 49) keeps its proportions.
 		Data.Candidates.Add(n"Halberdier");
 		Data.CandidateBuildings.Add(n"Barracks");
-		Data.CandidateRatios.Add(2);
+		Data.CandidateRatios.Add(14);
 		Data.Candidates.Add(n"ManAtArms");
 		Data.CandidateBuildings.Add(n"Barracks");
-		Data.CandidateRatios.Add(1);
+		Data.CandidateRatios.Add(7);
 		Data.Candidates.Add(n"Archer");
 		Data.CandidateBuildings.Add(n"ArcheryRange");
-		Data.CandidateRatios.Add(2);
+		Data.CandidateRatios.Add(14);
 		Data.Candidates.Add(n"Crossbowman");
 		Data.CandidateBuildings.Add(n"ArcheryRange");
-		Data.CandidateRatios.Add(1);
-		// G14 (Q-ai-arquebusier A): the Arquebusier (tier 3, Dawn only) joins the fixed mix with a share of 1 in 7. It is NOT in Types: the counter rule leaves it out.
+		Data.CandidateRatios.Add(7);
+		// G14 (Q-ai-arquebusier A): the Arquebusier (tier 3, Dawn only) joins the fixed mix with a share of 1 in 7 (7 of 49). It is NOT in Types: the counter rule leaves it out.
 		Data.Candidates.Add(n"Arquebusier");
 		Data.CandidateBuildings.Add(n"ArcheryRange");
-		Data.CandidateRatios.Add(1);
-		// L4 step 6: the Damned Warrior (Legions only, made at the Barracks) joins the fixed mix with a share of 1 in 8 for a Legions AI. PROVISIONAL share
-		// (Retours\Q-legions-ai-warrior.md, default 1: change this one line). Like the Arquebusier it is NOT in Types (the counter rule leaves it out).
+		Data.CandidateRatios.Add(7);
+		// L4 step 6 / D770: the Damned Warrior (Legions only, made at the Barracks) is 1 in 8 of a Legions AI's fixed mix (6 of 48). Like the Arquebusier
+		// it is NOT in Types (the counter rule leaves it out).
 		Data.Candidates.Add(n"DamnedWarrior");
 		Data.CandidateBuildings.Add(n"Barracks");
-		Data.CandidateRatios.Add(1);
+		Data.CandidateRatios.Add(6);
 		for (int Index = 0; Index < Data.Candidates.Num(); Index++)
 		{
 			const FName Key = Data.Candidates[Index];
