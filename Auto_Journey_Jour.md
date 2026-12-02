@@ -12,6 +12,14 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - Résumés des séances (tableaux d'agents déjà archivés, intégrations, restes) : copiés tels quels dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-28_1329_archive.md` (24 au 26) et `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-29_0932_archive.md` (27, section J1). Ce qui y était « ouvert à la reprise » est fait ou repris par les lignes de `Auto_Journey_File.md` et de `Auto_Journey_Retours.md`.
 
+## Agents du 2026-12-02
+
+**Séance de 10:51 (1re séance du jour)**
+
+- défaut L30-1 appliqué à 10:51 (autonome, fin = `DocsSessionEnd.txt` = 2026-12-02 12:51)
+- fin et mode demandés à 10:53 : réponse de l'utilisateur : fin 12:51, autonome (confirmés)
+- 0a fait à 10:5x : 0a-JOUR-1051 (79bcb839), 0a-FILE-1051 (b9b41f17), 0a-PROC-1051 (b4f5b5d9), 0a-RETOURSDIR-1051 (4bcaa693) ; aucun doute nouveau
+
 ## Agents du 2026-12-01
 
 **Séance de 21:56 (3e séance du jour)**
