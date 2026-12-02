@@ -23,6 +23,12 @@ namespace HOLRaiseRules
 		return DefaultChannelSeconds();
 	}
 
+	// GALADRIEL-1110 (D937, D1029): the channel of a raise in milliseconds, the ONE place the caller reads: 3 s, 2.25 s with the Necromancers' Tower
+	// (HOLNecroTower::RaiseTimeMs, HOLLegionsValues::TowerRaisePercentFaster), 0 with the quick-raise talent.
+	int ChannelMs(bool bTowerResearched, bool bQuickRaise)
+	{
+		return int(ChannelOf(bQuickRaise) * 1000.0f);
+	}
 	float FinishTime(float StartTime, bool bQuickRaise)
 	{
 		return StartTime + ChannelOf(bQuickRaise);
