@@ -182,6 +182,21 @@ Check ($cB -eq 0 -and $blobB -match 'mine: v3 EOL' -and $sizeB -eq "head`nmine: 
 Check ($eolB -match 'w/crlf' -and $eolB -notmatch 'w/(mixed|lf)') 'EtapeDefini.md a fins melees: arbre remis en CRLF (eol_check -Fix avant l''add)' $eolB
 Check (-not (Git $Repo diff --stat -- EtapeDefini.md | Out-String).Trim()) 'EtapeDefini.md a fins melees: aucun diff restant sur le fichier' (Git $Repo diff --stat -- EtapeDefini.md | Out-String)
 
+# --- Lecon PROPOSEE du 2026-11-30 (GALADRIEL-1750) : un doc qui contient un octet NUL (fichier corrompu : ecriture UTF-16 ou binaire) est REFUSE, code 7,
+# aucun commit, le fichier est nomme ; les autres docs partent au passage suivant, une fois le fichier retire.
+[IO.File]::WriteAllBytes((Join-Path $Repo 'Retours/E-nul.md'), [byte[]](97, 98, 99, 0, 100, 101, 102))
+Put $Repo 'Auto_Journey_File.md' 'v4 nul-test'
+$HeadN = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$oN1 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo | Out-String
+$cN1 = $LASTEXITCODE
+Check ($cN1 -eq 7 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -eq $HeadN -and $oN1 -match 'E-nul\.md') 'un doc avec un octet NUL: refuse code 7, aucun commit, le fichier est nomme' "code=$cN1 out=$oN1"
+$oN2 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Retours/E-nul.md,Auto_Journey_File.md' | Out-String
+Check ($LASTEXITCODE -eq 7 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -eq $HeadN) '-Only avec un doc NUL: refuse code 7, aucun commit (meme le doc sain nomme avec lui)' $oN2
+Remove-Item (Join-Path $Repo 'Retours/E-nul.md')
+$oN3 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Message 'Docs: after nul' | Out-String
+$fN3 = @(Git $Repo show --name-only --no-renames --format= HEAD | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+Check ($LASTEXITCODE -eq 0 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -ne $HeadN -and ($fN3 -contains 'Auto_Journey_File.md') -and -not ($fN3 -contains 'Retours/E-nul.md')) 'le fichier NUL retire: le doc sain est commite (code 0)' "files=$($fN3 -join ', ') out=$oN3"
+
 # --- Pas un depot git
 $NoGit = Join-Path $Tmp 'plain'
 New-Item -ItemType Directory -Path $NoGit | Out-Null

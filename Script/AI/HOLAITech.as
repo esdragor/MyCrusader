@@ -17,7 +17,7 @@ struct FHOLAITechSettings
 	TArray<int> Reserve;
 
 	// The technologies it researches, most wanted first (the economy lines of the table: food, wood, carry, then the mines). A technology not
-	// listed is never researched (the Chapel's: it comes with the Monk; the Forge's four attack lines are listed since F1).
+	// listed is never researched (the Chapel's: it comes with the Monk; the Forge's four attack lines are listed since F1, its four armour lines since F2).
 	TArray<FName> Order;
 
 	// It saves for the technology it cannot pay yet: for at most SaveSeconds the brain holds back from the other purchases what the stock already has of its cost
@@ -75,6 +75,11 @@ namespace HOLAITech
 		Rule.Order.Add(n"RangedAttackI");
 		Rule.Order.Add(n"MeleeAttackII");
 		Rule.Order.Add(n"RangedAttackII");
+		// F2 (Forge armours, coded: Technologies.csv bImplemented): after the four attack lines, the infantry (Maille) then the cavalry (Barde) armour, level I then II (II requires I).
+		Rule.Order.Add(n"InfantryArmorI");
+		Rule.Order.Add(n"CavalryArmorI");
+		Rule.Order.Add(n"InfantryArmorII");
+		Rule.Order.Add(n"CavalryArmorII");
 		return Rule;
 	}
 
