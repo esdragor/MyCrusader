@@ -63,6 +63,14 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | INTEG-1930 | HeroesOfLiberty-Haldir | integ-151 | - | demande de l'utilisateur : intégrer les 5 branches vertes en UNE passe (integrate.ps1, branche neuve integ-152 sur base main 949b8895) aux tips gelés : aube-1520 4e0477bb, templiers-1520 4e1ccf02, wallslots-1520 95daec10, walls-1520 2bd4c598, voies-cpp-1455 95446285 ; build PASS + quick_check -Parts tests vert sur le résultat, gate_test ; ne PAS fusionner dans main (la principale le fait) | C++ : raison dite dans la tache |
 | ARWEN-1940 | HeroesOfLiberty-Arwen | essais-1520 | - | décision de l'utilisateur (remplace D948 et l'option A de Q-crusade-visee-bouton) : la croisade vise un BÂTIMENT, jamais le sol. Q arme la visée ; clic sur un bâtiment ennemi = croisade vers ce bâtiment ; clic sur le sol = refusé (message court), la visée reste armée. Rouge d'abord (crusade_target), puis correctif en script | sans C++ |
 | RECETTE-1950 | HeroesOfLiberty-Haldir | integ-152 | - | recette sur main = f8a7e39b (Haldir integ-152) pour les essais de l'utilisateur : pré-vols PNG lus + session_gate -Phase Essay + fiche Retours\E-<nom>.md [À ESSAYER] (commande essay_command.ps1, 3 min au plus, quoi regarder) pour : Moine Lumineux (aube), Défi du Chevalier (secondes de recharge sur la case + anneau 8 m pendant 8 s), legions_necro_curse (ralentissement 8 s), nom et infobulle du Frère convers (fr), forum_name | sans C++ |
+| ARWEN-2230 | HeroesOfLiberty-Arwen | essais-1520 | - | D1033 croisade : le serveur impose un batiment ennemi (HOLRpcPlayer.as:902), apres avance de main sur essais-1520 | sans C++ |
+| GLORFINDEL-2230 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | BUG Malediction du Necromancien sans effet (File prio:2) | C++ : raison dite dans la tache |
+| FARAMIR-2230 | HeroesOfLiberty-Faramir | aube-1520 | - | BUG Defi du Chevalier : case sans secondes ni anneau 8 s (File prio:3) | C++ : raison dite dans la tache |
+| GALADRIEL-2230 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | levee des cadavres par le Necromancien (File prio:5, D1029 = A) puis lot C++ | C++ : raison dite dans la tache |
+| CELEBORN-2230 | HeroesOfLiberty-Celeborn | walls-1520 | - | rembourser seulement ce qui a ete paye (File prio:10, D915, D1003) | sans C++ |
+| ELROND-2230 | HeroesOfLiberty-Elrond | templiers-1520 | - | Frere convers construit et recolte comme un ouvrier, prouve sur la vraie chaine (File prio:12) | sans C++ |
+| SAURON-2230 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | scenario monk_luminous (File prio:45) puis tests IA des Legions (prio:60) | sans C++ |
+| INTEG-2230 | HeroesOfLiberty-Haldir | integ-152 | - | integration essais-1520 puis 2e passe 23:55 (D888) | sans C++ |
 
 **Séance de 17:15 (2e séance du jour)**
 
