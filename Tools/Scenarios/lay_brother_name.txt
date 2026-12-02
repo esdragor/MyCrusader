@@ -1,0 +1,57 @@
+# ELROND-2230 (D966, D1028, prio:45) : le nom et l'infobulle du Frere convers (ouvrier des Templiers) a l'ecran en fr, en, ja. Plain, toi (Templiers) contre une IA figee ; 1) un Frere convers est selectionne : le bloc du bas dit son nom ; 2) ton Forum est selectionne (vrai clic), tu survoles la case A de sa grille (le Frere convers a former) : l'infobulle dit son nom et son effet ; langue fr puis en puis ja (hol.UI.Language). 1 min environ.
+waitlog Starting hero of slot 0 spawned at
+r.SetRes 1920x1080w
+hol.UI.Language fr
+hol.AI.ThinkSteps 100000
+hol.Combat.Enabled 0
+hol.Cheat.Population 200
+hol.Cheat.Resources 5000
+hol.Camera.FocusSlot own
+frames 5
+hol.Select.Type LayBrother last
+waitlog Selection:
+frames 30
+hol.HUD.Report
+note 1. Un Frere convers est selectionne, langue fr : le bloc du bas affiche « Frère convers » (pas la cle LayBrother).
+capture lay_brother_name_fr
+hol.UI.Language en
+frames 20
+hol.HUD.Report
+note 2. Meme selection en anglais : « Lay brother ».
+capture lay_brother_name_en
+hol.UI.Language ja
+frames 20
+hol.HUD.Report
+note 3. Meme selection en japonais.
+capture lay_brother_name_ja
+hol.UI.Language fr
+frames 10
+hol.Select.Click 0.5 0.5
+waitlog Selection: MainCentre of slot 0 (own)
+frames 20
+hol.Mouse.Hover GridCell00 30
+waitlog tooltip shown
+frames 5
+note 4. Ton Forum est selectionne, tu survoles sa case A : l'infobulle dit « Frère convers » et son effet (fr).
+capture lay_brother_tip_fr
+hol.UI.Language en
+frames 10
+hol.Mouse.Hover 0.5 0.1 5
+frames 5
+hol.Mouse.Hover GridCell00 30
+waitlog tooltip shown
+frames 5
+note 5. Meme survol en anglais.
+capture lay_brother_tip_en
+hol.UI.Language ja
+frames 10
+hol.Mouse.Hover 0.5 0.1 5
+frames 5
+hol.Mouse.Hover GridCell00 30
+waitlog tooltip shown
+frames 5
+note 6. Meme survol en japonais.
+capture lay_brother_tip_ja
+hol.UI.Language fr
+frames 5
+quit
