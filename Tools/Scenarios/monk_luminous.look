@@ -1,0 +1,3 @@
+monk_luminous_chapel | La Chapelle de l'Aube selectionnee : la case A de sa grille forme le Moine Lumineux (100 nourriture + 100 or)
+monk_luminous_selected | Le Moine Lumineux de l'Aube, seul et selectionne au centre : le bloc du bas dit "Moine Lumineux", sa grille porte la case du Sceau (libelle Sceau, derniere de la rangee)
+monk_luminous_heal | Le Moine Lumineux soigne un Lancier blesse : ligne verte vers le Lancier, un + vert au-dessus, la barre de vie du Lancier monte
