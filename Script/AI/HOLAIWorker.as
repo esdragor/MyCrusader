@@ -21,9 +21,10 @@ namespace HOLAIWorker
 		return Type == TypeOf(FactionKey);
 	}
 
-	// Whether an enemy unit of unknown faction is a Peasant-like worker (the Dawn's or the Templars'): a scout or a builder is no attack.
+	// Whether an enemy unit of unknown faction is a Peasant-like worker (the Dawn's Peasant, the Templars' Lay Brother or the Legions' Zombie): a scout or a
+	// builder is no attack (DIAG-ZOMBIE-2305: the Zombie has the Peasant's melee 3, UnitTypes.csv, and no other role in the Legions' roster).
 	bool IsEnemyWorker(FName Type)
 	{
-		return Type == TypeOf(n"Dawn") || Type == TypeOf(n"Templars");
+		return Type == TypeOf(n"Dawn") || Type == TypeOf(n"Templars") || Type == TypeOf(n"Legions");
 	}
 }
