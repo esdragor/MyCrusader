@@ -25,7 +25,7 @@ waitlog RpcCrusade: slot 0 target -12500
 waitlog crusaders born
 wait 1
 frames 10
-# ARWEN-1110 (SUIVI-2323) : distance a la cible LUE au journal : hol.Units.Orders 0 donne par unite du slot 0 "slot (x, y) at N cm" = distance de l'unite a son point d'ordre (la cible -12500 -13500 pour les croises) ; a comparer entre made et march : elle doit BAISSER.
+# ARWEN-1110 (SUIVI-2323) : distance a la cible LUE au journal : hol.Units.Orders 0 donne par croise (slot 0, phase Block) son point de formation "slot (x, y)" (le "at N cm" est la distance de l'unite a CE point, ~705 cm, pas a la cible) ; la distance de ce point a la cible -12500 -13500 se calcule sur les 10 croises et doit BAISSER entre made et march (rejeu 11:16 : 6039 -> 2877 cm en moyenne).
 hol.Units.Orders 0
 capture crusade_call_made
 notereset 2/3 : hol.Crusade.Request -12500 -13500 : appel fait, les croises viennent de naitre au rassemblement (Citadelle B, journal RpcCrusade : rally -12800.0 -6000.0).
