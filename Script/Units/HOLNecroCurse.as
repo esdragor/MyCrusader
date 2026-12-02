@@ -97,8 +97,7 @@ namespace HOLNecroCurse
 	// one line of data in HOLZoneEffectRules.h). LaySlow puts the slow zone of slot Slot at Center; false when refused (client, no world).
 	bool LaySlow(int Slot, const FVector& Center)
 	{
-		// GLORFINDEL-1110 stub (red first): lays nothing.
-		return false;
+		return HOLZoneEffect::StartNecroCurseSlow(Slot, Center, HOLZoneEffect::GetNecroCurseSlowRadiusCm(), HOLZoneEffect::GetNecroCurseSlowDurationMs(), HOLZoneEffect::GetNecroCurseSlowPercent());
 	}
 
 	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
