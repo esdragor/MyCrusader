@@ -3478,6 +3478,13 @@ msgctxt "HOLGameNames,Peasant"
 msgid "Paysan"
 msgstr "Peasant"
 
+#. Key:	LayBrother
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(62)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(62)
+msgctxt "HOLGameNames,LayBrother"
+msgid "Frère convers"
+msgstr "Lay brother"
+
 #. Key:	Spearman
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(66)
@@ -3757,6 +3764,13 @@ msgstr "Produces: {0}"
 msgctxt "HOLGameScreen,PeasantEffect"
 msgid "Récolte et bâtit"
 msgstr "Gathers and builds"
+
+#. Key:	LayBrotherEffect
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(140)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(140)
+msgctxt "HOLGameScreen,LayBrotherEffect"
+msgid "Se défend bien ; collecte plus vite pendant une croisade"
+msgstr "Defends itself well; gathers faster during a crusade"
 
 #. Key:	ResearchSoon
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)
