@@ -27,7 +27,7 @@ capture deploy_packed
 note 1. Le Mangonneau est selectionne, demonte : la case D dit Monter. Il ne tire pas sur la Maison ennemie toute proche.
 hol.UI.Key D 0 0.1
 waitlog Order: 1 units deploy
-wait 0.3
+wait 0.6
 hol.HUD.Report
 capture deploy_deploying
 note 2. Tu appuies sur D : l'engin se monte (1,5 s), on le voit en cours de montage.
@@ -109,7 +109,7 @@ notereset
 hol.Camera.FocusNear 4200 -500
 frames 2
 waitlog phase 0 -> 1 (order 3
-wait 0.3
+wait 0.6
 hol.HUD.Report
 capture deploy_arrive_mounting
 note 9a. Arrive au point sans nouvel ordre : l'engin se monte tout seul (la case D ne dit pas encore Demonter).
@@ -132,7 +132,7 @@ frames 2
 hol.Select.RightClickGround -11100 0
 waitlog Scripted right click at
 waitlog units attack
-wait 0.3
+wait 0.6
 hol.HUD.Report
 waitlog D=Mounting
 capture deploy_attack_mounting
