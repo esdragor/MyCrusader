@@ -672,3 +672,9 @@ int32 HOLGather::GetSanctuaryFarmPercent(const TConstArrayView<FVector2D> Sanctu
 	}
 	return 0;
 }
+
+int32 HOLGather::GetCrusadeGatherPercent(const FName TypeName, const bool bCrusading)
+{
+	// D1028 (Q2 = A): only the Templars' Lay Brother, only while its seat's crusade is on.
+	return (bCrusading && TypeName == FName(TEXT("LayBrother"))) ? LayBrotherCrusadePercent : 0;
+}

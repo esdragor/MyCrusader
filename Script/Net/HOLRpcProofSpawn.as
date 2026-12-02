@@ -50,7 +50,7 @@ class UHOLRpcProofSpawn : UScriptWorldSubsystem
 		TArray<FString> Commands;
 		// hol.Units.Spawn <n> <x> <y> <slot> <Type> <radius> (HOLUnitSubsystem.cpp): absolute ground point in cm, the slot 0 start is near the origin on Plain (deploy.txt: the enemy House at 5300 0).
 		if ((Bits & 1) != 0)
-			Commands.Add("hol.Units.Spawn 1 300 300 0 Monk 100");
+			Commands.Add("hol.Units.Spawn 1 300 300 0 LuminousMonk 100");
 		if ((Bits & 2) != 0)
 			Commands.Add("hol.Units.Spawn 1 400 -300 0 Mangonel 100");
 		if ((Bits & 4) != 0)

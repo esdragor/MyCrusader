@@ -122,6 +122,8 @@ void Test_LegionsNamesInThePoFiles(FUnitTest& T)
 	Keys.Add("HOLGameNames,DamnedPit");
 	Keys.Add("HOLGameNames,BloodAltar");
 	Keys.Add("HOLGameNames,Necromancer");
+	Keys.Add("HOLGameNames,Necropolis");
+	Keys.Add("HOLGameNames,TechNecroTower");
 	for (int Culture = 0; Culture < Cultures.Num(); Culture++)
 	{
 		FString PoText;
@@ -152,4 +154,66 @@ void Test_LegionsNamesInThePoFiles(FUnitTest& T)
 			}
 		}
 	}
+}
+
+// D949 / D957 (GALADRIEL-1106, LegionsInProgress.md): the Legions' Necropolis read through the game's OWN readers (the generated Content/Buildings/BuildingTypes.uasset,
+// not the CSV text that Tools/Tests/necropolis_table_test.py checks): 1200 x 1200, 1500 HP, 150 wood + 100 gold, 30 s, age I (Age 0), the builders' cell 11, military,
+// it produces the Necromancer alone. A stale .uasset (the CSV changed, regen_tables.ps1 not run) shows here and nowhere in the Python test.
+void Test_LegionsNecropolisRow(FUnitTest& T)
+{
+	FHOLBuildingTypeRow Row;
+	if (!LegionsReadBuilding(T, "Necropolis", "Nécropole", Row))
+	{
+		return;
+	}
+	T.AssertTrue(Row.Footprint.X == 1200.0 && Row.Footprint.Y == 1200.0, "Necropolis: a footprint of 1200 x 1200");
+	T.AssertEquals(1500, Row.MaxHealth, "Necropolis: 1500 health");
+	T.AssertEquals(150, Row.Cost.Wood, "Necropolis: 150 wood");
+	T.AssertEquals(100, Row.Cost.Gold, "Necropolis: 100 gold");
+	T.AssertEquals(0, Row.Cost.Food, "Necropolis: no food");
+	T.AssertEquals(0, Row.Cost.Stone, "Necropolis: no stone");
+	T.AssertTrue(Row.BuildTime == 30.0, "Necropolis: built in 30 s");
+	T.AssertEquals(0, Row.Age, "Necropolis: age I (Age 0)");
+	T.AssertEquals(1, HOLConstructionRead::GetBuildingTypeCategory(Row), "Necropolis: military");
+	T.AssertEquals(11, HOLCommandGridRead::GetBuildGridSlotOfType(n"Necropolis"), "Necropolis: the builders' cell 11");
+	TArray<FName> Produces = HOLCommandGridRead::GetProducesOf(n"Necropolis");
+	T.AssertEquals(1, Produces.Num(), "Necropolis: produces one unit type");
+	T.AssertTrue(Produces.Contains(n"Necromancer"), "Necropolis: produces the Necromancer");
+}
+
+// D957 Q2 A through the real command grid: a finished Necropolis shows the Necromancer on A and the Necromancers' Tower on the research row (W), the Barracks do not
+// research it any more, the Tower costs 200 food, a hero of tier 1 may research it (a tier 0 hero may not), and a second copy of the building gives the same row.
+void Test_LegionsNecropolisGrid(FUnitTest& T)
+{
+	TArray<FName> Researches = HOLCommandGridRead::GetBuildingResearches(n"Necropolis");
+	T.AssertEquals(1, Researches.Num(), "Necropolis: researches one technology");
+	T.AssertTrue(Researches.Contains(n"NecroTower"), "Necropolis: researches the Necromancers' Tower");
+	T.AssertFalse(HOLCommandGridRead::GetBuildingResearches(n"Barracks").Contains(n"NecroTower"), "the Barracks no longer research the Tower (D957)");
+	T.AssertEquals(200, HOLCommandGridRead::GetTechnologyFoodCost(n"NecroTower"), "NecroTower: 200 food");
+
+	for (int Copy = 0; Copy < 2; Copy++)
+	{
+		FHOLGridContextView Necropolis;
+		Necropolis.bOwnBuilding = true;
+		Necropolis.bBuildingFinished = true;
+		Necropolis.Produces = HOLCommandGridRead::GetProducesOf(n"Necropolis");
+		Necropolis.Researches = Researches;
+		FHOLGridCommandView Train = HOLCommandGridRules::GetCommand(Necropolis, 0);
+		T.AssertTrue(Train.Command == EHOLGridCommandKind::Produce && Train.TypeName == n"Necromancer", "Necropolis: A trains the Necromancer");
+		FHOLGridCommandView Tower = HOLCommandGridRules::GetCommand(Necropolis, HOLCommandGridRules::GetResearchFirstCell());
+		T.AssertTrue(Tower.Command == EHOLGridCommandKind::Research && Tower.TypeName == n"NecroTower", "Necropolis: the research row offers the Tower");
+	}
+
+	FHOLResources Rich;
+	Rich.Food = 5000;
+	Rich.Wood = 5000;
+	Rich.Stone = 5000;
+	Rich.Gold = 5000;
+	FHOLTechFactsView Facts;
+	Facts.bBuildingFinished = true;
+	Facts.HeroTier = 1;
+	T.AssertTrue(HOLCommandGridRead::CheckResearch(n"NecroTower", Facts, Rich, 0, 5).Kind == EHOLCommandFeedbackKind::None, "tier 1, rich, a finished Necropolis: the Tower goes through");
+	Facts.HeroTier = 0;
+	FHOLFeedbackView Tier0 = HOLCommandGridRead::CheckResearch(n"NecroTower", Facts, Rich, 0, 5);
+	T.AssertTrue(Tier0.Kind == EHOLCommandFeedbackKind::ResearchRefused && Tier0.Block == HOLCommandGridRead::GetBlockTierTooLow(), "tier 0: the Tower is refused (from tier 1)");
 }

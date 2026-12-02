@@ -732,7 +732,7 @@ bool UHOLHeroSubsystem::StartLightSeal(const int32 Slot, const FVector& Center)
 	}
 	const int32 NowMs = ZoneClockMs;
 	// One per slot: the slot's former zone goes, and any zone already over.
-	Zones.RemoveAll([Slot, NowMs](const HOLZoneEffect::FZone& Zone) { return (Zone.OwnerSlot == Slot && Zone.HealPerSecond == 0) || NowMs >= Zone.StartMs + Zone.DurationMs; });
+	Zones.RemoveAll([Slot, NowMs](const HOLZoneEffect::FZone& Zone) { return (Zone.OwnerSlot == Slot && Zone.HealPerSecond == 0 && !Zone.bCurse) || NowMs >= Zone.StartMs + Zone.DurationMs; });
 	HOLZoneEffect::FZone Zone;
 	Zone.OwnerSlot = Slot;
 	Zone.CenterXCm = FMath::RoundToInt32(Center.X);
@@ -743,6 +743,29 @@ bool UHOLHeroSubsystem::StartLightSeal(const int32 Slot, const FVector& Center)
 	Zone.SlowPercent = HOLZoneEffect::LightSealSlowPercent;
 	Zones.Add(Zone);
 	UE_LOG(LogHOLMatch, Display, TEXT("Zone effect: slot %d puts a Seal of Light at (%.0f, %.0f)"), Slot, Center.X, Center.Y);
+	return true;
+}
+
+bool UHOLHeroSubsystem::StartNecroCurseSlow(const int32 Slot, const FVector& Center, const int32 RadiusCm, const int32 DurationMs, const int32 SlowPercent)
+{
+	if (!Sheets.IsValidIndex(Slot) || !GetWorld() || GetWorld()->GetNetMode() == NM_Client || RadiusCm <= 0 || DurationMs <= 0 || SlowPercent <= 0)
+	{
+		return false;
+	}
+	const int32 NowMs = ZoneClockMs;
+	// Any zone already over goes; every curse zone laid stays until it ends (two Necromancers both slow).
+	Zones.RemoveAll([NowMs](const HOLZoneEffect::FZone& Zone) { return NowMs >= Zone.StartMs + Zone.DurationMs; });
+	HOLZoneEffect::FZone Zone;
+	Zone.OwnerSlot = Slot;
+	Zone.CenterXCm = FMath::RoundToInt32(Center.X);
+	Zone.CenterYCm = FMath::RoundToInt32(Center.Y);
+	Zone.RadiusCm = RadiusCm;
+	Zone.StartMs = NowMs;
+	Zone.DurationMs = DurationMs;
+	Zone.SlowPercent = SlowPercent;
+	Zone.bCurse = true;
+	Zones.Add(Zone);
+	UE_LOG(LogHOLMatch, Display, TEXT("Zone effect: slot %d curses the walk at (%.0f, %.0f): -%d %% for %d ms"), Slot, Center.X, Center.Y, SlowPercent, DurationMs);
 	return true;
 }
 

@@ -129,8 +129,9 @@ FName HOLTechnology::GetGatherStat(const EHOLResource Resource)
 FName HOLTechnology::GetCostDiscountStat(const FName UnitType)
 {
 	static const FName Monk(TEXT("Monk"));
+	static const FName LuminousMonk(TEXT("LuminousMonk"));
 	static const FName MonkCostDiscount(TEXT("MonkCostDiscount"));
-	return UnitType == Monk ? MonkCostDiscount : NAME_None;
+	return (UnitType == Monk || UnitType == LuminousMonk) ? MonkCostDiscount : NAME_None;
 }
 
 FHOLResources HOLTechnology::GetDiscountedCost(const FHOLResources& Cost, const int32 Percent)

@@ -86,7 +86,28 @@ FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot)
 	const FHOLCrusadeBoardSize Size = ComposeCall(Slot, Counts.Commanderies, Counts.Tier, Counts.Citadels);
 	// D963: no gold and no glory at the call (a success gives them, D90 / D91); the contingents are kept for the glory cap of a won duel.
 	Slots.FindOrAdd(Slot).Contingents = Counts.Commanderies;
+	// D1028: the crusade is on from its call; NoteMainCallSuccess (or EndCrusade, D963's failure and delay) ends it.
+	BeginCrusade(Slot);
 	return Size;
+}
+
+void UHOLCrusadeSubsystem::BeginCrusade(const int32 Slot)
+{
+	Slots.FindOrAdd(Slot).bCrusading = true;
+}
+
+void UHOLCrusadeSubsystem::EndCrusade(const int32 Slot)
+{
+	if (FSlotState* State = Slots.Find(Slot))
+	{
+		State->bCrusading = false;
+	}
+}
+
+bool UHOLCrusadeSubsystem::IsCrusading(const int32 Slot) const
+{
+	const FSlotState* State = Slots.Find(Slot);
+	return State && State->bCrusading;
 }
 
 bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize)
@@ -163,6 +184,8 @@ FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteMainCallSuccess(const int32 Slot,
 	const FHOLCrusadeBoardGain Gain = Board->CrusadeMainSuccess(State.GloryRanks, Contingents, MainCallGold);
 	State.Contingents = Contingents;
 	State.GloryRanks = Gain.Ranks;
+	// D1028: a successful crusade is over.
+	State.bCrusading = false;
 	return Gain;
 }
 

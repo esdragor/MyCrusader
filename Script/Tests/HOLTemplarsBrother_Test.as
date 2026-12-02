@@ -128,3 +128,73 @@ void Test_LayBrotherTakesMoreBlowsThanAPeasantFromATempleSergeant(FUnitTest& T)
 	const int PeasantBlows = TBHitsToKill(Sergeant, Peasant);
 	T.AssertTrue(BrotherBlows > PeasantBlows, "a Temple Sergeant needs more blows to kill a Lay Brother than a Peasant");
 }
+
+// ELROND-1720 (prio:12 (1b), D1028): a Lay Brother cuts wood and unloads it at the Forum, on the real gather chain as far as the script reaches it.
+// Real chains, no value typed here: the unit row (GatherWood, CarryCapacity: ReadAIUnitFigures), the gather rule HOLGather::Gather called by the step
+// (HOLGatherRead::GatherSteps, 0.05 s a step: the load the rule makes from that rate and that capacity), the Forum's Accepts of the compiled
+// building table (HOLBuildingType::FindRow), and HOLGather::Deposit (the stock rises at the Forum only). The walk between the tree and the Forum, and the
+// Mass step that calls the rule per unit, are not reachable from script (D838: the unit spawn + step of a test world is TYPES_A_EXPOSER).
+bool TBForumAccepts(int Resource)
+{
+	FHOLBuildingTypeRow Forum;
+	if (!HOLBuildingType::FindRow(n"MainCentre", Forum))
+	{
+		return false;
+	}
+	for (int Index = 0; Index < Forum.Accepts.Num(); ++Index)
+	{
+		if (int(Forum.Accepts[Index]) == Resource)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void Test_LayBrotherCutsWoodAndUnloadsItAtTheForum(FUnitTest& T)
+{
+	const int Wood = 1;
+	FHOLAITypeFigures Brother;
+	T.AssertTrue(TBFigures(n"LayBrother", Brother), "the Lay Brother is a row of the unit table");
+	T.AssertTrue(Brother.GatherWood > 0.f && Brother.CarryCapacity > 0, "the Lay Brother has a wood rate and a load capacity");
+	T.AssertTrue(TBForumAccepts(Wood), "the Forum accepts wood (the Lay Brother has a place to unload)");
+
+	// Cuts: enough steps of 0.05 s to fill the load at the row's rate, from a tree that holds more than one load.
+	const double Rate = double(Brother.GatherWood);
+	const int Steps = Math::CeilToInt(float(Brother.CarryCapacity) / (float(Rate) * 0.05f)) + 20;
+	const int TreeStart = Brother.CarryCapacity * 5;
+	FHOLGatherLoadScript Load;
+	Load = HOLGatherRead::StartGathering(Load, Wood);
+	int Taken = 0;
+	int Lost = 0;
+	int TreeAfter = 0;
+	Load = HOLGatherRead::GatherSteps(Load, Wood, Rate, 0.05, Steps, Brother.CarryCapacity, TreeStart, Taken, Lost, TreeAfter);
+	T.AssertEquals(Brother.CarryCapacity, Load.Amount, "he carries a full load of wood (his CarryCapacity) after cutting");
+	T.AssertTrue(HOLGatherRead::IsFullOf(Load, Wood, Brother.CarryCapacity), "the load is full of wood");
+	T.AssertEquals(TreeStart - Brother.CarryCapacity, TreeAfter, "the load was taken from the tree");
+
+	// Unloads: the stock rises by the load at the deposit, the other resources stay, the load is emptied.
+	TArray<int> Stock;
+	Stock.Add(100);
+	Stock.Add(100);
+	Stock.Add(100);
+	Stock.Add(100);
+	int Deposited = 0;
+	TArray<int> After;
+	const FHOLGatherLoadScript Emptied = HOLGatherRead::Deposit(Load, Stock, Deposited, After);
+	T.AssertEquals(Brother.CarryCapacity, Deposited, "the whole load is deposited at the Forum");
+	T.AssertTrue(After.Num() == 4 && After[1] == 100 + Brother.CarryCapacity, "the wood stock rises by the load");
+	T.AssertTrue(After[0] == 100 && After[2] == 100 && After[3] == 100, "the other stocks stay");
+	T.AssertEquals(0, Emptied.Amount, "his load is emptied");
+}
+
+// The Lay Brother's seat can raise a House: the House's Faction column (read from the compiled building table, as FTable::Allows splits it) is open to
+// a Templars seat. The build itself (a foundation worked by a unit on the ground) needs the Mass world: not reachable from script (TYPES_A_EXPOSER, above).
+void Test_LayBrotherTemplarsSeatCanRaiseAHouse(FUnitTest& T)
+{
+	FHOLBuildingTypeRow House;
+	T.AssertTrue(HOLBuildingType::FindRow(n"House", House), "the House is a row of the building table");
+	const FString Column = ";" + House.Faction.ToString() + ";";
+	T.AssertTrue(Column.Contains(";Common;") || Column.Contains(";Templars;"), "the House is open to a Templars seat (column Common or Templars)");
+	T.AssertTrue(House.PopulationProvided > 0, "the House gives the population the worker's place is counted against");
+}

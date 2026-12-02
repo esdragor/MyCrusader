@@ -77,16 +77,24 @@ int TypePicks(FHOLAIArmyData Data, FName Type, int Picks)
 void Test_ArmyCandidateFactionComesFromTheUnitTable(FUnitTest& T)
 {
 	// Palier 3 G4 (Q-palier3-g4-roles = C, A now): the AI keeps a candidate by the `Faction` column of UnitTypes.csv (the server's
-	// HOLFactionRules::IsUnitOpenTo), not by a list written in the script. The Monk (column `Dawn`) joins the mix with no faction
-	// written for it: a Legions AI never plans it, a Dawn AI does. Red while the script reads its own list (no entry: open to all).
+	// HOLFactionRules::IsUnitOpenTo), not by a list written in the script. The Luminous Monk (column `Dawn`, D1011) joins the mix with no
+	// faction written for it: a Legions AI never plans it, a Dawn AI does; the common Monk (column `Templars`, D1011) is the reverse. Red while the script reads its own list (no entry: open to all).
 	FHOLAIArmyData Data = HOLAIArmy::DefaultData();
+	Data.Candidates.Add(n"LuminousMonk");
+	Data.CandidateBuildings.Add(n"Monastery");
+	Data.CandidateRatios.Add(3);
+	Data.CandidateFactions.Add(NAME_None);
 	Data.Candidates.Add(n"Monk");
 	Data.CandidateBuildings.Add(n"Monastery");
 	Data.CandidateRatios.Add(3);
 	Data.CandidateFactions.Add(NAME_None);
-	T.AssertTrue(TypePicks(Data, n"Monk", 30) > 0, "tier 3, Dawn AI: the Monk (column Dawn) is planned");
+	T.AssertTrue(TypePicks(Data, n"LuminousMonk", 30) > 0, "tier 3, Dawn AI: the Luminous Monk (column Dawn) is planned");
+	T.AssertEquals(0, TypePicks(Data, n"Monk", 30), "tier 3, Dawn AI: the common Monk (column Templars) is never planned (D1011)");
+	Data.Faction = n"Templars";
+	T.AssertTrue(TypePicks(Data, n"Monk", 30) > 0, "tier 3, Templars AI: the common Monk (column Templars) is planned (D1011)");
+	T.AssertEquals(0, TypePicks(Data, n"LuminousMonk", 30), "tier 3, Templars AI: the Luminous Monk (column Dawn) is never planned (D1011)");
 	Data.Faction = n"Legions";
-	T.AssertEquals(0, TypePicks(Data, n"Monk", 30), "tier 3, Legions AI: the Monk (column Dawn) is never planned");
+	T.AssertEquals(0, TypePicks(Data, n"LuminousMonk", 30), "tier 3, Legions AI: the Luminous Monk (column Dawn) is never planned");
 	T.AssertEquals(0, TypePicks(Data, n"Arquebusier", 30), "tier 3, Legions AI: the Arquebusier (column Dawn) is never planned");
 	T.AssertTrue(TypePicks(Data, n"DamnedWarrior", 30) > 0, "tier 3, Legions AI: the Damned Warrior (column Legions) is planned");
 }

@@ -56,6 +56,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Zone", meta = (WorldContext = "WorldContextObject"))
 	static int32 GetReinforcementColumnCount(const UObject* WorldContextObject);
 
+	/** UHOLHeroSubsystem::StartNecroCurseSlow (D964): the slot lays the Necromancer curse's walk slow (RadiusCm, DurationMs, SlowPercent) at Center; the script rule HOLNecroCurse reads the numbers from the constants below. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Zone", meta = (WorldContext = "WorldContextObject"))
+	static bool StartNecroCurseSlow(const UObject* WorldContextObject, int32 Slot, FVector Center, int32 RadiusCm, int32 DurationMs, int32 SlowPercent);
+
+	/** HOLZoneEffect::NecroCurseSlowPercent / DurationMs / RadiusCm (D964). */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Zone")
+	static int32 GetNecroCurseSlowPercent();
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Zone")
+	static int32 GetNecroCurseSlowDurationMs();
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Zone")
+	static int32 GetNecroCurseSlowRadiusCm();
+
 	/** UHOLHeroSubsystem::StartSacredLight (D689): the slot puts a healing zone (about 5 s) at Center. The cost (25 Honour) and the cool-down (20 s) are the caller's. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Zone", meta = (WorldContext = "WorldContextObject"))
 	static bool StartSacredLight(const UObject* WorldContextObject, int32 Slot, FVector Center);

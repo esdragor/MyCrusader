@@ -780,7 +780,28 @@ void AHOLSelectionMarkers::UpdateAuraRings()
 				Parts.Add(Ring.Description);
 			}
 		}
-		// L4 option B (hol.Rage.Visual 2): a necrotic ring on the ground under each Damned Warrior whose rage runs (the host's own state).
+		// FARAMIR-1800 (D919, D923): the Knight's Defi while it runs: a wider ring of the Defi's radius under his Knights, read from the slot's replicated mirror
+			// (HOLKnightChallenge::NoteCast, Script/Units/HOLKnightChallenge.as: index 6 = end of the provocation in match ms, index 5 = radius cm). Limit: one mirror per
+			// slot, so every Knight of the slot shows it, not only the one that cast.
+			{
+				const AHOLGameState* DefiState = World->GetGameState<AHOLGameState>();
+				constexpr int32 DefiActiveIndex = 6; // HOLKnightChallenge::MirrorActiveIndex.
+				constexpr int32 DefiRadiusIndex = 5; // HOLKnightChallenge::MirrorRadiusIndex.
+				const int32 DefiNowMs = FMath::FloorToInt(World->GetTimeSeconds() * 1000.0);
+				if (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs)
+				{
+					const FLinearColor DefiRingColor(1.0f, 0.9f, 0.5f);
+					const double DefiRadius = DefiState->GetPowerCooldownEndMs(Slot, DefiRadiusIndex);
+					TArray<FKnightRing> DefiKnights;
+					CollectKnightRings(Views, Slot, GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous(), DefiKnights);
+					for (const FKnightRing& Knight : DefiKnights)
+					{
+						AddCircle(FVector2D(Knight.Location), DefiRadius, ReachRingWidth * 2.0, DefiRingColor, Knight.Location.Z);
+						Parts.Add(FString::Printf(TEXT("defi (%.0f, %.0f) %.0f"), Knight.Location.X, Knight.Location.Y, DefiRadius));
+					}
+				}
+			}
+			// L4 option B (hol.Rage.Visual 2): a necrotic ring on the ground under each Damned Warrior whose rage runs (the host's own state).
 			const int32 RageMode = HOLRageVisual::GetMode();
 			if (HOLRageVisual::HasRing(RageMode))
 			{

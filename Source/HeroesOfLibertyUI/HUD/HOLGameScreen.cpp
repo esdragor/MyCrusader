@@ -137,6 +137,11 @@ namespace UE::HeroesOfLiberty::UI::GameScreen
 	FText GetUnitEffect(const FName TypeName)
 	{
 		static const FName Peasant(TEXT("Peasant"));
+		if (TypeName == FName(TEXT("LayBrother")))
+		{
+			// D966 / D91: the Templars' Lay Brother; translated in Game.po fr / en / ja (ELROND-1110).
+			return LOCTEXT("LayBrotherEffect", "Se défend bien ; collecte plus vite pendant une croisade");
+		}
 		return (TypeName == Peasant || TypeName == FName(TEXT("Zombie"))) ? LOCTEXT("PeasantEffect", "Récolte et bâtit") : FText::GetEmpty();
 	}
 
@@ -1328,7 +1333,16 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				}
 				else if (Command.Command == EHOLGridCommand::KnightChallenge)
 				{
-					// D923: the seconds left of the Defi are not read yet (the Knight's cool-down lives on its combat fragment, no client read): the face shows the label without seconds.
+					// FARAMIR-1800 (D923): the seconds left of the Defi: the end the server mirrored into the slot's replicated PowerCooldownEndMs at index 7
+					// (HOLKnightChallenge::MirrorCooldownIndex, Script/Units/HOLKnightChallenge.as; same read as the curse above). Reading only.
+					const AHOLGameState* DefiState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+					if (DefiState && PlayerState)
+					{
+						constexpr int32 DefiMirrorIndex = 7; // HOLKnightChallenge::MirrorCooldownIndex.
+						const int32 DefiNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
+						const int32 DefiLeftMs = DefiState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), DefiMirrorIndex) - DefiNowMs;
+						FaceCooldownSeconds = DefiLeftMs > 0 ? FMath::CeilToInt(DefiLeftMs / 1000.f) : 0;
+					}
 					FaceNumbers.Reset();
 				}
 				else if (Command.Command == EHOLGridCommand::LightSeal)

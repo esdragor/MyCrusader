@@ -22,6 +22,47 @@ namespace HOLKnightChallenge
 		return HOLUnitAbilityRead::CastKnightChallenge(Units, UnitId, RequiredOwner, EndStep, HOLDawnValues::RadiusCm(), HOLDawnValues::CooldownMs());
 	}
 
+	// FARAMIR-1800 (D919, D923): the CLIENT read of the challenge. The simulation keeps the cool-down on the Knight's combat fragment (server side); each accepted
+	// cast also mirrors three numbers into the slot's replicated PowerCooldownEndMs (AHOLGameState::GetPowerCooldownEndMs; the Seal uses 0, the curse 7 for ANOTHER faction):
+	// the cool-down end (the cell's seconds), the end of the 8 s of provocation (the ground ring) and the radius (cm). Limit: one mirror per slot, the LAST cast of any of its Knights.
+	int MirrorCooldownIndex()
+	{
+		return 7;
+	}
+
+	int MirrorActiveIndex()
+	{
+		return 6;
+	}
+
+	int MirrorRadiusIndex()
+	{
+		return 5;
+	}
+
+	// Whole seconds left, rounded up, 0 once EndMs is reached (or never cast: 0).
+	int SecondsLeft(int EndMs, int NowMs)
+	{
+		const int LeftMs = EndMs - NowMs;
+		return LeftMs > 0 ? Math::IntegerDivisionTrunc(LeftMs + 999, 1000) : 0;
+	}
+
+	// The 8 s of provocation still run (the ring is drawn): the mirrored end is in the future.
+	bool IsActive(int ActiveEndMs, int NowMs)
+	{
+		return ActiveEndMs > NowMs;
+	}
+
+	// The server writes an accepted cast into the slot's mirror (authority only; no effect on a client). The numbers are the table row, never typed here.
+	void NoteCast(AHOLGameState State, int Slot, int NowMs)
+	{
+		if (State == nullptr)
+			return;
+		State.SetPowerCooldownEndMs(Slot, MirrorCooldownIndex(), NowMs + HOLDawnValues::CooldownMs());
+		State.SetPowerCooldownEndMs(Slot, MirrorActiveIndex(), NowMs + HOLDawnValues::KnightChallengeDurationMs());
+		State.SetPowerCooldownEndMs(Slot, MirrorRadiusIndex(), HOLDawnValues::RadiusCm());
+	}
+
 	// The Knight may cast: alive, and its cool-down over.
 	bool CanCast(bool bAlive, int CooldownMs)
 	{

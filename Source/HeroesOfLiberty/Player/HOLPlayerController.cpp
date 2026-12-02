@@ -2646,7 +2646,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 			if (Command.Command == EHOLGridCommand::LightSeal || Command.Command == EHOLGridCommand::KnightChallenge || Command.Command == EHOLGridCommand::NecroticCurse)
 			{
 				FHOLUnitView Selected;
-				if (!HOLUnitView::Find(*GetWorld(), SelectedId, Selected) || Selected.TypeName != FName(Command.Command == EHOLGridCommand::LightSeal ? TEXT("Monk") : Command.Command == EHOLGridCommand::KnightChallenge ? TEXT("VirtuousKnight") : TEXT("Necromancer")))
+				if (!HOLUnitView::Find(*GetWorld(), SelectedId, Selected) || !(Command.Command == EHOLGridCommand::LightSeal ? HOLCommandGrid::IsSealCasterType(Selected.TypeName) : Selected.TypeName == FName(Command.Command == EHOLGridCommand::KnightChallenge ? TEXT("VirtuousKnight") : TEXT("Necromancer"))))
 				{
 					continue;
 				}

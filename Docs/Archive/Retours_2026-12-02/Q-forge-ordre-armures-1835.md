@@ -10,3 +10,4 @@ Contexte : l'IA recherche les quatre attaques de la Forge, puis (e8abe709, `HOLA
 Recommandation : A (étale le coût, aucune des deux catégories n'est laissée sans protection ; la Maille couvre déjà plus d'unités que la Barde, D755, donc elle passe en premier à chaque niveau).
 
 Valeur par défaut codée : A (quatre lignes `Rule.Order.Add(n"InfantryArmorI")`, `CavalryArmorI`, `InfantryArmorII`, `CavalryArmorII` dans `HOLAITech::DefaultSettings`). Pour passer à B ou C : réordonner ces quatre lignes (une ligne à déplacer par changement) ; le test `Test_AIResearchesTheForgeArmourAfterTheAttackLines` (`Script/AI/HOLAITech_Test.as`) suit l'ordre codé et se met à jour avec. Retrait de capacité au joueur : aucun.
+Reponse: Selon l'armee (utilisateur, 2026-12-02) : armure de la categorie la plus nombreuse de l'armee de l'IA d'abord (Maille si l'infanterie domine, Barde si la cavalerie domine), II exige I ; decision D1032 dans 11_Technologies.md (ENREG-1925)

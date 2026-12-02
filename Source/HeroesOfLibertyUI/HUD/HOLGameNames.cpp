@@ -31,6 +31,11 @@ namespace HOLGameNames
 			// Q-chapelle-moine = A (GDD 7.1, D134), translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("Monk", "Moine");
 		}
+		if (TypeName == FName(TEXT("LuminousMonk")))
+		{
+			// D1011: the Dawn's Luminous Monk (Seal of Light); translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("LuminousMonk", "Moine Lumineux");
+		}
 		if (TypeName == FName(TEXT("Trapper")))
 		{
 			// SAURON-0953a (GDD 13.5, D159): the Shadow Circle Trapper; en / ja to add to Game.po by fill_po.py (journal).
@@ -60,6 +65,11 @@ namespace HOLGameNames
 		if (TypeName == Peasant)
 		{
 			return LOCTEXT("Peasant", "Paysan");
+		}
+		if (TypeName == FName(TEXT("LayBrother")))
+		{
+			// D966 / D91: the Templars' Lay Brother; translated in Game.po fr / en / ja (ELROND-1110).
+			return LOCTEXT("LayBrother", "Frère convers");
 		}
 		if (TypeName == Spearman)
 		{

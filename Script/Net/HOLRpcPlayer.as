@@ -1236,6 +1236,8 @@ for (FString Command : Commands)
 			return;
 		}
 		CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
+		// D964 (GLORFINDEL-1720): the same cast also slows the walk of the enemies in the zone (one cast, one cool-down).
+		HOLNecroCurse::LaySlowAfterCast(Slot, Cursed, UnitId, bAimed, Point);
 		HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
 		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
 	}
@@ -1322,6 +1324,8 @@ for (FString Command : Commands)
 				Log(n"LogHOLMatch", f"RpcUnitAbility: Knight challenge refused for unit {UnitId}, slot {Slot}");
 				return;
 			}
+			// FARAMIR-1800: the client read (cell seconds, ground ring), the slot's replicated mirror.
+			HOLKnightChallenge::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, int(Gameplay::GetTimeSeconds() * 1000.0));
 			Log(n"LogHOLMatch", f"RpcUnitAbility: Knight challenge cast by the Knight {UnitId} of slot {Slot}");
 			return;
 		}

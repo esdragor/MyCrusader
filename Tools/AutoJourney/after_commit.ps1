@@ -33,6 +33,12 @@ function Get-AfterSummary {
   $total = if ($m) { [int]$m.Groups[2].Value } else { 0 }
   $green = $m -and $m.Groups[3].Value -eq 'PASS' -and $n -eq $total -and $total -gt 0 -and ($null -eq $TestExit -or [int]$TestExit -eq 0)
   if ($green) { return [pscustomobject]@{ Ok = $true; Line = "PASS build $BuildSeconds s, tests $n/$total" } }
+  # CELEBORN-1820 : le seul rouge est connu (known_reds.txt) : quick_check imprime `tests N/M : FAIL (rouge connu ...)` et
+  # `red summary : aucune regression (K rouge(s) connu(s) ...)` avec K >= 1, puis sort en 1 ; c'est un PASS qui dit combien.
+  $knownLine = $m -and $m.Groups[3].Value -eq 'FAIL' -and $total -gt 0 -and [bool]($t | Where-Object { $_ -match '^tests \d+/\d+ : FAIL \(rouge connu' }) -and -not [bool]($t | Where-Object { $_ -match '\(REGRESSION\b|^red summary : \d+ regression' })
+  $sum = $null
+  foreach ($l in $t) { $ms = [regex]::Match($l, '^red summary : aucune regression \((\d+) rouge\(s\) connu\(s\)'); if ($ms.Success) { $sum = $ms; break } }
+  if ($knownLine -and $sum -and [int]$sum.Groups[1].Value -ge 1) { return [pscustomobject]@{ Ok = $true; Line = "PASS build $BuildSeconds s, tests $n/$total (rouges connus $($sum.Groups[1].Value))" } }
   # premier rouge : le premier test en echec ("all green (failed: a, b)"), sinon le premier [KO], sinon la ligne FAIL de quick_check
   $red = ''
   foreach ($l in $t) { $mm = [regex]::Match($l, '\[KO\] all green \(failed: ([^,)]+)'); if ($mm.Success) { $red = $mm.Groups[1].Value.Trim(); break } }
