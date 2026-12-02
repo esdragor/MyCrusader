@@ -42,7 +42,7 @@ Technologies propres du palier 3 : vues avec la spécialisation de chaque factio
 
 - Palier 3 : G1 à G6 et G14 avancés, suite en tâches ; autres étapes et test de substitution du Canon (G8) à vérifier dans le journal archivé
 - Palier 3 G6 f : fiche `Retours\E-deploy.md` encore ouverte (tâche dans `07_UnitesCombatEtControle.md`) ; textes .po de Monter / Démonter à vérifier
-- Palier 3 G14 : faction du siège pour l'Arquebusier de l'IA à vérifier (le cerveau lit maintenant `State.GetSlotFaction`)
+- Palier 3 G14 : origine de `Summary.Faction` TRACÉE (ARWEN-1810) : `HOLAIBrain.as:345` ← `ReadAISummary` ← `HOLAISummary.cpp:572` = `ResolveKey(GetSlotFactionKey(World, Slot))` ← `AHOLGameState` launch config (Templiers / Feu / Dragon / Ombre lus comme Aube) ; filtre `HOLAIArmy.as:311, 621`. Reste : aucun test de bout en bout config → `Summary.Faction` (aucune liaison script pour régler la faction d'un siège en monde de test : lot C++ `TYPES_A_EXPOSER`)
 
 ## Tâches
 

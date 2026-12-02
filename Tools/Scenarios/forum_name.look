@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+forum_name_fr | OBJET : bloc de selection du bas, le Forum (batiment principal) selectionne, nom en francais « Forum »
+forum_name_en | OBJET : meme bloc de selection du Forum, nom en anglais « Forum » (pas « Main Center »)
+forum_name_ja | OBJET : meme bloc de selection du Forum, nom en japonais 町の中心 (pas 本拠地)
