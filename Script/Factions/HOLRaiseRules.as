@@ -27,7 +27,11 @@ namespace HOLRaiseRules
 	// (HOLNecroTower::RaiseTimeMs, HOLLegionsValues::TowerRaisePercentFaster), 0 with the quick-raise talent.
 	int ChannelMs(bool bTowerResearched, bool bQuickRaise)
 	{
-		return int(ChannelOf(bQuickRaise) * 1000.0f);
+		if (bQuickRaise)
+		{
+			return 0;
+		}
+		return HOLNecroTower::RaiseTimeMs(bTowerResearched, int(DefaultChannelSeconds() * 1000.0f), HOLLegionsValues::TowerRaisePercentFaster());
 	}
 	float FinishTime(float StartTime, bool bQuickRaise)
 	{
