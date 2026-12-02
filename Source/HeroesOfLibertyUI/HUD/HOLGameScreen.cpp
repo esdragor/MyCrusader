@@ -137,6 +137,11 @@ namespace UE::HeroesOfLiberty::UI::GameScreen
 	FText GetUnitEffect(const FName TypeName)
 	{
 		static const FName Peasant(TEXT("Peasant"));
+		if (TypeName == FName(TEXT("LayBrother")))
+		{
+			// D966 / D91: the Templars' Lay Brother; translated in Game.po fr / en / ja (ELROND-1110).
+			return LOCTEXT("LayBrotherEffect", "Se dèfend bien ; collecte plus vite pendant une croisade");
+		}
 		return (TypeName == Peasant || TypeName == FName(TEXT("Zombie"))) ? LOCTEXT("PeasantEffect", "Récolte et bâtit") : FText::GetEmpty();
 	}
 

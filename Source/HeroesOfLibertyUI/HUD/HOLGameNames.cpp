@@ -61,6 +61,11 @@ namespace HOLGameNames
 		{
 			return LOCTEXT("Peasant", "Paysan");
 		}
+		if (TypeName == FName(TEXT("LayBrother")))
+		{
+			// D966 / D91: the Templars' Lay Brother; translated in Game.po fr / en / ja (ELROND-1110).
+			return LOCTEXT("LayBrother", "Frère convers");
+		}
 		if (TypeName == Spearman)
 		{
 			return LOCTEXT("Spearman", "Lancier");
