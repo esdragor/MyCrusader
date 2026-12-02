@@ -220,14 +220,14 @@ void Test_AIResearchesTheForgeAttacksAfterTheEconomyLines(FUnitTest& T)
 	Done.Add(n"MeleeAttackI");
 	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 1, 3, 1).Technology == n"RangedAttackI", "then the ranged attack");
 	Done.Add(n"RangedAttackI");
-	T.AssertFalse(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 1, 3, 1).bResearch, "tier 1: both level I done, the level II are not open");
+	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 1, 3, 1).Technology == n"InfantryArmorI", "tier 1: both level I done, the level II are not open, the armour level I is (F2)");
 	Done.Add(n"PloughII");
 	Done.Add(n"WheelbarrowII");
 	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"MeleeAttackII", "tier 2: the melee level II");
 	Done.Add(n"MeleeAttackII");
 	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"RangedAttackII", "then the ranged level II");
 	Done.Add(n"RangedAttackII");
-	T.AssertFalse(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).bResearch, "the four attack lines are done: nothing left (the armour is not coded, F2)");
+	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"InfantryArmorI", "the four attack lines are done: the armour is next (F2, see the next test)");
 }
 
 // F2 (Fortifications, D755; EtapeDefini 11_Technologies: "recherche des armures par l'IA a verifier", absent on 2026-11-10): the armour lines are coded (Maille, Barde:
