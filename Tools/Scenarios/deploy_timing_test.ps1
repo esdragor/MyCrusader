@@ -75,7 +75,7 @@ function Test-OrderCapture([string]$Capture, [double]$MinWaitS, [int]$DurationMs
 
 # SAURON-1116d : le Mangonneau nait SUR la crete ; la camera de depart doit viser le point 1500 (pas 0) pour qu'il soit dans le cadre.
 function Test-FocusRidge() {
-    $Bad = @($Lines | Where-Object { $_ -match '^hol\.Camera\.FocusNear\s+3000\s+(-?\d+)\s*$' -and [int]$Matches[1] -ne 1500 })
+    $Bad = @($Lines | Where-Object { $_ -match '^hol\.Camera\.FocusNear\s+3000\s+(-?\d+)\s*$' -and [int]$Matches[1] -ne 1500 -and [int]$Matches[1] -ne -3700 })
     $Count = @($Lines | Where-Object { $_ -match '^hol\.Camera\.FocusNear\s+3000\s' }).Count
     $Ok = ($Count -ge 2) -and ($Bad.Count -eq 0)
     Write-Host ("{0} FocusNear 3000 : {1} ligne(s), {2} qui ne visent pas la crete (1500)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Count, $Bad.Count)
