@@ -36,6 +36,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - défaut L30-1 appliqué à 17:15 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-02 19:15)
 - fin et mode demandés à 17:16 : réponse de l'utilisateur : fin 19:15, autonome (confirmés)
 - 0a fait à 17:2x : 0a-JOUR-1715 (b509f552), 0a-FILE-1715 (10cc4751), 0a-PROC-1715 (commit sur main), 0a-RETOURSDIR-1715 (rien à archiver, pas de commit) ; aucun doute nouveau
+- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-1720 à 17:2x ; plus grand numéro `L<N>-` de la check-list = 32 (L33 / L34 du Jour sont des leçons PROPOSÉES, absentes de la check-list) ; Jour, Retours, File, Domaines_pris, brief_commun et agent_rules lus ; sync de 17:18 : 5 mis à jour, 3 sauts (Celeborn 1 fichier indexé = copie de `legions-1520` `HOLLegionsData_Test.as`, Faramir 2 fichiers = lot AUBE en cours, Glorfindel = verrou IN_USE périmé de 11:08), 0 conflit (`Docs\Rapports\SYNC-1720.txt`) ; plan : `Docs\Rapports\ETAPE0-1720.md`
 
 ## Agents du 2026-12-01
 
