@@ -23,6 +23,11 @@ namespace HOLZoneEffect
 	constexpr int32 SacredLightDurationMs = 5000;
 	constexpr int32 SacredLightHealPerSecond = 30;
 
+	/** D964 (GLORFINDEL-1110), the Necromancer's curse slows the WALK: -30 % (so x0.70) for 8 s, in the curse's own 8 m zone (the NecroticCurse row's radius). */
+	constexpr int32 NecroCurseSlowPercent = 30;
+	constexpr int32 NecroCurseSlowDurationMs = 8000;
+	constexpr int32 NecroCurseSlowRadiusCm = 800;
+
 	/** One zone on the ground, put down by OwnerSlot at StartMs. */
 	struct FZone
 	{
@@ -35,6 +40,8 @@ namespace HOLZoneEffect
 		int32 SlowPercent = 0;
 		/** Health an ALLY of the owner in the zone gets each second (0: not a healing zone; Sacred Light). */
 		int32 HealPerSecond = 0;
+		/** D964: a Necromancer's curse zone (not one per slot, and the slot's Seal of Light laid later does not replace it). */
+		bool bCurse = false;
 	};
 
 	/** Is the point inside the disc (the edge counts). */
