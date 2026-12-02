@@ -108,3 +108,12 @@ void Test_RaiseTakesTheNearestCorpse(FUnitTest& T)
 	T.AssertEquals(1, HOLCorpseRules::CountOf(Store, 0), "the far ally corpse stays");
 	T.AssertEquals(0, HOLCorpseRules::CountOf(Store, 1), "the near enemy corpse was raised");
 }
+
+// GALADRIEL-1110 (D937, D1029): the raise's channel read by the caller: 3 s, 2.25 s once the Tower is researched, nothing with the quick raise.
+void Test_RaiseChannelMsFollowsTheTower(FUnitTest& T)
+{
+	T.AssertEquals(3000, HOLRaiseRules::ChannelMs(false, false), "without the Tower the channel is 3 s");
+	T.AssertEquals(2250, HOLRaiseRules::ChannelMs(true, false), "with the Tower the channel is 25 % shorter (2.25 s)");
+	T.AssertEquals(0, HOLRaiseRules::ChannelMs(true, true), "the quick-raise talent removes the channel even with the Tower");
+	T.AssertEquals(0, HOLRaiseRules::ChannelMs(false, true), "the quick-raise talent removes the channel");
+}
