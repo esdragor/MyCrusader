@@ -224,4 +224,72 @@ bool FHOLGridCellStatusFitTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GALADRIEL-1110 (SUIVI-2323, ESSAIS-2305): the label "Malédiction" (a single word, 11 letters) of the Necromancer's curse cell was cut on both
+// sides: a word wider than the cell cannot wrap, and the name box clips it. The name is now reduced to the cell's width like the status, by
+// the width of its widest word, with the same readable bound; a name whose words fit is not touched.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellNameFitTest, "HeroesOfLiberty.UI.GridCell.NameFit",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellNameFitTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+
+	// A single long word in a narrow cell (40 px, 36 px of room): measured, reduced, inside the bound.
+	const float NarrowWidth = 40.f;
+	const float Available = NarrowWidth - 2.f * UHOLGridCell::StatusSidePad;
+	Cell->SetCommand(FText::FromString(TEXT("Malédiction")), EHOLGridCellState::Ready);
+	const float WordWidth = Cell->MeasureNameWordWidth();
+	TestTrue(TEXT("the word has a measured width"), WordWidth > 0.f);
+	TestTrue(*FString::Printf(TEXT("the word (%.1f) is wider than the narrow cell's room (%.1f)"), WordWidth, Available), WordWidth > Available);
+	Cell->FitNameToWidth(NarrowWidth);
+	const float Scale = Cell->GetNameScale();
+	TestTrue(*FString::Printf(TEXT("'Malédiction' is reduced in a narrow cell (scale %.2f)"), Scale), Scale < 1.f);
+	TestEqual(TEXT("the reduction is the status' (same rule, same bound)"), Scale, UHOLGridCell::ComputeStatusFit(WordWidth, Available).Scale);
+	TestTrue(TEXT("the scale keeps the readable bound"), Scale >= UHOLGridCell::MinStatusScale);
+
+	// The cell widens: the name is back to its natural size.
+	Cell->FitNameToWidth(1000.f);
+	TestEqual(TEXT("a wide cell keeps the name at scale 1"), Cell->GetNameScale(), 1.f);
+
+	// A name of short words wraps and is not reduced; only the widest WORD counts, not the whole text.
+	Cell->SetCommand(FText::FromString(TEXT("Camp de bûcherons")), EHOLGridCellState::Ready);
+	const float LongWord = Cell->MeasureNameWordWidth();
+	Cell->SetCommand(FText::FromString(TEXT("bûcherons")), EHOLGridCellState::Ready);
+	TestEqual(TEXT("the widest word of a name decides, not its whole text"), LongWord, Cell->MeasureNameWordWidth());
+	Cell->SetCommand(FText::FromString(TEXT("Lancier")), EHOLGridCellState::Ready);
+	Cell->FitNameToWidth(1000.f);
+	TestEqual(TEXT("a short name keeps scale 1"), Cell->GetNameScale(), 1.f);
+
+	// A cell reused for another command re-fits its name on the last known width (no stale reduction from the previous name).
+	Cell->SetCommand(FText::FromString(TEXT("Malédiction")), EHOLGridCellState::Ready);
+	Cell->FitNameToWidth(NarrowWidth);
+	Cell->SetCommand(FText::FromString(TEXT("Lancier")), EHOLGridCellState::Ready);
+	TestEqual(TEXT("a new command's name is fitted on the last width, by its own word"), Cell->GetNameScale(),
+		UHOLGridCell::ComputeStatusFit(Cell->MeasureNameWordWidth(), Available).Scale);
+	Cell->SetCommand(FText::FromString(TEXT("Malédiction")), EHOLGridCellState::Ready);
+	TestTrue(TEXT("a new long name is reduced at once on the last width, before any tick"), Cell->GetNameScale() < 1.f);
+	return true;
+}
+
 #endif
