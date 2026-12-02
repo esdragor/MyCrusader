@@ -156,6 +156,14 @@ namespace HOLCommandGridFace
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "NecroticCurseName", "Malédiction nécrotique");
 			Result.TooltipEffect = HOLUnitAbilityTable::Description(HOLUnitAbilityTable::NecroticCurse);
 		}
+		else if (Command.Command == EHOLGridCommandKind::RaiseCorpse)
+		{
+			// GALADRIEL-2230 (D1029): a text cell (no icon, Placeholders.txt); no cool-down, the channel (3 s, 2.25 s with the Tower) is the server's.
+			Result.Label = NSLOCTEXT("HOLCommandGridFace", "RaiseCorpseShort", "Lever");
+			Result.ReportName = n"RaiseCorpse";
+			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "RaiseCorpseName", "Lever un cadavre");
+			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "RaiseCorpseEffect", "Le Nécromancien relève le cadavre le plus proche, à 12 m au plus, en squelette : 3 s de canalisation (2,25 s avec la Tour des nécromanciens), 1 place de population.");
+		}
 		else if (Command.Command == EHOLGridCommandKind::CrusadeCall)
 		{
 			// ELROND-1415 (D948): a text cell (no icon, Placeholders.txt); the cooldown is the server's (ServerCrusadeCall), the call costs and gives no gold (D963), the cell stays ready.

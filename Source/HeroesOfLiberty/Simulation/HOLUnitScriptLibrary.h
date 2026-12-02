@@ -6,6 +6,23 @@
 #include "Kismet/BlueprintFunctionLibrary.h"
 #include "HOLUnitScriptLibrary.generated.h"
 
+/** GALADRIEL-2230 (D1029): one logged death (UHOLUnitSubsystem::RecordUnitDeath): the Necromancer's raise reads them, the rule is script (HOLRaiseOrder). */
+USTRUCT(BlueprintType)
+struct FHOLUnitDeathRecord
+{
+	GENERATED_BODY()
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Units")
+	int32 Sequence = 0;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Units")
+	int32 OwnerSlot = INDEX_NONE;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Units")
+	FName TypeName;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Units")
+	FVector Location = FVector::ZeroVector;
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Units")
+	float TimeSeconds = 0.f;
+};
+
 /**
  * Where a unit is and whether it lives, for Angelscript (a binding to expose, D839): what HOLFollowOrders.as needs to read the followed unit and the
  * follower at each order step (Auto_Journey_File.md l.118). It reads HOLUnitView::Find, so it answers the same on the server, in solo and on a client
@@ -41,4 +58,16 @@ public:
 	/** Sceau (D839): the unit's type row name (Monk, Spearman...); NAME_None when the unit is unknown, dying or garrisoned. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static FName GetUnitType(const UObject* WorldContextObject, int32 UnitId);
+
+	/** GALADRIEL-2230: the bounded log of deaths (oldest first); empty without the unit subsystem. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static void GetRecentDeaths(const UObject* WorldContextObject, TArray<FHOLUnitDeathRecord>& OutDeaths);
+
+	/** GALADRIEL-2230: removes a raised body from the log; false when it is gone. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static bool TakeDeath(const UObject* WorldContextObject, int32 Sequence);
+
+	/** GALADRIEL-2230: queues the birth of one unit of TypeName for OwnerSlot around Location (server; the population cap is the birth's); false for an unknown type or slot. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static bool SpawnUnitFor(const UObject* WorldContextObject, int32 OwnerSlot, FName TypeName, FVector Location);
 };

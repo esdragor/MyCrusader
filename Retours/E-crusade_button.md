@@ -1,9 +1,10 @@
-# [À ESSAYER] E-crusade_button : sur le Forum Templier sélectionné, la case Q « Croisade » de la grille appelle la croisade (vrai clic puis vraie touche Q)
+# [A REFAIRE, NON DONNE : D1033 pas dans main] E-crusade_button : Q sur le Forum arme la visee de la croisade ; clic sur un batiment ennemi = la croisade part, clic sur le sol ou sur ton Forum = refuse (ligne courte)
 
 STATUT : VU À L'ÉCRAN
 GESTE: réel      (vrai clic gauche sur le Forum puis vraie touche Q par hol.UI.Key ; aucune commande hol.Crusade.*, aucun clic sur le sol)
 SON: non entendu   (lancé avec -nosound par l'agent ; l'essai n'a pas de son attendu)
 branches: essais-1520
+ARWEN-2230b (2026-12-03 00:0x, Arwen essais-1520 4c6d44f0) : scenario REFAIT pour D1033 (crusade_button.txt/.look : Q arme la visee, clic sol refuse, clic Forum propre refuse, clic Forum ennemi = RpcCrusade target 16400 0 + call made, retour camera : 6 croises au rassemblement) ; preflight PASS (31 s), 6 PNG lus, Sanity OK ; cet essai n'est PAS donne : main ne contient pas D1033 (95be7486 absent de main) et le gate Essay donne 1 FAIL (code de essais-1520 different de main). A redonner apres l'integration de 95be7486 et 4c6d44f0 dans main : session_gate -Phase Essay -Essay crusade_button sans FAIL, puis rejouer. La Reponse: BUG ci-dessous date de l'ancien comportement (appel sans cible).
 
 Pré-vol (2026-12-02 18:44, agent ARWEN-1840, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Arwen, essais-1520 = main d2cff01e + 1ecdc4fd) : `preflight.ps1 crusade_button -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen` PASS (25 s, Sanity OK, 2 PNG). Avant le correctif de crusade_button.txt L24 (waitlog 'Q: Croisade' au lieu de 'HUD cells: Q: Croisade', car la case A Frère convers précède Q), le même pré-vol était FAIL à 18:43 (timeout au pas 28).
 PNG OUVERTS et vus :

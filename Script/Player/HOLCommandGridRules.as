@@ -65,6 +65,12 @@ namespace HOLCommandGridRules
 		return 9;
 	}
 
+	// GALADRIEL-2230 (D1029 = A): the Necromancer's raise cell, V (cell 11, last of the third row W X C V). Touch and cell NOT yet chosen by the player (Retours\Q-necro-levee-touche.md, default V). The ONLY place of this choice.
+	int GetRaiseCorpseCell()
+	{
+		return 11;
+	}
+
 	// ELROND-1415 (D948, D956): the Templar crusade call cell on the main Forum (Q, cell 4: after the Forum's units 0 1 and before the 3 lanes 5 6 7; the Forum produces 2 types, a new
 	// Produce past cell 3 would win the cell, the test counts it). The ONLY place of this choice.
 	int GetCrusadeCallCell()
@@ -254,6 +260,11 @@ namespace HOLCommandGridRules
 		if (Context.bNecromancerUnit && Cell == GetNecroCurseCell())
 		{
 			Result.Command = EHOLGridCommandKind::NecroticCurse;
+			return Result;
+		}
+		if (Context.bNecromancerUnit && Cell == GetRaiseCorpseCell())
+		{
+			Result.Command = EHOLGridCommandKind::RaiseCorpse;
 			return Result;
 		}
 		if (Context.bRageUnit && Cell == GetRageCell())

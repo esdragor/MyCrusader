@@ -1,0 +1,7 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+lay_brother_name_fr | OBJET : bloc de selection du bas, un Frere convers (ouvrier templier) selectionne, nom en francais « Frère convers »
+lay_brother_name_en | OBJET : meme bloc de selection du Frere convers, nom en anglais « Lay brother »
+lay_brother_name_ja | OBJET : meme bloc de selection du Frere convers, nom en japonais (pas la cle LayBrother)
+lay_brother_tip_fr | OBJET : infobulle de la case A du Forum (le Frere convers a former), nom « Frère convers » et ligne « Se défend bien ; collecte plus vite pendant une croisade »
+lay_brother_tip_en | OBJET : meme infobulle en anglais, « Lay brother » et sa ligne d'effet en anglais
+lay_brother_tip_ja | OBJET : meme infobulle en japonais, nom et ligne d'effet en japonais

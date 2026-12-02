@@ -220,6 +220,18 @@ namespace HOLCommandGridAction
 			Result.UnitId = Context.NecromancerUnitId;
 			Result.Report = n"NecroticCurse";
 		}
+		else if (Kind == EHOLGridCommandKind::RaiseCorpse)
+		{
+			// GALADRIEL-2230 (D1029): the raise is sent at once, no aim: the ability id of HOLRaiseOrder (not a UnitAbilities.csv row, no cool-down) and the first selected Necromancer.
+			if (!Context.bNecromancerUnit || Context.NecromancerUnitId < 0)
+			{
+				return Result;
+			}
+			Result.Kind = EHOLGridActionKind::Send;
+			Result.AbilityId = HOLRaiseOrder::AbilityId;
+			Result.UnitId = Context.NecromancerUnitId;
+			Result.Report = n"RaiseCorpse";
+		}
 		else if (Kind == EHOLGridCommandKind::CrusadeCall)
 		{
 			// DIAG-CROISADE-1925 (D88: the player DESIGNATES the target; the call sent at once had no aim, so the next ground click did nothing, the user's bug of crusade_button):

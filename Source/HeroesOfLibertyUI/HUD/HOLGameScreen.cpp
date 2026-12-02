@@ -435,6 +435,8 @@ void UHOLGameScreen::NativeTick(const FGeometry& MyGeometry, const float InDelta
 		// GALADRIEL-0953b: the Necromancer's curse cell (NecroticCurse) too: probe 09:32 showed the periodic branch skipping it (all three flags 0) while the mirrored end (41661 ms) was above the world time, so the cell never greyed.
 		else if (bHeroCellsShown || ShownGridTypes.Contains(FName(TEXT("NecroticRage"))) || ShownGridTypes.Contains(FName(TEXT("LightSeal")))
 			|| ShownGridTypes.Contains(FName(TEXT("NecroticCurse")))
+			// FARAMIR-2230 (BUG Defi, journal 22:53: RefreshGrid called once, never after the cast): the Knight's Defi cell too, its seconds move with time alone.
+			|| ShownGridTypes.Contains(FName(TEXT("KnightChallenge")))
 			|| ShownOrderTypes.ContainsByPredicate([](const FName& OrderType)
 			{
 				// The D cell's key is Deploy / Pack at rest and Mounting<n> / Dismounting<n> while it moves (ReadDeployFace): refresh in all four (D869).
@@ -1106,6 +1108,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::KnightChallenge ? FName(TEXT("KnightChallenge"))
 			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
 			: Command.Command == EHOLGridCommand::CrusadeCall ? FName(TEXT("CrusadeCall"))
+			: Command.Command == EHOLGridCommand::RaiseCorpse ? FName(TEXT("RaiseCorpse"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
 : Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : TEXT("CloseRanks"))
 			: Command.Command == EHOLGridCommand::Trade ? FName(*FString::Printf(TEXT("%s%s"), Command.bBuy ? TEXT("Buy") : TEXT("Sell"),
@@ -1303,6 +1306,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::KnightChallenge:
 			case EHOLGridCommand::NecroticCurse:
 			case EHOLGridCommand::CrusadeCall:
+			case EHOLGridCommand::RaiseCorpse:
 			case EHOLGridCommand::NecroticRage:
 			{
 				// G-5b (SAURON-1125md, D839): the FACE of these three cells (label, greyed or ready, tooltip) is the script's rule
@@ -1342,6 +1346,21 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 						const int32 DefiNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
 						const int32 DefiLeftMs = DefiState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), DefiMirrorIndex) - DefiNowMs;
 						FaceCooldownSeconds = DefiLeftMs > 0 ? FMath::CeilToInt(DefiLeftMs / 1000.f) : 0;
+						// FARAMIR-2230 instrumentation (L29-3): is the cell refreshed after the cast, and what does the client read (logged on each change of the read).
+						static int32 DefiProbeLastSeconds = -1;
+						static int32 DefiProbeCalls = 0;
+						++DefiProbeCalls;
+						if (DefiProbeCalls <= 3 || FaceCooldownSeconds != DefiProbeLastSeconds)
+						{
+							UE_LOG(LogHOLUI, Display, TEXT("DefiProbe RefreshGrid: call %d slot %d end(7)=%d now=%d left=%d seconds=%d auth=%d"), DefiProbeCalls,
+								PlayerState->GetPlayerIndex(), DefiState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), DefiMirrorIndex), DefiNowMs, DefiLeftMs,
+								FaceCooldownSeconds, DefiState->HasAuthority() ? 1 : 0);
+							DefiProbeLastSeconds = FaceCooldownSeconds;
+						}
+					}
+					else
+					{
+						UE_LOG(LogHOLUI, Display, TEXT("DefiProbe RefreshGrid: no game state or no player state (state %d, player %d)"), GetWorld() && GetWorld()->GetGameState<AHOLGameState>() ? 1 : 0, PlayerState ? 1 : 0);
 					}
 					FaceNumbers.Reset();
 				}
@@ -1358,7 +1377,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					}
 					FaceNumbers = { HOLZoneEffect::LightSealRadiusCm / 100, HOLZoneEffect::LightSealDurationMs / 1000, HOLZoneEffect::LightSealSlowPercent };
 				}
-				else if (Command.Command == EHOLGridCommand::CrusadeCall)
+				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse)
 				{
 					// GALADRIEL-1455 (ELROND-1415, D948): the crusade call has no cool-down or number to read here (the gold and the cooldown are the server's, ServerCrusadeCall);
 					// the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.

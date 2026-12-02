@@ -1,2 +1,2 @@
-knight_defi_before | Le Chevalier Vertueux selectionne, seul au centre : la case W (premiere de la 3e rangee) n'est PAS vide : libelle "Defi", infobulle "Defi du Chevalier" (8 s, 8 m, recharge 45 s)
-knight_defi_cast | Apres la touche W : le Chevalier est toujours selectionne ; la case W est encore prete (le decompte de la recharge n'est pas lu cote client, voir Q-chevalier-defi-touche) ; rien de visible au sol (regles de simulation pas encore branchees)
+knight_defi_before | Le Chevalier Vertueux selectionne, seul au centre : la case W (premiere de la 3e rangee) n'est PAS vide : libelle "Defi", infobulle "Defi du Chevalier" (8 s, 8 m, recharge 45 s) ; un anneau pale bleu de 8 m (la redirection des degats) entoure le Chevalier
+knight_defi_cast | Apres la touche W (FARAMIR-2230) : la case W affiche "Defi" avec "45 s" dessous (la recharge decompte, relue toutes les 250 ms) ; un anneau dore epais de 8 m (le Defi, 8 s) recouvre l'anneau bleu autour du Chevalier

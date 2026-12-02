@@ -788,15 +788,25 @@ void AHOLSelectionMarkers::UpdateAuraRings()
 				constexpr int32 DefiActiveIndex = 6; // HOLKnightChallenge::MirrorActiveIndex.
 				constexpr int32 DefiRadiusIndex = 5; // HOLKnightChallenge::MirrorRadiusIndex.
 				const int32 DefiNowMs = FMath::FloorToInt(World->GetTimeSeconds() * 1000.0);
-				if (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs)
+				static int32 DefiRingProbeLastActive = -1; // FARAMIR-2230 instrumentation (L29-3): is the ring update reached, does the client read an active end in the future (logged on each change).
+					const int32 DefiActiveNow = (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs) ? 1 : 0;
+					if (DefiActiveNow != DefiRingProbeLastActive)
+					{
+						UE_LOG(LogHOLMatch, Display, TEXT("DefiProbe Ring: slot %d active=%d end(6)=%d now=%d radius(5)=%d"), Slot, DefiActiveNow,
+							DefiState ? DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) : -1, DefiNowMs, DefiState ? DefiState->GetPowerCooldownEndMs(Slot, DefiRadiusIndex) : -1);
+						DefiRingProbeLastActive = DefiActiveNow;
+					}
+					if (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs)
 				{
-					const FLinearColor DefiRingColor(1.0f, 0.9f, 0.5f);
+					// FARAMIR-2230: the Defi's radius (8 m) equals the passive redirect ring's, so a thin pale ring drew exactly on it (probe 22:53: active=1, nothing to see in knight_defi_cast.png):
+						// a saturated gold, 3 times as wide, so the 8 s of provocation read as a band around the blue ring.
+						const FLinearColor DefiRingColor(1.0f, 0.65f, 0.0f);
 					const double DefiRadius = DefiState->GetPowerCooldownEndMs(Slot, DefiRadiusIndex);
 					TArray<FKnightRing> DefiKnights;
 					CollectKnightRings(Views, Slot, GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous(), DefiKnights);
 					for (const FKnightRing& Knight : DefiKnights)
 					{
-						AddCircle(FVector2D(Knight.Location), DefiRadius, ReachRingWidth * 2.0, DefiRingColor, Knight.Location.Z);
+						AddCircle(FVector2D(Knight.Location), DefiRadius, AuraRingWidth * 3.0, DefiRingColor, Knight.Location.Z);
 						Parts.Add(FString::Printf(TEXT("defi (%.0f, %.0f) %.0f"), Knight.Location.X, Knight.Location.Y, DefiRadius));
 					}
 				}
