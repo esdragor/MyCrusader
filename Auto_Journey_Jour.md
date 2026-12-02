@@ -31,6 +31,12 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | GLORFINDEL-1110 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | levier de marche -30 % / 8 s (prio:17, C++ HOLUnitOrderProcessor, D964) puis lancer unique en script (prio:18) | C++ : raison dite dans la tache |
 | CELEBORN-1120 | HeroesOfLiberty-Celeborn | walls-1520 | - | tests script jamais lances (legions/aube, prio:32) puis rejeu des 7 hash dans main (prio:29), sans C++ | sans C++ |
 
+**Séance de 17:15 (2e séance du jour)**
+
+- défaut L30-1 appliqué à 17:15 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-02 19:15)
+- fin et mode demandés à 17:16 : réponse de l'utilisateur : fin 19:15, autonome (confirmés)
+- 0a fait à 17:2x : 0a-JOUR-1715 (b509f552), 0a-FILE-1715 (10cc4751), 0a-PROC-1715 (commit sur main), 0a-RETOURSDIR-1715 (rien à archiver, pas de commit) ; aucun doute nouveau
+
 ## Agents du 2026-12-01
 
 **Séance de 21:56 du 2026-12-01 archivée le 2026-12-02 (0a-JOUR-1715)** : puces (défaut L30-1, fin 23:55 autonome, check-list lue L32, ETAPE0-2159) et 16 lignes du tableau d'agents (ELROND-2210 à FARAMIR-2332) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-02_1715_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1715.md`.
