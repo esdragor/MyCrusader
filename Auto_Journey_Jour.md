@@ -16,7 +16,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 **Séance de 10:51 (1re séance du jour)**
 
-- défaut L30-1 appliqué à 10:51 (autonome, fin = `DocsSessionEnd.txt` = 2026-12-02 12:51)
+- défaut L30-1 appliqué à 10:51 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-02 12:51)
 - fin et mode demandés à 10:53 : réponse de l'utilisateur : fin 12:51, autonome (confirmés)
 - 0a fait à 10:5x : 0a-JOUR-1051 (79bcb839), 0a-FILE-1051 (b9b41f17), 0a-PROC-1051 (b4f5b5d9), 0a-RETOURSDIR-1051 (4bcaa693) ; aucun doute nouveau
 
