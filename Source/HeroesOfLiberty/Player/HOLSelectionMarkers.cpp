@@ -788,7 +788,15 @@ void AHOLSelectionMarkers::UpdateAuraRings()
 				constexpr int32 DefiActiveIndex = 6; // HOLKnightChallenge::MirrorActiveIndex.
 				constexpr int32 DefiRadiusIndex = 5; // HOLKnightChallenge::MirrorRadiusIndex.
 				const int32 DefiNowMs = FMath::FloorToInt(World->GetTimeSeconds() * 1000.0);
-				if (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs)
+				static int32 DefiRingProbeLastActive = -1; // FARAMIR-2230 instrumentation (L29-3): is the ring update reached, does the client read an active end in the future (logged on each change).
+					const int32 DefiActiveNow = (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs) ? 1 : 0;
+					if (DefiActiveNow != DefiRingProbeLastActive)
+					{
+						UE_LOG(LogHOLMatch, Display, TEXT("DefiProbe Ring: slot %d active=%d end(6)=%d now=%d radius(5)=%d"), Slot, DefiActiveNow,
+							DefiState ? DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) : -1, DefiNowMs, DefiState ? DefiState->GetPowerCooldownEndMs(Slot, DefiRadiusIndex) : -1);
+						DefiRingProbeLastActive = DefiActiveNow;
+					}
+					if (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs)
 				{
 					const FLinearColor DefiRingColor(1.0f, 0.9f, 0.5f);
 					const double DefiRadius = DefiState->GetPowerCooldownEndMs(Slot, DefiRadiusIndex);

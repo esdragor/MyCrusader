@@ -1342,6 +1342,21 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 						const int32 DefiNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
 						const int32 DefiLeftMs = DefiState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), DefiMirrorIndex) - DefiNowMs;
 						FaceCooldownSeconds = DefiLeftMs > 0 ? FMath::CeilToInt(DefiLeftMs / 1000.f) : 0;
+						// FARAMIR-2230 instrumentation (L29-3): is the cell refreshed after the cast, and what does the client read (logged on each change of the read).
+						static int32 DefiProbeLastSeconds = -1;
+						static int32 DefiProbeCalls = 0;
+						++DefiProbeCalls;
+						if (DefiProbeCalls <= 3 || FaceCooldownSeconds != DefiProbeLastSeconds)
+						{
+							UE_LOG(LogHOLUI, Display, TEXT("DefiProbe RefreshGrid: call %d slot %d end(7)=%d now=%d left=%d seconds=%d auth=%d"), DefiProbeCalls,
+								PlayerState->GetPlayerIndex(), DefiState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), DefiMirrorIndex), DefiNowMs, DefiLeftMs,
+								FaceCooldownSeconds, DefiState->HasAuthority() ? 1 : 0);
+							DefiProbeLastSeconds = FaceCooldownSeconds;
+						}
+					}
+					else
+					{
+						UE_LOG(LogHOLUI, Display, TEXT("DefiProbe RefreshGrid: no game state or no player state (state %d, player %d)"), GetWorld() && GetWorld()->GetGameState<AHOLGameState>() ? 1 : 0, PlayerState ? 1 : 0);
 					}
 					FaceNumbers.Reset();
 				}

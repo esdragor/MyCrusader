@@ -1325,7 +1325,13 @@ for (FString Command : Commands)
 				return;
 			}
 			// FARAMIR-1800: the client read (cell seconds, ground ring), the slot's replicated mirror.
-			HOLKnightChallenge::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, int(Gameplay::GetTimeSeconds() * 1000.0));
+			AHOLGameState DefiNoteState = Cast<AHOLGameState>(Gameplay::GetGameState());
+			HOLKnightChallenge::NoteCast(DefiNoteState, Slot, int(Gameplay::GetTimeSeconds() * 1000.0));
+			// FARAMIR-2230 instrumentation (L29-3): does the cast reach NoteCast, and does the mirror read back what was written (state null? authority? index ok?).
+			if (DefiNoteState == nullptr)
+				Log(n"LogHOLMatch", f"DefiProbe NoteCast: game state NULL, slot {Slot}");
+			else
+				Log(n"LogHOLMatch", f"DefiProbe NoteCast: slot {Slot} nowMs {int(Gameplay::GetTimeSeconds() * 1000.0)} readback cooldownEnd(7)={DefiNoteState.GetPowerCooldownEndMs(Slot, 7)} activeEnd(6)={DefiNoteState.GetPowerCooldownEndMs(Slot, 6)} radius(5)={DefiNoteState.GetPowerCooldownEndMs(Slot, 5)} authority={DefiNoteState.HasAuthority()}");
 			Log(n"LogHOLMatch", f"RpcUnitAbility: Knight challenge cast by the Knight {UnitId} of slot {Slot}");
 			return;
 		}
