@@ -675,6 +675,6 @@ int32 HOLGather::GetSanctuaryFarmPercent(const TConstArrayView<FVector2D> Sanctu
 
 int32 HOLGather::GetCrusadeGatherPercent(const FName TypeName, const bool bCrusading)
 {
-	// Red stub (ELROND-1805c): compiles and gives nothing; the rule comes with the correction.
-	return 0;
+	// D1028 (Q2 = A): only the Templars' Lay Brother, only while its seat's crusade is on.
+	return (bCrusading && TypeName == FName(TEXT("LayBrother"))) ? LayBrotherCrusadePercent : 0;
 }

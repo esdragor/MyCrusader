@@ -24,6 +24,7 @@
 #include "Resources/HOLSourceSubsystem.h"
 #include "Resources/HOLSourceTypes.h"
 #include "Simulation/HOLBuildFragments.h"
+#include "Simulation/HOLCrusadeSubsystem.h"
 #include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLSimulationSettings.h"
 #include "Simulation/HOLUnitSubsystem.h"
@@ -1127,7 +1128,14 @@ float UHOLGatherProcessor::GetSourceRate(const FStepContext& Step, const FGather
 		}
 		SanctuaryPercent = HOLGather::GetSanctuaryFarmPercent(Own, FVector2D(Source.Location));
 	}
-	const float TechnologyScale = 1.f + 0.01f * (SanctuaryPercent + (Owner ? Owner->GetTechnologyBonusPercent(HOLTechnology::GetGatherStat(Resource)) : 0));
+	// D91 / D1028: the Templars' Lay Brother gathers 15 % faster while its seat's crusade is on (the call to its end).
+	int32 CrusadePercent = 0;
+	const UWorld* StepWorld = Step.Production ? Step.Production->GetWorld() : nullptr;
+	if (const UHOLCrusadeSubsystem* Crusade = StepWorld ? StepWorld->GetSubsystem<UHOLCrusadeSubsystem>() : nullptr)
+	{
+		CrusadePercent = HOLGather::GetCrusadeGatherPercent(Gatherer.Constants.TypeName, Crusade->IsCrusading(Gatherer.OwnerPlayer));
+	}
+	const float TechnologyScale = 1.f + 0.01f * (SanctuaryPercent + CrusadePercent + (Owner ? Owner->GetTechnologyBonusPercent(HOLTechnology::GetGatherStat(Resource)) : 0));
 	return (Type ? Type->GatherRate(UnitRate) : UnitRate) * FMath::Clamp(UE::HeroesOfLiberty::Gather::SpeedScale, 0.1f, 10.f) * TechnologyScale;
 }
 
