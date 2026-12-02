@@ -29,6 +29,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | FARAMIR-1110 | HeroesOfLiberty-Faramir | aube-1520 | - | lot C++ AUBE de PREP-2316 §3 (Moine Lumineux) : 16 rouges -> 0, branche integrable | C++ : raison dite dans la tache |
 | GALADRIEL-1110 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | levee des cadavres jouable par le Necromancien (prio:5, D1029 = A) puis libelle Malediction tronque (prio:19, C++ HOLGridCell) | C++ : raison dite dans la tache |
 | GLORFINDEL-1110 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | levier de marche -30 % / 8 s (prio:17, C++ HOLUnitOrderProcessor, D964) puis lancer unique en script (prio:18) | C++ : raison dite dans la tache |
+| CELEBORN-1120 | HeroesOfLiberty-Celeborn | walls-1520 | - | tests script jamais lances (legions/aube, prio:32) puis rejeu des 7 hash dans main (prio:29), sans C++ | sans C++ |
 
 ## Agents du 2026-12-01
 
