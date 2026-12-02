@@ -175,7 +175,7 @@ bool FHOLSiteSubsystemViewsTest::RunTest(const FString& Parameters)
 	const int32 SiteB = Fixture.Sites->AddSite(FVector2D(30000., 0.), 1500.f);
 	const uint32 Watcher = Fixture.Place(TEXT("Spearman"), 0, FVector(0., 0., 0.));
 	TestTrue(TEXT("a Spearman of slot 0 on site A"), Watcher != 0);
-	TestTrue(TEXT("a Monk of slot 1 on site B"), Fixture.Place(TEXT("Monk"), 1, FVector(30000., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on site B"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(30000., 0., 0.)) != 0);
 	auto Step = [&](const int32 Count)
 	{
 		for (int32 Index = 0; Index < Count; ++Index)
@@ -205,7 +205,7 @@ bool FHOLSiteSubsystemViewsTest::RunTest(const FString& Parameters)
 
 	// Slot 0's Spearman leaves and a Monk of slot 1 takes A: A is explored by slot 0 but out of its sight, so its view stays as last seen (nobody's).
 	Fixture.Remove(Watcher);
-	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("Monk"), 1, FVector(0., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(0., 0., 0.)) != 0);
 	Step(HoldSteps() + 5);
 	TestTrue(TEXT("slot 1 owns A in its view"), Find(Players[1], SiteA) && Find(Players[1], SiteA)->Owner == 1);
 	TestEqual(TEXT("slot 1 knows both sites"), Players[1]->GetSiteViews().Num(), 2);
@@ -389,7 +389,7 @@ bool FHOLSiteSubsystemTakeTest::RunTest(const FString& Parameters)
 	const uint32 Blocker = Fixture.Place(TEXT("Spearman"), 1, FVector(16000., 0., 0.));
 	TestTrue(TEXT("with a Spearman of slot 1"), Blocker != 0);
 	// A Monk of slot 1 beside a Peasant of slot 0 on the fourth site: the Peasant freezes nothing.
-	TestTrue(TEXT("a Monk of slot 1 on the fourth"), Fixture.Place(TEXT("Monk"), 1, FVector(12000., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on the fourth"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(12000., 0., 0.)) != 0);
 
 	Fixture.Tick(Hold1 / 2);
 	TestEqual(TEXT("half the hold: the Monk's site is not taken yet"), Fixture.State(MonkSite).Owner, static_cast<int32>(INDEX_NONE));
@@ -431,7 +431,7 @@ bool FHOLSiteSubsystemKeepTest::RunTest(const FString& Parameters)
 	Fixture.Tick(3 * HoldSteps());
 	TestEqual(TEXT("the Monk gone for three holds, the site is still slot 0's"), Fixture.State(0).Owner, 0);
 	TestEqual(TEXT("no count left"), Fixture.State(0).Held, 0);
-	TestTrue(TEXT("a Monk of slot 1 arrives"), Fixture.Place(TEXT("Monk"), 1, Here) != 0);
+	TestTrue(TEXT("a Monk of slot 1 arrives"), Fixture.Place(TEXT("LuminousMonk"), 1, Here) != 0);
 	Fixture.Tick(HoldSteps() / 2);
 	TestEqual(TEXT("half the hold: still slot 0's"), Fixture.State(0).Owner, 0);
 	Fixture.Tick(HoldSteps());
@@ -492,7 +492,7 @@ bool FHOLSiteSubsystemGoldTest::RunTest(const FString& Parameters)
 
 	// Site A changes hands: slot 0's Monk leaves it, a Monk of slot 1 takes it. Then slot 0 is paid for B alone and slot 1 for A alone.
 	Fixture.Remove(MonkA);
-	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("Monk"), 1, FVector(0., 0., 0.)) != 0);
+	TestTrue(TEXT("a Monk of slot 1 on site A"), Fixture.Place(TEXT("LuminousMonk"), 1, FVector(0., 0., 0.)) != 0);
 	Fixture.Tick(HoldSteps() + 3);
 	TestEqual(TEXT("slot 1 took site A from slot 0"), Fixture.State(SiteA).Owner, 1);
 	Before0 = Players[0]->GetResources().Gold;
