@@ -99,7 +99,8 @@ foreach ($d in $dirs) {
     $unmerged = @(git -C $d diff --name-only --diff-filter=U 2>$null)
     if ($unmerged.Count -gt 0) {
         git -C $d merge --abort 2>$null
-        Write-Output ("{0} | {1} | CONFLIT annule ({2} fichier(s) : {3})" -f $name, $branch, $unmerged.Count, ($unmerged | Select-Object -First 3) -join ', ')
+        $names = (@($unmerged | Select-Object -First 3) -join ', ')   # SUIVI-2323 : joindre AVANT -f (sinon System.Object[])
+        Write-Output ("{0} | {1} | CONFLIT annule ({2} fichier(s) : {3})" -f $name, $branch, $unmerged.Count, $names)
         continue
     }
     $now = [int]((git -C $d rev-list --count 'HEAD..main' 2>$null))
