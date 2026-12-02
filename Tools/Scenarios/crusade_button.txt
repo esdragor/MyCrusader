@@ -21,7 +21,7 @@ wait 3
 hol.Mouse.Click 0.5 0.5
 wait 0.5
 hol.HUD.Report
-waitlog HUD cells: Q: Croisade
+waitlog Q: Croisade
 capture crusade_button_grid
 # 3. La vraie touche du bouton : Q = case 4 (GetCrusadeCallCell). Pas de clic sur le sol : le bouton n'a pas de cible (D88, ServerCrusadeCall sans cible).
 hol.UI.Key Q 0 0.1
