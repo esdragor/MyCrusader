@@ -57,6 +57,8 @@ enum class EHOLGridCommand : uint8
 	NecroticCurse,
 	/** ELROND-1415 (D948, D956): the Templar crusade call, on the finished main Forum of a Templar seat (Context.bCrusadeSeat); cell HOLCommandGridRules::GetCrusadeCallCell; no aim, the executor runs the gesture hol.Crusade.Request (ServerCrusadeCall: the slot, the gold and the cooldown are the server's). */
 	CrusadeCall,
+	/** GALADRIEL-2230 (D1029 = A): the Necromancer raises the nearest corpse into a Skeleton (Context.bNecromancerUnit); cell HOLCommandGridRules::GetRaiseCorpseCell; no aim, the script's answer carries the ability id (HOLRaiseOrder::AbilityId) and the caster. */
+	RaiseCorpse,
 };
 
 /** A cell's command and the type it names (the unit produced, the building placed). */

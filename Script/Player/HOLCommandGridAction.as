@@ -218,6 +218,18 @@ namespace HOLCommandGridAction
 			Result.UnitId = Context.NecromancerUnitId;
 			Result.Report = n"NecroticCurse";
 		}
+		else if (Kind == EHOLGridCommandKind::RaiseCorpse)
+		{
+			// GALADRIEL-2230 (D1029): the raise is sent at once, no aim: the ability id of HOLRaiseOrder (not a UnitAbilities.csv row, no cool-down) and the first selected Necromancer.
+			if (!Context.bNecromancerUnit || Context.NecromancerUnitId < 0)
+			{
+				return Result;
+			}
+			Result.Kind = EHOLGridActionKind::Send;
+			Result.AbilityId = HOLRaiseOrder::AbilityId;
+			Result.UnitId = Context.NecromancerUnitId;
+			Result.Report = n"RaiseCorpse";
+		}
 		else if (Kind == EHOLGridCommandKind::CrusadeCall)
 		{
 			// ELROND-1415 (D948): the crusade call is sent at once, no aim, no unit: the C++ executor runs hol.Crusade.Request (the server owns the gold and the cooldown).

@@ -1106,6 +1106,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::KnightChallenge ? FName(TEXT("KnightChallenge"))
 			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
 			: Command.Command == EHOLGridCommand::CrusadeCall ? FName(TEXT("CrusadeCall"))
+			: Command.Command == EHOLGridCommand::RaiseCorpse ? FName(TEXT("RaiseCorpse"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
 : Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : TEXT("CloseRanks"))
 			: Command.Command == EHOLGridCommand::Trade ? FName(*FString::Printf(TEXT("%s%s"), Command.bBuy ? TEXT("Buy") : TEXT("Sell"),
@@ -1303,6 +1304,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::KnightChallenge:
 			case EHOLGridCommand::NecroticCurse:
 			case EHOLGridCommand::CrusadeCall:
+			case EHOLGridCommand::RaiseCorpse:
 			case EHOLGridCommand::NecroticRage:
 			{
 				// G-5b (SAURON-1125md, D839): the FACE of these three cells (label, greyed or ready, tooltip) is the script's rule
@@ -1358,7 +1360,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					}
 					FaceNumbers = { HOLZoneEffect::LightSealRadiusCm / 100, HOLZoneEffect::LightSealDurationMs / 1000, HOLZoneEffect::LightSealSlowPercent };
 				}
-				else if (Command.Command == EHOLGridCommand::CrusadeCall)
+				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse)
 				{
 					// GALADRIEL-1455 (ELROND-1415, D948): the crusade call has no cool-down or number to read here (the gold and the cooldown are the server's, ServerCrusadeCall);
 					// the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.

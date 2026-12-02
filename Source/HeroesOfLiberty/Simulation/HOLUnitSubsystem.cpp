@@ -898,6 +898,38 @@ void UHOLUnitSubsystem::RequestDestroyUnits(const TConstArrayView<uint32> UnitId
 	PendingDestruction.Append(UnitIds);
 }
 
+void UHOLUnitSubsystem::RecordUnitDeath(const uint32 UnitId, const FVector& Location)
+{
+	const FHOLUnitRecord* Record = Units.Find(UnitId);
+	if (!Record || Record->bDying)
+	{
+		return;
+	}
+	FHOLUnitDeathRecord Death;
+	Death.Sequence = NextDeathSequence++;
+	Death.OwnerSlot = static_cast<int32>(Record->OwnerPlayer);
+	Death.TypeName = Record->TypeName;
+	Death.Location = Location;
+	Death.TimeSeconds = GetWorld() ? static_cast<float>(GetWorld()->GetTimeSeconds()) : 0.f;
+	DeathLog.Add(Death);
+	constexpr int32 MaxDeathLog = 512;
+	if (DeathLog.Num() > MaxDeathLog)
+	{
+		DeathLog.RemoveAt(0, DeathLog.Num() - MaxDeathLog);
+	}
+}
+
+bool UHOLUnitSubsystem::TakeDeath(const int32 Sequence)
+{
+	const int32 Index = DeathLog.IndexOfByPredicate([Sequence](const FHOLUnitDeathRecord& Death) { return Death.Sequence == Sequence; });
+	if (Index == INDEX_NONE)
+	{
+		return false;
+	}
+	DeathLog.RemoveAt(Index);
+	return true;
+}
+
 void UHOLUnitSubsystem::MarkUnitDying(const uint32 UnitId, const int32 KillerPlayer)
 {
 	FHOLUnitRecord* Record = Units.Find(UnitId);

@@ -8,6 +8,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLDiplomacyRules.h"
 #include "Simulation/HOLSimulationSettings.h"
+#include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
 
@@ -97,4 +98,39 @@ FName UHOLUnitScriptLibrary::GetUnitType(const UObject* WorldContextObject, cons
 		return NAME_None;
 	}
 	return View.TypeName;
+}
+
+void UHOLUnitScriptLibrary::GetRecentDeaths(const UObject* WorldContextObject, TArray<FHOLUnitDeathRecord>& OutDeaths)
+{
+	OutDeaths.Reset();
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	if (const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr)
+	{
+		Units->GetDeathLog(OutDeaths);
+	}
+}
+
+bool UHOLUnitScriptLibrary::TakeDeath(const UObject* WorldContextObject, const int32 Sequence)
+{
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	return Units && Units->TakeDeath(Sequence);
+}
+
+bool UHOLUnitScriptLibrary::SpawnUnitFor(const UObject* WorldContextObject, const int32 OwnerSlot, const FName TypeName, const FVector Location)
+{
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	if (!Units || OwnerSlot < 0 || OwnerSlot > 255 || TypeName.IsNone() || !Units->FindTypeRow(TypeName))
+	{
+		return false;
+	}
+	FHOLUnitSpawnRequest Request;
+	Request.TypeName = TypeName;
+	Request.Count = 1;
+	Request.Center = Location;
+	Request.Radius = 150.f;
+	Request.OwnerPlayer = static_cast<uint8>(OwnerSlot);
+	Units->RequestUnits(Request);
+	return true;
 }

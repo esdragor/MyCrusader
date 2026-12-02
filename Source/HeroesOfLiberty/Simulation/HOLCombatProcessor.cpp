@@ -654,6 +654,8 @@ void UHOLCombatProcessor::KillUnit(const UWorld* World, UHOLUnitSubsystem& Units
 	Victim.Combat->DeathStep = StepIndex;
 	Victim.State->Activity = EHOLUnitActivity::Dying;
 	// Its population places free at once (the user's trial of J7b), not at its destruction; a kill of KillerPlayer (C2).
+	// GALADRIEL-2230 (D1029): the body is logged for the Necromancer's raise (script rule HOLRaiseOrder, one source).
+	Units.RecordUnitDeath(Victim.UnitId, Victim.Location);
 	Units.MarkUnitDying(Victim.UnitId, KillerPlayer);
 	// V5.2 (Regicide, D355): a King dead defeats its slot at the end of the step (none again for a defeated slot's collapse).
 	if (World && HOLIsKing(Victim.Constants->ArmorCategoryMask))

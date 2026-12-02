@@ -31,6 +31,7 @@ enum class EHOLGridCommandKind : uint8
 	KnightChallenge,
 	NecroticCurse,
 	CrusadeCall,
+	RaiseCorpse,
 };
 
 /** EHOLCommandFeedback as a UENUM, same order. */
