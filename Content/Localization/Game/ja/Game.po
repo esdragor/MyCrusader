@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-02 18:34\n"
-"PO-Revision-Date: 2026-12-02 18:34\n"
+"POT-Creation-Date: 2026-12-02 18:39\n"
+"PO-Revision-Date: 2026-12-02 18:39\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -3769,8 +3769,8 @@ msgstr "生産：{0}"
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(143)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(143)
 msgctxt "HOLGameScreen,LayBrotherEffect"
-msgid "Se dèfend bien ; collecte plus vite pendant une croisade"
-msgstr "防御に優れる。十字軍の間は採集が速くなる"
+msgid "Se défend bien ; collecte plus vite pendant une croisade"
+msgstr ""
 
 #. Key:	PeasantEffect
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(145)
