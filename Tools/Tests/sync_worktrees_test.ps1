@@ -195,7 +195,7 @@ try {
     $hline = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-H1 \|' }) -join ' '
     Check ($hline -match 'SAUTE' -and $hline -match 'delai de 3 s') 'timeout: the hanging worktree is skipped and the bound is named' $hline
     Check ($o -notmatch '(?m)^HeroesOfLiberty-(T|C1|U\d) \|.*delai de') 'timeout: no real worktree is skipped by the delay, however slow git is' $o
-    Check ($sw.Elapsed.TotalSeconds -lt 40) 'timeout: the run did not wait for the 60 s hang' ("{0:N0} s" -f $sw.Elapsed.TotalSeconds)
+    Check ($sw.Elapsed.TotalSeconds -lt 300) 'timeout: the run did not wait for the 600 s hang (sync of ~12 worktrees alone takes ~45 s here)' ("{0:N0} s" -f $sw.Elapsed.TotalSeconds)
     Check ((RunGit $hdir @('rev-parse', 'HEAD') | Out-String).Trim() -eq $hBefore) 'timeout: the hanging worktree HEAD is unchanged'
     Check ($o -match 'HeroesOfLiberty-C1 \|' -and $o -match 'HeroesOfLiberty-U3 \|') 'timeout: the other worktrees are still reported' $o
     # SAURON-1800 (prio:33, partie demarrage) : au lancement de la seance, sync_worktrees part en arriere-plan dans le MEME tour que

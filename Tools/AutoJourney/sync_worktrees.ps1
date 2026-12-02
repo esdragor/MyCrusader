@@ -1,5 +1,5 @@
 # Auto_Journey : fin de seance, chaque worktree recupere main dans sa branche (git merge main), puis son binaire est remis a jour.
-# Usage : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\sync_worktrees.ps1 [-DryRun] [-NoBuild] [-WaitBuilds]
+# Usage : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\sync_worktrees.ps1 [-DryRun] [-NoBuild] [-WaitBuilds] [-Background [-OutFile <fichier>]]
 # Regles : jamais de push ; un worktree avec des fichiers SUIVIS modifies (travail non commite) est saute et signale (ni fusion ni build) ;
 # un worktree PRIS (1re ligne d'IN_USE.txt : OCCUPE, ou branche PRETE tant que -SkipReadyBranches vaut $true, L29-6) est saute (ni fusion ni build) ;
 # un conflit annule la fusion (merge --abort) et est signale ; main lui-meme est ignore.
@@ -34,7 +34,9 @@ param(
     [int]$WorktreeTimeoutSec = 120,
     # Test seulement : le nom d'un worktree dont le premier appel git est remplace par une attente de 60 s.
     [string]$FakeHang = '',
-    # prio:33, partie demarrage (SAURON-1800) : -Background, -OutFile, -HoldUntilFile, -Child et -FakeHangTimeoutSec (stub : sans effet).
+    # prio:33, partie demarrage (SAURON-1800) : -Background rend la main tout de suite, le travail continue detache (voir plus bas) ;
+    # -OutFile = fichier du resultat ; -Child = interne (l'enfant detache) ; -HoldUntilFile et -FakeHangTimeoutSec = test seulement
+    # (le second borne le seul worktree -FakeHang : la borne de 3 s du test ne depend plus de la vitesse de git).
     [switch]$Background,
     [string]$OutFile = '',
     [string]$HoldUntilFile = '',
@@ -43,6 +45,37 @@ param(
 )
 
 $main = Join-Path $Docs 'MyCrusader'
+
+# SAURON-1800 (prio:33, partie demarrage) : -Background relance ce script detache et masque (memes parametres) et rend la main AU
+# MEME INSTANT (pid + fichier) : la principale le lance dans le meme tour que ETAPE0 et la question fin/mode (19 min perdues 10:28-10:47
+# le 2026-12-01). Le resultat arrive dans -OutFile (defaut <copie principale>\Docs\Rapports\0-SYNC-<HHmm>.txt), termine par la ligne
+# « FIN sync (code 0) » ; pas de FIN apres 10 min = lire <OutFile>.err. -HoldUntilFile (test) retient l'enfant jusqu'a l'existence du fichier.
+if ($Background -and -not $Child) {
+    if (-not $OutFile) { $OutFile = Join-Path $main ('Docs\Rapports\0-SYNC-' + (Get-Date -Format 'HHmm') + '.txt') }
+    New-Item -ItemType Directory -Force (Split-Path $OutFile) | Out-Null
+    Remove-Item $OutFile, "$OutFile.err" -ErrorAction SilentlyContinue
+    $fwd = @()
+    foreach ($k in $PSBoundParameters.Keys) {
+        if ($k -in @('Background', 'OutFile', 'Child')) { continue }
+        $v = $PSBoundParameters[$k]
+        if ($v -is [System.Management.Automation.SwitchParameter]) { if ($v.IsPresent) { $fwd += "-$k" } }
+        else { $fwd += "-$k"; $fwd += "$v" }
+    }
+    $psArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $PSCommandPath) + $fwd + @('-Child')
+    $quoted = ($psArgs | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
+    # Win32_Process.Create (et non Start-Process -Redirect...) : l'enfant n'herite d'aucun descripteur du parent ; sinon un appelant qui lit
+    # la sortie par un tube (Out-String, Bash) attend la fin de l'enfant (vu au test 12 : l'appel rendait la main apres l'attente de 180 s).
+    $cmdLine = 'cmd.exe /c ""' + (Join-Path $PSHOME 'powershell.exe') + '" ' + $quoted + ' > "' + $OutFile + '" 2> "' + $OutFile + '.err""'
+    $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
+    $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine; ProcessStartupInformation = $startup }
+    if ($r.ReturnValue -ne 0) { Write-Output ("sync_worktrees -Background : echec du lancement (code {0})" -f $r.ReturnValue); exit 1 }
+    Write-Output ("sync_worktrees en arriere-plan : pid {0}, resultat dans {1} (attendre la ligne 'FIN sync')" -f $r.ProcessId, $OutFile)
+    exit 0
+}
+if ($HoldUntilFile) {
+    $t0 = Get-Date
+    while (-not (Test-Path $HoldUntilFile) -and ((Get-Date) - $t0).TotalSeconds -lt 180) { Start-Sleep -Milliseconds 200 }
+}
 if (-not $JourFile) { $JourFile = Join-Path $main 'Auto_Journey_Jour.md' }
 . (Join-Path $PSScriptRoot 'ForeignSession.ps1')
 $dirs = @(Get-ChildItem $Docs -Directory -Filter 'HeroesOfLiberty-*' | ForEach-Object { $_.FullName })
@@ -56,7 +89,7 @@ $script:WtDeadline = $null
 $script:CurrentName = ''
 function git {
     $exe = 'git'; $argList = @($args | ForEach-Object { "$_" })
-    if ($FakeHang -and $script:CurrentName -eq $FakeHang) { $exe = Join-Path $PSHOME 'powershell.exe'; $argList = @('-NoProfile', '-Command', 'Start-Sleep -Seconds 60') }
+    if ($FakeHang -and $script:CurrentName -eq $FakeHang) { $exe = Join-Path $PSHOME 'powershell.exe'; $argList = @('-NoProfile', '-Command', 'Start-Sleep -Seconds 600') }   # 600 s : le test juge « n'a pas attendu » avec une marge (< 300 s) que la lenteur de git ne rattrape pas
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $exe
     $psi.Arguments = (($argList | ForEach-Object { if ($_ -eq '' -or $_ -match '[\s"]') { '"' + $_.Replace('"', '\"') + '"' } else { $_ } }) -join ' ')
@@ -110,7 +143,9 @@ foreach ($d in $dirs) {
     $name = Split-Path $d -Leaf
     $branch = $null
     $script:CurrentName = $name
-    $script:WtDeadline = [DateTime]::UtcNow.AddSeconds($WorktreeTimeoutSec)
+    # SAURON-1800 : -FakeHangTimeoutSec (test) ne borne QUE le worktree qui pend ; les autres gardent -WorktreeTimeoutSec (git lent = pas de faux saut).
+    $bound = if ($FakeHang -and $name -eq $FakeHang -and $FakeHangTimeoutSec -gt 0) { $FakeHangTimeoutSec } else { $WorktreeTimeoutSec }
+    $script:WtDeadline = [DateTime]::UtcNow.AddSeconds($bound)
     try {
     $branch = (git -C $d rev-parse --abbrev-ref HEAD 2>$null)
     if (-not $branch) { Write-Output "$name | ? | pas un worktree git"; continue }
@@ -164,7 +199,7 @@ foreach ($d in $dirs) {
         if ($_.Exception.Message -ne 'WORKTREE_TIMEOUT') { throw }
         $script:WtDeadline = [DateTime]::UtcNow.AddSeconds(20)   # nettoyage borne d'une fusion eventuellement commencee
         try { git -C $d merge --abort 2>$null | Out-Null } catch { }
-        Write-Output ("{0} | {1} | SAUTE (delai de {2} s depasse) : fusion et build abandonnes pour ce worktree, a refaire a la main" -f $name, $(if ($branch) { $branch } else { '?' }), $WorktreeTimeoutSec)
+        Write-Output ("{0} | {1} | SAUTE (delai de {2} s depasse) : fusion et build abandonnes pour ce worktree, a refaire a la main" -f $name, $(if ($branch) { $branch } else { '?' }), $bound)
     }
 }
 $script:WtDeadline = $null
@@ -176,3 +211,4 @@ if ($WaitBuilds -and $Builds.Count -gt 0) {
         Write-Output ("build {0} | code {1} | {2}" -f $b.Name, $b.Process.ExitCode, $(if ($res.Count) { $res[0] } else { '(pas de ligne build :)' }))
     }
 }
+if ($Child) { Write-Output 'FIN sync (code 0)' }   # SAURON-1800 : marque de fin lue par la principale dans le fichier de -Background
