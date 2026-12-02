@@ -47,11 +47,21 @@ bool FHOLMonkTableTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Monk: a production time"), Monk->BuildTime > 0.f);
 	TestTrue(TEXT("Monk: sees at least as far as the Spearman"), Monk->SightRadius >= Spearman->SightRadius);
 
+	// D1011: the Dawn's Luminous Monk heals like the common Monk (D687: "same heal"), a healer with no attack.
+	const FHOLUnitTypeRow* Luminous = UnitTypes->FindRow<FHOLUnitTypeRow>(TEXT("LuminousMonk"), TEXT("Monk test"), false);
+	if (TestNotNull(TEXT("LuminousMonk in the unit type table (D1011)"), Luminous))
+	{
+		TestEqual(TEXT("LuminousMonk: heals 5 health per second (same heal as the Monk, D687)"), Luminous->HealRate, Monk->HealRate);
+		TestEqual(TEXT("LuminousMonk: heals 5 health per second"), Luminous->HealRate, 5.f);
+		TestEqual(TEXT("LuminousMonk: within 8 m"), Luminous->HealRange, 800.f);
+		TestEqual(TEXT("LuminousMonk: no attack on units"), Luminous->Attack, 0);
+		TestEqual(TEXT("LuminousMonk: no attack on buildings"), Luminous->BuildingAttack, 0);
+	}
 	// No other type heals (the column is new): the Monk alone, and the Templars' Frere infirmier (InfirmaryBrother), a provisional copy of
 	// the Monk kept by D896 (D893, tier 1 of the Faith lane, GDD 13.7: "soin hors combat").
 	UnitTypes->ForeachRow<FHOLUnitTypeRow>(TEXT("Monk test"), [this](const FName& Name, const FHOLUnitTypeRow& Row)
 	{
-		if (Name != FName(TEXT("Monk")) && Name != FName(TEXT("InfirmaryBrother")))
+		if (Name != FName(TEXT("Monk")) && Name != FName(TEXT("InfirmaryBrother")) && Name != FName(TEXT("LuminousMonk")))
 		{
 			TestEqual(*FString::Printf(TEXT("%s: heals nobody"), *Name.ToString()), Row.HealRate, 0.f);
 		}

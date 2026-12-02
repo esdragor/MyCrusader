@@ -1235,7 +1235,7 @@ void Test_Construction_Tables(FUnitTest& T)
 		T.AssertTrue(ConNear(Chapel.BuildTime, 30.0), "Chapel: 30 s for one builder");
 		T.AssertEquals(1500, Chapel.MaxHealth, "Chapel: 1 500 health");
 		T.AssertEquals(0, Chapel.PopulationProvided, "Chapel: no population");
-		T.AssertTrue(Chapel.Produces.Num() == 3 && Chapel.Produces[0] == n"Monk" && Chapel.Produces[1] == n"InfirmaryBrother" && Chapel.Produces[2] == n"CrusadePreacher", "Chapel: produces the Monk, the Infirmary Brother (D902, Q-commanderie-batiment = A) then the Templars' Crusade Preacher (D683)");
+		T.AssertTrue(Chapel.Produces.Num() == 4 && Chapel.Produces[0] == n"Monk" && Chapel.Produces[1] == n"InfirmaryBrother" && Chapel.Produces[2] == n"CrusadePreacher" && Chapel.Produces[3] == n"LuminousMonk", "Chapel: produces the Monk, the Infirmary Brother (D902, Q-commanderie-batiment = A), the Templars' Crusade Preacher (D683) then the Dawn's Luminous Monk (D1011)");
 		T.AssertEquals(0, HOLConstructionRead::GetBuildingTypeAccepts(Chapel).Num(), "Chapel: takes no resource");
 		T.AssertFalse(Chapel.Walkable, "Chapel: not walkable");
 	}
