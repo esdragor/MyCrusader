@@ -798,13 +798,15 @@ void AHOLSelectionMarkers::UpdateAuraRings()
 					}
 					if (DefiState && DefiState->GetPowerCooldownEndMs(Slot, DefiActiveIndex) > DefiNowMs)
 				{
-					const FLinearColor DefiRingColor(1.0f, 0.9f, 0.5f);
+					// FARAMIR-2230: the Defi's radius (8 m) equals the passive redirect ring's, so a thin pale ring drew exactly on it (probe 22:53: active=1, nothing to see in knight_defi_cast.png):
+						// a saturated gold, 3 times as wide, so the 8 s of provocation read as a band around the blue ring.
+						const FLinearColor DefiRingColor(1.0f, 0.65f, 0.0f);
 					const double DefiRadius = DefiState->GetPowerCooldownEndMs(Slot, DefiRadiusIndex);
 					TArray<FKnightRing> DefiKnights;
 					CollectKnightRings(Views, Slot, GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous(), DefiKnights);
 					for (const FKnightRing& Knight : DefiKnights)
 					{
-						AddCircle(FVector2D(Knight.Location), DefiRadius, ReachRingWidth * 2.0, DefiRingColor, Knight.Location.Z);
+						AddCircle(FVector2D(Knight.Location), DefiRadius, AuraRingWidth * 3.0, DefiRingColor, Knight.Location.Z);
 						Parts.Add(FString::Printf(TEXT("defi (%.0f, %.0f) %.0f"), Knight.Location.X, Knight.Location.Y, DefiRadius));
 					}
 				}

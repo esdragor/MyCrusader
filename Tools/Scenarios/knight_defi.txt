@@ -23,7 +23,7 @@ waitlog Key pressed: W
 waitlog Grid: knight challenge
 waitlog RpcUnitAbility: Knight challenge cast by the Knight
 frames 30
-waitlog DefiProbe RefreshGrid: call 2
+waitlog left=44
 capture knight_defi_cast
 hol.Units.Where 0
 hol.Test.Sanity

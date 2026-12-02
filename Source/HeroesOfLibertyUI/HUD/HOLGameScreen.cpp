@@ -435,6 +435,8 @@ void UHOLGameScreen::NativeTick(const FGeometry& MyGeometry, const float InDelta
 		// GALADRIEL-0953b: the Necromancer's curse cell (NecroticCurse) too: probe 09:32 showed the periodic branch skipping it (all three flags 0) while the mirrored end (41661 ms) was above the world time, so the cell never greyed.
 		else if (bHeroCellsShown || ShownGridTypes.Contains(FName(TEXT("NecroticRage"))) || ShownGridTypes.Contains(FName(TEXT("LightSeal")))
 			|| ShownGridTypes.Contains(FName(TEXT("NecroticCurse")))
+			// FARAMIR-2230 (BUG Defi, journal 22:53: RefreshGrid called once, never after the cast): the Knight's Defi cell too, its seconds move with time alone.
+			|| ShownGridTypes.Contains(FName(TEXT("KnightChallenge")))
 			|| ShownOrderTypes.ContainsByPredicate([](const FName& OrderType)
 			{
 				// The D cell's key is Deploy / Pack at rest and Mounting<n> / Dismounting<n> while it moves (ReadDeployFace): refresh in all four (D869).
