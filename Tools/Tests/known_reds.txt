@@ -4,3 +4,4 @@
 # (vide depuis 2026-11-07 : camera 2p et camera 8p sont vertes sur main, quick_check -Parts camera x2 dans Faramir a bc3cf59)
 # Partie "tests" (SAURON-1116n) : une ligne peut nommer un test (chemin complet, ex. HeroesOfLiberty.Match...) ; la partie tests est
 # un rouge connu quand TOUS ses tests KO sont listes ici, une REGRESSION des qu'un seul ne l'est pas (Find-KnownTestRed).
+Angelscript.UnitTests.Tests.HOLLegionsData_Test.Test_LegionsNecropolisGrid | 2026-12-01 | rouge VOULU D1026 (Q-necro-tour-test-1726 = A) : NecroTower (Technologies.csv:28) reste MinTier=1 / Implemented=False tant que son effet C++ (HOLNecroTower::RaiseTimeMs, lot C++) n est pas fait ; puis MinTier=2 + Implemented=True et test reecrit (palier 2 passe, palier 1 refuse)

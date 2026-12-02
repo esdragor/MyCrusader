@@ -41,6 +41,18 @@ Check ((-not $r.Ok) -and $r.Line -match '^FAIL tests 120/120 : ') 'resume : code
 $r = Get-AfterSummary -BuildExit 0 -BuildSeconds 40 -BuildLines @() -TestExit 0 -TestLines @('tests 118/120 : PASS')
 Check ((-not $r.Ok) -and $r.Line -match '^FAIL tests 118/120 : ') 'resume : N different de M = FAIL meme si la ligne dit PASS' $r.Line
 
+# CELEBORN-1820 : le seul rouge est un rouge connu (known_reds.txt) -> PASS avec la mention « rouges connus N » (lignes reelles de AFTER-Celeborn-1805.txt)
+$knownRed = @('parts: tests', 'tests 2648/2649 : FAIL (rouge connu depuis 2026-12-01 : 1 test(s) de known_reds.txt : Test_LegionsNecropolisGrid)', '  [KO] all green (failed: Angelscript.UnitTests.Tests.HOLLegionsData_Test.Test_LegionsNecropolisGrid)', 'quick_check : FAIL in 257 s (game launch done at 1 s)', 'red summary : aucune regression (1 rouge(s) connu(s) : tests 2648/2649)')
+$r = Get-AfterSummary -BuildExit 0 -BuildSeconds 40 -BuildLines @() -TestExit 1 -TestLines $knownRed
+Check ($r.Ok -and $r.Line -eq 'PASS build 40 s, tests 2648/2649 (rouges connus 1)') 'resume : seul rouge connu = PASS avec rouges connus N' $r.Line
+
+$mixed = @('tests 2647/2649 : FAIL (REGRESSION : pas dans known_reds.txt)', '  [KO] all green (failed: A.B.C, Angelscript.UnitTests.Tests.HOLLegionsData_Test.Test_LegionsNecropolisGrid)', 'quick_check : FAIL in 250 s', 'red summary : 1 regression(s) : tests 2647/2649 ; 1 rouge(s) connu(s) : x')
+$r = Get-AfterSummary -BuildExit 0 -BuildSeconds 40 -BuildLines @() -TestExit 1 -TestLines $mixed
+Check ((-not $r.Ok) -and $r.Line -eq 'FAIL tests 2647/2649 : A.B.C') 'resume : une regression en plus d un rouge connu = FAIL' $r.Line
+
+$r = Get-AfterSummary -BuildExit 0 -BuildSeconds 40 -BuildLines @() -TestExit 1 -TestLines @('tests 2648/2649 : FAIL (rouge connu depuis 2026-12-01 : x)', 'quick_check : FAIL in 9 s', 'red summary : aucune regression (0 rouge(s) connu(s) : )')
+Check (-not $r.Ok) 'resume : aucun rouge connu compte (0) = FAIL' $r.Line
+
 # --- parcours complet avec faux build et faux quick_check ---
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('aftercommit-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $Wt = Join-Path $Tmp 'HeroesOfLiberty-Fake'
