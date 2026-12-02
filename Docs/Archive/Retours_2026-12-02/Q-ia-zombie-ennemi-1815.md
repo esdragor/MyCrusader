@@ -9,3 +9,4 @@ Contexte : l'IA ignore comme menace les travailleurs ennemis (`HOLAIWorker::IsEn
 Recommandation : A (cohérence avec les deux autres travailleurs ; un Zombie récolte, il ne mène pas une attaque).
 
 Valeur par défaut codée : A (`IsEnemyWorker` couvre `TypeOf(n"Legions")`). Pour passer à B : retirer la troisième comparaison de `IsEnemyWorker` (une ligne). Retrait de capacité au joueur : aucun.
+Reponse: A (utilisateur, 2026-12-02) : le Zombie est un ouvrier, pas une menace ; deja code (IsEnemyWorker) ; decision D1031 dans LegionsNoires.md (ENREG-1925)

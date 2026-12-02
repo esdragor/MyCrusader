@@ -16,3 +16,4 @@ NON VÉRIFIÉ : la marche vers une cible (aucune cible dans ce scénario, voir E
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle, jamais « même commande avec… ».
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Arwen\Tools\Scenarios\play.ps1 crusade_button -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse: BUG: le bouton croisade existe mais quand je clique quelque part, ca a l'air de rien faire (utilisateur, 2026-12-02, apres la seance de 17:15) ; tache prio:2 dans AppelDeCroisade.md ; diagnostic en cours DIAG-CROISADE-1905 (ENREG-1925)
