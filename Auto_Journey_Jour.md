@@ -47,6 +47,16 @@ Séance de 09:25 (1re séance du jour) archivée le 2026-12-03 par 0a-JOUR-1539 
 - RESTE (prochaine séance) : corriger le test C++ (appel NativeManualOrder direct, ou acteur RPC dans le monde de test) → lot C++ Glorfindel, puis repasser l'intégration des 6 branches ; en/ja des 4 murs (Q-noms-murs-en-ja) ; preuve en monde du tick croisade (Q-crusade-delai) ; rendu des zones de furtivité.
 - Version launcher : non tranchée (essais utilisateur en attente).
 
+### Lecons appliquees 2026-12-03 (séance 15:39)
+
+- **L30-1** appliquée : `SessionEnd.txt` écrit tout de suite (fin 17:06), 0a et ETAPE0 lancés sans attendre ; fin/mode non redemandés (durée 1h30 donnée par l'utilisateur, autopilot).
+- **L19-1** appliquée : check-list lue par ETAPE0-1555, ligne « check-list lue par ETAPE0 (L32) » au Jour ; la principale n'a lancé que des agents (0 code direct).
+- **L28-8** appliquée : 8 worktrees, aucun créé (consigne explicite de l'utilisateur).
+- **L24-4** appliquée : gate Launch SEUL avant chaque lancement ; le FAIL L19-1 (ligne check-list archivée par 0a-JOUR-1539) a été rattrapé avant le premier agent de travail.
+- **L18-c / L35-1** non respectée : les 3 agents C++ lancés ~16:07, légèrement après le seuil fin - 60 min (16:06).
+- **D888** appliquée : régression `ManualOrderEndsFollow` détectée par INTEG-1630, main NON avancé (aucune fusion rouge).
+- **L15-1** non satisfaite : 6 branches non fusionnées (régression), worktrees +N/-6 et DLL périmées → à traiter en prochaine séance.
+
 ## Bilan du 2026-12-03 (séance de 09:25 au 13:25) : archivé (0a-JOUR-1539), restes gardés
 
 Le bilan de CLOTURE-1245 (impact joueur, main 4d0b6ed4, intégrations INTEG-0940 / INTEG-1050 / INTEG-1220, rouges vus, version launcher, Phase Close, Placeholders) et ses « Lecons appliquees 2026-12-03 (séance 09:25) » sont copiés tels quels dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1539_archive.md` (J2) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1539.md`. Puces GARDÉES telles quelles (restes ouverts, leçon proposée encore citée) :
