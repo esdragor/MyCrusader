@@ -1061,8 +1061,13 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 	{
 		// Walking on unbarred (into a gap): the kept way is forgotten after a while, not at once (a step between two
 		// friends barring the way would choose again).
-		Combat.SlideFreeSeconds += DeltaTime;
-		if (!bKeep || Combat.SlideFreeSeconds >= RearSlideForgetTime)
+		HOLCombat::FSlideFreeState FreeState;
+		FreeState.FreeSeconds = Combat.SlideFreeSeconds;
+		FreeState.ShutSeconds = Combat.SlideShutSeconds;
+		const bool bForget = HOLCombat::AdvanceSlideFree(FreeState, bKeep, DeltaTime, RearSlideForgetTime);
+		Combat.SlideFreeSeconds = FreeState.FreeSeconds;
+		Combat.SlideShutSeconds = FreeState.ShutSeconds;
+		if (bForget)
 		{
 			Forget(3);
 		}

@@ -521,6 +521,24 @@ namespace HOLCombat
 		return Out;
 	}
 
+	/** The memory of a rear slide while no friend bars the way (UHOLFullSpeedProcessor::SlideAlongFriends): seconds walked on unbarred, and the shut / commit seconds of the kept side. */
+	struct FSlideFreeState
+	{
+		float FreeSeconds = 0.f;
+		float ShutSeconds = 0.f;
+	};
+
+	/**
+	 * CELEBORN-1121 (residue #2 of melee_stuck, CELEBORN-1055): one step of a rear slide with no friend barring the way. Returns true when the kept way is
+	 * forgotten (the caller clears the way and both counters). Before: forgotten after ForgetTime of walking on unbarred even while a turn was committed
+	 * (ShutSeconds < 0), so the goal rule re-chose the shut side and the soldier turned again one second later: a spin of about 1 s.
+	 */
+	inline bool AdvanceSlideFree(FSlideFreeState& State, const bool bKeep, const float Dt, const float ForgetTime)
+	{
+		State.FreeSeconds += Dt;
+		return !bKeep || State.FreeSeconds >= ForgetTime;
+	}
+
 	/**
 	 * D641 (Q-neutrals-hold = C): whether a free place round the target is out of the soldier's reach for the audit: bodies close on BOTH sides of it
 	 * (relative to its way to the target), within Slack of touching (1.5 x the two radii by default: a gap of up to half a body), wall it in between two

@@ -402,6 +402,43 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			const HOLCombat::FSlideSideResult First = HOLCombat::AdvanceSlideSide(WestGoal, true, -0.8, true, false, 0.05f, 1.f, 0.5, 1.f);
 			TestTrue(TEXT("the target on the west: west at once, walking"), First.Hand < 0. && First.bMoves);
 		}
+		// CELEBORN-1121 (residue #2 of melee_stuck, SlideFlip / SlideForget cycle of ~1 s): the target is east (GoalSide +0.85), the east side is shut by a friend, the
+		// west open; the soldier turns west (committed 1 s), the blocker goes for 0.6 s (12 steps, more than RearSlideForgetTime 0.5 s) and comes back with the east
+		// still shut. The kept way must not be forgotten during the commit: the soldier goes on walking west instead of choosing the shut east again (and standing).
+		{
+			const float Dt = 0.05f;
+			double Hand = 0.;
+			HOLCombat::FSlideFreeState Free;
+			int32 TurnedAtStep = -1;
+			int32 WalkingWestAfterReturn = 0;
+			for (int32 Step = 0; Step < 48; ++Step)
+			{
+				if (Step >= 24 && Step < 36) // the blocker is gone
+				{
+					if (HOLCombat::AdvanceSlideFree(Free, true, Dt, 0.5f))
+					{
+						Hand = 0.;
+						Free = HOLCombat::FSlideFreeState();
+					}
+					continue;
+				}
+				Free.FreeSeconds = 0.f;
+				const bool bKept = Hand != 0.;
+				HOLCombat::FSlideSideState Side;
+				Side.Hand = bKept ? Hand : 1.; // a new side: the target's (east)
+				Side.ShutSeconds = Free.ShutSeconds;
+				const HOLCombat::FSlideSideResult Out = HOLCombat::AdvanceSlideSide(Side, bKept, 0.85, /*east shut*/ true, /*west shut*/ false, Dt, 1.f, 0.5, 1.f);
+				Hand = Out.Hand;
+				Free.ShutSeconds = Side.ShutSeconds;
+				TurnedAtStep = (TurnedAtStep < 0 && Hand < 0.) ? Step : TurnedAtStep;
+				if (Step >= 36 && Step < 39) // 3 steps after the return, the commit not yet over
+				{
+					WalkingWestAfterReturn += (Out.bMoves && Out.Hand < 0.) ? 1 : 0;
+				}
+			}
+			TestTrue(*FString::Printf(TEXT("control: the soldier turned west before the blocker went (step %d)"), TurnedAtStep), TurnedAtStep >= 0 && TurnedAtStep < 24);
+			TestEqual(TEXT("blocker gone 0.6 s while committed west: on its return the soldier still walks west (3 steps)"), WalkingWestAfterReturn, 3);
+		}
 		// Q-neutrals-hold = C: bodies close on both sides wall a soldier in (a free place it cannot reach is no stall); one side only, or far, does not.
 	{
 		const FVector2D Self(0., 0.);
