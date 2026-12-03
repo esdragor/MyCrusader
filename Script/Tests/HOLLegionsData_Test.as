@@ -211,9 +211,15 @@ void Test_LegionsNecropolisGrid(FUnitTest& T)
 	Rich.Gold = 5000;
 	FHOLTechFactsView Facts;
 	Facts.bBuildingFinished = true;
+	// D1026 (Q-necro-tour-test-1726 = A): the Tower is from tier 2 (D957) and is implemented now that its effect is wired
+	// (raise channel HOLRaiseRules::ChannelMs and curse strength HOLNecroTower::CurseStrength, both fed by the seat's done technologies in HOLRpcPlayer.as).
+	T.AssertTrue(HOLCommandGridRead::IsTechnologyImplemented(n"NecroTower"), "NecroTower: implemented in the table (its effect is wired)");
+	Facts.HeroTier = 2;
+	T.AssertTrue(HOLCommandGridRead::CheckResearch(n"NecroTower", Facts, Rich, 0, 5).Kind == EHOLCommandFeedbackKind::None, "tier 2, rich, a finished Necropolis: the Tower goes through");
 	Facts.HeroTier = 1;
-	T.AssertTrue(HOLCommandGridRead::CheckResearch(n"NecroTower", Facts, Rich, 0, 5).Kind == EHOLCommandFeedbackKind::None, "tier 1, rich, a finished Necropolis: the Tower goes through");
+	FHOLFeedbackView Tier1 = HOLCommandGridRead::CheckResearch(n"NecroTower", Facts, Rich, 0, 5);
+	T.AssertTrue(Tier1.Kind == EHOLCommandFeedbackKind::ResearchRefused && Tier1.Block == HOLCommandGridRead::GetBlockTierTooLow(), "tier 1: the Tower is refused (from tier 2)");
 	Facts.HeroTier = 0;
 	FHOLFeedbackView Tier0 = HOLCommandGridRead::CheckResearch(n"NecroTower", Facts, Rich, 0, 5);
-	T.AssertTrue(Tier0.Kind == EHOLCommandFeedbackKind::ResearchRefused && Tier0.Block == HOLCommandGridRead::GetBlockTierTooLow(), "tier 0: the Tower is refused (from tier 1)");
+	T.AssertTrue(Tier0.Kind == EHOLCommandFeedbackKind::ResearchRefused && Tier0.Block == HOLCommandGridRead::GetBlockTierTooLow(), "tier 0: the Tower is refused (from tier 2)");
 }
