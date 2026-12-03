@@ -26,9 +26,9 @@ void Test_GateConstructionStartRetiresThePalisadeBelow(FUnitTest& T)
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
 
-// D921 (Q-porte-remplacement-remboursement = B) on the REAL chain: the owner of the finished palisade piece a gate site retires is credited
-// hol.Wall.GateRefundPercent % (each resource rounded up) of the piece's table price (Palisade = 5 Wood): the effect asserted is the owner's stock read back
-// from the test world, the expected value is what the rule computes (GateRefundOf, 1 piece x 5 Wood x 25 % -> 2), never copied from the retire count.
+// D1003 (replaces D921 / Q-porte-remplacement-remboursement = B, 25 % per piece rounded up) on the REAL chain: the owner of the finished palisade piece a gate site retires is credited
+// hol.Wall.GateRefundPercent % (default 50, rounded DOWN once on the total) of the price that piece PAID (a piece spawned by the test has no recorded paid price: the table price, Palisade = 5 Wood):
+// the effect asserted is the owner's stock read back from the test world, the expected value is what the rule computes (GateRefundOf, 1 piece x 5 Wood x 50 % -> 2), never copied from the retire count.
 void Test_GateConstructionStartCreditsTheRetiredPalisadeToItsOwner(FUnitTest& T)
 {
 	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();

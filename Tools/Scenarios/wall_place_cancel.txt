@@ -1,0 +1,42 @@
+# Ligne de palissade PAYEE puis ANNULEE a la main (CELEBORN-0940, D915 / D1003 : la fondation annulee rend ce qu'elle a coute, pas le prix du tableau). Toi (slot 0, Aube) contre une IA gelee (slot 1). 2 minutes au plus.
+# branches: walls-1520
+# Geste : un Paysan est selectionne (hol.Select.ClickUnit), A puis D (Palissade), un vrai glisser hol.Mouse.Drag court (4 a 5 cases), puis un clic hol.Select.Click sur la premiere fondation et hol.Build.CancelSelected (le bouton Annuler du joueur).
+# Lecture au journal seulement (logique) : `paid W n` de chaque piece posee, `cancelled Palisade ... refund`, et le Bois de hol.Build.Report avant / apres pose / apres annulation.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Wall.MaxLineCells 0
+frames 2
+hol.Units.Spawn 1 -19200 3000 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -19200 3000
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+hol.Build.Report
+hol.Select.Grid 0
+hol.Select.Grid 6
+waitlog Placement: Palisade (cost
+hol.Camera.Focus -19200 0
+frames 40
+hol.Mouse.LogDragEnd 1
+hol.Mouse.Drag 0.156 0.5 0.30 0.5 40
+waitlog Drag end: foreground=
+waitlog RpcOrder: place wall line received by the server
+frames 10
+hol.Build.Report
+hol.Select.Nothing
+frames 2
+hol.Select.Click 0.158 0.5
+frames 5
+hol.Select.Report
+hol.Build.CancelSelected
+frames 20
+hol.Build.Report
+quit
