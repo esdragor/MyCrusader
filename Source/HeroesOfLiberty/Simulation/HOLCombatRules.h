@@ -536,7 +536,17 @@ namespace HOLCombat
 	inline bool AdvanceSlideFree(FSlideFreeState& State, const bool bKeep, const float Dt, const float ForgetTime)
 	{
 		State.FreeSeconds += Dt;
-		return !bKeep || State.FreeSeconds >= ForgetTime;
+		if (!bKeep)
+		{
+			return true;
+		}
+		if (State.ShutSeconds < 0.f)
+		{
+			// A committed turn (hol.Combat.RearSlideTurnCommit) runs its time out on unbarred too, and is not forgotten before it is over.
+			State.ShutSeconds = FMath::Min(0.f, State.ShutSeconds + Dt);
+			return false;
+		}
+		return State.FreeSeconds >= ForgetTime;
 	}
 
 	/**
