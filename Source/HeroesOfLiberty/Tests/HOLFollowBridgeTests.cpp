@@ -1,5 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "Buildings/HOLBuilding.h"
+#include "Commands/HOLCommandScriptLibrary.h"
+#include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Match/HOLGameState.h"
@@ -16,6 +19,68 @@
 namespace UE::HeroesOfLiberty::Tests::FollowBridge
 {
 	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+
+	/** A game world with a controller, the game state and the unit subsystem: enough for the bridge's real chain (right click, step, manual order). */
+	struct FWorld
+	{
+		UWorld* World = nullptr;
+		AHOLPlayerController* Controller = nullptr;
+		UHOLUnitSubsystem* Units = nullptr;
+		UHOLCommandSubsystem* Commands = nullptr;
+
+		bool Create()
+		{
+			World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+			FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+			Context.SetCurrentWorld(World);
+			World->InitializeActorsForPlay(FURL());
+			World->SetGameState(World->SpawnActor<AHOLGameState>());
+			Controller = World->SpawnActor<AHOLPlayerController>();
+			Units = World->GetSubsystem<UHOLUnitSubsystem>();
+			Commands = World->GetSubsystem<UHOLCommandSubsystem>();
+			return World && Controller && Units && Commands;
+		}
+
+		void Destroy()
+		{
+			if (World)
+			{
+				GEngine->DestroyWorldContext(World);
+				World->DestroyWorld(false);
+				World = nullptr;
+			}
+		}
+
+		uint32 Place(const FName Type, const FVector& Location)
+		{
+			TArray<uint32> Before;
+			Units->GetAllUnitIds(Before);
+			FHOLUnitSpawnRequest Request;
+			Request.TypeName = Type;
+			Request.Count = 1;
+			Request.OwnerPlayer = 0;
+			Request.Center = Location;
+			Units->RequestUnits(Request);
+			Units->ServeBirthRequests();
+			TArray<uint32> After;
+			Units->GetAllUnitIds(After);
+			After.RemoveAll([&Before](const uint32 Id) { return Before.Contains(Id); });
+			return After.Num() == 1 ? After[0] : 0;
+		}
+
+		bool QueuesMoveFor(const uint32 UnitId)
+		{
+			const TArray<FHOLScriptOrderRead> Orders = UHOLCommandScriptLibrary::ConsumeMoves(Commands);
+			for (const FHOLScriptOrderRead& Order : Orders)
+			{
+				if (Order.Kind == FName(TEXT("Move")) && Order.UnitIds.Contains(static_cast<int32>(UnitId)))
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+	};
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowBridgeIsAnInstanceTest, "HeroesOfLiberty.Follow.BridgeIsAnInstanceOfTheController", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
@@ -95,6 +160,84 @@ bool FHOLFollowUnitIsIdleTest::RunTest(const FString& Parameters)
 	}
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);
+	return true;
+}
+
+// GLORFINDEL-1600 (prio:236): the Suivre bridge on the real chain, model HOLSignalGroundMarkTests.cpp. A right click on an ally starts a Follow (Begin) and the
+// step queues a Move for the follower; a manual order through the player's Request* path ends it (nothing queued afterwards).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowRightClickOnAllyTest, "HeroesOfLiberty.Follow.RightClickOnAllyStartsFollow", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowRightClickOnAllyTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 Follower = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
+	if (TestEqual(TEXT("A follower and an ally born"), Follower != 0 && Ally != 0, true))
+	{
+		const TArray<int32> Selected{ static_cast<int32>(Follower) };
+		TestTrue(TEXT("A right click on an ally starts a Follow"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true));
+		Test.World->TimeSeconds = 0.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestTrue(TEXT("The Follow step queues a Move for the follower"), Test.QueuesMoveFor(Follower));
+	}
+	Test.Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowManualOrderEndsTest, "HeroesOfLiberty.Follow.ManualOrderEndsFollow", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowManualOrderEndsTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 Follower = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
+	const TArray<int32> Selected{ static_cast<int32>(Follower) };
+
+	// RequestMoveUnits (the player's move) goes through NativeManualOrder: it ends the Follow.
+	if (TestTrue(TEXT("A right click on an ally starts a Follow"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+	{
+		Test.Controller->RequestMoveUnits(TArray<uint32>{ Follower }, FVector(5000.0, 0.0, 0.0), false);
+		UHOLCommandScriptLibrary::ConsumeMoves(Test.Commands); // the request's own order, whatever it did, is not the follow's
+		Test.World->TimeSeconds = 1.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestFalse(TEXT("The move request ended the Follow: no follow Move queued after it"), Test.QueuesMoveFor(Follower));
+	}
+
+	// RequestGatherUnits (a source) ends it too.
+	if (TestTrue(TEXT("A right click on an ally starts a Follow again"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+	{
+		Test.Controller->RequestGatherUnits(TArray<uint32>{ Follower }, 0, false);
+		UHOLCommandScriptLibrary::ConsumeMoves(Test.Commands);
+		Test.World->TimeSeconds = 2.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestFalse(TEXT("The gather request ended the Follow"), Test.QueuesMoveFor(Follower));
+	}
+
+	// RequestBuildUnits (a site) ends it too.
+	AHOLBuilding* Site = Test.World->SpawnActor<AHOLBuilding>();
+	if (TestNotNull(TEXT("A site spawned"), Site))
+	{
+		Site->Setup(FName(TEXT("House")), 0, 0);
+		if (TestTrue(TEXT("A right click on an ally starts a Follow a third time"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+		{
+			Test.Controller->RequestBuildUnits(TArray<uint32>{ Follower }, Site, false);
+			UHOLCommandScriptLibrary::ConsumeMoves(Test.Commands);
+			Test.World->TimeSeconds = 3.0;
+			UHOLFollowBridge::NativeStep(Test.Controller, 0);
+			TestFalse(TEXT("The build request ended the Follow"), Test.QueuesMoveFor(Follower));
+		}
+	}
+	Test.Destroy();
 	return true;
 }
 
