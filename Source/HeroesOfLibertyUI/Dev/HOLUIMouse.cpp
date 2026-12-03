@@ -80,6 +80,19 @@ namespace UE::HeroesOfLiberty::UI::Mouse
 			(User.IsValid() && User->HasAnyCapture()) ? 1 : 0);
 	}
 
+	/**
+	 * A press and a release of the left button leave no capture behind: the press with no platform window (ProcessMouseButtonDownEvent(nullptr, ...)) makes the
+	 * SViewport capture the mouse and its release does not give it back, so the next click, on a button, went to the world (ARWEN-1151, DIAG-1151 journal).
+	 */
+	static void ReleaseCaptureAfterClick()
+	{
+		FSlateApplication& Slate = FSlateApplication::Get();
+		if (Slate.HasAnyMouseCaptor())
+		{
+			Slate.ReleaseAllPointerCapture();
+		}
+	}
+
 	void Click(const FVector2D& Position)
 	{
 		MoveTo(Position);
@@ -94,6 +107,7 @@ namespace UE::HeroesOfLiberty::UI::Mouse
 		Slate.ProcessMouseButtonDownEvent(nullptr, MakeEvent(*User, Point, Point, EKeys::LeftMouseButton));
 		NoteCapture(TEXT("after press"));
 		Slate.ProcessMouseButtonUpEvent(MakeEvent(*User, Point, Point, EKeys::LeftMouseButton));
+		ReleaseCaptureAfterClick();
 		NoteCapture(TEXT("after release"));
 	}
 
@@ -120,6 +134,7 @@ namespace UE::HeroesOfLiberty::UI::Mouse
 			{
 				const FVector2D Point(User->GetCursorPosition());
 				FSlateApplication::Get().ProcessMouseButtonUpEvent(MakeEvent(*User, Point, Point, EKeys::LeftMouseButton));
+				ReleaseCaptureAfterClick();
 			}
 		}
 	}
