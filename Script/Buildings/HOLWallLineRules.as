@@ -587,6 +587,15 @@ namespace HOLWallLine
 	TArray<int> GateCancelIndices(FName TypeName, FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
 	{
 		TArray<int> Indices;
+		TArray<FIntPoint> Retired = GateRetiredCells(TypeName, Point, Pitch, SubDivision, bAlongX, GateOwner, StandingCells, StandingTypes, StandingOwners);
+		for (int RetiredIndex = 0; RetiredIndex < Retired.Num(); RetiredIndex++)
+		{
+			for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num() && Standing < Finished.Num(); Standing++)
+			{
+				if (StandingCells[Standing].X == Retired[RetiredIndex].X && StandingCells[Standing].Y == Retired[RetiredIndex].Y && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner) && !Finished[Standing] && !Indices.Contains(Standing))
+					Indices.Add(Standing);
+			}
+		}
 		return Indices;
 	}
 

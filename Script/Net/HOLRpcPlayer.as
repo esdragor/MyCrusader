@@ -1944,7 +1944,12 @@ for (FString Command : Commands)
 			TArray<bool> StandingFinished;
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
 			TArray<int> ToRetire = HOLWallLine::GatePoseRetireIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
-			Yaw = HOLWallLine::GateYawDegrees(HOLWallLine::GatePoseAlongX(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished));
+			const bool bPoseAlongX = HOLWallLine::GatePoseAlongX(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			Yaw = HOLWallLine::GateYawDegrees(bPoseAlongX);
+			// D932 (ELROND-1036, the wall ghost): the unfinished own palisade sites under the gate are cancelled (their refund) BEFORE it is laid: the gate site replaces them.
+			TArray<int> ToCancel = HOLWallLine::GateCancelIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, bPoseAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			for (int CancelIndex = 0; CancelIndex < ToCancel.Num(); CancelIndex++)
+				HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[ToCancel[CancelIndex]]);
 			// D932 (ELROND-1128c): the wall is NOT destroyed here any more: the gate site rises over it and the pieces disappear (no rubble, D921 credit) at its first work (HOLWallLineStart::RetireUnder).
 			Log(n"LogHOLMatch", f"RpcOrder: gate pose over {ToRetire.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
 		}
@@ -1996,9 +2001,17 @@ for (FString Command : Commands)
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
 			const bool bGateAlongX = HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z));
 			TArray<int> ToRetire;
+				TArray<int> ToCancel;
 			for (int Index = 0; Index < Orders.Num(); Index++)
 			{
 				const FVector GatePoint = HOLWallLine::CellToPoint(Orders[Index].Cell, Pitch, Start.Z);
+					// D932 (ELROND-1036, the wall ghost): the unfinished own palisade sites under the gate are cancelled (their refund) before it is laid.
+					TArray<int> Sites = HOLWallLine::GateCancelIndices(TypeName, GatePoint, Pitch, SubDivision, bGateAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+					for (int SiteIndex = 0; SiteIndex < Sites.Num(); SiteIndex++)
+					{
+						if (!ToCancel.Contains(Sites[SiteIndex]))
+							ToCancel.Add(Sites[SiteIndex]);
+					}
 				TArray<int> Found = HOLWallLine::GateRetireIndices(TypeName, GatePoint, Pitch, SubDivision, bGateAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 				for (int FoundIndex = 0; FoundIndex < Found.Num(); FoundIndex++)
 				{
@@ -2006,7 +2019,9 @@ for (FString Command : Commands)
 						ToRetire.Add(Found[FoundIndex]);
 				}
 			}
-			// D1003: ONE call for all the pieces, the refund is taken on the total PAID (rounded down), never per piece.
+			for (int CancelIndex = 0; CancelIndex < ToCancel.Num(); CancelIndex++)
+					HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[ToCancel[CancelIndex]]);
+				// D1003: ONE call for all the pieces, the refund is taken on the total PAID (rounded down), never per piece.
 			TArray<AHOLBuilding> Pieces;
 			for (int RetireIndex = 0; RetireIndex < ToRetire.Num(); RetireIndex++)
 				Pieces.Add(StandingBuildings[ToRetire[RetireIndex]]);
