@@ -487,9 +487,7 @@ void UHOLGridCell::RefreshNameZone()
 
 float UHOLGridCell::ComputeTopBand(const float KeyLineHeight)
 {
-	// Stub of the red commit (GALADRIEL-1122h): the constant alone, which is the defect; the fix takes the badge's height.
-	(void)KeyLineHeight;
-	return NameTopBand;
+	return FMath::Max(NameTopBand, KeyLineHeight);
 }
 
 float UHOLGridCell::MeasureKeyHeight() const
