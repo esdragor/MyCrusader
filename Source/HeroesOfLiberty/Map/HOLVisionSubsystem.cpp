@@ -28,6 +28,7 @@
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
+#include "Simulation/HOLVolcanoSubsystem.h"
 
 namespace
 {
@@ -130,7 +131,7 @@ void UHOLVisionSubsystem::Start(const FHOLMatchConfig& Config, const EHOLFogMode
 	Ghosts.SetNum(Camps.Num());
 	GhostVersions.Reset();
 	GhostVersions.SetNumZeroed(Camps.Num());
-	// B2: each camp's exploration XP memory (the preset of hol.HeroXP.ExplorationPreset; no places listed yet).
+	// B2: each camp's exploration XP memory (the preset of hol.HeroXP.ExplorationPreset; the places, the volcano altars, are listed at the first update).
 	ExplorationSettings = HOLExplorationXP::Preset(HOLExplorationXP::GetPresetIndex());
 	ExplorationStates.Reset();
 	for (int32 Camp = 0; Camp < Camps.Num(); ++Camp)
@@ -403,12 +404,38 @@ void UHOLVisionSubsystem::Update()
 	LastUpdateMs = (FPlatformTime::Seconds() - StartSeconds) * 1000.;
 }
 
+void UHOLVisionSubsystem::ListExplorationPlaces()
+{
+	// The places that pay once, when their cell is first explored: the ancient altar of each volcano site (D809, 25 XP).
+	ExplorationPlaces.Reset();
+	const UWorld* World = GetWorld();
+	const UHOLVolcanoSubsystem* Volcanoes = World ? World->GetSubsystem<UHOLVolcanoSubsystem>() : nullptr;
+	if (Volcanoes)
+	{
+		for (const HOLVolcano::FSite& Site : Volcanoes->GetSites())
+		{
+			if (Site.Altar.bPresent)
+			{
+				ExplorationPlaces.Add(Map.GetGrid().ToCell(FVector2D(Site.Altar.Location.X, Site.Altar.Location.Y)));
+			}
+		}
+	}
+	for (HOLExplorationXP::FState& State : ExplorationStates)
+	{
+		State.PlaceDone.Init(false, ExplorationPlaces.Num());
+	}
+}
+
 void UHOLVisionSubsystem::PayExplorationXP()
 {
 	// The newly explored cells are always taken (a client's too, never paid there: the server holds each camp's explored, D520).
 	UWorld* World = GetWorld();
 	const bool bPays = !bClient && World && World->GetNetMode() != NM_Client;
 	const bool bAtStart = UpdatesSinceStart < FMath::Max(1, GetDefault<UHOLSimulationSettings>()->SimulationRateHz);
+	if (UpdatesSinceStart == 0)
+	{
+		ListExplorationPlaces();
+	}
 	++UpdatesSinceStart;
 	UHOLHeroSubsystem* Heroes = bPays ? World->GetSubsystem<UHOLHeroSubsystem>() : nullptr;
 	const FHOLVisionGrid& Grid = Map.GetGrid();
@@ -426,12 +453,12 @@ void UHOLVisionSubsystem::PayExplorationXP()
 			const FIntPoint Cell = Grid.ToCell(Index);
 			if (bAtStart)
 			{
-				HOLExplorationXP::MarkExploredAtStart(State, ExplorationSettings, TConstArrayView<FIntPoint>(), Cell);
+				HOLExplorationXP::MarkExploredAtStart(State, ExplorationSettings, ExplorationPlaces, Cell);
 			}
 			else
 			{
 				// D06: exploration keeps paying while the hero recovers.
-				XP += HOLExplorationXP::OnCellExplored(ExplorationSettings, State, TConstArrayView<FIntPoint>(), Cell, false);
+				XP += HOLExplorationXP::OnCellExplored(ExplorationSettings, State, ExplorationPlaces, Cell, false);
 			}
 		}
 		if (XP > 0 && Heroes)
