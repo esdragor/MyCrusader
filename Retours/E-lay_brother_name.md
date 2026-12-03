@@ -18,3 +18,4 @@ NON VÉRIFIÉ : le texte japonais n'est pas relu par un locuteur (nom « 助修�
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle, jamais « même commande avec… ».
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Elrond\Tools\Scenarios\play.ps1 lay_brother_name -Root C:\Users\baudo\Documents\HeroesOfLiberty-Elrond`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Revu ARWEN-1055 (2026-12-03 11:10, worktree Arwen, PNG du 09:49) : lay_brother_name_fr / en / ja OUVERTS et vus, noms bons (Frère convers, Lay brother, 助修士), rien de neuf ; statut inchange (GESTE: interne, SON: sans objet). ARWEN-1121 (11:24) : branche templiers-1520 NON ancetre de essais-1520 (le worktree Arwen n'a pas son tip) : la commande reste celle d'Elrond, session_gate -Phase Essay -Root Elrond a relancer avant de la donner.

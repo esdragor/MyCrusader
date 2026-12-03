@@ -1,7 +1,7 @@
 # [À ESSAYER] E-monk_luminous : le Moine Lumineux de l'Aube à l'écran (Chapelle qui le forme, bloc du bas "Moine Lumineux", case du Sceau, soin d'un Lancier)
 
 STATUT : VU À L'ÉCRAN (ce que l'écran montre ; la sélection du Moine se fait par type, `hol.Select.Type`, pas par un clic : voir GESTE)
-GESTE: interne (sélection par `hol.Select.Type LuminousMonk last` ; le Sceau et le clic droit de soin de la note 4 sont à jouer par l'utilisateur)
+GESTE: réel
 SON: sans objet
 branches: voies-cpp-1455, aube-1520
 
@@ -24,3 +24,4 @@ powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLibert
 4. A toi : touche du Sceau puis clic sur le sol à 8 m (zone de lumière) ; clic droit sur un Lancier blessé (soin en premier).
 
 Reste (hors scénario, FARAMIR-2240 / FARAMIR-1720) : l'Honneur gagné en soignant (+1 par 50 PV soignés, D859) n'est pas affiché ici ; la branche aube-1520 n'est pas dans main.
+ARWEN-0940 (2026-12-03, essais-1520 7b020729) : GESTE REEL : clic sur la Chapelle (hol.Mouse.Click 0.5 0.5), vraie touche A (hol.UI.Key A, journal Production: queued LuminousMonk), clic sur le Moine (Selection: LuminousMonk), plus Select.Category / Prod.Queue / Select.Type ; (un clic hol.Mouse.Click GridCell00 n'a PAS mis en file : cause non cherchee) ; preflight PASS, Sanity OK ; PNG monk_luminous_selected et monk_luminous_heal OUVERTS et VUS (Moine Lumineux, case Sceau, soin +verte) ; monk_luminous_chapel vu avant le changement de touche (meme image). NON VERIFIE : le Sceau (pose de zone), son, gate Essay non lance.
