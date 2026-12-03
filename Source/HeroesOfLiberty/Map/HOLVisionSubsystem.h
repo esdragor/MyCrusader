@@ -262,8 +262,12 @@ private:
 	 * only; the first second's sight pays nothing). Every slot of the camp is paid (sharing between allies: Retours/Q-exploration-xp.md).
 	 */
 	void PayExplorationXP();
+	/** Lists the cells of the places that pay exploration XP (the volcano altars) and sizes each camp's memory of them; at the first update. */
+	void ListExplorationPlaces();
 	HOLExplorationXP::FSettings ExplorationSettings;
 	TArray<HOLExplorationXP::FState> ExplorationStates;
+	/** The fog cell of each place that pays exploration XP once (D809), the index HOLExplorationXP::FState::PlaceDone uses. */
+	TArray<FIntPoint> ExplorationPlaces;
 	int32 UpdatesSinceStart = 0;
 
 	FHOLVisionMap Map;
