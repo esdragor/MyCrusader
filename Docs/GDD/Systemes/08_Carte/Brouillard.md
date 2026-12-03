@@ -49,11 +49,14 @@ La reconnaissance est une ressource stratégique. Le Cercle de l'Ombre doit exce
 ### Brouillard de guerre *(`FogInProgress.md`)*
 
 - F0-F9 dans `main` ; reste `-Full` et mesures de clôture, essai de l'utilisateur sur les fantômes / arbres (à vérifier), contrôle `netfogview` (coupe d'arbres vue) écrit, à jouer ; image du brouillard d'un éliminé non vue
+### Furtivite (StealthInProgress.md)
+- Furtivite : regle et zones de Forest posees par HALDIR-1122a ; HALDIR-1600 : table ForestGroveHalf validee (4 zones, demi-cote 22000), zones centrees sur la moyenne des departs des camps (AHOLStartSlot, sans C++), commits e10ac669 / 174e4726 (integ-162), tests a lancer par la session principale ; reste le rendu (Q-stealth-rendu)
 
 ## Tâches
 
-- [ ] {prio:244 wt:Haldir} (cartes, D824 Q-stealth Q2 = B) poser 2 a 4 zones de furtivite symetriques sur quelques cartes a bosquets (carte forestiere), pas sur les cartes ouvertes ; level design, MapsInProgress.md ; regle dans StealthInProgress.md ; FAIT HALDIR-1122a (regle ZonesForMap, Forest = 4 zones, table a valider, f1b4bc9 / 19139aa / 5e9e381, tests NON LANCES) ; reste : valider la table, centre sur les positions de depart des camps (liaison C++ si besoin) | DOCS-1122c : f1b4bc9, 19139aa, 5e9e381 DANS integ-50 (integ-49 : zones de Forest), tests 2083/2083, main non avancé ; reste réel : valider la table (4 zones relevées au journal par ARWEN-1122e : (6600,7700) (-6600,-7700) (7700,-5500) (-7700,5500)), centre sur les départs des camps, rendu (Q-stealth-rendu) ; non coché
+- [x] {prio:244 wt:Haldir} (cartes, D824 Q-stealth Q2 = B) zones de furtivite sur Forest seulement ; HALDIR-1122a regle ZonesForMap (table ForestGroveHalf, Forest = 4 zones) ; HALDIR-1600 table validee (4 zones (6600,7700) (-6600,-7700) (7700,-5500) (-7700,5500) = demi-cote 22000, centre origine), centre = moyenne des departs des camps (AHOLStartSlot, sans C++), test rouge e10ac669 + correctif 174e4726 (integ-162) ; tests a lancer par la session principale ; reste : rendu (Q-stealth-rendu)
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-03 HALDIR-1600 (worktree Haldir, integ-162, sans C++) : zones de furtivite D824 Q2 B centrees sur les departs des camps. Table ForestGroveHalf VALIDEE : les 4 zones relevees au journal par ARWEN-1122e (6600,7700) (-6600,-7700) (7700,-5500) (-7700,5500) = table (0.30,0.35,h0.12 ; 0.35,-0.25,h0.10) au demi-cote 22000 centre origine. Correctif : ZonesAtCamps (moyenne des AHOLStartSlot, repli centre des bornes) + installateur qui lit les slots comme HOLBiomeDecorLayer.as ; AHOLStartSlot deja lisible du script (pas de C++). Test rouge e10ac669 (Test_StealthZonesCenterOnCampsNotMapCentre, bouchon centre sur bornes) puis correctif 174e4726 ; tests NON LANCES (session principale : build puis quick_check -Parts tests).
