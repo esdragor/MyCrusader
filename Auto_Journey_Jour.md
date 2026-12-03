@@ -18,11 +18,22 @@ Séance de 09:25 (1re séance du jour) archivée le 2026-12-03 par 0a-JOUR-1539 
 
 **Séance de 15:39 (2e séance du jour)**
 
+- défaut L30-1 appliqué à 15:39 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-03 17:06) ; durée 1h30 donnée par l'utilisateur, fin/mode non redemandés (autopilot)
+- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (230 lignes) par ETAPE0-1555 ; Jour, Retours, File et Resume lus en entier ; sync 16:04 : 8 à jour (main 901c1375), 0 saut, 0 conflit ; aucune réponse de `Retours\` à reporter ; plan : `Docs\Rapports\ETAPE0-1555.md`
+
 | Agent | Worktree | Branche | Commits | Tache | C++ |
 | 0a-JOUR-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs/Archive, jamais supprimer ; seance autonome : doutes en Retours, pas d AskUserQuestion ; respecter D954 ; commit par nom de fichier) | sans C++ |
 | 0a-FILE-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-RETOURSDIR-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a du dossier Retours (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-PROC-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey.md + Auto_Journey_Checklist.md (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+| CELEBORN-1600 | HeroesOfLiberty-Celeborn | walls-1520 | - | prio:142 melee_stuck residu #2 (SlideAlongFriends, HOLSimulationProcessors.cpp:463/972/1433, test rouge d'abord) puis prio:144 (FAIL encore apres 9402dcdf, instrumenter SlideShutSeconds) ; jamais de nouveau worktree | C++ : raison dite dans la tache |
+| GLORFINDEL-1600 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | prio:233 Suivre morceau 3 pas d'ordre (liaison C++ file vide / Activity Idle, HOLUnitScriptLibrary.h) puis prio:236 tests C++ du pont de Suivre (HOLFollowBridgeTests.cpp) ; jamais de nouveau worktree | C++ : raison dite dans la tache |
+| GALADRIEL-1600 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | prio:19 libelle Malediction tronque (UHOLGridCell / HOLGridCell.cpp, test rouge, PNG case X) + prio:307 lot C++ LOCTEXT HOLGameNames.cpp:237-239 et :496 ; un seul build ; jamais de nouveau worktree | C++ : raison dite dans la tache |
+| ARWEN-1600 | HeroesOfLiberty-Arwen | essais-1520 | - | prio:6 clic GridCell00 au vrai clic (ReleaseCaptureAfterClick est DANS main ; creer fiche E + scenario, prouver anyCaptor=0) puis prio:46 lay_brother_name (clic hors du Forum, PNG en/ja) ; jamais de nouveau worktree | sans C++ |
+| ELROND-1600 | HeroesOfLiberty-Elrond | templiers-1520 | - | prio:23 croisade point 4 script : HOLCrusadeOutcome::TargetTaken + tick serveur (NoteMainCallSuccessForSlot / EndCrusadeForSlot / IsCrusadingSlot, delai 300 s) ; puis prio:15 (+15% Frere convers) ; jamais de nouveau worktree | sans C++ |
+| FARAMIR-1600 | HeroesOfLiberty-Faramir | aube-1520 | - | prio:35 renforts_column a rejouer (fiche E-renforts_column.md, racine Arwen/essais-1520, 1 FAIL code different : merge main + build avant) puis essai knight_defi (miroir par emplacement) ; jamais de nouveau worktree | sans C++ |
+| HALDIR-1600 | HeroesOfLiberty-Haldir | integ-162 | - | prio:244 zones de furtivite sur cartes a bosquets (table ZonesForMap, centres sur departs de camps) ; prio:243 reste bloquee ; integration = session principale ; jamais de nouveau worktree | sans C++ |
+| SAURON-1600 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | prio:260 rochers D802 (ROCK_STYLE, regeneration des cartes = editeur seul, hors vague) ou prio:262 (docs D1025) si l'editeur n'est pas libre ; jamais de nouveau worktree | sans C++ |
 
 ## Bilan du 2026-12-03 (séance de 09:25 au 13:25) : archivé (0a-JOUR-1539), restes gardés
 
