@@ -292,4 +292,55 @@ bool FHOLGridCellNameFitTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GALADRIEL-1122h (recette 1122d): the key badge (W) overlapped the first line of the name of a status cell (WCloche, Wallebarde): the top band
+// was the 12 px constant, shorter than the badge's line. The band is now the badge's measured height (never under the constant), and the name's
+// zone computed on it still fits in the cell.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellKeyBandTest, "HeroesOfLiberty.UI.GridCell.KeyBand",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellKeyBandTest::RunTest(const FString& Parameters)
+{
+	// The rule on values: a badge taller than the constant sets the band; a shorter one leaves the constant.
+	TestEqual(TEXT("a badge of 20 px sets the band"), UHOLGridCell::ComputeTopBand(20.f), 20.f);
+	TestEqual(TEXT("a badge shorter than the constant keeps the constant"), UHOLGridCell::ComputeTopBand(5.f), UHOLGridCell::NameTopBand);
+	const float Cell = UHOLGridCell::DefaultCellSize;
+	const float Line = 15.f;
+	const FHOLGridCellNameZone Zone = UHOLGridCell::ComputeNameZone(Cell, UHOLGridCell::ComputeTopBand(20.f), Line, /*bHasStatus*/ true);
+	TestTrue(TEXT("the larger band, the name's zone and the status line still fit in the cell"), 20.f + Zone.NameHeight + Zone.StatusHeight <= Cell);
+
+	// The real cell (its widgets built, its key given by SetKey, a status): the band it applies covers the badge it measures.
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Soon = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Soon))
+	{
+		return false;
+	}
+	Soon->SetKey(FText::FromString(TEXT("W")));
+	Soon->SetCommand(FText::FromString(TEXT("Cloche d'alarme")), EHOLGridCellState::Greyed);
+	Soon->SetStatus(FText::FromString(TEXT("Bientot")));
+	const float KeyHeight = Soon->MeasureKeyHeight();
+	const float Band = Soon->GetNameTopBand();
+	TestTrue(TEXT("the badge has a measured height"), KeyHeight > 0.f);
+	TestTrue(*FString::Printf(TEXT("the name's top band (%.1f) covers the key badge (%.1f)"), Band, KeyHeight), Band >= KeyHeight);
+	TestTrue(*FString::Printf(TEXT("the band (%.1f) and the name's zone (%.1f) leave room for the status in the cell"), Band, Soon->GetNameZoneHeight()),
+		Band + Soon->GetNameZoneHeight() < UHOLGridCell::DefaultCellSize);
+	return true;
+}
+
 #endif

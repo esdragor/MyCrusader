@@ -1595,6 +1595,7 @@ UHOLScenarioPanelScript ScenarioPanel;
 		RefreshMinimap();
 		RefreshPopulationAlert();
 		RefreshMinorAlerts();
+		RefreshAttackedElsewhere();
 		RefreshShortMessage();
 		if (CheatPanel != nullptr)
 		{
@@ -1746,6 +1747,33 @@ UHOLScenarioPanelScript ScenarioPanel;
 			ShowMinorAlert(EHOLMinorAlertKind::BuildingDone, Step.Building, BuildingPlace);
 		if (Step.Research.bShow)
 			ShowMinorAlert(EHOLMinorAlertKind::ResearchDone, Step.Research, ResearchPlace);
+	}
+
+	// D804 B "attaque ailleurs" (GALADRIEL-1036): the shown player's buildings were hit (UHOLScriptScreen::GetHitsReceivedNow, cumulative) at a place
+	// the camera's ground quad (UHOLMinimapView::GetCameraGround) does not cover: a line in the thread, the short alert sound and a minimap ping at
+	// the hit's place, once per 30 s (HOLAlertRules::ShouldAlertNewHits). A hit in view says nothing: the player sees it.
+	FHOLHitsAlertWatch HitsAlertWatch;
+
+	void RefreshAttackedElsewhere()
+	{
+		int Hits = 0;
+		FVector2D Place;
+		double HitSeconds = 0.0;
+		if (!GetHitsReceivedNow(Hits, Place, HitSeconds))
+			return;
+		TArray<FVector2D> Corners;
+		if (Minimap != nullptr)
+			Minimap.GetCameraGround(Corners);
+		const bool bInView = HOLAlertRules::GroundPlaceInView(Corners, Place);
+		if (!HOLAlertRules::ShouldAlertNewHits(HitsAlertWatch, Hits, bInView, Gameplay::GetTimeSeconds()))
+			return;
+		// 8 s: the minor alerts' line time (HOLAlertRules::MinorLineSeconds).
+		AddThreadLine(HOLAlertRules::AttackedElsewhereText(), 8.0);
+		PlayAlertSound();
+		FHOLMinimapAlert Ping;
+		Ping.X = Place.X;
+		Ping.Y = Place.Y;
+		MinimapAlerts.Add(Ping);
 	}
 
 	// The line (for the alert's own seconds), the sound (the provisional ping until D804 B's own sounds exist: Alert.SoundKey is reserved for them),

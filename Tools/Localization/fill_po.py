@@ -777,6 +777,7 @@ TRANSLATIONS = {
     # Provisional literal translations (no established equivalent), listed in Placeholders.txt: Path (Voie), the ping labels, Unload, Secondary Center.
     "HOLGameScreen,MinorResearchDone": ("Research complete", "研究完了"),
     "HOLGameScreen,MinorBuildingDone": ("Building complete", "建設完了"),
+    "HOLGameScreen,AttackedElsewhere": ("Attack elsewhere", "別の場所で攻撃"),
     "HOLGameScreen,GroupIdleOne": ("{0} idle", "{0}が待機中"),
     "HOLGameScreen,GroupIdleOther": ("{0} idle", "{0}が待機中"),
     "HOLUnitAbilityTable,NameKnightChallenge": ("Knight's Challenge", "騎士の挑戦"),
