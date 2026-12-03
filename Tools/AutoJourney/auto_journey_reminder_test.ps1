@@ -47,8 +47,8 @@ Check (($ctx -match '3 lignes') -and ($ctx -notmatch '10 lignes')) 'rapports de 
 # 6. Agents de 30 min qui enchainent 2 taches ; enonce ecrit par launch_agent.ps1.
 Check (($ctx -match '30 min') -and ($ctx -match '2 t.ches')) 'agents de 30 min, 2 taches enchainees'
 Check ($ctx -match 'launch_agent\.ps1') 'le hook nomme launch_agent.ps1 pour les enonces'
-# 7. Defaut autonome = seances de 2 h (consigne de l'utilisateur du 2026-11-30, ARWEN-1035), plus 4 h.
-Check (($ctx -match 'lancement \+ 2 h') -and ($ctx -notmatch 'lancement \+ 4 h')) 'defaut autonome : fin = lancement + 2 h (pas 4 h)' (($ctx -replace "`n", ' ' | Select-String -Pattern 'lancement \+ \d h' | ForEach-Object { $_.Matches.Value } | Select-Object -First 1))
+# 7. Defaut autonome = seances de 4 h (consigne de l'utilisateur du 2026-12-03, RULE4H-0100 ; avait remplace 4 h par 2 h le 2026-11-30), plus 2 h.
+Check (($ctx -match 'lancement \+ 4 h') -and ($ctx -notmatch 'lancement \+ 2 h') -and ($ctx -match '2026-12-03') -and ($ctx -match '1 h 30') -and ($ctx -match 'subagent_tokens')) 'defaut autonome : fin = lancement + 4 h (pas 2 h), chef neuf par vague de 1 h 30, somme des tokens' (($ctx -replace "`n", ' ' | Select-String -Pattern 'lancement \+ \d h' | ForEach-Object { $_.Matches.Value } | Select-Object -First 1))
 
 # 7. Regle de l'utilisateur du 2026-11-30 (SAURON-1110) : chef de vague. Un sous-agent prepare la vague et la lance par launch_agent.ps1 (sans -NoGate),
 # rend un seul rapport ; la principale garde le veilleur, l'integration, l'avance de main et la cloture.
