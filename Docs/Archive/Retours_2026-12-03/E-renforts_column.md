@@ -27,3 +27,4 @@ Vu ARWEN-1121 (2026-12-03 11:24, worktree Arwen, essais-1520 e17dae74, PNG du 09
 - renforts_column_after : plus de cylindre, Population 7 / 10 (3 + 4), 4 Chevaliers au sol devant le centre dont un bleu distinct, un cercle clair au sol ; recharge 112 s.
 NON VERIFIE (inchange) : la pulsation, la hauteur totale (zoom 3 coupe le haut, le panneau de notes cache la base), le client pur (liste non repliquee), le geste reste interne (palier et Honneur par cheat). STATUT : VU A L'ECRAN, mais LOGIQUE SEULEMENT pour le geste tant que la ligne GESTE dit interne.
 Rejeu FARAMIR-1600 (2026-12-03 16:15, Faramir aube-1520 = main 901c1375) : session_gate -Phase Essay -Root Faramir -Essay renforts_column PASS (aucun FAIL) ; commande changee de Arwen vers Faramir ; PNG rejoues OUVERTS et vus (before 100/100 sans colonne, called cylindre dore, pulse meme colonne, after Pop 7/10 4 Chevaliers sans colonne) ; Sanity OK. GESTE: interne, SON: sans objet.
+Reponse: OK
