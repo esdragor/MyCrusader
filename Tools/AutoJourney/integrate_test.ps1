@@ -466,6 +466,18 @@ if ($QcFn.Success) {
   $GreenRun = @{ Code = 0; Out = @('tests 2601/2601 : PASS', 'quick_check : PASS') }
   $R = Qc-Result $GreenRun
   Check ([bool]$R.Ok) 'green run (code 0): ok'
+  # FARAMIR-1121: the "tests rouges" row must not say "AUCUN rouge vu" when a known red (known_reds.txt) was seen.
+  $LabelFn = [regex]::Match($ToolText, '(?s)function Get-RedsLabel\(\$Result\) \{.*?\r?\n\}')
+  Check $LabelFn.Success 'Get-RedsLabel is found in integrate.ps1'
+  if ($LabelFn.Success) {
+    Invoke-Expression $LabelFn.Value
+    $KnownLabel = Get-RedsLabel (Qc-Result $KnownRun)
+    Check (($KnownLabel -notmatch 'AUCUN rouge vu') -and ($KnownLabel -match 'rouge connu') -and ($KnownLabel -match '^PASS')) 'known red only: the tests rouges row says a known red was seen, not AUCUN rouge vu' $KnownLabel
+    $GreenLabel = Get-RedsLabel (Qc-Result $GreenRun)
+    Check (($GreenLabel -match '^PASS : AUCUN rouge vu') -and ($GreenLabel -notmatch 'rouge connu')) 'green run: the row still warns AUCUN rouge vu' $GreenLabel
+    $RegLabel = Get-RedsLabel (Qc-Result $RegRun)
+    Check ($RegLabel -match '^FAIL attendu') 'a REGRESSION red: row stays FAIL attendu' $RegLabel
+  }
 }
 Write-Output "integrate_test :$(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }

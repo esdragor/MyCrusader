@@ -239,7 +239,13 @@ function Qc-Result($Run) {
   if ($Text -match 'tests (\d+)/(\d+) : (PASS|FAIL)') { $NoTests = ([int]$Matches[2] -eq 0) }
   $KoLines = @($Run.Out | Where-Object { ($_ -match 'scripts compiled') -or (($_ -match '\.as') -and ($_ -match '\[KO\]|error')) } | ForEach-Object { $_.Trim() } | Select-Object -First 3)
   $Ko = ($KoLines | ForEach-Object { if ($_.Length -gt 400) { $_.Substring(0, 400) } else { $_ } }) -join ' | '
-  return @{ Ok = ($Run.Code -eq 0) -or $Known; Count = $Count; Names = $Names; NoTests = ($NoTests -and -not $SkipBuildTests); Ko = $Ko }
+  return @{ Ok = ($Run.Code -eq 0) -or $Known; Known = ($Known -and ($Run.Code -ne 0)); Count = $Count; Names = $Names; NoTests = ($NoTests -and -not $SkipBuildTests); Ko = $Ko }
+}
+
+# Label of the "tests rouges" row (FARAMIR-1121): a known red (known_reds.txt) alone is not "no red seen".
+function Get-RedsLabel($Result) {
+  if ($Result.Known) { return 'PASS : rouge connu seul vu (known_reds.txt), aucune regression' }
+  return $(if ($Result.Ok) { 'PASS : AUCUN rouge vu (les rouges sont-ils de vrais rouges ?)' } else { 'FAIL attendu' })
 }
 
 # 1. Branch + reds.
@@ -281,7 +287,7 @@ if ($RedList.Count) {
     Write-Summary 'FAIL (tests rouges 0/0)'
     exit 1
   }
-  $Rows['tests rouges'] = "$(if ($Result.Ok) { 'PASS : AUCUN rouge vu (les rouges sont-ils de vrais rouges ?)' } else { 'FAIL attendu' }) $($Result.Count) ($(Stage-Time $Since))"
+  $Rows['tests rouges'] = "$(Get-RedsLabel $Result) $($Result.Count) ($(Stage-Time $Since))"
 } else { $Rows['build rouges'] = 'SKIP (pas de rouge)'; $Rows['tests rouges'] = 'SKIP (pas de rouge)' }
 
 # 3b. Back to main WITHOUT the cherry-picked reds (they served to see the tests fail; the greens carry the same commits).
