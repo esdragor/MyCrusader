@@ -155,6 +155,7 @@ class UHOLCommandGridPanel : UObject
 	UFUNCTION()
 	void OnCellClicked(UHOLGridCell Cell)
 	{
+		UHOLGameMenuScreen::MenuLog("DIAG-1055 OnCellClicked reached: " + Cell.GetName() + " grid=" + bGridShown + " orders=" + bOrdersShown + " enabled=" + Cell.GetIsEnabled());
 		for (int Index = 0; Index < Cells.Num(); Index++)
 		{
 			if (Cells[Index] == Cell)
