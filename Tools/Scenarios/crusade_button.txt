@@ -1,4 +1,4 @@
-# ARWEN-1455 (D948, D956) : rejouable depuis integ-144 (croisade-1400 y est fusionnee). Au premier passage (2026-11-30 18:28), l'attente de la case A expirait : le Forum templier n'a pas de case Paysan (Peasant = Dawn seul dans UnitTypes.csv, deja le cas dans main ; l'ouvrier templier de D91 est le Frere convers), le scenario attend donc la case Q. Regle (Script/Player/HOLCommandGridRules.as) : HOLCommandGridRules::GetCrusadeCallCell = 4, donc touche Q de la grille AZER-QSDF-WXCV, sur le Forum principal fini d'un siege Templier ; face 'Croisade' (HOLCommandGridFace.as, infobulle 'Appel de croisade'). Le bouton s'envoie TOUT DE SUITE, sans visee ni cible : HOLCommandGridAction.as le met en Send, HOLPlayerController.cpp (EHOLGridCommand::CrusadeCall) journalise `Grid: crusade call` puis lance hol.Crusade.Request, donc ServerCrusadeCall sans cible (D88 : pas de clic sur le sol pour le bouton ; le serveur choisit le rassemblement, et le journal `RpcCrusade: slot 0 target ... rally ...` n'existe QUE quand une cible est donnee, donc il n'est pas attendu ici). Geste REEL : vrai clic sur le Forum puis la vraie touche Q. Aucune commande hol.Crusade.* dans le scenario. Effet attendu : journal `RpcCrusade: slot 0 call made` (troupes dans la meme ligne) et l'or du joueur qui reste a 5200 (D963 : ni or ni gloire a l'appel). 3 minutes au plus.
+# ARWEN-2230b (D1033, remplace la version D88/D963 sans cible) : la croisade vise un BATIMENT ENNEMI, jamais le sol. Rejouable depuis essais-1520 (D1033 : HOLRpc::CrusadeTargetBuilding, regle unique du serveur et du clic ; Script/Player/HOLGridGroundClick.as OnCrusadeClick). Geste REEL de bout en bout : vrai clic gauche sur le Forum (siege Templier, slot 0), vraie touche Q (HOLCommandGridRules::GetCrusadeCallCell = 4, face 'Croisade'), qui ARME la visee (journal `Grid: armed mode 103`, aucun appel encore) ; puis (a) un vrai clic sur le SOL = refuse, ligne courte `La croisade vise un batiment ennemi` dans le fil de messages (journal `Crusade: click refused`), la visee reste armee ; (b) un vrai clic sur le Forum PROPRE = refuse aussi (meme regle, un batiment propre n'est pas une cible) ; (c) la camera va sur le Forum ENNEMI (slot 1) et un vrai clic dessus = la croisade part vers ce batiment (journal `RpcCrusade: slot 0 target <x y> rally ...` puis `call made`). Aucune commande hol.Crusade.* dans le scenario. Le clic sur un COEQUIPIER est refuse par la meme regle (test script HOLRpcCrusade_Test + HOLCommandGridAction_Test) mais la partie a 2 slots du scenario n'a pas de coequipier. Or inchange a 5200 (D963 : ni or ni gloire a l'appel). 3 minutes au plus.
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Sanity.Watch 1
@@ -15,7 +15,7 @@ hol.Camera.Zoom 11
 waitlog Camera height 1500 cm
 hol.Camera.Zoom -3
 waitlog Camera height 3000 cm
-notereset 1/2 : siege Templier, Forum fini ; ton Forum est selectionne par un vrai clic, le bouton 'Croisade' doit apparaitre sur sa grille a la case 4 (touche Q).
+notereset 1/4 : siege Templier, Forum fini ; ton Forum est selectionne par un vrai clic, le bouton 'Croisade' doit apparaitre sur sa grille a la case 4 (touche Q).
 # 2. Geste reel : vrai clic gauche sur le Forum (3 s de stabilisation de la camera, ARWEN-1126m8), puis le HUD relu.
 wait 3
 hol.Mouse.Click 0.5 0.5
@@ -23,17 +23,38 @@ wait 0.5
 hol.HUD.Report
 waitlog Q: Croisade
 capture crusade_button_grid
-# 3. La vraie touche du bouton : Q = case 4 (GetCrusadeCallCell). Pas de clic sur le sol : le bouton n'a pas de cible (D88, ServerCrusadeCall sans cible).
+# 3. La vraie touche du bouton : Q = case 4 (GetCrusadeCallCell). Q ARME la visee (mode 103) : l'appel part au clic sur un batiment ennemi.
 hol.UI.Key Q 0 0.1
 waitlog Key pressed: Q
 waitlog Grid: armed mode 103
+frames 5
+capture crusade_button_armed
+notereset 2/4 : Q a arme la visee de la croisade (journal Grid: armed mode 103) ; aucun appel n'est parti ; le prochain vrai clic doit etre sur un batiment ennemi.
+# 4. (a) Vrai clic sur le SOL (coin bas droit du viewport, terrain nu) : refuse, la visee reste armee.
+hol.Mouse.Click 0.85 0.8
+waitlog Crusade: click refused
+frames 5
+capture crusade_button_ground_refused
+notereset 3/4 : clic sur le sol = refuse (fil de messages : La croisade vise un batiment ennemi), rien n'est parti, la visee reste armee.
+# 4. (b) Vrai clic sur le Forum PROPRE : refuse aussi (le journal compte deux refus, lu apres la partie).
+hol.Mouse.Click 0.5 0.5
+wait 1
+frames 5
+capture crusade_button_own_refused
+# 5. (c) Camera sur le Forum ENNEMI (slot 1) : vrai clic dessus = la croisade part vers ce batiment.
 hol.Camera.FocusSlot 1
 waitlog Camera above the start of slot 1
 wait 3
 hol.Mouse.Click 0.5 0.5
+waitlog RpcCrusade: slot 0 target
 waitlog RpcCrusade: slot 0 call made
 frames 20
 capture crusade_button_called
-notereset 2/2 : vrai clic sur le Forum puis la vraie touche Q : appel de croisade fait (journal RpcCrusade, or inchange : D963), sans cible ni clic sur le sol.
+notereset 4/4 : vrai clic sur le Forum ennemi = la croisade part vers ce batiment (journal RpcCrusade target puis call made), or inchange (D963).
+# 6. Retour de la camera sur ton Forum : les croises demandes au rassemblement (journal `6 crusaders asked at the rally`) sont nes la.
+hol.Camera.FocusSlot own
+wait 3
+frames 10
+capture crusade_button_crusaders
 hol.Test.Sanity
 quit
