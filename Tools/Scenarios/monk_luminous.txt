@@ -12,14 +12,15 @@ hol.Cheat.SpawnBuilding Chapel 0 2500 2500
 waitlog Cheat: spawned Chapel of slot 0
 hol.Camera.Zoom -2
 frames 40
-hol.Select.Category Military
+# ARWEN-0940 (geste reel, L14-5) : vrai clic gauche sur la Chapelle au centre, vrai clic sur la case A (GridCell00) pour former le Moine, vrai clic sur le Moine ; plus de Select.Category / Prod.Queue / Select.Type.
+hol.Mouse.Click 0.5 0.5
 waitlog Selection: Chapel
 frames 20
 hol.HUD.Report
 waitlog HUD selection name: Chapelle
 capture monk_luminous_chapel
 note 1. La Chapelle de l'Aube est selectionnee : la case A de sa grille forme le Moine Lumineux (100 nourriture + 100 or).
-hol.Prod.Queue LuminousMonk
+hol.Mouse.Click GridCell00
 waitlog Production: LuminousMonk of slot 0 done
 frames 20
 note 2. Le Moine Lumineux est sorti de la Chapelle (production de 2 s pour l'essai).
@@ -27,16 +28,12 @@ hol.Camera.FocusNear 4000 0
 frames 2
 hol.Units.SpawnHere 3 Spearman 0 300
 waitlog SpawnHere: 3 Spearman of slot 0
-hol.Units.SpawnHere 1 LuminousMonk 0 100
+hol.Units.SpawnHere 1 LuminousMonk 0 0
 waitlog SpawnHere: 1 LuminousMonk of slot 0
 frames 20
 hol.Camera.Zoom 5
 frames 20
-hol.Select.Type LuminousMonk last
-waitlog Select type LuminousMonk: 1 units
-hol.Select.Category Military
-frames 5
-hol.Select.Type LuminousMonk last
+hol.Mouse.Click 0.5 0.5
 waitlog Selection: LuminousMonk
 frames 10
 hol.HUD.Report
