@@ -1149,7 +1149,13 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 			Hand = Step.Hand;
 			Combat.SlideShutSeconds = Side.ShutSeconds;
 			Target = Step.bMoves ? Left * Hand * (Speed * RearSlideSpeed) : Ahead * (Speed * FMath::Clamp(RearSlideCreep, 0.f, 1.f));
-			Combat.SlideWay = FVector2f(Left * Hand);
+			const FVector2D OldWay1055(Combat.SlideWay.X, Combat.SlideWay.Y); // CELEBORN-1055 instrumentation (residue #2 of melee_stuck): one line per reversal of the kept way
+				if (!OldWay1055.IsNearlyZero() && FVector2D::DotProduct(OldWay1055, Left * Hand) < 0.)
+				{
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideFlip: ent %d pos %.0f,%.0f t %.2f kept %d goalSide %.2f keptSide %.2f shut %.2f moves %d blocker %d edge %.1f hand %.0f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), bHandKept ? 1 : 0, GoalSide, KeptSide, Side.ShutSeconds, Step.bMoves ? 1 : 0, Entities[Blocker].Index, BlockerEdge, Hand);
+				}
+				Combat.SlideWay = FVector2f(Left * Hand);
 		}
 		else
 		{
