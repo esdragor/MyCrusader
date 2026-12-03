@@ -83,6 +83,14 @@ namespace HOLStealthInstall
 			Sum += Position;
 		return Sum / CampPositions.Num();
 	}
+
+	// The zones of a map centred on its camps' start positions (D824 Q2 B: the symmetry follows the camps, not the map bounds). The installer
+	// gathers the positions (AHOLStartSlot, as HOLBiomeDecorLayer.as does) and passes them here. BOUCHON (HALDIR-1600, to validate): centres on
+	// the map centre, not yet on the camps.
+	TArray<FHOLStealthZone> ZonesAtCamps(const FString& MapName, const TArray<FVector2D>& CampPositions, const FVector2D& MapCenter, float MapHalfExtent)
+	{
+		return ZonesForMap(MapName, MapCenter, MapHalfExtent);
+	}
 	UHOLStealthRuleFilter MakeFilter(UObject Outer, UHOLVisionSubsystem Vision, const TArray<FHOLStealthZone>& Zones)
 	{
 		UHOLStealthRuleFilter Filter = Cast<UHOLStealthRuleFilter>(NewObject(Outer, UHOLStealthRuleFilter::StaticClass()));
