@@ -463,7 +463,9 @@ void UHOLGridCell::RefreshNameZone()
 		const float Measured = Measure->GetMaxCharacterHeight(UnitName->GetFont());
 		LineHeight = Measured > 0.f ? Measured : FallbackLineHeight;
 	}
-	const FHOLGridCellNameZone Zone = ComputeNameZone(DefaultCellSize, NameTopBand, LineHeight, bHasStatus, FMath::Max(1, StatusLineCount));
+	// GALADRIEL-1122h: the band under the key badge is the badge's real height, not the 12 px constant.
+	AppliedTopBand = ComputeTopBand(MeasureKeyHeight());
+	const FHOLGridCellNameZone Zone = ComputeNameZone(DefaultCellSize, AppliedTopBand, LineHeight, bHasStatus, FMath::Max(1, StatusLineCount));
 	NameZoneHeight = Zone.NameHeight;
 	if (NameBox)
 	{
@@ -479,8 +481,37 @@ void UHOLGridCell::RefreshNameZone()
 	if (UnitSlot)
 	{
 		// The status line's room is taken from the bottom of the name's slot: the name and the gain line never reach it.
-		UnitSlot->SetPadding(FMargin(0.f, NameTopBand, 0.f, Zone.StatusHeight));
+		UnitSlot->SetPadding(FMargin(0.f, AppliedTopBand, 0.f, Zone.StatusHeight));
 	}
+}
+
+float UHOLGridCell::ComputeTopBand(const float KeyLineHeight)
+{
+	// Stub of the red commit (GALADRIEL-1122h): the constant alone, which is the defect; the fix takes the badge's height.
+	(void)KeyLineHeight;
+	return NameTopBand;
+}
+
+float UHOLGridCell::MeasureKeyHeight() const
+{
+	using namespace UE::HeroesOfLiberty::UI::GridCell;
+
+	// Same measure as the name's line (RefreshNameZone): the font's tallest character, a constant without a renderer.
+	if (Key && FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer())
+	{
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		const float Measured = Measure->GetMaxCharacterHeight(Key->GetFont());
+		if (Measured > 0.f)
+		{
+			return Measured;
+		}
+	}
+	return FallbackLineHeight;
+}
+
+float UHOLGridCell::GetNameTopBand() const
+{
+	return AppliedTopBand;
 }
 
 float UHOLGridCell::GetNameZoneHeight() const

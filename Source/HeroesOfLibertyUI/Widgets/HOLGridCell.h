@@ -118,6 +118,15 @@ public:
 	static constexpr float DefaultCellSize = 76.f;
 	/** The band under the key's line, above the name. */
 	static constexpr float NameTopBand = 12.f;
+	/**
+	 * GALADRIEL-1122h: the band the name keeps under the key's badge: the badge's real line height (MeasureKeyHeight), never less than
+	 * NameTopBand. The 12 px constant alone was shorter than the badge, which then overlapped the name's first line (WCloche, Wallebarde).
+	 */
+	static float ComputeTopBand(float KeyLineHeight);
+	/** GALADRIEL-1122h: the height of the key badge's line, measured on its font like the name's line; a constant when it cannot be measured. */
+	float MeasureKeyHeight() const;
+	/** GALADRIEL-1122h: the top band the name's zone and the name's slot use now (RefreshNameZone), for the checks. */
+	float GetNameTopBand() const;
 	/** The room left on each side of the status line's text in the cell. */
 	static constexpr float StatusSidePad = 2.f;
 	/** The status line's smallest scale (the text stays readable); a narrower cell cuts it (the scale box clips). */
@@ -235,6 +244,8 @@ private:
 
 	/** The height the name's zone is bounded to (GetNameZoneHeight); 0: not bounded. */
 	float NameZoneHeight = 0.f;
+	/** GALADRIEL-1122h: the band under the key badge applied by RefreshNameZone (GetNameTopBand). */
+	float AppliedTopBand = NameTopBand;
 
 	/** The button's native click, broadcast as OnCellClicked. */
 	void BroadcastCellClicked();
