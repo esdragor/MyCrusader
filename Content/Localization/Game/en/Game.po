@@ -699,6 +699,27 @@ msgctxt "HOLCommandGridFace,NecroticCurseName"
 msgid "Malédiction nécrotique"
 msgstr "Necrotic Curse"
 
+#. Key:	RaiseCorpseShort
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
+msgctxt "HOLCommandGridFace,RaiseCorpseShort"
+msgid "Lever"
+msgstr "Raise"
+
+#. Key:	RaiseCorpseName
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
+msgctxt "HOLCommandGridFace,RaiseCorpseName"
+msgid "Lever un cadavre"
+msgstr "Raise a corpse"
+
+#. Key:	RaiseCorpseEffect
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
+msgctxt "HOLCommandGridFace,RaiseCorpseEffect"
+msgid "Le Nécromancien relève le cadavre le plus proche, à 12 m au plus, en squelette : 3 s de canalisation (2,25 s avec la Tour des nécromanciens), 1 place de population."
+msgstr "The Necromancer raises the nearest corpse, 12 m away at most, into a skeleton: 3 s channel (2.25 s with the Necromancers' Tower), 1 population."
+
 #. Key:	CrusadeCallShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
 #: Script/Player/HOLCommandGridFace.as(162)

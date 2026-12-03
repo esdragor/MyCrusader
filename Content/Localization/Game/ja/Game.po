@@ -699,6 +699,27 @@ msgctxt "HOLCommandGridFace,NecroticCurseName"
 msgid "Malédiction nécrotique"
 msgstr "死霊の呪い"
 
+#. Key:	RaiseCorpseShort
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
+msgctxt "HOLCommandGridFace,RaiseCorpseShort"
+msgid "Lever"
+msgstr "蘇生"
+
+#. Key:	RaiseCorpseName
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
+msgctxt "HOLCommandGridFace,RaiseCorpseName"
+msgid "Lever un cadavre"
+msgstr "死体を蘇らせる"
+
+#. Key:	RaiseCorpseEffect
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
+#: Script/Player/HOLCommandGridFace.as(162)
+msgctxt "HOLCommandGridFace,RaiseCorpseEffect"
+msgid "Le Nécromancien relève le cadavre le plus proche, à 12 m au plus, en squelette : 3 s de canalisation (2,25 s avec la Tour des nécromanciens), 1 place de population."
+msgstr "ネクロマンサーは12 m以内の最も近い死体をスケルトンとして蘇らせる。詠唱3秒(死霊術師の塔の研究後は2.25秒)、人口1。"
+
 #. Key:	CrusadeCallShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(162)
 #: Script/Player/HOLCommandGridFace.as(162)
