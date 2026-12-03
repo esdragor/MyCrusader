@@ -86,3 +86,40 @@ void Test_ReinforcementsAnnounceAndVeteranSquad(FUnitTest& T)
 	const EHOLReinforceResult Veteran = HOLDawnReinforcements::CanCall(Row, 100, 0, 2, 42, 50, HOLDawnReinforcements::SquadPopulation(VeteranSize, 2));
 	T.AssertTrue(Veteran == EHOLReinforceResult::PopulationFull, "the veteran squad needs 2 more places");
 }
+
+// FARAMIR-1036 (L24): the client read of the light column. An accepted call writes the arrival time and the centre into the slot's replicated mirror
+// (indices 8, 9, 10); a client reads them back to draw the column. The expected arrival is CALCULATED from the announce time, the centre is the call's own.
+// RED on the first commit (NoteCall and ColumnStanding are stubs).
+void Test_ReinforcementsMirror(FUnitTest& T)
+{
+	const int Now = 200000;
+	const int Slot = 1;
+	const int AnnounceMs = int(HOLDawnReinforcements::AnnounceSeconds() * 1000.0f);
+	T.AssertTrue(HOLDawnReinforcements::MirrorArriveIndex() > 7, "the indices come after the Knight's challenge mirror (5, 6, 7)");
+	T.AssertTrue(HOLDawnReinforcements::MirrorCentreXIndex() != HOLDawnReinforcements::MirrorCentreYIndex(), "the indices differ");
+
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "a test world is created");
+	if (TestWorld == nullptr)
+		return;
+	AHOLGameState State = HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+	T.AssertTrue(State != nullptr, "game state");
+	if (State != nullptr)
+	{
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, HOLDawnReinforcements::MirrorArriveIndex()), "a call never made: no column");
+		HOLDawnReinforcements::NoteCall(State, Slot, 123400, -56700, Now + AnnounceMs);
+		const int ArriveEnd = State.GetPowerCooldownEndMs(Slot, HOLDawnReinforcements::MirrorArriveIndex());
+		T.AssertEquals(Now + AnnounceMs, ArriveEnd, "the arrival is the call plus the announce time");
+		T.AssertEquals(123400, State.GetPowerCooldownEndMs(Slot, HOLDawnReinforcements::MirrorCentreXIndex()), "the centre X is the call's");
+		T.AssertEquals(-56700, State.GetPowerCooldownEndMs(Slot, HOLDawnReinforcements::MirrorCentreYIndex()), "the centre Y is the call's");
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(0, HOLDawnReinforcements::MirrorArriveIndex()), "another slot is untouched");
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, 0), "the Seal of Light's index is untouched");
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, 7), "the Knight's challenge index is untouched");
+
+		T.AssertTrue(HOLDawnReinforcements::ColumnStanding(ArriveEnd, Now), "the column stands at the call");
+		T.AssertTrue(HOLDawnReinforcements::ColumnStanding(ArriveEnd, ArriveEnd - 1), "the column stands until the last millisecond");
+		T.AssertFalse(HOLDawnReinforcements::ColumnStanding(ArriveEnd, ArriveEnd), "the column is gone when the squad arrives");
+		T.AssertFalse(HOLDawnReinforcements::ColumnStanding(0, Now), "never called: no column");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}

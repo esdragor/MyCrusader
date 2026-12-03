@@ -477,8 +477,9 @@ private:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Faction")
 	void SetFactionResource(int32 Slot, int32 Value);
 
-	/** Powers a faction slot can hold (the size of one slot's block of PowerCooldownEndMs). */
-	static constexpr int32 MaxFactionPowers = 8;
+	/** Powers a faction slot can hold (the size of one slot's block of PowerCooldownEndMs). 0-4 the powers, 5-7 the Knight's challenge mirror (HOLKnightChallenge),
+	 * 8-10 the Reinforcements column mirror (HOLDawnReinforcements::MirrorArriveIndex..MirrorCentreYIndex, FARAMIR-1036). */
+	static constexpr int32 MaxFactionPowers = 11;
 
 public:
 	/**

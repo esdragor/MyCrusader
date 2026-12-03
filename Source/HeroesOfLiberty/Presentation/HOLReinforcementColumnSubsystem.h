@@ -9,8 +9,9 @@
 /**
  * What the Dawn's Reinforcements look like while they are on their way (D689, D391, FARAMIR-0953a): a column of light at the place the squad
  * will stand, for EVERY slot to see (the enemy's too), from the call until the squad arrives. Reads UHOLHeroSubsystem::GetReinforcementColumns
- * (the calls waiting to arrive) each frame and draws a pulsing gold debug cylinder. Solo and host only for now: the list of
- * calls lives on the simulation side and is not replicated (a client's list is empty, so it draws nothing). Debug drawing: a placeholder until
+ * (the calls waiting to arrive) each frame and draws a pulsing gold debug cylinder. The list of calls lives on the simulation side and is not
+ * replicated, so a pure client (NM_Client) reads the slot's replicated mirror instead (AHOLGameState::PowerCooldownEndMs indices 8-10, written by
+ * HOLDawnReinforcements::NoteCall, FARAMIR-1036). Debug drawing: a placeholder until
  * the art of the column exists (Placeholders.txt). Nothing is drawn unless a call is pending, and calls only start behind hol.Dawn.Reinforcements.
  */
 UCLASS()

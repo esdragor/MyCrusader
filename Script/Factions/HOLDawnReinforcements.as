@@ -99,6 +99,40 @@ namespace HOLDawnReinforcements
 		return EHOLReinforceResult::Called;
 	}
 
+	// FARAMIR-1036 (D689, L24): the CLIENT read of the light column. The calls live on the server's hero subsystem only, so each accepted call also mirrors three
+	// numbers into the slot's replicated PowerCooldownEndMs (AHOLGameState::GetPowerCooldownEndMs, same mechanism as HOLKnightChallenge::NoteCast): the arrival
+	// time (match ms), then the column's centre X and Y (cm). Indices 8, 9, 10 (MaxFactionPowers = 11). Limit: one column per slot (the cool-down forbids a second).
+	int MirrorArriveIndex()
+	{
+		return 8;
+	}
+
+	int MirrorCentreXIndex()
+	{
+		return 9;
+	}
+
+	int MirrorCentreYIndex()
+	{
+		return 10;
+	}
+
+	// The server writes an accepted call into the slot's mirror (authority only; no effect on a client).
+	void NoteCall(AHOLGameState State, int Slot, int CentreXCm, int CentreYCm, int ArriveMs)
+	{
+		if (State == nullptr)
+			return;
+		State.SetPowerCooldownEndMs(Slot, MirrorArriveIndex(), ArriveMs);
+		State.SetPowerCooldownEndMs(Slot, MirrorCentreXIndex(), CentreXCm);
+		State.SetPowerCooldownEndMs(Slot, MirrorCentreYIndex(), CentreYCm);
+	}
+
+	// The column still stands: the mirrored arrival is in the future (0 = never called).
+	bool ColumnStanding(int ArriveMs, int NowMs)
+	{
+		return ArriveMs > NowMs;
+	}
+
 	float ArrivalTime(float Now)
 	{
 		return Now + AnnounceSeconds();

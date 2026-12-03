@@ -230,7 +230,10 @@ function Qc-Result($Run) {
   if ($Text -match 'tests (\d+)/(\d+) : (PASS|FAIL)') { $Count = "$($Matches[1])/$($Matches[2]) tests" }
   $Names = @()
   if ($Text -match 'all green \(failed: ([^)]*)\)') { $Names = @($Matches[1] -split ',\s*' | Where-Object { $_ }) }
-  $Known = ($Text -match 'rouge connu') -and ($Text -notmatch 'REGRESSION')
+  # FARAMIR-1055 (VAGUE1-0941): a known red (Tools\Tests\known_reds.txt) must not block, only a REGRESSION does. -match is case-insensitive: the plain
+  # 'REGRESSION' also matched the line "red summary : aucune regression", so a known red was never Known and the parts net,build were skipped.
+  # quick_check tags a failed part "(rouge connu depuis ...)" or "(REGRESSION : pas dans known_reds.txt)" and ends with "red summary : <N> regression(s)".
+  $Known = ($Text -match '\(rouge connu depuis') -and ($Text -cnotmatch '\(REGRESSION : ') -and ($Text -notmatch 'red summary : [1-9]\d* regression')
   # 0/0 (a script did not compile: "scripts compiled" KO) or no count read at all = no test ran: never a verdict (integ-50, 2026-11-22).
   $NoTests = $true
   if ($Text -match 'tests (\d+)/(\d+) : (PASS|FAIL)') { $NoTests = ([int]$Matches[2] -eq 0) }
