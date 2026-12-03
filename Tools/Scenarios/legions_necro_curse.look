@@ -1,8 +1,8 @@
 legions_necro_curse_before | OBJET : le Necromancien selectionne, seul (silhouette bleue d'environ 60 px de haut, anneau blanc, au centre de l'ecran) sans aucun ennemi ; le bloc du bas dit Necromancien ; la grille, en bas a droite du bloc (cases d'environ 60x60 px), montre la case X avec le libelle "Malediction", active (non grisee)
 legions_necro_curse_cast | OBJET : juste apres la touche X : le Lancier de l'Aube (silhouette rouge d'environ 50 px) marche vers le bas de l'ecran, a gauche du Necromancien (bleu, immobile) ; la case X "Malediction" commence sa recharge ; rien de visible au sol (pas d'effet visuel de malediction)
-legions_necro_curse_walk1 | OBJET : 0,9 s apres le lancer : le Lancier rouge est plus bas sur l'ecran qu'a la capture precedente, d'environ 100 a 130 px (pas ralenti), le Necromancien bleu immobile sert de repere
-legions_necro_curse_walk2 | OBJET : 1,8 s apres le lancer : le Lancier rouge encore plus bas, de nouveau d'environ 100 a 130 px de plus que la capture precedente
+legions_necro_curse_walk1 | OBJET : 0,9 s apres le lancer : le Lancier rouge est plus bas sur l'ecran qu'a la capture precedente, d'environ 60 a 90 px (pas ralenti), le Necromancien bleu immobile sert de repere
+legions_necro_curse_walk2 | OBJET : 1,8 s apres le lancer : le Lancier rouge encore plus bas, de nouveau d'environ 60 a 90 px de plus que la capture precedente
 legions_necro_curse_cooldown | OBJET : la case X de la grille (environ 60x60 px) GRISEE, libelle "Malediction" avec le decompte de la recharge (nombre de secondes, ex. 39) dessous ; le Necromancien toujours selectionne, bloc du bas lisible
 legions_necro_curse_back0 | OBJET : controle sans malediction (8 s apres) : le Lancier rouge revient vers le Necromancien, en bas a gauche de l'ecran, au bord sud de la zone de 8 m
-legions_necro_curse_back1 | OBJET : 0,9 s apres la capture precedente : le Lancier rouge s'est rapproche du Necromancien d'environ 150 a 190 px (vitesse normale, plus grand pas que pendant la malediction)
-legions_necro_curse_back2 | OBJET : 1,8 s apres : le Lancier rouge de nouveau d'environ 150 a 190 px plus pres du Necromancien
+legions_necro_curse_back1 | OBJET : 0,9 s apres la capture precedente : le Lancier rouge s'est rapproche du Necromancien d'environ 130 a 170 px (vitesse normale, plus grand pas que pendant la malediction)
+legions_necro_curse_back2 | OBJET : 1,8 s apres : le Lancier rouge de nouveau d'environ 130 a 170 px plus pres du Necromancien
