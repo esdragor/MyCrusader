@@ -159,6 +159,9 @@ private:
 		bool bHasCallTarget = false;
 		/** D1028: the seat's crusade is on (BeginCrusade .. EndCrusade). */
 		bool bCrusading = false;
+		/** Whole seconds since BeginCrusade, and the delay read from the cvar at that moment (Q-crusade-delai): at Elapsed >= Delay the crusade fails by itself. */
+		int32 CrusadeElapsedSeconds = 0;
+		int32 CrusadeDelaySeconds = 0;
 		FHOLCrusadeBoardFronts Fronts;
 	};
 
