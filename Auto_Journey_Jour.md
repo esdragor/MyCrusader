@@ -18,6 +18,8 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - défaut L30-1 appliqué à 09:25 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-03 13:25)
 - fin et mode demandés à 09:27 : réponse de l'utilisateur : fin 13:25, autonome (confirmés) ; -NoGate autorisé par l'utilisateur pour les 4 agents 0a (gate L19-1 avant ETAPE0)
+- 0a fait à 09:3x : 0a-JOUR-0925 (36ca5e23, 057486a8), 0a-FILE-0925 (0e93328a), 0a-PROC-0925 (36b7d17f, 6e7bfc91), 0a-RETOURSDIR-0925 (b3757d42) ; aucun doute nouveau ; tokens 0a = 92k + 77k + 79k + 113k = 361k
+- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-0933 à 09:36 ; Jour, Retours et File lus en entier ; sync 09:33 : 8 à jour, 0 saut, 0 conflit (`Docs\Rapports\SYNC-0933.txt`) ; Arwen essais-1520 = +4 sur main (scénario `crusade_button`) ; aucune réponse de `Retours\` à reporter (déjà prio:2) ; plan : `Docs\Rapports\ETAPE0-0933.md`
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
 | 0a-JOUR-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs\Archive, jamais supprimer ; seance autonome : doutes en Retours\, pas d AskUserQuestion ; respecter D954 ; commit par nom de fichier) | sans C++ |
