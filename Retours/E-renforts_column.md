@@ -16,7 +16,7 @@ PNG OUVERTS et vus :
 NON VÉRIFIÉ : la pulsation (une image par seconde ne la prouve pas), la hauteur totale (zoom 3 coupe le haut), le rendu chez un client pur (la liste n'est pas repliquee : un client ne voit aucune colonne), le nom de la case (cle brute DawnReinforcements).
 
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle, jamais « même commande avec… ».
-Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Arwen\Tools\Scenarios\play.ps1 renforts_column -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen`
+Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\Scenarios\play.ps1 renforts_column -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
 ARWEN-1455 (2026-11-30, consigne de l'utilisateur) : le pré-vol -Root Haldir de ARWEN-1415 sur cette fiche a été fait pendant que la principale changeait de branche dans Haldir : pré-vol sur Haldir pendant un changement de branche : NON COMPTÉ, à rejouer avec le feu vert écrit de la principale ; état = LOGIQUE SEULEMENT, aucun essai donné à l'utilisateur (aucun PNG ni rapport effacé).
 Pre-vol ARWEN-1726 (2026-12-01 17:35) : NON JOUE. session_gate -Phase Essay -Root Arwen -Essay renforts_column = 2 FAIL : le -Root de la commande (Faramir) differe de celui du gate (Arwen) ; branche renforts-1035 ABSENTE du worktree (git merge renforts-1035 puis build.ps1). Rien rejoue, statut inchange, jamais compte pret.
@@ -26,3 +26,4 @@ Vu ARWEN-1121 (2026-12-03 11:24, worktree Arwen, essais-1520 e17dae74, PNG du 09
 - renforts_column_pulse : le meme cylindre, meme largeur a l'oeil (la pulsation ne se voit pas sur une image) ; recharge 119 s encore.
 - renforts_column_after : plus de cylindre, Population 7 / 10 (3 + 4), 4 Chevaliers au sol devant le centre dont un bleu distinct, un cercle clair au sol ; recharge 112 s.
 NON VERIFIE (inchange) : la pulsation, la hauteur totale (zoom 3 coupe le haut, le panneau de notes cache la base), le client pur (liste non repliquee), le geste reste interne (palier et Honneur par cheat). STATUT : VU A L'ECRAN, mais LOGIQUE SEULEMENT pour le geste tant que la ligne GESTE dit interne.
+Rejeu FARAMIR-1600 (2026-12-03 16:15, Faramir aube-1520 = main 901c1375) : session_gate -Phase Essay -Root Faramir -Essay renforts_column PASS (aucun FAIL) ; commande changee de Arwen vers Faramir ; PNG rejoues OUVERTS et vus (before 100/100 sans colonne, called cylindre dore, pulse meme colonne, after Pop 7/10 4 Chevaliers sans colonne) ; Sanity OK. GESTE: interne, SON: sans objet.
