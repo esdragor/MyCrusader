@@ -979,7 +979,7 @@ void Test_GateRetireRefundPercentFeedsTheCredit(FUnitTest& T)
 	T.AssertTrue(Retired.Num() > 0, "the gate retires some finished palisade pieces (the chain under test)");
 	const int GatePercent = HOLWallLine::GateRetireRefundPercent(n"PalisadeGate");
 	const int Credit = HOLWallLine::GateRefundOf(5 * Retired.Num(), GatePercent);
-	T.AssertTrue(Credit > 0, "a gate that retires palisades credits the stock (the RPC passes this percent to OrderRemoveOwnBuildingRefund)");
+	T.AssertTrue(Credit > 0, "a gate that retires palisades credits the stock (the RPC passes this percent to OrderRemoveOwnBuildingsRefund)");
 	T.AssertEquals(HOLWallLine::GateRefundPercent(), GatePercent, "the gate percent is the hol.Wall.GateRefundPercent setting");
 	T.AssertEquals(0, HOLWallLine::GateRetireRefundPercent(n"Palisade"), "a palisade laid alone retires nothing: no refund percent");
 }
