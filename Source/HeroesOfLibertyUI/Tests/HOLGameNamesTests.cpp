@@ -1,5 +1,6 @@
 #include "HUD/HOLGameNames.h"
 #include "Match/HOLFactionRules.h"
+#include "Technologies/HOLTechnologyTypes.h"
 #include "Internationalization/TextKey.h"
 #include "Internationalization/Text.h"
 #include "Internationalization/Internationalization.h"
@@ -165,6 +166,40 @@ bool FHOLGameNamesForgeTest::RunTest(const FString& Parameters)
 	const FText Name = HOLGameNames::GetBuildingName(TEXT("Forge"), nullptr);
 	TestEqual(TEXT("its localization key"), FTextInspector::GetKey(Name).Get(FString()), FString(TEXT("Forge")));
 	TestEqual(TEXT("its localization namespace"), FTextInspector::GetNamespace(Name).Get(FString()), FString(TEXT("HOLGameNames")));
+	return true;
+}
+
+// prio:307 (GLORFINDEL-1121, VAGUE2-1050): the Stable and the four wall buildings (Palisade, PalisadeGate, TowerWood, StoneWall) showed
+// their table's French DisplayName in en and ja (no localization key): each has its own key now, so its name follows the language once
+// translated (the four wall names wait for the answer to Q-noms-murs-en-ja).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGameNamesBuildingKeysTest, "HeroesOfLiberty.UI.GameNames.BuildingKeys",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGameNamesBuildingKeysTest::RunTest(const FString& Parameters)
+{
+	const TCHAR* const Types[] = { TEXT("Stable"), TEXT("Palisade"), TEXT("PalisadeGate"), TEXT("TowerWood"), TEXT("StoneWall") };
+	for (const TCHAR* Type : Types)
+	{
+		const FText Name = HOLGameNames::GetBuildingName(FName(Type), nullptr);
+		TestEqual(*FString::Printf(TEXT("%s has a localization key"), Type), FTextInspector::GetKey(Name).Get(FString()), FString(Type));
+		TestEqual(*FString::Printf(TEXT("%s is in HOLGameNames"), Type), FTextInspector::GetNamespace(Name).Get(FString()), FString(TEXT("HOLGameNames")));
+	}
+	return true;
+}
+
+// prio:307 (VAGUE2-1050): the Necromancers' Tower's two statistics showed their raw type ids ("NecromancerRaiseSpeed +25 %") instead of a
+// localized title; the effect line now reads the localized titles, in the source language (French) too.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGameNamesTechStatTitlesTest, "HeroesOfLiberty.UI.GameNames.TechStatTitles",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGameNamesTechStatTitlesTest::RunTest(const FString& Parameters)
+{
+	const FScopedLanguage French(TEXT("fr"));
+	FHOLTechnologyRow Row;
+	Row.Stats = { FName(TEXT("NecromancerRaiseSpeed")), FName(TEXT("CurseStrength")) };
+	Row.Percent = 25;
+	const FString Effect = HOLGameNames::GetTechnologyEffect(Row).ToString();
+	TestTrue(TEXT("the raise speed is a title, not the raw id"), Effect.Contains(TEXT("Vitesse de levée +25 %")));
+	TestTrue(TEXT("the curse strength is a title, not the raw id"), Effect.Contains(TEXT("Puissance des malédictions +25 %")));
+	TestFalse(TEXT("no raw statistic id stays in the effect"), Effect.Contains(TEXT("NecromancerRaiseSpeed")) || Effect.Contains(TEXT("CurseStrength")));
 	return true;
 }
 
