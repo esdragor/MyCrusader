@@ -10,3 +10,4 @@ Retirer le Sceau au Moine commun est un RETRAIT de capacité (brief_commun 3h) :
 Conséquence visible : A, un Moine Templiers sélectionné n'affiche plus la case Sceau (R) ; B, rien ne change pour les Templiers.
 Recommandation : A (suit la lettre de D1011).
 Valeur par défaut codée : B (comportement actuel, `IsSealCasterType` inchangé) ; passer à A = une ligne à changer dans HOLCommandGrid.cpp:121.
+Reponse: A (le Moine commun perd le Sceau ; utilisateur, 2026-12-03 ; D1038)

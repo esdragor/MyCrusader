@@ -11,3 +11,4 @@ Options :
 Conséquences visibles : durée du +15 % du Frère convers sur un échec, difficulté de « tenir jusqu'au délai », fenêtre où une 2e croisade est impossible.
 
 Valeur par défaut codée : A, 300 s, derrière une constante script unique (`HOLRpc::CrusadeDelaySeconds()`, comme `CrusadeMainCooldownSeconds`), une ligne à changer.
+Reponse: A (300 s ; utilisateur, 2026-12-03 ; D1034, deja code)
