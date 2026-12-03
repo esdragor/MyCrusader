@@ -390,6 +390,13 @@ namespace HOLSelectionUnitRules
 	{
 		return f"{TypeName}|{OwnerSlot}|{Percent}|{Mode}|{BuildingMode}";
 	}
+
+	// GLORFINDEL-1121: the key a drawn text is remembered under, with the language the text was drawn in (LanguageProbe = a translated word of the panel's own
+	// pack, e.g. HOLSelectionUnitText::StatAttack().ToString(): it changes with the language and with nothing else). STUB: the red test comes first.
+	FString ShownKey(FString Key, FString LanguageProbe)
+	{
+		return Key;
+	}
 }
 
 // The units' and the statistics' part of the selection block. Built once by the lot A's panel (Build), refreshed by it (Refresh by change, RefreshFrame every image
