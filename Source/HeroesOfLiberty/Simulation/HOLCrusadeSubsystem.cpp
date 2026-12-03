@@ -93,7 +93,10 @@ FHOLCrusadeBoardSize UHOLCrusadeSubsystem::CallMainCrusade(const int32 Slot)
 
 void UHOLCrusadeSubsystem::BeginCrusade(const int32 Slot)
 {
-	Slots.FindOrAdd(Slot).bCrusading = true;
+	FSlotState& State = Slots.FindOrAdd(Slot);
+	State.bCrusading = true;
+	State.CrusadeElapsedSeconds = 0;
+	State.CrusadeDelaySeconds = GetCrusadeDelaySeconds();
 }
 
 void UHOLCrusadeSubsystem::EndCrusade(const int32 Slot)
@@ -108,6 +111,55 @@ bool UHOLCrusadeSubsystem::IsCrusading(const int32 Slot) const
 {
 	const FSlotState* State = Slots.Find(Slot);
 	return State && State->bCrusading;
+}
+
+namespace UE::HeroesOfLiberty::Crusade
+{
+	// Q-crusade-delai (to answer): default A = 300 s, the one value the crusade's end by delay reads; a cvar so it changes without a build.
+	static TAutoConsoleVariable<int32> CVarCrusadeDelaySeconds(TEXT("hol.Crusade.DelaySeconds"), 300,
+		TEXT("Seconds a crusade lasts before it fails by itself (D963, Q-crusade-delai: default 300 = option A, to be answered)"), ECVF_Default);
+}
+
+int32 UHOLCrusadeSubsystem::GetCrusadeDelaySeconds()
+{
+	return FMath::Max(1, UE::HeroesOfLiberty::Crusade::CVarCrusadeDelaySeconds.GetValueOnGameThread());
+}
+
+bool UHOLCrusadeSubsystem::NoteMainCallSuccessForSlot(const int32 Slot, const int32 MainCallGold, int32& OutRanks, int32& OutGold)
+{
+	OutRanks = GetGloryRanks(Slot);
+	OutGold = 0;
+	UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() == NM_Client || !IsCrusading(Slot))
+	{
+		return false;
+	}
+	// The Contingents of the slot's last call (set by CallMainCrusade); NoteMainCallSuccess raises the ranks and ends the crusade.
+	const int32 Contingents = Slots.FindChecked(Slot).Contingents;
+	const FHOLCrusadeBoardGain Gain = NoteMainCallSuccess(Slot, Contingents, MainCallGold);
+	FHOLResources Paid;
+	Paid.Gold = Gain.Gold;
+	FHOLResources Stock;
+	const bool bPaid = AHOLGameState::AddSlotStock(*World, Slot, Paid, Stock);
+	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d crusade succeeded: glory rank %d, gold %d %s"),
+		Slot, Gain.Ranks, Gain.Gold, bPaid ? TEXT("paid") : TEXT("NOT paid (no stock)"));
+	OutRanks = Gain.Ranks;
+	OutGold = Gain.Gold;
+	return true;
+}
+
+void UHOLCrusadeSubsystem::EndCrusadeForSlot(const int32 Slot)
+{
+	UWorld* World = GetWorld();
+	if (World && World->GetNetMode() != NM_Client)
+	{
+		EndCrusade(Slot);
+	}
+}
+
+bool UHOLCrusadeSubsystem::IsCrusadingSlot(const int32 Slot) const
+{
+	return IsCrusading(Slot);
 }
 
 bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize)
@@ -374,6 +426,20 @@ void UHOLCrusadeSubsystem::AdvanceSeconds(const float DeltaSeconds)
 		return;
 	}
 	CooldownCarry -= Whole;
+	// Q-crusade-delai: the crusade's own clock (no script needed): the delay over, it fails by itself (no gain), the +15 % falls.
+	for (TPair<int32, FSlotState>& Pair : Slots)
+	{
+		FSlotState& Crusader = Pair.Value;
+		if (Crusader.bCrusading)
+		{
+			Crusader.CrusadeElapsedSeconds += Whole;
+			if (Crusader.CrusadeElapsedSeconds >= Crusader.CrusadeDelaySeconds)
+			{
+				Crusader.bCrusading = false;
+				UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d crusade failed: the delay of %d s is over"), Pair.Key, Crusader.CrusadeDelaySeconds);
+			}
+		}
+	}
 	UHOLCrusadeBoard* Board = UHOLCrusadeBoard::Find(GetWorld());
 	if (!Board)
 	{
