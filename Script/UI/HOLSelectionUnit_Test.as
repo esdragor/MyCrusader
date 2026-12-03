@@ -166,3 +166,40 @@ void Test_SelectionUnitGroupWorkersCountByState(FUnitTest& T)
 	T.AssertEquals(HOLSelectionUnitRules::GroupFragment(Nobody), "", "a group of soldiers: no workers' line");
 	T.AssertEquals(HOLSelectionUnitRules::GroupText(Nobody), "", "and no text");
 }
+
+// GLORFINDEL-1121 (ARWEN-1055's finding): after a LIVE language switch (hol.UI.Language en) the bottom block kept "Attaque 5", "Armure mêlée", "Armure héros", "Vitesse"
+// and "Inactif" in French: the six chips are rebuilt only when StatsKey changes and the activity line only when its fragment changes, and neither carried the language.
+// The texts below are read the way the panel's own FText are, through Content/Localization/Game/<culture>/Game.locres (HOLScreenTest::GetLocalizedTextIn); the expected
+// words are the Game.po msgstr of HOLGameScreen,<key> (en and ja), never invented.
+FString StatLanguageProbe(const FString& Culture)
+{
+	return HOLScreenTest::GetLocalizedTextIn(Culture, HOLSelectionUnitText::StatAttack());
+}
+
+void Test_SelectionUnitStatTextsHaveEnglishAndJapaneseInTheLocres(FUnitTest& T)
+{
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("en", HOLSelectionUnitText::StatAttack()), "Attack {0}", "en: the attack chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("en", HOLSelectionUnitText::StatMeleeArmor()), "Melee armor {0}", "en: the melee armor chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("en", HOLSelectionUnitText::StatHeroArmor()), "Hero armor {0}", "en: the hero armor chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("en", HOLSelectionUnitText::StatSpeed()), "Speed {0} m/s", "en: the speed chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("en", HOLSelectionUnitText::ActivityIdle()), "Idle", "en: the idle activity");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("ja", HOLSelectionUnitText::StatAttack()), "攻撃 {0}", "ja: the attack chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("ja", HOLSelectionUnitText::StatMeleeArmor()), "近接防御 {0}", "ja: the melee armor chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("ja", HOLSelectionUnitText::StatHeroArmor()), "英雄防御 {0}", "ja: the hero armor chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("ja", HOLSelectionUnitText::StatSpeed()), "速度 {0} m/s", "ja: the speed chip");
+	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("ja", HOLSelectionUnitText::ActivityIdle()), "待機中", "ja: the idle activity");
+}
+
+// EFFECT: the same unit, the same selection, only the language changed: the stats key (and the activity key) must differ, or nothing is redrawn.
+void Test_SelectionUnitStatsAndActivityAreRedrawnAfterALanguageSwitch(FUnitTest& T)
+{
+	const FString Fr = StatLanguageProbe("fr");
+	const FString En = StatLanguageProbe("en");
+	const FString Ja = StatLanguageProbe("ja");
+	const FString Stats = HOLSelectionUnitRules::StatsKey("Lancer", 0, 10, 1, 1);
+	T.AssertTrue(HOLSelectionUnitRules::ShownKey(Stats, Fr) != HOLSelectionUnitRules::ShownKey(Stats, En), "fr then en: the chips are rebuilt");
+	T.AssertTrue(HOLSelectionUnitRules::ShownKey(Stats, En) != HOLSelectionUnitRules::ShownKey(Stats, Ja), "en then ja: the chips are rebuilt");
+	T.AssertTrue(HOLSelectionUnitRules::ShownKey(", EHOLUnitActivity::Idle", En) != HOLSelectionUnitRules::ShownKey(", EHOLUnitActivity::Idle", Fr), "the idle line is rewritten too");
+	T.AssertEquals(HOLSelectionUnitRules::ShownKey(Stats, En), HOLSelectionUnitRules::ShownKey(Stats, StatLanguageProbe("en")), "same language, same selection: nothing redrawn");
+	T.AssertTrue(HOLSelectionUnitRules::ShownKey(Stats, En) != HOLSelectionUnitRules::ShownKey(HOLSelectionUnitRules::StatsKey("Lancer", 0, 20, 1, 1), En), "a new bonus still rebuilds");
+}
