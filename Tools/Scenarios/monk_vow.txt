@@ -16,9 +16,9 @@ hol.Select.Category Military
 waitlog Selection: Chapel
 frames 20
 note 1. Sans le Voeu de pauvrete : un Moine coute 100 nourriture + 100 or (5200 -> 5100).
-hol.Prod.Queue Monk
-waitlog queued Monk (1 in the queue, F 5100 W 5200 S 5200 G 5100)
-waitlog Production: Monk of slot 0 done
+hol.Prod.Queue LuminousMonk
+waitlog queued LuminousMonk (1 in the queue, F 5100 W 5200 S 5200 G 5100)
+waitlog Production: LuminousMonk of slot 0 done
 hol.Hero.SetXP 0 3300
 waitlog Hero level up: slot 0 level 1 -> 6
 frames 4
@@ -28,8 +28,8 @@ waitlog Production: slot 0 queued research VowOfPoverty
 waitlog Technology: slot 0 researched VowOfPoverty
 frames 10
 note 3. Avec le Voeu : un Moine coute 80 nourriture + 80 or (4900 -> 4820), pas 100.
-hol.Prod.Queue Monk
-waitlog queued Monk (1 in the queue, F 4820 W 5200 S 5200 G 4820)
+hol.Prod.Queue LuminousMonk
+waitlog queued LuminousMonk (1 in the queue, F 4820 W 5200 S 5200 G 4820)
 frames 20
 capture monk_vow
 hol.Test.Sanity

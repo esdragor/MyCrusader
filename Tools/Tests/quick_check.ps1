@@ -578,13 +578,13 @@ if ($Parts -contains "net") {
             "waitfile $(Join-Path $TestSaved "quick_net_monkorder_asked.flag") 120", "wait 3", "hol.Units.Where 1",
             "waitfile $(Join-Path $TestSaved "quick_net_monkorder_done1.flag") 120", "waitfile $(Join-Path $TestSaved "quick_net_monkorder_done2.flag") 120",
             "hol.Units.Remove 15250 -3000 800 1 Monk",
-            # The Vow of Poverty (-20 % on the Monk's cost) over the network: client 1 has a Chapel (the server's cheat), the technology (the
+            # The Vow of Poverty (-20 % on the Luminous Monk's cost, the Dawn's Monk since D1011) over the network: client 1 has a Chapel (the server's cheat), the technology (the
             # cheat, as researched), and queues a Monk (the real order, produced in 2 s here): the server charges 80 food + 80 gold, and the
             # stocks every machine has agree (the book of each player state: "Market stock slot").
             "mark net monk vow", "hol.Prod.BuildTime 2", "waitfile $(Join-Path $TestSaved "quick_net_monkvow_asked.flag") 120", "wait 1", "hol.Market.Report",
             "signal $(Join-Path $TestSaved "quick_net_monkvow_server.flag")",
             "waitfile $(Join-Path $TestSaved "quick_net_monkvow_done1.flag") 120", "waitfile $(Join-Path $TestSaved "quick_net_monkvow_done2.flag") 120",
-            "hol.Prod.BuildTime 0", "hol.Units.Remove -2500 3000 3000 1 Monk",
+            "hol.Prod.BuildTime 0", "hol.Units.Remove -2500 3000 3000 1 LuminousMonk",
             # The Ram's health over the network (Siege S2, 400 hp > 256 hp of the wire's 8 bits, sent as a share of its maximum): a Ram
             # of Bob (slot 1) at (4000, 9000); client 1 (Bob) wounds his units to 50 % (the real cheat): the server's exact 200/400,
             # then each client's reading of it (3 times 1 s apart).
@@ -3027,7 +3027,7 @@ if ($NetListening) {
         # The Vow of Poverty (see the server's sequence): client 1 reports Bob's stock, queues a Monk with the technology, reports again.
         $NetSteps += "mark monkvow"
         if ($Client -eq 1) { $NetSteps += "hol.Cheat.Resources 2000", "hol.Cheat.Population 40", "hol.Cheat.SpawnBuilding Chapel 1 -2500 3000", "wait 2", "hol.Cheat.Technology VowOfPoverty", "wait 1",
-            "hol.Market.Report", "hol.Prod.Queue Monk Chapel", "wait 2", "hol.Market.Report", "signal $(Join-Path $TestSaved "quick_net_monkvow_asked.flag")",
+            "hol.Market.Report", "hol.Prod.Queue LuminousMonk Chapel", "wait 2", "hol.Market.Report", "signal $(Join-Path $TestSaved "quick_net_monkvow_asked.flag")",
             "waitfile $(Join-Path $TestSaved "quick_net_monkvow_server.flag") 120", "wait 1", "hol.Market.Report" }
         else { $NetSteps += "waitfile $(Join-Path $TestSaved "quick_net_monkvow_asked.flag") 120", "wait 3", "hol.Market.Report" }
         $NetSteps += "signal $(Join-Path $TestSaved "quick_net_monkvow_done$Client.flag")"
@@ -7476,7 +7476,7 @@ if ($Parts -contains "net") {
         # last stock of each machine (the server's, then the clients' after it) is the same.
         $MonkVowChecks = [ordered]@{}
         $VowServerLines = @(Get-ClientSection @(if (Test-Path $NetServerLog) { Get-Content $NetServerLog }) "net monk vow")
-        $VowQueued = @($VowServerLines | Select-String -Pattern "Production: slot $BobSlot queued Monk \(1 in the queue, F (\d+) W \d+ S \d+ G (\d+)\)" | ForEach-Object { "$($_.Matches[0].Groups[1].Value)/$($_.Matches[0].Groups[2].Value)" })
+        $VowQueued = @($VowServerLines | Select-String -Pattern "Production: slot $BobSlot queued LuminousMonk \(1 in the queue, F (\d+) W \d+ S \d+ G (\d+)\)" | ForEach-Object { "$($_.Matches[0].Groups[1].Value)/$($_.Matches[0].Groups[2].Value)" })
         function Get-VowStocks($Lines) {
             @($Lines | Select-String -Pattern "Market stock slot ${BobSlot}: food (-?\d+) wood -?\d+ stone -?\d+ gold (-?\d+)" | ForEach-Object { "$($_.Matches[0].Groups[1].Value)/$($_.Matches[0].Groups[2].Value)" })
         }
