@@ -112,6 +112,52 @@ void Test_StealthOutlineHiddenOtherwise(FUnitTest& T)
 	T.AssertFalse(bOutside, "own unit far outside the zone, not hovered: no outline");
 }
 
+// Look (D824 Q3 B): which zones to outline this frame (OutlineZoneIndices): two zones, the second centred at x = 2000.
+TArray<FHOLStealthZone> StealthTwoZones()
+{
+	TArray<FHOLStealthZone> Zones = StealthOneZone();
+	FHOLStealthZone Second;
+	Second.Center = FVector2D(2000.0, 0.0);
+	Second.HalfExtent = FVector2D(400.0, 400.0);
+	Zones.Add(Second);
+	return Zones;
+}
+
+void Test_StealthOutlineIndicesCursorInSecondZone(FUnitTest& T)
+{
+	TArray<int> Shown = HOLStealth::OutlineZoneIndices(StealthTwoZones(), true, FVector2D(2100.0, 50.0), TArray<FVector2D>());
+	T.AssertEquals(Shown.Num(), 1, "cursor inside the second zone only: one outline");
+	if (Shown.Num() == 1)
+		T.AssertEquals(Shown[0], 1, "the outline is the second zone");
+}
+
+void Test_StealthOutlineIndicesOwnUnitInFirstZone(FUnitTest& T)
+{
+	TArray<int> Shown = HOLStealth::OutlineZoneIndices(StealthTwoZones(), false, FVector2D(2100.0, 50.0), StealthViewers(FVector2D(100.0, -50.0)));
+	T.AssertEquals(Shown.Num(), 1, "own unit in the first zone, cursor not on the ground (point ignored): one outline");
+	if (Shown.Num() == 1)
+		T.AssertEquals(Shown[0], 0, "the outline is the first zone");
+}
+
+void Test_StealthOutlineIndicesBothInOrder(FUnitTest& T)
+{
+	TArray<int> Shown = HOLStealth::OutlineZoneIndices(StealthTwoZones(), true, FVector2D(2100.0, 50.0), StealthViewers(FVector2D(100.0, -50.0)));
+	T.AssertEquals(Shown.Num(), 2, "cursor in zone 1 and own unit in zone 0: two outlines");
+	if (Shown.Num() == 2)
+	{
+		T.AssertEquals(Shown[0], 0, "ascending order: zone 0 first");
+		T.AssertEquals(Shown[1], 1, "then zone 1");
+	}
+}
+
+void Test_StealthOutlineIndicesNothingToShow(FUnitTest& T)
+{
+	TArray<int> NoCursor = HOLStealth::OutlineZoneIndices(StealthTwoZones(), false, FVector2D(0.0, 0.0), TArray<FVector2D>());
+	T.AssertEquals(NoCursor.Num(), 0, "no cursor point, no own unit: no outline (the point inside zone 0 is ignored)");
+	TArray<int> Outside = HOLStealth::OutlineZoneIndices(StealthTwoZones(), true, FVector2D(1000.0, 0.0), StealthViewers(FVector2D(1000.0, 900.0)));
+	T.AssertEquals(Outside.Num(), 0, "cursor and own unit between the zones: no outline");
+}
+
 // Binding (D824 Q1 A): the positions of one camp are picked out of the owners' camps and fed to the per-camp rule (HOLStealth::IsVisibleToCamp).
 // Camps 0 and 1 own two units each; camp 1's positions (read by UHOLVisionSubsystem::FilterPositionsByCamp) are the viewers of the enemy camp 0's hidden unit.
 void Test_StealthBindingPicksCampPositions(FUnitTest& T)

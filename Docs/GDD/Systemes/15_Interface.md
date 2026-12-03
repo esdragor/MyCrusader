@@ -57,6 +57,7 @@ Le joueur doit comprendre immédiatement :
 **D633** : sous 700 px de haut, le panneau Triches démarre replié (aucun chevauchement n'existait à 600 px : sans effet visible).
 
 ## Avancement
+- GALADRIEL-1036 (2026-12-03 10:44) : alertes mineures, ligne 'attaque ailleurs' branchee en script (legions-int-2206 4d863217, test rouge 5405864f), NON LANCE : build inutile (script seul), reste sons propres par type, lieu de la recherche (C++)
 
 ### Interface *(`InterfaceInProgress.md`)*
 
@@ -64,7 +65,7 @@ Le joueur doit comprendre immédiatement :
 
 ## Tâches
 
-- [ ] {prio:191 wt:Galadriel} (C++ Slate, specialization-trial, D889, 2026-11-22) Bientot EN sur DEUX lignes : GALADRIEL-1123l 11:22, FText suit la langue (15abcb8), merge main fefe033, build PASS, tests 2136/2136 PASS ; branche prete, tip fefe033
+- [x] {prio:191 wt:Galadriel} (FAIT dans main, verifie FARAMIR-1055 2026-12-03 : fefe033 DANS main (status.ps1 -InMain), la branche est integree) (C++ Slate, specialization-trial, D889, 2026-11-22) Bientot EN sur DEUX lignes : GALADRIEL-1123l 11:22, FText suit la langue (15abcb8), merge main fefe033, build PASS, tests 2136/2136 PASS ; branche prete, tip fefe033
   - GALADRIEL-1123k 11:11 : Bientot FR en EN = FString perime de HOLGridCell remis par FromString ; corrige par StatusSource (FText) 15abcb8, build PASS, tech_soon PNG EN 1920/1280 VUS (Coming / soon sur 2 lignes) ; quick_check -Parts tests a relancer
   - (GALADRIEL-1120b 2026-11-20) PARTIE SCRIPT FAITE : note de file a cote de la barre (tests aa1eae8, fix 3ba1ebe, branche specialization-trial). RESTE C++ (lot groupe) : duree 15 s (FHOLForumThread::LineSeconds = 8.0 constexpr, HOLForumMessages.h:234, pas de duree par ligne) + AddThreadLine(Line, Seconds) lie au script + son court D804 B. Rapport Docs\Rapports\GALADRIEL-1120b.md.
   - (GALADRIEL-1120c 2026-11-20) D860 H2 mini-carte FAIT (71fa32f test, 8ea7fff fix) ; D833 script : duree 15 s en regle (cd72b61, 8fe8b75) + PlayAlertSound ; reste : AddThreadLine(Line, 15.0) quand le wrapper C++ est dans l arbre. Rapport Docs\Rapports\GALADRIEL-1120c.md.
@@ -92,3 +93,4 @@ Ancien journal (archivé tel quel) : [FactionChoiceInProgress.md](../../../Docs/
 Ancien journal (archivé tel quel) : [InterfaceInProgress.md](../../../Docs/Archive/Journaux/InterfaceInProgress.md).
 Ancien journal (archivé tel quel) : [RebindInProgress.md](../../../Docs/Archive/Journaux/RebindInProgress.md).
 Ancien journal (archivé tel quel) : [SignalsInProgress.md](../../../Docs/Archive/Journaux/SignalsInProgress.md).
+- 2026-12-03 10:44 GALADRIEL-1036 (prio:202) : 'attaque ailleurs' (D804 B) en Angelscript seul : HOLAlertRules::GroundPlaceInView (point dans le quad de UHOLMinimapView.GetCameraGround ; sans quad = en vue) + ShouldAlertNewHits (compteur GetHitsReceivedNow, baseline a la 1re lecture, 1 ligne / 30 s) + HOLGameScreenScript.RefreshAttackedElsewhere (ligne 8 s, PlayAlertSound, ping minimap au lieu du coup) + fill_po.py (AttackedElsewhere EN/JA). Tests Script/UI/HOLAttackElsewhere_Test.as : rouge 5405864f (bouchons : jamais en vue, rien ne part), correctif 4d863217. A faire par la session principale : lancer les tests script (rouge a voir sur 5405864f, vert sur 4d863217), regenerer Game.po, rejeu en jeu (frapper un batiment hors vue). Le coup d'une UNITE n'est pas lu (C++ : pas d'enregistrement cote client).

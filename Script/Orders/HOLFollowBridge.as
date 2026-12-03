@@ -1,6 +1,6 @@
 // The C++ controller's call into the Follow rule (GLORFINDEL-1121sk, D839). UHOLFollowBridge (Source/HeroesOfLiberty/Player/HOLFollowBridge.h) finds this class
 // from AHOLPlayerController (OrderAt: right click on an ally; Tick: the order step). Envelopes only: each override is a call of HOLFollowOrders.as, the single source.
-// bPlayerOrderActive is passed false (no API reads "the unit holds a player order" yet). NOT COMPILED.
+// bPlayerOrderActive is passed false (no API reads "the unit holds a player order" yet). Compiled and wired.
 class UHOLFollowBridgeScript : UHOLFollowBridge
 {
 	UFUNCTION(BlueprintOverride)
