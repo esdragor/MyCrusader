@@ -93,6 +93,20 @@ namespace HOLStealth
 		return false;
 	}
 
+	// Look (D824 Q3 B): the indices of the zones whose ground outline is drawn this frame. A zone is listed when the cursor's ground point
+	// (bHasCursor, CursorPoint) is inside it or when one of the player's own units stands in it (ShowsOutline); ascending index order.
+	TArray<int> OutlineZoneIndices(const TArray<FHOLStealthZone>& Zones, bool bHasCursor, const FVector2D& CursorPoint, const TArray<FVector2D>& OwnPositions)
+	{
+		TArray<int> Shown;
+		for (int ZoneIndex = 0; ZoneIndex < Zones.Num(); ZoneIndex++)
+		{
+			const bool bHovered = bHasCursor && IsInZone(Zones[ZoneIndex], CursorPoint);
+			if (ShowsOutline(Zones[ZoneIndex], bHovered, OwnPositions))
+				Shown.Add(ZoneIndex);
+		}
+		return Shown;
+	}
+
 	// Look (D824 Q3 B): a unit of the player standing in a stealth zone is drawn half transparent. Render opacity 0..1 (1 = opaque).
 	float OwnUnitOpacity(const TArray<FHOLStealthZone>& Zones, const FVector2D& UnitPosition)
 	{
