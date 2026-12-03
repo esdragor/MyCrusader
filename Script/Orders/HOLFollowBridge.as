@@ -1,6 +1,6 @@
 // The C++ controller's call into the Follow rule (GLORFINDEL-1121sk, D839). UHOLFollowBridge (Source/HeroesOfLiberty/Player/HOLFollowBridge.h) finds this class
 // from AHOLPlayerController (OrderAt: right click on an ally; Tick: the order step). Envelopes only: each override is a call of HOLFollowOrders.as, the single source.
-// bPlayerOrderActive is passed false (no API reads "the unit holds a player order" yet). Compiled and wired.
+// bPlayerOrderActive is read from HOLUnitScript::IsUnitIdle (GLORFINDEL-1600: empty move queue + Activity Idle). Compiled and wired.
 class UHOLFollowBridgeScript : UHOLFollowBridge
 {
 	UFUNCTION(BlueprintOverride)
@@ -44,7 +44,8 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 		for (int Index = Holder.Book.UnitIds.Num() - 1; Index >= 0; Index--)
 		{
 			const int UnitId = Holder.Book.UnitIds[Index];
-			if (HOLFollowOrders::StepUnit(Controller, Commands, PlayerIndex, Holder.Book, UnitId, false))
+			const bool bPlayerOrderActive = !HOLUnitScript::IsUnitIdle(UnitId);
+			if (HOLFollowOrders::StepUnit(Controller, Commands, PlayerIndex, Holder.Book, UnitId, bPlayerOrderActive))
 				continue;
 			Holder.Book.UnitIds.RemoveAt(Index);
 			Holder.Book.TargetIds.RemoveAt(Index);

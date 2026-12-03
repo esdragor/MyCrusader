@@ -139,5 +139,30 @@ bool UHOLUnitScriptLibrary::SpawnUnitFor(const UObject* WorldContextObject, cons
 
 bool UHOLUnitScriptLibrary::IsUnitIdle(const UObject* WorldContextObject, const int32 UnitId)
 {
-	return false; // STUB (GLORFINDEL-1600 rouge): reads nothing yet, the test asserts a born idle unit reads Idle.
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	if (!World || UnitId <= 0)
+	{
+		return false;
+	}
+	// The same liveness as GetUnitLocation (HOLUnitView::Find: garrisoned and Dying are left out), so the answer agrees with ReadUnit.
+	FHOLUnitView View;
+	if (!HOLUnitView::Find(*World, static_cast<uint32>(UnitId), View, false) || View.Activity != EHOLUnitActivity::Idle)
+	{
+		return false;
+	}
+	// The move queue (file vide): no move order, or the one it had is over (EHOLMovePhase::None).
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UMassEntitySubsystem* Entities = World->GetSubsystem<UMassEntitySubsystem>();
+	if (!Units || !Entities)
+	{
+		return false;
+	}
+	const FMassEntityHandle Entity = Units->FindEntity(static_cast<uint32>(UnitId));
+	FMassEntityManager& EntityManager = Entities->GetMutableEntityManager();
+	if (!EntityManager.IsEntityValid(Entity))
+	{
+		return false;
+	}
+	const FHOLMoveOrderFragment* Move = EntityManager.GetFragmentDataPtr<FHOLMoveOrderFragment>(Entity);
+	return Move == nullptr || Move->Phase == EHOLMovePhase::None;
 }
