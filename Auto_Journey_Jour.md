@@ -26,6 +26,14 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | 0a-FILE-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs\Archive ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-RETOURSDIR-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a du dossier Retours\ (archiver dans Docs\Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-PROC-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey.md + Auto_Journey_Checklist.md (archiver dans Docs\Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+| INTEG-0940 | HeroesOfLiberty-Haldir | integ-156 | - | integrateur NOMME : passe 1 essais-1520 puis passe 2 des branches vertes de la vague 1 | sans C++ |
+| GLORFINDEL-0940 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | prio:2 Malediction : essai refait pour que l effet se voie (marcheurs dans la zone de 8 m), puis prio:17/18 a clore si deja faites | sans C++ |
+| CELEBORN-0940 | HeroesOfLiberty-Celeborn | walls-1520 | - | restes du bilan Fortifications (GateRefundPercent, ligne 982 HOLWallLineRules_Test, HUD 4 Bois) puis prio:10 pose reelle vue au journal | sans C++ |
+| ELROND-0940 | HeroesOfLiberty-Elrond | templiers-1520 | - | prio:13 tache 2 du Frere convers : stats, placeholders, textes fr/en/ja, infobulle ; siege Legions lit Zombie a la place de Peasant a tester | sans C++ |
+| SAURON-0940 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | prio:40 D1032 IA Forge selon l armee : armure de la categorie la plus nombreuse d abord, II exige I | sans C++ |
+| ARWEN-0940 | HeroesOfLiberty-Arwen | essais-1520 | - | prio:35 / prio:34 rejeux au geste REEL des 4 fiches GESTE interne puis crusade_button | sans C++ |
+| FARAMIR-0940 | HeroesOfLiberty-Faramir | aube-1520 | - | prio:1 BUG net monk vow : Moine en file avec le Voeu ne coute pas 80+80 (C++ : prix par entite dans HOLProductionSubsystem.cpp) | C++ : raison dite dans la tache |
+| GALADRIEL-0940 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | prio:19 libelle Malediction tronque (UHOLGridCell, Slate de base) puis prio:5 lot C++ levee des cadavres | C++ : raison dite dans la tache |
 
 ## Agents du 2026-12-02
 
