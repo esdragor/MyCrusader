@@ -41,3 +41,4 @@ Le palier 1 décide de la forme de la partie (repli ou expansion), le palier 2 d
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-03 17:5x ESSAI utilisateur : fieldchapel_cell = OK (cellule V Chapelle de campagne en fr, Field Chapel en en, ja correct) ; fiche archivee dans Docs\Archive\Retours_2026-12-03\.
