@@ -83,6 +83,12 @@ namespace HOLAITech
 		return Rule;
 	}
 
+	// D1032: the settings for this army (the armour of its most numerous category first). STUB: unchanged until the fix.
+	FHOLAITechSettings ForArmy(const FHOLAITechSettings& Rule, const TArray<FHOLAIUnit>& Army)
+	{
+		return Rule;
+	}
+
 	FHOLAITechChoice None(FString Reason)
 	{
 		FHOLAITechChoice Choice;

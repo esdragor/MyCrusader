@@ -233,14 +233,29 @@ void Test_AIResearchesTheForgeAttacksAfterTheEconomyLines(FUnitTest& T)
 // F2 (Fortifications, D755; EtapeDefini 11_Technologies: "recherche des armures par l'IA a verifier", absent on 2026-11-10): the armour lines are coded (Maille, Barde:
 // Technologies.csv, bImplemented) so a finished Forge of the AI researches them after the four attack lines: the level I of the infantry then of the cavalry armour,
 // then their level II (tier 2, the level I done first). The table is the real one; the order is the Rule's.
-void Test_AIResearchesTheForgeArmourAfterTheAttackLines(FUnitTest& T)
+// An army as the brain reads it from the summary: Infantry units of garrison kind 0 (melee) then Cavalry units of kind 2 (HOLGarrison::EKind).
+TArray<FHOLAIUnit> AITechArmy(int Infantry, int Cavalry)
+{
+	TArray<FHOLAIUnit> Army;
+	for (int Index = 0; Index < Infantry + Cavalry; Index++)
+	{
+		FHOLAIUnit Unit;
+		Unit.Id = Index + 1;
+		Unit.Type = Index < Infantry ? n"Spearman" : n"LightCavalry";
+		Unit.GarrisonKind = Index < Infantry ? 0 : 2;
+		Army.Add(Unit);
+	}
+	return Army;
+}
+
+// With the economy and the four attack lines done and a finished Forge, the rule researches the four armour lines in the order Expected, one at a time, then nothing.
+void AITechAssertArmourSequence(FUnitTest& T, const FHOLAITechSettings& Rule, const TArray<FName>& Expected, const FString& Label)
 {
 	TArray<FHOLAITechnology> Table;
 	HOLAITechnology::ReadAITechnologyTable(Table);
 	TArray<FHOLAIBuilding> Buildings;
 	Buildings.Add(AITechBuilding(n"Farm", 700, true, NAME_None));
 	Buildings.Add(AITechBuilding(n"Forge", 900, true, NAME_None));
-	const FHOLAITechSettings Rule = HOLAITech::DefaultSettings();
 	const TArray<int> Rich = AITechStock(900, 900, 0, 900);
 	TArray<FName> Done;
 	Done.Add(n"PloughI");
@@ -251,18 +266,39 @@ void Test_AIResearchesTheForgeArmourAfterTheAttackLines(FUnitTest& T)
 	Done.Add(n"RangedAttackI");
 	Done.Add(n"MeleeAttackII");
 	Done.Add(n"RangedAttackII");
-	FHOLAITechChoice Infantry = HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1);
-	T.AssertTrue(Infantry.bResearch, "the four attack lines done: the armour is next");
-	T.AssertTrue(Infantry.Technology == n"InfantryArmorI", "the infantry armour (Maille) first");
-	T.AssertEquals(900.f, float(Infantry.BuildingAt.X), "in the Forge");
-	Done.Add(n"InfantryArmorI");
-	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"CavalryArmorI", "then the cavalry armour (Barde)");
-	Done.Add(n"CavalryArmorI");
-	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"InfantryArmorII", "then the level II of the infantry armour");
-	Done.Add(n"InfantryArmorII");
-	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"CavalryArmorII", "then the level II of the cavalry armour");
-	Done.Add(n"CavalryArmorII");
-	T.AssertFalse(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).bResearch, "every line of the Forge is done: nothing left");
+	for (int Index = 0; Index < Expected.Num(); Index++)
+	{
+		const FHOLAITechChoice Choice = HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1);
+		T.AssertTrue(Choice.bResearch, Label + ": the research " + Expected[Index].ToString() + " is launched");
+		T.AssertTrue(Choice.Technology == Expected[Index], Label + ": " + Expected[Index].ToString() + " is next, not " + Choice.Technology.ToString());
+		T.AssertEquals(900.f, float(Choice.BuildingAt.X), Label + ": in the Forge");
+		Done.Add(Expected[Index]);
+	}
+	T.AssertFalse(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).bResearch, Label + ": every line of the Forge is done, nothing left");
+}
+
+// D1032 (GDD 11, answer "according to the army"): after the four attack lines the AI researches the armour of the most numerous category of its army first
+// (Maille when the infantry dominates, Barde when the cavalry does), its level I then its level II (II requires I, D599), then the other armour the same way.
+// An army without a majority (empty, or a tie) keeps the infantry first.
+void Test_AIResearchesTheForgeArmourAfterTheAttackLines(FUnitTest& T)
+{
+	const FHOLAITechSettings Rule = HOLAITech::DefaultSettings();
+
+	TArray<FName> InfantryFirst;
+	InfantryFirst.Add(n"InfantryArmorI");
+	InfantryFirst.Add(n"InfantryArmorII");
+	InfantryFirst.Add(n"CavalryArmorI");
+	InfantryFirst.Add(n"CavalryArmorII");
+	TArray<FName> CavalryFirst;
+	CavalryFirst.Add(n"CavalryArmorI");
+	CavalryFirst.Add(n"CavalryArmorII");
+	CavalryFirst.Add(n"InfantryArmorI");
+	CavalryFirst.Add(n"InfantryArmorII");
+
+	AITechAssertArmourSequence(T, HOLAITech::ForArmy(Rule, AITechArmy(6, 2)), InfantryFirst, "infantry army");
+	AITechAssertArmourSequence(T, HOLAITech::ForArmy(Rule, AITechArmy(2, 6)), CavalryFirst, "cavalry army");
+	AITechAssertArmourSequence(T, HOLAITech::ForArmy(Rule, AITechArmy(0, 0)), InfantryFirst, "empty army");
+	AITechAssertArmourSequence(T, HOLAITech::ForArmy(Rule, AITechArmy(4, 4)), InfantryFirst, "tied army");
 }
 
 // Without a finished Forge nothing changes for the AI (it builds none until F14): the attacks are passed over, as a technology of an absent building is.
