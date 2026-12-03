@@ -744,6 +744,9 @@ TRANSLATIONS = {
     "HOLGameNames,TechStatHalberdierBonusVsHeavyInfantry": ("Halberdier bonus against heavy infantry", "戟兵の対重装歩兵ボーナス"),
     "HOLGameNames,TechStatKnightAndHalberdierBonusVsProfane": ("Knight and halberdier bonus against the Profane", "騎士と戟兵の対冒涜者ボーナス"),
     "HOLGameNames,TechStatMonkCostDiscount": ("Monk cost reduction", "修道士のコスト軽減"),
+    # D933 (GALADRIEL-1600): the Necromancers' Tower statistics (NecromancerRaiseSpeed, CurseStrength); the French source is in HOLGameNames.cpp.
+    "HOLGameNames,TechStatNecromancerRaiseSpeed": ("Raise speed", "蘇生の速度"),
+    "HOLGameNames,TechStatCurseStrength": ("Curse strength", "呪いの強さ"),
     "HOLGameNames,TechEffectLine": ("{0} +{1}%", "{0} +{1}%"),
     # The scenario's panel and the cheats' panel (development tools, recette 2026-11-13: French in EN/JA).
     "HOLScenarioPanel,Title": ("Scenario {0}", "シナリオ {0}"),
