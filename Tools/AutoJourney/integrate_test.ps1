@@ -434,5 +434,38 @@ Check (($Rc -eq 0) -and $HasBase -and $HasGreen) '-Base real run: exit 0, integ-
 Check ($MainAfter -eq $MainBefore) '-Base real run: main is untouched' "before=$MainBefore after=$MainAfter"
 Git $Repo checkout -q -f main | Out-Null
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+# 11. A known red does not block (FARAMIR-1055): Qc-Result of integrate.ps1, fed with the lines quick_check prints, read from the tool itself.
+#     Bug seen (VAGUE1-0941): "red summary : aucune regression" matched 'REGRESSION' (-match is case-insensitive), so a known red was never Known:
+#     integrate stopped at "FAIL (tests)" and skipped the parts net,build. Only a REGRESSION tag may block.
+$ToolText = [IO.File]::ReadAllText($Tool)
+$QcFn = [regex]::Match($ToolText, '(?s)function Qc-Result\(\$Run\) \{.*?\r?\n\}')
+Check $QcFn.Success 'Qc-Result is found in integrate.ps1'
+if ($QcFn.Success) {
+  $SkipBuildTests = $false
+  Invoke-Expression $QcFn.Value
+  $KnownRun = @{ Code = 1; Out = @(
+    'tests : FAIL (rouge connu depuis 2026-12-01 : rouge VOULU D1026 NecroTower)',
+    '  [KO] all green (failed: HeroesOfLiberty.Angelscript.Test_LegionsNecropolisGrid)',
+    'tests 2600/2601 : FAIL',
+    'red summary : aucune regression (1 rouge(s) connu(s) : tests)') }
+  $R = Qc-Result $KnownRun
+  Check ([bool]$R.Ok) 'known red only (quick_check code 1, "red summary : aucune regression"): not blocking' ($KnownRun.Out -join ' | ')
+  $RegRun = @{ Code = 1; Out = @(
+    'tests : FAIL (REGRESSION : pas dans known_reds.txt)',
+    '  [KO] all green (failed: HeroesOfLiberty.Some.NewTest)',
+    'tests 2600/2601 : FAIL',
+    'red summary : 1 regression(s) : tests ; 0 rouge(s) connu(s)') }
+  $R = Qc-Result $RegRun
+  Check (-not [bool]$R.Ok) 'a REGRESSION still blocks' ($RegRun.Out -join ' | ')
+  $MixedRun = @{ Code = 1; Out = @(
+    'tests : FAIL (rouge connu depuis 2026-12-01 : rouge VOULU)',
+    'net : FAIL (REGRESSION : pas dans known_reds.txt)',
+    'red summary : 1 regression(s) : net ; 1 rouge(s) connu(s) : tests') }
+  $R = Qc-Result $MixedRun
+  Check (-not [bool]$R.Ok) 'a known red AND a REGRESSION in the same run: blocks' ($MixedRun.Out -join ' | ')
+  $GreenRun = @{ Code = 0; Out = @('tests 2601/2601 : PASS', 'quick_check : PASS') }
+  $R = Qc-Result $GreenRun
+  Check ([bool]$R.Ok) 'green run (code 0): ok'
+}
 Write-Output "integrate_test :$(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }
