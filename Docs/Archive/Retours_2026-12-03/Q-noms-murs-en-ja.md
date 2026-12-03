@@ -11,3 +11,4 @@ Options (noms en, ja) :
 Conséquences visibles : le texte de la case de grille, du bloc du bas et de l'infobulle de ces quatre bâtiments en `en` et `ja` ; rien en `fr`.
 
 Valeur par défaut : aucune valeur n'est codée (les noms ne se devinent pas) : le nom français reste affiché dans les trois langues jusqu'à ta réponse. La correction elle-même est du C++ (un LOCTEXT par type dans HOLGameNames.cpp, dans le lot C++ de la séance) plus cinq lignes `HOLGameNames,<type>` dans `Tools/Localization/fill_po.py` puis les .po ; Écurie n'attend que le lot C++.
+Reponse: A (Palisade / Palisade gate / Wooden watchtower / Stone wall ; ja : 木の柵 / 木の柵の門 / 木造の見張り塔 / 石壁 ; utilisateur, 2026-12-03 ; D1035)

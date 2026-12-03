@@ -35,7 +35,27 @@ Séance de 09:25 (1re séance du jour) archivée le 2026-12-03 par 0a-JOUR-1539 
 | HALDIR-1600 | HeroesOfLiberty-Haldir | integ-162 | - | prio:244 zones de furtivite sur cartes a bosquets (table ZonesForMap, centres sur departs de camps) ; prio:243 reste bloquee ; integration = session principale ; jamais de nouveau worktree | sans C++ |
 | SAURON-1600 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | prio:260 rochers D802 (ROCK_STYLE, regeneration des cartes = editeur seul, hors vague) ou prio:262 (docs D1025) si l'editeur n'est pas libre ; jamais de nouveau worktree | sans C++ |
 | INTEG-1630 | HeroesOfLiberty-Haldir | integ-162 | - | Integrateur NOMME : passe unique des branches vertes de la vague 15:39 (walls-1520, wallslots-1520, legions-int-2206, templiers-1520, integ-162, essais-1520) ; commit_docs avant, integrate.ps1, build -Priority merge, quick_check -Parts tests, fast-forward main ; jamais de push ni de nouveau worktree | sans C++ |
-| INTEG-1630 | HeroesOfLiberty-Haldir | integ-162 | - | Integrateur NOMME : passe unique des branches vertes de la vague 15:39 (walls-1520, wallslots-1520, legions-int-2206, templiers-1520, integ-162, essais-1520) ; commit_docs avant, integrate.ps1, build -Priority merge, quick_check -Parts tests, fast-forward main ; jamais de push ni de nouveau worktree | sans C++ |
+
+## Bilan du 2026-12-03 (séance de 15:39 au 17:06) : session de test 1h30 (autopilot)
+
+- Lancée 15:39, fin 17:06, autonome (défaut L30-1, durée 1h30 donnée par l'utilisateur) ; aucun worktree créé.
+- 0a : 0a-JOUR-1539 (63832c83, 901c1375), 0a-FILE-1539 (8d9f9fd6), 0a-RETOURSDIR-1539 (bcfa9813), 0a-PROC-1539 (c62000f6 rouge, 6d1251bb vert) ; aucun doute nouveau.
+- ETAPE0-1555 : plan `Docs\Rapports\ETAPE0-1555.md` ; sync 16:04 : 8 worktrees à jour (main 901c1375), 0 saut, 0 conflit.
+- Vague unique (8 agents, 3 C++ + 5 sans C++), tous committés : CELEBORN-1600 9fc4d791 ; GLORFINDEL-1600 0987dfb1/3736eeda/247ed2f0 ; GALADRIEL-1600 fd047651/9de37e0e ; ARWEN-1600 ba8cf623/545a6f6e ; ELROND-1600 71e9a184/3e905b10 (quick_check 2701/2701 vert) ; FARAMIR-1600 31344104 (essais renforts_column + knight_defi VU À L'ÉCRAN) ; HALDIR-1600 e10ac669/174e4726 ; SAURON-1600 b1cca5ef (docs D1025).
+- INTEG-1630 : integrate.ps1 integ-163 = main + 6 branches vertes, build PASS 133 s ; **quick_check 2706/2707 FAIL (1 régression) → main NON avancé (0429aec5, docs only)**.
+- **BLOQUÉ (D888)** : `HeroesOfLiberty.Follow.ManualOrderEndsFollow` (test C++ de GLORFINDEL-1600, `HOLFollowBridgeTests.cpp`) journalise « RpcRoute: not sent » en Error dans le monde de test (pas d'acteur RPC script) ; l'automation compte ces Error comme un échec. Correctif script fait par INTEG-1630 : 619124b5 (`HOLFollowOrders.as` StepUnit garde bActive), vert non rejoué.
+- RESTE (prochaine séance) : corriger le test C++ (appel NativeManualOrder direct, ou acteur RPC dans le monde de test) → lot C++ Glorfindel, puis repasser l'intégration des 6 branches ; en/ja des 4 murs (Q-noms-murs-en-ja) ; preuve en monde du tick croisade (Q-crusade-delai) ; rendu des zones de furtivité.
+- Version launcher : non tranchée (essais utilisateur en attente).
+
+### Lecons appliquees 2026-12-03 (séance 15:39)
+
+- **L30-1** appliquée : `SessionEnd.txt` écrit tout de suite (fin 17:06), 0a et ETAPE0 lancés sans attendre ; fin/mode non redemandés (durée 1h30 donnée par l'utilisateur, autopilot).
+- **L19-1** appliquée : check-list lue par ETAPE0-1555, ligne « check-list lue par ETAPE0 (L32) » au Jour ; la principale n'a lancé que des agents (0 code direct).
+- **L28-8** appliquée : 8 worktrees, aucun créé (consigne explicite de l'utilisateur).
+- **L24-4** appliquée : gate Launch SEUL avant chaque lancement ; le FAIL L19-1 (ligne check-list archivée par 0a-JOUR-1539) a été rattrapé avant le premier agent de travail.
+- **L18-c / L35-1** non respectée : les 3 agents C++ lancés ~16:07, légèrement après le seuil fin - 60 min (16:06).
+- **D888** appliquée : régression `ManualOrderEndsFollow` détectée par INTEG-1630, main NON avancé (aucune fusion rouge).
+- **L15-1** non satisfaite : 6 branches non fusionnées (régression), worktrees +N/-6 et DLL périmées → à traiter en prochaine séance.
 
 ## Bilan du 2026-12-03 (séance de 09:25 au 13:25) : archivé (0a-JOUR-1539), restes gardés
 
