@@ -125,7 +125,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - L14-5 (essais au geste interne rejoués au clic réel) : non appliquee : 4 fiches `GESTE: interne` encore ouvertes.
 - L15-1 (worktrees à main, DLL à jour avant bilan) : appliquee : sync de clôture sans `-NoBuild` à 00:30, 8 builds PASS ; 7 worktrees à main (+0/-0), Arwen = main + 2 commits de scénario (essais-1520).
 - L27-12 (ligne « version launcher ») : appliquee : verdict NON, commandes et chiffres ci-dessus.
-- Budget de la principale (`/context`) : mesuré (≈81k à 22:44 relevé de l'utilisateur, ≈100k à 00:35) ; sous-agents directs relevés, agents enfants non mesurés (aucun rapport ne le donne).
+- Budget de la principale (`/context`) : mesuré (≈81k à 22:44 et 100.5k en fin de séance, relevés de l'utilisateur) ; sous-agents directs relevés, agents enfants non mesurés (aucun rapport ne le donne).
 - Docs par `commit_docs.ps1 -Only`, jamais `-A`, aucun push : appliquee (commit de clôture ci-dessous ; reflog sans push depuis 22:10).
 - `Placeholders.txt` relu avant de clore : appliquee : aucun écart (réserve sur la ligne 46 notée au bilan).
 
