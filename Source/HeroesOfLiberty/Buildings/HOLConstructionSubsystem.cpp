@@ -150,7 +150,8 @@ namespace UE::HeroesOfLiberty::Construction
 					Buildings.Add(It->GetFootprintBounds());
 				}
 				bool bReplaced = false;
-				if (!ReplacingType.IsNone() && It->GetConstructionState() == EHOLConstructionState::Finished)
+				// D932 (ELROND-1036, the wall ghost): the sites (Foundation / UnderConstruction) of the replaced palisades count too: the server cancels them (OrderCancelBuilding) before it lays the gate.
+					if (!ReplacingType.IsNone())
 				{
 					// The script rule is asked once per (type, owner), not once per building (the ghost gathers every frame).
 					const TPair<FName, int32> Key(It->GetTypeName(), It->GetOwnerPlayer());
