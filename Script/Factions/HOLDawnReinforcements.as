@@ -120,12 +120,17 @@ namespace HOLDawnReinforcements
 	// The server writes an accepted call into the slot's mirror (authority only; no effect on a client).
 	void NoteCall(AHOLGameState State, int Slot, int CentreXCm, int CentreYCm, int ArriveMs)
 	{
+		if (State == nullptr)
+			return;
+		State.SetPowerCooldownEndMs(Slot, MirrorArriveIndex(), ArriveMs);
+		State.SetPowerCooldownEndMs(Slot, MirrorCentreXIndex(), CentreXCm);
+		State.SetPowerCooldownEndMs(Slot, MirrorCentreYIndex(), CentreYCm);
 	}
 
 	// The column still stands: the mirrored arrival is in the future (0 = never called).
 	bool ColumnStanding(int ArriveMs, int NowMs)
 	{
-		return false;
+		return ArriveMs > NowMs;
 	}
 
 	float ArrivalTime(float Now)

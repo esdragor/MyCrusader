@@ -4,6 +4,8 @@
 
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
+#include "Match/HOLGameState.h"
+#include "Match/HOLMatchConfig.h"
 #include "Simulation/HOLHeroSubsystem.h"
 
 namespace UE::HeroesOfLiberty::ReinforcementColumn
@@ -47,10 +49,10 @@ void UHOLReinforcementColumnSubsystem::Tick(const float DeltaTime)
 		return;
 	}
 	using namespace UE::HeroesOfLiberty::ReinforcementColumn;
-	for (const UHOLHeroSubsystem::FHOLReinforcementCall& Call : Heroes->GetReinforcementColumns())
+	// One column: the ground under the call (a trace down from above; 0 when nothing is hit: flat test maps), then a pulsing gold cylinder.
+	const auto DrawColumn = [this, World](const int32 CenterXCm, const int32 CenterYCm, const int32 PulseClockMs)
 	{
-		// The ground under the call (a trace down from above; 0 when nothing is hit: flat test maps).
-		const FVector Top(static_cast<double>(Call.CenterXCm), static_cast<double>(Call.CenterYCm), 20000.);
+		const FVector Top(static_cast<double>(CenterXCm), static_cast<double>(CenterYCm), 20000.);
 		FHitResult Hit;
 		double GroundZ = 0.;
 		if (World->LineTraceSingleByChannel(Hit, Top, Top - FVector(0., 0., 40000.), ECC_Visibility))
@@ -59,11 +61,33 @@ void UHOLReinforcementColumnSubsystem::Tick(const float DeltaTime)
 		}
 #if ENABLE_DRAW_DEBUG
 		// A slow pulse on the zone clock (about 1.3 s a beat) so the column reads as a call, not as scenery.
-		const float Pulse = 0.5f + 0.5f * FMath::Sin(static_cast<float>(Heroes->GetZoneNowMs()) * 0.005f);
+		const float Pulse = 0.5f + 0.5f * FMath::Sin(static_cast<float>(PulseClockMs) * 0.005f);
 		const float Radius = ColumnRadius * FMath::Lerp(MinRadiusShare, 1.f, Pulse);
 		DrawDebugCylinder(World, FVector(Top.X, Top.Y, GroundZ), FVector(Top.X, Top.Y, GroundZ + ColumnHeight), Radius, 16, ColumnColour, false, -1.f, SDPG_World, 8.f);
 #endif
 		++LastTickColumns;
 		++Drawn;
+	};
+	for (const UHOLHeroSubsystem::FHOLReinforcementCall& Call : Heroes->GetReinforcementColumns())
+	{
+		DrawColumn(Call.CenterXCm, Call.CenterYCm, Heroes->GetZoneNowMs());
+	}
+	// A pure client has no call list (the simulation side is not replicated): it reads the slot's replicated mirror instead (FARAMIR-1036, L24). The script writes it
+	// at each accepted call (HOLDawnReinforcements::NoteCall: index 8 = arrival in match ms, 9 and 10 = centre X and Y in cm; the column stands until the arrival).
+	// Solo and host keep the list above (the mirror would draw the same column twice).
+	if (World->GetNetMode() == NM_Client)
+	{
+		const AHOLGameState* State = World->GetGameState<AHOLGameState>();
+		constexpr int32 ArriveIndex = 8;   // HOLDawnReinforcements::MirrorArriveIndex.
+		constexpr int32 CentreXIndex = 9;  // HOLDawnReinforcements::MirrorCentreXIndex.
+		constexpr int32 CentreYIndex = 10; // HOLDawnReinforcements::MirrorCentreYIndex.
+		const int32 NowMs = FMath::FloorToInt(World->GetTimeSeconds() * 1000.0);
+		for (int32 Slot = 0; State && Slot < FHOLMatchConfig::MaxSlots; ++Slot)
+		{
+			if (State->GetPowerCooldownEndMs(Slot, ArriveIndex) > NowMs)
+			{
+				DrawColumn(State->GetPowerCooldownEndMs(Slot, CentreXIndex), State->GetPowerCooldownEndMs(Slot, CentreYIndex), NowMs);
+			}
+		}
 	}
 }

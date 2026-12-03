@@ -296,6 +296,8 @@ namespace HOLFactionPowerServer
 		}
 		State.SetFactionResource(Slot, Decision.NewGaugeValue);
 		State.SetPowerCooldownEndMs(Slot, PowerIndex, Decision.NewCooldownEndMs);
+		// FARAMIR-1036: the client read of the light column (arrival in match ms + centre in cm), the slot's replicated mirror.
+		HOLDawnReinforcements::NoteCall(State, Slot, int(Centre.X), int(Centre.Y), int(Gameplay::GetTimeSeconds() * 1000.0) + AnnounceMs);
 		Log(n"LogHOLMatch", f"RpcPower: Reinforcements called by slot {Slot} at ({int(Centre.X)}, {int(Centre.Y)}), Honor now {Decision.NewGaugeValue}");
 		return true;
 	}
