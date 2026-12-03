@@ -1,7 +1,7 @@
 // Follow order, the script side that EMITS the orders (GDD § 7.3, D818 Q2 = B, OrdersPatrolInProgress.md step 4). No world access: the caller hands over the
 // positions it reads (unit, followed target, an enemy in range) at each order step, as HOLPlayerOrdersBoard does for its arguments. Tested in HOLFollowOrders_Test.as.
 // HOLFollowRules.as decides (pure); Step sends the Move / Attack through HOLPlayerOrders:: on the command queue (the same gate and chain as a click).
-// Not wired to the game yet: the C++ must call Begin on a right click on a unit and Step at each order step (TYPES_A_EXPOSER in the report). NOT COMPILED.
+// Wired and compiled: UHOLFollowBridge (HOLFollowBridge.as, called from AHOLPlayerController) calls ApplyRightClick on a right click on a unit, StepUnit at each order step (4 to 5 Hz) and EndFollows on a manual order.
 
 // What a right click with units selected means (GDD § 7.3, D818 Q1 C: no grid case for Follow or focus): ground = Move, ally unit = Follow, enemy unit = Attack.
 enum EHOLRightClickOrder

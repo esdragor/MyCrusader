@@ -2,7 +2,7 @@
 // (UHOLUnitOpacityLibrary::SetStealthOpacity, Source/HeroesOfLiberty/Presentation/HOLUnitOpacity.h). No WorldContext: the setter is local to the machine
 // and takes no world. The rule stays in HOLStealthRules.as; this only carries it.
 //
-// CALL POINT (wired, ARWEN-1122c): UHOLStealthInstaller::ApplyOwnUnitOpacity (HOLStealthFilter.as), called from its Tick 20 times a second once installed
+// CALL POINT (wired, ARWEN-1122c): UHOLStealthInstaller::ApplyOwnUnitOpacity (HOLStealthFilter.as), called from its Tick 4 times a second (OwnOpacityPeriodSeconds 0.25 s, ARWEN-1122d) once installed
 // and only when the map has zones, calls ApplyOwnUnits with the local player's units listed by HOLStealthOwnUnits::GetPlayerUnits (UHOLStealthOwnUnitsLibrary) (C++ binding,
 // Source/HeroesOfLiberty/Presentation/HOLStealthOwnUnits.h): the ids are the simulation's State.UnitId.
 namespace HOLStealthApply

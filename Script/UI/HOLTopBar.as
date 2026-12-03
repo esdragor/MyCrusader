@@ -1,6 +1,5 @@
-// NOT COMPILED YET (ELROND-1119a, H-3 of the HUD plan): this file calls bindings that do not exist before the next C++ lot (UHOLScriptScreen::GetEconomyNow,
-// GetIdleWorkerCount, GetStatsButtonShown, SelectNextIdleWorker, OpenGameMenu, OpenStats, GetResourceColor; UHOLQueueItem::SetLabel as a UFUNCTION). The recipe
-// is in Docs\Rapports\ELROND-1119a.md; until then the whole script module would fail to compile: do NOT build with this file present and without the lot.
+// COMPILED (GLORFINDEL-1036: the bindings it needs exist in C++ since the lot of ELROND-1119a: UHOLScriptScreen::GetEconomyNow, GetIdleWorkerCount,
+// GetStatsButtonShown, SelectNextIdleWorker, OpenGameMenu, OpenStats, GetResourceColor; UHOLQueueItem::SetLabel is a UFUNCTION). Recipe: Docs\Rapports\ELROND-1119a.md.
 //
 // The top bar of the game HUD (resources, population, idle workers' counter) and the Menu / Statistiques buttons, in script. Top left: for each resource its
 // marker, name, amount and "(gatherers)", then the population "used / cap", then the "Inactifs : N" button (a click selects the next idle worker, as the "."
