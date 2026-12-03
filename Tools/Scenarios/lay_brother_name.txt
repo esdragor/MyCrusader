@@ -8,8 +8,8 @@ hol.Cheat.Population 200
 hol.Cheat.Resources 5000
 hol.Camera.FocusSlot own
 frames 5
-# ARWEN-0940 (geste reel, L14-5) : un vrai clic gauche sur l'ouvrier au pied du Forum (hol.Mouse.Click), plus hol.Select.Type ; hol.Select.Click devient hol.Mouse.Click.
-hol.Mouse.Click 0.5 0.66
+# ARWEN-1600 (2026-12-03) : un vrai clic gauche sur le corps d'un ouvrier seul (hol.Select.ClickUnit 0 = le 1er des 3 Freres convers, le Heros etant le dernier, #4) ; l'ancien hol.Mouse.Click 0.5 0.66 tombait sur le Forum (GLORFINDEL-1151, pas 18 : Selection: MainCentre).
+hol.Select.ClickUnit 0
 waitlog Selection: LayBrother
 frames 30
 hol.HUD.Report
