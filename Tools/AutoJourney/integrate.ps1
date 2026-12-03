@@ -242,8 +242,9 @@ function Qc-Result($Run) {
   return @{ Ok = ($Run.Code -eq 0) -or $Known; Known = ($Known -and ($Run.Code -ne 0)); Count = $Count; Names = $Names; NoTests = ($NoTests -and -not $SkipBuildTests); Ko = $Ko }
 }
 
-# Label of the "tests rouges" row (FARAMIR-1121). STUB: still the old text.
+# Label of the "tests rouges" row (FARAMIR-1121): a known red (known_reds.txt) alone is not "no red seen".
 function Get-RedsLabel($Result) {
+  if ($Result.Known) { return 'PASS : rouge connu seul vu (known_reds.txt), aucune regression' }
   return $(if ($Result.Ok) { 'PASS : AUCUN rouge vu (les rouges sont-ils de vrais rouges ?)' } else { 'FAIL attendu' })
 }
 
