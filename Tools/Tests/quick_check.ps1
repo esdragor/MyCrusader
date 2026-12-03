@@ -7480,6 +7480,9 @@ if ($Parts -contains "net") {
         function Get-VowStocks($Lines) {
             @($Lines | Select-String -Pattern "Market stock slot ${BobSlot}: food (-?\d+) wood -?\d+ stone -?\d+ gold (-?\d+)" | ForEach-Object { "$($_.Matches[0].Groups[1].Value)/$($_.Matches[0].Groups[2].Value)" })
         }
+        # The server's own refusal of the order (FARAMIR-0940: "cannot queue Monk (not a unit of its faction)" hid behind the stock numbers): said first.
+        $VowRefused = @($VowServerLines | Select-String -Pattern "Production: slot $BobSlot cannot queue " | ForEach-Object { $_.Line -replace '^.*Production: ', '' })
+        $MonkVowChecks["server: the Monk order of the Vow test is not refused ($($VowRefused -join ' | '))"] = $VowRefused.Count -eq 0
         $VowServerStocks = @(Get-VowStocks $VowServerLines)
         $VowServerLast = if ($VowServerStocks.Count) { $VowServerStocks[-1] } else { "none" }
         $MonkVowChecks["server: the Monk queued with the Vow (stock food/gold after the charge $($VowQueued -join ' '), the server's report $VowServerLast)"] = $VowQueued.Count -ge 1 -and $VowQueued[0] -eq $VowServerLast
