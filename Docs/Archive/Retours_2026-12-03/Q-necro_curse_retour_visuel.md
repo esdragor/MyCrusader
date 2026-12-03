@@ -10,3 +10,4 @@ Options :
 Recommandation : **A** (même retour visuel que le Sceau de lumière, ce qui rend l'effet lisible et le bug « rien ne se passe » impossible à reproduire côté joueur).
 
 Valeur par défaut codée : **C** (rien n'est changé dans le jeu ; les scénarios `necro_curse_walk`, `necro_curse_hit`, `necro_curse_hit_control` et `Tools\Scenarios\necro_curse_check.ps1` mesurent l'effet réel).
+Reponse: A (anneau au sol 8 m/8 s + icone sur chaque maudit ; utilisateur, 2026-12-03 ; D1036)
