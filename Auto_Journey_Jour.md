@@ -34,6 +34,8 @@ Séance de 09:25 (1re séance du jour) archivée le 2026-12-03 par 0a-JOUR-1539 
 | FARAMIR-1600 | HeroesOfLiberty-Faramir | aube-1520 | - | prio:35 renforts_column a rejouer (fiche E-renforts_column.md, racine Arwen/essais-1520, 1 FAIL code different : merge main + build avant) puis essai knight_defi (miroir par emplacement) ; jamais de nouveau worktree | sans C++ |
 | HALDIR-1600 | HeroesOfLiberty-Haldir | integ-162 | - | prio:244 zones de furtivite sur cartes a bosquets (table ZonesForMap, centres sur departs de camps) ; prio:243 reste bloquee ; integration = session principale ; jamais de nouveau worktree | sans C++ |
 | SAURON-1600 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | prio:260 rochers D802 (ROCK_STYLE, regeneration des cartes = editeur seul, hors vague) ou prio:262 (docs D1025) si l'editeur n'est pas libre ; jamais de nouveau worktree | sans C++ |
+| INTEG-1630 | HeroesOfLiberty-Haldir | integ-162 | - | Integrateur NOMME : passe unique des branches vertes de la vague 15:39 (walls-1520, wallslots-1520, legions-int-2206, templiers-1520, integ-162, essais-1520) ; commit_docs avant, integrate.ps1, build -Priority merge, quick_check -Parts tests, fast-forward main ; jamais de push ni de nouveau worktree | sans C++ |
+| INTEG-1630 | HeroesOfLiberty-Haldir | integ-162 | - | Integrateur NOMME : passe unique des branches vertes de la vague 15:39 (walls-1520, wallslots-1520, legions-int-2206, templiers-1520, integ-162, essais-1520) ; commit_docs avant, integrate.ps1, build -Priority merge, quick_check -Parts tests, fast-forward main ; jamais de push ni de nouveau worktree | sans C++ |
 
 ## Bilan du 2026-12-03 (séance de 09:25 au 13:25) : archivé (0a-JOUR-1539), restes gardés
 
