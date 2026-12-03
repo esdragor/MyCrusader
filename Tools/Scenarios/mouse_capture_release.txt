@@ -1,0 +1,24 @@
+# ARWEN-1151 : un clic du monde ne garde pas la capture de la souris : le clic suivant sur la case A (GridCell00) atteint la case et forme le Moine Lumineux. Journal : "DIAG-1151 capture", "Production: slot 0 queued LuminousMonk".
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 5000
+hol.Cheat.Tier 1
+hol.Cheat.Population 40
+hol.Prod.BuildTime 60
+hol.Camera.FocusNear 2500 2500
+frames 2
+hol.Cheat.SpawnBuilding Chapel 0 2500 2500
+waitlog Cheat: spawned Chapel of slot 0
+hol.Camera.Zoom -2
+frames 40
+hol.Select.Category Military
+waitlog Selection: Chapel
+frames 20
+note vrai clic du monde sur la Chapelle deja prise, puis vrai clic de la case A : la file doit recevoir le Moine
+hol.Mouse.Click 0.5 0.5
+frames 30
+hol.Mouse.Click GridCell00
+waitlog Production: slot 0 queued LuminousMonk
+hol.HUD.Report
+hol.Test.Sanity
+quit

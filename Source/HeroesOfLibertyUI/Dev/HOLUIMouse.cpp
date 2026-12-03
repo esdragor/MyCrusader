@@ -71,6 +71,15 @@ namespace UE::HeroesOfLiberty::UI::Mouse
 		FSlateApplication::Get().ProcessMouseMoveEvent(MakeEvent(*User, FVector2D(User->GetCursorPosition()), Last, EKeys::Invalid));
 	}
 
+	/** DIAG-1151: one journal line on who holds the mouse capture (Slate's global captor and the cursor user's own), before or after a press or a release. */
+	static void NoteCapture(const TCHAR* When)
+	{
+		FSlateApplication& Slate = FSlateApplication::Get();
+		const TSharedPtr<FSlateUser> User = Slate.GetCursorUser();
+		UE_LOG(LogHOLUI, Display, TEXT("DIAG-1151 capture %s: anyCaptor=%d userCapture=%d"), When, Slate.HasAnyMouseCaptor() ? 1 : 0,
+			(User.IsValid() && User->HasAnyCapture()) ? 1 : 0);
+	}
+
 	void Click(const FVector2D& Position)
 	{
 		MoveTo(Position);
@@ -81,8 +90,11 @@ namespace UE::HeroesOfLiberty::UI::Mouse
 		}
 		FSlateApplication& Slate = FSlateApplication::Get();
 		const FVector2D Point(User->GetCursorPosition());
+		NoteCapture(TEXT("before press"));
 		Slate.ProcessMouseButtonDownEvent(nullptr, MakeEvent(*User, Point, Point, EKeys::LeftMouseButton));
+		NoteCapture(TEXT("after press"));
 		Slate.ProcessMouseButtonUpEvent(MakeEvent(*User, Point, Point, EKeys::LeftMouseButton));
+		NoteCapture(TEXT("after release"));
 	}
 
 	namespace
