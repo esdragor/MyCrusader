@@ -976,15 +976,19 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 
 	bOutSliding = false;
 	const FVector2D Ahead = Wanted.GetSafeNormal();
-	const auto Forget = [&Combat]()
+	const auto Forget = [&Combat, Entity, &Position](const int32 Why)
 	{
+		if (!Combat.SlideWay.IsZero())
+		{
+			UE_LOG(LogHOLSimulation, Display, TEXT("SlideForget: ent %d pos %.0f,%.0f t %.2f why %d free %.2f shut %.2f"), Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Why, Combat.SlideFreeSeconds, Combat.SlideShutSeconds); // CELEBORN-1055 instrumentation
+		}
 		Combat.SlideWay = FVector2f::ZeroVector;
 		Combat.SlideShutSeconds = 0.f;
 		Combat.SlideFreeSeconds = 0.f;
 	};
 	if (Ahead.IsZero())
 	{
-		Forget();
+		Forget(1);
 		return false;
 	}
 	// The bodies around: an enemy at contact makes it of the front (left as before); the friend barring the way, the
@@ -1031,7 +1035,7 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 				{
 					if (Edge <= RearSlideFrontGap)
 					{
-						Forget();
+						Forget(2);
 						return false;
 					}
 					continue;
@@ -1060,7 +1064,7 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 		Combat.SlideFreeSeconds += DeltaTime;
 		if (!bKeep || Combat.SlideFreeSeconds >= RearSlideForgetTime)
 		{
-			Forget();
+			Forget(3);
 		}
 	}
 	else
@@ -1149,7 +1153,13 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 			Hand = Step.Hand;
 			Combat.SlideShutSeconds = Side.ShutSeconds;
 			Target = Step.bMoves ? Left * Hand * (Speed * RearSlideSpeed) : Ahead * (Speed * FMath::Clamp(RearSlideCreep, 0.f, 1.f));
-			Combat.SlideWay = FVector2f(Left * Hand);
+			const FVector2D OldWay1055(Combat.SlideWay.X, Combat.SlideWay.Y); // CELEBORN-1055 instrumentation (residue #2 of melee_stuck): one line per reversal of the kept way
+				if (!OldWay1055.IsNearlyZero() && FVector2D::DotProduct(OldWay1055, Left * Hand) < 0.)
+				{
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideFlip: ent %d pos %.0f,%.0f t %.2f kept %d goalSide %.2f keptSide %.2f shut %.2f moves %d blocker %d edge %.1f hand %.0f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), bHandKept ? 1 : 0, GoalSide, KeptSide, Side.ShutSeconds, Step.bMoves ? 1 : 0, Entities[Blocker].Index, BlockerEdge, Hand);
+				}
+				Combat.SlideWay = FVector2f(Left * Hand);
 		}
 		else
 		{
@@ -1442,6 +1452,7 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 			else if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero())
 			{
 				// Striking, or off a fight's walk: the slide's way forgotten (J7c.4 loop 20).
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideForget: ent %d pos %.0f,%.0f t %.2f why 4 attacking %d approaching %d mode %d ghost %d mayslide %d"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), Combats[EntityIt].bAttacking ? 1 : 0, Combats[EntityIt].bApproaching ? 1 : 0, static_cast<int32>(Combats[EntityIt].Mode), IsGhost(States[EntityIt]) ? 1 : 0, bMayRearSlide ? 1 : 0); // CELEBORN-1055 instrumentation
 				Combats[EntityIt].SlideWay = FVector2f::ZeroVector;
 				Combats[EntityIt].SlideShutSeconds = 0.f;
 				Combats[EntityIt].SlideFreeSeconds = 0.f;
