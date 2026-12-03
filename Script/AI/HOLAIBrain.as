@@ -635,7 +635,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 	TArray<int> ThinkTech(int PlayerIndex, int64 Step, const FHOLAISummary& Summary)
 	{
 		TArray<int> Earmark;
-		FHOLAITechSettings Rule = HOLAITech::DefaultSettings();
+		FHOLAITechSettings Rule = HOLAITech::ForArmy(HOLAITech::DefaultSettings(), Summary.Army);
 		const EHOLAIDifficulty Played = HOLAILives::Played(Summary.Level, float(Step) / 20.f, HOLAIArmy::DefaultData().Lives);
 		TArray<FHOLAITechnology> Table;
 		if (!HOLAITechnology::ReadAITechnologyTable(Table))

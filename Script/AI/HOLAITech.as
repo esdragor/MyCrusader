@@ -17,7 +17,8 @@ struct FHOLAITechSettings
 	TArray<int> Reserve;
 
 	// The technologies it researches, most wanted first (the economy lines of the table: food, wood, carry, then the mines). A technology not
-	// listed is never researched (the Chapel's: it comes with the Monk; the Forge's four attack lines are listed since F1, its four armour lines since F2).
+	// listed is never researched (the Chapel's: it comes with the Monk; the Forge's four attack lines are listed since F1, its four armour lines since F2,
+	// the armour of the army's main category first since D1032: HOLAITech::ForArmy).
 	TArray<FName> Order;
 
 	// It saves for the technology it cannot pay yet: for at most SaveSeconds the brain holds back from the other purchases what the stock already has of its cost
@@ -75,12 +76,55 @@ namespace HOLAITech
 		Rule.Order.Add(n"RangedAttackI");
 		Rule.Order.Add(n"MeleeAttackII");
 		Rule.Order.Add(n"RangedAttackII");
-		// F2 (Forge armours, coded: Technologies.csv bImplemented): after the four attack lines, the infantry (Maille) then the cavalry (Barde) armour, level I then II (II requires I).
+		// F2 (Forge armours, coded: Technologies.csv bImplemented), D1032: after the four attack lines, the infantry line (Maille I then II) then the cavalry line
+		// (Barde I then II), II requires I; ForArmy puts the cavalry line first when the army is mostly cavalry (this order is the tie and the empty army).
 		Rule.Order.Add(n"InfantryArmorI");
-		Rule.Order.Add(n"CavalryArmorI");
 		Rule.Order.Add(n"InfantryArmorII");
+		Rule.Order.Add(n"CavalryArmorI");
 		Rule.Order.Add(n"CavalryArmorII");
 		return Rule;
+	}
+
+	// D1032 (GDD 11, "according to the army"): the settings for this army. The Forge's armour of the most numerous category of the army comes first, its
+	// level I then its level II (II requires I, D599), then the other armour: Maille when the infantry dominates (garrison kinds 0 melee and 1 ranged:
+	// D755 B covers the shooters too), Barde when the cavalry does (kind 2); the Peasant, the hero and the siege are not counted. An army without a
+	// majority (empty, or a tie) keeps the infantry first, the order of DefaultSettings. Only the four armour entries of Order change, in place.
+	FHOLAITechSettings ForArmy(const FHOLAITechSettings& Rule, const TArray<FHOLAIUnit>& Army)
+	{
+		int Infantry = 0;
+		int Cavalry = 0;
+		for (int Each = 0; Each < Army.Num(); Each++)
+		{
+			if (Army[Each].GarrisonKind == 0 || Army[Each].GarrisonKind == 1)
+			{
+				Infantry++;
+			}
+			else if (Army[Each].GarrisonKind == 2)
+			{
+				Cavalry++;
+			}
+		}
+		if (Cavalry <= Infantry)
+		{
+			return Rule;
+		}
+		TArray<FName> CavalryFirst;
+		CavalryFirst.Add(n"CavalryArmorI");
+		CavalryFirst.Add(n"CavalryArmorII");
+		CavalryFirst.Add(n"InfantryArmorI");
+		CavalryFirst.Add(n"InfantryArmorII");
+		FHOLAITechSettings Ordered = Rule;
+		int Next = 0;
+		for (int Index = 0; Index < Ordered.Order.Num(); Index++)
+		{
+			const FName Name = Ordered.Order[Index];
+			if (Name == n"InfantryArmorI" || Name == n"InfantryArmorII" || Name == n"CavalryArmorI" || Name == n"CavalryArmorII")
+			{
+				Ordered.Order[Index] = CavalryFirst[Next];
+				Next++;
+			}
+		}
+		return Ordered;
 	}
 
 	FHOLAITechChoice None(FString Reason)
