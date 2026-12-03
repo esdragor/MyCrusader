@@ -69,6 +69,36 @@ namespace HOLAlertRules
 	}
 }
 
+// D804 B "attaque ailleurs", the part between the C++ accessor and the line (GALADRIEL-1036): the hit counter the HUD last saw, and the camera's
+// ground quad that says whether the hit was in view.
+struct FHOLHitsAlertWatch
+{
+	// The cumulative hits seen at the last read; -1 before the first read (which takes the baseline and says nothing).
+	int HitsSeen = -1;
+	// The repeat delay of the line (HOLAlertRules::ShouldAlertAttackedElsewhere).
+	FHOLAttackAlertWatch Attack;
+}
+
+namespace HOLAlertRules
+{
+	// True when Place (ground X, Y) is inside the convex quad Corners (the camera's ground footprint, UHOLMinimapView::GetCameraGround, in order
+	// around the quad). Fewer than 3 corners = the camera is not known: nothing is "out of view" then, so the answer is true (no false alarm).
+	bool GroundPlaceInView(const TArray<FVector2D>& Corners, const FVector2D& Place)
+	{
+		// Stub of the red commit (GALADRIEL-1036): never in view.
+		return false;
+	}
+
+	// True when the attacked elsewhere line goes now: Hits is the cumulative count (GetHitsReceivedNow), a count higher than the last read is new
+	// hits, bInView says whether the latest one was in the camera's view. The first read (HitsSeen < 0) only takes the baseline.
+	bool ShouldAlertNewHits(FHOLHitsAlertWatch& Watch, int Hits, bool bInView, float NowSeconds)
+	{
+		// Stub of the red commit (GALADRIEL-1036): nothing goes.
+		Watch.HitsSeen = Hits;
+		return false;
+	}
+}
+
 // D804 B (Q-alerts-minor = B): the two minor alerts that come from an event, "research done" and "building finished": a line in the thread,
 // a short sound of their own, a ping on the minimap (not for the population full line), once per MinorRepeatSeconds PER KIND.
 enum EHOLMinorAlertKind
