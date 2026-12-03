@@ -1,0 +1,3 @@
+legions_necro_raise_before | OBJET : le Necromancien selectionne (silhouette d environ 60 px de haut au centre), 3 Lanciers des Legions tout pres, un cadavre ou rien d un Lancier de l Aube ; le bloc du bas dit Necromancien ; la grille en bas a droite (cases d environ 60x60 px) montre la case V (derniere de la 3e rangee) avec le libelle "Lever", active
+legions_necro_raise_channel | OBJET : meme ecran juste apres la touche V : le Necromancien toujours selectionne (environ 60 px), la case V "Lever" (environ 60x60 px)
+legions_necro_raise_done | OBJET : meme ecran 4 s apres la touche V : un Lancier de plus (le Squelette) pres du Necromancien selectionne (environ 60 px), la case V "Lever" visible

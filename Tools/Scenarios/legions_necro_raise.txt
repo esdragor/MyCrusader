@@ -1,0 +1,36 @@
+# GALADRIEL-0940 (D1029 = A) : la levee des cadavres du Necromancien des Legions, au geste REEL, en monde reel (jamais jouee jusque-la). Un Lancier de l'Aube est tue par 3 Lanciers des Legions a 3 m du Necromancien ; le Necromancien est selectionne (hol.Select.Type), la grille montre la case V "Lever", la touche V (hol.UI.Key = vrai evenement clavier Slate) lance le canal de 3 s, puis le cadavre devient un Squelette (Lancier de la faction, HOLRaiseOrder::SkeletonType) : un Lancier de plus pour le slot 0. Aucun appel interne.
+# Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1). 3 minutes au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 1 Necromancer 0 50
+waitlog SpawnHere: 1 Necromancer of slot 0
+hol.Units.SpawnHere 3 Spearman 0 150
+waitlog SpawnHere: 3 Spearman of slot 0
+hol.Units.SpawnHere 1 Spearman 1 300
+waitlog SpawnHere: 1 Spearman of slot 1
+hol.Camera.FocusNear 4000 0
+hol.Camera.Zoom 3
+# The fight: the 3 Legions Spearmen kill the Dawn one, which leaves a body in the death log (RecordUnitDeath).
+wait 12
+hol.Units.Where 0
+hol.Select.Type Necromancer last
+waitlog Selection: Necromancer
+frames 20
+hol.HUD.Report
+capture legions_necro_raise_before
+note 1. Le Necromancien est selectionne, ses 3 Lanciers autour ; le Lancier de l'Aube est tombe (un cadavre au sol, pas d'effet visuel : voir Placeholders.txt) ; la case V (3e rangee, derniere) porte le libelle Lever, active.
+hol.UI.Key V 0 0.1
+waitlog Key pressed: V
+waitlog channels a raise
+capture legions_necro_raise_channel
+note 2. A toi : Necromancien selectionne, touche V : le canal de 3 s commence (rien de visible : pas d'animation ni de barre de canal encore).
+wait 4
+waitlog raised body
+hol.Units.Where 0
+capture legions_necro_raise_done
+note 3. Apres 3 s : le cadavre est devenu un Squelette (un Lancier de la faction) ; le journal dit raised body N into a Skeleton, population 7/50 avant puis 8/50, 9 unites au journal Units where (le corps du Lancier de l'Aube reste affiche : le modele du cadavre n'est pas retire, voir Placeholders.txt).
+hol.Test.Sanity
+quit
