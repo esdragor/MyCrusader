@@ -439,6 +439,30 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			TestTrue(*FString::Printf(TEXT("control: the soldier turned west before the blocker went (step %d)"), TurnedAtStep), TurnedAtStep >= 0 && TurnedAtStep < 24);
 			TestEqual(TEXT("blocker gone 0.6 s while committed west: on its return the soldier still walks west (3 steps)"), WalkingWestAfterReturn, 3);
 		}
+		// CELEBORN-1950 (residue #2 of melee_stuck, CELEBORN-1151): the target is east (GoalSide +0.68) and the east side stays shut
+		// by a friend, the west open. Before the fix the goal rule turned the soldier east again as soon as each committed west
+		// turn (1 s) was over, even though the east was still shut: a turn every ~1 s, standing or creeping. With the fix it turns
+		// west once (the shut side is not re-chosen) and goes on walking west.
+		{
+			const float Dt = 0.05f;
+			HOLCombat::FSlideSideState State;
+			State.Hand = 1.;
+			double LastHand = State.Hand;
+			int32 Turns = 0;
+			bool bWalksWestAtEnd = false;
+			for (int32 Step = 0; Step < 100; ++Step) // 5 s
+			{
+				const HOLCombat::FSlideSideResult Out = HOLCombat::AdvanceSlideSide(State, true, 0.68, /*east shut*/ true, /*west shut*/ false, Dt, 1.f, 0.5, 1.f);
+				if (Out.Hand * LastHand < 0.)
+				{
+					++Turns;
+					LastHand = Out.Hand;
+				}
+				bWalksWestAtEnd = Out.bMoves && Out.Hand < 0.;
+			}
+			TestTrue(*FString::Printf(TEXT("a goal side that stays shut turns the soldier at most once in 5 s (got %d)"), Turns), Turns <= 1);
+			TestTrue(TEXT("after its one turn it walks west (the open side), not stuck"), bWalksWestAtEnd);
+		}
 		// Q-neutrals-hold = C: bodies close on both sides wall a soldier in (a free place it cannot reach is no stall); one side only, or far, does not.
 	{
 		const FVector2D Self(0., 0.);
