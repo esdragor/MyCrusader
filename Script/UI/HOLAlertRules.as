@@ -85,17 +85,39 @@ namespace HOLAlertRules
 	// around the quad). Fewer than 3 corners = the camera is not known: nothing is "out of view" then, so the answer is true (no false alarm).
 	bool GroundPlaceInView(const TArray<FVector2D>& Corners, const FVector2D& Place)
 	{
-		// Stub of the red commit (GALADRIEL-1036): never in view.
-		return false;
+		if (Corners.Num() < 3)
+			return true;
+		// Inside a convex polygon = on the same side of every edge (the cross products share a sign, either winding).
+		bool bAnyPositive = false;
+		bool bAnyNegative = false;
+		for (int Index = 0; Index < Corners.Num(); Index++)
+		{
+			const FVector2D From = Corners[Index];
+			const FVector2D To = Corners[(Index + 1) % Corners.Num()];
+			const double Cross = (To.X - From.X) * (Place.Y - From.Y) - (To.Y - From.Y) * (Place.X - From.X);
+			if (Cross > 0.0)
+				bAnyPositive = true;
+			else if (Cross < 0.0)
+				bAnyNegative = true;
+		}
+		return !(bAnyPositive && bAnyNegative);
 	}
 
 	// True when the attacked elsewhere line goes now: Hits is the cumulative count (GetHitsReceivedNow), a count higher than the last read is new
 	// hits, bInView says whether the latest one was in the camera's view. The first read (HitsSeen < 0) only takes the baseline.
 	bool ShouldAlertNewHits(FHOLHitsAlertWatch& Watch, int Hits, bool bInView, float NowSeconds)
 	{
-		// Stub of the red commit (GALADRIEL-1036): nothing goes.
+		const int Before = Watch.HitsSeen;
 		Watch.HitsSeen = Hits;
-		return false;
+		if (Before < 0 || Hits <= Before)
+			return false;
+		return ShouldAlertAttackedElsewhere(Watch.Attack, bInView, NowSeconds, AttackRepeatSeconds);
+	}
+
+	// The line's text (translated in Tools/Localization/fill_po.py).
+	FText AttackedElsewhereText()
+	{
+		return NSLOCTEXT("HOLGameScreen", "AttackedElsewhere", "Attaque ailleurs");
 	}
 }
 
