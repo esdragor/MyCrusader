@@ -10,3 +10,4 @@ Contexte : la levée (D1029 = A) est codée sur la branche legions-int-2206 (GAL
 Conséquence en jeu : une seule case change, aucune autre règle ; la case est visible seulement avec un Nécromancien sélectionné.
 Recommandation : A (V).
 Deuxième point à confirmer : le « Squelette » levé est le Lancier de la faction (type `Spearman`, « Lancier squelette » de FactionOverrides.csv), faute de ligne `Skeleton` dans UnitTypes.csv (`HOLRaiseOrder::SkeletonType`, une ligne).
+Reponse: A (case V ; Squelette = Lancier de la faction ; utilisateur, 2026-12-03 ; D1037, deja code)
