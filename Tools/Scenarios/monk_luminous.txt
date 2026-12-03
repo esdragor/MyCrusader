@@ -20,7 +20,7 @@ hol.HUD.Report
 waitlog HUD selection name: Chapelle
 capture monk_luminous_chapel
 note 1. La Chapelle de l'Aube est selectionnee : la case A de sa grille forme le Moine Lumineux (100 nourriture + 100 or).
-hol.Mouse.Click GridCell00
+hol.UI.Key A 0 0.1
 waitlog Production: LuminousMonk of slot 0 done
 frames 20
 note 2. Le Moine Lumineux est sorti de la Chapelle (production de 2 s pour l'essai).
