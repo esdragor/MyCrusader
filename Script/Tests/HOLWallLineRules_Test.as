@@ -879,6 +879,54 @@ void Test_GatePlacementRetiresOnlyFinishedOwnPalisades(FUnitTest& T)
 	T.AssertEquals(0, ByPalisade.Num(), "laying a palisade retires nothing");
 }
 
+// D932 (ELROND-1036, wall ghost): a palisade site of the gate's own seat (not finished) under the gate is CANCELLED, not kept: the gate replaces the wall ghost. The expected set is CALCULATED from GateRetiredCells
+// (the covered sub-cells holding an own palisade), then split by Finished: the unfinished ones go to GateCancelIndices, the finished ones stay with GateRetireIndices, none twice.
+void Test_GatePlacementCancelsTheUnfinishedOwnPalisades(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int X = 3; X <= 8; X++)
+	{
+		Cells.Add(FIntPoint(X, 0));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(true);
+	}
+	const FVector Point = HOLWallLine::CellToPoint(FIntPoint(5, 0), 100.0, 0.0);
+	TArray<FIntPoint> Retired = HOLWallLine::GateRetiredCells(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners);
+	T.AssertTrue(Retired.Num() >= 2, "control: the gate covers several palisade sub-cells");
+	TArray<int> AllFinished = HOLWallLine::GateCancelIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(0, AllFinished.Num(), "finished palisades are retired, never cancelled");
+	// Two covered pieces are still sites (not finished).
+	int SiteCount = 0;
+	for (int Index = 0; Index < Cells.Num() && SiteCount < 2; Index++)
+	{
+		if (WallLineHasCell(Retired, Cells[Index].X, Cells[Index].Y))
+		{
+			Finished[Index] = false;
+			SiteCount++;
+		}
+	}
+	TArray<int> Cancelled = HOLWallLine::GateCancelIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
+	TArray<int> Retiring = HOLWallLine::GateRetireIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(SiteCount, Cancelled.Num(), "each own palisade site under the gate is cancelled");
+	T.AssertEquals(Retired.Num() - SiteCount, Retiring.Num(), "the finished ones are still retired");
+	for (int Index = 0; Index < Cancelled.Num(); Index++)
+	{
+		T.AssertFalse(Finished[Cancelled[Index]], "a cancelled piece is a site, not a finished wall");
+		T.AssertFalse(Retiring.Contains(Cancelled[Index]), "no piece is both cancelled and retired");
+		T.AssertTrue(WallLineHasCell(Retired, Cells[Cancelled[Index]].X, Cells[Cancelled[Index]].Y), "a cancelled site is on a sub-cell the gate covers");
+	}
+	TArray<int> ByPalisade = HOLWallLine::GateCancelIndices(n"Palisade", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(0, ByPalisade.Num(), "laying a palisade cancels nothing");
+	for (int Index = 0; Index < Owners.Num(); Index++)
+		Owners[Index] = 1;
+	TArray<int> OtherSeat = HOLWallLine::GateCancelIndices(n"PalisadeGate", Point, 100.0, 4, true, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(0, OtherSeat.Num(), "a site of another seat is kept");
+}
+
 // D898 G10 (CELEBORN-1125d): hol.Wall.GateAlongLine (default 1): the gate follows the drawn line: a drag along X lays the gate along X, a drag along Y along Y. The default is read from the cvar, not copied.
 void Test_GateAlongLineDefaultFollowsTheDrawnLine(FUnitTest& T)
 {

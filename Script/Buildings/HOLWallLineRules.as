@@ -582,6 +582,14 @@ namespace HOLWallLine
 		return Indices;
 	}
 
+	// D932 (ELROND-1036, the wall GHOST): the indices of the palisade pieces of the same seat under the gate that are NOT finished yet (a wall site, the "ghost" of a wall): the gate site replaces them, they are
+	// cancelled (OrderCancelBuilding, its refund) BEFORE the gate is laid. GateRetireIndices keeps the finished ones (removed without ruin at the gate's first work). Each index once.
+	TArray<int> GateCancelIndices(FName TypeName, FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		TArray<int> Indices;
+		return Indices;
+	}
+
 	// D898 G10 (CELEBORN-1125f): the isolated pose (ServerPlaceBuilding: one Point, no drawn line, so no direction): the buildings a gate laid at Point must retire first. The gate lies along the axis whose covered
 	// sub-cells hold the most FINISHED palisade pieces of its seat (a tie lies along X); nothing for a type that is not a gate. The same rule as GateRetireIndices (one source), the world is read by the caller.
 	TArray<int> GatePoseRetireIndices(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
