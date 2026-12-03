@@ -53,6 +53,26 @@ public:
 	/** A successful MAIN call: the slot's ranks go up (rule, capped per contingent) and the gold of the call is returned for the caller to pay. */
 	FHOLCrusadeBoardGain NoteMainCallSuccess(int32 Slot, int32 Contingents, int32 MainCallGold);
 
+	/**
+	 * The binding of the crusade SUCCESS for the SCRIPT (D963, D90 / D91; D839: the script decides that the target is taken, this is the one door that
+	 * pays): false and nothing changed unless the slot's seat is on a crusade (IsCrusading: no double payment) and this is the server or solo. Else
+	 * NoteMainCallSuccess with the contingents of the slot's last call, the crusade ends, and the gold of the call is PAID to the slot's stock.
+	 * OutRanks is the slot's glory ranks after the success, OutGold the gold paid.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	bool NoteMainCallSuccessForSlot(int32 Slot, int32 MainCallGold, int32& OutRanks, int32& OutGold);
+
+	/** The crusade FAILS for the SCRIPT (the column is dead or the target stays): EndCrusade, no gain. Server or solo only. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	void EndCrusadeForSlot(int32 Slot);
+
+	/** True while the slot's seat is on a crusade (its +15 % Lay Brother flag); readable by the script. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	bool IsCrusadingSlot(int32 Slot) const;
+
+	/** The delay of a crusade in seconds (Q-crusade-delai, default 300 behind the cvar hol.Crusade.DelaySeconds): past it the crusade fails by itself. */
+	static int32 GetCrusadeDelaySeconds();
+
 	/** A won duel (D100): the slot's ranks go up like a successful call, no gold. */
 	FHOLCrusadeBoardGain NoteDuelVictory(int32 Slot, int32 Contingents);
 

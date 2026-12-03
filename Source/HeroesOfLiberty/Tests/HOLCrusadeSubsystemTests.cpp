@@ -337,4 +337,69 @@ bool FHOLCrusadeBirthAtRallyTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// D963 / Q-crusade-delai (ELROND-1151): the crusade ends by itself when its delay is over (the failure), and the script's doors NoteMainCallSuccessForSlot /
+// EndCrusadeForSlot / IsCrusadingSlot end it on a success / a failure. The delay is read from the cvar (default 300 s), the moment is measured by AdvanceSeconds.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeDelayTest, "HeroesOfLiberty.Crusade.Delay",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeDelayTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+	const int32 Delay = UHOLCrusadeSubsystem::GetCrusadeDelaySeconds();
+	TestEqual(TEXT("the default delay is 300 s (Q-crusade-delai, option A)"), Delay, 300);
+
+	Crusade->BeginCrusade(CrusadeTestSlot);
+	TestTrue(TEXT("the seat is on a crusade"), Crusade->IsCrusadingSlot(CrusadeTestSlot));
+	Crusade->AdvanceSeconds(static_cast<float>(Delay - 1));
+	TestTrue(TEXT("one second before the delay: still crusading"), Crusade->IsCrusading(CrusadeTestSlot));
+	Crusade->BeginCrusade(CrusadeTestSlot + 1);
+	Crusade->AdvanceSeconds(1.f);
+	TestFalse(TEXT("the delay is over: the crusade failed by itself"), Crusade->IsCrusading(CrusadeTestSlot));
+	TestFalse(TEXT("and the script reads it over"), Crusade->IsCrusadingSlot(CrusadeTestSlot));
+	TestTrue(TEXT("the other seat, begun one second later, has its own clock: still crusading"), Crusade->IsCrusading(CrusadeTestSlot + 1));
+	TestEqual(TEXT("a failure by delay gives no glory"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeScriptDoorsTest, "HeroesOfLiberty.Crusade.ScriptDoors",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeScriptDoorsTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+	int32 Ranks = -1;
+	int32 Gold = -1;
+	TestFalse(TEXT("no crusade on: no success is paid"), Crusade->NoteMainCallSuccessForSlot(CrusadeTestSlot, 500, Ranks, Gold));
+	TestEqual(TEXT("nothing paid"), Gold, 0);
+	TestEqual(TEXT("no rank"), Crusade->GetGloryRanks(CrusadeTestSlot), 0);
+
+	// Success: the crusade ends, the rank and the gold are the ones the rule gave (same as NoteMainCallSuccess), once only.
+	Crusade->BeginCrusade(CrusadeTestSlot);
+	TestTrue(TEXT("a crusade on: the success is taken"), Crusade->NoteMainCallSuccessForSlot(CrusadeTestSlot, 500, Ranks, Gold));
+	TestEqual(TEXT("the gold of the call is paid"), Gold, 500);
+	TestEqual(TEXT("the rank returned is the slot's rank"), Ranks, Crusade->GetGloryRanks(CrusadeTestSlot));
+	TestEqual(TEXT("one rank gained"), Ranks, 1);
+	TestFalse(TEXT("the crusade is over"), Crusade->IsCrusadingSlot(CrusadeTestSlot));
+	TestFalse(TEXT("a second success of the same call pays nothing"), Crusade->NoteMainCallSuccessForSlot(CrusadeTestSlot, 500, Ranks, Gold));
+	TestEqual(TEXT("and the rank stays"), Crusade->GetGloryRanks(CrusadeTestSlot), 1);
+
+	// Failure: the crusade ends, no gain.
+	Crusade->BeginCrusade(CrusadeTestSlot + 1);
+	TestTrue(TEXT("the other seat is crusading"), Crusade->IsCrusadingSlot(CrusadeTestSlot + 1));
+	Crusade->EndCrusadeForSlot(CrusadeTestSlot + 1);
+	TestFalse(TEXT("the failure ends it"), Crusade->IsCrusadingSlot(CrusadeTestSlot + 1));
+	TestEqual(TEXT("with no glory"), Crusade->GetGloryRanks(CrusadeTestSlot + 1), 0);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

@@ -110,6 +110,35 @@ bool UHOLCrusadeSubsystem::IsCrusading(const int32 Slot) const
 	return State && State->bCrusading;
 }
 
+namespace UE::HeroesOfLiberty::Crusade
+{
+	// Q-crusade-delai (to answer): default A = 300 s, the one value the crusade's end by delay reads; a cvar so it changes without a build.
+	static TAutoConsoleVariable<int32> CVarCrusadeDelaySeconds(TEXT("hol.Crusade.DelaySeconds"), 300,
+		TEXT("Seconds a crusade lasts before it fails by itself (D963, Q-crusade-delai: default 300 = option A, to be answered)"), ECVF_Default);
+}
+
+int32 UHOLCrusadeSubsystem::GetCrusadeDelaySeconds()
+{
+	return FMath::Max(1, UE::HeroesOfLiberty::Crusade::CVarCrusadeDelaySeconds.GetValueOnGameThread());
+}
+
+// STUB (red commit): the script bindings do nothing yet.
+bool UHOLCrusadeSubsystem::NoteMainCallSuccessForSlot(const int32 Slot, const int32 MainCallGold, int32& OutRanks, int32& OutGold)
+{
+	OutRanks = 0;
+	OutGold = 0;
+	return false;
+}
+
+void UHOLCrusadeSubsystem::EndCrusadeForSlot(const int32 Slot)
+{
+}
+
+bool UHOLCrusadeSubsystem::IsCrusadingSlot(const int32 Slot) const
+{
+	return false;
+}
+
 bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 CooldownSeconds, FHOLCrusadeBoardSize* OutSize)
 {
 	// The cooldown gate FIRST (Launch asks the board's CanLaunchMain): a refused call changes nothing.
