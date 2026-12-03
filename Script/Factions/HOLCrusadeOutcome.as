@@ -33,7 +33,14 @@ namespace HOLCrusadeOutcome
 	// or a building of Slot itself now stands there (taken). False while another slot's building still holds the target point.
 	bool TargetTaken(int Slot, const FVector& Target, const TArray<FHOLAIBuilding>& Buildings)
 	{
-		return false;
+		for (int Index = 0; Index < Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding& Building = Buildings[Index];
+			if (!HoldsPoint(Building, Target))
+				continue;
+			return Building.OwnerPlayer == Slot;
+		}
+		return true;
 	}
 
 	// The server tick (one per second): for each crusading slot whose announced target is taken or destroyed, the success door pays the
