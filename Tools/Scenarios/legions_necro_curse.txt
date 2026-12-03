@@ -1,5 +1,5 @@
-# GALADRIEL-0953a (RESTE de CLOTURE-1435) : la malediction du Necromancien des Legions, au geste REEL. Le Necromancien est selectionne (hol.Select.Type), la grille montre la case X (cellule 9) "Malediction", la touche X (hol.UI.Key = vrai evenement clavier Slate, modele knight_defi / legions_warrior) lance la malediction sans visee : ServerCastUnitAbility NecroticCurse maudit les ennemis a 8 m (-20 % de degats, 8 s), puis la case X se grise et compte la recharge de 40 s (GALADRIEL-1435d). Aucun appel interne.
-# Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1) : 2 Lanciers de l'Aube a 3 m du Necromancien. 3 minutes au plus.
+# GLORFINDEL-0940 (reecrit, BUG Malediction "rien ne se voit") : la malediction du Necromancien des Legions, au geste REEL, avec un ennemi qui MARCHE dans la zone de 8 m au moment du lancer. Le Necromancien est selectionne (hol.Select.Type), la grille montre la case X "Malediction", la touche X (hol.UI.Key = vrai evenement clavier Slate, modele knight_defi / legions_warrior) lance la malediction sans visee : ServerCastUnitAbility NecroticCurse maudit les ennemis a 8 m (-20 % de degats) et pose la zone de marche ralentie (-30 % pendant 8 s, D964), puis la case X se grise et compte la recharge de 40 s. Aucun appel interne.
+# Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1). UN Lancier de l'Aube (cree seulement apres la 1re capture : un Lancier au repos marcherait de lui-meme vers le Necromancien) marche vers le bas de l'ecran (vers le sud du monde, x decroissant), a 4,5 m a gauche du Necromancien, a travers la zone de 8 m (centre -12430, -4). ALLER : la touche X part pendant la marche, le Lancier est maudit : -30 %, il avance d'environ 450 cm par 0,9 s (environ 75 px a l'ecran). RETOUR (8 s plus tard, malediction finie) : il repasse a travers la meme zone a vitesse normale, environ 710 cm par 0,9 s (environ 150 px). Les captures sont a 0,9 s d'intervalle, le Necromancien (immobile) sert de repere : l'ecart de pas se voit.
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Cheat.Population 40
@@ -7,32 +7,61 @@ hol.Camera.FocusNear 4000 0
 frames 2
 hol.Units.SpawnHere 1 Necromancer 0 50
 waitlog SpawnHere: 1 Necromancer of slot 0
-hol.Units.SpawnHere 2 Spearman 1 300
-waitlog SpawnHere: 2 Spearman of slot 1
+hol.Units.Where 0
 hol.Camera.FocusNear 4000 0
 hol.Camera.Zoom 3
 frames 20
 hol.Select.Type Necromancer last
 waitlog Selection: Necromancer
 frames 20
+hol.Camera.Focus -12600 -200
+frames 10
 hol.HUD.Report
 # Language-independent: the grid's id in the HUD report (cell X = key X, D996), not the translated label.
 waitlog X=NecroticCurse enabled
 capture legions_necro_curse_before
-note 1. Le Necromancien est selectionne, seul au centre avec 2 Lanciers de l'Aube tout pres : la case X (2e de la 3e rangee) porte le libelle Malediction, active.
+note 1. Necromancien selectionne, seul ; case X Malediction active.
+# The Spearman is made only now, then ordered at once, then the real key X while it walks (it starts 600 cm from the Necromancer: inside the 8 m zone).
+hol.Units.Spawn 1 -11930 -450 1 Spearman 1
+waitlog Spawn
+frames 5
+hol.Units.Move -17000 -450 1
 hol.UI.Key X 0 0.1
 waitlog Key pressed: X
 waitlog RpcUnitAbility: Necromancer curse cast by the Necromancer
-waitlog 2 enemies cursed
-frames 30
+waitlog enemies cursed
+hol.Units.Where 1
 capture legions_necro_curse_cast
-note 2. A toi : Necromancien selectionne, touche X : la malediction part sans visee, 2 ennemis maudits au journal (rien de visible au sol : pas d'effet visuel ni d'icone encore, voir Placeholders.txt).
+note 2. A toi : touche X pendant que le Lancier marche (1 ennemi maudit au journal).
+wait 0.9
+hol.Units.Where 1
+capture legions_necro_curse_walk1
+note 3. +0,9 s : le Lancier maudit avance lentement (environ 75 px).
+wait 0.9
+hol.Units.Where 1
+capture legions_necro_curse_walk2
+note 4. +1,8 s : encore environ 75 px de plus (-30 %).
 # GALADRIEL-1435d: the HUD rereads the cell with the time (4 times a second), X greyed with the seconds of the 40 s recharge.
-wait 1
 hol.HUD.Report
 waitlog X=NecroticCurse greyed
 capture legions_necro_curse_cooldown
+note 5. Case X grisee, recharge de 40 s.
+# The curse (8 s) is over: the same Spearman walks back through the same zone at the normal speed (control).
+wait 7
+hol.Units.Where 1
+hol.Units.Move -11000 -450 1
+wait 4.6
+hol.Units.Where 1
+capture legions_necro_curse_back0
+note 6. Controle sans malediction : le Lancier revient au bord sud de la zone.
+wait 0.9
+hol.Units.Where 1
+capture legions_necro_curse_back1
+note 7. +0,9 s : meme marche a vitesse normale : environ 150 px.
+wait 0.9
+hol.Units.Where 1
+capture legions_necro_curse_back2
+note 8. +1,8 s : environ 150 px de plus : la malediction ralentissait bien le Lancier.
 hol.Units.Where 0
 hol.Test.Sanity
-note 3. La case X est GRISEE et compte la recharge (Malediction, puis ex. 39 s dessous) : une 2e touche X ne relance rien tant qu'elle recharge.
 quit
