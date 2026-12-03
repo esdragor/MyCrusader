@@ -230,9 +230,6 @@ void Test_AIResearchesTheForgeAttacksAfterTheEconomyLines(FUnitTest& T)
 	T.AssertTrue(HOLAITech::Choose(Rule, Table, Done, Buildings, Rich, 25, 2, 6, 1).Technology == n"InfantryArmorI", "the four attack lines are done: the armour is next (F2, see the next test)");
 }
 
-// F2 (Fortifications, D755; EtapeDefini 11_Technologies: "recherche des armures par l'IA a verifier", absent on 2026-11-10): the armour lines are coded (Maille, Barde:
-// Technologies.csv, bImplemented) so a finished Forge of the AI researches them after the four attack lines: the level I of the infantry then of the cavalry armour,
-// then their level II (tier 2, the level I done first). The table is the real one; the order is the Rule's.
 // An army as the brain reads it from the summary: Infantry units of garrison kind 0 (melee) then Cavalry units of kind 2 (HOLGarrison::EKind).
 TArray<FHOLAIUnit> AITechArmy(int Infantry, int Cavalry)
 {
