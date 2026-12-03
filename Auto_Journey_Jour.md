@@ -18,12 +18,22 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - défaut L30-1 appliqué à 09:25 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-03 13:25)
 - fin et mode demandés à 09:27 : réponse de l'utilisateur : fin 13:25, autonome (confirmés) ; -NoGate autorisé par l'utilisateur pour les 4 agents 0a (gate L19-1 avant ETAPE0)
+- 0a fait à 09:3x : 0a-JOUR-0925 (36ca5e23, 057486a8), 0a-FILE-0925 (0e93328a), 0a-PROC-0925 (36b7d17f, 6e7bfc91), 0a-RETOURSDIR-0925 (b3757d42) ; aucun doute nouveau ; tokens 0a = 92k + 77k + 79k + 113k = 361k
+- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (279 lignes) par ETAPE0-0933 à 09:36 ; Jour, Retours et File lus en entier ; sync 09:33 : 8 à jour, 0 saut, 0 conflit (`Docs\Rapports\SYNC-0933.txt`) ; Arwen essais-1520 = +4 sur main (scénario `crusade_button`) ; aucune réponse de `Retours\` à reporter (déjà prio:2) ; plan : `Docs\Rapports\ETAPE0-0933.md`
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
 | 0a-JOUR-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs\Archive, jamais supprimer ; seance autonome : doutes en Retours\, pas d AskUserQuestion ; respecter D954 ; commit par nom de fichier) | sans C++ |
 | 0a-FILE-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs\Archive ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-RETOURSDIR-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a du dossier Retours\ (archiver dans Docs\Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-PROC-0925 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey.md + Auto_Journey_Checklist.md (archiver dans Docs\Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+| INTEG-0940 | HeroesOfLiberty-Haldir | integ-156 | - | integrateur NOMME : passe 1 essais-1520 puis passe 2 des branches vertes de la vague 1 | sans C++ |
+| GLORFINDEL-0940 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | prio:2 Malediction : essai refait pour que l effet se voie (marcheurs dans la zone de 8 m), puis prio:17/18 a clore si deja faites | sans C++ |
+| CELEBORN-0940 | HeroesOfLiberty-Celeborn | walls-1520 | - | restes du bilan Fortifications (GateRefundPercent, ligne 982 HOLWallLineRules_Test, HUD 4 Bois) puis prio:10 pose reelle vue au journal | sans C++ |
+| ELROND-0940 | HeroesOfLiberty-Elrond | templiers-1520 | - | prio:13 tache 2 du Frere convers : stats, placeholders, textes fr/en/ja, infobulle ; siege Legions lit Zombie a la place de Peasant a tester | sans C++ |
+| SAURON-0940 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | prio:40 D1032 IA Forge selon l armee : armure de la categorie la plus nombreuse d abord, II exige I | sans C++ |
+| ARWEN-0940 | HeroesOfLiberty-Arwen | essais-1520 | - | prio:35 / prio:34 rejeux au geste REEL des 4 fiches GESTE interne puis crusade_button | sans C++ |
+| FARAMIR-0940 | HeroesOfLiberty-Faramir | aube-1520 | - | prio:1 BUG net monk vow : Moine en file avec le Voeu ne coute pas 80+80 (C++ : prix par entite dans HOLProductionSubsystem.cpp) | C++ : raison dite dans la tache |
+| GALADRIEL-0940 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | prio:19 libelle Malediction tronque (UHOLGridCell, Slate de base) puis prio:5 lot C++ levee des cadavres | C++ : raison dite dans la tache |
 
 ## Agents du 2026-12-02
 
