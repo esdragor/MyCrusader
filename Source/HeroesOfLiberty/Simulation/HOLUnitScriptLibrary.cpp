@@ -8,6 +8,8 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLDiplomacyRules.h"
 #include "Simulation/HOLSimulationSettings.h"
+#include "MassEntitySubsystem.h"
+#include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
@@ -133,4 +135,9 @@ bool UHOLUnitScriptLibrary::SpawnUnitFor(const UObject* WorldContextObject, cons
 	Request.OwnerPlayer = static_cast<uint8>(OwnerSlot);
 	Units->RequestUnits(Request);
 	return true;
+}
+
+bool UHOLUnitScriptLibrary::IsUnitIdle(const UObject* WorldContextObject, const int32 UnitId)
+{
+	return false; // STUB (GLORFINDEL-1600 rouge): reads nothing yet, the test asserts a born idle unit reads Idle.
 }

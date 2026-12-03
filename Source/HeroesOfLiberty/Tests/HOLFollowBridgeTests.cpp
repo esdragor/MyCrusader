@@ -2,9 +2,12 @@
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Match/HOLGameState.h"
 #include "Misc/AutomationTest.h"
 #include "Player/HOLFollowBridge.h"
 #include "Player/HOLPlayerController.h"
+#include "Simulation/HOLUnitScriptLibrary.h"
+#include "Simulation/HOLUnitSubsystem.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -51,6 +54,45 @@ bool FHOLFollowBridgeIsAnInstanceTest::RunTest(const FString& Parameters)
 	}
 	TestTrue(TEXT("No controller, no bridge"), UHOLFollowBridge::GetFor(nullptr) == nullptr);
 
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
+// GLORFINDEL-1600 (prio:233): the binding of "no order" (empty move queue + Activity Idle), read by the Follow step so it never queues over a
+// player's order (HOLFollowBridge.as passes !IsUnitIdle as bPlayerOrderActive). A unit born with no order is Idle; no world or an unknown id is not.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowUnitIsIdleTest, "HeroesOfLiberty.Follow.UnitIsIdle", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowUnitIsIdleTest::RunTest(const FString& Parameters)
+{
+	TestFalse(TEXT("No world: not idle"), UHOLUnitScriptLibrary::IsUnitIdle(nullptr, 7));
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	World->SetGameState(World->SpawnActor<AHOLGameState>());
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	if (TestNotNull(TEXT("The unit subsystem"), Units))
+	{
+		TestFalse(TEXT("An unknown unit id is not idle"), UHOLUnitScriptLibrary::IsUnitIdle(World, 987654));
+		TArray<uint32> Before;
+		Units->GetAllUnitIds(Before);
+		FHOLUnitSpawnRequest Request;
+		Request.TypeName = FName(TEXT("Spearman"));
+		Request.Count = 1;
+		Request.OwnerPlayer = 0;
+		Request.Center = FVector::ZeroVector;
+		Units->RequestUnits(Request);
+		Units->ServeBirthRequests();
+		TArray<uint32> After;
+		Units->GetAllUnitIds(After);
+		After.RemoveAll([&Before](const uint32 Id) { return Before.Contains(Id); });
+		if (TestEqual(TEXT("One Spearman born"), After.Num(), 1))
+		{
+			TestTrue(TEXT("A born unit with no order is idle"), UHOLUnitScriptLibrary::IsUnitIdle(World, static_cast<int32>(After[0])));
+		}
+	}
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);
 	return true;
