@@ -1,10 +1,10 @@
 # Voeu de pauvrete (GDD 11.1, table : MonkCostDiscount 20 %) : une fois recherche a la Chapelle, le Moine coute 20 % de moins (100 + 100 -> 80 + 80).
-# Plain, toi (slot 0) contre une IA gelee (slot 1). Ce scenario est aussi le test de la chaine : chaque waitlog doit arriver ; la recherche passe par la file de la Chapelle (palier 2 = heros niveau 6).
+# Plain, toi (slot 0) contre une IA gelee (slot 1). Ce scenario est aussi le test de la chaine : chaque waitlog doit arriver ; la recherche passe par la file de la Chapelle (palier 2 : un palier force par hol.Cheat.Tier l emporte sur le niveau du heros, donc le scenario force le palier 2 requis par Technologies.csv MinTier 2).
 # Ressources de depart : 5000 + 200 de chaque ; la file de production est ramenee a 2 s (hol.Prod.BuildTime 2).
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Cheat.Resources 5000
-hol.Cheat.Tier 1
+hol.Cheat.Tier 2
 hol.Prod.BuildTime 2
 hol.Camera.FocusNear 2500 2500
 frames 2
@@ -31,5 +31,6 @@ note 3. Avec le Voeu : un Moine coute 80 nourriture + 80 or (4900 -> 4820), pas 
 hol.Prod.Queue LuminousMonk
 waitlog queued LuminousMonk (1 in the queue, F 4820 W 5200 S 5200 G 4820)
 frames 20
+hol.HUD.Report
 capture monk_vow
 hol.Test.Sanity
