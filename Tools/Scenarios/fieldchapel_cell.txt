@@ -7,10 +7,9 @@ hol.Combat.Enabled 0
 hol.Cheat.Resources 5000
 hol.Camera.FocusSlot own
 frames 5
-hol.Select.Own
-waitlog Select own:
-hol.Select.Grid 0
-waitlog Grid: age 0 chosen
+# ARWEN-0940 (geste reel, L14-5) : un vrai clic gauche (hol.Mouse.Click, fraction du viewport) sur le groupe de Paysans au centre, plus hol.Select.Own ; la page I est celle que la grille ouvre pour cette selection.
+hol.Mouse.Click 0.5 0.66
+waitlog Selection: Peasant
 frames 30
 hol.HUD.Report
 note 1. Page I (age I) choisie, langue fr : la cellule V (4e de la rangee technologie W X C V) est la Chapelle de campagne.
