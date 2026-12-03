@@ -1,0 +1,36 @@
+# hero_altar_xp (SAURON-1121) : XP des lieux en match reel. Les Gues (Fords, Small), brouillard Normal (comme le menu), l'autel ancien du Volcan est celui de la carte (layout charge, pas hol.Volcano.Site) au centre (0, 0), sur le pont. Ton heros part de (-17535, 300) : il va a l'autel (geste : touche heros puis clic droit), revient, y retourne ; l'XP d'exploration d'un lieu (+25) ne tombe qu'une fois.
+# Les coordonnees de FocusNear et OrderNear sont relatives au Forum (-16400, 0) : l autel (0, 0) est donc a +16400 0.
+# Ligne de reference : "Hero XP: slot 0 +N (exploration), xp M" ; N = 3 par tranche neuve, +25 la fois ou la case de l'autel est decouverte (N = 25 + 3k).
+waitlog Starting hero of slot 0 spawned at
+waitlog Fog: started, mode Normal
+hol.Volcano.Report
+waitlog Volcano report: site 0
+hol.Select.Hero
+frames 5
+hol.Camera.FocusNear 16400 0
+frames 3
+note 1. Clic droit sur l'autel (centre du pont) : le heros y marche depuis ta base, 175 m.
+hol.Select.OrderNear 16400 0
+wait 38
+wait 5
+hol.Camera.FocusNear 16400 0
+frames 3
+hol.HUD.Report 1
+waitlog HUD overlap:
+capture altar_xp_arrive
+hol.Hero.Report
+wait 20
+note 2. Retour a la base : aucun nouvel XP de lieu sur ce chemin deja decouvert.
+hol.Camera.FocusNear -600 300
+frames 3
+hol.Select.OrderNear -600 300
+wait 38
+hol.Hero.Report
+note 3. Retour a l'autel : toujours une seule fois +25.
+hol.Camera.FocusNear 16400 0
+frames 3
+hol.Select.OrderNear 16400 0
+wait 38
+hol.Hero.Report
+hol.Test.Sanity
+quit
