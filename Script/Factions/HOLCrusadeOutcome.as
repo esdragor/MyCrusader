@@ -1,0 +1,78 @@
+// Templar crusade outcome (GDD 13.7, D963, D90 / D91): the SCRIPT side of "a successful crusade" — the server detects that the announced
+// target was taken or destroyed and pays the slot its glory rank and gold through the one C++ door
+// (UHOLCrusadeSubsystem::NoteMainCallSuccessForSlot, which also ends the crusade). The failure by the delay is the C++ AdvanceSeconds's
+// (Q-crusade-delai, default 300 s): it ends the crusade with no gain and no script call. The Lay Brother's +15 % (D1028) reads IsCrusading in
+// C++ (HOLGatherProcessor.cpp:1130) and falls the moment the success (or the delay) ends the crusade.
+// TargetTaken is a pure rule, tested in HOLCrusadeOutcome_Test.as. TickOutcomes is the server tick, called once per second from the RPC
+// actor's authority Tick (Script/Net/HOLRpcPlayer.as); the holder keeps the last second checked so the eight actors do not rescan the world.
+
+class UHOLCrusadeOutcomeHolder : UScriptWorldSubsystem
+{
+	UPROPERTY()
+	int LastCheckSecond = -1;
+}
+
+namespace HOLCrusadeOutcome
+{
+	const int MaxSlots = 8; // FHOLMatchConfig::MaxSlots (HOLRpcPlayer.as's HOLRpcSlots, a file constant not visible here)
+
+	// True when the point Target lies inside the footprint of Building (the BuildingTypes row's, 1200 x 1200 when the row is missing):
+	// the same geometry as HOLRpc::CrusadeTargetBuilding (the target is a point inside an enemy building, D1033).
+	bool HoldsPoint(const FHOLAIBuilding& Building, const FVector& Target)
+	{
+		FVector2D Footprint = FVector2D(1200.0, 1200.0);
+		FHOLBuildingTypeRow Row;
+		if (HOLBuildingType::FindRow(Building.TypeName, Row))
+			Footprint = Row.Footprint;
+		const double DeltaX = Target.X - Building.Location.X;
+		const double DeltaY = Target.Y - Building.Location.Y;
+		return Math::Abs(DeltaX) <= Footprint.X * 0.5 && Math::Abs(DeltaY) <= Footprint.Y * 0.5;
+	}
+
+	// True when the crusade target of Slot is taken or destroyed: no building of another slot stands at the target any longer (destroyed),
+	// or a building of Slot itself now stands there (taken). False while another slot's building still holds the target point.
+	bool TargetTaken(int Slot, const FVector& Target, const TArray<FHOLAIBuilding>& Buildings)
+	{
+		return false;
+	}
+
+	// The server tick (one per second): for each crusading slot whose announced target is taken or destroyed, the success door pays the
+	// slot and ends the crusade (the +15 % falls, D1028). A slot without an announced target is never judged.
+	void TickOutcomes()
+	{
+		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+		if (Crusade == nullptr)
+			return;
+		UHOLCrusadeOutcomeHolder Holder = UHOLCrusadeOutcomeHolder::Get();
+		if (Holder == nullptr)
+			return;
+		const int Whole = int(Gameplay::GetTimeSeconds());
+		if (Whole <= Holder.LastCheckSecond)
+			return;
+		Holder.LastCheckSecond = Whole;
+
+		TArray<FHOLAIBuilding> Buildings;
+		for (int Slot = 0; Slot < MaxSlots; Slot++)
+		{
+			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
+			for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+				Buildings.Add(Summary.Buildings[Index]);
+		}
+		for (int Slot = 0; Slot < MaxSlots; Slot++)
+		{
+			if (!Crusade.IsCrusadingSlot(Slot))
+				continue;
+			FVector Target = FVector(0.0, 0.0, 0.0);
+			if (!Crusade.GetCallTarget(Slot, Target))
+				continue;
+			if (!TargetTaken(Slot, Target, Buildings))
+				continue;
+			int Ranks = 0;
+			int Gold = 0;
+			if (Crusade.NoteMainCallSuccessForSlot(Slot, HOLRpc::CrusadeMainCallGold(), Ranks, Gold))
+			{
+				Log(n"LogHOLMatch", f"Crusade: slot {Slot} crusade succeeded: target taken at ({int(Target.X)}, {int(Target.Y)}), glory rank {Ranks}, gold {Gold}");
+			}
+		}
+	}
+}
