@@ -392,10 +392,11 @@ namespace HOLSelectionUnitRules
 	}
 
 	// GLORFINDEL-1121: the key a drawn text is remembered under, with the language the text was drawn in (LanguageProbe = a translated word of the panel's own
-	// pack, e.g. HOLSelectionUnitText::StatAttack().ToString(): it changes with the language and with nothing else). STUB: the red test comes first.
+	// pack, e.g. HOLSelectionUnitText::StatAttack().ToString(): it changes with the language and with nothing else). A live language switch (hol.UI.Language,
+	// Settings > Language) then changes the key, so the chips and the activity line are drawn again in the new language.
 	FString ShownKey(FString Key, FString LanguageProbe)
 	{
-		return Key;
+		return Key + "@" + LanguageProbe;
 	}
 }
 
@@ -418,7 +419,13 @@ class UHOLSelectionUnitPanel : UObject
 	// Memos of what this panel last passed to the lot A and to its chips: nothing is set again while it is the same.
 	FString SentKind = "";
 	FString SentHealth = "";
-	FString SentActivity = "";
+	FString SentActivity = "";   // the fragment and the language it was written in (ShownKey)
+
+	// The panel's current language, as a translated word of its own pack (see HOLSelectionUnitRules::ShownKey).
+	FString LanguageProbe()
+	{
+		return HOLSelectionUnitText::StatAttack().ToString();
+	}
 	// One unit selected at the last Refresh (the frame tick runs only then, as the C++ NativeTick did for NumSelectedUnits == 1).
 	bool bSingleUnit = false;
 
@@ -498,9 +505,11 @@ class UHOLSelectionUnitPanel : UObject
 
 	void SetActivityLine(FString Fragment, FText Text)
 	{
-		if (Fragment == SentActivity)
+		// The language is part of the memo: the same fragment ("Idle") is written again in the new language after a live switch.
+		const FString Memo = HOLSelectionUnitRules::ShownKey(Fragment, LanguageProbe());
+		if (Memo == SentActivity)
 			return;
-		SentActivity = Fragment;
+		SentActivity = Memo;
 		Owner.SetShownActivity(Fragment);
 		Owner.SetActivity(Text, Fragment != "");
 	}
@@ -517,7 +526,7 @@ class UHOLSelectionUnitPanel : UObject
 			HideStats();
 			return;
 		}
-		const FString Key = HOLSelectionUnitRules::StatsKey(Type.ToString(), View.OwnerSlot, Row.BonusPercent, Mode, BuildingMode);
+		const FString Key = HOLSelectionUnitRules::ShownKey(HOLSelectionUnitRules::StatsKey(Type.ToString(), View.OwnerSlot, Row.BonusPercent, Mode, BuildingMode), LanguageProbe());
 		if (Key == StatsKey)
 			return;
 		StatsKey = Key;
