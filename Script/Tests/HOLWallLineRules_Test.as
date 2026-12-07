@@ -1348,3 +1348,84 @@ void Test_WallObliqueGateReplacesFourConsecutivePieces(FUnitTest& T)
 	HOLWallLine::FHOLObliqueGate OnStraight = HOLWallLine::ObliqueGate(n"PalisadeGate", FVector(550.0, 110.0, 0.0), 100.0, 4, 0, StraightCentres, StraightYaws, Types, Owners);
 	T.AssertFalse(OnStraight.bOblique, "a gate on a straight wall keeps the sub-cell rules (GateSnapPoint / GatePoseAlongX)");
 }
+
+// D1044 (user 2026-12-07 17:46): D1043 applies to the 45-degree walls too: a gate there replaces 4 CONSECUTIVE pieces of 1.41 m (5.66 m), turned at 45 degrees; one rule for every
+// wall that is not straight (the old sub-cell rule at 45 degrees is replaced). The wall is the real chain of a drag (HOLWallDiagonal::PiecesFromDrag), the pose comes from HOLWallLine::ObliqueGate.
+void Test_WallGateOn45DegreeWallReplacesFourConsecutivePieces(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 1050.0, 0.0), 400.0, 4, 1000);
+	TArray<FVector> Centres;
+	TArray<double> Yaws;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	for (int Index = 0; Index < Pieces.Num(); Index++)
+	{
+		Centres.Add(Pieces[Index].Center);
+		Yaws.Add(Pieces[Index].Yaw);
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+	}
+	T.AssertTrue(Pieces.Num() >= 8, "the 10 m x 10 m drag lays at least 8 pieces");
+	T.AssertTrue(Math::Abs(Pieces[0].Yaw - 45.0) < 0.5, "the drag is at 45 degrees");
+	const double Along = Math::DegreesToRadians(Pieces[0].Yaw);
+	// Aimed 60 cm beside the wall, between pieces 4 and 5.
+	const FVector Aim = FVector((Centres[4].X + Centres[5].X) * 0.5 - Math::Sin(Along) * 60.0, (Centres[4].Y + Centres[5].Y) * 0.5 + Math::Cos(Along) * 60.0, 0.0);
+	HOLWallLine::FHOLObliqueGate Gate = HOLWallLine::ObliqueGate(n"PalisadeGate", Aim, 100.0, 4, 0, Centres, Yaws, Types, Owners);
+	T.AssertTrue(Gate.bOblique, "a wall at 45 degrees takes the rule of the walls that are not straight (D1044)");
+	T.AssertTrue(Gate.bOk, "4 consecutive pieces stand under the aimed gate");
+	T.AssertEquals(4, Gate.Indices.Num(), "the gate replaces 4 pieces");
+	for (int Expected = 3; Expected <= 6; Expected++)
+		T.AssertTrue(Gate.Indices.Contains(Expected), f"the gate replaces the consecutive piece {Expected} (pieces 3..6 centred on the aim)");
+	T.AssertTrue(Math::Abs(Gate.Yaw - Pieces[0].Yaw) < 0.01, "the gate is turned at 45 degrees, like the wall");
+	double First = 0.0;
+	double Last = 0.0;
+	for (int Index = 0; Index < Gate.Indices.Num(); Index++)
+	{
+		const FVector Centre = Centres[Gate.Indices[Index]];
+		const double Position = Centre.X * Math::Cos(Along) + Centre.Y * Math::Sin(Along);
+		if (Index == 0 || Position < First)
+			First = Position;
+		if (Index == 0 || Position > Last)
+			Last = Position;
+	}
+	const double Span = Last - First + Pieces[0].Length;
+	T.AssertTrue(Math::Abs(Span - 4.0 * Pieces[0].Length) < 2.0 && Math::Abs(Pieces[0].Length - 100.0 * Math::Sqrt(2.0)) < 1.0, f"the 4 pieces span 4 x 1.41 m = 5.66 m (got {Span})");
+}
+
+// D1044 (user 2026-12-07 17:46): fewer than 4 consecutive pieces under the aim on a wall that is not straight = the gate is REFUSED (bOblique, not bOk: red ghost, the server
+// refuses it), never a shorter gate. A short wall of 3 pieces, and a wall cut by a hole into two runs of 3.
+void Test_WallNonStraightGateRefusedUnderFourPieces(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 350.0, 0.0), 400.0, 4, 1000);
+	T.AssertTrue(Pieces.Num() >= 7, "the 10 m x 3 m drag lays at least 7 pieces");
+	TArray<FVector> Short;
+	TArray<FVector> Holed;
+	TArray<double> ShortYaws;
+	TArray<double> HoledYaws;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	for (int Index = 0; Index < 7; Index++)
+	{
+		if (Index < 3)
+		{
+			Short.Add(Pieces[Index].Center);
+			ShortYaws.Add(Pieces[Index].Yaw);
+		}
+		if (Index != 3)
+		{
+			Holed.Add(Pieces[Index].Center);
+			HoledYaws.Add(Pieces[Index].Yaw);
+		}
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+	}
+	HOLWallLine::FHOLObliqueGate OnShort = HOLWallLine::ObliqueGate(n"PalisadeGate", Pieces[1].Center, 100.0, 4, 0, Short, ShortYaws, Types, Owners);
+	T.AssertTrue(OnShort.bOblique, "the gate aimed at a short oblique wall takes the oblique rule");
+	T.AssertFalse(OnShort.bOk, "3 pieces only: the gate is refused (D1044), not shortened");
+	T.AssertEquals(0, OnShort.Indices.Num(), "a refused gate replaces no piece");
+	for (int Aimed = 0; Aimed < Holed.Num(); Aimed++)
+	{
+		HOLWallLine::FHOLObliqueGate OnHoled = HOLWallLine::ObliqueGate(n"PalisadeGate", Holed[Aimed], 100.0, 4, 0, Holed, HoledYaws, Types, Owners);
+		T.AssertTrue(OnHoled.bOblique && !OnHoled.bOk, f"a wall cut into two runs of 3 refuses the gate aimed at its piece {Aimed}");
+	}
+}
