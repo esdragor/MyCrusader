@@ -2084,10 +2084,30 @@ for (FString Command : Commands)
 			const int Removed = HOLRpcBridge::OrderRemoveOwnBuildingsRefund(this, Pieces, HOLWallLine::GateRetireRefundPercent(TypeName));
 			Log(n"LogHOLMatch", f"RpcOrder: gate line retires {Removed} palisade pieces for sender slot {Slot}");
 		}
+		// D1042 (walls at a free angle): a turned line lays each piece on the TRUE line of the drag (HOLWallDiagonal::PieceCenterOfCell, the ghost's pieces) and pays the straight
+		// price of its length (PieceCostPercent / PieceCostRank); a straight line and a gate keep their cell centre and one share per cell.
+		const bool bTurnedLine = LineYaw != 0.0 && !HOLWallLine::IsGateType(TypeName);
+		const FVector DragStart = FVector(Start.X, Start.Y, Start.Z);
+		const FVector DragEnd = FVector(End.X, End.Y, End.Z);
+		double PieceLength = Pitch;
+		if (bTurnedLine)
+		{
+			TArray<HOLWallDiagonal::FHOLWallPiece> LinePieces = HOLWallDiagonal::PiecesFromDrag(DragStart, DragEnd, Tile, SubDivision, HOLWallLine::MaxLineCells());
+			if (LinePieces.Num() > 0)
+				PieceLength = LinePieces[0].Length;
+		}
 		for (int Index = 0; Index < Orders.Num(); Index++)
 		{
-			const FVector Point = HOLWallLine::CellToPoint(Orders[Index].Cell, Pitch, Start.Z);
-			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, HOLWallLine::LinePercent(), Index, HOLWallLine::IsGateType(TypeName) ? HOLWallLine::GateYawDegrees(HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z))) : LineYaw);
+			FVector Point = HOLWallLine::CellToPoint(Orders[Index].Cell, Pitch, Start.Z);
+			int Percent = HOLWallLine::LinePercent();
+			int Rank = Index;
+			if (bTurnedLine)
+			{
+				Point = HOLWallDiagonal::PieceCenterOfCell(DragStart, DragEnd, Tile, SubDivision, Orders[Index].Cell, Start.Z);
+				Percent = HOLWallDiagonal::PieceCostPercent(Index, Orders.Num(), PieceLength, Pitch, HOLWallLine::LinePercent());
+				Rank = HOLWallDiagonal::PieceCostRank(Index, Orders.Num(), PieceLength, Pitch);
+			}
+			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, Percent, Rank, HOLWallLine::IsGateType(TypeName) ? HOLWallLine::GateYawDegrees(HOLWallLine::GateAlongX(DragStart, DragEnd)) : LineYaw);
 		}
 	}
 

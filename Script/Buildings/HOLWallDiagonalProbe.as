@@ -45,7 +45,11 @@ void HOLWallDiagonalProbeCommand(const TArray<FString>& Args)
 		HOLScriptLog::LogWarning(n"LogHOLMatch", f"WALLFINE diagonal: no living Peasant of slot {WantedSlot}");
 		return;
 	}
-	const int Crossed = (BestLocation.X - BestLocation.Y) < Offset ? 1 : 0;
+	// CELEBORN-1657 (D1042, walls at a free angle): optional 5th and 6th arguments <A> <B>: the line is A x + B y = Offset (default 1, -1: the 45-degree line x - y = Offset).
+	const bool HasLine = Args.Num() >= 6 && HOLControllerCommands::IsNumber(Args[4]) && HOLControllerCommands::IsNumber(Args[5]);
+	const float A = HasLine ? HOLControllerCommands::ParseReal(Args[4]) : 1.0;
+	const float B = HasLine ? HOLControllerCommands::ParseReal(Args[5]) : -1.0;
+	const int Crossed = (A * BestLocation.X + B * BestLocation.Y) < Offset ? 1 : 0;
 	HOLScriptLog::LogDisplay(n"LogHOLMatch", f"WALLFINE diagonal crossed={Crossed} unit #{BestId} at ({BestLocation.X}, {BestLocation.Y}) line x-y {Offset}");
 }
 const FConsoleCommand HOLWallDiagonalProbeConsole("hol.Wall.DiagonalProbe", n"HOLWallDiagonalProbeCommand");

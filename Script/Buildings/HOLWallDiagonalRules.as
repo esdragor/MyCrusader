@@ -42,23 +42,76 @@ namespace HOLWallDiagonal
 
 	// The pieces of a line of sub-cells (HOLWallLine::Cells order): one per cell, centred on it, turned along the line. A diagonal piece is Pitch x sqrt(2) long (so neighbours touch end to end).
 	// A one-cell line has no direction: its piece is not turned.
-	TArray<FHOLWallPiece> PiecesOfLine(const TArray<FIntPoint>& Line, double Pitch)
+	// D1042 (walls at a free angle, B): the line runs from cell From to cell To (the whole drag line, HOLWallLine::Cells). Its yaw is atan2(dy, dx) modulo 180 (0, 45, 90, 135 on the snapped
+	// directions, any angle otherwise), a piece is Pitch / max(|cos|, |sin|) long (1 m on an axis, 1.41 m at 45, 1.044 m at 16.7 degrees) and the piece of Cell is centred on the TRUE line
+	// at the cell's coordinate on the longer axis (Bresenham lays one cell per step of that axis, so neighbours meet end to end). The 45-degree diagonal of D917 is this case.
+	double YawOfLine(FIntPoint From, FIntPoint To)
+	{
+		const int DX = To.X - From.X;
+		const int DY = To.Y - From.Y;
+		if (DX == 0 && DY == 0)
+			return 0.0;
+		double Yaw = Math::Atan2(double(DY), double(DX)) * 57.29577951308232;
+		if (Yaw < 0.0)
+			Yaw += 180.0;
+		if (Yaw >= 179.999999)
+			Yaw -= 180.0;
+		return Yaw;
+	}
+
+	double LengthOfLine(FIntPoint From, FIntPoint To, double Pitch)
+	{
+		const int AX = Math::Abs(To.X - From.X);
+		const int AY = Math::Abs(To.Y - From.Y);
+		const int Hi = AX > AY ? AX : AY;
+		if (Hi == 0)
+			return Pitch;
+		return Pitch * Math::Sqrt(double(AX) * double(AX) + double(AY) * double(AY)) / double(Hi);
+	}
+
+	FVector CenterOnLine(FIntPoint From, FIntPoint To, FIntPoint Cell, double Pitch, double Z)
+	{
+		const int DX = To.X - From.X;
+		const int DY = To.Y - From.Y;
+		const int AX = Math::Abs(DX);
+		const int AY = Math::Abs(DY);
+		if (AX == 0 && AY == 0)
+			return HOLWallLine::CellToPoint(Cell, Pitch, Z);
+		const double T = AX >= AY ? double(Cell.X - From.X) / double(DX) : double(Cell.Y - From.Y) / double(DY);
+		const FVector Origin = HOLWallLine::CellToPoint(From, Pitch, Z);
+		return FVector(Origin.X + T * double(DX) * Pitch, Origin.Y + T * double(DY) * Pitch, Z);
+	}
+
+	TArray<FHOLWallPiece> PiecesAlong(const TArray<FIntPoint>& Line, FIntPoint From, FIntPoint To, double Pitch)
 	{
 		TArray<FHOLWallPiece> Pieces;
-		FIntPoint Step = FIntPoint(1, 0);
-		if (Line.Num() > 1)
-			Step = FIntPoint(Line[1].X - Line[0].X, Line[1].Y - Line[0].Y);
-		const bool bDiagonal = Step.X != 0 && Step.Y != 0;
+		const double Yaw = YawOfLine(From, To);
+		const double Length = LengthOfLine(From, To, Pitch);
 		for (int Index = 0; Index < Line.Num(); Index++)
 		{
 			FHOLWallPiece Piece;
-			Piece.Center = HOLWallLine::CellToPoint(Line[Index], Pitch, 0.0);
-			Piece.Yaw = YawOfStep(Step);
-			Piece.Length = bDiagonal ? Pitch * Math::Sqrt(2.0) : Pitch;
+			Piece.Center = CenterOnLine(From, To, Line[Index], Pitch, 0.0);
+			Piece.Yaw = Yaw;
+			Piece.Length = Length;
 			Piece.Width = Pitch;
 			Pieces.Add(Piece);
 		}
 		return Pieces;
+	}
+
+	TArray<FHOLWallPiece> PiecesOfLine(const TArray<FIntPoint>& Line, double Pitch)
+	{
+		if (Line.Num() == 0)
+			return TArray<FHOLWallPiece>();
+		return PiecesAlong(Line, Line[0], Line[Line.Num() - 1], Pitch);
+	}
+
+	// The whole line of the drag (no cap): its first and last cells give the true line a capped line still lies on.
+	TArray<FIntPoint> FullLineOfDrag(FVector Start, FVector End, double Pitch)
+	{
+		const FIntPoint FineStart = FIntPoint(HOLWallLine::CellOfCoordinate(Start.X, Pitch), HOLWallLine::CellOfCoordinate(Start.Y, Pitch));
+		const FIntPoint FineEnd = FIntPoint(HOLWallLine::CellOfCoordinate(End.X, Pitch), HOLWallLine::CellOfCoordinate(End.Y, Pitch));
+		return HOLWallLine::Cells(FineStart, FineEnd, 1000000);
 	}
 
 	// The request path: the BARE line of the drag (no filler: a turned diagonal has no corner slit) on the fine pitch Tile / SubDivision, as HOLWallLine::PlanFromRequestFine reads it, cut by the cap.
@@ -68,7 +121,11 @@ namespace HOLWallDiagonal
 		const double Pitch = Tile / double(Divisions);
 		const FIntPoint FineStart = FIntPoint(HOLWallLine::CellOfCoordinate(Start.X, Pitch), HOLWallLine::CellOfCoordinate(Start.Y, Pitch));
 		const FIntPoint FineEnd = FIntPoint(HOLWallLine::CellOfCoordinate(End.X, Pitch), HOLWallLine::CellOfCoordinate(End.Y, Pitch));
-		return PiecesOfLine(HOLWallLine::Cells(FineStart, FineEnd, MaxCells), Pitch);
+		TArray<FIntPoint> Full = HOLWallLine::Cells(FineStart, FineEnd, 1000000);
+		TArray<FIntPoint> Kept = HOLWallLine::Cells(FineStart, FineEnd, MaxCells);
+		if (Full.Num() == 0)
+			return TArray<FHOLWallPiece>();
+		return PiecesAlong(Kept, Full[0], Full[Full.Num() - 1], Pitch);
 	}
 
 	// The length of a diagonal line in straight sub-cells, rounded up: Pieces x sqrt(2) (integer arithmetic: 1.41422 > sqrt(2), never exact). 9 pieces = 12.73 -> 13.
@@ -88,11 +145,28 @@ namespace HOLWallDiagonal
 		return (Total + 99) / 100;
 	}
 
-	// D1042: where the server lays the piece of Cell (a cell of the drag's line): the centre of its piece on the true line (stub: the cell centre).
+	// D1042: where the server lays the piece of Cell (a cell of the drag's line): the centre of its piece on the true line (CenterOnLine, one source with PiecesFromDrag and the ghost).
 	FVector PieceCenterOfCell(FVector Start, FVector End, double Tile, int SubDivision, FIntPoint Cell, double Z)
 	{
 		const int Divisions = SubDivision < 1 ? 1 : SubDivision;
-		return HOLWallLine::CellToPoint(Cell, Tile / double(Divisions), Z);
+		const double Pitch = Tile / double(Divisions);
+		TArray<FIntPoint> Full = FullLineOfDrag(Start, End, Pitch);
+		if (Full.Num() == 0)
+			return HOLWallLine::CellToPoint(Cell, Pitch, Z);
+		return CenterOnLine(Full[0], Full[Full.Num() - 1], Cell, Pitch, Z);
+	}
+
+	// D1042 price: the straight sub-cells a line of Pieces pieces Length long is worth (its length rounded up, as EquivalentStraightCells at 45 degrees), between Pieces and 2 x Pieces.
+	int StraightCellsOfPieces(int Pieces, double Length, double Pitch)
+	{
+		if (Pieces <= 0 || Pitch <= 0.0)
+			return 0;
+		int Cells = int(Math::CeilToInt(double(Pieces) * Length / Pitch - 0.000001));
+		if (Cells < Pieces)
+			Cells = Pieces;
+		if (Cells > 2 * Pieces)
+			Cells = 2 * Pieces;
+		return Cells;
 	}
 
 	// The share of Price a piece of rank Rank pays at Percent: the C++ rounding on the total (HOLConstructionSubsystem.cpp, D915): ceil(Price x Percent x (Rank + 1) / 100) - ceil(Price x Percent x Rank / 100).
@@ -105,16 +179,20 @@ namespace HOLWallDiagonal
 		return Upto - Before;
 	}
 
-	// D1042 price (stub): the percent the server passes for piece Index of a line of Pieces pieces Length long.
+	// D1042 price: the percent the server passes for piece Index of a line of Pieces pieces Length long. The line is worth M = StraightCellsOfPieces straight sub-cells; the first M - Pieces
+	// pieces pay two straight shares each (percent x 2, rank Index = straight cells 2 Index and 2 Index + 1), the others one (rank Index + M - Pieces): the C++ rounding on the total
+	// (PieceShare) then charges exactly the straight line of M sub-cells. A straight line (Length = Pitch) is one share per piece, rank = index, as before.
 	int PieceCostPercent(int Index, int Pieces, double Length, double Pitch, int LinePercent)
 	{
-		return LinePercent;
+		const int Extra = StraightCellsOfPieces(Pieces, Length, Pitch) - Pieces;
+		return Index < Extra ? 2 * LinePercent : LinePercent;
 	}
 
-	// D1042 price (stub): the rank the server passes for piece Index.
+	// D1042 price: the rank the server passes for piece Index (see PieceCostPercent).
 	int PieceCostRank(int Index, int Pieces, double Length, double Pitch)
 	{
-		return Index;
+		const int Extra = StraightCellsOfPieces(Pieces, Length, Pitch) - Pieces;
+		return Index < Extra ? Index : Index + Extra;
 	}
 
 	// D1042 price: what a line of Pieces pieces Length long pays, piece by piece (the sum of PieceShare at PieceCostPercent / PieceCostRank).

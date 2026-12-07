@@ -3,8 +3,8 @@
 // coordinates (one per 4 m tile). No world access: not here the terrain / vision / enemy-centre refusals (D22), the footprint rotation, the
 // network, the interface. Tested in Script\Tests\HOLWallLineRules_Test.as.
 //
-// The line is straight: horizontal, vertical or at 45 degrees. A drag that is on none of them snaps to the nearest of the 8 directions
-// (octant limit tan 22.5 deg = 0.4142); the length is the drag projected on that direction, in whole cells (CHOICE TO CONFIRM, F4 does not say).
+// D1042 (replaces the 8-direction snap of F4): the line runs at ANY angle from the start cell to the end cell (Bresenham); a drag within hol.Wall.SnapDegrees (3)
+// of an axis or a 45-degree diagonal is laid exactly on it, its length the drag projected on that direction, in whole cells.
 // The length cap and the cost of one cell are PARAMETERS (their values are the user's choice, not decided here); the cap cuts the line
 // (the first cells from the start are kept). A cap of 0 or less keeps nothing.
 
@@ -54,7 +54,23 @@ namespace HOLWallLine
 		int Steps = 0;
 		if (Hi > 0)
 		{
-			if (Lo * 1000 < Hi * 414)
+			// D1042 (walls at a free angle, replaces the 8-direction snap of F4): the angle off the nearest axis, 0 to 45 degrees. Within hol.Wall.SnapDegrees of an axis or of
+			// a 45-degree diagonal the line is laid exactly on it (below); past it, the line follows the drag from start to end (Bresenham, one cell per step of the longer axis).
+			const double OffAxis = Math::Atan2(double(Lo), double(Hi)) * 57.29577951308232;
+			const double Snap = SnapDegrees();
+			if (OffAxis > Snap + 0.000001 && 45.0 - OffAxis > Snap + 0.000001)
+			{
+				const int FreeCount = (Hi + 1 < MaxCells) ? Hi + 1 : MaxCells;
+				for (int Index = 0; Index < FreeCount; Index++)
+				{
+					if (AX >= AY)
+						Line.Add(FIntPoint(Start.X + Index * SignOf(DX), Start.Y + RoundDiv(Index * DY, Hi)));
+					else
+						Line.Add(FIntPoint(Start.X + RoundDiv(Index * DX, Hi), Start.Y + Index * SignOf(DY)));
+				}
+				return Line;
+			}
+			if (OffAxis <= Snap + 0.000001 && OffAxis < 22.5)
 			{
 				// Nearest direction is an axis, along the longer side of the drag.
 				if (AX >= AY)
@@ -81,7 +97,16 @@ namespace HOLWallLine
 	// D1042: hol.Wall.SnapDegrees (default 3), never below 0.
 	double SnapDegrees()
 	{
-		return 0.0;
+		const double Value = CVar_WallSnapDegrees.GetFloat();
+		return Value < 0.0 ? 0.0 : Value;
+	}
+
+	// Value / Divisor rounded to the nearest integer, a half away from zero (Divisor > 0): symmetric, so a drag and its reverse lay the same cells.
+	int RoundDiv(int Value, int Divisor)
+	{
+		if (Value >= 0)
+			return (2 * Value + Divisor) / (2 * Divisor);
+		return -((-2 * Value + Divisor) / (2 * Divisor));
 	}
 
 	// Total cost of the line as cut by the cap: the number of cells kept times the price of one cell.
