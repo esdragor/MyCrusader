@@ -615,10 +615,11 @@ namespace HOLWallLine
 	{
 		if (!IsGateType(TypeName))
 			return true;
-		TArray<int> AlongX = GateRetireIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
-		TArray<int> AlongY = GateRetireIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
-		if (AlongX.Num() != AlongY.Num())
-			return AlongX.Num() > AlongY.Num();
+		// CELEBORN-1157 (BUG wall_gate_replace): the pieces still being built (the ghost of a wall, GateCancelIndices) count like the finished ones (GateRetireIndices): a gate on a ghost column was turned 90 degrees across it.
+		const int CountX = GateRetireIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num() + GateCancelIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num();
+		const int CountY = GateRetireIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num() + GateCancelIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num();
+		if (CountX != CountY)
+			return CountX > CountY;
 		// ELROND-1128d: a tie (always the case at SubDivision 1: the gate covers ONE cell on either axis) is broken by the finished pieces of the seat that continue the line just outside the covered span.
 		return GateLineNeighbours(Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished) >= GateLineNeighbours(Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
 	}
@@ -637,8 +638,8 @@ namespace HOLWallLine
 		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num() && Standing < Finished.Num(); Standing++)
 		{
 			const bool bTouches = (StandingCells[Standing].X == Before.X && StandingCells[Standing].Y == Before.Y) || (StandingCells[Standing].X == After.X && StandingCells[Standing].Y == After.Y);
-			if (bTouches && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner) && Finished[Standing])
-				Count++;
+			if (bTouches && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner))
+				Count++; // finished or still a site (CELEBORN-1157: the ghost wall continues the line too)
 		}
 		return Count;
 	}
@@ -683,4 +684,49 @@ namespace HOLWallLine
 	bool GatePassesUnit(FName GateType, int GateOwner, int UnitOwner)
 	{
 		return IsGateType(GateType) && GateOwner >= 0 && GateOwner == UnitOwner;
+	}
+
+	// CELEBORN-1216 (BUG wall_gate_replace part 2, user 2026-12-07: "when I click a wall, ghost or not, I must be able to turn it into a gate if there is room"): the answer to a click on a wall.
+	struct FHOLGateOnWall
+	{
+		bool bOk = false;
+		int Refusal = 0; // 0 = ok, 1 = no wall of the seat under the click, 2 = no room (the gate would cover another building)
+		FVector Point = FVector::ZeroVector; // the gate pose (the clicked cell), as ServerPlaceBuilding takes it
+		bool bAlongX = true;
+	}
+
+	// A click at Click on a palisade piece of the seat (finished or still a site, the ghost of a wall) answers with the gate pose over it. The axis is GatePoseAlongX and the span GateCells (one source with the pose);
+	// there is room when every standing building under the span is a palisade of the seat (GateReplaces: the pose retires the finished ones and cancels the ghost ones, ServerPlaceBuilding), else refusal 2.
+	FHOLGateOnWall GateOnWallClick(FVector Click, double Pitch, int SubDivision, int Owner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		FHOLGateOnWall Answer;
+		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Click.X, Pitch), CellOfCoordinate(Click.Y, Pitch));
+		bool bWallUnder = false;
+		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num(); Standing++)
+		{
+			if (StandingCells[Standing].X == Cell.X && StandingCells[Standing].Y == Cell.Y && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], Owner))
+				bWallUnder = true;
+		}
+		if (!bWallUnder)
+		{
+			Answer.Refusal = 1;
+			return Answer;
+		}
+		const FVector Pose = CellToPoint(Cell, Pitch, Click.Z);
+		Answer.bAlongX = GatePoseAlongX(GateTypeName(), Pose, Pitch, SubDivision, Owner, StandingCells, StandingTypes, StandingOwners, Finished);
+		TArray<FIntPoint> Covered = GateCells(Cell, Answer.bAlongX, SubDivision);
+		for (int CoveredIndex = 0; CoveredIndex < Covered.Num(); CoveredIndex++)
+		{
+			for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num(); Standing++)
+			{
+				if (StandingCells[Standing].X == Covered[CoveredIndex].X && StandingCells[Standing].Y == Covered[CoveredIndex].Y && !GateReplaces(StandingTypes[Standing], StandingOwners[Standing], Owner))
+				{
+					Answer.Refusal = 2;
+					return Answer;
+				}
+			}
+		}
+		Answer.bOk = true;
+		Answer.Point = Pose;
+		return Answer;
 	}}
