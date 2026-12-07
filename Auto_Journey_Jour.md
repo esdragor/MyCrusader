@@ -24,6 +24,8 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - 10:37 : INTEG-1037 (Haldir, 7 branches) et VAGUE2-1040 (chef neuf, jusqu'à 12:10) lancés par la principale
 - 10:58 : INTEG-1037 fini : main = e1ecc82e (7 branches, 0 exclue, build PASS 417 s, tests 2708/2708, -Phase Merge sans FAIL) ; .locres des murs non régénéré (pas d'outil gather) ; tokens 78 172
 - 11:00 : RECETTE-1105 sur Faramir (Haldir refusé par le nouveau garde-fou -FeuVert de launch_agent) : pré-vols sur main, ~6 essais
+- 11:15 : RECETTE-1105 fini (build PASS 329 s, 9 pré-vols PASS, 4 VU À L'ÉCRAN) ; 4 essais donnés (gate Essay sans FAIL par essai) ; réponses 11:20 : crusade_button, legions_warrior, specialization_slot_templars OK ; wall_gate_replace BUG -> prio:1 wt:Celeborn (REPONSES-1120, b4e51c7c)
+- 11:45 : veilleur : 5 worktrees libres 30-60 min (VAGUE2 attend Celeborn au premier plan) ; VAGUE2 arrêtée après Celeborn, VAGUE3-1145 lancée (agents en arrière-plan, relance à chaque fin)
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
 | 0a-FILE-0926 | HeroesOfLiberty-MyCrusader | main | 3275f5c8, 318b5023 | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
@@ -51,6 +53,12 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | ARWEN-1040 | HeroesOfLiberty-Arwen | essais-1520 | - | essai crusade_button a geste reel D1033 (clic batiment ennemi, sol refuse) joue depuis -Root Arwen (Tools\Scenarios\crusade_button.txt), prio:2/4 | sans C++ |
 | ELROND-1040 | HeroesOfLiberty-Elrond | templiers-1520 | - | prio:152 scenario deploy_far : assertion + point .look pour le cas lointain (Tools\Scenarios\deploy_far.txt) | sans C++ |
 | RECETTE-1105 | HeroesOfLiberty-Faramir | aube-1520 | - | Recette independante sur main e1ecc82e : git merge main dans aube-1520 (fast-forward, Faramir +0), Tools\build.ps1 -Root Faramir ; lire C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Docs\GATETEST-integ-164.txt ; rejouer preflight.ps1 puis regarder les PNG des essais a donner (legions_warrior, wall_gate_replace, specialization_slot_templars, ai_knight_defi, crusade_button, legions_necro_curse, lay_brother_name, crusade_outcome, crusade_outcome_delay) ; garder ~6 essais VU A L ECRAN de 3 min au plus, fiches Retours\E-*.md a jour avec commande play.ps1 -Root Faramir, section 1 de Auto_Journey_Retours.md reecrite (les autres = LOGIQUE SEULEMENT ou rouges, cause notee) ; aucun code de jeu | sans C++ |
+| CELEBORN-1105 | HeroesOfLiberty-Celeborn | walls-1520 | - | finir melee_stuck residu #2 : git merge main, build, voir le rouge de 319d5198 puis appliquer le correctif (Source\HeroesOfLiberty\Simulation\HOLSimulationProcessors.cpp:1333 AdvanceSlideStand ; script prete C:\Users\baudo\AppData\Local\Temp\claude\s\679800769021\scratchpad\CELEBORN-1040_fix.ps1), 2e commit, tests, rejeu melee_stuck_8 | C++ : raison dite dans la tache |
+| GLORFINDEL-1105 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | compiler et valider f748ce4a (Suivi : un Gather par image, Source\HeroesOfLiberty\Simulation\HOLUnitScriptLibrary.cpp:34) : build, rouge VU en retirant temporairement le correctif, quick_check tests | C++ : raison dite dans la tache |
+| GALADRIEL-1105 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | finir le lot C++ 87716fe0 : after_commit, LOCTEXT FieldChapel (Source\HeroesOfLiberty\Simulation\HOLGameNames.cpp), suivi LegionsNoires.md / 11_Technologies.md, IN_USE libre | C++ : raison dite dans la tache |
+| SAURON-1105 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | session_gate -Phase Launch refuse aussi -Root integ-N sans feu vert (Tools\AutoJourney\session_gate.ps1), test rouge d abord dans launch_agent_test.ps1 | sans C++ |
+| ARWEN-1105 | HeroesOfLiberty-Arwen | essais-1520 | - | essai deploy a geste reel joue depuis -Root Arwen (Tools\Scenarios\deploy.txt, E-deploy), puis verdict nouvelle version L27-12 sans rien publier | sans C++ |
+| CELEBORN-1132 | HeroesOfLiberty-Celeborn | walls-1520 | - | valider c19b4d0c (Source\HeroesOfLiberty\Simulation\HOLCombatRules.h) : build, quick_check tests attendu 2708/2708, rejeu melee_stuck_8 et passes 9-16, journal MeleeEtMarcheEnBloc.md | C++ : raison dite dans la tache |
 
 ## Agents du 2026-12-03
 
