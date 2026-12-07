@@ -446,6 +446,24 @@ void UHOLGameStateTestLibrary::SetResources(AHOLPlayerState* Player, const FHOLR
 #endif
 }
 
+bool UHOLGameStateTestLibrary::AddTechnologyAt(AHOLPlayerState* Player, const FName Technology, const FVector2D Place)
+{
+#if WITH_DEV_AUTOMATION_TESTS
+	return Player && Player->AddTechnology(Technology, Place);
+#else
+	return false;
+#endif
+}
+
+FVector2D UHOLGameStateTestLibrary::GetLastResearchPlace(const AHOLPlayerState* Player)
+{
+#if WITH_DEV_AUTOMATION_TESTS
+	return Player ? Player->GetTechnologies().LastResearchPlace : FVector2D::ZeroVector;
+#else
+	return FVector2D::ZeroVector;
+#endif
+}
+
 bool UHOLGameStateTestLibrary::AddTechnology(AHOLPlayerState* Player, const FName Technology)
 {
 #if WITH_DEV_AUTOMATION_TESTS

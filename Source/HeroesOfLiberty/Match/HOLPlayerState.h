@@ -163,7 +163,7 @@ public:
 	/** T3 (GDD 11): the technologies this player has researched, set by the server alone, replicated to this player only. */
 	const FHOLTechnologyState& GetTechnologies() const { return Technologies; }
 	/** Server only: a technology researched (true when it is new). */
-	bool AddTechnology(FName Technology);
+	bool AddTechnology(FName Technology, const FVector2D& Place = FVector2D::ZeroVector);
 	/**
 	 * D717 (T2), server only: the technologies of a seat handed over (the AI that holds it, the player who comes back) set as they
 	 * are, WITHOUT the one-time effects of AddTechnology (the Rams alive were raised when it was researched, not again).

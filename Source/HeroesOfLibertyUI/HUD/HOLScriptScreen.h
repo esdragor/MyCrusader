@@ -307,7 +307,7 @@ public:
 	 * of researches done; the first call is the baseline (counts nothing), later ones count each building not yet seen (and its place) and each research gained.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
-	static void ObserveMinorEvents(UPARAM(ref) FHOLMinorEventsWatch& Watch, const TArray<AHOLBuilding*>& FinishedBuildings, int32 ResearchesDone);
+	static void ObserveMinorEvents(UPARAM(ref) FHOLMinorEventsWatch& Watch, const TArray<AHOLBuilding*>& FinishedBuildings, int32 ResearchesDone, FVector2D LastResearchPlace);
 
 	/**
 	 * D804 B ("attaque ailleurs"): the hits the shown player's buildings took, cumulative since the first read, with the ground place and the world

@@ -441,7 +441,7 @@ bool UHOLScriptScreen::GetMinorEventsNow(int32& OutBuildingsFinished, int32& Out
 				Finished.Add(*It);
 			}
 		}
-		ObserveMinorEvents(MinorWatch, Finished, PlayerState->GetTechnologies().Done.Num());
+		ObserveMinorEvents(MinorWatch, Finished, PlayerState->GetTechnologies().Done.Num(), PlayerState->GetTechnologies().LastResearchPlace);
 	}
 	OutBuildingsFinished = MinorWatch.BuildingsFinished;
 	OutResearchesDone = MinorWatch.ResearchesDone;
@@ -455,7 +455,7 @@ FName UHOLScriptScreen::GetLastFinishedBuildingType() const
 	return MinorWatch.LastBuildingType;
 }
 
-void UHOLScriptScreen::ObserveMinorEvents(FHOLMinorEventsWatch& Watch, const TArray<AHOLBuilding*>& FinishedBuildings, const int32 ResearchesDone)
+void UHOLScriptScreen::ObserveMinorEvents(FHOLMinorEventsWatch& Watch, const TArray<AHOLBuilding*>& FinishedBuildings, const int32 ResearchesDone, const FVector2D LastResearchPlace)
 {
 	for (const AHOLBuilding* Building : FinishedBuildings)
 	{

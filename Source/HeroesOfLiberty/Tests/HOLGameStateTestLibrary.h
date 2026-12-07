@@ -242,6 +242,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|GameStateTest")
 	static bool AddTechnology(AHOLPlayerState* Player, FName Technology);
 
+	/** AHOLPlayerState::AddTechnology(Technology, Place): the research done by a building standing at Place (X, Y). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|GameStateTest")
+	static bool AddTechnologyAt(AHOLPlayerState* Player, FName Technology, FVector2D Place);
+
+	/** AHOLPlayerState::GetTechnologies().LastResearchPlace (zero for null). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|GameStateTest")
+	static FVector2D GetLastResearchPlace(const AHOLPlayerState* Player);
+
 	/** AHOLPlayerState::GetHeroPrivate().XP (0 for null). */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|GameStateTest")
 	static int32 GetPlayerHeroXP(const AHOLPlayerState* Player);
