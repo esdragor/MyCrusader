@@ -45,14 +45,15 @@
 
 ### Forêt et gué, reste de D33 (chapitre B4) *(`ForestFordInProgress.md`, worktree Haldir, branche `maps`, DANS main depuis la fusion groupée 2026-11-13 21:23 (15bbd25) : règle pure F1 `InForest` dans `Script/Terrain/HOLTerrainRules.as`)*
 
-- Forêt et gué : D810 tranché, branchement F4 / F5 en tâche ; F2 (couvert en forêt contre les tirs, lu par le combat) à vérifier
+- Forêt et gué : F5 (gué 120 %) et vitesse de zone branchés dans le Mass (D810, D841) ; F4 supprimé par D844 ; F2 (couvert en forêt contre les tirs, lu par le combat) à vérifier
 
 ## Tâches
 
-- [ ] {prio:207 wt:Galadriel} (C++, D810 Q-forest-ford = A + A) branchement F4 / F5 : zone peinte, cavalerie 80 %, siege 70 % en foret, degats recus 120 % sur un gue (HOLTerrainRules.as aux valeurs A) ; `TerrainForestFordInProgress.md` (migration finie D857 : à écrire en Angelscript, D839 ; C++ seulement si une liaison manque)
+- [x] {prio:207 wt:Galadriel} (GALADRIEL-1157 2026-12-07, sans C++) branchement F4 / F5 : DEJA FAIT, rien a coder : F5 (gue 120 %) lu par le combat (HOLCombatProcessor.cpp:795 GetFordDamageTakenPercentAt, commit 046d758f) et vitesse de zone lue par le pas Mass (HOLUnitOrderProcessor.cpp:171) ; F4 (cavalerie 80 %, siege 70 %) SUPPRIME par D844 (HOLTerrainRules.as = enveloppes de la regle C++, forets a 100 testees par Test_TerrainForestSlowsNobody) : l'enonce est perime, y toucher casserait D844
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 
 - 2026-12-01, vérification d'un écart entre les textes et le jeu (E30, D33, D810, D844) : QUESTION POSÉE. D33 prévoit un ralentissement au gué, sauf sur Les Gués (D496), mais aucune décision lue ne le chiffre ni ne le supprime : Q-forest-ford (Docs/Archive/Retours_2026-11-15), D810, D841 et D844 ne fixent que les 120 % de dégâts reçus. Dans le code, aucune zone Ford ne change la vitesse (HOLTerrainRules.cpp:13-30 et 69-74). Parmi les recettes, seule fords.py pose des gués, et cette carte est exemptée du ralentissement : aucun joueur n'est touché aujourd'hui. La zone Ford qui manque sur Les Gués est traitée dans E27.
+- 2026-12-07 (GALADRIEL-1157, sans C++) : tâche prio:207 vérifiée, déjà faite : F5 lu par le combat (HOLCombatProcessor.cpp:795, 046d758f), vitesse de zone par le pas Mass (HOLUnitOrderProcessor.cpp:171) ; F4 80 % / 70 % retiré par D844 (forêt à 100, Test_TerrainForestSlowsNobody). Aucun code ni test rouge écrit : en réécrire 80 / 70 contredirait D844. Reste : couvert F2 à vérifier (autre tâche).
