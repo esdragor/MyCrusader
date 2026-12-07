@@ -1282,7 +1282,7 @@ void Test_WallLineGateSnapsOntoANearbyWall(FUnitTest& T)
 	const FVector PoseFar = HOLWallLine::GateSnapPoint(n"PalisadeGate", Far, 100.0, 4, 0, Cells, Types, Owners, Finished);
 	T.AssertEquals(23, HOLWallLine::CellOfCoordinate(PoseFar.X, 100.0), "a gate aimed 3 m from the wall stays where aimed (X)");
 	T.AssertEquals(13, HOLWallLine::CellOfCoordinate(PoseFar.Y, 100.0), "a gate aimed 3 m from the wall stays where aimed (Y)");
-	T.AssertEquals(0, HOLWallLine::GatePoseRetireIndices(n"PalisadeGate", PoseFar, 100.0, 4, 0, Cells, Types, Owners, Finished).Num(), "a gate aimed 3 m away replaces nothing");
+	T.AssertTrue(PoseFar.X == Far.X && PoseFar.Y == Far.Y, "a gate aimed 3 m away is not moved at all (the free pose of before)");
 	// A wall of ANOTHER seat does not catch the gate.
 	const FVector PoseOther = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearFinished, 100.0, 4, 1, Cells, Types, Owners, Finished);
 	T.AssertEquals(21, HOLWallLine::CellOfCoordinate(PoseOther.X, 100.0), "the wall of another seat does not catch the gate");
