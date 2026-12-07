@@ -18,6 +18,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - fin et mode demandés à 09:28 : réponse de l'utilisateur : fin 13:25, autonome (confirmés) ; -NoGate autorisé par l'utilisateur pour les 4 agents 0a (gate L19-1 avant ETAPE0)
 - 0a lancés à 09:31 avec -NoGate : 0a-FILE-0926, 0a-JOUR-0926, 0a-PROC-0926, 0a-RETOURSDIR-0926 (arrêt 10:07)
 - 0a fait à 09:42 : 4 agents, tokens 0a = 72 687 + 103 823 + 68 024 + 77 238 = 321 772 ; anomalie : launch_agent.ps1:70 prend le premier '### Séance du soir' du fichier (même d'un ancien jour) : 4 lignes déplacées à la main, titre du 12-03 renommé '### Soirée du 2026-12-03' ; correctif de l'outil à confier
+- check-list lue par ETAPE0 (L32) ; plan : Docs\Rapports\ETAPE0-0935.md ; sync 09:33 FIN code 0 ; vague 1 = 7 agents (3 C++/build : Glorfindel, Celeborn, Galadriel) + intégrateur Haldir lancé par la principale après le commit de Glorfindel (L37)
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
 | 0a-FILE-0926 | HeroesOfLiberty-MyCrusader | main | 3275f5c8, 318b5023 | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
