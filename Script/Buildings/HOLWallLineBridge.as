@@ -55,6 +55,20 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 		}
 		if (GateIndex < 0 || !HOLWallLine::IsGateType(Types[GateIndex]))
 			return 0;
+		// D1043 (CELEBORN-1726): a gate on a wall at a free angle retires the consecutive pieces HOLWallLine::ObliqueGate gives at its own place (the finished ones; the sites were cancelled at the pose).
+		HOLWallLine::FHOLObliqueGate Oblique = HOLWallLine::ObliqueGateOfBuildings(Types[GateIndex], Gate.GetActorLocation(), Pitch, SubDivision, Owners[GateIndex], Buildings, Types, Owners);
+		if (Oblique.bOblique && Oblique.bOk)
+		{
+			TArray<AHOLBuilding> ObliquePieces;
+			for (int ObliqueIndex = 0; ObliqueIndex < Oblique.Indices.Num(); ObliqueIndex++)
+			{
+				if (Oblique.Indices[ObliqueIndex] < Finished.Num() && Finished[Oblique.Indices[ObliqueIndex]])
+					ObliquePieces.Add(Buildings[Oblique.Indices[ObliqueIndex]]);
+			}
+			const int ObliqueRemoved = HOLRpcBridge::RetireBuildingsForGate(ObliquePieces, HOLWallLine::GateRetireRefundPercent(Types[GateIndex]));
+			Log(n"LogHOLMatch", f"Gate construction started: retires {ObliqueRemoved} palisade pieces (oblique wall, yaw {int(Oblique.Yaw)}, {Oblique.Indices.Num()} found, sub-division {SubDivision})");
+			return ObliqueRemoved;
+		}
 		// The axis is the one the site was laid at (yaw 0 = along X, 90 = along Y).
 		const double Turn = Math::Abs(Math::Fmod(Gate.GetActorRotation().Yaw, 180.0));
 		const bool bAlongX = Turn < 45.0 || Turn > 135.0;

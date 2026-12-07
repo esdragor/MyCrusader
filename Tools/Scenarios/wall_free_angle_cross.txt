@@ -42,7 +42,8 @@ hol.Units.Move -13450 -4400 1
 wait 3
 hol.Units.Report 60
 # Lecture : le Paysan de slot 1 (depart 3 x - 10 y = 13650) doit rester du cote 3 x - 10 y > 9650. Rouge = il est passe par une fente.
-hol.Wall.DiagonalProbe 9650 1 -13450 -5400 3 -10
+# CELEBORN-1726 : sonde bornee au segment du mur (4 derniers arguments = le glisser) : un Paysan au-dela d'un bout a contourne (1657 : crossed=1 a 2 m du bout est, faux positif).
+hol.Wall.DiagonalProbe 9650 1 -13450 -5400 3 -10 -14950 -5450 -11950 -4550
 waitlog WALLFINE diagonal crossed=0
 # Mesure de fuite : un Paysan pose EN PLEIN dans la piece 15 (-13450, -5000, sur la vraie droite) doit etre repousse par le corps de la piece.
 hol.Units.Spawn 1 -13450 -5000 1 Peasant 1

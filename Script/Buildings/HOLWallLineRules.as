@@ -730,9 +730,112 @@ namespace HOLWallLine
 	}
 	FHOLObliqueGate ObliqueGate(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FVector>& Centres, const TArray<double>& Yaws, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners)
 	{
-		FHOLObliqueGate Answer; // CELEBORN-1726 red stub
+		FHOLObliqueGate Answer;
 		Answer.Point = Point;
+		const int Count = SubDivision < 1 ? 1 : SubDivision;
+		const int Num = Math::Min(Math::Min(Centres.Num(), Yaws.Num()), Math::Min(StandingTypes.Num(), StandingOwners.Num()));
+		if (!IsGateType(TypeName) || Pitch <= 0.0)
+			return Answer;
+		const double Radius = Math::Max(double(CVar_WallGateSnapRadius.GetInt()), Pitch * 0.5);
+		int Nearest = -1;
+		double NearestSquared = 0.0;
+		for (int Standing = 0; Standing < Num; Standing++)
+		{
+			if (!GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner))
+				continue;
+			const double Squared = (Point.X - Centres[Standing].X) * (Point.X - Centres[Standing].X) + (Point.Y - Centres[Standing].Y) * (Point.Y - Centres[Standing].Y);
+			if (Nearest < 0 || Squared < NearestSquared)
+			{
+				Nearest = Standing;
+				NearestSquared = Squared;
+			}
+		}
+		if (Nearest < 0)
+			return Answer;
+		// The yaw is read on the piece (D1043): a straight or 45-degree piece keeps the sub-cell rules (GateSnapPoint / GatePoseAlongX).
+		const double Yaw = Yaws[Nearest];
+		const double Radians = Math::DegreesToRadians(Yaw);
+		if (Math::Abs(Math::Sin(4.0 * Radians)) <= 0.01)
+			return Answer;
+		const double UnitX = Math::Cos(Radians);
+		const double UnitY = Math::Sin(Radians);
+		const double Length = Pitch / Math::Max(Math::Abs(UnitX), Math::Abs(UnitY));
+		const FVector Origin = Centres[Nearest];
+		const double AimAlong = (Point.X - Origin.X) * UnitX + (Point.Y - Origin.Y) * UnitY;
+		const double AimAcross = (Point.Y - Origin.Y) * UnitX - (Point.X - Origin.X) * UnitY;
+		if (Math::Abs(AimAcross) > Radius || Math::Abs(AimAlong) > Radius + Length * 0.5)
+			return Answer; // too far from that wall (hol.Wall.GateSnapRadius): the free pose of before
+		Answer.bOblique = true;
+		// The pieces of that wall: same seat, same yaw (modulo 180), on its line, sorted along it.
+		TArray<int> Wall;
+		TArray<double> Along;
+		for (int Standing = 0; Standing < Num; Standing++)
+		{
+			if (!GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner))
+				continue;
+			const double DX = Centres[Standing].X - Origin.X;
+			const double DY = Centres[Standing].Y - Origin.Y;
+			if (Math::Abs(Math::Sin(Math::DegreesToRadians(Yaws[Standing] - Yaw))) > 0.01 || Math::Abs(DY * UnitX - DX * UnitY) > Pitch * 0.25)
+				continue;
+			const double T = DX * UnitX + DY * UnitY;
+			int At = Wall.Num();
+			while (At > 0 && Along[At - 1] > T)
+				At--;
+			Wall.Insert(Standing, At);
+			Along.Insert(T, At);
+		}
+		// Count CONSECUTIVE pieces (one piece length apart) holding the nearest one, the run whose middle is nearest the aim.
+		const int Self = Wall.FindIndex(Nearest);
+		int Best = -1;
+		double BestGap = 0.0;
+		for (int First = Self - Count + 1; First <= Self; First++)
+		{
+			if (First < 0 || First + Count > Wall.Num())
+				continue;
+			bool bConsecutive = true;
+			for (int Step = First; Step < First + Count - 1; Step++)
+			{
+				if (Math::Abs(Along[Step + 1] - Along[Step] - Length) > Length * 0.25)
+					bConsecutive = false;
+			}
+			if (!bConsecutive)
+				continue;
+			const double Gap = Math::Abs((Along[First] + Along[First + Count - 1]) * 0.5 - AimAlong);
+			if (Best < 0 || Gap < BestGap)
+			{
+				Best = First;
+				BestGap = Gap;
+			}
+		}
+		if (Best < 0)
+			return Answer;
+		double SumX = 0.0;
+		double SumY = 0.0;
+		for (int Index = Best; Index < Best + Count; Index++)
+		{
+			Answer.Indices.Add(Wall[Index]);
+			SumX += Centres[Wall[Index]].X;
+			SumY += Centres[Wall[Index]].Y;
+		}
+		Answer.bOk = true;
+		Answer.Point = FVector(SumX / double(Count), SumY / double(Count), Point.Z);
+		Answer.Yaw = Yaw;
 		return Answer;
+	}
+	// D1043: ObliqueGate on the standing buildings (the yaw is read on each piece's actor: the standing cells do not carry it). One source for the pose, the click on a wall and the gate's first work.
+	FHOLObliqueGate ObliqueGateOfBuildings(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<AHOLBuilding>& Buildings, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners)
+	{
+		TArray<FVector> Centres;
+		TArray<double> Yaws;
+		TArray<FName> Types;
+		for (int Standing = 0; Standing < Buildings.Num() && Standing < StandingTypes.Num(); Standing++)
+		{
+			const bool bHere = Buildings[Standing] != nullptr;
+			Centres.Add(bHere ? Buildings[Standing].GetActorLocation() : FVector::ZeroVector);
+			Yaws.Add(bHere ? Buildings[Standing].GetActorRotation().Yaw : 0.0);
+			Types.Add(bHere ? StandingTypes[Standing] : NAME_None);
+		}
+		return ObliqueGate(TypeName, Point, Pitch, SubDivision, GateOwner, Centres, Yaws, Types, StandingOwners);
 	}
 	// ELROND-1128d: how many finished palisade pieces of the seat touch the span a gate covers along an axis (the sub-cell just before the span and the one just after it).
 	int GateLineNeighbours(FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)

@@ -79,6 +79,17 @@ FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type,
 	{
 		FBox2D GateBox;
 		const int32 GateSubDivision = HOLConstruction::GetWallSubDivision();
+		// D1043 (CELEBORN-1726): a gate on a wall at a free angle (off the 8 directions, D1042) replaces SubDivision consecutive pieces of the wall: it is centred where the server lays it
+		// (HOLWallLine::ObliqueGate, the centre of those pieces) and spans their length, SubDivision x Pitch x GetTurnedLengthFactor (4.18 m at 16.7 degrees); CheckPlacement turns the box by Yaw.
+		// The straight and 45-degree gates keep the sub-cell box below. C++ because CheckPlacement and the ghost read the box here and the script rule has no yaw (NativeGateFootprint).
+		const double Radians = FMath::DegreesToRadians(static_cast<double>(Yaw));
+		if (FMath::Abs(FMath::Sin(4.0 * Radians)) > 0.01)
+		{
+			const double GatePitch = UHOLBuildingSettings::GetTileSize() / GateSubDivision;
+			const FVector2D Size(GateSubDivision * GatePitch * HOLConstruction::GetTurnedLengthFactor(Yaw), GatePitch);
+			const FVector2D Centre(Point.X, Point.Y);
+			return FBox2D(Centre - Size * 0.5, Centre + Size * 0.5);
+		}
 		if (UHOLWallLineBridge::NativeGateFootprint(FName(TEXT("PalisadeGate")), Point, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, !bTurned, GateBox))
 		{
 			return GateBox;

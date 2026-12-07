@@ -49,7 +49,24 @@ void HOLWallDiagonalProbeCommand(const TArray<FString>& Args)
 	const bool HasLine = Args.Num() >= 6 && HOLControllerCommands::IsNumber(Args[4]) && HOLControllerCommands::IsNumber(Args[5]);
 	const float A = HasLine ? HOLControllerCommands::ParseReal(Args[4]) : 1.0;
 	const float B = HasLine ? HOLControllerCommands::ParseReal(Args[5]) : -1.0;
-	const int Crossed = (A * BestLocation.X + B * BestLocation.Y) < Offset ? 1 : 0;
+	int Crossed = (A * BestLocation.X + B * BestLocation.Y) < Offset ? 1 : 0;
+	// CELEBORN-1726: optional 7th to 10th arguments <X0> <Y0> <X1> <Y1> = the ends of the wall (the drag): a Peasant past an end went AROUND the wall, not through it (CELEBORN-1657 saw
+	// crossed=1 at 2 m past the east end: 3 s at 8 m/s is enough to walk round it). Only a Peasant whose projection falls on the segment counts as crossed.
+	const bool HasEnds = Args.Num() >= 10 && HOLControllerCommands::IsNumber(Args[6]) && HOLControllerCommands::IsNumber(Args[7]) && HOLControllerCommands::IsNumber(Args[8]) && HOLControllerCommands::IsNumber(Args[9]);
+	if (HasEnds && Crossed == 1)
+	{
+		const float X0 = HOLControllerCommands::ParseReal(Args[6]);
+		const float Y0 = HOLControllerCommands::ParseReal(Args[7]);
+		const float SegmentX = HOLControllerCommands::ParseReal(Args[8]) - X0;
+		const float SegmentY = HOLControllerCommands::ParseReal(Args[9]) - Y0;
+		const float SquaredLength = SegmentX * SegmentX + SegmentY * SegmentY;
+		const float Along = SquaredLength > 0.0 ? ((BestLocation.X - X0) * SegmentX + (BestLocation.Y - Y0) * SegmentY) / SquaredLength : 0.0;
+		if (Along < 0.0 || Along > 1.0)
+		{
+			Crossed = 0;
+			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"WALLFINE diagonal: unit #{BestId} is past an end of the wall (along {Along}): went around it, not through");
+		}
+	}
 	HOLScriptLog::LogDisplay(n"LogHOLMatch", f"WALLFINE diagonal crossed={Crossed} unit #{BestId} at ({BestLocation.X}, {BestLocation.Y}) line x-y {Offset}");
 }
 const FConsoleCommand HOLWallDiagonalProbeConsole("hol.Wall.DiagonalProbe", n"HOLWallDiagonalProbeCommand");

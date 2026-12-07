@@ -1965,6 +1965,27 @@ for (FString Command : Commands)
 			TArray<bool> StandingFinished;
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
 			// CELEBORN-1636 (REGLAGE wall_gate_replace): a gate aimed NEAR a wall of its seat is recentred on it (hol.Wall.GateSnapRadius), then lies along it and replaces the pieces under it.
+			// D1043 (CELEBORN-1726): on a wall at a free angle the gate replaces SubDivision CONSECUTIVE pieces of it (4.18 m at 16.7 degrees), turned like it (the yaw read on the pieces).
+			HOLWallLine::FHOLObliqueGate Oblique = HOLWallLine::ObliqueGateOfBuildings(TypeName, Pose, Pitch, SubDivision, Slot, StandingBuildings, StandingTypes, StandingOwners);
+			if (Oblique.bOblique)
+			{
+				if (!Oblique.bOk)
+				{
+					Log(n"LogHOLMatch", f"RpcOrder: gate on an oblique wall refused (no {SubDivision} consecutive pieces of the seat), sender slot {Slot}");
+					return;
+				}
+				Pose = Oblique.Point;
+				Yaw = Oblique.Yaw;
+				for (int ObliqueIndex = 0; ObliqueIndex < Oblique.Indices.Num(); ObliqueIndex++)
+				{
+					if (!StandingFinished[Oblique.Indices[ObliqueIndex]])
+						HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[Oblique.Indices[ObliqueIndex]]);
+				}
+				Log(n"LogHOLMatch", f"RpcOrder: gate on an oblique wall: yaw {int(Yaw)} at ({int(Pose.X)}, {int(Pose.Y)}), sender slot {Slot}");
+				Log(n"LogHOLMatch", f"RpcOrder: gate pose over {Oblique.Indices.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
+				HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Pose.X, Pose.Y, Pose.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
+				return;
+			}
 			Pose = HOLWallLine::GateSnapPoint(TypeName, Pose, Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			if (Pose.X != Point.X || Pose.Y != Point.Y)
 				Log(n"LogHOLMatch", f"RpcOrder: gate snapped onto the wall from ({int(Point.X)}, {int(Point.Y)}) to ({int(Pose.X)}, {int(Pose.Y)}), sender slot {Slot}");
@@ -1998,6 +2019,14 @@ for (FString Command : Commands)
 		TArray<AHOLBuilding> StandingBuildings;
 		TArray<bool> StandingFinished;
 		HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
+		// D1043 (CELEBORN-1726): a click on a wall at a free angle: ServerPlaceBuilding lays the gate over its consecutive pieces (HOLWallLine::ObliqueGate) or refuses it.
+		HOLWallLine::FHOLObliqueGate Oblique = HOLWallLine::ObliqueGateOfBuildings(HOLWallLine::GateTypeName(), FVector(Click.X, Click.Y, Click.Z), Pitch, SubDivision, Slot, StandingBuildings, StandingTypes, StandingOwners);
+		if (Oblique.bOblique)
+		{
+			Log(n"LogHOLMatch", f"RpcOrder: gate on wall accepted for sender slot {Slot}, oblique wall, room {Oblique.bOk}");
+			ServerPlaceBuilding(HOLWallLine::GateTypeName(), Click, UnitIds, bQueue);
+			return;
+		}
 		HOLWallLine::FHOLGateOnWall Answer = HOLWallLine::GateOnWallClick(FVector(Click.X, Click.Y, Click.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 		if (!Answer.bOk)
 		{
