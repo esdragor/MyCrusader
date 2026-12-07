@@ -1,0 +1,47 @@
+# ELROND-1308 (b) : porte posee SUR une palissade NON finie (fondations / chantiers en cours, hol.Build.Instant 0) : que devient le mur non fini sous la porte ? Variante de wall_gate_replace (meme geste, meme cadrage) ; lecture au journal seulement : `Building destroyed`, `gate line retires N`, `Gate construction started: retires`, hol.Build.Report avant / apres.
+# branches: templiers-1520
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 0
+hol.Wall.MaxLineCells 0
+frames 2
+hol.Units.Spawn 1 -19200 3000 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -19200 3000
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key D 0 0.1
+waitlog Placement: Palisade (cost
+hol.Camera.Focus -19200 0
+frames 40
+hol.Mouse.LogDragEnd 1
+hol.Mouse.Drag 200 360 1000 360 90
+waitlog Drag end: foreground=
+waitlog RpcOrder: place wall line received by the server
+# the wall is NOT finished: one peasant works the 10 pieces one after the other, the gate comes at once on the foundations
+wait 1
+hol.Build.Report
+capture wall_gate_replace_unfinished_before
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key C 0 0.1
+waitlog Placement: PalisadeGate (cost
+frames 20
+hol.Mouse.LogDragEnd 1
+hol.Mouse.Drag 480 360 620 360 60
+frames 40
+wait 10
+hol.Build.Report
+capture wall_gate_replace_unfinished_after
+hol.Test.Sanity
+quit
