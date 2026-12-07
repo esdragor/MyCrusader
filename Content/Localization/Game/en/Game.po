@@ -2972,21 +2972,21 @@ msgstr "Palisade"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 msgctxt "HOLGameNames,PalisadeGate"
 msgid "Porte de palissade"
-msgstr "Palisade Gate"
+msgstr "Palisade gate"
 
 #. Key:	TowerWood
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 msgctxt "HOLGameNames,TowerWood"
 msgid "Tour de guet en bois"
-msgstr "Wooden Watchtower"
+msgstr "Wooden watchtower"
 
 #. Key:	StoneWall
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 msgctxt "HOLGameNames,StoneWall"
 msgid "Mur de pierre"
-msgstr "Stone Wall"
+msgstr "Stone wall"
 
 #. Key:	Farm
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(180)

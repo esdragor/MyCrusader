@@ -2965,14 +2965,14 @@ msgstr "兵舎"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 msgctxt "HOLGameNames,Palisade"
 msgid "Palissade"
-msgstr "木柵"
+msgstr "木の柵"
 
 #. Key:	PalisadeGate
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
 msgctxt "HOLGameNames,PalisadeGate"
 msgid "Porte de palissade"
-msgstr "木柵の門"
+msgstr "木の柵の門"
 
 #. Key:	TowerWood
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
