@@ -543,6 +543,11 @@ void UHOLScriptScreen::ObserveHitsReceived(FHOLHitsWatch& Watch, const TArray<FV
 	Watch.bPrimed = true;
 }
 
+void UHOLScriptScreen::ObserveUnitHitsReceived(FHOLHitsWatch& Watch, const TArray<int32>& UnitIds, const TArray<int32>& Healths, const TArray<FVector2D>& Places, const double NowSeconds)
+{
+	// Stub (red): counts nothing yet.
+}
+
 bool UHOLScriptScreen::GetEconomyNow(FHOLResources& OutStock, int32& OutPopulationUsed, int32& OutPopulationCap, FHOLResources& OutGatherers, FHOLResources& OutIncome) const
 {
 	const UHOLGameScreen* GameScreen = GetTypedOuter<UHOLGameScreen>();
