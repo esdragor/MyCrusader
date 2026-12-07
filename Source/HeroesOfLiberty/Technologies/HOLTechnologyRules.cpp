@@ -11,6 +11,10 @@ bool FHOLTechnologyState::Add(const FName Technology, const FVector2D& Place)
 		return false;
 	}
 	Done.Add(Technology);
+	if (!Place.IsZero())
+	{
+		LastResearchPlace = Place;
+	}
 	return true;
 }
 

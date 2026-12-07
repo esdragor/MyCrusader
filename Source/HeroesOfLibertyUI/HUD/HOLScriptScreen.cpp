@@ -475,6 +475,11 @@ void UHOLScriptScreen::ObserveMinorEvents(FHOLMinorEventsWatch& Watch, const TAr
 	if (Watch.bPrimed && ResearchesDone > Watch.ResearchesSeen)
 	{
 		Watch.ResearchesDone += ResearchesDone - Watch.ResearchesSeen;
+		// The building that finished it (recorded with the technologies, replicated to the owner); zero when not known.
+		if (!LastResearchPlace.IsZero())
+		{
+			Watch.LastResearchBuildingLocation = LastResearchPlace;
+		}
 	}
 	Watch.ResearchesSeen = ResearchesDone;
 	Watch.bPrimed = true;

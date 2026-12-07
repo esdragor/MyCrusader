@@ -653,7 +653,7 @@ void UHOLProductionSubsystem::AdvanceQueues(const int64 StepIndex)
 				// nowhere (no state, not away: a slot of nobody) is not logged as researched.
 				const AHOLGameState* GameStateOfResearch = World->GetGameState<AHOLGameState>();
 				const bool bAway = GameStateOfResearch && GameStateOfResearch->IsSlotAbsent(Building->GetOwnerPlayer());
-				if (AHOLGameState::AddSlotTechnology(*World, Building->GetOwnerPlayer(), TypeName))
+				if (AHOLGameState::AddSlotTechnology(*World, Building->GetOwnerPlayer(), TypeName, FVector2D(Building->GetActorLocation().X, Building->GetActorLocation().Y)))
 				{
 					UE_LOG(LogHOLCommands, Display, TEXT("Technology: slot %d researched %s at step %lld%s"), Building->GetOwnerPlayer(),
 						*TypeName.ToString(), StepIndex, bAway ? TEXT(" (away, kept for him)") : TEXT(""));

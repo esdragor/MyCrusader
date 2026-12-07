@@ -79,7 +79,7 @@ struct FHOLMinorEventsWatch
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|UI")
 	FName LastBuildingType = NAME_None;
 
-	/** The ground place of the last research's building: not known on a client yet (no replicated record of which building researched), stays zero. */
+	/** The ground place of the building that finished the last research (FHOLTechnologyState::LastResearchPlace, replicated to the owner); zero before one. */
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|UI")
 	FVector2D LastResearchBuildingLocation = FVector2D::ZeroVector;
 
