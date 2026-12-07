@@ -40,9 +40,9 @@ if (-not (Test-Path $Root)) { Stop-Launch "ERREUR : worktree introuvable : $Root
 # 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent
 #    (ARWEN-1415 / CELEBORN-1415 : rejeux -Root Haldir non comptes). Refus sans feu vert ecrit : -FeuVert <fichier existant, non vide>.
 $rootBranch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
-if ($rootBranch -match '^integ-') {
+if ($rootBranch -match '^integ-' -and -not $Integration) {
   $greenOk = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
-  if (-not $greenOk) { Stop-Launch "-Root $Root est un worktree d'integration (branche $rootBranch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur>)" 1 }
+  if (-not $greenOk) { Stop-Launch "-Root $Root est un worktree d'integration (branche $rootBranch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur> ; INTEG-* : -Integration, feu vert de la seance Docs\Rapports\FEUVERT-integ-2026-12-07.txt)" 1 }
 }
 
 # 1) gate de lancement
@@ -50,6 +50,7 @@ if (-not $NoGate) {
   $gateArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $GateScript, '-Phase', 'Launch', '-Root', $Root)
   if (-not $Cpp) { $gateArgs += '-NoCpp' }
   if ($FeuVert) { $gateArgs += @('-FeuVert', $FeuVert) }
+  if ($Integration) { $gateArgs += '-Integration' }
   $gateOut = & powershell.exe @gateArgs 2>&1 | Out-String
   $gateCode = $LASTEXITCODE
   if ($gateCode -ne 0) {

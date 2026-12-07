@@ -453,6 +453,42 @@ void HOLWallPlaceLineCommand(const TArray<FString>& Args)
 }
 const FConsoleCommand HOLWallPlaceLineConsole("hol.Wall.PlaceLine", n"HOLWallPlaceLineCommand");
 
+// CELEBORN-1240 (wall_gate_replace part 2): hol.Wall.GateOnWall X Y [queue 0|1] sends the click on a wall at world (X, Y) for every local controller, with its selected Peasants as builders
+// (ServerGateOnWall, the same RPC the client gesture of HOLPlayerController::RequestGateOnWall sends: a wall selected + the Gate case). The scenario states the point; the server rule HOLWallLine::GateOnWallClick answers.
+void HOLWallGateOnWallCommand(const TArray<FString>& Args)
+{
+	if (Args.Num() < 2 || !HOLControllerCommands::IsNumber(Args[0]) || !HOLControllerCommands::IsNumber(Args[1]))
+	{
+		HOLScriptLog::LogWarning(n"LogHOLMatch", "Usage: hol.Wall.GateOnWall <X> <Y> [queue 0|1]");
+		return;
+	}
+	const bool bQueue = Args.Num() >= 3 && HOLControllerCommands::IsNumber(Args[2]) && HOLControllerCommands::ParseReal(Args[2]) != 0.0;
+	TArray<AHOLPlayerController> Controllers;
+	GetAllActorsOfClass(Controllers);
+	for (AHOLPlayerController Controller : Controllers)
+	{
+		if (!Controller.IsLocalController())
+			continue;
+		AHOLRpcPlayer Rpc = Cast<AHOLRpcPlayer>(HOLRpcBridge::FindPlayerActor(Controller));
+		if (Rpc == nullptr)
+		{
+			HOLScriptLog::LogError(n"LogHOLMatch", "hol.Wall.GateOnWall not sent: no script RPC actor");
+			continue;
+		}
+		TArray<int> SelectedIds;
+		HOLControllerCommand::OwnSelectedUnitIds(Controller, SelectedIds);
+		TArray<uint32> UnitIds;
+		for (int UnitId : SelectedIds)
+			UnitIds.Add(uint32(UnitId));
+		FVector_NetQuantize Click;
+		Click.X = HOLControllerCommands::ParseReal(Args[0]);
+		Click.Y = HOLControllerCommands::ParseReal(Args[1]);
+		Click.Z = 0.0;
+		Rpc.ServerGateOnWall(Click, UnitIds, bQueue);
+	}
+}
+const FConsoleCommand HOLWallGateOnWallConsole("hol.Wall.GateOnWall", n"HOLWallGateOnWallCommand");
+
 // D898 G6 (CELEBORN-1124sh): hol.Wall.GapProbe <LineX> writes "WALLFINE gap crossed=<0|1> unit #<id> at (x, y)" for the NEWEST living Peasant of slot 0 (highest id:
 // the scenario spawns the measured Peasant last). crossed=1 when its x is east of LineX (it started west of the line). A measure, not a choice: the scenario asserts what it read.
 void HOLWallGapProbeCommand(const TArray<FString>& Args)
