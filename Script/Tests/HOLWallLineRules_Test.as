@@ -1102,6 +1102,46 @@ void Test_WallLineGatePoseAxisFollowsThePalisade(FUnitTest& T)
 	const bool bNoneFinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
 	T.AssertTrue(bNoneFinished, "no finished piece under it: nothing to follow, a tie lies along X");
 }
+// CELEBORN-1157 (BUG wall_gate_replace, user 2026-12-07: "when the wall is still a ghost and I replace it by a gate, the gate is turned 90 degrees"): the axis of a gate laid alone follows the palisade of its
+// seat under it whether the pieces are finished or still sites (the ghost of a wall). Computed by GatePoseAlongX from the standing pieces, never copied: a ghost column lies along Y (yaw 90 = the column itself), a ghost row along X.
+void Test_WallLineGatePoseAxisFollowsAGhostWall(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = 12; Y <= 15; Y++)
+	{
+		Cells.Add(FIntPoint(20, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(false);
+	}
+	const FVector OnColumn = HOLWallLine::CellToPoint(FIntPoint(20, 13), 100.0, 0.0);
+	const bool bGhostColumnAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bGhostColumnAlongX, "a gate laid on a ghost (unfinished) column of its seat lies along Y, not turned across it");
+	T.AssertEquals(90.0, HOLWallLine::GateYawDegrees(bGhostColumnAlongX), "the ghost column gate yaw follows the column");
+	// sub-division 1: one cell under the gate on either axis, the tie is broken by the ghost neighbours of the line.
+	TArray<FIntPoint> CoarseCells;
+	TArray<FName> CoarseTypes;
+	TArray<int> CoarseOwners;
+	TArray<bool> CoarseFinished;
+	for (int Y = -4; Y <= 0; Y++)
+	{
+		CoarseCells.Add(FIntPoint(-49, Y));
+		CoarseTypes.Add(n"Palisade");
+		CoarseOwners.Add(0);
+		CoarseFinished.Add(false);
+	}
+	const FVector OnCoarse = HOLWallLine::CellToPoint(FIntPoint(-49, -2), 400.0, 0.0);
+	const bool bCoarseAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnCoarse, 400.0, 1, 0, CoarseCells, CoarseTypes, CoarseOwners, CoarseFinished);
+	T.AssertFalse(bCoarseAlongX, "sub-division 1: a gate on a ghost column wall lies along Y (the ghost neighbours continue the line)");
+	// a ghost column of ANOTHER seat is not followed: a tie lies along X.
+	for (int Index = 0; Index < CoarseOwners.Num(); Index++)
+		CoarseOwners[Index] = 1;
+	const bool bOtherSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnCoarse, 400.0, 1, 0, CoarseCells, CoarseTypes, CoarseOwners, CoarseFinished);
+	T.AssertTrue(bOtherSeat, "the ghost of another seat does not turn it: a tie lies along X");
+}
 // ELROND-1128d (D932 replay, wall_gate_replace): at the default hol.Wall.SubDivision 1 a gate covers ONE cell on either axis, so the pieces under it tie (1 against 1) and the gate lay along X on a column wall
 // (a sliver across the wall in the PNG). The tie is broken by the finished pieces of its seat that continue the line on each side: a column continues along Y, a row along X.
 void Test_WallLineGatePoseAxisAtSubDivisionOneFollowsTheNeighbours(FUnitTest& T)
