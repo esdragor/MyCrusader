@@ -83,6 +83,13 @@ namespace HOLStealthInstall
 			Sum += Position;
 		return Sum / CampPositions.Num();
 	}
+
+	// The zones of a map centred on its camps' start positions (D824 Q2 B: the symmetry follows the camps, not the map bounds). The installer
+	// gathers the positions (AHOLStartSlot, as HOLBiomeDecorLayer.as does) and passes them here; no position known = the map centre.
+	TArray<FHOLStealthZone> ZonesAtCamps(const FString& MapName, const TArray<FVector2D>& CampPositions, const FVector2D& MapCenter, float MapHalfExtent)
+	{
+		return ZonesForMap(MapName, CenterOfCamps(CampPositions, MapCenter), MapHalfExtent);
+	}
 	UHOLStealthRuleFilter MakeFilter(UObject Outer, UHOLVisionSubsystem Vision, const TArray<FHOLStealthZone>& Zones)
 	{
 		UHOLStealthRuleFilter Filter = Cast<UHOLStealthRuleFilter>(NewObject(Outer, UHOLStealthRuleFilter::StaticClass()));
@@ -100,22 +107,33 @@ class UHOLStealthInstaller : UScriptWorldSubsystem
 	bool bInstalled = false;
 
 	// The stealth zones of the current map: the level name (Gameplay::GetCurrentLevelName) and the bounds of the map (AHOLMapBounds, as the biome
-	// applier reads them) feed the rule HOLStealthInstall::ZonesForMap. The centre is the middle of the map bounds (the camps' start positions are
-	// not readable from the script yet: CenterOfCamps is ready for them). No bounds or an open map: empty list, the game plays as before.
+	// applier reads them) feed the rule HOLStealthInstall::ZonesAtCamps. The centre is the mean of the camps' start positions (AHOLStartSlot, one
+	// per place, as HOLBiomeDecorLayer.as reads them); no slot = the middle of the map bounds. No bounds or an open map: empty list, the game
+	// plays as before.
 	TArray<FHOLStealthZone> ZonesOfMap()
 	{
+		FVector2D MapCenter = FVector2D(0.0, 0.0);
+		float Half = 0.0;
 		TArray<AHOLMapBounds> Bounds;
 		GetAllActorsOfClass(Bounds);
-		if (Bounds.Num() == 0)
+		if (Bounds.Num() > 0)
 		{
-			TArray<FHOLStealthZone> None;
-			return None;
+			FVector Origin;
+			FVector Extent;
+			Bounds[0].GetActorBounds(false, Origin, Extent);
+			MapCenter = FVector2D(Origin.X, Origin.Y);
+			Half = Math::Max(Extent.X, Extent.Y);
 		}
-		FVector Origin;
-		FVector Extent;
-		Bounds[0].GetActorBounds(false, Origin, Extent);
+		TArray<FVector2D> Camps;
+		TArray<AHOLStartSlot> Slots;
+		GetAllActorsOfClass(Slots);
+		for (AHOLStartSlot Slot : Slots)
+		{
+			FVector At = Slot.GetActorLocation();
+			Camps.Add(FVector2D(At.X, At.Y));
+		}
 		FString MapName = Gameplay::GetCurrentLevelName(true);
-		return HOLStealthInstall::ZonesForMap(MapName, FVector2D(Origin.X, Origin.Y), Math::Max(Extent.X, Extent.Y));
+		return HOLStealthInstall::ZonesAtCamps(MapName, Camps, MapCenter, Half);
 	}
 
 	// The zones kept once installed (the same list the filter holds): the opacity of the local player's own units is posed from them.
