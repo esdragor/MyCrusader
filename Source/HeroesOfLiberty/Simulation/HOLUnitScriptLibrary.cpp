@@ -14,6 +14,40 @@
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
 
+int32 UHOLUnitScriptLibrary::EnemyGatherCount = 0;
+
+namespace
+{
+	/**
+	 * GLORFINDEL-1040: the living units of the world, gathered once per frame for every GetEnemiesNear of that frame (the followers of one order step each read it: one gather
+	 * per follower and per step before). The key is the world, the frame and, where the simulation runs here, its unit count: a unit born between two reads of the same frame
+	 * is seen; one that dies in the frame stays listed until the next frame (the step is 4.5 Hz, a frame is far shorter).
+	 */
+	struct FSharedUnitGather
+	{
+		TWeakObjectPtr<const UWorld> World;
+		uint64 Frame = 0;
+		int32 NumUnits = INDEX_NONE;
+		TArray<FHOLUnitView> Units;
+	};
+	FSharedUnitGather SharedGather;
+
+	const TArray<FHOLUnitView>& GetSharedUnits(const UWorld& World, int32& InOutGatherCounter)
+	{
+		const UHOLUnitSubsystem* Subsystem = World.GetNetMode() == NM_Client ? nullptr : World.GetSubsystem<UHOLUnitSubsystem>();
+		const int32 NumUnits = Subsystem ? Subsystem->GetNumUnits() : INDEX_NONE;
+		if (SharedGather.World.Get() != &World || SharedGather.Frame != GFrameCounter || SharedGather.NumUnits != NumUnits)
+		{
+			HOLUnitView::Gather(World, SharedGather.Units, false);
+			SharedGather.World = &World;
+			SharedGather.Frame = GFrameCounter;
+			SharedGather.NumUnits = NumUnits;
+			++InOutGatherCounter;
+		}
+		return SharedGather.Units;
+	}
+}
+
 bool UHOLUnitScriptLibrary::GetUnitLocation(const UObject* WorldContextObject, const int32 UnitId, FVector& OutLocation)
 {
 	OutLocation = FVector::ZeroVector;
@@ -46,8 +80,7 @@ bool UHOLUnitScriptLibrary::GetEnemiesNear(const UObject* WorldContextObject, co
 	}
 	// The diplomacy book of this machine (the game state): an enemy is a unit of a player the owner is at war with. No game state: any other owner is an enemy.
 	const AHOLGameState* State = World->GetGameState<AHOLGameState>();
-	TArray<FHOLUnitView> Units;
-	HOLUnitView::Gather(*World, Units, false);
+	const TArray<FHOLUnitView>& Units = GetSharedUnits(*World, EnemyGatherCount);
 	const double RadiusSquared = FMath::Square(static_cast<double>(FMath::Max(Radius, 0.f)));
 	for (const FHOLUnitView& Other : Units)
 	{

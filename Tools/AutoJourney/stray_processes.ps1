@@ -73,10 +73,28 @@ function Get-BuildChain([object[]]$Snapshot) {
   return ,$chain
 }
 
+# SAURON-1040 (2026-12-07) : un `play.ps1 ... -Hidden` EN COURS (sans -NoWait) attend son jeu et le ferme lui-meme : ce n'est pas un reste, meme si son
+# -Root est le tien (FARAMIR-0950 a joue la fiche E-monk_luminous avec le -Root Sauron : le -Stop de SAURON-0950 a tue PID 7616 + l'editeur 7848).
+# Le script et TOUS ses descendants sont du type Actif : listes, jamais arretes ni comptes comme restes (-IncludeBuild les compte).
+# Un play -NoWait a rendu la main : son editeur sans parent vivant reste un reste.
+function Get-ActiveChain([object[]]$Snapshot) {
+  $roots = @()
+  foreach ($p in $Snapshot) {
+    if ($skip.Contains([int]$p.ProcessId)) { continue }
+    $cmd = [string]$p.CommandLine
+    if ($cmd -and $cmd -match 'play\.ps1' -and $cmd -match '(?i)-Hidden' -and $cmd -notmatch '(?i)-NoWait') { $roots += [int]$p.ProcessId }
+  }
+  $active = New-Object 'System.Collections.Generic.HashSet[int]'
+  foreach ($r in $roots) { [void]$active.Add($r) }
+  foreach ($d in (Get-Descendants $Snapshot $roots)) { [void]$active.Add([int]$d) }
+  return ,$active
+}
+
 function Find-Strays {
   $found = @()
   $snap = @(Get-CimInstance Win32_Process)
   $chain = Get-BuildChain $snap
+  $active = Get-ActiveChain $snap
   foreach ($p in $snap) {
     if ($skip.Contains([int]$p.ProcessId)) { continue }
     $cmd = [string]$p.CommandLine
@@ -85,6 +103,7 @@ function Find-Strays {
     if (-not $hit) { continue }
     $type = 'Autre'
     if ($chain.Contains([int]$p.ProcessId)) { $type = 'Build' }
+    elseif ($active.Contains([int]$p.ProcessId)) { $type = 'Actif' }
     elseif (Test-PythonProc $p) { $type = 'Python' }
     elseif ($p.Name -match '^UnrealEditor|^UE4Editor|^UnrealEditor-Cmd') { $type = 'Editeur' }
     elseif ($p.Name -match '^(powershell|pwsh)' -and $cmd -match '\.ps1|chain|loop') { $type = 'Script' }
@@ -99,10 +118,11 @@ function Find-Strays {
 function Stop-Stray([int]$StrayPid) {
   $snap = @(Get-CimInstance Win32_Process)
   $chain = Get-BuildChain $snap
+  $active = Get-ActiveChain $snap
   $subtree = @($StrayPid) + @(Get-Descendants $snap @($StrayPid) | ForEach-Object { [int]$_ })
   [array]::Reverse($subtree)
   foreach ($id in $subtree) {
-    if ((-not $IncludeBuild -and $chain.Contains([int]$id)) -or $skip.Contains([int]$id)) { continue }
+    if ((-not $IncludeBuild -and ($chain.Contains([int]$id) -or $active.Contains([int]$id))) -or $skip.Contains([int]$id)) { continue }
     & taskkill /PID $id /F 2>&1 | Out-Null
   }
 }
@@ -116,7 +136,7 @@ function Show([object[]]$List) {
 }
 
 $list = @(Find-Strays)
-$strays = @($list | Where-Object { $IncludeBuild -or $_.Type -ne 'Build' })
+$strays = @($list | Where-Object { $IncludeBuild -or ($_.Type -ne 'Build' -and $_.Type -ne 'Actif') })
 if ($list.Count -eq 0) { Write-Output "aucun processus detache pour $rootFull"; exit 0 }
 Write-Output ("{0} processus pour {1} ({2} a arreter) :" -f $list.Count, $rootFull, $strays.Count)
 Show $list
@@ -126,7 +146,7 @@ if ($Stop) {
     Stop-Stray $s.Pid
   }
   Start-Sleep -Milliseconds 700
-  $left = @(Find-Strays | Where-Object { $IncludeBuild -or $_.Type -ne 'Build' })
+  $left = @(Find-Strays | Where-Object { $IncludeBuild -or ($_.Type -ne 'Build' -and $_.Type -ne 'Actif') })
   if ($left.Count -eq 0) { Write-Output ("arretes : {0}, aucun reste" -f (($strays | ForEach-Object { $_.Pid }) -join ', ')); exit 0 }
   Write-Output 'RESTENT :'
   Show $left

@@ -116,6 +116,15 @@ $outJ = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TE
 Check ($LASTEXITCODE -eq 0 -and $outJ.Count -eq 1 -and $outJ[0] -match '^PASS TEST-J ') 'worktree d''integration avec -FeuVert <fichier existant> : PASS' "code=$LASTEXITCODE out=$($outJ -join '|')"
 $outK = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-K' -Root $IntegRoot -Task 'tK' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -FeuVert (Join-Path $Tmp 'absent.txt'))
 Check ($LASTEXITCODE -eq 1 -and $outK.Count -eq 1 -and $outK[0] -match '^FAIL ') 'worktree d''integration avec -FeuVert vers un fichier absent : FAIL' "code=$LASTEXITCODE out=$($outK -join '|')"
+# SAURON-1105 : session_gate -Phase Launch refuse aussi -Root integ-N sans feu vert (meme regle que launch_agent.ps1, pour un lancement qui passerait par le gate seul)
+$GateTool = Join-Path (Split-Path -Parent $PSCommandPath) 'session_gate.ps1'
+$outG = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $IntegRoot)
+$codeG = $LASTEXITCODE
+Check ($codeG -eq 1 -and @($outG | Where-Object { $_ -match '^FAIL .*integ' -and $_ -match 'feu vert' }).Count -eq 1) 'session_gate Launch -Root integ-N sans feu vert : code 1 et une ligne FAIL qui cite integ et feu vert' "code=$codeG out=$(($outG | Where-Object { $_ -match 'FAIL' }) -join '|')"
+$outH = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $IntegRoot -FeuVert $GreenFile)
+Check (@($outH | Where-Object { $_ -match 'Heure PowerShell' }).Count -eq 1 -and @($outH | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root integ-N avec -FeuVert <fichier existant> : le gate tourne, pas de FAIL feu vert' "out=$(($outH | Select-Object -First 3) -join '|')"
+$outL = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root (Split-Path -Parent $PSCommandPath))
+Check (@($outL | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root d''un worktree ordinaire : pas de FAIL feu vert' "out=$(($outL | Where-Object { $_ -match 'FAIL' }) -join '|')"
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })

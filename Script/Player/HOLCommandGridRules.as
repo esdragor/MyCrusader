@@ -429,8 +429,8 @@ namespace HOLCommandGridRules
 				Result.Age = Age;
 				Result.bGreyed = !IsAgeReached(Context, Age) && !IsBuildableAlwaysOpen(Context, Index);
 				// ELROND-1415 (File:20 item 5): a lane building (Field Chapel) stays greyed until the seat's tier 1 lane is its own (HOLSpecBuildingUnlock, the server's gate: ServerPlaceBuilding).
-				const int Lane = HOLSpecBuildingUnlock::LaneOfBuilding(Result.TypeName);
-				if (Lane != HOLSpecBuildingUnlock::NotALaneBuilding && Context.FirstTierOption != Lane)
+				// GALADRIEL-1040: any tier (the Damned Pit is the seat's tier 2 option 0): the option of the building's own tier.
+				if (!HOLSpecBuildingUnlock::IsGridLaneOpen(Result.TypeName, Context.FirstTierOption, Context.SecondTierOption))
 				{
 					Result.bGreyed = true;
 				}
