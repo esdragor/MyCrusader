@@ -1,0 +1,40 @@
+# D877 moitie A en JEU REEL (ELROND-1216) : comme deploy_far mais SANS le cvar hol.Siege.Deployable (defaut du jeu : 0, D999 : le Mangonneau ne se monte pas) et sans touche D. Un vrai clic gauche (hol.Mouse.Click) selectionne le Mangonneau, un vrai clic droit sur la Maison lointaine l'envoie : il doit marcher jusqu'a portee et tirer (coups de 45) sans ligne Deploy:. 3 minutes au plus.
+# branches: templiers-1520
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 5000
+hol.Cheat.Population 40
+hol.Combat.LogHits 1
+hol.Camera.FocusNear 3000 1500
+frames 2
+hol.Units.Spawn 1 -13400 1500 0 Mangonel 0
+waitunits 7
+frames 20
+hol.Camera.FocusNear 3000 1500
+frames 2
+hol.Mouse.Click 0.5 0.5
+waitlog Selection: Mangonel
+frames 20
+hol.HUD.Report
+notereset
+hol.Camera.FocusNear 3000 -1750
+hol.Cheat.SpawnBuilding House 1 3000 -5000
+waitlog Cheat: spawned House of slot 1
+frames 20
+hol.Select.Report
+capture deploy_far_real_start
+note 1. Mangonneau (jeu reel, cvar par defaut) a droite, Maison ennemie a gauche, hors portee.
+hol.Camera.FocusNear 3000 -1750
+frames 2
+hol.Select.RightClickGround -13400 -5000
+waitlog Scripted right click at
+waitlog units attack
+wait 3
+hol.Select.Report
+capture deploy_far_real_walking
+waitlog Mangonel hits a building
+hol.Select.Report
+capture deploy_far_real_hit
+note 2. Attendu : a portee de la Maison, il tire sans se monter (coups de 45).
+hol.Test.Sanity
+quit
