@@ -444,6 +444,11 @@ TRANSLATIONS = {
     # C1 (D672, cavalry of the prototype): the Stable and the Light Cavalry. NOT YET USED: the keys exist in the .po files only once
     # HOLGameNames.cpp has the two LOCTEXT (C2, C++); until then both show the table's French name (DisplayName) in every language.
     "HOLGameNames,Stable": ("Stable", "厩舎"),
+    # F1 (Fortifications, D892), Q-noms-murs-en-ja answered A: names taken over from the fr LOCTEXT of HOLGameNames.cpp.
+    "HOLGameNames,Palisade": ("Palisade", "木柵"),
+    "HOLGameNames,PalisadeGate": ("Palisade Gate", "木柵の門"),
+    "HOLGameNames,TowerWood": ("Wooden Watchtower", "木造の見張り塔"),
+    "HOLGameNames,StoneWall": ("Stone Wall", "石壁"),
     "HOLGameNames,LightCavalry": ("Light Cavalry", "軽騎兵"),
     # F1 (FortificationsInProgress.md): the Forge. NOT YET USED, same rule as the Stable: the key exists in the .po files only once
     # HOLGameNames.cpp::GetBuildingName has its LOCTEXT("Forge", "Forge") (C++); until then the table's French name (DisplayName) shows in every language.
