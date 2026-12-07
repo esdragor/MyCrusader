@@ -427,10 +427,14 @@ bool FHOLAttackRangeCachedTest::RunTest(const FString& Parameters)
 			{
 				TestEqual(TEXT("each spearman reads the range of its type in the table"), UHOLUnitScriptLibrary::GetAttackRange(World, static_cast<int32>(Spear)), SpearRow->AttackRange);
 			}
-			TestEqual(TEXT("three followers of one type share ONE table lookup"), UHOLUnitScriptLibrary::GetAttackRangeLookupCount() - Before, 1);
+			// The cache lives for the process: an earlier test may already have warmed a type, so "at most one" lookup per type (the uncached read made three).
+			TestTrue(TEXT("three followers of one type share at most ONE table lookup"), UHOLUnitScriptLibrary::GetAttackRangeLookupCount() - Before <= 1);
 			// Another type is not served the first type's range: the cache is per type.
-			TestEqual(TEXT("the monk reads the range of the monk"), UHOLUnitScriptLibrary::GetAttackRange(World, static_cast<int32>(Other)), OtherRow->AttackRange);
-			TestEqual(TEXT("the second type is one more lookup"), UHOLUnitScriptLibrary::GetAttackRangeLookupCount() - Before, 2);
+			for (int32 Read = 0; Read < 2; ++Read)
+			{
+				TestEqual(TEXT("the monk reads the range of the monk"), UHOLUnitScriptLibrary::GetAttackRange(World, static_cast<int32>(Other)), OtherRow->AttackRange);
+			}
+			TestTrue(TEXT("the second type adds at most one lookup for its two reads"), UHOLUnitScriptLibrary::GetAttackRangeLookupCount() - Before <= 2);
 		}
 	}
 	GEngine->DestroyWorldContext(World);
