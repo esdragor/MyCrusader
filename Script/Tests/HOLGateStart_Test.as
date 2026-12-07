@@ -30,10 +30,18 @@ void Test_GateConstructionStartRetiresThePalisadeBelow(FUnitTest& T)
 namespace GateStartTest
 {
 	// The AHOLRubble actors of the test world (AHOLRubble is not exposed to the script: they are told by their class name).
-	// STUB (red first): counts nothing, so the positive control of Test_GateConstructionStartLeavesNoRubble fails.
 	int CountRubble(UHOLTestWorldHandle TestWorld)
 	{
-		return 0;
+		FAngelscriptGameThreadScopeWorldContext Scope(HOLTestWorld::GetWorldObject(TestWorld));
+		TArray<AActor> All;
+		GetAllActorsOfClass(All);
+		int Rubble = 0;
+		for (AActor Actor : All)
+		{
+			if (Actor != nullptr && Actor.GetClass().GetName().ToString().Contains("Rubble"))
+				Rubble++;
+		}
+		return Rubble;
 	}
 }
 
