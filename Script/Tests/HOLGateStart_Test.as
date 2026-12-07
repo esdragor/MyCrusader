@@ -1,6 +1,7 @@
 // D932 (ELROND-1128c): a gate placed on a wall does not destroy the wall; at the FIRST WORK of the gate site the finished wall pieces of its seat under it
 // disappear (UHOLWallLineBridge::RetireWallsUnderGate = the real GateRetireIndices rule on the real standing buildings of the world, then HOLRpcBridge::RetireBuildingForGate).
-// The effect asserted is the count of buildings left in the world, not a rule value. The "no rubble" part is C++ (UHOLConstructionSubsystem::DestroyBuilding(.., false)), seen in play.
+// The effect asserted is the count of buildings left in the world, not a rule value. The "no rubble" part is C++ (UHOLConstructionSubsystem::DestroyBuilding(.., false)): ELROND-1308 asserts it too
+// (Test_GateConstructionStartLeavesNoRubble, the AHOLRubble actors of the test world are counted through the world context, a normal destroy being the positive control), no longer "seen in play" only.
 
 // A finished palisade of seat 0 under a gate site: retired. A finished palisade of seat 1, an unfinished palisade of seat 0 (same cell) and a finished palisade far away stay.
 void Test_GateConstructionStartRetiresThePalisadeBelow(FUnitTest& T)
@@ -23,6 +24,45 @@ void Test_GateConstructionStartRetiresThePalisadeBelow(FUnitTest& T)
 	T.AssertEquals(2, AfterOwn, "seat 0 loses that one piece (the unfinished one and the far one stay)");
 	T.AssertEquals(1, AfterOther, "the palisade of the other seat stays");
 	T.AssertEquals(1, Gates, "the gate site itself stays");
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+namespace GateStartTest
+{
+	// The AHOLRubble actors of the test world (AHOLRubble is not exposed to the script: they are told by their class name).
+	int CountRubble(UHOLTestWorldHandle TestWorld)
+	{
+		FAngelscriptGameThreadScopeWorldContext Scope(HOLTestWorld::GetWorldObject(TestWorld));
+		TArray<AActor> All;
+		GetAllActorsOfClass(All);
+		int Rubble = 0;
+		for (AActor Actor : All)
+		{
+			if (Actor != nullptr && Actor.GetClass().GetName().ToString().Contains("Rubble"))
+				Rubble++;
+		}
+		return Rubble;
+	}
+}
+
+// ELROND-1308 (prio:148 (a)): the wall pieces a gate retires leave NO rubble where the gate rises (D932, DestroyBuilding(.., false)). Effect asserted = the AHOLRubble actors left in the world.
+// Positive control first: a finished palisade of seat 0 destroyed the normal way (UHOLConstructionSubsystem::DestroyBuilding, rubble left) shows ONE rubble, so the counter can see one; then the gate
+// retires the piece under it and the count must stay at that one (a retire that left rubble would give two).
+void Test_GateConstructionStartLeavesNoRubble(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	const FVector Spot = FVector(2000.0, 2000.0, 0.0);
+	AHOLBuilding Control = HOLTestWorld::SpawnBuilding(TestWorld, n"Palisade", 0, FVector(9000.0, 9000.0, 0.0), EHOLConstructionState::Finished);
+	AHOLBuilding UnderGate = HOLTestWorld::SpawnBuilding(TestWorld, n"Palisade", 0, Spot, EHOLConstructionState::Finished);
+	AHOLBuilding GateSite = HOLTestWorld::SpawnBuilding(TestWorld, n"PalisadeGate", 0, Spot, EHOLConstructionState::UnderConstruction);
+	T.AssertTrue(Control != nullptr && UnderGate != nullptr && GateSite != nullptr, "the control piece, the piece under the gate and the gate site are spawned");
+	T.AssertEquals(0, GateStartTest::CountRubble(TestWorld), "no rubble yet");
+	HOLTestWorld::DestroyBuildingWithRefund(Control);
+	T.AssertEquals(1, GateStartTest::CountRubble(TestWorld), "positive control: a normal destroy of a finished palisade leaves one rubble");
+	const int Retired = UHOLWallLineBridge::RetireWallsUnderGate(GateSite);
+	T.AssertEquals(1, Retired, "the finished piece under the gate is retired");
+	T.AssertEquals(0, HOLTestWorld::CountBuildings(TestWorld, n"Palisade", 0), "both pieces are gone from the world (the control destroyed, the one under the gate retired)");
+	T.AssertEquals(1, GateStartTest::CountRubble(TestWorld), "the retire left no rubble: still the control's one");
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
 
