@@ -84,6 +84,8 @@ namespace HOLScriptScreenAgesPrivate
 		Out.bHero = Rule.bHero;
 		Out.HeroLevel = Rule.HeroLevel;
 		Out.ReachedAge = Rule.ReachedAge;
+		Out.FirstTierOption = Rule.FirstTierOption; // GALADRIEL-1040 (File prio:306): was dropped here, so the age panels' lane reason never saw the seat's tier 1 lane
+		Out.SecondTierOption = Rule.SecondTierOption;
 		Out.Researches = Rule.Researches;
 		Out.bDeployables = Rule.bDeployables;
 		Out.bDeployedAny = Rule.bDeployedAny;
