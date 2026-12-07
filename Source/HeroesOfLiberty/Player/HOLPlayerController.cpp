@@ -3512,6 +3512,7 @@ void AHOLPlayerController::UpdatePlacementGhost()
 	// Checked again every frame: the stock, the buildings and the sources change under a ghost that stays still.
 	// ELROND-1128b: an oriented gate: the axis the server will give it (the same script rule, GatePoseAlongX, on the standing pieces of the seat), then the footprint of that axis.
 	float GhostYawNow = 0.f;
+	int32 ObliqueGhost = 0;
 	const int32 GateSubDivision = HOLConstruction::GetWallSubDivision();
 	const AHOLPlayerState* GatePlayerState = GetHOLPlayerState();
 	if (PlacementType == FName(TEXT("PalisadeGate")) && GatePlayerState && GateSubDivision > 1)
@@ -3522,11 +3523,24 @@ void AHOLPlayerController::UpdatePlacementGhost()
 		TArray<AHOLBuilding*> StandingBuildings;
 		TArray<bool> StandingFinished;
 		UHOLConstructionReadLibrary::GetStandingBuildingCells(this, GateSubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
-		// CELEBORN-1636: aimed near a wall of the seat, the ghost sits on the wall where the server will lay it (the script rule HOLWallLine::GateSnapPoint, hol.Wall.GateSnapRadius).
-		Ground = UHOLWallLineBridge::NativeGateSnapPoint(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingCells, StandingTypes, StandingOwners, StandingFinished);
-		if (!UHOLWallLineBridge::NativeGateAlongX(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingCells, StandingTypes, StandingOwners, StandingFinished))
+		// D1043 / D1044 (CELEBORN-1746): on a wall of the seat that is not straight, the ghost takes the server's pose (HOLWallLine::ObliqueGate: the centre of 4 consecutive pieces,
+		// the wall's yaw) or is refused (fewer consecutive pieces under the aim). C++ because the ghost lives here; the rule stays the script's (NativeObliqueGate).
+		FVector ObliquePoint = Ground;
+		double ObliqueYaw = 0.0;
+		ObliqueGhost = UHOLWallLineBridge::NativeObliqueGate(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingBuildings, StandingTypes, StandingOwners, ObliquePoint, ObliqueYaw);
+		if (ObliqueGhost != 0)
 		{
-			GhostYawNow = 90.f;
+			Ground = FVector(ObliquePoint.X, ObliquePoint.Y, Ground.Z);
+			GhostYawNow = static_cast<float>(ObliqueYaw);
+		}
+		else
+		{
+			// CELEBORN-1636: aimed near a wall of the seat, the ghost sits on the wall where the server will lay it (the script rule HOLWallLine::GateSnapPoint, hol.Wall.GateSnapRadius).
+			Ground = UHOLWallLineBridge::NativeGateSnapPoint(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			if (!UHOLWallLineBridge::NativeGateAlongX(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingCells, StandingTypes, StandingOwners, StandingFinished))
+			{
+				GhostYawNow = 90.f;
+			}
 		}
 	}
 	FBox2D Footprint = UHOLConstructionSubsystem::SnapFootprint(*Type, Ground, GhostYawNow);
@@ -3537,7 +3551,7 @@ void AHOLPlayerController::UpdatePlacementGhost()
 	// another reason (out of the map, an enemy centre, the navmesh), it stays red under the cursor.
 	FString Moved;
 	const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState();
-	if (!bValid && HOLPlayerState && GhostFeedback.Kind == EHOLCommandFeedback::PlacementRefused
+	if (!bValid && ObliqueGhost == 0 && HOLPlayerState && GhostFeedback.Kind == EHOLCommandFeedback::PlacementRefused
 		&& (GhostFeedback.Refusal == EHOLPlacementRefusal::Building || GhostFeedback.Refusal == EHOLPlacementRefusal::Source)
 		&& HOLCommandGrid::CheckBuild(HOLPlayerState->GetResources(), UHOLBuildingSettings::GetBuildCost(GetWorld(), PlacementType, HOLPlayerState->GetPlayerIndex())).IsNone())
 	{
@@ -3553,7 +3567,15 @@ void AHOLPlayerController::UpdatePlacementGhost()
 			Moved = FString::Printf(TEXT(", moved beside the %s (ring %d)"), Obstacle == EHOLPlacementRefusal::Source ? TEXT("source") : TEXT("building"), Ring);
 		}
 	}
-	const bool bChanged = !bGhostShown || bValid != bGhostValid || Reason != GhostReason || Moved != GhostMoved || !(Footprint.Min == GhostFootprint.Min);
+	if (ObliqueGhost == 2)
+	{
+		// D1044: fewer than 4 consecutive pieces under the aim: the gate is refused (red ghost), as the server refuses it ('gate on an oblique wall refused').
+		bValid = false;
+		Reason = TEXT("a gate needs 4 consecutive pieces of the wall");
+	}
+	const float DrawYaw = ObliqueGhost != 0 ? GhostYawNow : 0.f;
+	const bool bChanged = !bGhostShown || bValid != bGhostValid || Reason != GhostReason || Moved != GhostMoved || !(Footprint.Min == GhostFootprint.Min) || DrawYaw != GhostDrawYaw;
+	GhostDrawYaw = DrawYaw;
 	bGhostShown = true;
 	bGhostValid = bValid;
 	GhostReason = Reason;
@@ -3562,8 +3584,9 @@ void AHOLPlayerController::UpdatePlacementGhost()
 	GhostGroundZ = Ground.Z;
 	if (bChanged)
 	{
-		UE_LOG(LogHOLMatch, Display, TEXT("Placement ghost: %s at (%.0f, %.0f) %s%s"), *PlacementType.ToString(), Footprint.GetCenter().X,
-			Footprint.GetCenter().Y, bValid ? TEXT("valid") : *FString::Printf(TEXT("refused (%s)"), *Reason), *Moved);
+		UE_LOG(LogHOLMatch, Display, TEXT("Placement ghost: %s at (%.0f, %.0f) %s%s%s"), *PlacementType.ToString(), Footprint.GetCenter().X,
+			Footprint.GetCenter().Y, bValid ? TEXT("valid") : *FString::Printf(TEXT("refused (%s)"), *Reason), *Moved,
+			ObliqueGhost != 0 ? *FString::Printf(TEXT(", turned %.0f degrees like its wall"), DrawYaw) : TEXT(""));
 	}
 }
 

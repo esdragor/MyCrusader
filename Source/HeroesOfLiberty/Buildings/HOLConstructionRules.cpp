@@ -70,7 +70,8 @@ FVector2D HOLConstruction::GetPieceFootprint(const FName TypeName, const FVector
 FVector2D HOLConstruction::GetTurnedPieceFootprint(const FName TypeName, const FVector2D& Footprint, const int32 SubDivision, const float Yaw)
 {
 	FVector2D Piece = GetPieceFootprint(TypeName, Footprint, SubDivision);
-	if (SubDivision > 1 && IsWallPieceType(TypeName) && IsTurnedOffGrid(Yaw))
+	// D1044 (CELEBORN-1746): a gate turned like a wall that is not straight spans its SubDivision pieces, Pitch x GetTurnedLengthFactor each (its body: no slot at its ends).
+	if (SubDivision > 1 && (IsWallPieceType(TypeName) || TypeName == FName(TEXT("PalisadeGate"))) && IsTurnedOffGrid(Yaw))
 	{
 		Piece.X *= GetTurnedLengthFactor(Yaw);
 	}

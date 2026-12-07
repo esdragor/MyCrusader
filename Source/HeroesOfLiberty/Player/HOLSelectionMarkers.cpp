@@ -1510,6 +1510,22 @@ void AHOLSelectionMarkers::UpdateGhost()
 			GhostEdges[4 + Index]->SetWorldScale3D(FVector(Span, GhostEdgeWidth) / ShapeSize);
 		}
 	}
+	// D1044 (CELEBORN-1746): the ghost of a gate on a wall that is not straight is turned by the wall's yaw around its centre (its footprint is the box along the gate).
+	const float GhostYaw = Type && PlayerController ? PlayerController->GetPlacementGhostYaw() : 0.f;
+	if (GhostYaw != 0.f)
+	{
+		const FVector TurnCentre(Footprint.GetCenter(), GroundZ);
+		const FQuat Turn(FRotator(0.0, GhostYaw, 0.0));
+		for (FTransform& Transform : Transforms)
+		{
+			Transform.SetLocation(TurnCentre + Turn.RotateVector(Transform.GetLocation() - TurnCentre));
+			Transform.SetRotation(Turn * Transform.GetRotation());
+		}
+		for (UStaticMeshComponent* Edge : GhostEdges)
+		{
+			Edge->SetWorldLocationAndRotation(TurnCentre + Turn.RotateVector(Edge->GetComponentLocation() - TurnCentre), Turn);
+		}
+	}
 	SetInstances(*GhostFrames, Transforms, CustomData);
 }
 

@@ -36,6 +36,21 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 		return HOLWallLine::GatePoseAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
 	}
 
+	// D1043 / D1044 (CELEBORN-1746): the ghost of a gate on a wall of its seat that is not straight takes the server's pose (HOLWallLine::ObliqueGateOfBuildings, one rule):
+	// state 0 (not such a wall) / 1 (laid) / 2 (refused: fewer consecutive pieces), X, Y, Z, Yaw.
+	UFUNCTION(BlueprintOverride)
+	TArray<double> ObliqueGate(FName GateType, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<AHOLBuilding>& Buildings, const TArray<FName>& Types, const TArray<int>& Owners)
+	{
+		HOLWallLine::FHOLObliqueGate Gate = HOLWallLine::ObliqueGateOfBuildings(GateType, Point, Pitch, SubDivision, GateOwner, Buildings, Types, Owners);
+		TArray<double> Answer;
+		Answer.Add(!Gate.bOblique ? 0.0 : (Gate.bOk ? 1.0 : 2.0));
+		Answer.Add(Gate.Point.X);
+		Answer.Add(Gate.Point.Y);
+		Answer.Add(Gate.Point.Z);
+		Answer.Add(Gate.Yaw);
+		return Answer;
+	}
+
 	// CELEBORN-1636: the ghost of a gate aimed near a wall of its seat sits where the server will lay it (HOLWallLine::GateSnapPoint, one rule).
 	UFUNCTION(BlueprintOverride)
 	FVector GateSnapPoint(FName GateType, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int>& Owners, const TArray<bool>& Finished)

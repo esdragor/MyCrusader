@@ -68,6 +68,25 @@ FVector UHOLWallLineBridge::NativeGateSnapPoint(const FName GateType, const FVec
 	return (!Bridge || GateType.IsNone()) ? Point : Bridge->BP_GateSnapPoint(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
 }
 
+int32 UHOLWallLineBridge::NativeObliqueGate(const FName GateType, const FVector& Point, const double Pitch, const int32 SubDivision, const int32 GateOwner, const TArray<AHOLBuilding*>& Buildings, const TArray<FName>& Types, const TArray<int32>& Owners, FVector& OutPoint, double& OutYaw)
+{
+	OutPoint = Point;
+	OutYaw = 0.0;
+	UHOLWallLineBridge* Bridge = Get();
+	if (!Bridge || GateType.IsNone())
+	{
+		return 0;
+	}
+	const TArray<double> Answer = Bridge->BP_ObliqueGate(GateType, Point, Pitch, SubDivision, GateOwner, Buildings, Types, Owners);
+	if (Answer.Num() < 5)
+	{
+		return 0;
+	}
+	OutPoint = FVector(Answer[1], Answer[2], Answer[3]);
+	OutYaw = Answer[4];
+	return FMath::RoundToInt32(Answer[0]);
+}
+
 int32 UHOLWallLineBridge::RetireWallsUnderGate(AHOLBuilding* Gate)
 {
 	UHOLWallLineBridge* Bridge = Get();

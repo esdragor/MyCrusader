@@ -372,6 +372,8 @@ public:
 	void ClickPlacement(bool bKeep);
 	/** The ghost to draw: its type, footprint, ground height and colour; false when none is shown. */
 	bool GetPlacementGhost(FName& OutType, FBox2D& OutFootprint, double& OutGroundZ, bool& bOutValid) const;
+	/** D1044 (CELEBORN-1746): the yaw the placement ghost is turned by around its centre (a gate on a wall that is not straight); 0 for every other ghost (its footprint lies along the grid). */
+	float GetPlacementGhostYaw() const { return GhostDrawYaw; }
 	/**
 	 * Whether this machine sees a foundation of TypeName on Footprint as possible (the ghost's colour): the rules of
 	 * UHOLConstructionSubsystem::CheckPlacement, then the stock; OutReason says why not ("" when possible).
@@ -1042,6 +1044,8 @@ private:
 	bool bGhostShown = false;
 	bool bGhostValid = false;
 	FBox2D GhostFootprint = FBox2D(ForceInit);
+	/** GetPlacementGhostYaw. */
+	float GhostDrawYaw = 0.f;
 	double GhostGroundZ = 0.0;
 	FString GhostReason;
 	/** ", moved beside the building (ring 1)" when the ghost left the cursor for a free spot (the user's trial of J7b, feedback 3). */

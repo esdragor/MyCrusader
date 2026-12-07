@@ -81,9 +81,10 @@ FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type,
 		const int32 GateSubDivision = HOLConstruction::GetWallSubDivision();
 		// D1043 (CELEBORN-1726): a gate on a wall at a free angle (off the 8 directions, D1042) replaces SubDivision consecutive pieces of the wall: it is centred where the server lays it
 		// (HOLWallLine::ObliqueGate, the centre of those pieces) and spans their length, SubDivision x Pitch x GetTurnedLengthFactor (4.18 m at 16.7 degrees); CheckPlacement turns the box by Yaw.
-		// The straight and 45-degree gates keep the sub-cell box below. C++ because CheckPlacement and the ghost read the box here and the script rule has no yaw (NativeGateFootprint).
+		// D1044 (CELEBORN-1746): the same at 45 degrees (4 x 1.41 m = 5.66 m), one rule for every wall that is not straight; only the straight gates keep the sub-cell box below.
+		// C++ because CheckPlacement and the ghost read the box here and the script rule has no yaw (NativeGateFootprint).
 		const double Radians = FMath::DegreesToRadians(static_cast<double>(Yaw));
-		if (FMath::Abs(FMath::Sin(4.0 * Radians)) > 0.01)
+		if (FMath::Abs(FMath::Sin(2.0 * Radians)) > 0.01)
 		{
 			const double GatePitch = UHOLBuildingSettings::GetTileSize() / GateSubDivision;
 			const FVector2D Size(GateSubDivision * GatePitch * HOLConstruction::GetTurnedLengthFactor(Yaw), GatePitch);
@@ -154,11 +155,7 @@ namespace UE::HeroesOfLiberty::Construction
 				}
 				// Every player's buildings and foundations (D311: touching is fine).
 				const bool bTurned = HOLConstruction::IsTurnedOffGrid(static_cast<float>(It->GetActorRotation().Yaw));
-				if (bTurned)
-				{
-					OrientedBuildings.Add(It->GetOrientedFootprint());
-				}
-				else
+				if (!bTurned)
 				{
 					Buildings.Add(It->GetFootprintBounds());
 				}
@@ -185,6 +182,17 @@ namespace UE::HeroesOfLiberty::Construction
 					{
 						ReplacedSeats.Add(Buildings.Last());
 					}
+				}
+				else if (bReplaced)
+				{
+					// D1043 / D1044 (CELEBORN-1746, wall_free_angle_gate 'cannot place PalisadeGate ... on a building'): a turned piece the gate replaces does not block it, as a straight
+					// one (the server retires the very pieces HOLWallLine::ObliqueGate gives, the one source of which pieces); its box is a replaced seat, so the navmesh probe it cuts is skipped.
+					ReplacedSeats.Add(It->GetFootprintBounds());
+				}
+				else
+				{
+					// D938: the buildings turned off the grid, as boxes.
+					OrientedBuildings.Add(It->GetOrientedFootprint());
 				}
 				if (It->GetTypeName() == HOLBuildingTypeNames::MainCentre)
 				{

@@ -752,10 +752,10 @@ namespace HOLWallLine
 		}
 		if (Nearest < 0)
 			return Answer;
-		// The yaw is read on the piece (D1043): a straight or 45-degree piece keeps the sub-cell rules (GateSnapPoint / GatePoseAlongX).
+		// The yaw is read on the piece (D1043): only a straight piece keeps the sub-cell rules (GateSnapPoint / GatePoseAlongX); D1044 (CELEBORN-1746): a 45-degree wall takes this rule too.
 		const double Yaw = Yaws[Nearest];
 		const double Radians = Math::DegreesToRadians(Yaw);
-		if (Math::Abs(Math::Sin(4.0 * Radians)) <= 0.01)
+		if (Math::Abs(Math::Sin(2.0 * Radians)) <= 0.01)
 			return Answer;
 		const double UnitX = Math::Cos(Radians);
 		const double UnitY = Math::Sin(Radians);
