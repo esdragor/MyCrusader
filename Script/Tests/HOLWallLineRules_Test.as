@@ -1243,3 +1243,47 @@ void Test_WallLineGateOnWallClickTurnsAWallIntoAGate(FUnitTest& T)
 	T.AssertFalse(Crowded.bOk, "another building under the gate span: no room");
 	T.AssertEquals(2, Crowded.Refusal, "refusal 2 = no room");
 }
+
+// CELEBORN-1636 (REGLAGE wall_gate_replace, user 2026-12-07: "the gate sits well only if I am pixel on the wall, else it is laid in front and turned 90 degrees"): a gate aimed NEAR a wall
+// of its seat (within hol.Wall.GateSnapRadius, default 150 cm, of the wall's axis) is recentred on the wall (HOLWallLine::GateSnapPoint), lies along it and replaces the pieces under it; aimed 3 m away it is laid
+// where aimed, as before. The pose, the axis and the pieces replaced are CALCULATED by the rule chain (GateSnapPoint -> GatePoseAlongX -> GateRetireIndices / GateCancelIndices), never copied.
+void Test_WallLineGateSnapsOntoANearbyWall(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = 12; Y <= 19; Y++)
+	{
+		Cells.Add(FIntPoint(20, Y)); // a column along Y, axis x = 2050 (pitch 100)
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(Y < 16); // Y 12..15 finished, Y 16..19 still a ghost (sites)
+	}
+	// ~50 cm beside the face of the FINISHED wall (x = 2150, 1 m from the axis, cell 21 holds nothing).
+	const FVector NearFinished = FVector(2150.0, 1350.0, 0.0);
+	const FVector PoseFinished = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearFinished, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(20, HOLWallLine::CellOfCoordinate(PoseFinished.X, 100.0), "a gate aimed 50 cm beside a finished wall is recentred on the wall's column");
+	T.AssertEquals(13, HOLWallLine::CellOfCoordinate(PoseFinished.Y, 100.0), "the recentred gate keeps the aimed place along the wall");
+	T.AssertFalse(HOLWallLine::GatePoseAlongX(n"PalisadeGate", PoseFinished, 100.0, 4, 0, Cells, Types, Owners, Finished), "the gate near a column wall lies along it (Y), not across it");
+	T.AssertEquals(4, HOLWallLine::GatePoseRetireIndices(n"PalisadeGate", PoseFinished, 100.0, 4, 0, Cells, Types, Owners, Finished).Num(), "the gate near the finished wall replaces the 4 pieces of the wall under it");
+	HOLWallLine::FHOLGateOnWall ClickNear = HOLWallLine::GateOnWallClick(NearFinished, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(ClickNear.bOk, "a click 50 cm beside the wall turns it into a gate too (one rule with the pose)");
+	T.AssertFalse(ClickNear.bAlongX, "the click beside the column wall gives a gate along the column");
+	// ~50 cm beside the face of the GHOST wall, on the other side (x = 1960, 90 cm from the axis, cell 19 holds nothing).
+	const FVector NearGhost = FVector(1960.0, 1750.0, 0.0);
+	const FVector PoseGhost = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearGhost, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(20, HOLWallLine::CellOfCoordinate(PoseGhost.X, 100.0), "a gate aimed beside a ghost wall is recentred on the wall's column");
+	const bool bGhostAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", PoseGhost, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bGhostAlongX, "the gate near a ghost column lies along it");
+	T.AssertEquals(4, HOLWallLine::GateCancelIndices(n"PalisadeGate", PoseGhost, 100.0, 4, bGhostAlongX, 0, Cells, Types, Owners, Finished).Num(), "the gate near the ghost wall replaces its 4 sites");
+	// 3 m from the axis: laid where aimed, as before.
+	const FVector Far = FVector(2350.0, 1350.0, 0.0);
+	const FVector PoseFar = HOLWallLine::GateSnapPoint(n"PalisadeGate", Far, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(23, HOLWallLine::CellOfCoordinate(PoseFar.X, 100.0), "a gate aimed 3 m from the wall stays where aimed (X)");
+	T.AssertEquals(13, HOLWallLine::CellOfCoordinate(PoseFar.Y, 100.0), "a gate aimed 3 m from the wall stays where aimed (Y)");
+	T.AssertEquals(0, HOLWallLine::GatePoseRetireIndices(n"PalisadeGate", PoseFar, 100.0, 4, 0, Cells, Types, Owners, Finished).Num(), "a gate aimed 3 m away replaces nothing");
+	// A wall of ANOTHER seat does not catch the gate.
+	const FVector PoseOther = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearFinished, 100.0, 4, 1, Cells, Types, Owners, Finished);
+	T.AssertEquals(21, HOLWallLine::CellOfCoordinate(PoseOther.X, 100.0), "the wall of another seat does not catch the gate");
+}

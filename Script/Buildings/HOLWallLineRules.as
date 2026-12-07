@@ -623,6 +623,12 @@ namespace HOLWallLine
 		// ELROND-1128d: a tie (always the case at SubDivision 1: the gate covers ONE cell on either axis) is broken by the finished pieces of the seat that continue the line just outside the covered span.
 		return GateLineNeighbours(Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished) >= GateLineNeighbours(Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
 	}
+	// CELEBORN-1636 (REGLAGE wall_gate_replace, user 2026-12-07: "the gate sits well only if I am pixel on the wall, else it is laid in front, turned 90 degrees"): the point a gate
+	// laid at Point is recentred on (STUB for the red test: the point unchanged).
+	FVector GateSnapPoint(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		return Point;
+	}
 	// ELROND-1128d: how many finished palisade pieces of the seat touch the span a gate covers along an axis (the sub-cell just before the span and the one just after it).
 	int GateLineNeighbours(FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
 	{
