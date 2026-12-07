@@ -2960,6 +2960,34 @@ msgctxt "HOLGameNames,Barracks"
 msgid "Caserne"
 msgstr "兵舎"
 
+#. Key:	Palisade
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+msgctxt "HOLGameNames,Palisade"
+msgid "Palissade"
+msgstr "木の柵"
+
+#. Key:	PalisadeGate
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+msgctxt "HOLGameNames,PalisadeGate"
+msgid "Porte de palissade"
+msgstr "木の柵の門"
+
+#. Key:	TowerWood
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+msgctxt "HOLGameNames,TowerWood"
+msgid "Tour de guet en bois"
+msgstr "木造の見張り塔"
+
+#. Key:	StoneWall
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(245)
+msgctxt "HOLGameNames,StoneWall"
+msgid "Mur de pierre"
+msgstr "石壁"
+
 #. Key:	Farm
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(180)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(180)

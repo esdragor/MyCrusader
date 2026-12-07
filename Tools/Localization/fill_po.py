@@ -444,6 +444,11 @@ TRANSLATIONS = {
     # C1 (D672, cavalry of the prototype): the Stable and the Light Cavalry. NOT YET USED: the keys exist in the .po files only once
     # HOLGameNames.cpp has the two LOCTEXT (C2, C++); until then both show the table's French name (DisplayName) in every language.
     "HOLGameNames,Stable": ("Stable", "厩舎"),
+    # F1 (Fortifications, D892), Q-noms-murs-en-ja answered A: names taken over from the fr LOCTEXT of HOLGameNames.cpp.
+    "HOLGameNames,Palisade": ("Palisade", "木の柵"),
+    "HOLGameNames,PalisadeGate": ("Palisade gate", "木の柵の門"),
+    "HOLGameNames,TowerWood": ("Wooden watchtower", "木造の見張り塔"),
+    "HOLGameNames,StoneWall": ("Stone wall", "石壁"),
     "HOLGameNames,LightCavalry": ("Light Cavalry", "軽騎兵"),
     # F1 (FortificationsInProgress.md): the Forge. NOT YET USED, same rule as the Stable: the key exists in the .po files only once
     # HOLGameNames.cpp::GetBuildingName has its LOCTEXT("Forge", "Forge") (C++); until then the table's French name (DisplayName) shows in every language.
@@ -744,6 +749,9 @@ TRANSLATIONS = {
     "HOLGameNames,TechStatHalberdierBonusVsHeavyInfantry": ("Halberdier bonus against heavy infantry", "戟兵の対重装歩兵ボーナス"),
     "HOLGameNames,TechStatKnightAndHalberdierBonusVsProfane": ("Knight and halberdier bonus against the Profane", "騎士と戟兵の対冒涜者ボーナス"),
     "HOLGameNames,TechStatMonkCostDiscount": ("Monk cost reduction", "修道士のコスト軽減"),
+    # D933 (GALADRIEL-1600): the Necromancers' Tower statistics (NecromancerRaiseSpeed, CurseStrength); the French source is in HOLGameNames.cpp.
+    "HOLGameNames,TechStatNecromancerRaiseSpeed": ("Raise speed", "蘇生の速度"),
+    "HOLGameNames,TechStatCurseStrength": ("Curse strength", "呪いの強さ"),
     "HOLGameNames,TechEffectLine": ("{0} +{1}%", "{0} +{1}%"),
     # The scenario's panel and the cheats' panel (development tools, recette 2026-11-13: French in EN/JA).
     "HOLScenarioPanel,Title": ("Scenario {0}", "シナリオ {0}"),

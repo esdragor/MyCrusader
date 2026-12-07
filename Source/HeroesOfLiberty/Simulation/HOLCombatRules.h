@@ -486,7 +486,10 @@ namespace HOLCombat
 	inline FSlideSideResult AdvanceSlideSide(FSlideSideState& State, const bool bApplyGoalRule, const double GoalSide, const bool bShutPlus, const bool bShutMinus,
 		const float Dt, const float ShutTime, const double TurnGoalSide, const float Commit)
 	{
-		if (bApplyGoalRule && (State.ShutSeconds >= 0.f || Commit <= 0.f) && GoalSide * State.Hand < -TurnGoalSide)
+		// CELEBORN-1950 (residue #2 of melee_stuck, CELEBORN-1151): the goal rule turned back towards the goal side as soon as a
+		// committed turn was over, even when that side was still shut: a cycle of ~1 s. Turn back only when the goal side is open.
+		const bool bGoalSideShut = GoalSide > 0. ? bShutPlus : bShutMinus;
+		if (bApplyGoalRule && (State.ShutSeconds >= 0.f || Commit <= 0.f) && GoalSide * State.Hand < -TurnGoalSide && !bGoalSideShut)
 		{
 			State.Hand = -State.Hand;
 			State.ShutSeconds = 0.f;

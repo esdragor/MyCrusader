@@ -592,6 +592,8 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 			HOLFactionPowerServer::TickPendingCasts();
 			TickPendingCurses();
 			TickPendingRaises();
+			// D963: the server detects a crusade whose announced target was taken or destroyed and pays the slot (HOLCrusadeOutcome::TickOutcomes).
+			HOLCrusadeOutcome::TickOutcomes();
 			// D911: a refusal found on arrival is told to the player of this actor (the Honor was short).
 			const int NoticeRefusal = HOLFactionPowerServer::TakeNotice(HOLRpcBridge::GetSenderSlot(this));
 			if (NoticeRefusal != 0)
@@ -1378,6 +1380,8 @@ for (FString Command : Commands)
 		CurseCooldownEndMs.Add(UnitId, CurseDecision.NewCooldownEndMs);
 		// D964 (GLORFINDEL-1720): the same cast also slows the walk of the enemies in the zone (one cast, one cool-down).
 		HOLNecroCurse::LaySlowAfterCast(Slot, Cursed, UnitId, bAimed, Point);
+		// D1036 (GLORFINDEL-1010): the ring on the ground + a mark over each cursed enemy, 8 s (placeholder look, the Seal's model).
+		HOLNecroCurse::DrawCurseVisuals(UnitId, bAimed, Point);
 		HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
 		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
 	}
