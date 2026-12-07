@@ -42,6 +42,12 @@ public:
 	static int32 TrainTimeMsOf(const UWorld* World, int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
 
 	/**
+	 * D1006 Fosses de labeur (HOLLaborPits::ZombieGatherRate, script): the gather rate (per second) of UnitType for Slot; BaseRate when the seat's Fosses are
+	 * not applied, for another unit type, or without the board. Read per entity and per step by the gather processor (UHOLGatherProcessor::GetSourceRate).
+	 */
+	static float GatherRateOf(const UWorld* World, int32 Slot, FName UnitType, float BaseRate);
+
+	/**
 	 * D937 (GALADRIEL-1329b): the cost hook of a seat's unit, one amount of the unit's cost (BaseCost) after the script's rules (HOLPitEffectRules::ScaledCost:
 	 * the Legions' Damned Warrior costs 20 % less while one Damned Pit of the seat stands, never stacked); BaseCost without the board, a negative slot or
 	 * another unit. The standing Pits are read from the world's buildings at each call (a finished, living DamnedPit of the seat), then handed to the script.
@@ -160,9 +166,14 @@ protected:
 	virtual bool IsSpecializationOpen_Implementation(int32 Slot, int32 Tier, int32 PlayerTier, bool bForumComplete) { return false; }
 
 	/** Script side of TrainTimeMsOf (the board's HOLLices rule); BaseMs without script. */
-	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 ScriptTrainTimeMs(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
 	virtual int32 ScriptTrainTimeMs_Implementation(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster) { return BaseMs; }
+
+	/** Script side of GatherRateOf (D1006, HOLLaborPits::ZombieGatherRate); BaseRate without script. */
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	float ScriptGatherRate(int32 Slot, FName UnitType, float BaseRate);
+	virtual float ScriptGatherRate_Implementation(int32 Slot, FName UnitType, float BaseRate) { return BaseRate; }
 
 	/** Script side of UnitCostOf (D937, HOLPitEffectRules::ScaledCost over the registry of standing Pits); BaseCost without script. */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")

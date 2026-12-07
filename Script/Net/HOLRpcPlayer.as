@@ -124,6 +124,21 @@ int CrusadeMainCooldownSeconds()
 	return 300;
 }
 
+// GLORFINDEL-1216 (D948, D956): the replicated end of the Crusade call's cool-down. Index 7 of the slot's PowerCooldownEndMs (MaxFactionPowers = 11): a Templar seat holds
+// no Knight's challenge mirror (5-7, Dawn) nor Curse (7, Legions) and no Reinforcements column (8-10, Dawn); the Seal is 0. The C++ HUD read (HOLGameScreen.cpp, like the Curse) takes this index.
+int CrusadeCooldownIndex()
+{
+	return 7;
+}
+
+// The server writes the end of the cool-down of an accepted call (authority only; the clients read it through the replicated array).
+void NoteCrusadeCall(AHOLGameState State, int Slot, int NowMs, int CooldownSeconds)
+{
+	if (State == nullptr)
+		return;
+	State.SetPowerCooldownEndMs(Slot, CrusadeCooldownIndex(), NowMs + CooldownSeconds * 1000);
+}
+
 // EHOLDuelOrderKind as the int the bridge takes (enum class without UENUM): 0 Challenge, 1 Accept, 2 Refuse (HOLRpcBridge::QueueDuelOrder).
 int DuelKindChallenge()
 {
@@ -995,6 +1010,7 @@ for (FString Command : Commands)
 		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops}");
 		if (bMade)
 		{
+			HOLRpc::NoteCrusadeCall(State, Slot, int(Gameplay::GetTimeSeconds() * 1000.0), HOLRpc::CrusadeMainCooldownSeconds());
 			if (bHasTarget)
 			{
 				// FVector_NetQuantize does not convert to FVector in script (after_commit 15:08: no matching signature for SetCallTarget).
@@ -1958,6 +1974,37 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcOrder: gate pose over {ToRetire.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
 		}
 		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
+	}
+
+	// CELEBORN-1216 (BUG wall_gate_replace part 2): a click on a wall of the seat (finished or ghost) turns it into a gate when there is room: the pose is answered by HOLWallLine::GateOnWallClick (one rule), then the
+	// gate goes through ServerPlaceBuilding (its refusals, the retire of the finished pieces, the cancel of the ghost ones, the D921 credit). The client side (the click on a wall in HOLPlayerController.cpp) is C++.
+	UFUNCTION(Server)
+	void ServerGateOnWall(FVector_NetQuantize Click, TArray<uint32> UnitIds, bool bQueue)
+	{
+		const int Slot = HOLRpcBridge::GetSenderSlot(this);
+		FIntPoint MapMin;
+		FIntPoint MapMax;
+		TArray<FIntPoint> Occupied;
+		const int SubDivision = HOLWallLine::SubDivision();
+		const double Pitch = HOLConstructionRead::GetWallLineWorldAtPitch(SubDivision, MapMin, MapMax, Occupied) / double(SubDivision);
+		TArray<FIntPoint> StandingCells;
+		TArray<FName> StandingTypes;
+		TArray<int> StandingOwners;
+		TArray<AHOLBuilding> StandingBuildings;
+		TArray<bool> StandingFinished;
+		HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
+		HOLWallLine::FHOLGateOnWall Answer = HOLWallLine::GateOnWallClick(FVector(Click.X, Click.Y, Click.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+		if (!Answer.bOk)
+		{
+			Log(n"LogHOLMatch", f"RpcOrder: gate on wall refused ({Answer.Refusal}) for sender slot {Slot}");
+			return;
+		}
+		Log(n"LogHOLMatch", f"RpcOrder: gate on wall accepted for sender slot {Slot}, along X {Answer.bAlongX}");
+		FVector_NetQuantize Pose = Click;
+		Pose.X = Answer.Point.X;
+		Pose.Y = Answer.Point.Y;
+		Pose.Z = Answer.Point.Z;
+		ServerPlaceBuilding(HOLWallLine::GateTypeName(), Pose, UnitIds, bQueue);
 	}
 
 	// F4: a wall line dragged from Start to End. The pure part (seat, finite points, length cap hol.Wall.MaxLineCells, map, occupied cells) is HOLWallLine::PlanFromRequest;

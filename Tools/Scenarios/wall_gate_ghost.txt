@@ -1,0 +1,27 @@
+# Clic sur un mur FANTOME (CELEBORN-1240, wall_gate_replace partie 2) : la ligne de palissade reste en fondations (pas de Build.Instant, aucun Paysan selectionne), puis hol.Wall.GateOnWall envoie le clic sur un mur (ServerGateOnWall, regle HOLWallLine::GateOnWallClick) : la porte remplace les fondations sous elle.
+# Le geste du joueur (mur selectionne + case Porte, HOLPlayerController::RequestGateOnWall) envoie le meme RPC ; aucune commande de scenario ne selectionne un batiment, d'ou la commande.
+# Lecture au journal : `gate on wall accepted` (sinon `gate on wall refused (...)`), puis `gate pose over N palisade pieces`.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Wall.MaxLineCells 0
+frames 2
+note 1. Une ligne de palissade posee sans batisseur : des fondations (murs fantomes) sur y=0.
+hol.Wall.PlaceLine Palisade -20000 0 -18400 0
+waitlog RpcOrder: place wall line received by the server
+frames 20
+hol.Build.Report
+note 2. AVANT : les murs fantomes sont sur la ligne.
+capture wall_gate_ghost_before
+note 3. Le clic sur le mur fantome au milieu de la ligne (x=-19200, y=0).
+hol.Wall.GateOnWall -19200 0
+waitlog RpcOrder: gate on wall accepted
+waitlog RpcOrder: gate pose over
+frames 20
+hol.Build.Report
+note 4. APRES : la porte est posee sur le mur fantome, tournee dans l'axe du mur ; les fondations dessous sont annulees.
+capture wall_gate_ghost_after
+hol.Test.Sanity
+quit
