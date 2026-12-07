@@ -1100,7 +1100,13 @@ void Test_WallLineGatePoseAxisFollowsThePalisade(FUnitTest& T)
 	T.AssertFalse(bUnfinished, "one finished piece of the column remains (3 unfinished ones are kept): still along Y");
 	Finished[0] = false;
 	const bool bNoneFinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
-	T.AssertTrue(bNoneFinished, "no finished piece under it: nothing to follow, a tie lies along X");
+	T.AssertFalse(bNoneFinished, "no finished piece under it but a ghost column: it is followed too (CELEBORN-1157), along Y");
+	Owners[0] = 1;
+	Owners[1] = 1;
+	Owners[2] = 1;
+	Owners[3] = 1;
+	const bool bNothingOfItsSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bNothingOfItsSeat, "nothing of its seat under it: nothing to follow, a tie lies along X");
 }
 // CELEBORN-1157 (BUG wall_gate_replace, user 2026-12-07: "when the wall is still a ghost and I replace it by a gate, the gate is turned 90 degrees"): the axis of a gate laid alone follows the palisade of its
 // seat under it whether the pieces are finished or still sites (the ghost of a wall). Computed by GatePoseAlongX from the standing pieces, never copied: a ghost column lies along Y (yaw 90 = the column itself), a ghost row along X.

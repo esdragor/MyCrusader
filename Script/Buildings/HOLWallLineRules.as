@@ -615,10 +615,11 @@ namespace HOLWallLine
 	{
 		if (!IsGateType(TypeName))
 			return true;
-		TArray<int> AlongX = GateRetireIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
-		TArray<int> AlongY = GateRetireIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
-		if (AlongX.Num() != AlongY.Num())
-			return AlongX.Num() > AlongY.Num();
+		// CELEBORN-1157 (BUG wall_gate_replace): the pieces still being built (the ghost of a wall, GateCancelIndices) count like the finished ones (GateRetireIndices): a gate on a ghost column was turned 90 degrees across it.
+		const int CountX = GateRetireIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num() + GateCancelIndices(TypeName, Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num();
+		const int CountY = GateRetireIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num() + GateCancelIndices(TypeName, Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished).Num();
+		if (CountX != CountY)
+			return CountX > CountY;
 		// ELROND-1128d: a tie (always the case at SubDivision 1: the gate covers ONE cell on either axis) is broken by the finished pieces of the seat that continue the line just outside the covered span.
 		return GateLineNeighbours(Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished) >= GateLineNeighbours(Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
 	}
@@ -637,8 +638,8 @@ namespace HOLWallLine
 		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num() && Standing < Finished.Num(); Standing++)
 		{
 			const bool bTouches = (StandingCells[Standing].X == Before.X && StandingCells[Standing].Y == Before.Y) || (StandingCells[Standing].X == After.X && StandingCells[Standing].Y == After.Y);
-			if (bTouches && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner) && Finished[Standing])
-				Count++;
+			if (bTouches && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner))
+				Count++; // finished or still a site (CELEBORN-1157: the ghost wall continues the line too)
 		}
 		return Count;
 	}
