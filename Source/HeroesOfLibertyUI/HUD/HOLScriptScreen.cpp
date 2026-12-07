@@ -23,6 +23,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
 #include "Buildings/HOLBuilding.h"
+#include "Simulation/HOLUnitView.h"
 #include "Player/HOLGameMenuRulesBridge.h"
 #include "Player/HOLPlayerController.h"
 #include "Screens/HOLGameMenuScreen.h"
@@ -488,7 +489,7 @@ void UHOLScriptScreen::ObserveMinorEvents(FHOLMinorEventsWatch& Watch, const TAr
 bool UHOLScriptScreen::GetHitsReceivedNow(int32& OutHits, FVector2D& OutLastHitLocation, double& OutLastHitSeconds) const
 {
 	// The shown player's buildings (every machine keeps each one's last hit time, set where DamageTaken grows, server or replicated); the
-	// accumulation is ObserveHitsReceived's. A unit's hits are not read yet (no record of them on a client).
+	// accumulation is ObserveHitsReceived's. A unit's hit is its health going down (ObserveUnitHitsReceived).
 	const UHOLGameScreen* GameScreen = GetTypedOuter<UHOLGameScreen>();
 	const AHOLPlayerState* PlayerState = GameScreen ? GameScreen->GetBoundPlayerState() : nullptr;
 	const UWorld* World = GetWorld();
@@ -505,6 +506,23 @@ bool UHOLScriptScreen::GetHitsReceivedNow(int32& OutHits, FVector2D& OutLastHitL
 			}
 		}
 		ObserveHitsReceived(HitsWatch, Places, Seconds);
+
+		// A unit's hit has no record on a client: its health going down between two reads is the hit (the view's health is replicated, exact).
+		TArray<FHOLUnitView> Units;
+		HOLUnitView::Gather(*World, Units);
+		TArray<int32> UnitIds;
+		TArray<int32> UnitHealths;
+		TArray<FVector2D> UnitPlaces;
+		for (const FHOLUnitView& Unit : Units)
+		{
+			if (Unit.OwnerPlayer == PlayerState->GetPlayerIndex())
+			{
+				UnitIds.Add(static_cast<int32>(Unit.UnitId));
+				UnitHealths.Add(Unit.Health);
+				UnitPlaces.Add(FVector2D(Unit.Location.X, Unit.Location.Y));
+			}
+		}
+		ObserveUnitHitsReceived(HitsWatch, UnitIds, UnitHealths, UnitPlaces, World->GetTimeSeconds());
 	}
 	OutHits = HitsWatch.HitsReceived;
 	OutLastHitLocation = HitsWatch.LastHitLocation;
@@ -545,7 +563,31 @@ void UHOLScriptScreen::ObserveHitsReceived(FHOLHitsWatch& Watch, const TArray<FV
 
 void UHOLScriptScreen::ObserveUnitHitsReceived(FHOLHitsWatch& Watch, const TArray<int32>& UnitIds, const TArray<int32>& Healths, const TArray<FVector2D>& Places, const double NowSeconds)
 {
-	// Stub (red): counts nothing yet.
+	// A client knows a unit by its health only: one hit per unit whose health went down since the last read. The baseline (first read), a unit not seen
+	// before and a rise (healing) count for nothing; a unit no longer listed (dead, garrisoned) leaves the memory.
+	const int32 Count = FMath::Min3(UnitIds.Num(), Healths.Num(), Places.Num());
+	TMap<int32, int32> Now;
+	Now.Reserve(Count);
+	bool bHurt = false;
+	FVector2D HurtPlace = Watch.LastHitLocation;
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		const int32* Before = Watch.UnitHealthSeen.Find(UnitIds[Index]);
+		if (Watch.bUnitsPrimed && Before && Healths[Index] < *Before)
+		{
+			++Watch.HitsReceived;
+			bHurt = true;
+			HurtPlace = Places[Index];
+		}
+		Now.Add(UnitIds[Index], Healths[Index]);
+	}
+	Watch.UnitHealthSeen = MoveTemp(Now);
+	Watch.bUnitsPrimed = true;
+	if (bHurt)
+	{
+		Watch.LastHitLocation = HurtPlace;
+		Watch.LastHitSeconds = FMath::Max(Watch.LastHitSeconds, NowSeconds);
+	}
 }
 
 bool UHOLScriptScreen::GetEconomyNow(FHOLResources& OutStock, int32& OutPopulationUsed, int32& OutPopulationCap, FHOLResources& OutGatherers, FHOLResources& OutIncome) const

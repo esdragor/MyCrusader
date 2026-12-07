@@ -316,7 +316,7 @@ public:
 	/**
 	 * D804 B ("attaque ailleurs"): the hits the shown player's buildings took, cumulative since the first read, with the ground place and the world
 	 * time (seconds, this machine's) of the latest one: the script rule compares the place with the camera's view and the time with its own clock.
-	 * Buildings only for now (their last hit time is replicated state); a unit's hits have no record on a client yet. False, all zero, for a spectator
+	 * A building's hit is its replicated last hit time; a unit's hit is its health going down between two reads (ObserveUnitHitsReceived). False, all zero, for a spectator
 	 * or before the player state arrives.
 	 */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|UI")
