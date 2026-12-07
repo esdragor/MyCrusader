@@ -314,6 +314,49 @@ void Test_CGFCrusadeCallButton(FUnitTest& T)
 	T.AssertTrue(OtherSeat.Command != EHOLGridCommandKind::CrusadeCall, "a Forum of another faction has no Crusade call");
 }
 
+// GLORFINDEL-1216 (D948, D956): the Crusade button of the Forum is greyed with the seconds left during the cool-down, like the Curse; and after a real call the end of
+// the cool-down is written into the slot's replicated PowerCooldownEndMs (HOLRpc::NoteCrusadeCall, index HOLRpc::CrusadeCooldownIndex), where the client reads it.
+// RED while the CrusadeCall branch of GetCellFace stays ready with a plain label and NoteCrusadeCall writes nothing. To SEE RED again: drop the Greyed state of the branch.
+// HeroesOfLiberty.CommandGridFace.CrusadeCallCooldown
+void Test_CGFCrusadeCallCooldown(FUnitTest& T)
+{
+	FHOLGridCommandView Command = HOLCommandGridRules::GetCommandForFaction(MakeTemplarForum(true, true), HOLCommandGridRules::GetCrusadeCallCell(), int(EHOLFaction::Templars));
+	T.AssertTrue(Command.Command == EHOLGridCommandKind::CrusadeCall, "the chain gives the Crusade call on a finished Templar Forum");
+
+	FHOLGridFaceFacts Cooling;
+	Cooling.CooldownSeconds = 42;
+	FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, Cooling);
+	FString Label = Face.Label.ToString();
+	T.AssertEquals("Croisade\n42 s", Label, "42 s left: the seconds show under the label");
+	T.AssertTrue(Face.State == EHOLGridFaceState::Greyed, "42 s left: the Crusade call is greyed");
+	T.AssertEquals(FName("CrusadeCall"), Face.ReportName, "the report name stays the cell's");
+
+	FHOLGridCellLookView Ready = HOLCommandGridFace::GetCellFace(Command, FHOLGridFaceFacts());
+	FString ReadyLabel = Ready.Label.ToString();
+	T.AssertEquals("Croisade", ReadyLabel, "no cool-down: the short name alone");
+	T.AssertTrue(Ready.State == EHOLGridFaceState::Ready, "no cool-down: ready");
+
+	// The server side: the index is free for a Templar seat (the Seal 0, the Curse and the Knight's challenge 7 belong to other factions; the Reinforcements column 8-10).
+	const int Index = HOLRpc::CrusadeCooldownIndex();
+	T.AssertTrue(Index >= 5 && Index < 8, "the Crusade index is in the mirror block, below the Reinforcements column");
+	const int Slot = 1;
+	const int Now = 200000;
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "a test world is created");
+	if (TestWorld == nullptr)
+		return;
+	AHOLGameState State = HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+	T.AssertTrue(State != nullptr, "game state");
+	if (State != nullptr)
+	{
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, Index), "no call yet: ready");
+		HOLRpc::NoteCrusadeCall(State, Slot, Now, 300);
+		T.AssertEquals(Now + 300000, State.GetPowerCooldownEndMs(Slot, Index), "after a call the end is now plus the cool-down in ms");
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(0, Index), "another slot is untouched");
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, 0), "the first power's index is untouched");
+	}
+}
+
 // ELROND-1139 (D956, Auto_Journey_File L22): the Q cell of the Crusade button is FREE for EVERY faction. Real chain: the Forum's Produces and Researches come from the
 // building table (MainCentre, a superset of what FilterProduces keeps), the seat flag is the game's (HOLPlayerController.cpp:2319: SpecializationFaction == Templars),
 // the command from HOLCommandGridRules::GetCommandForFaction. Worst case: the garrison cell is on, the technology row is full.
