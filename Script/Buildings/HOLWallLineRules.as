@@ -684,4 +684,21 @@ namespace HOLWallLine
 	bool GatePassesUnit(FName GateType, int GateOwner, int UnitOwner)
 	{
 		return IsGateType(GateType) && GateOwner >= 0 && GateOwner == UnitOwner;
+	}
+
+	// CELEBORN-1216 (BUG wall_gate_replace part 2, user 2026-12-07: "when I click a wall, ghost or not, I must be able to turn it into a gate if there is room"): the answer to a click on a wall.
+	struct FHOLGateOnWall
+	{
+		bool bOk = false;
+		int Refusal = 0; // 0 = ok, 1 = no wall of the seat under the click, 2 = no room (the gate would cover another building)
+		FVector Point = FVector::ZeroVector; // the gate pose (the clicked cell), as ServerPlaceBuilding takes it
+		bool bAlongX = true;
+	}
+
+	// STUB (red): no room ever.
+	FHOLGateOnWall GateOnWallClick(FVector Click, double Pitch, int SubDivision, int Owner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		FHOLGateOnWall Answer;
+		Answer.Refusal = 2;
+		return Answer;
 	}}
