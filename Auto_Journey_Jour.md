@@ -30,6 +30,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - 12:15 : INTEG-1200 fini : main = 9463d678 (4 branches de la vague 2, 0 exclue, build PASS 213 s, tests 2710/2710, gate_test 158/0, -Phase Merge sans FAIL) ; tokens 66 424+
 - 13:05 : VAGUE3-1145 fini (18 agents, 1 580 028 tokens + chef 139 048) : 5 branches prêtes ; prio:1 wall_gate_replace pas encore vu en jeu ; 3 refus de gate pour DLL périmée (build relancé) ; Q ouvertes : Q-soin-ou-suivi-1157, Q-fosses-labeur-1157, Q-deploy-scene-1240
 - 13:10 : INTEG-1310 (vague 3, feu vert) et VAGUE4-1310 (chef neuf, jusqu'à 14:40) lancés
+- 13:35 : INTEG-1310 fini : main = 4a9dc309 (5 branches de la vague 3, 0 exclue, build PASS 264 s, tests 2719/2719, -Phase Merge sans FAIL)
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
 | 0a-FILE-0926 | HeroesOfLiberty-MyCrusader | main | 3275f5c8, 318b5023 | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
