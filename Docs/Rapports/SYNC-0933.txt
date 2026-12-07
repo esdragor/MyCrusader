@@ -1,9 +1,10 @@
-﻿Heure PowerShell : 09:33  main = 057486a8
-HeroesOfLiberty-Arwen | essais-1520 | mis a jour (+9 de main) = 805982e6
-HeroesOfLiberty-Celeborn | walls-1520 | mis a jour (+9 de main) = 057486a8
-HeroesOfLiberty-Elrond | templiers-1520 | mis a jour (+9 de main) = 057486a8
-HeroesOfLiberty-Faramir | aube-1520 | mis a jour (+9 de main) = 057486a8
-HeroesOfLiberty-Galadriel | legions-int-2206 | mis a jour (+9 de main) = 057486a8
-HeroesOfLiberty-Glorfindel | wallslots-1520 | mis a jour (+9 de main) = 057486a8
-HeroesOfLiberty-Haldir | integ-156 | mis a jour (+9 de main) = 057486a8
-HeroesOfLiberty-Sauron | voies-cpp-1455 | mis a jour (+9 de main) = 057486a8
+Heure PowerShell : 09:38  main = 39c9f9a8
+HeroesOfLiberty-Arwen | essais-1520 | SAUTE (pris : OCCUPE par ARWEN-1950 (2026-12-03 19:54) : prio:46 scenario lay_brother_name timeout etape 18, preflight PASS) : ni fusion ni build
+HeroesOfLiberty-Celeborn | walls-1520 | SAUTE (pris : OCCUPE par CELEBORN-1950 (2026-12-03 19:55) : prio:144 melee_stuck residu, test rouge + correctif AdvanceSlideSide) : ni fusion ni build
+HeroesOfLiberty-Elrond | templiers-1520 | mis a jour (+6 de main) = 97510eba
+HeroesOfLiberty-Faramir | aube-1520 | mis a jour (+6 de main) = 39c9f9a8
+HeroesOfLiberty-Galadriel | legions-int-2206 | SAUTE (pris : OCCUPE par GALADRIEL-1950 (2026-12-03 19:55) : prio:307 en/ja des 4 murs (fill_po.py + .po)) : ni fusion ni build
+HeroesOfLiberty-Glorfindel | wallslots-1520 | SAUTE : 2 fichier(s) suivi(s) modifie(s) non commite(s)
+HeroesOfLiberty-Haldir | integ-163 | mis a jour (+6 de main) = 7ba42d24
+HeroesOfLiberty-Sauron | voies-cpp-1455 | mis a jour (+6 de main) = 39c9f9a8
+FIN sync (code 0)

@@ -1,0 +1,3 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+crusade_outcome_delay_running | OBJET (ELROND-0950) : juste apres l'appel (delai de croisade mis a 6 s par hol.Crusade.DelaySeconds), camera au rassemblement : la Citadelle ENNEMIE (slot 1, au sud de la Citadelle Templiere) est debout ; Or 5200
+crusade_outcome_delay_failed | OBJET : le delai de 6 s est ecoule (journal "crusade failed: the delay of 6 s is over") : la Citadelle ENNEMIE est TOUJOURS debout et intacte, Or toujours 5200 (aucun gain : le tick HOLCrusadeOutcome.TickOutcomes ne paie pas, la croisade n est plus en cours)

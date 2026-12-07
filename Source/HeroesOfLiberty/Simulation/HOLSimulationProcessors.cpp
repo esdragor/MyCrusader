@@ -982,6 +982,10 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 		{
 			UE_LOG(LogHOLSimulation, Display, TEXT("SlideForget: ent %d pos %.0f,%.0f t %.2f why %d free %.2f shut %.2f"), Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Why, Combat.SlideFreeSeconds, Combat.SlideShutSeconds); // CELEBORN-1055 instrumentation
 		}
+		if (Combat.SlideShutSeconds != 0.f)
+		{
+			UE_LOG(LogHOLSimulation, Display, TEXT("SlideShutZero: ent %d pos %.0f,%.0f t %.2f site 1 shut %.2f free %.2f"), Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Combat.SlideShutSeconds, Combat.SlideFreeSeconds); // CELEBORN-1600 instrumentation
+		}
 		Combat.SlideWay = FVector2f::ZeroVector;
 		Combat.SlideShutSeconds = 0.f;
 		Combat.SlideFreeSeconds = 0.f;
@@ -1328,6 +1332,10 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 					StandCombat.SlideFreeSeconds += DeltaTime > 0.f ? DeltaTime : RearSlideForgetTime;
 					if (RearSlideStandKeep == 0 || StandCombat.SlideFreeSeconds >= RearSlideForgetTime)
 					{
+						if (StandCombat.SlideShutSeconds != 0.f)
+						{
+							UE_LOG(LogHOLSimulation, Display, TEXT("SlideShutZero: ent %d t %.2f site 2 shut %.2f free %.2f"), Context.GetEntity(EntityIt).Index, FPlatformTime::Seconds(), StandCombat.SlideShutSeconds, StandCombat.SlideFreeSeconds); // CELEBORN-1600 instrumentation
+						}
 						StandCombat.SlideWay = FVector2f::ZeroVector;
 						StandCombat.SlideShutSeconds = 0.f;
 						StandCombat.SlideFreeSeconds = 0.f;
@@ -1458,6 +1466,10 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 			{
 				// Striking, or off a fight's walk: the slide's way forgotten (J7c.4 loop 20).
 					UE_LOG(LogHOLSimulation, Display, TEXT("SlideForget: ent %d pos %.0f,%.0f t %.2f why 4 attacking %d approaching %d mode %d ghost %d mayslide %d"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), Combats[EntityIt].bAttacking ? 1 : 0, Combats[EntityIt].bApproaching ? 1 : 0, static_cast<int32>(Combats[EntityIt].Mode), IsGhost(States[EntityIt]) ? 1 : 0, bMayRearSlide ? 1 : 0); // CELEBORN-1055 instrumentation
+				if (Combats[EntityIt].SlideShutSeconds != 0.f)
+				{
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideShutZero: ent %d pos %.0f,%.0f t %.2f site 3 shut %.2f free %.2f"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), Combats[EntityIt].SlideShutSeconds, Combats[EntityIt].SlideFreeSeconds); // CELEBORN-1600 instrumentation
+				}
 				Combats[EntityIt].SlideWay = FVector2f::ZeroVector;
 				Combats[EntityIt].SlideShutSeconds = 0.f;
 				Combats[EntityIt].SlideFreeSeconds = 0.f;

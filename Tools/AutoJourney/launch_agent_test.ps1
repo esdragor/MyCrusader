@@ -78,14 +78,44 @@ $out9 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TE
 Check ($out9 -match '^PASS TEST-9 arret 10:20 ') '-Integration -Minutes 20 : le -Minutes explicite gagne' $out9
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'deux passes') 'sans -Integration : pas de consigne de passes'
 Check ($bc -match '(?m)^3l\. .*75 min' -and $bc -match '(?m)^3l\. .*fusion' ) 'brief_commun.md : regle 3l (integration : 75 min, fusion puis passe suivante)'
+# SAURON-0950 : un '### Seance du soir' d'un ANCIEN jour (avant '## Agents du <date>') ne capte pas la ligne : elle va dans la section du jour
+$sd = "S$([char]0xE9)ance du soir"; $tk = "T$([char]0xE2)che"
+$hdr = "| Agent | Worktree | Branche | Commits | $tk | C++ |"
+$JourOld = Join-Path $Tmp 'Jour_ancien.md'
+[IO.File]::WriteAllText($JourOld, "## Agents du 2020-01-01`r`n`r`n### $sd (19:00 -> 23:00)`r`n$hdr`r`n| OLDDAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Agents du $d`r`n`r`n### $sd (09:00 -> 13:00)`r`n$hdr`r`n| TODAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Autre section`r`n| NOT-MINE | w | b | - | y | z |`r`n")
+$outA = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-A' -Root $Here -Task 'tA' -JourFile $JourOld -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$jA = [IO.File]::ReadAllText($JourOld)
+$aOld = $jA.IndexOf('| OLDDAY-1 |'); $aToday = $jA.IndexOf("## Agents du $d"); $aNew = $jA.IndexOf('| TEST-A |'); $aTod1 = $jA.IndexOf('| TODAY-1 |'); $aOther = $jA.IndexOf('## Autre section')
+Check ($outA -match '^PASS TEST-A ' -and $aNew -gt $aTod1 -and $aNew -lt $aOther) 'ancien jour + jour courant avec Seance du soir : la ligne va apres TODAY-1 (section du jour)' "$outA / $jA"
+Check ($aNew -gt $aToday) 'ancien jour : la ligne n''est pas dans le tableau de l''ancien jour (avant ## Agents du <date>)' $jA
+$JourOld2 = Join-Path $Tmp 'Jour_ancien2.md'
+[IO.File]::WriteAllText($JourOld2, "## Agents du 2020-01-01`r`n`r`n### $sd (19:00 -> 23:00)`r`n$hdr`r`n| OLDDAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Agents du $d`r`n`r`n$hdr`r`n| TODAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Autre section`r`n")
+$outB = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-B' -Root $Here -Task 'tB' -JourFile $JourOld2 -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$jB = [IO.File]::ReadAllText($JourOld2)
+Check ($outB -match '^PASS TEST-B ' -and $jB.IndexOf('| TEST-B |') -gt $jB.IndexOf('| TODAY-1 |') -and $jB.IndexOf('| TEST-B |') -gt $jB.IndexOf("## Agents du $d")) 'ancien jour + jour courant sans Seance du soir : la ligne va apres TODAY-1' "$outB / $jB"
 # gate en echec : UNE ligne FAIL <premiere ligne FAIL du gate>, rien d'ecrit, code 1
-$Gate = Join-Path $Tmp 'fake_gate.ps1'
+$Gate =Join-Path $Tmp 'fake_gate.ps1'
 [IO.File]::WriteAllText($Gate, "Write-Output 'PASS ok'`r`nWrite-Output 'FAIL launch : IN_USE.txt de Elrond occupe'`r`nWrite-Output 'FAIL autre'`r`nexit 1`r`n")
 $jourBefore = [IO.File]::ReadAllText($Jour)
 $out4 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-4' -Root $Here -Task 't4' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $Gate)
 $code4 = $LASTEXITCODE
 Check ($code4 -eq 1 -and $out4.Count -eq 1 -and $out4[0] -eq 'FAIL launch : IN_USE.txt de Elrond occupe') 'gate FAIL : code 1 et UNE ligne = premiere ligne FAIL du gate' "code=$code4 out=$($out4 -join '|')"
 Check (-not (Test-Path (Join-Path $Ren 'ENONCE-TEST-4.txt')) -and [IO.File]::ReadAllText($Jour) -eq $jourBefore) 'gate FAIL : ni enonce ni ligne de tableau ecrits'
+# SAURON-1010 : -Root <worktree d'integration> (branche integ-N) refuse sans feu vert ecrit (-FeuVert <fichier existant, non vide>) ; un autre worktree reste libre
+$IntegRoot = Join-Path $Tmp 'HeroesOfLiberty-IntegTest'
+New-Item -ItemType Directory -Path $IntegRoot -Force | Out-Null
+& git.exe -C $IntegRoot init -q -b integ-999 2>&1 | Out-Null
+$jourBeforeI = [IO.File]::ReadAllText($Jour)
+$outI = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-I' -Root $IntegRoot -Task 'tI' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate)
+$codeI = $LASTEXITCODE
+Check ($codeI -eq 1 -and $outI.Count -eq 1 -and $outI[0] -match '^FAIL .*integ' -and $outI[0] -match 'feu vert') 'worktree d''integration (integ-N) sans feu vert : code 1 et UNE ligne FAIL qui cite integ et feu vert' "code=$codeI out=$($outI -join '|')"
+Check (-not (Test-Path (Join-Path $Ren 'ENONCE-TEST-I.txt')) -and [IO.File]::ReadAllText($Jour) -eq $jourBeforeI) 'worktree d''integration refuse : ni enonce ni ligne de tableau ecrits'
+$GreenFile = Join-Path $Tmp 'feu_vert.txt'
+[IO.File]::WriteAllText($GreenFile, "Feu vert ecrit de l'utilisateur : lancer sur integ-999`r`n")
+$outJ = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-J' -Root $IntegRoot -Task 'tJ' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -FeuVert $GreenFile)
+Check ($LASTEXITCODE -eq 0 -and $outJ.Count -eq 1 -and $outJ[0] -match '^PASS TEST-J ') 'worktree d''integration avec -FeuVert <fichier existant> : PASS' "code=$LASTEXITCODE out=$($outJ -join '|')"
+$outK = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-K' -Root $IntegRoot -Task 'tK' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -FeuVert (Join-Path $Tmp 'absent.txt'))
+Check ($LASTEXITCODE -eq 1 -and $outK.Count -eq 1 -and $outK[0] -match '^FAIL ') 'worktree d''integration avec -FeuVert vers un fichier absent : FAIL' "code=$LASTEXITCODE out=$($outK -join '|')"
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
