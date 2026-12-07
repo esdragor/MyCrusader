@@ -156,6 +156,21 @@ class UHOLStealthInstaller : UScriptWorldSubsystem
 		Applier.Pass();
 	}
 
+	// D824 Q3 B: the discreet ground outline of the zones under the cursor or holding an own unit (UHOLStealthOutline, HOLStealthOutline.as), at the same cadence.
+	UHOLStealthOutline Outline;
+
+	void DrawZoneOutlines()
+	{
+		if (Outline == nullptr)
+		{
+			Outline = Cast<UHOLStealthOutline>(NewObject(this, UHOLStealthOutline::StaticClass()));
+			Outline.WorldObject = this;
+			Outline.Zones = Zones;
+			Outline.LineSeconds = OwnOpacityPeriodSeconds + 0.05;
+		}
+		Outline.Pass();
+	}
+
 	UFUNCTION(BlueprintOverride)
 	void Tick(float DeltaTime)
 	{
@@ -169,6 +184,7 @@ class UHOLStealthInstaller : UScriptWorldSubsystem
 				return;
 			ApplySeconds = 0.0;
 			ApplyOwnUnitOpacity();
+			DrawZoneOutlines();
 			return;
 		}
 		UHOLVisionSubsystem Vision = UHOLVisionSubsystem::Get();

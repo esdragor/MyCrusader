@@ -1,0 +1,41 @@
+# Fosses de labeur (D1006, palier 1 des Legions, option 0) : le Zombie est forme plus vite (15 s au lieu de 20 s, defaut A de Retours\Q-fosses-labeur-1157.md,
+# cvar hol.Legions.LaborPits.ZombieTrainSeconds) et collecte +25 % (hol.Legions.LaborPits.GatherPercentMore). La chaine reelle : Forum des Legions -> file de
+# production -> HOLProductionSubsystem::GetCost -> TrainTimeMsOf (ARWEN-1240, 6c55ad50). Toi (slot 0, Legions) contre une IA gelee (slot 1, Aube).
+# Le journal donne le pas de naissance de chaque Zombie : l'ecart entre les deux "Production: Zombie of slot 0 done at step" doit etre plus court apres les Fosses.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+frames 10
+hol.Camera.FocusSlot 0
+frames 3
+hol.Select.Click 0.5 0.5
+waitlog Selection: MainCentre of slot 0 (own)
+frames 20
+# Avant : aucun palier choisi, le Zombie se forme en 20 s.
+hol.Spec.Report
+waitlog chosen -1 -1 -1
+hol.Prod.Queue Zombie
+waitlog Production: slot 0 queued Zombie
+notereset 1/2 : le Forum des Legions est selectionne, palier 1, RIEN de choisi : un Zombie est en file (formation de 20 s).
+hol.HUD.Report
+waitlog HUD overlap:
+capture legions_labor_pits_before
+waitlog Production: Zombie of slot 0 done
+frames 10
+# Fosses de labeur = option 0 du palier 1 (la triche demarre et termine le deblocage tout de suite).
+hol.Cheat.Specialization 1 0
+waitlog Specialization: slot 0 tier 1 option 0 applied
+frames 10
+hol.Spec.Report
+waitlog chosen 0 -1 -1
+hol.Prod.Queue Zombie
+waitlog Production: slot 0 queued Zombie
+notereset 2/2 : les Fosses de labeur sont choisies (palier 1, option 0) : un second Zombie est en file ; il doit naitre apres 15 s au lieu de 20 s (comparer les deux pas dans le journal).
+hol.HUD.Report
+waitlog HUD overlap:
+capture legions_labor_pits_after
+waitlog Production: Zombie of slot 0 done
+frames 10
+hol.Test.Sanity
