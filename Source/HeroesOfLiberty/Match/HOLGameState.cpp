@@ -1021,20 +1021,20 @@ bool AHOLGameState::GetSlotTechnologies(const UWorld& World, const int32 Slot, F
 	return PlayerState != nullptr;
 }
 
-bool AHOLGameState::AddSlotTechnology(UWorld& World, const int32 Slot, const FName Technology)
+bool AHOLGameState::AddSlotTechnology(UWorld& World, const int32 Slot, const FName Technology, const FVector2D& Place)
 {
 	if (AHOLPlayerState* Bot = FindHeldBot(World, Slot))
 	{
-		return Bot->AddTechnology(Technology);
+		return Bot->AddTechnology(Technology, Place);
 	}
 	AHOLGameState* HOLGameState = Cast<AHOLGameState>(World.GetGameState());
 	const int32 Index = HOLGameState ? FHOLDisconnectRules::FindAbsent(HOLGameState->AbsentSlots, Slot) : INDEX_NONE;
 	if (Index != INDEX_NONE)
 	{
-		return HOLGameState->AbsentSlots[Index].Technologies.Add(Technology);
+		return HOLGameState->AbsentSlots[Index].Technologies.Add(Technology, Place);
 	}
 	AHOLPlayerState* PlayerState = UE::HeroesOfLiberty::Match::FindSlotPlayerState(World, Slot);
-	return PlayerState && PlayerState->AddTechnology(Technology);
+	return PlayerState && PlayerState->AddTechnology(Technology, Place);
 }
 
 int32 AHOLGameState::FindSlotOnLogin(const FHOLMatchConfig& Config, const FString& Name, const TConstArrayView<int32> TakenSlots,

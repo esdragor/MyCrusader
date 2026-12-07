@@ -233,11 +233,11 @@ void AHOLPlayerState::OnRep_HeroPrivate()
 	OnHeroPrivateChanged.Broadcast();
 }
 
-bool AHOLPlayerState::AddTechnology(const FName Technology)
+bool AHOLPlayerState::AddTechnology(const FName Technology, const FVector2D& Place)
 {
 	static const FName RamHealthStat(TEXT("RamHealth"));
 	const int32 HealthBefore = GetTechnologyBonusPercent(RamHealthStat);
-	if (!Technologies.Add(Technology))
+	if (!Technologies.Add(Technology, Place))
 	{
 		return false;
 	}

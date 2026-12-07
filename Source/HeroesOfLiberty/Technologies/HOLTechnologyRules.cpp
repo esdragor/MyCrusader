@@ -4,13 +4,17 @@
 
 #include "Simulation/HOLUnitTypes.h"
 
-bool FHOLTechnologyState::Add(const FName Technology)
+bool FHOLTechnologyState::Add(const FName Technology, const FVector2D& Place)
 {
 	if (Technology.IsNone() || Done.Contains(Technology))
 	{
 		return false;
 	}
 	Done.Add(Technology);
+	if (!Place.IsZero())
+	{
+		LastResearchPlace = Place;
+	}
 	return true;
 }
 

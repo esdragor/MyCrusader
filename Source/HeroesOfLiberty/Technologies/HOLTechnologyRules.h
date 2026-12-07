@@ -23,10 +23,14 @@ struct HEROESOFLIBERTY_API FHOLTechnologyState
 	UPROPERTY()
 	TArray<FName> Done;
 
+	/** The ground place (X, Y) of the building that finished the last research (zero before one): replicated with the list, to its player only. */
+	UPROPERTY()
+	FVector2D LastResearchPlace = FVector2D::ZeroVector;
+
 	bool Has(const FName Technology) const { return Done.Contains(Technology); }
 
-	/** True when it was added; a technology is researched once. */
-	bool Add(FName Technology);
+	/** True when it was added; a technology is researched once. Place: where the building that researched it stands (zero: not known). */
+	bool Add(FName Technology, const FVector2D& Place = FVector2D::ZeroVector);
 
 	bool operator==(const FHOLTechnologyState& Other) const = default;
 };

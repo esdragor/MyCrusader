@@ -188,7 +188,7 @@ public:
 	 * D719 (T0), server only: a research of slot Slot ended: added where GetSlotTechnologies reads (the player state, with its
 	 * effects, or the absent's record, given back on his return). False: nowhere, or already had it (nothing written).
 	 */
-	static bool AddSlotTechnology(UWorld& World, int32 Slot, FName Technology);
+	static bool AddSlotTechnology(UWorld& World, int32 Slot, FName Technology, const FVector2D& Place = FVector2D::ZeroVector);
 	/** Server only: the slots kept for their players gone (R7.5's banner will replicate them). */
 	const TArray<FHOLAbsentSlot>& GetAbsentSlots() const { return AbsentSlots; }
 

@@ -71,6 +71,27 @@ void Test_TopBarIdleLabelIsSetAgainOnALanguageSwitchWithTheCountUnchanged(FUnitT
 	T.AssertTrue(HOLTopBar::IdleLabelChanged("", 0), "never shown: set");
 }
 
+// GALADRIEL-1342 (DIAG-1121sc): a live language switch with the income UNCHANGED must make the panel set the income tooltips again (income_tooltip scenario:
+// the tooltip stayed "+377 bois/min" after the switch to ja). Refresh re-sets them when HOLTopBar::TipLanguageKey() differs from the key shown, so the key must
+// follow the language, and the rebuilt tooltip text with it, while IncomeChanged stays false (the income gate alone never re-sets). The switch goes through
+// HOLForumMessagesRead::SetLanguageName (the Settings > Language path, which also loads the game's .locres in the test editor), not SetCurrentLanguage alone
+// (the first version of this test stayed on the French source text in the editor and was removed by DIAG-1121sc).
+void Test_TopBarIncomeTipIsSetAgainOnALanguageSwitchWithTheIncomeUnchanged(FUnitTest& T)
+{
+	const FString Previous = HOLForumMessagesRead::SetLanguageName("en");
+	const FString KeyEn = HOLTopBar::TipLanguageKey();
+	const FString TextEn = HOLTopBar::IncomeTipView(377, HOLTopBar::Wood()).Text;
+	HOLForumMessagesRead::SetLanguageName("ja");
+	const FString KeyJa = HOLTopBar::TipLanguageKey();
+	const FString TextJa = HOLTopBar::IncomeTipView(377, HOLTopBar::Wood()).Text;
+	HOLForumMessagesRead::SetLanguageName(Previous);
+
+	FHOLResources Shown = TopBarRes(0, 377, 0, 0);
+	T.AssertFalse(HOLTopBar::IncomeChanged(Shown, TopBarRes(0, 377, 0, 0)), "the income did not change: the income gate alone keeps the old text");
+	T.AssertTrue(KeyEn != KeyJa, "the tooltip key follows the language: Refresh sees a difference with the key it shown and sets the tips again");
+	T.AssertTrue(TextEn != TextJa, "the tooltip rebuilt after the switch is in the new language, not the old one");
+}
+
 void Test_TopBarIncomeIsSetAgainOnlyWhenItChanges(FUnitTest& T)
 {
 	FHOLResources Shown = TopBarRes(0, 90, 0, 10);
