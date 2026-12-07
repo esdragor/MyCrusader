@@ -22,6 +22,8 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 - 10:27 : fin prolongée par l'utilisateur à 16:25 (contexte principale 110k) : extend_session.ps1, veilleur recréé (:13/:43 jusqu'à 16 h) ; 4 vagues au lieu de 2
 - 10:33 : VAGUE1-0950 fini (Docs\Rapports\VAGUE1-0950.md) : 13 agents en 2 tours, 0 FAIL de gate, D888 débloqué (Glorfindel 7378d21b) ; melee_stuck résidu #2 encore rouge en scénario ; tokens agents 1 174 727 + chef 105 533
 - 10:37 : INTEG-1037 (Haldir, 7 branches) et VAGUE2-1040 (chef neuf, jusqu'à 12:10) lancés par la principale
+- 10:58 : INTEG-1037 fini : main = e1ecc82e (7 branches, 0 exclue, build PASS 417 s, tests 2708/2708, -Phase Merge sans FAIL) ; .locres des murs non régénéré (pas d'outil gather) ; tokens 78 172
+- 11:00 : RECETTE-1105 sur Faramir (Haldir refusé par le nouveau garde-fou -FeuVert de launch_agent) : pré-vols sur main, ~6 essais
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
 | 0a-FILE-0926 | HeroesOfLiberty-MyCrusader | main | 3275f5c8, 318b5023 | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
@@ -48,6 +50,7 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 | SAURON-1040 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | pourquoi stray_processes.ps1 a arrete un UnrealEditor -game du worktree Sauron (Tools\AutoJourney\stray_processes.ps1:89, point ouvert de SAURON-0950) | sans C++ |
 | ARWEN-1040 | HeroesOfLiberty-Arwen | essais-1520 | - | essai crusade_button a geste reel D1033 (clic batiment ennemi, sol refuse) joue depuis -Root Arwen (Tools\Scenarios\crusade_button.txt), prio:2/4 | sans C++ |
 | ELROND-1040 | HeroesOfLiberty-Elrond | templiers-1520 | - | prio:152 scenario deploy_far : assertion + point .look pour le cas lointain (Tools\Scenarios\deploy_far.txt) | sans C++ |
+| RECETTE-1105 | HeroesOfLiberty-Faramir | aube-1520 | - | Recette independante sur main e1ecc82e : git merge main dans aube-1520 (fast-forward, Faramir +0), Tools\build.ps1 -Root Faramir ; lire C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Docs\GATETEST-integ-164.txt ; rejouer preflight.ps1 puis regarder les PNG des essais a donner (legions_warrior, wall_gate_replace, specialization_slot_templars, ai_knight_defi, crusade_button, legions_necro_curse, lay_brother_name, crusade_outcome, crusade_outcome_delay) ; garder ~6 essais VU A L ECRAN de 3 min au plus, fiches Retours\E-*.md a jour avec commande play.ps1 -Root Faramir, section 1 de Auto_Journey_Retours.md reecrite (les autres = LOGIQUE SEULEMENT ou rouges, cause notee) ; aucun code de jeu | sans C++ |
 
 ## Agents du 2026-12-03
 
