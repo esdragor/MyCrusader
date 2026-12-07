@@ -67,6 +67,9 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 	UFUNCTION(BlueprintOverride)
 	int ScriptTrainTimeMs(int Slot, FName UnitType, int BaseMs, int LicesOption, int PercentFaster)
 	{
+		// D1006 Fosses de labeur: the Legions' Zombie is formed faster once tier 1 option 0 applied (HOLLaborPits::ZombieTrainTimeMs, cvar-driven).
+		if (Slot >= 0 && UnitType == n"Zombie")
+			return HOLLaborPits::ZombieTrainTimeMs(StateOf(Slot), SeatFactionOf(Slot), BaseMs);
 		if (Slot < 0 || UnitType != n"VirtuousKnight")
 			return BaseMs;
 		return HOLLices::KnightTrainTimeMs(StateOf(Slot), LicesOption, BaseMs, PercentFaster);

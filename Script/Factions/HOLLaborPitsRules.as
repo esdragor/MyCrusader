@@ -12,18 +12,22 @@ namespace HOLLaborPits
 	// The Fosses de labeur are applied: a Legions seat whose tier 1 chosen option is 0.
 	bool IsApplied(const FHOLSpecializationState& State, int Faction)
 	{
-		return false;
+		return Faction == int(EHOLFaction::BlackLegions) && HOLSpecialization::ChosenOption(State, 1) == 0;
 	}
 
 	// The Zombie's production time of the seat: the Fosses' time when applied (never longer than the base; 0 or less = no effect), else BaseMs.
 	int ZombieTrainTimeMs(const FHOLSpecializationState& State, int Faction, int BaseMs)
 	{
-		return BaseMs;
+		const int Seconds = CVar_LaborPitsZombieTrainSeconds.GetInt();
+		if (!IsApplied(State, Faction) || Seconds <= 0 || Seconds * 1000 >= BaseMs)
+			return BaseMs;
+		return Seconds * 1000;
 	}
 
 	// The Zombie's gather rate of the seat: BaseRate + the Fosses' percent when applied, else BaseRate.
 	float ZombieGatherRate(const FHOLSpecializationState& State, int Faction, float BaseRate)
 	{
-		return BaseRate;
+		const int Percent = Math::Max(0, CVar_LaborPitsGatherPercentMore.GetInt());
+		return IsApplied(State, Faction) ? BaseRate * float(100 + Percent) / 100.f : BaseRate;
 	}
 }
