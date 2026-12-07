@@ -403,7 +403,7 @@ namespace UE::HeroesOfLiberty::Dev
 					}
 					if (Result.bSpin || Result.bShake)
 					{
-						Watch.Faults.Add(UnitId, FString::Printf(TEXT("unit #%u (slot %d) at (%.0f, %.0f) %s over 8 s: path %.0f cm, net %.0f cm, turn %.1f rad (net %.1f, to and fro %.1f), %d reversals, ordered %.0f%%"),
+						UE_LOG(LogHOLTest, Display, TEXT("SanityEnt: unit #%u is ent %d at (%.0f, %.0f) t %.2f"), UnitId, Entity.Index, Where.X, Where.Y, FPlatformTime::Seconds()); /* CELEBORN-1342 instrumentation: links the SlideFlip / SlideShutZero ent N to the fault's unit #N (rule 3g) */ Watch.Faults.Add(UnitId, FString::Printf(TEXT("unit #%u (slot %d) at (%.0f, %.0f) %s over 8 s: path %.0f cm, net %.0f cm, turn %.1f rad (net %.1f, to and fro %.1f), %d reversals, ordered %.0f%%"),
 							UnitId, State->OwnerPlayer, Where.X, Where.Y, Result.bSpin ? TEXT("spins") : TEXT("shakes"), Result.Path, Result.Net, Result.Turn, Result.SignedTurn, Result.Zigzag, Result.Reversals, Result.OrderedShare * 100.f));
 					}
 				}

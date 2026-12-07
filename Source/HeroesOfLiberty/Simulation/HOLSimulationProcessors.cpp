@@ -1200,7 +1200,7 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 	{
 		Change = Change.GetSafeNormal() * MaxChange;
 	}
-	OutVelocity = Last + Change;
+	OutVelocity = Last + Change; if (Entity.Index <= 16 && !Ahead.IsZero() && !OutVelocity.IsNearlyZero() && FVector2D::DotProduct(OutVelocity.GetSafeNormal(), Ahead) < 0.5) { UE_LOG(LogHOLSimulation, Display, TEXT("SlideTurn: ent %d pos %.0f,%.0f t %.2f wanted %.0f,%.0f target %.0f,%.0f last %.0f,%.0f out %.0f,%.0f blocker %d sliding %d way %.2f,%.2f free %.2f shut %.2f"), Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Wanted.X, Wanted.Y, Target.X, Target.Y, LastVelocity.X, LastVelocity.Y, OutVelocity.X, OutVelocity.Y, Blocker == INDEX_NONE ? -1 : Entities[Blocker].Index, bOutSliding ? 1 : 0, Combat.SlideWay.X, Combat.SlideWay.Y, Combat.SlideFreeSeconds, Combat.SlideShutSeconds); } // CELEBORN-1342 instrumentation: a step whose out velocity points more than 60 degrees away from the wanted way (melee_stuck residue #2, unit #5 loop)
 	return true;
 }
 

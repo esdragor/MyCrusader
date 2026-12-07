@@ -16,7 +16,15 @@ hol.Build.Report
 note 2. AVANT : les murs fantomes sont sur la ligne.
 capture wall_gate_ghost_before
 note 3. Le clic sur le mur fantome au milieu de la ligne (x=-19200, y=0).
-hol.Wall.GateOnWall -19200 0
+hol.Camera.Zoom 3
+hol.Camera.Focus -19200 0
+frames 20
+# CELEBORN-1308: le VRAI geste du joueur : un clic sur le mur fantome le selectionne, puis A et C (la case Porte, comme wall_gate_replace).
+hol.Select.Click 0.5 0.5
+waitlog Selection:
+hol.UI.Key A 0 0.1
+wait 0.15
+hol.UI.Key C 0 0.1
 waitlog RpcOrder: gate on wall accepted
 waitlog RpcOrder: gate pose over
 frames 20
