@@ -112,6 +112,21 @@ namespace HOLNecroCurse
 		return LaySlow(Slot, SlowCentre);
 	}
 
+	// GLORFINDEL-1010 (D1036, Q-necro_curse_retour_visuel = A): the visual feedback of the curse, same look as the Seal of Light's placeholder (D862): a ground ring of the
+	// zone (8 m, 8 s: the walk slow zone's constants, one source) round the cast point + a mark above every cursed enemy for the same 8 s. Debug draws: solo and host only,
+	// a placeholder (Placeholders.txt) until real art exists. Script only: no C++ (the Seal's ring is a script draw too, HOLFactionPowerServer::DrawZoneCircles).
+	float MarkHeightCm()
+	{
+		return 220.f;
+	}
+
+	// The points where the marks go: the enemies of EnemyLocations within RadiusCm (2D) of Centre, each raised by MarkHeightCm above its feet.
+	TArray<FVector> CursedMarks(const FVector& Centre, float RadiusCm, const TArray<FVector>& EnemyLocations)
+	{
+		TArray<FVector> Marks;
+		return Marks;
+	}
+
 	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
 	int CastCurseAt(UHOLUnitSubsystem Units, int UnitId, int RequiredOwner, bool bTowerResearched, const FVector& Point)
 	{
