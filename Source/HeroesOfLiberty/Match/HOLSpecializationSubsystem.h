@@ -42,6 +42,12 @@ public:
 	static int32 TrainTimeMsOf(const UWorld* World, int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
 
 	/**
+	 * D1006 Fosses de labeur (HOLLaborPits::ZombieGatherRate, script): the gather rate (per second) of UnitType for Slot; BaseRate when the seat's Fosses are
+	 * not applied, for another unit type, or without the board. Read per entity and per step by the gather processor (UHOLGatherProcessor::GetSourceRate).
+	 */
+	static float GatherRateOf(const UWorld* World, int32 Slot, FName UnitType, float BaseRate);
+
+	/**
 	 * D937 (GALADRIEL-1329b): the cost hook of a seat's unit, one amount of the unit's cost (BaseCost) after the script's rules (HOLPitEffectRules::ScaledCost:
 	 * the Legions' Damned Warrior costs 20 % less while one Damned Pit of the seat stands, never stacked); BaseCost without the board, a negative slot or
 	 * another unit. The standing Pits are read from the world's buildings at each call (a finished, living DamnedPit of the seat), then handed to the script.

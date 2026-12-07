@@ -16,6 +16,12 @@ int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int3
 	return Board && Slot >= 0 ? Board->ScriptTrainTimeMs(Slot, UnitType, BaseMs, LicesOption, PercentFaster) : BaseMs;
 }
 
+float UHOLSpecializationSubsystem::GatherRateOf(const UWorld* World, const int32 Slot, const FName UnitType, const float BaseRate)
+{
+	// Stub (red first, D1006): the base rate, no rule yet.
+	return BaseRate;
+}
+
 void UHOLSpecializationSubsystem::FeedStandingPits(const UWorld* World)
 {
 	// The Pits that stand now (finished, alive), handed to the script's registry; the script decides the rule.
