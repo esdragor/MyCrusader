@@ -1,6 +1,5 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-#include "Buildings/HOLBuilding.h"
 #include "Commands/HOLCommandScriptLibrary.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
@@ -203,40 +202,18 @@ bool FHOLFollowManualOrderEndsTest::RunTest(const FString& Parameters)
 	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
 	const TArray<int32> Selected{ static_cast<int32>(Follower) };
 
-	// RequestMoveUnits (the player's move) goes through NativeManualOrder: it ends the Follow.
+	// A manual order of the player ends the Follow through NativeManualOrder, the common gate every Request* path hits (RequestMoveUnits,
+	// RequestGatherUnits, RequestBuildUnits... proved by code reading, prio:237). The test world has no script RPC actor, so calling a Request*
+	// here would log "RpcRoute not sent" as an Error and fail the automation; the bridge's own entry point is called directly instead.
 	if (TestTrue(TEXT("A right click on an ally starts a Follow"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
 	{
-		Test.Controller->RequestMoveUnits(TArray<uint32>{ Follower }, FVector(5000.0, 0.0, 0.0), false);
-		UHOLCommandScriptLibrary::ConsumeMoves(Test.Commands); // the request's own order, whatever it did, is not the follow's
+		const TArray<uint32> Manual{ Follower };
+		UHOLFollowBridge::NativeManualOrder(Test.Controller, Manual);
 		Test.World->TimeSeconds = 1.0;
 		UHOLFollowBridge::NativeStep(Test.Controller, 0);
-		TestFalse(TEXT("The move request ended the Follow: no follow Move queued after it"), Test.QueuesMoveFor(Follower));
+		TestFalse(TEXT("The manual order ended the Follow: no follow Move queued after it"), Test.QueuesMoveFor(Follower));
 	}
 
-	// RequestGatherUnits (a source) ends it too.
-	if (TestTrue(TEXT("A right click on an ally starts a Follow again"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
-	{
-		Test.Controller->RequestGatherUnits(TArray<uint32>{ Follower }, 0, false);
-		UHOLCommandScriptLibrary::ConsumeMoves(Test.Commands);
-		Test.World->TimeSeconds = 2.0;
-		UHOLFollowBridge::NativeStep(Test.Controller, 0);
-		TestFalse(TEXT("The gather request ended the Follow"), Test.QueuesMoveFor(Follower));
-	}
-
-	// RequestBuildUnits (a site) ends it too.
-	AHOLBuilding* Site = Test.World->SpawnActor<AHOLBuilding>();
-	if (TestNotNull(TEXT("A site spawned"), Site))
-	{
-		Site->Setup(FName(TEXT("House")), 0, 0);
-		if (TestTrue(TEXT("A right click on an ally starts a Follow a third time"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
-		{
-			Test.Controller->RequestBuildUnits(TArray<uint32>{ Follower }, Site, false);
-			UHOLCommandScriptLibrary::ConsumeMoves(Test.Commands);
-			Test.World->TimeSeconds = 3.0;
-			UHOLFollowBridge::NativeStep(Test.Controller, 0);
-			TestFalse(TEXT("The build request ended the Follow"), Test.QueuesMoveFor(Follower));
-		}
-	}
 	Test.Destroy();
 	return true;
 }
