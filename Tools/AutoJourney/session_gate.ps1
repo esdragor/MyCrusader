@@ -38,6 +38,7 @@ param(
   [int]$MaxWorktrees = 8,                 # Launch (L28-8) : worktrees hors copie principale connus ; au-dela = FAIL (SAURON-1124sf en avait cree un neuf)
   [switch]$Isolated,                      # Launch (L32-1, FARAMIR-0932c) : ce lancement est ISOLE (pas dans un lot de relance) ; voir -At
   [string]$At = '',                       # Launch (L32-1) : heure 'HH:mm' a la place de l'horloge (sert aux tests)
+  [string]$FeuVert = '',                  # Launch (SAURON-1105) : fichier existant non vide portant l'accord ecrit de l'utilisateur ; sans lui, -Root d'un worktree integ-N = FAIL (meme regle que launch_agent.ps1)
   [string]$AgentName = '',                # Launch (L19-1) : nom de l'agent a lancer ; NETTOYAGE-* et ETAPE0-* (lances avant la lecture de la check-list) = WARN au lieu de FAIL
   [Parameter(ValueFromRemainingArguments=$true)][string[]]$ScenarioNames = @(),   # noms de scenarios apres -Scenarios : acceptes et ignores (jamais pris pour une heure)
   [int]$MinMinutes = 5  # 2026-11-05 : l'utilisateur prefere finir 15 min APRES l'heure que 15 min avant (sauf consigne contraire dans le prompt de lancement) ; l'ancien seuil de 20 min laissait la seance vide
@@ -96,6 +97,14 @@ if ($endNote) { Say 'WARN' "SessionEnd : $endNote" }
 if (-not $QueueDir) { $QueueDir = "$Main\Docs\BuildQueue.state" }
 $wts = Get-ChildItem $WorktreesDir -Directory -Filter 'HeroesOfLiberty-*' | Select-Object -ExpandProperty FullName
 
+# SAURON-1105 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : refus sans feu vert ecrit (-FeuVert), comme launch_agent.ps1
+if ($Phase -eq 'Launch' -and $Root -and (Test-Path -LiteralPath $Root)) {
+  $s1105Branch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
+  if ($s1105Branch -match '^integ-') {
+    $s1105Ok = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
+    if (-not $s1105Ok) { Say 'FAIL' "-Root $Root est un worktree d'integration (branche $s1105Branch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur>)" }
+  }
+}
 # L28-8 (SAURON-1125ma) : `git worktree list` ne doit pas depasser les worktrees connus (hors copie principale)
 if ($Phase -eq 'Launch') {
   $l288Repo = if ($WorktreeRepo) { $WorktreeRepo } else { $Main }

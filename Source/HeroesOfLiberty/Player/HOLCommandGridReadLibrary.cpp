@@ -25,6 +25,7 @@ namespace HOLCommandGridReadLibraryPrivate
 		Out.HeroLevel = View.HeroLevel;
 		Out.ReachedAge = View.ReachedAge;
 		Out.FirstTierOption = View.FirstTierOption;
+		Out.SecondTierOption = View.SecondTierOption;
 		Out.Researches = View.Researches;
 		Out.Researched = View.Researched;
 		Out.bDeployables = View.bDeployables;

@@ -47,6 +47,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static bool GetEnemiesNear(const UObject* WorldContextObject, int32 UnitId, float Radius, TArray<int32>& OutIds, TArray<FVector>& OutLocations);
 
+	/** GLORFINDEL-1040 (measure, not exposed to script): how many times GetEnemiesNear has gathered every unit of the world (HOLUnitView::Gather) since the process started. */
+	static int32 GetEnemyGatherCount() { return EnemyGatherCount; }
+
 	/** The attack range (cm, between the two bodies' edges) of the unit's type; 0 when the unit is unknown, dying or the type table is not there. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static float GetAttackRange(const UObject* WorldContextObject, int32 UnitId);
@@ -77,4 +80,7 @@ public:
 	/** GALADRIEL-2230: queues the birth of one unit of TypeName for OwnerSlot around Location (server; the population cap is the birth's); false for an unknown type or slot. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static bool SpawnUnitFor(const UObject* WorldContextObject, int32 OwnerSlot, FName TypeName, FVector Location);
+
+private:
+	static int32 EnemyGatherCount;
 };

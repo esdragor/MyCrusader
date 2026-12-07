@@ -1329,8 +1329,13 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 					// shut in between two friends never turned and waited for 17 s. A stand of a step keeps the memory; only a stand of
 					// RearSlideForgetTime (the time a walk on unbarred forgets it) clears it.
 					FHOLCombatFragment& StandCombat = Combats[EntityIt];
-					StandCombat.SlideFreeSeconds += DeltaTime > 0.f ? DeltaTime : RearSlideForgetTime;
-					if (RearSlideStandKeep == 0 || StandCombat.SlideFreeSeconds >= RearSlideForgetTime)
+					HOLCombat::FSlideFreeState StandState; // CELEBORN-1040: the rule lives in HOLCombatRules.h (AdvanceSlideStand)
+					StandState.FreeSeconds = StandCombat.SlideFreeSeconds;
+					StandState.ShutSeconds = StandCombat.SlideShutSeconds;
+					const bool bStandForget = HOLCombat::AdvanceSlideStand(StandState, RearSlideStandKeep != 0, DeltaTime > 0.f ? DeltaTime : RearSlideForgetTime, RearSlideForgetTime);
+					StandCombat.SlideFreeSeconds = StandState.FreeSeconds;
+					StandCombat.SlideShutSeconds = StandState.ShutSeconds;
+					if (bStandForget)
 					{
 						if (StandCombat.SlideShutSeconds != 0.f)
 						{

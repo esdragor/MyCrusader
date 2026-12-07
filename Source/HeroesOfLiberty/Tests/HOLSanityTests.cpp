@@ -465,6 +465,32 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			TestTrue(*FString::Printf(TEXT("a goal side that stays shut turns the soldier at most once in 5 s (got %d)"), Turns), Turns <= 1);
 			TestTrue(TEXT("after its one turn it walks west (the open side), not stuck"), bWalksWestAtEnd);
 		}
+		// CELEBORN-1040 (residue #2 of melee_stuck, SlideShutZero site 2, HOLSimulationProcessors stand path): a soldier that committed a turn (ShutSeconds -1 s)
+		// and stands for 0.6 s (12 steps, more than RearSlideForgetTime 0.5 s: a walk re-issued every ~1 s stands it a step at a time) must keep its committed
+		// turn: the stand used to clear the way and the shut time, so the goal rule re-chose the shut side one second later (a spin of ~1 s).
+		{
+			const float Dt = 0.05f;
+			HOLCombat::FSlideFreeState Stand;
+			Stand.ShutSeconds = -1.f;
+			int32 ForgotAt = -1;
+			for (int32 Step = 0; Step < 12 && ForgotAt < 0; ++Step)
+			{
+				ForgotAt = HOLCombat::AdvanceSlideStand(Stand, true, Dt, 0.5f) ? Step : ForgotAt;
+			}
+			TestTrue(*FString::Printf(TEXT("a committed turn stood 0.6 s is not forgotten (forgot at step %d)"), ForgotAt), ForgotAt < 0);
+			TestTrue(*FString::Printf(TEXT("the commit is still running after the stand (shut %.2f)"), Stand.ShutSeconds), Stand.ShutSeconds < 0.f);
+			// Controls: a plain kept way (no commit) is still forgotten by a stand of RearSlideForgetTime, and at once when the way is not kept.
+			HOLCombat::FSlideFreeState Plain;
+			Plain.ShutSeconds = 0.4f;
+			bool bPlainForgot = false;
+			for (int32 Step = 0; Step < 12; ++Step)
+			{
+				bPlainForgot |= HOLCombat::AdvanceSlideStand(Plain, true, Dt, 0.5f);
+			}
+			TestTrue(TEXT("control: an uncommitted kept way stood 0.6 s is forgotten"), bPlainForgot);
+			HOLCombat::FSlideFreeState NotKept;
+			TestTrue(TEXT("control: a way not kept (StandKeep 0) is forgotten at once"), HOLCombat::AdvanceSlideStand(NotKept, false, Dt, 0.5f));
+		}
 		// Q-neutrals-hold = C: bodies close on both sides wall a soldier in (a free place it cannot reach is no stall); one side only, or far, does not.
 	{
 		const FVector2D Self(0., 0.);
