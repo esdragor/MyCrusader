@@ -218,4 +218,33 @@ bool FHOLFollowManualOrderEndsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GLORFINDEL-1342 (prio:214): a unit ability cast (RequestCastUnitAbility, the Monk's Seal of Light...) is a manual order of the caster: it ends the
+// caster's Follow like every other Request* path. Called through the REAL Request* (not NativeManualOrder directly); the test world has no script RPC
+// actor, so the route logs "RpcRoute: CastUnitAbility not sent" (an Error): declared expected here.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowCastUnitAbilityEndsTest, "HeroesOfLiberty.Follow.CastUnitAbilityEndsFollow", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowCastUnitAbilityEndsTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 Follower = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
+	const TArray<int32> Selected{ static_cast<int32>(Follower) };
+	if (TestTrue(TEXT("A right click on an ally starts a Follow"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+	{
+		AddExpectedError(TEXT("CastUnitAbility not sent"), EAutomationExpectedErrorFlags::Contains, 0);
+		Test.Controller->RequestCastUnitAbility(1, Follower, FVector::ZeroVector);
+		Test.World->TimeSeconds = 1.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestFalse(TEXT("The ability cast ended the caster's Follow: no follow Move queued after it"), Test.QueuesMoveFor(Follower));
+	}
+
+	Test.Destroy();
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS
