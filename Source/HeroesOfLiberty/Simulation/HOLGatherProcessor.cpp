@@ -16,6 +16,7 @@
 #include "HeroesOfLibertyLog.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
+#include "Match/HOLSpecializationSubsystem.h"
 #include "MassCommonFragments.h"
 #include "MassCommonTypes.h"
 #include "MassEntitySubsystem.h"
@@ -1111,7 +1112,9 @@ float UHOLGatherProcessor::GetSourceRate(const FStepContext& Step, const FGather
 	const AHOLPlayerState* Owner = Step.Production ? Step.Production->FindPlayerState(Gatherer.OwnerPlayer) : nullptr;
 	const FHOLSourceTypeRow* Type = Step.Sources->GetType(Source.TypeIndex);
 	const EHOLResource Resource = Source.Resource;
-	const float UnitRate = Gatherer.Constants.GatherRates[Resource];
+	// D1006: the owner's board may raise the rate of this unit type (the Legions' Fosses de labeur: the Zombie +25 %); the table's rate without a rule.
+	const UWorld* RateWorld = Step.Production ? Step.Production->GetWorld() : nullptr;
+	const float UnitRate = UHOLSpecializationSubsystem::GatherRateOf(RateWorld, Gatherer.OwnerPlayer, Gatherer.Constants.TypeName, Gatherer.Constants.GatherRates[Resource]);
 	// T5: the owner's technologies (the Plough, the Double axes, the Miner picks) raise the rate of their resource.
 	// D602: a farm field in the zone of its owner's Sanctuary adds its percent to the technologies' (additive: to confirm).
 	int32 SanctuaryPercent = 0;

@@ -18,8 +18,8 @@ int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int3
 
 float UHOLSpecializationSubsystem::GatherRateOf(const UWorld* World, const int32 Slot, const FName UnitType, const float BaseRate)
 {
-	// Stub (red first, D1006): the base rate, no rule yet.
-	return BaseRate;
+	UHOLSpecializationSubsystem* Board = Find(World);
+	return Board && Slot >= 0 ? Board->ScriptGatherRate(Slot, UnitType, BaseRate) : BaseRate;
 }
 
 void UHOLSpecializationSubsystem::FeedStandingPits(const UWorld* World)

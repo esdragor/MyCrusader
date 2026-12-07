@@ -166,9 +166,14 @@ protected:
 	virtual bool IsSpecializationOpen_Implementation(int32 Slot, int32 Tier, int32 PlayerTier, bool bForumComplete) { return false; }
 
 	/** Script side of TrainTimeMsOf (the board's HOLLices rule); BaseMs without script. */
-	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 ScriptTrainTimeMs(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster);
 	virtual int32 ScriptTrainTimeMs_Implementation(int32 Slot, FName UnitType, int32 BaseMs, int32 LicesOption, int32 PercentFaster) { return BaseMs; }
+
+	/** Script side of GatherRateOf (D1006, HOLLaborPits::ZombieGatherRate); BaseRate without script. */
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	float ScriptGatherRate(int32 Slot, FName UnitType, float BaseRate);
+	virtual float ScriptGatherRate_Implementation(int32 Slot, FName UnitType, float BaseRate) { return BaseRate; }
 
 	/** Script side of UnitCostOf (D937, HOLPitEffectRules::ScaledCost over the registry of standing Pits); BaseCost without script. */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
