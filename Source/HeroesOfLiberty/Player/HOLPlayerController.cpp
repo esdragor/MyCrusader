@@ -4686,6 +4686,18 @@ void AHOLPlayerController::RequestHeroAbility(const EHOLHeroAbility Ability, con
 	{
 		return;
 	}
+	if (const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState(); HOLPlayerState && GetWorld())
+	{
+		if (const UHOLUnitSubsystem* Units = GetWorld()->GetSubsystem<UHOLUnitSubsystem>())
+		{
+			TArray<uint32> Hero;
+			if (const uint32 HeroId = Units->FindHeroUnit(HOLPlayerState->GetPlayerIndex()))
+			{
+				Hero.Add(HeroId);
+			}
+			UHOLFollowBridge::NativeManualOrder(this, Hero); // a hero ability is a manual order of the slot's hero: it ends its Follow (GLORFINDEL-1432); no hero = nothing
+		}
+	}
 	if (!HOLRpcScriptRoute_Haldir1117n::RouteHeroAbility(this, static_cast<int32>(Ability), Location))
 	{
 		HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("HeroAbility"));
@@ -4710,6 +4722,7 @@ void AHOLPlayerController::RequestCastRage(const TConstArrayView<uint32> UnitIds
 {
 	if (UnitIds.Num() > 0)
 	{
+		UHOLFollowBridge::NativeManualOrder(this, UnitIds); // the Rage is a manual order of these units: it ends their Follow (GLORFINDEL-1432)
 		TArray<int32> Ids;
 		Ids.Reserve(UnitIds.Num());
 		for (const uint32 UnitId : UnitIds)
