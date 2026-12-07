@@ -49,6 +49,7 @@ if ($rootBranch -match '^integ-') {
 if (-not $NoGate) {
   $gateArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $GateScript, '-Phase', 'Launch', '-Root', $Root)
   if (-not $Cpp) { $gateArgs += '-NoCpp' }
+  if ($FeuVert) { $gateArgs += @('-FeuVert', $FeuVert) }
   $gateOut = & powershell.exe @gateArgs 2>&1 | Out-String
   $gateCode = $LASTEXITCODE
   if ($gateCode -ne 0) {
