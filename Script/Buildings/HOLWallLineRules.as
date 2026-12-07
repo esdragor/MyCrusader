@@ -695,10 +695,38 @@ namespace HOLWallLine
 		bool bAlongX = true;
 	}
 
-	// STUB (red): no room ever.
+	// A click at Click on a palisade piece of the seat (finished or still a site, the ghost of a wall) answers with the gate pose over it. The axis is GatePoseAlongX and the span GateCells (one source with the pose);
+	// there is room when every standing building under the span is a palisade of the seat (GateReplaces: the pose retires the finished ones and cancels the ghost ones, ServerPlaceBuilding), else refusal 2.
 	FHOLGateOnWall GateOnWallClick(FVector Click, double Pitch, int SubDivision, int Owner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
 	{
 		FHOLGateOnWall Answer;
-		Answer.Refusal = 2;
+		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Click.X, Pitch), CellOfCoordinate(Click.Y, Pitch));
+		bool bWallUnder = false;
+		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num(); Standing++)
+		{
+			if (StandingCells[Standing].X == Cell.X && StandingCells[Standing].Y == Cell.Y && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], Owner))
+				bWallUnder = true;
+		}
+		if (!bWallUnder)
+		{
+			Answer.Refusal = 1;
+			return Answer;
+		}
+		const FVector Pose = CellToPoint(Cell, Pitch, Click.Z);
+		Answer.bAlongX = GatePoseAlongX(GateTypeName(), Pose, Pitch, SubDivision, Owner, StandingCells, StandingTypes, StandingOwners, Finished);
+		TArray<FIntPoint> Covered = GateCells(Cell, Answer.bAlongX, SubDivision);
+		for (int CoveredIndex = 0; CoveredIndex < Covered.Num(); CoveredIndex++)
+		{
+			for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num(); Standing++)
+			{
+				if (StandingCells[Standing].X == Covered[CoveredIndex].X && StandingCells[Standing].Y == Covered[CoveredIndex].Y && !GateReplaces(StandingTypes[Standing], StandingOwners[Standing], Owner))
+				{
+					Answer.Refusal = 2;
+					return Answer;
+				}
+			}
+		}
+		Answer.bOk = true;
+		Answer.Point = Pose;
 		return Answer;
 	}}
