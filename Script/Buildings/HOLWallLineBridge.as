@@ -36,6 +36,13 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 		return HOLWallLine::GatePoseAlongX(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
 	}
 
+	// CELEBORN-1636: the ghost of a gate aimed near a wall of its seat sits where the server will lay it (HOLWallLine::GateSnapPoint, one rule).
+	UFUNCTION(BlueprintOverride)
+	FVector GateSnapPoint(FName GateType, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int>& Owners, const TArray<bool>& Finished)
+	{
+		return HOLWallLine::GateSnapPoint(GateType, Point, Pitch, SubDivision, GateOwner, Cells, Types, Owners, Finished);
+	}
+
 	// D932 (ELROND-1128c): the first work of a gate site retires the wall pieces under it.
 	UFUNCTION(BlueprintOverride)
 	int GateConstructionStarted(AHOLBuilding Gate, int SubDivision, double Pitch, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int>& Owners, const TArray<AHOLBuilding>& Buildings, const TArray<bool>& Finished)

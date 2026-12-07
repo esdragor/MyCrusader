@@ -1949,6 +1949,7 @@ for (FString Command : Commands)
 			return;
 		}
 		double Yaw = 0.0; // ELROND-1128b: the gate's axis (HOLWallLine::GatePoseAlongX, as the ghost), 0 / 90 degrees
+		FVector Pose = FVector(Point.X, Point.Y, Point.Z);
 		// D898 G10 (CELEBORN-1125f): a gate laid alone (the real gesture is this RPC, not the wall line) retires the finished palisades of the seat under it BEFORE it is laid, as ServerPlaceWallLine does (HOLWallLine::GatePoseRetireIndices = GateRetireIndices, one source).
 		if (HOLWallLine::IsGateType(TypeName))
 		{
@@ -1963,17 +1964,21 @@ for (FString Command : Commands)
 			TArray<AHOLBuilding> StandingBuildings;
 			TArray<bool> StandingFinished;
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
-			TArray<int> ToRetire = HOLWallLine::GatePoseRetireIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
-			const bool bPoseAlongX = HOLWallLine::GatePoseAlongX(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			// CELEBORN-1636 (REGLAGE wall_gate_replace): a gate aimed NEAR a wall of its seat is recentred on it (hol.Wall.GateSnapRadius), then lies along it and replaces the pieces under it.
+			Pose = HOLWallLine::GateSnapPoint(TypeName, Pose, Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			if (Pose.X != Point.X || Pose.Y != Point.Y)
+				Log(n"LogHOLMatch", f"RpcOrder: gate snapped onto the wall from ({int(Point.X)}, {int(Point.Y)}) to ({int(Pose.X)}, {int(Pose.Y)}), sender slot {Slot}");
+			TArray<int> ToRetire = HOLWallLine::GatePoseRetireIndices(TypeName, Pose, Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			const bool bPoseAlongX = HOLWallLine::GatePoseAlongX(TypeName, Pose, Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			Yaw = HOLWallLine::GateYawDegrees(bPoseAlongX);
 			// D932 (ELROND-1036, the wall ghost): the unfinished own palisade sites under the gate are cancelled (their refund) BEFORE it is laid: the gate site replaces them.
-			TArray<int> ToCancel = HOLWallLine::GateCancelIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, bPoseAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			TArray<int> ToCancel = HOLWallLine::GateCancelIndices(TypeName, Pose, Pitch, SubDivision, bPoseAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			for (int CancelIndex = 0; CancelIndex < ToCancel.Num(); CancelIndex++)
 				HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[ToCancel[CancelIndex]]);
 			// D932 (ELROND-1128c): the wall is NOT destroyed here any more: the gate site rises over it and the pieces disappear (no rubble, D921 credit) at its first work (HOLWallLineStart::RetireUnder).
 			Log(n"LogHOLMatch", f"RpcOrder: gate pose over {ToRetire.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
 		}
-		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
+		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Pose.X, Pose.Y, Pose.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
 	}
 
 	// CELEBORN-1216 (BUG wall_gate_replace part 2): a click on a wall of the seat (finished or ghost) turns it into a gate when there is room: the pose is answered by HOLWallLine::GateOnWallClick (one rule), then the

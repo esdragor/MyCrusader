@@ -21,6 +21,9 @@ const FConsoleVariable CVar_WallGateAlongLine("hol.Wall.GateAlongLine", 1);
 const FConsoleVariable CVar_WallSubCellCostPercent("hol.Wall.SubCellCostPercent", 25);
 // D1003 (was D921, 25 % of the table price per piece): the share of the price actually PAID that a gate refunds for the palisade pieces it retires, rounded down on the total (50 default, 0 = no refund).
 const FConsoleVariable CVar_WallGateRefundPercent("hol.Wall.GateRefundPercent", 50);
+// CELEBORN-1636 (REGLAGE wall_gate_replace, user 2026-12-07): a gate aimed within this distance (cm) of the axis of a wall of its seat (finished or ghost) is recentred on that wall, along it (GateSnapPoint);
+// 150 (the default) = 1.5 sub-cells of 1 m; 0 = the old pose (only a cursor right on the wall).
+const FConsoleVariable CVar_WallGateSnapRadius("hol.Wall.GateSnapRadius", 150);
 
 namespace HOLWallLine
 {
@@ -624,10 +627,63 @@ namespace HOLWallLine
 		return GateLineNeighbours(Point, Pitch, SubDivision, true, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished) >= GateLineNeighbours(Point, Pitch, SubDivision, false, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
 	}
 	// CELEBORN-1636 (REGLAGE wall_gate_replace, user 2026-12-07: "the gate sits well only if I am pixel on the wall, else it is laid in front, turned 90 degrees"): the point a gate
-	// laid at Point is recentred on (STUB for the red test: the point unchanged).
+	// laid at Point is recentred on. Within hol.Wall.GateSnapRadius of the axis of the nearest palisade piece of its seat (finished or a site), the point is projected on that wall's axis (ProjectOnAxis, any
+	// direction) and set on the centre of the sub-cell it falls in (the nearest piece's own sub-cell when the projection falls off the wall); farther, or no wall of its seat, the point is kept (the pose as before).
+	// One source for the pose (ServerPlaceBuilding), the click on a wall (GateOnWallClick) and the ghost (UHOLWallLineBridge::NativeGateSnapPoint).
 	FVector GateSnapPoint(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
 	{
-		return Point;
+		const double Radius = double(CVar_WallGateSnapRadius.GetInt());
+		if (!IsGateType(TypeName) || Pitch <= 0.0 || Radius <= 0.0)
+			return Point;
+		int Nearest = -1;
+		double NearestSquared = 0.0;
+		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num(); Standing++)
+		{
+			if (!GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner))
+				continue;
+			const FVector PieceCentre = CellToPoint(StandingCells[Standing], Pitch, Point.Z);
+			const double Squared = (Point.X - PieceCentre.X) * (Point.X - PieceCentre.X) + (Point.Y - PieceCentre.Y) * (Point.Y - PieceCentre.Y);
+			if (Nearest < 0 || Squared < NearestSquared)
+			{
+				Nearest = Standing;
+				NearestSquared = Squared;
+			}
+		}
+		if (Nearest < 0)
+			return Point;
+		const FVector Centre = CellToPoint(StandingCells[Nearest], Pitch, Point.Z);
+		const FVector Projected = ProjectOnAxis(Point, Centre, WallAxisAt(TypeName, Centre, Pitch, SubDivision, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished));
+		const double Across = Math::Sqrt((Point.X - Projected.X) * (Point.X - Projected.X) + (Point.Y - Projected.Y) * (Point.Y - Projected.Y));
+		const double Along = Math::Sqrt((Projected.X - Centre.X) * (Projected.X - Centre.X) + (Projected.Y - Centre.Y) * (Projected.Y - Centre.Y));
+		if (Across > Radius || Along > Radius) // beside the wall but too far, or past its end by more than the radius
+			return Point;
+		FIntPoint Cell = FIntPoint(CellOfCoordinate(Projected.X, Pitch), CellOfCoordinate(Projected.Y, Pitch));
+		bool bOnWall = false;
+		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num(); Standing++)
+		{
+			if (StandingCells[Standing].X == Cell.X && StandingCells[Standing].Y == Cell.Y && GateReplaces(StandingTypes[Standing], StandingOwners[Standing], GateOwner))
+				bOnWall = true;
+		}
+		if (!bOnWall)
+			Cell = StandingCells[Nearest];
+		return CellToPoint(Cell, Pitch, Point.Z);
+	}
+	// CELEBORN-1636: the direction (ground plane) of the wall a piece centred at Centre belongs to: the axis a gate laid there lies along (GatePoseAlongX, one rule with the pose).
+	// D1042 (walls at a free angle, not coded yet) gives it from the piece's own yaw here; GateSnapPoint and ProjectOnAxis take any direction.
+	FVector WallAxisAt(FName TypeName, FVector Centre, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		return GatePoseAlongX(TypeName, Centre, Pitch, SubDivision, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished) ? FVector(1.0, 0.0, 0.0) : FVector(0.0, 1.0, 0.0);
+	}
+	// CELEBORN-1636: the projection of Point on the line through Origin along Direction, on the ground plane (Point's Z kept). Any direction, not only X / Y (D1042 oblique walls).
+	FVector ProjectOnAxis(FVector Point, FVector Origin, FVector Direction)
+	{
+		const double Length = Math::Sqrt(Direction.X * Direction.X + Direction.Y * Direction.Y);
+		if (Length <= 0.0)
+			return FVector(Origin.X, Origin.Y, Point.Z);
+		const double UnitX = Direction.X / Length;
+		const double UnitY = Direction.Y / Length;
+		const double Along = (Point.X - Origin.X) * UnitX + (Point.Y - Origin.Y) * UnitY;
+		return FVector(Origin.X + UnitX * Along, Origin.Y + UnitY * Along, Point.Z);
 	}
 	// ELROND-1128d: how many finished palisade pieces of the seat touch the span a gate covers along an axis (the sub-cell just before the span and the one just after it).
 	int GateLineNeighbours(FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
@@ -706,7 +762,9 @@ namespace HOLWallLine
 	FHOLGateOnWall GateOnWallClick(FVector Click, double Pitch, int SubDivision, int Owner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
 	{
 		FHOLGateOnWall Answer;
-		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Click.X, Pitch), CellOfCoordinate(Click.Y, Pitch));
+		// CELEBORN-1636: a click NEAR a wall of the seat counts as on it (GateSnapPoint, hol.Wall.GateSnapRadius), as the pose and the ghost.
+		const FVector Aimed = GateSnapPoint(GateTypeName(), Click, Pitch, SubDivision, Owner, StandingCells, StandingTypes, StandingOwners, Finished);
+		const FIntPoint Cell = FIntPoint(CellOfCoordinate(Aimed.X, Pitch), CellOfCoordinate(Aimed.Y, Pitch));
 		bool bWallUnder = false;
 		for (int Standing = 0; Standing < StandingCells.Num() && Standing < StandingTypes.Num() && Standing < StandingOwners.Num(); Standing++)
 		{

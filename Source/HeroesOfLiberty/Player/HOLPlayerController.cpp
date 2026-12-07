@@ -3522,6 +3522,8 @@ void AHOLPlayerController::UpdatePlacementGhost()
 		TArray<AHOLBuilding*> StandingBuildings;
 		TArray<bool> StandingFinished;
 		UHOLConstructionReadLibrary::GetStandingBuildingCells(this, GateSubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
+		// CELEBORN-1636: aimed near a wall of the seat, the ghost sits on the wall where the server will lay it (the script rule HOLWallLine::GateSnapPoint, hol.Wall.GateSnapRadius).
+		Ground = UHOLWallLineBridge::NativeGateSnapPoint(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingCells, StandingTypes, StandingOwners, StandingFinished);
 		if (!UHOLWallLineBridge::NativeGateAlongX(PlacementType, Ground, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, GatePlayerState->GetPlayerIndex(), StandingCells, StandingTypes, StandingOwners, StandingFinished))
 		{
 			GhostYawNow = 90.f;
