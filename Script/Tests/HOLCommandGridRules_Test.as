@@ -287,6 +287,33 @@ FHOLGridContextView MakeLaneBuildersContext(int FirstTierOption)
 	return Builders;
 }
 
+// GALADRIEL-1040 (File prio:16, D127/D957): the Damned Pit (Legions, page III, cell 9) is a TIER 2 lane building: greyed unless the seat's tier 2 option is 0
+// (Fosse des damnes), through the real chain GetAgeBuilding, even when the age is reached. Needs the C++ field FHOLGridContextView::SecondTierOption.
+// RED before the rule: the cell is open whatever the tier 2 option (the grid read only FirstTierOption).
+FHOLGridContextView MakeDamnedPitContext(int SecondTierOption)
+{
+	FHOLGridContextView Builders;
+	Builders.bBuilders = true;
+	Builders.ReachedAge = 2;
+	Builders.SecondTierOption = SecondTierOption;
+	Builders.BuildableTypes.Add(n"DamnedPit");
+	Builders.BuildableCells.Add(9);
+	Builders.BuildableAges.Add(2);
+	return Builders;
+}
+
+// HeroesOfLiberty.CommandGridRules.DamnedPitGreyedWithoutTier2Pit
+void Test_CGRDamnedPitGreyedWithoutTier2Pit(FUnitTest& T)
+{
+	FHOLGridCommandView NoChoice = HOLCommandGridRules::GetAgeBuilding(MakeDamnedPitContext(-1), 2, 9);
+	T.AssertTrue(NoChoice.TypeName == n"DamnedPit" && NoChoice.Command == EHOLGridCommandKind::Build, "no tier 2 choice: the cell still names the Damned Pit");
+	T.AssertTrue(NoChoice.bGreyed, "no tier 2 choice: the Damned Pit cell is greyed");
+	FHOLGridCommandView Tower = HOLCommandGridRules::GetAgeBuilding(MakeDamnedPitContext(1), 2, 9);
+	T.AssertTrue(Tower.bGreyed, "tier 2 = 1 (Tour des necromanciers): the Damned Pit cell stays greyed");
+	FHOLGridCommandView Pit = HOLCommandGridRules::GetAgeBuilding(MakeDamnedPitContext(HOLSpecBuildingUnlock::DamnedPitOption), 2, 9);
+	T.AssertTrue(!Pit.bGreyed, "tier 2 = 0 (Fosse des damnes): the Damned Pit cell is open");
+}
+
 // HeroesOfLiberty.CommandGridRules.FieldChapelGreyedWithoutLaneB
 void Test_CGRFieldChapelGreyedWithoutLaneB(FUnitTest& T)
 {

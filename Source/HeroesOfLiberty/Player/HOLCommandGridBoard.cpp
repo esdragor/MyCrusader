@@ -79,6 +79,7 @@ FHOLGridContextView UHOLCommandGridBoard::MakeContextView(const FHOLGridContext&
 	Out.HeroLevel = Context.HeroLevel;
 	Out.ReachedAge = Context.ReachedAge;
 	Out.FirstTierOption = Context.FirstTierOption;
+	Out.SecondTierOption = Context.SecondTierOption;
 	Out.bPrimaryForum = Context.bPrimaryForum;
 	Out.SpecializationTier = Context.SpecializationTier;
 	Out.SpecializationPendingOption = Context.SpecializationPendingOption;

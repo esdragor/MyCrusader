@@ -110,6 +110,9 @@ struct FHOLGridContextView
 	int32 ReachedAge = 0;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	int32 FirstTierOption = -1;
+	/** GALADRIEL-1040: the option the seat applied at specialization tier 2 (GetChosen(2), -1 none): the script greys the Damned Pit without its tier 2 option. */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	int32 SecondTierOption = -1;
 	/** FHOLBuildable::bAlwaysOpen per buildable type (a Nomad's first forum); a missing entry is false. */
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	TArray<bool> BuildableAlwaysOpen;
