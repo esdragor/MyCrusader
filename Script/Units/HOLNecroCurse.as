@@ -124,7 +124,42 @@ namespace HOLNecroCurse
 	TArray<FVector> CursedMarks(const FVector& Centre, float RadiusCm, const TArray<FVector>& EnemyLocations)
 	{
 		TArray<FVector> Marks;
+		const double RadiusSquared = double(RadiusCm) * double(RadiusCm);
+		for (const FVector& Enemy : EnemyLocations)
+		{
+			const double Dx = Enemy.X - Centre.X;
+			const double Dy = Enemy.Y - Centre.Y;
+			if (Dx * Dx + Dy * Dy <= RadiusSquared)
+			{
+				Marks.Add(FVector(Enemy.X, Enemy.Y, Enemy.Z + double(MarkHeightCm())));
+			}
+		}
 		return Marks;
+	}
+
+	// What the caster's cast puts on screen: the ring on the ground (centre = Point when aimed, else the Necromancer) and a mark (two violet circles, flat above the head)
+	// over each enemy of the zone, both for the zone's duration. Returns the number of marks drawn (-1: no centre, nothing drawn; the log line carries it).
+	int DrawCurseVisuals(int UnitId, bool bAimed, const FVector& Point)
+	{
+		FVector Centre = Point;
+		if (!bAimed && !HOLUnitScript::GetUnitLocation(UnitId, Centre))
+			return -1;
+		const float Radius = float(HOLZoneEffect::GetNecroCurseSlowRadiusCm());
+		const float Seconds = float(HOLZoneEffect::GetNecroCurseSlowDurationMs()) / 1000.f;
+		const FLinearColor Violet = FLinearColor(0.6, 0.2, 0.85, 1.0);
+		HOLFactionPowerServer::DrawZoneCircles(Centre, Radius, Seconds, Violet);
+		// The enemies are read around the Necromancier (the read is by unit): the aim range plus the radius covers every zone he can put down.
+		TArray<int> EnemyIds;
+		TArray<FVector> EnemyLocations;
+		HOLUnitScript::GetEnemiesNear(UnitId, float(AimRangeCm()) + Radius, EnemyIds, EnemyLocations);
+		const TArray<FVector> Marks = CursedMarks(Centre, Radius, EnemyLocations);
+		for (const FVector& Mark : Marks)
+		{
+			System::DrawDebugCircle(Mark, 45.0, 24, Violet, Seconds, 12.f, FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), false);
+			System::DrawDebugCircle(Mark, 20.0, 16, Violet, Seconds, 8.f, FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), false);
+		}
+		Log(n"LogHOLMatch", f"Necro curse placeholder: violet ring of {int(Radius)} cm for {Seconds} s at ({int(Centre.X)}, {int(Centre.Y)}), {Marks.Num()} enemy marks");
+		return Marks.Num();
 	}
 
 	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
