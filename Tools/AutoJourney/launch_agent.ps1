@@ -24,7 +24,8 @@ param(
   [string]$GateScript = '',
   [string]$Now = '',
   [int]$Minutes = 30,
-  [switch]$NoGate
+  [switch]$NoGate,
+  [string]$FeuVert = ''
 )
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path

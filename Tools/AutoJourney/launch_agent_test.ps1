@@ -101,6 +101,21 @@ $out4 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TE
 $code4 = $LASTEXITCODE
 Check ($code4 -eq 1 -and $out4.Count -eq 1 -and $out4[0] -eq 'FAIL launch : IN_USE.txt de Elrond occupe') 'gate FAIL : code 1 et UNE ligne = premiere ligne FAIL du gate' "code=$code4 out=$($out4 -join '|')"
 Check (-not (Test-Path (Join-Path $Ren 'ENONCE-TEST-4.txt')) -and [IO.File]::ReadAllText($Jour) -eq $jourBefore) 'gate FAIL : ni enonce ni ligne de tableau ecrits'
+# SAURON-1010 : -Root <worktree d'integration> (branche integ-N) refuse sans feu vert ecrit (-FeuVert <fichier existant, non vide>) ; un autre worktree reste libre
+$IntegRoot = Join-Path $Tmp 'HeroesOfLiberty-IntegTest'
+New-Item -ItemType Directory -Path $IntegRoot -Force | Out-Null
+& git.exe -C $IntegRoot init -q -b integ-999 2>&1 | Out-Null
+$jourBeforeI = [IO.File]::ReadAllText($Jour)
+$outI = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-I' -Root $IntegRoot -Task 'tI' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate)
+$codeI = $LASTEXITCODE
+Check ($codeI -eq 1 -and $outI.Count -eq 1 -and $outI[0] -match '^FAIL .*integ' -and $outI[0] -match 'feu vert') 'worktree d''integration (integ-N) sans feu vert : code 1 et UNE ligne FAIL qui cite integ et feu vert' "code=$codeI out=$($outI -join '|')"
+Check (-not (Test-Path (Join-Path $Ren 'ENONCE-TEST-I.txt')) -and [IO.File]::ReadAllText($Jour) -eq $jourBeforeI) 'worktree d''integration refuse : ni enonce ni ligne de tableau ecrits'
+$GreenFile = Join-Path $Tmp 'feu_vert.txt'
+[IO.File]::WriteAllText($GreenFile, "Feu vert ecrit de l'utilisateur : lancer sur integ-999`r`n")
+$outJ = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-J' -Root $IntegRoot -Task 'tJ' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -FeuVert $GreenFile)
+Check ($LASTEXITCODE -eq 0 -and $outJ.Count -eq 1 -and $outJ[0] -match '^PASS TEST-J ') 'worktree d''integration avec -FeuVert <fichier existant> : PASS' "code=$LASTEXITCODE out=$($outJ -join '|')"
+$outK = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-K' -Root $IntegRoot -Task 'tK' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -FeuVert (Join-Path $Tmp 'absent.txt'))
+Check ($LASTEXITCODE -eq 1 -and $outK.Count -eq 1 -and $outK[0] -match '^FAIL ') 'worktree d''integration avec -FeuVert vers un fichier absent : FAIL' "code=$LASTEXITCODE out=$($outK -join '|')"
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
