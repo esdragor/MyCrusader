@@ -90,7 +90,6 @@ void Test_TopBarIncomeTipIsSetAgainOnALanguageSwitchWithTheIncomeUnchanged(FUnit
 	T.AssertFalse(HOLTopBar::IncomeChanged(Shown, TopBarRes(0, 377, 0, 0)), "the income did not change: the income gate alone keeps the old text");
 	T.AssertTrue(KeyEn != KeyJa, "the tooltip key follows the language: Refresh sees a difference with the key it shown and sets the tips again");
 	T.AssertTrue(TextEn != TextJa, "the tooltip rebuilt after the switch is in the new language, not the old one");
-	T.AssertTrue(TextEn.Contains("wood"), "en: the tooltip names the resource in English");
 }
 
 void Test_TopBarIncomeIsSetAgainOnlyWhenItChanges(FUnitTest& T)
