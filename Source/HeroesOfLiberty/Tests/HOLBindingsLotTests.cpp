@@ -17,6 +17,7 @@
 #include "Player/HOLCommandGrid.h"
 #include "Player/HOLCommandGridReadLibrary.h"
 #include "Simulation/HOLUnitScriptLibrary.h"
+#include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -378,6 +379,62 @@ bool FHOLEnemiesNearSharedGatherTest::RunTest(const FString& Parameters)
 			TArray<FVector> Places;
 			UHOLUnitScriptLibrary::GetEnemiesNear(World, static_cast<int32>(FollowerA), 1000.f, Ids, Places);
 			TestTrue(TEXT("an enemy born after the first read is seen in the same frame"), EnemyTwo != 0 && Ids.Num() == 2 && Ids.Contains(static_cast<int32>(EnemyTwo)));
+		}
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
+// GLORFINDEL-1308 (Auto_Journey_File l.171, follow cost): every follower's step reads GetAttackRange, which did a LoadSynchronous + FindRow of the unit type table PER CALL. The followers
+// of one type must share ONE table lookup (the range cached per type), and each must still read the range of its own type (the value comes from the table, read here by another path).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLAttackRangeCachedTest, "HeroesOfLiberty.Simulation.UnitScriptLibrary.AttackRangeCached", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)
+bool FHOLAttackRangeCachedTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	WorldContext.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	if (TestNotNull(TEXT("units"), Units))
+	{
+		const auto PlaceOf = [Units](const FName Type, const FVector& Location)
+		{
+			TArray<uint32> Before;
+			Units->GetAllUnitIds(Before);
+			FHOLUnitSpawnRequest Request;
+			Request.TypeName = Type;
+			Request.Count = 1;
+			Request.OwnerPlayer = 0;
+			Request.Center = Location;
+			Units->RequestUnits(Request);
+			Units->ServeBirthRequests();
+			TArray<uint32> After;
+			Units->GetAllUnitIds(After);
+			After.RemoveAll([&Before](const uint32 Id) { return Before.Contains(Id); });
+			return After.Num() == 1 ? After[0] : 0u;
+		};
+		const uint32 SpearA = PlaceOf(FName(TEXT("Spearman")), FVector::ZeroVector);
+		const uint32 SpearB = PlaceOf(FName(TEXT("Spearman")), FVector(300., 0., 0.));
+		const uint32 SpearC = PlaceOf(FName(TEXT("Spearman")), FVector(600., 0., 0.));
+		const uint32 Other = PlaceOf(FName(TEXT("Monk")), FVector(900., 0., 0.));
+		const FHOLUnitTypeRow* SpearRow = Units->FindTypeRow(FName(TEXT("Spearman")));
+		const FHOLUnitTypeRow* OtherRow = Units->FindTypeRow(FName(TEXT("Monk")));
+		if (TestTrue(TEXT("units born and their rows found"), SpearA && SpearB && SpearC && Other && SpearRow && OtherRow))
+		{
+			const int32 Before = UHOLUnitScriptLibrary::GetAttackRangeLookupCount();
+			for (const uint32 Spear : { SpearA, SpearB, SpearC })
+			{
+				TestEqual(TEXT("each spearman reads the range of its type in the table"), UHOLUnitScriptLibrary::GetAttackRange(World, static_cast<int32>(Spear)), SpearRow->AttackRange);
+			}
+			// The cache lives for the process: an earlier test may already have warmed a type, so "at most one" lookup per type (the uncached read made three).
+			TestTrue(TEXT("three followers of one type share at most ONE table lookup"), UHOLUnitScriptLibrary::GetAttackRangeLookupCount() - Before <= 1);
+			// Another type is not served the first type's range: the cache is per type.
+			for (int32 Read = 0; Read < 2; ++Read)
+			{
+				TestEqual(TEXT("the monk reads the range of the monk"), UHOLUnitScriptLibrary::GetAttackRange(World, static_cast<int32>(Other)), OtherRow->AttackRange);
+			}
+			TestTrue(TEXT("the second type adds at most one lookup for its two reads"), UHOLUnitScriptLibrary::GetAttackRangeLookupCount() - Before <= 2);
 		}
 	}
 	GEngine->DestroyWorldContext(World);

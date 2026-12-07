@@ -15,6 +15,7 @@
 #include "Simulation/HOLUnitView.h"
 
 int32 UHOLUnitScriptLibrary::EnemyGatherCount = 0;
+int32 UHOLUnitScriptLibrary::AttackRangeLookupCount = 0;
 
 namespace
 {
@@ -106,9 +107,40 @@ float UHOLUnitScriptLibrary::GetAttackRange(const UObject* WorldContextObject, c
 	{
 		return 0.f;
 	}
+	// GLORFINDEL-1308: the range of a type, read from the table once (LoadSynchronous + FindRow per follower and per step before). The cache is dropped when the table object or its
+	// row count changes (another table loaded, rows added or removed); a type whose row is missing is not cached.
+	static TWeakObjectPtr<const UDataTable> CachedTable;
+	static int32 CachedRowCount = INDEX_NONE;
+	static TMap<FName, float> RangeByType;
+	if (View.TypeName.IsNone())
+	{
+		return 0.f;
+	}
+	if (const UDataTable* Table = CachedTable.Get())
+	{
+		if (Table->GetRowMap().Num() == CachedRowCount)
+		{
+			if (const float* Cached = RangeByType.Find(View.TypeName))
+			{
+				return *Cached;
+			}
+		}
+	}
+	++AttackRangeLookupCount;
 	const UDataTable* UnitTypes = GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous();
-	const FHOLUnitTypeRow* Row = UnitTypes && !View.TypeName.IsNone() ? UnitTypes->FindRow<FHOLUnitTypeRow>(View.TypeName, TEXT("HOLUnitScriptLibrary"), false) : nullptr;
-	return Row ? Row->AttackRange : 0.f;
+	const FHOLUnitTypeRow* Row = UnitTypes ? UnitTypes->FindRow<FHOLUnitTypeRow>(View.TypeName, TEXT("HOLUnitScriptLibrary"), false) : nullptr;
+	if (!Row)
+	{
+		return 0.f;
+	}
+	if (CachedTable.Get() != UnitTypes || CachedRowCount != UnitTypes->GetRowMap().Num())
+	{
+		RangeByType.Reset();
+		CachedTable = UnitTypes;
+		CachedRowCount = UnitTypes->GetRowMap().Num();
+	}
+	RangeByType.Add(View.TypeName, Row->AttackRange);
+	return Row->AttackRange;
 }
 
 bool UHOLUnitScriptLibrary::GetUnitOwner(const UObject* WorldContextObject, const int32 UnitId, int32& OutOwnerSlot)
