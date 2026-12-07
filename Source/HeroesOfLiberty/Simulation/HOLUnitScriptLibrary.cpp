@@ -14,6 +14,8 @@
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
 
+int32 UHOLUnitScriptLibrary::EnemyGatherCount = 0;
+
 bool UHOLUnitScriptLibrary::GetUnitLocation(const UObject* WorldContextObject, const int32 UnitId, FVector& OutLocation)
 {
 	OutLocation = FVector::ZeroVector;
@@ -48,6 +50,7 @@ bool UHOLUnitScriptLibrary::GetEnemiesNear(const UObject* WorldContextObject, co
 	const AHOLGameState* State = World->GetGameState<AHOLGameState>();
 	TArray<FHOLUnitView> Units;
 	HOLUnitView::Gather(*World, Units, false);
+	++EnemyGatherCount;
 	const double RadiusSquared = FMath::Square(static_cast<double>(FMath::Max(Radius, 0.f)));
 	for (const FHOLUnitView& Other : Units)
 	{
