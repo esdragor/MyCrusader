@@ -12,22 +12,28 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - Résumés des séances (tableaux d'agents déjà archivés, intégrations, restes) : copiés tels quels dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-28_1329_archive.md` (24 au 26) et `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-29_0932_archive.md` (27, section J1). Ce qui y était « ouvert à la reprise » est fait ou repris par les lignes de `Auto_Journey_File.md` et de `Auto_Journey_Retours.md`.
 
+## Agents du 2026-12-07
+
+- défaut L30-1 appliqué à 09:25 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-07 13:25 ; séance de 4 h par défaut)
+- fin et mode demandés à 09:28 : réponse de l'utilisateur : fin 13:25, autonome (confirmés) ; -NoGate autorisé par l'utilisateur pour les 4 agents 0a (gate L19-1 avant ETAPE0)
+- 0a lancés à 09:31 avec -NoGate : 0a-FILE-0926, 0a-JOUR-0926, 0a-PROC-0926, 0a-RETOURSDIR-0926 (arrêt 10:07)
+- 0a fait à 09:42 : 4 agents, tokens 0a = 72 687 + 103 823 + 68 024 + 77 238 = 321 772 ; anomalie : launch_agent.ps1:70 prend le premier '### Séance du soir' du fichier (même d'un ancien jour) : 4 lignes déplacées à la main, titre du 12-03 renommé '### Soirée du 2026-12-03' ; correctif de l'outil à confier
+- check-list lue par ETAPE0 (L32) ; plan : Docs\Rapports\ETAPE0-0935.md ; sync 09:33 FIN code 0 ; vague 1 = 7 agents (3 C++/build : Glorfindel, Celeborn, Galadriel) + intégrateur Haldir lancé par la principale après le commit de Glorfindel (L37)
+
+| Agent | Worktree | Branche | Commits | Tache | C++ |
+| 0a-FILE-0926 | HeroesOfLiberty-MyCrusader | main | 3275f5c8, 318b5023 | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
+| 0a-JOUR-0926 | HeroesOfLiberty-MyCrusader | main | 96992456, dae88393 | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs/Archive, jamais supprimer ; garder intacte la section ## Agents du 2026-12-07 de la seance en cours ; seance autonome : doutes en Retours, pas d AskUserQuestion ; respecter D954 ; commit par nom de fichier) | sans C++ |
+| 0a-PROC-0926 | HeroesOfLiberty-MyCrusader | main | 5e878ee9 rouge, 657b889f vert | Nettoyage 0a de Auto_Journey.md + Auto_Journey_Checklist.md (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+| 0a-RETOURSDIR-0926 | HeroesOfLiberty-MyCrusader | main | 57df250d | Nettoyage 0a du dossier Retours (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+
 ## Agents du 2026-12-03
 
 Séance de 09:25 (1re séance du jour) archivée le 2026-12-03 par 0a-JOUR-1539 : puces et 38 lignes du tableau d'agents (0a-JOUR-0925 à INTEG-1220) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1539_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1539.md`.
-Séance de 15:39 (2e séance du jour) archivée le 2026-12-03 par 0a-JOUR-1932 : puces et 13 lignes du tableau d'agents (0a-JOUR-1539 à INTEG-1630) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1932_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1932.md`. Reste ci-dessous la séance du soir (3e), dont le bilan sera plus bas.
+Séance de 15:39 (2e séance du jour) archivée le 2026-12-03 par 0a-JOUR-1932 : puces et 13 lignes du tableau d'agents (0a-JOUR-1539 à INTEG-1630) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1932_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1932.md`. La séance du soir (3e, 19:32) est archivée le 2026-12-07 par 0a-JOUR-0926 (voir ci-dessous).
 
-### Séance du soir
-
-- défaut L30-1 appliqué à 19:32 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-03 23:32 ; séance de 4 h par défaut)
-- fin et mode non redemandés (autopilot) ; défaut L30-1 : autonome, séance de 4 h
-- 19:38 : build de la copie principale (DLL périmée, gate Launch FAIL) + sync_worktrees -Background (8 worktrees à -10 vs main)
+### Soirée du 2026-12-03 : archivée le 2026-12-07 par 0a-JOUR-0926 : puces et 12 lignes du tableau d'agents (0a-JOUR-1932 à SAURON-1950) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-07_0926_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_0926.md`. Les lignes de la séance du 2026-12-07 (0a-FILE-0926 à 0a-RETOURSDIR-0926) restent ci-dessous, sous l'en-tête de colonnes, à leur place d'origine (non déplacées : section « Agents du 2026-12-07 » gardée intacte).
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
-| 0a-JOUR-1932 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs/Archive, jamais supprimer ; seance autonome : doutes en Retours, pas d AskUserQuestion ; respecter D954 ; commit par nom de fichier) | sans C++ |
-| 0a-FILE-1932 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
-| 0a-RETOURSDIR-1932 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a du dossier Retours (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
-| 0a-PROC-1932 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey.md + Auto_Journey_Checklist.md (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
 
 ## Bilan du 2026-12-03 (séance de 15:39 au 17:06) : archivé (0a-JOUR-1932), restes gardés
 
