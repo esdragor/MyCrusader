@@ -560,6 +560,13 @@ namespace HOLCombat
 	inline bool AdvanceSlideStand(FSlideFreeState& State, const bool bKeepStand, const float Dt, const float ForgetTime)
 	{
 		State.FreeSeconds += Dt;
+		if (bKeepStand && State.ShutSeconds < 0.f)
+		{
+			// A committed turn (hol.Combat.RearSlideTurnCommit) runs its time out while standing too, and is not forgotten before it is over
+			// (same rule as AdvanceSlideFree): the stand of a step between two re-issued walks used to cut it (SlideShutZero site 2).
+			State.ShutSeconds = FMath::Min(0.f, State.ShutSeconds + Dt);
+			return false;
+		}
 		return !bKeepStand || State.FreeSeconds >= ForgetTime;
 	}
 
