@@ -238,7 +238,7 @@ namespace HOLTopBar
 	// The tooltip text in the current language ("+0 bois/min", "+0 wood/min"...): it changes with a live language switch, so the tooltips are re-set then too.
 	FString TipLanguageKey()
 	{
-		return IncomeTip(0, ResourceWord(0));
+		return "";
 	}
 
 	// The income is set again on the tooltips only when it changes.
