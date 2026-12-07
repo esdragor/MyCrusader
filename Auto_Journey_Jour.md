@@ -12,50 +12,35 @@ Historique du test du 2026-10-30 : `Docs\Archive\Auto_Journey_Test1_2026-10-30.m
 
 - Résumés des séances (tableaux d'agents déjà archivés, intégrations, restes) : copiés tels quels dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-28_1329_archive.md` (24 au 26) et `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-11-29_0932_archive.md` (27, section J1). Ce qui y était « ouvert à la reprise » est fait ou repris par les lignes de `Auto_Journey_File.md` et de `Auto_Journey_Retours.md`.
 
-## Agents du 2026-12-03
+## Agents du 2026-12-07
 
-Séance de 09:25 (1re séance du jour) archivée le 2026-12-03 par 0a-JOUR-1539 : puces et 38 lignes du tableau d'agents (0a-JOUR-0925 à INTEG-1220) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1539_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1539.md`. Reste ci-dessous la séance de 15:39 (2e), dont le bilan sera plus bas.
-
-**Séance de 15:39 (2e séance du jour)**
-
-- défaut L30-1 appliqué à 15:39 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-03 17:06) ; durée 1h30 donnée par l'utilisateur, fin/mode non redemandés (autopilot)
-- check-list lue par ETAPE0 (L32) : `Auto_Journey_Checklist.md` lue en entier (230 lignes) par ETAPE0-1555 ; Jour, Retours, File et Resume lus en entier ; sync 16:04 : 8 à jour (main 901c1375), 0 saut, 0 conflit ; aucune réponse de `Retours\` à reporter ; plan : `Docs\Rapports\ETAPE0-1555.md`
+- défaut L30-1 appliqué à 09:25 (autonome, fin = `Docs\SessionEnd.txt` = 2026-12-07 13:25 ; séance de 4 h par défaut)
+- fin et mode demandés à 09:28 : réponse de l'utilisateur : fin 13:25, autonome (confirmés) ; -NoGate autorisé par l'utilisateur pour les 4 agents 0a (gate L19-1 avant ETAPE0)
+- 0a lancés à 09:31 avec -NoGate : 0a-FILE-0926, 0a-JOUR-0926, 0a-PROC-0926, 0a-RETOURSDIR-0926 (arrêt 10:07)
+- 0a fait à 09:42 : 4 agents, tokens 0a = 72 687 + 103 823 + 68 024 + 77 238 = 321 772 ; anomalie : launch_agent.ps1:70 prend le premier '### Séance du soir' du fichier (même d'un ancien jour) : 4 lignes déplacées à la main, titre du 12-03 renommé '### Soirée du 2026-12-03' ; correctif de l'outil à confier
+- check-list lue par ETAPE0 (L32) ; plan : Docs\Rapports\ETAPE0-0935.md ; sync 09:33 FIN code 0 ; vague 1 = 7 agents (3 C++/build : Glorfindel, Celeborn, Galadriel) + intégrateur Haldir lancé par la principale après le commit de Glorfindel (L37)
 
 | Agent | Worktree | Branche | Commits | Tache | C++ |
-| 0a-JOUR-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs/Archive, jamais supprimer ; seance autonome : doutes en Retours, pas d AskUserQuestion ; respecter D954 ; commit par nom de fichier) | sans C++ |
-| 0a-FILE-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
-| 0a-RETOURSDIR-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a du dossier Retours (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
-| 0a-PROC-1539 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey.md + Auto_Journey_Checklist.md (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
-| CELEBORN-1600 | HeroesOfLiberty-Celeborn | walls-1520 | - | prio:142 melee_stuck residu #2 (SlideAlongFriends, HOLSimulationProcessors.cpp:463/972/1433, test rouge d'abord) puis prio:144 (FAIL encore apres 9402dcdf, instrumenter SlideShutSeconds) ; jamais de nouveau worktree | C++ : raison dite dans la tache |
-| GLORFINDEL-1600 | HeroesOfLiberty-Glorfindel | wallslots-1520 | - | prio:233 Suivre morceau 3 pas d'ordre (liaison C++ file vide / Activity Idle, HOLUnitScriptLibrary.h) puis prio:236 tests C++ du pont de Suivre (HOLFollowBridgeTests.cpp) ; jamais de nouveau worktree | C++ : raison dite dans la tache |
-| GALADRIEL-1600 | HeroesOfLiberty-Galadriel | legions-int-2206 | - | prio:19 libelle Malediction tronque (UHOLGridCell / HOLGridCell.cpp, test rouge, PNG case X) + prio:307 lot C++ LOCTEXT HOLGameNames.cpp:237-239 et :496 ; un seul build ; jamais de nouveau worktree | C++ : raison dite dans la tache |
-| ARWEN-1600 | HeroesOfLiberty-Arwen | essais-1520 | - | prio:6 clic GridCell00 au vrai clic (ReleaseCaptureAfterClick est DANS main ; creer fiche E + scenario, prouver anyCaptor=0) puis prio:46 lay_brother_name (clic hors du Forum, PNG en/ja) ; jamais de nouveau worktree | sans C++ |
-| ELROND-1600 | HeroesOfLiberty-Elrond | templiers-1520 | - | prio:23 croisade point 4 script : HOLCrusadeOutcome::TargetTaken + tick serveur (NoteMainCallSuccessForSlot / EndCrusadeForSlot / IsCrusadingSlot, delai 300 s) ; puis prio:15 (+15% Frere convers) ; jamais de nouveau worktree | sans C++ |
-| FARAMIR-1600 | HeroesOfLiberty-Faramir | aube-1520 | - | prio:35 renforts_column a rejouer (fiche E-renforts_column.md, racine Arwen/essais-1520, 1 FAIL code different : merge main + build avant) puis essai knight_defi (miroir par emplacement) ; jamais de nouveau worktree | sans C++ |
-| HALDIR-1600 | HeroesOfLiberty-Haldir | integ-162 | - | prio:244 zones de furtivite sur cartes a bosquets (table ZonesForMap, centres sur departs de camps) ; prio:243 reste bloquee ; integration = session principale ; jamais de nouveau worktree | sans C++ |
-| SAURON-1600 | HeroesOfLiberty-Sauron | voies-cpp-1455 | - | prio:260 rochers D802 (ROCK_STYLE, regeneration des cartes = editeur seul, hors vague) ou prio:262 (docs D1025) si l'editeur n'est pas libre ; jamais de nouveau worktree | sans C++ |
-| INTEG-1630 | HeroesOfLiberty-Haldir | integ-162 | - | Integrateur NOMME : passe unique des branches vertes de la vague 15:39 (walls-1520, wallslots-1520, legions-int-2206, templiers-1520, integ-162, essais-1520) ; commit_docs avant, integrate.ps1, build -Priority merge, quick_check -Parts tests, fast-forward main ; jamais de push ni de nouveau worktree | sans C++ |
+| 0a-FILE-0926 | HeroesOfLiberty-MyCrusader | main | 3275f5c8, 318b5023 | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main ; archiver dans Docs/Archive ; D954 ; commit par nom de fichier) | sans C++ |
+| 0a-JOUR-0926 | HeroesOfLiberty-MyCrusader | main | 96992456, dae88393 | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs/Archive, jamais supprimer ; garder intacte la section ## Agents du 2026-12-07 de la seance en cours ; seance autonome : doutes en Retours, pas d AskUserQuestion ; respecter D954 ; commit par nom de fichier) | sans C++ |
+| 0a-PROC-0926 | HeroesOfLiberty-MyCrusader | main | 5e878ee9 rouge, 657b889f vert | Nettoyage 0a de Auto_Journey.md + Auto_Journey_Checklist.md (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+| 0a-RETOURSDIR-0926 | HeroesOfLiberty-MyCrusader | main | 57df250d | Nettoyage 0a du dossier Retours (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
 
-## Bilan du 2026-12-03 (séance de 15:39 au 17:06) : session de test 1h30 (autopilot)
+## Agents du 2026-12-03
 
-- Lancée 15:39, fin 17:06, autonome (défaut L30-1, durée 1h30 donnée par l'utilisateur) ; aucun worktree créé.
-- 0a : 0a-JOUR-1539 (63832c83, 901c1375), 0a-FILE-1539 (8d9f9fd6), 0a-RETOURSDIR-1539 (bcfa9813), 0a-PROC-1539 (c62000f6 rouge, 6d1251bb vert) ; aucun doute nouveau.
-- ETAPE0-1555 : plan `Docs\Rapports\ETAPE0-1555.md` ; sync 16:04 : 8 worktrees à jour (main 901c1375), 0 saut, 0 conflit.
-- Vague unique (8 agents, 3 C++ + 5 sans C++), tous committés : CELEBORN-1600 9fc4d791 ; GLORFINDEL-1600 0987dfb1/3736eeda/247ed2f0 ; GALADRIEL-1600 fd047651/9de37e0e ; ARWEN-1600 ba8cf623/545a6f6e ; ELROND-1600 71e9a184/3e905b10 (quick_check 2701/2701 vert) ; FARAMIR-1600 31344104 (essais renforts_column + knight_defi VU À L'ÉCRAN) ; HALDIR-1600 e10ac669/174e4726 ; SAURON-1600 b1cca5ef (docs D1025).
-- INTEG-1630 : integrate.ps1 integ-163 = main + 6 branches vertes, build PASS 133 s ; **quick_check 2706/2707 FAIL (1 régression) → main NON avancé (0429aec5, docs only)**.
-- **BLOQUÉ (D888)** : `HeroesOfLiberty.Follow.ManualOrderEndsFollow` (test C++ de GLORFINDEL-1600, `HOLFollowBridgeTests.cpp`) journalise « RpcRoute: not sent » en Error dans le monde de test (pas d'acteur RPC script) ; l'automation compte ces Error comme un échec. Correctif script fait par INTEG-1630 : 619124b5 (`HOLFollowOrders.as` StepUnit garde bActive), vert non rejoué.
+Séance de 09:25 (1re séance du jour) archivée le 2026-12-03 par 0a-JOUR-1539 : puces et 38 lignes du tableau d'agents (0a-JOUR-0925 à INTEG-1220) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1539_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1539.md`.
+Séance de 15:39 (2e séance du jour) archivée le 2026-12-03 par 0a-JOUR-1932 : puces et 13 lignes du tableau d'agents (0a-JOUR-1539 à INTEG-1630) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1932_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1932.md`. La séance du soir (3e, 19:32) est archivée le 2026-12-07 par 0a-JOUR-0926 (voir ci-dessous).
+
+### Soirée du 2026-12-03 : archivée le 2026-12-07 par 0a-JOUR-0926 : puces et 12 lignes du tableau d'agents (0a-JOUR-1932 à SAURON-1950) copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-07_0926_archive.md` (J1) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_0926.md`. Les lignes de la séance du 2026-12-07 (0a-FILE-0926 à 0a-RETOURSDIR-0926) restent ci-dessous, sous l'en-tête de colonnes, à leur place d'origine (non déplacées : section « Agents du 2026-12-07 » gardée intacte).
+
+| Agent | Worktree | Branche | Commits | Tache | C++ |
+
+## Bilan du 2026-12-03 (séance de 15:39 au 17:06) : archivé (0a-JOUR-1932), restes gardés
+
+Le bilan de la séance de 15:39 (impact joueur : main NON avancé, régression `ManualOrderEndsFollow` vue par INTEG-1630, 0429aec5 docs only ; rouges vus ; version launcher non tranchée) et ses « Lecons appliquees 2026-12-03 (séance 15:39) » sont copiés tels quels dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-03_1932_archive.md` (J2) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_1932.md`. Puces GARDÉES telles quelles (restes ouverts pour la prochaine séance) :
+
 - RESTE (prochaine séance) : corriger le test C++ (appel NativeManualOrder direct, ou acteur RPC dans le monde de test) → lot C++ Glorfindel, puis repasser l'intégration des 6 branches ; en/ja des 4 murs (Q-noms-murs-en-ja) ; preuve en monde du tick croisade (Q-crusade-delai) ; rendu des zones de furtivité.
 - Version launcher : non tranchée (essais utilisateur en attente).
-
-### Lecons appliquees 2026-12-03 (séance 15:39)
-
-- **L30-1** appliquée : `SessionEnd.txt` écrit tout de suite (fin 17:06), 0a et ETAPE0 lancés sans attendre ; fin/mode non redemandés (durée 1h30 donnée par l'utilisateur, autopilot).
-- **L19-1** appliquée : check-list lue par ETAPE0-1555, ligne « check-list lue par ETAPE0 (L32) » au Jour ; la principale n'a lancé que des agents (0 code direct).
-- **L28-8** appliquée : 8 worktrees, aucun créé (consigne explicite de l'utilisateur).
-- **L24-4** appliquée : gate Launch SEUL avant chaque lancement ; le FAIL L19-1 (ligne check-list archivée par 0a-JOUR-1539) a été rattrapé avant le premier agent de travail.
-- **L18-c / L35-1** non respectée : les 3 agents C++ lancés ~16:07, légèrement après le seuil fin - 60 min (16:06).
-- **D888** appliquée : régression `ManualOrderEndsFollow` détectée par INTEG-1630, main NON avancé (aucune fusion rouge).
-- **L15-1** non satisfaite : 6 branches non fusionnées (régression), worktrees +N/-6 et DLL périmées → à traiter en prochaine séance.
 
 ## Bilan du 2026-12-03 (séance de 09:25 au 13:25) : archivé (0a-JOUR-1539), restes gardés
 
