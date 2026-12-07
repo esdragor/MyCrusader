@@ -59,6 +59,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static FName GetUnitType(const UObject* WorldContextObject, int32 UnitId);
 
+	/** Suivre « pas d'ordre » (D839): true when the unit is known to this machine (alive, not dying, not garrisoned) and holds no
+	 *  order: its move queue is empty (EHOLMovePhase::None) and its activity is Idle. The Follow step queues over it only then
+	 *  (HOLFollowBridge.as passes !IsUnitIdle as bPlayerOrderActive). False otherwise: an order in progress, or an unknown,
+	 *  dying or garrisoned unit, or no world. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static bool IsUnitIdle(const UObject* WorldContextObject, int32 UnitId);
+
 	/** GALADRIEL-2230: the bounded log of deaths (oldest first); empty without the unit subsystem. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static void GetRecentDeaths(const UObject* WorldContextObject, TArray<FHOLUnitDeathRecord>& OutDeaths);

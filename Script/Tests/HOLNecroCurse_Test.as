@@ -159,6 +159,28 @@ void Test_NecroCurseLaysTheWalkSlow(FUnitTest& T)
 	T.AssertEquals(Before + 1, HOLZoneEffect::GetActiveZoneCount(), "the world holds one more active zone");
 }
 
+// GLORFINDEL-1010 (D1036): a mark above every enemy inside the curse's 8 m zone, none above the ones outside it. The radius is the zone's (HOLZoneEffect, one source); the marks
+// are computed by HOLNecroCurse::CursedMarks. RED on the first commit (CursedMarks is a stub that returns no mark).
+void Test_CurseMarksTheEnemiesInTheZoneOnly(FUnitTest& T)
+{
+	const float Radius = float(HOLZoneEffect::GetNecroCurseSlowRadiusCm());
+	const FVector Centre(1000.0, 2000.0, 0.0);
+	TArray<FVector> Enemies;
+	Enemies.Add(FVector(1300.0, 2000.0, 10.0));  // 3 m: inside
+	Enemies.Add(FVector(500.0, 2500.0, 0.0));    // 7.07 m: inside
+	Enemies.Add(FVector(1600.0, 2600.0, 0.0));   // 8.49 m: outside
+	Enemies.Add(FVector(1000.0, 3000.0, 0.0));   // 10 m: outside
+	const TArray<FVector> Marks = HOLNecroCurse::CursedMarks(Centre, Radius, Enemies);
+	T.AssertEquals(2, Marks.Num(), "two of the four enemies are inside the 8 m zone: two marks");
+	if (Marks.Num() == 2)
+	{
+		T.AssertTrue(Math::IsNearlyEqual(Marks[0].Z, 10.0 + double(HOLNecroCurse::MarkHeightCm())), "the mark floats above the enemy's head, not on the ground");
+		T.AssertTrue(Math::IsNearlyEqual(Marks[0].X, 1300.0) && Math::IsNearlyEqual(Marks[1].X, 500.0), "above the right enemies, in order");
+	}
+	TArray<FVector> Nobody;
+	T.AssertEquals(0, HOLNecroCurse::CursedMarks(Centre, Radius, Nobody).Num(), "no enemy: no mark");
+}
+
 // GLORFINDEL-1805 (D964): the call CastNecroCurseNow makes after the weakening (HOLNecroCurse::LaySlowAfterCast): a cast that reached enemies lays the slow zone ONCE at
 // the aimed point; a cast that reached nobody lays nothing; an unaimed cast of a Necromancer the world does not know lays nothing (no centre). RED on the first commit
 // (LaySlowAfterCast is a stub that lays nothing).
