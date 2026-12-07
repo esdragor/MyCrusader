@@ -374,13 +374,15 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			TArray<double> OldHands;
 			TArray<bool> OldMoves;
 			Run(0.f, false, OldHands, OldMoves);
-			TestEqual(TEXT("control: with Commit 0 (as before) the soldier shut on the east never walks west (steps 20-45)"), LongestWestWalk(OldHands, OldMoves, 20, 45), 0);
+			// CELEBORN-1950: the goal rule no longer turns back towards a still-shut goal side, so even with Commit 0 the soldier shut on the east turns west
+			// once and walks west (before the fix it re-turned east every ~1 s: never walking west, never moving).
+			TestTrue(TEXT("with Commit 0 and the goal side shut the soldier walks west (steps 20-45), no more turn-back cycle"), LongestWestWalk(OldHands, OldMoves, 20, 45) >= 15);
 			int32 OldMoving = 0;
 			for (const bool bMoves : OldMoves)
 			{
 				OldMoving += bMoves ? 1 : 0;
 			}
-			TestEqual(TEXT("control: with Commit 0 it never moves in 80 steps"), OldMoving, 0);
+			TestTrue(TEXT("with Commit 0 and the goal side shut the soldier moves for most of the 80 steps"), OldMoving >= 40);
 			TArray<double> Hands;
 			TArray<bool> Moves;
 			Run(1.f, false, Hands, Moves);
