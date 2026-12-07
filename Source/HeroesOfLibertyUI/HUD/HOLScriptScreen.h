@@ -113,6 +113,10 @@ struct FHOLHitsWatch
 
 	/** C++ only: the baseline taken. */
 	bool bPrimed = false;
+
+	/** C++ only (a unit's hit): the health each of the player's units had at the last read, by unit id, and the baseline of that read. */
+	TMap<int32, int32> UnitHealthSeen;
+	bool bUnitsPrimed = false;
 };
 
 UCLASS(Abstract)
@@ -312,7 +316,7 @@ public:
 	/**
 	 * D804 B ("attaque ailleurs"): the hits the shown player's buildings took, cumulative since the first read, with the ground place and the world
 	 * time (seconds, this machine's) of the latest one: the script rule compares the place with the camera's view and the time with its own clock.
-	 * Buildings only for now (their last hit time is replicated state); a unit's hits have no record on a client yet. False, all zero, for a spectator
+	 * A building's hit is its replicated last hit time; a unit's hit is its health going down between two reads (ObserveUnitHitsReceived). False, all zero, for a spectator
 	 * or before the player state arrives.
 	 */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|UI")
@@ -325,6 +329,14 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	static void ObserveHitsReceived(UPARAM(ref) FHOLHitsWatch& Watch, const TArray<FVector2D>& HitPlaces, const TArray<double>& HitSeconds);
+
+	/**
+	 * The units' side of GetHitsReceivedNow (script tests call it): UnitIds[i] / Healths[i] / Places[i] are the id, the health points and the ground place of one
+	 * unit of the player (what a client knows of a unit: its health, no hit record). The first call is the baseline; later ones count each unit whose health
+	 * went DOWN since the last read as one hit, at its place and at NowSeconds (a rise, a unit not seen before or one gone count for nothing).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
+	static void ObserveUnitHitsReceived(UPARAM(ref) FHOLHitsWatch& Watch, const TArray<int32>& UnitIds, const TArray<int32>& Healths, const TArray<FVector2D>& Places, double NowSeconds);
 
 	/**
 	 * The top bar's economy (H-3), of the shown player (UHOLGameScreen::GetBoundPlayerState: a spectator's followed player too): stock, places taken and
