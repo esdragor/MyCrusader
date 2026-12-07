@@ -50,6 +50,18 @@ namespace HOLSpecBuildingUnlock
 		return OptionOfBuilding(BuildingType);
 	}
 
+	// GALADRIEL-1040 (File prio:16): the grid's greying rule for a lane building of ANY tier: the option the seat applied at the building's tier (the grid context
+	// carries tiers 1 and 2: FirstTierOption, SecondTierOption) must be the building's option. A building that is not a lane building is never greyed here.
+	bool IsGridLaneOpen(FName BuildingType, int FirstTierOption, int SecondTierOption)
+	{
+		const int Option = OptionOfBuilding(BuildingType);
+		if (Option == NotALaneBuilding)
+			return true;
+		const int Tier = TierOfBuilding(BuildingType);
+		const int Chosen = Tier == DamnedPitTier ? SecondTierOption : (Tier == HOLSpecialization::FirstTier ? FirstTierOption : HOLSpecialization::None);
+		return Chosen == Option;
+	}
+
 	// The building type may be placed by a seat of this faction whose specialization read is Spec (applied option per tier in Spec.Chosen, -1 = none).
 	bool CanBuild(FName BuildingType, const FHOLSpecializationView& Spec, EHOLFaction Faction)
 	{

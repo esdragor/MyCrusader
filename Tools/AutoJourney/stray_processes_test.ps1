@@ -51,9 +51,13 @@ try {
   $pyOther = Start-Fake $fakePyW "/c `"set MARK=${root}2\Tools\Tests\glade_budget.py & $sleep`""
   # L32-3 (2026-11-29) : un after_commit.ps1 en cours (le parent porte le Root, son fils non) ne doit JAMAIS etre arrete par -Stop.
   $afterCommit = Start-Fake $cmdExe "/c `"set MARK=$root\Tools\AutoJourney\after_commit.ps1 & $sleep`""
+  # SAURON-1040 (2026-12-07) : un `play.ps1 <nom> -Hidden -Root <root>` EN COURS (lance par un AUTRE agent, p. ex. FARAMIR-0950 avec le -Root Sauron
+  # de la fiche E-monk_luminous) n'est pas un reste : son editeur fils (le Root dans sa ligne) ne doit pas etre arrete. Un play -Hidden -NoWait a deja
+  # rendu la main : son editeur sans parent reste un reste (faux editeur detache tue ci-dessus).
+  $playActive = Start-Fake $cmdExe "/c `"set MARK=$root\Tools\Scenarios\play.ps1 monk_luminous -Hidden -Root $root & $fakeEditor /c set MARK=$root\Game.uproject ^& $sleep`""
   Start-Sleep -Milliseconds 1500
   $kids = @{}
-  foreach ($p in @($buildPs1, $buildBat, $buildUbt, $editor, $chain, $afterCommit)) { $kids[$p.Id] = @(Get-ChildPids $p.Id) }
+  foreach ($p in @($buildPs1, $buildBat, $buildUbt, $editor, $chain, $afterCommit, $playActive)) { $kids[$p.Id] = @(Get-ChildPids $p.Id) }
   $nestedBuild = @($kids[$chain.Id])
   Check 'precondition : faux processus vivants' ((@($buildPs1, $buildBat, $buildUbt, $editor, $chain) | Where-Object { -not (Alive $_.Id) }).Count -eq 0)
   Check 'precondition : chaque faux parent a un fils' ((@($buildPs1, $buildBat, $buildUbt, $editor) | Where-Object { $kids[$_.Id].Count -eq 0 }).Count -eq 0)
@@ -70,6 +74,10 @@ try {
   Check 'fils de UnrealBuildTool epargne' ((@($kids[$buildUbt.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0)
   Check 'L32-3 after_commit epargne' (Alive $afterCommit.Id)
   Check 'L32-3 fils de after_commit epargne' ((@($kids[$afterCommit.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0 -and @($kids[$afterCommit.Id]).Count -gt 0)
+  Check 'SAURON-1040 precondition : le faux play -Hidden a un fils (l editeur)' (@($kids[$playActive.Id]).Count -gt 0)
+  Check 'SAURON-1040 play -Hidden en cours epargne' (Alive $playActive.Id)
+  Check 'SAURON-1040 editeur fils du play -Hidden en cours epargne' ((@($kids[$playActive.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0 -and @($kids[$playActive.Id]).Count -gt 0)
+  Check 'SAURON-1040 sortie : le play -Hidden est liste avec le type Actif' ($out -match "PID\s+$($playActive.Id)\s+Actif")
   Check 'faux editeur tue' (-not (Alive $editor.Id))
   Check 'fils du faux editeur tue' ((@($kids[$editor.Id]) | Where-Object { Alive $_ }).Count -eq 0)
   Check 'faux script de mesure detache tue' (-not (Alive $chain.Id))
