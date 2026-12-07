@@ -1,4 +1,4 @@
-# [À ESSAYER] E-legions_warrior : tu cliques la Caserne des Légions, E produit un Guerrier damné, tu cliques son corps, la case Rage (E) lance la rage nécrotique (10 s, case grisée qui compte les secondes), puis la case compte les 40 s de recharge
+﻿# [À ESSAYER] E-legions_warrior : tu cliques la Caserne des Légions, E produit un Guerrier damné, tu cliques son corps, la case Rage (E) lance la rage nécrotique (10 s, case grisée qui compte les secondes), puis la case compte les 40 s de recharge
 
 STATUT : VU À L'ÉCRAN (ARWEN-0932c, 2026-11-29 10:14, rendu caché 1066x600 puis 1920x1080, SUR main 1192fe5 ; les 4 PNG du .look ouverts : 3 en planche-contact, le 1080 seul)
 GESTE: réel (vraie touche E hol.UI.Key E pour produire puis pour la Rage, sélection de la Caserne hol.Select.ClickGround et du guerrier hol.Select.ClickUnit ; RESTE INTERNE : le clic souris sur la case Rage de la grille n'est pas rejoué, la touche E le remplace (aucun verbe de scénario pour un clic de grille, voir le .txt étape 5) ; caméra hol.Camera.FocusNear et mise en place hol.Cheat.* / hol.Units.SpawnHere internes)
@@ -15,3 +15,5 @@ NON VÉRIFIÉ : le son ; la teinte rouge sombre du guerrier pendant la rage (gue
 
 Lancer UNE commande (main 1192fe5, binaire à jour : worktree de Haldir tant qu'il reste sur integ-127 ; la copie principale demande d'abord Tools\build.ps1) : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Haldir\Tools\Scenarios\play.ps1 legions_warrior -Root C:\Users\baudo\Documents\HeroesOfLiberty-Haldir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+RECETTE-1105 (2026-12-07 11:1x, Faramir aube-1520 = main e4e68262, build PASS 329 s, gate integ-164 PASS 158/0) : preflight.ps1 legions_warrior -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir PASS ; 4 PNG (button, rage, after, 1080) OUVERTS et vus : Guerrier damne selectionne, case E Rage active puis grisee (Rage 10 s puis recharge 28 s / 27 s), ligne verte Rage necrotique 9 s, PV 106/130 ; teinte rouge non distinguable (guerrier trop petit). Statut recette : VU A L ECRAN
+Reponse: OK (utilisateur, 2026-12-07, essai rejoue sur main e4e68262, worktree Faramir ; REPONSES-1120) ; fiche archivee dans Docs\Archive\Retours_2026-12-07
