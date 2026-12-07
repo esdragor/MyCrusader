@@ -25,12 +25,13 @@ waitlog research MeleeAttackI
 waitlog research RangedAttackI
 waitlog research InfantryArmorI
 waitlog research CavalryArmorI
+# Sanity tout de suite : plus tard l'armee de l'IA (Hallebardiers produits avec 5200 de chaque) part en vague et le test de rotation voit ses unites tourner (10:17, 4 FAIL a 50 s, hors du sujet armure)
+hol.Test.Sanity
 waitlog research InfantryArmorII
 hol.Camera.FocusNear 2800 2600 enemy
 frames 30
 hol.HUD.Report
 waitlog HUD overlap:
 capture ai_forge_armor_forge
-hol.Test.Sanity
 note 1. L'IA Difficile n'a recu qu'une Forge finie, 20 Paysans et des ressources : toute seule elle recherche les attaques I puis Maille et Barde (journal : research InfantryArmorI).
 note 2. La Forge de l'IA (rouge) est debout pres de son forum ; aucun geste requis, la recherche est un comportement d'IA.
