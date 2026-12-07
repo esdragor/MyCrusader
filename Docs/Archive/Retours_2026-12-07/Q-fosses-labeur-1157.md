@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Fosses de labeur (palier 1 des Légions) : de combien le Zombie collecte plus vite et se forme plus vite ?
+# [RÉPONDU 2026-12-07 : A] Fosses de labeur (palier 1 des Légions) : de combien le Zombie collecte plus vite et se forme plus vite ?
 
 Contexte : D1006 (option B, « ok, pousse et comme recommandé ») : la technologie Fosses de labeur (D126, D682) fait collecter plus vite
 ET former les Zombies plus vite, valeurs à proposer. Aujourd'hui le Zombie est gratuit (UnitTypes.csv:7), forme en 20 s (BuildTime) et
@@ -17,3 +17,4 @@ Fosses de labeur, le jeu reste exactement comme aujourd'hui (20 s, collecte de b
 
 Recommandation : A (même échelle que les +25 % de la Tour, D933 ; le Zombie reste gratuit, donc la vitesse suffit comme avantage).
 Valeur par défaut codée : A (+25 % collecte, 15 s), derrière les deux cvar ci-dessus, une ligne chacune.
+Reponse: A (2026-12-07 16:4x, citation : « Reponse: A ») : +25 % collecte, Zombie formé en 15 s, déjà le défaut codé. Reporté dans Docs\GDD\Factions\LegionsNoires.md (D1040).
