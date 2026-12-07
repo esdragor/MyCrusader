@@ -88,6 +88,44 @@ namespace HOLWallDiagonal
 		return (Total + 99) / 100;
 	}
 
+	// D1042: where the server lays the piece of Cell (a cell of the drag's line): the centre of its piece on the true line (stub: the cell centre).
+	FVector PieceCenterOfCell(FVector Start, FVector End, double Tile, int SubDivision, FIntPoint Cell, double Z)
+	{
+		const int Divisions = SubDivision < 1 ? 1 : SubDivision;
+		return HOLWallLine::CellToPoint(Cell, Tile / double(Divisions), Z);
+	}
+
+	// The share of Price a piece of rank Rank pays at Percent: the C++ rounding on the total (HOLConstructionSubsystem.cpp, D915): ceil(Price x Percent x (Rank + 1) / 100) - ceil(Price x Percent x Rank / 100).
+	int PieceShare(int Price, int Percent, int Rank)
+	{
+		if (Price <= 0 || Percent <= 0 || Rank < 0)
+			return 0;
+		const int Upto = (Price * Percent * (Rank + 1) + 99) / 100;
+		const int Before = (Price * Percent * Rank + 99) / 100;
+		return Upto - Before;
+	}
+
+	// D1042 price (stub): the percent the server passes for piece Index of a line of Pieces pieces Length long.
+	int PieceCostPercent(int Index, int Pieces, double Length, double Pitch, int LinePercent)
+	{
+		return LinePercent;
+	}
+
+	// D1042 price (stub): the rank the server passes for piece Index.
+	int PieceCostRank(int Index, int Pieces, double Length, double Pitch)
+	{
+		return Index;
+	}
+
+	// D1042 price: what a line of Pieces pieces Length long pays, piece by piece (the sum of PieceShare at PieceCostPercent / PieceCostRank).
+	int CostOfPieces(int Pieces, double Length, double Pitch, int PricePerTile, int Percent)
+	{
+		int Total = 0;
+		for (int Index = 0; Index < Pieces; Index++)
+			Total += PieceShare(PricePerTile, PieceCostPercent(Index, Pieces, Length, Pitch, Percent), PieceCostRank(Index, Pieces, Length, Pitch));
+		return Total;
+	}
+
 	// D938 (CELEBORN-0932f): the yaw the SERVER gives each piece of a wall line it lays (ServerPlaceWallLine passes it to OrderPlaceBuilding). 0 unless hol.Wall.SmoothDiagonal is on (bSmooth) and the drag
 	// is turned 45 or 135 degrees: then the yaw of the pieces of PiecesFromDrag (one source with the ghost). A gate (bGate) is never turned by this rule (D935: the gate keeps HOLWallLine::GateYawDegrees).
 	double PoseYawOfLine(bool bSmooth, bool bGate, FVector Start, FVector End, double Tile, int SubDivision, int MaxCells)

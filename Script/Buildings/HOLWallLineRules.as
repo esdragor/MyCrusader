@@ -24,6 +24,8 @@ const FConsoleVariable CVar_WallGateRefundPercent("hol.Wall.GateRefundPercent", 
 // CELEBORN-1636 (REGLAGE wall_gate_replace, user 2026-12-07): a gate aimed within this distance (cm) of the axis of a wall of its seat (finished or ghost) is recentred on that wall, along it (GateSnapPoint);
 // 150 (the default) = 1.5 sub-cells of 1 m; 0 = the old pose (only a cursor right on the wall).
 const FConsoleVariable CVar_WallGateSnapRadius("hol.Wall.GateSnapRadius", 150);
+// D1042 (walls at a free angle): a drag within this many degrees of an axis or a 45-degree diagonal is laid exactly on it (3, the default; 0 = no snap, every drag follows its own line).
+const FConsoleVariable CVar_WallSnapDegrees("hol.Wall.SnapDegrees", 3.0);
 
 namespace HOLWallLine
 {
@@ -74,6 +76,12 @@ namespace HOLWallLine
 		for (int Index = 0; Index < Count; Index++)
 			Line.Add(FIntPoint(Start.X + Index * StepX, Start.Y + Index * StepY));
 		return Line;
+	}
+
+	// D1042: hol.Wall.SnapDegrees (default 3), never below 0.
+	double SnapDegrees()
+	{
+		return 0.0;
 	}
 
 	// Total cost of the line as cut by the cap: the number of cells kept times the price of one cell.

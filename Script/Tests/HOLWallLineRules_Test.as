@@ -77,12 +77,14 @@ void Test_WallLineDiagonalHasNoDuplicate(FUnitTest& T)
 	T.AssertTrue(Anti.Num() == 5 && Anti[0].X == 4 && Anti[0].Y == 0 && Anti[4].X == 0 && Anti[4].Y == 4 && Anti[2].X == 2 && Anti[2].Y == 2, "the other diagonal runs (4,0), (3,1), ... (0,4)");
 	T.AssertTrue(!WallLineHasDuplicate(Anti), "the other diagonal has no duplicate cell");
 
-	TArray<FIntPoint> Snapped = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(5, 3), 64);
-	T.AssertEquals(5, Snapped.Num(), "(0,0) -> (5,3) snaps to the diagonal, 4 steps (projection of the drag): five cells");
-	T.AssertTrue(Snapped.Num() == 5 && Snapped[4].X == 4 && Snapped[4].Y == 4, "the snapped diagonal ends on (4,4)");
+	// D1042 (replaces the 8-direction snap of F4): a drag at a free angle follows the line from start to end (Bresenham on the grid), one cell per step of the longer axis.
+	TArray<FIntPoint> Free = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(5, 3), 64);
+	T.AssertEquals(6, Free.Num(), "(0,0) -> (5,3) (31 degrees, off every snap): six cells, one per step of x");
+	T.AssertTrue(Free.Num() == 6 && Free[5].X == 5 && Free[5].Y == 3 && Free[2].X == 2 && Free[2].Y == 1 && Free[3].Y == 2, "the line ends on the drag end (5,3) through (2,1) and (3,2)");
+	T.AssertTrue(!WallLineHasDuplicate(Free) && WallLineIsContiguous(Free), "the free line has no hole and no duplicate");
 	TArray<FIntPoint> Flat = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(10, 2), 64);
-	T.AssertEquals(11, Flat.Num(), "(0,0) -> (10,2) snaps to the axis: eleven cells");
-	T.AssertTrue(Flat.Num() == 11 && Flat[10].X == 10 && Flat[10].Y == 0, "the snapped axis line ends on (10,0)");
+	T.AssertEquals(11, Flat.Num(), "(0,0) -> (10,2) (11 degrees): eleven cells");
+	T.AssertTrue(Flat.Num() == 11 && Flat[10].X == 10 && Flat[10].Y == 2 && Flat[5].Y == 1, "the line ends on (10,2), not on the axis");
 }
 
 // Past the cap the line is cut: the cells kept are the first ones from the start.
@@ -130,20 +132,34 @@ void Test_WallLineValidateFreeDragLaysEveryCell(FUnitTest& T)
 	T.AssertTrue(bAligned, "all the cells are on row 5");
 }
 
-// An off-axis drag is laid on the nearest of the 8 directions, and the occupancy is read on the LAID cells, not on the drag end.
-void Test_WallLineValidateOffAxisDragSnaps(FUnitTest& T)
+// D1042 (replaces the 8-direction snap of F4): an off-axis drag is laid on its own line, and the occupancy is read on the LAID cells: the occupied drag end is a hole (D901).
+void Test_WallLineValidateOffAxisDragFollowsTheLine(FUnitTest& T)
 {
 	TArray<FIntPoint> OnDragEndOnly;
 	OnDragEndOnly.Add(FIntPoint(10, 2));
 	HOLWallLine::FHOLWallLinePlan Flat = HOLWallLine::Validate(FIntPoint(0, 0), FIntPoint(10, 2), WallLineMapMin, WallLineMapMax, OnDragEndOnly, 16);
-	T.AssertTrue(Flat.Refusal == HOLWallLine::EHOLWallLineRefusal::Ok, "(10,2) is occupied but the laid line is row 0: accepted");
-	T.AssertEquals(11, Flat.Cells.Num(), "(0,0) -> (10,2) snaps to the axis: eleven cells");
-	T.AssertTrue(Flat.Cells.Num() == 11 && Flat.Cells[10].X == 10 && Flat.Cells[10].Y == 0, "the snapped line ends on (10,0)");
+	T.AssertTrue(Flat.Refusal == HOLWallLine::EHOLWallLineRefusal::Ok, "(10,2) is occupied, the 10 other cells of the line are free: accepted");
+	T.AssertEquals(10, Flat.Cells.Num(), "(0,0) -> (10,2): eleven cells on the line, the occupied end is skipped");
+	T.AssertTrue(Flat.Skipped.Num() == 1 && Flat.Skipped[0].X == 10 && Flat.Skipped[0].Y == 2, "the hole is the drag end (10,2): the line really goes there");
 
 	TArray<FIntPoint> None;
-	HOLWallLine::FHOLWallLinePlan Diagonal = HOLWallLine::Validate(FIntPoint(10, 10), FIntPoint(15, 13), WallLineMapMin, WallLineMapMax, None, 16);
-	T.AssertEquals(5, Diagonal.Cells.Num(), "(10,10) -> (15,13) snaps to the diagonal, 4 steps: five cells");
-	T.AssertTrue(Diagonal.Cells.Num() == 5 && Diagonal.Cells[4].X == 14 && Diagonal.Cells[4].Y == 14, "the snapped diagonal ends on (14,14)");
+	HOLWallLine::FHOLWallLinePlan Oblique = HOLWallLine::Validate(FIntPoint(10, 10), FIntPoint(15, 13), WallLineMapMin, WallLineMapMax, None, 16);
+	T.AssertEquals(6, Oblique.Cells.Num(), "(10,10) -> (15,13) (31 degrees): six cells, one per step of x");
+	T.AssertTrue(Oblique.Cells.Num() == 6 && Oblique.Cells[5].X == 15 && Oblique.Cells[5].Y == 13 && WallLineIsContiguous(Oblique.Cells), "the line ends on the drag end (15,13) without a hole");
+}
+
+// D1042: the snap: a drag within hol.Wall.SnapDegrees (default 3) of an axis or a 45-degree diagonal is laid exactly on it (length: the drag projected on it); past it, the drag is followed.
+void Test_WallLineSnapsWithinThreeDegrees(FUnitTest& T)
+{
+	T.AssertTrue(Math::Abs(HOLWallLine::SnapDegrees() - 3.0) < 0.001, "hol.Wall.SnapDegrees is 3 by default (D1042)");
+	TArray<FIntPoint> NearAxis = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(30, 1), 64);
+	T.AssertTrue(NearAxis.Num() == 31 && NearAxis[30].X == 30 && NearAxis[30].Y == 0 && NearAxis[15].Y == 0, "(30,1) is 1.9 degrees off x: snapped on row 0, 31 cells");
+	TArray<FIntPoint> PastSnap = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(14, 1), 64);
+	T.AssertTrue(PastSnap.Num() == 15 && PastSnap[14].X == 14 && PastSnap[14].Y == 1, "(14,1) is 4.1 degrees off x: the line follows the drag to (14,1)");
+	TArray<FIntPoint> NearDiagonal = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(20, 22), 64);
+	T.AssertTrue(NearDiagonal.Num() == 22 && NearDiagonal[21].X == 21 && NearDiagonal[21].Y == 21, "(20,22) is 2.7 degrees off 45: snapped on the diagonal, drag projected (21 steps)");
+	TArray<FIntPoint> NearY = HOLWallLine::Cells(FIntPoint(5, 5), FIntPoint(4, -15), 64);
+	T.AssertTrue(NearY.Num() == 21 && NearY[20].X == 5 && NearY[20].Y == -15, "(-1,-20) is 2.9 degrees off -y: snapped on column 5");
 }
 
 // D901: one occupied cell on the line is a hole: the other 6 cells are laid, the occupied one is skipped (no longer all or nothing).
