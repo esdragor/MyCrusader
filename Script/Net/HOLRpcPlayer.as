@@ -1976,6 +1976,37 @@ for (FString Command : Commands)
 		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
 	}
 
+	// CELEBORN-1216 (BUG wall_gate_replace part 2): a click on a wall of the seat (finished or ghost) turns it into a gate when there is room: the pose is answered by HOLWallLine::GateOnWallClick (one rule), then the
+	// gate goes through ServerPlaceBuilding (its refusals, the retire of the finished pieces, the cancel of the ghost ones, the D921 credit). The client side (the click on a wall in HOLPlayerController.cpp) is C++.
+	UFUNCTION(Server)
+	void ServerGateOnWall(FVector_NetQuantize Click, TArray<uint32> UnitIds, bool bQueue)
+	{
+		const int Slot = HOLRpcBridge::GetSenderSlot(this);
+		FIntPoint MapMin;
+		FIntPoint MapMax;
+		TArray<FIntPoint> Occupied;
+		const int SubDivision = HOLWallLine::SubDivision();
+		const double Pitch = HOLConstructionRead::GetWallLineWorldAtPitch(SubDivision, MapMin, MapMax, Occupied) / double(SubDivision);
+		TArray<FIntPoint> StandingCells;
+		TArray<FName> StandingTypes;
+		TArray<int> StandingOwners;
+		TArray<AHOLBuilding> StandingBuildings;
+		TArray<bool> StandingFinished;
+		HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
+		HOLWallLine::FHOLGateOnWall Answer = HOLWallLine::GateOnWallClick(FVector(Click.X, Click.Y, Click.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+		if (!Answer.bOk)
+		{
+			Log(n"LogHOLMatch", f"RpcOrder: gate on wall refused ({Answer.Refusal}) for sender slot {Slot}");
+			return;
+		}
+		Log(n"LogHOLMatch", f"RpcOrder: gate on wall accepted for sender slot {Slot}, along X {Answer.bAlongX}");
+		FVector_NetQuantize Pose = Click;
+		Pose.X = Answer.Point.X;
+		Pose.Y = Answer.Point.Y;
+		Pose.Z = Answer.Point.Z;
+		ServerPlaceBuilding(HOLWallLine::GateTypeName(), Pose, UnitIds, bQueue);
+	}
+
 	// F4: a wall line dragged from Start to End. The pure part (seat, finite points, length cap hol.Wall.MaxLineCells, map, occupied cells) is HOLWallLine::PlanFromRequest;
 	// accepted, one foundation per cell goes through the same bridge as ServerPlaceBuilding (so the board's gates, price and CheckPlacement apply to each cell). UnitIds are the client's selected Peasants (as ServerPlaceBuilding): each cell gives them its build order (HOLWallLine::BuildersForCell / QueueForCell, ARWEN-1123pe).
 	// The world (map limit, cells under a building, tile size) is read by the C++ accessor HOLConstructionRead::GetWallLineWorld. TypeName is the wall type chosen by the client.

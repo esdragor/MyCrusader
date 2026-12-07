@@ -382,6 +382,8 @@ public:
 	void RequestPlaceBuilding(FName TypeName, const FVector& Point, bool bQueue = false);
 	/** F4 drag: the press, then the release, of a wall type (HOLWallLine::WallTypes, empty until F5) lays the line's cells (ServerPlaceWallLine); the cells shown meanwhile come from the script rule through UHOLWallLineBridge. */
 	void RequestPlaceWallLine(FName TypeName, const FVector& Start, const FVector& End, bool bQueue = false);
+	/** CELEBORN-1240: a click on a wall of the seat (finished or ghost) turns it into a gate when there is room (ServerGateOnWall, the rule HOLWallLine::GateOnWallClick). */
+	void RequestGateOnWall(const FVector& Click, bool bQueue = false);
 	bool IsWallDragging() const { return bWallDragging; }
 	const TArray<FIntPoint>& GetWallDragCells() const { return WallDragCells; }
 	double GetWallDragTile() const { return WallDragTile; }

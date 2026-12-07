@@ -559,6 +559,38 @@ bool FHOLVolcanoAltarInertTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// The Templars' Lay Brother is a Peasant variant (D20, D1028): an adversary Lay Brother in the altar zone weighs the worker weight too (a quarter),
+// not a full unit. Real chain: MeasureAltar over the placed units.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoAltarLayBrotherWeightTest, "HeroesOfLiberty.Volcano.AltarLayBrotherWeight", UE::HeroesOfLiberty::Tests::VolcanoWorld::Flags)
+bool FHOLVolcanoAltarLayBrotherWeightTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VolcanoWorld;
+	FWorld W(/*bCatastrophe*/ true, /*Seed*/ 4242, /*bSeparateTeams*/ true);
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	HOLVolcano::FSite Site;
+	HOLVolcano::FFlow Flow;
+	Flow.Points = { FVector(0.0, 0.0, 0.0), FVector(30000.0, 0.0, 0.0) };
+	Site.Flows.Add(Flow);
+	Site.Altar.bPresent = true;
+	Site.Altar.Location = FVector(0.0, 9000.0, 0.0);
+	Site.Altar.Radius = 1200.f;
+	W.Volcano->SetSites({ Site });
+	W.RunTo(2.f);
+
+	// Slot 1 holds the altar with a Man-at-arms; slot 0 has a Man-at-arms and a Lay Brother there: strength 1 + 0.25, like a Peasant.
+	W.PlaceUnit(FName(TEXT("ManAtArms")), 1, FVector(0.0, 9100.0, 0.0));
+	W.PlaceUnit(FName(TEXT("ManAtArms")), 0, FVector(0.0, 8900.0, 0.0));
+	W.PlaceUnit(FName(TEXT("LayBrother")), 0, FVector(100.0, 8900.0, 0.0));
+	UHOLVolcanoSubsystem::FAltarMeasure Contested;
+	TestTrue(TEXT("measured"), W.Volcano->MeasureAltar(0, 1, Contested));
+	TestTrue(TEXT("an adversary stands in the zone"), Contested.bAdversary);
+	TestTrue(TEXT("... strength 1 + 0.25 (the Lay Brother weighs as a worker, not a full unit)"), FMath::IsNearlyEqual(Contested.AdversaryStrength, 1.25f, 0.01f));
+	return true;
+}
+
 // What the AI reads of the altar on the real chain (V11, D639, D640): the camp alone in the zone, an adversary's strength (a Peasant a quarter),
 // the distances of the nearest trace from the buildings and from the altar, the unlit altar not measured, and the library's squad decision.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoAltarMeasureTest, "HeroesOfLiberty.Volcano.AltarMeasure", UE::HeroesOfLiberty::Tests::VolcanoWorld::Flags)
