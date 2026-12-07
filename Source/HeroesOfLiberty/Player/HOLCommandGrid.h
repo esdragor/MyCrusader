@@ -194,6 +194,8 @@ struct FHOLGridContext
 	int32 ReachedAge = 0;
 	/** ELROND-1415 (File:20 item 5): the option the seat applied at specialization tier 1 (FHOLSpecializationView::GetChosen(1), -1 none): the script greys the lane buildings (Field Chapel) without their lane. */
 	int32 FirstTierOption = INDEX_NONE;
+	/** GALADRIEL-1040: the option applied at specialization tier 2 (GetChosen(2), -1 none): the Damned Pit is greyed without its tier 2 option. */
+	int32 SecondTierOption = INDEX_NONE;
 	/**
 	 * SP3: the player's own main Forum is selected alone (finished, standing): its specialization cells (GetSpecializationCell). The tier
 	 * whose choice it offers (SetSpecialization: 0 none), the option running there (INDEX_NONE none) and its match time left.

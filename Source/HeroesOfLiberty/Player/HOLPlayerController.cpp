@@ -2422,6 +2422,8 @@ void AHOLPlayerController::GetUnitsContext(FHOLGridContext& Context) const
 	Context.ReachedAge = TierState && GetHOLPlayerState() ? TierState->GetTier(GetHOLPlayerState()->GetPlayerIndex()) : 0;
 	// ELROND-1415: the tier 1 option the seat applied (1 = HOLSpecialization::FirstTier in script), read by the rule that greys the lane buildings.
 	Context.FirstTierOption = GetHOLPlayerState() ? GetHOLPlayerState()->GetSpecialization().GetChosen(1) : INDEX_NONE;
+	// GALADRIEL-1040: the tier 2 option (2 = HOLSpecialization::SecondTier in script), read by the rule that greys the Damned Pit.
+	Context.SecondTierOption = GetHOLPlayerState() ? GetHOLPlayerState()->GetSpecialization().GetChosen(2) : INDEX_NONE;
 	if (GetHOLPlayerState() && !SelectedUnits.IsEmpty())
 	{
 		// The units of the active subgroup (Tab, the user's trial of J7b; all of them for « Tous »). Builders: those that

@@ -1,0 +1,3 @@
+Feu vert de l'utilisateur, 2026-12-07 11:5x (AskUserQuestion, session principale de l'Auto_Journey 09:25-16:25) :
+les integrateurs INTEG-* peuvent etre lances sur le worktree d'integration HeroesOfLiberty-Haldir (branche integ-N) pendant toute la seance du 2026-12-07.
+Aucun autre agent (essai, recette, travail) sur Haldir. Correctif demande : launch_agent.ps1 doit exempter -Integration du refus SAURON-1010.
