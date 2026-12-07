@@ -124,6 +124,17 @@ int CrusadeMainCooldownSeconds()
 	return 300;
 }
 
+// GLORFINDEL-1216 (D948, D956): the replicated end of the Crusade call's cool-down. Index 7 of the slot's PowerCooldownEndMs (MaxFactionPowers = 11): a Templar seat holds
+// no Knight's challenge mirror (5-7, Dawn) nor Curse (7, Legions) and no Reinforcements column (8-10, Dawn); the Seal is 0. STUB (red): writes nothing yet.
+int CrusadeCooldownIndex()
+{
+	return 7;
+}
+
+void NoteCrusadeCall(AHOLGameState State, int Slot, int NowMs, int CooldownSeconds)
+{
+}
+
 // EHOLDuelOrderKind as the int the bridge takes (enum class without UENUM): 0 Challenge, 1 Accept, 2 Refuse (HOLRpcBridge::QueueDuelOrder).
 int DuelKindChallenge()
 {
