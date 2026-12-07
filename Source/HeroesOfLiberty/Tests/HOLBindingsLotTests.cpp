@@ -327,4 +327,62 @@ bool FHOLBindingsSetPlayerSpecializationTest::RunTest(const FString& Parameters)
 	}
 	return true;
 }
+// GLORFINDEL-1040 (Auto_Journey_File l.175, follow cost): every follower's step reads GetEnemiesNear, which gathered every unit of the world once PER CALL. The followers of one
+// step (same frame) must share ONE gather, and the shared read must still see what changed in the frame (a unit born between two calls) and give each follower its own enemies.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLEnemiesNearSharedGatherTest, "HeroesOfLiberty.Simulation.UnitScriptLibrary.EnemiesNearSharedGather", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)
+bool FHOLEnemiesNearSharedGatherTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	WorldContext.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	if (TestNotNull(TEXT("units"), Units))
+	{
+		// Born through the real unit table; no game state: every unit of another owner is an enemy.
+		const auto PlaceFor = [Units](const int32 Owner, const FVector& Location)
+		{
+			TArray<uint32> Before;
+			Units->GetAllUnitIds(Before);
+			FHOLUnitSpawnRequest Request;
+			Request.TypeName = FName(TEXT("Spearman"));
+			Request.Count = 1;
+			Request.OwnerPlayer = Owner;
+			Request.Center = Location;
+			Units->RequestUnits(Request);
+			Units->ServeBirthRequests();
+			TArray<uint32> After;
+			Units->GetAllUnitIds(After);
+			After.RemoveAll([&Before](const uint32 Id) { return Before.Contains(Id); });
+			return After.Num() == 1 ? After[0] : 0u;
+		};
+		const uint32 FollowerA = PlaceFor(0, FVector::ZeroVector);
+		const uint32 FollowerB = PlaceFor(0, FVector(300., 0., 0.));
+		const uint32 FollowerC = PlaceFor(0, FVector(600., 0., 0.));
+		const uint32 EnemyOne = PlaceFor(1, FVector(400., 0., 0.));
+		if (TestTrue(TEXT("three followers and an enemy born"), FollowerA && FollowerB && FollowerC && EnemyOne))
+		{
+			const int32 Before = UHOLUnitScriptLibrary::GetEnemyGatherCount();
+			for (const uint32 Follower : { FollowerA, FollowerB, FollowerC })
+			{
+				TArray<int32> Ids;
+				TArray<FVector> Places;
+				TestTrue(TEXT("a follower is known"), UHOLUnitScriptLibrary::GetEnemiesNear(World, static_cast<int32>(Follower), 1000.f, Ids, Places));
+				TestEqual(TEXT("each follower sees the one enemy"), Ids.Num(), 1);
+				TestTrue(TEXT("and it is the enemy born"), Ids.Num() == 1 && Ids[0] == static_cast<int32>(EnemyOne));
+			}
+			TestEqual(TEXT("three followers in one frame share ONE gather of the world"), UHOLUnitScriptLibrary::GetEnemyGatherCount() - Before, 1);
+			// A unit born in the same frame is seen by the next call: the shared read is not a stale one.
+			const uint32 EnemyTwo = PlaceFor(1, FVector(500., 0., 0.));
+			TArray<int32> Ids;
+			TArray<FVector> Places;
+			UHOLUnitScriptLibrary::GetEnemiesNear(World, static_cast<int32>(FollowerA), 1000.f, Ids, Places);
+			TestTrue(TEXT("an enemy born after the first read is seen in the same frame"), EnemyTwo != 0 && Ids.Num() == 2 && Ids.Contains(static_cast<int32>(EnemyTwo)));
+		}
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS
