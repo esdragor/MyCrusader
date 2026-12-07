@@ -20,5 +20,6 @@ frames 30
 hol.Mouse.Click GridCell00
 waitlog Production: slot 0 queued LuminousMonk
 hol.HUD.Report
+capture mouse_capture_release
 hol.Test.Sanity
 quit

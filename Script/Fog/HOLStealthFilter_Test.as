@@ -69,6 +69,19 @@ void Test_StealthCenterOfCampsIsTheMeanOfTheStartPositions(FUnitTest& T)
 	T.AssertTrue(Math::Abs(Fallback.X + 777.0) < 1.0 && Math::Abs(Fallback.Y - 123.0) < 1.0, "no camp position known: the centre of the map");
 }
 
+void Test_StealthZonesCenterOnCampsNotMapCentre(FUnitTest& T)
+{
+	// Two camps at (1000,2000) and (9000,6000): the symmetry centre is (5000,4000), not the map centre (0,0) that the bounds fallback would use.
+	FVector2D MapCenter = FVector2D(0.0, 0.0);
+	TArray<FHOLStealthZone> Zones = HOLStealthInstall::ZonesAtCamps("Forest", StealthTestCamps(), MapCenter, 6000.0);
+	T.AssertTrue(Zones.Num() >= 2, "Forest has zones to average");
+	FVector2D Sum = FVector2D(0.0, 0.0);
+	for (const FHOLStealthZone& Zone : Zones)
+		Sum += Zone.Center;
+	FVector2D Mean = Sum / Zones.Num();
+	T.AssertTrue(Math::Abs(Mean.X - 5000.0) < 1.0 && Math::Abs(Mean.Y - 4000.0) < 1.0, "the zones are centred on the camps' start positions (5000,4000), not the map centre (0,0)");
+}
+
 void Test_StealthOpenMapKeepsNoZone(FUnitTest& T)
 {
 	FVector2D Center = FVector2D(5000.0, 4000.0);
