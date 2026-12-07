@@ -491,6 +491,20 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			HOLCombat::FSlideFreeState NotKept;
 			TestTrue(TEXT("control: a way not kept (StandKeep 0) is forgotten at once"), HOLCombat::AdvanceSlideStand(NotKept, false, Dt, 0.5f));
 		}
+		// CELEBORN-1432 (residue #2 of melee_stuck_8, unit #15): a slide never takes a wanted way against its goal (the look-ahead's turn round a friend
+		// ahead of the goal was near a half circle, one step in two: the barring friend left the cone, the side was forgotten and chosen again).
+		{
+			const FVector2D Goal(-1., 0.);
+			const FVector2D Flipped = HOLCombat::SlideWantedWay(FVector2D(460., 523.), Goal);
+			TestTrue(*FString::Printf(TEXT("a wanted way against the goal is not taken (got %.0f,%.0f)"), Flipped.X, Flipped.Y), FVector2D::DotProduct(Flipped, Goal) >= 0.);
+			TestTrue(*FString::Printf(TEXT("the wanted speed is kept (got %.0f of 697)"), Flipped.Size()), FMath::IsNearlyEqual(static_cast<float>(Flipped.Size()), 696.5f, 1.f));
+			const FVector2D Kept = HOLCombat::SlideWantedWay(FVector2D(-685., -129.), Goal);
+			TestTrue(TEXT("control: a wanted way towards the goal is kept as it is"), Kept.Equals(FVector2D(-685., -129.), 0.01));
+			const FVector2D Side = HOLCombat::SlideWantedWay(FVector2D(0., 500.), Goal);
+			TestTrue(TEXT("control: a wanted way square to the goal is kept as it is"), Side.Equals(FVector2D(0., 500.), 0.01));
+			const FVector2D NoGoal = HOLCombat::SlideWantedWay(FVector2D(460., 523.), FVector2D::ZeroVector);
+			TestTrue(TEXT("control: with no goal the wanted way is kept as it is"), NoGoal.Equals(FVector2D(460., 523.), 0.01));
+		}
 		// Q-neutrals-hold = C: bodies close on both sides wall a soldier in (a free place it cannot reach is no stall); one side only, or far, does not.
 	{
 		const FVector2D Self(0., 0.);

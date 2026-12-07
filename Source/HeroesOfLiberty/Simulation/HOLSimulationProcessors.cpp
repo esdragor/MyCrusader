@@ -1453,8 +1453,9 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 			if (bMayRearSlide && !IsGhost(States[EntityIt]) && !Combats[EntityIt].bAttacking
 				&& (Combats[EntityIt].bApproaching || Combats[EntityIt].Mode == EHOLCombatMode::AttackMove))
 			{
-				const FVector2D Wanted(Direction.X * Speed, Direction.Y * Speed);
 				const FVector2D Goal = FVector2D(MoveTarget.Center.X - Location.X, MoveTarget.Center.Y - Location.Y).GetSafeNormal();
+				// CELEBORN-1432: never a wanted way against its goal (the look-ahead's turn round a friend ahead of it, near a half circle one step in two, lost the slide's side).
+				const FVector2D Wanted = HOLCombat::SlideWantedWay(FVector2D(Direction.X * Speed, Direction.Y * Speed), Goal);
 				const FVector2D Last(LastVelocities[EntityIt].Value.X, LastVelocities[EntityIt].Value.Y);
 				FVector2D Slid;
 				bool bSliding = false;
