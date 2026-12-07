@@ -553,6 +553,17 @@ namespace HOLCombat
 	}
 
 	/**
+	 * CELEBORN-1040 (residue #2 of melee_stuck, SlideShutZero site 2): one step of a rear slide while the soldier STANDS (UHOLFullSpeedProcessor, no walk this step).
+	 * Returns true when the kept way is forgotten (the caller clears the way and both counters). Same memory rule as AdvanceSlideFree: a committed turn
+	 * (ShutSeconds < 0, hol.Combat.RearSlideTurnCommit) is not cut by a stand shorter than its commit.
+	 */
+	inline bool AdvanceSlideStand(FSlideFreeState& State, const bool bKeepStand, const float Dt, const float ForgetTime)
+	{
+		State.FreeSeconds += Dt;
+		return !bKeepStand || State.FreeSeconds >= ForgetTime;
+	}
+
+	/**
 	 * D641 (Q-neutrals-hold = C): whether a free place round the target is out of the soldier's reach for the audit: bodies close on BOTH sides of it
 	 * (relative to its way to the target), within Slack of touching (1.5 x the two radii by default: a gap of up to half a body), wall it in between two
 	 * friends who strike; it waits, rightly. Others = every body but the soldier and its target. The audit (hol.Test.Sanity check 4) counts a stall only
