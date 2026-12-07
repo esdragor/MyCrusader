@@ -529,11 +529,11 @@ namespace HOLCombat
 	 * look-ahead's turn round the bodies on it; that turn can be near a half circle (460,523 against -685,-129 a step before, a friend ahead of the
 	 * goal) and, one step in two, put the barring friend out of the slide's cone: the slide forgot its side (SlideForget why 4) and chose a new one,
 	 * a turn on the spot. The slide never takes a wanted way against its goal (the D292 rule of the full-speed walk): sideways, or on.
-	 * STUB (red commit): returns the wanted way as it was.
+	 * Goal is the unit vector to the target (zero: none, the wanted way is kept); the way against it is replaced by the goal's way at the same speed.
 	 */
 	inline FVector2D SlideWantedWay(const FVector2D& Wanted, const FVector2D& Goal)
 	{
-		return Wanted;
+		return !Goal.IsZero() && FVector2D::DotProduct(Wanted, Goal) < 0. ? Goal * Wanted.Size() : Wanted;
 	}
 
 	/** The memory of a rear slide while no friend bars the way (UHOLFullSpeedProcessor::SlideAlongFriends): seconds walked on unbarred, and the shut / commit seconds of the kept side. */
