@@ -55,4 +55,5 @@ note 6. Meme survol en japonais.
 capture lay_brother_tip_ja
 hol.UI.Language fr
 frames 5
+hol.Test.Sanity
 quit
