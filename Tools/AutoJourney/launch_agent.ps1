@@ -67,8 +67,14 @@ $lines = New-Object System.Collections.Generic.List[string]
 foreach ($l in ($text -split "`r?`n")) { $lines.Add($l) }
 $row = '| {0} | HeroesOfLiberty-{1} | {2} | - | {3} | {4} |' -f $Agent, $short, $branch, $Task.Replace('|', '/'), $cppText
 $start0 = -1
-for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^### S.ance du soir') { $start0 = $i; break } }
-if ($start0 -lt 0) { for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match ('^## Agents du ' + $date)) { $start0 = $i; break } } }
+# SAURON-0950 : la section du jour d'abord ('## Agents du <date>', puis son '### Seance du soir' s'il y en a un) ; un '### Seance du soir' d'un ancien jour n'est repris que si le jour n'a pas sa section
+$day0 = -1
+for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match ('^## Agents du ' + $date)) { $day0 = $i; break } }
+if ($day0 -ge 0) {
+  $start0 = $day0
+  for ($i = $day0 + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^## ') { break }; if ($lines[$i] -match '^### S.ance du soir') { $start0 = $i; break } }
+}
+else { for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^### S.ance du soir') { $start0 = $i; break } } }
 if ($start0 -lt 0) { Stop-Launch "ERREUR : ni '### Seance du soir' ni '## Agents du $date' dans $JourFile" 2 }
 $end0 = $lines.Count
 for ($i = $start0 + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^##+ ' -and $lines[$i] -notmatch '^### S.ance du soir') { if ($lines[$i] -match '^## ' ) { $end0 = $i; break } } }
