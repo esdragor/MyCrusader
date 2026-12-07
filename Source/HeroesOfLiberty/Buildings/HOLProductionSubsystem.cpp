@@ -148,11 +148,12 @@ FHOLProductionCost UHOLProductionSubsystem::GetCost(const FName TypeName, const 
 				UHOLSpecializationSubsystem::UnitCostOf(GetWorld(), PlayerIndex, TypeName, Cost.Resources.Gold));
 		}
 		Cost.BuildSteps = GetBuildSteps(*Row, StepSeconds);
-		// Aube A10 Lices: the board's rule (HOLLices::KnightTrainTimeMs) may shorten the payer's production time of this unit; inert (no call) until the
-		// cvars name the option and a percentage (the game value is still to be proposed, D345).
+		// The board's production-time rules may shorten the payer's time of this unit: the Aube Lices (HOLLices::KnightTrainTimeMs, inert until the cvars
+		// name the option and a percentage, D345) and the Legions' Fosses de labeur (HOLLaborPits::ZombieTrainTimeMs, D1006), which needs no Lices cvar.
+		// The board is asked for every payer; it returns BaseMs when no rule applies.
 		const int32 LicesOption = UE::HeroesOfLiberty::Production::CVarLicesOption.GetValueOnGameThread();
 		const int32 LicesPercent = UE::HeroesOfLiberty::Production::CVarLicesPercent.GetValueOnGameThread();
-		if (PlayerIndex != INDEX_NONE && LicesOption >= 0 && LicesPercent > 0)
+		if (PlayerIndex != INDEX_NONE)
 		{
 			const int32 BaseMs = FMath::RoundToInt(Cost.BuildSteps * StepSeconds * 1000.f);
 			const int32 Ms = UHOLSpecializationSubsystem::TrainTimeMsOf(GetWorld(), PlayerIndex, TypeName, BaseMs, LicesOption, LicesPercent);
