@@ -1479,7 +1479,9 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 		}
 		// GLORFINDEL-1122e: FindTargetAt only gathers the hostile units, so an ally's body is looked for on its own (FindAllyAt: the
 		// body under the cursor, no margin), after the attack failed and only when no source nor enemy building is drawn there.
-		const uint32 AllyId = (!Source && !EnemyBuilding) ? FindAllyAt(ViewportFraction, TConstArrayView<uint32>()) : 0;
+		// GLORFINDEL-1150: the selection is excluded (a unit of the selection drawn there is skipped, so a right click on a selected unit stays a move
+		// and never a heal of one's own selection); an own unit outside the selection is still healed.
+		const uint32 AllyId = (!Source && !EnemyBuilding) ? FindAllyAt(ViewportFraction, Own) : 0;
 		// Q-chapelle-moine = A: an ally's unit under the cursor (or one of the player's own) and a healer among the selected units
 		// (a Monk): the heal order (the healers walk to it and heal it first), the others walk there.
 		if (AllyId != 0 && HOLUnitView::Find(*GetWorld(), AllyId, Under)
