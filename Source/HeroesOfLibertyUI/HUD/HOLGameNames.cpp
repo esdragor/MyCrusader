@@ -234,6 +234,31 @@ namespace HOLGameNames
 			// SC-Q1 = B (D602), translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("Sanctuary", "Sanctuaire de l'Aube");
 		}
+		if (TypeName == FName(TEXT("Stable")))
+		{
+			// C1 (D672), translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("Stable", "Écurie");
+		}
+		if (TypeName == FName(TEXT("Palisade")))
+		{
+			// F1 (Fortifications, D892); en / ja wait for the answer to Q-noms-murs-en-ja (Tools/Localization/fill_po.py).
+			return LOCTEXT("Palisade", "Palissade");
+		}
+		if (TypeName == FName(TEXT("PalisadeGate")))
+		{
+			// F1 (Fortifications, D892); en / ja wait for the answer to Q-noms-murs-en-ja (Tools/Localization/fill_po.py).
+			return LOCTEXT("PalisadeGate", "Porte de palissade");
+		}
+		if (TypeName == FName(TEXT("TowerWood")))
+		{
+			// F1 (Fortifications, D892); en / ja wait for the answer to Q-noms-murs-en-ja (Tools/Localization/fill_po.py).
+			return LOCTEXT("TowerWood", "Tour de guet en bois");
+		}
+		if (TypeName == FName(TEXT("StoneWall")))
+		{
+			// F1 (Fortifications, D892); en / ja wait for the answer to Q-noms-murs-en-ja (Tools/Localization/fill_po.py).
+			return LOCTEXT("StoneWall", "Mur de pierre");
+		}
 		if (Row && !Row->DisplayName.IsEmpty())
 		{
 			return Row->DisplayName;
@@ -496,6 +521,16 @@ namespace HOLGameNames
 		if (Stat == FName(TEXT("MonkCostDiscount")))
 		{
 			return LOCTEXT("TechStatMonkCostDiscount", "Réduction du coût des moines");
+		}
+		if (Stat == FName(TEXT("NecromancerRaiseSpeed")))
+		{
+			// D933 (the Necromancers' Tower): the raise is quicker; translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechStatNecromancerRaiseSpeed", "Vitesse de levée");
+		}
+		if (Stat == FName(TEXT("CurseStrength")))
+		{
+			// D933 (the Necromancers' Tower): the curses are stronger; translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechStatCurseStrength", "Puissance des malédictions");
 		}
 		return FText::FromName(Stat);
 	}

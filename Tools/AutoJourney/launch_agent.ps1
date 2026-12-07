@@ -4,6 +4,7 @@
 #    de Auto_Journey_Jour.md ; 4) ECRIT l'enonce de 8 lignes (+ -Tache) dans <copie principale>\Docs\Rapports\ENONCE-<AGENT>.txt au lieu de l'imprimer.
 # Sortie : UNE ligne. `PASS <AGENT> arret HH:mm enonce <chemin>` (code 0) ou `FAIL <premiere ligne FAIL du gate / de l'erreur>` (code 1 gate, 2 erreur).
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agent <ID> -Root <worktree> -Task <texte> [-Tache <texte multi-ligne>] [-Cpp] [-Bug : bug de cause inconnue, L29-3] [-After : l'agent lance after_commit.ps1, brief_commun 3i] [-Diag : diagnostic delegue, brief_commun 3j] [-Integration : agent d'integration, 75 min, fusion puis passe suivante, brief_commun 3l ; -Minutes explicite gagne] [-Domain "<mots ou chemins>" : avertit si Docs\Domaines_pris.md les donne a un autre agent, brief_commun 3k ; -DomainsFile <chemin> pour les tests]
+# SAURON-1010 : -Root d'un worktree d'integration (branche integ-N) = FAIL (code 1) sauf -FeuVert <fichier existant non vide portant l'accord ecrit de l'utilisateur>.
 # Options de test : -JourFile <chemin> (defaut <copie principale>\Auto_Journey_Jour.md), -EnonceDir <dossier> (defaut <copie principale>\Docs\Rapports),
 #                   -Now 'HH:mm' (heure du lancement), -NoGate (saute session_gate), -GateScript <ps1> (remplace session_gate), -Minutes N (defaut 30).
 param(
@@ -24,7 +25,8 @@ param(
   [string]$GateScript = '',
   [string]$Now = '',
   [int]$Minutes = 30,
-  [switch]$NoGate
+  [switch]$NoGate,
+  [string]$FeuVert = ''
 )
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -34,6 +36,14 @@ if (-not $GateScript) { $GateScript = Join-Path $Here 'session_gate.ps1' }
 if (-not $DomainsFile) { $DomainsFile = Join-Path $MainRoot 'Docs\Domaines_pris.md' }
 function Stop-Launch([string]$Message, [int]$Code) { Write-Output ('FAIL ' + $Message); exit $Code }
 if (-not (Test-Path $Root)) { Stop-Launch "ERREUR : worktree introuvable : $Root" 2 }
+
+# 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent
+#    (ARWEN-1415 / CELEBORN-1415 : rejeux -Root Haldir non comptes). Refus sans feu vert ecrit : -FeuVert <fichier existant, non vide>.
+$rootBranch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
+if ($rootBranch -match '^integ-') {
+  $greenOk = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
+  if (-not $greenOk) { Stop-Launch "-Root $Root est un worktree d'integration (branche $rootBranch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur>)" 1 }
+}
 
 # 1) gate de lancement
 if (-not $NoGate) {
@@ -67,8 +77,14 @@ $lines = New-Object System.Collections.Generic.List[string]
 foreach ($l in ($text -split "`r?`n")) { $lines.Add($l) }
 $row = '| {0} | HeroesOfLiberty-{1} | {2} | - | {3} | {4} |' -f $Agent, $short, $branch, $Task.Replace('|', '/'), $cppText
 $start0 = -1
-for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^### S.ance du soir') { $start0 = $i; break } }
-if ($start0 -lt 0) { for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match ('^## Agents du ' + $date)) { $start0 = $i; break } } }
+# SAURON-0950 : la section du jour d'abord ('## Agents du <date>', puis son '### Seance du soir' s'il y en a un) ; un '### Seance du soir' d'un ancien jour n'est repris que si le jour n'a pas sa section
+$day0 = -1
+for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match ('^## Agents du ' + $date)) { $day0 = $i; break } }
+if ($day0 -ge 0) {
+  $start0 = $day0
+  for ($i = $day0 + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^## ') { break }; if ($lines[$i] -match '^### S.ance du soir') { $start0 = $i; break } }
+}
+else { for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^### S.ance du soir') { $start0 = $i; break } } }
 if ($start0 -lt 0) { Stop-Launch "ERREUR : ni '### Seance du soir' ni '## Agents du $date' dans $JourFile" 2 }
 $end0 = $lines.Count
 for ($i = $start0 + 1; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^##+ ' -and $lines[$i] -notmatch '^### S.ance du soir') { if ($lines[$i] -match '^## ' ) { $end0 = $i; break } } }

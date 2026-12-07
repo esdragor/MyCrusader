@@ -1,0 +1,34 @@
+# ELROND-0950 : la FIN de croisade en monde (HOLCrusadeOutcome.as:70-75 TickOutcomes, une fois par seconde sur le serveur : IsCrusadingSlot + GetCallTarget + TargetTaken -> NoteMainCallSuccessForSlot -> EndCrusadeForSlot). Siege Templier (slot 0), une Citadelle posee (rassemblement), une Citadelle ennemie (slot 1) au sud ; appel dessus ; la Citadelle ennemie est detruite (hol.Cheat.DamageNear ... enemy) : le tick doit dire "Crusade: slot 0 crusade succeeded: target taken" puis "crusade succeeded: glory rank" (C++). Sans C++. 3 minutes au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+frames 2
+hol.Camera.FocusNear 3500 -6500
+hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
+hol.Cheat.SpawnBuilding Citadel 1 3500 -7500
+waitlog Cheat: spawned Citadel of slot 1 at (-12800, -7600)
+hol.Camera.Zoom -10
+hol.Camera.Zoom 11
+hol.Camera.Zoom -3
+frames 40
+notereset 1/3 : siege Templier, une Citadelle Templiere (rassemblement) et une Citadelle ennemie juste au sud (la cible).
+hol.Crusade.Request -12800 -7600
+waitlog RpcCrusade: slot 0 call made
+waitlog crusaders born
+wait 2
+frames 10
+hol.HUD.Report
+capture crusade_outcome_standing
+notereset 2/3 : appel fait, les croises sont nes : la Citadelle ennemie (cible) est encore debout, la croisade court (aucune ligne "crusade succeeded" au journal).
+hol.Cheat.DamageNear 100000 3500 -7600 enemy
+waitlog crusade succeeded: target taken
+wait 1
+frames 10
+hol.HUD.Report
+hol.Test.Sanity
+capture crusade_outcome_taken
+notereset 3/3 : la Citadelle ennemie est tombee ; le tick serveur (1 s) a vu la cible prise et paye la croisade : journal "Crusade: slot 0 crusade succeeded: target taken" puis "Crusade: slot 0 crusade succeeded: glory rank".

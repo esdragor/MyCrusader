@@ -238,6 +238,10 @@ namespace HOLFollowOrders
 		const int Index = IndexOf(Book, UnitId);
 		if (Index < 0)
 			return false;
+		// INTEG-1630: a follow ended by a manual order (bActive false) gets no step at all: the entry is removed without queueing (the step must
+		// never queue a Move over the order that just ended the follow, even when the unit reads as idle).
+		if (!Book.States[Index].bActive)
+			return false;
 		FVector UnitLocation;
 		FVector TargetLocation;
 		if (!ReadUnit(WorldContext, UnitId, UnitLocation) || !ReadUnit(WorldContext, Book.TargetIds[Index], TargetLocation))
