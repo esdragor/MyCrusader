@@ -2273,6 +2273,12 @@ AHOLBuilding* AHOLPlayerController::GetOwnSelection() const
 	return Building && HOLPlayerState && HOLPlayerState->GetPlayerIndex() == Building->GetOwnerPlayer() ? Building : nullptr;
 }
 
+bool AHOLPlayerController::IsOwnWallSelected() const
+{
+	const AHOLBuilding* Building = GetOwnSelection();
+	return Building && !HasBuildingGroup() && UHOLWallLineBridge::NativeIsWallType(Building->GetTypeName());
+}
+
 FName AHOLPlayerController::GetGridCellUnitType(const int32 Cell) const
 {
 	// A building under construction produces nothing (D312), nor a main forum down (V2.3a).
@@ -2297,6 +2303,24 @@ void AHOLPlayerController::GetGridCommands(TArray<FHOLGridCommand>& OutCommands)
 	}
 	FHOLGridContext Context;
 	const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState();
+	if (IsOwnWallSelected())
+	{
+		// CELEBORN-1308: a wall selected shows the builders' grid cut to the Gate case (a click on a wall turns it into a gate), and keeps its Cancel cell (a ghost wall site).
+		GetUnitsContext(Context);
+		OutCommands.SetNum(NumGridCells);
+		FHOLGridContext Site;
+		Site.bOwnBuilding = true;
+		Site.bBuildingFinished = GetOwnSelection()->IsFinished();
+		for (int32 Cell = 0; Cell < NumGridCells; ++Cell)
+		{
+			OutCommands[Cell] = HOLCommandGrid::GetCommand(Context, Cell);
+			if (OutCommands[Cell].IsNone())
+			{
+				OutCommands[Cell] = HOLCommandGrid::GetCommand(Site, Cell);
+			}
+		}
+		return;
+	}
 	if (const AHOLBuilding* Building = GetOwnSelection())
 	{
 		const FHOLBuildingTypeRow* Type = Building->GetType();
@@ -2423,7 +2447,14 @@ void AHOLPlayerController::GetUnitsContext(FHOLGridContext& Context) const
 	Context.FirstTierOption = GetHOLPlayerState() ? GetHOLPlayerState()->GetSpecialization().GetChosen(1) : INDEX_NONE;
 	// GALADRIEL-1040: the tier 2 option (2 = HOLSpecialization::SecondTier in script), read by the rule that greys the Damned Pit.
 	Context.SecondTierOption = GetHOLPlayerState() ? GetHOLPlayerState()->GetSpecialization().GetChosen(2) : INDEX_NONE;
-	if (GetHOLPlayerState() && !SelectedUnits.IsEmpty())
+	if (GetHOLPlayerState() && IsOwnWallSelected())
+	{
+		// CELEBORN-1308: one own wall selected = builders' grid, only the Gate case (the click on the wall is sent by ExecuteGridCommand, RequestGateOnWall).
+		Context.bBuilders = true;
+		UHOLBuildingSettings::GetBuildableTypesForSlot(GetWorld(), GetHOLPlayerState()->GetPlayerIndex(), Context.Buildable);
+		Context.Buildable.RemoveAll([](const FHOLBuildable& Buildable) { return Buildable.TypeName != FName(TEXT("PalisadeGate")); });
+	}
+	else if (GetHOLPlayerState() && !SelectedUnits.IsEmpty())
 	{
 		// The units of the active subgroup (Tab, the user's trial of J7b; all of them for « Tous »). Builders: those that
 		// gather (what the server checks for a build order, J6a.4); soldiers: the others. The units' commands (J7b.3): stop
@@ -2510,7 +2541,7 @@ void AHOLPlayerController::GetOrderCommands(TArray<FHOLGridCommand>& OutCommands
 	}
 	// A building or a group of buildings: no orders, its grid alone (the user's choice of 2026-10-21).
 	FHOLGridContext Context;
-	if (!GetOwnSelection() && !HasBuildingGroup())
+	if ((!GetOwnSelection() || IsOwnWallSelected()) && !HasBuildingGroup())
 	{
 		GetUnitsContext(Context);
 	}
@@ -2537,8 +2568,8 @@ void AHOLPlayerController::PressGridKey(const int32 Cell)
 	{
 		return;
 	}
-	// A building or a group: its grid. Units: HOLCommandGrid::PressKey (an age, then its buildings, AoE4's way).
-	if (GetOwnSelection() || HasBuildingGroup())
+	// A building or a group: its grid. Units: HOLCommandGrid::PressKey (an age, then its buildings, AoE4's way). One own wall: the units' path (CELEBORN-1308).
+	if ((GetOwnSelection() && !IsOwnWallSelected()) || HasBuildingGroup())
 	{
 		SetChosenAge(INDEX_NONE);
 		ActivateGridCell(Cell);

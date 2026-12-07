@@ -253,6 +253,8 @@ public:
 	AHOLPlayerState* GetHOLPlayerState() const;
 	/** The selected building if it is the player's own, else null: only the owner gives it orders. */
 	AHOLBuilding* GetOwnSelection() const;
+	/** CELEBORN-1308: the selection is ONE own wall (finished or ghost): its grid is the builders' one cut to the Gate case (the wall becomes a gate, RequestGateOnWall), plus its Cancel cell. */
+	bool IsOwnWallSelected() const;
 
 	/** Number of cells of the command grid (D30: A Z E R / Q S D F / W X C V). */
 	static constexpr int32 NumGridCells = HOLCommandGrid::NumCells;
