@@ -50,6 +50,9 @@ public:
 	/** GLORFINDEL-1040 (measure, not exposed to script): how many times GetEnemiesNear has gathered every unit of the world (HOLUnitView::Gather) since the process started. */
 	static int32 GetEnemyGatherCount() { return EnemyGatherCount; }
 
+	/** GLORFINDEL-1308 (measure, not exposed to script): how many times GetAttackRange has gone to the unit type table (LoadSynchronous + FindRow) since the process started. */
+	static int32 GetAttackRangeLookupCount() { return AttackRangeLookupCount; }
+
 	/** The attack range (cm, between the two bodies' edges) of the unit's type; 0 when the unit is unknown, dying or the type table is not there. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static float GetAttackRange(const UObject* WorldContextObject, int32 UnitId);
@@ -83,4 +86,5 @@ public:
 
 private:
 	static int32 EnemyGatherCount;
+	static int32 AttackRangeLookupCount;
 };

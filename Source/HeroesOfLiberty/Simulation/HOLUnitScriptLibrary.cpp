@@ -15,6 +15,7 @@
 #include "Simulation/HOLUnitView.h"
 
 int32 UHOLUnitScriptLibrary::EnemyGatherCount = 0;
+int32 UHOLUnitScriptLibrary::AttackRangeLookupCount = 0;
 
 namespace
 {
@@ -106,6 +107,8 @@ float UHOLUnitScriptLibrary::GetAttackRange(const UObject* WorldContextObject, c
 	{
 		return 0.f;
 	}
+	// GLORFINDEL-1308 red stub: every call still goes to the table (the counter makes it visible); the fix caches the range per type.
+	++AttackRangeLookupCount;
 	const UDataTable* UnitTypes = GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous();
 	const FHOLUnitTypeRow* Row = UnitTypes && !View.TypeName.IsNone() ? UnitTypes->FindRow<FHOLUnitTypeRow>(View.TypeName, TEXT("HOLUnitScriptLibrary"), false) : nullptr;
 	return Row ? Row->AttackRange : 0.f;
