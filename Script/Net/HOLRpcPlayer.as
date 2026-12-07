@@ -125,14 +125,18 @@ int CrusadeMainCooldownSeconds()
 }
 
 // GLORFINDEL-1216 (D948, D956): the replicated end of the Crusade call's cool-down. Index 7 of the slot's PowerCooldownEndMs (MaxFactionPowers = 11): a Templar seat holds
-// no Knight's challenge mirror (5-7, Dawn) nor Curse (7, Legions) and no Reinforcements column (8-10, Dawn); the Seal is 0. STUB (red): writes nothing yet.
+// no Knight's challenge mirror (5-7, Dawn) nor Curse (7, Legions) and no Reinforcements column (8-10, Dawn); the Seal is 0. The C++ HUD read (HOLGameScreen.cpp, like the Curse) takes this index.
 int CrusadeCooldownIndex()
 {
 	return 7;
 }
 
+// The server writes the end of the cool-down of an accepted call (authority only; the clients read it through the replicated array).
 void NoteCrusadeCall(AHOLGameState State, int Slot, int NowMs, int CooldownSeconds)
 {
+	if (State == nullptr)
+		return;
+	State.SetPowerCooldownEndMs(Slot, CrusadeCooldownIndex(), NowMs + CooldownSeconds * 1000);
 }
 
 // EHOLDuelOrderKind as the int the bridge takes (enum class without UENUM): 0 Challenge, 1 Accept, 2 Refuse (HOLRpcBridge::QueueDuelOrder).
@@ -1006,6 +1010,7 @@ for (FString Command : Commands)
 		Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} call made {bMade} troops {Troops}");
 		if (bMade)
 		{
+			HOLRpc::NoteCrusadeCall(State, Slot, int(Gameplay::GetTimeSeconds() * 1000.0), HOLRpc::CrusadeMainCooldownSeconds());
 			if (bHasTarget)
 			{
 				// FVector_NetQuantize does not convert to FVector in script (after_commit 15:08: no matching signature for SetCallTarget).
