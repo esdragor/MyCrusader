@@ -1379,8 +1379,20 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				}
 				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse)
 				{
-					// GALADRIEL-1455 (ELROND-1415, D948): the crusade call has no cool-down or number to read here (the gold and the cooldown are the server's, ServerCrusadeCall);
-					// the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.
+					// GALADRIEL-1455 (ELROND-1415, D948): the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.
+					// GLORFINDEL-1240 (D948, D956): the seconds left of the crusade call's cool-down: the end ServerCrusadeCall mirrored into the slot's replicated PowerCooldownEndMs at index 7
+					// (HOLRpc::CrusadeCooldownIndex, Script/Net/HOLRpcPlayer.as; same read as the curse and the challenge above). Reading only; the corpse raise has no cool-down to read.
+					if (Command.Command == EHOLGridCommand::CrusadeCall)
+					{
+						const AHOLGameState* CrusadeState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+						if (CrusadeState && PlayerState)
+						{
+							constexpr int32 CrusadeMirrorIndex = 7; // HOLRpc::CrusadeCooldownIndex.
+							const int32 CrusadeNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
+							const int32 CrusadeLeftMs = CrusadeState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), CrusadeMirrorIndex) - CrusadeNowMs;
+							FaceCooldownSeconds = CrusadeLeftMs > 0 ? FMath::CeilToInt(CrusadeLeftMs / 1000.f) : 0;
+						}
+					}
 					FaceNumbers.Reset();
 				}
 				else
