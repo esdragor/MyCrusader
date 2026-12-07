@@ -4631,6 +4631,8 @@ void AHOLPlayerController::RequestCastUnitAbility(const int32 AbilityId, const u
 	{
 		return;
 	}
+	const TArray<uint32> Caster{ UnitId };
+	UHOLFollowBridge::NativeManualOrder(this, Caster); // a unit ability cast is a manual order of the caster: it ends its Follow (GLORFINDEL-1342)
 	if (!HOLRpcScriptRoute_Haldir1117n::RouteCastUnitAbility(this, AbilityId, static_cast<int32>(UnitId), Point))
 	{
 		HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("CastUnitAbility"));
