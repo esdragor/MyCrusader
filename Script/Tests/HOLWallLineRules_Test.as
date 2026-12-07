@@ -1100,7 +1100,53 @@ void Test_WallLineGatePoseAxisFollowsThePalisade(FUnitTest& T)
 	T.AssertFalse(bUnfinished, "one finished piece of the column remains (3 unfinished ones are kept): still along Y");
 	Finished[0] = false;
 	const bool bNoneFinished = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
-	T.AssertTrue(bNoneFinished, "no finished piece under it: nothing to follow, a tie lies along X");
+	T.AssertFalse(bNoneFinished, "no finished piece under it but a ghost column: it is followed too (CELEBORN-1157), along Y");
+	Owners[0] = 1;
+	Owners[1] = 1;
+	Owners[2] = 1;
+	Owners[3] = 1;
+	const bool bNothingOfItsSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(bNothingOfItsSeat, "nothing of its seat under it: nothing to follow, a tie lies along X");
+}
+// CELEBORN-1157 (BUG wall_gate_replace, user 2026-12-07: "when the wall is still a ghost and I replace it by a gate, the gate is turned 90 degrees"): the axis of a gate laid alone follows the palisade of its
+// seat under it whether the pieces are finished or still sites (the ghost of a wall). Computed by GatePoseAlongX from the standing pieces, never copied: a ghost column lies along Y (yaw 90 = the column itself), a ghost row along X.
+void Test_WallLineGatePoseAxisFollowsAGhostWall(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = 12; Y <= 15; Y++)
+	{
+		Cells.Add(FIntPoint(20, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(false);
+	}
+	const FVector OnColumn = HOLWallLine::CellToPoint(FIntPoint(20, 13), 100.0, 0.0);
+	const bool bGhostColumnAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnColumn, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bGhostColumnAlongX, "a gate laid on a ghost (unfinished) column of its seat lies along Y, not turned across it");
+	T.AssertEquals(90.0, HOLWallLine::GateYawDegrees(bGhostColumnAlongX), "the ghost column gate yaw follows the column");
+	// sub-division 1: one cell under the gate on either axis, the tie is broken by the ghost neighbours of the line.
+	TArray<FIntPoint> CoarseCells;
+	TArray<FName> CoarseTypes;
+	TArray<int> CoarseOwners;
+	TArray<bool> CoarseFinished;
+	for (int Y = -4; Y <= 0; Y++)
+	{
+		CoarseCells.Add(FIntPoint(-49, Y));
+		CoarseTypes.Add(n"Palisade");
+		CoarseOwners.Add(0);
+		CoarseFinished.Add(false);
+	}
+	const FVector OnCoarse = HOLWallLine::CellToPoint(FIntPoint(-49, -2), 400.0, 0.0);
+	const bool bCoarseAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnCoarse, 400.0, 1, 0, CoarseCells, CoarseTypes, CoarseOwners, CoarseFinished);
+	T.AssertFalse(bCoarseAlongX, "sub-division 1: a gate on a ghost column wall lies along Y (the ghost neighbours continue the line)");
+	// a ghost column of ANOTHER seat is not followed: a tie lies along X.
+	for (int Index = 0; Index < CoarseOwners.Num(); Index++)
+		CoarseOwners[Index] = 1;
+	const bool bOtherSeat = HOLWallLine::GatePoseAlongX(n"PalisadeGate", OnCoarse, 400.0, 1, 0, CoarseCells, CoarseTypes, CoarseOwners, CoarseFinished);
+	T.AssertTrue(bOtherSeat, "the ghost of another seat does not turn it: a tie lies along X");
 }
 // ELROND-1128d (D932 replay, wall_gate_replace): at the default hol.Wall.SubDivision 1 a gate covers ONE cell on either axis, so the pieces under it tie (1 against 1) and the gate lay along X on a column wall
 // (a sliver across the wall in the PNG). The tie is broken by the finished pieces of its seat that continue the line on each side: a column continues along Y, a row along X.
@@ -1153,4 +1199,47 @@ void Test_WallSubDivisionDefaultsToTheFineGrid(FUnitTest& T)
 	const TArray<FIntPoint> Coarse = HOLWallLine::DragCellsFromPointsAt(From, To, 400.0, 1, 200);
 	T.AssertEquals(Fine.Num(), Played.Num(), "a played drag has as many cells as the drag read at sub-division 4");
 	T.AssertTrue(Played.Num() > Coarse.Num(), "a 12 m drag is cut finer than the 4 m cells of the old default");
+}
+// CELEBORN-1216 (BUG wall_gate_replace part 2, user 2026-12-07): a click on a wall of the seat, finished or still a ghost, answers with the gate pose over it when there is room. The axis and the cells come from the
+// rule (GatePoseAlongX / GateCells), never copied; a click with no wall of the seat under it, or a gate that would cover another building, is refused.
+void Test_WallLineGateOnWallClickTurnsAWallIntoAGate(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = 12; Y <= 19; Y++)
+	{
+		Cells.Add(FIntPoint(20, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(Y < 16); // the first four finished, the last four still a ghost
+	}
+	const FVector OnFinished = HOLWallLine::CellToPoint(FIntPoint(20, 13), 100.0, 0.0);
+	HOLWallLine::FHOLGateOnWall Finished1 = HOLWallLine::GateOnWallClick(OnFinished, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(Finished1.bOk, "a click on a finished wall of the seat can turn it into a gate");
+	T.AssertFalse(Finished1.bAlongX, "the gate on a column wall lies along Y (the axis GatePoseAlongX gives)");
+	const FVector OnGhost = HOLWallLine::CellToPoint(FIntPoint(20, 18), 100.0, 0.0);
+	HOLWallLine::FHOLGateOnWall Ghost1 = HOLWallLine::GateOnWallClick(OnGhost, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(Ghost1.bOk, "a click on a ghost wall (not finished) can turn it into a gate");
+	T.AssertFalse(Ghost1.bAlongX, "the gate on a ghost column wall lies along Y too");
+	const FIntPoint GateCell = FIntPoint(HOLWallLine::CellOfCoordinate(Ghost1.Point.X, 100.0), HOLWallLine::CellOfCoordinate(Ghost1.Point.Y, 100.0));
+	T.AssertEquals(20, GateCell.X, "the gate pose is on the clicked column");
+	T.AssertEquals(18, GateCell.Y, "the gate pose is on the clicked cell");
+	// no wall under the click: refused (1).
+	const FVector OnGround = HOLWallLine::CellToPoint(FIntPoint(30, 13), 100.0, 0.0);
+	HOLWallLine::FHOLGateOnWall Nothing = HOLWallLine::GateOnWallClick(OnGround, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(Nothing.bOk, "no wall under the click: no gate");
+	T.AssertEquals(1, Nothing.Refusal, "refusal 1 = no wall of the seat under the click");
+	// the wall of ANOTHER seat is not ours to turn: refused (1).
+	HOLWallLine::FHOLGateOnWall OtherSeat = HOLWallLine::GateOnWallClick(OnFinished, 100.0, 4, 1, Cells, Types, Owners, Finished);
+	T.AssertFalse(OtherSeat.bOk, "the wall of another seat is not turned into a gate");
+	// no room: another building (a Tower) sits in a sub-cell the gate would cover (cells Y 12..15 are its 4 m span): refused (2).
+	Cells.Add(FIntPoint(20, 15));
+	Types.Add(n"WoodenTower");
+	Owners.Add(0);
+	Finished.Add(true);
+	HOLWallLine::FHOLGateOnWall Crowded = HOLWallLine::GateOnWallClick(OnFinished, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(Crowded.bOk, "another building under the gate span: no room");
+	T.AssertEquals(2, Crowded.Refusal, "refusal 2 = no room");
 }

@@ -91,6 +91,7 @@ namespace HOLRpcScriptRoute_Haldir1117n
 	bool RouteGather(AHOLPlayerController* Controller, TConstArrayView<uint32> UnitIds, int32 SourceIndex, bool bQueue);
 	bool RoutePlaceBuilding(AHOLPlayerController* Controller, FName TypeName, const FVector& Point, TConstArrayView<uint32> UnitIds, bool bQueue);
 	bool RoutePlaceWallLine(AHOLPlayerController* Controller, FName TypeName, const FVector& Start, const FVector& End, TConstArrayView<uint32> UnitIds, bool bQueue);
+	bool RouteGateOnWall(AHOLPlayerController* Controller, const FVector& Click, TConstArrayView<uint32> UnitIds, bool bQueue);
 	bool RouteBuildUnits(AHOLPlayerController* Controller, TConstArrayView<uint32> UnitIds, AHOLBuilding* Building, bool bQueue);
 	bool RouteDropOff(AHOLPlayerController* Controller, TConstArrayView<uint32> UnitIds, AHOLBuilding* Building, const FVector& Point, bool bQueue);
 	bool RouteGarrison(AHOLPlayerController* Controller, TConstArrayView<uint32> UnitIds, AHOLBuilding* Building);
@@ -1479,7 +1480,9 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 		}
 		// GLORFINDEL-1122e: FindTargetAt only gathers the hostile units, so an ally's body is looked for on its own (FindAllyAt: the
 		// body under the cursor, no margin), after the attack failed and only when no source nor enemy building is drawn there.
-		const uint32 AllyId = (!Source && !EnemyBuilding) ? FindAllyAt(ViewportFraction, TConstArrayView<uint32>()) : 0;
+		// GLORFINDEL-1150: the selection is excluded (a unit of the selection drawn there is skipped, so a right click on a selected unit stays a move
+		// and never a heal of one's own selection); an own unit outside the selection is still healed.
+		const uint32 AllyId = (!Source && !EnemyBuilding) ? FindAllyAt(ViewportFraction, Own) : 0;
 		// Q-chapelle-moine = A: an ally's unit under the cursor (or one of the player's own) and a healer among the selected units
 		// (a Monk): the heal order (the healers walk to it and heal it first), the others walk there.
 		if (AllyId != 0 && HOLUnitView::Find(*GetWorld(), AllyId, Under)
@@ -2926,6 +2929,17 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 				return;
 			}
 		}
+		// CELEBORN-1240: a wall (finished or ghost) selected + the Gate case = the wall becomes a gate where there is room (default gesture, Retours\Q-wall-gate-clic-1240.md).
+		if (Command.TypeName == FName(TEXT("PalisadeGate")))
+		{
+			TArray<AHOLBuilding*> SelectedWalls;
+			GetSelectedBuildings(SelectedWalls);
+			if (SelectedWalls.Num() == 1 && SelectedWalls[0] && UHOLWallLineBridge::NativeIsWallType(SelectedWalls[0]->GetTypeName()))
+			{
+				RequestGateOnWall(SelectedWalls[0]->GetActorLocation(), bSelectAddHeld);
+				return;
+			}
+		}
 		BeginPlacement(Command.TypeName);
 		return;
 	}
@@ -3658,6 +3672,22 @@ void AHOLPlayerController::RequestPlaceWallLine(const FName TypeName, const FVec
 		}
 		UHOLCombatSoundSubsystem::RaisePlacement(GetWorld(), TypeName, Start); // AR6-d: once for the line, on its first foundation
 		if (!HOLRpcScriptRoute_Haldir1117n::RoutePlaceWallLine(this, TypeName, Start, End, Builders, bQueue)) { HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("PlaceWallLine")); }
+	}
+}
+
+// CELEBORN-1240: the gate's click on a wall (the default gesture: the wall is selected, the Gate case of the grid is pressed). The selected Peasants build the gate; the server answers (GateOnWallClick).
+void AHOLPlayerController::RequestGateOnWall(const FVector& Click, const bool bQueue)
+{
+	if (!IsSpectator())
+	{
+		const TArray<uint32> Builders = GetCommandUnits();
+		if (!Builders.IsEmpty())
+		{
+			UHOLFollowBridge::NativeManualOrder(this, Builders);
+			OnOrderGiven.Broadcast(Click);
+		}
+		UE_LOG(LogHOLMatch, Display, TEXT("Placement: gate on the wall at (%.0f, %.0f), %d builders"), Click.X, Click.Y, Builders.Num());
+		if (!HOLRpcScriptRoute_Haldir1117n::RouteGateOnWall(this, Click, Builders, bQueue)) { HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("GateOnWall")); }
 	}
 }
 
@@ -4516,6 +4546,14 @@ namespace HOLRpcScriptRoute_Haldir1117n
 		const TArray<int32> Ids = ToIds(UnitIds);
 		const int32 Args[1] = { bQueue ? 1 : 0 };
 		return CallFull(Controller, nullptr, TEXT("ServerPlaceWallLine"), TArrayView<const int32>(Args, 1), nullptr, &Start, nullptr, &TypeName, &Ids, &End);
+	}
+
+	// CELEBORN-1240 (wall_gate_replace part 2): a click on a wall (finished or ghost) of the seat; the server rule HOLWallLine::GateOnWallClick decides (ServerGateOnWall, HOLRpcPlayer.as).
+	bool RouteGateOnWall(AHOLPlayerController* Controller, const FVector& Click, const TConstArrayView<uint32> UnitIds, const bool bQueue)
+	{
+		const TArray<int32> Ids = ToIds(UnitIds);
+		const int32 Args[1] = { bQueue ? 1 : 0 };
+		return CallFull(Controller, nullptr, TEXT("ServerGateOnWall"), TArrayView<const int32>(Args, 1), nullptr, &Click, nullptr, nullptr, &Ids);
 	}
 
 	bool RouteBuildUnits(AHOLPlayerController* Controller, const TConstArrayView<uint32> UnitIds, AHOLBuilding* Building, const bool bQueue)

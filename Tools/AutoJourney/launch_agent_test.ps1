@@ -123,6 +123,12 @@ $codeG = $LASTEXITCODE
 Check ($codeG -eq 1 -and @($outG | Where-Object { $_ -match '^FAIL .*integ' -and $_ -match 'feu vert' }).Count -eq 1) 'session_gate Launch -Root integ-N sans feu vert : code 1 et une ligne FAIL qui cite integ et feu vert' "code=$codeG out=$(($outG | Where-Object { $_ -match 'FAIL' }) -join '|')"
 $outH = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $IntegRoot -FeuVert $GreenFile)
 Check (@($outH | Where-Object { $_ -match 'Heure PowerShell' }).Count -eq 1 -and @($outH | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root integ-N avec -FeuVert <fichier existant> : le gate tourne, pas de FAIL feu vert' "out=$(($outH | Select-Object -First 3) -join '|')"
+# SAURON-1240 : -Integration est exempte du refus SAURON-1010 (le feu vert de la seance couvre les INTEG-*) ; le texte du refus cite le fichier du feu vert
+$outM = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-M' -Root $IntegRoot -Task 'tM' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -Integration)
+Check ($LASTEXITCODE -eq 0 -and $outM.Count -eq 1 -and $outM[0] -match '^PASS TEST-M ') 'worktree d''integration avec -Integration (sans -FeuVert) : PASS' "code=$LASTEXITCODE out=$($outM -join '|')"
+Check ($outI[0] -match 'FEUVERT-integ-2026-12-07\.txt') 'le refus integ-N sans feu vert cite Docs\Rapports\FEUVERT-integ-2026-12-07.txt' "out=$($outI -join '|')"
+$outN = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $IntegRoot -Integration)
+Check (@($outN | Where-Object { $_ -match 'Heure PowerShell' }).Count -eq 1 -and @($outN | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root integ-N avec -Integration : pas de FAIL feu vert' "out=$(($outN | Select-Object -First 3) -join '|')"
 $outL = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root (Split-Path -Parent $PSCommandPath))
 Check (@($outL | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root d''un worktree ordinaire : pas de FAIL feu vert' "out=$(($outL | Where-Object { $_ -match 'FAIL' }) -join '|')"
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue

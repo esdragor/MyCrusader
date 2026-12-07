@@ -1,0 +1,29 @@
+# GLORFINDEL-1150 (REVUE-1122 genant 5) : clic droit sur une unite de la SELECTION, avec un Moine dans la selection : ce n'est PAS un ordre de soin (FindAllyAt prenait la selection, HOLPlayerController.cpp OrderAt), le clic reste un ordre de marche ("Order: N units to (") ; avec le Moine SEUL selectionne, le clic droit sur un Lancier allie hors selection reste l'ordre de soin ("Order: 1 units heal #"). Geste reel (hol.Select.RightClickGround). Plain, un joueur (heal_selection_click.json). Moins de 60 s.
+# Positions ABSOLUES (hol.Units.Spawn n x y slot Type rayon) ; camera FocusNear 1590 3500 comme follow_short : Moine a (-14800, 2500), Lanciers a (-14800, 4500).
+hol.Cheat.Resources 5000
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Units.Spawn 1 -14800 2500 0 Monk 20
+waitunits 1
+hol.Units.Spawn 2 -14800 4500 0 Spearman 20
+waitunits 3
+frames 30
+hol.Select.Army
+waitlog Select army:
+frames 5
+capture heal_selection_click_all
+# clic droit sur un Lancier SELECTIONNE : un ordre de marche, jamais un ordre de soin
+hol.Select.RightClickGround -14800 4500
+waitlog units to (
+hol.Camera.FocusNear 1590 3500
+frames 2
+# le Moine seul : un clic droit sur un Lancier allie hors selection reste l'ordre de soin (Q-chapelle-moine = A)
+hol.Select.Type Monk last
+waitlog Select type Monk: 1 units
+hol.Select.RightClickGround -14800 4500
+waitlog units heal #
+frames 5
+capture heal_selection_click_monk
+note Moine et Lanciers selectionnes : le clic droit sur un Lancier de la selection les envoie marcher (pas d'ordre de soin) ; le Moine seul, clic droit sur un Lancier : il va le soigner.
+quit
