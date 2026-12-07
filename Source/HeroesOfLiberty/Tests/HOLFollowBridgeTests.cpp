@@ -5,6 +5,7 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Match/HOLGameState.h"
+#include "Match/HOLPlayerState.h"
 #include "Misc/AutomationTest.h"
 #include "Player/HOLFollowBridge.h"
 #include "Player/HOLPlayerController.h"
@@ -241,6 +242,70 @@ bool FHOLFollowCastUnitAbilityEndsTest::RunTest(const FString& Parameters)
 		Test.World->TimeSeconds = 1.0;
 		UHOLFollowBridge::NativeStep(Test.Controller, 0);
 		TestFalse(TEXT("The ability cast ended the caster's Follow: no follow Move queued after it"), Test.QueuesMoveFor(Follower));
+	}
+
+	Test.Destroy();
+	return true;
+}
+
+// GLORFINDEL-1432 (prio:214): the same for the hero ability (RequestHeroAbility: the cry, the banner: a manual order of the slot's hero) and the Rage
+// (RequestCastRage: a manual order of the units given). Through the REAL Request*; the test world has no script RPC actor, so each route logs
+// "RpcRoute: <Name> not sent" (an Error): declared expected.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowHeroAbilityEndsTest, "HeroesOfLiberty.Follow.HeroAbilityEndsFollow", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowHeroAbilityEndsTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	AHOLPlayerState* PlayerState = Test.World->SpawnActor<AHOLPlayerState>();
+	if (!TestNotNull(TEXT("player state spawned"), PlayerState))
+	{
+		Test.Destroy();
+		return false;
+	}
+	PlayerState->SetMatchSlot(0, 0);
+	Test.Controller->PlayerState = PlayerState;
+	const uint32 Hero = Test.Place(FName(TEXT("Hero")), FVector::ZeroVector);
+	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
+	const TArray<int32> Selected{ static_cast<int32>(Hero) };
+	if (TestTrue(TEXT("A right click on an ally starts the hero's Follow"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+	{
+		AddExpectedError(TEXT("HeroAbility not sent"), EAutomationExpectedErrorFlags::Contains, 0);
+		Test.Controller->RequestHeroAbility(EHOLHeroAbility::CloseRanks, FVector::ZeroVector);
+		Test.World->TimeSeconds = 1.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestFalse(TEXT("The hero ability ended the hero's Follow: no follow Move queued after it"), Test.QueuesMoveFor(Hero));
+	}
+
+	Test.Destroy();
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowCastRageEndsTest, "HeroesOfLiberty.Follow.CastRageEndsFollow", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowCastRageEndsTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 Follower = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
+	const TArray<int32> Selected{ static_cast<int32>(Follower) };
+	if (TestTrue(TEXT("A right click on an ally starts a Follow"), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+	{
+		AddExpectedError(TEXT("CastRage not sent"), EAutomationExpectedErrorFlags::Contains, 0);
+		const TArray<uint32> Raging{ Follower };
+		Test.Controller->RequestCastRage(Raging);
+		Test.World->TimeSeconds = 1.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestFalse(TEXT("The Rage cast ended the unit's Follow: no follow Move queued after it"), Test.QueuesMoveFor(Follower));
 	}
 
 	Test.Destroy();
