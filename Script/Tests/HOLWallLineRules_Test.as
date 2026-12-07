@@ -597,7 +597,7 @@ void Test_WallLineFineGridOccupiedTileSkipsItsSubCells(FUnitTest& T)
 	T.AssertEquals(1, Coarse.Skipped.Num(), "SubDivision 1: the tile is one cell, as today");
 }// D898 G3 (PLAN-GRILLE-FINE-1124.md): start and end under the mouse. The piece box of a cell is [Cell x Pitch, Cell x Pitch + Pitch]: on the line of G1 (pitch 400 / 4 = 100) the first box
 // starts at x = 0 and the last ends at x = 1700, neighbours touch without overlapping (the widths add up to 17 x 100). The diagonal (50,50) -> (850,850) is 9 cells ending at (8,8).
-// The snap to the 8 directions is kept on the fine grid: a drag at 20 degrees stays on the axis, a drag at 30 degrees goes to the diagonal (nearest of the 8 directions).
+// D1042: a drag at 20 or 30 degrees follows its own line (the 8-direction snap of G3 is replaced, only 3 degrees around the 8 directions snap).
 void Test_WallLineFineGridStartAndEndBoxesTouchTheMouseCells(FUnitTest& T)
 {
 	TArray<FIntPoint> Taken;
@@ -636,17 +636,10 @@ void Test_WallLineFineGridStartAndEndBoxesTouchTheMouseCells(FUnitTest& T)
 		T.AssertTrue(End.MinX == 800.0 && End.MaxX == 900.0 && End.MinY == 800.0 && End.MaxY == 900.0, "the end box is the 100 x 100 square of the cell under the mouse");
 	}
 	HOLWallLine::FHOLWallLinePlan Shallow = HOLWallLine::PlanFromRequestFine(0, FVector(50.0, 50.0, 0.0), FVector(1459.0, 563.0, 0.0), 400.0, 4, WallLineMapMin, WallLineMapMax, Taken, 1000);
-	bool bOnAxis = Shallow.Cells.Num() > 1;
-	for (int Index = 0; Index < Shallow.Cells.Num(); Index++)
-		if (Shallow.Cells[Index].Y != 0)
-			bOnAxis = false;
-	T.AssertTrue(bOnAxis, "a drag at 20 degrees snaps to the axis");
+	// D1042 (replaces the 8-direction snap kept here by G3): a drag at 20 or 30 degrees follows its own line to the sub-cell under the mouse.
+	T.AssertTrue(WallLineHasCell(Shallow.Cells, 14, 5) && WallLineHasCell(Shallow.Cells, 7, 3), "a drag at 20 degrees reaches the mouse cell (14,5) through (7,3), off the axis");
 	HOLWallLine::FHOLWallLinePlan Steep = HOLWallLine::PlanFromRequestFine(0, FVector(50.0, 50.0, 0.0), FVector(1349.0, 800.0, 0.0), 400.0, 4, WallLineMapMin, WallLineMapMax, Taken, 1000);
-	bool bOnDiagonal = Steep.Cells.Num() > 1;
-	for (int Index = 0; Index < Steep.Cells.Num(); Index++)
-		if (Steep.Cells[Index].X - Steep.Cells[Index].Y > 1 || Steep.Cells[Index].Y - Steep.Cells[Index].X > 1)
-			bOnDiagonal = false;
-	T.AssertTrue(bOnDiagonal, "a drag at 30 degrees snaps to the diagonal, one of the 8 directions");
+	T.AssertTrue(WallLineHasCell(Steep.Cells, 13, 8) && WallLineHasCell(Steep.Cells, 6, 4), "a drag at 30 degrees reaches the mouse cell (13,8) through (6,4), off the diagonal");
 }
 // D898 G5 (PLAN-GRILLE-FINE-1124.md): the server lays one piece per sub-cell and every selected Peasant gets every piece. A line of 13 sub-cells (pitch 100) with 2 Peasants = 13 x 2 = 26 builder orders;
 // the first piece obeys the Shift of the player (not queued), the next ones queue behind it. The plan is the one the server computes (PlanFromRequestFine at SubDivision 4), the count is the code's.
