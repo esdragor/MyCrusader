@@ -718,6 +718,22 @@ namespace HOLWallLine
 		const double Along = (Point.X - Origin.X) * UnitX + (Point.Y - Origin.Y) * UnitY;
 		return FVector(Origin.X + UnitX * Along, Origin.Y + UnitY * Along, Point.Z);
 	}
+	// D1043 (CELEBORN-1726): a gate on a wall at a free angle (D1042). bOblique: the wall of its seat nearest the aimed point is turned off the 8 directions (the straight and 45-degree
+	// walls keep the sub-cell rules above). bOk: SubDivision consecutive pieces of that wall were found; Point / Yaw = the gate's pose (centre of those pieces, the wall's yaw), Indices = those pieces.
+	struct FHOLObliqueGate
+	{
+		bool bOblique = false;
+		bool bOk = false;
+		FVector Point;
+		double Yaw = 0.0;
+		TArray<int> Indices;
+	}
+	FHOLObliqueGate ObliqueGate(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FVector>& Centres, const TArray<double>& Yaws, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners)
+	{
+		FHOLObliqueGate Answer; // CELEBORN-1726 red stub
+		Answer.Point = Point;
+		return Answer;
+	}
 	// ELROND-1128d: how many finished palisade pieces of the seat touch the span a gate covers along an axis (the sub-cell just before the span and the one just after it).
 	int GateLineNeighbours(FVector Point, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
 	{

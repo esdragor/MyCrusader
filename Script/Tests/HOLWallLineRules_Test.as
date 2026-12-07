@@ -1296,3 +1296,55 @@ void Test_WallLineGateSnapsOntoANearbyWall(FUnitTest& T)
 	const FVector PoseOther = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearFinished, 100.0, 4, 1, Cells, Types, Owners, Finished);
 	T.AssertEquals(21, HOLWallLine::CellOfCoordinate(PoseOther.X, 100.0), "the wall of another seat does not catch the gate");
 }
+
+// D1043 (CELEBORN-1726, user 2026-12-07 17:25): a gate on a wall at a free angle (D1042) replaces 4 CONSECUTIVE pieces of that wall, whatever their length (4.18 m at 16.7 degrees), and is turned
+// like the wall (the yaw read on the pieces). The wall is the real chain of a drag (HOLWallDiagonal::PiecesFromDrag: centres on the true line, yaw atan2), the gate pose comes from HOLWallLine::ObliqueGate;
+// the expected pieces / centre / yaw are CALCULATED from those pieces, never copied. A straight wall keeps the sub-cell rules (bOblique false: GateSnapPoint / GatePoseAlongX unchanged).
+void Test_WallObliqueGateReplacesFourConsecutivePieces(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 350.0, 0.0), 400.0, 4, 1000);
+	TArray<FVector> Centres;
+	TArray<double> Yaws;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	for (int Index = 0; Index < Pieces.Num(); Index++)
+	{
+		Centres.Add(Pieces[Index].Center);
+		Yaws.Add(Pieces[Index].Yaw);
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+	}
+	T.AssertTrue(Pieces.Num() >= 9, "the 10 m x 3 m drag lays at least 9 pieces");
+	T.AssertTrue(Math::Abs(Pieces[0].Yaw - 16.7) < 0.5, "the drag is at ~16.7 degrees (off the 8 directions)");
+	// Aimed 60 cm beside the wall, between pieces 5 and 6.
+	const double Along = Math::DegreesToRadians(Pieces[0].Yaw);
+	const FVector Aim = FVector((Centres[5].X + Centres[6].X) * 0.5 - Math::Sin(Along) * 60.0, (Centres[5].Y + Centres[6].Y) * 0.5 + Math::Cos(Along) * 60.0, 0.0);
+	HOLWallLine::FHOLObliqueGate Gate = HOLWallLine::ObliqueGate(n"PalisadeGate", Aim, 100.0, 4, 0, Centres, Yaws, Types, Owners);
+	T.AssertTrue(Gate.bOblique, "the wall at 16.7 degrees takes the oblique gate rule");
+	T.AssertTrue(Gate.bOk, "4 consecutive pieces stand under the aimed gate");
+	T.AssertEquals(4, Gate.Indices.Num(), "the gate replaces 4 pieces");
+	for (int Expected = 4; Expected <= 7; Expected++)
+		T.AssertTrue(Gate.Indices.Contains(Expected), f"the gate replaces the consecutive piece {Expected} (pieces 4..7 centred on the aim)");
+	const FVector Mean = (Centres[4] + Centres[5] + Centres[6] + Centres[7]) * 0.25;
+	T.AssertTrue(Math::Abs(Gate.Point.X - Mean.X) < 1.0 && Math::Abs(Gate.Point.Y - Mean.Y) < 1.0, "the gate stands on the wall, at the centre of the 4 pieces it replaces");
+	T.AssertTrue(Math::Abs(Gate.Yaw - Pieces[0].Yaw) < 0.01, "the gate is turned like the wall");
+	const double Span = Math::Sqrt((Centres[7].X - Centres[4].X) * (Centres[7].X - Centres[4].X) + (Centres[7].Y - Centres[4].Y) * (Centres[7].Y - Centres[4].Y)) + Pieces[0].Length;
+	T.AssertTrue(Math::Abs(Span - 400.0 / Math::Cos(Along)) < 2.0, "the 4 pieces span 4 x 1.044 m = 4.18 m (4 pieces whatever their length)");
+	// A gate aimed past the end of the wall finds no 4 consecutive pieces on the far side: it takes the last 4.
+	const FVector PastEnd = Centres[Pieces.Num() - 1] + FVector(Math::Cos(Along), Math::Sin(Along), 0.0) * 80.0;
+	HOLWallLine::FHOLObliqueGate AtEnd = HOLWallLine::ObliqueGate(n"PalisadeGate", PastEnd, 100.0, 4, 0, Centres, Yaws, Types, Owners);
+	T.AssertTrue(AtEnd.bOk && AtEnd.Indices.Contains(Pieces.Num() - 1) && AtEnd.Indices.Contains(Pieces.Num() - 4), "aimed at the end, the gate takes the last 4 pieces");
+	// Another seat's oblique wall does not take the gate; neither does a straight wall (the sub-cell rules stay).
+	HOLWallLine::FHOLObliqueGate Foreign = HOLWallLine::ObliqueGate(n"PalisadeGate", Aim, 100.0, 4, 1, Centres, Yaws, Types, Owners);
+	T.AssertFalse(Foreign.bOblique, "the wall of another seat does not catch the gate");
+	TArray<HOLWallDiagonal::FHOLWallPiece> Straight = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 50.0, 0.0), 400.0, 4, 1000);
+	TArray<FVector> StraightCentres;
+	TArray<double> StraightYaws;
+	for (int Index = 0; Index < Straight.Num(); Index++)
+	{
+		StraightCentres.Add(Straight[Index].Center);
+		StraightYaws.Add(Straight[Index].Yaw);
+	}
+	HOLWallLine::FHOLObliqueGate OnStraight = HOLWallLine::ObliqueGate(n"PalisadeGate", FVector(550.0, 110.0, 0.0), 100.0, 4, 0, StraightCentres, StraightYaws, Types, Owners);
+	T.AssertFalse(OnStraight.bOblique, "a gate on a straight wall keeps the sub-cell rules (GateSnapPoint / GatePoseAlongX)");
+}
