@@ -5,19 +5,29 @@
 #include "Player/HOLPlayerController.h"
 #include "UObject/UObjectIterator.h"
 
+int32 UHOLFollowBridge::ScriptClassSearchCount = 0;
+
 namespace
 {
+	TWeakObjectPtr<UClass> CachedScriptClass;
+	bool bScriptClassHiddenForTest = false;
+
 	/** The newest concrete script class deriving from the bridge, nullptr without one. */
 	UClass* FindScriptClass()
 	{
-		static TWeakObjectPtr<UClass> Cached;
+		if (bScriptClassHiddenForTest)
+		{
+			CachedScriptClass = nullptr;
+		}
+		TWeakObjectPtr<UClass>& Cached = CachedScriptClass;
 		if (!Cached.IsValid() || Cached->HasAnyClassFlags(CLASS_NewerVersionExists))
 		{
 			Cached = nullptr;
+			++UHOLFollowBridge::ScriptClassSearchCount;
 			// The hot reload of Angelscript keeps the older classes, flagged CLASS_NewerVersionExists.
 			for (TObjectIterator<UClass> It; It; ++It)
 			{
-				if (It->IsChildOf(UHOLFollowBridge::StaticClass()) && !It->HasAnyClassFlags(CLASS_Abstract | CLASS_NewerVersionExists | CLASS_Deprecated))
+				if (!bScriptClassHiddenForTest && It->IsChildOf(UHOLFollowBridge::StaticClass()) && !It->HasAnyClassFlags(CLASS_Abstract | CLASS_NewerVersionExists | CLASS_Deprecated))
 				{
 					Cached = *It;
 					break;
@@ -26,6 +36,12 @@ namespace
 		}
 		return Cached.Get();
 	}
+}
+
+void UHOLFollowBridge::SetScriptClassHiddenForTest(const bool bHidden)
+{
+	bScriptClassHiddenForTest = bHidden;
+	CachedScriptClass = nullptr;
 }
 
 UHOLFollowBridge* UHOLFollowBridge::GetFor(AHOLPlayerController* Controller)

@@ -422,4 +422,33 @@ bool FHOLFollowBuildingRequestsEndTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GLORFINDEL-1241 (item 6, REVUE-1122): without a script class FindScriptClass iterated every UClass at EACH call (the controller's Tick calls NativeStep every frame).
+// The effect: 100 calls with no script class make at most one UObject iteration.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowNoScriptClassSearchesOnceTest, "HeroesOfLiberty.Follow.NoScriptClassSearchesOnce", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowNoScriptClassSearchesOnceTest::RunTest(const FString& Parameters)
+{
+	UE::HeroesOfLiberty::Tests::FollowBridge::FWorld Test;
+	if (!TestTrue(TEXT("A world with a controller"), Test.Create()))
+	{
+		Test.Destroy();
+		return false;
+	}
+	UHOLFollowBridge::SetScriptClassHiddenForTest(true);
+	UHOLFollowBridge::ScriptClassSearchCount = 0;
+	int32 NumBridges = 0;
+	for (int32 Call = 0; Call < 50; ++Call)
+	{
+		NumBridges += UHOLFollowBridge::GetFor(Test.Controller) ? 1 : 0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+	}
+	const int32 Searches = UHOLFollowBridge::ScriptClassSearchCount;
+	UHOLFollowBridge::SetScriptClassHiddenForTest(false);
+	TestEqual(TEXT("No script class: no bridge"), NumBridges, 0);
+	TestTrue(FString::Printf(TEXT("100 calls without a script class: at most 1 UObject iteration (saw %d)"), Searches), Searches <= 1);
+	TestNotNull(TEXT("The script class is found again once given back"), UHOLFollowBridge::GetFor(Test.Controller));
+	Test.Destroy();
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS
