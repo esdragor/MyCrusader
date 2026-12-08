@@ -1,0 +1,7 @@
+﻿  check_placeholders : PASS (61 provisional types, 61 map entries, 199 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2744/2745 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: HeroesOfLiberty.Volcano.LayoutAltarHiddenWithoutCatastrophe)
+quick_check : FAIL in 202 s (game launch done at 1 s)
+red summary : 1 regression(s) : tests 2744/2745 ; 0 rouge(s) connu(s)
