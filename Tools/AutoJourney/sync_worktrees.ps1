@@ -1,5 +1,5 @@
 # Auto_Journey : fin de seance, chaque worktree recupere main dans sa branche (git merge main), puis son binaire est remis a jour.
-# Usage : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\sync_worktrees.ps1 [-DryRun] [-NoBuild] [-WaitBuilds] [-Background [-OutFile <fichier>]]
+# Usage : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\sync_worktrees.ps1 [-DryRun] [-NoBuild] [-WaitBuilds] [-Close] [-Background [-OutFile <fichier>]]
 # Regles : jamais de push ; un worktree avec des fichiers SUIVIS modifies (travail non commite) est saute et signale (ni fusion ni build) ;
 # un worktree PRIS (1re ligne d'IN_USE.txt : OCCUPE, ou branche PRETE tant que -SkipReadyBranches vaut $true, L29-6) est saute (ni fusion ni build) ;
 # un conflit annule la fusion (merge --abort) et est signale ; main lui-meme est ignore.
@@ -14,12 +14,16 @@
 #  - -WaitBuilds : attend la fin de tous les builds et imprime leur ligne PASS / FAIL (code 0 PASS, 1 FAIL, 2 occupe, 3 remplace, 4 orphelin) ;
 #  - -NoBuild : ne lance aucun build ; -DryRun : ne fusionne ni ne compile, dit seulement ce qui serait fait.
 # Sortie : une ligne par worktree : nom | branche | resultat. Code de sortie 0 meme avec des sauts (lire la sortie).
+# SAURON-1155 (prio:26) : CLOTURE = commit_docs.ps1 AVANT sync_worktrees.ps1. Avec -Close, des docs de la copie principale modifies et non commites
+# (meme liste que commit_docs.ps1) = REFUS (ligne REFUS, code 4, aucun worktree touche) : un commit de docs apres la sync laissait chaque worktree
+# en retard d'un commit (16 FAIL « retard de N commit(s) » au gate Close). Sans -Close (debut de seance) : inchange. -DryRun ne refuse pas.
 # Parametres de test (Tools\Tests\sync_worktrees_test.ps1) : -BuildScript, -QueueDir, -CsvPath, -FakeBuild sont passes a build.ps1.
 param(
     [string]$Docs = 'C:\Users\baudo\Documents',
     [switch]$DryRun,
     [switch]$NoBuild,
     [switch]$WaitBuilds,
+    [switch]$Close,
     [string]$BuildScript = 'C:\Users\baudo\Documents\MyCrusader\Tools\build.ps1',
     [string]$QueueDir = '',
     [string]$CsvPath = '',
@@ -140,6 +144,15 @@ function Start-LowPriorityBuild([string]$Dir, [string]$Name) {
     return "build lance (priorite basse, pid $($p.Id), sortie $out)"
 }
 
+if ($Close -and -not $DryRun) {
+    $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|Docs/(GDD|Sujets)/.+\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|[A-Za-z0-9_]+InProgress\.md|Docs/SessionEnd\.txt|Docs/Priorite_[A-Za-z0-9_]+\.md)$'   # = Specs de commit_docs.ps1
+    $pendingDocs = @(git -C $main -c core.quotepath=false status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') } | Where-Object { $_ -match $docOk })
+    if ($pendingDocs.Count -gt 0) {
+        Write-Output ("REFUS (-Close) : {0} doc(s) de la copie principale modifie(s) et non commite(s) ({1}) : lancer Tools\AutoJourney\commit_docs.ps1 AVANT sync_worktrees.ps1 (sinon chaque worktree est en retard d'un commit au gate Close) ; aucun worktree touche" -f $pendingDocs.Count, ((@($pendingDocs | Select-Object -First 5)) -join ', '))
+        if ($Child) { Write-Output 'FIN sync (code 4)' }
+        exit 4
+    }
+}
 Write-Output ("Heure PowerShell : " + (Get-Date -Format 'HH:mm') + "  main = " + (git -C $main rev-parse --short HEAD))
 foreach ($d in $dirs) {
     $name = Split-Path $d -Leaf
