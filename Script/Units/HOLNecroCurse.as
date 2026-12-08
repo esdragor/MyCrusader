@@ -9,8 +9,41 @@ struct FHOLNecroCurseDecision
 	int NewCooldownEndMs = 0;
 }
 
+// GALADRIEL-1108 (D1036): the marks over the cursed enemies FOLLOW them for the zone's 8 s. One state per cast, kept by the RPC actor (HOLRpcPlayer.as) and ticked there.
+struct FHOLCurseVisual
+{
+	int UnitId = 0;
+	FVector Centre = FVector(0.0, 0.0, 0.0);
+	double EndSeconds = 0.0;
+	double NextSeconds = 0.0;
+	bool bActive = false;
+}
+
 namespace HOLNecroCurse
 {
+	float MarkRefreshSeconds()
+	{
+		return 0.25f;
+	}
+
+	// A cast at NowSeconds: the marks are redrawn every MarkRefreshSeconds until NowSeconds + DurationSeconds.
+	FHOLCurseVisual StartVisual(int UnitId, const FVector& Centre, double NowSeconds, double DurationSeconds)
+	{
+		FHOLCurseVisual Visual;
+		Visual.UnitId = UnitId;
+		Visual.Centre = Centre;
+		Visual.EndSeconds = NowSeconds + DurationSeconds;
+		Visual.NextSeconds = NowSeconds + double(MarkRefreshSeconds());
+		Visual.bActive = true;
+		return Visual;
+	}
+
+	// Server tick: true when the marks are due at NowSeconds (the caller draws them), false while waiting; past the end the state turns inactive. STUB: never due.
+	bool TickVisual(FHOLCurseVisual& Visual, double NowSeconds)
+	{
+		return false;
+	}
+
 	// The cool-down of the curse: the NecroticCurse row of Tools/Data/UnitAbilities.csv (one source, D839).
 	int CooldownMs()
 	{
