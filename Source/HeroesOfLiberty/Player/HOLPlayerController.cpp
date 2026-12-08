@@ -156,6 +156,11 @@ namespace UE::HeroesOfLiberty::Player
 		0,
 		TEXT("0 (default): a unit of the local player is never a Follow target of the right click (it stays a move); a teammate's unit is. 1: any unit of the player outside the selection can be followed (the coded behaviour of 6494b40). Heal is not affected: an own or allied unit stays healable (Q-follow-own-units, GLORFINDEL-1122g)."));
 
+	TAutoConsoleVariable<int32> CVarAllyClickMode(
+		TEXT("hol.Order.AllyClickMode"),
+		2,
+		TEXT("Right click on an ally's unit outside the selection, with a healer (Monk) selected (D1039 = C). 0: heal first (every selected unit takes the heal order, the others walk there). 1: Follow first (every selected unit escorts the target; the heal only when no Follow starts). 2 (default): mixed, the healers heal it and the other selected units escort it."));
+
 	const UInputAction* LoadAction(const TCHAR* Name)
 	{
 		return LoadObject<UInputAction>(nullptr, *FString::Printf(TEXT("%s%s.%s"), ActionFolder, Name, Name));
@@ -1483,22 +1488,55 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 		// GLORFINDEL-1150: the selection is excluded (a unit of the selection drawn there is skipped, so a right click on a selected unit stays a move
 		// and never a heal of one's own selection); an own unit outside the selection is still healed.
 		const uint32 AllyId = (!Source && !EnemyBuilding) ? FindAllyAt(ViewportFraction, Own) : 0;
-		// Q-chapelle-moine = A: an ally's unit under the cursor (or one of the player's own) and a healer among the selected units
-		// (a Monk): the heal order (the healers walk to it and heal it first), the others walk there.
-		if (AllyId != 0 && HOLUnitView::Find(*GetWorld(), AllyId, Under)
-			&& Own.ContainsByPredicate([this](const uint32 UnitId)
+		// Q-chapelle-moine = A, D1039 = C (hol.Order.AllyClickMode): an ally's unit under the cursor (or one of the player's own) and a healer among the selected
+		// units (a Monk). 0: the heal order for every selected unit (the healers walk to it and heal it first, the others walk there). 1: Follow first (the Follow branch
+		// below; the heal only when no Follow starts). 2 (default): mixed, the healers heal it and the other selected units escort it (Follow).
+		TArray<uint32> Healers;
+		TArray<uint32> NonHealers;
+		const int32 AllyClickMode = FMath::Clamp(UE::HeroesOfLiberty::Player::CVarAllyClickMode.GetValueOnGameThread(), 0, 2);
+		if (AllyId != 0 && HOLUnitView::Find(*GetWorld(), AllyId, Under))
+		{
+			const UDataTable* Table = GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous();
+			for (const uint32 UnitId : Own)
 			{
 				FHOLUnitView Selected;
-				const UDataTable* Table = GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous();
 				const FHOLUnitTypeRow* Row = Table && HOLUnitView::Find(*GetWorld(), UnitId, Selected) ? Table->FindRow<FHOLUnitTypeRow>(Selected.TypeName, TEXT("Heal order"), false) : nullptr;
-				return Row && Row->HealRate > 0.f;
-			}))
+				(Row && Row->HealRate > 0.f ? Healers : NonHealers).Add(UnitId);
+			}
+		}
+		const bool bHealClick = Healers.Num() > 0;
+		const auto GiveHeal = [&](const TConstArrayView<uint32> Who)
 		{
-			UE_LOG(LogHOLMatch, Display, TEXT("Order: %d units heal #%u %s of slot %d%s"), Own.Num(), AllyId, *Under.TypeName.ToString(), Under.OwnerPlayer,
+			UE_LOG(LogHOLMatch, Display, TEXT("Order: %d units heal #%u %s of slot %d%s"), Who.Num(), AllyId, *Under.TypeName.ToString(), Under.OwnerPlayer,
 				bShift ? TEXT(", queued") : TEXT(""));
-			RequestHealUnit(Own, AllyId, bShift);
+			RequestHealUnit(Who, AllyId, bShift);
 			OnOrderGiven.Broadcast(Under.Location);
 			UHOLCombatSoundSubsystem::RaiseOrder(GetWorld(), UHOLCombatSoundSubsystem::MoveKind, Own, Under.Location); // AR6-d: a heal answers as a move
+		};
+		if (bHealClick && AllyClickMode != 1)
+		{
+			if (AllyClickMode == 0 || NonHealers.IsEmpty())
+			{
+				GiveHeal(Own);
+				return;
+			}
+			// Mixed: the healers heal, the others escort the ally (a unit of the player is no Follow target unless hol.Follow.OwnUnits 1: they walk there then).
+			GiveHeal(Healers);
+			TArray<int32> EscortIds;
+			for (const uint32 UnitId : NonHealers)
+			{
+				EscortIds.Add(static_cast<int32>(UnitId));
+			}
+			const bool bOwnTarget = HOLPlayerState && Under.OwnerPlayer == HOLPlayerState->GetPlayerIndex();
+			if (!bOwnTarget || UE::HeroesOfLiberty::Player::CVarFollowOwnUnits.GetValueOnGameThread() != 0)
+			{
+				if (UHOLFollowBridge::NativeRightClickOnUnit(this, EscortIds, static_cast<int32>(AllyId), true))
+				{
+					UE_LOG(LogHOLMatch, Display, TEXT("Order: %d units follow #%u %s of slot %d"), NonHealers.Num(), AllyId, *Under.TypeName.ToString(), Under.OwnerPlayer);
+					return;
+				}
+			}
+			RequestHealUnit(NonHealers, AllyId, bShift); // no Follow: the others walk to the ally (the heal order of a unit that does not heal)
 			return;
 		}
 		// Follow (GDD 7.3, D818 Q1 C, GLORFINDEL-1121sk): an ally's unit under the cursor, outside the selection: the selected units become its bodyguards (the script rule,
@@ -1520,6 +1558,11 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 				UHOLCombatSoundSubsystem::RaiseOrder(GetWorld(), UHOLCombatSoundSubsystem::MoveKind, Own, Under.Location); // AR6-d: a follow answers as a move
 				return;
 			}
+		}
+		if (bHealClick && AllyClickMode == 1)
+		{
+			GiveHeal(Own); // Follow first, but none started (own unit, no script class): the heal order
+			return;
 		}
 		if (EnemyBuilding)
 		{
