@@ -12,6 +12,19 @@ namespace HOLSpecBuildingUnlock
 	const int BloodAltarOption = 1;
 	const int DamnedPitOption = 0;
 	const int DamnedPitTier = 2;
+	// GALADRIEL-1155 (D1008): the Necromancers' Tower (a paid research at the Necropolis) opens with tier 2 option 1 of the Forum.
+	const int NecroTowerOption = 1;
+
+	// STUB (red first): no lane yet, every technology goes through.
+	bool CanResearch(FName Technology, const FHOLSpecializationView& Spec, EHOLFaction Faction)
+	{
+		return true;
+	}
+
+	bool IsGridResearchOpen(FName Technology, int SecondTierOption)
+	{
+		return true;
+	}
 
 	// The tier whose applied option unlocks a building type (FirstTier for every lane building but the Damned Pit).
 	int TierOfBuilding(FName BuildingType)
