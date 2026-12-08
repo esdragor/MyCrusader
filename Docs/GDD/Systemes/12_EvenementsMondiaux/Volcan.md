@@ -73,10 +73,11 @@
 
 ## Tâches
 
-- [ ] {prio:60 wt:libre} (C++ (`AHOLVolcanoLayout::BeginPlay`), D1017 ; `Q-ecarts-docs-1201` question 27) cacher l'autel quand l'option Catastrophe est désactivée ; le volcan endormi et ses ressources restent. Test rouge d'abord.
+- [x] {prio:60 wt:Celeborn} (C++ (`AHOLVolcanoLayout::BeginPlay`), D1017 ; `Q-ecarts-docs-1201` question 27) cacher l'autel quand l'option Catastrophe est désactivée ; le volcan endormi et ses ressources restent. FAIT sur walls-1520 (a422b7ec test, 5f174209 correctif), after_commit PASS 2745/2745 ; reste le rouge vu a l'execution et la fusion.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-08 13:3x, CELEBORN-1321 (D1017, option A) : autel du volcan caché sans Catastrophe. walls-1520 : a422b7ec (test HeroesOfLiberty.Volcano.LayoutAltarHiddenWithoutCatastrophe, 4 cas : option off/on x config connue avant/après le BeginPlay de la carte) puis 5f174209 (AHOLVolcanoLayout::ShouldShowAltar/RefreshAltarMeshes, nouveau AHOLGameState::OnLaunchConfigChanged émis par InitVictory et OnRep_LaunchConfig). Le site endormi et ses gisements restent. after_commit : PASS build 200 s, tests 2745/2745. Rouge non vu à l'exécution (un seul build lancé après les deux commits). Branche non fusionnée.
 
 - 2026-12-01, vérification d'un écart entre les textes et le jeu (E35, D399, D665) : QUESTION POSÉE. D399 (choix de l'utilisateur) dit « pas d'autel » en standard ; D665 (réponse du 2026-11-04, plus récente) le fait dessiner sur chaque carte à volcan sans parler du mode ni remplacer D399. Aucune citation de l'utilisateur sur ce cas n'a été trouvée : les textes lus rapportent sa demande de voir l'autel, sans ses mots exacts sur le mode. Dans le code, AHOLVolcanoLayout::BeginPlay dessine l'autel sans lire l'option (HOLVolcanoLayout.cpp:21-28 et 67-79), alors que HOLVolcanoSubsystem.cpp s'arrête sans bCatastrophe (l. 198, 274 et 339) : le dessin n'est pas caché en standard, mais l'autel ne réveille rien. L'autel a été vu dans maps_review (E-maps-review.md), sans mode indiqué dans la fiche ; partie standard non essayée.
