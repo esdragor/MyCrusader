@@ -9,19 +9,44 @@ namespace HOLBuildingFire
 	// fires empty.
 	bool CanFire(const FHOLBuildingTypeRow& Row, EHOLConstructionState State, int Occupants)
 	{
-		return true;
+		if (Row.BuildingAttack <= 0 || Row.BuildingAttackInterval <= 0.f || Row.BuildingAttackRange <= 0.f)
+			return false;
+		if (State != EHOLConstructionState::Finished)
+			return false;
+		return Row.BuildingFiresEmpty || Occupants > 0;
 	}
 
 	// Index in Foes of the nearest foe within Range of From (distance ground plane, Z ignored); -1 when none is in reach.
 	int NearestTargetIndex(const FVector& From, const TArray<FVector>& Foes, float Range)
 	{
-		return -1;
+		int Best = -1;
+		float BestSquared = Range * Range;
+		for (int Index = 0; Index < Foes.Num(); Index++)
+		{
+			const float DX = Foes[Index].X - From.X;
+			const float DY = Foes[Index].Y - From.Y;
+			const float Squared = DX * DX + DY * DY;
+			if (Squared <= BestSquared)
+			{
+				BestSquared = Squared;
+				Best = Index;
+			}
+		}
+		return Best;
 	}
 
 	// One step of the cadence: Cooldown is the time left before the next shot. Returns true when a shot leaves in this step (Cooldown
 	// reaches 0), then Cooldown is rearmed to Interval (the excess of the step is kept so the mean rate stays 1 / Interval).
 	bool StepCooldown(float& Cooldown, float DeltaSeconds, float Interval)
 	{
-		return false;
+		if (Interval <= 0.f)
+			return false;
+		Cooldown -= DeltaSeconds;
+		if (Cooldown > 0.f)
+			return false;
+		Cooldown += Interval;
+		if (Cooldown < 0.f)
+			Cooldown = 0.f;
+		return true;
 	}
 }
