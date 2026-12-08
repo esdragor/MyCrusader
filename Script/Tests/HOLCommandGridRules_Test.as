@@ -327,3 +327,33 @@ void Test_CGRFieldChapelGreyedWithoutLaneB(FUnitTest& T)
 	FHOLGridCommandView Plain = HOLCommandGridRules::GetAgeBuilding(MakeLaneBuildersContext(-1), 0, 5);
 	T.AssertTrue(Plain.TypeName == n"Barracks" && !Plain.bGreyed, "a building that is not a lane building is not greyed by the lane");
 }
+
+// GALADRIEL-1254 (File prio:60, D1008): the Tower research cell of a finished building (the Necropolis' technology row, cell 8) is greyed unless the seat's tier 2 option
+// is 1 (Tour des necromanciers), through the real chain GetCommand + HOLSpecBuildingUnlock::IsGridResearchOpen. Needs FHOLGridContextView::SecondTierOption filled by the
+// building branch of HOLPlayerController::GetGridCommands (C++). RED before the rule: the research cell is never greyed by the lane.
+FHOLGridContextView MakeNecropolisContext(int SecondTierOption)
+{
+	FHOLGridContextView Necropolis;
+	Necropolis.bOwnBuilding = true;
+	Necropolis.bBuildingFinished = true;
+	Necropolis.SecondTierOption = SecondTierOption;
+	Necropolis.Researches.Add(n"NecroTower");
+	return Necropolis;
+}
+
+// HeroesOfLiberty.CommandGridRules.TowerResearchCellGreyedWithoutTier2Tower
+void Test_CGRTowerResearchCellGreyedWithoutTier2Tower(FUnitTest& T)
+{
+	FHOLGridCommandView NoChoice = HOLCommandGridRules::GetCommand(MakeNecropolisContext(-1), HOLCommandGridRules::GetResearchFirstCell());
+	T.AssertTrue(NoChoice.Command == EHOLGridCommandKind::Research && NoChoice.TypeName == n"NecroTower", "no tier 2 choice: the research cell still names the Tower");
+	T.AssertTrue(NoChoice.bGreyed, "no tier 2 choice: the Tower research cell is greyed");
+	FHOLGridCommandView Pit = HOLCommandGridRules::GetCommand(MakeNecropolisContext(HOLSpecBuildingUnlock::DamnedPitOption), HOLCommandGridRules::GetResearchFirstCell());
+	T.AssertTrue(Pit.bGreyed, "tier 2 = 0 (Fosse des damnes): the Tower research cell stays greyed");
+	FHOLGridCommandView Tower = HOLCommandGridRules::GetCommand(MakeNecropolisContext(HOLSpecBuildingUnlock::NecroTowerOption), HOLCommandGridRules::GetResearchFirstCell());
+	T.AssertTrue(!Tower.bGreyed, "tier 2 = 1 (Tour des necromanciers): the Tower research cell is open");
+	FHOLGridContextView Plough = MakeNecropolisContext(-1);
+	Plough.Researches.Empty();
+	Plough.Researches.Add(n"PloughI");
+	FHOLGridCommandView Other = HOLCommandGridRules::GetCommand(Plough, HOLCommandGridRules::GetResearchFirstCell());
+	T.AssertTrue(Other.Command == EHOLGridCommandKind::Research && !Other.bGreyed, "a technology that is not a lane technology is not greyed by the lane");
+}
