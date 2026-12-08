@@ -38,10 +38,39 @@ namespace HOLNecroCurse
 		return Visual;
 	}
 
-	// Server tick: true when the marks are due at NowSeconds (the caller draws them), false while waiting; past the end the state turns inactive. STUB: never due.
+	// Server tick: true when the marks are due at NowSeconds (the caller draws them), false while waiting; past the end the state turns inactive.
 	bool TickVisual(FHOLCurseVisual& Visual, double NowSeconds)
 	{
-		return false;
+		if (!Visual.bActive)
+			return false;
+		if (NowSeconds > Visual.EndSeconds)
+		{
+			Visual.bActive = false;
+			return false;
+		}
+		if (NowSeconds < Visual.NextSeconds)
+			return false;
+		Visual.NextSeconds = NowSeconds + double(MarkRefreshSeconds());
+		return true;
+	}
+
+	// Draws the marks over the enemies in the zone NOW (flat violet double circle above each head), living a little longer than one refresh step so they never blink;
+	// returns how many were drawn. The next refresh puts them on the enemies' new places.
+	int DrawMarksNow(int UnitId, const FVector& Centre)
+	{
+		const float Radius = float(HOLZoneEffect::GetNecroCurseSlowRadiusCm());
+		const float Life = MarkRefreshSeconds() * 1.5f;
+		const FLinearColor Violet = FLinearColor(0.6, 0.2, 0.85, 1.0);
+		TArray<int> EnemyIds;
+		TArray<FVector> EnemyLocations;
+		HOLUnitScript::GetEnemiesNear(UnitId, float(AimRangeCm()) + Radius, EnemyIds, EnemyLocations);
+		const TArray<FVector> Marks = CursedMarks(Centre, Radius, EnemyLocations);
+		for (const FVector& Mark : Marks)
+		{
+			System::DrawDebugCircle(Mark, 45.0, 24, Violet, Life, 12.f, FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), false);
+			System::DrawDebugCircle(Mark, 20.0, 16, Violet, Life, 8.f, FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), false);
+		}
+		return Marks.Num();
 	}
 
 	// The cool-down of the curse: the NecroticCurse row of Tools/Data/UnitAbilities.csv (one source, D839).
@@ -181,18 +210,11 @@ namespace HOLNecroCurse
 		const float Seconds = float(HOLZoneEffect::GetNecroCurseSlowDurationMs()) / 1000.f;
 		const FLinearColor Violet = FLinearColor(0.6, 0.2, 0.85, 1.0);
 		HOLFactionPowerServer::DrawZoneCircles(Centre, Radius, Seconds, Violet);
-		// The enemies are read around the Necromancier (the read is by unit): the aim range plus the radius covers every zone he can put down.
-		TArray<int> EnemyIds;
-		TArray<FVector> EnemyLocations;
-		HOLUnitScript::GetEnemiesNear(UnitId, float(AimRangeCm()) + Radius, EnemyIds, EnemyLocations);
-		const TArray<FVector> Marks = CursedMarks(Centre, Radius, EnemyLocations);
-		for (const FVector& Mark : Marks)
-		{
-			System::DrawDebugCircle(Mark, 45.0, 24, Violet, Seconds, 12.f, FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), false);
-			System::DrawDebugCircle(Mark, 20.0, 16, Violet, Seconds, 8.f, FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), false);
-		}
-		Log(n"LogHOLMatch", f"Necro curse placeholder: violet ring of {int(Radius)} cm for {Seconds} s at ({int(Centre.X)}, {int(Centre.Y)}), {Marks.Num()} enemy marks");
-		return Marks.Num();
+		// The enemies are read around the Necromancier (the read is by unit): the aim range plus the radius covers every zone he can put down. The marks are drawn once here
+		// and then redrawn on the enemies' new places every MarkRefreshSeconds by the RPC actor's tick (TickVisual / DrawMarksNow): they follow the enemies for the 8 s.
+		const int Marks = DrawMarksNow(UnitId, Centre);
+		Log(n"LogHOLMatch", f"Necro curse placeholder: violet ring of {int(Radius)} cm for {Seconds} s at ({int(Centre.X)}, {int(Centre.Y)}), {Marks} enemy marks (followed)");
+		return Marks;
 	}
 
 	// GALADRIEL-1415 (D950): the cast aimed at Point (the liaison refuses a point beyond AimRangeCm of the Necromancer); returns how many enemies were cursed.
