@@ -11,6 +11,8 @@ namespace
 {
 	TWeakObjectPtr<UClass> CachedScriptClass;
 	bool bScriptClassHiddenForTest = false;
+	double NextSearchSeconds = 0.0;
+	constexpr double NoClassRetrySeconds = 1.0;
 
 	/** The newest concrete script class deriving from the bridge, nullptr without one. */
 	UClass* FindScriptClass()
@@ -22,6 +24,13 @@ namespace
 		TWeakObjectPtr<UClass>& Cached = CachedScriptClass;
 		if (!Cached.IsValid() || Cached->HasAnyClassFlags(CLASS_NewerVersionExists))
 		{
+			// GLORFINDEL-1241: an empty answer is kept for a second (the Tick asks every frame): a script class that loads later is found within that second.
+			const double Now = FPlatformTime::Seconds();
+			if (Now < NextSearchSeconds)
+			{
+				return nullptr;
+			}
+			NextSearchSeconds = Now + NoClassRetrySeconds;
 			Cached = nullptr;
 			++UHOLFollowBridge::ScriptClassSearchCount;
 			// The hot reload of Angelscript keeps the older classes, flagged CLASS_NewerVersionExists.
@@ -42,6 +51,7 @@ void UHOLFollowBridge::SetScriptClassHiddenForTest(const bool bHidden)
 {
 	bScriptClassHiddenForTest = bHidden;
 	CachedScriptClass = nullptr;
+	NextSearchSeconds = 0.0;
 }
 
 UHOLFollowBridge* UHOLFollowBridge::GetFor(AHOLPlayerController* Controller)
