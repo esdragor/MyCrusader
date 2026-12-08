@@ -9,6 +9,9 @@ const FConsoleVariable CVar_StealthRevealDistance("hol.Stealth.RevealDistance", 
 // Opacity of the player's own units inside a stealth zone, in percent (D824 Q3 B: "half transparent" = 50; the exact value is tunable here).
 const FConsoleVariable CVar_StealthOwnOpacityPercent("hol.Stealth.OwnOpacityPercent", 50);
 
+// Spacing in cm between the low trees of a grove (D824 Q3 B: a grove of low trees; provisional look, tunable here).
+const FConsoleVariable CVar_StealthGroveTreeSpacing("hol.Stealth.GroveTreeSpacing", 200);
+
 // A stealth zone, provisional shape: an axis-aligned rectangle (centre, half extent), like a blocker cell; the real shape comes with the maps.
 struct FHOLStealthZone
 {
@@ -118,5 +121,28 @@ namespace HOLStealth
 			}
 		}
 		return 1.0;
+	}
+
+	// Look (D824 Q3 B): the ground positions of the low trees of a grove (one zone). One tree per cell of a grid of GroveTreeSpacing cm laid
+	// over the zone, centred in its cell and moved by a fixed jitter of at most a quarter of the spacing on each axis: always inside the zone,
+	// never two trees closer than half the spacing on one axis, the same zone always gives the same trees (no random number, maps are symmetric).
+	TArray<FVector2D> GroveTreePositions(const FHOLStealthZone& Zone)
+	{
+		TArray<FVector2D> Trees;
+		const float Spacing = Math::Max(1, CVar_StealthGroveTreeSpacing.GetInt());
+		const int CellsX = Math::FloorToInt(2.0 * Zone.HalfExtent.X / Spacing);
+		const int CellsY = Math::FloorToInt(2.0 * Zone.HalfExtent.Y / Spacing);
+		const float StartX = Zone.Center.X - CellsX * Spacing * 0.5 + Spacing * 0.5;
+		const float StartY = Zone.Center.Y - CellsY * Spacing * 0.5 + Spacing * 0.5;
+		for (int CellY = 0; CellY < CellsY; CellY++)
+		{
+			for (int CellX = 0; CellX < CellsX; CellX++)
+			{
+				const float JitterX = ((CellX * 7 + CellY * 13) % 11 / 10.0 - 0.5) * Spacing * 0.5;
+				const float JitterY = ((CellX * 17 + CellY * 5) % 11 / 10.0 - 0.5) * Spacing * 0.5;
+				Trees.Add(FVector2D(StartX + CellX * Spacing + JitterX, StartY + CellY * Spacing + JitterY));
+			}
+		}
+		return Trees;
 	}
 }

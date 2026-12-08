@@ -231,3 +231,56 @@ void Test_StealthOwnUnitInZoneLessOpaqueThanOutside(FUnitTest& T)
 	float Free = HOLStealth::OwnUnitOpacity(NoZones, FVector2D(0.0, 0.0));
 	T.AssertTrue(Math::Abs(Free - 1.0) < 0.001, "no zone on the map: nothing is transparent");
 }
+
+// D824 Q3 B, grove look: the low trees of a zone. Spacing S = hol.Stealth.GroveTreeSpacing, read through the rule's own output, never copied here.
+// A zone 800 x 800 cm holds trees, every tree stands inside the zone, and the same zone always gives the same trees (symmetric maps, replicated).
+void Test_StealthGroveHasTreesAllInsideTheZone(FUnitTest& T)
+{
+	TArray<FHOLStealthZone> Zones = StealthOneZone();
+	TArray<FVector2D> Trees = HOLStealth::GroveTreePositions(Zones[0]);
+	T.AssertTrue(Trees.Num() > 0, "a grove of 800 x 800 cm has trees");
+	bool bAllInside = true;
+	for (const FVector2D& Tree : Trees)
+	{
+		if (!HOLStealth::IsInZone(Zones[0], Tree))
+			bAllInside = false;
+	}
+	T.AssertTrue(bAllInside, "every tree of the grove stands inside its zone");
+}
+
+void Test_StealthGroveIsDeterministicAndScalesWithArea(FUnitTest& T)
+{
+	TArray<FHOLStealthZone> Small = StealthOneZone(400.0);
+	TArray<FHOLStealthZone> Large = StealthOneZone(800.0);
+	TArray<FVector2D> A = HOLStealth::GroveTreePositions(Small[0]);
+	TArray<FVector2D> B = HOLStealth::GroveTreePositions(Small[0]);
+	T.AssertEquals(A.Num(), B.Num(), "same zone, same number of trees");
+	bool bSame = A.Num() > 0;
+	for (int i = 0; i < A.Num() && i < B.Num(); i++)
+	{
+		if (A[i].X != B[i].X || A[i].Y != B[i].Y)
+			bSame = false;
+	}
+	T.AssertTrue(bSame, "same zone, same tree positions");
+	int SmallCount = A.Num();
+	int LargeCount = HOLStealth::GroveTreePositions(Large[0]).Num();
+	T.AssertTrue(LargeCount > SmallCount, "a bigger grove holds more trees");
+}
+
+void Test_StealthGroveTreesAreNotStackedOnOneAnother(FUnitTest& T)
+{
+	TArray<FHOLStealthZone> Zones = StealthOneZone();
+	TArray<FVector2D> Trees = HOLStealth::GroveTreePositions(Zones[0]);
+	T.AssertTrue(Trees.Num() > 1, "a grove holds more than one tree");
+	float Closest = 1000000.0;
+	for (int i = 0; i < Trees.Num(); i++)
+	{
+		for (int j = i + 1; j < Trees.Num(); j++)
+		{
+			float DX = Trees[i].X - Trees[j].X;
+			float DY = Trees[i].Y - Trees[j].Y;
+			Closest = Math::Min(Closest, Math::Sqrt(DX * DX + DY * DY));
+		}
+	}
+	T.AssertTrue(Closest > 20.0, "no two trees stand on the same spot (closer than 20 cm)");
+}
