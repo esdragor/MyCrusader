@@ -1429,3 +1429,28 @@ void Test_WallNonStraightGateRefusedUnderFourPieces(FUnitTest& T)
 		T.AssertTrue(OnHoled.bOblique && !OnHoled.bOk, f"a wall cut into two runs of 3 refuses the gate aimed at its piece {Aimed}");
 	}
 }
+// ELROND-1128e (D932): a gate DRAWN as a line (ServerPlaceWallLine) keeps the finished wall standing at the pose, as the laid gate does; what disappears is decided at the gate's first work.
+// The first-work set is CALCULATED by the real GateRetireIndices (3 finished own pieces of a column under a 3-cell gate line; an unfinished one stays): the pose set must be empty while that one is not.
+void Test_WallLineGateLineKeepsTheWallStandingAtThePose(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = -4; Y <= 0; Y++)
+	{
+		Cells.Add(FIntPoint(-49, Y));
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(Y != 0);
+	}
+	TArray<FVector> GatePoints;
+	for (int Y = -3; Y <= -1; Y++)
+		GatePoints.Add(HOLWallLine::CellToPoint(FIntPoint(-49, Y), 400.0, 0.0));
+	TArray<int> FirstWork = HOLWallLine::GateLineRetireIndices(n"PalisadeGate", GatePoints, 400.0, 1, false, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(3, FirstWork.Num(), "at the gate's first work the 3 finished own pieces under the 3 gate cells go");
+	TArray<int> AtPose = HOLWallLine::GateLinePoseRetireIndices(n"PalisadeGate", GatePoints, 400.0, 1, false, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(0, AtPose.Num(), "at the pose of a gate line nothing is retired: the wall stands until the first work");
+	TArray<int> NotAGate = HOLWallLine::GateLineRetireIndices(n"Palisade", GatePoints, 400.0, 1, false, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(0, NotAGate.Num(), "a palisade line retires nothing, at any time");
+}

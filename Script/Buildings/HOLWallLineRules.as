@@ -645,6 +645,28 @@ namespace HOLWallLine
 		// One axis for the yaw, the ghost and the retired pieces (ELROND-1128d: GatePoseAlongX breaks the tie by the neighbours).
 		return GateRetireIndices(TypeName, Point, Pitch, SubDivision, GatePoseAlongX(TypeName, Point, Pitch, SubDivision, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished), GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
 	}
+	// D932 (ELROND-1128e): the pieces a gate DRAWN as a line (ServerPlaceWallLine) will retire at the gate's first work: the union over the gate points of GateRetireIndices, each index once (one axis for the whole line).
+	TArray<int> GateLineRetireIndices(FName TypeName, const TArray<FVector>& GatePoints, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		TArray<int> ToRetire;
+		for (int PointIndex = 0; PointIndex < GatePoints.Num(); PointIndex++)
+		{
+			TArray<int> Found = GateRetireIndices(TypeName, GatePoints[PointIndex], Pitch, SubDivision, bAlongX, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+			for (int FoundIndex = 0; FoundIndex < Found.Num(); FoundIndex++)
+			{
+				if (!ToRetire.Contains(Found[FoundIndex]))
+					ToRetire.Add(Found[FoundIndex]);
+			}
+		}
+		return ToRetire;
+	}
+	// D932 (ELROND-1128e): the pieces a gate drawn as a line retires AT THE POSE (the RPC): same as the laid gate (ServerPlaceBuilding): none, the wall stands until the gate's first work (GateConstructionStarted).
+	// The pieces go at the gate's first work (GateConstructionStarted, with the 50 % refund of the PAID total), not here.
+	TArray<int> GateLinePoseRetireIndices(FName TypeName, const TArray<FVector>& GatePoints, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
+	{
+		TArray<int> None;
+		return None;
+	}
 	// D898 G10 (ELROND-1128b): the axis a gate laid alone lies along = the one GatePoseRetireIndices retires on (the covered sub-cells holding the most finished palisade pieces of its seat; a tie lies along X).
 	// One source for the server (ServerPlaceBuilding yaw) and the ghost (UHOLWallLineBridge).
 	bool GatePoseAlongX(FName TypeName, FVector Point, double Pitch, int SubDivision, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
