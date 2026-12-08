@@ -6,6 +6,9 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
+#include "Match/HOLGameState.h"
 
 AHOLVolcanoLayout::AHOLVolcanoLayout()
 {
@@ -21,8 +24,79 @@ void AHOLVolcanoLayout::BeginPlay()
 	Super::BeginPlay();
 	if (GetNetMode() != NM_DedicatedServer)
 	{
+		// D1017: without the Catastrophe option the altar is not drawn; the configuration may come after this BeginPlay (server before InitVictory,
+		// client before the replication), so the altar follows the game state's configuration from now on.
+		if (UWorld* World = GetWorld())
+		{
+			GameStateSetHandle = World->GameStateSetEvent.AddUObject(this, &AHOLVolcanoLayout::OnGameStateSet);
+			BindConfig(World->GetGameState());
+		}
+		RefreshAltarMeshes();
+	}
+}
+
+void AHOLVolcanoLayout::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->GameStateSetEvent.Remove(GameStateSetHandle);
+	}
+	GameStateSetHandle.Reset();
+	UnbindConfig();
+	Super::EndPlay(EndPlayReason);
+}
+
+bool AHOLVolcanoLayout::ShouldShowAltar() const
+{
+	const UWorld* World = GetWorld();
+	const AHOLGameState* GameState = World ? World->GetGameState<AHOLGameState>() : nullptr;
+	return !GameState || GameState->GetLaunchConfig().bCatastrophe;
+}
+
+void AHOLVolcanoLayout::RefreshAltarMeshes()
+{
+	const bool bShow = ShouldShowAltar();
+	if (!bShow || !AltarMeshes.IsEmpty())
+	{
+		for (UStaticMeshComponent* Part : AltarMeshes)
+		{
+			if (Part)
+			{
+				Part->DestroyComponent();
+			}
+		}
+		AltarMeshes.Reset();
+	}
+	if (bShow)
+	{
 		BuildAltarMeshes();
 	}
+}
+
+void AHOLVolcanoLayout::OnGameStateSet(AGameStateBase* GameState)
+{
+	BindConfig(GameState);
+	RefreshAltarMeshes();
+}
+
+void AHOLVolcanoLayout::BindConfig(AGameStateBase* GameState)
+{
+	UnbindConfig();
+	if (AHOLGameState* State = Cast<AHOLGameState>(GameState))
+	{
+		BoundState = State;
+		ConfigChangedHandle = State->OnLaunchConfigChanged.AddUObject(this, &AHOLVolcanoLayout::RefreshAltarMeshes);
+	}
+}
+
+void AHOLVolcanoLayout::UnbindConfig()
+{
+	if (AHOLGameState* State = BoundState.Get())
+	{
+		State->OnLaunchConfigChanged.Remove(ConfigChangedHandle);
+	}
+	ConfigChangedHandle.Reset();
+	BoundState.Reset();
 }
 
 void AHOLVolcanoLayout::BuildAltarMeshes()

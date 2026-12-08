@@ -95,6 +95,7 @@ void AHOLGameState::InitVictory(const FHOLMatchConfig& Config)
 	LaunchConfig = Config;
 	LaunchConfig.Normalize();
 	UpdateStartPlaces();
+	OnLaunchConfigChanged.Broadcast();
 	SlotDefeats.Init(EHOLDefeatReason::None, FHOLMatchConfig::MaxSlots);
 	bMatchOver = false;
 	WinnerMask = 0;
@@ -147,6 +148,7 @@ void AHOLGameState::UpdateStartPlaces()
 void AHOLGameState::OnRep_LaunchConfig()
 {
 	UpdateStartPlaces();
+	OnLaunchConfigChanged.Broadcast();
 }
 
 void AHOLGameState::SetSeatNomad(const int32 Slot, const bool bNomad)
