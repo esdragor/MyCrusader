@@ -51,6 +51,7 @@ if (-not $NoGate) {
   if (-not $Cpp) { $gateArgs += '-NoCpp' }
   if ($FeuVert) { $gateArgs += @('-FeuVert', $FeuVert) }
   if ($Integration) { $gateArgs += '-Integration' }
+  $gateArgs += @('-AgentName', $Agent)   # SAURON-1108 (prio:24/25) : les agents 0a-* sont exemptes de L19-1 (check-list non lue), y compris sur le chemin -Integration
   $gateOut = & powershell.exe @gateArgs 2>&1 | Out-String
   $gateCode = $LASTEXITCODE
   if ($gateCode -ne 0) {

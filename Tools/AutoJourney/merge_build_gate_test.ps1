@@ -23,7 +23,7 @@ G add b.txt; G commit -q -m 'main moves on'
 G checkout -q work
 # faux build : note si b.txt (venu de main) est deja la quand le build tourne ; faux gate : note ses arguments
 $FakeBuild = Join-Path $Tmp 'fake_build.ps1'
-[IO.File]::WriteAllText($FakeBuild, "param([string]`$a1, [string]`$a2)`r`nAdd-Content -LiteralPath '$Log' -Value ('build b_txt_present=' + (Test-Path -LiteralPath '$Repo\b.txt') + ' args=' + `$a1 + ' ' + `$a2)`r`nexit 0`r`n")
+[IO.File]::WriteAllText($FakeBuild, "param([Parameter(ValueFromRemainingArguments = `$true)]`$rest)`r`nAdd-Content -LiteralPath '$Log' -Value ('build b_txt_present=' + (Test-Path -LiteralPath '$Repo\b.txt') + ' args=' + (`$rest -join ' '))`r`nexit 0`r`n")
 $FakeBuildFail = Join-Path $Tmp 'fake_build_fail.ps1'
 [IO.File]::WriteAllText($FakeBuildFail, "Add-Content -LiteralPath '$Log' -Value 'build FAILING'`r`nexit 1`r`n")
 $FakeGate = Join-Path $Tmp 'fake_gate.ps1'
