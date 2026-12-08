@@ -129,3 +129,65 @@ void Test_WallDiagonalServerPosesTheTurnedPiecesUnderSmooth(FUnitTest& T)
 	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, false, Start, FVector(50.0, 850.0, 0.0), 400.0, 4, 1000), 0.0, 0.01), "smooth on, a drag along y: its cells are already the pieces, no turn");
 	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, true, Start, End, 400.0, 4, 1000), 0.0, 0.01), "a gate is never turned by this rule (D935)");
 }
+
+// D1042 (walls at a free angle, B): a drag from (0,0) to (10 m, 3 m) follows the true line. Its pieces are turned at atan2(3, 10) = 16.7 degrees,
+// Pitch / max(|cos|, |sin|) = 1.044 m long, centred ON the true line (not on their sub-cell) and laid end to end; the server poses them at that yaw.
+void Test_WallFreeAngleDragFollowsTheTrueLine(FUnitTest& T)
+{
+	const FVector Start = FVector(50.0, 50.0, 0.0);
+	const FVector End = FVector(1050.0, 350.0, 0.0);
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(Start, End, 400.0, 4, 1000);
+	T.AssertEquals(11, Pieces.Num(), "one piece per sub-cell along x: 11");
+	if (Pieces.Num() != 11)
+		return;
+	const double Angle = Math::Atan2(3.0, 10.0);
+	const double ExpectedYaw = Angle * 57.29577951308232;
+	const double ExpectedLength = 100.0 / Math::Cos(Angle);
+	const double Norm = Math::Sqrt(1000.0 * 1000.0 + 300.0 * 300.0);
+	for (int Index = 0; Index < Pieces.Num(); Index++)
+	{
+		T.AssertTrue(WallDiagonalNear(Pieces[Index].Yaw, ExpectedYaw, 0.01), f"piece {Index} is turned at the drag's angle (16.7 degrees)");
+		T.AssertTrue(WallDiagonalNear(Pieces[Index].Length, ExpectedLength, 0.1), f"piece {Index} is Pitch / cos = 1.044 m long");
+		const double Off = ((Pieces[Index].Center.X - Start.X) * 300.0 - (Pieces[Index].Center.Y - Start.Y) * 1000.0) / Norm;
+		T.AssertTrue(Math::Abs(Off) < 1.0, f"piece {Index} is centred on the true line (off by {Off} cm)");
+		if (Index > 0)
+		{
+			const double GapX = Pieces[Index].Center.X - Pieces[Index - 1].Center.X;
+			const double GapY = Pieces[Index].Center.Y - Pieces[Index - 1].Center.Y;
+			const double Gap = Math::Sqrt(GapX * GapX + GapY * GapY);
+			T.AssertTrue(WallDiagonalNear(Gap, Pieces[Index].Length, 0.5), f"piece {Index} touches the previous one end to end (gap {Gap})");
+		}
+	}
+	T.AssertTrue(WallDiagonalNear(Pieces[10].Center.X, End.X, 0.5) && WallDiagonalNear(Pieces[10].Center.Y, End.Y, 0.5), "the last piece is on the drag end");
+	T.AssertTrue(WallDiagonalNear(HOLWallDiagonal::PoseYawOfLine(true, false, Start, End, 400.0, 4, 1000), ExpectedYaw, 0.01), "the server poses the pieces at the same yaw");
+	// The server lays each kept cell at the centre of its piece (one source with the ghost): cell (5, 2) of the line is laid at x 550 on the true line, y 200, not at its cell centre y 250.
+	const FVector Laid = HOLWallDiagonal::PieceCenterOfCell(Start, End, 400.0, 4, FIntPoint(5, 2), 0.0);
+	T.AssertTrue(WallDiagonalNear(Laid.X, 550.0, 0.5) && WallDiagonalNear(Laid.Y, 200.0, 0.5), f"cell (5,2) is laid on the true line ({Laid.X}, {Laid.Y})");
+	// Within 3 degrees of an axis the pieces are the straight line of before: 1 m long, not turned, on their row.
+	TArray<HOLWallDiagonal::FHOLWallPiece> Snapped = HOLWallDiagonal::PiecesFromDrag(Start, FVector(3050.0, 150.0, 0.0), 400.0, 4, 1000);
+	T.AssertTrue(Snapped.Num() == 31 && WallDiagonalNear(Snapped[30].Center.Y, 50.0, 0.01) && WallDiagonalNear(Snapped[30].Yaw, 0.0, 0.01) && WallDiagonalNear(Snapped[30].Length, 100.0, 0.01), "a drag 1.9 degrees off x is the straight row");
+}
+
+// D1042 price (D915 / D917): an oblique drag costs what a straight line of the SAME LENGTH costs, paid piece by piece by the server (PieceCostPercent / PieceCostRank,
+// the rounding of the C++ share on the total). (0,0) -> (40 m, 30 m): 41 pieces of 1.25 m = 51.25 m = 52 straight sub-cells; the straight reference is laid by the real plan.
+void Test_WallFreeAngleCostsAStraightLineOfTheSameLength(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(4050.0, 3050.0, 0.0), 400.0, 4, 1000);
+	T.AssertEquals(41, Pieces.Num(), "41 pieces along x");
+	if (Pieces.Num() != 41)
+		return;
+	TArray<FIntPoint> Taken;
+	HOLWallLine::FHOLWallLinePlan Straight = HOLWallLine::PlanFromRequestFine(0, FVector(50.0, 50.0, 0.0), FVector(5150.0, 50.0, 0.0), 400.0, 4, FIntPoint(-100, -100), FIntPoint(100, 100), Taken, 1000);
+	T.AssertEquals(52, Straight.Cells.Num(), "the straight reference: 52 sub-cells, the length of the oblique line rounded up");
+	const int Expected = HOLWallLine::CostOfLine(Straight, 5, 25);
+	int Paid = 0;
+	for (int Index = 0; Index < Pieces.Num(); Index++)
+		Paid += HOLWallDiagonal::PieceShare(5, HOLWallDiagonal::PieceCostPercent(Index, Pieces.Num(), Pieces[Index].Length, 100.0, 25), HOLWallDiagonal::PieceCostRank(Index, Pieces.Num(), Pieces[Index].Length, 100.0));
+	T.AssertEquals(Expected, Paid, "the 41 oblique pieces pay, one by one, the straight price of the same length");
+	T.AssertEquals(Expected, HOLWallDiagonal::CostOfPieces(Pieces.Num(), Pieces[0].Length, 100.0, 5, 25), "CostOfPieces is that sum");
+	T.AssertTrue(Paid > (41 * 5 * 25 + 99) / 100, "an oblique piece is longer than a straight one, so the line costs more than 41 straight sub-cells");
+	// The 45-degree case of D917 is the same rule; a straight line pays as before (one share per cell, rank = index).
+	T.AssertEquals(HOLWallDiagonal::CostOfDiagonal(9, 5, 25), HOLWallDiagonal::CostOfPieces(9, 100.0 * Math::Sqrt(2.0), 100.0, 5, 25), "9 pieces at 45 degrees pay the D917 price");
+	T.AssertEquals(25, HOLWallDiagonal::PieceCostPercent(3, 10, 100.0, 100.0, 25), "a straight piece pays one share");
+	T.AssertEquals(3, HOLWallDiagonal::PieceCostRank(3, 10, 100.0, 100.0), "a straight piece keeps its rank");
+}

@@ -1,0 +1,46 @@
+# CELEBORN-1746 (D1044, porte sur un mur a 45 degres) : une palissade finie a 45 degres (hol.Wall.PlaceLine, 20 m x 20 m), puis la Porte visee ~60 cm a cote de son milieu
+# (hol.Wall.GateOnWall = le RPC du clic sur un mur, ServerGateOnWall -> ServerPlaceBuilding -> HOLWallLine::ObliqueGate). Attendu : la porte remplace 4 pieces CONSECUTIVES de 1,41 m (5,66 m),
+# tournee a 45 degres comme le mur, centree sur ces pieces ; au premier travail les 4 pieces disparaissent (Gate construction started: retires 4).
+# Geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall) : LOGIQUE SEULEMENT.
+# branches: walls-1520
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 2
+hol.Units.Spawn 1 -19000 -1500 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -19000 -1500
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+note 1. Une palissade a 45 degres va etre posee et finie.
+hol.Wall.PlaceLine Palisade -20000 -1000 -18000 1000
+waitlog WALLDIAG pose yaw 45
+hol.Camera.Focus -19000 0
+wait 12
+hol.Build.Report
+waitlog Build report
+capture wall_gate_45_before
+note 2. La Porte est visee a 60 cm du milieu du mur a 45 degres.
+hol.Wall.GateOnWall -19042 42
+waitlog RpcOrder: gate on an oblique wall: yaw 45
+waitlog RpcOrder: gate pose over 4
+waitlog Gate construction started: retires 4
+frames 40
+wait 4
+hol.Build.Report
+waitlog Build report
+note 3. APRES : la porte est dans le mur, tournee comme lui ; les pieces voisines restent, sans fente.
+capture wall_gate_45_after
+hol.Test.Sanity
+quit
