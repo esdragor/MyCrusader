@@ -395,7 +395,7 @@ bool FHOLFollowBuildingRequestsEndTest::RunTest(const FString& Parameters)
 	Test.Controller->PlayerState = PlayerState;
 	AddExpectedError(TEXT("not sent"), EAutomationExpectedErrorFlags::Contains, 0);
 
-	const TCHAR* Names[] = { TEXT("RequestBuildUnits"), TEXT("RequestDropOffUnits"), TEXT("RequestAttackBuilding"), TEXT("RequestPlaceBuilding"), TEXT("RequestGarrisonUnits") };
+	const TCHAR* Names[] = { TEXT("RequestBuildUnits"), TEXT("RequestDropOffUnits"), TEXT("RequestAttackBuilding"), TEXT("RequestPlaceBuilding"), TEXT("RequestGarrisonUnits"), TEXT("RequestPlaceWallLine"), TEXT("RequestGateOnWall") };
 	for (int32 Case = 0; Case < UE_ARRAY_COUNT(Names); ++Case)
 	{
 		if (!TestTrue(FString::Printf(TEXT("%s: a right click on an ally starts a Follow"), Names[Case]), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
@@ -411,7 +411,15 @@ bool FHOLFollowBuildingRequestsEndTest::RunTest(const FString& Parameters)
 			Test.Controller->SetUnitSelection(Units);
 			Test.Controller->RequestPlaceBuilding(FName(TEXT("House")), FVector(800.0, 0.0, 0.0), false);
 			break;
-		default: Test.Controller->RequestGarrisonUnits(Units, Building); break;
+		case 4: Test.Controller->RequestGarrisonUnits(Units, Building); break;
+		case 5: // GLORFINDEL-1440: the wall line is built by the selected Peasants (GetCommandUnits), a manual order of theirs
+			Test.Controller->SetUnitSelection(Units);
+			Test.Controller->RequestPlaceWallLine(FName(TEXT("Palisade")), FVector(800.0, 0.0, 0.0), FVector(800.0, 600.0, 0.0), false);
+			break;
+		default:
+			Test.Controller->SetUnitSelection(Units);
+			Test.Controller->RequestGateOnWall(FVector(800.0, 0.0, 0.0), false);
+			break;
 		}
 		Test.World->TimeSeconds += 1.0;
 		UHOLFollowBridge::NativeStep(Test.Controller, 0);
