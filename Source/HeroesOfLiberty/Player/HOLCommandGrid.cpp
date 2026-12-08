@@ -119,10 +119,10 @@ namespace HOLCommandGrid
 		return 2;
 	}
 
-	// D1011: the Seal of Light is cast by the common Monk and by the Dawn's Luminous Monk.
+	// D1011 / D1038: the Seal of Light is cast by the Dawn's Luminous Monk; the common Monk too while hol.Monk.CommonCastsSeal = 1 (default).
 	bool IsSealCasterType(const FName TypeName)
 	{
-		return TypeName == FName(TEXT("Monk")) || TypeName == FName(TEXT("LuminousMonk"));
+		return TypeName == FName(TEXT("LuminousMonk")) || (TypeName == FName(TEXT("Monk")) && CVarCommonMonkCastsSeal.GetValueOnAnyThread() != 0);
 	}
 
 	void NoteSelectedUnitType(FHOLGridContext& Context, const FName TypeName)
