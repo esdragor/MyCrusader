@@ -2051,7 +2051,7 @@ for (FString Command : Commands)
 			TArray<bool> StandingFinished;
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
 			const bool bGateAlongX = HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z));
-			TArray<int> ToRetire;
+			TArray<FVector> GatePoints;
 				TArray<int> ToCancel;
 			for (int Index = 0; Index < Orders.Num(); Index++)
 			{
@@ -2063,13 +2063,10 @@ for (FString Command : Commands)
 						if (!ToCancel.Contains(Sites[SiteIndex]))
 							ToCancel.Add(Sites[SiteIndex]);
 					}
-				TArray<int> Found = HOLWallLine::GateRetireIndices(TypeName, GatePoint, Pitch, SubDivision, bGateAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
-				for (int FoundIndex = 0; FoundIndex < Found.Num(); FoundIndex++)
-				{
-					if (!ToRetire.Contains(Found[FoundIndex]))
-						ToRetire.Add(Found[FoundIndex]);
-				}
+				GatePoints.Add(GatePoint);
 			}
+			// D932 (ELROND-1128e): a gate drawn as a line keeps the finished wall standing at the pose (as the laid gate); the pieces go at its first work (GateConstructionStarted, D1003 refund).
+			TArray<int> ToRetire = HOLWallLine::GateLinePoseRetireIndices(TypeName, GatePoints, Pitch, SubDivision, bGateAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			for (int CancelIndex = 0; CancelIndex < ToCancel.Num(); CancelIndex++)
 					HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[ToCancel[CancelIndex]]);
 				// D1003: ONE call for all the pieces, the refund is taken on the total PAID (rounded down), never per piece.

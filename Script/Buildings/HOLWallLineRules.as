@@ -625,10 +625,11 @@ namespace HOLWallLine
 		return ToRetire;
 	}
 	// D932 (ELROND-1128e): the pieces a gate drawn as a line retires AT THE POSE (the RPC): same as the laid gate (ServerPlaceBuilding): none, the wall stands until the gate's first work (GateConstructionStarted).
-	// STUB (red): still the old behaviour, everything is retired at the pose.
+	// The pieces go at the gate's first work (GateConstructionStarted, with the 50 % refund of the PAID total), not here.
 	TArray<int> GateLinePoseRetireIndices(FName TypeName, const TArray<FVector>& GatePoints, double Pitch, int SubDivision, bool bAlongX, int GateOwner, const TArray<FIntPoint>& StandingCells, const TArray<FName>& StandingTypes, const TArray<int>& StandingOwners, const TArray<bool>& Finished)
 	{
-		return GateLineRetireIndices(TypeName, GatePoints, Pitch, SubDivision, bAlongX, GateOwner, StandingCells, StandingTypes, StandingOwners, Finished);
+		TArray<int> None;
+		return None;
 	}
 	// D898 G10 (ELROND-1128b): the axis a gate laid alone lies along = the one GatePoseRetireIndices retires on (the covered sub-cells holding the most finished palisade pieces of its seat; a tie lies along X).
 	// One source for the server (ServerPlaceBuilding yaw) and the ghost (UHOLWallLineBridge).
