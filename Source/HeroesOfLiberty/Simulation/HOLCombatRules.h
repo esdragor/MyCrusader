@@ -583,6 +583,17 @@ namespace HOLCombat
 	}
 
 	/**
+	 * CELEBORN-1400 (residue #2 of melee_stuck, SlideForget why 4): one step of a rear slide whose soldier is OUT of the fight's walk for this step (not attacking,
+	 * not approaching, not attack-move: its target changed or died, and it takes the next one a step or a few later). Returns true when the kept way is forgotten.
+	 * STUB (red first): forgets at once, the old behaviour; the target change cleared the side and the slide chose the other one: the march turned back.
+	 */
+	inline bool AdvanceSlideOutOfFight(FSlideFreeState& State, const bool bKeep, const float Dt, const float ForgetTime)
+	{
+		(void)State; (void)bKeep; (void)Dt; (void)ForgetTime;
+		return true;
+	}
+
+	/**
 	 * D641 (Q-neutrals-hold = C): whether a free place round the target is out of the soldier's reach for the audit: bodies close on BOTH sides of it
 	 * (relative to its way to the target), within Slack of touching (1.5 x the two radii by default: a gap of up to half a body), wall it in between two
 	 * friends who strike; it waits, rightly. Others = every body but the soldier and its target. The audit (hol.Test.Sanity check 4) counts a stall only
