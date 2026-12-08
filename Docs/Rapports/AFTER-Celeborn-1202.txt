@@ -1,0 +1,13 @@
+=== build.ps1 -LiveCoding=0 -Wait (exit 0, 200 s) ===
+build : LaunchCheck debut (Get-StaleBinaryProblem) : vide (each dll newer than its sources)
+queued behind the build of: HeroesOfLiberty-Glorfindel (position 1 of 1 waiting; one build at a time on this engine; normal)
+build : HOL_BuildSource.txt = source=234af850173a5575e84c966c90ad8c729a271103 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Celeborn, 3 s)
+=== quick_check.ps1 -Parts tests (exit 0) ===
+  check_placeholders : PASS (56 provisional types, 56 map entries, 185 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2539/2539 : PASS
+quick_check : PASS in 243 s (game launch done at 1 s)
+=== resume ===
+PASS build 200 s, tests 2539/2539
