@@ -4,6 +4,8 @@
 #include "Engine/Level.h"
 #include "Engine/World.h"
 #include "Map/HOLMapRules.h"
+#include "Match/HOLGameState.h"
+#include "Match/HOLMatchConfig.h"
 #include "Map/HOLMapSizeRules.h"
 #include "Map/HOLVolcanoLayout.h"
 #include "Misc/AutomationTest.h"
@@ -227,6 +229,59 @@ bool FHOLVolcanoLayoutAltarMeshTest::RunTest(const FString& Parameters)
 	}
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);
+	return true;
+}
+
+// D1017 (Q-ecarts-docs-1201 question 27, option A, D399): without the Catastrophe option the altar is not drawn (it does nothing, players must not lose time
+// holding it); the dormant site and its deposits stay. With the option it is drawn, whether the match's configuration is known when the actor begins play
+// or only after (a client before its replication, the server before InitVictory).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoLayoutAltarHiddenTest, "HeroesOfLiberty.Volcano.LayoutAltarHiddenWithoutCatastrophe", UE::HeroesOfLiberty::Tests::VolcanoLayout::Flags)
+bool FHOLVolcanoLayoutAltarHiddenTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VolcanoLayout;
+	// What the altar count is for a layout of one altar site: ConfigFirst = the match configuration is set before the layout begins play.
+	auto AltarMeshesFor = [this](const bool bCatastrophe, const bool bConfigFirst) -> int32
+	{
+		UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+		FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+		Context.SetCurrentWorld(World);
+		World->InitializeActorsForPlay(FURL());
+		World->BeginPlay();
+		AHOLGameState* GameState = World->SpawnActor<AHOLGameState>();
+		World->SetGameState(GameState);
+		FHOLMatchConfig Config = FHOLMatchConfig::MakeDefault();
+		Config.bCatastrophe = bCatastrophe;
+		if (GameState && bConfigFirst)
+		{
+			GameState->InitVictory(Config);
+		}
+		FHOLPlacedVolcano WithAltar = Site(2);
+		WithAltar.bAltar = true;
+		WithAltar.AltarLocation = FVector(0., -3000., 0.);
+		int32 Count = -1;
+		AHOLVolcanoLayout* Layout = World->SpawnActorDeferred<AHOLVolcanoLayout>(AHOLVolcanoLayout::StaticClass(), FTransform::Identity);
+		if (TestNotNull(TEXT("the layout actor"), Layout) && TestNotNull(TEXT("the game state"), GameState))
+		{
+			Layout->SetSites({ WithAltar });
+			Layout->FinishSpawning(FTransform::Identity);
+			if (!Layout->HasActorBegunPlay())
+			{
+				Layout->DispatchBeginPlay();
+			}
+			if (!bConfigFirst)
+			{
+				GameState->InitVictory(Config);
+			}
+			Count = Layout->GetAltarMeshCount();
+		}
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+		return Count;
+	};
+	TestEqual(TEXT("no Catastrophe, configuration known first: no altar drawn"), AltarMeshesFor(false, true), 0);
+	TestEqual(TEXT("no Catastrophe, configuration set after the layout began: no altar drawn"), AltarMeshesFor(false, false), 0);
+	TestEqual(TEXT("Catastrophe, configuration known first: the altar is drawn (4 parts)"), AltarMeshesFor(true, true), 4);
+	TestEqual(TEXT("Catastrophe, configuration set after the layout began: the altar is drawn (4 parts)"), AltarMeshesFor(true, false), 4);
 	return true;
 }
 
