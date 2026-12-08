@@ -3961,6 +3961,13 @@ msgctxt "HOLGameScreen,PlacementNavMesh"
 msgid "Terrain impraticable"
 msgstr "通行できない地形です"
 
+#. Key:	PlacementGateNeedsPieces
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(219)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(219)
+msgctxt "HOLGameScreen,PlacementGateNeedsPieces"
+msgid "Porte : 4 pièces de mur d'affilée"
+msgstr "門：壁を4ピース連続で必要とします"
+
 #. Key:	PlacementBlocked
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(219)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(219)

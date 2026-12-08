@@ -165,6 +165,7 @@ namespace UE::HeroesOfLiberty::UI::GameScreen
 			case EHOLPlacementRefusal::Source: return TEXT("PlacementSource");
 			case EHOLPlacementRefusal::EnemyCentre: return TEXT("PlacementEnemyCentre");
 			case EHOLPlacementRefusal::NavMesh: return TEXT("PlacementNavMesh");
+			case EHOLPlacementRefusal::GateNeedsPieces: return TEXT("PlacementGateNeedsPieces");
 			default: return TEXT("Placement");
 			}
 		default: return FString();
@@ -216,6 +217,7 @@ namespace UE::HeroesOfLiberty::UI::GameScreen
 			case EHOLPlacementRefusal::OutOfMap: return LOCTEXT("PlacementOutOfMap", "Hors de la carte");
 			case EHOLPlacementRefusal::EnemyCentre: return LOCTEXT("PlacementEnemyCentre", "Trop près d'un centre ennemi");
 			case EHOLPlacementRefusal::NavMesh: return LOCTEXT("PlacementNavMesh", "Terrain impraticable");
+			case EHOLPlacementRefusal::GateNeedsPieces: return LOCTEXT("PlacementGateNeedsPieces", "Porte : 4 pièces de mur d'affilée");
 			default: return LOCTEXT("PlacementBlocked", "Emplacement occupé");
 			}
 		default: return FText::GetEmpty();

@@ -272,6 +272,10 @@ public:
 	 */
 	const FHOLMatchConfig& GetLaunchConfig() const { return LaunchConfig; }
 
+	/** D1017: the launch configuration has just been set (InitVictory on the server, its replication on a client); what the map draws from it (the volcano altar) follows. */
+	DECLARE_MULTICAST_DELEGATE(FOnLaunchConfigChanged);
+	FOnLaunchConfigChanged OnLaunchConfigChanged;
+
 	/**
 	 * TC3 (TC-Q6): the place on the map (AHOLStartSlot's index) of a slot, every machine, from the configuration of the
 	 * launch (FHOLMapSizeRules::GetPlaces: fixed, or drawn from its seed): INDEX_NONE for a closed slot or a configuration

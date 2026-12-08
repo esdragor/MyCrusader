@@ -447,6 +447,7 @@ const TCHAR* UHOLConstructionSubsystem::DescribeRefusal(const EHOLPlacementRefus
 	case EHOLPlacementRefusal::Source: return TEXT("on a resource source");
 	case EHOLPlacementRefusal::EnemyCentre: return TEXT("too near an enemy main centre");
 	case EHOLPlacementRefusal::NavMesh: return TEXT("off the navmesh");
+	case EHOLPlacementRefusal::GateNeedsPieces: return TEXT("a gate needs 4 consecutive pieces of the wall");
 	default: return TEXT("none");
 	}
 }

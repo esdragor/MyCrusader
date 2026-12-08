@@ -3616,7 +3616,11 @@ void AHOLPlayerController::UpdatePlacementGhost()
 	{
 		// D1044: fewer than 4 consecutive pieces under the aim: the gate is refused (red ghost), as the server refuses it ('gate on an oblique wall refused').
 		bValid = false;
-		Reason = TEXT("a gate needs 4 consecutive pieces of the wall");
+		Reason = UHOLConstructionSubsystem::DescribeRefusal(EHOLPlacementRefusal::GateNeedsPieces);
+		// CELEBORN-1202: the short message of a red ghost that is clicked (ClickPlacement -> NotifyFeedback), as for any other refusal (D313).
+		GhostFeedback = FHOLCommandFeedback();
+		GhostFeedback.Kind = EHOLCommandFeedback::PlacementRefused;
+		GhostFeedback.Refusal = EHOLPlacementRefusal::GateNeedsPieces;
 	}
 	const float DrawYaw = ObliqueGhost != 0 ? GhostYawNow : 0.f;
 	const bool bChanged = !bGhostShown || bValid != bGhostValid || Reason != GhostReason || Moved != GhostMoved || !(Footprint.Min == GhostFootprint.Min) || DrawYaw != GhostDrawYaw;

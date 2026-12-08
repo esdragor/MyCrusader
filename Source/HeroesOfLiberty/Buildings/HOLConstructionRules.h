@@ -91,6 +91,8 @@ enum class EHOLPlacementRefusal : uint8
 	EnemyCentre,
 	/** Not on the navmesh (cliff, water, unreachable ground). */
 	NavMesh,
+	/** D1044: a gate on a wall that is not straight needs SubDivision (4) consecutive pieces under the aim (client ghost only; the server refuses it in script). */
+	GateNeedsPieces,
 };
 
 namespace HOLConstruction

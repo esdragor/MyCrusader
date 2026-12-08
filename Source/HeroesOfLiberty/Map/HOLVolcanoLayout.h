@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Simulation/HOLVolcanoRules.h"
+class AGameStateBase;
+class AHOLGameState;
 class UStaticMeshComponent;
 
 #include "HOLVolcanoLayout.generated.h"
@@ -63,10 +65,26 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	/** Draws the placeholder altar of each site that has one (the altar's own model comes with the art pass). */
 	void BuildAltarMeshes();
+	/**
+	 * D1017 (D399): the altar is drawn only when the match has the Catastrophe option (it does nothing without it); a game state not there yet draws it
+	 * (the game state's configuration is read again when it is set, see RefreshAltarMeshes). True when the altar must show.
+	 */
+	bool ShouldShowAltar() const;
+	/** Draws or removes the altar meshes to match ShouldShowAltar (the configuration comes after the actor's BeginPlay on a client and on the server). */
+	void RefreshAltarMeshes();
+	/** The world's game state has been set: follows its configuration. */
+	void OnGameStateSet(AGameStateBase* GameState);
+	void BindConfig(AGameStateBase* GameState);
+	void UnbindConfig();
+
+	FDelegateHandle GameStateSetHandle;
+	FDelegateHandle ConfigChangedHandle;
+	TWeakObjectPtr<AHOLGameState> BoundState;
 
 	UPROPERTY(EditAnywhere, Category = "Volcano")
 	TArray<FHOLPlacedVolcano> Sites;
