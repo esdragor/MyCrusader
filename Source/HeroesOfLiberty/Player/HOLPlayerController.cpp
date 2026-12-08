@@ -3771,7 +3771,7 @@ void AHOLPlayerController::RequestPlaceWallLine(const FName TypeName, const FVec
 		const TArray<uint32> Builders = GetCommandUnits();
 		if (!Builders.IsEmpty())
 		{
-			// RED STUB (GLORFINDEL-1440): hook removed for the red run, restored by the next commit
+			UHOLFollowBridge::NativeManualOrder(this, Builders); // the builders of the line: a manual order ends their Follow (GLORFINDEL-1122m, D818)
 			UE_LOG(LogHOLMatch, Display, TEXT("Placement: %d units sent to build the line%s"), Builders.Num(), bQueue ? TEXT(", queued") : TEXT(""));
 			OnOrderGiven.Broadcast(Start); // the brief mark of an order (J4.6), on the first foundation
 		}
