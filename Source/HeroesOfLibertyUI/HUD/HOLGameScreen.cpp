@@ -1166,7 +1166,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			const FHOLCommandFeedback Feedback = PlayerController ? PlayerController->GetResearchFeedback(Command.TypeName) : FHOLCommandFeedback();
 			const FText Effect = Feedback.Kind == EHOLCommandFeedback::ResearchRefused ? GetResearchBlockText(Feedback.Block)
 				: Technology ? HOLGameNames::GetTechnologyEffect(*Technology) : FText();
-			GridCell->SetCommand(Name, Feedback.IsNone() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+			// GALADRIEL-1311: the script's grid rule greys the cell too (Command.bGreyed, HOLCommandGridRules.as:248, e.g. the Tower before the Forum's tier 2 choice).
+			GridCell->SetCommand(Name, (Feedback.IsNone() && !Command.bGreyed) ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
 			if (Feedback.Kind == EHOLCommandFeedback::ResearchRefused && Feedback.Block == HOLTechnology::EBlock::NotImplemented)
 			{
 				// GALADRIEL-1122g: the status is a line of its own at the bottom of the cell (same text as the tooltip's, three languages), the name keeps a bounded zone.
