@@ -587,6 +587,8 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 
 	// GALADRIEL-1435b, server only: the end (ms of the game clock) of each Necromancer's curse cool-down, by unit id (HOLNecroCurse::Decide).
 	TMap<int, int> CurseCooldownEndMs;
+	// GALADRIEL-1108 (D1036): the casts whose marks still follow the cursed enemies (HOLNecroCurse::TickVisual), ticked by the server below.
+	TArray<FHOLCurseVisual> CurseVisuals;
 
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
@@ -606,6 +608,7 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 		{
 			HOLFactionPowerServer::TickPendingCasts();
 			TickPendingCurses();
+				TickCurseVisuals();
 			TickPendingRaises();
 			// D963: the server detects a crusade whose announced target was taken or destroyed and pays the slot (HOLCrusadeOutcome::TickOutcomes).
 			HOLCrusadeOutcome::TickOutcomes();
@@ -1398,8 +1401,30 @@ for (FString Command : Commands)
 		HOLNecroCurse::LaySlowAfterCast(Slot, Cursed, UnitId, bAimed, Point);
 		// D1036 (GLORFINDEL-1010): the ring on the ground + a mark over each cursed enemy, 8 s (placeholder look, the Seal's model).
 		HOLNecroCurse::DrawCurseVisuals(UnitId, bAimed, Point);
+		FVector VisualCentre = Point;
+		if (bAimed || HOLUnitScript::GetUnitLocation(UnitId, VisualCentre))
+		{
+			CurseVisuals.Add(HOLNecroCurse::StartVisual(UnitId, VisualCentre, Gameplay::GetTimeSeconds(), double(HOLZoneEffect::GetNecroCurseSlowDurationMs()) / 1000.0));
+		}
 		HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
 		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
+	}
+
+	// Server tick (D1036): the marks of every cast still running are redrawn over the enemies' new places; a finished cast is dropped.
+	void TickCurseVisuals()
+	{
+		const double Now = Gameplay::GetTimeSeconds();
+		for (int i = CurseVisuals.Num() - 1; i >= 0; --i)
+		{
+			if (HOLNecroCurse::TickVisual(CurseVisuals[i], Now))
+			{
+				HOLNecroCurse::DrawMarksNow(CurseVisuals[i].UnitId, CurseVisuals[i].Centre);
+			}
+			if (!CurseVisuals[i].bActive)
+			{
+				CurseVisuals.RemoveAt(i);
+			}
+		}
 	}
 
 	// Server tick: a waiting curse whose Necromancer is now in range is cast (once); a dead / unknown Necromancer or an expired one is dropped.
@@ -1949,6 +1974,7 @@ for (FString Command : Commands)
 			return;
 		}
 		double Yaw = 0.0; // ELROND-1128b: the gate's axis (HOLWallLine::GatePoseAlongX, as the ghost), 0 / 90 degrees
+		FVector Pose = FVector(Point.X, Point.Y, Point.Z);
 		// D898 G10 (CELEBORN-1125f): a gate laid alone (the real gesture is this RPC, not the wall line) retires the finished palisades of the seat under it BEFORE it is laid, as ServerPlaceWallLine does (HOLWallLine::GatePoseRetireIndices = GateRetireIndices, one source).
 		if (HOLWallLine::IsGateType(TypeName))
 		{
@@ -1963,17 +1989,42 @@ for (FString Command : Commands)
 			TArray<AHOLBuilding> StandingBuildings;
 			TArray<bool> StandingFinished;
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
-			TArray<int> ToRetire = HOLWallLine::GatePoseRetireIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
-			const bool bPoseAlongX = HOLWallLine::GatePoseAlongX(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			// CELEBORN-1636 (REGLAGE wall_gate_replace): a gate aimed NEAR a wall of its seat is recentred on it (hol.Wall.GateSnapRadius), then lies along it and replaces the pieces under it.
+			// D1043 (CELEBORN-1726): on a wall at a free angle the gate replaces SubDivision CONSECUTIVE pieces of it (4.18 m at 16.7 degrees), turned like it (the yaw read on the pieces).
+			HOLWallLine::FHOLObliqueGate Oblique = HOLWallLine::ObliqueGateOfBuildings(TypeName, Pose, Pitch, SubDivision, Slot, StandingBuildings, StandingTypes, StandingOwners);
+			if (Oblique.bOblique)
+			{
+				if (!Oblique.bOk)
+				{
+					Log(n"LogHOLMatch", f"RpcOrder: gate on an oblique wall refused (no {SubDivision} consecutive pieces of the seat), sender slot {Slot}");
+					return;
+				}
+				Pose = Oblique.Point;
+				Yaw = Oblique.Yaw;
+				for (int ObliqueIndex = 0; ObliqueIndex < Oblique.Indices.Num(); ObliqueIndex++)
+				{
+					if (!StandingFinished[Oblique.Indices[ObliqueIndex]])
+						HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[Oblique.Indices[ObliqueIndex]]);
+				}
+				Log(n"LogHOLMatch", f"RpcOrder: gate on an oblique wall: yaw {int(Yaw)} at ({int(Pose.X)}, {int(Pose.Y)}), sender slot {Slot}");
+				Log(n"LogHOLMatch", f"RpcOrder: gate pose over {Oblique.Indices.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
+				HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Pose.X, Pose.Y, Pose.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
+				return;
+			}
+			Pose = HOLWallLine::GateSnapPoint(TypeName, Pose, Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			if (Pose.X != Point.X || Pose.Y != Point.Y)
+				Log(n"LogHOLMatch", f"RpcOrder: gate snapped onto the wall from ({int(Point.X)}, {int(Point.Y)}) to ({int(Pose.X)}, {int(Pose.Y)}), sender slot {Slot}");
+			TArray<int> ToRetire = HOLWallLine::GatePoseRetireIndices(TypeName, Pose, Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			const bool bPoseAlongX = HOLWallLine::GatePoseAlongX(TypeName, Pose, Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			Yaw = HOLWallLine::GateYawDegrees(bPoseAlongX);
 			// D932 (ELROND-1036, the wall ghost): the unfinished own palisade sites under the gate are cancelled (their refund) BEFORE it is laid: the gate site replaces them.
-			TArray<int> ToCancel = HOLWallLine::GateCancelIndices(TypeName, FVector(Point.X, Point.Y, Point.Z), Pitch, SubDivision, bPoseAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
+			TArray<int> ToCancel = HOLWallLine::GateCancelIndices(TypeName, Pose, Pitch, SubDivision, bPoseAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			for (int CancelIndex = 0; CancelIndex < ToCancel.Num(); CancelIndex++)
 				HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[ToCancel[CancelIndex]]);
 			// D932 (ELROND-1128c): the wall is NOT destroyed here any more: the gate site rises over it and the pieces disappear (no rubble, D921 credit) at its first work (HOLWallLineStart::RetireUnder).
 			Log(n"LogHOLMatch", f"RpcOrder: gate pose over {ToRetire.Num()} palisade pieces, kept standing until the gate's first work, sender slot {Slot}");
 		}
-		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
+		HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Pose.X, Pose.Y, Pose.Z, HOLRpc::OrderIds(UnitIds), bQueue, 100, 0, Yaw);
 	}
 
 	// CELEBORN-1216 (BUG wall_gate_replace part 2): a click on a wall of the seat (finished or ghost) turns it into a gate when there is room: the pose is answered by HOLWallLine::GateOnWallClick (one rule), then the
@@ -1993,6 +2044,14 @@ for (FString Command : Commands)
 		TArray<AHOLBuilding> StandingBuildings;
 		TArray<bool> StandingFinished;
 		HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
+		// D1043 (CELEBORN-1726): a click on a wall at a free angle: ServerPlaceBuilding lays the gate over its consecutive pieces (HOLWallLine::ObliqueGate) or refuses it.
+		HOLWallLine::FHOLObliqueGate Oblique = HOLWallLine::ObliqueGateOfBuildings(HOLWallLine::GateTypeName(), FVector(Click.X, Click.Y, Click.Z), Pitch, SubDivision, Slot, StandingBuildings, StandingTypes, StandingOwners);
+		if (Oblique.bOblique)
+		{
+			Log(n"LogHOLMatch", f"RpcOrder: gate on wall accepted for sender slot {Slot}, oblique wall, room {Oblique.bOk}");
+			ServerPlaceBuilding(HOLWallLine::GateTypeName(), Click, UnitIds, bQueue);
+			return;
+		}
 		HOLWallLine::FHOLGateOnWall Answer = HOLWallLine::GateOnWallClick(FVector(Click.X, Click.Y, Click.Z), Pitch, SubDivision, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 		if (!Answer.bOk)
 		{
@@ -2051,7 +2110,7 @@ for (FString Command : Commands)
 			TArray<bool> StandingFinished;
 			HOLConstructionRead::GetStandingBuildingCells(SubDivision, StandingCells, StandingTypes, StandingOwners, StandingBuildings, StandingFinished);
 			const bool bGateAlongX = HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z));
-			TArray<int> ToRetire;
+			TArray<FVector> GatePoints;
 				TArray<int> ToCancel;
 			for (int Index = 0; Index < Orders.Num(); Index++)
 			{
@@ -2063,13 +2122,10 @@ for (FString Command : Commands)
 						if (!ToCancel.Contains(Sites[SiteIndex]))
 							ToCancel.Add(Sites[SiteIndex]);
 					}
-				TArray<int> Found = HOLWallLine::GateRetireIndices(TypeName, GatePoint, Pitch, SubDivision, bGateAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
-				for (int FoundIndex = 0; FoundIndex < Found.Num(); FoundIndex++)
-				{
-					if (!ToRetire.Contains(Found[FoundIndex]))
-						ToRetire.Add(Found[FoundIndex]);
-				}
+				GatePoints.Add(GatePoint);
 			}
+			// D932 (ELROND-1128e): a gate drawn as a line keeps the finished wall standing at the pose (as the laid gate); the pieces go at its first work (GateConstructionStarted, D1003 refund).
+			TArray<int> ToRetire = HOLWallLine::GateLinePoseRetireIndices(TypeName, GatePoints, Pitch, SubDivision, bGateAlongX, Slot, StandingCells, StandingTypes, StandingOwners, StandingFinished);
 			for (int CancelIndex = 0; CancelIndex < ToCancel.Num(); CancelIndex++)
 					HOLRpcBridge::OrderCancelBuilding(this, StandingBuildings[ToCancel[CancelIndex]]);
 				// D1003: ONE call for all the pieces, the refund is taken on the total PAID (rounded down), never per piece.
@@ -2079,10 +2135,30 @@ for (FString Command : Commands)
 			const int Removed = HOLRpcBridge::OrderRemoveOwnBuildingsRefund(this, Pieces, HOLWallLine::GateRetireRefundPercent(TypeName));
 			Log(n"LogHOLMatch", f"RpcOrder: gate line retires {Removed} palisade pieces for sender slot {Slot}");
 		}
+		// D1042 (walls at a free angle): a turned line lays each piece on the TRUE line of the drag (HOLWallDiagonal::PieceCenterOfCell, the ghost's pieces) and pays the straight
+		// price of its length (PieceCostPercent / PieceCostRank); a straight line and a gate keep their cell centre and one share per cell.
+		const bool bTurnedLine = LineYaw != 0.0 && !HOLWallLine::IsGateType(TypeName);
+		const FVector DragStart = FVector(Start.X, Start.Y, Start.Z);
+		const FVector DragEnd = FVector(End.X, End.Y, End.Z);
+		double PieceLength = Pitch;
+		if (bTurnedLine)
+		{
+			TArray<HOLWallDiagonal::FHOLWallPiece> LinePieces = HOLWallDiagonal::PiecesFromDrag(DragStart, DragEnd, Tile, SubDivision, HOLWallLine::MaxLineCells());
+			if (LinePieces.Num() > 0)
+				PieceLength = LinePieces[0].Length;
+		}
 		for (int Index = 0; Index < Orders.Num(); Index++)
 		{
-			const FVector Point = HOLWallLine::CellToPoint(Orders[Index].Cell, Pitch, Start.Z);
-			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, HOLWallLine::LinePercent(), Index, HOLWallLine::IsGateType(TypeName) ? HOLWallLine::GateYawDegrees(HOLWallLine::GateAlongX(FVector(Start.X, Start.Y, Start.Z), FVector(End.X, End.Y, End.Z))) : LineYaw);
+			FVector Point = HOLWallLine::CellToPoint(Orders[Index].Cell, Pitch, Start.Z);
+			int Percent = HOLWallLine::LinePercent();
+			int Rank = Index;
+			if (bTurnedLine)
+			{
+				Point = HOLWallDiagonal::PieceCenterOfCell(DragStart, DragEnd, Tile, SubDivision, Orders[Index].Cell, Start.Z);
+				Percent = HOLWallDiagonal::PieceCostPercent(Index, Orders.Num(), PieceLength, Pitch, HOLWallLine::LinePercent());
+				Rank = HOLWallDiagonal::PieceCostRank(Index, Orders.Num(), PieceLength, Pitch);
+			}
+			HOLRpcBridge::OrderPlaceBuilding(this, TypeName, Point.X, Point.Y, Point.Z, HOLRpc::OrderIds(Orders[Index].Builders), Orders[Index].bQueue, Percent, Rank, HOLWallLine::IsGateType(TypeName) ? HOLWallLine::GateYawDegrees(HOLWallLine::GateAlongX(DragStart, DragEnd)) : LineYaw);
 		}
 	}
 

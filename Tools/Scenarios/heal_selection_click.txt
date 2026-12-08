@@ -25,5 +25,19 @@ hol.Select.RightClickGround -14800 4500
 waitlog units heal #
 frames 5
 capture heal_selection_click_monk
+# GLORFINDEL-1108 (D1039 = C, hol.Order.AllyClickMode 2 par defaut) : Moine + 2 Lanciers selectionnes, clic droit sur un Lancier allie HORS selection : le Moine soigne ("Order: 1 units heal #"), les 2 Lanciers l'escortent ("Order: 2 units follow #"). hol.Follow.OwnUnits 1 : l'allie est a soi (un seul joueur).
+hol.Follow.OwnUnits 1
+hol.Select.Army
+waitlog Select army:
+hol.Units.Spawn 1 -14500 3500 0 Spearman 20
+waitunits 4
+hol.Camera.FocusNear 1590 3500
+frames 2
+capture heal_selection_click_mixed
+hol.Select.RightClickGround -14500 3500
+waitlog Order: 1 units heal #
+waitlog Order: 2 units follow #
+frames 5
+capture heal_selection_click_mixed_after
 note Moine et Lanciers selectionnes : le clic droit sur un Lancier de la selection les envoie marcher (pas d'ordre de soin) ; le Moine seul, clic droit sur un Lancier : il va le soigner.
 quit

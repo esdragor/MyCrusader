@@ -463,7 +463,8 @@ FVector2D AHOLBuilding::GetVisualPieceSize(const FHOLBuildingTypeRow& Type) cons
 	{
 		return GetPieceBox(Type);
 	}
-	return UHOLBuildingSettings::GetVisualSize(HOLConstruction::GetPieceFootprint(GetTypeName(), Type.Footprint, HOLConstruction::GetWallSubDivision()));
+	// D1044 (CELEBORN-1746): GetPieceBox, so a gate turned like a wall that is not straight is drawn over its 4 turned pieces (the same box for every other building).
+	return UHOLBuildingSettings::GetVisualSize(GetPieceBox(Type));
 }
 
 FVector2D AHOLBuilding::GetPieceBox(const FHOLBuildingTypeRow& Type) const
@@ -478,7 +479,8 @@ FVector2D AHOLBuilding::GetBodySizeOf(const FHOLBuildingTypeRow& Type) const
 	{
 		return GetPieceBox(Type);
 	}
-	return UHOLBuildingSettings::GetBodySize(Type.Footprint);
+	// D1044 (CELEBORN-1746): a gate turned like a wall that is not straight: the body of its 4 turned pieces (GetPieceBox), no slot at its ends; the same box for every other building.
+	return UHOLBuildingSettings::GetBodySize(GetPieceBox(Type));
 }
 
 FVector2D AHOLBuilding::GetBodySize() const

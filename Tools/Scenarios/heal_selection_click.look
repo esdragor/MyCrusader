@@ -1,4 +1,6 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 heal_selection_click_all | Un Moine (bas) et deux Lanciers (haut) selectionnes (cercles) : le Moine fait partie de la selection avant le clic droit
 heal_selection_click_monk | Le Moine seul selectionne, les Lanciers non : apres le clic droit sur un Lancier le Moine s'en approche pour le soigner
+heal_selection_click_mixed | Le Moine (bas) et deux Lanciers (haut) selectionnes (cercles), un troisieme Lancier non selectionne au milieu (la cible, sans cercle)
+heal_selection_click_mixed_after | Apres le clic droit sur le Lancier du milieu : le Moine s'en approche pour le soigner et les deux Lanciers de la selection viennent l'escorter (se rapprochent de lui)
 # GESTE: reel (hol.Select.RightClickGround : curseur au point, appui et relache par les gestionnaires d'entree). SON: non entendu (-nosound). Le clic sur un Lancier de la selection : la ligne "Order: N units to (" et jamais "units heal".
