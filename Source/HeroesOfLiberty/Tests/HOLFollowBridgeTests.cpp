@@ -1,5 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "Buildings/HOLBuilding.h"
 #include "Commands/HOLCommandScriptLibrary.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
@@ -349,6 +350,53 @@ bool FHOLFollowUnitRequestsEndTest::RunTest(const FString& Parameters)
 		case 4: Test.Controller->RequestMoveUnitsInLine(Units, FVector::ZeroVector, FVector(500.0, 0.0, 0.0), false, false); break;
 		case 5: Test.Controller->RequestGatherUnits(Units, 0, false); break;
 		default: Test.Controller->RequestAttackUnit(Units, Ally, false); break;
+		}
+		Test.World->TimeSeconds += 1.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestFalse(FString::Printf(TEXT("%s ended the Follow: no follow Move queued after it"), Names[Case]), Test.QueuesMoveFor(Follower));
+	}
+
+	Test.Destroy();
+	return true;
+}
+
+// GLORFINDEL-1155 (prio:214, RECETTE-1122e): the orders that do NOT go through OrderAt (the construction by button RequestBuildUnits, the drop-off, the attack on a
+// building) end the Follow of their units too. Through the REAL Request* with a building in the world; a Request* that loses its hook turns this test red (the
+// follow Move queued after the order overwrites the player's order). The test world has no script RPC actor: each route logs "<Order> not sent", declared expected.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowBuildingRequestsEndTest, "HeroesOfLiberty.Follow.BuildingRequestsEndFollow", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowBuildingRequestsEndTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 Follower = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
+	AHOLBuilding* Building = Test.World->SpawnActor<AHOLBuilding>(FVector(1500.0, 0.0, 0.0), FRotator::ZeroRotator);
+	const TArray<int32> Selected{ static_cast<int32>(Follower) };
+	const TArray<uint32> Units{ Follower };
+	if (!TestNotNull(TEXT("A building stands in the test world"), Building))
+	{
+		Test.Destroy();
+		return false;
+	}
+	AddExpectedError(TEXT("not sent"), EAutomationExpectedErrorFlags::Contains, 0);
+
+	const TCHAR* Names[] = { TEXT("RequestBuildUnits"), TEXT("RequestDropOffUnits"), TEXT("RequestAttackBuilding") };
+	for (int32 Case = 0; Case < UE_ARRAY_COUNT(Names); ++Case)
+	{
+		if (!TestTrue(FString::Printf(TEXT("%s: a right click on an ally starts a Follow"), Names[Case]), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+		{
+			continue;
+		}
+		switch (Case)
+		{
+		case 0: Test.Controller->RequestBuildUnits(Units, Building, false); break;
+		case 1: Test.Controller->RequestDropOffUnits(Units, Building, FVector(1500.0, 0.0, 0.0), false); break;
+		default: Test.Controller->RequestAttackBuilding(Units, Building, false); break;
 		}
 		Test.World->TimeSeconds += 1.0;
 		UHOLFollowBridge::NativeStep(Test.Controller, 0);
