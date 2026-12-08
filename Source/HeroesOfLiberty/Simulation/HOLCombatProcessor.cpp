@@ -748,8 +748,9 @@ HOLDamageRedirect::FResult UHOLCombatProcessor::GetDamageRedirect(const FFighter
 		{
 			continue;
 		}
+		const bool bChallenging = Candidate.Combat->ChallengeEndStep > RedirectStepIndex;
 		Knights.Add(HOLDamageRedirect::FKnight{ static_cast<int32>(Candidate.UnitId), FMath::RoundToInt32(Candidate.Location.X), FMath::RoundToInt32(Candidate.Location.Y),
-			Candidate.State->CurrentHealth > 0.f && Candidate.Combat->DeathStep < 0 });
+			Candidate.State->CurrentHealth > 0.f && Candidate.Combat->DeathStep < 0, bChallenging, FMath::RoundToInt32(Candidate.Combat->ChallengeRadiusCm) });
 		Percent = FMath::Max(Percent, Candidate.Constants->DamageRedirectPercent);
 		Radius = FMath::Max(Radius, Candidate.Constants->DamageRedirectRadius);
 	}
@@ -1026,6 +1027,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	// Off (hol.Combat.Enabled 0): no unit fights and the arrows in flight wait, but the dying still fall and go.
 	const bool bFighting = Enabled != 0;
 	const int64 StepIndex = Simulation ? Simulation->GetStepIndex() : 0;
+	RedirectStepIndex = StepIndex;
 	const int32 StepMs = HOLCombat::ToMilliseconds(Context.GetDeltaTimeSeconds());
 	// F5 (FogInProgress.md point 3): a unit takes on by itself only what its camp sees (the fog of the last step's end).
 	const UHOLVisionSubsystem* Vision = World ? World->GetSubsystem<UHOLVisionSubsystem>() : nullptr;

@@ -20,7 +20,7 @@ HOLDamageRedirect::FResult HOLDamageRedirect::Redirect(float Damage, bool bAllyI
 	TArray<const FKnight*, TInlineAllocator<8>> InRange;
 	for (const FKnight& Knight : Knights)
 	{
-		if (Knight.bAlive && Knight.Id != AllyId && HOLZoneEffect::IsInZone(Knight.XCm, Knight.YCm, RadiusCm, AllyXCm, AllyYCm))
+		if (Knight.bAlive && Knight.Id != AllyId && HOLZoneEffect::IsInZone(Knight.XCm, Knight.YCm, Knight.bChallenging ? Knight.ChallengeRadiusCm : RadiusCm, AllyXCm, AllyYCm))
 		{
 			InRange.Add(&Knight);
 		}
@@ -33,10 +33,16 @@ HOLDamageRedirect::FResult HOLDamageRedirect::Redirect(float Damage, bool bAllyI
 	float Redirected = 0.f;
 	if (Mode == ECumulMode::Nearest)
 	{
+		// A challenging Knight in range comes first (the active version of the passive): only those compete when there is one.
+		const bool bAnyChallenging = InRange.ContainsByPredicate([](const FKnight* Knight) { return Knight->bChallenging; });
 		const FKnight* Best = nullptr;
 		int64 BestDistSq = 0;
 		for (const FKnight* Knight : InRange)
 		{
+			if (bAnyChallenging && !Knight->bChallenging)
+			{
+				continue;
+			}
 			const int64 Dx = static_cast<int64>(Knight->XCm) - AllyXCm;
 			const int64 Dy = static_cast<int64>(Knight->YCm) - AllyYCm;
 			const int64 DistSq = Dx * Dx + Dy * Dy;
@@ -46,7 +52,7 @@ HOLDamageRedirect::FResult HOLDamageRedirect::Redirect(float Damage, bool bAllyI
 				BestDistSq = DistSq;
 			}
 		}
-		Redirected = Damage * static_cast<float>(Percent) / 100.f;
+		Redirected = Damage * static_cast<float>(Best->bChallenging ? ActiveChallengePercent : Percent) / 100.f;
 		Result.Shares.Add({ Best->Id, Redirected });
 	}
 	else

@@ -425,4 +425,28 @@ bool FHOLKnightChallengeRedirectChainTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// FARAMIR-1241 (D1010): the rule of the ACTIVE challenge, by hand (damage 100, passive 30 % / 800 cm). A challenging Knight at 500 cm takes all 100 (not 30);
+// beyond its 800 cm, nothing; a hero ally is not redirected; a challenging Knight wins over a nearer passive one.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLKnightChallengeRedirectRulesTest, "HeroesOfLiberty.DamageRedirect.ChallengeRules", UE::HeroesOfLiberty::Tests::DamageRedirect::Flags)
+
+bool FHOLKnightChallengeRedirectRulesTest::RunTest(const FString& Parameters)
+{
+	using namespace HOLDamageRedirect;
+	using namespace UE::HeroesOfLiberty::Tests::DamageRedirect;
+	const FKnight Active{ 1, 500, 0, true, true, 800 };
+	const FKnight Passive{ 2, 100, 0, true, false, 0 };
+	const FResult Whole = Redirect(100.f, false, 9, 0, 0, MakeArrayView(&Active, 1), 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("an active Knight takes the whole blow"), ShareOf(Whole, 1), 100.f);
+	TestEqual(TEXT("the ally keeps nothing"), Whole.Kept, 0.f);
+	const FResult Far = Redirect(100.f, false, 9, -400, 0, MakeArrayView(&Active, 1), 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("an ally 900 cm from the active Knight keeps everything"), Far.Kept, 100.f);
+	const FResult Hero = Redirect(100.f, true, 9, 0, 0, MakeArrayView(&Active, 1), 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("a hero is excluded"), Hero.Kept, 100.f);
+	const FKnight Both[] = { Passive, Active };
+	const FResult Pair = Redirect(100.f, false, 9, 0, 0, Both, 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("the challenging Knight wins over a nearer passive one"), ShareOf(Pair, 1), 100.f);
+	TestEqual(TEXT("... and the passive one takes nothing"), ShareOf(Pair, 2), 0.f);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

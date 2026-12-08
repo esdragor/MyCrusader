@@ -36,7 +36,13 @@ namespace HOLDamageRedirect
 		int32 XCm = 0;
 		int32 YCm = 0;
 		bool bAlive = true;
+		/** FARAMIR-1241 (D1010): the Knight's challenge runs (ChallengeEndStep in the future): it redirects ActiveChallengePercent of the blow, within ChallengeRadiusCm. */
+		bool bChallenging = false;
+		int32 ChallengeRadiusCm = 0;
 	};
+
+	/** FARAMIR-1241 (D1010, GDD Defi du Chevalier active): while the challenge lasts, the Knight takes ALL the damage of the allies (heroes excluded) within its 8 m. */
+	constexpr int32 ActiveChallengePercent = 100;
 
 	/** The part of one blow that goes to one Knight. */
 	struct FShare
@@ -55,7 +61,8 @@ namespace HOLDamageRedirect
 	/**
 	 * Who takes which part of a blow of Damage dealt to an ally at (AllyXCm, AllyYCm) with id AllyId.
 	 * - a hero ally (bAllyIsHero) or a non-positive Damage: nothing is redirected;
-	 * - a Knight redirects only if alive, not the struck unit itself, and the ally is inside RadiusCm (edge included);
+	 * - a Knight redirects only if alive, not the struck unit itself, and the ally is inside RadiusCm (edge included; a challenging Knight: its ChallengeRadiusCm);
+	 * - a challenging Knight in range (Nearest mode) wins over a nearer passive one and takes ActiveChallengePercent (100) of the blow;
 	 * - PercentPerKnight is clamped to 0..100 (100 = the active version, everything); CapPercent (CappedSum only) is clamped to 0..100.
 	 */
 	HEROESOFLIBERTY_API FResult Redirect(float Damage, bool bAllyIsHero, int32 AllyId, int32 AllyXCm, int32 AllyYCm, TConstArrayView<FKnight> Knights,
