@@ -585,12 +585,12 @@ namespace HOLCombat
 	/**
 	 * CELEBORN-1400 (residue #2 of melee_stuck, SlideForget why 4): one step of a rear slide whose soldier is OUT of the fight's walk for this step (not attacking,
 	 * not approaching, not attack-move: its target changed or died, and it takes the next one a step or a few later). Returns true when the kept way is forgotten.
-	 * STUB (red first): forgets at once, the old behaviour; the target change cleared the side and the slide chose the other one: the march turned back.
+	 * Before: forgotten at once, so the slide chose a side again at the next target, the other one: the march turned back. Now the same memory rule as a stand
+	 * (AdvanceSlideStand): kept for ForgetTime of gap, a committed turn (ShutSeconds < 0) runs its time out.
 	 */
 	inline bool AdvanceSlideOutOfFight(FSlideFreeState& State, const bool bKeep, const float Dt, const float ForgetTime)
 	{
-		(void)State; (void)bKeep; (void)Dt; (void)ForgetTime;
-		return true;
+		return AdvanceSlideStand(State, bKeep, Dt, ForgetTime);
 	}
 
 	/**

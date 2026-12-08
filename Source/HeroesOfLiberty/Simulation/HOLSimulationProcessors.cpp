@@ -1448,6 +1448,19 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 					}
 				}
 			}
+			// CELEBORN-1400 (residue #2 of melee_stuck, SlideForget why 4): a target changed or dead leaves the soldier out of the fight's walk for a few steps
+			// (attacking 0, approaching 0); the slide's side is kept through that gap (HOLCombat::AdvanceSlideOutOfFight), not chosen again, the other one, at the next target.
+			bool bKeepWayThroughGap = false;
+			if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero() && bMayRearSlide && !IsGhost(States[EntityIt]) && !Combats[EntityIt].bAttacking
+				&& !Combats[EntityIt].bApproaching && Combats[EntityIt].Mode != EHOLCombatMode::AttackMove)
+			{
+				HOLCombat::FSlideFreeState GapState;
+				GapState.FreeSeconds = Combats[EntityIt].SlideFreeSeconds;
+				GapState.ShutSeconds = Combats[EntityIt].SlideShutSeconds;
+				bKeepWayThroughGap = !HOLCombat::AdvanceSlideOutOfFight(GapState, RearSlideKeep != 0, DeltaTime > 0.f ? DeltaTime : RearSlideForgetTime, RearSlideForgetTime);
+				Combats[EntityIt].SlideFreeSeconds = GapState.FreeSeconds;
+				Combats[EntityIt].SlideShutSeconds = GapState.ShutSeconds;
+			}
 			// J7c.4 loop 19 (hol.Combat.RearSlide): a melee walking to fight (an attack-move or a walk to its target), off the
 			// front, never walks into the friend barring its way: it slides along it, or stops, its velocity smoothed.
 			if (bMayRearSlide && !IsGhost(States[EntityIt]) && !Combats[EntityIt].bAttacking
@@ -1468,7 +1481,7 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 					continue;
 				}
 			}
-			else if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero())
+			else if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero() && !bKeepWayThroughGap)
 			{
 				// Striking, or off a fight's walk: the slide's way forgotten (J7c.4 loop 20).
 					UE_LOG(LogHOLSimulation, Display, TEXT("SlideForget: ent %d pos %.0f,%.0f t %.2f why 4 attacking %d approaching %d mode %d ghost %d mayslide %d"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), Combats[EntityIt].bAttacking ? 1 : 0, Combats[EntityIt].bApproaching ? 1 : 0, static_cast<int32>(Combats[EntityIt].Mode), IsGhost(States[EntityIt]) ? 1 : 0, bMayRearSlide ? 1 : 0); // CELEBORN-1055 instrumentation
