@@ -35,6 +35,11 @@ public:
 	static bool NativeGateFootprint(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, bool bAlongX, FBox2D& OutBox);
 	/** HOLWallLine::GatePoseAlongX (ELROND-1128b): the axis a gate laid alone lies along (the finished palisade of its seat under it; a tie, or no script class, lies along X). */
 	static bool NativeGateAlongX(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
+	/** HOLWallLine::GateSnapPoint (CELEBORN-1636): a gate aimed near a wall of its seat is recentred on it (hol.Wall.GateSnapRadius); Point unchanged without the script class. */
+	static FVector NativeGateSnapPoint(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
+	/** HOLWallLine::ObliqueGateOfBuildings (D1043 / D1044, CELEBORN-1746): 0 = not a wall of the seat that is not straight (the sub-cell rules), 1 = laid at OutPoint turned by OutYaw over
+	 * SubDivision consecutive pieces, 2 = refused (fewer consecutive pieces under the aim). 0 without the script class. */
+	static int32 NativeObliqueGate(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<AHOLBuilding*>& Buildings, const TArray<FName>& Types, const TArray<int32>& Owners, FVector& OutPoint, double& OutYaw);
 	/** D932 (ELROND-1128c): the first work of a gate site: the script retires the finished wall pieces of its seat under it (no rubble, D921 credit). Returns how many; 0 without the script class or for a site that is not a gate. */
 	UFUNCTION(BlueprintCallable, Category = "HOL|Walls")
 	static int32 RetireWallsUnderGate(AHOLBuilding* Gate);
@@ -53,8 +58,15 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	TArray<double> BP_GateFootprint(FName GateType, FVector Point, double Pitch, int32 SubDivision, bool bAlongX);
 
+	/** State (0 / 1 / 2), X, Y, Z, Yaw of HOLWallLine::ObliqueGateOfBuildings. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
+	TArray<double> BP_ObliqueGate(FName GateType, FVector Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<AHOLBuilding*>& Buildings, const TArray<FName>& Types, const TArray<int32>& Owners);
+
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	bool BP_GateAlongX(FName GateType, FVector Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
+	FVector BP_GateSnapPoint(FName GateType, FVector Point, double Pitch, int32 SubDivision, int32 GateOwner, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<bool>& Finished);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	int32 BP_GateConstructionStarted(AHOLBuilding* Gate, int32 SubDivision, double Pitch, const TArray<FIntPoint>& Cells, const TArray<FName>& Types, const TArray<int32>& Owners, const TArray<AHOLBuilding*>& Buildings, const TArray<bool>& Finished);
