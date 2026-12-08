@@ -788,6 +788,7 @@ namespace HOLWallLine
 		if (Math::Abs(AimAcross) > Radius || Math::Abs(AimAlong) > Radius + Length * 0.5)
 			return Answer; // too far from that wall (hol.Wall.GateSnapRadius): the free pose of before
 		Answer.bOblique = true;
+		Answer.Yaw = Yaw; // D1044 (CELEBORN-1202): a refused gate (fewer than SubDivision consecutive pieces) is still drawn at the wall's angle, at the aimed point
 		// The pieces of that wall: same seat, same yaw (modulo 180), on its line, sorted along it.
 		TArray<int> Wall;
 		TArray<double> Along;
