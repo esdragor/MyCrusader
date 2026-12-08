@@ -505,6 +505,30 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			const FVector2D NoGoal = HOLCombat::SlideWantedWay(FVector2D(460., 523.), FVector2D::ZeroVector);
 			TestTrue(TEXT("control: with no goal the wanted way is kept as it is"), NoGoal.Equals(FVector2D(460., 523.), 0.01));
 		}
+		// CELEBORN-1400 (residue #2 of melee_stuck, SlideForget why 4): a soldier whose target changed is out of the fight's walk (attacking 0, approaching 0) for
+		// a few steps before the next target: the slide forgot its side at once and chose the other one, the march turned back. A short gap keeps the side
+		// (and a committed turn), a gap of RearSlideForgetTime clears it, a way not kept goes at once.
+		{
+			const float Dt = 0.05f;
+			HOLCombat::FSlideFreeState Gap;
+			Gap.ShutSeconds = -1.f;
+			int32 ForgotAt = -1;
+			for (int32 Step = 0; Step < 4 && ForgotAt < 0; ++Step) // 0.2 s between two targets
+			{
+				ForgotAt = HOLCombat::AdvanceSlideOutOfFight(Gap, true, Dt, 0.5f) ? Step : ForgotAt;
+			}
+			TestTrue(*FString::Printf(TEXT("a gap of 0.2 s between two targets keeps the side (forgot at step %d)"), ForgotAt), ForgotAt < 0);
+			TestTrue(*FString::Printf(TEXT("the committed turn is still running after the gap (shut %.2f)"), Gap.ShutSeconds), Gap.ShutSeconds < 0.f);
+			HOLCombat::FSlideFreeState Long;
+			bool bLongForgot = false;
+			for (int32 Step = 0; Step < 12; ++Step) // 0.6 s: the soldier is really out of the fight
+			{
+				bLongForgot |= HOLCombat::AdvanceSlideOutOfFight(Long, true, Dt, 0.5f);
+			}
+			TestTrue(TEXT("control: an uncommitted way out of the fight for 0.6 s is forgotten"), bLongForgot);
+			HOLCombat::FSlideFreeState NotKept;
+			TestTrue(TEXT("control: a way not kept is forgotten at once"), HOLCombat::AdvanceSlideOutOfFight(NotKept, false, Dt, 0.5f));
+		}
 		// Q-neutrals-hold = C: bodies close on both sides wall a soldier in (a free place it cannot reach is no stall); one side only, or far, does not.
 	{
 		const FVector2D Self(0., 0.);

@@ -1154,12 +1154,26 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 			// Its side shut: it waits (or creeps on towards its goal), and turns only once shut a while, towards an open side (both
 			// shut, it keeps its side and waits: no turn each second). BUG-melee-stuck-attack (hol.Combat.RearSlideTurnCommit): that
 			// turn walks at once and holds for a while, the target's side no longer turns it back the next step.
-			HOLCombat::FSlideSideState Side;
+			const bool bShutL1455 = IsShut(Left);
+				const bool bShutR1455 = IsShut(-Left);
+				HOLCombat::FSlideSideState Side;
 			Side.Hand = Hand;
 			Side.ShutSeconds = Combat.SlideShutSeconds;
-			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept, GoalSide, IsShut(Left), IsShut(-Left), DeltaTime,
+			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept, GoalSide, bShutL1455, bShutR1455, DeltaTime,
 				RearSlideShutTime, RearSlideTurnGoalSide, RearSlideTurnCommit);
-			Hand = Step.Hand;
+			if (Entity.Index <= 16 && !Step.bMoves) // CELEBORN-1455 instrumentation (melee_stuck_8 #11): why the kept way does not walk this step (H1 a friend shuts the side one step in two, H2 the goal rule turns the hand, H3 the blocker changes)
+				{
+					int32 ShutterL = -1, ShutterR = -1;
+					for (const int32 Other : Touching)
+					{
+						const double Dot = Other != Blocker ? FVector2D::DotProduct((Positions[Other] - Position).GetSafeNormal(), Left) : 0.;
+						if (Dot > 0.7) { ShutterL = Entities[Other].Index; }
+						else if (Dot < -0.7) { ShutterR = Entities[Other].Index; }
+					}
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideBlink: ent %d pos %.0f,%.0f t %.2f blocker %d touching %d handBefore %.0f handAfter %.0f kept %d goalSide %.2f keptSide %.2f shutL %d(by %d) shutR %d(by %d) shutAfter %.2f dt %.3f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Entities[Blocker].Index, Touching.Num(), Hand, Step.Hand, bHandKept ? 1 : 0, GoalSide, KeptSide, bShutL1455 ? 1 : 0, ShutterL, bShutR1455 ? 1 : 0, ShutterR, Side.ShutSeconds, DeltaTime);
+				}
+				Hand = Step.Hand;
 			Combat.SlideShutSeconds = Side.ShutSeconds;
 			Target = Step.bMoves ? Left * Hand * (Speed * RearSlideSpeed) : Ahead * (Speed * FMath::Clamp(RearSlideCreep, 0.f, 1.f));
 			const FVector2D OldWay1055(Combat.SlideWay.X, Combat.SlideWay.Y); // CELEBORN-1055 instrumentation (residue #2 of melee_stuck): one line per reversal of the kept way
@@ -1448,6 +1462,19 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 					}
 				}
 			}
+			// CELEBORN-1400 (residue #2 of melee_stuck, SlideForget why 4): a target changed or dead leaves the soldier out of the fight's walk for a few steps
+			// (attacking 0, approaching 0); the slide's side is kept through that gap (HOLCombat::AdvanceSlideOutOfFight), not chosen again, the other one, at the next target.
+			bool bKeepWayThroughGap = false;
+			if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero() && bMayRearSlide && !IsGhost(States[EntityIt]) && !Combats[EntityIt].bAttacking
+				&& !Combats[EntityIt].bApproaching && Combats[EntityIt].Mode != EHOLCombatMode::AttackMove)
+			{
+				HOLCombat::FSlideFreeState GapState;
+				GapState.FreeSeconds = Combats[EntityIt].SlideFreeSeconds;
+				GapState.ShutSeconds = Combats[EntityIt].SlideShutSeconds;
+				bKeepWayThroughGap = !HOLCombat::AdvanceSlideOutOfFight(GapState, RearSlideKeep != 0, DeltaTime > 0.f ? DeltaTime : RearSlideForgetTime, RearSlideForgetTime);
+				Combats[EntityIt].SlideFreeSeconds = GapState.FreeSeconds;
+				Combats[EntityIt].SlideShutSeconds = GapState.ShutSeconds;
+			}
 			// J7c.4 loop 19 (hol.Combat.RearSlide): a melee walking to fight (an attack-move or a walk to its target), off the
 			// front, never walks into the friend barring its way: it slides along it, or stops, its velocity smoothed.
 			if (bMayRearSlide && !IsGhost(States[EntityIt]) && !Combats[EntityIt].bAttacking
@@ -1468,7 +1495,7 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 					continue;
 				}
 			}
-			else if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero())
+			else if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero() && !bKeepWayThroughGap)
 			{
 				// Striking, or off a fight's walk: the slide's way forgotten (J7c.4 loop 20).
 					UE_LOG(LogHOLSimulation, Display, TEXT("SlideForget: ent %d pos %.0f,%.0f t %.2f why 4 attacking %d approaching %d mode %d ghost %d mayslide %d"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), Combats[EntityIt].bAttacking ? 1 : 0, Combats[EntityIt].bApproaching ? 1 : 0, static_cast<int32>(Combats[EntityIt].Mode), IsGhost(States[EntityIt]) ? 1 : 0, bMayRearSlide ? 1 : 0); // CELEBORN-1055 instrumentation
