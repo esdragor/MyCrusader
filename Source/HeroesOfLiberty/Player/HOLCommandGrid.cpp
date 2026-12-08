@@ -18,6 +18,11 @@ namespace
 	TAutoConsoleVariable<int32> CVarSpecializationCell(TEXT("hol.UI.SpecializationCell"), 6,
 		TEXT("SP3: the main Forum's grid cell (0-10) of the first specialization option, the second one after it (default 6: D then F)."));
 
+	// D1038 (Q-sceau-moine-commun, default A kept behind this cvar until answered): 1 = the common Monk still casts the Seal of Light
+	// (D1011 behaviour); 0 = only the Dawn's Luminous Monk does (capacity removed from the common Monk, so from the Templars).
+	TAutoConsoleVariable<int32> CVarCommonMonkCastsSeal(TEXT("hol.Monk.CommonCastsSeal"), 1,
+		TEXT("D1038: 1 = the common Monk casts the Seal of Light (default, previous behaviour); 0 = only the Luminous Monk does."));
+
 	/**
 	 * A rule asked while no world has a script grid board (UHOLCommandGridBoard::FindAny null): the rule is the script's alone, the
 	 * answer is the function's neutral default, said once per game (world) and per function (the HUD asks every frame).
@@ -114,10 +119,10 @@ namespace HOLCommandGrid
 		return 2;
 	}
 
-	// D1011: the Seal of Light is cast by the common Monk and by the Dawn's Luminous Monk.
+	// D1011 / D1038: the Seal of Light is cast by the Dawn's Luminous Monk; the common Monk too while hol.Monk.CommonCastsSeal = 1 (default).
 	bool IsSealCasterType(const FName TypeName)
 	{
-		return TypeName == FName(TEXT("Monk")) || TypeName == FName(TEXT("LuminousMonk"));
+		return TypeName == FName(TEXT("LuminousMonk")) || (TypeName == FName(TEXT("Monk")) && CVarCommonMonkCastsSeal.GetValueOnAnyThread() != 0);
 	}
 
 	void NoteSelectedUnitType(FHOLGridContext& Context, const FName TypeName)

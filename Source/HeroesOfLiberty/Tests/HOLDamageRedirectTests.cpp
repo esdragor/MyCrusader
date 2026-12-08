@@ -310,4 +310,143 @@ bool FHOLDamageRedirectChainTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// FARAMIR-1241 (Dawn, D1010, Q-ecarts-docs-1201 q20): the ACTIVE Knight's challenge. While it lasts (ChallengeEndStep in the future), 100 % of the damage an
+// ally takes within the challenge radius (800 cm) goes to the Knight, not the passive 30 %. Same real chain as the Chain test above (a Spearman of slot 1
+// strikes an ally of slot 0 through the combat processor), but the Knight has cast the challenge (UHOLUnitSubsystem::CastKnightChallenge) first. The Spearman
+// stands 9 m from the Knight (outside the provocation, so it keeps striking the ally 7 m from the Knight, inside the radius). EFFECT read off the fragments
+// after the first blow: the ally lost NOTHING and the Knight lost health (heroes excluded and the 8 m limit are covered by the rule test).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLKnightChallengeRedirectChainTest, "HeroesOfLiberty.DamageRedirect.ChallengeChain", UE::HeroesOfLiberty::Tests::DamageRedirect::Flags)
+
+bool FHOLKnightChallengeRedirectChainTest::RunTest(const FString& Parameters)
+{
+	IConsoleVariable* CombatEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Combat.Enabled"));
+	if (!TestNotNull(TEXT("hol.Combat.Enabled"), CombatEnabled))
+	{
+		return false;
+	}
+	const int32 FormerEnabled = CombatEnabled->GetInt();
+	CombatEnabled->Set(1, ECVF_SetByCode);
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* State = World->SpawnActor<AHOLGameState>();
+	World->SetGameState(State);
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("simulation"), Simulation) && TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		TSharedPtr<FMassEntityManager> EntityManager = EntitySubsystem->GetMutableEntityManager().AsShared();
+		UHOLCombatProcessor* Combat = NewObject<UHOLCombatProcessor>(Simulation);
+		Combat->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+		int64 Step = 0;
+		const auto RunStep = [Simulation, Units, Combat, &EntityManager, StepSeconds, &Step]
+		{
+			++Step;
+			Simulation->GetOnStepStarted().Broadcast(Step);
+			Units->ServeBirthRequests();
+			FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
+			UE::Mass::Executor::Run(*Combat, ProcessingContext);
+			Units->FlushDestructions();
+			Simulation->GetOnStepEnded().Broadcast(Step);
+		};
+		const auto Place = [Units](const FName Type, const int32 Owner, const FVector& Location)
+		{
+			for (int32 Attempt = 0; Attempt < 8; ++Attempt)
+			{
+				TArray<uint32> Before;
+				Units->GetAllUnitIds(Before);
+				FHOLUnitSpawnRequest Request;
+				Request.TypeName = Type;
+				Request.Count = 1;
+				Request.OwnerPlayer = static_cast<uint8>(Owner);
+				Request.Center = Location;
+				Units->RequestUnits(Request);
+				Units->ServeBirthRequests();
+				TArray<uint32> After;
+				Units->GetAllUnitIds(After);
+				uint32 Born = 0;
+				for (const uint32 Id : After)
+				{
+					Born = Before.Contains(Id) ? Born : Id;
+				}
+				if (Born == 0 || Born % 4 == 0)
+				{
+					return Born;
+				}
+				const uint32 Again[] = { Born };
+				Units->RequestDestroyUnits(Again);
+				Units->FlushDestructions();
+			}
+			return 0u;
+		};
+		const auto StateOf = [Units, &EntityManager](const uint32 Id)
+		{
+			const FMassEntityHandle Entity = Id != 0 ? Units->FindEntity(Id) : FMassEntityHandle();
+			return Entity.IsSet() ? EntityManager->GetFragmentDataPtr<FHOLUnitStateFragment>(Entity) : nullptr;
+		};
+
+		const uint32 Knight = Place(FName(TEXT("VirtuousKnight")), 0, FVector(0.0, 0.0, 0.0));
+		const uint32 Ally = Place(FName(TEXT("ManAtArms")), 0, FVector(700.0, 0.0, 0.0));
+		const uint32 Striker = Place(FName(TEXT("Spearman")), 1, FVector(900.0, 0.0, 0.0));
+		FHOLUnitStateFragment* KnightState = StateOf(Knight);
+		FHOLUnitStateFragment* AllyState = StateOf(Ally);
+		FHOLUnitStateFragment* StrikerState = StateOf(Striker);
+		if (TestTrue(TEXT("a Knight and an ally of slot 0, a Spearman of slot 1"), KnightState && AllyState && StrikerState))
+		{
+			StrikerState->CurrentHealth = 100000.f;
+			// The cast the Knight's button makes (the numbers of the table row: 8 m; the end step far in the future).
+			TestTrue(TEXT("the Knight's challenge is cast"), Units->CastKnightChallenge(Knight, 0, 100000, 800.f, 45000));
+			const float KnightBefore = KnightState->CurrentHealth;
+			const float AllyBefore = AllyState->CurrentHealth;
+			bool bBlow = false;
+			for (int32 Steps = 0; Steps < FMath::CeilToInt(4.f / StepSeconds) && !bBlow; ++Steps)
+			{
+				RunStep();
+				bBlow = StateOf(Ally)->CurrentHealth < AllyBefore || StateOf(Knight)->CurrentHealth < KnightBefore;
+			}
+			if (TestTrue(TEXT("the Spearman strikes within 4 s"), bBlow))
+			{
+				const float AllyLoss = AllyBefore - StateOf(Ally)->CurrentHealth;
+				const float KnightLoss = KnightBefore - StateOf(Knight)->CurrentHealth;
+				TestTrue(TEXT("the Knight lost health"), KnightLoss > 0.f);
+				TestEqual(TEXT("the ally within 8 m of the challenging Knight lost nothing: 100 % of the blow went to the Knight"), AllyLoss, 0.f, 0.01f);
+			}
+		}
+	}
+
+	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
+// FARAMIR-1241 (D1010): the rule of the ACTIVE challenge, by hand (damage 100, passive 30 % / 800 cm). A challenging Knight at 500 cm takes all 100 (not 30);
+// beyond its 800 cm, nothing; a hero ally is not redirected; a challenging Knight wins over a nearer passive one.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLKnightChallengeRedirectRulesTest, "HeroesOfLiberty.DamageRedirect.ChallengeRules", UE::HeroesOfLiberty::Tests::DamageRedirect::Flags)
+
+bool FHOLKnightChallengeRedirectRulesTest::RunTest(const FString& Parameters)
+{
+	using namespace HOLDamageRedirect;
+	using namespace UE::HeroesOfLiberty::Tests::DamageRedirect;
+	const FKnight Active{ 1, 500, 0, true, true, 800 };
+	const FKnight Passive{ 2, 100, 0, true, false, 0 };
+	const FResult Whole = Redirect(100.f, false, 9, 0, 0, MakeArrayView(&Active, 1), 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("an active Knight takes the whole blow"), ShareOf(Whole, 1), 100.f);
+	TestEqual(TEXT("the ally keeps nothing"), Whole.Kept, 0.f);
+	const FResult Far = Redirect(100.f, false, 9, -400, 0, MakeArrayView(&Active, 1), 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("an ally 900 cm from the active Knight keeps everything"), Far.Kept, 100.f);
+	const FResult Hero = Redirect(100.f, true, 9, 0, 0, MakeArrayView(&Active, 1), 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("a hero is excluded"), Hero.Kept, 100.f);
+	const FKnight Both[] = { Passive, Active };
+	const FResult Pair = Redirect(100.f, false, 9, 0, 0, Both, 800, 30, ECumulMode::Nearest, 50);
+	TestEqual(TEXT("the challenging Knight wins over a nearer passive one"), ShareOf(Pair, 1), 100.f);
+	TestEqual(TEXT("... and the passive one takes nothing"), ShareOf(Pair, 2), 0.f);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

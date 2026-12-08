@@ -239,6 +239,8 @@ protected:
 	void ApplyDamageRedirect(const HOLDamageRedirect::FResult& Redirect);
 	/** Whether a living unit with DamageRedirectPercent > 0 exists this step (set by the gather of Execute). */
 	bool bAnyDamageRedirect = false;
+	/** FARAMIR-1241: the step of the Execute running (GetDamageRedirect reads which Knights have a challenge in progress). */
+	int64 RedirectStepIndex = 0;
 	/** T4: the armour Victim gets from its owner's talents (Boucliers levees: in the aura, HOLHeroAbility::ShieldsUpArmorBonus). */
 	int32 GetTalentArmorBonus(const FFighter& Victim) const;
 	/** T4: one bit per slot whose hero took a talent giving armour in the aura (read from the hero sheets, each step). */

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/DataTable.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
 #include "Player/HOLCommandGrid.h"
 #include "Simulation/HOLCombatRules.h"
@@ -274,6 +275,31 @@ bool FHOLLuminousMonkSealTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the Seal caster filter accepts the Luminous Monk"), HOLCommandGrid::IsSealCasterType(FName(TEXT("LuminousMonk"))));
 	TestTrue(TEXT("and the Monk"), HOLCommandGrid::IsSealCasterType(FName(TEXT("Monk"))));
 	TestFalse(TEXT("not the Necromancer"), HOLCommandGrid::IsSealCasterType(FName(TEXT("Necromancer"))));
+	return true;
+}
+
+// D1038 (Q-sceau-moine-commun): with hol.Monk.CommonCastsSeal = 0 only the Luminous Monk casts the Seal; a selected common Monk (the Templars') no longer sets bMonkUnit, so the grid shows no Seal cell.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCommonMonkNoSealTest, "HeroesOfLiberty.Monk.CommonMonkNoSeal", UE::HeroesOfLiberty::Tests::Monk::Flags)
+bool FHOLCommonMonkNoSealTest::RunTest(const FString& Parameters)
+{
+	IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Monk.CommonCastsSeal"));
+	if (!TestNotNull(TEXT("the hol.Monk.CommonCastsSeal cvar exists"), CVar))
+	{
+		return false;
+	}
+	const int32 Previous = CVar->GetInt();
+	CVar->Set(0, ECVF_SetByCode);
+	FHOLGridContext Common;
+	HOLCommandGrid::NoteSelectedUnitType(Common, FName(TEXT("Monk")));
+	FHOLGridContext Luminous;
+	HOLCommandGrid::NoteSelectedUnitType(Luminous, FName(TEXT("LuminousMonk")));
+	const bool bCommonCaster = HOLCommandGrid::IsSealCasterType(FName(TEXT("Monk")));
+	const bool bLuminousCaster = HOLCommandGrid::IsSealCasterType(FName(TEXT("LuminousMonk")));
+	CVar->Set(Previous, ECVF_SetByCode);
+	TestFalse(TEXT("a selected common Monk no longer sets bMonkUnit (no Seal cell)"), Common.bMonkUnit);
+	TestFalse(TEXT("the common Monk is not a Seal caster"), bCommonCaster);
+	TestTrue(TEXT("a selected Luminous Monk still sets bMonkUnit"), Luminous.bMonkUnit);
+	TestTrue(TEXT("the Luminous Monk is still a Seal caster"), bLuminousCaster);
 	return true;
 }
 
