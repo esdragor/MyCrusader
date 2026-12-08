@@ -123,10 +123,26 @@ namespace HOLStealth
 		return 1.0;
 	}
 
-	// Look (D824 Q3 B): the ground positions of the low trees of a grove (one zone). STUB: no tree yet.
+	// Look (D824 Q3 B): the ground positions of the low trees of a grove (one zone). One tree per cell of a grid of GroveTreeSpacing cm laid
+	// over the zone, centred in its cell and moved by a fixed jitter of at most a quarter of the spacing on each axis: always inside the zone,
+	// never two trees closer than half the spacing on one axis, the same zone always gives the same trees (no random number, maps are symmetric).
 	TArray<FVector2D> GroveTreePositions(const FHOLStealthZone& Zone)
 	{
 		TArray<FVector2D> Trees;
+		const float Spacing = Math::Max(1, CVar_StealthGroveTreeSpacing.GetInt());
+		const int CellsX = Math::FloorToInt(2.0 * Zone.HalfExtent.X / Spacing);
+		const int CellsY = Math::FloorToInt(2.0 * Zone.HalfExtent.Y / Spacing);
+		const float StartX = Zone.Center.X - CellsX * Spacing * 0.5 + Spacing * 0.5;
+		const float StartY = Zone.Center.Y - CellsY * Spacing * 0.5 + Spacing * 0.5;
+		for (int CellY = 0; CellY < CellsY; CellY++)
+		{
+			for (int CellX = 0; CellX < CellsX; CellX++)
+			{
+				const float JitterX = ((CellX * 7 + CellY * 13) % 11 / 10.0 - 0.5) * Spacing * 0.5;
+				const float JitterY = ((CellX * 17 + CellY * 5) % 11 / 10.0 - 0.5) * Spacing * 0.5;
+				Trees.Add(FVector2D(StartX + CellX * Spacing + JitterX, StartY + CellY * Spacing + JitterY));
+			}
+		}
 		return Trees;
 	}
 }
