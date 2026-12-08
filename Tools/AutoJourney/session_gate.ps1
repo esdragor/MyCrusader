@@ -140,8 +140,9 @@ if ($Phase -eq 'Launch') {
       if ($clIn -and $crow -match ('check-list lue (?:par ETAPE0 )?\(L' + $clN + '\)')) { $clRead = $true; break }   # 2026-11-25 (DOCS-1125b) : la principale ne lit plus la check-list, l'agent de l'etape 0 la lit
     }
     $clMsg = "fais lire Auto_Journey_Checklist.md (derni{0}re le{1}on L{2}) par l'agent ETAPE0 et {3}cris 'check-list lue par ETAPE0 (L{2})' (ou l'ancienne ligne 'check-list lue (L{2})') dans Auto_Journey_Jour.md avant le premier agent de travail" -f [char]0xE8, [char]0xE7, $clN, [char]0xE9
+    # SAURON-1108 (prio:24) : les agents 0a-* (FILE, JOUR, PROC, RETOURS...) tournent avant la check-list du jour : WARN comme NETTOYAGE / ETAPE0
     if ($clRead) { Say 'PASS' "L19-1 : check-list lue (L$clN) presente dans la section du jour" }
-    elseif ($AgentName -match '^(NETTOYAGE|ETAPE0)-') { Say 'WARN' ("L19-1 : $AgentName lance avant la lecture de la check-list (exempte) ; " + $clMsg) }
+    elseif ($AgentName -match '^(NETTOYAGE|ETAPE0|0a)-') { Say 'WARN' ("L19-1 : $AgentName lance avant la lecture de la check-list (exempte) ; " + $clMsg) }
     else { Say 'FAIL' ("L19-1 : " + $clMsg) }
   }
 

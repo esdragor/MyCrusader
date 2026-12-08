@@ -131,6 +131,33 @@ $outN = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase
 Check (@($outN | Where-Object { $_ -match 'Heure PowerShell' }).Count -eq 1 -and @($outN | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root integ-N avec -Integration : pas de FAIL feu vert' "out=$(($outN | Select-Object -First 3) -join '|')"
 $outL = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root (Split-Path -Parent $PSCommandPath))
 Check (@($outL | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root d''un worktree ordinaire : pas de FAIL feu vert' "out=$(($outL | Where-Object { $_ -match 'FAIL' }) -join '|')"
+# SAURON-1108 (prio:24) : launch_agent.ps1 transmet -AgentName au gate (les agents 0a-* sont exemptes de L19-1 un nouveau jour, plus de -NoGate)
+# SAURON-1108 (prio:25) : meme chemin pour -Integration : le gate recoit -Integration ET -AgentName ; le vrai session_gate les exempte
+$ArgGate = Join-Path $Tmp 'arg_gate.ps1'
+$ArgLog = Join-Path $Tmp 'gate_args.txt'
+[IO.File]::WriteAllText($ArgGate, "[IO.File]::WriteAllText('$ArgLog', (`$args -join ' '))`r`nWrite-Output 'PASS ok'`r`nexit 0`r`n")
+$outP = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent '0a-FILE-TEST' -Root $Here -Task 'tP' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate)
+$argsP = if (Test-Path $ArgLog) { [IO.File]::ReadAllText($ArgLog) } else { '' }
+Check ($outP -match '^PASS 0a-FILE-TEST ' -and $argsP -match '-AgentName 0a-FILE-TEST' -and $argsP -match '-Phase Launch') 'gate : launch_agent transmet -AgentName <agent> a session_gate (prio:24)' "out=$($outP -join '|') args=$argsP"
+Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
+$outQ = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent '0a-INTEG-TEST' -Root $IntegRoot -Task 'tQ' -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate)
+$argsQ = if (Test-Path $ArgLog) { [IO.File]::ReadAllText($ArgLog) } else { '' }
+Check ($outQ -match '^PASS 0a-INTEG-TEST ' -and $argsQ -match '-Integration' -and $argsQ -match '-AgentName 0a-INTEG-TEST') 'gate -Integration : le gate recoit -Integration ET -AgentName (prio:25)' "out=$($outQ -join '|') args=$argsQ"
+# vrai session_gate -Phase Launch : check-list non lue -> FAIL L19-1 pour un agent ordinaire, WARN (exempte) pour 0a-* ; aussi sur le chemin -Integration
+$GD = Join-Path $Tmp 'gatedir'
+New-Item -ItemType Directory -Path $GD -Force | Out-Null
+$GJour = Join-Path $GD 'Auto_Journey_Jour.md'
+[IO.File]::WriteAllText($GJour, "## Agents du $d`r`n`r`n| Agent | Worktree | Branche | Commits | $tk | C++ |`r`n")
+[IO.File]::WriteAllText((Join-Path $GD 'Auto_Journey_Checklist.md'), "L9-1 : exemple`r`n")
+foreach ($mode in @('', '-Integration')) {
+  $gaBase = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $GateTool, '-Phase', 'Launch', '-Root', $IntegRoot, '-NoCpp', '-JourFile', $GJour)
+  if ($mode) { $gaBase += $mode }
+  $gOrd = @(& powershell.exe @($gaBase + @('-AgentName', 'WORK-1108')) 2>&1)
+  $gOa = @(& powershell.exe @($gaBase + @('-AgentName', '0a-FILE-1108')) 2>&1)
+  $lbl = if ($mode) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  Check (@($gOrd | Where-Object { $_ -match 'FAIL.*L19-1' }).Count -eq 1) "session_gate Launch ($lbl) : agent ordinaire, check-list non lue = FAIL L19-1" "out=$(($gOrd | Where-Object { $_ -match 'L19-1' }) -join '|')"
+  Check (@($gOa | Where-Object { $_ -match 'FAIL.*L19-1' }).Count -eq 0 -and @($gOa | Where-Object { $_ -match '^WARN.*L19-1' }).Count -eq 1) "session_gate Launch ($lbl) : agent 0a-* exempte de L19-1 (WARN, pas FAIL)" "out=$(($gOa | Where-Object { $_ -match 'L19-1' }) -join '|')"
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
