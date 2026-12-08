@@ -383,9 +383,19 @@ bool FHOLFollowBuildingRequestsEndTest::RunTest(const FString& Parameters)
 		Test.Destroy();
 		return false;
 	}
+	// GLORFINDEL-1202: RequestPlaceBuilding builds with the SELECTED units (GetCommandUnits: own units of the player), so the controller gets a player state
+	// of slot 0 and the follower is selected; RequestGarrisonUnits needs a controller that is not a spectator (no player state or a playing one).
+	AHOLPlayerState* PlayerState = Test.World->SpawnActor<AHOLPlayerState>();
+	if (!TestNotNull(TEXT("player state spawned"), PlayerState))
+	{
+		Test.Destroy();
+		return false;
+	}
+	PlayerState->SetMatchSlot(0, 0);
+	Test.Controller->PlayerState = PlayerState;
 	AddExpectedError(TEXT("not sent"), EAutomationExpectedErrorFlags::Contains, 0);
 
-	const TCHAR* Names[] = { TEXT("RequestBuildUnits"), TEXT("RequestDropOffUnits"), TEXT("RequestAttackBuilding") };
+	const TCHAR* Names[] = { TEXT("RequestBuildUnits"), TEXT("RequestDropOffUnits"), TEXT("RequestAttackBuilding"), TEXT("RequestPlaceBuilding"), TEXT("RequestGarrisonUnits") };
 	for (int32 Case = 0; Case < UE_ARRAY_COUNT(Names); ++Case)
 	{
 		if (!TestTrue(FString::Printf(TEXT("%s: a right click on an ally starts a Follow"), Names[Case]), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
@@ -396,7 +406,12 @@ bool FHOLFollowBuildingRequestsEndTest::RunTest(const FString& Parameters)
 		{
 		case 0: Test.Controller->RequestBuildUnits(Units, Building, false); break;
 		case 1: Test.Controller->RequestDropOffUnits(Units, Building, FVector(1500.0, 0.0, 0.0), false); break;
-		default: Test.Controller->RequestAttackBuilding(Units, Building, false); break;
+		case 2: Test.Controller->RequestAttackBuilding(Units, Building, false); break;
+		case 3:
+			Test.Controller->SetUnitSelection(Units);
+			Test.Controller->RequestPlaceBuilding(FName(TEXT("House")), FVector(800.0, 0.0, 0.0), false);
+			break;
+		default: Test.Controller->RequestGarrisonUnits(Units, Building); break;
 		}
 		Test.World->TimeSeconds += 1.0;
 		UHOLFollowBridge::NativeStep(Test.Controller, 0);
