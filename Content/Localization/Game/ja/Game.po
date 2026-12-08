@@ -738,8 +738,8 @@ msgstr "十字軍の招集"
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(165)
 #: Script/Player/HOLCommandGridFace.as(165)
 msgctxt "HOLCommandGridFace,CrusadeCallEffect"
-msgid "Appelle la croisade des Templiers ; la recharge est fixée par le serveur."
-msgstr "テンプル騎士団の十字軍を招集する。再使用時間はサーバーが決める。"
+msgid "Appelle la croisade des Templiers ; le bouton se grise avec les secondes restantes pendant la recharge."
+msgstr "テンプル騎士団の十字軍を招集する。再使用時間中はボタンが灰色になり、残り秒数が表示される。"
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(169)
