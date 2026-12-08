@@ -587,6 +587,8 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 
 	// GALADRIEL-1435b, server only: the end (ms of the game clock) of each Necromancer's curse cool-down, by unit id (HOLNecroCurse::Decide).
 	TMap<int, int> CurseCooldownEndMs;
+	// GALADRIEL-1108 (D1036): the casts whose marks still follow the cursed enemies (HOLNecroCurse::TickVisual), ticked by the server below.
+	TArray<FHOLCurseVisual> CurseVisuals;
 
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
@@ -606,6 +608,7 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 		{
 			HOLFactionPowerServer::TickPendingCasts();
 			TickPendingCurses();
+				TickCurseVisuals();
 			TickPendingRaises();
 			// D963: the server detects a crusade whose announced target was taken or destroyed and pays the slot (HOLCrusadeOutcome::TickOutcomes).
 			HOLCrusadeOutcome::TickOutcomes();
@@ -1398,8 +1401,30 @@ for (FString Command : Commands)
 		HOLNecroCurse::LaySlowAfterCast(Slot, Cursed, UnitId, bAimed, Point);
 		// D1036 (GLORFINDEL-1010): the ring on the ground + a mark over each cursed enemy, 8 s (placeholder look, the Seal's model).
 		HOLNecroCurse::DrawCurseVisuals(UnitId, bAimed, Point);
+		FVector VisualCentre = Point;
+		if (bAimed || HOLUnitScript::GetUnitLocation(UnitId, VisualCentre))
+		{
+			CurseVisuals.Add(HOLNecroCurse::StartVisual(UnitId, VisualCentre, Gameplay::GetTimeSeconds(), double(HOLZoneEffect::GetNecroCurseSlowDurationMs()) / 1000.0));
+		}
 		HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
 		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
+	}
+
+	// Server tick (D1036): the marks of every cast still running are redrawn over the enemies' new places; a finished cast is dropped.
+	void TickCurseVisuals()
+	{
+		const double Now = Gameplay::GetTimeSeconds();
+		for (int i = CurseVisuals.Num() - 1; i >= 0; --i)
+		{
+			if (HOLNecroCurse::TickVisual(CurseVisuals[i], Now))
+			{
+				HOLNecroCurse::DrawMarksNow(CurseVisuals[i].UnitId, CurseVisuals[i].Centre);
+			}
+			if (!CurseVisuals[i].bActive)
+			{
+				CurseVisuals.RemoveAt(i);
+			}
+		}
 	}
 
 	// Server tick: a waiting curse whose Necromancer is now in range is cast (once); a dead / unknown Necromancer or an expired one is dropped.
