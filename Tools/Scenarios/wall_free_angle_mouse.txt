@@ -15,7 +15,7 @@ hol.Wall.SmoothDiagonal 1
 frames 10
 hol.Units.Spawn 1 -19000 -1500 0 Peasant 10
 hol.Units.Spawn 1 -19000 -5000 0 Peasant 10
-hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+hol.Units.Spawn 1 -16000 -1500 0 Peasant 10
 frames 40
 hol.Test.Sanity
 hol.Camera.Zoom 3
@@ -83,7 +83,7 @@ hol.Build.Report
 waitlog Build report
 capture wall_free_angle_mouse_2_gate
 note 5. MUR A 45 DEGRES : glisser en diagonale.
-hol.Camera.Focus -15200 -5700
+hol.Camera.Focus -16000 -1500
 frames 5
 hol.Camera.TestCursor 0.5 0.5
 hol.Select.ClickUnit -1
