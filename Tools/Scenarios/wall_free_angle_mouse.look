@@ -1,0 +1,10 @@
+# branches: walls-1520
+# STATUT : HALDIR-1108, geste reel (hol.Select.Click, hol.UI.Key A / D / C, hol.Mouse.Drag) ; camera et mise en place des Paysans internes.
+# OBJET attendu : une porte de palissade dans chacun de trois murs finis (~17 degres, ~2 degres, 45 degres), tournee comme son mur, a la place de pieces consecutives.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_free_angle_mouse_17_wall | un mur de palissade fini, tourne a ~17 degres (ni escalier ni 8 directions)
+wall_free_angle_mouse_17_gate | une porte dans ce mur, tournee comme lui, pieces voisines debout sans fente
+wall_free_angle_mouse_2_wall | un mur de palissade fini, presque horizontal (accroche a 0 degre)
+wall_free_angle_mouse_2_gate | une porte dans ce mur horizontal
+wall_free_angle_mouse_45_wall | un mur de palissade fini a 45 degres
+wall_free_angle_mouse_45_gate | une porte dans ce mur a 45 degres, tournee comme lui

@@ -1,0 +1,6 @@
+﻿# branches: walls-1520
+# STATUT : CELEBORN-1726, geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall), LOGIQUE SEULEMENT.
+# OBJET attendu : une porte de palissade dans un mur a 16,7 degres, tournee comme lui, a la place de 4 pieces consecutives.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_free_angle_gate_before | une ligne continue de pieces de palissade finies tournees a 16,7 degres
+wall_free_angle_gate_after | une porte dans la ligne, tournee comme le mur, les pieces voisines debout sans fente

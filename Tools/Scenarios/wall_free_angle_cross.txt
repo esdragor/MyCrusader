@@ -1,0 +1,57 @@
+# CELEBORN-1657 (D1042, murs a angle libre) : copie de wall_diag_smooth_cross a 16,7 degres (glisser 30 m x 9 m, atan2(3, 10)) au lieu de 45.
+# Une ligne de palissade posee par hol.Wall.PlaceLine (pieces tournees a 16,7 degres, 1,044 m, centrees sur la vraie droite), Build.Instant 1 ; un Paysan de l'IA (slot 1)
+# 4 m au sud-est de la ligne, son but 6 m au nord-ouest. La droite est 3 x - 10 y = 9650 ; le Paysan part du cote 3 x - 10 y > 9650.
+# Fente au joint : `WALLFINE diagonal crossed=1`. Pas de fente : il contourne le bout et n'est pas passe apres 3 s : crossed=0.
+# Geste interne (hol.Wall.PlaceLine, hol.Units.Move) : LOGIQUE SEULEMENT.
+# branches: walls-1520
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 10
+hol.Units.Spawn 1 -15200 -5700 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -15200 -5700
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+note 1. Un Paysan (le batisseur) est a l'ecran ; une ligne de palissade a 16,7 degres de 31 m va etre posee devant lui.
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Wall.PlaceLine Palisade -14950 -5450 -11950 -4550
+waitlog WALLDIAG pose yaw 16
+hol.Camera.Focus -13450 -5000
+wait 15
+hol.Build.Report
+waitlog Build report
+note 2. La ligne est posee : des pieces tournees a 16,7 degres, bout a bout sur la vraie droite (compte fini / fondation lu au Build report).
+hol.HUD.Report
+capture wall_free_angle_cross_line
+hol.Nav.Path -13450 -5400 -13450 -4400
+hol.Nav.Footprints on
+hol.Units.Spawn 1 -13450 -5400 1 Peasant 10
+frames 10
+hol.Units.Report 60
+hol.Units.Move -13450 -4400 1
+wait 3
+hol.Units.Report 60
+# Lecture : le Paysan de slot 1 (depart 3 x - 10 y = 13650) doit rester du cote 3 x - 10 y > 9650. Rouge = il est passe par une fente.
+# CELEBORN-1726 : sonde bornee au segment du mur (4 derniers arguments = le glisser) : un Paysan au-dela d'un bout a contourne (1657 : crossed=1 a 2 m du bout est, faux positif).
+hol.Wall.DiagonalProbe 9650 1 -13450 -5400 3 -10 -14950 -5450 -11950 -4550
+waitlog WALLFINE diagonal crossed=0
+# Mesure de fuite : un Paysan pose EN PLEIN dans la piece 15 (-13450, -5000, sur la vraie droite) doit etre repousse par le corps de la piece.
+hol.Units.Spawn 1 -13450 -5000 1 Peasant 1
+wait 2
+hol.Nav.Footprints report
+waitlog Footprint watch
+note 3. Le Paysan de l'IA est au pied de la ligne (cote sud-est) : il ne la traverse pas, il contourne par le bout.
+hol.HUD.Report
+capture wall_free_angle_cross_after
+hol.Test.Sanity
+quit
