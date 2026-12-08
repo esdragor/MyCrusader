@@ -2371,6 +2371,8 @@ void AHOLPlayerController::GetGridCommands(TArray<FHOLGridCommand>& OutCommands)
 		const FHOLBuildingTypeRow* Type = Building->GetType();
 		Context.bOwnBuilding = Type != nullptr;
 		Context.bBuildingFinished = Building->IsFinished();
+		// GALADRIEL-1254 (D1008): the seat's applied tier 2 option, read by the script's greying of a lane technology cell (the Necromancers' Tower at the Necropolis).
+		Context.SecondTierOption = HOLPlayerState ? HOLPlayerState->GetSpecialization().GetChosen(2) : INDEX_NONE;
 		// D813: a finished building holding units shows the Sortir tous cell (HOLCommandGridRules, UngarrisonAllCell).
 		TArray<int32> GarrisonOccupants;
 		Building->GetGarrisonOccupants(GarrisonOccupants);

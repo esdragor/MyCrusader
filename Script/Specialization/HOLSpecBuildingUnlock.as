@@ -12,6 +12,30 @@ namespace HOLSpecBuildingUnlock
 	const int BloodAltarOption = 1;
 	const int DamnedPitOption = 0;
 	const int DamnedPitTier = 2;
+	// GALADRIEL-1155 (D1008): the Necromancers' Tower (a paid research at the Necropolis) opens with tier 2 option 1 of the Forum.
+	const int NecroTowerOption = 1;
+
+	// The lane technology of the Legions: the Necromancers' Tower is researched (paid, at the Necropolis) only by the seat that CHOSE tier 2 option 1 at the Forum (free,
+	// 45 s), which shuts the Damned Pit (option 0). Any other technology is not a lane technology (always open here; its own rule, HOLTechnology::Check, still applies).
+	bool IsLaneTechnology(FName Technology)
+	{
+		return Technology == n"NecroTower";
+	}
+
+	// The grid's greying of a research cell: the seat's tier 2 option (FHOLGridContextView::SecondTierOption) must be the Tower's. Not a lane technology = never greyed.
+	bool IsGridResearchOpen(FName Technology, int SecondTierOption)
+	{
+		return !IsLaneTechnology(Technology) || SecondTierOption == NecroTowerOption;
+	}
+
+	// The technology may be researched by a seat of this faction whose specialization read is Spec (twin of CanBuild).
+	bool CanResearch(FName Technology, const FHOLSpecializationView& Spec, EHOLFaction Faction)
+	{
+		if (!IsLaneTechnology(Technology))
+			return true;
+		const int Chosen = DamnedPitTier < Spec.Chosen.Num() ? Spec.Chosen[DamnedPitTier] : HOLSpecialization::None;
+		return Faction == EHOLFaction::BlackLegions && Chosen == NecroTowerOption;
+	}
 
 	// The tier whose applied option unlocks a building type (FirstTier for every lane building but the Damned Pit).
 	int TierOfBuilding(FName BuildingType)
@@ -82,5 +106,14 @@ namespace HOLRpc
 		if (Seats == nullptr)
 			return 0;
 		return HOLSpecBuildingUnlock::CanBuild(TypeName, Seats.SeatView(SenderSlot), EHOLFaction(Seats.SeatFactionOf(SenderSlot))) ? 0 : 5;
+	}
+
+	// GALADRIEL-1254 (D1008) ServerQueueProduction, research lane gate: 6 = a lane technology (the Necromancers' Tower) the seat has not unlocked (tier 2 option 1).
+	// Any other type goes on (units: QueueProductionLaneRefusal). No board (a test world) = the order goes on.
+	int QueueProductionResearchRefusal(UHOLSpecializationBoardScript Seats, int SenderSlot, FName TypeName)
+	{
+		if (Seats == nullptr)
+			return 0;
+		return HOLSpecBuildingUnlock::CanResearch(TypeName, Seats.SeatView(SenderSlot), EHOLFaction(Seats.SeatFactionOf(SenderSlot))) ? 0 : 6;
 	}
 }
