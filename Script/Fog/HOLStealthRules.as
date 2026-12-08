@@ -9,6 +9,9 @@ const FConsoleVariable CVar_StealthRevealDistance("hol.Stealth.RevealDistance", 
 // Opacity of the player's own units inside a stealth zone, in percent (D824 Q3 B: "half transparent" = 50; the exact value is tunable here).
 const FConsoleVariable CVar_StealthOwnOpacityPercent("hol.Stealth.OwnOpacityPercent", 50);
 
+// Spacing in cm between the low trees of a grove (D824 Q3 B: a grove of low trees; provisional look, tunable here).
+const FConsoleVariable CVar_StealthGroveTreeSpacing("hol.Stealth.GroveTreeSpacing", 200);
+
 // A stealth zone, provisional shape: an axis-aligned rectangle (centre, half extent), like a blocker cell; the real shape comes with the maps.
 struct FHOLStealthZone
 {
@@ -118,5 +121,12 @@ namespace HOLStealth
 			}
 		}
 		return 1.0;
+	}
+
+	// Look (D824 Q3 B): the ground positions of the low trees of a grove (one zone). STUB: no tree yet.
+	TArray<FVector2D> GroveTreePositions(const FHOLStealthZone& Zone)
+	{
+		TArray<FVector2D> Trees;
+		return Trees;
 	}
 }
