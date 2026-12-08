@@ -23,7 +23,7 @@
 **D1026** (Légions, Tour des nécromanciens, précise D1008, D957 et D949 ; `Q-necro-tour-test-1726` = A, 2026-12-01 vers 19:15, réponse de l'utilisateur par AskUserQuestion) : **A, fait en une fois** : `NecroTower` passe à MinTier=2 et Implemented=True EN MÊME TEMPS que son effet C++ (stats, RaiseTimeMs : lot C++), et `Test_LegionsNecropolisGrid` est réécrit (palier 2 passe, palier 1 refusé). Jamais jouable sans effet. D'ici là, test et donnée restent inchangés (MinTier=1, Implemented=False) et le rouge de `Test_LegionsNecropolisGrid` reste.
 
 ## Avancement
-- GALADRIEL-1121 (2026-12-03 11:50, worktree Galadriel, branche legions-int-2206, 23328322, pas dans main) : FAIT build PASS + Technologies.uasset regenere (4e68b260) + test des techs jouables 17 -> 18 ; after_commit PASS tests 2686/2686 (Test_LegionsNecropolisGrid vert) ; RESTE : libelles de stats en C++ (HOLGameNames.cpp:496, NecromancerRaiseSpeed et CurseStrength)
+- GALADRIEL-1121 (2026-12-03 11:50, worktree Galadriel, branche legions-int-2206, 23328322, DANS main : ancetre verifie 2026-12-08) : FAIT build PASS + Technologies.uasset regenere (4e68b260) + test des techs jouables 17 -> 18 ; after_commit PASS tests 2686/2686 (Test_LegionsNecropolisGrid vert) ; RESTE : libelles de stats en C++ (HOLGameNames.cpp:496, NecromancerRaiseSpeed et CurseStrength)
 
 ## Tâches
 

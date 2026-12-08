@@ -42,7 +42,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Héros Légions (même corps que l'Aube) [mannequin]
 - Light infantry / Nanite (unités d'essai) [mannequin]
 - Hallebardier Aube [mannequin]
-- Chevalier Vertueux Aube (stats provisoires = Homme d'armes, corps de l'Homme d'armes ; redirection 30 % / 8 m réelle, D864) [mannequin]
+- Chevalier Vertueux Aube (stats provisoires = Homme d'armes, corps de l'Homme d'armes ; redirection 100 % des degats des allies non-heros a 8 m ou moins pendant 8 s : valeurs du joueur (D1010), FARAMIR-1241 63499df3, D864 ; stats du corps toujours provisoires) [mannequin]
 - Moine Lumineux Aube (ligne de table provisoire, FARAMIR-2210, branche aube-1520 : copie du Moine, mannequin ; Honneur et Sceau lies a ce type par 15b08c88, FARAMIR-0940 2026-12-03) [mannequin]
 - Squelette (levé d un cadavre) Légions : le Lancier de la faction (Spearman, Lancier squelette) en attendant une ligne Skeleton [mannequin] ; le modèle du cadavre levé reste couché ses 30 s (retrait : Necromancien.md prio:6)
 - Nécromancien Légions, palier 1 (ligne de table provisoire, GALADRIEL-1128f : copie du Moine sans soin, 90 nourriture + 60 or, 70 PV, mannequin ; levée de Squelette (case V) et malédiction jouables, règles script HOLRaiseRules.as ; pas encore produit par un bâtiment ; valeurs derrière UnitTypes.csv) [mannequin]

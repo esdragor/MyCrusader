@@ -12,4 +12,4 @@ branches: main
 
 Lancer UNE commande : (aucune : pas d'essai a donner ; pour le rejeu logique) powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Arwen\Tools\Scenarios\preflight.ps1 wall_diag_smooth_cross -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen
 
-Reponse de l'utilisateur : (sans objet)
+Aucune reponse de l'utilisateur (sans objet, verifie CLOTURE-1555 2026-12-08)
