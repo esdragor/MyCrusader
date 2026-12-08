@@ -1154,12 +1154,26 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 			// Its side shut: it waits (or creeps on towards its goal), and turns only once shut a while, towards an open side (both
 			// shut, it keeps its side and waits: no turn each second). BUG-melee-stuck-attack (hol.Combat.RearSlideTurnCommit): that
 			// turn walks at once and holds for a while, the target's side no longer turns it back the next step.
-			HOLCombat::FSlideSideState Side;
+			const bool bShutL1455 = IsShut(Left);
+				const bool bShutR1455 = IsShut(-Left);
+				HOLCombat::FSlideSideState Side;
 			Side.Hand = Hand;
 			Side.ShutSeconds = Combat.SlideShutSeconds;
-			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept, GoalSide, IsShut(Left), IsShut(-Left), DeltaTime,
+			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept, GoalSide, bShutL1455, bShutR1455, DeltaTime,
 				RearSlideShutTime, RearSlideTurnGoalSide, RearSlideTurnCommit);
-			Hand = Step.Hand;
+			if (Entity.Index <= 16 && !Step.bMoves) // CELEBORN-1455 instrumentation (melee_stuck_8 #11): why the kept way does not walk this step (H1 a friend shuts the side one step in two, H2 the goal rule turns the hand, H3 the blocker changes)
+				{
+					int32 ShutterL = -1, ShutterR = -1;
+					for (const int32 Other : Touching)
+					{
+						const double Dot = Other != Blocker ? FVector2D::DotProduct((Positions[Other] - Position).GetSafeNormal(), Left) : 0.;
+						if (Dot > 0.7) { ShutterL = Entities[Other].Index; }
+						else if (Dot < -0.7) { ShutterR = Entities[Other].Index; }
+					}
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideBlink: ent %d pos %.0f,%.0f t %.2f blocker %d touching %d handBefore %.0f handAfter %.0f kept %d goalSide %.2f keptSide %.2f shutL %d(by %d) shutR %d(by %d) shutAfter %.2f dt %.3f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Entities[Blocker].Index, Touching.Num(), Hand, Step.Hand, bHandKept ? 1 : 0, GoalSide, KeptSide, bShutL1455 ? 1 : 0, ShutterL, bShutR1455 ? 1 : 0, ShutterR, Side.ShutSeconds, DeltaTime);
+				}
+				Hand = Step.Hand;
 			Combat.SlideShutSeconds = Side.ShutSeconds;
 			Target = Step.bMoves ? Left * Hand * (Speed * RearSlideSpeed) : Ahead * (Speed * FMath::Clamp(RearSlideCreep, 0.f, 1.f));
 			const FVector2D OldWay1055(Combat.SlideWay.X, Combat.SlideWay.Y); // CELEBORN-1055 instrumentation (residue #2 of melee_stuck): one line per reversal of the kept way
