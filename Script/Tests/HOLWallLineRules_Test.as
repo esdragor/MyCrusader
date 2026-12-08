@@ -1429,6 +1429,31 @@ void Test_WallNonStraightGateRefusedUnderFourPieces(FUnitTest& T)
 		T.AssertTrue(OnHoled.bOblique && !OnHoled.bOk, f"a wall cut into two runs of 3 refuses the gate aimed at its piece {Aimed}");
 	}
 }
+// D1044 (CELEBORN-1202): the REFUSED gate's ghost is drawn at the angle of the wall under the aim (not straight), red, at the aimed point: the answer of the real ObliqueGate carries
+// the wall's yaw (read off the pieces, CALCULATED by the rule) and the aimed point, even when it refuses.
+void Test_WallNonStraightRefusedGateGhostTakesTheWallAngle(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 350.0, 0.0), 400.0, 4, 1000);
+	T.AssertTrue(Pieces.Num() >= 3, "the 10 m x 3 m drag lays at least 3 pieces");
+	TArray<FVector> Short;
+	TArray<double> ShortYaws;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	for (int Index = 0; Index < 3; Index++)
+	{
+		Short.Add(Pieces[Index].Center);
+		ShortYaws.Add(Pieces[Index].Yaw);
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+	}
+	const double WallYaw = Pieces[1].Yaw;
+	T.AssertTrue(Math::Abs(Math::Sin(2.0 * Math::DegreesToRadians(WallYaw))) > 0.01, "the wall of the drag is not straight");
+	const FVector Aim = Pieces[1].Center;
+	HOLWallLine::FHOLObliqueGate OnShort = HOLWallLine::ObliqueGate(n"PalisadeGate", Aim, 100.0, 4, 0, Short, ShortYaws, Types, Owners);
+	T.AssertTrue(OnShort.bOblique && !OnShort.bOk, "3 pieces only: the gate is refused");
+	T.AssertTrue(Math::Abs(OnShort.Yaw - WallYaw) < 0.01, f"the refused ghost is turned like its wall ({WallYaw} wanted, {OnShort.Yaw} given)");
+	T.AssertTrue(Math::Abs(OnShort.Point.X - Aim.X) < 0.01 && Math::Abs(OnShort.Point.Y - Aim.Y) < 0.01, "the refused ghost stays at the aimed point");
+}
 // ELROND-1128e (D932): a gate DRAWN as a line (ServerPlaceWallLine) keeps the finished wall standing at the pose, as the laid gate does; what disappears is decided at the gate's first work.
 // The first-work set is CALCULATED by the real GateRetireIndices (3 finished own pieces of a column under a 3-cell gate line; an unfinished one stays): the pose set must be empty while that one is not.
 void Test_WallLineGateLineKeepsTheWallStandingAtThePose(FUnitTest& T)
