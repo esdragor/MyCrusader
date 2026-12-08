@@ -107,4 +107,13 @@ namespace HOLRpc
 			return 0;
 		return HOLSpecBuildingUnlock::CanBuild(TypeName, Seats.SeatView(SenderSlot), EHOLFaction(Seats.SeatFactionOf(SenderSlot))) ? 0 : 5;
 	}
+
+	// GALADRIEL-1254 (D1008) ServerQueueProduction, research lane gate: 6 = a lane technology (the Necromancers' Tower) the seat has not unlocked (tier 2 option 1).
+	// Any other type goes on (units: QueueProductionLaneRefusal). No board (a test world) = the order goes on.
+	int QueueProductionResearchRefusal(UHOLSpecializationBoardScript Seats, int SenderSlot, FName TypeName)
+	{
+		if (Seats == nullptr)
+			return 0;
+		return HOLSpecBuildingUnlock::CanResearch(TypeName, Seats.SeatView(SenderSlot), EHOLFaction(Seats.SeatFactionOf(SenderSlot))) ? 0 : 6;
+	}
 }

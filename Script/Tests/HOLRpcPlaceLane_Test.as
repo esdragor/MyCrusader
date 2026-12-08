@@ -115,3 +115,24 @@ void Test_DamnedPitIsAnAgeTwoBuilding(FUnitTest& T)
 		T.AssertEquals(2, Row.Age, "DamnedPit: Age 2 (tier 2 of the specialization, D127)");
 	}
 }
+
+// GALADRIEL-1254 (D1008): the server's refusal of the Necromancers' Tower (a paid research at the Necropolis), through the real chain ServerQueueProduction ->
+// HOLRpc::QueueProductionResearchRefusal -> HOLSpecBuildingUnlock::CanResearch. 0 = goes on, 6 = a lane technology the seat has not unlocked (tier 2 option 1).
+void Test_RpcQueueNecroTowerOpensOnlyWithTheTowerOptionOfTier2(FUnitTest& T)
+{
+	UHOLSpecializationBoardScript None = PLLegionsBoard();
+	T.AssertEquals(6, HOLRpc::QueueProductionResearchRefusal(None, 1, n"NecroTower"), "no tier 2 choice: the Tower is refused");
+
+	UHOLSpecializationBoardScript Pit = PLLegionsBoard();
+	PLChooseTier(Pit, 1, 1, 0);
+	PLChooseTier(Pit, 1, 2, 0);
+	T.AssertEquals(6, HOLRpc::QueueProductionResearchRefusal(Pit, 1, n"NecroTower"), "tier 2 option 0 (Fosse des damnes): the Tower stays refused");
+
+	UHOLSpecializationBoardScript Tower = PLLegionsBoard();
+	PLChooseTier(Tower, 1, 1, 0);
+	PLChooseTier(Tower, 1, 2, 1);
+	T.AssertEquals(0, HOLRpc::QueueProductionResearchRefusal(Tower, 1, n"NecroTower"), "tier 2 option 1 (Tour des necromanciers): the Tower goes on");
+	T.AssertEquals(6, HOLRpc::QueueProductionResearchRefusal(Tower, 0, n"NecroTower"), "a Templars seat never researches the Tower");
+	T.AssertEquals(0, HOLRpc::QueueProductionResearchRefusal(None, 1, n"PloughI"), "a technology that is not a lane technology goes on");
+	T.AssertEquals(0, HOLRpc::QueueProductionResearchRefusal(nullptr, 1, n"NecroTower"), "no board (a test world): the order goes on");
+}

@@ -244,6 +244,9 @@ namespace HOLCommandGridRules
 				// The technology row (W X C V, D30, D856): ONE cell per LINE of technologies, the next level to research of that line, after its units.
 				Result.Command = EHOLGridCommandKind::Research;
 				Result.TypeName = ResearchCells[Cell - ResearchFirstCell];
+				// GALADRIEL-1254 (D1008): a lane technology (the Necromancers' Tower) stays greyed until the seat's tier 2 option is its own (the server refuses it too:
+				// HOLRpc::QueueProductionResearchRefusal). The building branch of the controller fills SecondTierOption.
+				Result.bGreyed = !HOLSpecBuildingUnlock::IsGridResearchOpen(Result.TypeName, Context.SecondTierOption);
 			}
 			return Result;
 		}

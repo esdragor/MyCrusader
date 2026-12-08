@@ -1773,6 +1773,12 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcEconomy: queue refused ({LaneRefusal}, lane not unlocked) for sender slot {Slot} type {TypeName}");
 			return;
 		}
+		const int ResearchRefusal = HOLRpc::QueueProductionResearchRefusal(UHOLSpecializationBoardScript::Get(), Slot, TypeName); // GALADRIEL-1254 (D1008): the Tower needs tier 2 option 1
+		if (ResearchRefusal != 0)
+		{
+			Log(n"LogHOLMatch", f"RpcEconomy: queue refused ({ResearchRefusal}, research lane not unlocked) for sender slot {Slot} type {TypeName}");
+			return;
+		}
 		Log(n"LogHOLMatch", f"RpcEconomy: queue received by the server: slot {Slot} type {TypeName}");
 		HOLRpcBridge::QueueProduction(this, Building, TypeName);
 	}
