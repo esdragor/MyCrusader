@@ -72,6 +72,7 @@ Conséquence technique : navigation sur plusieurs niveaux (§ 16.5).
 - Fait sur walls-1520 (PAS dans main, 8a81f9dd) : prio:1 tolerance de visee de la porte, rayon hol.Wall.GateSnapRadius 150 cm (CELEBORN-1636). Suivant : essai joueur a la souris (porte visee pres d un mur) ; C++ corps des pieces finies au pas fin (prio:134 / 136) ; passage de la porte au proprietaire seul (prio:16).
 
 - FARAMIR-1108 2026-12-08 11:2x : gate-refund-credit-1126m3 (628ef4d) PORTE sur aube-1520 (c74d9610 test rouge, 07f3b3bc correctif), non fusionne dans main, tests a lancer par la session principale (GateLine)
+- FARAMIR-1137 2026-12-08 11:47 : aube-1520 VERIFIEE (binaire a jour) : quick_check -Parts tests sur c74d9610 = 2733/2734 (rouge sur Test_WallLineGateLineKeepsTheWallStandingAtThePose, vu 11:43), sur 07f3b3bc = 2734/2734 PASS ; worktree Faramir revenu sur aube-1520
 
 ## Tâches
 - [x] {prio:1 wt:Celeborn} (FAIT CELEBORN-1636 2026-12-07 16:55 sur walls-1520, 8a81f9dd, PAS dans main) porte sur mur : tolerance de visee : rayon d accroche hol.Wall.GateSnapRadius 150 cm (HOLWallLine::GateSnapPoint) ; tests 2734/2734, rejeu wall_gate_replace (vise ~50 cm a cote) et wall_gate_ghost verts ; essai joueur reel a la souris a faire
