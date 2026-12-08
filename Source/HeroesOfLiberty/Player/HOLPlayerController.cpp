@@ -156,6 +156,11 @@ namespace UE::HeroesOfLiberty::Player
 		0,
 		TEXT("0 (default): a unit of the local player is never a Follow target of the right click (it stays a move); a teammate's unit is. 1: any unit of the player outside the selection can be followed (the coded behaviour of 6494b40). Heal is not affected: an own or allied unit stays healable (Q-follow-own-units, GLORFINDEL-1122g)."));
 
+	TAutoConsoleVariable<int32> CVarAllyClickMode(
+		TEXT("hol.Order.AllyClickMode"),
+		2,
+		TEXT("Right click on an ally's unit outside the selection, with a healer (Monk) selected (D1039 = C). 0: heal first (every selected unit takes the heal order, the others walk there). 1: Follow first (every selected unit escorts the target; the heal only when no Follow starts). 2 (default): mixed, the healers heal it and the other selected units escort it."));
+
 	const UInputAction* LoadAction(const TCHAR* Name)
 	{
 		return LoadObject<UInputAction>(nullptr, *FString::Printf(TEXT("%s%s.%s"), ActionFolder, Name, Name));
