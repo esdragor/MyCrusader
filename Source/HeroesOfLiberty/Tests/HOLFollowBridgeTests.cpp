@@ -1,5 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "Buildings/HOLBuilding.h"
 #include "Commands/HOLCommandScriptLibrary.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
@@ -355,6 +356,97 @@ bool FHOLFollowUnitRequestsEndTest::RunTest(const FString& Parameters)
 		TestFalse(FString::Printf(TEXT("%s ended the Follow: no follow Move queued after it"), Names[Case]), Test.QueuesMoveFor(Follower));
 	}
 
+	Test.Destroy();
+	return true;
+}
+
+// GLORFINDEL-1155 (prio:214, RECETTE-1122e): the orders that do NOT go through OrderAt (the construction by button RequestBuildUnits, the drop-off, the attack on a
+// building) end the Follow of their units too. Through the REAL Request* with a building in the world; a Request* that loses its hook turns this test red (the
+// follow Move queued after the order overwrites the player's order). The test world has no script RPC actor: each route logs "<Order> not sent", declared expected.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowBuildingRequestsEndTest, "HeroesOfLiberty.Follow.BuildingRequestsEndFollow", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowBuildingRequestsEndTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 Follower = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 Ally = Test.Place(FName(TEXT("Spearman")), FVector(3000.0, 0.0, 0.0));
+	AHOLBuilding* Building = Test.World->SpawnActor<AHOLBuilding>(FVector(1500.0, 0.0, 0.0), FRotator::ZeroRotator);
+	const TArray<int32> Selected{ static_cast<int32>(Follower) };
+	const TArray<uint32> Units{ Follower };
+	if (!TestNotNull(TEXT("A building stands in the test world"), Building))
+	{
+		Test.Destroy();
+		return false;
+	}
+	// GLORFINDEL-1202: RequestPlaceBuilding builds with the SELECTED units (GetCommandUnits: own units of the player), so the controller gets a player state
+	// of slot 0 and the follower is selected; RequestGarrisonUnits needs a controller that is not a spectator (no player state or a playing one).
+	AHOLPlayerState* PlayerState = Test.World->SpawnActor<AHOLPlayerState>();
+	if (!TestNotNull(TEXT("player state spawned"), PlayerState))
+	{
+		Test.Destroy();
+		return false;
+	}
+	PlayerState->SetMatchSlot(0, 0);
+	Test.Controller->PlayerState = PlayerState;
+	AddExpectedError(TEXT("not sent"), EAutomationExpectedErrorFlags::Contains, 0);
+
+	const TCHAR* Names[] = { TEXT("RequestBuildUnits"), TEXT("RequestDropOffUnits"), TEXT("RequestAttackBuilding"), TEXT("RequestPlaceBuilding"), TEXT("RequestGarrisonUnits") };
+	for (int32 Case = 0; Case < UE_ARRAY_COUNT(Names); ++Case)
+	{
+		if (!TestTrue(FString::Printf(TEXT("%s: a right click on an ally starts a Follow"), Names[Case]), UHOLFollowBridge::NativeRightClickOnUnit(Test.Controller, Selected, static_cast<int32>(Ally), true)))
+		{
+			continue;
+		}
+		switch (Case)
+		{
+		case 0: Test.Controller->RequestBuildUnits(Units, Building, false); break;
+		case 1: Test.Controller->RequestDropOffUnits(Units, Building, FVector(1500.0, 0.0, 0.0), false); break;
+		case 2: Test.Controller->RequestAttackBuilding(Units, Building, false); break;
+		case 3:
+			Test.Controller->SetUnitSelection(Units);
+			Test.Controller->RequestPlaceBuilding(FName(TEXT("House")), FVector(800.0, 0.0, 0.0), false);
+			break;
+		default: Test.Controller->RequestGarrisonUnits(Units, Building); break;
+		}
+		Test.World->TimeSeconds += 1.0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+		TestFalse(FString::Printf(TEXT("%s ended the Follow: no follow Move queued after it"), Names[Case]), Test.QueuesMoveFor(Follower));
+	}
+
+	Test.Destroy();
+	return true;
+}
+
+// GLORFINDEL-1241 (item 6, REVUE-1122): without a script class FindScriptClass iterated every UClass at EACH call (the controller's Tick calls NativeStep every frame).
+// The effect: 100 calls with no script class make at most one UObject iteration.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLFollowNoScriptClassSearchesOnceTest, "HeroesOfLiberty.Follow.NoScriptClassSearchesOnce", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLFollowNoScriptClassSearchesOnceTest::RunTest(const FString& Parameters)
+{
+	UE::HeroesOfLiberty::Tests::FollowBridge::FWorld Test;
+	if (!TestTrue(TEXT("A world with a controller"), Test.Create()))
+	{
+		Test.Destroy();
+		return false;
+	}
+	UHOLFollowBridge::SetScriptClassHiddenForTest(true);
+	UHOLFollowBridge::ScriptClassSearchCount = 0;
+	int32 NumBridges = 0;
+	for (int32 Call = 0; Call < 50; ++Call)
+	{
+		NumBridges += UHOLFollowBridge::GetFor(Test.Controller) ? 1 : 0;
+		UHOLFollowBridge::NativeStep(Test.Controller, 0);
+	}
+	const int32 Searches = UHOLFollowBridge::ScriptClassSearchCount;
+	UHOLFollowBridge::SetScriptClassHiddenForTest(false);
+	TestEqual(TEXT("No script class: no bridge"), NumBridges, 0);
+	TestTrue(FString::Printf(TEXT("100 calls without a script class: at most 1 UObject iteration (saw %d)"), Searches), Searches <= 1);
+	TestNotNull(TEXT("The script class is found again once given back"), UHOLFollowBridge::GetFor(Test.Controller));
 	Test.Destroy();
 	return true;
 }
