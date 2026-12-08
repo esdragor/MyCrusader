@@ -15,3 +15,4 @@ NON VÉRIFIÉ : rejeu depuis le build fusionné de `main` ; stats du bas après 
 Commande complete (regle 13, 2026-11-14), gate Essay PASS le 2026-12-08 12:38 :
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Arwen\Tools\Scenarios\play.ps1 lay_brother_name -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse: OK (utilisateur, 2026-12-08 ; essai joue, reporte dans le document du sujet)

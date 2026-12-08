@@ -16,3 +16,4 @@ NON VÉRIFIÉ : aspect grisé de la case (pas de correctif C++ posé) ; refus se
 
 Commande complète : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Tools\Scenarios\play.ps1 necro_tower_lane -Root C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel`
 Durée : environ 2 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse: OK (utilisateur, 2026-12-08 ; essai joue, reporte dans le document du sujet)
