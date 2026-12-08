@@ -235,6 +235,20 @@ try {
         if ($case.Skipped) { Check ($u2 -match 'SAUTE' -and $u2 -match 'pris') 'background default: the READY branch U2 is skipped (pris)' $u2 }
         else { Check ($u2 -match 'retard de \d+ commit' -and $u2 -notmatch 'SAUTE') 'background -SkipReadyBranches false: the READY branch U2 is no longer skipped' $u2 }
     }
+
+    # SAURON-1155 (prio:26) : cloture = commit_docs AVANT sync_worktrees (un commit de docs apres la sync a donne 16 FAIL « retard de N commit(s) » au gate Close).
+    # -Close : des docs de la copie principale modifies et non commites = REFUS (code 4), aucun worktree touche ; apres commit_docs, la sync passe.
+    Write-Output '--- 14. -Close: uncommitted docs on main = refusal (exit 4, nothing merged) ; after the docs commit the sync runs'
+    Commit-OnMain 'Auto_Journey_Test.md' 'v1' 'doc to be modified'
+    Set-Content (Join-Path $Main 'Auto_Journey_Test.md') 'v2 not committed'
+    $head14 = (RunGit $Wt @('rev-parse', 'HEAD')) -join ''
+    $o = Sync @('-NoBuild', '-Close'); $code14 = $LASTEXITCODE
+    Check ($code14 -eq 4 -and $o -match 'REFUS' -and $o -match 'commit_docs' -and $o -match 'Auto_Journey_Test\.md') '-Close with a modified doc on main: REFUS naming commit_docs and the file, exit code 4' "code $code14 $o"
+    Check ($o -notmatch 'HeroesOfLiberty-T \|' -and ((RunGit $Wt @('rev-parse', 'HEAD')) -join '') -eq $head14) '-Close refusal: no worktree line and the worktree HEAD did not move' $o
+    RunGit $Main @('add', 'Auto_Journey_Test.md') | Out-Null
+    RunGit $Main @('commit', '-m', 'docs committed first') | Out-Null
+    $o = Sync @('-NoBuild', '-Close'); $code14 = $LASTEXITCODE
+    Check ($code14 -eq 0 -and $o -notmatch 'REFUS' -and $o -match 'HeroesOfLiberty-T \| .*mis a jour') '-Close after the docs commit: the sync runs and merges' "code $code14 $o"
 } catch {
     $Fails++; Write-Output ('FAIL exception : ' + $_)
 } finally {
