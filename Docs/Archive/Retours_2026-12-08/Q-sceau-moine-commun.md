@@ -11,3 +11,5 @@ Options :
 Recommandation : A (conforme à D1038) une fois le jeu d'essai du Moine Templiers revu.
 
 Valeur par défaut codée : B (`hol.Monk.CommonCastsSeal` = 1, ancien comportement) tant qu'aucune réponse ; passer à A = changer le défaut de ce cvar à 0 (une ligne, HOLCommandGrid.cpp).
+
+Reponse: A (utilisateur, 2026-12-08) : retrait definitif du Sceau de lumiere au Moine commun Templiers ; le cvar `hol.Monk.CommonCastsSeal` passe a 0 par defaut (HOLCommandGrid.cpp, branche aube-1520). Confirme D1038 ; GDD D1045 (Docs/GDD/Factions/OrdreDeLAube/ChevalierEtMoine.md).

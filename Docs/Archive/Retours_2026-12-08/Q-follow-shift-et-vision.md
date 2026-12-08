@@ -31,3 +31,8 @@ Défaut codé : A.
 ## Item 8 (pas une question)
 
 `PickFollowAt` avec `hol.Follow.OwnUnits 0` saute l'unité à soi et prend le coéquipier derrière : c'est le comportement voulu et testé (HOLFollowOwnUnitsTests.cpp:41, « an own unit drawn in front of a teammate is skipped, the teammate behind it is followed », GLORFINDEL-1122g). Aucun correctif.
+
+Reponse (utilisateur, 2026-12-08) :
+- Q1 : B : Maj + clic droit sur un allie = deplacement mis en file vers l'allie (pas de suivi) ; le suivi reste au clic droit simple. GDD D1046.
+- Q2 : C : `GetEnemiesNear` filtre par brouillard + camouflage pour l'escorte (suiveurs). GDD D1047.
+(Docs/GDD/Systemes/07_UnitesCombatEtControle/ControleEtOrdres.md)
