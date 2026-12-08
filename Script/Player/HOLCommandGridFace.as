@@ -174,7 +174,7 @@ namespace HOLCommandGridFace
 			}
 			Result.ReportName = n"CrusadeCall";
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallName", "Appel de croisade");
-			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallEffect", "Appelle la croisade des Templiers ; la recharge est fixée par le serveur.");
+			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallEffect", "Appelle la croisade des Templiers ; le bouton se grise avec les secondes restantes pendant la recharge.");
 		}
 		else if (Command.Command == EHOLGridCommandKind::NecroticRage)
 		{

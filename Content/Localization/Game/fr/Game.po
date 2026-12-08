@@ -717,8 +717,8 @@ msgstr "Appel de croisade"
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(165)
 #: Script/Player/HOLCommandGridFace.as(165)
 msgctxt "HOLCommandGridFace,CrusadeCallEffect"
-msgid "Appelle la croisade des Templiers ; la recharge est fixée par le serveur."
-msgstr "Appelle la croisade des Templiers ; la recharge est fixée par le serveur."
+msgid "Appelle la croisade des Templiers ; le bouton se grise avec les secondes restantes pendant la recharge."
+msgstr "Appelle la croisade des Templiers ; le bouton se grise avec les secondes restantes pendant la recharge."
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(169)
