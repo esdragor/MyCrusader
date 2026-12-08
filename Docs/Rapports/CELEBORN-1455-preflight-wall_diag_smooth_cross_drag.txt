@@ -1,0 +1,30 @@
+﻿OK    static: 9.3 s of explicit waits, 0 waitkey step(s) (Enter = next stage, the user decides when)
+OK    3 note(s) for the panel
+OK    pan exposure: every ground click is within 10 frames of the camera placement
+OK    enemy click: every hol.Select.ClickUnit on another player's unit names its slot (slot=<S>)
+OK    map: the trial plays on a generated map (mapSize), or has no .json
+OK    user's launch: play.ps1 names the local player if needed, every file the trial needs is committed
+OK    user's launch: binary not older than any C++ source of C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn
+engine smoke tests: 20 'Condition failed' at start (UnifiedErrorTests.cpp under -culture=fr, English messages compared; not the scenario, not counted)
+LogCsvProfiler: Display: Metadata set : commandline="" C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn\HeroesOfLiberty.uproject -game -RenderOffScreen -nosound -unattended -nosplash -culture=fr -LiveCoding=0 -asdebugport=0 -saveddirsuffix=Tests -abslog=C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn\Saved_Tests\Logs\scenario_wall_diag_smooth_cross_drag.log -ExecCmds="hol.Scenario wall_diag_smooth_cross_drag"""
+LogInit: Command Line: -RenderOffScreen -nosound -unattended -nosplash -culture=fr -LiveCoding=0 -asdebugport=0 -saveddirsuffix=Tests -abslog=C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn\Saved_Tests\Logs\scenario_wall_diag_smooth_cross_drag.log -ExecCmds="hol.Scenario wall_diag_smooth_cross_drag" -game
+[2026.11.30-14.11.10:332][  0]LogHOLTest: Display: Scenario wall_diag_smooth_cross_drag: /Game/Maps/Plain.Plain, 2 occupied slots
+[2026.11.30-14.11.10:333][  0]LogHOLTest: Display: Test sequence: 67 steps
+[2026.11.30-14.11.13:848][  7]LogHOLUI: Display: Scenario panel: scenario wall_diag_smooth_cross_drag preparing, 0 notes
+[2026.11.30-14.11.14:150][  8]LogHOLMatch: AI slot 1 step 4: technology: too early for this level
+[2026.11.30-14.11.14:178][  9]LogHOLCommands: Display: Production: slot 1 queued Peasant (1 in the queue, F 150 W 200 S 200 G 200)
+[2026.11.30-14.11.14:383][ 21]LogHOLCommands: Display: Technology: slot 0 researched Masonry (cheat)
+[2026.11.30-14.11.15:096][ 87]LogHOLTest: Display: Scenario note: 1. Un Paysan est a l'ecran : tu le selectionnes, puis A et D (Palissade), puis DEUX glissers diagonaux bout a bout.
+[2026.11.30-14.11.15:098][ 87]LogHOLUI: Display: Scenario panel: scenario wall_diag_smooth_cross_drag preparing, 1 notes
+[2026.11.30-14.11.34:150][515]LogHOLCommands: Display: Production: Peasant of slot 1 done at step 404 (1 born here)
+[2026.11.30-14.12.17:493][743]LogHOLTest: Error: Test sequence: timeout at step 41: waitlog Selection: Peasant #
+[2026.11.30-14.12.17:493][743]LogHOLUI: Display: Scenario panel: scenario wall_diag_smooth_cross_drag failed, 1 notes
+check wall_diag_smooth_cross_drag : FAIL (a step timed out) (96 s)
+FAIL  check.ps1 failed (see above)
+FAIL  1 warning/error line(s) in the log, first: [2026.11.30-14.12.17:493][743]LogHOLTest: Error: Test sequence: timeout at step 41: waitlog Selection: Peasant # (a script error right at start usually means the build of this worktree is stale: Tools\build.ps1 first)
+FAIL  2 missing asset / failed step line(s) in the log, first: [2026.11.30-14.12.17:493][743]LogHOLTest: Error: Test sequence: timeout at step 41: waitlog Selection: Peasant #
+WARN  no 'HUD overlap:' line: the scenario does not call hol.HUD.Report at the moment of the screenshots (a panel hiding another is not checked)
+WARN  no 'Sanity:' audit line: the scenario does not call hol.Test.Sanity (neutral colours, spinning, shaking not checked)
+FAIL  point 'wall_diag_smooth_cross_line': no new capture at C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn\Saved_Tests\Screenshots\WindowsEditor\HOL\wall_diag_smooth_cross_line.png
+FAIL  point 'wall_diag_smooth_cross_after': no new capture at C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn\Saved_Tests\Screenshots\WindowsEditor\HOL\wall_diag_smooth_cross_after.png
+preflight wall_diag_smooth_cross_drag : FAIL (5)

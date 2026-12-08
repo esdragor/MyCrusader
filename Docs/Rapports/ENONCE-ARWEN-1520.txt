@@ -1,0 +1,9 @@
+Tu es ARWEN-1520 (prio:129 : furtivite (Q-stealth Q1=A distance 800 cm, Q3=B), premiere tranche en Angelscript : regle pure + test script rouge d'abord ; sans C++ ; etat dans Docs\Archive\Journaux\StealthInProgress.md). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 15:46 (Get-Date PowerShell lu juste avant ; 27 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Arwen (branche essais-1520) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:129 : furtivite (Q-stealth Q1=A distance 800 cm, Q3=B), premiere tranche en Angelscript : regle pure + test script rouge d'abord ; sans C++ ; etat dans Docs\Archive\Journaux\StealthInProgress.md ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: ARWEN-1520", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\ARWEN-1520.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Ligne de file : la premiere [ ] de ton worktree dans C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md. main (cfbdafff) est deja fusionne et le binaire est a jour. Test rouge d'abord, rouge VU a l'execution, puis correctif en deux commits (brief_commun regle 4). Arret dur : fin de vague, pas plus tard que l'heure d'arret.

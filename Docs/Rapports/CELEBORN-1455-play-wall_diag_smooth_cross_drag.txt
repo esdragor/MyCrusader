@@ -1,0 +1,4 @@
+﻿play: scenario wall_diag_smooth_cross_drag (C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn\HeroesOfLiberty.uproject)
+play: closing 1 process(es) of the hidden game (UnrealEditor:45276)
+play: hidden game ended after 300.4 s (-TimeoutSec 300)
+play: scenario FAILED (exit 2): [2026.11.30-14.15.08:520][ 14]LogHOLTest: Error: Test sequence: timeout at step 42: waitlog Selection: Peasant #

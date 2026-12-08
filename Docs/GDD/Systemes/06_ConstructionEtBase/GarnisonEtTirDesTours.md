@@ -30,7 +30,7 @@
 
 ## Avancement
 
-- (Celeborn, 2026-11-22 DOCS-1122c) D884 : processeur de tir de bâtiment, colonnes sans lecteur
+- (Celeborn, 2026-11-22 DOCS-1122c) D884 : processeur de tir de bâtiment C++, colonnes sans lecteur ; ELROND-1520 2026-12-08 15:2x : regle pure script HOLBuildingFire FAITE (templiers-1520, rouge 76060a91, correctif 4006afae, tests 2759/2759), reste le processeur C++ (Docs\Rapports\ELROND-1520.md)
 
 ## Tâches
 
