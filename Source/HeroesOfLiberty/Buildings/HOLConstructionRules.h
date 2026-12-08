@@ -125,6 +125,10 @@ namespace HOLConstruction
 	/** D938 lot C++ (CELEBORN-1435b): GetPieceFootprint of a piece turned off the grid: a wall piece (IsWallPieceType, fine grid) turned by Yaw (IsTurnedOffGrid) is sqrt(2) times longer along its own X (1.41 m x 1 m at SubDivision 4), so two pieces of a 45 degree line meet end to end with no slot, as the ghost draws them (HOLWallGhostDrawer.as). Anything else is GetPieceFootprint. */
 	HEROESOFLIBERTY_API FVector2D GetTurnedPieceFootprint(FName TypeName, const FVector2D& Footprint, int32 SubDivision, float Yaw);
 
+	/** D1042 (CELEBORN-1657, walls at a free angle): how much longer than its sub-cell a wall piece turned by Yaw is: 1 / max(|cos|, |sin|) (1 on an axis, sqrt(2) at 45 degrees, 1.044 at 16.7),
+	 *  the length HOLWallDiagonal::PiecesOfLine gives (Script/Buildings/HOLWallDiagonalRules.as, one rule). GetTurnedPieceFootprint and SnapFootprint read it. */
+	HEROESOFLIBERTY_API double GetTurnedLengthFactor(float Yaw);
+
 	/** D898 G4: the console variable hol.Wall.SubDivision of the script (1 = the 4 m grid of today); 1 when it is absent. */
 	HEROESOFLIBERTY_API int32 GetWallSubDivision();
 

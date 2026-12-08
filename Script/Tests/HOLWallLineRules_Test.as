@@ -77,12 +77,14 @@ void Test_WallLineDiagonalHasNoDuplicate(FUnitTest& T)
 	T.AssertTrue(Anti.Num() == 5 && Anti[0].X == 4 && Anti[0].Y == 0 && Anti[4].X == 0 && Anti[4].Y == 4 && Anti[2].X == 2 && Anti[2].Y == 2, "the other diagonal runs (4,0), (3,1), ... (0,4)");
 	T.AssertTrue(!WallLineHasDuplicate(Anti), "the other diagonal has no duplicate cell");
 
-	TArray<FIntPoint> Snapped = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(5, 3), 64);
-	T.AssertEquals(5, Snapped.Num(), "(0,0) -> (5,3) snaps to the diagonal, 4 steps (projection of the drag): five cells");
-	T.AssertTrue(Snapped.Num() == 5 && Snapped[4].X == 4 && Snapped[4].Y == 4, "the snapped diagonal ends on (4,4)");
+	// D1042 (replaces the 8-direction snap of F4): a drag at a free angle follows the line from start to end (Bresenham on the grid), one cell per step of the longer axis.
+	TArray<FIntPoint> Free = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(5, 3), 64);
+	T.AssertEquals(6, Free.Num(), "(0,0) -> (5,3) (31 degrees, off every snap): six cells, one per step of x");
+	T.AssertTrue(Free.Num() == 6 && Free[5].X == 5 && Free[5].Y == 3 && Free[2].X == 2 && Free[2].Y == 1 && Free[3].Y == 2, "the line ends on the drag end (5,3) through (2,1) and (3,2)");
+	T.AssertTrue(!WallLineHasDuplicate(Free) && WallLineIsContiguous(Free), "the free line has no hole and no duplicate");
 	TArray<FIntPoint> Flat = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(10, 2), 64);
-	T.AssertEquals(11, Flat.Num(), "(0,0) -> (10,2) snaps to the axis: eleven cells");
-	T.AssertTrue(Flat.Num() == 11 && Flat[10].X == 10 && Flat[10].Y == 0, "the snapped axis line ends on (10,0)");
+	T.AssertEquals(11, Flat.Num(), "(0,0) -> (10,2) (11 degrees): eleven cells");
+	T.AssertTrue(Flat.Num() == 11 && Flat[10].X == 10 && Flat[10].Y == 2 && Flat[5].Y == 1, "the line ends on (10,2), not on the axis");
 }
 
 // Past the cap the line is cut: the cells kept are the first ones from the start.
@@ -130,20 +132,34 @@ void Test_WallLineValidateFreeDragLaysEveryCell(FUnitTest& T)
 	T.AssertTrue(bAligned, "all the cells are on row 5");
 }
 
-// An off-axis drag is laid on the nearest of the 8 directions, and the occupancy is read on the LAID cells, not on the drag end.
-void Test_WallLineValidateOffAxisDragSnaps(FUnitTest& T)
+// D1042 (replaces the 8-direction snap of F4): an off-axis drag is laid on its own line, and the occupancy is read on the LAID cells: the occupied drag end is a hole (D901).
+void Test_WallLineValidateOffAxisDragFollowsTheLine(FUnitTest& T)
 {
 	TArray<FIntPoint> OnDragEndOnly;
 	OnDragEndOnly.Add(FIntPoint(10, 2));
 	HOLWallLine::FHOLWallLinePlan Flat = HOLWallLine::Validate(FIntPoint(0, 0), FIntPoint(10, 2), WallLineMapMin, WallLineMapMax, OnDragEndOnly, 16);
-	T.AssertTrue(Flat.Refusal == HOLWallLine::EHOLWallLineRefusal::Ok, "(10,2) is occupied but the laid line is row 0: accepted");
-	T.AssertEquals(11, Flat.Cells.Num(), "(0,0) -> (10,2) snaps to the axis: eleven cells");
-	T.AssertTrue(Flat.Cells.Num() == 11 && Flat.Cells[10].X == 10 && Flat.Cells[10].Y == 0, "the snapped line ends on (10,0)");
+	T.AssertTrue(Flat.Refusal == HOLWallLine::EHOLWallLineRefusal::Ok, "(10,2) is occupied, the 10 other cells of the line are free: accepted");
+	T.AssertEquals(10, Flat.Cells.Num(), "(0,0) -> (10,2): eleven cells on the line, the occupied end is skipped");
+	T.AssertTrue(Flat.Skipped.Num() == 1 && Flat.Skipped[0].X == 10 && Flat.Skipped[0].Y == 2, "the hole is the drag end (10,2): the line really goes there");
 
 	TArray<FIntPoint> None;
-	HOLWallLine::FHOLWallLinePlan Diagonal = HOLWallLine::Validate(FIntPoint(10, 10), FIntPoint(15, 13), WallLineMapMin, WallLineMapMax, None, 16);
-	T.AssertEquals(5, Diagonal.Cells.Num(), "(10,10) -> (15,13) snaps to the diagonal, 4 steps: five cells");
-	T.AssertTrue(Diagonal.Cells.Num() == 5 && Diagonal.Cells[4].X == 14 && Diagonal.Cells[4].Y == 14, "the snapped diagonal ends on (14,14)");
+	HOLWallLine::FHOLWallLinePlan Oblique = HOLWallLine::Validate(FIntPoint(10, 10), FIntPoint(15, 13), WallLineMapMin, WallLineMapMax, None, 16);
+	T.AssertEquals(6, Oblique.Cells.Num(), "(10,10) -> (15,13) (31 degrees): six cells, one per step of x");
+	T.AssertTrue(Oblique.Cells.Num() == 6 && Oblique.Cells[5].X == 15 && Oblique.Cells[5].Y == 13 && WallLineIsContiguous(Oblique.Cells), "the line ends on the drag end (15,13) without a hole");
+}
+
+// D1042: the snap: a drag within hol.Wall.SnapDegrees (default 3) of an axis or a 45-degree diagonal is laid exactly on it (length: the drag projected on it); past it, the drag is followed.
+void Test_WallLineSnapsWithinThreeDegrees(FUnitTest& T)
+{
+	T.AssertTrue(Math::Abs(HOLWallLine::SnapDegrees() - 3.0) < 0.001, "hol.Wall.SnapDegrees is 3 by default (D1042)");
+	TArray<FIntPoint> NearAxis = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(30, 1), 64);
+	T.AssertTrue(NearAxis.Num() == 31 && NearAxis[30].X == 30 && NearAxis[30].Y == 0 && NearAxis[15].Y == 0, "(30,1) is 1.9 degrees off x: snapped on row 0, 31 cells");
+	TArray<FIntPoint> PastSnap = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(14, 1), 64);
+	T.AssertTrue(PastSnap.Num() == 15 && PastSnap[14].X == 14 && PastSnap[14].Y == 1, "(14,1) is 4.1 degrees off x: the line follows the drag to (14,1)");
+	TArray<FIntPoint> NearDiagonal = HOLWallLine::Cells(FIntPoint(0, 0), FIntPoint(20, 22), 64);
+	T.AssertTrue(NearDiagonal.Num() == 22 && NearDiagonal[21].X == 21 && NearDiagonal[21].Y == 21, "(20,22) is 2.7 degrees off 45: snapped on the diagonal, drag projected (21 steps)");
+	TArray<FIntPoint> NearY = HOLWallLine::Cells(FIntPoint(5, 5), FIntPoint(4, -15), 64);
+	T.AssertTrue(NearY.Num() == 21 && NearY[20].X == 5 && NearY[20].Y == -15, "(-1,-20) is 2.9 degrees off -y: snapped on column 5");
 }
 
 // D901: one occupied cell on the line is a hole: the other 6 cells are laid, the occupied one is skipped (no longer all or nothing).
@@ -581,7 +597,7 @@ void Test_WallLineFineGridOccupiedTileSkipsItsSubCells(FUnitTest& T)
 	T.AssertEquals(1, Coarse.Skipped.Num(), "SubDivision 1: the tile is one cell, as today");
 }// D898 G3 (PLAN-GRILLE-FINE-1124.md): start and end under the mouse. The piece box of a cell is [Cell x Pitch, Cell x Pitch + Pitch]: on the line of G1 (pitch 400 / 4 = 100) the first box
 // starts at x = 0 and the last ends at x = 1700, neighbours touch without overlapping (the widths add up to 17 x 100). The diagonal (50,50) -> (850,850) is 9 cells ending at (8,8).
-// The snap to the 8 directions is kept on the fine grid: a drag at 20 degrees stays on the axis, a drag at 30 degrees goes to the diagonal (nearest of the 8 directions).
+// D1042: a drag at 20 or 30 degrees follows its own line (the 8-direction snap of G3 is replaced, only 3 degrees around the 8 directions snap).
 void Test_WallLineFineGridStartAndEndBoxesTouchTheMouseCells(FUnitTest& T)
 {
 	TArray<FIntPoint> Taken;
@@ -620,17 +636,10 @@ void Test_WallLineFineGridStartAndEndBoxesTouchTheMouseCells(FUnitTest& T)
 		T.AssertTrue(End.MinX == 800.0 && End.MaxX == 900.0 && End.MinY == 800.0 && End.MaxY == 900.0, "the end box is the 100 x 100 square of the cell under the mouse");
 	}
 	HOLWallLine::FHOLWallLinePlan Shallow = HOLWallLine::PlanFromRequestFine(0, FVector(50.0, 50.0, 0.0), FVector(1459.0, 563.0, 0.0), 400.0, 4, WallLineMapMin, WallLineMapMax, Taken, 1000);
-	bool bOnAxis = Shallow.Cells.Num() > 1;
-	for (int Index = 0; Index < Shallow.Cells.Num(); Index++)
-		if (Shallow.Cells[Index].Y != 0)
-			bOnAxis = false;
-	T.AssertTrue(bOnAxis, "a drag at 20 degrees snaps to the axis");
+	// D1042 (replaces the 8-direction snap kept here by G3): a drag at 20 or 30 degrees follows its own line to the sub-cell under the mouse.
+	T.AssertTrue(WallLineHasCell(Shallow.Cells, 14, 5) && WallLineHasCell(Shallow.Cells, 7, 3), "a drag at 20 degrees reaches the mouse cell (14,5) through (7,3), off the axis");
 	HOLWallLine::FHOLWallLinePlan Steep = HOLWallLine::PlanFromRequestFine(0, FVector(50.0, 50.0, 0.0), FVector(1349.0, 800.0, 0.0), 400.0, 4, WallLineMapMin, WallLineMapMax, Taken, 1000);
-	bool bOnDiagonal = Steep.Cells.Num() > 1;
-	for (int Index = 0; Index < Steep.Cells.Num(); Index++)
-		if (Steep.Cells[Index].X - Steep.Cells[Index].Y > 1 || Steep.Cells[Index].Y - Steep.Cells[Index].X > 1)
-			bOnDiagonal = false;
-	T.AssertTrue(bOnDiagonal, "a drag at 30 degrees snaps to the diagonal, one of the 8 directions");
+	T.AssertTrue(WallLineHasCell(Steep.Cells, 13, 8) && WallLineHasCell(Steep.Cells, 6, 4), "a drag at 30 degrees reaches the mouse cell (13,8) through (6,4), off the diagonal");
 }
 // D898 G5 (PLAN-GRILLE-FINE-1124.md): the server lays one piece per sub-cell and every selected Peasant gets every piece. A line of 13 sub-cells (pitch 100) with 2 Peasants = 13 x 2 = 26 builder orders;
 // the first piece obeys the Shift of the player (not queued), the next ones queue behind it. The plan is the one the server computes (PlanFromRequestFine at SubDivision 4), the count is the code's.
@@ -1242,6 +1251,183 @@ void Test_WallLineGateOnWallClickTurnsAWallIntoAGate(FUnitTest& T)
 	HOLWallLine::FHOLGateOnWall Crowded = HOLWallLine::GateOnWallClick(OnFinished, 100.0, 4, 0, Cells, Types, Owners, Finished);
 	T.AssertFalse(Crowded.bOk, "another building under the gate span: no room");
 	T.AssertEquals(2, Crowded.Refusal, "refusal 2 = no room");
+}
+
+// CELEBORN-1636 (REGLAGE wall_gate_replace, user 2026-12-07: "the gate sits well only if I am pixel on the wall, else it is laid in front and turned 90 degrees"): a gate aimed NEAR a wall
+// of its seat (within hol.Wall.GateSnapRadius, default 150 cm, of the wall's axis) is recentred on the wall (HOLWallLine::GateSnapPoint), lies along it and replaces the pieces under it; aimed 3 m away it is laid
+// where aimed, as before. The pose, the axis and the pieces replaced are CALCULATED by the rule chain (GateSnapPoint -> GatePoseAlongX -> GateRetireIndices / GateCancelIndices), never copied.
+void Test_WallLineGateSnapsOntoANearbyWall(FUnitTest& T)
+{
+	TArray<FIntPoint> Cells;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	TArray<bool> Finished;
+	for (int Y = 12; Y <= 19; Y++)
+	{
+		Cells.Add(FIntPoint(20, Y)); // a column along Y, axis x = 2050 (pitch 100)
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+		Finished.Add(Y < 16); // Y 12..15 finished, Y 16..19 still a ghost (sites)
+	}
+	// ~50 cm beside the face of the FINISHED wall (x = 2150, 1 m from the axis, cell 21 holds nothing).
+	const FVector NearFinished = FVector(2150.0, 1350.0, 0.0);
+	const FVector PoseFinished = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearFinished, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(20, HOLWallLine::CellOfCoordinate(PoseFinished.X, 100.0), "a gate aimed 50 cm beside a finished wall is recentred on the wall's column");
+	T.AssertEquals(13, HOLWallLine::CellOfCoordinate(PoseFinished.Y, 100.0), "the recentred gate keeps the aimed place along the wall");
+	T.AssertFalse(HOLWallLine::GatePoseAlongX(n"PalisadeGate", PoseFinished, 100.0, 4, 0, Cells, Types, Owners, Finished), "the gate near a column wall lies along it (Y), not across it");
+	T.AssertEquals(4, HOLWallLine::GatePoseRetireIndices(n"PalisadeGate", PoseFinished, 100.0, 4, 0, Cells, Types, Owners, Finished).Num(), "the gate near the finished wall replaces the 4 pieces of the wall under it");
+	HOLWallLine::FHOLGateOnWall ClickNear = HOLWallLine::GateOnWallClick(NearFinished, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertTrue(ClickNear.bOk, "a click 50 cm beside the wall turns it into a gate too (one rule with the pose)");
+	T.AssertFalse(ClickNear.bAlongX, "the click beside the column wall gives a gate along the column");
+	// ~50 cm beside the face of the GHOST wall, on the other side (x = 1960, 90 cm from the axis, cell 19 holds nothing).
+	const FVector NearGhost = FVector(1960.0, 1750.0, 0.0);
+	const FVector PoseGhost = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearGhost, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(20, HOLWallLine::CellOfCoordinate(PoseGhost.X, 100.0), "a gate aimed beside a ghost wall is recentred on the wall's column");
+	const bool bGhostAlongX = HOLWallLine::GatePoseAlongX(n"PalisadeGate", PoseGhost, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertFalse(bGhostAlongX, "the gate near a ghost column lies along it");
+	T.AssertEquals(4, HOLWallLine::GateCancelIndices(n"PalisadeGate", PoseGhost, 100.0, 4, bGhostAlongX, 0, Cells, Types, Owners, Finished).Num(), "the gate near the ghost wall replaces its 4 sites");
+	// 3 m from the axis: laid where aimed, as before.
+	const FVector Far = FVector(2350.0, 1350.0, 0.0);
+	const FVector PoseFar = HOLWallLine::GateSnapPoint(n"PalisadeGate", Far, 100.0, 4, 0, Cells, Types, Owners, Finished);
+	T.AssertEquals(23, HOLWallLine::CellOfCoordinate(PoseFar.X, 100.0), "a gate aimed 3 m from the wall stays where aimed (X)");
+	T.AssertEquals(13, HOLWallLine::CellOfCoordinate(PoseFar.Y, 100.0), "a gate aimed 3 m from the wall stays where aimed (Y)");
+	T.AssertTrue(PoseFar.X == Far.X && PoseFar.Y == Far.Y, "a gate aimed 3 m away is not moved at all (the free pose of before)");
+	// A wall of ANOTHER seat does not catch the gate.
+	const FVector PoseOther = HOLWallLine::GateSnapPoint(n"PalisadeGate", NearFinished, 100.0, 4, 1, Cells, Types, Owners, Finished);
+	T.AssertEquals(21, HOLWallLine::CellOfCoordinate(PoseOther.X, 100.0), "the wall of another seat does not catch the gate");
+}
+
+// D1043 (CELEBORN-1726, user 2026-12-07 17:25): a gate on a wall at a free angle (D1042) replaces 4 CONSECUTIVE pieces of that wall, whatever their length (4.18 m at 16.7 degrees), and is turned
+// like the wall (the yaw read on the pieces). The wall is the real chain of a drag (HOLWallDiagonal::PiecesFromDrag: centres on the true line, yaw atan2), the gate pose comes from HOLWallLine::ObliqueGate;
+// the expected pieces / centre / yaw are CALCULATED from those pieces, never copied. A straight wall keeps the sub-cell rules (bOblique false: GateSnapPoint / GatePoseAlongX unchanged).
+void Test_WallObliqueGateReplacesFourConsecutivePieces(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 350.0, 0.0), 400.0, 4, 1000);
+	TArray<FVector> Centres;
+	TArray<double> Yaws;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	for (int Index = 0; Index < Pieces.Num(); Index++)
+	{
+		Centres.Add(Pieces[Index].Center);
+		Yaws.Add(Pieces[Index].Yaw);
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+	}
+	T.AssertTrue(Pieces.Num() >= 9, "the 10 m x 3 m drag lays at least 9 pieces");
+	T.AssertTrue(Math::Abs(Pieces[0].Yaw - 16.7) < 0.5, "the drag is at ~16.7 degrees (off the 8 directions)");
+	// Aimed 60 cm beside the wall, between pieces 5 and 6.
+	const double Along = Math::DegreesToRadians(Pieces[0].Yaw);
+	const FVector Aim = FVector((Centres[5].X + Centres[6].X) * 0.5 - Math::Sin(Along) * 60.0, (Centres[5].Y + Centres[6].Y) * 0.5 + Math::Cos(Along) * 60.0, 0.0);
+	HOLWallLine::FHOLObliqueGate Gate = HOLWallLine::ObliqueGate(n"PalisadeGate", Aim, 100.0, 4, 0, Centres, Yaws, Types, Owners);
+	T.AssertTrue(Gate.bOblique, "the wall at 16.7 degrees takes the oblique gate rule");
+	T.AssertTrue(Gate.bOk, "4 consecutive pieces stand under the aimed gate");
+	T.AssertEquals(4, Gate.Indices.Num(), "the gate replaces 4 pieces");
+	for (int Expected = 4; Expected <= 7; Expected++)
+		T.AssertTrue(Gate.Indices.Contains(Expected), f"the gate replaces the consecutive piece {Expected} (pieces 4..7 centred on the aim)");
+	const FVector Mean = (Centres[4] + Centres[5] + Centres[6] + Centres[7]) * 0.25;
+	T.AssertTrue(Math::Abs(Gate.Point.X - Mean.X) < 1.0 && Math::Abs(Gate.Point.Y - Mean.Y) < 1.0, "the gate stands on the wall, at the centre of the 4 pieces it replaces");
+	T.AssertTrue(Math::Abs(Gate.Yaw - Pieces[0].Yaw) < 0.01, "the gate is turned like the wall");
+	const double Span = Math::Sqrt((Centres[7].X - Centres[4].X) * (Centres[7].X - Centres[4].X) + (Centres[7].Y - Centres[4].Y) * (Centres[7].Y - Centres[4].Y)) + Pieces[0].Length;
+	T.AssertTrue(Math::Abs(Span - 400.0 / Math::Cos(Along)) < 2.0, "the 4 pieces span 4 x 1.044 m = 4.18 m (4 pieces whatever their length)");
+	// A gate aimed past the end of the wall finds no 4 consecutive pieces on the far side: it takes the last 4.
+	const FVector PastEnd = Centres[Pieces.Num() - 1] + FVector(Math::Cos(Along), Math::Sin(Along), 0.0) * 80.0;
+	HOLWallLine::FHOLObliqueGate AtEnd = HOLWallLine::ObliqueGate(n"PalisadeGate", PastEnd, 100.0, 4, 0, Centres, Yaws, Types, Owners);
+	T.AssertTrue(AtEnd.bOk && AtEnd.Indices.Contains(Pieces.Num() - 1) && AtEnd.Indices.Contains(Pieces.Num() - 4), "aimed at the end, the gate takes the last 4 pieces");
+	// Another seat's oblique wall does not take the gate; neither does a straight wall (the sub-cell rules stay).
+	HOLWallLine::FHOLObliqueGate Foreign = HOLWallLine::ObliqueGate(n"PalisadeGate", Aim, 100.0, 4, 1, Centres, Yaws, Types, Owners);
+	T.AssertFalse(Foreign.bOblique, "the wall of another seat does not catch the gate");
+	TArray<HOLWallDiagonal::FHOLWallPiece> Straight = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 50.0, 0.0), 400.0, 4, 1000);
+	TArray<FVector> StraightCentres;
+	TArray<double> StraightYaws;
+	for (int Index = 0; Index < Straight.Num(); Index++)
+	{
+		StraightCentres.Add(Straight[Index].Center);
+		StraightYaws.Add(Straight[Index].Yaw);
+	}
+	HOLWallLine::FHOLObliqueGate OnStraight = HOLWallLine::ObliqueGate(n"PalisadeGate", FVector(550.0, 110.0, 0.0), 100.0, 4, 0, StraightCentres, StraightYaws, Types, Owners);
+	T.AssertFalse(OnStraight.bOblique, "a gate on a straight wall keeps the sub-cell rules (GateSnapPoint / GatePoseAlongX)");
+}
+
+// D1044 (user 2026-12-07 17:46): D1043 applies to the 45-degree walls too: a gate there replaces 4 CONSECUTIVE pieces of 1.41 m (5.66 m), turned at 45 degrees; one rule for every
+// wall that is not straight (the old sub-cell rule at 45 degrees is replaced). The wall is the real chain of a drag (HOLWallDiagonal::PiecesFromDrag), the pose comes from HOLWallLine::ObliqueGate.
+void Test_WallGateOn45DegreeWallReplacesFourConsecutivePieces(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 1050.0, 0.0), 400.0, 4, 1000);
+	TArray<FVector> Centres;
+	TArray<double> Yaws;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	for (int Index = 0; Index < Pieces.Num(); Index++)
+	{
+		Centres.Add(Pieces[Index].Center);
+		Yaws.Add(Pieces[Index].Yaw);
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+	}
+	T.AssertTrue(Pieces.Num() >= 8, "the 10 m x 10 m drag lays at least 8 pieces");
+	T.AssertTrue(Math::Abs(Pieces[0].Yaw - 45.0) < 0.5, "the drag is at 45 degrees");
+	const double Along = Math::DegreesToRadians(Pieces[0].Yaw);
+	// Aimed 60 cm beside the wall, between pieces 4 and 5.
+	const FVector Aim = FVector((Centres[4].X + Centres[5].X) * 0.5 - Math::Sin(Along) * 60.0, (Centres[4].Y + Centres[5].Y) * 0.5 + Math::Cos(Along) * 60.0, 0.0);
+	HOLWallLine::FHOLObliqueGate Gate = HOLWallLine::ObliqueGate(n"PalisadeGate", Aim, 100.0, 4, 0, Centres, Yaws, Types, Owners);
+	T.AssertTrue(Gate.bOblique, "a wall at 45 degrees takes the rule of the walls that are not straight (D1044)");
+	T.AssertTrue(Gate.bOk, "4 consecutive pieces stand under the aimed gate");
+	T.AssertEquals(4, Gate.Indices.Num(), "the gate replaces 4 pieces");
+	for (int Expected = 3; Expected <= 6; Expected++)
+		T.AssertTrue(Gate.Indices.Contains(Expected), f"the gate replaces the consecutive piece {Expected} (pieces 3..6 centred on the aim)");
+	T.AssertTrue(Math::Abs(Gate.Yaw - Pieces[0].Yaw) < 0.01, "the gate is turned at 45 degrees, like the wall");
+	double First = 0.0;
+	double Last = 0.0;
+	for (int Index = 0; Index < Gate.Indices.Num(); Index++)
+	{
+		const FVector Centre = Centres[Gate.Indices[Index]];
+		const double Position = Centre.X * Math::Cos(Along) + Centre.Y * Math::Sin(Along);
+		if (Index == 0 || Position < First)
+			First = Position;
+		if (Index == 0 || Position > Last)
+			Last = Position;
+	}
+	const double Span = Last - First + Pieces[0].Length;
+	T.AssertTrue(Math::Abs(Span - 4.0 * Pieces[0].Length) < 2.0 && Math::Abs(Pieces[0].Length - 100.0 * Math::Sqrt(2.0)) < 1.0, f"the 4 pieces span 4 x 1.41 m = 5.66 m (got {Span})");
+}
+
+// D1044 (user 2026-12-07 17:46): fewer than 4 consecutive pieces under the aim on a wall that is not straight = the gate is REFUSED (bOblique, not bOk: red ghost, the server
+// refuses it), never a shorter gate. A short wall of 3 pieces, and a wall cut by a hole into two runs of 3.
+void Test_WallNonStraightGateRefusedUnderFourPieces(FUnitTest& T)
+{
+	TArray<HOLWallDiagonal::FHOLWallPiece> Pieces = HOLWallDiagonal::PiecesFromDrag(FVector(50.0, 50.0, 0.0), FVector(1050.0, 350.0, 0.0), 400.0, 4, 1000);
+	T.AssertTrue(Pieces.Num() >= 7, "the 10 m x 3 m drag lays at least 7 pieces");
+	TArray<FVector> Short;
+	TArray<FVector> Holed;
+	TArray<double> ShortYaws;
+	TArray<double> HoledYaws;
+	TArray<FName> Types;
+	TArray<int> Owners;
+	for (int Index = 0; Index < 7; Index++)
+	{
+		if (Index < 3)
+		{
+			Short.Add(Pieces[Index].Center);
+			ShortYaws.Add(Pieces[Index].Yaw);
+		}
+		if (Index != 3)
+		{
+			Holed.Add(Pieces[Index].Center);
+			HoledYaws.Add(Pieces[Index].Yaw);
+		}
+		Types.Add(n"Palisade");
+		Owners.Add(0);
+	}
+	HOLWallLine::FHOLObliqueGate OnShort = HOLWallLine::ObliqueGate(n"PalisadeGate", Pieces[1].Center, 100.0, 4, 0, Short, ShortYaws, Types, Owners);
+	T.AssertTrue(OnShort.bOblique, "the gate aimed at a short oblique wall takes the oblique rule");
+	T.AssertFalse(OnShort.bOk, "3 pieces only: the gate is refused (D1044), not shortened");
+	T.AssertEquals(0, OnShort.Indices.Num(), "a refused gate replaces no piece");
+	for (int Aimed = 0; Aimed < Holed.Num(); Aimed++)
+	{
+		HOLWallLine::FHOLObliqueGate OnHoled = HOLWallLine::ObliqueGate(n"PalisadeGate", Holed[Aimed], 100.0, 4, 0, Holed, HoledYaws, Types, Owners);
+		T.AssertTrue(OnHoled.bOblique && !OnHoled.bOk, f"a wall cut into two runs of 3 refuses the gate aimed at its piece {Aimed}");
+	}
 }
 // ELROND-1128e (D932): a gate DRAWN as a line (ServerPlaceWallLine) keeps the finished wall standing at the pose, as the laid gate does; what disappears is decided at the gate's first work.
 // The first-work set is CALCULATED by the real GateRetireIndices (3 finished own pieces of a column under a 3-cell gate line; an unfinished one stays): the pose set must be empty while that one is not.

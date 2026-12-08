@@ -79,6 +79,18 @@ FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type,
 	{
 		FBox2D GateBox;
 		const int32 GateSubDivision = HOLConstruction::GetWallSubDivision();
+		// D1043 (CELEBORN-1726): a gate on a wall at a free angle (off the 8 directions, D1042) replaces SubDivision consecutive pieces of the wall: it is centred where the server lays it
+		// (HOLWallLine::ObliqueGate, the centre of those pieces) and spans their length, SubDivision x Pitch x GetTurnedLengthFactor (4.18 m at 16.7 degrees); CheckPlacement turns the box by Yaw.
+		// D1044 (CELEBORN-1746): the same at 45 degrees (4 x 1.41 m = 5.66 m), one rule for every wall that is not straight; only the straight gates keep the sub-cell box below.
+		// C++ because CheckPlacement and the ghost read the box here and the script rule has no yaw (NativeGateFootprint).
+		const double Radians = FMath::DegreesToRadians(static_cast<double>(Yaw));
+		if (FMath::Abs(FMath::Sin(2.0 * Radians)) > 0.01)
+		{
+			const double GatePitch = UHOLBuildingSettings::GetTileSize() / GateSubDivision;
+			const FVector2D Size(GateSubDivision * GatePitch * HOLConstruction::GetTurnedLengthFactor(Yaw), GatePitch);
+			const FVector2D Centre(Point.X, Point.Y);
+			return FBox2D(Centre - Size * 0.5, Centre + Size * 0.5);
+		}
 		if (UHOLWallLineBridge::NativeGateFootprint(FName(TEXT("PalisadeGate")), Point, UHOLBuildingSettings::GetTileSize() / GateSubDivision, GateSubDivision, !bTurned, GateBox))
 		{
 			return GateBox;
@@ -91,10 +103,12 @@ FBox2D UHOLConstructionSubsystem::SnapFootprint(const FHOLBuildingTypeRow& Type,
 		const FBox2D Piece = HOLConstruction::SnapWallPiece(FVector2D(Point), Type.Footprint, UHOLBuildingSettings::GetTileSize(), SubDivision);
 		if (HOLConstruction::IsTurnedOffGrid(Yaw))
 		{
-			// D938 lot C++ (CELEBORN-1435b): the same centre, sqrt(2) longer along the piece (HOLConstruction::GetTurnedPieceFootprint), so CheckPlacement's oriented box has no slot against the next piece.
+			// D938 lot C++ (CELEBORN-1435b), D1042 (CELEBORN-1657): 1 / max(|cos|, |sin|) longer along the piece (sqrt(2) at 45 degrees, HOLConstruction::GetTurnedLengthFactor), so CheckPlacement's
+			// oriented box has no slot against the next piece. A turned piece is centred where the server lays it, on the TRUE line of the drag (HOLWallDiagonal::PieceCenterOfCell), not on its sub-cell.
 			FVector2D Size = Piece.GetSize();
-			Size.X *= UE_DOUBLE_SQRT_2;
-			return FBox2D(Piece.GetCenter() - Size * 0.5, Piece.GetCenter() + Size * 0.5);
+			Size.X *= HOLConstruction::GetTurnedLengthFactor(Yaw);
+			const FVector2D Centre(Point.X, Point.Y);
+			return FBox2D(Centre - Size * 0.5, Centre + Size * 0.5);
 		}
 		return Piece;
 	}
@@ -141,11 +155,7 @@ namespace UE::HeroesOfLiberty::Construction
 				}
 				// Every player's buildings and foundations (D311: touching is fine).
 				const bool bTurned = HOLConstruction::IsTurnedOffGrid(static_cast<float>(It->GetActorRotation().Yaw));
-				if (bTurned)
-				{
-					OrientedBuildings.Add(It->GetOrientedFootprint());
-				}
-				else
+				if (!bTurned)
 				{
 					Buildings.Add(It->GetFootprintBounds());
 				}
@@ -172,6 +182,17 @@ namespace UE::HeroesOfLiberty::Construction
 					{
 						ReplacedSeats.Add(Buildings.Last());
 					}
+				}
+				else if (bReplaced)
+				{
+					// D1043 / D1044 (CELEBORN-1746, wall_free_angle_gate 'cannot place PalisadeGate ... on a building'): a turned piece the gate replaces does not block it, as a straight
+					// one (the server retires the very pieces HOLWallLine::ObliqueGate gives, the one source of which pieces); its box is a replaced seat, so the navmesh probe it cuts is skipped.
+					ReplacedSeats.Add(It->GetFootprintBounds());
+				}
+				else
+				{
+					// D938: the buildings turned off the grid, as boxes.
+					OrientedBuildings.Add(It->GetOrientedFootprint());
 				}
 				if (It->GetTypeName() == HOLBuildingTypeNames::MainCentre)
 				{

@@ -48,7 +48,8 @@ waitlog Placement: PalisadeGate (cost
 frames 20
 # 1125e : un geste reel de porte est UNE pose isolee (ServerPlaceBuilding), pas une ligne, et le fantome quitte la palissade ("moved beside the building") : la porte tombe a COTE et le waitlog "gate line retires" ci-dessous ne vient pas = ROUGE (voir CELEBORN-1125e.md).
 hol.Mouse.LogDragEnd 1
-hol.Mouse.Drag 480 360 620 360 60
+# CELEBORN-1636 (REGLAGE, user 2026-12-07 "only if I am pixel on the wall"): the gate is aimed ~14 px (~50 cm) BESIDE the wall line (y 374, the wall at y 360): it must still snap onto the wall, along it (hol.Wall.GateSnapRadius 150).
+hol.Mouse.Drag 480 374 620 374 60
 # ELROND-1127m7: a gate is one isolated pose (no EndWallDrag, no wall line RPC): the refund and pose lines are emitted at the release frame, so wait for them BEFORE frames 40.
 waitlog RpcOrder: gate pose over
 frames 3

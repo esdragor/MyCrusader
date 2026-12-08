@@ -181,6 +181,28 @@ void Test_CurseMarksTheEnemiesInTheZoneOnly(FUnitTest& T)
 	T.AssertEquals(0, HOLNecroCurse::CursedMarks(Centre, Radius, Nobody).Num(), "no enemy: no mark");
 }
 
+// GALADRIEL-1108 (D1036): the marks follow the enemies (seen 2026-12-08 on main: the mark stayed where the Lancier stood at the cast, 8 s, while he walked on). The marks are
+// redrawn every refresh step for the zone's 8 s: not due before the step, due after it, due again one step later, none after the end (the state turns inactive). RED on the
+// first commit (TickVisual is a stub that is never due).
+void Test_CurseMarksAreRedrawnEveryStepForTheWholeZoneDuration(FUnitTest& T)
+{
+	const double Step = double(HOLNecroCurse::MarkRefreshSeconds());
+	const double Duration = double(HOLZoneEffect::GetNecroCurseSlowDurationMs()) / 1000.0;
+	FHOLCurseVisual Visual = HOLNecroCurse::StartVisual(7, FVector(0.0, 0.0, 0.0), 100.0, Duration);
+	T.AssertTrue(Visual.bActive, "a cast starts an active visual");
+	const bool bTooSoon = HOLNecroCurse::TickVisual(Visual, 100.0 + Step * 0.5);
+	T.AssertFalse(bTooSoon, "half a step after the cast: nothing to redraw yet");
+	const bool bFirst = HOLNecroCurse::TickVisual(Visual, 100.0 + Step + 0.01);
+	T.AssertTrue(bFirst, "one step after the cast: the marks are redrawn on the enemies' new places");
+	const bool bSame = HOLNecroCurse::TickVisual(Visual, 100.0 + Step + 0.02);
+	T.AssertFalse(bSame, "the same instant again: not redrawn twice");
+	const bool bSecond = HOLNecroCurse::TickVisual(Visual, 100.0 + Step * 2.0 + 0.02);
+	T.AssertTrue(bSecond, "one more step: redrawn again");
+	const bool bLate = HOLNecroCurse::TickVisual(Visual, 100.0 + Duration + 1.0);
+	T.AssertFalse(bLate, "after the zone's duration: no more marks");
+	T.AssertFalse(Visual.bActive, "and the visual is finished (the actor drops it)");
+}
+
 // GLORFINDEL-1805 (D964): the call CastNecroCurseNow makes after the weakening (HOLNecroCurse::LaySlowAfterCast): a cast that reached enemies lays the slow zone ONCE at
 // the aimed point; a cast that reached nobody lays nothing; an unaimed cast of a Necromancer the world does not know lays nothing (no centre). RED on the first commit
 // (LaySlowAfterCast is a stub that lays nothing).
