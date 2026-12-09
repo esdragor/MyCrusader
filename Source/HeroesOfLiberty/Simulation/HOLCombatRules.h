@@ -484,7 +484,7 @@ namespace HOLCombat
 	 * (ShutSeconds negative while committed); a committed side that shuts in turn starts the count again.
 	 */
 	inline FSlideSideResult AdvanceSlideSide(FSlideSideState& State, const bool bApplyGoalRule, const double GoalSide, const bool bShutPlus, const bool bShutMinus,
-		const float Dt, const float ShutTime, const double TurnGoalSide, const float Commit)
+		const float Dt, const float ShutTime, const double TurnGoalSide, const float Commit, const bool bGoalCommit = true)
 	{
 		// CELEBORN-1950 (residue #2 of melee_stuck, CELEBORN-1151): the goal rule turned back towards the goal side as soon as a
 		// committed turn was over, even when that side was still shut: a cycle of ~1 s. Turn back only when the goal side is open.
@@ -492,7 +492,9 @@ namespace HOLCombat
 		if (bApplyGoalRule && (State.ShutSeconds >= 0.f || Commit <= 0.f) && GoalSide * State.Hand < -TurnGoalSide && !bGoalSideShut)
 		{
 			State.Hand = -State.Hand;
-			State.ShutSeconds = 0.f;
+			// CELEBORN-1229: 81371c2f held the turn commitment after a goal turn (the orbit round three friends, melee_stuck_8 #11) but degraded the
+			// scenario (5 OK / 3 FAIL before, 0 OK / 5 FAIL after): behind hol.Combat.RearSlideGoalCommit (default 0) while its cause is read.
+			State.ShutSeconds = (bGoalCommit && Commit > 0.f) ? -Commit : 0.f;
 		}
 		FSlideSideResult Out;
 		const bool bWayShut = State.Hand > 0. ? bShutPlus : bShutMinus;

@@ -235,6 +235,9 @@ namespace UE::HeroesOfLiberty::Simulation
 	float RearSlideTurnCommit = 1.f;
 	FAutoConsoleVariableRef CVarRearSlideTurnCommit(TEXT("hol.Combat.RearSlideTurnCommit"), RearSlideTurnCommit,
 		TEXT("s (default 1, with hol.Combat.RearSlideKeep): a rear slide that turns to the open side after RearSlideShutTime walks it at once and holds it this long (the target's side no longer turns it back: the cycle of one second, standing, of BUG-melee-stuck-attack); 0: as before"));
+	int32 RearSlideGoalCommit = 0;
+	FAutoConsoleVariableRef CVarRearSlideGoalCommit(TEXT("hol.Combat.RearSlideGoalCommit"), RearSlideGoalCommit,
+		TEXT("0 (default): a turn by the goal rule of a rear slide is not held (the hand may turn again 0.4 s later: the orbit round three friends, melee_stuck_8 #11); 1: it holds hol.Combat.RearSlideTurnCommit like a shut-side turn (81371c2f: degraded melee_stuck_8, CELEBORN-1229); logs GoalHeld"));
 	constexpr double RearSlideTurnGoalSide = 0.5;
 	/** RearSlideKeep: across the line, a unit this close (cm) to its army's middle takes its side by its id. */
 	constexpr double RearSlideMiddle = 100.0;
@@ -1160,7 +1163,17 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 			Side.Hand = Hand;
 			Side.ShutSeconds = Combat.SlideShutSeconds;
 			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept, GoalSide, bShutL1455, bShutR1455, DeltaTime,
-				RearSlideShutTime, RearSlideTurnGoalSide, RearSlideTurnCommit);
+				RearSlideShutTime, RearSlideTurnGoalSide, RearSlideTurnCommit, RearSlideGoalCommit != 0);
+				if (Entity.Index <= 16 && Step.Hand != Hand) // CELEBORN-1229 instrumentation (rule 3g): every turn of the hand, by the goal rule or by a shut side, with what the goal reads
+				{
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideTurnWhy: ent %d pos %.0f,%.0f t %.2f blocker %d hand %.0f -> %.0f kept %d goalSide %.2f keptSide %.2f shutBefore %.2f shutAfter %.2f handGoal %.2f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Entities[Blocker].Index, Hand, Step.Hand, bHandKept ? 1 : 0, GoalSide, KeptSide, Combat.SlideShutSeconds, Side.ShutSeconds, GoalSide * Hand);
+				}
+				if (Entity.Index <= 16 && RearSlideGoalCommit != 0 && bHandKept && Combat.SlideShutSeconds < 0.f && GoalSide * Hand < -RearSlideTurnGoalSide) // CELEBORN-1229: the commitment holds a goal turn that would have happened (the soldier keeps walking against its goal)
+				{
+					UE_LOG(LogHOLSimulation, Display, TEXT("GoalHeld: ent %d pos %.0f,%.0f t %.2f blocker %d hand %.0f goalSide %.2f keptSide %.2f commitLeft %.2f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Entities[Blocker].Index, Hand, GoalSide, KeptSide, -Combat.SlideShutSeconds);
+				}
 			if (Entity.Index <= 16 && !Step.bMoves) // CELEBORN-1455 instrumentation (melee_stuck_8 #11): why the kept way does not walk this step (H1 a friend shuts the side one step in two, H2 the goal rule turns the hand, H3 the blocker changes)
 				{
 					int32 ShutterL = -1, ShutterR = -1;
