@@ -165,8 +165,12 @@ namespace HOLSpecializationSlot
 
 	// ARWEN-1124sa (RECETTE-1124b): the panel's line of an option, from the SAME table entries as HOLGameNames.cpp GetSpecializationName (namespace
 	// HOLGameNames, keys SpecializationOptionA/B/C, same French source), so the .po / .locres of every language apply (ja: 段階1のルートA).
-	FString OptionTextOf(int Option, int Tier)
+	// ARWEN-1423: a faction with three options (the Templars, D131) shows its voie name in the line ("Voie Fer du palier 1"), like the button's chosen line
+	// (VoieNameOf, D905 / D132); the others keep the letter lines until their names are in the GDD.
+	FString OptionTextOf(int Option, int Tier, int OptionCount)
 	{
+		if (OptionCount == 3)
+			return NSLOCTEXT("HOLSpecializationSlot", "OptionNamed", "Voie {0} du palier {1}").ToString().Replace("{0}", VoieNameOf(OptionCount, Option)).Replace("{1}", f"{Tier}");
 		FString Template = NSLOCTEXT("HOLGameNames", "SpecializationOptionA", "Voie A du palier {0}").ToString();
 		if (Option == 1)
 			Template = NSLOCTEXT("HOLGameNames", "SpecializationOptionB", "Voie B du palier {0}").ToString();
@@ -202,7 +206,7 @@ namespace HOLSpecializationSlot
 		// The state to choose (D905, Retours/Q-sp3-libelles.md = B): "Spécialisation : à choisir", in the player's language.
 		Result.ButtonText = ToChooseText();
 		for (int Option = 0; Option < OptionCount && Option < 3; Option++)
-			Result.OptionTexts.Add(OptionTextOf(Option, Result.OpenTier));
+			Result.OptionTexts.Add(OptionTextOf(Option, Result.OpenTier, OptionCount));
 		Result.bRunning = View.PendingTier == Result.OpenTier && View.PendingOption >= 0;
 		if (!Result.bRunning)
 		{
