@@ -828,6 +828,36 @@ bool UHOLControllerCommandLibrary::RequestAttackUnitIds(AHOLPlayerController* Co
 	return true;
 }
 
+bool UHOLControllerCommandLibrary::SendFollowMoveIds(AHOLPlayerController* Controller, const TArray<int32>& Ids, const double X, const double Y)
+{
+	if (!Controller)
+	{
+		return false;
+	}
+	TArray<uint32> Units;
+	for (const int32 Id : Ids)
+	{
+		Units.Add(static_cast<uint32>(Id));
+	}
+	Controller->SendFollowMove(Units, FVector(X, Y, 0.));
+	return true;
+}
+
+bool UHOLControllerCommandLibrary::SendFollowAttackIds(AHOLPlayerController* Controller, const TArray<int32>& Ids, const int32 TargetId)
+{
+	if (!Controller)
+	{
+		return false;
+	}
+	TArray<uint32> Units;
+	for (const int32 Id : Ids)
+	{
+		Units.Add(static_cast<uint32>(Id));
+	}
+	Controller->SendFollowAttack(Units, static_cast<uint32>(TargetId));
+	return true;
+}
+
 bool UHOLControllerCommandLibrary::RequestMoveUnitIdsTo(AHOLPlayerController* Controller, const TArray<int32>& Ids, const double X, const double Y)
 {
 	if (!Controller)

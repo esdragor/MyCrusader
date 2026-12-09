@@ -276,6 +276,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ControllerCommand")
 	static bool RequestAttackUnitIds(AHOLPlayerController* Controller, const TArray<int32>& Ids, int32 TargetId, bool bQueue);
 
+	/** GLORFINDEL-0947: Controller->SendFollowMove(Ids, (X, Y, 0)): the Follow step's Move of a pure client, by RPC, no Follow hook (a step is not a manual order). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ControllerCommand")
+	static bool SendFollowMoveIds(AHOLPlayerController* Controller, const TArray<int32>& Ids, double X, double Y);
+
+	/** GLORFINDEL-0947: Controller->SendFollowAttack(Ids, TargetId): the Follow step's Attack of a pure client, by RPC, no Follow hook and no ping (OnAttackOrderGiven). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ControllerCommand")
+	static bool SendFollowAttackIds(AHOLPlayerController* Controller, const TArray<int32>& Ids, int32 TargetId);
+
 	/** Controller->RequestMoveUnits(Ids, (X, Y, 0)) (hol.Units.Order). */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ControllerCommand")
 	static bool RequestMoveUnitIdsTo(AHOLPlayerController* Controller, const TArray<int32>& Ids, double X, double Y);
