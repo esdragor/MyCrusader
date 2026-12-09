@@ -96,24 +96,20 @@ if ($NoWait) { exit 0 }
 
 # Wait for the game and every process it started (even one whose parent already left: the set of seen PIDs only grows),
 # at most -TimeoutSec, then close them all, deepest first. Never touches a process this launch did not start.
-$Seen = New-Object 'System.Collections.Generic.HashSet[int]'
-[void]$Seen.Add([int]$Proc.Id)
+. (Join-Path $PSScriptRoot "play_tree.ps1")   # pure tree bookkeeping, tested by play_tree_test.ps1 (SAURON-0947)
+# $Seen: pid -> creation time of every process this launch started. A pid alone is not an identity: a dead child's pid is recycled by processes of
+# OTHER worktrees (their builds' cmd / dotnet / cl / powershell were adopted and closed, exit -1 for the build, 2026-12-09), so each entry keeps its creation time.
+$Seen = @{}
+$Seen[[int]$Proc.Id] = $Proc.StartTime.ToFileTimeUtc()
 # The process table comes from a Toolhelp32 snapshot (0.13 s) and not from Get-CimInstance (1.7-3 s a pass, longer while the game
 # loads): with CIM the wait overshot -TimeoutSec by 15-18 s (2026-11-11).
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HolPlayTh { [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct PE { public uint dwSize, cntUsage, th32ProcessID; public IntPtr th32DefaultHeapID; public uint th32ModuleID, cntThreads, th32ParentProcessID; public int pcPriClassBase; public uint dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=260)] public string szExeFile; } [DllImport("kernel32.dll")] public static extern IntPtr CreateToolhelp32Snapshot(uint f, uint p); [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] public static extern bool Process32First(IntPtr h, ref PE e); [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] public static extern bool Process32Next(IntPtr h, ref PE e); [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h); public static System.Collections.Generic.List<uint[]> Snap() { var l = new System.Collections.Generic.List<uint[]>(); IntPtr h = CreateToolhelp32Snapshot(2, 0); PE e = new PE(); e.dwSize = (uint)Marshal.SizeOf(typeof(PE)); if (Process32First(h, ref e)) { do { l.Add(new uint[]{ e.th32ProcessID, e.th32ParentProcessID }); } while (Process32Next(h, ref e)); } CloseHandle(h); return l; } }'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class HolPlayTh { [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct PE { public uint dwSize, cntUsage, th32ProcessID; public IntPtr th32DefaultHeapID; public uint th32ModuleID, cntThreads, th32ParentProcessID; public int pcPriClassBase; public uint dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=260)] public string szExeFile; } [DllImport("kernel32.dll")] public static extern IntPtr CreateToolhelp32Snapshot(uint f, uint p); [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] public static extern bool Process32First(IntPtr h, ref PE e); [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] public static extern bool Process32Next(IntPtr h, ref PE e); [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr h); [DllImport("kernel32.dll")] public static extern IntPtr OpenProcess(uint a, bool i, uint p); [DllImport("kernel32.dll")] public static extern bool GetProcessTimes(IntPtr h, out long c, out long x, out long k, out long u); public static long Created(uint pid) { IntPtr h = OpenProcess(0x1000, false, pid); if (h == IntPtr.Zero) return 0; long c, x, k, u; long r = GetProcessTimes(h, out c, out x, out k, out u) ? c : 0; CloseHandle(h); return r; } public static System.Collections.Generic.List<long[]> Snap() { var l = new System.Collections.Generic.List<long[]>(); IntPtr h = CreateToolhelp32Snapshot(2, 0); PE e = new PE(); e.dwSize = (uint)Marshal.SizeOf(typeof(PE)); if (Process32First(h, ref e)) { do { l.Add(new long[]{ e.th32ProcessID, e.th32ParentProcessID, Created(e.th32ProcessID) }); } while (Process32Next(h, ref e)); } CloseHandle(h); return l; } }'
 function Update-Seen {
     $Snap = @([HolPlayTh]::Snap())
-    $Kids = @{}
-    foreach ($P in $Snap) { $K = [int]$P[1]; if (-not $Kids.ContainsKey($K)) { $Kids[$K] = @() }; $Kids[$K] += [int]$P[0] }
-    $Queue = New-Object 'System.Collections.Generic.Queue[int]'
-    foreach ($Id in @($Seen)) { $Queue.Enqueue($Id) }
-    while ($Queue.Count -gt 0) {
-        $Cur = $Queue.Dequeue()
-        if ($Kids.ContainsKey($Cur)) { foreach ($C in $Kids[$Cur]) { if ($Seen.Add($C)) { $Queue.Enqueue($C) } } }
-    }
+    [void](Add-PlayDescendants $Seen $Snap)
     return $Snap
 }
-function Get-Alive { $Live = @(Get-Process -Id @($Seen) -ErrorAction SilentlyContinue); return $Live }
+function Get-Alive { $Ids = @(Get-PlayLive $Seen @([HolPlayTh]::Snap())); if ($Ids.Count -eq 0) { return @() }; return @(Get-Process -Id $Ids -ErrorAction SilentlyContinue) }
 $Deadline = (Get-Date).AddSeconds($TimeoutSec)
 $Clean = $false
 $TimedOut = $false
@@ -132,7 +128,7 @@ try {
     }
 } finally {
     if (-not $Clean) { [void](Update-Seen) }   # timeout or interrupted: find the children before closing them
-    $Left = @(Get-Alive | Where-Object { -not $_.HasExited })
+    $Left = @(Get-Alive | Where-Object { -not $_.HasExited -and $_.StartTime.ToFileTimeUtc() -eq $Seen[[int]$_.Id] })
     if ($Left.Count -gt 0) {
         Write-Host ("play: closing {0} process(es) of the hidden game ({1})" -f $Left.Count, (($Left | ForEach-Object { $_.ProcessName + ":" + $_.Id }) -join ", "))
         # Stop-Process, not taskkill.exe: taskkill took 2-3 s per call here

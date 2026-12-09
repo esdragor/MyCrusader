@@ -15,7 +15,11 @@ function Add-PlayDescendants {
         if ($Kids.ContainsKey($Cur)) {
             foreach ($C in $Kids[$Cur]) {
                 $Cid = [int]$C[0]
-                if (-not $Seen.ContainsKey($Cid)) { $Seen[$Cid] = [long]$C[2]; $Queue.Enqueue($Cid); $Added++ }
+                # A real child is created AFTER its parent. An older process that names a seen pid as its parent has a stale parent pid
+                # (the pid was recycled): it belongs to someone else, e.g. another worktree's build. Unknown creation time (0): not adopted.
+                if ($Seen.ContainsKey($Cid)) { continue }
+                if ([long]$C[2] -le 0 -or [long]$C[2] -lt [long]$Seen[$Cur]) { continue }
+                $Seen[$Cid] = [long]$C[2]; $Queue.Enqueue($Cid); $Added++
             }
         }
     }
@@ -23,9 +27,9 @@ function Add-PlayDescendants {
 }
 
 function Get-PlayLive {
-    # The pids of $Seen still running in $Snap.
+    # The pids of $Seen still running in $Snap WITH the creation time recorded: a recycled pid is another process, never ours to close.
     param($Seen, $Snap)
     $Live = @()
-    foreach ($P in $Snap) { if ($Seen.ContainsKey([int]$P[0])) { $Live += [int]$P[0] } }
+    foreach ($P in $Snap) { if ($Seen.ContainsKey([int]$P[0]) -and [long]$Seen[[int]$P[0]] -eq [long]$P[2]) { $Live += [int]$P[0] } }
     return $Live
 }
