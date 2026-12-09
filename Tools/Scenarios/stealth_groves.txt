@@ -1,0 +1,18 @@
+# Furtivite (D824 Q3 B) sur Forest_Small : les arbres bas du bosquet (cone du moteur provisoire, UHOLStealthGrove.Build) sont poses au chargement dans la zone 0.
+# Zone 0 (ARWEN-1122e, niveau reel "Forest_Small", centre (0,0)) : centre (6600, 7700), demi-cote 2640, soit X 3960 a 9240, Y 5060 a 10340. Camera a l ecran : +X en haut, +Y a droite.
+# Le preambule du .json ouvre la carte. Essai LOGIQUE SEULEMENT tant que les PNG ne montrent pas les arbres (materiau sans opacite, geste interne).
+note Observation seule : le carre de petits cones verts au centre de l ecran est le bosquet de la zone de furtivite 0 (arbres bas provisoires, 2320 arbres sur les 4 zones) ; brouillard coupe pour le voir.
+hol.Camera.Focus 6600 7700
+# La ligne "StealthGrove trees N" est ecrite a l installation (avant le premier pas du scenario) : pas de waitlog dessus (timeout du premier essai, 2320 arbres lus au journal).
+frames 45
+hol.Camera.Zoom -7
+frames 45
+hol.HUD.Report 1
+capture sg_far
+hol.Camera.Zoom 3
+frames 45
+capture sg_mid
+hol.Camera.Zoom 8
+frames 45
+capture sg_near
+quit
