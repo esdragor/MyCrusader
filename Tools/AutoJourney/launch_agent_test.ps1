@@ -59,6 +59,16 @@ $out5b = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'T
 Check ($out5b -match '^PASS TEST-5B arret 10:20 ') '-Bug -Minutes 20 : le -Minutes explicite gagne' $out5b
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'diagnostic d.di.') 'sans -Bug : pas de consigne de diagnostic dedie'
 Check ($out3 -match '^PASS TEST-3 arret 10:15 ') 'sans -Bug : -Minutes 15 inchange'
+# SAURON-0937 (prio:28, REPONSES-1640 axe 8) : -Recette = agent de recette de 45 min (30 min = 5 scenarios sans PNG regardes) ; -Minutes explicite gagne ; deux agents = deux lancements -Recette
+$outR = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-R' -Root $Here -Task 'tR' -Recette -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eR = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-R.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-R.txt')) } else { '' }
+Check ($outR -match '^PASS TEST-R arret 10:45 ' -and $eR -match 'ARR.T DUR . 10:45') '-Recette : arret a +45 min (10:45)' "$outR / $eR"
+Check ($eR -match '45 min ou 45 appels' -and $eR -notmatch '30 min ou 45 appels') '-Recette : l''enonce dit 45 min' $eR
+Check ($eR -match 'Recette' -and $eR -match 'PNG') '-Recette : l''enonce demande les PNG ouverts et vus' $eR
+Check (@($eR -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Recette : l''enonce reste a 8 lignes' $eR
+$outR2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-R2' -Root $Here -Task 'tR2' -Recette -Minutes 30 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($outR2 -match '^PASS TEST-R2 arret 10:30 ') '-Recette -Minutes 30 : le -Minutes explicite gagne' $outR2
+Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'Recette') 'sans -Recette : pas de consigne de recette'
 # -After (AXE 3, TOOLS-1128) : l'agent lance after_commit.ps1 apres son dernier commit vert et colle la ligne dans son rapport (brief_commun 3i) ; sans -After, rien
 $out6 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-6' -Root $Here -Task 't6' -After -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $e6 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-6.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-6.txt')) } else { '' }
