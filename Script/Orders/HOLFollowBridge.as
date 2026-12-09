@@ -41,14 +41,17 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 		if (!HOLFollowOrders::ConsumeStepSlot(Holder.Book, Gameplay::GetTimeSeconds()))
 			return;
 		UHOLCommandSubsystem Commands = HOLCommandScript::GetCommands();
-		if (Commands == nullptr)
+		// GLORFINDEL-0947 (prio:215): a pure client has no authority: its orders go to the server by RPC (Book.NetController), whatever its local subsystem is.
+		Holder.Book.NetController = Controller.HasAuthority() ? nullptr : Controller;
+		if (Commands == nullptr && Holder.Book.NetController == nullptr)
 			return;
 		// GLORFINDEL-0937: the hypothesis (REVUE-1122 gênant 4) is that on a network client this Step queues Move / Attack in the LOCAL subsystem (HOLPlayerOrders::Move -> IssueMovePlayer, no RPC).
 		// One line when the first follower is stepped: authority false + local true = a pure client whose orders never reach the server.
 		if (!bStepNetLogged)
 		{
 			bStepNetLogged = true;
-			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowBridge: Step first run, authority={Controller.HasAuthority()} local={Controller.IsLocalController()} followers={Holder.Book.UnitIds.Num()} orders=LOCAL subsystem (no RPC)");
+			const FString OrdersRoute = Holder.Book.NetController != nullptr ? FString("RPC to the server") : FString("local queue");
+			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowBridge: Step first run, authority={Controller.HasAuthority()} local={Controller.IsLocalController()} followers={Holder.Book.UnitIds.Num()} orders={OrdersRoute}");
 		}
 		// Backwards: a finished follow (unit or target gone, or ended by a manual order; StepUnit true = it lasts, even with no order this step) is removed from the book while iterating.
 		for (int Index = Holder.Book.UnitIds.Num() - 1; Index >= 0; Index--)

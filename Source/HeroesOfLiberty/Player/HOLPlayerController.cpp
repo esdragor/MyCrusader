@@ -1528,7 +1528,7 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 				EscortIds.Add(static_cast<int32>(UnitId));
 			}
 			const bool bOwnTarget = HOLPlayerState && Under.OwnerPlayer == HOLPlayerState->GetPlayerIndex();
-			if (!bOwnTarget || UE::HeroesOfLiberty::Player::CVarFollowOwnUnits.GetValueOnGameThread() != 0)
+			if (!bShift && (!bOwnTarget || UE::HeroesOfLiberty::Player::CVarFollowOwnUnits.GetValueOnGameThread() != 0))
 			{
 				if (UHOLFollowBridge::NativeRightClickOnUnit(this, EscortIds, static_cast<int32>(AllyId), true))
 				{
@@ -1543,7 +1543,8 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 		// Script/Orders/HOLFollowOrders.as, through UHOLFollowBridge; the Move / Attack orders are then sent by its Step from Tick). Not a unit of the selection: the ground path.
 		// The ally is looked for again without the selection: a unit of the selection drawn there is skipped (FindAllyAt).
 		// hol.Follow.OwnUnits 0 (default): an own unit is not a follow target either, the click stays a move (Q-follow-own-units); a teammate's is.
-		const uint32 FollowId = (!Source && !EnemyBuilding) ? FindAllyAt(ViewportFraction, Own, UE::HeroesOfLiberty::Player::CVarFollowOwnUnits.GetValueOnGameThread() == 0) : 0;
+		// GLORFINDEL-0947 (prio:218, D1046): with Shift the click on an ally is a queued move to it (the ground path below, bShift), never a Follow.
+		const uint32 FollowId = (!Source && !EnemyBuilding && !bShift) ? FindAllyAt(ViewportFraction, Own, UE::HeroesOfLiberty::Player::CVarFollowOwnUnits.GetValueOnGameThread() == 0) : 0;
 		if (FollowId != 0 && HOLUnitView::Find(*GetWorld(), FollowId, Under))
 		{
 			TArray<int32> SelectedIds;
@@ -3173,6 +3174,16 @@ void AHOLPlayerController::RequestMoveUnits(const TConstArrayView<uint32> UnitId
 		UHOLFollowBridge::NativeManualOrder(this, UnitIds); // a manual order ends the Follow of these units (GLORFINDEL-1121sm)
 		if (!HOLRpcScriptRoute_Haldir1117n::RouteMove(this, UnitIds, Target, bQueue)) { HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("Move")); }
 	}
+}
+
+void AHOLPlayerController::SendFollowMove(const TConstArrayView<uint32> UnitIds, const FVector& Target)
+{
+	if (UnitIds.Num() > 0 && !HOLRpcScriptRoute_Haldir1117n::RouteMove(this, UnitIds, Target, false)) { HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("FollowMove")); }
+}
+
+void AHOLPlayerController::SendFollowAttack(const TConstArrayView<uint32> UnitIds, const uint32 TargetUnitId)
+{
+	if (UnitIds.Num() > 0 && TargetUnitId != 0 && !HOLRpcScriptRoute_Haldir1117n::RouteAttackUnit(this, UnitIds, TargetUnitId, false)) { HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("FollowAttack")); }
 }
 
 void AHOLPlayerController::RequestAttackUnit(const TConstArrayView<uint32> UnitIds, const uint32 TargetUnitId, const bool bQueue)

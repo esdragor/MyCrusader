@@ -26,6 +26,9 @@ struct FHOLFollowBook
 	TArray<int> StepsSinceMove;
 	// The game time (s) from which the next order step of the whole book runs (HOLFollowRules::ConsumeStepSlot: 4 to 5 Hz instead of every Tick).
 	float NextStepTime = 0.f;
+	// GLORFINDEL-0947 (prio:215): the controller of a PURE CLIENT (no authority), set by the bridge before each Step; null on the server / solo / host (the orders then enter the local queue).
+	// A client's local command subsystem is not the server's: its Move / Attack are sent by RPC (HOLControllerCommand::SendFollow*Ids), never queued locally.
+	AHOLPlayerController NetController;
 }
 
 // The follows of the local player, filled by a right click on an ally (HOLControllerCommandsC10a::RightClickUnitOrder); the step caller (C++, TYPES_A_EXPOSER) reads it.
@@ -160,6 +163,11 @@ namespace HOLFollowOrders
 				return false;
 			// GLORFINDEL-1100 (follow_stuck measure): one line per Move queued, a literal text for the scenario count.
 			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowMove: unit #{UnitId} Move queued, from ({UnitLocation.X}, {UnitLocation.Y}) to target ({TargetLocation.X}, {TargetLocation.Y}) t={Gameplay::GetTimeSeconds()}");
+			if (Book.NetController != nullptr)
+			{
+				const FVector Destination = HOLFollowRules::Destination(TargetLocation);
+				return HOLControllerCommand::SendFollowMoveIds(Book.NetController, Units, Destination.X, Destination.Y);
+			}
 			return HOLPlayerOrders::Move(Commands, PlayerIndex, Units, HOLFollowRules::Destination(TargetLocation), false, FVector2D(0.0, 0.0), false);
 		}
 		if (Order == EHOLFollowOrder::Attack)
@@ -169,6 +177,8 @@ namespace HOLFollowOrders
 				return false;
 			Book.LastAttackIds[Index] = AttackId;
 			Book.bHasLastMove[Index] = false;
+			if (Book.NetController != nullptr)
+				return HOLControllerCommand::SendFollowAttackIds(Book.NetController, Units, AttackId);
 			return HOLPlayerOrders::Attack(Commands, PlayerIndex, Units, AttackId, false);
 		}
 		Book.LastAttackIds[Index] = -1;

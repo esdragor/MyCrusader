@@ -432,6 +432,12 @@ public:
 	 * (Shift, the user's 1st trial of J7a.4): after their current move.
 	 */
 	void RequestMoveUnits(TConstArrayView<uint32> UnitIds, const FVector& Target, bool bQueue = false);
+	/**
+	 * GLORFINDEL-0947 (prio:215): the Follow step of a pure client (Script/Orders/HOLFollowOrders.as) sends its Move / Attack to the server through the same RPC route as the
+	 * Request* above, but WITHOUT their Follow hook (NativeManualOrder: a step is not a manual order) and without the attack ping. Never queued in the local subsystem.
+	 */
+	void SendFollowMove(TConstArrayView<uint32> UnitIds, const FVector& Target);
+	void SendFollowAttack(TConstArrayView<uint32> UnitIds, uint32 TargetUnitId);
 	/** D846: a right-button drag (the two ends of the front line): a Request like the others (it was a direct RPC call), so the route, the cvar and the measure reach it. */
 	void RequestMoveUnitsInLine(TConstArrayView<uint32> UnitIds, const FVector& Start, const FVector& End, bool bWidth, bool bQueue = false);
 	/** Asks the server to have units attack an enemy unit (J7b.3, a right click on it); it checks the units and the target. */
