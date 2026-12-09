@@ -5,8 +5,11 @@
 // family: with the full game's eight points the maximum build of D103 is five on the main (its key talent) then three on the secondary
 // (its seal); the prototype's five points never leave the main (confirmed by the user, 2026-11-04). The adaptation to the seals and keys scouted
 // on the adversary (D424, the table of archetypes validated 2026-11-04, D662) is ChooseAdapted below: Easy ignores, Normal gives its next
-// point to the family that answers, Hard also keeps one point in reserve (D105). It is behind a switch, DISABLED by default (AdaptEnabled),
+// point to the family that answers, Hard also keeps one point in reserve (D105). It is behind a switch, DISABLED by default (hol.AI.TalentAdapt = 0),
 // and the AI has no scouting yet: ThinkTalent hands it nothing scouted (HOLAITalent::ScoutedBuilds).
+// FARAMIR-1451: the switch of the adaptation, default 0 (off) until the user has tried it; no C++ needed (a script console variable).
+const FConsoleVariable CVar_AITalentAdapt("hol.AI.TalentAdapt", 0);
+
 // What the AI drew at the start of its game: a main family and another one as the secondary (FamilyNone for either: not drawn).
 struct FHOLAIProfile
 {
@@ -99,9 +102,26 @@ namespace HOLAITalent
 
 	// ---- The adaptation (D424, D662) ----
 
-	// The switch of the adaptation: false until the user has tried it (the console variable hol.AI.TalentAdapt will carry it, one C++ line
-	// to add with the next build lot; until then this constant is the setting).
-	const bool AdaptEnabled = false;
+	// The switch of the adaptation: the console variable hol.AI.TalentAdapt (CVar_AITalentAdapt above), 0 (off) until the user has tried it.
+	// AdaptSwitch() below is what the game reads.
+
+	// The switch as the game reads it (ThinkTalent): hol.AI.TalentAdapt not 0 (FARAMIR-1451).
+	bool AdaptSwitch()
+	{
+		return CVar_AITalentAdapt.GetInt() != 0;
+	}
+
+	// Sets hol.AI.TalentAdapt (a test or a scenario flips the switch through this).
+	void SetAdaptSwitch(int Value)
+	{
+		CVar_AITalentAdapt.SetInt(Value);
+	}
+
+	// The value of hol.AI.TalentAdapt.
+	int AdaptSwitchValue()
+	{
+		return CVar_AITalentAdapt.GetInt();
+	}
 
 	// What the AI has scouted of the adversaries' talents: NOTHING yet, the AI has no scouting of the enemy heroes (their public sheets are
 	// readable, HOLHero::GetHeroTalentSeals, but the AI may not read what it has not seen). The day it has, this is where it is read.

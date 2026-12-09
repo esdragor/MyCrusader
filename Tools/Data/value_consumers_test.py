@@ -132,6 +132,12 @@ def main():
         code_live = vc.main(["--root", str(live_root), "--check"])
     check("the live registry and orphan_values_known.txt agree (no STALE line): " + buf.getvalue().strip().splitlines()[-1], code_live == 0)
 
+    # GALADRIEL-1522: the five legions.* values written ahead of their wiring (D933) are read in game now (HOLRaiseOrder.as, HOLRaiseRules.as,
+    # HOLSpecializationBoardScript.as, HOLNecroCurse.as), so no known-orphan line may be left for them; asserted on its own so that a new
+    # dead value elsewhere (a different bug) cannot hide or fake this one.
+    stale_lines = [line for line in buf.getvalue().splitlines() if line.startswith("STALE legions.")]
+    check("no legions.* known-orphan line is stale: " + "; ".join(l.split(":")[0] for l in stale_lines), not stale_lines)
+
     total = passed + len(failed)
     for name in failed:
         print("FAIL:", name)

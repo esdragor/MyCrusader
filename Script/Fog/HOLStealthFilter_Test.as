@@ -122,3 +122,72 @@ void Test_StealthForestZoneHidesAUnitThroughTheFilter(FUnitTest& T)
 	T.AssertEquals(1, ForestMask, "Forest: the unit in a grove is hidden from camp 1, camp 0 keeps it");
 	T.AssertEquals(3, OpenMask, "open map: the same position is seen by both camps");
 }
+
+// ---- Cost of the network filter (ARWEN-1353): the C++ MaskCamps asks the script once per unit sent and per enemy camp, and each answer used to
+// copy EVERY unit position of the viewing camp, even for a unit standing outside every zone: N units against N viewers = N x N positions read.
+// The counts below are measured by the code through the seam ReadViewerPositions (a counter object of the positions copied), never typed in.
+
+// The counter: an object, because a script global cannot be mutable.
+class UStealthCostCounter : UObject
+{
+	int PositionsRead = 0;
+}
+
+class UStealthCostFilter : UHOLStealthRuleFilter
+{
+	UStealthCostCounter Counter;
+	// How many units the viewing camp stands for (all far from the zone, so none of them reveals anything).
+	int ViewerCount = 0;
+
+	TArray<FVector2D> ReadViewerPositions(int ViewerCamp) const override
+	{
+		Counter.PositionsRead += ViewerCount;
+		TArray<FVector2D> Viewers;
+		for (int Index = 0; Index < ViewerCount; Index++)
+			Viewers.Add(FVector2D(100000.0 + Index * 1000.0, 100000.0));
+		return Viewers;
+	}
+}
+
+// The real chain (C++ MaskCamps -> script filter) for UnitCount units of camp 0, the first InZoneCount standing in the one zone, the others far from
+// it; the viewing camp 1 has UnitCount units. Returns the positions read; OutHidden = units camp 1 does not receive.
+int StealthCostRun(int UnitCount, int InZoneCount, int& OutHidden)
+{
+	UStealthCostFilter Filter = Cast<UStealthCostFilter>(NewObject(GetTransientPackage(), UStealthCostFilter::StaticClass()));
+	FHOLStealthZone Zone;
+	Zone.Center = FVector2D(0.0, 0.0);
+	Zone.HalfExtent = FVector2D(400.0, 400.0);
+	Filter.Zones.Add(Zone);
+	Filter.ViewerCount = UnitCount;
+	Filter.Counter = Cast<UStealthCostCounter>(NewObject(GetTransientPackage(), UStealthCostCounter::StaticClass()));
+	OutHidden = 0;
+	for (int Index = 0; Index < UnitCount; Index++)
+	{
+		FVector2D Position = FVector2D(50000.0 + Index * 100.0, 50000.0);
+		if (Index < InZoneCount)
+			Position = FVector2D(Index * 10.0, 0.0);
+		int Mask = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, Position);
+		if ((Mask & 2) == 0)
+			OutHidden++;
+	}
+	return Filter.Counter.PositionsRead;
+}
+
+void Test_StealthFilterReadsNoViewerForUnitsOutsideEveryZone(FUnitTest& T)
+{
+	int Hidden = 0;
+	int Reads = StealthCostRun(100, 0, Hidden);
+	T.AssertEquals(0, Hidden, "units outside every zone are all sent to the enemy camp");
+	T.AssertEquals(0, Reads, "a unit outside every zone needs no viewer position: none is read");
+}
+
+void Test_StealthFilterCostGrowsLinearlyWithTheUnitCount(FUnitTest& T)
+{
+	int HiddenSmall = 0;
+	int HiddenBig = 0;
+	int ReadsSmall = StealthCostRun(100, 4, HiddenSmall);
+	int ReadsBig = StealthCostRun(200, 4, HiddenBig);
+	T.AssertEquals(4, HiddenSmall, "100 units, 4 in the zone: exactly those 4 are hidden from camp 1");
+	T.AssertEquals(4, HiddenBig, "200 units, 4 in the zone: exactly those 4 are hidden from camp 1");
+	T.AssertEquals(ReadsSmall * 2, ReadsBig, "doubling the units doubles the positions read (4 in-zone units x one read of the camp), it does not quadruple it");
+}

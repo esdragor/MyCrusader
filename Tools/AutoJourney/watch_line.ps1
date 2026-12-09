@@ -10,7 +10,9 @@ param(
   [string]$Docs = 'C:\Users\baudo\Documents',
   [string]$Main = '',
   [string]$ReportDir = '',
-  [string]$StateFile = ''
+  [string]$StateFile = '',
+  [string]$Jour = '',
+  [string]$Lot = ''
 )
 $ErrorActionPreference = 'Continue'
 if (-not $Main) { $Main = Join-Path $Docs 'MyCrusader' }
@@ -19,6 +21,28 @@ if (-not $StateFile) { $StateFile = Join-Path ([IO.Path]::GetTempPath()) 'hol_wa
 if (-not (Test-Path -LiteralPath $Main -PathType Container) -or -not (Test-Path -LiteralPath $Docs -PathType Container)) { Write-Output "VEILLEUR ERREUR : dossier introuvable ($Main ou $Docs)"; exit 2 }
 $Utf8 = New-Object Text.UTF8Encoding $false
 $Now = (Get-Date).ToString('HH:mm')
+# Relance par LOT (AXE 2 / prio:87, SAURON-1424) : with -Jour <Auto_Journey_Jour.md> [-Lot <regex>] the veilleur watches ONE lot instead of the repo state : batch_report.ps1 -FromJour lists the
+# agents of the table (Agent column, filtered by -Lot) and counts those whose report holds the 13 fields. The state file then holds only `lot=<finis>/<N>`.
+#   VEILLEUR LOT-ATTEND HH:mm : lot 1/2 finis                (not every agent finished : nothing to read, exit 0, worktree or report changes are ignored)
+#   VEILLEUR LOT-FINI HH:mm : BILAN LOT 2/2 finis (...)      (the lot just completed : ONE relance for N agents, exit 3)
+#   VEILLEUR LOT-DEJA-FINI HH:mm : lot 2/2 finis             (already announced by a previous run : exit 0)
+if ($Jour) {
+  $batch = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'batch_report.ps1'
+  $bArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $batch, '-FromJour', $Jour, '-ReportDir', $ReportDir)
+  if ($Lot) { $bArgs += @('-Match', $Lot) }
+  $bLine = (@(& powershell.exe @bArgs 2>&1 | ForEach-Object { "$_" }) -join ' ').Trim()
+  if (-not ($bLine -match 'BILAN LOT (\d+)/(\d+) finis')) { Write-Output "VEILLEUR ERREUR : batch_report sans bilan de lot ($bLine)"; exit 2 }
+  $lotDone = [int]$Matches[1]; $lotN = [int]$Matches[2]
+  $lotKey = "$lotDone/$lotN"
+  $lotFull = ($lotN -gt 0 -and $lotDone -eq $lotN)
+  $lotOld = ''
+  if (Test-Path -LiteralPath $StateFile) { foreach ($ln in [IO.File]::ReadAllLines($StateFile, $Utf8)) { if ($ln -match '^lot=(.*)$') { $lotOld = $Matches[1] } } }
+  [IO.File]::WriteAllLines($StateFile, @("lot=$lotKey"), $Utf8)
+  if (-not $lotFull) { Write-Output "VEILLEUR LOT-ATTEND ${Now} : lot $lotKey finis"; exit 0 }
+  if ($lotOld -eq $lotKey) { Write-Output "VEILLEUR LOT-DEJA-FINI ${Now} : lot $lotKey finis"; exit 0 }
+  Write-Output "VEILLEUR LOT-FINI ${Now} : $bLine"
+  exit 3
+}
 $cur = [ordered]@{}
 $mainSha = ([string](git -C $Main rev-parse --short HEAD 2>$null)).Trim()
 if (-not $mainSha) { Write-Output "VEILLEUR ERREUR : $Main n'est pas un depot git"; exit 2 }
