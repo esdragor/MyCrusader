@@ -30,13 +30,14 @@ $OnVisible = @($Orders | Where-Object { $_ -eq $V }).Count
 $SelfEngaged = $false; $HHpLast = 50; $HAliveLast = $false
 foreach ($L in $Where) {
 	if ($L -match "Attacking, target #$H(\D|$)") { $SelfEngaged = $true }
-	$M = [regex]::Match($L, "#$H slot 1 at \([^)]*\) [^;]*?hp (\d+)/(\d+)")
-	if ($M.Success) { $HHpLast = [int]$M.Groups[1].Value; $HAliveLast = $true; if ($HHpLast -lt 50) { $SelfEngaged = $true } } else { $HAliveLast = $false }
+	# GLORFINDEL-1422: the listing shows "hp N/50" only for a unit below its full health ("#14 slot 1 at (4799, 7000) Idle" = 50/50, alive); a unit absent from the listing is dead.
+	$M = [regex]::Match($L, "#$H slot 1 at \([^)]*\)([^;]*)")
+	if ($M.Success) { $Mh = [regex]::Match($M.Groups[1].Value, "hp (\d+)/(\d+)"); $HHpLast = $(if ($Mh.Success) { [int]$Mh.Groups[1].Value } else { 50 }); $HAliveLast = $true; if ($HHpLast -lt 50) { $SelfEngaged = $true } } else { $HAliveLast = $false }
 }
 if (-not $HAliveLast) { $SelfEngaged = $true }
 # HP of the visible enemy at the last listing that still has it (a dead unit is gone from the list: HP 0).
 $Hp = 0; $Alive = $false
-foreach ($L in $Where) { $M = [regex]::Match($L, "#$V slot 1 at \([^)]*\) [^;]*?hp (\d+)/(\d+)"); if ($M.Success) { $Hp = [int]$M.Groups[1].Value; $Alive = $true } else { $Hp = 0; $Alive = $false } }
+foreach ($L in $Where) { $M = [regex]::Match($L, "#$V slot 1 at \([^)]*\)([^;]*)"); if ($M.Success) { $Mh = [regex]::Match($M.Groups[1].Value, "hp (\d+)/(\d+)"); $Hp = $(if ($Mh.Success) { [int]$Mh.Groups[1].Value } else { 50 }); $Alive = $true } else { $Hp = 0; $Alive = $false } }
 "hidden enemy #$H : $OnHidden escort attack orders, hurt or killed by the Archers' own aggression: $SelfEngaged ; visible enemy #$V : $OnVisible escort attack orders, last HP $(if ($Alive) { $Hp } else { 'dead' })"
 $Fail = @()
 if ($OnHidden -ne 0) { $Fail += "the escort ordered an attack on the HIDDEN enemy #$H ($OnHidden times)" }
