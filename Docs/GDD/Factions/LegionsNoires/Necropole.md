@@ -24,7 +24,7 @@
 
 ## Avancement
 - GALADRIEL-1121 (2026-12-03 11:50, worktree Galadriel, branche legions-int-2206, 23328322, DANS main : ancetre verifie 2026-12-08) : FAIT build PASS + Technologies.uasset regenere (4e68b260) + test des techs jouables 17 -> 18 ; after_commit PASS tests 2686/2686 (Test_LegionsNecropolisGrid vert) ; RESTE : libelles de stats en C++ (HOLGameNames.cpp:496, NecromancerRaiseSpeed et CurseStrength)
-- GALADRIEL-1229 (2026-12-09, legions-int-2206 24052098, script seul, NON COMPILE ni lance) : FAIT l'infobulle de raison de la case W de la Tour (palier 2, Voie B) ; RESTE : lancer les tests (rouge adc37515 attendu), rejouer necro_tower_lane (la case grisee devient DISABLED, plus sombre), libelles de stats C++ (HOLGameNames.cpp:496)
+- GALADRIEL-1229 (2026-12-09, legions-int-2206 24052098, script seul) : FAIT l'infobulle de raison de la case W de la Tour (palier 2, Voie B) ; VERIFIE par GALADRIEL-1304 (13:15, merge main 106d7b4a) : quick_check -Parts tests 2770/2770 PASS (worktree), play necro_tower_lane -Hidden : case W grisee, infobulle 'Voie B requise : a choisir au palier 2 de la Specialisation' LISIBLE (PNG refused vu), case ouverte apres le choix ; rouge adc37515 non rejoue (payant : 291 s) ; RESTE : libelles de stats C++ (HOLGameNames.cpp:496), survol reel a la souris non rejoue (le scenario force l'infobulle)
 
 ## Tâches
 
