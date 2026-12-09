@@ -377,7 +377,6 @@ bool FHOLCrusadeBirthContingentsTest::RunTest(const FString& Parameters)
 			Born[1] += View.TypeName == Sergeant ? 1 : 0;
 		}
 	}
-	UE_LOG(LogTemp, Display, TEXT("ELROND-1422 H4 census: %d units in the world, %d slot-0 ArmedPilgrim, %d slot-0 TempleSergeant, queue served"), Ids.Num(), Born[0], Born[1]);
 	TestEqual(TEXT("the armed pilgrims of the list are born"), Born[0], 7);
 	TestEqual(TEXT("the lane unit of the list is born"), Born[1], 3);
 	Units->GetPopulationByOwner(ByOwner);
