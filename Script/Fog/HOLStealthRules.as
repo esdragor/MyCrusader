@@ -11,6 +11,8 @@ const FConsoleVariable CVar_StealthOwnOpacityPercent("hol.Stealth.OwnOpacityPerc
 
 // Spacing in cm between the low trees of a grove (D824 Q3 B: a grove of low trees; provisional look, tunable here).
 const FConsoleVariable CVar_StealthGroveTreeSpacing("hol.Stealth.GroveTreeSpacing", 200);
+// Height of a low grove tree, in cm (placeholder cone, D824 Q3 B: lower than a 1.80 m unit).
+const FConsoleVariable CVar_StealthGroveTreeHeight("hol.Stealth.GroveTreeHeight", 120);
 
 // A stealth zone, provisional shape: an axis-aligned rectangle (centre, half extent), like a blocker cell; the real shape comes with the maps.
 struct FHOLStealthZone
@@ -148,9 +150,10 @@ namespace HOLStealth
 
 	// Look (D824 Q3 B): where and how big one low tree stands on the ground at a point. The engine cone is 100 cm wide and 100 cm tall with its
 	// pivot at its middle, so the tree is stretched on Z to the grove height and raised by half of it: its foot rests on the ground plane Z = 0.
-	// STUB (red): the old fixed look, a 200 cm cone, taller than a unit.
+	// The height is GroveTreeHeight cm (default 120: lower than a 1.80 m unit, so the units in the grove stay in view).
 	FTransform GroveTreeTransform(const FVector2D& At)
 	{
-		return FTransform(FRotator(0.0f, 0.0f, 0.0f), FVector(At.X, At.Y, 100.0), FVector(1.0f, 1.0f, 2.0f));
+		const float Height = Math::Max(10, CVar_StealthGroveTreeHeight.GetInt());
+		return FTransform(FRotator(0.0f, 0.0f, 0.0f), FVector(At.X, At.Y, Height * 0.5), FVector(1.0f, 1.0f, Height / 100.0));
 	}
 }
