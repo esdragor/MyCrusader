@@ -257,8 +257,8 @@ bool FHOLAltarCorpseLifetimeTest::RunTest(const FString& Parameters)
 			return Body ? Body->HoldExtraSeconds : -1.f;
 		};
 		const float PlainSeconds = HOLCorpse::HoldSeconds + HOLCorpse::SinkSeconds;
-		TestEqual(TEXT("no Altar: the body holds its 30 s alone"), LayAndRead(), 0.f);
-		TestTrue(TEXT("no Altar: a plain body is gone at 31 s"), HOLCorpse::IsExpired(PlainSeconds, LayAndRead()));
+		TestEqual(TEXT("no Altar: the body holds its 75 s alone"), LayAndRead(), 0.f);
+		TestTrue(TEXT("no Altar: a plain body is gone at 76 s"), HOLCorpse::IsExpired(PlainSeconds, LayAndRead()));
 
 		// An Altar of seat 1, and an Altar of seat 0 beyond its radius: no change.
 		AHOLBuilding* OtherAltar = World->SpawnActor<AHOLBuilding>(FVector(2000.0, 0.0, 0.0), FRotator::ZeroRotator);
@@ -277,8 +277,10 @@ bool FHOLAltarCorpseLifetimeTest::RunTest(const FString& Parameters)
 		{
 			Altar->Setup(FName(TEXT("BloodAltar")), 0, 0);
 			const float Extra = LayAndRead();
-			TestTrue(TEXT("a standing Altar near: the body is still there at 31 s"), !HOLCorpse::IsExpired(PlainSeconds, Extra));
-			TestTrue(TEXT("... lying 50 % longer (15 s more)"), FMath::IsNearlyEqual(Extra, HOLCorpse::HoldSeconds * 0.5f, 0.01f));
+			TestTrue(TEXT("a standing Altar near: the body is still there at 76 s"), !HOLCorpse::IsExpired(PlainSeconds, Extra));
+			TestTrue(TEXT("... lying 50 % longer (37.5 s more)"), FMath::IsNearlyEqual(Extra, HOLCorpse::HoldSeconds * 0.5f, 0.01f));
+			// D1007: about 112 s (75 s + 50 %) in all, the same time the script keeps it raisable (HOLBloodAltar::CorpseLifetimeMs), still drawn at 112 s.
+			TestTrue(TEXT("... still drawn at 112 s, as long as it is usable"), !HOLCorpse::IsExpired(112., Extra));
 			TestTrue(TEXT("... and gone once that time has passed"), HOLCorpse::IsExpired(PlainSeconds + Extra, Extra));
 			SecondAltar->Setup(FName(TEXT("BloodAltar")), 0, 0);
 			TestEqual(TEXT("two Altars near: the same 50 % (no stacking)"), LayAndRead(), Extra);
