@@ -154,6 +154,7 @@ namespace HOLFollowOrders
 			return false;
 		const FHOLFollowState State = Book.States[Index];
 		const EHOLFollowOrder Order = HOLFollowRules::Decide(State, UnitLocation, TargetLocation, bEnemyInRange);
+		HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowDiag: decide unit #{UnitId} order={int(Order)} (Move={int(EHOLFollowOrder::Move)}) enemyInRange={bEnemyInRange}");
 		TArray<int> Units;
 		Units.Add(UnitId);
 		if (Order == EHOLFollowOrder::Move)
@@ -166,7 +167,9 @@ namespace HOLFollowOrders
 			if (Book.NetController != nullptr)
 			{
 				const FVector Destination = HOLFollowRules::Destination(TargetLocation);
-				return HOLControllerCommand::SendFollowMoveIds(Book.NetController, Units, Destination.X, Destination.Y);
+				const bool bSent = HOLControllerCommand::SendFollowMoveIds(Book.NetController, Units, Destination.X, Destination.Y);
+				HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowDiag: RPC sent unit #{UnitId} to ({Destination.X}, {Destination.Y}) accepted={bSent}");
+				return bSent;
 			}
 			return HOLPlayerOrders::Move(Commands, PlayerIndex, Units, HOLFollowRules::Destination(TargetLocation), false, FVector2D(0.0, 0.0), false);
 		}
@@ -254,7 +257,11 @@ namespace HOLFollowOrders
 			return false;
 		FVector UnitLocation;
 		FVector TargetLocation;
-		if (!ReadUnit(WorldContext, UnitId, UnitLocation) || !ReadUnit(WorldContext, Book.TargetIds[Index], TargetLocation))
+		const bool bUnitRead = ReadUnit(WorldContext, UnitId, UnitLocation);
+		const bool bTargetRead = ReadUnit(WorldContext, Book.TargetIds[Index], TargetLocation);
+		// GLORFINDEL-1146 (diagnostic, prio:215, rule 3g): one line per step and follower, to name why a pure client's follower never sends a Move.
+		HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowDiag: step unit #{UnitId} unitRead={bUnitRead} targetRead={bTargetRead} playerOrderActive={bPlayerOrderActive} unit=({UnitLocation.X}, {UnitLocation.Y}) target #{Book.TargetIds[Index]}=({TargetLocation.X}, {TargetLocation.Y}) dist={(TargetLocation - UnitLocation).Size()} net={Book.NetController != nullptr}");
+		if (!bUnitRead || !bTargetRead)
 			return false;
 		const int EnemyId = bPlayerOrderActive ? -1 : PickEnemyForUnit(WorldContext, UnitId, UnitLocation);
 		return StepFollower(Commands, PlayerIndex, Book, UnitId, UnitLocation, TargetLocation, bPlayerOrderActive, EnemyId);

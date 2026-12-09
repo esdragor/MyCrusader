@@ -40,6 +40,7 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 		// 4 to 5 Hz, not every Tick (Auto_Journey_File l.157): the slot is taken only when there is a follower to step.
 		if (!HOLFollowOrders::ConsumeStepSlot(Holder.Book, Gameplay::GetTimeSeconds()))
 			return;
+		HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowDiag: bridge step slot taken, followers={Holder.Book.UnitIds.Num()} t={Gameplay::GetTimeSeconds()}");
 		UHOLCommandSubsystem Commands = HOLCommandScript::GetCommands();
 		// GLORFINDEL-0947 (prio:215): a pure client has no authority: its orders go to the server by RPC (Book.NetController), whatever its local subsystem is.
 		Holder.Book.NetController = Controller.HasAuthority() ? nullptr : Controller;
