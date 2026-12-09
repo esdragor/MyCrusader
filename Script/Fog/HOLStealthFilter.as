@@ -159,6 +159,9 @@ class UHOLStealthInstaller : UScriptWorldSubsystem
 	// D824 Q3 B: the discreet ground outline of the zones under the cursor or holding an own unit (UHOLStealthOutline, HOLStealthOutline.as), at the same cadence.
 	UHOLStealthOutline Outline;
 
+	// The trees of the groves (kept so that they stay referenced for the match).
+	UHOLStealthGrove Grove;
+
 	void DrawZoneOutlines()
 	{
 		if (Outline == nullptr)
@@ -197,5 +200,10 @@ class UHOLStealthInstaller : UScriptWorldSubsystem
 			Log(n"LogHOLMatch", f"StealthZone {ZoneIndex} center {Zones[ZoneIndex].Center.X} {Zones[ZoneIndex].Center.Y} half {Zones[ZoneIndex].HalfExtent.X} {Zones[ZoneIndex].HalfExtent.Y}");
 		Vision.SetStealthFilter(HOLStealthInstall::MakeFilter(this, Vision, Zones));
 		bInstalled = true;
+		// D824 Q3 B: the low trees of the groves, placed once (HOLStealthGrove.as; no zone, no tree).
+		Grove = Cast<UHOLStealthGrove>(NewObject(this, UHOLStealthGrove::StaticClass()));
+		Grove.Zones = Zones;
+		int TreeCount = Grove.Build();
+		Log(n"LogHOLMatch", f"StealthGrove trees {TreeCount}");
 	}
 }
