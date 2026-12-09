@@ -1438,8 +1438,17 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 				}
 				const bool bOutOfFight = Combats.IsEmpty() || (!Combats[EntityIt].bAttacking && !Combats[EntityIt].bApproaching && Combats[EntityIt].Mode != EHOLCombatMode::AttackMove);
 				const FVector2D Goal(Order.Slot.X, Order.Slot.Y);
-				Direction = AvoidBodies(Context.GetEntity(EntityIt), Location, AgentRadii[EntityIt].Radius, Direction, Speed, Horizon, StillHorizon,
+				const FVector DirectionPreAvoid = Direction;
+					Direction = AvoidBodies(Context.GetEntity(EntityIt), Location, AgentRadii[EntityIt].Radius, Direction, Speed, Horizon, StillHorizon,
 					GetPassThroughSerial(Order), GetPassThroughKind(Order), States[EntityIt].OwnerPlayer, Detour, bOutOfFight, Order.Phase != EHOLMovePhase::None ? &Goal : nullptr);
+					// CELEBORN-1016 (residue #2 of melee_stuck_8, unit #15): a held slide ignores a detour on the other hand than its own (the detour changed blocker and
+					// hand while the slide's hand had turned the other way: a to and fro north-south), HOLCombat::SlideDetourWay.
+					if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero() && Detour.Side != 0)
+					{
+						const FVector2D Course = HOLCombat::SlideDetourWay(FVector2D(DirectionPreAvoid.X, DirectionPreAvoid.Y), FVector2D(Direction.X, Direction.Y),
+							FVector2D(Combats[EntityIt].SlideWay.X, Combats[EntityIt].SlideWay.Y), static_cast<int32>(Detour.Side));
+						Direction = FVector(Course.X, Course.Y, 0.);
+					}
 				if (bOutOfFight)
 				{
 					CountStillContact(Context.GetEntity(EntityIt), FVector2D(Location.X, Location.Y), AgentRadii[EntityIt].Radius);

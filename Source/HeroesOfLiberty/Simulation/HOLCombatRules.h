@@ -536,6 +536,28 @@ namespace HOLCombat
 		return !Goal.IsZero() && FVector2D::DotProduct(Wanted, Goal) < 0. ? Goal * Wanted.Size() : Wanted;
 	}
 
+	/**
+	 * CELEBORN-1016 (residue #2 of melee_stuck_8, unit #15, WantedJump H1 of CELEBORN-0947): the course a walk in a held slide takes after the look-ahead's
+	 * detour. The detour (FHOLDetourFragment.Side, +1 = to the left of the course, the way a rotation by a positive angle turns it) and the slide
+	 * (SlideWay, the world way it slides along the friends) each chose their hand: when the detour changed blocker it changed hand too (10 side -1, then
+	 * 14 side +1) while the slide's hand had already turned the other way, and the wanted way, the detour's, crossed the slide's: a to and fro.
+	 * While a slide is held (SlideWay not zero, clearly to one side of the course) a detour on the other hand is ignored: the pre-detour course is
+	 * taken, the slide goes round the friends on its own hand. Pre / Post: the course before / after the detour; DetourSide: -1, 0 (none) or +1.
+	 */
+	inline FVector2D SlideDetourWay(const FVector2D& Pre, const FVector2D& Post, const FVector2D& SlideWay, const int32 DetourSide)
+	{
+		if (DetourSide == 0 || SlideWay.IsZero() || Pre.IsZero())
+		{
+			return Post;
+		}
+		const double SlideSide = FVector2D::CrossProduct(Pre.GetSafeNormal(), SlideWay.GetSafeNormal()); // > 0: the slide holds the left of the course
+		if (FMath::Abs(SlideSide) <= 0.2) // along the course, not clearly to one side (the 0.2 of SlideAlongFriends' kept side)
+		{
+			return Post;
+		}
+		return (SlideSide > 0.) != (DetourSide > 0) ? Pre : Post;
+	}
+
 	/** The memory of a rear slide while no friend bars the way (UHOLFullSpeedProcessor::SlideAlongFriends): seconds walked on unbarred, and the shut / commit seconds of the kept side. */
 	struct FSlideFreeState
 	{
