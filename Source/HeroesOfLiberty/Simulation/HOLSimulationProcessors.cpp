@@ -1442,6 +1442,14 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 					Direction = AvoidBodies(Context.GetEntity(EntityIt), Location, AgentRadii[EntityIt].Radius, Direction, Speed, Horizon, StillHorizon,
 					GetPassThroughSerial(Order), GetPassThroughKind(Order), States[EntityIt].OwnerPlayer, Detour, bOutOfFight, Order.Phase != EHOLMovePhase::None ? &Goal : nullptr);
 					if (Context.GetEntity(EntityIt).Index <= 16 && FVector::DotProduct(DirectionPreAvoid, Direction) < 0.5) { UE_LOG(LogHOLSimulation, Display, TEXT("WantedJump H1 AvoidBodies: ent %d pos %.0f,%.0f t %.2f pre %.2f,%.2f post %.2f,%.2f detour blocker %d side %d turn %d clear %d steps %d outOfFight %d attacking %d approaching %d slideway %.2f,%.2f"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), DirectionPreAvoid.X, DirectionPreAvoid.Y, Direction.X, Direction.Y, Detour.Blocker.IsSet() ? Detour.Blocker.Index : -1, static_cast<int32>(Detour.Side), static_cast<int32>(Detour.Turn), static_cast<int32>(Detour.ClearSteps), static_cast<int32>(Detour.DetourSteps), bOutOfFight ? 1 : 0, Combats.IsEmpty() ? -1 : (Combats[EntityIt].bAttacking ? 1 : 0), Combats.IsEmpty() ? -1 : (Combats[EntityIt].bApproaching ? 1 : 0), Combats.IsEmpty() ? 0.f : Combats[EntityIt].SlideWay.X, Combats.IsEmpty() ? 0.f : Combats[EntityIt].SlideWay.Y); } // CELEBORN-0947 instrumentation: hypothesis 1, the look-ahead detour turns the way more than 60 degrees (melee_stuck residue #2, unit #12 north jump)
+					// CELEBORN-1016 (residue #2 of melee_stuck_8, unit #15): a held slide ignores a detour on the other hand than its own (the detour changed blocker and
+					// hand while the slide's hand had turned the other way: a to and fro north-south), HOLCombat::SlideDetourWay.
+					if (!Combats.IsEmpty() && !Combats[EntityIt].SlideWay.IsZero() && Detour.Side != 0)
+					{
+						const FVector2D Course = HOLCombat::SlideDetourWay(FVector2D(DirectionPreAvoid.X, DirectionPreAvoid.Y), FVector2D(Direction.X, Direction.Y),
+							FVector2D(Combats[EntityIt].SlideWay.X, Combats[EntityIt].SlideWay.Y), static_cast<int32>(Detour.Side));
+						Direction = FVector(Course.X, Course.Y, 0.);
+					}
 				if (bOutOfFight)
 				{
 					CountStillContact(Context.GetEntity(EntityIt), FVector2D(Location.X, Location.Y), AgentRadii[EntityIt].Radius);

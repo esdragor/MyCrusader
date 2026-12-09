@@ -546,7 +546,16 @@ namespace HOLCombat
 	 */
 	inline FVector2D SlideDetourWay(const FVector2D& Pre, const FVector2D& Post, const FVector2D& SlideWay, const int32 DetourSide)
 	{
-		return Post; // CELEBORN-1016 red stub: the detour's course taken whatever hand the slide holds (compiles, the test fails)
+		if (DetourSide == 0 || SlideWay.IsZero() || Pre.IsZero())
+		{
+			return Post;
+		}
+		const double SlideSide = FVector2D::CrossProduct(Pre.GetSafeNormal(), SlideWay.GetSafeNormal()); // > 0: the slide holds the left of the course
+		if (FMath::Abs(SlideSide) <= 0.2) // along the course, not clearly to one side (the 0.2 of SlideAlongFriends' kept side)
+		{
+			return Post;
+		}
+		return (SlideSide > 0.) != (DetourSide > 0) ? Pre : Post;
 	}
 
 	/** The memory of a rear slide while no friend bars the way (UHOLFullSpeedProcessor::SlideAlongFriends): seconds walked on unbarred, and the shut / commit seconds of the kept side. */
