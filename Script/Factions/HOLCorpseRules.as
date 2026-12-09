@@ -10,6 +10,8 @@ struct FHOLCorpseRecord
 	FName Origin;
 	FVector Where;
 	float Born = 0.0f;
+	// D1007 (Blood Altar): seconds added to the store's lifetime for this corpse (0 without an Altar of its seat near).
+	float HoldExtra = 0.0f;
 }
 
 struct FHOLCorpseStore
@@ -104,7 +106,7 @@ namespace HOLCorpseRules
 		int Removed = 0;
 		for (int i = Store.Corpses.Num() - 1; i >= 0; i--)
 		{
-			if (Now - Store.Corpses[i].Born >= Store.Lifetime)
+			if (Now - Store.Corpses[i].Born >= Store.Lifetime + Store.Corpses[i].HoldExtra)
 			{
 				Store.Corpses.RemoveAt(i);
 				Removed++;
@@ -133,7 +135,7 @@ namespace HOLCorpseRules
 		const float RangeSquared = Range * Range;
 		for (int i = 0; i < Store.Corpses.Num(); i++)
 		{
-			if (Now - Store.Corpses[i].Born >= Store.Lifetime)
+			if (Now - Store.Corpses[i].Born >= Store.Lifetime + Store.Corpses[i].HoldExtra)
 				continue;
 			const float Dx = Store.Corpses[i].Where.X - From.X;
 			const float Dy = Store.Corpses[i].Where.Y - From.Y;

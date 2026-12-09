@@ -26,6 +26,13 @@ waitlog heals #
 frames 5
 capture monk_templar_noseal_heal
 waitlog is healed to 80
+# FARAMIR-1229 (SAURON-1146 NON VERIFIE : touche R jamais pressee) : vraie touche R (evenement clavier) avec le Moine selectionne ; sans case Sceau, rien ne se passe (aucune zone de lumiere).
+hol.UI.Key R 0 0.1
+waitlog Key pressed: R
+wait 2
+hol.HUD.Report
+capture monk_templar_noseal_keyR
+note 1b. Apres la vraie touche R : aucun anneau ni zone de lumiere autour du Moine, la grille est inchangee.
 hol.Test.Sanity
 note 2. A toi : le Moine selectionne, appuie sur R : rien ne se passe (pas de zone de lumiere) ; clic droit sur un Lancier blesse : il le soigne. Comparaison : monk_luminous (Moine Lumineux de l'Aube) garde la case Sceau.
 quit

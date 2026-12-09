@@ -166,7 +166,9 @@ namespace HOLFollowOrders
 			if (Book.NetController != nullptr)
 			{
 				const FVector Destination = HOLFollowRules::Destination(TargetLocation);
-				return HOLControllerCommand::SendFollowMoveIds(Book.NetController, Units, Destination.X, Destination.Y);
+				const bool bSent = HOLControllerCommand::SendFollowMoveIds(Book.NetController, Units, Destination.X, Destination.Y);
+				HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowDiag: RPC sent unit #{UnitId} to ({Destination.X}, {Destination.Y}) accepted={bSent}");
+				return bSent;
 			}
 			return HOLPlayerOrders::Move(Commands, PlayerIndex, Units, HOLFollowRules::Destination(TargetLocation), false, FVector2D(0.0, 0.0), false);
 		}
@@ -254,7 +256,9 @@ namespace HOLFollowOrders
 			return false;
 		FVector UnitLocation;
 		FVector TargetLocation;
-		if (!ReadUnit(WorldContext, UnitId, UnitLocation) || !ReadUnit(WorldContext, Book.TargetIds[Index], TargetLocation))
+		const bool bUnitRead = ReadUnit(WorldContext, UnitId, UnitLocation);
+		const bool bTargetRead = ReadUnit(WorldContext, Book.TargetIds[Index], TargetLocation);
+		if (!bUnitRead || !bTargetRead)
 			return false;
 		const int EnemyId = bPlayerOrderActive ? -1 : PickEnemyForUnit(WorldContext, UnitId, UnitLocation);
 		return StepFollower(Commands, PlayerIndex, Book, UnitId, UnitLocation, TargetLocation, bPlayerOrderActive, EnemyId);

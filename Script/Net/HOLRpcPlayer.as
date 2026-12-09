@@ -1296,6 +1296,28 @@ for (FString Command : Commands)
 	TMap<int, int> PendingRaiseEndMs;
 	TMap<int, FVector> PendingRaiseSpot;
 
+	// D1007: HOLRaiseOrder's pick over the Blood Altars that stand now (finished; read like the wall code reads the buildings): a body under an Altar of its seat stays raisable 112.5 s, not 75 s.
+	int PickRaiseSequence(const TArray<FHOLUnitDeathRecord>& Deaths, const FVector& Place)
+	{
+		TArray<FIntPoint> Cells;
+		TArray<FName> Types;
+		TArray<int> Owners;
+		TArray<AHOLBuilding> Buildings;
+		TArray<bool> Finished;
+		HOLConstructionRead::GetStandingBuildingCells(1, Cells, Types, Owners, Buildings, Finished);
+		TArray<int> AltarSlots;
+		TArray<FVector2D> AltarPlaces;
+		for (int Each = 0; Each < Types.Num(); Each++)
+		{
+			if (Types[Each] != n"BloodAltar" || !Finished[Each])
+				continue;
+			const FVector At = Buildings[Each].GetActorLocation();
+			AltarSlots.Add(Owners[Each]);
+			AltarPlaces.Add(FVector2D(At.X, At.Y));
+		}
+		return HOLRaiseOrder::PickSequenceNearAltars(Deaths, Place, float(Gameplay::GetTimeSeconds()), AltarSlots, AltarPlaces);
+	}
+
 	// The raise order: a Necromancer of the sender's slot with a fresh body within 12 m starts the channel (3 s, 2.25 s with the Tower, HOLRaiseRules::ChannelMs).
 	void StartRaise(int Slot, int UnitId)
 	{
@@ -1313,7 +1335,7 @@ for (FString Command : Commands)
 		}
 		TArray<FHOLUnitDeathRecord> Deaths;
 		HOLUnitScript::GetRecentDeaths(Deaths);
-		if (HOLRaiseOrder::PickSequence(Deaths, Place, float(Gameplay::GetTimeSeconds())) < 0)
+		if (PickRaiseSequence(Deaths, Place) < 0)
 		{
 			Log(n"LogHOLMatch", f"RpcUnitAbility: raise refused for Necromancer {UnitId}: no body within range");
 			return;
@@ -1357,7 +1379,7 @@ for (FString Command : Commands)
 			HOLUnitScript::GetUnitOwner(UnitId, Owner);
 			TArray<FHOLUnitDeathRecord> Deaths;
 			HOLUnitScript::GetRecentDeaths(Deaths);
-			const int Sequence = HOLRaiseOrder::PickSequence(Deaths, Place, float(Gameplay::GetTimeSeconds()));
+			const int Sequence = PickRaiseSequence(Deaths, Place);
 			if (Sequence < 0)
 			{
 				Log(n"LogHOLMatch", f"RpcUnitAbility: raise of Necromancer {UnitId} found no body at the end of the channel");
