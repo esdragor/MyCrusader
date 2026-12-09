@@ -318,8 +318,50 @@ FName UHOLCrusadeSubsystem::GetCrusaderTypeName()
 
 int32 UHOLCrusadeSubsystem::BirthCrusaders(const int32 Slot, const int32 Troops, const TArray<FVector>& Citadels, const FVector& MainCentre)
 {
+	return BirthContingents(Slot, TArray<FName>{ GetCrusaderTypeName() }, TArray<int32>{ Troops }, Citadels, MainCentre);
+}
+
+// ELROND-1351 (Q-croisade-contingents-1304, default A): 1 = the call is born by contingent (the list HOLCrusadeContingents::Compose gives); 0 = the whole call as Temple Sergeants.
+static TAutoConsoleVariable<int32> CVarCrusadeContingents(TEXT("hol.Crusade.Contingents"), 1,
+	TEXT("1 (default): the crusaders are born by contingent (armed pilgrims plus the tier 1 lane unit, HOLCrusadeContingents.as). 0: the whole call is Temple Sergeants (old behaviour)."), ECVF_Default);
+
+int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre)
+{
 	UWorld* World = GetWorld();
 	UHOLUnitSubsystem* Units = World && World->GetNetMode() != NM_Client ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	// The list: the contingents as given, or (cvar 0) the whole call as one contingent of the old type. A type without a row in the unit table is born as
+	// the armed pilgrims (the lane units of tiers 2 and 3 do not exist yet), so the call never loses a soldier.
+	TArray<FName> Born;
+	TArray<int32> BornCounts;
+	int32 Troops = 0;
+	for (int32 Index = 0; Index < Types.Num() && Index < Counts.Num(); ++Index)
+	{
+		Troops += FMath::Max(Counts[Index], 0);
+	}
+	const bool bByContingent = CVarCrusadeContingents.GetValueOnGameThread() != 0;
+	for (int32 Index = 0; Units && Troops > 0 && Index < Types.Num() && Index < Counts.Num(); ++Index)
+	{
+		if (Counts[Index] <= 0)
+		{
+			continue;
+		}
+		FName Type = bByContingent ? Types[Index] : GetCrusaderTypeName();
+		if (!Units->FindTypeRow(Type))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Crusade: contingent type %s has no row in the unit table, born as ArmedPilgrim"), *Type.ToString());
+			Type = FName(TEXT("ArmedPilgrim"));
+		}
+		const int32 At = Born.Find(Type);
+		if (At == INDEX_NONE)
+		{
+			Born.Add(Type);
+			BornCounts.Add(Counts[Index]);
+		}
+		else
+		{
+			BornCounts[At] += Counts[Index];
+		}
+	}
 	if (!Units || Troops <= 0)
 	{
 		return 0;
@@ -333,28 +375,26 @@ int32 UHOLCrusadeSubsystem::BirthCrusaders(const int32 Slot, const int32 Troops,
 		bool bCitadel = false;
 		ChooseRallyForSlot(Slot, Citadels, MainCentre, Rally, bCitadel);
 	}
-	FHOLUnitSpawnRequest Request;
-	Request.TypeName = GetCrusaderTypeName();
-	Request.Count = Troops;
-	Request.OwnerPlayer = static_cast<uint8>(Slot);
-	Request.Center = FVector(Rally.X, Rally.Y, 0.);
-	Request.Radius = 300.f;
-	Request.bOutsidePopulation = true;
-	if (bHasTarget)
+	for (int32 Index = 0; Index < Born.Num(); ++Index)
 	{
-		Request.bHasMoveTarget = true;
-		Request.MoveTarget = FVector(Target.X, Target.Y, 0.);
+		FHOLUnitSpawnRequest Request;
+		Request.TypeName = Born[Index];
+		Request.Count = BornCounts[Index];
+		Request.OwnerPlayer = static_cast<uint8>(Slot);
+		Request.Center = FVector(Rally.X, Rally.Y, 0.);
+		Request.Radius = 300.f;
+		Request.bOutsidePopulation = true;
+		if (bHasTarget)
+		{
+			Request.bHasMoveTarget = true;
+			Request.MoveTarget = FVector(Target.X, Target.Y, 0.);
+		}
+		Units->RequestUnits(Request);
+		UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d, contingent %s x %d"), Slot, *Born[Index].ToString(), BornCounts[Index]);
 	}
-	Units->RequestUnits(Request);
 	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d, %d crusaders born at (%.0f, %.0f), %s, outside the population (D96)"), Slot, Troops, Rally.X, Rally.Y,
 		bHasTarget ? TEXT("marching to the announced target") : TEXT("no target announced, they stand there"));
 	return Troops;
-}
-
-int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre)
-{
-	// RED STUB (ELROND-1351): compiles, births nothing; the test BirthContingents fails on it.
-	return 0;
 }
 
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
