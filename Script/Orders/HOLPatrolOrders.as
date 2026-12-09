@@ -2,7 +2,6 @@
 // No world access: the caller hands over the position it reads at each order step. HOLPatrolRules.as decides (pure); Step sends the attack-move of a leg
 // through HOLPlayerOrders:: on the command queue (the same gate and chain as a click). No new EHOLOrderKind: a patrol is a chain of AttackMove legs.
 // Not wired yet: the grid case F, the key and the bridge call (AHOLPlayerController) stay to do. Tested in HOLPatrolOrders_Test.as.
-// STUB (red test first): Begin / Step / EndPatrols do nothing yet.
 
 struct FHOLPatrolBook
 {
@@ -25,18 +24,55 @@ namespace HOLPatrolOrders
 	// The order of the player: patrol from UnitLocation (point A) to Target (point B). Returns false when nothing was queued.
 	bool Begin(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, int UnitId, const FVector& UnitLocation, const FVector& Target)
 	{
-		return false;
+		const FHOLPatrolState State = HOLPatrolRules::Start(UnitLocation, Target);
+		TArray<int> Units;
+		Units.Add(UnitId);
+		// The first leg goes to B at once (the patrol is queued only when the order was accepted).
+		if (!HOLPlayerOrders::AttackMove(Commands, PlayerIndex, Units, HOLPatrolRules::LegTarget(State), false))
+			return false;
+		const int Index = IndexOf(Book, UnitId);
+		if (Index < 0)
+		{
+			Book.UnitIds.Add(UnitId);
+			Book.States.Add(State);
+		}
+		else
+			Book.States[Index] = State;
+		return true;
 	}
 
 	// One order step: at the end of a leg the unit gets a new attack-move toward the other point. Returns true when an order entered the queue.
 	bool Step(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, int UnitId, const FVector& UnitLocation)
 	{
-		return false;
+		const int Index = IndexOf(Book, UnitId);
+		if (Index < 0)
+			return false;
+		FHOLPatrolState State = Book.States[Index];
+		if (!HOLPatrolRules::Advance(State, UnitLocation, HOLPatrolRules::ArriveRadius))
+			return false;
+		Book.States[Index] = State;
+		if (HOLPatrolRules::LegOrder(State) != EHOLPatrolOrder::AttackMove)
+			return false;
+		TArray<int> Units;
+		Units.Add(UnitId);
+		return HOLPlayerOrders::AttackMove(Commands, PlayerIndex, Units, HOLPatrolRules::LegTarget(State), false);
 	}
 
-	// A manual order of these units ends their patrols. Returns how many patrols REALLY ended.
+	// A manual order of these units ends their patrols. Returns how many patrols REALLY ended (an unknown or already ended one counts 0).
 	int EndPatrols(FHOLPatrolBook& Book, const TArray<int>& UnitIds)
 	{
-		return 0;
+		int Ended = 0;
+		for (int UnitId : UnitIds)
+		{
+			const int Index = IndexOf(Book, UnitId);
+			if (Index < 0)
+				continue;
+			FHOLPatrolState State = Book.States[Index];
+			if (State.bActive)
+				Ended++;
+			HOLPatrolRules::OnManualOrder(State);
+			Book.States[Index] = State;
+		}
+		return Ended;
 	}
 }
