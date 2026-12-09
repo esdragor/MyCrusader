@@ -165,4 +165,47 @@ bool FHOLLocalizationTranslationsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// CELEBORN-1449 (Palier3.md prio:167): the mount / dismount face of the D cell (HOLGameScreen.cpp ReadDeployFace) was FText::FromString, never
+// translated. Each of its two labels must be a LOCTEXT key with a French source and a different English and Japanese text in the .po files.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLDeployFaceTranslatedTest, "HeroesOfLiberty.Localization.DeployFaceTranslated", UE::HeroesOfLiberty::Tests::FrontEnd::Flags)
+bool FHOLDeployFaceTranslatedTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FrontEnd;
+
+	// The msgstr that follows `msgctxt "<Context>"` in a .po file ("" when the key is absent).
+	const auto MsgStr = [](const FString& Po, const FString& Context)
+	{
+		const FString Marker = FString::Printf(TEXT("msgctxt \"%s\""), *Context);
+		const int32 At = Po.Find(Marker, ESearchCase::CaseSensitive);
+		if (At == INDEX_NONE)
+		{
+			return FString();
+		}
+		const int32 Str = Po.Find(TEXT("msgstr \""), ESearchCase::CaseSensitive, ESearchDir::FromStart, At);
+		const int32 End = Str == INDEX_NONE ? INDEX_NONE : Po.Find(TEXT("\"\n"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Str + 8);
+		return End == INDEX_NONE ? FString() : Po.Mid(Str + 8, End - Str - 8).Replace(TEXT("\r"), TEXT(""));
+	};
+	const auto ReadPo = [](const TCHAR* Culture)
+	{
+		FString Po;
+		FFileHelper::LoadFileToString(Po, *FPaths::Combine(LocalizationDir(), Culture, TEXT("Game.po")));
+		return Po.Replace(TEXT("\r\n"), TEXT("\n"));
+	};
+	const FString Fr = ReadPo(TEXT("fr"));
+	const FString En = ReadPo(TEXT("en"));
+	const FString Ja = ReadPo(TEXT("ja"));
+	for (const TCHAR* Key : { TEXT("HOLGameScreen,DeployMounting"), TEXT("HOLGameScreen,DeployDismounting") })
+	{
+		const FString InFr = MsgStr(Fr, Key);
+		const FString InEn = MsgStr(En, Key);
+		const FString InJa = MsgStr(Ja, Key);
+		TestFalse(FString::Printf(TEXT("%s has a French text"), Key), InFr.IsEmpty());
+		TestFalse(FString::Printf(TEXT("%s has an English text"), Key), InEn.IsEmpty());
+		TestFalse(FString::Printf(TEXT("%s has a Japanese text"), Key), InJa.IsEmpty());
+		TestNotEqual(FString::Printf(TEXT("%s: English differs from the French source"), Key), InEn, InFr);
+		TestNotEqual(FString::Printf(TEXT("%s: Japanese differs from the French source"), Key), InJa, InFr);
+	}
+	return true;
+}
+
 #endif
