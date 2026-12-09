@@ -74,6 +74,47 @@ void Test_SpecializationSlotOptionTextsFollowTheCulture(FUnitTest& T)
 	T.AssertEquals("段階1のルートC", View.OptionTexts[2], "ja: the table's text of option C");
 }
 
+// ARWEN-1423 (Etape 6, "libelles par faction, 3 options des Templiers"): the panel names the Templars' three voies (Fer, Foi, Pierre, D132) like the
+// button's chosen line does (D905), in fr / en / ja. The lines come from the REAL chain (Make with the Templars' option count under each culture); the
+// voie name is read from VoieNameOf in the same culture, so the test does not copy the translation, and each line must carry it and not the letter.
+void Test_SpecializationSlotTemplarPanelNamesTheVoiesInEveryLanguage(FUnitTest& T)
+{
+	TArray<FString> Languages;
+	Languages.Add("fr");
+	Languages.Add("en");
+	Languages.Add("ja");
+	for (int Language = 0; Language < Languages.Num(); Language++)
+	{
+		FString Previous = HOLForumMessagesRead::SetLanguageName(Languages[Language]);
+		FHOLSpecializationState State = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+		FHOLSpecializationSlotView View = HOLSpecializationSlot::Make(SpecializationSlotTest::ViewOf(State), 1, true, HOLSpecialization::OptionCountOf(EHOLFaction::Templars));
+		TArray<FString> Names;
+		for (int Option = 0; Option < 3; Option++)
+			Names.Add(HOLSpecializationSlot::VoieNameOf(3, Option));
+		HOLForumMessagesRead::SetLanguageName(Previous);
+		const FString Label = Languages[Language] + ": ";
+		T.AssertEquals(3, View.OptionTexts.Num(), Label + "three options for the Templars");
+		if (View.OptionTexts.Num() != 3)
+			continue;
+		for (int Option = 0; Option < 3; Option++)
+		{
+			T.AssertTrue(!Names[Option].IsEmpty(), Label + f"the voie {Option} has a name in this language");
+			T.AssertTrue(!Names[Option].IsEmpty() && View.OptionTexts[Option].Contains(Names[Option]), Label + f"the panel line of option {Option} carries the voie name, got: " + View.OptionTexts[Option]);
+		}
+		T.AssertTrue(View.OptionTexts[0] != View.OptionTexts[1] && View.OptionTexts[1] != View.OptionTexts[2] && View.OptionTexts[0] != View.OptionTexts[2], Label + "the three lines differ");
+	}
+	FString Previous = HOLForumMessagesRead::SetLanguageName("fr");
+	FHOLSpecializationState State = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+	FHOLSpecializationSlotView French = HOLSpecializationSlot::Make(SpecializationSlotTest::ViewOf(State), 1, true, 3);
+	HOLForumMessagesRead::SetLanguageName(Previous);
+	if (French.OptionTexts.Num() == 3)
+	{
+		T.AssertEquals("Voie Fer du palier 1", French.OptionTexts[0], "fr: the Iron voie");
+		T.AssertEquals("Voie Foi du palier 1", French.OptionTexts[1], "fr: the Faith voie");
+		T.AssertEquals("Voie Pierre du palier 1", French.OptionTexts[2], "fr: the Stone voie");
+	}
+}
+
 void Test_SpecializationSlotBarCountsDownWhileTheUnlockRuns(FUnitTest& T)
 {
 	FHOLSpecializationState State = HOLSpecialization::NewState(2);
