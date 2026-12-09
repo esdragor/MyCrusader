@@ -33,6 +33,17 @@ namespace HOLStealth
 		return Math::Abs(Position.X - Zone.Center.X) <= Zone.HalfExtent.X && Math::Abs(Position.Y - Zone.Center.Y) <= Zone.HalfExtent.Y;
 	}
 
+	// Does at least one zone hold the position? (The cheap test the network filter makes before reading any viewer, ARWEN-1353.)
+	bool IsInAnyZone(const TArray<FHOLStealthZone>& Zones, const FVector2D& Position)
+	{
+		for (const FHOLStealthZone& Zone : Zones)
+		{
+			if (IsInZone(Zone, Position))
+				return true;
+		}
+		return false;
+	}
+
 	// Is the unit at UnitPosition hidden from the camp whose units stand at ViewerPositions?
 	// Hidden when the unit stands in at least one zone and no viewer is within Distance (inclusive) nor inside a zone holding the unit.
 	bool IsHiddenFrom(const TArray<FHOLStealthZone>& Zones, const FVector2D& UnitPosition, const TArray<FVector2D>& ViewerPositions, float Distance)

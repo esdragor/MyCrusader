@@ -179,6 +179,9 @@ foreach ($mode in @('', '-Integration')) {
   $lbl = if ($mode) { 'chemin -Integration' } else { 'chemin ordinaire' }
   Check (@($gOrd | Where-Object { $_ -match 'FAIL.*L19-1' }).Count -eq 1) "session_gate Launch ($lbl) : agent ordinaire, check-list non lue = FAIL L19-1" "out=$(($gOrd | Where-Object { $_ -match 'L19-1' }) -join '|')"
   Check (@($gOa | Where-Object { $_ -match 'FAIL.*L19-1' }).Count -eq 0 -and @($gOa | Where-Object { $_ -match '^WARN.*L19-1' }).Count -eq 1) "session_gate Launch ($lbl) : agent 0a-* exempte de L19-1 (WARN, pas FAIL)" "out=$(($gOa | Where-Object { $_ -match 'L19-1' }) -join '|')"
+  # SAURON-1353 (prio:33, demarrage) : ETAPE0-* part dans le MEME tour que sync_worktrees -Background et la question fin/mode, AVANT toute lecture de la check-list : meme exemption L19-1, sur les deux chemins (brief_commun 3n)
+  $gEt = @(& powershell.exe @($gaBase + @('-AgentName', 'ETAPE0-1353')) 2>&1)
+  Check (@($gEt | Where-Object { $_ -match 'FAIL.*L19-1' }).Count -eq 0 -and @($gEt | Where-Object { $_ -match '^WARN.*L19-1' }).Count -eq 1) "session_gate Launch ($lbl) : agent ETAPE0-* du demarrage exempte de L19-1 (WARN, pas FAIL)" "out=$(($gEt | Where-Object { $_ -match 'L19-1' }) -join '|')"
 }
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))

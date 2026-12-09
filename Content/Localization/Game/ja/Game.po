@@ -2071,6 +2071,13 @@ msgctxt "HOLSpecializationSlot,ChosenVoie"
 msgid "Spécialisation : Voie {0} (palier {1})"
 msgstr "専門化：ルート{0}（段階{1}）"
 
+#. Key:	OptionNamed
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(170)
+#: Script/UI/HOLSpecializationSlot.as(170)
+msgctxt "HOLSpecializationSlot,OptionNamed"
+msgid "Voie {0} du palier {1}"
+msgstr "段階{1}のルート{0}"
+
 #. Key:	SpecializationOptionA
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(170)
 #: Script/UI/HOLSpecializationSlot.as(170)
@@ -3561,6 +3568,13 @@ msgstr "農民"
 msgctxt "HOLGameNames,LayBrother"
 msgid "Frère convers"
 msgstr "助修士"
+
+#. Key:	ArmedPilgrim
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(72)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(72)
+msgctxt "HOLGameNames,ArmedPilgrim"
+msgid "Pèlerin armé"
+msgstr "武装巡礼者"
 
 #. Key:	Spearman
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(76)

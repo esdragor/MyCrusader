@@ -11,5 +11,6 @@ Options :
 Recommandation : A (rien ne se perd, la principale lit une ligne par intégration au lieu de N).
 
 Valeur par défaut codée : C (aucune modification du Jour ; `watch_line.ps1` seul). Passer à A = écrire la ligne de synthèse dans `integrate.ps1` (une ligne à changer), sans toucher aux lignes existantes.
+Etat 2026-12-09 (SAURON-1522) : l option A est deja ecrite en OPT-IN (Tools\AutoJourney\jour_synthese.ps1, teste, branche voies-cpp-1455) ; repondre A = l appeler apres chaque integration, rien d autre a coder.
 
 Réponse : (à remplir : A, B, C ou Autre)
