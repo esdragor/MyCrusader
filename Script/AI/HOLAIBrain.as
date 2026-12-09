@@ -699,7 +699,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		}
 		int Answered = 0;
 		TalentAnswered.Find(PlayerIndex, Answered);
-		const FHOLAITalentChoice Choice = HOLAITalent::ChooseAdapted(HOLAITalent::AdaptEnabled, Difficulty, HOLHero::GetHeroLevel(PlayerIndex), Picks, Profile,
+		const FHOLAITalentChoice Choice = HOLAITalent::ChooseAdapted(HOLAITalent::AdaptSwitch(), Difficulty, HOLHero::GetHeroLevel(PlayerIndex), Picks, Profile,
 			HOLAITalent::ScoutedBuilds(PlayerIndex), Answered);
 		const int Family = Choice.Family;
 		if (Family != HOLAITalent::FamilyNone && HOLAIOrder::IssueAITalentOrder(PlayerIndex, Family))
