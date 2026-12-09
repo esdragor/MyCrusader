@@ -1,0 +1,47 @@
+# D1010 / D919 / D923 Defi du Chevalier actif (FARAMIR-0947) : le Chevalier Vertueux est en garde a 6 m d'un Lancier allie, trois Lanciers ennemis frappent l'allie (a 9 m du Chevalier : hors du rayon de provocation de 8 m, donc ils ne changent pas de cible). La touche W (vrai evenement clavier, hol.UI.Key) lance le Defi : tant qu'il dure (8 s), 100 % de chaque coup recu par l'allie dans les 8 m est redirige sur le Chevalier (HOLDamageRedirect, ActiveChallengePercent = 100), l'allie ne perd plus rien ; sans Defi la part est de 30 % (virtuous_knight).
+# Plain, toi (slot 0, Aube) contre une IA gelee (slot 1). Layout de virtuous_knight (Chevalier y=-2100, allie y=-1500) ; ennemis a y=-1200.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Camera.FocusNear 5000 -2100
+frames 2
+hol.Units.SpawnHere 1 VirtuousKnight 0 120
+waitlog SpawnHere: 1 VirtuousKnight of slot 0
+hol.Camera.FocusNear 5000 -1500
+frames 2
+hol.Units.SpawnHere 1 Spearman 0 120
+waitlog SpawnHere: 1 Spearman of slot 0
+hol.Camera.FocusNear 5000 -1800
+frames 2
+hol.Select.Type VirtuousKnight
+waitlog Select type VirtuousKnight: 1 units
+hol.Select.Hold
+waitlog hold position
+hol.HUD.Report
+waitlog W=KnightChallenge enabled
+capture knight_defi_redirect_before
+note 1. Le Chevalier Vertueux est selectionne et en garde (il ne bouge pas), un Lancier allie a 6 m dans l'anneau de 8 m ; la case W de la grille porte "Defi". Les 3 ennemis ne sont pas encore la.
+hol.Camera.FocusNear 5000 -1200
+frames 2
+hol.Units.SpawnHere 3 Spearman 1 120
+waitlog SpawnHere: 3 Spearman of slot 1
+hol.Camera.FocusNear 5000 -1800
+frames 2
+hol.Select.Type VirtuousKnight
+waitlog Select type VirtuousKnight: 1 units
+hol.UI.Key W 0 0.1
+waitlog Key pressed: W
+waitlog RpcUnitAbility: Knight challenge cast by the Knight
+waitlog Combat: redirect to
+frames 20
+hol.Camera.FocusNear 5000 -1800
+frames 2
+hol.Select.Type VirtuousKnight
+waitlog Select type VirtuousKnight: 1 units
+hol.HUD.Report
+hol.Units.Where 0
+capture knight_defi_redirect_after
+note 2. Le Defi est lance (touche W) et les ennemis frappent l'allie : le journal dit "Combat: redirect to #<Chevalier> VirtuousKnight takes 8" (100 % du coup de 8) ; les PV du Chevalier baissent, la barre de l'allie reste pleine. Le Defi dure 8 s.
+hol.Test.Sanity
+note 3. A toi : Chevalier selectionne, touche W, puis regarde les barres de vie : celle du Chevalier descend, celle de l'allie reste pleine pendant les 8 s.
+quit
