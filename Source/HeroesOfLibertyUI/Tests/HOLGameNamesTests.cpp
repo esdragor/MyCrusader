@@ -186,6 +186,20 @@ bool FHOLGameNamesBuildingKeysTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ELROND-1450 (Q-croisade-contingents-1304 q.2, default A): the Templars' Armed Pilgrim has no table row, so its interface name must come
+// from HOLGameNames (its own key, translated in Game.po fr / en / ja), not from the raw type id.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGameNamesArmedPilgrimTest, "HeroesOfLiberty.UI.GameNames.ArmedPilgrim",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGameNamesArmedPilgrimTest::RunTest(const FString& Parameters)
+{
+	const FText Name = HOLGameNames::GetUnitName(FName(TEXT("ArmedPilgrim")), nullptr);
+	TestFalse(TEXT("the Armed Pilgrim has a name"), Name.IsEmpty());
+	TestNotEqual(TEXT("the name is not the raw type id"), Name.ToString(), FString(TEXT("ArmedPilgrim")));
+	TestEqual(TEXT("its localization key"), FTextInspector::GetKey(Name).Get(FString()), FString(TEXT("ArmedPilgrim")));
+	TestEqual(TEXT("its localization namespace"), FTextInspector::GetNamespace(Name).Get(FString()), FString(TEXT("HOLGameNames")));
+	return true;
+}
+
 // prio:307 (VAGUE2-1050): the Necromancers' Tower's two statistics showed their raw type ids ("NecromancerRaiseSpeed +25 %") instead of a
 // localized title; the effect line now reads the localized titles, in the source language (French) too.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGameNamesTechStatTitlesTest, "HeroesOfLiberty.UI.GameNames.TechStatTitles",

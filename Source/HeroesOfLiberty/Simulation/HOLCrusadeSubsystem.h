@@ -118,6 +118,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
 	int32 BirthCrusaders(int32 Slot, int32 Troops, const TArray<FVector>& Citadels, const FVector& MainCentre);
 
+	/**
+	 * ELROND-1351 (D96, D330, D893; Q-croisade-contingents-1304): the crusaders are BORN by contingent. Types[i] x Counts[i] is the list the script rule
+	 * HOLCrusadeContingents::Compose returns (armed pilgrims plus the unit of the tier 1 lane); same rally, march and "outside the population" as
+	 * BirthCrusaders, whose single contingent it is. A type missing from the unit table is skipped with an error. Behind the cvar hol.Crusade.Contingents
+	 * (default 1): 0 gives back the old behaviour, the whole call born as GetCrusaderTypeName(). Returns how many were asked for.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	int32 BirthContingents(int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre);
+
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
 
