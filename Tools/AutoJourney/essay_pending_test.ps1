@@ -49,7 +49,7 @@ $Strict = Run @('-Retours', $Ret, '-Repo', $Repo, '-Fail')
 Check ($Code -eq 1) '-Fail : exit code 1 when something is listed' "code=$Code"
 $Early = Run @('-Retours', $Ret, '-Repo', $Repo, '-Since', '2026-12-08 00:00')
 Check (@($Early -match '^A_REJOUER ').Count -eq 1 -and @($Early -match '^A_REJOUER .*E-none').Count -eq 1) '-Since overrides the integration date (only the stamp-less essay remains)' ($Early -join ' | ')
-$NoInteg = Run @('-Retours', $Ret, '-Repo', $Repo0)
+$NoInteg = @(Run @('-Retours', $Ret, '-Repo', $Repo0))
 Check ($Code -eq 0 -and @($NoInteg -match '^A_REJOUER').Count -eq 0 -and @($NoInteg -match 'aucune integration').Count -eq 1) 'repo without any integ-N merge : says so, lists nothing, exit 0' ($NoInteg -join ' | ')
 $Bad = Run @('-Retours', (Join-Path $Tmp 'absent'), '-Repo', $Repo)
 Check ($Code -ne 0) 'missing -Retours folder : refusal' ($Bad -join ' | ')
