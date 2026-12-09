@@ -268,12 +268,12 @@ bool FHOLLuminousMonkSealTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("a selected Luminous Monk sets bMonkUnit"), Luminous.bMonkUnit);
 	FHOLGridContext Common;
 	HOLCommandGrid::NoteSelectedUnitType(Common, FName(TEXT("Monk")));
-	TestTrue(TEXT("a selected Monk still sets bMonkUnit"), Common.bMonkUnit);
+	TestFalse(TEXT("a selected common Monk no longer sets bMonkUnit (D1045 default 0)"), Common.bMonkUnit);
 	FHOLGridContext Spear;
 	HOLCommandGrid::NoteSelectedUnitType(Spear, FName(TEXT("Spearman")));
 	TestFalse(TEXT("a Spearman does not"), Spear.bMonkUnit);
 	TestTrue(TEXT("the Seal caster filter accepts the Luminous Monk"), HOLCommandGrid::IsSealCasterType(FName(TEXT("LuminousMonk"))));
-	TestTrue(TEXT("and the Monk"), HOLCommandGrid::IsSealCasterType(FName(TEXT("Monk"))));
+	TestFalse(TEXT("but not the common Monk (D1045 default 0)"), HOLCommandGrid::IsSealCasterType(FName(TEXT("Monk"))));
 	TestFalse(TEXT("not the Necromancer"), HOLCommandGrid::IsSealCasterType(FName(TEXT("Necromancer"))));
 	return true;
 }

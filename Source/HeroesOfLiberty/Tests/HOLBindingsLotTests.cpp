@@ -108,7 +108,7 @@ bool FHOLBindingsUnitOwnerTypeTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-// ELROND-1123g B2: the player controller reads each selected unit through HOLCommandGrid::NoteSelectedUnitType; a real Monk, Damned Warrior and
+// ELROND-1123g B2: the player controller reads each selected unit through HOLCommandGrid::NoteSelectedUnitType; a real Luminous Monk (D1045: the common Monk no longer casts the Seal), Damned Warrior and
 // Spearman born in a world (the real unit table, HOLUnitView::Find) must set bMonkUnit / bRageUnit as the Sceau de lumiere and rage cells need.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBindingsSelectionKindsTest, "HeroesOfLiberty.Player.CommandGrid.SelectionKinds", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)
 bool FHOLBindingsSelectionKindsTest::RunTest(const FString& Parameters)
@@ -122,7 +122,7 @@ bool FHOLBindingsSelectionKindsTest::RunTest(const FString& Parameters)
 	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
 	if (TestNotNull(TEXT("units"), Units))
 	{
-		const uint32 Monk = Place(Units, FName(TEXT("Monk")), FVector::ZeroVector);
+		const uint32 Monk = Place(Units, FName(TEXT("LuminousMonk")), FVector::ZeroVector);
 		const uint32 Warrior = Place(Units, FName(TEXT("DamnedWarrior")), FVector(300., 0., 0.));
 		const uint32 Spearman = Place(Units, FName(TEXT("Spearman")), FVector(600., 0., 0.));
 		if (TestTrue(TEXT("a Monk, a Damned Warrior and a Spearman born"), Monk != 0 && Warrior != 0 && Spearman != 0))
