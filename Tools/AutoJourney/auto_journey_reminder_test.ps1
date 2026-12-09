@@ -55,5 +55,19 @@ Check (($ctx -match 'lancement \+ 4 h') -and ($ctx -notmatch 'lancement \+ 2 h')
 Check ($ctx -match 'chef de vague') 'le hook dit la regle chef de vague'
 Check (($ctx -match 'chef de vague') -and ($ctx -match '-NoGate') -and ($ctx -match 'veilleur')) 'chef de vague : launch_agent.ps1 sans -NoGate, la principale garde veilleur, integration, main, cloture'
 
+# 8. Regles du bilan du 2026-12-07 (REPONSES-1640, PRINC-PROC-1100) : le hook et le resume les disent.
+$Resume = Join-Path $Root 'Auto_Journey_Resume.md'
+$res = [IO.File]::ReadAllText($Resume, [Text.Encoding]::UTF8)
+Check (($ctx -match '(?i)arri.re-plan') -and ($ctx -match 'relance')) 'hook : le chef lance ses agents EN ARRIERE-PLAN et relance a chaque fin (prio:21)'
+Check (($ctx -match 'etape 6') -and ($ctx -match 'deja commit')) 'hook : file vide = etape 6, ETAPE0 verifie qu une tache n est pas deja commitee (prio:22)'
+Check ($ctx -match 'commit_docs[^.;]*AVANT[^.;]*sync_worktrees') 'hook : cloture, commit_docs AVANT sync_worktrees (prio:26)'
+Check (($ctx -match '-Recette') -and ($ctx -match '45 min') -and ($ctx -match '5 scenarios')) 'hook : recette de 45 min, 5 scenarios au plus par agent (prio:28)'
+Check (($ctx -match 'autant que la seance en contient') -and ($ctx -notmatch 'deux vagues par seance') -and ($ctx -match '8 h')) 'hook : duree alignee (4 h, 8 h sur demande, une vague de 1 h 30 par chef, autant que la seance en contient)'
+Check ($res -notmatch '(?i)deux vagues par s.ance') 'resume : plus de deux vagues par seance'
+Check (($res -match '(?i)arri.re-plan') -and ($res -match 'commit_docs') -and ($res -match '(?i)-Recette') -and ($res -match '8 h')) 'resume : arriere-plan, commit_docs avant sync, recette, 8 h sur demande'
+Check (($res -match '(?i)autant que la s.ance en contient') -and ($res -match 'ETAPE0|étape 0') -and ($res -match '(?i)d.j. commit')) 'resume : une vague par chef autant que la seance en contient ; ETAPE0 anti-doublon'
+$resLines = @($res -split "`r?`n")
+if ($resLines[-1] -eq '') { $resLines = $resLines[0..($resLines.Count - 2)] }
+Check ($resLines.Count -le 40) 'resume : 40 lignes au plus' ([string]$resLines.Count)
 Write-Output ("auto_journey_reminder_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 if ($Fails -gt 0) { exit 1 } else { exit 0 }

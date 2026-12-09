@@ -6,6 +6,7 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "HUD/HOLGameScreen.h"
+#include "Style/HOLUIStyles.h"
 #include "Widgets/HOLGridCell.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -340,6 +341,37 @@ bool FHOLGridCellKeyBandTest::RunTest(const FString& Parameters)
 	TestTrue(*FString::Printf(TEXT("the name's top band (%.1f) covers the key badge (%.1f)"), Band, KeyHeight), Band >= KeyHeight);
 	TestTrue(*FString::Printf(TEXT("the band (%.1f) and the name's zone (%.1f) leave room for the status in the cell"), Band, Soon->GetNameZoneHeight()),
 		Band + Soon->GetNameZoneHeight() < UHOLGridCell::DefaultCellSize);
+	return true;
+}
+
+// GALADRIEL-1146 (WCloche, 76 px cell): the name's second line ("d'alarme") and the status ("Bientot") overlapped on screen. The cell's content
+// is wrapped by the button style's padding (4 px on each side), so the room the name, its top band and the status share is the cell minus that
+// padding, not the whole 76 px. The padding is read from the real style, the zone is computed by the real ComputeNameZone.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellContentInsetTest, "HeroesOfLiberty.UI.GridCell.ContentInset",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellContentInsetTest::RunTest(const FString& Parameters)
+{
+	const FMargin Padding = GetDefault<UHOLHUDButtonStyle>()->ButtonPadding;
+	const float Inner = UHOLGridCell::DefaultCellSize - Padding.Top - Padding.Bottom;
+	TestTrue(TEXT("the button style pads the cell's content"), Inner < UHOLGridCell::DefaultCellSize);
+	const float Bands[] = { UHOLGridCell::NameTopBand, UHOLGridCell::ComputeTopBand(20.f) };
+	const float Lines[] = { 15.f, 18.f, 20.f };
+	for (const float Band : Bands)
+	{
+		for (const float Line : Lines)
+		{
+			for (int32 StatusLines = 1; StatusLines <= 2; ++StatusLines)
+			{
+				const FHOLGridCellNameZone Zone = UHOLGridCell::ComputeNameZone(UHOLGridCell::DefaultCellSize, Band, Line, /*bHasStatus*/ true, StatusLines);
+				// A name never goes below one line; only the cases where one line fits are asserted.
+				if (Band + Line + Zone.StatusHeight <= Inner)
+				{
+					TestTrue(*FString::Printf(TEXT("band %.0f + name %.0f + status %.0f stay inside the padded content (%.0f), line %.0f, %d status line(s)"),
+						Band, Zone.NameHeight, Zone.StatusHeight, Inner, Line, StatusLines), Band + Zone.NameHeight + Zone.StatusHeight <= Inner);
+				}
+			}
+		}
+	}
 	return true;
 }
 
