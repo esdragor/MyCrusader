@@ -505,6 +505,25 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			const FVector2D NoGoal = HOLCombat::SlideWantedWay(FVector2D(460., 523.), FVector2D::ZeroVector);
 			TestTrue(TEXT("control: with no goal the wanted way is kept as it is"), NoGoal.Equals(FVector2D(460., 523.), 0.01));
 		}
+		// CELEBORN-1016 (residue #2 of melee_stuck_8, unit #15, WantedJump H1): a held slide whose look-ahead detour changes hand (blocker 10 side -1, then
+		// blocker 14 side +1) while the slide's hand turned the other way: the wanted way crossed the slide's, a to and fro north-south. The detour on the
+		// other hand than the slide's is ignored while the slide is held.
+		{
+			const FVector2D Pre(-0.99, -0.11);        // the course to the goal, west
+			const FVector2D SlideLeft(-0.1, -1.);      // the slide holds the left of the course (south of a west-facing walk)
+			const FVector2D DetourNorth(-0.11, 0.99);  // detour side -1: right of the course, north
+			const FVector2D DetourSouth(-0.18, -0.98); // detour side +1: left of the course, south
+			const FVector2D Crossed = HOLCombat::SlideDetourWay(Pre, DetourNorth, SlideLeft, -1);
+			TestTrue(*FString::Printf(TEXT("a detour on the right while the slide holds the left is ignored: the course is kept (got %.2f,%.2f)"), Crossed.X, Crossed.Y), Crossed.Equals(Pre, 0.001));
+			const FVector2D Same = HOLCombat::SlideDetourWay(Pre, DetourSouth, SlideLeft, 1);
+			TestTrue(TEXT("control: a detour on the slide's own hand is taken as it is"), Same.Equals(DetourSouth, 0.001));
+			const FVector2D NoSlide = HOLCombat::SlideDetourWay(Pre, DetourNorth, FVector2D::ZeroVector, -1);
+			TestTrue(TEXT("control: with no slide held the detour is taken as it is"), NoSlide.Equals(DetourNorth, 0.001));
+			const FVector2D NoDetour = HOLCombat::SlideDetourWay(Pre, Pre, SlideLeft, 0);
+			TestTrue(TEXT("control: with no detour the course is kept as it is"), NoDetour.Equals(Pre, 0.001));
+			const FVector2D Along = HOLCombat::SlideDetourWay(Pre, DetourNorth, FVector2D(-1., 0.05), -1);
+			TestTrue(TEXT("control: a slide way along the course (not clearly to one side) does not cancel the detour"), Along.Equals(DetourNorth, 0.001));
+		}
 		// CELEBORN-1400 (residue #2 of melee_stuck, SlideForget why 4): a soldier whose target changed is out of the fight's walk (attacking 0, approaching 0) for
 		// a few steps before the next target: the slide forgot its side at once and chose the other one, the march turned back. A short gap keeps the side
 		// (and a committed turn), a gap of RearSlideForgetTime clears it, a way not kept goes at once.
