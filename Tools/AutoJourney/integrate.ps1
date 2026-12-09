@@ -1,16 +1,24 @@
 # integrate.ps1 : script d'integration unique de la session principale (L19-9). ASCII seulement (pas de BOM a garder).
 # Usage (une ligne) :
 #   powershell -ExecutionPolicy Bypass -File <wt>\Tools\AutoJourney\integrate.ps1 -Root <worktree d'integration> -Branch <branche a creer depuis main, ou depuis -Base <branche> (HALDIR-0932c)> [-Reds sha1,sha2] [-Greens br1,br2] [-Parts net,build] [-DryRun]
-# Deroule : branche neuve depuis main ; cherry-pick des rouges (commits "test seul") ; build (seulement si un .cpp / .h / .hpp / .inl / .cs a change
+# Deroule : branche neuve depuis main ; cherry-pick des rouges (commits "test seul") ; tests ps1 des rouges (chaque Tools/**/*_test.ps1 ajoute ou modifie
+# par les rouges DOIT echouer, code <> 0, sinon FAIL "rouge non vu" ; INTEG-181) ; build (seulement si un .cpp / .h / .hpp / .inl / .cs a change
 # dans les rouges) ; quick_check -Parts tests (les rouges DOIVENT y etre vus) ; remise a main (reset --hard du sha de main au depart : "verts depuis
 # main, rouges retires", L20-6 ; les verts portent les memes commits, un bouchon de rouge remplace dans sa branche ne conflite plus) ; merge des verts (tips) un par un ; build (seulement si C++ dans
-# un vert) ; quick_check -Parts tests (doit etre vert) ; quick_check -Parts <Parts> ; resume court (10 lignes) imprime ET ecrit dans
+# un vert) ; tests ps1 des rouges + verts (chaque Tools/**/*_test.ps1 ajoute ou modifie par les rouges ou les verts DOIT passer, code 0) ;
+# quick_check -Parts tests (doit etre vert) ; quick_check -Parts <Parts> ; resume court (10 lignes) imprime ET ecrit dans
 # <Root>\Docs\Integrate_<Branch>.txt (sortie complete : Docs\Integrate_<Branch>.log).
 # DLL (HALDIR-1127ar1) : un build sans C++ dans les rouges / verts n'est saute QUE si <Root>\Binaries\Win64\HOL_BuildSource.txt (ecrit par build.ps1)
 # vaut l'empreinte du C++ de main (Tools\AutoJourney\build_source.ps1) ; sinon il est lance, raison dans le plan et le resume.
 # Tables (GALADRIEL-1123pa, DIAG-1123a) : apres le merge des verts et avant leur build / tests, si Tools/Data/UnitTypes.csv, BuildingTypes.csv ou Technologies.csv a change sans que le .uasset
 # correspondant ait ete regenere dans les verts, lance regen_tables.ps1, verifie son code, commite le .uasset ("Regen tables after merge") ; le resume dit "regen: lance / inutile / FAIL".
-# -DryRun : imprime le plan (lignes "PLAN <n> <genre> : <commande>" ou "... : SKIP (<raison>)") sans rien creer ni lancer (lit seulement git).
+# -DryRun : imprime le plan (lignes "PLAN <n> <genre> : <commande>" ou "... : SKIP (<raison>)") sans rien creer ni lancer (lit seulement git) ;
+# les lignes "PLAN <n> ps1" nomment les tests ps1 prevus. La simulation git applique chaque rouge par cherry-pick simule (merge-tree) sur la base.
+# Tests ps1 (INTEG-181 : quick_check ne lance pas Tools/**/*_test.ps1, un rouge ps1 n'etait jamais vu) : lances comme gate_test / les tests d'outils,
+# `powershell -NoProfile -ExecutionPolicy Bypass -File <test>` sans fenetre, verdict = code de sortie, plafond 900 s par test ; gate_test.ps1 exclu
+# (lance detache, AXE 5). Le resume a deux lignes "ps1 rouges" / "ps1 verts" : tests lances, code de chacun.
+# Parent d'un rouge (INTEG-181, -Reds 581725cc2 refuse : parent 301dc8983 = fusion de main dans la branche, absente de main) : un parent absent de main
+# et hors de -Reds refuse le DryRun (integ-73a), SAUF un parent qui est un commit de FUSION quand le cherry-pick simule du rouge s'applique sans conflit.
 # `powershell -File` passe une liste en UN SEUL argument ("a,b") : -Reds, -Greens et -Parts sont des chaines coupees aux virgules ici
 # (piege du 2026-11-20 : "liste lue comme un seul nom"). -Parts est transmis tel quel a quick_check (qui coupe lui aussi).
 # Codes : 0 PASS ; 1 FAIL (build, tests, ou compte 0/0 / aucun compte de tests lu, rouges comme verts) ; 2 conflit (etat laisse tel quel, fichiers en conflit imprimes) ; 3 usage / reference inconnue.
@@ -39,6 +47,11 @@ $GreenList = Split-List $Greens
 $PartsText = (Split-List $Parts) -join ','
 if (-not $PartsText) { $PartsText = 'net,build' }
 $CppPattern = '\.(cpp|h|hpp|inl|cs)$'
+# INTEG-181: PowerShell tests of the tools (quick_check never runs them). gate_test.ps1 is excluded: ~20 min, launched detached after the greens (AXE 5).
+$Ps1TestPattern = '^Tools/.+_test\.ps1$'
+$Ps1Excluded = @('Tools/AutoJourney/gate_test.ps1')
+$Ps1TimeoutSec = 900
+function Get-Ps1Tests([string[]] $Names) { return @($Names | ForEach-Object { "$_".Trim() } | Where-Object { ($_ -match $Ps1TestPattern) -and ($Ps1Excluded -notcontains $_) } | Select-Object -Unique) }
 
 # References: each red is a commit, each green a branch / commit; the integration branch must be new.
 $Bad = @()
@@ -95,6 +108,13 @@ function Get-RegenNeed([string[]] $Changed) {
 $GreensChanged = @()
 foreach ($GreenItem in $GreenList) { $GreensChanged += @(Git-Out diff --name-only "$Base...$GreenItem") }
 $RegenNeed = @(Get-RegenNeed $GreensChanged)
+# ps1 tests added / modified (not deleted) by the reds (must fail after their cherry-pick), then by reds + greens (must pass after the merge of the greens).
+$RedPs1Names = @()
+foreach ($RedItem in $RedList) { $RedPs1Names += @(Git-Out diff-tree --no-commit-id --name-only -r --diff-filter=ACMR $RedItem) }
+$RedPs1 = @(Get-Ps1Tests $RedPs1Names)
+$GreenPs1Names = @($RedPs1)
+foreach ($GreenItem in $GreenList) { $GreenPs1Names += @(Git-Out diff --name-only --diff-filter=ACMR "$Base...$GreenItem") }
+$GreenPs1 = @(Get-Ps1Tests $GreenPs1Names)
 if (-not $RegenScript) { $RegenScript = Join-Path $Root 'Tools\AutoJourney\regen_tables.ps1' }
 $RegenGiven = $PSBoundParameters.ContainsKey('RegenScript')
 # AXE 5 (HALDIR-1329a): the full gate_test (~20 min) outlives an agent's hard stop: launched DETACHED after the merge of the greens, result in Docs\GATETEST-<Branch>.txt.
@@ -118,6 +138,7 @@ function Add-Step([string] $Kind, [string] $Text, [string] $Skip = '', [scriptbl
 Add-Step 'branch' "git -C $Root switch -c $Branch $Base"
 if ($RedList.Count) { foreach ($RedItem in $RedList) { Add-Step 'red' "git -C $Root cherry-pick $RedItem" } }
 else { Add-Step 'red' 'cherry-pick' 'pas de rouge' }
+Add-Step 'ps1' "rouges, chacun DOIT echouer : $($RedPs1 -join ', ')" $(if (-not $RedList.Count) { 'pas de rouge' } elseif (-not $RedPs1.Count) { 'aucun Tools/**/*_test.ps1 ajoute ou modifie par les rouges' } else { '' })
 $RedBuild = $(if ($RedList.Count) { Get-BuildDecision $RedsCpp 'rouges' } else { @{ Skip = 'pas de rouge'; Why = '' } })
 Add-Step 'build' $BuildCmd $RedBuild.Skip $null $RedBuild.Why
 Add-Step 'tests' "$QcCmd -Parts tests" $(if ($RedList.Count) { '' } else { 'pas de rouge' })
@@ -133,6 +154,7 @@ $GreenBuild = $(if ($GreenList.Count) { Get-BuildDecision $GreensCpp 'verts' ($R
 # scripts against the new C++ : build first, regen after. Without C++ in the greens the order is unchanged (regen, then the build decision).
 if ($GreensCpp) { Add-Step 'build' $BuildCmd $GreenBuild.Skip $null $GreenBuild.Why; Add-Step 'regen' $RegenCmd $RegenSkip }
 else { Add-Step 'regen' $RegenCmd $RegenSkip; Add-Step 'build' $BuildCmd $GreenBuild.Skip $null $GreenBuild.Why }
+Add-Step 'ps1' "rouges + verts, chacun DOIT passer : $($GreenPs1 -join ', ')" $(if (-not $GreenList.Count) { 'pas de vert' } elseif (-not $GreenPs1.Count) { 'aucun Tools/**/*_test.ps1 ajoute ou modifie par les rouges ou les verts' } else { '' })
 Add-Step 'tests' "$QcCmd -Parts tests"
 Add-Step 'parts' "$QcCmd -Parts $PartsText"
 Add-Step 'summary' "ecrit $SummaryPath"
@@ -146,15 +168,40 @@ if ($DryRun) {
   # L27-1 (2026-11-24): the DryRun SIMULATES the git part with `git merge-tree --write-tree` (no worktree, no index, no branch touched; only unreachable
   # objects are written) so a doomed integration fails in seconds, not after a 564 s build (integ-73a) or a 442 s test run (integ-72).
   $SimFail = @()
+  $SimNotes = @()
+  function Get-SimConflictFiles([string[]] $SimOut) {
+    # git merge-tree --write-tree --name-only: line 1 = tree, then the conflicted files, a blank line, then the messages
+    $Trimmed = @($SimOut | ForEach-Object { "$_".Trim() })
+    $Blank = [array]::IndexOf($Trimmed, '')
+    if ($Blank -gt 0) { return @($Trimmed[1..($Blank - 1)] | Where-Object { $_ }) }
+    return @($Trimmed | Select-Object -Skip 1 | Where-Object { $_ } | Select-Object -First 8)
+  }
   $RedShas = @($RedList | ForEach-Object { (Git-Out rev-parse "$_^{commit}" | Select-Object -First 1).Trim() })
+  $SimRedCur = $MainSha
   foreach ($RedSha in $RedShas) {
-    # (a) a cherry-picked red needs its parent in main or in the list of reds (integ-73a: red b465fd7, parent fad4af7 absent -> build FAIL)
-    foreach ($ParentSha in @(Git-Out rev-parse "$RedSha^@")) {
-      $ParentSha = $ParentSha.Trim()
-      if ($ParentSha -notmatch '^[0-9a-f]{40}$') { continue }
+    $RedShort = $RedSha.Substring(0, 7)
+    $RedParents = @(Git-Out rev-parse "$RedSha^@" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[0-9a-f]{40}$' })
+    # (a) a cherry-picked red needs its parent in main or in the list of reds (integ-73a: red b465fd7, parent fad4af7 absent -> build FAIL).
+    #     INTEG-181 (-Reds 581725cc2, parent 301dc8983 = merge of main into the branch): a MERGE parent absent from main is accepted when the simulated
+    #     cherry-pick below applies without conflict ; a non-merge parent absent from main is still refused.
+    $MergeMissing = @()
+    foreach ($ParentSha in $RedParents) {
       Git-Out merge-base --is-ancestor $ParentSha $MainSha | Out-Null
-      if ($LASTEXITCODE -ne 0 -and ($RedShas -notcontains $ParentSha)) { $SimFail += "rouge $($RedSha.Substring(0, 7)) : son parent $($ParentSha.Substring(0, 7)) n'est ni dans main ni dans la liste des rouges (ajoute-le a -Reds ou fusionne-le dans main)" }
+      if ($LASTEXITCODE -eq 0 -or ($RedShas -contains $ParentSha)) { continue }
+      if (@(Git-Out rev-parse "$ParentSha^@" | Where-Object { "$_".Trim() -match '^[0-9a-f]{40}$' }).Count -ge 2) { $MergeMissing += $ParentSha; continue }
+      $SimFail += "rouge $RedShort : son parent $($ParentSha.Substring(0, 7)) n'est ni dans main ni dans la liste des rouges (ajoute-le a -Reds ou fusionne-le dans main)"
     }
+    $MergeText = $(if ($MergeMissing.Count) { " (parent de fusion $(($MergeMissing | ForEach-Object { $_.Substring(0, 7) }) -join ',') absent de main)" } else { '' })
+    # (a2) the cherry-pick itself, simulated on the base + the reds before it (merge-base = the red's parent, like git cherry-pick)
+    if ($RedParents.Count -ne 1) { continue }
+    $SimOut = @(Git-Out merge-tree --write-tree --name-only "--merge-base=$($RedParents[0])" $SimRedCur $RedSha)
+    $SimCode = $LASTEXITCODE
+    if ($SimCode -eq 0) {
+      $SimRedCur = (Git-Out -c user.name=integrate-dryrun -c user.email=integrate-dryrun@localhost commit-tree $SimOut[0].Trim() -p $SimRedCur -m 'integrate -DryRun red simulation' | Select-Object -First 1).Trim()
+      if ($MergeMissing.Count) { $SimNotes += "rouge $RedShort$MergeText : cherry-pick simule sans conflit sur $Base : accepte" }
+    } elseif ($SimCode -eq 1) {
+      $SimFail += "rouge $RedShort$MergeText : cherry-pick en conflit sur $Base : $((Get-SimConflictFiles $SimOut) -join ', ')"
+    } else { $SimFail += "rouge $RedShort : git merge-tree (cherry-pick simule) a echoue (code $SimCode) : $($SimOut -join ' | ')" }
   }
   # (b) the greens merge one after the other from main (the reds are dropped before, L20-6): a conflict between two greens is found here (integ-72)
   $SimCur = $MainSha
@@ -166,9 +213,7 @@ if ($DryRun) {
     if ($SimCode -eq 0) {
       $SimCur = (Git-Out -c user.name=integrate-dryrun -c user.email=integrate-dryrun@localhost commit-tree $SimOut[0].Trim() -p $SimCur -p $GreenSha -m 'integrate -DryRun simulation' | Select-Object -First 1).Trim()
     } elseif ($SimCode -eq 1) {
-      $SimFiles = @($SimOut | Select-Object -Skip 1 | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -First 8)
-      $Blank = [array]::IndexOf(@($SimOut | ForEach-Object { $_.Trim() }), '')
-      if ($Blank -gt 0) { $SimFiles = @($SimOut[1..($Blank - 1)] | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+      $SimFiles = @(Get-SimConflictFiles $SimOut)
       # L31-5 (HALDIR-1329a): a conflict on table .uasset ONLY is not a failure: the real run resolves it by ours and the regen rebuilds the asset.
       $SimNonTable = @($SimFiles | Where-Object { (Get-TableAssets) -notcontains $_ })
       if ($SimFiles.Count -and -not $SimNonTable.Count) {
@@ -181,10 +226,11 @@ if ($DryRun) {
     } else { $SimFail += "vert '$GreenItem' : git merge-tree a echoue (code $SimCode) : $($SimOut -join ' | ')"; break }
   }
   Write-Output "integrate : DryRun (rien cree, rien lance) ; rouges=$($RedList.Count) verts=$($GreenList.Count) C++ rouges=$RedsCpp verts=$GreensCpp ; DLL : $(if ($DllProblem) { $DllProblem } else { 'C++ de main' })"
+  foreach ($Line in $SimNotes) { Write-Output "integrate : DryRun : $Line" }
   if ($SimFail.Count) { foreach ($Line in $SimFail) { Write-Output "integrate : DRYRUN FAIL : $Line" }; exit 1 }
   if ($GateWanted) { Write-Output "integrate : gate_test detache apres la fusion des verts : $GateTestScript -> $GateFile (-NoGateTest pour ne pas le lancer)" }
   if ($SimOurs.Count) { Write-Output "integrate : DryRun : conflit .uasset de table resolu par ours ($(($SimOurs | Select-Object -Unique) -join ', ')) : le .uasset est regenere depuis le CSV apres le build (L31-5)" }
-  Write-Output 'integrate : DryRun simulation git : PASS (parents des rouges presents, verts sans conflit)'
+  Write-Output 'integrate : DryRun simulation git : PASS (rouges appliques sans conflit, parents presents ou fusions acceptees ; verts sans conflit)'
   exit 0
 }
 
@@ -206,7 +252,7 @@ function Run-Native([string] $Command) {
 }
 function Write-Summary([string] $Verdict) {
   $Lines = @("INTEGRATE $Branch : $Verdict ($([int]((Get-Date) - $Started).TotalSeconds) s, $(Get-Date -Format 'yyyy-MM-dd HH:mm'))")
-  foreach ($Key in 'branche+rouges', 'build rouges', 'tests rouges', 'remise a main', 'merge verts', 'build verts', 'tests verts', "parts $PartsText") {
+  foreach ($Key in 'branche+rouges', 'ps1 rouges', 'build rouges', 'tests rouges', 'remise a main', 'merge verts', 'build verts', 'ps1 verts', 'tests verts', "parts $PartsText") {
     $Value = $(if ($Rows.Contains($Key)) { $Rows[$Key] } else { 'NON LANCE' })
     if (($Key -eq 'merge verts') -and $RegenNote) { $Value += " ; regen: $RegenNote" }
     $Lines += "  $Key : $Value"
@@ -248,6 +294,29 @@ function Get-RedsLabel($Result) {
   return $(if ($Result.Ok) { 'PASS : AUCUN rouge vu (les rouges sont-ils de vrais rouges ?)' } else { 'FAIL attendu' })
 }
 
+# INTEG-181: one ps1 test, run like gate_test runs the tool tests (powershell -File, verdict = exit code), with no window and a ceiling of $Ps1TimeoutSec s.
+function Run-Ps1Test([string] $Rel) {
+  $Full = Join-Path $Root ($Rel -replace '/', '\')
+  if (-not (Test-Path -LiteralPath $Full -PathType Leaf)) { return [pscustomobject]@{ File = $Rel; Code = 'absent'; Last = '' } }
+  $OutFile = [IO.Path]::GetTempFileName()
+  $Psi = New-Object System.Diagnostics.ProcessStartInfo
+  $Psi.FileName = 'cmd.exe'
+  $Psi.Arguments = "/c powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$Full`" > `"$OutFile`" 2>&1"
+  $Psi.UseShellExecute = $false
+  $Psi.CreateNoWindow = $true
+  $Psi.WorkingDirectory = $Root
+  $Proc = [System.Diagnostics.Process]::Start($Psi)
+  if ($Proc.WaitForExit($Ps1TimeoutSec * 1000)) { $Proc.WaitForExit(); $Code = "$($Proc.ExitCode)" }
+  else { & taskkill.exe /PID $Proc.Id /T /F 2>&1 | Out-Null; $Code = "timeout $Ps1TimeoutSec s" }
+  $Lines = @(Get-Content -LiteralPath $OutFile -ErrorAction SilentlyContinue)
+  Remove-Item -LiteralPath $OutFile -Force -ErrorAction SilentlyContinue
+  Add-Content -Path $LogPath -Value (@("--- test ps1 $Rel (code $Code)") + $Lines) -Encoding ASCII
+  $Last = "$(@($Lines | Where-Object { "$_".Trim() }) | Select-Object -Last 1)".Trim()
+  if ($Last.Length -gt 120) { $Last = $Last.Substring(0, 120) }
+  return [pscustomobject]@{ File = $Rel; Code = $Code; Last = $Last }
+}
+function Get-Ps1Skip([int] $Index) { return @($Plan | Where-Object { $_.Kind -eq 'ps1' })[$Index].Skip }
+
 # 1. Branch + reds.
 $T0 = Get-Date
 $Out = Git-Out switch -c $Branch $Base
@@ -261,6 +330,21 @@ foreach ($RedItem in $RedList) {
 }
 $Rows['branche+rouges'] = "PASS ($Picked cherry-pick, $(Stage-Time $T0))"
 Log "integrate : branche $Branch creee, $Picked rouge(s) appliques"
+
+# 1b. ps1 tests of the reds (INTEG-181): each one MUST fail on main + reds, else the red is not a red ("rouge non vu").
+if ($RedList.Count -and $RedPs1.Count) {
+  $Since = Get-Date
+  Log "integrate : tests ps1 des rouges (chacun doit echouer) : $($RedPs1 -join ', ') ..."
+  $Ps1Res = @($RedPs1 | ForEach-Object { Run-Ps1Test $_ })
+  $Desc = ($Ps1Res | ForEach-Object { "$($_.File) (code $($_.Code))" }) -join ', '
+  $NotSeen = @($Ps1Res | Where-Object { $_.Code -notmatch '^-?[1-9]\d*$' })
+  if ($NotSeen.Count) {
+    $Rows['ps1 rouges'] = "FAIL rouge non vu : $(($NotSeen | ForEach-Object { "$($_.File) (code $($_.Code))" }) -join ', ') ; lances : $Desc ($(Stage-Time $Since))"
+    Write-Summary 'FAIL (rouge ps1 non vu)'
+    exit 1
+  }
+  $Rows['ps1 rouges'] = "PASS : $($Ps1Res.Count) test(s) ps1 vu(s) rouge(s) : $Desc ($(Stage-Time $Since))"
+} else { $Rows['ps1 rouges'] = "SKIP ($(Get-Ps1Skip 0))" }
 
 function Build-Stage([string] $Key, $Decision) {
   # $Decision = Get-BuildDecision evaluated NOW (HALDIR-1127ar1: the DLL may have changed since the plan, e.g. after the build of the reds)
@@ -367,6 +451,17 @@ if ($RegenBlocked -or -not $RegenNow.Count) {
 if (-not $GreensCpp) { Regen-Stage }
 Build-Stage 'build verts' (Get-BuildDecision $GreensCpp 'verts' ($RedList.Count -and $RedsCpp))
 if ($GreensCpp) { Regen-Stage }
+# 5b. ps1 tests of reds + greens (INTEG-181): each one present in the merged tree MUST pass.
+if ($GreenList.Count -and $GreenPs1.Count) {
+  $Since = Get-Date
+  Log "integrate : tests ps1 apres les verts (chacun doit passer) : $($GreenPs1 -join ', ') ..."
+  $Ps1Res = @($GreenPs1 | ForEach-Object { Run-Ps1Test $_ })
+  $Ran = @($Ps1Res | Where-Object { $_.Code -ne 'absent' })
+  $Passed = @($Ran | Where-Object { $_.Code -eq '0' })
+  $Desc = ($Ps1Res | ForEach-Object { "$($_.File) (code $($_.Code)$(if (($_.Code -ne '0') -and $_.Last) { ' : ' + $_.Last }))" }) -join ', '
+  if ($Passed.Count -ne $Ran.Count) { $Rows['ps1 verts'] = "FAIL $($Passed.Count)/$($Ran.Count) : $Desc ($(Stage-Time $Since))"; Write-Summary 'FAIL (tests ps1 verts)'; exit 1 }
+  $Rows['ps1 verts'] = "PASS $($Passed.Count)/$($Ran.Count) : $Desc ($(Stage-Time $Since))"
+} else { $Rows['ps1 verts'] = "SKIP ($(Get-Ps1Skip 1))" }
 $Since = Get-Date
 Log 'integrate : tests (apres les verts) ...'
 $Run = Run-Native "$QcCmd -Parts tests"

@@ -80,7 +80,7 @@ Set-DllSource (Main-Fingerprint)   # cases 1-8: the DLL matches the C++ of main 
 $P = Run-Plan ($Base + @('-Reds', $RedAs, '-Greens', 'g1,g2'))
 $K = Kinds $P
 Check ($P.Code -eq 0) 'script only: exit 0' "code=$($P.Code) out=$($P.Out -join ' | ')"
-Check (($K -join ',') -eq 'branch,red,build,tests,reset,green,green,regen,build,tests,parts,summary') 'script only: order of the steps (reset to main between the red tests and the greens)' ($K -join ',')
+Check (($K -join ',') -eq 'branch,red,ps1,build,tests,reset,green,green,regen,build,ps1,tests,parts,summary') 'script only: order of the steps (reset to main between the red tests and the greens)' ($K -join ',')
 Check (@($P.Lines | Where-Object { $_ -match '^PLAN \d+ reset .*reset --hard [0-9a-f]{40}' }).Count -eq 1) 'plan shows the reset to the sha of main' ($P.Lines -join ' | ')
 $GreenLines = @($P.Lines | Where-Object { $_ -match '^PLAN \d+ green ' })
 Check ($GreenLines.Count -eq 2) 'list split at the commas: 2 green steps, not one name "g1,g2"' "count=$($GreenLines.Count)"
@@ -272,7 +272,7 @@ Git $Repo checkout -q -f main | Out-Null
 #     the editor could not compile the scripts). When a green touches C++, the build comes first and the regen right after it; without C++ the order is unchanged.
 $P = Run-Plan ($Base + @('-Greens', 'g1,gcppcsv') + $RegenArgs)
 $K = Kinds $P
-Check (($K -join ',') -eq 'branch,red,build,tests,reset,green,green,build,regen,tests,parts,summary') 'C++ and a table CSV in the greens: the build runs BEFORE the regen' ($K -join ',')
+Check (($K -join ',') -eq 'branch,red,ps1,build,tests,reset,green,green,build,regen,ps1,tests,parts,summary') 'C++ and a table CSV in the greens: the build runs BEFORE the regen' ($K -join ',')
 $R = Run-Regen 'g1,gcppcsv' '0'
 $BuildAt = $R.Text.IndexOf('integrate : build verts')
 $RegenAt = $R.Text.IndexOf('integrate : regen des tables')
@@ -432,6 +432,69 @@ $HasGreen = (Git $Repo cat-file -e 'integ-b1:Script/gbase.as' | Out-String).Trim
 $MainAfter = (Git $Repo rev-parse main | Out-String).Trim()
 Check (($Rc -eq 0) -and $HasBase -and $HasGreen) '-Base real run: exit 0, integ-b1 holds the base commit and the green file' "code=$Rc base=$HasBase green=$HasGreen out=$($Out -join ' | ')"
 Check ($MainAfter -eq $MainBefore) '-Base real run: main is untouched' "before=$MainBefore after=$MainAfter"
+Git $Repo checkout -q -f main | Out-Null
+
+# 12. INTEG-181 (2026-12-09): a red written in PowerShell (Tools/**/*_test.ps1, e.g. Tools/Localization/voie_labels_gathered_test.ps1) was never seen:
+#     quick_check -Parts tests does not run those tests. Rule: after the cherry-pick of the reds, integrate.ps1 runs every Tools/**/*_test.ps1 added or
+#     modified by the reds and each one MUST fail (exit code <> 0), else FAIL "rouge non vu" ; after the merge of the greens it runs those touched by
+#     reds + greens and each one MUST pass (exit 0). The summary names the ps1 tests run and their result ; -DryRun shows them in the plan.
+#     Real tests here (small scripts of the temp repo, no editor): feature_test.ps1 fails while Tools/Fake/feature.txt is missing.
+Git $Repo branch ps1br main | Out-Null
+$Ps1Test = "if (Test-Path (Join-Path `$PSScriptRoot 'feature.txt')) { 'PASS feature present'; exit 0 }`r`n'FAIL feature missing'`r`nexit 1`r`n"
+$Ps1Red = CommitOn $Repo 'ps1br' 'Tools/Fake/feature_test.ps1' $Ps1Test
+CommitOn $Repo 'ps1br' 'Tools/Fake/feature.txt' 'on' | Out-Null
+Git $Repo branch ps1nofix $Ps1Red | Out-Null
+CommitOn $Repo 'ps1nofix' 'Script/nofix.as' 'n' | Out-Null
+Git $Repo branch ps1fake main | Out-Null
+$Ps1Fake = CommitOn $Repo 'ps1fake' 'Tools/Fake/always_test.ps1' "'PASS always'`r`nexit 0`r`n"
+Git $Repo checkout -q -f main | Out-Null
+$P = Run-Plan @('-Root', $Repo, '-Branch', 'integ-ps0', '-Reds', $Ps1Red, '-Greens', 'ps1br', '-DryRun')
+$Ps1Lines = @($P.Lines | Where-Object { $_ -match '^PLAN \d+ ps1 ' })
+Check (($P.Code -eq 0) -and ($Ps1Lines.Count -eq 2) -and (@($Ps1Lines | Where-Object { ($_ -notmatch 'SKIP') -and ($_ -match 'Tools/Fake/feature_test\.ps1') }).Count -eq 2)) 'ps1 red: the DryRun plan shows the ps1 test after the reds AND after the greens' "code=$($P.Code) out=$($P.Out -join ' | ')"
+$P = Run-Plan @('-Root', $Repo, '-Branch', 'integ-ps0', '-Reds', $RedAs, '-Greens', 'g1', '-DryRun')
+Check (@($P.Lines | Where-Object { ($_ -match '^PLAN \d+ ps1 ') -and ($_ -match 'SKIP') }).Count -eq 2) 'no ps1 test in reds / greens: both ps1 steps SKIP' ($P.Lines -join ' | ')
+function Run-Real([string]$Br, [string]$Reds, [string]$Greens) {
+  Git $Repo checkout -q -f main | Out-Null
+  $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch $Br -Reds $Reds -Greens $Greens -SkipBuildTests -NoGateTest 2>&1 | ForEach-Object { "$_" })
+  $Rc = $LASTEXITCODE
+  $Sum = Join-Path $Repo "Docs\Integrate_$Br.txt"
+  return @{ Code = $Rc; Text = ($Out -join "`n"); Summary = $(if (Test-Path $Sum) { Get-Content $Sum -Raw } else { '' }) }
+}
+# 12a. Real red (fails on main + red), fixed by its green: PASS ; the summary names the test, seen red then green.
+$R = Run-Real 'integ-ps1' $Ps1Red 'ps1br'
+Check ($R.Code -eq 0) 'ps1 red seen red then green: exit 0' "code=$($R.Code) out=$($R.Text)"
+Check ($R.Summary -match 'ps1 rouges : PASS.*feature_test\.ps1') 'ps1 red: the summary says the ps1 red test was run and seen red' $R.Summary
+Check ($R.Summary -match 'ps1 verts : PASS 1/1.*feature_test\.ps1') 'ps1 red: the summary says the ps1 test passes after the greens (1/1)' $R.Summary
+# 12b. A ps1 "red" that already passes: FAIL "rouge non vu", the greens are never merged.
+$R = Run-Real 'integ-ps2' $Ps1Fake 'ps1fake'
+Check ($R.Code -eq 1) 'ps1 red that passes on main + red: exit 1 (was a PASS: never run)' "code=$($R.Code) out=$($R.Text)"
+Check (($R.Summary -match 'rouge non vu') -and ($R.Summary -match 'always_test\.ps1') -and ($R.Summary -match 'merge verts : NON LANCE')) 'ps1 red that passes: summary "rouge non vu" names the test, greens not merged' $R.Summary
+# 12c. The green does not fix it: the ps1 test still fails after the greens -> FAIL (tests ps1 verts).
+$R = Run-Real 'integ-ps3' $Ps1Red 'ps1nofix'
+Check ($R.Code -eq 1) 'ps1 test still red after the greens: exit 1' "code=$($R.Code) out=$($R.Text)"
+Check ($R.Summary -match 'ps1 verts : FAIL.*feature_test\.ps1') 'ps1 test still red after the greens: summary "ps1 verts : FAIL" names the test' $R.Summary
+Git $Repo checkout -q -f main | Out-Null
+
+# 13. INTEG-181: -Reds 581725cc2 was refused by the DryRun because its parent 301dc8983 is a merge of main into the branch, absent from main.
+#     Rule: a red whose parent is a MERGE commit absent from main is accepted when its cherry-pick onto the base applies without conflict (simulated);
+#     a real conflict is still refused (DryRun exit 1, file named) ; a non-merge parent absent from main stays refused (case 5b, integ-73a).
+Git $Repo branch mbr main | Out-Null
+CommitOn $Repo 'mbr' 'Script/mbr.as' "m1`n" | Out-Null
+CommitOn $Repo 'main' 'Script/mainmove.as' 'mm' | Out-Null
+Git $Repo checkout -q mbr | Out-Null
+Git $Repo merge -q --no-ff --no-edit main | Out-Null
+$MergeParent = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$MbRed = CommitOn $Repo 'mbr' 'Script/Tests/mb_test.as' 'mb'
+Git $Repo branch mbr2 $MergeParent | Out-Null
+$MbRedConflict = CommitOn $Repo 'mbr2' 'Script/mbr.as' "m1`nm2`n"
+Git $Repo checkout -q -f main | Out-Null
+$P = Run-Plan @('-Root', $Repo, '-Branch', 'integ-mb0', '-Reds', $MbRed, '-Greens', 'mbr', '-DryRun')
+Check ($P.Code -eq 0) 'red whose parent is a merge absent from main, clean cherry-pick: DryRun exit 0 (was 1)' "code=$($P.Code) out=$($P.Out -join ' | ')"
+Check (($P.Out -join ' ') -match $MergeParent.Substring(0, 7)) 'merge parent accepted: the DryRun names it' ($P.Out -join ' | ')
+$P = Run-Plan @('-Root', $Repo, '-Branch', 'integ-mb0', '-Reds', $MbRedConflict, '-Greens', 'mbr', '-DryRun')
+Check (($P.Code -eq 1) -and (($P.Out -join ' ') -match 'Script/mbr\.as')) 'red with a merge parent whose cherry-pick conflicts: DryRun still exit 1, the file named' "code=$($P.Code) out=$($P.Out -join ' | ')"
+$R = Run-Real 'integ-mb1' $MbRed 'mbr'
+Check ($R.Code -eq 0) 'red with a merge parent: the real run passes (cherry-pick applied, greens merged)' "code=$($R.Code) out=$($R.Text)"
 Git $Repo checkout -q -f main | Out-Null
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 # 11. A known red does not block (FARAMIR-1055): Qc-Result of integrate.ps1, fed with the lines quick_check prints, read from the tool itself.
