@@ -1,6 +1,7 @@
 # [À ESSAYER] E-knight_defi_redirect : le Chevalier Vertueux lance le Défi (touche W) et prend 100 % des coups portés à un allié à 8 m ou moins pendant 8 s
 
 STATUT : VU À L'ÉCRAN   (2 PNG ouverts et vus + journal de la redirection ; l'état du jeu est celui de aube-1520 @ a60308fa)
+RECETTE INDEPENDANTE SAURON-1146 (2026-12-09 11:48-12:00, regle 19, worktree HeroesOfLiberty-Sauron voies-cpp-1455 @ 0bbf91e2 = main fusionne, sans C++, play.ps1 -Hidden, 1280x720) : VU sur le build a jour (2 PNG ouverts) : knight_defi_redirect_before = Chevalier Vertueux selectionne PV 155/155, anneau fin de 8 m, un Lancier bleu allie dans l anneau, case W Defi, aucun ennemi ; knight_defi_redirect_after = anneau JAUNE (Defi actif), 3 Lanciers rouges sur l allie, Chevalier a 131/155 (24 de moins sans etre touche), case W Defi 44 s. Journal : redirect to #13 VirtuousKnight takes 8, 147 / 139 / 131 HP left (D864). NON VU nettement : la barre de vie de l allie (trop petite a ce zoom ; la redirection est prouvee par le journal et par les PV du Chevalier).
 GESTE: réel   (la touche W est un vrai événement clavier `hol.UI.Key W 0 0.1` sur la case 8 de la grille ; la sélection du Chevalier se fait par `hol.Select.Type VirtuousKnight`, pas par un clic : voir NON VÉRIFIÉ)
 SON: non entendu   (-nosound, aucun son de Défi n'existe)
 branches: aube-1520

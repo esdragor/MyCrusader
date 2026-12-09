@@ -1,6 +1,7 @@
 # [À ESSAYER] E-monk_templar_noseal : le Moine des Templiers sélectionné n'a plus la case Sceau (R), il reste un soigneur (D1045)
 
 STATUT : VU À L'ÉCRAN (ce que l'écran montre : bloc du bas "Moine", grille sans case R ; la pression de la touche R n'est pas jouée par le scénario)
+RECETTE INDEPENDANTE SAURON-1146 (2026-12-09 11:48-12:00, regle 19, worktree HeroesOfLiberty-Sauron voies-cpp-1455 @ 0bbf91e2 = main fusionne, sans C++, play.ps1 -Hidden, 1280x720) : VU sur le build a jour (2 PNG ouverts) : monk_templar_noseal_selected = le Moine au centre avec son cercle de selection, 3 Lanciers bleus autour, bloc du bas Moine PV 80/80, grille avec seulement Q Attaque, S Arret, V Tenir, rangee du haut A Z E R VIDE (pas de case Sceau) ; monk_templar_noseal_heal = Moine a 56/80, ligne verte vers un Lancier et + vert. Journal : HUD cells Q: Attaque; S: Arret; V: Tenir, Heal step 39 #16 heals #14, Sanity OK 128 steps. NON VU : la touche R pressee (non jouee).
 GESTE: réel      (vrai clic gauche sur le Moine, `hol.Mouse.Click 0.5 0.5` : journal « Selection: Monk #16 of slot 0 (own) » ; le Moine est posé par `hol.Units.SpawnHere`, comme `monk_luminous`)
 SON: non entendu   (-nosound, rien entendu par l'agent ; aucun son propre à cet essai)
 branches: aube-1520
