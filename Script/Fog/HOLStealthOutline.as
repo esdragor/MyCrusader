@@ -16,10 +16,16 @@ namespace HOLStealthOutline
 	}
 
 	// Where the ray (Start, Direction) cuts the horizontal ground plane Z = GroundZ: false when the ray is (nearly) parallel to the plane or when the plane
-	// lies behind the start. STUB (ARWEN-1229, red commit): finds nothing yet.
+	// lies behind the start.
 	bool GroundPointOnRay(const FVector& Start, const FVector& Direction, double GroundZ, FVector2D& Point)
 	{
-		return false;
+		if (Math::Abs(Direction.Z) < 0.0001)
+			return false;
+		const double Along = (GroundZ - Start.Z) / Direction.Z;
+		if (Along < 0.0)
+			return false;
+		Point = FVector2D(Start.X + Direction.X * Along, Start.Y + Direction.Y * Along);
+		return true;
 	}
 }
 
