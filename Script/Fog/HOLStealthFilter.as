@@ -30,6 +30,10 @@ class UHOLStealthRuleFilter : UHOLStealthFilter
 	{
 		if (Zones.Num() == 0)
 			return true;
+		// A unit outside every zone is never hidden, whoever stands near it: answer before copying the viewing camp's positions (that copy,
+		// once per unit and per enemy camp, made the filter N x N for N units; ARWEN-1353). Same answer as the rule: IsHiddenFrom starts with this test.
+		if (ViewerCamp == UnitCamp || !HOLStealth::IsInAnyZone(Zones, UnitPosition))
+			return true;
 		TArray<FVector2D> Viewers = ReadViewerPositions(ViewerCamp);
 		return HOLStealth::IsVisibleToCamp(Zones, UnitCamp, UnitPosition, ViewerCamp, Viewers, HOLStealth::RevealDistance());
 	}
