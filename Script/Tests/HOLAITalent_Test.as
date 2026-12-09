@@ -252,6 +252,24 @@ void Test_AITalentNormalAnswersAScoutedSealOnce(FUnitTest& T)
 	T.AssertEquals(0, HOLAITalent::ChooseAdapted(true, 1, 2, Picks, Profile, Seen, 0).AnsweredMask, "an answer not taken is not remembered");
 }
 
+// FARAMIR-1451: the switch of the adaptation is the console variable hol.AI.TalentAdapt (script-side FConsoleVariable, no C++), default 0: the AI's
+// choice goes through HOLAITalent::AdaptSwitch() as ThinkTalent reads it. Off: the Hard AI at level 6 spends its point (family 1); on: it keeps it.
+void Test_AITalentAdaptSwitchIsTheConsoleVariable(FUnitTest& T)
+{
+	const FHOLAIProfile Profile = AITalentProfile(1, 0);
+	const TArray<FHOLAIScoutedBuild> Nothing;
+	const int Before = HOLAITalent::AdaptSwitchValue();
+	HOLAITalent::SetAdaptSwitch(0);
+	T.AssertTrue(!HOLAITalent::AdaptSwitch(), "default 0: the adaptation is off");
+	T.AssertEquals(1, HOLAITalent::ChooseAdapted(HOLAITalent::AdaptSwitch(), 2, 6, AITalentSpent(4), Profile, Nothing, 0).Family, "off: the Hard AI spends its point");
+	HOLAITalent::SetAdaptSwitch(1);
+	const bool bOn = HOLAITalent::AdaptSwitch();
+	const int Family = HOLAITalent::ChooseAdapted(HOLAITalent::AdaptSwitch(), 2, 6, AITalentSpent(4), Profile, Nothing, 0).Family;
+	HOLAITalent::SetAdaptSwitch(Before);
+	T.AssertTrue(bOn, "hol.AI.TalentAdapt 1: the adaptation is on");
+	T.AssertEquals(HOLAITalent::FamilyNone, Family, "on: the Hard AI keeps its point in reserve (nothing scouted)");
+}
+
 // Hard: as Normal, and from level 6 it keeps ONE point in reserve while no seal of the adversary is scouted (D105); with two points it spends one; a seal
 // scouted releases it; below level 6 it spends as usual.
 void Test_AITalentHardKeepsOnePointInReserve(FUnitTest& T)

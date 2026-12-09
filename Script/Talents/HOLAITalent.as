@@ -7,6 +7,9 @@
 // on the adversary (D424, the table of archetypes validated 2026-11-04, D662) is ChooseAdapted below: Easy ignores, Normal gives its next
 // point to the family that answers, Hard also keeps one point in reserve (D105). It is behind a switch, DISABLED by default (AdaptEnabled),
 // and the AI has no scouting yet: ThinkTalent hands it nothing scouted (HOLAITalent::ScoutedBuilds).
+// FARAMIR-1451: the switch of the adaptation, default 0 (off) until the user has tried it; no C++ needed (a script console variable).
+const FConsoleVariable CVar_AITalentAdapt("hol.AI.TalentAdapt", 0);
+
 // What the AI drew at the start of its game: a main family and another one as the secondary (FamilyNone for either: not drawn).
 struct FHOLAIProfile
 {
@@ -102,6 +105,24 @@ namespace HOLAITalent
 	// The switch of the adaptation: false until the user has tried it (the console variable hol.AI.TalentAdapt will carry it, one C++ line
 	// to add with the next build lot; until then this constant is the setting).
 	const bool AdaptEnabled = false;
+
+	// STUB (red first): the switch as the game reads it. Not wired to hol.AI.TalentAdapt yet (FARAMIR-1451).
+	bool AdaptSwitch()
+	{
+		return AdaptEnabled;
+	}
+
+	// Sets hol.AI.TalentAdapt (a test or a scenario flips the switch through this).
+	void SetAdaptSwitch(int Value)
+	{
+		CVar_AITalentAdapt.SetInt(Value);
+	}
+
+	// The value of hol.AI.TalentAdapt.
+	int AdaptSwitchValue()
+	{
+		return CVar_AITalentAdapt.GetInt();
+	}
 
 	// What the AI has scouted of the adversaries' talents: NOTHING yet, the AI has no scouting of the enemy heroes (their public sheets are
 	// readable, HOLHero::GetHeroTalentSeals, but the AI may not read what it has not seen). The day it has, this is where it is read.
