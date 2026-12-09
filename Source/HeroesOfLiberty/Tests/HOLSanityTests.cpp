@@ -465,6 +465,43 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			TestTrue(*FString::Printf(TEXT("a goal side that stays shut turns the soldier at most once in 5 s (got %d)"), Turns), Turns <= 1);
 			TestTrue(TEXT("after its one turn it walks west (the open side), not stuck"), bWalksWestAtEnd);
 		}
+		// CELEBORN-1304 (melee_stuck_8, cause of CELEBORN-1229): two friends at contact bar the way at +40 / -40 degrees, the goal is straight on (east). The goal
+		// side read against each blocker alone is -0.64 / +0.64: the hand turns at each change of blocker. Read against the friends' group (the mean way to them,
+		// east) it is 0 for both: no turn. The goal side is CALCULATED here from SlideGroupNormal, then driven through the real AdvanceSlideSide.
+		{
+			const double GroupDeg40 = FMath::DegreesToRadians(40.);
+			const FVector2D GroupWayA(FMath::Cos(GroupDeg40), FMath::Sin(GroupDeg40));
+			const FVector2D GroupWayB(FMath::Cos(GroupDeg40), -FMath::Sin(GroupDeg40));
+			const FVector2D GroupGoal(1., 0.);
+			const FVector2D GroupFriends[2] = { GroupWayA, GroupWayB };
+			const auto GoalSideAgainst = [&](const FVector2D& GroupBlocker)
+			{
+				const FVector2D GroupNormal = HOLCombat::SlideGroupNormal(GroupBlocker, MakeArrayView(GroupFriends, 2));
+				return FVector2D::DotProduct(GroupGoal, FVector2D(-GroupNormal.Y, GroupNormal.X));
+			};
+			const double GroupSideA = GoalSideAgainst(GroupWayA);
+			const double GroupSideB = GoalSideAgainst(GroupWayB);
+			TestTrue(*FString::Printf(TEXT("the goal side against the friends' group does not change sign with the blocker (%.2f / %.2f)"), GroupSideA, GroupSideB), GroupSideA * GroupSideB >= 0. && FMath::Abs(GroupSideA) < 0.5 && FMath::Abs(GroupSideB) < 0.5);
+			const float GroupDt = 0.05f;
+			HOLCombat::FSlideSideState GroupState;
+			GroupState.Hand = 1.;
+			int32 GroupTurns = 0;
+			for (int32 GroupStep = 0; GroupStep < 80; ++GroupStep) // 4 s, the blocker changing every 8 steps
+			{
+				const double GroupGoalSide = ((GroupStep / 8) % 2 == 0) ? GroupSideA : GroupSideB;
+				const double GroupHandBefore = GroupState.Hand;
+				HOLCombat::AdvanceSlideSide(GroupState, true, GroupGoalSide, false, false, GroupDt, 1.f, 0.5, 1.f);
+				GroupTurns += GroupState.Hand != GroupHandBefore ? 1 : 0;
+			}
+			TestEqual(TEXT("two friends barring the way, the goal straight on: the hand never turns while the blocker changes"), GroupTurns, 0);
+			// Controls: a lone friend is the blocker's own way; friends away from the blocker (dot < 0.5 with it) or all round (zero mean) leave the blocker's way too.
+			const FVector2D GroupAlone[1] = { GroupWayA };
+			TestTrue(TEXT("one friend: the blocker's way"), HOLCombat::SlideGroupNormal(GroupWayA, MakeArrayView(GroupAlone, 1)).Equals(GroupWayA, 0.001));
+			const FVector2D GroupBehind[2] = { GroupWayA, FVector2D(-1., 0.) };
+			TestTrue(TEXT("friends on both sides (mean away from the blocker): the blocker's way"), HOLCombat::SlideGroupNormal(GroupWayA, MakeArrayView(GroupBehind, 2)).Equals(GroupWayA, 0.001));
+			const FVector2D GroupRing[2] = { GroupWayA, -GroupWayA };
+			TestTrue(TEXT("friends all round (zero mean): the blocker's way"), HOLCombat::SlideGroupNormal(GroupWayA, MakeArrayView(GroupRing, 2)).Equals(GroupWayA, 0.001));
+		}
 		// CELEBORN-1146 (residue #2 of melee_stuck_8, unit #11, melee_stuck_8 pass of 2026-12-09 10:35: three immobile friends 14 / 15 / 10): the soldier
 		// slides round the three, the barring friend changes every ~0.4 s and the goal side, read against each new blocker, changes sign (-0.60 with 15,
 		// +0.80 with 10: SlideFlip kept 1 goalSide -0.60 keptSide 0.98 shut 0.00 ... hand -1). Nothing is shut, so the goal rule turned the hand at each

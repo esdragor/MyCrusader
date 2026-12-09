@@ -527,6 +527,18 @@ namespace HOLCombat
 	}
 
 	/**
+	 * CELEBORN-1304 (melee_stuck_8, cause seen by CELEBORN-1229): the unit vector the goal side of a rear slide is read against. The goal side
+	 * (dot of the goal with the left of that vector) was read against the CURRENT blocker: with two friends barring the way at +40 / -40 degrees and
+	 * the goal straight on, it was -0.64 with one and +0.64 with the other, and the hand turned each time the blocker changed (an orbit of 1 s).
+	 * Now (the friends' group): the mean way to the friends at contact (the blocker included), when it is within AlignMin of the blocker's way
+	 * (dot >= AlignMin: the group lies on the blocker's side); else the blocker's way. Zero mean (friends all round): the blocker's way.
+	 */
+	inline FVector2D SlideGroupNormal(const FVector2D& BlockerNormal, TConstArrayView<FVector2D> FriendWays, const double AlignMin = 0.5)
+	{
+		return BlockerNormal; // stub (red): the blocker's way alone, as before
+	}
+
+	/**
 	 * CELEBORN-1432 (residue #2 of melee_stuck_8, unit #15): the way a rear slide takes as wanted. The caller's wanted way is the walk's course after the
 	 * look-ahead's turn round the bodies on it; that turn can be near a half circle (460,523 against -685,-129 a step before, a friend ahead of the
 	 * goal) and, one step in two, put the barring friend out of the slide's cone: the slide forgot its side (SlideForget why 4) and chose a new one,
