@@ -15,14 +15,22 @@ class UHOLStealthRuleFilter : UHOLStealthFilter
 	// Where the camps' units are read from (null: no viewer at all, e.g. in a test without a world).
 	UHOLVisionSubsystem Vision;
 
+	// The positions of the units of the viewing camp: ONE array copy of every unit of the camp per call, the cost of the filter (ARWEN-1353: the
+	// seam the cost test of HOLStealthFilter_Test.as counts through; null Vision = no viewer).
+	TArray<FVector2D> ReadViewerPositions(int ViewerCamp) const
+	{
+		TArray<FVector2D> Viewers;
+		if (Vision != nullptr)
+			Viewers = Vision.GetCampUnitPositions(ViewerCamp);
+		return Viewers;
+	}
+
 	UFUNCTION(BlueprintOverride)
 	bool IsVisibleToCamp(int ViewerCamp, int UnitCamp, FVector2D UnitPosition) const
 	{
 		if (Zones.Num() == 0)
 			return true;
-		TArray<FVector2D> Viewers;
-		if (Vision != nullptr)
-			Viewers = Vision.GetCampUnitPositions(ViewerCamp);
+		TArray<FVector2D> Viewers = ReadViewerPositions(ViewerCamp);
 		return HOLStealth::IsVisibleToCamp(Zones, UnitCamp, UnitPosition, ViewerCamp, Viewers, HOLStealth::RevealDistance());
 	}
 }
