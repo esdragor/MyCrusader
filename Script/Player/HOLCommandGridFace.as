@@ -115,11 +115,24 @@ namespace HOLCommandGridFace
 		return Result;
 	}
 
-	// GALADRIEL-1229 (D1008): the face of a RESEARCH cell the seat cannot open yet (the Necromancers' Tower before the Forum's tier 2 option 1). STUB (red first):
-	// the empty Ready face.
+	// GALADRIEL-1229 (D1008): the face of a RESEARCH cell the seat cannot open yet (the Necromancers' Tower before the Forum's tier 2 option 1). Disabled (dark) with
+	// the Forum choice that opens it in the tooltip (the Legions' voie letter, as GetBuildLockReason does); every other Research cell, or the Tower once opened: the
+	// empty Ready face (the label, cost and the other greying stay the C++ switch's). The lock is the grid's greying rule and the server's refusal (IsGridResearchOpen).
 	FHOLGridCellLookView GetResearchLockFace(const FHOLGridCommandView& Command, int SecondTierOption)
 	{
 		FHOLGridCellLookView Result;
+		if (Command.Command != EHOLGridCommandKind::Research)
+		{
+			return Result;
+		}
+		Result.ReportName = Command.TypeName;
+		if (HOLSpecBuildingUnlock::IsGridResearchOpen(Command.TypeName, SecondTierOption))
+		{
+			return Result;
+		}
+		Result.State = EHOLGridFaceState::Disabled;
+		const FString LaneName = HOLSpecializationSlot::VoieNameOf(HOLSpecialization::OptionCountOf(EHOLFaction::BlackLegions), HOLSpecBuildingUnlock::NecroTowerOption);
+		Result.TooltipEffect = FText::FromString(Fill(NSLOCTEXT("HOLCommandGridFace", "ProduceLaneLocked", "Voie {0} requise : à choisir au palier {1} de la Spécialisation").ToString(), LaneName, "" + HOLSpecBuildingUnlock::DamnedPitTier));
 		return Result;
 	}
 
