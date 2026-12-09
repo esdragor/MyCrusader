@@ -85,6 +85,13 @@ namespace UE::HeroesOfLiberty::Combat
 	FAutoConsoleVariableRef CVarLogBuildingShots(TEXT("hol.Combat.LogBuildingShots"), LogBuildingShots, TEXT("1: logs one line per arrow a building looses, at its release: the building, the target, the planned flight (default 0)"));
 	int32 Enabled = 1;
 	FAutoConsoleVariableRef CVarEnabled(TEXT("hol.Combat.Enabled"), Enabled, TEXT("0: no unit fights (server or solo)"));
+	/**
+	 * GLORFINDEL-1422 (D1047, Retours\Q-escorte-camouflage-1352.md): 0 (default, the rule as it was): a unit and a tower take on what the FOG cell shows (UHOLVisionSubsystem::IsVisible),
+	 * a stealth zone does not stop their aggression. 1: they aim only at what UHOLVisionSubsystem::GetCampsSeeingUnit shows (fog AND stealth zones, the answer GetEnemiesNear and the network filter use).
+	 */
+	int32 SeenByStealthZones = 0;
+	FAutoConsoleVariableRef CVarSeenByStealthZones(TEXT("hol.Combat.SeenByStealthZones"), SeenByStealthZones,
+		TEXT("0 (default): units and towers aim at what the fog cell shows, a stealth zone does not stop them; 1: they aim only at what the camp sees (fog and stealth zones, GetCampsSeeingUnit)"));
 	/** D733: a unit on an attack-move takes on the Neutrals it meets (a Neutral player's units, in Diplomacy). 0: it leaves them alone, as before. */
 	int32 AttackMoveEngagesNeutral = 1;
 	FAutoConsoleVariableRef CVarAttackMoveEngagesNeutral(TEXT("hol.Combat.AttackMoveEngagesNeutral"), AttackMoveEngagesNeutral,

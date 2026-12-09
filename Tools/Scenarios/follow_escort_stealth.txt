@@ -11,6 +11,8 @@ hol.Cheat.Resources 5000
 hol.Cheat.Population 200
 # GLORFINDEL-1122g : le Paysan est a soi (un seul joueur), hol.Follow.OwnUnits 1 pour que Suivre l'accepte.
 hol.Follow.OwnUnits 1
+# GLORFINDEL-1422 : le combat vise ce que le camp VOIT (brouillard ET zones de camouflage) ; 0 (defaut du jeu) = les Archers tirent sur le cache de zone, le check -Strict est alors FAIL.
+hol.Combat.SeenByStealthZones 1
 hol.Camera.FocusNear 18800 6900
 hol.Camera.Zoom -2
 frames 5

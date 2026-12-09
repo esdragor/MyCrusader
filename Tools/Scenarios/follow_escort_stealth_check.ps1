@@ -5,7 +5,8 @@
 #  - HIDDEN enemy (slot 1, in the stealth zone, near x 4800 y 7000): the escort must send NO attack order on it.
 #  - VISIBLE enemy (slot 1, in the open, near x 3000 y 4900): the escort must send at least one attack order on it, and its HP must have dropped (or it is dead).
 # Usage: powershell -ExecutionPolicy Bypass -File follow_escort_stealth_check.ps1 -Log <HeroesOfLiberty_N.log>
-param([Parameter(Mandatory = $true)] [string] $Log)
+# GLORFINDEL-1422 : -Strict (le scenario pose hol.Combat.SeenByStealthZones 1) : les Archers ne doivent PAS viser le cache de zone eux-memes ; sinon FAIL (exit 1) au lieu de INCONCLUSIF (exit 3).
+param([Parameter(Mandatory = $true)] [string] $Log, [switch] $Strict)
 $HiddenX = 4800; $HiddenY = 7000; $VisibleX = 3000; $VisibleY = 4900; $Tol = 500
 $Where = @(Select-String -Path $Log -Pattern 'Units where' | ForEach-Object { $_.Line })
 if ($Where.Count -eq 0) { 'FAIL: no "Units where" line in the log (scenario not played ?)'; exit 2 }
@@ -41,5 +42,6 @@ $Fail = @()
 if ($OnHidden -ne 0) { $Fail += "the escort ordered an attack on the HIDDEN enemy #$H ($OnHidden times)" }
 if ($Alive -and $Hp -ge 50) { $Fail += "the visible enemy #$V kept its 50 HP" }
 if ($Fail.Count -gt 0) { foreach ($F in $Fail) { "FAIL: $F" }; exit 1 }
+if ($SelfEngaged -and $Strict) { "FAIL: with hol.Combat.SeenByStealthZones 1 the Archers still aimed at the hidden enemy #$H by themselves (the combat ignores the stealth zone, HOLCombatProcessor.cpp IsSeenBy)"; exit 1 }
 if ($SelfEngaged) { "INCONCLUSIVE: the Archers attacked the hidden enemy #$H by themselves (aggression ignores the stealth zone, HOLCombatProcessor.cpp:1038), so they were busy and 0 escort orders proves nothing"; exit 3 }
 'PASS: the escort ignores the hidden enemy (Archers idle next to it) and the visible one is hurt'; exit 0
