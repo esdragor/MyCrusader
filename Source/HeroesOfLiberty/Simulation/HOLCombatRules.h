@@ -492,9 +492,7 @@ namespace HOLCombat
 		if (bApplyGoalRule && (State.ShutSeconds >= 0.f || Commit <= 0.f) && GoalSide * State.Hand < -TurnGoalSide && !bGoalSideShut)
 		{
 			State.Hand = -State.Hand;
-			// CELEBORN-1146 (melee_stuck_8 unit #11): the goal side is read against the CURRENT blocker; among several friends it changes sign at each
-			// change of blocker and nothing is shut, so the hand turned every ~0.4 s (an orbit). A goal turn holds the turn commitment like a shut turn.
-			State.ShutSeconds = Commit > 0.f ? -Commit : 0.f;
+			State.ShutSeconds = 0.f;
 		}
 		FSlideSideResult Out;
 		const bool bWayShut = State.Hand > 0. ? bShutPlus : bShutMinus;
