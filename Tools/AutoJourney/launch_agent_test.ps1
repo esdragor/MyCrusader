@@ -51,6 +51,14 @@ $e5 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-5.txt')) { [IO.Fil
 Check ($out5 -match '^PASS TEST-5 ' -and $e5 -match 'cause inconnue' -and $e5 -match 'run instrument' -and $e5 -match 'brief_commun\.md 3g') '-Bug : l''enonce impose le run instrumente d''abord (brief_commun 3g, L29-3)' "$out5 / $e5"
 Check (@($e5 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Bug : l''enonce reste a 8 lignes' $e5
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'cause inconnue') 'sans -Bug : pas de consigne de bug'
+# SAURON-0937 (prio:27, REPONSES-1640 axe 7) : -Bug = agent de diagnostic dedie de 60 min (au lieu de tranches de 30 min) qui reprend le journal du bug ; -Minutes explicite gagne
+Check ($out5 -match '^PASS TEST-5 arret 11:00 ' -and $e5 -match 'ARR.T DUR . 11:00') '-Bug : arret a +60 min (11:00)' "$out5 / $e5"
+Check ($e5 -match '60 min ou 45 appels' -and $e5 -notmatch '30 min ou 45 appels') '-Bug : l''enonce dit 60 min' $e5
+Check ($e5 -match 'diagnostic d.di.' -and $e5 -match 'journal') '-Bug : agent de diagnostic dedie qui reprend le journal du bug' $e5
+$out5b = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-5B' -Root $Here -Task 't5b' -Bug -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($out5b -match '^PASS TEST-5B arret 10:20 ') '-Bug -Minutes 20 : le -Minutes explicite gagne' $out5b
+Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'diagnostic d.di.') 'sans -Bug : pas de consigne de diagnostic dedie'
+Check ($out3 -match '^PASS TEST-3 arret 10:15 ') 'sans -Bug : -Minutes 15 inchange'
 # -After (AXE 3, TOOLS-1128) : l'agent lance after_commit.ps1 apres son dernier commit vert et colle la ligne dans son rapport (brief_commun 3i) ; sans -After, rien
 $out6 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-6' -Root $Here -Task 't6' -After -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $e6 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-6.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-6.txt')) } else { '' }
