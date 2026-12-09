@@ -1058,7 +1058,8 @@ namespace
 		const bool bMounting = HOLDeploy::ButtonLabel(HOLDeploy::PhaseAt(Phase)) == 2;
 		const int32 Filled = FMath::Clamp(Permille * 8 / 1000, 0, 8);
 		const FString Bar = FString::ChrN(Filled, TEXT('#')) + FString::ChrN(8 - Filled, TEXT('-'));
-		OutFace = FText::FromString(FString::Printf(TEXT("%s\n[%s]"), bMounting ? TEXT("Montage\u2026") : TEXT("D\u00E9montage\u2026"), *Bar));
+		const FText Label = bMounting ? LOCTEXT("DeployMounting", "Montage\u2026") : LOCTEXT("DeployDismounting", "D\u00E9montage\u2026");
+		OutFace = FText::FromString(FString::Printf(TEXT("%s\n[%s]"), *Label.ToString(), *Bar));
 		OutKey = FName(*FString::Printf(TEXT("%s%d"), bMounting ? TEXT("Mounting") : TEXT("Dismounting"), Filled));
 		return true;
 	}
