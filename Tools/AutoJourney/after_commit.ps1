@@ -23,7 +23,9 @@ function Get-AfterSummary {
     $pick = @($b | Where-Object { $_ -match 'error\s+[A-Za-z]+\d+|: error\b' -and $_ -notmatch '^\s*build : (FAIL|PASS)\b' } | Select-Object -First 1)
     if (-not $pick.Count) { $pick = @($b | Where-Object { $_ -match '\berror\b' -and $_ -notmatch '^\s*build : (FAIL|PASS)\b' } | Select-Object -First 1) }
     if (-not $pick.Count) { $pick = @($b | Where-Object { $_ -match '^\s*build : FAIL' } | Select-Object -First 1 | ForEach-Object { $_ -replace '^\s*build : FAIL\s*', '' }) }
-    $msg = if ($pick.Count -and ([string]$pick[0]).Trim()) { & $cap ([string]$pick[0]) } else { "no output from build.ps1 (exit $BuildExit)" }
+    # SAURON-0947 : exit -1 sans ligne = le processus build.ps1 a ete TUE de l'exterieur (Stop-Process / TerminateProcess laissent -1 ; avant le correctif de
+    # play.ps1 -Hidden, un rejeu d'un autre worktree fermait le build voisin) : relancer ; la cause n'est pas une erreur de compilation.
+    $msg = if ($pick.Count -and ([string]$pick[0]).Trim()) { & $cap ([string]$pick[0]) } elseif ($BuildExit -eq -1) { "build.ps1 killed from outside (exit -1, no output: Stop-Process by another tool, not a compile error); run again" } else { "no output from build.ps1 (exit $BuildExit)" }
     return [pscustomobject]@{ Ok = $false; Line = "FAIL build : $msg" }
   }
   $t = @($TestLines | Where-Object { $_ -ne $null })
@@ -60,8 +62,11 @@ $Root = (Resolve-Path -LiteralPath $Worktree).Path
 if (-not $BuildScript) { $BuildScript = Join-Path $Root 'Tools\build.ps1' }
 if (-not $QuickCheck) { $QuickCheck = Join-Path $Root 'Tools\Tests\quick_check.ps1' }
 $short = (Split-Path $Root -Leaf) -replace '^HeroesOfLiberty-', ''
-$outFile = Join-Path $OutDir ('AFTER-' + $short + '-' + (Get-Date).ToString('HHmm') + '.txt')
 if (-not (Test-Path -LiteralPath $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
+# SAURON-0947 : HHmmss, et jamais d'ecrasement (-2, -3...) : avant, deux lancements dans la meme minute ecrivaient le meme fichier et la sortie du build tue a ete perdue
+$outBase = Join-Path $OutDir ('AFTER-' + $short + '-' + (Get-Date).ToString('HHmmss'))
+$outFile = $outBase + '.txt'
+for ($i = 2; (Test-Path -LiteralPath $outFile); $i++) { $outFile = $outBase + '-' + $i + '.txt' }
 $all = New-Object System.Collections.Generic.List[string]
 
 $clock = [Diagnostics.Stopwatch]::StartNew()
