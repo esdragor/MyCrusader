@@ -110,6 +110,13 @@ namespace HOLFactionPowerCast
 			Result.Refusal = RefusalNoSuchPower();
 			return Result;
 		}
+		// FARAMIR-1304: a row whose effect is not coded is refused (the book shows it Soon, D601): the server's PutDown starts the Sacred Light for any power
+		// but the Reinforcements, so an accepted uncoded row would spend its Honor and light the wrong zone.
+		if (!Rows[PowerIndex].bEffectCoded)
+		{
+			Result.Refusal = RefusalNotCoded();
+			return Result;
+		}
 		// Cool-down then range, by the shared ground-ability rule (1 dead caster and 2 cool-down, 3 range): the caster is alive here.
 		const int64 DeltaX = int64(PointXCm) - int64(OriginXCm);
 		const int64 DeltaY = int64(PointYCm) - int64(OriginYCm);
