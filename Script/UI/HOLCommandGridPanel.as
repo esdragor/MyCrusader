@@ -216,8 +216,31 @@ class UHOLCommandGridPanel : UObject
 		ShownStates[Index] = HOLCommandGridPanelRules::StateDisabled();
 	}
 
+	// GALADRIEL-1229 (D1008): the Necromancers' Tower research cell (Necropolis, key W) stays DISABLED with the Forum choice that opens it in its tooltip until the seat's
+	// tier 2 option 1 is applied. The face is HOLCommandGridFace::GetResearchLockFace (the grid's greying rule, HOLSpecBuildingUnlock::IsGridResearchOpen: one source with
+	// the server's refusal). Called after ApplyGridCell, like ApplyProduceLock.
+	void ApplyResearchLock(int Index, FName TypeName)
+	{
+		if (!HOLSpecBuildingUnlock::IsLaneTechnology(TypeName))
+			return;
+		AHOLPlayerController Controller = Cast<AHOLPlayerController>(Screen.GetOwningPlayer());
+		const int Slot = Screen.GetLocalSlot();
+		if (Controller == nullptr || Slot < 0 || Cast<AHOLPlayerState>(Controller.PlayerState) == nullptr)
+			return;
+		const FHOLSpecializationRead Read = HOLSpecializationSlot::ReadView(Controller, Slot);
+		const int Tier2 = HOLSpecBuildingUnlock::DamnedPitTier;
+		FHOLGridCommandView Command;
+		Command.Command = EHOLGridCommandKind::Research;
+		Command.TypeName = TypeName;
+		const FHOLGridCellLookView Face = HOLCommandGridFace::GetResearchLockFace(Command, Tier2 < Read.View.Chosen.Num() ? Read.View.Chosen[Tier2] : HOLSpecialization::None);
+		if (Face.State != EHOLGridFaceState::Disabled)
+			return;
+		Cells[Index].LockWithReason(Face.TooltipEffect);
+		ShownStates[Index] = HOLCommandGridPanelRules::StateDisabled();
+	}
+
 	// D934: the lane lock follows the specialization choice, which changes with no selection or stock change to redraw the grid: the timer step (HOLGameScreenScript::Refresh)
-	// calls this, and the grid is drawn again when the seat's tier 1 choice moved since the last look.
+	// calls this, and the grid is drawn again when the seat's tier 1 or tier 2 choice moved since the last look (GALADRIEL-1229: the Tower's lock reads tier 2).
 	int LastLockKey = -2;
 
 	void RefreshIfLockChanged()
@@ -228,7 +251,10 @@ class UHOLCommandGridPanel : UObject
 			return;
 		const FHOLSpecializationRead Read = HOLSpecializationSlot::ReadView(Controller, Slot);
 		const int Tier1 = HOLSpecialization::FirstTier;
-		const int Key = Tier1 < Read.View.Chosen.Num() ? Read.View.Chosen[Tier1] : HOLSpecialization::None;
+		const int Tier2 = HOLSpecBuildingUnlock::DamnedPitTier;
+		const int Chosen1 = Tier1 < Read.View.Chosen.Num() ? Read.View.Chosen[Tier1] : HOLSpecialization::None;
+		const int Chosen2 = Tier2 < Read.View.Chosen.Num() ? Read.View.Chosen[Tier2] : HOLSpecialization::None;
+		const int Key = (Chosen1 + 1) * 8 + (Chosen2 + 1);
 		if (Key == LastLockKey)
 			return;
 		LastLockKey = Key;
@@ -265,7 +291,10 @@ class UHOLCommandGridPanel : UObject
 			{
 				Screen.ApplyGridCell(Index, Cells[Index]);
 				if (bGridShown)
+				{
 					ApplyProduceLock(Index, TypeName);
+					ApplyResearchLock(Index, TypeName);
+				}
 			}
 			else
 				Cells[Index].ClearUnit();

@@ -19,6 +19,19 @@ namespace HOLSpecUnlock
 		return NotALaneUnit;
 	}
 
+	// The tier 1 unit of a lane (the inverse of LaneOfUnit for the tier 1 commanderies of D133), or NAME_None for an option without one (ELROND-1304: the
+	// crusade contingent of the lane). Tiers 2 and 3 have no unit in the game yet.
+	FName UnitOfTier1Lane(int Lane)
+	{
+		if (Lane == 0)
+			return n"TempleSergeant";
+		if (Lane == 1)
+			return n"InfirmaryBrother";
+		if (Lane == 2)
+			return n"PaviseCrossbowman";
+		return NAME_None;
+	}
+
 	// The tier of the commandery that unlocks a lane unit (GDD grid of D133: tier 1 Sergent du Temple / Frere infirmier / Arbaletrier a pavois, tier 2 Faith =
 	// Precheur de croisade). The unit is read against the option applied at ITS tier, not at tier 1 (FARAMIR-1329b).
 	int TierOfLaneUnit(FName UnitType)

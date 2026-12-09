@@ -357,3 +357,31 @@ void Test_CGRTowerResearchCellGreyedWithoutTier2Tower(FUnitTest& T)
 	FHOLGridCommandView Other = HOLCommandGridRules::GetCommand(Plough, HOLCommandGridRules::GetResearchFirstCell());
 	T.AssertTrue(Other.Command == EHOLGridCommandKind::Research && !Other.bGreyed, "a technology that is not a lane technology is not greyed by the lane");
 }
+
+// HeroesOfLiberty.CommandGridRules.TowerResearchLockFaceSaysTheForumChoice (GALADRIEL-1229, D1008): the greyed Tower research cell says WHY in its tooltip (Forum,
+// tier 2, option B) instead of staying silent; the cell comes from the real GetCommand chain, the lock is the same rule as the grid's greying and the server's refusal.
+// RED while GetResearchLockFace answers the empty Ready face. To SEE RED again: make it return the empty face.
+void Test_CGRTowerResearchLockFaceSaysTheForumChoice(FUnitTest& T)
+{
+	FHOLGridCommandView NoChoice = HOLCommandGridRules::GetCommand(MakeNecropolisContext(-1), HOLCommandGridRules::GetResearchFirstCell());
+	FHOLGridCellLookView NoChoiceFace = HOLCommandGridFace::GetResearchLockFace(NoChoice, -1);
+	T.AssertTrue(NoChoiceFace.State == EHOLGridFaceState::Disabled, "no tier 2 choice: the Tower research cell is locked (dark)");
+	FString NoChoiceTip = NoChoiceFace.TooltipEffect.ToString();
+	T.AssertTrue(NoChoiceTip.Contains("Voie B") && NoChoiceTip.Contains("palier 2"), "no tier 2 choice: the tooltip names the Forum choice, Voie B at tier 2 (" + NoChoiceTip + ")");
+	T.AssertEquals(FName("NecroTower"), NoChoiceFace.ReportName, "the report name is the technology");
+
+	FHOLGridCommandView Pit = HOLCommandGridRules::GetCommand(MakeNecropolisContext(HOLSpecBuildingUnlock::DamnedPitOption), HOLCommandGridRules::GetResearchFirstCell());
+	FHOLGridCellLookView PitFace = HOLCommandGridFace::GetResearchLockFace(Pit, HOLSpecBuildingUnlock::DamnedPitOption);
+	T.AssertTrue(PitFace.State == EHOLGridFaceState::Disabled && PitFace.TooltipEffect.ToString().Contains("Voie B"), "tier 2 = Fosse des damnes: still locked, the tooltip still names Voie B");
+
+	FHOLGridCommandView Tower = HOLCommandGridRules::GetCommand(MakeNecropolisContext(HOLSpecBuildingUnlock::NecroTowerOption), HOLCommandGridRules::GetResearchFirstCell());
+	FHOLGridCellLookView TowerFace = HOLCommandGridFace::GetResearchLockFace(Tower, HOLSpecBuildingUnlock::NecroTowerOption);
+	T.AssertTrue(TowerFace.State == EHOLGridFaceState::Ready && TowerFace.TooltipEffect.IsEmpty(), "tier 2 = Tour: the cell is open, nothing is added to the tooltip");
+
+	FHOLGridContextView Plough = MakeNecropolisContext(-1);
+	Plough.Researches.Empty();
+	Plough.Researches.Add(n"PloughI");
+	FHOLGridCommandView Other = HOLCommandGridRules::GetCommand(Plough, HOLCommandGridRules::GetResearchFirstCell());
+	FHOLGridCellLookView OtherFace = HOLCommandGridFace::GetResearchLockFace(Other, -1);
+	T.AssertTrue(OtherFace.State == EHOLGridFaceState::Ready, "a technology that is not a lane technology is never locked by the lane");
+}
