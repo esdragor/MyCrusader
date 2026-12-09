@@ -1,1 +1,1 @@
-monk_seal_slow_end_control_mid | Le Sceau (anneau bleu pale) est encore actif (moins de 10 s) : l'ennemi traverse la zone RALENTI ; lire les lignes hol.Units.Where du journal
+monk_seal_slow_end_control_mid | Objets attendus : le Moine Lumineux (LuminousMonk) et son Sceau (anneau bleu pale encore visible, moins de 10 s, case R en recharge) ; l'ennemi (ManAtArms rouge) traverse la zone RALENTI ; lire les lignes hol.Units.Where du journal (monk_seal_slow_check.ps1 PASS)

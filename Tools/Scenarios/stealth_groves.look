@@ -1,3 +1,3 @@
 sg_far | Zone de furtivite 0 de Forest_Small vue de loin : un bosquet de petits cones verts reguliers doit couvrir le carre X 3960-9240, Y 5060-10340 (journal StealthGrove trees N)
-sg_mid | Meme zone a distance moyenne : arbres bas (cones verts 100 x 200 cm) poses sur le sol, alignes sur une grille de 200 cm avec decalage
+sg_mid | Meme zone a distance moyenne : arbres bas (cones verts 100 x 120 cm, hol.Stealth.GroveTreeHeight) poses sur le sol, alignes sur une grille de 200 cm avec decalage
 sg_near | Meme zone de pres : verifier que les cones touchent le sol (pivot du cone) et leur hauteur par rapport aux arbres de la carte
