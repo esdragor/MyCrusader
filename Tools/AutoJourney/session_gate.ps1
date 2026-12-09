@@ -118,6 +118,20 @@ if ($Phase -eq 'Launch') {
 if ($Phase -eq 'Launch') {
   if ($left -lt $MinMinutes) { Say 'FAIL' ("il reste {0} min (< {1}) : AUCUN lancement d'agent" -f $left, $MinMinutes) }
   else { Say 'PASS' ("temps restant {0} min ; arret dur des agents = {1} (jusqu'a +15 min toleres, jamais 15 min trop tot)" -f $left, $endAt.ToString('HH:mm')) }
+  # SAURON-1304 (prio:29, axe 9) : les essais [A ESSAYER] de Retours\ non rejoues depuis la derniere integration (essay_pending.ps1) : WARN, jamais FAIL (aucun design tranche), meme sur le chemin -Integration et pour tout -AgentName
+  $epTool = Join-Path $PSScriptRoot 'essay_pending.ps1'
+  if ((Test-Path $epTool) -and (Test-Path -LiteralPath $RetoursDir -PathType Container)) {
+    $epRepo = if ($WorktreeRepo) { $WorktreeRepo } else { $Main }
+    $epOut = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $epTool -Retours $RetoursDir -Repo $epRepo 2>&1 | ForEach-Object { "$_" })
+    $epSum = @($epOut | Where-Object { $_ -match '^essay_pending : \d+ a rejouer' } | Select-Object -First 1)
+    if ($epSum.Count -eq 0) { Say 'PASS' ("essay_pending : " + (($epOut | Select-Object -First 1) -replace '^essay_pending : ', '')) }
+    elseif ($epSum[0] -match '^essay_pending : 0 a rejouer') { Say 'PASS' ("essay_pending : tous les essais [A ESSAYER] rejoues depuis " + ($epSum[0] -replace '^.* rejoues depuis ', '')) }
+    else {
+      $epN = [regex]::Match($epSum[0], '^essay_pending : (\d+) ').Groups[1].Value
+      $epNames = @($epOut | Where-Object { $_ -match '^A_REJOUER ' } | ForEach-Object { ([IO.Path]::GetFileNameWithoutExtension(($_ -replace '^A_REJOUER (.*?) : dernier rejeu .*$', '$1'))) -replace '^E-', '' })
+      Say 'WARN' ("essay_pending : $epN essais [A ESSAYER] non rejoues depuis " + ($epSum[0] -replace '^.* rejoues depuis ', '') + " : " + ($epNames -join ', ') + " (rejouer apres chaque integration, regle 19 : un autre agent, sur le build de main fusionne ; essay_pending.ps1 -Retours <dossier> donne le detail)")
+    }
+  }
 
   # L32-1 (2026-11-28, FARAMIR-0932c) : la principale relance UNIQUEMENT aux passages du veilleur (:07 et :37, tolerance 4 min) ; un lancement ISOLE (-Isolated,
   # pas dans un lot de relance) hors de ces minutes est refuse. Sans -Isolated (lot) la regle ne dit rien. Fenetres : les 2 listes ci-dessous, une ligne a changer.
