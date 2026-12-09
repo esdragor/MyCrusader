@@ -21,20 +21,46 @@ namespace HOLRaiseOrder
 	}
 
 	// The corpses of HOLCorpseRules over the logged deaths (lifetime 75 s, 60 per owner).
-	FHOLCorpseStore StoreOf(const TArray<FHOLUnitDeathRecord>& Deaths)
+	// D1007: the extra seconds a body of seat Owner lying at Where stays raisable under the Altars of its seat (HOLBloodAltar::CorpseLifetimeMs: +50 % within 30 m, once).
+	float AltarHoldExtra(int Owner, const FVector& Where, const TArray<int>& AltarSlots, const TArray<FVector2D>& AltarPositions)
+	{
+		TArray<FVector2D> OfTheSeat;
+		for (int Each = 0; Each < AltarSlots.Num() && Each < AltarPositions.Num(); Each++)
+		{
+			if (AltarSlots[Each] == Owner)
+				OfTheSeat.Add(AltarPositions[Each]);
+		}
+		const int BaseMs = int(HOLCorpseRules::DefaultLifetime() * 1000.0f + 0.5f);
+		return float(HOLBloodAltar::CorpseLifetimeMs(OfTheSeat, FVector2D(Where.X, Where.Y), BaseMs, HOLLegionsValues::AltarCorpsePercentMore(), HOLLegionsValues::AltarRadiusCm()) - BaseMs) / 1000.0f;
+	}
+
+	FHOLCorpseStore StoreOfNearAltars(const TArray<FHOLUnitDeathRecord>& Deaths, const TArray<int>& AltarSlots, const TArray<FVector2D>& AltarPositions)
 	{
 		FHOLCorpseStore Store = HOLCorpseRules::MakeStore(HOLCorpseRules::DefaultLifetime(), HOLCorpseRules::DefaultCapPerOwner());
 		for (int Each = 0; Each < Deaths.Num(); Each++)
 		{
 			HOLCorpseRules::Add(Store, Deaths[Each].OwnerSlot, Deaths[Each].TypeName, Deaths[Each].Location, Deaths[Each].TimeSeconds);
+			// The cap (60 per owner) is positive, so the corpse just added is the last of the store.
+			Store.Corpses[Store.Corpses.Num() - 1].HoldExtra = AltarHoldExtra(Deaths[Each].OwnerSlot, Deaths[Each].Location, AltarSlots, AltarPositions);
 		}
 		return Store;
+	}
+
+	FHOLCorpseStore StoreOf(const TArray<FHOLUnitDeathRecord>& Deaths)
+	{
+		TArray<int> NoSlots;
+		TArray<FVector2D> NoPlaces;
+		return StoreOfNearAltars(Deaths, NoSlots, NoPlaces);
 	}
 
 	// The Sequence of the logged death a raise from From takes at time Now (nearest fresh body within 12 m, HOLCorpseRules::FindNearest), -1 when none.
 	int PickSequence(const TArray<FHOLUnitDeathRecord>& Deaths, const FVector& From, float Now)
 	{
-		FHOLCorpseStore Store = StoreOf(Deaths);
+		return PickFromStore(StoreOf(Deaths), Deaths, From, Now);
+	}
+
+	int PickFromStore(const FHOLCorpseStore& Store, const TArray<FHOLUnitDeathRecord>& Deaths, const FVector& From, float Now)
+	{
 		const int Index = HOLCorpseRules::FindNearest(Store, From, HOLCorpseRules::DefaultRaiseRange(), Now);
 		if (Index < 0)
 			return -1;
@@ -48,10 +74,9 @@ namespace HOLRaiseOrder
 
 	// D1007 (GALADRIEL-1304): PickSequence with the Legions' Blood Altars: a body lying within the Altar radius of an Altar of its OWN seat stays usable 50 % longer
 	// (75 s -> 112.5 s, once, never stacked: HOLBloodAltar::CorpseLifetimeMs). AltarSlots[i] / AltarPositions[i] = the owner seat and the XY (cm) of each standing Altar.
-	// STUB (red first): ignores the Altars.
 	int PickSequenceNearAltars(const TArray<FHOLUnitDeathRecord>& Deaths, const FVector& From, float Now, const TArray<int>& AltarSlots, const TArray<FVector2D>& AltarPositions)
 	{
-		return PickSequence(Deaths, From, Now);
+		return PickFromStore(StoreOfNearAltars(Deaths, AltarSlots, AltarPositions), Deaths, From, Now);
 	}
 
 	// Where the logged death of Sequence lies (zero when it is not in the list).
