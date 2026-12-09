@@ -130,6 +130,37 @@ void Test_StealthOutlineNothingHoveredNoOwnUnitDrawsNothing(FUnitTest& T)
 	T.AssertEquals(0, Drawn, "cursor and own unit outside every zone: nothing drawn");
 }
 
+// The cursor ray of the real chain (UHOLStealthOutline.ReadCursor) is cut at the ground plane by HOLStealthOutline::GroundPointOnRay: the point is computed
+// from the ray, never recopied.
+void Test_StealthOutlineRayFromAboveHitsTheGroundPoint(FUnitTest& T)
+{
+	FVector2D Point;
+	bool bHit = HOLStealthOutline::GroundPointOnRay(FVector(100.0, 200.0, 1000.0), FVector(1.0, 0.0, -1.0), 0.0, Point);
+	T.AssertTrue(bHit, "a ray going down from 1000 cm reaches the ground");
+	T.AssertTrue(StealthOutlineSame(Point, FVector2D(1100.0, 200.0)), "the ground point is 1000 cm further along X (45 degree ray)");
+}
+
+void Test_StealthOutlineRayCutsThePlaneAtItsHeight(FUnitTest& T)
+{
+	FVector2D Point;
+	bool bHit = HOLStealthOutline::GroundPointOnRay(FVector(0.0, 0.0, 1000.0), FVector(0.0, 1.0, -1.0), 400.0, Point);
+	T.AssertTrue(bHit, "the plane at Z = 400 lies in front of the ray");
+	T.AssertTrue(StealthOutlineSame(Point, FVector2D(0.0, 600.0)), "600 cm of drop = 600 cm along Y");
+}
+
+void Test_StealthOutlineRayPointingUpOrFlatHitsNothing(FUnitTest& T)
+{
+	FVector2D Point;
+	T.AssertFalse(HOLStealthOutline::GroundPointOnRay(FVector(0.0, 0.0, 1000.0), FVector(1.0, 0.0, 1.0), 0.0, Point), "a ray going up never reaches the ground");
+	T.AssertFalse(HOLStealthOutline::GroundPointOnRay(FVector(0.0, 0.0, 1000.0), FVector(1.0, 0.0, 0.0), 0.0, Point), "a horizontal ray never reaches the ground");
+}
+
+void Test_StealthOutlineRayStartingBelowThePlaneHitsNothing(FUnitTest& T)
+{
+	FVector2D Point;
+	T.AssertFalse(HOLStealthOutline::GroundPointOnRay(FVector(0.0, 0.0, -50.0), FVector(1.0, 0.0, -1.0), 0.0, Point), "the ground is behind a ray starting under it");
+}
+
 void Test_StealthOutlineWithoutZonesReadsNothing(FUnitTest& T)
 {
 	UStealthTestOutline Outline = MakeStealthTestOutline(false);
