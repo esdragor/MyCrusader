@@ -1438,8 +1438,10 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 				}
 				const bool bOutOfFight = Combats.IsEmpty() || (!Combats[EntityIt].bAttacking && !Combats[EntityIt].bApproaching && Combats[EntityIt].Mode != EHOLCombatMode::AttackMove);
 				const FVector2D Goal(Order.Slot.X, Order.Slot.Y);
-				Direction = AvoidBodies(Context.GetEntity(EntityIt), Location, AgentRadii[EntityIt].Radius, Direction, Speed, Horizon, StillHorizon,
+				const FVector DirectionPreAvoid = Direction;
+					Direction = AvoidBodies(Context.GetEntity(EntityIt), Location, AgentRadii[EntityIt].Radius, Direction, Speed, Horizon, StillHorizon,
 					GetPassThroughSerial(Order), GetPassThroughKind(Order), States[EntityIt].OwnerPlayer, Detour, bOutOfFight, Order.Phase != EHOLMovePhase::None ? &Goal : nullptr);
+					if (Context.GetEntity(EntityIt).Index <= 16 && FVector::DotProduct(DirectionPreAvoid, Direction) < 0.5) { UE_LOG(LogHOLSimulation, Display, TEXT("WantedJump H1 AvoidBodies: ent %d pos %.0f,%.0f t %.2f pre %.2f,%.2f post %.2f,%.2f detour blocker %d side %d turn %d clear %d steps %d outOfFight %d attacking %d approaching %d slideway %.2f,%.2f"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), DirectionPreAvoid.X, DirectionPreAvoid.Y, Direction.X, Direction.Y, Detour.Blocker.IsSet() ? Detour.Blocker.Index : -1, static_cast<int32>(Detour.Side), static_cast<int32>(Detour.Turn), static_cast<int32>(Detour.ClearSteps), static_cast<int32>(Detour.DetourSteps), bOutOfFight ? 1 : 0, Combats.IsEmpty() ? -1 : (Combats[EntityIt].bAttacking ? 1 : 0), Combats.IsEmpty() ? -1 : (Combats[EntityIt].bApproaching ? 1 : 0), Combats.IsEmpty() ? 0.f : Combats[EntityIt].SlideWay.X, Combats.IsEmpty() ? 0.f : Combats[EntityIt].SlideWay.Y); } // CELEBORN-0947 instrumentation: hypothesis 1, the look-ahead detour turns the way more than 60 degrees (melee_stuck residue #2, unit #12 north jump)
 				if (bOutOfFight)
 				{
 					CountStillContact(Context.GetEntity(EntityIt), FVector2D(Location.X, Location.Y), AgentRadii[EntityIt].Radius);
@@ -1484,6 +1486,7 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 				// CELEBORN-1432: never a wanted way against its goal (the look-ahead's turn round a friend ahead of it, near a half circle one step in two, lost the slide's side).
 				const FVector2D Wanted = HOLCombat::SlideWantedWay(FVector2D(Direction.X * Speed, Direction.Y * Speed), Goal);
 				const FVector2D Last(LastVelocities[EntityIt].Value.X, LastVelocities[EntityIt].Value.Y);
+					if (Context.GetEntity(EntityIt).Index <= 16 && !Last.IsNearlyZero() && FVector2D::DotProduct(Wanted.GetSafeNormal(), Last.GetSafeNormal()) < 0.3) { UE_LOG(LogHOLSimulation, Display, TEXT("WantedJump H2 Wanted: ent %d pos %.0f,%.0f t %.2f wanted %.0f,%.0f last %.0f,%.0f goal %.2f,%.2f movetarget %.0f,%.0f direction %.2f,%.2f speed %.0f target %d slideway %.2f,%.2f free %.2f shut %.2f"), Context.GetEntity(EntityIt).Index, Location.X, Location.Y, FPlatformTime::Seconds(), Wanted.X, Wanted.Y, Last.X, Last.Y, Goal.X, Goal.Y, MoveTarget.Center.X, MoveTarget.Center.Y, Direction.X, Direction.Y, Speed, Combats[EntityIt].Target.IsSet() ? static_cast<int32>(Combats[EntityIt].Target.Index) : -1, Combats[EntityIt].SlideWay.X, Combats[EntityIt].SlideWay.Y, Combats[EntityIt].SlideFreeSeconds, Combats[EntityIt].SlideShutSeconds); } // CELEBORN-0947 instrumentation: hypothesis 2, the wanted way reverses against last step velocity (cos < 0.3) before SlideAlongFriends (melee_stuck residue #2, unit #12)
 				FVector2D Slid;
 				bool bSliding = false;
 				if (SlideAlongFriends(Context.GetEntity(EntityIt), FVector2D(Location.X, Location.Y), AgentRadii[EntityIt].Radius, Goal.IsZero() ? Wanted.GetSafeNormal() : Goal,
