@@ -90,6 +90,13 @@ namespace HOLFactionPowerCast
 	FHOLFactionPowerDecision DecideInRange(int Faction, int PowerIndex, const FHOLFactionResource& Gauge, int CooldownEndMs, int NowMs,
 		int OriginXCm, int OriginYCm, int PointXCm, int PointYCm, int64 RangeCm)
 	{
+		return DecideInRangeOver(HOLDawnPowers::Rows(), Faction, PowerIndex, Gauge, CooldownEndMs, NowMs, OriginXCm, OriginYCm, PointXCm, PointYCm, RangeCm);
+	}
+
+	// FARAMIR-1304: DecideInRange over a given book (the game passes HOLDawnPowers::Rows(); a test passes a book with the Blessed Rampart row, which the cvar keeps out by default).
+	FHOLFactionPowerDecision DecideInRangeOver(const TArray<FHOLPowerRow>& Rows, int Faction, int PowerIndex, const FHOLFactionResource& Gauge, int CooldownEndMs, int NowMs,
+		int OriginXCm, int OriginYCm, int PointXCm, int PointYCm, int64 RangeCm)
+	{
 		FHOLFactionPowerDecision Result;
 		Result.NewGaugeValue = Gauge.Value;
 		Result.NewCooldownEndMs = CooldownEndMs;
@@ -98,10 +105,16 @@ namespace HOLFactionPowerCast
 			Result.Refusal = RefusalNotDawn();
 			return Result;
 		}
-		TArray<FHOLPowerRow> Rows = HOLDawnPowers::Rows();
 		if (PowerIndex < 0 || PowerIndex >= Rows.Num())
 		{
 			Result.Refusal = RefusalNoSuchPower();
+			return Result;
+		}
+		// FARAMIR-1304: a row whose effect is not coded is refused (the book shows it Soon, D601): the server's PutDown starts the Sacred Light for any power
+		// but the Reinforcements, so an accepted uncoded row would spend its Honor and light the wrong zone.
+		if (!Rows[PowerIndex].bEffectCoded)
+		{
+			Result.Refusal = RefusalNotCoded();
 			return Result;
 		}
 		// Cool-down then range, by the shared ground-ability rule (1 dead caster and 2 cool-down, 3 range): the caster is alive here.

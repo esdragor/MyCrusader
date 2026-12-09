@@ -236,6 +236,12 @@ bool UHOLUnitScriptLibrary::IsUnitIdle(const UObject* WorldContextObject, const 
 	{
 		return false;
 	}
+	// GLORFINDEL-1146: a pure client has no Mass entity (its unit is a replicated displayed view), so the entity lookup below always failed and IsUnitIdle was false for every unit:
+	// the Follow step of a client read "player order active" at every step and never sent a Move. The displayed Activity (Idle, checked above) is all a client can know.
+	if (World->GetNetMode() == NM_Client)
+	{
+		return true;
+	}
 	// The move queue (file vide): no move order, or the one it had is over (EHOLMovePhase::None).
 	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
 	UMassEntitySubsystem* Entities = World->GetSubsystem<UMassEntitySubsystem>();

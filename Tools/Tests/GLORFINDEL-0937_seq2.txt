@@ -15,6 +15,8 @@ hol.Select.ClickUnit 2
 waitlog Selection: Peasant #3
 hol.Select.RightClickGround -13400 0
 waitlog Order: 1 units to (
+# GLORFINDEL-1146 (red until IsUnitIdle answers for a displayed unit on a pure client): the follower #5 must send its Move to the moved target #3 (timeout = red).
+waitlog FollowMove: unit #5 Move queued
 wait 3
 hol.Units.Where
 wait 8
