@@ -75,3 +75,16 @@ void Test_HeroAbilityDamage(FUnitTest& T)
 	T.AssertTrue(HeroAbilityNear(HOLHeroAbilityRead::GetReducedDamage(1.5f, 85), 1.275f), "1.5 on a hero in his aura");
 	T.AssertTrue(HeroAbilityNear(HOLHeroAbilityRead::GetReducedDamage(12.0f, 100), 12.0f), "Nothing changed at 100 %");
 }
+
+// T4b, Mains du guerisseur (GDD 13.2, D111): the Monks in the Dawn Aura heal 20 % more. The rule HOLHealProcessor reads for each Monk
+// (HOLHeroAbility::GetHealRatePercent through the read library): 120 only when the Monk stands in an aura AND its owner took the talent;
+// the aura alone, the talent alone, or neither: the base 100 (FARAMIR-1423: the two verifications of the rule left open by Talents.md).
+void Test_HeroAbilityHealersHandsPercent(FUnitTest& T)
+{
+	T.AssertEquals(120, HOLHeroAbilityRead::GetHealRatePercent(true, true), "Aura and talent: 120 %");
+	T.AssertEquals(100, HOLHeroAbilityRead::GetHealRatePercent(true, false), "Aura without the talent: the base");
+	T.AssertEquals(100, HOLHeroAbilityRead::GetHealRatePercent(false, true), "Talent out of the aura: the base");
+	T.AssertEquals(100, HOLHeroAbilityRead::GetHealRatePercent(false, false), "Neither: the base");
+	const float Base = 2.5f;
+	T.AssertTrue(HeroAbilityNear(Base * HOLHeroAbilityRead::GetHealRatePercent(true, true) / 100.0f, 3.0f), "A Monk's 2.5 a second becomes 3.0 in the aura with the talent");
+}
