@@ -111,7 +111,7 @@ bool UHOLUnitScriptLibrary::GetEnemiesNear(const UObject* WorldContextObject, co
 			continue;
 		}
 		const bool bEnemy = State ? State->GetDiplomacyRelation(Self.OwnerPlayer, Other.OwnerPlayer) == HOLDiplomacy::Enemy : true;
-		if (bEnemy && FVector::DistSquared(Self.Location, Other.Location) <= RadiusSquared && !IsHiddenFromViewer(*World, Self.OwnerPlayer, Other.OwnerPlayer, Other.Location))
+		if (bEnemy && FVector::DistSquared(Self.Location, Other.Location) <= RadiusSquared)
 		{
 			OutIds.Add(static_cast<int32>(Other.UnitId));
 			OutLocations.Add(Other.Location);
