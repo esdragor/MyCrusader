@@ -52,7 +52,9 @@ param(
     [string] $EngineDir = "",
     # The clients run from a COPY of the worktree's binaries (BinaryCopy.ps1) so that Tools\build.ps1 of the worktree stays free during the measure
     # (the staged server is a separate build: untouched). Their saved dirs (Saved_Tests_Net<Tag><N>) are junctions to the worktree's.
-    [switch] $BinaryCopy
+    [switch] $BinaryCopy,
+    # GLORFINDEL-0937: a client command sequence (one command per line, hol.Test.Run syntax) that replaces the default one of every client (diagnostics of a client-side rule, e.g. the Follow step).
+    [string] $ClientSequenceFile = ""
 )
 if ($Units -gt 0 -and -not $PSBoundParameters.ContainsKey('Map')) { $Map = "/Game/Maps/StressTest" }
 # A battle (S3, S4): 20 s of melee by default (~10 % of the units fall in 15 s), three whole replication reports.
@@ -163,6 +165,7 @@ for ($Client = 1; $Client -le $Clients; $Client++) {
             "hol.Camera.TestCursor 0.5 0.5", "hol.Select.Click 0.5 0.5", "waitlog Selection:", "hol.Select.Report",
             "hol.Camera.TestCursor off") | Set-Content -Encoding utf8 $Sequence
     }
+    if ($ClientSequenceFile) { Copy-Item -LiteralPath $ClientSequenceFile -Destination $Sequence -Force }
     # Each client its own settings (Saved_Tests_Net<N>): the engine re-centres a window on the display saved in the
     # settings when it applies the resolution, which stacked the clients; with no display saved (-1) it keeps -WinX.
     $ClientSettings = Join-Path $Project "Saved_Tests_Net$Tag$Client\Config\WindowsEditor\GameUserSettings.ini"

@@ -3,6 +3,9 @@
 // bPlayerOrderActive is read from HOLUnitScript::IsUnitIdle (GLORFINDEL-1600: empty move queue + Activity Idle). Compiled and wired.
 class UHOLFollowBridgeScript : UHOLFollowBridge
 {
+	// GLORFINDEL-0937 (diagnostic, prio 215): one line per client session, never per Step.
+	bool bStepNetLogged = false;
+
 	UFUNCTION(BlueprintOverride)
 	bool RightClickOnUnit(AHOLPlayerController Controller, TArray<int> Selected, int TargetId, bool bTargetIsAlly)
 	{
@@ -40,6 +43,13 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 		UHOLCommandSubsystem Commands = HOLCommandScript::GetCommands();
 		if (Commands == nullptr)
 			return;
+		// GLORFINDEL-0937: the hypothesis (REVUE-1122 gênant 4) is that on a network client this Step queues Move / Attack in the LOCAL subsystem (HOLPlayerOrders::Move -> IssueMovePlayer, no RPC).
+		// One line when the first follower is stepped: authority false + local true = a pure client whose orders never reach the server.
+		if (!bStepNetLogged)
+		{
+			bStepNetLogged = true;
+			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowBridge: Step first run, authority={Controller.HasAuthority()} local={Controller.IsLocalController()} followers={Holder.Book.UnitIds.Num()} orders=LOCAL subsystem (no RPC)");
+		}
 		// Backwards: a finished follow (unit or target gone, or ended by a manual order; StepUnit true = it lasts, even with no order this step) is removed from the book while iterating.
 		for (int Index = Holder.Book.UnitIds.Num() - 1; Index >= 0; Index--)
 		{

@@ -1,0 +1,10 @@
+waitmap Plain
+waitlog Camera above the start
+frames 30
+hol.Follow.OwnUnits 1
+hol.Units.Where
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.Click 0.5 0.5
+waitlog Selection:
+hol.Select.Report
+wait 3
