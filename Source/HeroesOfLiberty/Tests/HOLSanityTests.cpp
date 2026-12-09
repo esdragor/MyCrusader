@@ -465,6 +465,33 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			TestTrue(*FString::Printf(TEXT("a goal side that stays shut turns the soldier at most once in 5 s (got %d)"), Turns), Turns <= 1);
 			TestTrue(TEXT("after its one turn it walks west (the open side), not stuck"), bWalksWestAtEnd);
 		}
+		// CELEBORN-1146 (residue #2 of melee_stuck_8, unit #11, melee_stuck_8 pass of 2026-12-09 10:35: three immobile friends 14 / 15 / 10): the soldier
+		// slides round the three, the barring friend changes every ~0.4 s and the goal side, read against each new blocker, changes sign (-0.60 with 15,
+		// +0.80 with 10: SlideFlip kept 1 goalSide -0.60 keptSide 0.98 shut 0.00 ... hand -1). Nothing is shut, so the goal rule turned the hand at each
+		// change of blocker: an orbit of 15 rad in 8 s. A turn by the goal rule now holds for the turn commitment (1 s): no second goal turn within it.
+		{
+			const float Dt = 0.05f;
+			HOLCombat::FSlideSideState State;
+			State.Hand = 1.;
+			double LastHand = State.Hand;
+			int32 LastTurnStep = -1000;
+			int32 Turns = 0;
+			int32 ShortestInterval = 1000;
+			for (int32 Step = 0; Step < 80; ++Step) // 4 s, the blocker changing every 8 steps (0.4 s)
+			{
+				const double GoalSide = ((Step / 8) % 2 == 0) ? -0.6 : 0.8;
+				const HOLCombat::FSlideSideResult Out = HOLCombat::AdvanceSlideSide(State, true, GoalSide, false, false, Dt, 1.f, 0.5, 1.f);
+				if (Out.Hand * LastHand < 0.)
+				{
+					ShortestInterval = FMath::Min(ShortestInterval, Step - LastTurnStep);
+					LastTurnStep = Step;
+					LastHand = Out.Hand;
+					++Turns;
+				}
+			}
+			TestTrue(*FString::Printf(TEXT("control: the goal rule still turns the soldier (%d turns in 4 s)"), Turns), Turns >= 2);
+			TestTrue(*FString::Printf(TEXT("a goal turn holds the 1 s commitment: no second goal turn within 20 steps (shortest %d)"), ShortestInterval), Turns < 2 || ShortestInterval >= 20);
+		}
 		// CELEBORN-1040 (residue #2 of melee_stuck, SlideShutZero site 2, HOLSimulationProcessors stand path): a soldier that committed a turn (ShutSeconds -1 s)
 		// and stands for 0.6 s (12 steps, more than RearSlideForgetTime 0.5 s: a walk re-issued every ~1 s stands it a step at a time) must keep its committed
 		// turn: the stand used to clear the way and the shut time, so the goal rule re-chose the shut side one second later (a spin of ~1 s).
