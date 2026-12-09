@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+crusade_cooldown_ready | BOUTON PRET : le Forum Templier est selectionne (grand batiment au centre, camera a 3000 cm) ; sur sa grille la case 4 (touche Q) porte 'Croisade', texte seul, sans secondes, non grisee
+crusade_cooldown_grey | APRES L'APPEL : Forum reselectionne par un vrai clic ; la case 4 (touche Q) porte 'Croisade' avec les secondes restantes (environ 29x s) et elle est GRISEE (texte plus sombre que les autres cases)
+crusade_cooldown_ready_again | APRES 300 s DE JEU (ralenti x20) : la case 4 (touche Q) est de nouveau 'Croisade' sans secondes et non grisee (retour a Pret a 0 s)
