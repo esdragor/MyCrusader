@@ -965,4 +965,38 @@ bool FHOLVisionMatchEnemiesNearFogTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GLORFINDEL-1522 (prio:222, D1047): the escort must not read an enemy that a stealth zone hides from the follower's camp, even when the fog cell is lit (the camouflage case).
+// Real chain: the fog shows the enemy (IsUnitShown), the stealth filter (the stand-in for the script rule) then hides it: GetEnemiesNear drops it; revealed again, it is listed.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVisionMatchEnemiesNearStealthTest, "HeroesOfLiberty.Vision.Match.GetEnemiesNearSkipsStealthHiddenEnemy", UE::HeroesOfLiberty::Tests::VisionMatch::Flags)
+bool FHOLVisionMatchEnemiesNearStealthTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VisionMatch;
+	FVisionWorld Match;
+	if (!TestTrue(TEXT("the match's subsystems"), Match.IsReady()))
+	{
+		return false;
+	}
+	Match.Vision->Start(MakeTeams(), EHOLFogMode::Normal);
+	const FVector Spot(1000., 0., 0.);
+	const uint32 Follower = Match.Place(Peasant, 0, FVector::ZeroVector);
+	const uint32 Enemy = Match.Place(Peasant, 2, Spot);
+	if (!TestTrue(TEXT("a follower and an enemy born"), Follower != 0 && Enemy != 0))
+	{
+		return false;
+	}
+	Match.Vision->Update();
+	TestTrue(TEXT("the fog shows the enemy to the follower's camp (the cell is lit)"), Match.Vision->IsUnitShown(0, 2, Spot));
+	UHOLStealthNetTestFilter* Filter = NewObject<UHOLStealthNetTestFilter>(GetTransientPackage());
+	Match.Vision->SetStealthFilter(Filter);
+	TArray<int32> Ids;
+	TArray<FVector> Places;
+	Filter->bVisible = true;
+	TestTrue(TEXT("the follower is known"), UHOLUnitScriptLibrary::GetEnemiesNear(Match.World, static_cast<int32>(Follower), 10000.f, Ids, Places));
+	TestTrue(TEXT("no camouflage: the enemy is listed"), Ids.Contains(static_cast<int32>(Enemy)));
+	Filter->bVisible = false;
+	TestTrue(TEXT("the follower is still known"), UHOLUnitScriptLibrary::GetEnemiesNear(Match.World, static_cast<int32>(Follower), 10000.f, Ids, Places));
+	TestFalse(TEXT("hidden by a stealth zone: the enemy is NOT listed (the escort does not aim at it)"), Ids.Contains(static_cast<int32>(Enemy)));
+	return true;
+}
+
 #endif
