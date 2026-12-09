@@ -1,0 +1,61 @@
+# ELROND-0947 (D948, D956, GLORFINDEL-1216/1240) : le bouton Croisade du Forum se grise avec les secondes restantes pendant la recharge (cote client : le HUD lit PowerCooldownEndMs index 7, ecrit par ServerCrusadeCall), puis revient a 'Croisade' (pret) a 0 s. Geste REEL de bout en bout : vrai clic sur le Forum (siege Templier, slot 0), vraie touche Q (arme la visee, mode 103), vrai clic sur le Forum ENNEMI (slot 1) = l'appel part (journal `RpcCrusade: slot 0 call made`) ; puis ton Forum est reselectionne par un vrai clic et la grille relue : case 4 = 'Croisade' grise + secondes. La recharge dure 300 s (HOLRpc::CrusadeMainCooldownSeconds) : le scenario passe en ralenti accelere (console slomo 20) pour la voir revenir a Pret sans attente morte de l'utilisateur. 3 minutes au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+frames 2
+# 1. Camera au-dessus du Forum, comme crusade_button.
+hol.Camera.FocusSlot own
+waitlog Camera above the start of slot 0
+hol.Camera.Zoom -10
+waitlog Camera height 7000 cm
+hol.Camera.Zoom 11
+waitlog Camera height 1500 cm
+hol.Camera.Zoom -3
+waitlog Camera height 3000 cm
+notereset 1/4 : siege Templier ; ton Forum est selectionne par un vrai clic, le bouton 'Croisade' (case 4, touche Q) est PRET (texte seul, pas de secondes, pas grise).
+# 2. Vrai clic sur le Forum, grille relue : Croisade pret.
+wait 3
+hol.Mouse.Click 0.5 0.5
+wait 0.5
+hol.HUD.Report
+waitlog Q: Croisade
+capture crusade_cooldown_ready
+# 3. Vraie touche Q : arme la visee ; camera sur le Forum ennemi ; vrai clic dessus = l'appel part.
+hol.UI.Key Q 0 0.1
+waitlog Key pressed: Q
+waitlog Grid: armed mode 103
+hol.Camera.FocusSlot 1
+waitlog Camera above the start of slot 1
+wait 3
+hol.Mouse.Click 0.5 0.5
+waitlog RpcCrusade: slot 0 target
+waitlog RpcCrusade: slot 0 call made
+frames 20
+notereset 2/4 : le vrai clic sur le Forum ennemi a lance la croisade (journal RpcCrusade call made) ; la recharge de 300 s commence.
+# 4. Retour sur ton Forum, vrai clic pour le reselectionner : le bouton Croisade doit etre GRISE avec les secondes restantes.
+hol.Camera.FocusSlot own
+waitlog Camera above the start of slot 0
+wait 3
+hol.Mouse.Click 0.5 0.5
+wait 1
+hol.HUD.Report
+waitlog Q: Croisade
+frames 5
+capture crusade_cooldown_grey
+notereset 3/4 : le Forum reselectionne ; case 4 (Q) = 'Croisade' GRISE avec les secondes restantes (environ 29x s), l'infobulle dit que la recharge est fixee par le serveur.
+# 5. Ralenti accelere : 300 s de jeu passent en quelques secondes d'ecran ; puis la grille est relue : Croisade de nouveau pret, a 0 s.
+console slomo 20
+wait 16
+console slomo 1
+hol.Mouse.Click 0.5 0.5
+wait 1
+hol.HUD.Report
+waitlog Q: Croisade
+frames 5
+capture crusade_cooldown_ready_again
+notereset 4/4 : apres 300 s de jeu (ralenti x20 puis retour a x1) : Croisade de nouveau PRET, texte seul, plus de secondes, plus grise.
+hol.Test.Sanity
+quit
