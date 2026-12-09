@@ -115,6 +115,14 @@ namespace HOLCommandGridFace
 		return Result;
 	}
 
+	// GALADRIEL-1229 (D1008): the face of a RESEARCH cell the seat cannot open yet (the Necromancers' Tower before the Forum's tier 2 option 1). STUB (red first):
+	// the empty Ready face.
+	FHOLGridCellLookView GetResearchLockFace(const FHOLGridCommandView& Command, int SecondTierOption)
+	{
+		FHOLGridCellLookView Result;
+		return Result;
+	}
+
 	// G-6: the face of the cell of this command. Seal / rage: the seconds left (Facts.CooldownSeconds) grey the cell; hero ability: the seconds are the
 	// command's own (CooldownSeconds), a locked one shows the level it needs instead of its effect and no seconds.
 	FHOLGridCellLookView GetCellFace(const FHOLGridCommandView& Command, const FHOLGridFaceFacts& Facts)
