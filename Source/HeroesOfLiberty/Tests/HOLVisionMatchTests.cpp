@@ -26,6 +26,7 @@
 #include "Simulation/HOLSimulationSettings.h"
 #include "Simulation/HOLSimulationSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
+#include "Simulation/HOLUnitScriptLibrary.h"
 #include "Simulation/HOLUnitView.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -878,6 +879,35 @@ bool FHOLVisionMatchOrderLineTest::RunTest(const FString& Parameters)
 
 	Match.Vision->Start(MakeTeams(), EHOLFogMode::Disabled);
 	TestEqual(TEXT("no fog: the line follows"), Match.Vision->GetOrderLineEnd(0, RecordedFar, Real), Real);
+	return true;
+}
+
+// GLORFINDEL-0947 (prio:220, D1047): the escort reads its enemies through GetEnemiesNear; an enemy out of the fog's sight of the follower's camp is NOT returned
+// (a bodyguard attacking a hidden enemy would reveal it by its behaviour). Real chain: the vision subsystem's own answer (IsUnitShown) decides; the enemy in sight stays listed.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVisionMatchEnemiesNearFogTest, "HeroesOfLiberty.Vision.Match.GetEnemiesNearSkipsFoggedEnemy", UE::HeroesOfLiberty::Tests::VisionMatch::Flags)
+bool FHOLVisionMatchEnemiesNearFogTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VisionMatch;
+	FVisionWorld Match;
+	if (!TestTrue(TEXT("the match's subsystems"), Match.IsReady()))
+	{
+		return false;
+	}
+	Match.Vision->Start(MakeTeams(), EHOLFogMode::Normal);
+	const uint32 Follower = Match.Place(Peasant, 0, FVector::ZeroVector);
+	const uint32 Seen = Match.Place(Peasant, 2, FVector(1000., 0., 0.));
+	const uint32 Hidden = Match.Place(Peasant, 2, FVector(5000., 0., 0.));
+	if (!TestTrue(TEXT("a follower and two enemies born"), Follower != 0 && Seen != 0 && Hidden != 0))
+	{
+		return false;
+	}
+	Match.Vision->Update();
+	TestTrue(TEXT("the vision rule: the near enemy is in sight, the far one is not"), Match.Vision->IsUnitShown(0, 2, FVector(1000., 0., 0.)) && !Match.Vision->IsUnitShown(0, 2, FVector(5000., 0., 0.)));
+	TArray<int32> Ids;
+	TArray<FVector> Places;
+	TestTrue(TEXT("the follower is known"), UHOLUnitScriptLibrary::GetEnemiesNear(Match.World, static_cast<int32>(Follower), 10000.f, Ids, Places));
+	TestTrue(TEXT("the enemy in sight is listed"), Ids.Contains(static_cast<int32>(Seen)));
+	TestFalse(TEXT("the enemy under the fog is NOT listed"), Ids.Contains(static_cast<int32>(Hidden)));
 	return true;
 }
 
