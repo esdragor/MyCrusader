@@ -1,1 +1,1 @@
-monk_seal_slow_mid | Le Moine a pose le Sceau (anneau bleu pale, rayon 6 m) ; un ManAtArms ennemi marche vers l'est a travers la zone : lire les lignes hol.Units.Where du journal (pas par seconde reduits dans la zone)
+monk_seal_slow_mid | Objets attendus : le Moine Lumineux (LuminousMonk, bleu) SANS Sceau : AUCUN anneau bleu au sol, case R non lancee ; un ManAtArms ennemi (rouge) marche vers l'est : pas par seconde identiques dans et hors zone (rapport ~1,0 : monk_seal_slow_check.ps1 doit FAIL sur ce journal)
