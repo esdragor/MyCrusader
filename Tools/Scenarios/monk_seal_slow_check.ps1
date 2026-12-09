@@ -16,7 +16,7 @@ for ($i = 1; $i -lt $Xs.Count; ++$i) {
 	$A = $Xs[$i - 1]; $B = $Xs[$i]; $Step = $B - $A
 	if ($Step -le 0) { continue }
 	$AIn = ($A -ge $ZoneMinX -and $A -le $ZoneMaxX); $BIn = ($B -ge $ZoneMinX -and $B -le $ZoneMaxX)
-	if ($AIn -and $BIn) { $In += $Step } elseif (-not $AIn -and -not $BIn -and ($A -lt $ZoneMinX -and $B -lt $ZoneMinX -or $A -gt $ZoneMaxX -and $B -gt $ZoneMaxX)) { $Out += $Step }
+	if ($AIn -and $BIn) { $In += $Step } elseif (-not $AIn -and -not $BIn -and (($A -lt $ZoneMinX -and $B -lt $ZoneMinX) -or ($A -gt $ZoneMaxX -and $B -gt $ZoneMaxX))) { $Out += $Step }
 }
 if ($In.Count -eq 0 -or $Out.Count -eq 0) { "FAIL: no full IN step ($($In.Count)) or OUT step ($($Out.Count)) in $($Xs.Count) readings"; exit 2 }
 $MeanIn = ($In | Measure-Object -Average).Average; $MeanOut = ($Out | Measure-Object -Average).Average
