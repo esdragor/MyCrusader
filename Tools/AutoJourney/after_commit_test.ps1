@@ -53,6 +53,11 @@ Check ((-not $r.Ok) -and $r.Line -eq 'FAIL tests 2647/2649 : A.B.C') 'resume : u
 $r = Get-AfterSummary -BuildExit 0 -BuildSeconds 40 -BuildLines @() -TestExit 1 -TestLines @('tests 2648/2649 : FAIL (rouge connu depuis 2026-12-01 : x)', 'quick_check : FAIL in 9 s', 'red summary : aucune regression (0 rouge(s) connu(s) : )')
 Check (-not $r.Ok) 'resume : aucun rouge connu compte (0) = FAIL' $r.Line
 
+# SAURON-0947 (FARAMIR-0937, 2026-12-09) : exit -1 sans aucune ligne = build.ps1 TUE de l'exterieur (Stop-Process laisse -1), pas une erreur de compilation :
+# la ligne doit le dire (avant : "no output from build.ps1 (exit -1)", sans piste)
+$r = Get-AfterSummary -BuildExit -1 -BuildSeconds 10 -BuildLines @() -TestExit $null -TestLines @()
+Check ((-not $r.Ok) -and $r.Line -match '^FAIL build : .*killed') 'resume : exit -1 sans sortie = build tue de l exterieur' $r.Line
+
 # --- parcours complet avec faux build et faux quick_check ---
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('aftercommit-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $Wt = Join-Path $Tmp 'HeroesOfLiberty-Fake'
@@ -67,7 +72,7 @@ $lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool $Wt -OutD
 $code = $LASTEXITCODE
 Check ($code -eq 0 -and $lines.Count -eq 1 -and $lines[0] -match '^PASS build \d+ s, tests 5/5$') 'parcours : PASS, une ligne, code 0' "code=$code out=$($lines -join '|')"
 $files = @(Get-ChildItem -LiteralPath $Out -Filter 'AFTER-Fake-*.txt' -ErrorAction SilentlyContinue)
-Check ($files.Count -eq 1 -and $files[0].Name -match '^AFTER-Fake-\d{4}\.txt$') 'parcours : sortie complete dans AFTER-<worktree>-<HHmm>.txt' ($files.Name -join ',')
+Check ($files.Count -eq 1 -and $files[0].Name -match '^AFTER-Fake-\d{4}(\d{2})?(-\d+)?\.txt$') 'parcours : sortie complete dans AFTER-<worktree>-<HHmm[ss]>.txt' ($files.Name -join ',')
 $content = if ($files.Count) { [IO.File]::ReadAllText($files[0].FullName) } else { '' }
 Check ($content -match 'build : PASS' -and $content -match 'quick_check : PASS in 3 s' -and $content -match 'PASS build') 'parcours : le fichier a la sortie du build, de quick_check et le resume' $content
 Check ($content -match '-LiveCoding=0' -and $content -match '-Wait') 'parcours : build lance avec -LiveCoding=0 -Wait' $content
@@ -88,8 +93,13 @@ $lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool $Wt -OutD
 $code = $LASTEXITCODE
 Check ($code -eq 1 -and $lines.Count -eq 1 -and $lines[0] -eq 'FAIL tests 4/5 : A.B.C') 'parcours : tests rouges = FAIL tests N/M, code 1' "code=$code out=$($lines -join '|')"
 
+# SAURON-0947 : trois lancements dans la meme minute (PASS, build rouge, tests rouges) = trois fichiers ; avant, le suivant ECRASAIT le precedent
+# (AFTER-Faramir-0932.txt : la sortie du build tue a 09:32 a ete remplacee par celle de la relance, la cause a disparu)
+$all = @(Get-ChildItem -LiteralPath $Out -Filter 'AFTER-Fake-*.txt' -ErrorAction SilentlyContinue)
+Check ($all.Count -eq 3) 'parcours : trois lancements = trois fichiers, aucun ecrase' ($all.Name -join ',')
+
 # worktree absent
-$lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool (Join-Path $Tmp 'absent') -OutDir $Out -BuildScript $FakeBuild -QuickCheck $FakeQc)
+$lines =@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool (Join-Path $Tmp 'absent') -OutDir $Out -BuildScript $FakeBuild -QuickCheck $FakeQc)
 Check ($LASTEXITCODE -eq 1 -and $lines.Count -eq 1 -and $lines[0] -match '^FAIL build : worktree introuvable') 'worktree absent : FAIL build, code 1' ($lines -join '|')
 
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
