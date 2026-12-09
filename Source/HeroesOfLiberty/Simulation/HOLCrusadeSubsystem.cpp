@@ -346,6 +346,10 @@ int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FNam
 			continue;
 		}
 		FName Type = bByContingent ? Types[Index] : GetCrusaderTypeName();
+		TArray<FName> TableNames;
+		Units->GetTypeNames(TableNames);
+		UE_LOG(LogTemp, Display, TEXT("ELROND-1422 H1 table: type %s x %d, row %s, %d rows in the unit table, by contingent %d"), *Type.ToString(), Counts[Index],
+			Units->FindTypeRow(Type) ? TEXT("FOUND") : TEXT("MISSING"), TableNames.Num(), bByContingent ? 1 : 0);
 		if (!Units->FindTypeRow(Type))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Crusade: contingent type %s has no row in the unit table, born as ArmedPilgrim"), *Type.ToString());

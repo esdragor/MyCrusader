@@ -649,6 +649,7 @@ int32 UHOLUnitSubsystem::ServeBirthRequests()
 		const FMassEntityTemplate* Template = FindTemplate(Request.TypeName, EHOLUnitTemplateKind::Simulation, HOLFactionRules::GetSlotFactionKey(GetWorld(), Request.OwnerPlayer));
 		if (Template == nullptr)
 		{
+			UE_LOG(LogHOLSimulation, Warning, TEXT("ELROND-1422 H2 template: no simulation template for '%s' (slot %d), %d births dropped"), *Request.TypeName.ToString(), Request.OwnerPlayer, Request.Count);
 			BirthQueue.RemoveAt(0);
 			continue;
 		}
@@ -713,6 +714,8 @@ void UHOLUnitSubsystem::CreateUnitEntities(const FHOLUnitSpawnRequest& Request, 
 	const FHOLUnitTypeRow* Row = FindTypeRowFor(Request.TypeName, Request.OwnerPlayer);
 	if (EntitySubsystem == nullptr || Row == nullptr)
 	{
+		UE_LOG(LogHOLSimulation, Warning, TEXT("ELROND-1422 H3 row: '%s' (slot %d) not created, entity subsystem %d, faction row %d"), *Request.TypeName.ToString(), Request.OwnerPlayer,
+			EntitySubsystem ? 1 : 0, Row ? 1 : 0);
 		return;
 	}
 
