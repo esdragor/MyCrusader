@@ -1,0 +1,31 @@
+# D1045 (D1038, D1011) Moine des Templiers sans Sceau : le Moine commun (type Monk) d'un siege Templiers soigne mais n'a plus la case Sceau (R, cellule 3) ; seul le Moine Lumineux de l'Aube (monk_luminous) la garde. Le cvar hol.Monk.CommonCastsSeal vaut 0 par defaut (HOLCommandGrid.cpp) : le scenario n'y touche pas.
+# Plain, toi (Templiers, slot 0) contre une IA gelee (Aube, slot 1). 3 minutes au plus. Le Moine est pris par un vrai clic sur lui (geste reel), 3 Lanciers autour.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 3 Spearman 0 300
+waitlog SpawnHere: 3 Spearman of slot 0
+hol.Units.SpawnHere 1 Monk 0 0
+waitlog SpawnHere: 1 Monk of slot 0
+frames 20
+hol.Camera.Zoom 5
+frames 20
+hol.Mouse.Click 0.5 0.5
+waitlog Selection: Monk
+frames 10
+hol.HUD.Report
+waitlog HUD selection name: Moine
+hol.Units.Where 0
+capture monk_templar_noseal_selected
+note 1. Le Moine des Templiers est selectionne : le bloc du bas dit "Moine", sa grille n'a PAS la case Sceau (R, derniere de la rangee du haut) : aucune case de capacite, il reste un soigneur.
+hol.Cheat.Wound 70
+waitlog Cheat: slot 0 wound to 70 %
+waitlog heals #
+frames 5
+capture monk_templar_noseal_heal
+waitlog is healed to 80
+hol.Test.Sanity
+note 2. A toi : le Moine selectionne, appuie sur R : rien ne se passe (pas de zone de lumiere) ; clic droit sur un Lancier blesse : il le soigne. Comparaison : monk_luminous (Moine Lumineux de l'Aube) garde la case Sceau.
+quit

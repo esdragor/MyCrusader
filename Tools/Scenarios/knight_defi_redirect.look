@@ -1,0 +1,2 @@
+knight_defi_redirect_before | Le Chevalier Vertueux selectionne (bloc du bas : Chevalier Vertueux, PV pleins), en garde, anneau de 8 m autour de lui, un Lancier allie a 6 m dans l'anneau ; la case W de la grille dit "Defi" ; aucun ennemi encore
+knight_defi_redirect_after | Apres la touche W et les coups des 3 Lanciers ennemis sur l'allie : le Chevalier (selectionne) a des PV INFERIEURS a ceux de l'image before (il n'a pas bouge, aucun ennemi ne le frappe), la barre de l'allie reste pleine (100 % du coup redirige) ; la case W "Defi" porte la recharge en secondes
