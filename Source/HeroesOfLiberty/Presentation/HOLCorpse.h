@@ -13,7 +13,7 @@ class UHOLUnitSubsystem;
 class UWorld;
 
 /**
- * A body to lay (J7c, bodies kept 30 s): read from a unit about to be destroyed (HOLCorpse::CollectSeeds), laid once it is
+ * A body to lay (J7c, bodies kept 75 s since D1007): read from a unit about to be destroyed (HOLCorpse::CollectSeeds), laid once it is
  * gone (HOLCorpse::Lay).
  */
 struct FHOLCorpseSeed
@@ -25,15 +25,15 @@ struct FHOLCorpseSeed
 };
 
 /**
- * Rules of the bodies a displaying machine keeps (J7c, bodies kept 30 s): the server still destroys a unit 1 s after
+ * Rules of the bodies a displaying machine keeps (J7c, bodies kept 75 s since D1007): the server still destroys a unit 1 s after
  * its death; a client (or solo) lays a body in its place, a separate Mass entity that ends the fall, holds its last pose
  * HoldSeconds, sinks SinkDepth in SinkSeconds and goes. The rules have no engine state (CollectSeeds and Lay read and make
  * the entities): tested on their own (HeroesOfLiberty.Animation.Corpse).
  */
 namespace HOLCorpse
 {
-	/** Seconds a body holds its last pose, from its unit's destruction (~1 s after its death, when its fall ends). */
-	constexpr float HoldSeconds = 30.f;
+	/** Seconds a body holds its last pose, from its unit's destruction (~1 s after its death, when its fall ends): 75 s, as long as the script keeps it raisable (HOLCorpseRules::DefaultLifetime, LQ-13; D1007: a body is drawn as long as it is usable). */
+	constexpr float HoldSeconds = 75.f;
 	/** Seconds it then takes to sink. */
 	constexpr float SinkSeconds = 1.f;
 	/** How deep it sinks (cm) before it goes. */
