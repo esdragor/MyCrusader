@@ -3,6 +3,8 @@
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Tool = Join-Path $Here 'launch_agent.ps1'
+# HALDIR-1100: -Root $Here is this repo; on an integ-N worktree launch_agent.ps1 (SAURON-1010) refuses it without -FeuVert, so every call passes a non-empty file.
+$FvHere = Join-Path ([IO.Path]::GetTempPath()) 'launchagent-feuvert-here.txt'; [IO.File]::WriteAllText($FvHere, 'test accord')
 $Fails = 0
 function Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
   if ($Ok) { Write-Output "PASS $Name" } else { $script:Fails++; Write-Output "FAIL $Name $Detail" }
@@ -15,7 +17,7 @@ $d = Get-Date -Format 'yyyy-MM-dd'
 $seed = "## Agents du $d`r`n`r`n### S$([char]0xE9)ance du soir (19:00 -> 23:00)`r`ntexte`r`n| Agent | Worktree | Branche | Commits | T$([char]0xE2)che | C++ |`r`n| OLD-1 | HeroesOfLiberty-Old | b | - | x | sans C++ |`r`n`r`n## Autre section`r`n| NOT-MINE | w | b | - | y | z |`r`n"
 [IO.File]::WriteAllText($Jour, $seed)
 $tache = "Ligne un de la tache`r`nLigne deux"
-$outLines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1124x' -Root $Here -Task 'tache de test' -Tache $tache -JourFile $Jour -EnonceDir $Ren -Now '21:30' -NoGate)
+$outLines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1124x' -Root $Here -FeuVert $FvHere -Task 'tache de test' -Tache $tache -JourFile $Jour -EnonceDir $Ren -Now '21:30' -NoGate)
 $code = $LASTEXITCODE
 $out = $outLines -join "`n"
 $file = Join-Path $Ren 'ENONCE-TEST-1124x.txt'
@@ -38,15 +40,15 @@ $j = [IO.File]::ReadAllText($Jour)
 $i1 = $j.IndexOf('| OLD-1 |'); $i2 = $j.IndexOf('| TEST-1124x |'); $i3 = $j.IndexOf('## Autre section')
 Check ($i2 -gt $i1 -and $i2 -lt $i3) 'tableau : la ligne est apres OLD-1 et avant la section suivante' $j
 Check ($j.Contains('| NOT-MINE |') -and $j -match "\r\n") 'tableau : le reste du fichier et les CRLF sont gardes'
-$out2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-2' -Root $Here -Task 't2' -Cpp -JourFile $Jour -EnonceDir $Ren -Now '23:55' -NoGate) -join "`n"
+$out2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-2' -Root $Here -FeuVert $FvHere -Task 't2' -Cpp -JourFile $Jour -EnonceDir $Ren -Now '23:55' -NoGate) -join "`n"
 $e2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-2.txt'))
 Check ($out2 -match '^PASS TEST-2 arret 00:25 enonce ' -and $e2 -match 'C\+\+ : raison') '-Cpp : mention C++ et arret apres minuit (00:25)' "$out2 / $e2"
 Check ($e2 -notmatch 'cha.ne d.appel') '-Cpp : pas de mention de la chaine d''appel (raison C++ dite)' $e2
 Check ($e2 -notmatch 'Ligne un') 'sans -Tache : rien en plus'
-$out3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-3' -Root $Here -Task 't3' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -Minutes 15 -NoGate) -join "`n"
+$out3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-3' -Root $Here -FeuVert $FvHere -Task 't3' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -Minutes 15 -NoGate) -join "`n"
 Check ($out3 -match '^PASS TEST-3 arret 10:15 ' -and ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -match '15 min ou 45 appels')) '-Minutes 15 reste possible' $out3
 # -Bug (L29-3) : bug de cause inconnue -> l'enonce impose le run instrumente d'abord (brief_commun 3g) ; sans -Bug, rien
-$out5 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-5' -Root $Here -Task 't5' -Bug -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$out5 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-5' -Root $Here -FeuVert $FvHere -Task 't5' -Bug -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $e5 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-5.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-5.txt')) } else { '' }
 Check ($out5 -match '^PASS TEST-5 ' -and $e5 -match 'cause inconnue' -and $e5 -match 'run instrument' -and $e5 -match 'brief_commun\.md 3g') '-Bug : l''enonce impose le run instrumente d''abord (brief_commun 3g, L29-3)' "$out5 / $e5"
 Check (@($e5 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Bug : l''enonce reste a 8 lignes' $e5
@@ -55,28 +57,28 @@ Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'c
 Check ($out5 -match '^PASS TEST-5 arret 11:00 ' -and $e5 -match 'ARR.T DUR . 11:00') '-Bug : arret a +60 min (11:00)' "$out5 / $e5"
 Check ($e5 -match '60 min ou 45 appels' -and $e5 -notmatch '30 min ou 45 appels') '-Bug : l''enonce dit 60 min' $e5
 Check ($e5 -match 'diagnostic d.di.' -and $e5 -match 'journal') '-Bug : agent de diagnostic dedie qui reprend le journal du bug' $e5
-$out5b = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-5B' -Root $Here -Task 't5b' -Bug -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$out5b = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-5B' -Root $Here -FeuVert $FvHere -Task 't5b' -Bug -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 Check ($out5b -match '^PASS TEST-5B arret 10:20 ') '-Bug -Minutes 20 : le -Minutes explicite gagne' $out5b
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'diagnostic d.di.') 'sans -Bug : pas de consigne de diagnostic dedie'
 Check ($out3 -match '^PASS TEST-3 arret 10:15 ') 'sans -Bug : -Minutes 15 inchange'
 # SAURON-0937 (prio:28, REPONSES-1640 axe 8) : -Recette = agent de recette de 45 min (30 min = 5 scenarios sans PNG regardes) ; -Minutes explicite gagne ; deux agents = deux lancements -Recette
-$outR = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-R' -Root $Here -Task 'tR' -Recette -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$outR = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-R' -Root $Here -FeuVert $FvHere -Task 'tR' -Recette -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $eR = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-R.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-R.txt')) } else { '' }
 Check ($outR -match '^PASS TEST-R arret 10:45 ' -and $eR -match 'ARR.T DUR . 10:45') '-Recette : arret a +45 min (10:45)' "$outR / $eR"
 Check ($eR -match '45 min ou 45 appels' -and $eR -notmatch '30 min ou 45 appels') '-Recette : l''enonce dit 45 min' $eR
 Check ($eR -match 'Recette' -and $eR -match 'PNG') '-Recette : l''enonce demande les PNG ouverts et vus' $eR
 Check (@($eR -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Recette : l''enonce reste a 8 lignes' $eR
-$outR2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-R2' -Root $Here -Task 'tR2' -Recette -Minutes 30 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$outR2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-R2' -Root $Here -FeuVert $FvHere -Task 'tR2' -Recette -Minutes 30 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 Check ($outR2 -match '^PASS TEST-R2 arret 10:30 ') '-Recette -Minutes 30 : le -Minutes explicite gagne' $outR2
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'Recette') 'sans -Recette : pas de consigne de recette'
 # -After (AXE 3, TOOLS-1128) : l'agent lance after_commit.ps1 apres son dernier commit vert et colle la ligne dans son rapport (brief_commun 3i) ; sans -After, rien
-$out6 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-6' -Root $Here -Task 't6' -After -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$out6 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-6' -Root $Here -FeuVert $FvHere -Task 't6' -After -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $e6 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-6.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-6.txt')) } else { '' }
 Check ($out6 -match '^PASS TEST-6 ' -and $e6 -match 'after_commit\.ps1' -and $e6.Contains($Here) -and $e6 -match 'AFTER_COMMIT' -and $e6 -match 'brief_commun\.md 3i') '-After : l''enonce demande after_commit.ps1 <worktree> et la ligne dans le rapport (brief_commun 3i)' "$out6 / $e6"
 Check (@($e6 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-After : l''enonce reste a 8 lignes' $e6
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'after_commit') 'sans -After : pas de consigne after_commit'
 # -Diag (AXE 6, TOOLS-1128) : diagnostic delegue, la principale ne lit jamais la sortie de gate_test / status.ps1 ; sans -Diag, rien
-$out7 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-7' -Root $Here -Task 't7' -Diag -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$out7 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-7' -Root $Here -FeuVert $FvHere -Task 't7' -Diag -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $e7 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-7.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-7.txt')) } else { '' }
 Check ($out7 -match '^PASS TEST-7 ' -and $e7 -match 'Diagnostic d.l.gu.' -and $e7 -match 'gate_test' -and $e7 -match 'status\.ps1' -and $e7 -match 'brief_commun\.md 3j') '-Diag : l''enonce delegue le diagnostic (gate_test, status.ps1) a l''agent (brief_commun 3j)' "$out7 / $e7"
 Check (@($e7 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Diag : l''enonce reste a 8 lignes' $e7
@@ -86,13 +88,13 @@ $bc = [IO.File]::ReadAllText((Join-Path $Here 'brief_commun.md'))
 Check ($bc -match '(?m)^3i\. .*after_commit\.ps1' -and $bc -match 'AFTER_COMMIT') 'brief_commun.md : regle 3i (after_commit.ps1, champ AFTER_COMMIT)'
 Check ($bc -match '(?m)^3j\. .*gate_test' -and $bc -match '(?m)^3j\. .*status\.ps1') 'brief_commun.md : regle 3j (diagnostic delegue : gate_test, status.ps1)'
 # -Integration (AXE 7, ELROND-0932b) : agent d'integration a 75 min qui enchaine fusion + passe suivante (brief_commun 3l) ; sans -Integration, 30 min et deux taches
-$out8 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-8' -Root $Here -Task 't8' -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$out8 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-8' -Root $Here -FeuVert $FvHere -Task 't8' -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $e8 = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-8.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-8.txt')) } else { '' }
 Check ($out8 -match '^PASS TEST-8 arret 11:15 ' -and $e8 -match 'ARR.T DUR . 11:15') '-Integration : arret a +75 min (11:15)' "$out8 / $e8"
 Check ($e8 -match '75 min ou 45 appels' -and $e8 -notmatch '30 min ou 45 appels') '-Integration : l''enonce dit 75 min' $e8
 Check ($e8 -match 'deux passes' -and $e8 -match 'fusion' -and $e8 -match 'brief_commun\.md 3l') '-Integration : deux passes (fusion puis passe suivante), brief_commun 3l' $e8
 Check (@($e8 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Integration : l''enonce reste a 8 lignes' $e8
-$out9 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-9' -Root $Here -Task 't9' -Integration -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$out9 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-9' -Root $Here -FeuVert $FvHere -Task 't9' -Integration -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 Check ($out9 -match '^PASS TEST-9 arret 10:20 ') '-Integration -Minutes 20 : le -Minutes explicite gagne' $out9
 Check ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -notmatch 'deux passes') 'sans -Integration : pas de consigne de passes'
 Check ($bc -match '(?m)^3l\. .*75 min' -and $bc -match '(?m)^3l\. .*fusion' ) 'brief_commun.md : regle 3l (integration : 75 min, fusion puis passe suivante)'
@@ -101,21 +103,21 @@ $sd = "S$([char]0xE9)ance du soir"; $tk = "T$([char]0xE2)che"
 $hdr = "| Agent | Worktree | Branche | Commits | $tk | C++ |"
 $JourOld = Join-Path $Tmp 'Jour_ancien.md'
 [IO.File]::WriteAllText($JourOld, "## Agents du 2020-01-01`r`n`r`n### $sd (19:00 -> 23:00)`r`n$hdr`r`n| OLDDAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Agents du $d`r`n`r`n### $sd (09:00 -> 13:00)`r`n$hdr`r`n| TODAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Autre section`r`n| NOT-MINE | w | b | - | y | z |`r`n")
-$outA = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-A' -Root $Here -Task 'tA' -JourFile $JourOld -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$outA = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-A' -Root $Here -FeuVert $FvHere -Task 'tA' -JourFile $JourOld -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $jA = [IO.File]::ReadAllText($JourOld)
 $aOld = $jA.IndexOf('| OLDDAY-1 |'); $aToday = $jA.IndexOf("## Agents du $d"); $aNew = $jA.IndexOf('| TEST-A |'); $aTod1 = $jA.IndexOf('| TODAY-1 |'); $aOther = $jA.IndexOf('## Autre section')
 Check ($outA -match '^PASS TEST-A ' -and $aNew -gt $aTod1 -and $aNew -lt $aOther) 'ancien jour + jour courant avec Seance du soir : la ligne va apres TODAY-1 (section du jour)' "$outA / $jA"
 Check ($aNew -gt $aToday) 'ancien jour : la ligne n''est pas dans le tableau de l''ancien jour (avant ## Agents du <date>)' $jA
 $JourOld2 = Join-Path $Tmp 'Jour_ancien2.md'
 [IO.File]::WriteAllText($JourOld2, "## Agents du 2020-01-01`r`n`r`n### $sd (19:00 -> 23:00)`r`n$hdr`r`n| OLDDAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Agents du $d`r`n`r`n$hdr`r`n| TODAY-1 | w | b | - | x | sans C++ |`r`n`r`n## Autre section`r`n")
-$outB = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-B' -Root $Here -Task 'tB' -JourFile $JourOld2 -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$outB = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-B' -Root $Here -FeuVert $FvHere -Task 'tB' -JourFile $JourOld2 -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $jB = [IO.File]::ReadAllText($JourOld2)
 Check ($outB -match '^PASS TEST-B ' -and $jB.IndexOf('| TEST-B |') -gt $jB.IndexOf('| TODAY-1 |') -and $jB.IndexOf('| TEST-B |') -gt $jB.IndexOf("## Agents du $d")) 'ancien jour + jour courant sans Seance du soir : la ligne va apres TODAY-1' "$outB / $jB"
 # gate en echec : UNE ligne FAIL <premiere ligne FAIL du gate>, rien d'ecrit, code 1
 $Gate =Join-Path $Tmp 'fake_gate.ps1'
 [IO.File]::WriteAllText($Gate, "Write-Output 'PASS ok'`r`nWrite-Output 'FAIL launch : IN_USE.txt de Elrond occupe'`r`nWrite-Output 'FAIL autre'`r`nexit 1`r`n")
 $jourBefore = [IO.File]::ReadAllText($Jour)
-$out4 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-4' -Root $Here -Task 't4' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $Gate)
+$out4 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-4' -Root $Here -FeuVert $FvHere -Task 't4' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $Gate)
 $code4 = $LASTEXITCODE
 Check ($code4 -eq 1 -and $out4.Count -eq 1 -and $out4[0] -eq 'FAIL launch : IN_USE.txt de Elrond occupe') 'gate FAIL : code 1 et UNE ligne = premiere ligne FAIL du gate' "code=$code4 out=$($out4 -join '|')"
 Check (-not (Test-Path (Join-Path $Ren 'ENONCE-TEST-4.txt')) -and [IO.File]::ReadAllText($Jour) -eq $jourBefore) 'gate FAIL : ni enonce ni ligne de tableau ecrits'
@@ -147,14 +149,16 @@ Check ($LASTEXITCODE -eq 0 -and $outM.Count -eq 1 -and $outM[0] -match '^PASS TE
 Check ($outI[0] -match 'FEUVERT-integ-2026-12-07\.txt') 'le refus integ-N sans feu vert cite Docs\Rapports\FEUVERT-integ-2026-12-07.txt' "out=$($outI -join '|')"
 $outN = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $IntegRoot -Integration)
 Check (@($outN | Where-Object { $_ -match 'Heure PowerShell' }).Count -eq 1 -and @($outN | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root integ-N avec -Integration : pas de FAIL feu vert' "out=$(($outN | Select-Object -First 3) -join '|')"
-$outL = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root (Split-Path -Parent $PSCommandPath))
+# HALDIR-1100: an ordinary worktree = a throwaway repo on a non-integ branch (the real repo may itself be an integ-N worktree)
+$OrdRoot = Join-Path $Tmp 'HeroesOfLiberty-OrdinaryTest'; New-Item -ItemType Directory -Path $OrdRoot -Force | Out-Null; & git.exe -C $OrdRoot init -q -b agent-ordinary 2>&1 | Out-Null
+$outL = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $OrdRoot)
 Check (@($outL | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root d''un worktree ordinaire : pas de FAIL feu vert' "out=$(($outL | Where-Object { $_ -match 'FAIL' }) -join '|')"
 # SAURON-1108 (prio:24) : launch_agent.ps1 transmet -AgentName au gate (les agents 0a-* sont exemptes de L19-1 un nouveau jour, plus de -NoGate)
 # SAURON-1108 (prio:25) : meme chemin pour -Integration : le gate recoit -Integration ET -AgentName ; le vrai session_gate les exempte
 $ArgGate = Join-Path $Tmp 'arg_gate.ps1'
 $ArgLog = Join-Path $Tmp 'gate_args.txt'
 [IO.File]::WriteAllText($ArgGate, "[IO.File]::WriteAllText('$ArgLog', (`$args -join ' '))`r`nWrite-Output 'PASS ok'`r`nexit 0`r`n")
-$outP = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent '0a-FILE-TEST' -Root $Here -Task 'tP' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate)
+$outP = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent '0a-FILE-TEST' -Root $Here -FeuVert $FvHere -Task 'tP' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate)
 $argsP = if (Test-Path $ArgLog) { [IO.File]::ReadAllText($ArgLog) } else { '' }
 Check ($outP -match '^PASS 0a-FILE-TEST ' -and $argsP -match '-AgentName 0a-FILE-TEST' -and $argsP -match '-Phase Launch') 'gate : launch_agent transmet -AgentName <agent> a session_gate (prio:24)' "out=$($outP -join '|') args=$argsP"
 Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
