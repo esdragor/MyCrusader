@@ -37,3 +37,4 @@
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-09 13:55 (CELEBORN-1352, sans C++) : T10 disconnect_look DEJA FAIT, rien a rejouer : l'utilisateur l'a joue sur le build de main (Elrond, af7f494) le 2026-11-07 15:4x = OK (pastille 'Connexion perdue', pastille 'IA', bandeau 3:00, retour ; geste interne hol.Net.FakeLoss), commit 65d8f132 ; preflight PASS de GLORFINDEL-15 (12:53) ; scenarios disconnect_1v1 / hold / pause / review / team presents dans Tools\Scenarios. Ligne suivante d'EtapeDefini.md prise sans essai ni decision : Diplomatie 'Q + clic sur un neutre' = jamais reproduit, a rouvrir seulement si l'utilisateur le revoit (rien a faire) ; 'Sa posture' dans main (d64af895), validation de l'utilisateur toujours a confirmer. La ligne Avancement ci-dessus est perimee (a retirer a la fusion de la session principale).
