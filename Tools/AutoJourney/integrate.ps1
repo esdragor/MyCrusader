@@ -118,6 +118,7 @@ function Add-Step([string] $Kind, [string] $Text, [string] $Skip = '', [scriptbl
 Add-Step 'branch' "git -C $Root switch -c $Branch $Base"
 if ($RedList.Count) { foreach ($RedItem in $RedList) { Add-Step 'red' "git -C $Root cherry-pick $RedItem" } }
 else { Add-Step 'red' 'cherry-pick' 'pas de rouge' }
+Add-Step 'ps1' 'tests ps1 des rouges' 'bouchon : pas encore code'
 $RedBuild = $(if ($RedList.Count) { Get-BuildDecision $RedsCpp 'rouges' } else { @{ Skip = 'pas de rouge'; Why = '' } })
 Add-Step 'build' $BuildCmd $RedBuild.Skip $null $RedBuild.Why
 Add-Step 'tests' "$QcCmd -Parts tests" $(if ($RedList.Count) { '' } else { 'pas de rouge' })
@@ -133,6 +134,7 @@ $GreenBuild = $(if ($GreenList.Count) { Get-BuildDecision $GreensCpp 'verts' ($R
 # scripts against the new C++ : build first, regen after. Without C++ in the greens the order is unchanged (regen, then the build decision).
 if ($GreensCpp) { Add-Step 'build' $BuildCmd $GreenBuild.Skip $null $GreenBuild.Why; Add-Step 'regen' $RegenCmd $RegenSkip }
 else { Add-Step 'regen' $RegenCmd $RegenSkip; Add-Step 'build' $BuildCmd $GreenBuild.Skip $null $GreenBuild.Why }
+Add-Step 'ps1' 'tests ps1 des verts' 'bouchon : pas encore code'
 Add-Step 'tests' "$QcCmd -Parts tests"
 Add-Step 'parts' "$QcCmd -Parts $PartsText"
 Add-Step 'summary' "ecrit $SummaryPath"
