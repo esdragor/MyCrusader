@@ -20,8 +20,8 @@ namespace
 
 	// D1038 (Q-sceau-moine-commun, default A kept behind this cvar until answered): 1 = the common Monk still casts the Seal of Light
 	// (D1011 behaviour); 0 = only the Dawn's Luminous Monk does (capacity removed from the common Monk, so from the Templars).
-	TAutoConsoleVariable<int32> CVarCommonMonkCastsSeal(TEXT("hol.Monk.CommonCastsSeal"), 1,
-		TEXT("D1038: 1 = the common Monk casts the Seal of Light (default, previous behaviour); 0 = only the Luminous Monk does."));
+	TAutoConsoleVariable<int32> CVarCommonMonkCastsSeal(TEXT("hol.Monk.CommonCastsSeal"), 0,
+		TEXT("D1038: 1 = the common Monk casts the Seal of Light (previous behaviour); 0 = only the Luminous Monk does (default, D1045)."));
 
 	/**
 	 * A rule asked while no world has a script grid board (UHOLCommandGridBoard::FindAny null): the rule is the script's alone, the
@@ -119,7 +119,7 @@ namespace HOLCommandGrid
 		return 2;
 	}
 
-	// D1011 / D1038: the Seal of Light is cast by the Dawn's Luminous Monk; the common Monk too while hol.Monk.CommonCastsSeal = 1 (default).
+	// D1011 / D1038: the Seal of Light is cast by the Dawn's Luminous Monk; the common Monk too only while hol.Monk.CommonCastsSeal = 1 (default 0 since D1045).
 	bool IsSealCasterType(const FName TypeName)
 	{
 		return TypeName == FName(TEXT("LuminousMonk")) || (TypeName == FName(TEXT("Monk")) && CVarCommonMonkCastsSeal.GetValueOnAnyThread() != 0);
