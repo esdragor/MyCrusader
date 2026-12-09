@@ -871,7 +871,7 @@ La courbe d'XP (Q04) reste à régler en test.
 
 **D922** (Défi du Chevalier, héros ennemis non provoqués) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
-**D923** (Défi du Chevalier, bouton case 4 touche Q) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
+**D923** (Défi du Chevalier, bouton case 4 touche Q (case 8, touche W depuis D997)) : voir [Chevalier Vertueux et Moine Lumineux](../Factions/OrdreDeLAube/ChevalierEtMoine.md).
 
 **D924** (Artistes, où vit le visuel d'un type) : voir [Artistes](../../Sujets/VisuelEtAnimations/Artistes.md).
 
