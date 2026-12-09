@@ -116,6 +116,8 @@ public:
 
 	/** The side of a cell of the grid (the script's size box, HOLCommandGridPanel.as CellSize, and HOLGameScreen.cpp CellSize). */
 	static constexpr float DefaultCellSize = 76.f;
+	/** GALADRIEL-1146: the padding of the button style (UHOLHUDButtonStyle::ButtonPadding, 4 px) around the cell's content; ComputeNameZone shares the cell minus 2 x this between band, name and status (GridCell.ContentInset test reads the real style). */
+	static constexpr float ContentInset = 4.f;
 	/** The band under the key's line, above the name. */
 	static constexpr float NameTopBand = 12.f;
 	/**
