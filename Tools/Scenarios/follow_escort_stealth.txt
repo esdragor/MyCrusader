@@ -4,14 +4,15 @@
 # Zone de camouflage 0 de Forest_Small (journal ARWEN-1122e) : centre (6600, 7700), demi-cote 2640, soit X 3960 a 9240, Y 5060 a 10340. Distance de revelation par defaut 800 cm (hol.Stealth.RevealDistance).
 # Les 2 Archers (portee 2000, Reach de l'escorte 2120) sont hors zone en (3000, 6800) ; l'ennemi cache (Paysan ennemi, slot 1 : il ne bouge pas, un Homme d'armes chargerait les Archers et sortirait de la zone) est DANS la zone en (4800, 7000) a 1800 cm d'eux : a portee, mais cache.
 # Le garde-fou HOLCommandSubsystem.cpp:270 refuserait l'attaque d'un cache ("Fog: attack of slot 0 on hidden unit N refused") : sans le filtre de l'escorte, cette ligne PARAIT. Avec D1047, l'escorte ne tente rien.
-# STATUT : OBSERVATION, NON CONCLUANT (LOGIQUE SEULEMENT, aucun temoin rouge). Deux faits releves au rejeu du 2026-12-09 (journal, binaire 13:12) :
-#  1. HUD fog "units of others 6 shown 1 hidden 5" en phase A : NE PROUVE RIEN sur la zone (HOLVisionSubsystem.cpp:698 IsUnitShown lit la case du brouillard seule, sans le filtre de furtivite ; GetCampsSeeingUnit, lu par l'escorte, l'ajoute) : on ne sait pas si le Paysan pose DANS la zone 0 (4800, 7000) etait cache a l'escorte. Il faut un releve qui passe par GetCampsSeeingUnit (hors HUD).
-#  2. Les Archers l'attaquent d'eux-memes (Units where : "Attacking, target #14", Paysan tue par fleche au pas 244) AVANT tout pas de l'escorte : l'attaque spontanee (aggression) masque celle de l'escorte ; aucune ligne "Attack order of slot 0" ni "Fog: attack ... refused" dans A ni B.
-# Pour conclure : desactiver l'aggression des escortes (tenir la position, touche V) ou prouver d'abord que la zone cache (hol.Stealth.*), puis un script de lecture des marqueurs "Test mark: stealth A/B begin/end".
+# STATUT (GLORFINDEL-1352, 2026-12-09) : INCONCLUSIF, lu par Tools\Scenarios\follow_escort_stealth_check.ps1 -Log <journal> (exit 3). Le journal porte la ligne "FollowEscort: unit #N attack order on #E" (HOLFollowOrders.as Step) : l ordre d attaque PROPRE a l escorte.
+#  1. Les Archers attaquent l ennemi cache de zone d EUX-MEMES (agression) : le combat vise avec IsVisible (case du brouillard seule, HOLCombatProcessor.cpp:1038-1040), pas GetCampsSeeingUnit : une zone de camouflage n arrete pas l agression. Occupes, les Archers ne sont pas inactifs et StepUnit saute l escorte (bPlayerOrderActive = !IsUnitIdle) : 0 ordre d escorte ne prouve rien (c est un faux vert).
+#  2. Pour conclure il faut du C++ : IsSeenBy du combat doit honorer la zone (GetCampsSeeingUnit), alors les Archers restent inactifs a cote du cache et l escorte seule decide ; ce scenario devient concluant sans autre changement. Le temoin rouge de D1047 (retirer IsHiddenFromViewer de GetEnemiesNear : un ordre d escorte sur le cache) demande alors un rebuild.
 hol.Cheat.Resources 5000
 hol.Cheat.Population 200
 # GLORFINDEL-1122g : le Paysan est a soi (un seul joueur), hol.Follow.OwnUnits 1 pour que Suivre l'accepte.
 hol.Follow.OwnUnits 1
+# GLORFINDEL-1422 : le combat vise ce que le camp VOIT (brouillard ET zones de camouflage) ; 0 (defaut du jeu) = les Archers tirent sur le cache de zone, le check -Strict est alors FAIL.
+hol.Combat.SeenByStealthZones 1
 hol.Camera.FocusNear 18800 6900
 hol.Camera.Zoom -2
 frames 5
