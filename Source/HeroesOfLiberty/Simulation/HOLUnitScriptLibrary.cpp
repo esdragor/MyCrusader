@@ -5,6 +5,7 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Engine/DataTable.h"
+#include "Map/HOLVisionSubsystem.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLDiplomacyRules.h"
 #include "Simulation/HOLSimulationSettings.h"
@@ -32,6 +33,26 @@ namespace
 		TArray<FHOLUnitView> Units;
 	};
 	FSharedUnitGather SharedGather;
+
+	/**
+	 * GLORFINDEL-0947 (prio:220, D1047): an enemy the viewer's camp does not see (under the fog, or hidden by a stealth zone: UHOLVisionSubsystem::GetCampsSeeingUnit, the same answer
+	 * as the network filter) is not read by a bodyguard. No vision (not started, no camp: a spectator) or a unit of the viewer's own camp: nothing hidden.
+	 */
+	bool IsHiddenFromViewer(const UWorld& World, const int32 ViewerSlot, const int32 OwnerSlot, const FVector& Location)
+	{
+		const UHOLVisionSubsystem* Vision = World.GetSubsystem<UHOLVisionSubsystem>();
+		if (!Vision || !Vision->IsStarted())
+		{
+			return false;
+		}
+		const int32 ViewerCamp = Vision->GetViewerCamp(ViewerSlot);
+		const int32 OwnerCamp = Vision->GetCampIndex(OwnerSlot);
+		if (ViewerCamp == INDEX_NONE || ViewerCamp >= 31 || ViewerCamp == OwnerCamp)
+		{
+			return false;
+		}
+		return (Vision->GetCampsSeeingUnit(Location, OwnerCamp) & (1u << ViewerCamp)) == 0u;
+	}
 
 	const TArray<FHOLUnitView>& GetSharedUnits(const UWorld& World, int32& InOutGatherCounter)
 	{
@@ -90,7 +111,7 @@ bool UHOLUnitScriptLibrary::GetEnemiesNear(const UObject* WorldContextObject, co
 			continue;
 		}
 		const bool bEnemy = State ? State->GetDiplomacyRelation(Self.OwnerPlayer, Other.OwnerPlayer) == HOLDiplomacy::Enemy : true;
-		if (bEnemy && FVector::DistSquared(Self.Location, Other.Location) <= RadiusSquared)
+		if (bEnemy && FVector::DistSquared(Self.Location, Other.Location) <= RadiusSquared && !IsHiddenFromViewer(*World, Self.OwnerPlayer, Other.OwnerPlayer, Other.Location))
 		{
 			OutIds.Add(static_cast<int32>(Other.UnitId));
 			OutLocations.Add(Other.Location);
