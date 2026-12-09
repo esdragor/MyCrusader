@@ -535,7 +535,18 @@ namespace HOLCombat
 	 */
 	inline FVector2D SlideGroupNormal(const FVector2D& BlockerNormal, TConstArrayView<FVector2D> FriendWays, const double AlignMin = 0.5)
 	{
-		return BlockerNormal; // stub (red): the blocker's way alone, as before
+		FVector2D Sum = FVector2D::ZeroVector;
+		for (const FVector2D& Way : FriendWays)
+		{
+			Sum += Way;
+		}
+		const double Length = Sum.Size();
+		if (Length < 0.001)
+		{
+			return BlockerNormal;
+		}
+		const FVector2D Mean = Sum / Length;
+		return FVector2D::DotProduct(Mean, BlockerNormal) >= AlignMin ? Mean : BlockerNormal;
 	}
 
 	/**

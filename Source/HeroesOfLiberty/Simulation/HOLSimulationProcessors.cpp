@@ -238,6 +238,9 @@ namespace UE::HeroesOfLiberty::Simulation
 	int32 RearSlideGoalCommit = 0;
 	FAutoConsoleVariableRef CVarRearSlideGoalCommit(TEXT("hol.Combat.RearSlideGoalCommit"), RearSlideGoalCommit,
 		TEXT("0 (default): a turn by the goal rule of a rear slide is not held (the hand may turn again 0.4 s later: the orbit round three friends, melee_stuck_8 #11); 1: it holds hol.Combat.RearSlideTurnCommit like a shut-side turn (81371c2f: degraded melee_stuck_8, CELEBORN-1229); logs GoalHeld"));
+	int32 RearSlideGroupHand = 0;
+	FAutoConsoleVariableRef CVarRearSlideGroupHand(TEXT("hol.Combat.RearSlideGroupHand"), RearSlideGroupHand,
+		TEXT("0 (default): the goal side of a rear slide is read against the current blocker; 1: against the friends' group at contact in front (HOLCombat::SlideGroupNormal), so it no longer changes sign with each new blocker (melee_stuck_8, CELEBORN-1304)"));
 	constexpr double RearSlideTurnGoalSide = 0.5;
 	/** RearSlideKeep: across the line, a unit this close (cm) to its army's middle takes its side by its id. */
 	constexpr double RearSlideMiddle = 100.0;
@@ -1091,7 +1094,24 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 		// the line: the neighbours all take the same way, a wave, and wrap round the flank).
 		double Hand = 0.;
 		bool bHandKept = false;
-		const double GoalSide = FVector2D::DotProduct(Goal, Left);
+		// CELEBORN-1304 (hol.Combat.RearSlideGroupHand): the goal side is read against the friends' group at contact in front (their mean way, when it lies
+		// within 60 degrees of the blocker's), not against the current blocker alone: it no longer changes sign each time the barring friend changes.
+		FVector2D GoalLeft = Left;
+		if (RearSlideGroupHand != 0)
+		{
+			TArray<FVector2D, TInlineAllocator<8>> FriendWays;
+			for (const int32 Other : Touching)
+			{
+				const FVector2D Way = (Positions[Other] - Position).GetSafeNormal();
+				if (FVector2D::DotProduct(Way, Ahead) > 0.)
+				{
+					FriendWays.Add(Way);
+				}
+			}
+			const FVector2D GroupNormal = HOLCombat::SlideGroupNormal(Normal, FriendWays);
+			GoalLeft = FVector2D(-GroupNormal.Y, GroupNormal.X);
+		}
+		const double GoalSide = FVector2D::DotProduct(Goal, GoalLeft);
 		const double KeptSide = FVector2D::DotProduct(FVector2D(Combat.SlideWay.X, Combat.SlideWay.Y), Left);
 		if (bKeep && FMath::Abs(KeptSide) > 0.2)
 		{
