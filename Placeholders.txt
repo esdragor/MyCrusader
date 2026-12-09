@@ -68,12 +68,11 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Forge [forme]
 - Sanctuaire de l'Aube [forme]
 - Chapelle de campagne de l'Aube (DANS main a00e5f7, voies-1435@a64f6b4 : voie B du palier 1, case 11 de la grille ; forme du moteur, aucun art ; son nom reste en francais en en / ja : LOCTEXT FieldChapel absent de HOLGameNames.cpp, lot C++ ; valeurs = Q-aube-batiments-valeurs-1435d ; l'IA de l'Aube la pose si sa voie du palier 1 est B (c3da750, DANS main 06ad519), pas rejoué en jeu) [forme]
-- Nécropole des Légions (necropole-1400@d8a4206, GALADRIEL-1415 : case 11, produit le Nécromancien, Tour des nécromanciens ; forme du moteur, aucun art ; son nom reste en français tant que LOCTEXT Necropolis manque à HOLGameNames.cpp (Elrond) ; valeurs D957) [forme] ; FUSION-144 : DANS main e98de7a, LOCTEXT Necropolis faite (Necropolis / ネクロポリス)
+- Nécropole des Légions (necropole-1400@d8a4206, GALADRIEL-1415 : case 11, produit le Nécromancien, Tour des nécromanciens ; forme du moteur, aucun art ; nom traduit (LOCTEXT Necropolis, HOLGameNames.cpp:215 : Necropolis / ネクロポリス, DANS main e98de7a) ; valeurs D957 vérifiées par Test_LegionsNecropolisRow, GALADRIEL-1451) [forme]
 - Chapelle (Aube) [forme]
 - Citadelle Templiers (ligne de table provisoire, SAURON-1128e : 3 000 PV, 100 bois + 300 pierre, 60 s, garnison 10, tirs copiés de la Tour de bois ; forme du moteur, aucun art ; pas encore appelée par la croisade (C++ Mass) ; valeurs derrière BuildingTypes.csv) [forme]
 - Ruine d'un bâtiment (gravats) [forme]
 - Bâtiment en construction (le bloc monte avec l'avancement ; fondation = cadre fantôme) [forme]
-- Nécropole Légions [à venir]
 - Autel de sang Légions (ligne de table provisoire, GALADRIEL-1128f : 900 PV (fragile), 100 bois + 100 or, 25 s, page II case 10, produit Guerrier damné et Lancier ; forme du moteur, aucun art ; effet de durée des cadavres non branché (C++) ; refus anti-rush = règle existante ; valeurs derrière BuildingTypes.csv) [forme]
 - Fosse des damnés Légions (ligne de table provisoire, GALADRIEL-1128f : 1 500 PV, 150 bois + 100 pierre, 30 s, page II case 9 ; forme du moteur, aucun art ; remise du Guerrier et rage plus longue non branchées (C++) ; valeurs derrière BuildingTypes.csv) [forme]
 - Académie [à venir]
