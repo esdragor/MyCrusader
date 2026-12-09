@@ -44,6 +44,25 @@ $o = Run $A
 Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match 'Beta') 'uncommitted tracked change in a worktree : CHANGE names it' "code=$Code out=$($o -join '|')"
 $o = Run @('-Main', (Join-Path $Tmp 'absent'), '-Docs', $Wts, '-ReportDir', $Rap, '-StateFile', $State)
 Check ($Code -eq 2) 'missing -Main repo : exit 2' "code=$Code out=$($o -join '|')"
+# AXE 2 / prio:87 (SAURON-1424) : relance par LOT. With -Jour <Auto_Journey_Jour.md> -Lot <regex> the veilleur asks batch_report.ps1 for the lot (agents = Agent column of the
+# table, filtered by -Lot) and stays quiet (exit 0) until EVERY agent of the lot has its 13 fields : ONE relance (exit 3) for N finished agents, never one per agent.
+# The lot holds an ordinary agent AND an integration agent (INTEG-*), the two launch paths of brief_commun 3n (-Integration and ordinary).
+$nv = 'NON V' + [char]0xC9 + 'RIFI' + [char]0xC9
+$full = @('APPELS_DECLARES: 40', 'HEURE_DEBUT/HEURE_FIN: 10:00 / 10:20', 'PREMIER_BUILD: sans C++   BUILD: PASS', 'TEST_ROUGE: abc1234 + assertit l effet : oui   TEST_ROUGE_SEPARE: oui', 'COMMITS: 2, dernier a 10:15, merge_main_fait: oui', 'TESTS: 5/5 ; TESTS_TAUTOLOGIQUES: 0', 'ESSAIS: aucun', 'QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune', 'FAIT / RESTE:', "${nv}: rien", 'PROCESSUS_DETACHES: aucun', 'ANOMALIES_PROCESSUS: aucune', 'GIT_STATUS_PRINCIPALE: inchangee : oui')
+$Rap2 = Join-Path $Tmp 'Rapports2'; New-Item -ItemType Directory -Path $Rap2 -Force | Out-Null
+$Jour = Join-Path $Tmp 'Jour.md'; $State2 = Join-Path $Tmp 'watch2.state'
+Put $Jour ((@('## Agents du 2026-12-09', '', '| Agent | Worktree | Branche | Commits | Tache | C++ |', '| LOTA-1 | wt-a | br-a | - | ordinary | non |', '| INTEG-1 | wt-i | integ-1 | - | integration | non |', '| AUTRE-9 | wt-z | br-z | - | other lot | non |', '', '## Bilan') -join "`r`n") + "`r`n")
+$L = @('-Main', $Main, '-Docs', $Wts, '-ReportDir', $Rap2, '-StateFile', $State2, '-Jour', $Jour, '-Lot', '^(LOTA|INTEG)-')
+$o = Run $L
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-ATTEND .*0/2') 'lot : no report yet = ONE line LOT-ATTEND 0/2, exit 0 (AUTRE-9 filtered out)' "code=$Code out=$($o -join '|')"
+Put (Join-Path $wb 'f.txt') "dirty again`n"; Put (Join-Path $Rap2 'LOTA-1.md') (($full -join "`r`n") + "`r`n")
+$o = Run $L
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-ATTEND .*1/2') 'lot : ordinary agent finished, integration agent not : still waiting, NO relance (worktree and report changed meanwhile)' "code=$Code out=$($o -join '|')"
+Put (Join-Path $Rap2 'INTEG-1.md') (($full -join "`r`n") + "`r`n")
+$o = Run $L
+Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-FINI ' -and $o[0] -match 'BILAN LOT 2/2 finis' -and $o[0] -match 'INTEG-1 13/13' -and $o[0] -match 'LOTA-1 13/13') 'lot : both agents (ordinary + INTEG-*) finished = ONE line LOT-FINI with the BILAN LOT, exit 3' "code=$Code out=$($o -join '|')"
+$o = Run $L
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-DEJA-FINI ') 'lot : already announced = ONE line LOT-DEJA-FINI, exit 0 (one relance only)' "code=$Code out=$($o -join '|')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 if ($Fails -gt 0) { Write-Output "watch_line_test : $Fails FAIL"; exit 1 }
 Write-Output 'watch_line_test : all PASS'
