@@ -154,7 +154,6 @@ namespace HOLFollowOrders
 			return false;
 		const FHOLFollowState State = Book.States[Index];
 		const EHOLFollowOrder Order = HOLFollowRules::Decide(State, UnitLocation, TargetLocation, bEnemyInRange);
-		HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowDiag: decide unit #{UnitId} order={int(Order)} (Move={int(EHOLFollowOrder::Move)}) enemyInRange={bEnemyInRange}");
 		TArray<int> Units;
 		Units.Add(UnitId);
 		if (Order == EHOLFollowOrder::Move)
@@ -259,8 +258,6 @@ namespace HOLFollowOrders
 		FVector TargetLocation;
 		const bool bUnitRead = ReadUnit(WorldContext, UnitId, UnitLocation);
 		const bool bTargetRead = ReadUnit(WorldContext, Book.TargetIds[Index], TargetLocation);
-		// GLORFINDEL-1146 (diagnostic, prio:215, rule 3g): one line per step and follower, to name why a pure client's follower never sends a Move.
-		HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowDiag: step unit #{UnitId} unitRead={bUnitRead} targetRead={bTargetRead} playerOrderActive={bPlayerOrderActive} unit=({UnitLocation.X}, {UnitLocation.Y}) target #{Book.TargetIds[Index]}=({TargetLocation.X}, {TargetLocation.Y}) dist={(TargetLocation - UnitLocation).Size()} net={Book.NetController != nullptr}");
 		if (!bUnitRead || !bTargetRead)
 			return false;
 		const int EnemyId = bPlayerOrderActive ? -1 : PickEnemyForUnit(WorldContext, UnitId, UnitLocation);
