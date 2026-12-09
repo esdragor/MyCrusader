@@ -337,6 +337,53 @@ bool FHOLCrusadeBirthAtRallyTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ELROND-1351 (D96, D330, D893, Q-croisade-contingents-1304): the call is born by CONTINGENT, the list the script rule HOLCrusadeContingents::Compose gives.
+// Each type of the list stands at the rally in its own count, in the slot's colours, outside the population; the ArmedPilgrim has its row in the unit table.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeBirthContingentsTest, "HeroesOfLiberty.Crusade.BirthContingents",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeBirthContingentsTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units))
+	{
+		return false;
+	}
+	const FName Pilgrim(TEXT("ArmedPilgrim"));
+	const FName Sergeant = UHOLCrusadeSubsystem::GetCrusaderTypeName();
+	const FVector MainCentre(-5000.0, -5000.0, 0.0);
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0) };
+	const TArray<FName> Types = { Pilgrim, Sergeant };
+	const TArray<int32> Counts = { 7, 3 };
+
+	TArray<int32> ByOwner;
+	Units->GetPopulationByOwner(ByOwner);
+	const int32 PopulationBefore = ByOwner.IsValidIndex(0) ? ByOwner[0] : 0;
+	TestEqual(TEXT("the births asked are the sum of the list"), Crusade->BirthContingents(0, Types, Counts, Citadels, MainCentre), 10);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	int32 Born[2] = { 0, 0 };
+	TArray<uint32> Ids;
+	Units->GetAllUnitIds(Ids);
+	for (const uint32 Id : Ids)
+	{
+		FHOLUnitView View;
+		if (Units->GetUnitView(Id, View) && View.OwnerPlayer == 0)
+		{
+			Born[0] += View.TypeName == Pilgrim ? 1 : 0;
+			Born[1] += View.TypeName == Sergeant ? 1 : 0;
+		}
+	}
+	TestEqual(TEXT("the armed pilgrims of the list are born"), Born[0], 7);
+	TestEqual(TEXT("the lane unit of the list is born"), Born[1], 3);
+	Units->GetPopulationByOwner(ByOwner);
+	TestEqual(TEXT("no contingent uses a population place"), ByOwner.IsValidIndex(0) ? ByOwner[0] : 0, PopulationBefore);
+	return true;
+}
+
 // D963 / Q-crusade-delai (ELROND-1151): the crusade ends by itself when its delay is over (the failure), and the script's doors NoteMainCallSuccessForSlot /
 // EndCrusadeForSlot / IsCrusadingSlot end it on a success / a failure. The delay is read from the cvar (default 300 s), the moment is measured by AdvanceSeconds.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeDelayTest, "HeroesOfLiberty.Crusade.Delay",

@@ -351,6 +351,12 @@ int32 UHOLCrusadeSubsystem::BirthCrusaders(const int32 Slot, const int32 Troops,
 	return Troops;
 }
 
+int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre)
+{
+	// RED STUB (ELROND-1351): compiles, births nothing; the test BirthContingents fails on it.
+	return 0;
+}
+
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)
 {
 	// A measure, not a rule: the seconds he marched alive. Dead, the count stays where it stopped.
