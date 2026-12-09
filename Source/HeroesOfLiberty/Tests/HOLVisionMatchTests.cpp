@@ -28,6 +28,7 @@
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitScriptLibrary.h"
 #include "Simulation/HOLUnitView.h"
+#include "Tests/HOLStealthNetTestFilter.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -569,6 +570,59 @@ bool FHOLVisionMatchCampsSeeingTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the scout gone: its owner's again"), Match.Vision->GetCampsSeeing(HousePlace, Half), Owner);
 	Match.Vision->Start(MakeTeams(), EHOLFogMode::Disabled);
 	TestEqual(TEXT("no fog: every camp"), Match.Vision->GetCampsSeeing(HousePlace, Half), HOLVisionRules::AllCamps);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVisionMatchStealthNetworkTest, "HeroesOfLiberty.Vision.Match.StealthNetwork", UE::HeroesOfLiberty::Tests::VisionMatch::Flags)
+bool FHOLVisionMatchStealthNetworkTest::RunTest(const FString& Parameters)
+{
+	// ARWEN-1304 (D824 Q1 A): the camps a unit is SENT to (the set UHOLUnitReplicationSubsystem builds, GetCampsSeeingUnit) lose the enemy camps the
+	// stealth filter hides it from; its owner's camp keeps its bit, and a match without fog hides nothing. Real units and real fog; the filter is
+	// a stand-in for the script rule (it only answers and records the question, the rule is tested in script).
+	using namespace UE::HeroesOfLiberty::Tests::VisionMatch;
+	FVisionWorld Match;
+	if (!TestTrue(TEXT("the match's subsystems"), Match.IsReady()))
+	{
+		return false;
+	}
+	Match.Vision->Start(MakeTeams(), EHOLFogMode::Normal);
+	const FVector Spot(30000., 0., 0.);
+	const uint32 Enemy = Match.Place(Peasant, 2, Spot);
+	const uint32 Scout = Match.Place(Peasant, 0, Spot + FVector(-1600., 0., 0.));
+	if (!TestTrue(TEXT("the enemy unit and the scout beside it"), Enemy != 0u && Scout != 0u))
+	{
+		return false;
+	}
+	Match.Vision->Update();
+	const int32 OwnerCamp = Match.Vision->GetCampIndex(2);
+	const int32 ViewerCamp = Match.Vision->GetCampIndex(0);
+	const uint32 Owner = 1u << OwnerCamp;
+	const uint32 Viewer = 1u << ViewerCamp;
+	TestEqual(TEXT("no filter set: the scout's camp and the owner's both receive the unit"), Match.Vision->GetCampsSeeingUnit(Spot, OwnerCamp), Owner | Viewer);
+
+	UHOLStealthNetTestFilter* Filter = NewObject<UHOLStealthNetTestFilter>(GetTransientPackage());
+	Match.Vision->SetStealthFilter(Filter);
+	Filter->bVisible = false;
+	const uint32 Hidden = Match.Vision->GetCampsSeeingUnit(Spot, OwnerCamp);
+	TestEqual(TEXT("hidden: the enemy camp that would see it does not receive it"), Hidden & Viewer, 0u);
+	TestEqual(TEXT("hidden: its owner's camp keeps it"), Hidden & Owner, Owner);
+	TestEqual(TEXT("the filter was asked once, for the one enemy camp that sees it"), Filter->NumAsked, 1);
+	TestEqual(TEXT("... about the viewing camp"), Filter->LastViewerCamp, ViewerCamp);
+	TestEqual(TEXT("... about the unit's camp"), Filter->LastUnitCamp, OwnerCamp);
+	TestEqual(TEXT("... at the unit's position (X, Y)"), Filter->LastPosition, FVector2D(Spot));
+
+	Filter->bVisible = true;
+	TestEqual(TEXT("revealed (a viewer in range, the filter says visible): both camps receive it"), Match.Vision->GetCampsSeeingUnit(Spot, OwnerCamp), Owner | Viewer);
+
+	Filter->bVisible = false;
+	Filter->NumAsked = 0;
+	Match.Move(Scout, FVector(-30000., 0., 0.));
+	Match.Vision->Update();
+	TestEqual(TEXT("no enemy camp sees the cell: it is sent to its owner's camp only"), Match.Vision->GetCampsSeeingUnit(Spot, OwnerCamp), Owner);
+	TestEqual(TEXT("... and the filter is not asked about a camp that does not see it"), Filter->NumAsked, 0);
+
+	Match.Vision->Start(MakeTeams(), EHOLFogMode::Disabled);
+	TestEqual(TEXT("no fog: every camp, the stealth filter does not apply"), Match.Vision->GetCampsSeeingUnit(Spot, OwnerCamp), HOLVisionRules::AllCamps);
 	return true;
 }
 

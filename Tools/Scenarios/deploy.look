@@ -20,3 +20,4 @@ deploy_far_midway | VU (ELROND-1122d) : APRES phase 0 -> 1 puis le 1er coup de s
 deploy_far_end | VU (ELROND-1122d) : 5 s plus tard, meme position, monte, Attaque ; les PV de la Maison ne sont pas lisibles (non selectionnee) : seul le journal hits a building les prouve
 deploy_target_mounted | D939 : le Mangonneau est monte (la case D dit Demonter) et tire sur la 2e Maison, sa cible ; la Maison est a gauche, hors du panneau des notes
 deploy_target_unmounted | D939 apres la touche D et 4 s : le Mangonneau est DEMONTE et reste ou il etait (il ne marche pas vers la 2e Maison, meme place qu a deploy_target_mounted), la case D redit Monter, aucune activite
+deploy_house2_hp | FARAMIR-1229 : la 2e Maison ennemie (a GAUCHE) est SELECTIONNEE par un vrai clic : le bloc du bas dit "Maison" avec ses PV ENTAMES par les coups de 45 du Mangonneau (inferieurs au maximum)

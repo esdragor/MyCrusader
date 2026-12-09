@@ -207,6 +207,13 @@ hol.Units.Orders 0
 waitlog #13 EHOLMovePhase::None slot
 capture deploy_target_unmounted
 note 14. D939 : tu demontes (D) avec une cible : l'ordre est efface, l'engin reste sur place (il ne marche pas vers la Maison, la case redit Monter).
+# FARAMIR-1229 (SAURON-1146 NON VERIFIE : PV de la 2e Maison non selectionnee) : vrai clic gauche sur la 2e Maison (3000,-6500, fraction 0.184 0.45 de l'ecran avec FocusNear 3000 -3700, lue sur le PNG du 1er rejeu qui ratait a 0.10 0.5) ; ses PV entames par le Mangonneau sont lus dans le bloc du bas.
+hol.Camera.FocusNear 3000 -3700
+frames 2
+hol.Mouse.Click 0.184 0.45
+frames 10
+hol.HUD.Report
+capture deploy_house2_hp
 hol.Test.Sanity
 note 5. A toi : D monte ou demonte l'engin selectionne ; un ordre de marche le demonte, un ordre d'attaque le monte s'il est a portee (delais et portees proposes, Palier3InProgress.md G5).
 # The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.

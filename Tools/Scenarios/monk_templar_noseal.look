@@ -1,2 +1,3 @@
 monk_templar_noseal_selected | Le Moine commun des Templiers au centre, selectionne, entoure de 3 Lanciers : le bloc du bas dit "Moine" et sa grille n'a PAS de case "Sceau" (aucune case de capacite, contrairement a monk_luminous)
 monk_templar_noseal_heal | Le Moine des Templiers soigne un Lancier blesse : ligne verte vers le Lancier, un + vert au-dessus, la barre de vie du Lancier monte
+monk_templar_noseal_keyR | Apres la vraie touche R, le Moine des Templiers est toujours selectionne (bloc du bas "Moine") : AUCUN anneau ni zone de lumiere doree autour de lui, la grille est la meme que sur monk_templar_noseal_selected (pas de case Sceau)
