@@ -20,6 +20,12 @@ namespace HOLDawnPowers
 		return RowsWith(CVar_DawnReinforcements.GetInt() != 0);
 	}
 
+	// STUB (FARAMIR-1304): the Rampart switch is not read yet, so the Blessed Rampart row never appears (test red).
+	TArray<FHOLPowerRow> RowsWith(bool bReinforcements, bool bRampart)
+	{
+		return RowsWith(bReinforcements);
+	}
+
 	// Pure form of Rows(): tests pass the switch instead of touching the console variable.
 	TArray<FHOLPowerRow> RowsWith(bool bReinforcements)
 	{

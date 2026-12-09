@@ -1,0 +1,96 @@
+// FARAMIR-1304: the Dawn's Blessed Rampart (D1009, tier 1 power) without C++. The row sits behind hol.Dawn.BlessedRampart (default 0,
+// values to be chosen by the user: Retours/Q-rempart-beni-valeurs-1304.md), the effect (invulnerable wall) is NOT coded, so the book
+// shows it "Soon"; the stretch a cast covers is a pure rule over the real wall segment centres.
+
+// The book: switch off = unchanged; switch on = the Rampart is row 1 (tier order, the Sacred Light stays row 0), the Reinforcements move to row 2.
+void Test_BlessedRampartRowBehindSwitch(FUnitTest& T)
+{
+	T.AssertEquals(1, HOLDawnPowers::RowsWith(false, false).Num(), "both switches off: the Sacred Light alone");
+	T.AssertEquals(1, HOLDawnPowers::Rows().Num(), "the game's book follows the switches, default 0: one row");
+	TArray<FHOLPowerRow> Rampart = HOLDawnPowers::RowsWith(false, true);
+	T.AssertEquals(2, Rampart.Num(), "Rampart switch on: two rows");
+	if (Rampart.Num() < 2)
+	{
+		return;
+	}
+	T.AssertEquals("SacredLight", Rampart[0].Key, "the Sacred Light stays row 0 (the casts and the AI read row 0)");
+	T.AssertEquals("BlessedRampart", Rampart[1].Key, "the Rampart is row 1");
+	T.AssertEquals(40, Rampart[1].Cost, "default A: 40 Honor");
+	T.AssertEquals(60000, Rampart[1].CooldownMs, "default A: 60 s");
+	T.AssertEquals(1, Rampart[1].MinTier, "tier 1 power (D85)");
+	T.AssertFalse(Rampart[1].bEffectCoded, "the effect is not coded: the book shows it Soon");
+	TArray<FHOLPowerRow> Both = HOLDawnPowers::RowsWith(true, true);
+	T.AssertEquals(3, Both.Num(), "both switches on: three rows");
+	if (Both.Num() < 3)
+	{
+		return;
+	}
+	T.AssertEquals("BlessedRampart", Both[1].Key, "tier order: the Rampart (tier 1) before the Reinforcements");
+	T.AssertEquals("DawnReinforcements", Both[2].Key, "the Reinforcements (tier 2) are row 2");
+}
+
+// The row through the real chain: the power book (StateOf, Describe) and the Honor gauge (TrySpend).
+void Test_BlessedRampartRowFeedsTheBook(FUnitTest& T)
+{
+	TArray<FHOLPowerRow> Rows = HOLDawnPowers::RowsWith(false, true);
+	if (Rows.Num() < 2)
+	{
+		T.AssertEquals(2, Rows.Num(), "the Rampart row exists");
+		return;
+	}
+	FHOLPowerRow Row = Rows[1];
+	T.AssertTrue(HOLPowerBook::StateOf(Row, 100, 0, 1) == EHOLPowerState::Soon, "effect not coded: Soon");
+	T.AssertEquals("BlessedRampart cost 40 soon", HOLPowerBook::Describe(Row, EHOLPowerState::Soon, 0), "the book line");
+	// The cost and tier rules, as if the effect were coded.
+	Row.bEffectCoded = true;
+	T.AssertTrue(HOLPowerBook::StateOf(Row, 100, 0, 0) == EHOLPowerState::TierLocked, "tier 0: locked");
+	T.AssertTrue(HOLPowerBook::StateOf(Row, 100, 0, 1) == EHOLPowerState::Ready, "tier 1, 100 Honor: ready");
+	T.AssertTrue(HOLPowerBook::StateOf(Row, 39, 0, 1) == EHOLPowerState::ShortOfResource, "39 Honor: short");
+	FHOLFactionResource Honor = HOLFactionResource::Make(HOLDawnValues::HonorCap(), 0, HOLDawnValues::HonorCap());
+	int Casts = 0;
+	for (int Try = 0; Try < 10; Try++)
+	{
+		if (!HOLFactionResource::TrySpend(Honor, Row.Cost))
+		{
+			break;
+		}
+		Casts++;
+	}
+	T.AssertEquals(2, Casts, "a full bar of 100 pays two Ramparts of 40");
+	T.AssertEquals(20, Honor.Value, "20 Honor left, the refused third cast left it untouched");
+}
+
+// The stretch a cast covers: the segments whose centre is within half the length of the segment nearest to the click, if that one is
+// within reach of the click. 21 segments 150 cm apart along X (0 .. 3000).
+void Test_BlessedRampartCoversTheStretchAround(FUnitTest& T)
+{
+	TArray<FVector> Centres;
+	for (int Index = 0; Index < 21; Index++)
+	{
+		Centres.Add(FVector(Index * 150.0, 0.0, 0.0));
+	}
+	const int Half = HOLBlessedRampart::LengthCm() / 2;
+	T.AssertTrue(Half > 0, "the stretch has a length");
+	// Click 10 cm off the segment at x = 1500 (index 10): the segments within Half of 1500 are covered.
+	TArray<int> Covered = HOLBlessedRampart::CoveredSegments(Centres, FVector(1510.0, 30.0, 0.0));
+	int Expected = 0;
+	for (int Index = 0; Index < Centres.Num(); Index++)
+	{
+		if (Math::Abs(Centres[Index].X - 1500.0) <= Half)
+		{
+			Expected++;
+		}
+	}
+	T.AssertTrue(Expected > 1, "the geometry gives more than one segment");
+	T.AssertEquals(Expected, Covered.Num(), "every segment within half the length of the clicked one is covered, no other");
+	T.AssertEquals(9, Covered.Num(), "default A: 12 m = 9 segments of 1.5 m centred on the click");
+	T.AssertTrue(Covered.Contains(10), "the clicked segment is covered");
+	T.AssertFalse(Covered.Contains(4), "a segment 9 m away is not");
+	// A click far from every wall has no target.
+	TArray<int> Missed = HOLBlessedRampart::CoveredSegments(Centres, FVector(1500.0, 5000.0, 0.0));
+	T.AssertEquals(0, Missed.Num(), "a click out of reach covers nothing");
+	// A click at the end of the wall covers a shorter stretch (no wall beyond the end).
+	TArray<int> End = HOLBlessedRampart::CoveredSegments(Centres, FVector(0.0, 0.0, 0.0));
+	T.AssertTrue(End.Num() > 1 && End.Num() < Covered.Num(), "at the end of the wall the stretch is cut short");
+	T.AssertEquals(HOLBlessedRampart::DurationMs(), 8000, "default A: 8 s");
+}
