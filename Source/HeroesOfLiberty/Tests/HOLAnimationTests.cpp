@@ -356,14 +356,16 @@ bool FHOLAnimationCorpseTest::RunTest(const FString& Parameters)
 
 	using HOLCorpse::GetSinkOffset;
 	TestEqual(TEXT("fresh: not sunk"), GetSinkOffset(0.), 0.f);
-	TestEqual(TEXT("at 30 s: not sunk yet"), GetSinkOffset(30.), 0.f);
-	TestEqual(TEXT("at 30.5 s: half sunk"), GetSinkOffset(30.5), HOLCorpse::SinkDepth / 2.f, 0.001f);
-	TestEqual(TEXT("at 31 s: sunk"), GetSinkOffset(31.), HOLCorpse::SinkDepth, 0.001f);
-	TestEqual(TEXT("past 31 s: no deeper"), GetSinkOffset(40.), HOLCorpse::SinkDepth, 0.001f);
+	// D1007 / GALADRIEL-1351: a body is displayed as long as it stays raisable, 75 s (HOLCorpseRules::DefaultLifetime, LQ-13), then sinks in 1 s.
+	TestEqual(TEXT("at 75 s: not sunk yet"), GetSinkOffset(75.), 0.f);
+	TestEqual(TEXT("at 75.5 s: half sunk"), GetSinkOffset(75.5), HOLCorpse::SinkDepth / 2.f, 0.001f);
+	TestEqual(TEXT("at 76 s: sunk"), GetSinkOffset(76.), HOLCorpse::SinkDepth, 0.001f);
+	TestEqual(TEXT("past 76 s: no deeper"), GetSinkOffset(90.), HOLCorpse::SinkDepth, 0.001f);
+	TestEqual(TEXT("at 31 s: a plain body is still entirely there"), GetSinkOffset(31.), 0.f);
 
-	TestFalse(TEXT("at 30.99 s: still there"), HOLCorpse::IsExpired(30.99));
-	TestFalse(TEXT("at 30 s: still there"), HOLCorpse::IsExpired(30.));
-	TestTrue(TEXT("at 31 s: gone"), HOLCorpse::IsExpired(31.));
+	TestFalse(TEXT("at 75.99 s: still there"), HOLCorpse::IsExpired(75.99));
+	TestFalse(TEXT("at 75 s: still there"), HOLCorpse::IsExpired(75.));
+	TestTrue(TEXT("at 76 s: gone"), HOLCorpse::IsExpired(76.));
 
 	const FHOLUnitTypeConstants Peasant = MakePeasant();
 	TestTrue(TEXT("dying Peasant: a body"), HOLCorpse::LeavesCorpse(Peasant, EHOLUnitActivity::Dying, 0));

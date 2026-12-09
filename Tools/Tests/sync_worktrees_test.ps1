@@ -207,12 +207,13 @@ try {
     $o = Sync @('-NoBuild', '-DryRun', '-Background', '-OutFile', $bgOut, '-HoldUntilFile', $hold)
     $bgPid = if ($o -match 'pid (\d+)') { [int]$Matches[1] } else { 0 }
     Check ($o -match 'arriere-plan' -and $bgPid -gt 0 -and $o.Contains($bgOut)) 'background: the call names the pid and the output file' $o
-    $early = if (Test-Path $bgOut) { Get-Content $bgOut -Raw } else { '' }
+    # SAURON-1353 : un fichier VIDE (enfant retenu) donne $null (Get-Content -Raw ne sort rien) et `$null -notmatch` rend un tableau vide, pas un booleen : [string] force ''
+    $early = [string]$(if (Test-Path $bgOut) { Get-Content $bgOut -Raw })
     Check ($early -notmatch 'FIN sync') 'background: no result yet at return (the child is held)' $early
     Check ($bgPid -gt 0 -and $null -ne (Get-Process -Id $bgPid -ErrorAction SilentlyContinue)) 'background: the detached run is alive after the call returned' "pid $bgPid"
     Set-Content $hold 'go'
     $deadline = (Get-Date).AddSeconds(150); $res = ''
-    while ((Get-Date) -lt $deadline) { $res = if (Test-Path $bgOut) { Get-Content $bgOut -Raw } else { '' }; if ($res -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
+    while ((Get-Date) -lt $deadline) { $res = [string]$(if (Test-Path $bgOut) { Get-Content $bgOut -Raw }); if ($res -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
     Check ($res -match 'FIN sync \(code 0\)') 'background: the file ends with FIN sync (code 0)' $res
     Check ($res -match 'HeroesOfLiberty-T \|' -and $res -match 'HeroesOfLiberty-C1 \|') 'background: the per-worktree lines are in the file' $res
 
@@ -250,7 +251,7 @@ try {
     $o = Sync @('-NoBuild', '-Close'); $code14 = $LASTEXITCODE
     Check ($code14 -eq 0 -and $o -notmatch 'REFUS' -and $o -match 'HeroesOfLiberty-T \| .*mis a jour') '-Close after the docs commit: the sync runs and merges' "code $code14 $o"
 } catch {
-    $Fails++; Write-Output ('FAIL exception : ' + $_)
+    $Fails++; Write-Output ('FAIL exception : ' + $_ + ' (line ' + $_.InvocationInfo.ScriptLineNumber + ')')
 } finally {
     try { git -C $Main worktree remove --force $Wt 2>&1 | Out-Null } catch { }
     Remove-Item -Recurse -Force $Root -ErrorAction SilentlyContinue

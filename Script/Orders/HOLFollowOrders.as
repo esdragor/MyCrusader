@@ -178,6 +178,8 @@ namespace HOLFollowOrders
 			if (Book.LastAttackIds[Index] == AttackId)
 				return false;
 			Book.LastAttackIds[Index] = AttackId;
+				// GLORFINDEL-1352 (prio:222, D1047): the escort's own attack order, counted by Tools\Scenarios\follow_escort_stealth_check.ps1 (an enemy hidden from the escort never appears here).
+				HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowEscort: unit #{UnitId} attack order on #{AttackId}");
 			Book.bHasLastMove[Index] = false;
 			if (Book.NetController != nullptr)
 				return HOLControllerCommand::SendFollowAttackIds(Book.NetController, Units, AttackId);

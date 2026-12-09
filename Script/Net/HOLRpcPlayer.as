@@ -1029,7 +1029,17 @@ for (FString Command : Commands)
 					Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} target {Target.X} {Target.Y} rally {Rally.X} {Rally.Y} citadel {bCitadel}");
 			}
 			// ELROND-1106 (D96): the crusaders are BORN at the rally (outside the population) and march to the target.
-			const int Born = Crusade.BirthCrusaders(Slot, Troops, Citadels, Summary.CentreLocation);
+			// ELROND-1351: by contingent, the list the rule composes from the lanes chosen (armed pilgrims + the tier 1 lane unit).
+				const TArray<FHOLCrusadeContingent> Contingents = HOLCrusadeContingents::Compose(HOLSpecializationRead::GetChosenOptionForSlot(Slot, 1),
+									HOLSpecializationRead::GetChosenOptionForSlot(Slot, 2), HOLSpecializationRead::GetChosenOptionForSlot(Slot, 3), Troops);
+				TArray<FName> ContingentTypes;
+				TArray<int> ContingentCounts;
+				for (int Index = 0; Index < Contingents.Num(); Index++)
+				{
+					ContingentTypes.Add(Contingents[Index].TypeName);
+					ContingentCounts.Add(Contingents[Index].Count);
+				}
+				const int Born = Crusade.BirthContingents(Slot, ContingentTypes, ContingentCounts, Citadels, Summary.CentreLocation);
 			Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} {Born} crusaders asked at the rally");
 		}
 	}

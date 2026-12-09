@@ -2050,6 +2050,13 @@ msgctxt "HOLSpecializationSlot,ChosenVoie"
 msgid "Spécialisation : Voie {0} (palier {1})"
 msgstr "Spécialisation : Voie {0} (palier {1})"
 
+#. Key:	OptionNamed
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(170)
+#: Script/UI/HOLSpecializationSlot.as(170)
+msgctxt "HOLSpecializationSlot,OptionNamed"
+msgid "Voie {0} du palier {1}"
+msgstr "Voie {0} du palier {1}"
+
 #. Key:	SpecializationOptionA
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(170)
 #: Script/UI/HOLSpecializationSlot.as(170)
@@ -3512,6 +3519,13 @@ msgstr "Paysan"
 msgctxt "HOLGameNames,LayBrother"
 msgid "Frère convers"
 msgstr "Frère convers"
+
+#. Key:	ArmedPilgrim
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(72)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(72)
+msgctxt "HOLGameNames,ArmedPilgrim"
+msgid "Pèlerin armé"
+msgstr "Pèlerin armé"
 
 #. Key:	Spearman
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(76)
