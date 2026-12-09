@@ -145,4 +145,12 @@ namespace HOLStealth
 		}
 		return Trees;
 	}
+
+	// Look (D824 Q3 B): where and how big one low tree stands on the ground at a point. The engine cone is 100 cm wide and 100 cm tall with its
+	// pivot at its middle, so the tree is stretched on Z to the grove height and raised by half of it: its foot rests on the ground plane Z = 0.
+	// STUB (red): the old fixed look, a 200 cm cone, taller than a unit.
+	FTransform GroveTreeTransform(const FVector2D& At)
+	{
+		return FTransform(FRotator(0.0f, 0.0f, 0.0f), FVector(At.X, At.Y, 100.0), FVector(1.0f, 1.0f, 2.0f));
+	}
 }

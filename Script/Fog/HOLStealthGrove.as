@@ -43,7 +43,7 @@ class UHOLStealthGrove : UObject
 	{
 		if (Trees == nullptr)
 			MakeTrees();
-		Trees.AddInstance(FTransform(FRotator(0.0f, 0.0f, 0.0f), FVector(At.X, At.Y, 100.0), FVector(1.0f, 1.0f, 2.0f)), true);
+		Trees.AddInstance(HOLStealth::GroveTreeTransform(At), true);
 	}
 
 	// Places the trees of every zone and returns how many were placed (0 once built, or with no zone).
