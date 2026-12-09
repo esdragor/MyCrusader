@@ -41,6 +41,12 @@ waitlog Select type VirtuousKnight: 1 units
 hol.HUD.Report
 hol.Units.Where 0
 capture knight_defi_redirect_after
+# FARAMIR-1229 (SAURON-1146 NON VERIFIE : barre de vie de l'allie trop petite a ce zoom) : on selectionne le Lancier allie, son PV est lu dans le bloc du bas (Defi encore actif, 8 s).
+hol.Select.Type Spearman
+waitlog Select type Spearman
+hol.HUD.Report
+frames 2
+capture knight_defi_redirect_ally
 note 2. Le Defi est lance (touche W) et les ennemis frappent l'allie : le journal dit "Combat: redirect to #<Chevalier> VirtuousKnight takes 8" (100 % du coup de 8) ; les PV du Chevalier baissent, la barre de l'allie reste pleine. Le Defi dure 8 s.
 hol.Test.Sanity
 note 3. A toi : Chevalier selectionne, touche W, puis regarde les barres de vie : celle du Chevalier descend, celle de l'allie reste pleine pendant les 8 s.
