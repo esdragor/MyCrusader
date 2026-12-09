@@ -14,6 +14,13 @@ namespace HOLStealthOutline
 		Corners.Add(FVector2D(Zone.Center.X - Zone.HalfExtent.X, Zone.Center.Y + Zone.HalfExtent.Y));
 		return Corners;
 	}
+
+	// Where the ray (Start, Direction) cuts the horizontal ground plane Z = GroundZ: false when the ray is (nearly) parallel to the plane or when the plane
+	// lies behind the start. STUB (ARWEN-1229, red commit): finds nothing yet.
+	bool GroundPointOnRay(const FVector& Start, const FVector& Direction, double GroundZ, FVector2D& Point)
+	{
+		return false;
+	}
 }
 
 class UHOLStealthOutline : UObject
@@ -34,13 +41,9 @@ class UHOLStealthOutline : UObject
 			return false;
 		FVector RayStart;
 		FVector RayDirection;
-		if (!Controller.DeprojectMousePositionToWorld(RayStart, RayDirection) || Math::Abs(RayDirection.Z) < 0.0001)
+		if (!Controller.DeprojectMousePositionToWorld(RayStart, RayDirection))
 			return false;
-		const double Along = (0.0 - RayStart.Z) / RayDirection.Z;
-		if (Along < 0.0)
-			return false;
-		Point = FVector2D(RayStart.X + RayDirection.X * Along, RayStart.Y + RayDirection.Y * Along);
-		return true;
+		return HOLStealthOutline::GroundPointOnRay(RayStart, RayDirection, 0.0, Point);
 	}
 
 	// Overridden by the test: the positions of the local player's own units.
