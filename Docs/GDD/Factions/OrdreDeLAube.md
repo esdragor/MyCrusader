@@ -63,7 +63,7 @@
 
 ### En tête de file (Galadriel, `Auto_Journey_File.md`)
 
-- Aube, règles pures A5 (a à e) et A10 : dans main ; branchement et valeurs D345 à vérifier
+- Aube, règles pures A5 (a à e) et A10 : dans main ; branchement A5e VERIFIE par FARAMIR-1352 2026-12-09 (HOLRelayBoardScript.as paie HOLHonorSources::ApplyHoldPoint par index de relais, 30c5f1dd2 DANS main ; test de la vraie chaine HOLRelayBridgeTests.cpp:87, HOLHonorHold_Test.as) ; RESTE : valeurs D345 provisoires (1 Honneur par 10 s de pression, HOLDawnValues.as:68-77) a regler apres essai par l utilisateur, aucune decision prise
 
 ## Tâches
 
