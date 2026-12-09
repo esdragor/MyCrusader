@@ -71,6 +71,11 @@ namespace HOLGameNames
 			// D966 / D91: the Templars' Lay Brother; translated in Game.po fr / en / ja (ELROND-1110).
 			return LOCTEXT("LayBrother", "Frère convers");
 		}
+		if (TypeName == FName(TEXT("ArmedPilgrim")))
+		{
+			// ELROND-1450 (Q-croisade-contingents-1304 q.2, default A): the Crusade's base contingent, no table row; translated in Game.po fr / en / ja.
+			return LOCTEXT("ArmedPilgrim", "Pèlerin armé");
+		}
 		if (TypeName == Spearman)
 		{
 			return LOCTEXT("Spearman", "Lancier");

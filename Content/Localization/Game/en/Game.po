@@ -3562,6 +3562,13 @@ msgctxt "HOLGameNames,LayBrother"
 msgid "Frère convers"
 msgstr "Lay brother"
 
+#. Key:	ArmedPilgrim
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(72)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(72)
+msgctxt "HOLGameNames,ArmedPilgrim"
+msgid "Pèlerin armé"
+msgstr "Armed pilgrim"
+
 #. Key:	Spearman
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(76)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(76)
