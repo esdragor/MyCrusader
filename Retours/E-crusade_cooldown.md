@@ -1,6 +1,7 @@
 # [À ESSAYER] E-crusade_cooldown : après l'appel de croisade, le bouton Croisade du Forum se grise avec les secondes restantes, puis redevient prêt à 0 s
 
 STATUT : VU À L'ÉCRAN
+RECETTE INDEPENDANTE SAURON-1146 (2026-12-09 11:48-12:00, regle 19, worktree HeroesOfLiberty-Sauron voies-cpp-1455 @ 0bbf91e2 = main fusionne, sans C++, play.ps1 -Hidden, 1280x720) : VU sur le build a jour (3 PNG ouverts) : crusade_cooldown_ready = Forum selectionne (grand batiment, PV 2400/2400), case Q Croisade sans secondes, non grisee ; crusade_cooldown_grey = Forum reselectionne, case Q Croisade 296 s GRISEE (texte plus sombre), Lanciers de croisade bleus qui partent vers le haut droit ; crusade_cooldown_ready_again = case Q de nouveau Croisade sans secondes, non grisee. Journal : RpcCrusade slot 0 call made true troops 6. Remarque : le bandeau de notes des PNG a un cran de retard sur la capture (ready_again porte la note 3/4).
 GESTE: réel
 SON: non entendu
 branches: templiers-1520
