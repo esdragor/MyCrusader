@@ -1,0 +1,49 @@
+# GLORFINDEL-1304 (prio:222, D1047) : l'escorte (Suivre) n'attaque PAS un ennemi cache par une zone de camouflage et ATTAQUE un ennemi visible. Forest_Small, un joueur contre un ennemi sans IA.
+# Chaine reelle : vrai clic droit sur un Paysan allie (hol.Select.RightClickGround) -> UHOLFollowBridge -> HOLFollowOrders.as (PickEnemyForUnit -> HOLUnitScript::GetEnemiesNear, filtre IsHiddenFromViewer) -> file de commandes.
+# Positions ABSOLUES (hol.Units.Spawn n x y slot Type rayon). La camera : FocusNear dx dy = position absolue + 16400 en x (centre de depart du slot 0 en (-16400, 0)).
+# Zone de camouflage 0 de Forest_Small (journal ARWEN-1122e) : centre (6600, 7700), demi-cote 2640, soit X 3960 a 9240, Y 5060 a 10340. Distance de revelation par defaut 800 cm (hol.Stealth.RevealDistance).
+# Les 2 Archers (portee 2000, Reach de l'escorte 2120) sont hors zone en (3000, 6800) ; l'ennemi cache (Paysan ennemi, slot 1 : il ne bouge pas, un Homme d'armes chargerait les Archers et sortirait de la zone) est DANS la zone en (4800, 7000) a 1800 cm d'eux : a portee, mais cache.
+# Le garde-fou HOLCommandSubsystem.cpp:270 refuserait l'attaque d'un cache ("Fog: attack of slot 0 on hidden unit N refused") : sans le filtre de l'escorte, cette ligne PARAIT. Avec D1047, l'escorte ne tente rien.
+# STATUT : OBSERVATION, NON CONCLUANT (LOGIQUE SEULEMENT, aucun temoin rouge). Deux faits releves au rejeu du 2026-12-09 (journal, binaire 13:12) :
+#  1. HUD fog "units of others 6 shown 1 hidden 5" en phase A : le Paysan ennemi pose DANS la zone 0 (4800, 7000) est compte VU, donc la zone ne le cache pas ici (cause non cherchee : filtre non branche, ou HUD qui ignore la furtivite).
+#  2. Les Archers l'attaquent d'eux-memes (Units where : "Attacking, target #14", Paysan tue par fleche au pas 244) AVANT tout pas de l'escorte : l'attaque spontanee (aggression) masque celle de l'escorte ; aucune ligne "Attack order of slot 0" ni "Fog: attack ... refused" dans A ni B.
+# Pour conclure : desactiver l'aggression des escortes (tenir la position, touche V) ou prouver d'abord que la zone cache (hol.Stealth.*), puis un script de lecture des marqueurs "Test mark: stealth A/B begin/end".
+hol.Cheat.Resources 5000
+hol.Cheat.Population 200
+# GLORFINDEL-1122g : le Paysan est a soi (un seul joueur), hol.Follow.OwnUnits 1 pour que Suivre l'accepte.
+hol.Follow.OwnUnits 1
+hol.Camera.FocusNear 18800 6900
+hol.Camera.Zoom -2
+frames 5
+hol.Units.Spawn 2 3000 6800 0 Archer 100
+wait 2
+hol.Units.Spawn 1 2400 7000 0 Peasant 20
+wait 2
+hol.Units.Spawn 1 4800 7000 1 Peasant 1
+wait 3
+frames 30
+mark stealth hidden: the enemy stands in zone 0 at 1800 cm, nobody of mine within 800 cm of it
+hol.HUD.Report 1
+hol.Units.Where
+hol.Select.Army
+waitlog Selection: 2 units
+mark stealth A begin
+hol.Select.RightClickGround 2400 7000
+waitlog FollowBridge: follow started
+wait 12
+hol.Units.Where
+mark stealth A end
+capture follow_escort_stealth_hidden
+# B : un ennemi VISIBLE a portee (terrain ouvert hors zone, 1900 cm au sud des Archers) : l'escorte l'attaque.
+hol.Units.Spawn 1 3000 4900 1 Peasant 1
+wait 3
+frames 30
+mark stealth visible: a second enemy stands in the open at 1900 cm
+hol.HUD.Report 1
+mark stealth B begin
+wait 12
+hol.Units.Where
+mark stealth B end
+capture follow_escort_stealth_visible
+note 2 Archers escortent un Paysan allie. Un Paysan ennemi cache dans la zone de camouflage (a droite) n'est pas attaque par l'escorte ; un second, visible en terrain ouvert (en bas), l'est.
+quit
