@@ -391,7 +391,8 @@ FHOLGridCellNameZone UHOLGridCell::ComputeNameZone(const float CellSize, const f
 	}
 	// The status takes its lines (one, or two for a text broken in two: D889) at the bottom; the name keeps the whole lines left under the top band, at least one.
 	Zone.StatusHeight = FMath::Max(1, StatusLines) * LineHeight + StatusBottomPad;
-	const float Room = FMath::Max(0.f, CellSize - TopBand - Zone.StatusHeight);
+	// GALADRIEL-1146: the cell's content sits inside the button style's padding (ContentInset on each side), so that is the room the band, the name and the status share.
+	const float Room = FMath::Max(0.f, CellSize - 2.f * ContentInset - TopBand - Zone.StatusHeight);
 	Zone.NameLines = FMath::Max(1, FMath::FloorToInt(Room / LineHeight));
 	Zone.NameHeight = Zone.NameLines * LineHeight;
 	return Zone;
