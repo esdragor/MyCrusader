@@ -46,6 +46,14 @@ namespace HOLRaiseOrder
 		return -1;
 	}
 
+	// D1007 (GALADRIEL-1304): PickSequence with the Legions' Blood Altars: a body lying within the Altar radius of an Altar of its OWN seat stays usable 50 % longer
+	// (75 s -> 112.5 s, once, never stacked: HOLBloodAltar::CorpseLifetimeMs). AltarSlots[i] / AltarPositions[i] = the owner seat and the XY (cm) of each standing Altar.
+	// STUB (red first): ignores the Altars.
+	int PickSequenceNearAltars(const TArray<FHOLUnitDeathRecord>& Deaths, const FVector& From, float Now, const TArray<int>& AltarSlots, const TArray<FVector2D>& AltarPositions)
+	{
+		return PickSequence(Deaths, From, Now);
+	}
+
 	// Where the logged death of Sequence lies (zero when it is not in the list).
 	FVector WhereOf(const TArray<FHOLUnitDeathRecord>& Deaths, int Sequence)
 	{

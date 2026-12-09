@@ -25,6 +25,43 @@ void Test_RaiseOrderPicksTheNearestFreshBody(FUnitTest& T)
 	T.AssertEquals(300.0f, Where.X, "the Skeleton rises where the body lay");
 }
 
+// D1007 (Blood Altar): a body that lay within 30 m of an Altar of its own seat stays raisable 112.5 s (75 s + 50 %, once), not 75 s; an Altar of another seat, a far Altar or
+// a second Altar near change nothing. The numbers come from HOLLegionsValues and HOLCorpseRules, the pick is the real chain (HOLCorpseRules::FindNearest).
+void Test_RaiseOrderKeepsABodyUnderItsSeatsAltarFor112Seconds(FUnitTest& T)
+{
+	const float BornAt = 10.0f;
+	const float Life = HOLCorpseRules::DefaultLifetime();
+	const float Longer = Life * (1.0f + float(HOLLegionsValues::AltarCorpsePercentMore()) / 100.0f);
+	TArray<FHOLUnitDeathRecord> Deaths;
+	Deaths.Add(DeathAt(1, 1, 500.0f, BornAt));
+	const double Near = double(HOLLegionsValues::AltarRadiusCm()) - 600.0;
+	const double Far = double(HOLLegionsValues::AltarRadiusCm()) + 600.0;
+	TArray<int> NoSlots;
+	TArray<FVector2D> NoPlaces;
+	TArray<int> OwnSeat;
+	OwnSeat.Add(1);
+	TArray<FVector2D> NearPlace;
+	NearPlace.Add(FVector2D(Near, 0.0));
+	const FVector From(0, 0, 0);
+	T.AssertEquals(-1, HOLRaiseOrder::PickSequenceNearAltars(Deaths, From, BornAt + Life + 5.0f, NoSlots, NoPlaces), "no Altar: the body is gone after 75 s");
+	T.AssertEquals(1, HOLRaiseOrder::PickSequenceNearAltars(Deaths, From, BornAt + Life + 5.0f, OwnSeat, NearPlace), "an Altar of its seat within 30 m: still raisable at 80 s");
+	T.AssertEquals(1, HOLRaiseOrder::PickSequenceNearAltars(Deaths, From, BornAt + Longer - 1.0f, OwnSeat, NearPlace), "still raisable just before 112.5 s");
+	T.AssertEquals(-1, HOLRaiseOrder::PickSequenceNearAltars(Deaths, From, BornAt + Longer + 1.0f, OwnSeat, NearPlace), "gone after 112.5 s");
+	TArray<int> OtherSeat;
+	OtherSeat.Add(0);
+	T.AssertEquals(-1, HOLRaiseOrder::PickSequenceNearAltars(Deaths, From, BornAt + Life + 5.0f, OtherSeat, NearPlace), "an Altar of another seat gives nothing");
+	TArray<FVector2D> FarPlace;
+	FarPlace.Add(FVector2D(500.0 + Far, 0.0));
+	T.AssertEquals(-1, HOLRaiseOrder::PickSequenceNearAltars(Deaths, From, BornAt + Life + 5.0f, OwnSeat, FarPlace), "an Altar beyond 30 m gives nothing");
+	TArray<int> TwoSlots;
+	TwoSlots.Add(1);
+	TwoSlots.Add(1);
+	TArray<FVector2D> TwoPlaces;
+	TwoPlaces.Add(FVector2D(Near, 0.0));
+	TwoPlaces.Add(FVector2D(Near, 100.0));
+	T.AssertEquals(-1, HOLRaiseOrder::PickSequenceNearAltars(Deaths, From, BornAt + Longer + 1.0f, TwoSlots, TwoPlaces), "two Altars near do not stack");
+}
+
 // Nothing to raise: far bodies, bodies older than 75 s, an empty log.
 void Test_RaiseOrderRefusesFarOrStaleBodies(FUnitTest& T)
 {
