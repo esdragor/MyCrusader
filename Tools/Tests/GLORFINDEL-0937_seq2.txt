@@ -1,0 +1,21 @@
+# GLORFINDEL-1016 (prio:215) : suite reelle pour net_match.ps1 -ClientSequenceFile (client reseau pur). Un client donne l'ordre Suivre (clic droit sur une unite a soi, hol.Follow.OwnUnits 1) : ligne attendue "FollowBridge: Step first run, authority=false local=true ... orders=RPC to the server" ; puis la cible (#3) est envoyee plus loin et le suiveur (#5) doit se deplacer (Units.Where avant / apres : position repliquee du serveur ; un suiveur a 363 cm d'une cible immobile ne bouge pas, vu 10:22).
+# SANS -Headless : un client -nullrhi a une fenetre de taille 0 (RightClickGround : "the point is not on the screen") ; net_match sans -Headless reste cache (-RenderOffScreen, -WindowStyle Hidden). Selection par type (le dernier Paysan), clic droit sur la position du Paysan #3 (-15686, 0, vu par Units.Where au depart).
+waitmap Plain
+waitlog Camera above the start
+frames 30
+hol.Follow.OwnUnits 1
+hol.Units.Where
+hol.Select.Type Peasant last
+waitlog Select type Peasant: 1 units
+hol.Select.RightClickGround -15686 0
+waitlog FollowBridge: follow started
+waitlog FollowBridge: Step first run
+wait 1
+hol.Select.ClickUnit 2
+waitlog Selection: Peasant #3
+hol.Select.RightClickGround -13400 0
+waitlog Order: 1 units to (
+wait 3
+hol.Units.Where
+wait 8
+hol.Units.Where
