@@ -957,7 +957,7 @@ void UHOLCombatProcessor::ReleaseBuildingArrows(const UWorld& World, const int64
 			const FFighter& Candidate = Fighters[Index];
 			if (Candidate.State->CurrentHealth <= 0.f || Candidate.Camp == Step.Camp || !Candidate.Constants
 				|| (StepCamps.IsDiplomacy() && !StepCamps.FiresAtOnce(Step.OwnerPlayer, Candidate.State->OwnerPlayer))
-			|| (Vision && !IsSeenByCamp(*Vision, Step.OwnerPlayer, Candidate.State->OwnerPlayer, Candidate.Location)) // F8 T5: the same test as IsSeenBy in Execute; out of sight, never chosen (GLORFINDEL-1422: stealth zones behind hol.Combat.SeenByStealthZones)
+			|| (Vision && !UE::HeroesOfLiberty::Combat::IsSeenByCamp(*Vision, Step.OwnerPlayer, Candidate.State->OwnerPlayer, Candidate.Location)) // F8 T5: the same test as IsSeenBy in Execute; out of sight, never chosen (GLORFINDEL-1422: stealth zones behind hol.Combat.SeenByStealthZones)
 				|| !HOLCombat::IsInBuildingShotRange(Step.Box, FVector2D(Candidate.Location), Candidate.Constants->Radius, Row->BuildingAttackRange))
 			{
 				continue;
