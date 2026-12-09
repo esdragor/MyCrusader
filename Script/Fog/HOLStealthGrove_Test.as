@@ -71,6 +71,21 @@ void Test_StealthGroveBuildTwiceDoesNotDoubleTheTrees(FUnitTest& T)
 	T.AssertEquals(Grove.Placed.Num(), PlacedAfterFirst, "no tree is added by a second build");
 }
 
+// The tree is LOW (D824 Q3 B): lower than a 1,80 m unit so the units standing in the grove stay in view, and its foot rests on the ground.
+void Test_StealthGroveTreeIsLowerThanAUnitAndStandsOnTheGround(FUnitTest& T)
+{
+	const float UnitHeightCm = 180.0;
+	FTransform Tree = HOLStealth::GroveTreeTransform(FVector2D(1200.0, -300.0));
+	const float HalfHeight = Tree.Scale3D.Z * 50.0;
+	const float Foot = Tree.Location.Z - HalfHeight;
+	const float Top = Tree.Location.Z + HalfHeight;
+	T.AssertTrue(Math::Abs(Foot) < 0.5, "the foot of the tree rests on the ground plane Z = 0");
+	T.AssertTrue(Top > 0.0, "the tree has a height");
+	T.AssertTrue(Top < UnitHeightCm, "the top of the tree is lower than a unit");
+	T.AssertEquals(Tree.Location.X, 1200.0, "the tree stands at the X of its position");
+	T.AssertEquals(Tree.Location.Y, -300.0, "the tree stands at the Y of its position");
+}
+
 void Test_StealthGroveNoZoneNoTree(FUnitTest& T)
 {
 	UStealthTestGrove Grove = MakeStealthTestGrove(false);

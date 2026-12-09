@@ -20,8 +20,8 @@ class UHOLStealthGrove : UObject
 	AHOLStealthGroveActor Layer;
 	UHierarchicalInstancedStaticMeshComponent Trees;
 
-	// PLACEHOLDER look (not the final low tree): the engine's cone, 100 cm wide, stretched to 200 cm tall, plain green.
-	// The pivot of the engine cone is taken at its middle, so the tree is raised by half its height (ground plane Z = 0, as the outline).
+	// PLACEHOLDER look (not the final low tree): the engine's cone, 100 cm wide, stretched to hol.Stealth.GroveTreeHeight (120 cm), plain green.
+	// The pivot of the engine cone is taken at its middle, so the tree is raised by half its height (HOLStealth::GroveTreeTransform, ground plane Z = 0).
 	void MakeTrees()
 	{
 		Layer = Cast<AHOLStealthGroveActor>(SpawnActor(AHOLStealthGroveActor::StaticClass(), FVector::ZeroVector));
@@ -43,7 +43,7 @@ class UHOLStealthGrove : UObject
 	{
 		if (Trees == nullptr)
 			MakeTrees();
-		Trees.AddInstance(FTransform(FRotator(0.0f, 0.0f, 0.0f), FVector(At.X, At.Y, 100.0), FVector(1.0f, 1.0f, 2.0f)), true);
+		Trees.AddInstance(HOLStealth::GroveTreeTransform(At), true);
 	}
 
 	// Places the trees of every zone and returns how many were placed (0 once built, or with no zone).
