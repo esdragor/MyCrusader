@@ -1,6 +1,8 @@
-# FARAMIR-1146: monk_seal_slow_check.ps1 on the REAL "Units where" lines of a monk_seal_slow replay (LuminousMonk, 2026-12-09) and of its
-# control (no Seal). The enemy walks to x -9000 and stops: the last step is cut short by the arrival, and the lines are not exactly
-# one second apart (a capture sits in the walk); a step must be a SPEED (x distance / log time), the arrival step must not count as "out".
+﻿# FARAMIR-1146: monk_seal_slow_check.ps1 on the REAL "Units where" lines of a monk_seal_slow replay (LuminousMonk, 2026-12-09) and of its
+# control (no Seal) : fixtures monk_seal_slow_check_fixture_slow.log / _control.log.
+# Cause of the red (found by printing the readings): in monk_seal_slow_check.ps1 the "out" test mixed -and / -or without parentheses
+# (PowerShell evaluates them left to right), so every step WEST of the zone was dropped and only the steps east of it (plus the short
+# arrival step at x -9000) made the "out" mean: ratio 0.77 instead of 0.69 for a Seal that slows to 0.60.
 # Expect: the slow log reads PASS (exit 0, game slowdown 0.60), the control log reads FAIL (exit 1, ratio ~1.0).
 # Usage: powershell -ExecutionPolicy Bypass -File monk_seal_slow_check_test.ps1   (exit 0 = green)
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
