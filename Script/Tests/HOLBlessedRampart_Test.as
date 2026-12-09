@@ -60,6 +60,21 @@ void Test_BlessedRampartRowFeedsTheBook(FUnitTest& T)
 	T.AssertEquals(20, Honor.Value, "20 Honor left, the refused third cast left it untouched");
 }
 
+// The server's cast chain (HOLFactionPowerCast, shared by the player's cast and the AI's) must refuse a row whose effect is not coded: any
+// power index but the Reinforcements ends in the Sacred Light's PutDown, so an accepted Rampart would cost Honor and light the wrong zone.
+void Test_BlessedRampartCastIsRefusedWhileNotCoded(FUnitTest& T)
+{
+	TArray<FHOLPowerRow> Rows = HOLDawnPowers::RowsWith(false, true);
+	FHOLFactionResource Full = HOLFactionResource::Make(HOLDawnValues::HonorCap(), 0, HOLDawnValues::HonorCap());
+	FHOLFactionPowerDecision Rampart = HOLFactionPowerCast::DecideInRangeOver(Rows, int(EHOLFaction::DawnOrder), 1, Full, 0, 0, 0, 0, 100, 0, 1200);
+	T.AssertFalse(Rampart.bAccepted, "the Blessed Rampart has no coded effect: the cast is refused");
+	T.AssertEquals(HOLFactionPowerCast::RefusalNotCoded(), Rampart.Refusal, "the reason is not coded");
+	T.AssertEquals(HOLDawnValues::HonorCap(), Rampart.NewGaugeValue, "a refusal leaves the gauge untouched");
+	FHOLFactionPowerDecision Light = HOLFactionPowerCast::DecideInRangeOver(Rows, int(EHOLFaction::DawnOrder), 0, Full, 0, 0, 0, 0, 100, 0, 1200);
+	T.AssertTrue(Light.bAccepted, "the Sacred Light (row 0, coded) is still accepted");
+	T.AssertEquals(HOLDawnValues::HonorCap() - Rows[0].Cost, Light.NewGaugeValue, "and pays its own cost");
+}
+
 // The stretch a cast covers: the segments whose centre is within half the length of the segment nearest to the click, if that one is
 // within reach of the click. 21 segments 150 cm apart along X (0 .. 3000).
 void Test_BlessedRampartCoversTheStretchAround(FUnitTest& T)

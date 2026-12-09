@@ -90,6 +90,13 @@ namespace HOLFactionPowerCast
 	FHOLFactionPowerDecision DecideInRange(int Faction, int PowerIndex, const FHOLFactionResource& Gauge, int CooldownEndMs, int NowMs,
 		int OriginXCm, int OriginYCm, int PointXCm, int PointYCm, int64 RangeCm)
 	{
+		return DecideInRangeOver(HOLDawnPowers::Rows(), Faction, PowerIndex, Gauge, CooldownEndMs, NowMs, OriginXCm, OriginYCm, PointXCm, PointYCm, RangeCm);
+	}
+
+	// FARAMIR-1304: DecideInRange over a given book (the game passes HOLDawnPowers::Rows(); a test passes a book with the Blessed Rampart row, which the cvar keeps out by default).
+	FHOLFactionPowerDecision DecideInRangeOver(const TArray<FHOLPowerRow>& Rows, int Faction, int PowerIndex, const FHOLFactionResource& Gauge, int CooldownEndMs, int NowMs,
+		int OriginXCm, int OriginYCm, int PointXCm, int PointYCm, int64 RangeCm)
+	{
 		FHOLFactionPowerDecision Result;
 		Result.NewGaugeValue = Gauge.Value;
 		Result.NewCooldownEndMs = CooldownEndMs;
@@ -98,7 +105,6 @@ namespace HOLFactionPowerCast
 			Result.Refusal = RefusalNotDawn();
 			return Result;
 		}
-		TArray<FHOLPowerRow> Rows = HOLDawnPowers::Rows();
 		if (PowerIndex < 0 || PowerIndex >= Rows.Num())
 		{
 			Result.Refusal = RefusalNoSuchPower();
