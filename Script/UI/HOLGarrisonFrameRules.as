@@ -42,10 +42,11 @@ namespace HOLGarrisonFrameRules
 		return FactionIndex < 0 ? "" : HOLFactionRulesRead::GetFactionKey(FactionIndex);
 	}
 
-	// The text of the "Sortir tous" button (the grid cell's name of the GDD).
-	FString UngarrisonAllLabel()
+	// The text of the "Sortir tous" button (the grid cell's name of the GDD). Localized: the SAME key as the grid cell of the order
+	// (HOLGameScreen.cpp, HOLGameScreen,UngarrisonAllName), whose en / ja translations are already in Game.po and Game.locres.
+	FText UngarrisonAllLabel()
 	{
-		return "Sortir tous";
+		return NSLOCTEXT("HOLGameScreen", "UngarrisonAllName", "Sortir tous");
 	}
 
 	// The buttons of a view: one per portrait, in order. OccupantTypes is parallel to the view's occupants (FHOLBuildingSelView.GarrisonOccupantTypes);
