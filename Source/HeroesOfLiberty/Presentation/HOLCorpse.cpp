@@ -118,6 +118,12 @@ void HOLCorpse::CollectSeeds(const FMassEntityManager& EntityManager, const TCon
 	}
 }
 
+bool HOLCorpse::TakeNearest(FMassEntityManager& EntityManager, const FVector& Where, const uint8 OwnerPlayer, const float RadiusCm)
+{
+	// Red stub (GALADRIEL-0918): compiles, takes nothing; the test HeroesOfLiberty.Animation.Corpse.TakeNearest fails on it.
+	return false;
+}
+
 void HOLCorpse::Lay(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, const TConstArrayView<FHOLCorpseSeed> Seeds,
 	TArray<FMassEntityHandle>* OutBodies)
 {
