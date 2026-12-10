@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Légions : japonais des 7 noms d'unités du socle (proposition de Galadriel-8)
+# [RÉPONDU] Légions : japonais des 7 noms d'unités du socle (proposition de Galadriel-8)
 
 Contexte : les noms français (D988) et anglais sont tranchés et déjà dans le jeu depuis le 2026-11-07 (essai `legions_roster_gesture` OK le 2026-11-07 et le 2026-11-13). Le japonais a été proposé par Galadriel-8 dans le style des noms de l'Aube (槍兵, 重装歩兵, 弓兵, 弩兵, 軽騎兵, 破城槌, マンゴネル) et n'a jamais été relu. Fiche refaite le 2026-12-10 (l'ancienne avait été supprimée après l'essai, la relecture restait ouverte, ligne prio:208).
 
@@ -31,3 +31,5 @@ Valeur codée aujourd'hui : A (la proposition de Galadriel-8). Le numéro D sera
 
 Réponse attendue en ligne, sous ce paragraphe : `Reponse: A`, `Reponse: B` ou `Reponse: 2 = ..., 5 = ...`.
 
+
+Reponse: B + aligner RaiseCorpseEffect sur 死霊術師 (utilisateur, 2026-12-10) = D1051.
