@@ -54,7 +54,9 @@
 - Moral : M1 et M2 dans main ; suite dans les tâches S2 de `SocleDesFactions.md`, M3 à M11 à comparer au journal archivé ; chiffres (plafonds, intensités, rayons) à régler à chaque étape
 
 ## Tâches
+- [ ] {prio:115 wt:libre} (C++ Mass + données, Moral, D706 ; relevé du 2026-12-10, aucune ligne avant) Atténuation par le Moine Lumineux : aura passive de 6 m, sans commande, plusieurs Moines non cumulés, qui atténue les malus de moral des unités du camp dans son rayon (durée des effets temporaires, intensité des auras, sources additionnées plafonnées à 75 %). Aujourd'hui seule la commande de développement hol.Morale.Attenuate le fait, et pour tout le camp. Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:115).

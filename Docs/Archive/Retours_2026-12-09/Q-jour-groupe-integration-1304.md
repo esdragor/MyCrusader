@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Q-jour-groupe-integration-1304 : regrouper les lignes de l'Auto_Journey_Jour.md par intégration ?
+# [RÉPONDU] Q-jour-groupe-integration-1304 : regrouper les lignes de l'Auto_Journey_Jour.md par intégration ?
 
 Contexte : bilan du 2026-12-07 (axe 10, REPONSES-1640) : 7 h de séance = 229,8k tokens de la principale, dont une grosse part à relire des lignes du Jour (une par agent fini). `Tools\AutoJourney\watch_line.ps1` (SAURON-1304, prio:30) règle déjà le veilleur : UNE ligne `VEILLEUR RIEN` quand rien n'a changé. Reste le Jour, dont le format est un choix de l'utilisateur.
 
@@ -13,4 +13,4 @@ Recommandation : A (rien ne se perd, la principale lit une ligne par intégratio
 Valeur par défaut codée : C (aucune modification du Jour ; `watch_line.ps1` seul). Passer à A = écrire la ligne de synthèse dans `integrate.ps1` (une ligne à changer), sans toucher aux lignes existantes.
 Etat 2026-12-09 (SAURON-1522) : l option A est deja ecrite en OPT-IN (Tools\AutoJourney\jour_synthese.ps1, teste, branche voies-cpp-1455) ; repondre A = l appeler apres chaque integration, rien d autre a coder.
 
-Réponse : (à remplir : A, B, C ou Autre)
+Reponse: A (utilisateur, 2026-12-10)

@@ -1,4 +1,4 @@
-# [A REPONDRE] Lumiere sacree de l'IA : d'ou lance-t-elle, et a quelle portee ? (GLORFINDEL-1123h)
+# [RÉPONDU] Lumiere sacree de l'IA : d'ou lance-t-elle, et a quelle portee ? (GLORFINDEL-1123h)
 
 Contexte : l'IA de l'Aube ne plante jamais de banniere, donc son origine de lancer valait (0, 0) alors que son armee est a ~14700 cm : 255 decisions cast=false. Defaut code : sans banniere plantee, l'origine est le CENTRE DE SON ARMEE (HOLAIPowerCall::OriginOf) ; la portee reste celle du Sceau de Lumiere (800 cm, UnitAbilities.csv LightSeal) faute de portee propre a la Lumiere sacree.
 
@@ -16,3 +16,5 @@ Recommandation : C, une ligne a part, avec ta valeur ; en attendant A.
 Reglage : `HOLFactionPowerServer::CastOriginOf` (une ligne) et `HOLFactionPowerCast::SealRangeCm()`.
 
 Origine (GLORFINDEL-1123n) : portee de Lumiere sacree mesuree depuis la banniere plantee, sinon le heros (defaut) ; le GDD ne tranche pas. Repli provisoire code : centre des unites vivantes du joueur (aucun accesseur script de la position du heros).
+
+Reponse: Q1 = C (D891) : l'IA plante une bannière, repli centre de l'armée en attendant ; Q2 = C (D890) : portée propre dans la table des pouvoirs, valeur 1200 cm (utilisateur, 2026-11-23 ~12:05 ; trouvée en Docs/GDD/Factions/OrdreDeLAube/HonneurEtPouvoirs.md:40 et :42, ajoutée le 2026-12-10)

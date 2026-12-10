@@ -50,6 +50,7 @@
 ## Tâches
 
 - [x] {prio:207 wt:Galadriel} (GALADRIEL-1157 2026-12-07, sans C++) branchement F4 / F5 : DEJA FAIT, rien a coder : F5 (gue 120 %) lu par le combat (HOLCombatProcessor.cpp:795 GetFordDamageTakenPercentAt, commit 046d758f) et vitesse de zone lue par le pas Mass (HOLUnitOrderProcessor.cpp:171) ; F4 (cavalerie 80 %, siege 70 %) SUPPRIME par D844 (HOLTerrainRules.as = enveloppes de la regle C++, forets a 100 testees par Test_TerrainForestSlowsNobody) : l'enonce est perime, y toucher casserait D844
+- [ ] {prio:209 wt:libre} (recettes de cartes, sans C++, Terrain, D810, D1014 ; relevé du 2026-12-10, aucune ligne avant) Les Gués : peindre des zones Ford (type 4) sur chaque gué dans Tools/Editor/maps/fords.py (fonction zones()), puis régénérer la carte. Effet en jeu : une unité sur un gué y reçoit vraiment 120 % des dégâts ; aujourd'hui la règle est branchée mais aucune carte ne pose de gué. Test rouge d abord.
 
 ## Journal
 
@@ -57,3 +58,4 @@ Détail daté, le plus récent en dernier.
 
 - 2026-12-01, vérification d'un écart entre les textes et le jeu (E30, D33, D810, D844) : QUESTION POSÉE. D33 prévoit un ralentissement au gué, sauf sur Les Gués (D496), mais aucune décision lue ne le chiffre ni ne le supprime : Q-forest-ford (Docs/Archive/Retours_2026-11-15), D810, D841 et D844 ne fixent que les 120 % de dégâts reçus. Dans le code, aucune zone Ford ne change la vitesse (HOLTerrainRules.cpp:13-30 et 69-74). Parmi les recettes, seule fords.py pose des gués, et cette carte est exemptée du ralentissement : aucun joueur n'est touché aujourd'hui. La zone Ford qui manque sur Les Gués est traitée dans E27.
 - 2026-12-07 (GALADRIEL-1157, sans C++) : tâche prio:207 vérifiée, déjà faite : F5 lu par le combat (HOLCombatProcessor.cpp:795, 046d758f), vitesse de zone par le pas Mass (HOLUnitOrderProcessor.cpp:171) ; F4 80 % / 70 % retiré par D844 (forêt à 100, Test_TerrainForestSlowsNobody). Aucun code ni test rouge écrit : en réécrire 80 / 70 contredirait D844. Reste : couvert F2 à vérifier (autre tâche).
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:209).

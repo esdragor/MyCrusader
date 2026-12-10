@@ -50,8 +50,10 @@ Les créatures neutres peuvent protéger des ressources, occuper des ruines, blo
 - Neutres : `melee_loops` partiel, allers-retours #7 / #9 et rotations du siège 0 (2026-11-06) ; état plus récent dans les tâches de mêlée
 
 ## Tâches
+- [ ] {prio:257 wt:libre} (recettes de cartes + données, C++ seulement si une liaison manque, Camps neutres, D32, D613 ; relevé du 2026-12-10, aucune ligne avant) N2 : poser quelques camps de Brigands (Camps.csv) dans les recettes de cartes, placés symétriquement et gardant un gisement riche ou un passage, puis les créer au chargement. Effet en jeu : des camps neutres existent en vraie partie, et leurs points rouges ou gris s'affichent sur la minicarte ; aujourd'hui ils ne viennent que de la commande de test hol.Camp.Add. Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-10 10:1x ELROND-1007 (templiers-1520, C++ liaison) : `UHOLCampSubsystem::GetCampState` devient UFUNCTION(BlueprintPure) rendant `EHOLCampBoardState` (l'ancien accesseur C++ = `GetCampStateRaw`, static_assert sur l'ordre des deux énumérations) ; test `HeroesOfLiberty.Neutrals.CampStateDoorState` (porte trouvée par nom, rouge 9e40309c5 par construction : porte absente), correctif 642842304, `HOLCampStateDoors_Test.as` lit la porte. Build/tests : voir `Docs\Rapports\ELROND-1007.md`.
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:257).

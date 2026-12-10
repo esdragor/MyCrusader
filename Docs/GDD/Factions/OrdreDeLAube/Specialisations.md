@@ -31,14 +31,16 @@ Le palier 1 décide de la forme de la partie (repli ou expansion), le palier 2 d
 
 ## Avancement
 
-- ELROND-0953a (2026-11-30 10:12, voies-1435 7914ba2, sans C++, non compile) : noms FieldChapel en/ja (6312a6e) + porte script ServerPlaceBuilding (Chapelle de campagne = voie B du palier 1 de l'Aube) rouge be6bea6 puis correctif 7914ba2, tests a lancer ; reste : CSV slot 11 + regen + regex quick_check, LOCTEXT C++ HOLGameNames, cellule grisee
 - GALADRIEL-1128d (2026-11-28 11:1x, worktree Galadriel, branche dawn-honor-sources-1127m, sans C++) : A10 Lices de l'Aube en regle pure (HOLLicesRules.as : temps de formation du Chevalier) ; rouge 2378a20 VU 2468/2470, vert 104d38c 2470/2470 ; reste = part redirigee du Defi + branchement (C++) + valeur ; detail AubeInProgress.md.
 
 ## Tâches
 
 - [ ] {prio:39 wt:libre} (C++, D944 Q2 = B, REPONSES-1200, Aube) Bastion de l'Aube : +25 % de PV aux murs et tours de l'Aube, tours bénies 2 PV par seconde dans 15 m, en cvar, bouton hors de « Bientôt » ; la chaîne finit dans un .cpp (`Docs\Rapports\ELROND-1435d.md`) ; lot C++ ; Q1 (Chapelle 600 PV, 150 bois, 20 s) est déjà dans main.
+- [ ] {prio:41 wt:libre} (script + cvar, Aube, D124 ; relevé du 2026-12-10, aucune ligne avant) Lices de l'Aube et Monastère (palier 2) sans effet en jeu : hol.Lices.Option = -1 et hol.Lices.KnightFasterPercent = 0 (Chevalier formé à la même vitesse), aucun « Défi renforcé », aucun « meilleur soin » du Monastère (seul l'Honneur par soin est réglé, D942) ; proposer les valeurs à l'utilisateur (fiche Q, D345), puis les poser (DefaultEngine.ini / HOLDawnValues.as / ValueSheet.csv) et coder Défi renforcé et soin renforcé, pour que choisir une voie du palier 2 change vraiment l'armée. Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-03 17:5x ESSAI utilisateur : fieldchapel_cell = OK (cellule V Chapelle de campagne en fr, Field Chapel en en, ja correct) ; fiche archivee dans Docs\Archive\Retours_2026-12-03\.
+- 2026-12-10 15:2x VERIF-NC-1515 (copie principale, sans build, tri des lignes NON COMPILE) : ligne ELROND-0953a close : 6312a6e, be6bea6, 7914ba2 DANS main ; les 4 Test_RpcPlaceFieldChapel* VERTS, tests 2801/2801 le 2026-12-10 13:09 (quick_tests du worktree Faramir, aube-1520 a jour de main) et 2762/2762 copie principale 2026-12-08 ; restes faits dans main : FieldChapel dans BuildingTypes.csv, regex HUD de quick_check (V=FieldChapel), LOCTEXT d486646, case grisée d79ec63 (Test_CGRFieldChapelGreyedWithoutLaneB VERT).
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:41).

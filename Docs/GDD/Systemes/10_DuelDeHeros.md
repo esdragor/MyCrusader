@@ -164,8 +164,11 @@ Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintena
 - Reste : capacités propres des héros (D121, D122), récompenses de fin de duel (étape D7) : moral, Honneur, XP et gloire de croisade branchés (`HOLDuelLedger.as:131-139` et `:341-365`), effets de faction hors Honneur et gloire (recharge de la Bannière, Champion damné et *Moisson*...) non trouvés dans `Script/Duel` (à vérifier), textes de la fenêtre non localisés (à vérifier), ordre d'origine non repris après `ClearCircle` (à vérifier)
 
 ## Tâches
+- [ ] {prio:65 wt:libre} (script, Duel / Aube, D35 ; relevé du 2026-12-10, aucune ligne avant) Victoire en duel de l'Aube : en plus de l'Honneur déjà versé, recharge immédiate de la Bannière de l'Aube du vainqueur (BannerCooldownMs à 0). Effet en jeu : le Paladin qui gagne un duel peut replanter sa Bannière tout de suite. Test rouge d abord.
+- [ ] {prio:66 wt:libre} (script, Duel / Aube, D121, D43, D119 ; relevé du 2026-12-10, aucune ligne avant) Kit de duel propre du Paladin « Le Juge » (prototype, sans l'ultime Verdict) : Riposte (parade améliorée qui contre-attaque et pose une Faute, ratée = brève exposition), Coup de bouclier (interrompt une attaque forte en préparation), Sentence (consomme les Fautes en dégâts croissants), cumuls de Fautes visibles. Aujourd'hui le duel n'a que les postures et la parade commune. Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [DuelInProgress.md](../../../Docs/Archive/Journaux/DuelInProgress.md).
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 2 ajoutées (prio:65, prio:66).
