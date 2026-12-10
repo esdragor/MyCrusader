@@ -127,9 +127,15 @@ def sites(recipe):
     return common.ring_sites(recipe, relays(recipe), avoid=avoid_points(recipe), extra_radius=bowl_radius(recipe))
 
 
+CROWN_SMALL_KEEP = 0.95
+
+
 def tree_floor(recipe):
     """The trees every territory must still hold once the relays' zones have taken theirs (common.lay_relays_and_sources): the budget."""
-    return steppe.floor_of("forests", recipe)
+    floor = steppe.floor_of("forests", recipe)
+    # SAURON-1541: on the Small map the bowl and the relays' zones take more than on the other sizes (1175 of 1200 left in every relay variant, so Crown_Small could
+    # not be regenerated): the budget keeps 95 % of the table's trees there; the other sizes keep the whole table.
+    return int(floor * CROWN_SMALL_KEEP) if recipe.size_key == "Small" else floor
 
 
 def volcano(recipe):
