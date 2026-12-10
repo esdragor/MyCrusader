@@ -538,7 +538,13 @@ msgctxt "HOLFactionSlot,PowerNameDawnReinforcements"
 msgid "Renforts de l'Aube"
 msgstr "Renforts de l'Aube"
 
-#. Key:	PowerNameBlessedRampart #. SourceLocation:	Script/Factions/HOLPowerDisplay.as(73) #: Script/Factions/HOLPowerDisplay.as(73) msgctxt "HOLFactionSlot,PowerNameBlessedRampart" msgid "Rempart béni" msgstr "Rempart béni" 
+#. Key:	PowerNameBlessedRampart
+#. SourceLocation:	Script/Factions/HOLPowerDisplay.as(73)
+#: Script/Factions/HOLPowerDisplay.as(73)
+msgctxt "HOLFactionSlot,PowerNameBlessedRampart"
+msgid "Rempart béni"
+msgstr "Rempart béni"
+
 #. Key:	NameDawnAura
 #. SourceLocation:	Script/Morale/HOLMoraleTable.as(161)
 #: Script/Morale/HOLMoraleTable.as(161)
