@@ -342,6 +342,10 @@ namespace HOLCommandGridRules
 			{
 				Result.Command = EHOLGridCommandKind::AttackMove;
 			}
+			else if (Cell == PatrolCell && Context.bSoldiers && !Context.bOnlyKings)
+			{
+				Result.Command = EHOLGridCommandKind::Patrol;
+			}
 			else if (Cell == StopCell)
 			{
 				Result.Command = EHOLGridCommandKind::Stop;
