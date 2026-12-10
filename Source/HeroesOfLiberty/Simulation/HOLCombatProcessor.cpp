@@ -2466,6 +2466,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				Touch(NewTarget);
 				Touch(Index);
 				Combat.Target = NewTarget == INDEX_NONE ? FMassEntityHandle() : Fighters[NewTarget].Entity;
+if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site search unit #%u -> #%d"), Fighter.UnitId, NewTarget == INDEX_NONE ? -1 : static_cast<int32>(Fighters[NewTarget].UnitId)); }
 				Combat.bAttacking = false;
 				Target = NewTarget;
 			}
@@ -2542,6 +2543,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				Touch(Touched);
 				Touch(Index);
 				Combat.Target = Fighters[Touched].Entity;
+if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site zone/touch unit #%u -> #%u zone %d"), Fighter.UnitId, Fighters[Touched].UnitId, bZoneTaken ? 1 : 0); }
 				Combat.bAttacking = false;
 				Target = Touched;
 			}
@@ -2585,6 +2587,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				Touch(Spare);
 				Touch(Index);
 				Combat.Target = Fighters[Spare].Entity;
+if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site spare unit #%u -> #%u"), Fighter.UnitId, Fighters[Spare].UnitId); }
 				Combat.bOrderedTarget = false;
 				Combat.bAttacking = false;
 				Target = Spare;
@@ -3071,6 +3074,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 							Touch(Free);
 							Touch(Index);
 							Combat.Target = Fighters[Free].Entity;
+if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site flank unit #%u -> #%u"), Fighter.UnitId, Fighters[Free].UnitId); }
 							Target = Free;
 						}
 					}
@@ -3220,6 +3224,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						Touch(NewTarget);
 						Touch(Index);
 						Combat.Target = Fighters[NewTarget].Entity;
+if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site retarget unit #%u -> #%u (was #%u) np %.2f"), Fighter.UnitId, Fighters[NewTarget].UnitId, Enemy.UnitId, Combat.NoProgressSeconds); }
 						Combat.bAttacking = false;
 						Combat.bApproaching = false; // the walk to the new target is given at the next step
 						Combat.PlaceTarget = Combat.Target;
