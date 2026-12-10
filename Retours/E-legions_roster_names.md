@@ -32,4 +32,4 @@ Valeur codée aujourd'hui : A (la proposition de Galadriel-8). Le numéro D sera
 Réponse attendue en ligne, sous ce paragraphe : `Reponse: A`, `Reponse: B` ou `Reponse: 2 = ..., 5 = ...`.
 
 
-Reponse: B + aligner RaiseCorpseEffect sur 死霊術師 (utilisateur, 2026-12-10) = D1051.
+Reponse: B + aligner RaiseCorpseEffect sur 死霊術師 (utilisateur, 2026-12-10) + anglais Doom Rider accepté (utilisateur, 2026-12-10) = D1051.
