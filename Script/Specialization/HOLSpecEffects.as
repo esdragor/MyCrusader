@@ -92,9 +92,14 @@ namespace HOLSpecEffects
 	}
 
 	// The ONE rule the combat asks per blow (UHOLSpecEffectsLibrary::ApplyDamageRule, hol.Spec.Effects.Enabled): the blow in HUNDREDTHS of a health point
-	// in, the blow with the lane's effects out. STUB (red first): returns the blow unchanged.
+	// in, the blow with the lane's effects out. Routed so far: the Temple Sergeant's anti-cavalry bonus (Iron). The other rules wait for the Mass state to
+	// give their Inputs (bLeftSergeantLine, bEngagedByKnight, DistanceToMarshal; Stone: ranged / from the front / wall are not in Inputs yet: C++).
 	int LaneDamage(const FHOLSpecDamageInputs& Inputs)
 	{
+		if (Inputs.AttackerType == n"TempleSergeant")
+		{
+			return SergeantAntiCavalryDamage(Inputs.Base, Inputs.bTargetIsCavalry);
+		}
 		return Inputs.Base;
 	}
 }
