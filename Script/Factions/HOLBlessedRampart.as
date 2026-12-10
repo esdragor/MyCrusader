@@ -163,7 +163,7 @@ namespace HOLBlessedRampart
 		TArray<FVector> Centres;
 		for (int Each = 0; Each < Types.Num(); Each++)
 		{
-			if (Owners[Each] != Slot || (Types[Each] != n"Palisade" && Types[Each] != n"StoneWall"))
+			if (Owners[Each] != Slot || !Finished[Each] || (Types[Each] != n"Palisade" && Types[Each] != n"StoneWall"))
 			{
 				continue;
 			}
