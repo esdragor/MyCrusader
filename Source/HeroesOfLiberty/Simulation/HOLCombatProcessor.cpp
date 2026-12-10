@@ -2214,7 +2214,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						return;
 					}
 					// CELEBORN-1317 (hol.Combat.RetargetKeepSeconds): the search no more than the zone of control takes back the enemy a retarget just let go of
-					// (CELEBORN-1218: the search ("site search", TargetSwitch1115) took A back at the next step; HOLRetargetZoneTests stayed red on the zone fix alone).
+					// (CELEBORN-1218: the search took A back at the next step; HOLRetargetZoneTests stayed red on the zone fix alone). The aid below has the same guard (CELEBORN-1448).
 					if (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Enemy.Entity == Combat.RetargetedFrom)
 					{
 						return;
@@ -2444,7 +2444,9 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						// D769 (the flicker of the helpers): a foe he would not take on by himself (a Neutral toward him) is not aided against: the D6 rule let it go at the next
 						// step, the search took it again. Whoever strikes a comrade is the helpers' LastAttacker already (AssistNeighbours).
 						if (Other == INDEX_NONE || Fighters[Other].State->CurrentHealth <= 0 || Fighters[Other].Camp == Fighter.Camp || !CanTouch(Fighter, Fighters[Other])
-							|| (!IsAutoFoe(Fighter, Fighters[Other]) && Fighters[Other].Entity != Combat.LastAttacker))
+							|| (!IsAutoFoe(Fighter, Fighters[Other]) && Fighters[Other].Entity != Combat.LastAttacker)
+								// CELEBORN-1448: the aid no more than the search (CELEBORN-1317) or the zone takes back the enemy a retarget just let go of (melee_stuck_8: search none, aid gave it back).
+								|| (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Fighters[Other].Entity == Combat.RetargetedFrom))
 						{
 							continue;
 						}
@@ -2475,7 +2477,6 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				Touch(NewTarget);
 				Touch(Index);
 				Combat.Target = NewTarget == INDEX_NONE ? FMassEntityHandle() : Fighters[NewTarget].Entity;
-if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site search unit #%u -> #%d"), Fighter.UnitId, NewTarget == INDEX_NONE ? -1 : static_cast<int32>(Fighters[NewTarget].UnitId)); }
 				Combat.bAttacking = false;
 				Target = NewTarget;
 			}
@@ -2562,7 +2563,6 @@ if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch
 				Touch(Touched);
 				Touch(Index);
 				Combat.Target = Fighters[Touched].Entity;
-if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site zone/touch unit #%u -> #%u zone %d"), Fighter.UnitId, Fighters[Touched].UnitId, bZoneTaken ? 1 : 0); }
 				Combat.bAttacking = false;
 				Target = Touched;
 			}
@@ -2606,7 +2606,6 @@ if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch
 				Touch(Spare);
 				Touch(Index);
 				Combat.Target = Fighters[Spare].Entity;
-if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site spare unit #%u -> #%u"), Fighter.UnitId, Fighters[Spare].UnitId); }
 				Combat.bOrderedTarget = false;
 				Combat.bAttacking = false;
 				Target = Spare;
@@ -3093,7 +3092,6 @@ if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch
 							Touch(Free);
 							Touch(Index);
 							Combat.Target = Fighters[Free].Entity;
-if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site flank unit #%u -> #%u"), Fighter.UnitId, Fighters[Free].UnitId); }
 							Target = Free;
 						}
 					}
@@ -3243,7 +3241,6 @@ if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch
 						Touch(NewTarget);
 						Touch(Index);
 						Combat.Target = Fighters[NewTarget].Entity;
-if (Fighter.UnitId <= 16) { UE_LOG(LogHOLSimulation, Display, TEXT("TargetSwitch1115: site retarget unit #%u -> #%u (was #%u) np %.2f"), Fighter.UnitId, Fighters[NewTarget].UnitId, Enemy.UnitId, Combat.NoProgressSeconds); }
 						Combat.bAttacking = false;
 						Combat.bApproaching = false; // the walk to the new target is given at the next step
 						Combat.PlaceTarget = Combat.Target;
