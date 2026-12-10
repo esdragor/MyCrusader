@@ -265,6 +265,12 @@ namespace HOLCommandGridAction
 			Result.AimMode = GetAimAttackMove();
 			Result.Report = n"AttackMove";
 		}
+		else if (Kind == EHOLGridCommandKind::Patrol)
+		{
+			Result.Kind = EHOLGridActionKind::Arm;
+			Result.AimMode = GetAimPatrol();
+			Result.Report = n"Patrol";
+		}
 		else if (Kind == EHOLGridCommandKind::Produce || Kind == EHOLGridCommandKind::Research || Kind == EHOLGridCommandKind::Trade)
 		{
 			Result.Kind = EHOLGridActionKind::Send;

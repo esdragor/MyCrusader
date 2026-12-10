@@ -385,3 +385,23 @@ void Test_CGRTowerResearchLockFaceSaysTheForumChoice(FUnitTest& T)
 	FHOLGridCellLookView OtherFace = HOLCommandGridFace::GetResearchLockFace(Other, -1);
 	T.AssertTrue(OtherFace.State == EHOLGridFaceState::Ready, "a technology that is not a lane technology is never locked by the lane");
 }
+
+// GLORFINDEL-1044 (p219, D818 Q-patrol-follow): the patrol is case F (cell 7) of the units' orders panel, for soldiers; a king alone has none; buildings never.
+void Test_CGPatrolOnF(FUnitTest& T)
+{
+	FHOLGridContextView Soldiers;
+	Soldiers.bOwnUnits = true;
+	Soldiers.bSoldiers = true;
+	T.AssertEquals(7, HOLCommandGridRules::GetPatrolCell(), "the patrol is on F: cell 7, last of the second row of the AZERTY grid (A Z E R / Q S D F / W X C V)");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Soldiers, 7).Command == EHOLGridCommandKind::Patrol, "soldiers: F is the patrol");
+	T.AssertTrue(HOLCommandGridKeys::PressKey(Soldiers, -1, 7).Target == EHOLGridKeyTargetKind::Orders, "the key F goes to the orders (patrol)");
+	FHOLGridContextView Kings = Soldiers;
+	Kings.bOnlyKings = true;
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Kings, 7).Command == EHOLGridCommandKind::None, "a king alone: no patrol");
+	FHOLGridContextView Peasants;
+	Peasants.bOwnUnits = true;
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Peasants, 7).Command == EHOLGridCommandKind::None, "peasants alone: no patrol (no soldier among the selection)");
+	FHOLGridContextView Building = Soldiers;
+	Building.bOwnBuilding = true;
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Building, 7).Command == EHOLGridCommandKind::None, "a building selected: F is not the patrol");
+}

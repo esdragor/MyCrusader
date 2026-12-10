@@ -3786,6 +3786,27 @@ msgctxt "HOLGameScreen,AttackMoveEffect"
 msgid "Puis clic au sol : attaque les ennemis en chemin"
 msgstr "Then click the ground: attacks the enemies on the way"
 
+#. Key:	Patrol
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+msgctxt "HOLGameScreen,Patrol"
+msgid "Patrouille"
+msgstr "Patrol"
+
+#. Key:	PatrolName
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+msgctxt "HOLGameScreen,PatrolName"
+msgid "Patrouille"
+msgstr "Patrol"
+
+#. Key:	PatrolEffect
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+msgctxt "HOLGameScreen,PatrolEffect"
+msgid "Puis clic au sol : va-et-vient jusqu'à ce point, attaque les ennemis en chemin"
+msgstr "Then click the ground: goes back and forth to that point, attacks the enemies on the way"
+
 #. Key:	Stop
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
