@@ -1,0 +1,87 @@
+What's new since V 0.3.0 (November 3), newest first.
+
+V 0.4.5 (Nov 29-Dec 9)
+- Templars: the Forum's Call the Crusade targets an enemy building; the crusaders, Armed pilgrims and the path's unit, are born at the nearest Citadel, outside the population, and march to the target. The command greys out with the seconds left. The Lay brother, the Forum's new worker, gathers 15% faster during a crusade.
+- Dawn: the Chapel trains the Luminous Monk, the only one who casts the Seal of Light (the Templars' Monk no longer does); the Field Chapel is built with tier 1 path B and adds 15% food to fields.
+- Knight's Challenge: while it lasts, every blow aimed at allies inside the 8 m ring goes to the Virtuous Knight; the seconds left show on the cell, which moves to a different place in the grid.
+- Black Legions: the Necropolis brings forth the Necromancer; the Necromancers' Tower is researched once path B is chosen at the Forum's tier 2, and strengthens the curses.
+- Black Legions: the Necrotic Curse targets a point, slows enemies' walk (purple zone, marks on the cursed) and greys out its cell while recharging; Raise takes the nearest fresh corpse; bodies last 75 s (was 30), longer near a Blood Altar.
+- Walls: fine grid by default, walls at any angle for the price of the same straight length, refund of the price paid; a gate placed on a wall replaces 4 pieces at the wall's angle.
+- New alert when one of your units is attacked off screen: line on screen, sound and minimap ping.
+- Orders: Monks heal a designated ally and the other units escort it; a move can be queued behind the current orders; escorting also works in multiplayer; Dismount cancels the current order.
+- AI: the Dawn uses the Knight's Challenge, builds the Field Chapel and picks its path by level; the Legions' AI no longer fears an enemy Zombie; the AI's Peasants switch deposit when it costs too much.
+- Misc: lower trees in the stealth groves, less chaotic block marching, grid names no longer overlap, the volcano altar disappears when the Catastrophe is off.
+
+V 0.4.4 (Nov 25-28)
+- Templars: the Citadel and the Crusade Preacher can be played.
+- Dawn Honor: holding a relay under pressure earns Honor.
+- The production slot stays greyed out until the path is chosen.
+- Seal of Light: grid cell, then click the ground; "Not enough Honor" is shown when Honor is short.
+- Knight's Challenge: T button (Challenge) in the grid; the Virtuous Knight who challenges becomes the enemies' first target.
+- A player order to the hero cancels the spell he was about to cast.
+- The Templars' specialization button names the paths Iron, Faith and Stone (no more "Path A/B/C").
+- The Chapel is built by the Dawn and by the Templars.
+- Walls on the finer grid: diagonals without gaps, price a quarter per sub-cell, a gate replaces the palisades under it.
+- Palisade: diagonal walls are now built in full.
+- The gate can be turned, and keeps the wall in place until its construction site starts (still being tuned).
+- The AI builds watchtowers according to its level (Easy 1, Normal 1, Hard 2).
+- The AI's Peasants take fewer detours.
+- Workers no longer walk in circles in front of a full deposit.
+- Sounds: unit selection, combat, orders, foundations, tower volley, end of construction.
+- English and Japanese texts completed or corrected (atelier screen, command grid, Seal of Light).
+- Launcher: settings, three languages, Files menu, report sending, home page, notification-area icon, background update.
+
+V 0.4.3 (Nov 23-24)
+- Sacred Light: 12 m range, aimed with the mouse with a preview; the hero walks closer, then casts.
+- The AI plants its banner and casts Sacred Light.
+- Palisade, palisade gate and stone wall; walls placed on a finer grid.
+- The wooden tower shoots; garrisoned, it fires a volley of arrows.
+- Morale changes damage and attack speed; Necrotic Rage (+40% damage, +25% attack speed).
+- Honor gained by destroying a building; two units can follow each other.
+
+V 0.4.2 (Nov 21-22)
+- Wooden watchtower; secondary center and its grid.
+- Siege engines: set up automatically on a target, Stop while marching.
+- Chat input and private messages; Follow your own units.
+- Dawn Aura; healing mark; "Coming soon" on two lines.
+
+V 0.4.1 (Nov 19-20)
+- Faction core: Halberdier, Honor gauge, Seal of Light, Knight's Challenge, Brigands.
+- Signal with Alt + click (ground and minimap), smaller marker.
+- Siege engines: keep their order, visible setup (1 to 2 s).
+- Walls placed in a line; garrison: portraits and "Unload all".
+- 3rd specialization slot; duel rewards; minor alerts; movement lines per group.
+
+V 0.4.0 (Nov 16-19)
+- New screens: New Game, Multiplayer, Settings, Statistics; HUD banners and short messages.
+- Group march in two columns; research row in the grid; forests no longer slow units down.
+- Final building sounds.
+
+V 0.3.5 (Nov 13-15)
+- Tower garrisons; Nomad option (forum, population, AI).
+- New rocks and scenery; chat channels; Sacred Sites option.
+- Exploration XP; Patrol and Follow; rebindable shortcuts; signals on the map.
+- Specialization button; stealth zones; population alert.
+
+V 0.3.4 (Nov 10-12)
+- Damned Warrior AI; morale cap; rage visuals.
+- Healer's Hands talent; new talent icons.
+- Neutral camps on the minimap; set up / pack up button for the Trebuchet.
+- Income shown in the top bar (with tooltip); Market slots; Spearman animation.
+
+V 0.3.3 (Nov 7-9)
+- Sacred Sites on the maps (victory, gold per minute).
+- Arquebusier; Forge armor; AI siege wave.
+- Damned Warrior and Necrotic Rage; the AI attacks neutral camps; building sounds.
+
+V 0.3.2 (Nov 5-6)
+- Diplomacy panel redone (8 players, tribute buttons); Q + click engages neutrals.
+- Disconnection: the AI keeps the seat, the player can come back.
+- Legions: Zombie Worker, roster and costs; Forge; unit stats in the HUD.
+- Medieval sounds; more resources on the maps; melee unlocked.
+
+V 0.3.1 (Nov 3-4)
+- 5 biomes to choose from; ambience per map; textured ground; real forests.
+- Forum with banners in the player's color.
+- Cavalry: Stable and Light Cavalry (the AI too).
+- The AI researches according to its level; a defeated player sees the whole map.

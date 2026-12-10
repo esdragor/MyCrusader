@@ -27,6 +27,8 @@ TRANSLATIONS = {
     "HOLGameScreen,Deploy": ("Deploy", "展開"),
     "HOLGameScreen,Pack": ("Pack up", "撤収"),
     "HOLGameScreen,DeployName": ("Deploy the engine", "兵器を展開"),
+    "HOLGameScreen,DeployMounting": ("Mounting…", "設置中…"),
+    "HOLGameScreen,DeployDismounting": ("Dismounting…", "撤収中…"),
     "HOLGameScreen,PackName": ("Pack up the engine", "兵器を撤収"),
     "HOLGameScreen,DeployEffect": ("Sets the engine up: it fires, it no longer walks", "兵器を設置する：発射できるが、移動できない"),
     "HOLGameScreen,PackEffect": ("Folds the engine: it stops firing, it can walk", "兵器を畳む：発射できなくなり、移動できる"),
