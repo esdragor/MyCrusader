@@ -67,7 +67,7 @@
 **D1005** (Où mettre « Sortir tous » quand le Forum aura une garnison, précise D868, D876, D365, D715 ; 2026-12-01, `Q-ecarts-docs-1201` question 15, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **A** : « Sortir tous » en case 3 (touche R) sur le Forum seulement, case 7 (F) ailleurs. Tout reste visible, mais la touche change pour ce bâtiment. Recommandation suivie : A, parce que rien n'est caché et que D876 reste valable sur les autres bâtiments ; à régler avant d'ouvrir la garnison du Forum.
 
 ## Avancement
-- Croisade, contingents par voie : script fait (ELROND-1304, templiers-1520, 46f32bcc) ; suivant : C++ (BirthCrusaders reçoit la liste, ligne ArmedPilgrim) après la réponse à Q-croisade-contingents-1304.
+- Croisade, contingents par voie : script fait (ELROND-1304, templiers-1520, 46f32bcc) ; répartition et Pèlerins armés tranchés (D1048, 2026-12-09 : Q1 = A partage égal, Q2 = A copie provisoire du Paysan) ; suivant : C++ (BirthCrusaders reçoit la liste, ligne ArmedPilgrim).
 
 ## Tâches
 
