@@ -486,4 +486,16 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static AHOLPlayerController* SpawnPlayerController(UHOLTestWorldHandle* TestWorld);
+
+	/**
+	 * ARWEN-1044 (D839, binding of a test world): an AHOLMapBounds in the test world (it has none), its box the rectangle MinXY..MaxXY (X, Y in cm; the
+	 * actor's location and scale give GetArea its size). AHOLMapBounds::Find then finds it, as in a match's map. TESTS only; false without a world or
+	 * for an empty rectangle.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static bool SpawnMapBounds(UHOLTestWorldHandle* TestWorld, FVector MinXY, FVector MaxXY);
+
+	/** AHOLMapBounds::GetPlayableArea of the test world's bounds (X, Y of OutMin and OutMax); false, both zero, without bounds. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static bool GetMapPlayableArea(UHOLTestWorldHandle* TestWorld, FVector& OutMin, FVector& OutMax);
 };

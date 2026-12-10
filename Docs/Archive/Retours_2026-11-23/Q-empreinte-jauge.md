@@ -1,4 +1,4 @@
-# [À RÉPONDRE] La jauge d'Honneur et les recharges de pouvoirs doivent-elles entrer dans l'empreinte de la simulation ?
+# [RÉPONDU] La jauge d'Honneur et les recharges de pouvoirs doivent-elles entrer dans l'empreinte de la simulation ?
 
 Auteur : GALADRIEL-1123c (lecture seule du code de main, 2026-11-23). Reste « à décider » du socle commun des factions (`Auto_Journey_File.md`).
 
@@ -40,3 +40,5 @@ C (ne rien changer) : aucun code, empreinte et références inchangées. La lign
 
 ## Non vérifié
 Je n'ai pas lu le moment exact (pas de simulation ou temps réel) où `PowerCooldownEndMs` compare son heure de fin : si c'est l'horloge réelle, A produirait des faux rouges et seule B/C reste sûre. Rien n'a été compilé ni lancé.
+
+Reponse: B (D894) : colonne « faction » séparée dans FPartHashes (journal à StepHashes >= 2), HashUnits inchangée (utilisateur, 2026-11-23 ~12:05 ; trouvée en Docs/GDD/Systemes/16_OrientationTechnique/SimulationEtReseau.md:21, ajoutée le 2026-12-10)

@@ -10,3 +10,5 @@ Autre : ...
 Recommandation : A (c'est la règle écrite du GDD et l'attente de l'utilisateur).
 Valeur par défaut codée : A. Retour à B = une ligne : HOLCommandGridAction.as, Decide, branche CrusadeCall (`Result.Kind = Send`, sans AimMode).
 Reste : le retour visuel de la visée (curseur, cercle de portée) n'existe pas pour le mode 103 (aucune portée) ; Échap / clic droit désarment comme pour les autres modes (SetArmedMode(-1), HOLPlayerController.cpp:750).
+
+Reponse: ni A ni B ni C (D1033) : la croisade vise un BÂTIMENT ennemi, jamais le sol ; clic sur le sol refusé, visée gardée ; remplace D948 (utilisateur, 2026-12-02 ; trouvée en Docs/GDD/Factions/Templiers/AppelDeCroisade.md:40 et :107, ajoutée le 2026-12-10)

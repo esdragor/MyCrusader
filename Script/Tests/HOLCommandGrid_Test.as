@@ -702,16 +702,18 @@ void Test_CGUnitOrders(FUnitTest& T)
 	int SCell = HOLCommandGridRules::GetStopCell();
 	int VCell = HOLCommandGridRules::GetHoldCell();
 
-	// Soldiers alone: Q S V on the left, nothing else; nothing on the right (they do not build).
+	// Soldiers alone: Q S F V on the left (F the patrol, GLORFINDEL-1044), nothing else; nothing on the right (they do not build).
+	int FCell = HOLCommandGridRules::GetPatrolCell();
 	FHOLGridContextView Soldiers;
 	Soldiers.bOwnUnits = true;
 	Soldiers.bSoldiers = true;
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Soldiers, FCell).Command == EHOLGridCommandKind::Patrol, "soldiers: F patrol");
 	T.AssertTrue(HOLCommandGridRules::GetOrder(Soldiers, QCell).Command == EHOLGridCommandKind::AttackMove, "soldiers: Q attack-move");
 	T.AssertTrue(HOLCommandGridRules::GetOrder(Soldiers, SCell).Command == EHOLGridCommandKind::Stop, "soldiers: S stop");
 	T.AssertTrue(HOLCommandGridRules::GetOrder(Soldiers, VCell).Command == EHOLGridCommandKind::Hold, "soldiers: V hold");
 	for (int Cell = 0; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
 	{
-		if (Cell != QCell && Cell != SCell && Cell != VCell)
+		if (Cell != QCell && Cell != SCell && Cell != VCell && Cell != FCell)
 		{
 			T.AssertTrue(HOLCommandGridRules::GetOrder(Soldiers, Cell).Command == EHOLGridCommandKind::None, "soldiers: the other orders are empty");
 		}

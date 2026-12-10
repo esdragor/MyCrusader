@@ -22,6 +22,8 @@ namespace HOLGarrison
 	const int KindCavalry = 2;
 	const int KindSiege = 3;
 	const int KindHero = 4;
+	// The Regicide King (D365): enters any garrison building whatever the three kind settings say (rule: KindMayEnter).
+	const int KindKing = 5;
 
 	// A unit's kind from its type (C++ HOLGarrison::KindOf, Source/HeroesOfLiberty/Buildings/HOLGarrisonRules.h, which the server
 	// feeds with the type's armour categories and its attack range): siege first (the Ram, the Mangonel), then the hero, the cavalry (a mounted
@@ -77,6 +79,10 @@ namespace HOLGarrison
 	// May a unit of this kind garrison, given the three settings of Q2? Siege never does; ranged foot always do.
 	bool KindMayEnter(int Kind, bool bMeleeInfantry, bool bHero, bool bCavalry)
 	{
+		if (Kind == KindKing)
+		{
+			return true;
+		}
 		if (Kind == KindRangedInfantry)
 		{
 			return true;

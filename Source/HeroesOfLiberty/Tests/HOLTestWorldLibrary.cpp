@@ -3,6 +3,7 @@
 #include "Tests/HOLTestWorldLibrary.h"
 
 #include "Buildings/HOLBuilding.h"
+#include "Map/HOLMapBounds.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLMatchConfig.h"
 #include "Match/HOLPlayerState.h"
@@ -1242,4 +1243,38 @@ AHOLPlayerController* UHOLTestWorldLibrary::SpawnPlayerController(UHOLTestWorldH
 #else
 	return nullptr;
 #endif
+}
+
+bool UHOLTestWorldLibrary::SpawnMapBounds(UHOLTestWorldHandle* TestWorld, const FVector MinXY, const FVector MaxXY)
+{
+#if WITH_DEV_AUTOMATION_TESTS
+	UWorld* World = HOLTestWorldLibNs::HOLTestWorldLibWorldOf(TestWorld);
+	if (!World || MaxXY.X <= MinXY.X || MaxXY.Y <= MinXY.Y)
+	{
+		return false;
+	}
+	// The actor's box is 20000 x 20000 (half sizes) by default: the scale gives the wanted half sizes, the location the centre.
+	const double DefaultHalf = 20000.0;
+	const FVector Scale(0.5 * (MaxXY.X - MinXY.X) / DefaultHalf, 0.5 * (MaxXY.Y - MinXY.Y) / DefaultHalf, 1.0);
+	const FVector Centre(0.5 * (MinXY.X + MaxXY.X), 0.5 * (MinXY.Y + MaxXY.Y), 0.0);
+	return World->SpawnActor<AHOLMapBounds>(AHOLMapBounds::StaticClass(), FTransform(FRotator::ZeroRotator, Centre, Scale)) != nullptr;
+#else
+	return false;
+#endif
+}
+
+bool UHOLTestWorldLibrary::GetMapPlayableArea(UHOLTestWorldHandle* TestWorld, FVector& OutMin, FVector& OutMax)
+{
+	OutMin = FVector::ZeroVector;
+	OutMax = FVector::ZeroVector;
+#if WITH_DEV_AUTOMATION_TESTS
+	if (const AHOLMapBounds* Bounds = AHOLMapBounds::Find(HOLTestWorldLibNs::HOLTestWorldLibWorldOf(TestWorld)))
+	{
+		const FBox2D Area = Bounds->GetPlayableArea();
+		OutMin = FVector(Area.Min.X, Area.Min.Y, 0.0);
+		OutMax = FVector(Area.Max.X, Area.Max.Y, 0.0);
+		return true;
+	}
+#endif
+	return false;
 }

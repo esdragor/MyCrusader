@@ -27,7 +27,9 @@
 ## Avancement
 
 ## Tâches
+- [ ] {prio:266 wt:libre} (script, Biomes, D656 ; relevé du 2026-12-10, aucune ligne avant) Appeler HOLBiome::RecolorIdentity depuis HOLBiomeApplier.as pour teinter le décor d'identité de la carte (rochers des Cols, roseaux d'El Dorado) vers la teinte du biome, en gardant forme et place. Effet en jeu : les Cols en neige ont des rochers blancs givrés, au lieu de rochers gris sur un sol blanc. Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:266).
