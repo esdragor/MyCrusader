@@ -134,6 +134,10 @@ namespace HOLConstructionBoard
 /** The script side of UHOLConstructionBoard: only asks the namespace. */
 class UHOLConstructionBoardScript : UHOLConstructionBoard
 {
+	// FARAMIR-0943: the Blessed Rampart windows (HOLBlessedRampart::Protect / IsProtectedAt): centre of each protected wall piece and the world time (ms) its window ends.
+	TArray<FVector> RampartCentres;
+	TArray<int64> RampartEndMs;
+
 	UFUNCTION(BlueprintOverride)
 	int PlaceAnswer(bool bBuildable, bool bFactionOpen, int BuildingAge, int Tier, int Refusal, FHOLResources Stock, FHOLResources Cost)
 	{

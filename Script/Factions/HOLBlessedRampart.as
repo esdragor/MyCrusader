@@ -39,36 +39,44 @@ namespace HOLBlessedRampart
 
 	// The protection windows (server only, FARAMIR-0918): the centre of each covered segment and the world time (ms) it stops being protected.
 	// DamageBuilding asks the construction board (HOLConstructionBoard, ProtectedAnswer), which reads IsProtectedAt; the cast calls Protect.
-	TArray<FVector> ProtectedCentres;
-	TArray<int64> ProtectedEndMs;
-
+	// FARAMIR-0943: the compiler refuses mutable globals, so the windows live in the world's board (UHOLConstructionBoardScript: RampartCentres / RampartEndMs).
 	void ClearProtection()
 	{
-		ProtectedCentres.Empty();
-		ProtectedEndMs.Empty();
+		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
+		if (Board == nullptr)
+		{
+			return;
+		}
+		Board.RampartCentres.Empty();
+		Board.RampartEndMs.Empty();
 	}
 
 	// The cast at world time NowMs: every covered centre is invulnerable until NowMs + DurationMs (a second cast on the same centre renews it).
 	void Protect(const TArray<FVector>& Centres, int64 NowMs)
 	{
+		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
+		if (Board == nullptr)
+		{
+			return;
+		}
 		const int64 End = NowMs + int64(DurationMs());
 		const double Reach = MatchCm();
 		for (int Index = 0; Index < Centres.Num(); Index++)
 		{
 			bool bRenewed = false;
-			for (int Slot = 0; Slot < ProtectedCentres.Num(); Slot++)
+			for (int Slot = 0; Slot < Board.RampartCentres.Num(); Slot++)
 			{
-				if (FlatSquared(ProtectedCentres[Slot], Centres[Index]) <= Reach * Reach)
+				if (FlatSquared(Board.RampartCentres[Slot], Centres[Index]) <= Reach * Reach)
 				{
-					ProtectedEndMs[Slot] = End;
+					Board.RampartEndMs[Slot] = End;
 					bRenewed = true;
 					break;
 				}
 			}
 			if (!bRenewed)
 			{
-				ProtectedCentres.Add(Centres[Index]);
-				ProtectedEndMs.Add(End);
+				Board.RampartCentres.Add(Centres[Index]);
+				Board.RampartEndMs.Add(End);
 			}
 		}
 	}
@@ -76,23 +84,27 @@ namespace HOLBlessedRampart
 	// Is the wall piece centred at Location invulnerable at world time NowMs (ms)? Windows that ended are dropped on the way.
 	bool IsProtectedAt(const FVector& Location, int64 NowMs)
 	{
+		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
+		if (Board == nullptr)
+		{
+			return false;
+		}
 		const double Reach = MatchCm();
 		bool bProtected = false;
-		for (int Slot = ProtectedCentres.Num() - 1; Slot >= 0; Slot--)
+		for (int Slot = Board.RampartCentres.Num() - 1; Slot >= 0; Slot--)
 		{
-			if (NowMs >= ProtectedEndMs[Slot])
+			if (NowMs >= Board.RampartEndMs[Slot])
 			{
-				ProtectedCentres.RemoveAt(Slot);
-				ProtectedEndMs.RemoveAt(Slot);
+				Board.RampartCentres.RemoveAt(Slot);
+				Board.RampartEndMs.RemoveAt(Slot);
 			}
-			else if (FlatSquared(ProtectedCentres[Slot], Location) <= Reach * Reach)
+			else if (FlatSquared(Board.RampartCentres[Slot], Location) <= Reach * Reach)
 			{
 				bProtected = true;
 			}
 		}
 		return bProtected;
 	}
-
 	// The book row (D85: tier 1, between the Sacred Light and the Reinforcements). Default A: 40 Honor, 60 s.
 	FHOLPowerRow Row()
 	{
@@ -139,5 +151,41 @@ namespace HOLBlessedRampart
 			}
 		}
 		return Covered;
+	}
+
+	// FARAMIR-0943: the centres of the finished wall pieces (palisade, stone wall) of seat Slot, read from the world through the existing enumeration
+	// (HOLConstructionRead::GetStandingBuildingCells: no new binding needed). Gates are not wall segments here.
+	TArray<FVector> WallCentresOf(int Slot)
+	{
+		TArray<FIntPoint> Cells;
+		TArray<FName> Types;
+		TArray<int> Owners;
+		TArray<AHOLBuilding> Buildings;
+		TArray<bool> Finished;
+		HOLConstructionRead::GetStandingBuildingCells(1, Cells, Types, Owners, Buildings, Finished);
+		TArray<FVector> Centres;
+		for (int Each = 0; Each < Types.Num(); Each++)
+		{
+			if (Owners[Each] != Slot || !Finished[Each] || (Types[Each] != n"Palisade" && Types[Each] != n"StoneWall"))
+			{
+				continue;
+			}
+			Centres.Add(Buildings[Each].GetActorLocation());
+		}
+		return Centres;
+	}
+
+	// The cast of seat Slot at Point, world time NowMs: the stretch of the player's own walls around the click becomes invulnerable. Returns how many
+	// segments were covered (0 = no wall within reach: nothing happened, the caller refuses the cast and charges nothing).
+	int CastAt(int Slot, const FVector& Point, int64 NowMs)
+	{
+		const TArray<FVector> Walls = WallCentresOf(Slot);
+		const TArray<int> Covered = CoveredSegments(Walls, Point);
+		TArray<FVector> Centres;
+		for (int Each = 0; Each < Covered.Num(); Each++)
+		{
+			Centres.Add(Walls[Covered[Each]]);
+		}
+		return 0;
 	}
 }

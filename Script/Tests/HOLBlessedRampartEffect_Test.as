@@ -54,3 +54,32 @@ void Test_BlessedRampartWallTakesNoDamage(FUnitTest& T)
 	HOLBlessedRampart::ClearProtection();
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
+
+// FARAMIR-0943: the CAST through the world's real enumeration (HOLBlessedRampart::CastAt reads the seat's walls from the test world): the seat's walls within the
+// stretch around the click are covered and take no damage; an enemy wall beside them, and the seat's own wall farther than the stretch, are hurt as before.
+void Test_BlessedRampartCastCoversOwnWallsOnly(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "test world ready");
+	if (TestWorld == nullptr)
+		return;
+	HOLBlessedRampart::ClearProtection();
+	AHOLBuilding OwnA = RampartPiece(TestWorld, FVector(2000.0, 2000.0, 0.0));
+	AHOLBuilding OwnB = RampartPiece(TestWorld, FVector(2150.0, 2000.0, 0.0));
+	AHOLBuilding OwnFar = RampartPiece(TestWorld, FVector(5000.0, 2000.0, 0.0));
+	AHOLBuilding Enemy = HOLTestWorld::SpawnBuilding(TestWorld, n"StoneWall", 1, FVector(2000.0, 2300.0, 0.0), EHOLConstructionState::Finished);
+	HOLTestWorld::SetBuildingConstructionWork(Enemy, HOLTestWorld::GetBuildingTotalWork(Enemy));
+	T.AssertTrue(OwnA != nullptr && OwnB != nullptr && OwnFar != nullptr && Enemy != nullptr, "the four wall pieces spawned");
+	if (OwnA != nullptr && OwnB != nullptr && OwnFar != nullptr && Enemy != nullptr)
+	{
+		T.AssertEquals(0, HOLBlessedRampart::CastAt(0, FVector(9000.0, 9000.0, 0.0), 0), "a click far from every wall covers nothing");
+		const int Covered = HOLBlessedRampart::CastAt(0, FVector(2000.0, 2000.0, 0.0), 0);
+		T.AssertEquals(2, Covered, "the two own pieces of the stretch are covered, not the enemy's, not the far one");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(OwnA, 50, false), "a covered own piece takes no damage");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(OwnB, 50, false), "the second one too");
+		T.AssertTrue(HOLTestWorld::DamageBuildingByAttack(Enemy, 50, false) > 0, "the enemy wall beside the stretch is hurt");
+		T.AssertTrue(HOLTestWorld::DamageBuildingByAttack(OwnFar, 50, false) > 0, "the own wall beyond the stretch is hurt");
+	}
+	HOLBlessedRampart::ClearProtection();
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
