@@ -31,7 +31,6 @@ Le palier 1 décide de la forme de la partie (repli ou expansion), le palier 2 d
 
 ## Avancement
 
-- ELROND-0953a (2026-11-30 10:12, voies-1435 7914ba2, sans C++, non compile) : noms FieldChapel en/ja (6312a6e) + porte script ServerPlaceBuilding (Chapelle de campagne = voie B du palier 1 de l'Aube) rouge be6bea6 puis correctif 7914ba2, tests a lancer ; reste : CSV slot 11 + regen + regex quick_check, LOCTEXT C++ HOLGameNames, cellule grisee
 - GALADRIEL-1128d (2026-11-28 11:1x, worktree Galadriel, branche dawn-honor-sources-1127m, sans C++) : A10 Lices de l'Aube en regle pure (HOLLicesRules.as : temps de formation du Chevalier) ; rouge 2378a20 VU 2468/2470, vert 104d38c 2470/2470 ; reste = part redirigee du Defi + branchement (C++) + valeur ; detail AubeInProgress.md.
 
 ## Tâches
@@ -42,3 +41,4 @@ Le palier 1 décide de la forme de la partie (repli ou expansion), le palier 2 d
 
 Détail daté, le plus récent en dernier.
 - 2026-12-03 17:5x ESSAI utilisateur : fieldchapel_cell = OK (cellule V Chapelle de campagne en fr, Field Chapel en en, ja correct) ; fiche archivee dans Docs\Archive\Retours_2026-12-03\.
+- 2026-12-10 15:2x VERIF-NC-1515 (copie principale, sans build, tri des lignes NON COMPILE) : ligne ELROND-0953a close : 6312a6e, be6bea6, 7914ba2 DANS main ; les 4 Test_RpcPlaceFieldChapel* VERTS, tests 2801/2801 le 2026-12-10 13:09 (quick_tests du worktree Faramir, aube-1520 a jour de main) et 2762/2762 copie principale 2026-12-08 ; restes faits dans main : FieldChapel dans BuildingTypes.csv, regex HUD de quick_check (V=FieldChapel), LOCTEXT d486646, case grisée d79ec63 (Test_CGRFieldChapelGreyedWithoutLaneB VERT).
