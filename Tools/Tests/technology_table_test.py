@@ -39,16 +39,17 @@ GRID = [
     ("ReinforcedRam", 1, "SiegeWorkshop"), ("HeavyMunitions", 2, "SiegeWorkshop"),
     ("Liturgy", 1, "Sanctuary"), ("TemperedHalberds", 1, "Barracks"), ("BlessingOfArms", 2, "Sanctuary"), ("VowOfPoverty", 2, "Chapel"),
     ("NecroTower", 1, "Necropolis"),
+    ("CarvedBones", 1, "Necropolis"), ("PutridFlesh", 1, "Necropolis"), ("FuneralRites", 2, "Necropolis"), ("PoisonedBlades", 2, "Necropolis"),
 ]
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 # GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c).
-LEGIONS_OWN = {"NecroTower"}
+LEGIONS_OWN = {"NecroTower", "CarvedBones", "PutridFlesh", "FuneralRites", "PoisonedBlades"}
 PLANNED_BUILDINGS = {"Academy"}
 CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "GatherWood", "GatherStone", "GatherGold", "GatherFood",
                "WorkerSpeed", "WorkerCarry", "MonkCostDiscount"}
 KNOWN_STATS = CODED_STATS | {"GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed", "RamHealth", "MangonelDamage",
                              "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
-                             "NecromancerRaiseSpeed", "CurseStrength"}
+                             "NecromancerRaiseSpeed", "CurseStrength", "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"}
 EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
