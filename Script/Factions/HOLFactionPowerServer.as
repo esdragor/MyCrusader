@@ -596,6 +596,21 @@ namespace HOLFactionPowerServer
 		{
 			return PutDownReinforcements(State, Slot, PowerIndex, Decision, Pose);
 		}
+		// FARAMIR-0943: the Blessed Rampart row (found by its key, never by an index): the player's walls around the click become invulnerable (HOLBlessedRampart::CastAt);
+		// no wall within reach = refused, nothing charged (like a failed start below).
+		if (PowerIndex >= 0 && PowerIndex < HOLDawnPowers::Rows().Num() && HOLDawnPowers::Rows()[PowerIndex].Key == "BlessedRampart")
+		{
+			const int RampartNowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+			if (HOLBlessedRampart::CastAt(Slot, Pose, RampartNowMs) <= 0)
+			{
+				Log(n"LogHOLMatch", f"RpcPower: Blessed Rampart refused for slot {Slot} (no wall of its own within reach of the click)");
+				return false;
+			}
+			State.SetFactionResource(Slot, Decision.NewGaugeValue);
+			State.SetPowerCooldownEndMs(Slot, PowerIndex, Decision.NewCooldownEndMs);
+			Log(n"LogHOLMatch", f"RpcPower: Blessed Rampart put down by slot {Slot}, Honor now {Decision.NewGaugeValue}");
+			return true;
+		}
 		// S1-b: the faction power is the book's Sacred Light (started FIRST: a failed start costs nothing), then the Honor and the row's cool-down are written.
 		if (!HOLZoneEffect::StartSacredLight(Slot, Pose))
 		{

@@ -49,7 +49,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Spectre Assassin Légions [à venir]
 - Champion damné / serviteurs temporaires Légions [à venir ?]
 - Brigands (neutres : lancier, garde, archer, arbalétrier) [mannequin]
-- Archer de l'Aube, Abomination, Cracheur de bile (hors prototype) [à venir]
+- Archer de l'Aube, Cracheur de bile (hors prototype) [à venir]
 
 == BÂTIMENTS
 - Forum (Centre principal) Aube [kit]
@@ -86,7 +86,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Porte de pierre [à venir]
 - Tour de pierre [à venir]
 - Rempart praticable [à venir]
-- Autel du Jugement, Crypte des saints, Cimetière maudit, Ossuaire (hors prototype) [à venir]
+- Autel du Jugement, Crypte des saints, Ossuaire (hors prototype) [à venir]
 
 == RESSOURCES
 - Arbre [forme]
@@ -250,3 +250,7 @@ Malediction du Necromancien (retour visuel, D1036) : anneau violet de debug 8 m 
 Furtivite : contour au sol des zones = lignes de debug vert pale (System::DrawDebugLine, Script\Fog\HOLStealthOutline.as), pas le look bosquet final (ARWEN-1342)
  Furtivite : arbres bas des bosquets = cones du moteur verts (UHOLStealthGrove, Script\Fog\HOLStealthGrove.as), 100 cm de large sur 120 cm de haut (hol.Stealth.GroveTreeHeight, pied au sol, plus bas qu une unite de 1,80 m), pas le mesh d arbre final (ARWEN-0937, ARWEN-1016)
 - Pèlerin armé Templiers (type ArmedPilgrim, ligne de table provisoire, ELROND-1351 : copie d'un Paysan sans récolte, 50 PV, 3 de dégâts, gratuit, mannequin ; la foule de base de la croisade (D330), naît au rassemblement avec le contingent de la voie du palier 1 (HOLCrusadeContingents.as, BirthContingents), hors population ; valeurs et nom d'interface (HOLGameNames, absent) à choisir : Retours\Q-croisade-contingents-1304.md, question 2) [mannequin]
+
+- Abomination Légions (type Abomination, ligne de table provisoire, GALADRIEL-1007 : 600 PV, vitesse 400, 25 de dégâts (60 contre les bâtiments), 250 nourriture + 150 or, 40 s, population 4, palier 3, valeurs PROPOSéES à valider ; mannequin ; aucune apparition ni mort en cadavres branchées (HOLAbominationRules.as sans appelant, C++)) [forme]
+- Cimetière maudit Légions (type CursedCemetery, ligne de table provisoire, GALADRIEL-1007 : 1 200 PV, 100 bois + 200 pierre + 150 or, 45 s, page III case 10 ; forme du moteur, aucun art ; zone et squelettes temporaires non branchés (HOLCursedCemeteryRules.as sans appelant, C++)) [forme]
+- Technologies Légions Fosse de suture (palier 3), Os taillés, Chair putride, Rites funèbres, Lames empoisonnées (lignes de Technologies.csv, GALADRIEL-0943 / 1007 : coûts et durées PROVISOIRES copiés des lignes voisines, Implemented False, aucun effet branché) [valeurs]
