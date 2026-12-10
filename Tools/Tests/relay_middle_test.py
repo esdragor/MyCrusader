@@ -18,6 +18,10 @@ from maps import common  # noqa: E402
 
 RELAY_MIN = 2400.0  # D647, cm
 FIXED = 5
+NO_ROOM = set()  # (map, size) pairs whose middle relay cannot leave the lava flows: empty = every map has room (D1016)
+# (map, size) pairs on 2 places where the equal distance to the two bases finds no room (the river of the Fords, the bowl of the Crown): the best place is shown to the
+# user before the map changes (Retours/Q-relais-milieu-petites-1246.md, D1016: "si la place manque"); the relay stays off the lava flows there.
+NO_EQUAL = {("Fords", "Small"), ("Crown", "Small")}
 
 
 def problems_of(recipe, relays, site):
@@ -30,6 +34,15 @@ def problems_of(recipe, relays, site):
     middle = fixed[0]
     if math.hypot(middle[0], middle[1]) < RELAY_MIN - 1.0:
         out.append("middle relay %.0f cm from the middle (24 m wanted)" % math.hypot(middle[0], middle[1]))
+    # D1016 (Q-ecarts-docs-1201 question 26 = B): the middle relay is off the lava flows (its zone included), and on a 2-place map it is as far from one base as
+    # from the other. A map and size with no room for it goes in NO_ROOM, to be shown to the user before the map changes.
+    if (recipe.map_name, recipe.size_key) not in NO_ROOM:
+        if any(common.segment_distance(middle[:2], flow[0], flow[-1]) < common.RELAY_LAVA_HALF_WIDTH + middle[2] for flow in site["flows"]):
+            out.append("the middle relay stands on a lava flow (D1016)")
+        if places == 2 and (recipe.map_name, recipe.size_key) not in NO_EQUAL:
+            near = [math.dist(middle[:2], recipe.slot(index)[0]) for index in range(places)]
+            if abs(near[0] - near[1]) > 100.0:
+                out.append("the middle relay is %.0f cm from one base and %.0f cm from the other (D1016: equal)" % (near[0], near[1]))
     ax, ay, ar = site["altar"]
     for x, y, r in relays:
         if math.dist((x, y), (ax, ay)) < r + ar - 1.0:
