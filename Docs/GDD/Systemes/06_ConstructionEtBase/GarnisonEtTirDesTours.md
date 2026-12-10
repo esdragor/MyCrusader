@@ -30,7 +30,7 @@
 
 ## Avancement
 
-- (Elrond, ELROND-0937 2026-12-09) D884 : tir de batiment FAIT et DANS main (HOLCombatProcessor::ReleaseBuildingArrows, colonnes lues, 1 + occupants, D899, 13 tests BuildingShot*) ; reste : regle script HOLBuildingFire (ELROND-1520, templiers-1520 4006afae, deja dans main) sans appelant = jumeau a retirer ou a brancher (une seule source)
+- (Elrond, ELROND-0943 2026-12-10) D884 : tir de batiment FAIT et DANS main (HOLCombatProcessor::ReleaseBuildingArrows, une seule source) ; jumeau script HOLBuildingFire RETIRE sur templiers-1520 (6c634eb16 test rouge VU, d25c26be3 retrait), a fusionner dans main
 
 ## Tâches
 
@@ -41,3 +41,4 @@
 
 Détail daté, le plus récent en dernier.
 - 2026-12-09 09:3x ELROND-0937 (lecture seule, aucun commit, aucun build) : la tache prio:174 etait perimee. Le tir de batiment existe dans main : HOLCombatProcessor.cpp ReleaseBuildingArrows (l.~860-1000) lit BuildingAttack / BuildingAttackInterval / BuildingAttackRange / BuildingFiresEmpty de la ligne TowerWood (5, 1.625 s, 3000, vide permis), ennemi le plus proche bord du corps, brouillard (Vision), compte a rebours en ms de simulation, GetBuildingArrowCount = 1 + occupants (565b88a4, D899) ; tests Source\HeroesOfLiberty\Tests\HOLBuildingShotTests.cpp (BuildingShot, FiresEmpty, ArrowsPerOccupant, Cadence, Damage, Fog, Guard, NoUnit, IdleVictim, Display, Sound, Cost, LaunchLog). Les commits e76adf97, 27f74763, 565b88a4, a07d25d0 sont ancetres de main. La regle script Script\Buildings\HOLBuildingFireRules.as (ELROND-1520) n a aucun appelant : jumeau de la regle C++, contraire a D836 ; a supprimer ou a brancher. Pas de processeur C++ neuf ecrit : un second processeur de tir doublerait les fleches. Suivant de Elrond : prio:166 Palier 3 (attend l utilisateur, rien d agent).
+- 2026-12-10 09:45 ELROND-0943 (templiers-1520, sans C++ : la chaine d'appel finit dans Script\ seul, le C++ ReleaseBuildingArrows n'est pas touche) : tranche par lecture, la regle script HOLBuildingFire (HOLBuildingFireRules.as + _Test.as) n'avait aucun appelant, le C++ ne peut pas nommer un namespace script, et ReleaseBuildingArrows lit deja les colonnes de la ligne = jumeau, RETIRE (D836). 6c634eb16 test Tools\Tests\building_fire_single_source_test.ps1, rouge VU 09:45 (2 FAIL sur 4 : namespace defini, appels dans le _Test), d25c26be3 retrait des 2 .as, vert 4/4. Reste : fusion dans main par la session principale ; les 4 tests script du jumeau disparaissent avec lui (compte quick_check -4).

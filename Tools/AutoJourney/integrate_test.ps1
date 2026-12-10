@@ -496,6 +496,46 @@ Check (($P.Code -eq 1) -and (($P.Out -join ' ') -match 'Script/mbr\.as')) 'red w
 $R = Run-Real 'integ-mb1' $MbRed 'mbr'
 Check ($R.Code -eq 0) 'red with a merge parent: the real run passes (cherry-pick applied, greens merged)' "code=$($R.Code) out=$($R.Text)"
 Git $Repo checkout -q -f main | Out-Null
+
+# 14. D1049 = A (SAURON-0918, prio:31): after a PASSING integration, integrate.ps1 calls jour_synthese.ps1 -Write : ONE `INTEG-N : <agents> -> <sha>, tests N/N`
+#     line in the "Syntheses d'integration" section of the Jour ; agents = the `Agent:` trailers of the integrated commits ; the table lines are untouched ;
+#     no Jour (a temp repo has none) = the integration still passes, the summary says SKIP ; a FAILING integration writes nothing.
+function Run-RealJour([string]$Br, [string]$Greens, [string]$JourPath) {
+  Git $Repo checkout -q -f main | Out-Null
+  $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch $Br -Greens $Greens -SkipBuildTests -NoGateTest -Jour $JourPath 2>&1 | ForEach-Object { "$_" })
+  $Rc = $LASTEXITCODE
+  $Sum = Join-Path $Repo "Docs\Integrate_$Br.txt"
+  return @{ Code = $Rc; Text = ($Out -join "`n"); Summary = $(if (Test-Path $Sum) { Get-Content $Sum -Raw } else { '' }) }
+}
+Git $Repo branch jsbr main | Out-Null
+Git $Repo checkout -q jsbr | Out-Null
+Put $Repo 'Script/js.as' 'js'
+Git $Repo add 'Script/js.as' | Out-Null
+Git $Repo commit -q -m "change js`n`nAgent: JS-0900" | Out-Null
+Git $Repo branch jsfail main | Out-Null
+Git $Repo checkout -q jsfail | Out-Null
+Put $Repo 'Tools/Fake/jsfail_test.ps1' "'FAIL always'`r`nexit 1`r`n"
+Git $Repo add 'Tools/Fake/jsfail_test.ps1' | Out-Null
+Git $Repo commit -q -m "change jsfail`n`nAgent: JS-0901" | Out-Null
+Git $Repo checkout -q -f main | Out-Null
+$JourBase = "# Auto_Journey : l'etat du jour`n`n## Agents du 2026-12-10`n`n| Agent | Worktree | Branche | Fin | Tache |`n|---|---|---|---|---|`n| JS-0900 | W | jsbr | - | t1 |`n`n## Bilan`n- rien`n"
+$JourFile = Join-Path $Tmp 'Jour.md'
+[IO.File]::WriteAllText($JourFile, $JourBase, (New-Object Text.UTF8Encoding $false))
+$R = Run-RealJour 'integ-js1' 'jsbr' $JourFile
+$JourTxt = [IO.File]::ReadAllText($JourFile)
+$IntegSha = (Git $Repo rev-parse --short=7 'integ-js1' | Out-String).Trim()
+Check ($R.Code -eq 0) 'D1049: a passing integration with -Jour : exit 0' "code=$($R.Code) out=$($R.Text)"
+Check ($JourTxt -match '(?m)^## Syntheses d.integration\r?$' -and $JourTxt -match ('(?m)^integ-js1 : JS-0900 -> ' + [regex]::Escape($IntegSha) + ', tests \S+\r?$')) 'D1049: ONE synthesis line "integ-js1 : <Agent trailer> -> <sha of the integration>, tests N" is written in the Jour' $JourTxt
+Check ($JourTxt.StartsWith($JourBase.TrimEnd())) 'D1049: the existing lines of the Jour (agent table) are untouched' $JourTxt
+Check ($R.Summary -match 'jour synthese : .*integ-js1') 'D1049: the integrate summary names the synthesis line' $R.Summary
+# a failing integration (its ps1 test stays red after the greens) writes no synthesis
+$JourBefore = [IO.File]::ReadAllText($JourFile)
+$R = Run-RealJour 'integ-js2' 'jsfail' $JourFile
+Check (($R.Code -eq 1) -and ([IO.File]::ReadAllText($JourFile) -eq $JourBefore)) 'D1049: a FAILING integration writes no synthesis line' "code=$($R.Code) out=$($R.Text)"
+# no Jour file : the integration still passes, the summary says SKIP
+$R = Run-RealJour 'integ-js3' 'jsbr' (Join-Path $Tmp 'absent_Jour.md')
+Check (($R.Code -eq 0) -and ($R.Summary -match 'jour synthese : SKIP') -and -not (Test-Path (Join-Path $Tmp 'absent_Jour.md'))) 'D1049: no Jour file : exit 0, summary "jour synthese : SKIP", nothing created' "code=$($R.Code) summary=$($R.Summary)"
+Git $Repo checkout -q -f main | Out-Null
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 # 11. A known red does not block (FARAMIR-1055): Qc-Result of integrate.ps1, fed with the lines quick_check prints, read from the tool itself.
 #     Bug seen (VAGUE1-0941): "red summary : aucune regression" matched 'REGRESSION' (-match is case-insensitive), so a known red was never Known:

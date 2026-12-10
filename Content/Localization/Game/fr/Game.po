@@ -5424,3 +5424,17 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quitter"
 
+
+#. Key:	DeployMounting
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+msgctxt "HOLGameScreen,DeployMounting"
+msgid "Montage…"
+msgstr "Montage…"
+
+#. Key:	DeployDismounting
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+msgctxt "HOLGameScreen,DeployDismounting"
+msgid "Démontage…"
+msgstr "Démontage…"

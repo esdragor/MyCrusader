@@ -312,4 +312,48 @@ bool FHOLCampViewsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// N7: the camp's state itself (guarding, fighting, returning, cleared) through the script door GetCampState, as the camp indicator reads
+// it; found by name and called by reflection (red while the door does not exist: -1). ELROND-1007.
+namespace UE::HeroesOfLiberty::Tests::CampState
+{
+	/** The camp's state through the reflected door GetCampState (the EHOLCampBoardState value, 0 guarding to 3 cleared); -1 without the door. */
+	int32 CallState(UHOLCampSubsystem& Camps, const int32 CampId)
+	{
+		UFunction* Function = Door(Camps, TEXT("GetCampState"));
+		if (!Function)
+		{
+			return -1;
+		}
+		struct { int32 CampId = 0; uint8 ReturnValue = 255; } Params;
+		Params.CampId = CampId;
+		Camps.ProcessEvent(Function, &Params);
+		return Params.ReturnValue;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCampStateDoorStateTest, "HeroesOfLiberty.Neutrals.CampStateDoorState", UE::HeroesOfLiberty::Tests::CampState::Flags)
+
+// A camp of three Spearmen: the door says Guarding (0) once adopted with nobody near; its members fallen, Cleared (3); an unknown id reads Cleared.
+bool FHOLCampStateDoorStateTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::CampState;
+	FWorld W;
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	UHOLCampSubsystem& Camps = *W.Camps;
+	if (!TestNotNull(TEXT("A script door GetCampState"), Door(Camps, TEXT("GetCampState"))))
+	{
+		return false;
+	}
+	const int32 CampId = Camps.AddCamp(FVector(20000.0, 0.0, 0.0), FName(TEXT("Spearman")), 3);
+	W.RunStepsTo(16);
+	TestEqual(TEXT("Born and adopted, nobody near: guarding (0)"), CallState(Camps, CampId), 0);
+	W.Units->KillUnitsOfOwner(static_cast<uint8>(FHOLMatchConfig::NeutralOwner));
+	W.RunStepsTo(32);
+	TestEqual(TEXT("Its members fallen: cleared (3)"), CallState(Camps, CampId), 3);
+	TestEqual(TEXT("An unknown id reads cleared (3)"), CallState(Camps, 99), 3);
+	return true;
+}
 #endif // WITH_DEV_AUTOMATION_TESTS
