@@ -61,6 +61,15 @@ namespace HOLGridGroundClick
 			Order.Kind = EHOLGridGroundKind::AttackMove;
 			Order.UnitIds = SelectedUnitIds;
 		}
+		else if (Mode == HOLCommandGridAction::GetAimPatrol())
+		{
+			if (SelectedUnitIds.Num() == 0)
+			{
+				return Order;
+			}
+			Order.Kind = EHOLGridGroundKind::Patrol;
+			Order.UnitIds = SelectedUnitIds;
+		}
 		else
 		{
 			return Order;
@@ -123,6 +132,10 @@ namespace HOLGridGroundClick
 		if (Order.Kind == EHOLGridGroundKind::AttackMove)
 		{
 			return HOLControllerCommand::RequestAttackMoveUnits(Controller, Order.UnitIds, Order.Point.X, Order.Point.Y, false);
+		}
+		if (Order.Kind == EHOLGridGroundKind::Patrol)
+		{
+			return HOLPatrolBridge::BeginFromClick(Controller, Order.UnitIds, Order.Point);
 		}
 		return false;
 	}
