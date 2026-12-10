@@ -44,6 +44,8 @@ public:
 	static int32 AskDestroy(const UWorld* World, bool bHasWorld, bool bAuthority, bool bValid);
 	/** K1b: no rubble (0) or rubble (1) where it stood? -1: no board. */
 	static int32 AskRubble(const UWorld* World, bool bFoundation, bool bHasType);
+	/** FARAMIR-0918: is the building centred at Location invulnerable at world time NowMs (the Dawn's Blessed Rampart, HOLBlessedRampart.as)? 0 no, 1 yes; -1: no board (not protected). */
+	static int32 AskProtected(const UWorld* World, const FVector& Location, int64 NowMs);
 
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 
@@ -67,6 +69,8 @@ protected:
 	int32 DestroyAnswer(bool bHasWorld, bool bAuthority, bool bValid);
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Construction")
 	int32 RubbleAnswer(bool bFoundation, bool bHasType);
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Construction")
+	int32 ProtectedAnswer(FVector Location, int64 NowMs);
 	virtual int32 PlaceAnswer_Implementation(bool bBuildable, bool bFactionOpen, int32 BuildingAge, int32 Tier, int32 Refusal, FHOLResources Stock, FHOLResources Cost);
 	virtual FHOLResources StockAfterPlaceAnswer_Implementation(FHOLResources Stock, FHOLResources Cost);
 	virtual int32 CancelAnswer_Implementation(bool bHasBuilding, int32 OwnerPlayer, int32 AskerPlayer, int32 State);
@@ -75,4 +79,5 @@ protected:
 	virtual FHOLResources QueueTotalAnswer_Implementation(const TArray<FHOLResources>& ItemCosts);
 	virtual int32 DestroyAnswer_Implementation(bool bHasWorld, bool bAuthority, bool bValid);
 	virtual int32 RubbleAnswer_Implementation(bool bFoundation, bool bHasType);
+	virtual int32 ProtectedAnswer_Implementation(FVector Location, int64 NowMs);
 };
