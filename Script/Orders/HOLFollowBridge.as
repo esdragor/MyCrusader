@@ -22,6 +22,8 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 	UFUNCTION(BlueprintOverride)
 	void ManualOrder(TArray<int> UnitIds)
 	{
+		// GLORFINDEL-1007 (p219): the same manual orders end a patrol (HOLPatrolBridge.as).
+		HOLPatrolBridge::OnManualOrder(UnitIds);
 		UHOLFollowBookHolder Holder = UHOLFollowBookHolder::Get();
 		if (Holder == nullptr)
 			return;
@@ -34,6 +36,8 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 	UFUNCTION(BlueprintOverride)
 	void Step(AHOLPlayerController Controller, int PlayerIndex)
 	{
+		// GLORFINDEL-1007 (p219): the patrols of the local player step from the same Tick call (HOLPatrolBridge.as).
+		HOLPatrolBridge::StepAll(Controller, PlayerIndex);
 		UHOLFollowBookHolder Holder = UHOLFollowBookHolder::Get();
 		if (Holder == nullptr || Holder.Book.UnitIds.Num() == 0)
 			return;
