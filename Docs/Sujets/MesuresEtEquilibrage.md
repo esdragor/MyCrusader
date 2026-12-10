@@ -33,9 +33,13 @@
 ## Tâches
 
 - [B] {prio:240 wt:Glorfindel} (sans C++) Playtest PT3 `match_report.py` et PT6 `match_batch.ps1` : bloqués par PT2 (C++ de match) ; `PlaytestInProgress.md`.
+- [ ] {prio:238 wt:libre} (C++ de match, Mesures, D724 ; relevé du 2026-12-10, aucune ligne avant) PT1 : compteurs neufs de l'enregistreur de match : héros (morts, durée morte, or de résurrection, XP par source, niveau et palier dans le temps, dégâts infligés et reçus, comptés seulement si l'attaquant ou la cible est un héros, soins), duels (défis, accepté / refusé, issue, durée), dépenses par catégorie, armée par type, pertes du volcan, faction et gagnant ; aucun compteur dans la boucle de combat (D342). Test rouge d abord.
+- [ ] {prio:239 wt:libre} (C++ de match, Mesures, D723 ; relevé du 2026-12-10, aucune ligne avant) PT2 : rapport de partie sur disque à la fin de chaque partie réelle (solo, serveur de salon, lots IA) : un JSON + les échantillons en CSV dans Saved/MatchReports/ (secondes de jeu), `Finished=false` et sa raison si la partie est arrêtée, rien pour les tests et scénarios (option -MatchReport), dossier purgé aux N derniers, rien envoyé hors du PC ; débloque la ligne [B] prio:240. Test rouge d abord.
+- [ ] {prio:241 wt:libre} (script d'interface + C++ réseau, Mesures, D725 ; relevé du 2026-12-10, aucune ligne avant) PT5 : questionnaire de fin de partie facultatif (Échap = passer) après l'écran de statistiques : les 10 questions du § 17.1 + 3 générales, notées de 1 à 5 ou « sans objet » (présélectionné selon le rapport), + une note libre ; chaque joueur répond, la réponse va au serveur et dans le rapport sous son nom, les spectateurs ne répondent pas ; après PT2. Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [PlaytestInProgress.md](../../Docs/Archive/Journaux/PlaytestInProgress.md).
 - ARWEN-1345 (2026-12-10 13:50, essais-1520, docs seulement) : D557 (duree de construction / 2) verifie a la lecture : 429b80746 DANS main, BuildingTypes.csv aux valeurs de la decision ; ligne Avancement mise a jour (plus de « commitee », reste la confirmation de l utilisateur en jeu).
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 3 ajoutées (prio:238, prio:239, prio:241).

@@ -30,8 +30,10 @@
 
 
 ## Tâches
+- [ ] {prio:206 wt:libre} (script, Signaux, D386 (SG4) ; relevé du 2026-12-10, aucune ligne avant) Chaque signal reçu (neutre, Attaque ici, Défends ici, Besoin d'aide, Regroupement, Éclaire ici) doit jouer un son court propre à son type quand sa ligne entre dans le fil. Sons provisoires du moteur, avec leur ligne dans Placeholders.txt. Aujourd'hui le signal reçu est muet. Test rouge d'abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - ARWEN-1345 (2026-12-10 13:49, essais-1520 HEAD, docs seulement, sans C++) : Signaux H2 et H3 VERIFIES A LA LECTURE, ligne Avancement retiree. H3 (Alt + clic sur la mini-carte) : 79a6c27e5 test rouge, 851188e69 correctif, DANS main (ancetre verifie), Script/UI/HOLGameScreenScript.as:2010-2016 (HOLMinimap::ClickAction avec bAlt -> ServerPostSignal). H2 (mini-carte animee) : Script/UI/HOLSignalMarks.as (Mark : taille = BaseSize x HOLSignalInputRead::PulseScale, meme regle C++ que la marque au sol HOLSelectionMarkers.cpp:970) + HOLSignalMarks_Test.as + HOLSignalPulse_Test.as. D870 : taille / 3 validee par l utilisateur sans nouvel essai. Rien a coder ; geste reel Alt + clic mini-carte non rejoue par cet agent.
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:206).

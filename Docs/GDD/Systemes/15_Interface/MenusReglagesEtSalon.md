@@ -57,7 +57,9 @@
 - 2026-11-17 ~16:2x (écran Réglages, D840 lot 2) : essai joué par l'utilisateur, réponse OK (`Retours\E-ecran-reglages.md`) ; fusion dans main en cours (fusion groupée n°5, Sauron, visual) ; Multijoueur reste à essayer.
 
 ## Tâches
+- [ ] {prio:208 wt:libre} (script + C++ (relevé des statistiques au serveur), Interface, statistiques, D726 ; relevé du 2026-12-10, aucune ligne avant) Ajouter un 5e onglet « Héros et duels » à l'écran de statistiques : morts, temps mort, XP par source, duels. Il suit la règle de D508 : joueurs à la fin, spectateurs pendant la partie. La chronologie gagne la courbe « niveau du héros ». Test rouge d'abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:208).

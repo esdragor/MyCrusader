@@ -74,6 +74,8 @@
 ## Tâches
 
 - [x] {prio:60 wt:Celeborn} (C++ (`AHOLVolcanoLayout::BeginPlay`), D1017 ; `Q-ecarts-docs-1201` question 27) cacher l'autel quand l'option Catastrophe est désactivée ; le volcan endormi et ses ressources restent. FAIT sur walls-1520 (a422b7ec test, 5f174209 correctif), after_commit PASS 2745/2745 ; reste le rouge vu a l'execution et la fusion.
+- [ ] {prio:61 wt:libre} (C++ visuel ou script, Volcan V9b/V9c, D377, D574, D379 ; relevé du 2026-12-10, aucune ligne avant) dessiner au sol les tracés des coulées dès l'alerte, visibles de tous même sous le brouillard (V9b), puis la lave qui avance et le basalte refroidi (V9c). Aujourd'hui rien de la coulée n'est dessiné : la lave tue sans être vue, ce qui va contre « lisible et prévisible » (§ 12.2). Les vues répliquées existent déjà (VolcanoViews, V9a). Test rouge d abord.
+- [ ] {prio:62 wt:libre} (script, IA, D427 ; relevé du 2026-12-10, aucune ligne avant) IA et volcan, parties manquantes : s'installer sur les pentes quand la prochaine fenêtre d'éruption est loin et repartir à l'alerte ; courir au gisement neuf une fois la lave refroidie ; en Difficile, attirer l'armée ennemie sur un tracé juste avant l'éruption ; en Facile, évacuer tard. L'évacuation et l'autel sont déjà faits. Test rouge d abord.
 
 ## Journal
 
@@ -82,3 +84,4 @@ Détail daté, le plus récent en dernier.
 - 2026-12-08 13:44, CELEBORN-1345 : ROUGE VU du correctif 5f174209 par retrait temporaire (git revert --no-commit, build PASS 153 s, quick_check -Parts tests = 2744/2745, test rouge HeroesOfLiberty.Volcano.LayoutAltarHiddenWithoutCatastrophe) ; revert défait (git revert --abort), after_commit remis en VERT 13:52 : PASS build 245 s, tests 2745/2745. Aucun commit. Sortie : Docs\Rapports\CELEBORN-1345-rouge.txt.
 
 - 2026-12-01, vérification d'un écart entre les textes et le jeu (E35, D399, D665) : QUESTION POSÉE. D399 (choix de l'utilisateur) dit « pas d'autel » en standard ; D665 (réponse du 2026-11-04, plus récente) le fait dessiner sur chaque carte à volcan sans parler du mode ni remplacer D399. Aucune citation de l'utilisateur sur ce cas n'a été trouvée : les textes lus rapportent sa demande de voir l'autel, sans ses mots exacts sur le mode. Dans le code, AHOLVolcanoLayout::BeginPlay dessine l'autel sans lire l'option (HOLVolcanoLayout.cpp:21-28 et 67-79), alors que HOLVolcanoSubsystem.cpp s'arrête sans bCatastrophe (l. 198, 274 et 339) : le dessin n'est pas caché en standard, mais l'autel ne réveille rien. L'autel a été vu dans maps_review (E-maps-review.md), sans mode indiqué dans la fiche ; partie standard non essayée.
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 2 ajoutées (prio:61, prio:62).
