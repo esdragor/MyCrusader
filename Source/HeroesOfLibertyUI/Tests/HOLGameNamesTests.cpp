@@ -75,8 +75,8 @@ bool FHOLGameNamesLegionsLanguagesTest::RunTest(const FString& Parameters)
 		TEXT("Cavalier funeste"), TEXT("Bélier d'os"), TEXT("Mangonneau d'os") };
 	const TCHAR* const English[] = { TEXT("Skeleton Spearman"), TEXT("Black Guard"), TEXT("Skeleton Archer"), TEXT("Skeleton Crossbowman"),
 		TEXT("Dread Rider"), TEXT("Bone Ram"), TEXT("Bone Mangonel") };
-	const TCHAR* const Japanese[] = { TEXT("スケルトン槍兵"), TEXT("黒衛兵"), TEXT("スケルトン弓兵"),
-		TEXT("スケルトン弩兵"), TEXT("恐怖の騎兵"), TEXT("骨の破城槌"),
+	const TCHAR* const Japanese[] = { TEXT("スケルトン槍兵"), TEXT("黒の衛兵"), TEXT("スケルトン弓兵"),
+		TEXT("スケルトン弩兵"), TEXT("冥府の騎兵"), TEXT("骨の破城槌"),
 		TEXT("骨のマンゴネル") };
 	const TCHAR* const* const Expected[] = { French, English, Japanese };
 	const TCHAR* const Cultures[] = { TEXT("fr"), TEXT("en"), TEXT("ja") };
