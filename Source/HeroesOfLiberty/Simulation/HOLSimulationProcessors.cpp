@@ -1524,12 +1524,15 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 			{
 				const FVector2D Goal = FVector2D(MoveTarget.Center.X - Location.X, MoveTarget.Center.Y - Location.Y).GetSafeNormal();
 				// CELEBORN-1432: never a wanted way against its goal (the look-ahead's turn round a friend ahead of it, near a half circle one step in two, lost the slide's side).
-				const FVector2D Wanted = HOLCombat::SlideWantedWay(FVector2D(Direction.X * Speed, Direction.Y * Speed), Goal);
+				// CELEBORN-0943: a velocity turning too slowly to come in is braked near the goal point (SlideTurnSpeed), else the soldier orbits it (melee_stuck_8, unit #5).
+				const FVector2D LastStep(LastVelocities[EntityIt].Value.X, LastVelocities[EntityIt].Value.Y);
+				const double SlideSpeed = HOLCombat::SlideTurnSpeed(Speed, LastStep, Goal, FVector2D(MoveTarget.Center.X - Location.X, MoveTarget.Center.Y - Location.Y).Size());
+				const FVector2D Wanted = HOLCombat::SlideWantedWay(FVector2D(Direction.X * SlideSpeed, Direction.Y * SlideSpeed), Goal);
 				const FVector2D Last(LastVelocities[EntityIt].Value.X, LastVelocities[EntityIt].Value.Y);
 				FVector2D Slid;
 				bool bSliding = false;
 				if (SlideAlongFriends(Context.GetEntity(EntityIt), FVector2D(Location.X, Location.Y), AgentRadii[EntityIt].Radius, Goal.IsZero() ? Wanted.GetSafeNormal() : Goal,
-					Wanted, Speed, Last, States[EntityIt].OwnerPlayer, DeltaTime, Combats[EntityIt], Slid, bSliding))
+					Wanted, static_cast<float>(SlideSpeed), Last, States[EntityIt].OwnerPlayer, DeltaTime, Combats[EntityIt], Slid, bSliding))
 				{
 					Velocity = FVector(Slid.X, Slid.Y, 0.);
 					HoldIfLooping(Combats[EntityIt], Velocity, DeltaTime, !IsGhost(States[EntityIt]) && Combats[EntityIt].bApproaching && !Combats[EntityIt].bAttacking && !Combats[EntityIt].bFlanking);

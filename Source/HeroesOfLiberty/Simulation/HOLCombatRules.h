@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Simulation/HOLUnitTypes.h"
+#include "Simulation/HOLGroupMoveRules.h"
 
 /**
  * Pure rules of the melee (J7b.1, J7-Q4: home-made processor, AoE4-like rules): the damage of a hit, the cadence of the
@@ -570,7 +571,11 @@ namespace HOLCombat
 	 */
 	inline double SlideTurnSpeed(const double Speed, const FVector2D& LastVelocity, const FVector2D& Goal, const double GoalDistance)
 	{
-		return Speed; // CELEBORN-0943 red stub: no brake yet
+		if (Goal.IsZero() || LastVelocity.IsNearlyZero() || FVector2D::DotProduct(LastVelocity.GetSafeNormal(), Goal) >= 0.5)
+		{
+			return Speed;
+		}
+		return FMath::Min(Speed, HOLGroupMove::ArrivalSpeed(Speed, GoalDistance));
 	}
 
 	/**
