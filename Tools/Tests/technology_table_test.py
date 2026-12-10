@@ -8,7 +8,7 @@ technology of the grid is missing, wrongly tiered or put in another building. Ch
      with no negative amount, a research time > 0, known statistics, a positive percent;
   3. Implemented = every statistic of the row is applied by code (CodedStats);
   4. the chain: a level II asks for its level I (lower tier, same building, same statistics, stronger); a row with a Requires finds it;
-  5. Playable (IsPlayable = building is a type AND Implemented): exactly the 17 expected, the four Soon ones are not, and the
+  5. Playable (IsPlayable = building is a type AND Implemented): exactly the 19 expected, the two Soon ones are not, and the
      building of each playable one researches in a queue of 5;
   6. the check itself: a made-up row set (a technology missing, a wrong tier, a wrong flag) is refused.
 
@@ -45,15 +45,16 @@ DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 LEGIONS_OWN = {"NecroTower"}
 PLANNED_BUILDINGS = {"Academy"}
 CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "GatherWood", "GatherStone", "GatherGold", "GatherFood",
-               "WorkerSpeed", "WorkerCarry", "MonkCostDiscount"}
-KNOWN_STATS = CODED_STATS | {"GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed", "RamHealth", "MangonelDamage",
+               "WorkerSpeed", "WorkerCarry", "MonkCostDiscount", "RamHealth", "MangonelDamage"}
+KNOWN_STATS = CODED_STATS | {"GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed",
                              "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
                              "NecromancerRaiseSpeed", "CurseStrength"}
 EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
+    "ReinforcedRam", "HeavyMunitions",
 }
-SOON = ("ImprovedAlarmBell", "TemperedHalberds", "ReinforcedRam", "HeavyMunitions")
+SOON = ("ImprovedAlarmBell", "TemperedHalberds")
 HEADER = ["Name", "DisplayName", "Category", "Faction", "Building", "MinTier", "MinHeroLevel", "Cost", "ResearchTime", "Requires",
           "Stats", "Percent", "Implemented"]
 
@@ -194,8 +195,8 @@ def check(techs_text, buildings_text):
 
     # 5. Playable: building is a type AND Implemented.
     playable = {row["Name"] for row in rows if row["Building"] in buildings and row["Implemented"] == "True"}
-    if len(playable) != 17:
-        problems.append("17 technologies are playable, got %d" % len(playable))
+    if len(playable) != 19:
+        problems.append("19 technologies are playable, got %d" % len(playable))
     for name in sorted(EXPECTED_PLAYABLE - playable):
         problems.append("%s is expected to be playable" % name)
     for name in sorted(playable - EXPECTED_PLAYABLE):
