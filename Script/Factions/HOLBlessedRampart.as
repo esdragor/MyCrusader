@@ -24,6 +24,20 @@ namespace HOLBlessedRampart
 		return 300;
 	}
 
+	// STUB (FARAMIR-0918, red first): the protection window is not kept yet.
+	void ClearProtection()
+	{
+	}
+
+	void Protect(const TArray<FVector>& Centres, int64 NowMs)
+	{
+	}
+
+	bool IsProtectedAt(const FVector& Location, int64 NowMs)
+	{
+		return false;
+	}
+
 	// The book row (D85: tier 1, between the Sacred Light and the Reinforcements). Default A: 40 Honor, 60 s.
 	FHOLPowerRow Row()
 	{
