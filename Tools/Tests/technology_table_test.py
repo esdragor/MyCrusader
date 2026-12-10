@@ -39,15 +39,16 @@ GRID = [
     ("ReinforcedRam", 1, "SiegeWorkshop"), ("HeavyMunitions", 2, "SiegeWorkshop"),
     ("Liturgy", 1, "Sanctuary"), ("TemperedHalberds", 1, "Barracks"), ("BlessingOfArms", 2, "Sanctuary"), ("VowOfPoverty", 2, "Chapel"),
     ("NecroTower", 1, "Necropolis"),
-    ("CarvedBones", 1, "Necropolis"), ("PutridFlesh", 1, "Necropolis"), ("FuneralRites", 2, "Necropolis"), ("PoisonedBlades", 2, "Necropolis"),
+    ("CarvedBones", 1, "Necropolis"), ("PutridFlesh", 1, "Necropolis"), ("FuneralRites", 2, "BloodAltar"), ("PoisonedBlades", 2, "DamnedPit"),
+    ("SuturePit", 3, "Necropolis"),
 ]
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 # GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c).
-LEGIONS_OWN = {"NecroTower", "CarvedBones", "PutridFlesh", "FuneralRites", "PoisonedBlades"}
+LEGIONS_OWN = {"NecroTower", "CarvedBones", "PutridFlesh", "FuneralRites", "PoisonedBlades", "SuturePit"}
 PLANNED_BUILDINGS = {"Academy"}
 CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "GatherWood", "GatherStone", "GatherGold", "GatherFood",
                "WorkerSpeed", "WorkerCarry", "MonkCostDiscount"}
-KNOWN_STATS = CODED_STATS | {"GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed", "RamHealth", "MangonelDamage",
+KNOWN_STATS = CODED_STATS | {"AbominationUnlock", "GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed", "RamHealth", "MangonelDamage",
                              "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
                              "NecromancerRaiseSpeed", "CurseStrength", "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"}
 EXPECTED_PLAYABLE = {
@@ -141,8 +142,8 @@ def check(techs_text, buildings_text):
         name = row["Name"]
         if not row["DisplayName"].strip():
             problems.append("%s: has no name to show" % name)
-        if row["MinTier"] not in ("1", "2"):
-            problems.append("%s: tier 1 or 2 expected, got %s" % (name, row["MinTier"]))
+        if row["MinTier"] not in ("1", "2", "3"):
+            problems.append("%s: tier 1, 2 or 3 expected, got %s" % (name, row["MinTier"]))
         if row["MinHeroLevel"] != "0":
             problems.append("%s: the tier alone decides (T-Q1 = A, D583): hero level 0, got %s" % (name, row["MinHeroLevel"]))
         if row["Building"] not in buildings and row["Building"] not in PLANNED_BUILDINGS:
