@@ -64,6 +64,21 @@ void Test_PowerDisplayNamesTheDawnReinforcements(FUnitTest& T)
 	T.AssertFalse(HOLPowerDisplay::LineOf(Box).Contains("DawnReinforcements"), "the HUD line does not show the raw key");
 }
 
+// FARAMIR-1218: the Blessed Rampart box (row 1 of the book when hol.Dawn.BlessedRampart is on) must not show the raw key "BlessedRampart" either:
+// the name and the whole line the HUD builds (LineOf, from the real row of the Dawn's book) carry the translated name.
+void Test_PowerDisplayNamesTheBlessedRampart(FUnitTest& T)
+{
+	const TArray<FHOLPowerRow> Book = HOLDawnPowers::RowsWith(false, true);
+	T.AssertEquals("BlessedRampart", Book[1].Key, "the Blessed Rampart is row 1 of the book");
+	T.AssertTrue(HOLPowerDisplay::NameOf(Book[1].Key).ToString() != "BlessedRampart", "the name is translated, not the raw key");
+	FHOLFactionPowerBox Box;
+	Box.Key = Book[1].Key;
+	Box.Cost = Book[1].Cost;
+	Box.MinTier = Book[1].MinTier;
+	Box.State = EHOLPowerState::Ready;
+	T.AssertFalse(HOLPowerDisplay::LineOf(Box).Contains("BlessedRampart"), "the HUD line does not show the raw key");
+}
+
 // The display never changes the stable line: it stays ASCII, "<key> cost <n> <state>".
 void Test_PowerDisplayLeavesTheStableLineAlone(FUnitTest& T)
 {
