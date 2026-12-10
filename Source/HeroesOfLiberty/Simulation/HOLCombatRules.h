@@ -562,6 +562,18 @@ namespace HOLCombat
 	}
 
 	/**
+	 * CELEBORN-0943 (residue #2 of melee_stuck_8, unit #5 of CELEBORN-0918 runs 1/3/4: 634 degrees in 3 s, 1805 cm walked, 431 cm net): a rear slide's
+	 * velocity is smoothed (a turn of at most Speed * RearSlideMaxChange a step), so a soldier that overshoots its goal point at full speed (the SlideTurn
+	 * lines of ent 5: wanted 341,608 then -679,-159 then 211,-664 within 1.8 s, blocker -1) orbits it, its turning circle wider than its distance to the
+	 * goal (the same fault as bug #19 of ai_tower on a final leg, braked by HOLGroupMove::ArrivalSpeed). The speed a slide may wanted: the full Speed while
+	 * the last velocity still heads within 60 degrees of the goal's way (a straight approach is never slowed); else braked to the turning circle that fits.
+	 */
+	inline double SlideTurnSpeed(const double Speed, const FVector2D& LastVelocity, const FVector2D& Goal, const double GoalDistance)
+	{
+		return Speed; // CELEBORN-0943 red stub: no brake yet
+	}
+
+	/**
 	 * CELEBORN-1016 (residue #2 of melee_stuck_8, unit #15, WantedJump H1 of CELEBORN-0947): the course a walk in a held slide takes after the look-ahead's
 	 * detour. The detour (FHOLDetourFragment.Side, +1 = to the left of the course, the way a rotation by a positive angle turns it) and the slide
 	 * (SlideWay, the world way it slides along the friends) each chose their hand: when the detour changed blocker it changed hand too (10 side -1, then

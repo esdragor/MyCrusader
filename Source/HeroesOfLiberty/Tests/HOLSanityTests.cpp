@@ -2,6 +2,7 @@
 
 #include "Dev/HOLSanityRules.h"
 #include "Misc/AutomationTest.h"
+#include "Simulation/HOLGroupMoveRules.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -568,6 +569,18 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			TestTrue(TEXT("control: a wanted way square to the goal is kept as it is"), Side.Equals(FVector2D(0., 500.), 0.01));
 			const FVector2D NoGoal = HOLCombat::SlideWantedWay(FVector2D(460., 523.), FVector2D::ZeroVector);
 			TestTrue(TEXT("control: with no goal the wanted way is kept as it is"), NoGoal.Equals(FVector2D(460., 523.), 0.01));
+		}
+		// CELEBORN-0943 (residue #2 of melee_stuck_8, unit #5 orbiting its goal point): a soldier whose velocity runs square to its goal, 100 cm from it, is
+		// braked to the turning circle that lands (HOLGroupMove::ArrivalSpeed), else its smoothed velocity cannot turn in and it orbits the goal.
+		{
+			const double FullSpeed = 697.;
+			const FVector2D Goal(1., 0.);
+			const double Orbit = HOLCombat::SlideTurnSpeed(FullSpeed, FVector2D(0., FullSpeed), Goal, 100.);
+			TestTrue(*FString::Printf(TEXT("a velocity square to the goal, 100 cm away, is braked (got %.0f of 697)"), Orbit), Orbit <= 100.);
+			TestTrue(*FString::Printf(TEXT("the brake never goes below the floor (got %.0f)"), Orbit), Orbit >= HOLGroupMove::MinArrivalSpeed);
+			TestTrue(TEXT("control: a straight approach to the goal keeps its speed"), HOLCombat::SlideTurnSpeed(FullSpeed, FVector2D(FullSpeed, 0.), Goal, 100.) == FullSpeed);
+			TestTrue(TEXT("control: far from the goal a square velocity keeps its speed"), HOLCombat::SlideTurnSpeed(FullSpeed, FVector2D(0., FullSpeed), Goal, 100000.) == FullSpeed);
+			TestTrue(TEXT("control: a soldier at rest keeps the speed it may wanted"), HOLCombat::SlideTurnSpeed(FullSpeed, FVector2D::ZeroVector, Goal, 100.) == FullSpeed);
 		}
 		// CELEBORN-1016 (residue #2 of melee_stuck_8, unit #15, WantedJump H1): a held slide whose look-ahead detour changes hand (blocker 10 side -1, then
 		// blocker 14 side +1) while the slide's hand turned the other way: the wanted way crossed the slide's, a to and fro north-south. The detour on the
