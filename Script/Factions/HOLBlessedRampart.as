@@ -24,6 +24,84 @@ namespace HOLBlessedRampart
 		return 300;
 	}
 
+	// A wall piece counts as the covered segment when its centre is within this distance of a covered centre (25 cm).
+	double MatchCm()
+	{
+		return 25.0;
+	}
+
+	double FlatSquared(const FVector& A, const FVector& B)
+	{
+		const double Dx = A.X - B.X;
+		const double Dy = A.Y - B.Y;
+		return Dx * Dx + Dy * Dy;
+	}
+
+	// The protection windows (server only, FARAMIR-0918): the centre of each covered segment and the world time (ms) it stops being protected.
+	// DamageBuilding asks the construction board (HOLConstructionBoard, ProtectedAnswer), which reads IsProtectedAt; the cast calls Protect.
+	// FARAMIR-0943: the compiler refuses mutable globals, so the windows live in the world's board (UHOLConstructionBoardScript: RampartCentres / RampartEndMs).
+	void ClearProtection(UHOLConstructionBoardScript Board)
+	{
+		if (Board == nullptr)
+		{
+			return;
+		}
+		Board.RampartCentres.Empty();
+		Board.RampartEndMs.Empty();
+	}
+
+	// The cast at world time NowMs: every covered centre is invulnerable until NowMs + DurationMs (a second cast on the same centre renews it).
+	void Protect(UHOLConstructionBoardScript Board, const TArray<FVector>& Centres, int64 NowMs)
+	{
+		if (Board == nullptr)
+		{
+			return;
+		}
+		const int64 End = NowMs + int64(DurationMs());
+		const double Reach = MatchCm();
+		for (int Index = 0; Index < Centres.Num(); Index++)
+		{
+			bool bRenewed = false;
+			for (int Slot = 0; Slot < Board.RampartCentres.Num(); Slot++)
+			{
+				if (FlatSquared(Board.RampartCentres[Slot], Centres[Index]) <= Reach * Reach)
+				{
+					Board.RampartEndMs[Slot] = End;
+					bRenewed = true;
+					break;
+				}
+			}
+			if (!bRenewed)
+			{
+				Board.RampartCentres.Add(Centres[Index]);
+				Board.RampartEndMs.Add(End);
+			}
+		}
+	}
+
+	// Is the wall piece centred at Location invulnerable at world time NowMs (ms)? Windows that ended are dropped on the way.
+	bool IsProtectedAt(UHOLConstructionBoardScript Board, const FVector& Location, int64 NowMs)
+	{
+		if (Board == nullptr)
+		{
+			return false;
+		}
+		const double Reach = MatchCm();
+		bool bProtected = false;
+		for (int Slot = Board.RampartCentres.Num() - 1; Slot >= 0; Slot--)
+		{
+			if (NowMs >= Board.RampartEndMs[Slot])
+			{
+				Board.RampartCentres.RemoveAt(Slot);
+				Board.RampartEndMs.RemoveAt(Slot);
+			}
+			else if (FlatSquared(Board.RampartCentres[Slot], Location) <= Reach * Reach)
+			{
+				bProtected = true;
+			}
+		}
+		return bProtected;
+	}
 	// The book row (D85: tier 1, between the Sacred Light and the Reinforcements). Default A: 40 Honor, 60 s.
 	FHOLPowerRow Row()
 	{
@@ -32,7 +110,7 @@ namespace HOLBlessedRampart
 		Result.Cost = 40;
 		Result.CooldownMs = 60000;
 		Result.MinTier = 1;
-		Result.bEffectCoded = false;
+		Result.bEffectCoded = true;
 		return Result;
 	}
 
@@ -71,4 +149,53 @@ namespace HOLBlessedRampart
 		}
 		return Covered;
 	}
-}
+
+	// FARAMIR-0943: the centres of the finished wall pieces (palisade, stone wall) of seat Slot, read from the world through the existing enumeration
+	// (HOLConstructionRead::GetStandingBuildingCells: no new binding needed). Gates are not wall segments here.
+	TArray<FVector> WallCentresOf(int Slot)
+	{
+		TArray<FIntPoint> Cells;
+		TArray<FName> Types;
+		TArray<int> Owners;
+		TArray<AHOLBuilding> Buildings;
+		TArray<bool> Finished;
+		HOLConstructionRead::GetStandingBuildingCells(1, Cells, Types, Owners, Buildings, Finished);
+		TArray<FVector> Centres;
+		for (int Each = 0; Each < Types.Num(); Each++)
+		{
+			if (Owners[Each] != Slot || !Finished[Each] || (Types[Each] != n"Palisade" && Types[Each] != n"StoneWall"))
+			{
+				continue;
+			}
+			Centres.Add(Buildings[Each].GetActorLocation());
+		}
+		return Centres;
+	}
+
+	// The cast over the given wall centres, on the given board: the stretch around the click becomes invulnerable. Returns how many segments were covered
+	// (0 = no wall within reach: nothing happened, the caller refuses the cast and charges nothing).
+	int CastOver(UHOLConstructionBoardScript Board, const TArray<FVector>& Walls, const FVector& Point, int64 NowMs)
+	{
+		const TArray<int> Covered = CoveredSegments(Walls, Point);
+		TArray<FVector> Centres;
+		for (int Each = 0; Each < Covered.Num(); Each++)
+		{
+			Centres.Add(Walls[Covered[Each]]);
+		}
+		if (Centres.Num() > 0)
+		{
+			Protect(Board, Centres, NowMs);
+		}
+		return Centres.Num();
+	}
+
+	// The cast of seat Slot at Point, world time NowMs, in the game's world: its own walls (WallCentresOf) over the world's board.
+	int CastAt(int Slot, const FVector& Point, int64 NowMs)
+	{
+		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
+		if (Board == nullptr)
+		{
+			return 0;
+		}
+		return CastOver(Board, WallCentresOf(Slot), Point, NowMs);
+	}}

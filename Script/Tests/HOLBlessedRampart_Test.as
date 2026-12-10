@@ -18,7 +18,7 @@ void Test_BlessedRampartRowBehindSwitch(FUnitTest& T)
 	T.AssertEquals(40, Rampart[1].Cost, "default A: 40 Honor");
 	T.AssertEquals(60000, Rampart[1].CooldownMs, "default A: 60 s");
 	T.AssertEquals(1, Rampart[1].MinTier, "tier 1 power (D85)");
-	T.AssertFalse(Rampart[1].bEffectCoded, "the effect is not coded: the book shows it Soon");
+	T.AssertTrue(Rampart[1].bEffectCoded, "the effect is coded (FARAMIR-0943): the book shows it Ready, not Soon");
 	TArray<FHOLPowerRow> Both = HOLDawnPowers::RowsWith(true, true);
 	T.AssertEquals(3, Both.Num(), "both switches on: three rows");
 	if (Both.Num() < 3)
@@ -39,8 +39,8 @@ void Test_BlessedRampartRowFeedsTheBook(FUnitTest& T)
 		return;
 	}
 	FHOLPowerRow Row = Rows[1];
-	T.AssertTrue(HOLPowerBook::StateOf(Row, 100, 0, 1) == EHOLPowerState::Soon, "effect not coded: Soon");
-	T.AssertEquals("BlessedRampart cost 40 soon", HOLPowerBook::Describe(Row, EHOLPowerState::Soon, 0), "the book line");
+	T.AssertTrue(HOLPowerBook::StateOf(Row, 100, 0, 1) == EHOLPowerState::Ready, "effect coded, tier 1, 100 Honor: Ready");
+	T.AssertEquals("BlessedRampart cost 40 soon", HOLPowerBook::Describe(Row, EHOLPowerState::Soon, 0), "the book line for a row shown Soon");
 	// The cost and tier rules, as if the effect were coded.
 	Row.bEffectCoded = true;
 	T.AssertTrue(HOLPowerBook::StateOf(Row, 100, 0, 0) == EHOLPowerState::TierLocked, "tier 0: locked");
@@ -67,9 +67,9 @@ void Test_BlessedRampartCastIsRefusedWhileNotCoded(FUnitTest& T)
 	TArray<FHOLPowerRow> Rows = HOLDawnPowers::RowsWith(false, true);
 	FHOLFactionResource Full = HOLFactionResource::Make(HOLDawnValues::HonorCap(), 0, HOLDawnValues::HonorCap());
 	FHOLFactionPowerDecision Rampart = HOLFactionPowerCast::DecideInRangeOver(Rows, int(EHOLFaction::DawnOrder), 1, Full, 0, 0, 0, 0, 100, 0, 1200);
-	T.AssertFalse(Rampart.bAccepted, "the Blessed Rampart has no coded effect: the cast is refused");
-	T.AssertEquals(HOLFactionPowerCast::RefusalNotCoded(), Rampart.Refusal, "the reason is not coded");
-	T.AssertEquals(HOLDawnValues::HonorCap(), Rampart.NewGaugeValue, "a refusal leaves the gauge untouched");
+	T.AssertTrue(Rampart.bAccepted, "the Blessed Rampart effect is coded (FARAMIR-0943): the cast is accepted");
+	T.AssertEquals(HOLDawnValues::HonorCap() - Rows[1].Cost, Rampart.NewGaugeValue, "it pays its own cost (40 Honor)");
+	T.AssertEquals(Rows[1].CooldownMs, Rampart.NewCooldownEndMs, "and starts its own cool-down (60 s from t = 0)");
 	FHOLFactionPowerDecision Light = HOLFactionPowerCast::DecideInRangeOver(Rows, int(EHOLFaction::DawnOrder), 0, Full, 0, 0, 0, 0, 100, 0, 1200);
 	T.AssertTrue(Light.bAccepted, "the Sacred Light (row 0, coded) is still accepted");
 	T.AssertEquals(HOLDawnValues::HonorCap() - Rows[0].Cost, Light.NewGaugeValue, "and pays its own cost");

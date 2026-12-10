@@ -43,7 +43,7 @@ Les créatures neutres peuvent protéger des ressources, occuper des ruines, blo
 ### Unités neutres et camps *(`NeutralsInProgress.md`)*
 
 - N1-N5 et table `Camps.csv` dans `main` ; NQ1 / NQ2 tranchés (D611-D612) ; reste N2 (placement dans les cartes), N7 (affichage)
-- Camps neutres, N7 (indicateur) : `HOLCampSubsystem::GetCampState` n'est pas appelé par le script (2026-12-01) ; liaison C++ et pose des camps (N2) à vérifier
+- Camps neutres, N7 (indicateur) : `GetCampState` exposé au script (ELROND-1007, templiers-1520, rouge 9e40309c5, correctif 642842304, `EHOLCampBoardState`, sans jumeau) ; reste à vérifier : build + tests (after_commit) et pose des camps (N2)
 
 ### Retours d'essai
 
@@ -54,3 +54,4 @@ Les créatures neutres peuvent protéger des ressources, occuper des ruines, blo
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-10 10:1x ELROND-1007 (templiers-1520, C++ liaison) : `UHOLCampSubsystem::GetCampState` devient UFUNCTION(BlueprintPure) rendant `EHOLCampBoardState` (l'ancien accesseur C++ = `GetCampStateRaw`, static_assert sur l'ordre des deux énumérations) ; test `HeroesOfLiberty.Neutrals.CampStateDoorState` (porte trouvée par nom, rouge 9e40309c5 par construction : porte absente), correctif 642842304, `HOLCampStateDoors_Test.as` lit la porte. Build/tests : voir `Docs\Rapports\ELROND-1007.md`.

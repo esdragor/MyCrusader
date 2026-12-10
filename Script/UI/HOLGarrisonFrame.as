@@ -54,7 +54,7 @@ class UHOLGarrisonFrame : UObject
 		Row.AddChildToHorizontalBox(Counter).SetPadding(FMargin(0.0, 0.0, 8.0, 0.0));
 		AllButton = Cast<UButton>(Screen.ConstructWidget(UButton, n"GarrisonUngarrisonAll"));
 		UTextBlock AllLabel = Cast<UTextBlock>(Screen.ConstructWidget(UTextBlock, n"GarrisonUngarrisonAllLabel"));
-		AllLabel.SetText(FText::FromString(HOLGarrisonFrameRules::UngarrisonAllLabel()));
+		AllLabel.SetText(HOLGarrisonFrameRules::UngarrisonAllLabel());
 		AllButton.SetContent(AllLabel);
 		AllButton.SetVisibility(ESlateVisibility::Collapsed);
 		AllHandler = Cast<UHOLGarrisonPortraitHandler>(NewObject(this, UHOLGarrisonPortraitHandler));

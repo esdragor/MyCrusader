@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+follow_shift_ally_start | 4 Hommes d'armes groupes (selectionnes) dans le bas de l'image, un Paysan seul plus haut, a distance : aucun ordre donne
+follow_shift_ally_queued | Quelques secondes apres le Maj + clic droit sur le Paysan : les Hommes d'armes se sont rapproches du Paysan (marche vers lui, ordre de deplacement en file)
+# GESTE: reel : hol.Select.RightClickGround ... shift (vrai clic droit, Maj tenu). Noms verifies : les 2 captures du .txt = les 2 lignes du .look.

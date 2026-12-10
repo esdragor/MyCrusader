@@ -711,6 +711,14 @@ int32 UHOLConstructionSubsystem::DamageBuilding(AHOLBuilding& Building, const in
 	{
 		return 0;
 	}
+	// FARAMIR-0918: a wall segment under the Dawn's Blessed Rampart takes no damage (the script board keeps the windows, HOLBlessedRampart.as).
+	if (UWorld* World = Building.GetWorld())
+	{
+		if (UHOLConstructionBoard::AskProtected(World, Building.GetActorLocation(), static_cast<int64>(World->GetTimeSeconds() * 1000.0)) == 1)
+		{
+			return 0;
+		}
+	}
 	const int32 Before = Building.GetHealth();
 	const int32 Left = Building.TakeDamagePoints(HOLConstruction::GetBuildingDamage(Damage, AttackType, Type->RangedArmor));
 	const int32 Dealt = Before - Left;

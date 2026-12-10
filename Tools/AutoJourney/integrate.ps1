@@ -30,8 +30,9 @@ param(
   [string] $Greens = '',
   [string] $Parts = 'net,build',
   [string] $AllowOpenQ = '',   # L32-5 : noms de fiches Q-*.md ouvertes que l'utilisateur laisse passer (liste a virgules)
+  [string] $Jour = '',   # D1049 : Auto_Journey_Jour.md receiving the INTEG-N synthesis line after a PASS (default : the main copy's, found by the git common dir)
   [switch] $DryRun,
-  [switch] $SkipBuildTests,   # RESERVE AU TEST (integrate_test.ps1) : saute build.ps1 et quick_check (etapes build / tests / parts), garde toute la partie git
+  [switch] $SkipBuildTests,  # RESERVE AU TEST (integrate_test.ps1) : saute build.ps1 et quick_check (etapes build / tests / parts), garde toute la partie git
   [switch] $NoGateTest,        # AXE 5 : sans lui, le gate_test complet est lance DETACHE apres la fusion des verts (Docs\GATETEST-<Branch>.txt)
   [string] $GateTestScript = '',   # RESERVE AU TEST : faux gate_test ; sans lui, -SkipBuildTests ne lance pas de gate_test
   [string] $RegenScript = ''   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
@@ -257,6 +258,7 @@ function Write-Summary([string] $Verdict) {
     if (($Key -eq 'merge verts') -and $RegenNote) { $Value += " ; regen: $RegenNote" }
     $Lines += "  $Key : $Value"
   }
+  if ($Rows.Contains('jour synthese')) { $Lines += "  jour synthese : $($Rows['jour synthese'])" }
   $Lines += "  rouges vus : $(if ($RedsSeen.Count) { $RedsSeen -join ', ' } else { if ($RedsNote) { $RedsNote } else { 'aucun' } }) ; sortie complete : Docs\Integrate_$Branch.log"
   Set-Content -Path $SummaryPath -Value $Lines -Encoding ASCII
   $Lines | ForEach-Object { Write-Output $_ }
@@ -476,5 +478,23 @@ $Result = Qc-Result $Run
 $PartsKey = "parts $PartsText"
 if (-not $Result.Ok) { $Rows[$PartsKey] = "FAIL ($(Stage-Time $Since))"; Write-Summary 'FAIL (parts)'; exit 1 }
 $Rows[$PartsKey] = "PASS ($(Stage-Time $Since))"
+# 8. D1049 = A (SAURON-0918): ONE synthesis line per PASSING integration in Auto_Journey_Jour.md (jour_synthese.ps1 -Write). Never blocks the integration.
+#    Jour = -Jour, else Auto_Journey_Jour.md of the main copy (parent of the git common dir) ; absent file = SKIP. Agents = the `Agent:` trailers of the commits
+#    brought in since main (else the green names) ; tests = the N/N of the "tests verts" row.
+$JourFile = $Jour
+if (-not $JourFile) { $Common = (@(Git-Out rev-parse --path-format=absolute --git-common-dir) | Select-Object -First 1); if ($Common) { $JourFile = Join-Path (Split-Path ($Common -replace '/', '\') -Parent) 'Auto_Journey_Jour.md' } }
+$JourTool = Join-Path $PSScriptRoot 'jour_synthese.ps1'
+if (-not $JourFile -or -not (Test-Path -LiteralPath $JourFile) -or -not (Test-Path -LiteralPath $JourTool)) {
+  $Rows['jour synthese'] = 'SKIP (pas de Jour : ' + $(if ($JourFile) { $JourFile } else { 'chemin inconnu' }) + ')'
+} else {
+  $JourAgents = @(Git-Out log "$MainSha..HEAD" '--format=%(trailers:key=Agent,valueonly,separator=%x2C)' | ForEach-Object { $_ -split '[,;]' } | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | Select-Object -Unique)
+  if (-not $JourAgents.Count) { $JourAgents = @($GreenList) }
+  $JourSha = ((Git-Out rev-parse --short=7 HEAD) | Select-Object -First 1)
+  $JourTests = if ("$($Rows['tests verts'])" -match '(\d+/\d+)') { $Matches[1] } else { 'non-lus' }
+  $JourOut = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $JourTool -Jour $JourFile -Integ $Branch -Agents ($JourAgents -join ',') -Main $JourSha -Tests $JourTests -Write 2>&1 | ForEach-Object { "$_" })
+  $JourCode = $LASTEXITCODE
+  Add-Content -Path $LogPath -Value ($JourOut -join "`n") -Encoding ASCII
+  $Rows['jour synthese'] = $(if ($JourCode -eq 0) { ($JourOut | Select-Object -Last 1) } else { "NON ECRITE (code $JourCode) : $(($JourOut | Select-Object -Last 1))" })
+}
 Write-Summary 'PASS'
 exit 0
