@@ -19,6 +19,8 @@ if ($InMain) {
 }
 $dirs = @($main) + @(Get-ChildItem $Docs -Directory -Filter 'HeroesOfLiberty-*' | ForEach-Object { $_.FullName })
 Write-Output ("Heure PowerShell : " + (Get-Date -Format 'HH:mm'))
+# 2026-12-10 (PENDING-1508) : en tete, ce qui attend une reponse de l'utilisateur (lignes [?] et leur fiche, fiches sans Reponse) : pending_answers.ps1
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'pending_answers.ps1') -Root $main 2>&1 | ForEach-Object { [string]$_ }
 foreach ($d in $dirs) {
     $name = Split-Path $d -Leaf
     if ($d -eq $main) { $name = 'MyCrusader(main)' }

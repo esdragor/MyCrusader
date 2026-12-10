@@ -657,6 +657,13 @@ if ($Phase -eq 'Close') {
   if ($gInterne.Count -gt 0) { Say 'WARN' ("L14-5 : {0} essai(s) [A ESSAYER] au geste interne (LOGIQUE SEULEMENT tant que GESTE: interne ; rejouer au clic reel, modele neutrals_qground / hol.Mouse.Click) : {1}" -f $gInterne.Count, ($gInterne -join ', ')) }
   $ret = @(Get-ChildItem "$Main\Retours" -Filter '*.md' -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -Raw) -match '(?m)^\s*\**R[ée]ponse[^:\n]*:\**\s*\S' })
   if ($ret.Count -gt 0) { Say 'WARN' ("reponses de l'utilisateur encore dans Retours\ (a reporter dans le chantier puis supprimer) : " + (($ret | ForEach-Object { $_.Name }) -join ', ')) } else { Say 'PASS' 'aucune reponse non traitee dans Retours\' }
+  # 2026-12-10 (PENDING-1508) : questions jamais presentees (fiches Q archivees sans Reponse, lignes [?] dont la fiche est introuvable) = FAIL.
+  # Test : pending_answers_test.ps1.
+  $paOut = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'pending_answers.ps1') -Root $Main -Strict 2>&1 | ForEach-Object { [string]$_ })
+  if ($LASTEXITCODE -ne 0) {
+    Say 'FAIL' ("pending_answers -Strict : " + (($paOut | Where-Object { $_ -match '^STRICT FAIL' }) -join ' '))
+    foreach ($pl in @($paOut | Where-Object { $_ -match 'INTROUVABLE|^ARCHIVEE SANS REPONSE' })) { Write-Output ("     " + $pl) }
+  } else { Say 'PASS' ("pending_answers -Strict : " + (($paOut | Where-Object { $_ -match '^pending_answers :' }) -join ' ')) }
   $jour = Get-Content $JourFile -Raw -ErrorAction SilentlyContinue
   $m2 = '### Lecons appliquees ' + $now.ToString('yyyy-MM-dd')
   if ($jour -and $jour.Contains($m2)) { Say 'PASS' "bilan des lecons present ($m2)" } else { Say 'FAIL' "pas de '$m2' dans Auto_Journey_Jour.md : une ligne par regle de Auto_Journey_Checklist.md, 'appliquee' ou 'non appliquee' + la preuve" }

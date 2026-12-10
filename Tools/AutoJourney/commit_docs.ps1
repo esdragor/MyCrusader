@@ -58,6 +58,13 @@ foreach ($l in $lines) {
   }
 }
 if ($nulFiles.Count -gt 0) { Write-Output ('ERREUR : octet NUL dans ' + ($nulFiles -join ', ') + ' : rien commite (fichier corrompu : le reecrire en UTF-8)'); exit 7 }
+# 2026-12-10 (PENDING-1508) : le 0a du 2026-12-09 avait archive des fiches Q jamais presentees. Une fiche Q AJOUTEE ou DEPLACEE sous
+# Docs/Archive/Retours_*/ sans ligne Reponse (pending_answers.ps1 -Files) est refusee : code 8, aucun commit. Test : pending_answers_test.ps1.
+$arcQ = @($lines | Where-Object { $_.Substring(0, 2) -match '[AR?]' } | ForEach-Object { $r = $_.Substring(3).Trim(); if ($r -match ' -> ') { $r = ($r -split ' -> ')[-1] }; $r.Trim('"') } | Where-Object { $_ -match '^Docs/Archive/Retours_[^/]+/(.+/)?Q-[^/]+\.md$' })
+if ($arcQ.Count -gt 0) {
+  $paOut = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'pending_answers.ps1') -Root $Root -Files ($arcQ -join ',') 2>&1 | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0) { Write-Output $paOut; Write-Output 'ERREUR : fiche Q archivee sans Reponse : rien commite (poser la question a l''utilisateur, ou garder la fiche dans Retours\)'; exit 8 }
+}
 if ($DryRun) { Write-Output ("DryRun : {0} fichier(s) seraient commites" -f $lines.Count); exit 0 }
 # L29-8 : EtapeDefini.md passe par eol_check -Fix avant tout add (un LF seul y est reparti dans un commit de docs)
 if (@($lines | Where-Object { $_ -match '(^|[ /])EtapeDefini\.md$' }).Count -gt 0) { & (Join-Path $PSScriptRoot 'eol_check.ps1') -Root $Root -Fix | Out-Null }
