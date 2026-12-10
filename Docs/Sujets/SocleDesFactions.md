@@ -40,7 +40,7 @@
 - [ ] {prio:114 wt:libre} (C++, REVUE-1123pm genant 3 ; Glorfindel) HOLHero::GetHeroLocation (HOLHeroLibrary.cpp) lit la position d une VUE d unite (interpolee ?) pour le point de banniere de l IA et n a aucune garde client : lire la position du pas de simulation et garder comme GetAuthorityHeroes ; 5 mineurs dans Docs\Rapports\REVUE-1123pm.md
 - [ ] {prio:116 wt:libre} (S3-a, C++) T7 + T7b FAITS (Net.BuildingArrow vert) ; T8 compteur de cout + banc FAITS (CELEBORN-1123e, integ-41 tip 0d1c150, rouge vu 10:18, 12/12 vert 10:21) ; RESTE : scenario tower_wood (non fait), validation du budget 200 candidats par pas
   - contexte (ligne parente) : S3 (tir de la tour de bois, F8, branche integ-41, worktree Celeborn, plan `Docs\Rapports\CELEBORN-1122d.md`)
-- [ ] {prio:117 wt:libre} (S3-b, données + script) F5 palissade : `HOLWallLine::WallTypes()` est vide, donc la pose en ligne (geste, RPC, validation : dans main) ne sert à aucun bâtiment ; puis F9 portes, F10 murs ; à l'essai : un glisser hors axe s'aligne sur 8 directions
+- [x] {prio:117 wt:libre} (PERIMEE, verifie 2026-12-10 : `HOLWallLine::WallTypes()` renvoie Palisade et StoneWall, Script/Buildings/HOLWallLineRules.as:470-476, test Test_WallTypesListsPalisade ; F9 portes et F10 murs suivis dans Fortifications.md) (S3-b, données + script) F5 palissade : la pose en ligne sert à la palissade et au mur de pierre ; suite -> Docs/GDD/Systemes/06_ConstructionEtBase/Fortifications.md
   - contexte (ligne parente) : S3 (tir de la tour de bois, F8, branche integ-41, worktree Celeborn, plan `Docs\Rapports\CELEBORN-1122d.md`)
 
 ## Journal
