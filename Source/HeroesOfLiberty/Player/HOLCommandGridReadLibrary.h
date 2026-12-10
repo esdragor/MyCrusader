@@ -32,6 +32,7 @@ enum class EHOLGridCommandKind : uint8
 	NecroticCurse,
 	CrusadeCall,
 	RaiseCorpse,
+	Patrol,
 };
 
 /** EHOLCommandFeedback as a UENUM, same order. */

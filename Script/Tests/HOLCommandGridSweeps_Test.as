@@ -312,6 +312,10 @@ void Test_CGSWCommandCells(FUnitTest& T)
 				{
 					CGSWNote(Bad, First, "Test_CGSWCommandCells", f"{Where}: attack-move out of place (soldiers {C.bSoldiers}, only kings {C.bOnlyKings})");
 				}
+				if (Ord.Command == EHOLGridCommandKind::Patrol && (!C.bSoldiers || C.bOnlyKings || Cell != 7))
+				{
+					CGSWNote(Bad, First, "Test_CGSWCommandCells", f"{Where}: patrol out of place (soldiers {C.bSoldiers}, only kings {C.bOnlyKings})");
+				}
 				if (Ord.Command == EHOLGridCommandKind::Stop && Cell != 5)
 				{
 					CGSWNote(Bad, First, "Test_CGSWCommandCells", f"{Where}: stop is not on S");
@@ -325,7 +329,7 @@ void Test_CGSWCommandCells(FUnitTest& T)
 					CGSWNote(Bad, First, "Test_CGSWCommandCells", f"{Where}: deploy out of place (pack {Ord.bPack}, deployed {C.bDeployedAny})");
 				}
 				if (Ord.Command != EHOLGridCommandKind::AttackMove && Ord.Command != EHOLGridCommandKind::Stop && Ord.Command != EHOLGridCommandKind::Hold
-					&& Ord.Command != EHOLGridCommandKind::Deploy)
+					&& Ord.Command != EHOLGridCommandKind::Deploy && Ord.Command != EHOLGridCommandKind::Patrol)
 				{
 					CGSWNote(Bad, First, "Test_CGSWCommandCells", f"{Where}: the orders' panel gave {int(Ord.Command)}");
 				}

@@ -369,3 +369,17 @@ void Test_CGANecroticCurseOnX(FUnitTest& T)
 	T.AssertEquals(XCell, CurseCell, "the single place of the choice, GetNecroCurseCell, is the X cell");
 	T.AssertTrue(CurseCell != HOLCommandGridRules::GetHoldCell() && CurseCell != HOLCommandGridRules::GetStopCell() && CurseCell != HOLCommandGridRules::GetAttackMoveCell() && CurseCell != HOLCommandGridRules::GetDeployCell(), "X is free of the other unit orders");
 }
+
+// GLORFINDEL-1044 (p219): F, the patrol, arms the ground click in the patrol's mode (104), like Q arms the attack-move's.
+void Test_CGAPatrolArms(FUnitTest& T)
+{
+	FHOLGridContextView Units;
+	Units.bOwnUnits = true;
+	Units.bSoldiers = true;
+	FHOLGridCommandView Patrol = HOLCommandGridRules::GetOrder(Units, 7);
+	FHOLGridActionContext Nothing;
+	FHOLGridActionView Verdict = HOLCommandGridAction::Decide(Nothing, Patrol);
+	T.AssertTrue(Verdict.Kind == EHOLGridActionKind::Arm, "the patrol arms the ground click");
+	T.AssertEquals(HOLCommandGridAction::GetAimPatrol(), Verdict.AimMode, "the armed mode is the patrol's (104)");
+	T.AssertEquals(n"Patrol", Verdict.Report, "the patrol is reported as Patrol");
+}

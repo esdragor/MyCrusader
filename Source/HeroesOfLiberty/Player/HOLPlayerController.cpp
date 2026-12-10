@@ -2713,6 +2713,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	case EHOLGridCommand::NecroticCurse:
 	case EHOLGridCommand::RaiseCorpse:
 	case EHOLGridCommand::CrusadeCall:
+	case EHOLGridCommand::Patrol:
 	case EHOLGridCommand::AttackMove:
 	case EHOLGridCommand::Stop:
 	case EHOLGridCommand::Hold:

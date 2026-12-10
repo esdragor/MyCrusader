@@ -59,6 +59,8 @@ enum class EHOLGridCommand : uint8
 	CrusadeCall,
 	/** GALADRIEL-2230 (D1029 = A): the Necromancer raises the nearest corpse into a Skeleton (Context.bNecromancerUnit); cell HOLCommandGridRules::GetRaiseCorpseCell; no aim, the script's answer carries the ability id (HOLRaiseOrder::AbilityId) and the caster. */
 	RaiseCorpse,
+	/** GLORFINDEL-1044 (p219, D818 Q-patrol-follow): the patrol, case F of the units' orders panel (soldiers, no king alone); arms the ground click (aim mode 104, script HOLPatrolBridge); same number as EHOLGridCommandKind::Patrol. */
+	Patrol,
 };
 
 /** A cell's command and the type it names (the unit produced, the building placed). */
