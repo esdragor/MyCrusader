@@ -3,12 +3,12 @@
 
 The expected content below is the GDD's grid 11.1 (names, tier, building, faction), not a copy of the CSV: the test fails when a
 technology of the grid is missing, wrongly tiered or put in another building. Checks, as in the C++ tests:
-  1. the grid: as many rows as lines of the grid (26), each at its tier, building and faction (the Dawn's own four, Common for the rest);
+  1. the grid: as many rows as lines of the grid (27), each at its tier, building and faction (the Dawn's own four, Common for the rest);
   2. every row: a name to show, tier 1 or 2, hero level 0, a building of BuildingTypes.csv (or Academy, planned), a positive cost
      with no negative amount, a research time > 0, known statistics, a positive percent;
   3. Implemented = every statistic of the row is applied by code (CodedStats);
   4. the chain: a level II asks for its level I (lower tier, same building, same statistics, stronger); a row with a Requires finds it;
-  5. Playable (IsPlayable = building is a type AND Implemented): exactly the 19 expected, the two Soon ones are not, and the
+  5. Playable (IsPlayable = building is a type AND Implemented): exactly the 20 expected, the two Soon ones are not, and the
      building of each playable one researches in a queue of 5;
   6. the check itself: a made-up row set (a technology missing, a wrong tier, a wrong flag) is refused.
 
@@ -38,21 +38,25 @@ GRID = [
     ("Masonry", 2, "Academy"), ("Veterans", 2, "Academy"), ("Logistics", 2, "Academy"),
     ("ReinforcedRam", 1, "SiegeWorkshop"), ("HeavyMunitions", 2, "SiegeWorkshop"),
     ("Liturgy", 1, "Sanctuary"), ("TemperedHalberds", 1, "Barracks"), ("BlessingOfArms", 2, "Sanctuary"), ("VowOfPoverty", 2, "Chapel"),
-    ("NecroTower", 1, "Necropolis"),
+    ("NecroTower", 2, "Necropolis"),
 ]
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
-# GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c).
+# GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c);
+# from tier 2 and implemented since d515170a3 (D1026, D957).
 LEGIONS_OWN = {"NecroTower"}
 PLANNED_BUILDINGS = {"Academy"}
 CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "GatherWood", "GatherStone", "GatherGold", "GatherFood",
-               "WorkerSpeed", "WorkerCarry", "MonkCostDiscount", "RamHealth", "MangonelDamage"}
+               "WorkerSpeed", "WorkerCarry", "MonkCostDiscount", "RamHealth", "MangonelDamage",
+               # D1026: the Necromancers' Tower, applied by technology name (HOLNecroTower::IsResearched in HOLRpcPlayer.as), its percent
+               # is HOLLegionsValues.as (checked equal to the CSV by tower_percent_problems): NecromancerRaiseSpeed -> HOLRaiseRules::ChannelMs,
+               # CurseStrength -> HOLNecroCurse::CastCurse -> UHOLUnitSubsystem::CastNecroCurse -> CurseStrengthOf -> HOLNecroTower::CurseStrength.
+               "NecromancerRaiseSpeed", "CurseStrength"}
 KNOWN_STATS = CODED_STATS | {"GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed",
-                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
-                             "NecromancerRaiseSpeed", "CurseStrength"}
+                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane"}
 EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
-    "ReinforcedRam", "HeavyMunitions",
+    "ReinforcedRam", "HeavyMunitions", "NecroTower",
 }
 SOON = ("ImprovedAlarmBell", "TemperedHalberds")
 HEADER = ["Name", "DisplayName", "Category", "Faction", "Building", "MinTier", "MinHeroLevel", "Cost", "ResearchTime", "Requires",
@@ -195,8 +199,8 @@ def check(techs_text, buildings_text):
 
     # 5. Playable: building is a type AND Implemented.
     playable = {row["Name"] for row in rows if row["Building"] in buildings and row["Implemented"] == "True"}
-    if len(playable) != 19:
-        problems.append("19 technologies are playable, got %d" % len(playable))
+    if len(playable) != 20:
+        problems.append("20 technologies are playable, got %d" % len(playable))
     for name in sorted(EXPECTED_PLAYABLE - playable):
         problems.append("%s is expected to be playable" % name)
     for name in sorted(playable - EXPECTED_PLAYABLE):
