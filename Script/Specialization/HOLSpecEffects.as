@@ -90,4 +90,11 @@ namespace HOLSpecEffects
 	{
 		return MaxHealth * float(Percent(CVar_SpecStoneMasonRepairPercentPerSecond)) / 100.f * DeltaSeconds;
 	}
+
+	// The ONE rule the combat asks per blow (UHOLSpecEffectsLibrary::ApplyDamageRule, hol.Spec.Effects.Enabled): the blow in HUNDREDTHS of a health point
+	// in, the blow with the lane's effects out. STUB (red first): returns the blow unchanged.
+	int LaneDamage(const FHOLSpecDamageInputs& Inputs)
+	{
+		return Inputs.Base;
+	}
 }
