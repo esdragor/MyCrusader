@@ -279,14 +279,15 @@ namespace UE::HeroesOfLiberty::Player
 	 */
 	FAutoConsoleCommand RightClickGroundCommand(
 		TEXT("hol.Select.RightClickGround"),
-		TEXT("hol.Select.RightClickGround <X> <Y>: a real right click (press and release, through the input's handlers) where that ground point (cm) is drawn; it orders the selection there, or leaves the armed mode (placement, attack-move, banner) as the mouse does"),
+		TEXT("hol.Select.RightClickGround <X> <Y> [shift]: a real right click (press and release, through the input's handlers) where that ground point (cm) is drawn; it orders the selection there, or leaves the armed mode (placement, attack-move, banner) as the mouse does; shift holds Shift around it (a queued order, D1046)"),
 		FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
 		{
 			if (Args.Num() < 2)
 			{
-				UE_LOG(LogHOLMatch, Warning, TEXT("Usage: hol.Select.RightClickGround <X> <Y>"));
+				UE_LOG(LogHOLMatch, Warning, TEXT("Usage: hol.Select.RightClickGround <X> <Y> [shift]"));
 				return;
 			}
+			const bool bShiftHeld = Args.Num() > 2 && Args[2].Equals(TEXT("shift"), ESearchCase::IgnoreCase);
 			for (AHOLPlayerController* Controller : GetLocalControllers())
 			{
 				FVector2D Fraction;
@@ -295,7 +296,7 @@ namespace UE::HeroesOfLiberty::Player
 					UE_LOG(LogHOLMatch, Warning, TEXT("hol.Select.RightClickGround: the point is not on the screen"));
 					continue;
 				}
-				Controller->ScriptRightClickAt(Fraction);
+				Controller->ScriptRightClickAt(Fraction, bShiftHeld);
 			}
 		}));
 
@@ -5494,15 +5495,22 @@ void AHOLPlayerController::ScriptLeftClick(const FVector2D& ViewportFraction)
 	TestCursor->Set(*Former, ECVF_SetByConsole);
 }
 
-void AHOLPlayerController::ScriptRightClickAt(const FVector2D& ViewportFraction)
+void AHOLPlayerController::ScriptRightClickAt(const FVector2D& ViewportFraction, const bool bShiftHeld)
 {
 	IConsoleVariable* const TestCursor = UE::HeroesOfLiberty::Player::CVarTestCursor.AsVariable();
 	const FString Former = TestCursor->GetString();
 	TestCursor->Set(*FString::Printf(TEXT("%.4f %.4f"), ViewportFraction.X, ViewportFraction.Y), ECVF_SetByConsole);
 	UE_LOG(LogHOLMatch, Display, TEXT("Scripted right click at (%.3f, %.3f), armed attack-move: %s, placing: %s"), ViewportFraction.X, ViewportFraction.Y, IsAttackMoveArmed() ? TEXT("yes") : TEXT("no"), IsPlacing() ? TEXT("yes") : TEXT("no"));
 	// The mouse's two handlers, in order: the press leaves an armed mode (placement, attack-move, banner, faction aim) or arms the order, the release gives it.
+	// GLORFINDEL-0943 (p221, D1046): a script's Shift is held around both handlers like the real key (bSelectAddHeld, the SelectAdd action), then put back.
+	const bool bFormerShift = bSelectAddHeld;
+	if (bShiftHeld)
+	{
+		HandleSelectAdd(true);
+	}
 	HandleOrder();
 	HandleOrderCompleted();
+	HandleSelectAdd(bFormerShift);
 	TestCursor->Set(*Former, ECVF_SetByConsole);
 }
 
