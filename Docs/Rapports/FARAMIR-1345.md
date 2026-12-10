@@ -1,20 +1,14 @@
-# FARAMIR-1345 : rouge VU des correctifs 63499df3 et c4c0744f (aube-1520), par retrait temporaire
-
-Resultat : ROUGE VU 2743/2745 (N-2/N), puis VERT retrouve 2746/2746 apres after_commit. Aucun commit, aucun fichier commite modifie.
-
-APPELS_DECLARES: ~22
-HEURE_DEBUT/HEURE_FIN: 13:35 / 13:55
-PREMIER_BUILD: 13:36 (premier build en echec, voir ci-dessous)   BUILD: PASS (apres retrait ; HEAD reconstruit par after_commit : PASS)   LAUNCHCHECK_DEBUT: binaire plus ancien que la source du test (attendu, resolu par le build)
-TEST_ROUGE: vu a 13:44 : 2743/2745 ; rouges : HeroesOfLiberty.DamageRedirect.ChallengeChain (test c055ff17, Defi du Chevalier) et HeroesOfLiberty.Monk.CommonMonkNoSeal (test b53f8f21, cvar hol.Monk.CommonCastsSeal) + assertit l'effet : oui   TEST_ROUGE_SEPARE: oui (tests c055ff17 et b53f8f21 anterieurs aux correctifs 63499df3 et c4c0744f)
-COMMITS: 0, merge_main_fait: non (aucun code livre)
-TESTS: quick_check -Parts tests (retrait) 2743/2745 FAIL (REGRESSION, pas dans known_reds.txt) ; after_commit sur HEAD 63499df3 : PASS build 343 s, tests 2746/2746 ; TESTS_TAUTOLOGIQUES: 0
-AFTER_COMMIT: PASS build 343 s, tests 2746/2746
-
-Sortie du rouge : Docs\Rapports\FARAMIR-1345-rouge.txt
-
-## Methode et details
-- `git revert --no-commit c4c0744f 63499df3` : propre, sans conflit (c4c0744f ne touche que HOLCommandGrid.cpp cote source ; 63499df3 : HOLCombatProcessor.cpp/.h, HOLDamageRedirectRules.cpp/.h, HOLCommandGrid.cpp).
-- Piege : 63499df3 contient aussi un test propre (FHOLKnightChallengeRedirectRulesTest, ChallengeRules) qui utilise les champs retires du header (FKnight bChallenging/ChallengeRadiusCm) : le premier build a echoue (C2078 too many initializers, HOLDamageRedirectTests.cpp:436-437). J'ai retire ce seul test (git apply -R de son hunk de tests), en gardant c055ff17 (ChallengeChain) intact ; build PASS ensuite. Ce test ChallengeRules est donc absent du compte N=2745 (2746 sur HEAD).
-- Defaire : `git revert --quit` puis `git reset --hard HEAD` apres verification : seuls les 6 fichiers du retrait etaient modifies (le reste = fichiers non suivis Docs/ preexistants, intacts). HEAD = 63499df3, arbre propre.
-- Vert revu : after_commit.ps1 (reconstruction + tests) 2746/2746.
-- Journal/Avancement du document de sujet : non ecrits (ma ligne n'est pas dans Auto_Journey_File.md ; a la charge du chef de vague a partir de ce rapport).
+# FARAMIR-1345 (aube-1520, sans C++ : scenario .txt/.json/.look seulement)
+APPELS_DECLARES: ~36 (arret a 14:17)
+HEURE_DEBUT/HEURE_FIN: 13:50 / 14:15
+PREMIER_BUILD: sans C++   BUILD: NON COMPILE (aucun build demande)   LAUNCHCHECK_DEBUT: sans C++
+TEST_ROUGE: 28f0eac51 (scenario rampart_blessed, PNG : palissades hors champ) ; assertit l'effet : non (scenario d'essai, le journal prouve le sort : "Blessed Rampart put down by slot 0, Honor now 60")   TEST_ROUGE_SEPARE: oui
+COMMITS: 2 (28f0eac51 rouge, a8c32fcb5 correctif camera), dernier 14:14, merge_main_fait: non
+TESTS: preflight rampart_blessed 13:55 : 1 FAIL (fichiers non commites, regle par le commit), le reste OK ; TESTS_TAUTOLOGIQUES: 0
+ESSAIS: rampart_blessed : preflight 1re passe OK (clic FactionBox1 + clic sol, jauge 100->60, recharge 60 s) ; PNG before/after OUVERTS : palissades absentes (camera sur le centre) ; correctif camera NON rejoue (preflight en file d'editeur, 7 editeurs, non fini a 14:12) ; LOGIQUE SEULEMENT, pas de fiche E-.
+QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
+FAIT / RESTE: scenario + .look + .json commites ; reste : rejouer le preflight (powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\Scenarios\preflight.ps1 rampart_blessed -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir), ouvrir les 3 PNG (palissades visibles ?), ecrire Retours\E-rampart_blessed.md, gate Essay -Root Faramir -Essay rampart_blessed, puis play.ps1 rampart_blessed -Root ... L'effet du sort n'a aucun halo (non code).
+NON VERIFIE: camera corrigee non rejouee ; palissades visibles non vues ; un preflight lance dans mon appel (id bate2n8x1) peut encore tourner et ecraser les PNG.
+PROCESSUS_DETACHES: aucun (stray_processes 14:12)
+ANOMALIES_PROCESSUS: premier sed sans effet (CRLF), correctif commite avec 1 commit vide refuse ; preflight bloque >15 min par la file d'editeurs.
+GIT_STATUS_PRINCIPALE: non verifie
