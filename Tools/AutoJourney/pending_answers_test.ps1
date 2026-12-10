@@ -95,6 +95,40 @@ try {
   $cd = & powershell -NoProfile -ExecutionPolicy Bypass -File $CommitDocs -Root $repo -Only 'Retours/Q-ans.md,Docs/Archive/Retours_X/Q-ans.md' -Message 'Docs: archive' 2>&1 | Out-String
   $cdc = $LASTEXITCODE
   Ok 'commit_docs : archiver une fiche Q repondue -> code 0, un commit' ($cdc -eq 0 -and (Git $repo rev-list --count "$head0..HEAD" | Out-String).Trim() -eq '1') "code $cdc $cd"
+
+  # (d) lots NON COMPILE (demande de l'utilisateur du 2026-12-10) : lignes de suivi (Avancement / Taches des documents de sujet, lignes manuelles
+  # d'EtapeDefini.md et d'Auto_Journey_File.md) qui portent l'ETAT 'NON COMPILE' ; -Strict echoue si l'une a plus de 24 h (sans date = ancienne).
+  $T = 'T' + [char]0xE2 + 'ches'; $E = [string][char]0xC9
+  $main = Join-Path $tmp 'nc'
+  [void][IO.Directory]::CreateDirectory($main)
+  Put $main 'Auto_Journey_File.md' @('# File')
+  Put $main 'Docs/Sujets/N.md' @('# N', '## Avancement',
+    '- lot X : 2026-12-10 09:2x FARAMIR-0918 (aube-1520, C++ NON COMPILE) : reste build',
+    "- lot Y : CELEBORN-1432 14:3x : regle (walls-1520, non compil$($e)) ; reste after_commit",
+    "## $T",
+    '- [ ] {prio:1 wt:libre} (sans C++, OUTIL) un agent construit avant son rapport (3 builds rouges : lots NON COMPILE) -> x',
+    "- [ ] {prio:2 wt:libre} 14 rapports C++ NON COMPIL$($E)S en une s$($e)ance",
+    '- [ ] {prio:3 wt:libre} FUSION-146 (2026-12-01 12:16, BILAN-1220) : legions-1520 (2 tests script non lances, NON COMPILE), reste',
+    '## Journal',
+    '- 2026-12-10 09:2x GALADRIEL-0918 (C++ lot, NON COMPILE) : journal, jamais compte')
+  Put $main 'EtapeDefini.md' @('# Etapes', '<!-- GENERE debut : make_tracking.ps1 -->', '- lot X (aube-1520, C++ NON COMPILE) : copie generee -> Docs/Sujets/N.md', '<!-- GENERE fin -->',
+    "- manuel 2026-12-09 20:00 ELROND-2000 (tiers, Non Compil$($e)) : reste build")
+  Run @('-Now', '2026-12-10 15:00')
+  $nc = @($out -split "`r?`n" | Where-Object { $_ -match '^NON COMPILE ' })
+  Ok '(d) sans -Strict : code 0' ($code -eq 0) "code $code $out"
+  Ok '(d) Avancement : lot recent (agent, date) liste, pas ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:3 .*FARAMIR-0918.*2026-12-10 09:2' -and $out -notmatch '(?m)^NON COMPILE Docs/Sujets/N\.md:3 .*ANCIEN') $out
+  Ok '(d) Avancement : lot sans date lisible (minuscules, accent) = ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:4 .*CELEBORN-1432.*ANCIEN') $out
+  Ok '(d) Taches : lot date du 2026-12-01 = ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:8 .*FUSION-146.*2026-12-01.*ANCIEN') $out
+  Ok '(d) faux positifs : une tache qui CITE des lots NON COMPILE n''est pas un lot (lignes 6, 7)' ($out -notmatch 'N\.md:(6|7) ') $out
+  Ok '(d) Journal et bloc genere d''EtapeDefini ignores ; ligne manuelle d''EtapeDefini de 19 h listee, pas ANCIEN' ($out -notmatch 'N\.md:10 ' -and $out -notmatch 'EtapeDefini\.md:3 ' -and $out -match '(?m)^NON COMPILE EtapeDefini\.md:5 .*ELROND-2000' -and $out -notmatch '(?m)^NON COMPILE EtapeDefini\.md:5 .*ANCIEN') $out
+  Ok '(d) une ligne par lot (4)' ($nc.Count -eq 4) "n=$($nc.Count) $out"
+  Run @('-Strict', '-Now', '2026-12-10 15:00')
+  Ok '(d) -Strict : lot NON COMPILE de plus de 24 h -> code 1' ($code -eq 1 -and $out -match 'STRICT') "code $code $out"
+  Put $main 'Docs/Sujets/N.md' @('# N', '## Avancement', '- lot X : 2026-12-10 09:2x FARAMIR-0918 (aube-1520, C++ NON COMPILE) : reste build')
+  Run @('-Strict', '-Now', '2026-12-10 15:00')
+  Ok '(d) -Strict : lots de moins de 24 h seulement -> code 0' ($code -eq 0) "code $code $out"
+  Run @('-Strict', '-Now', '2026-12-11 12:00')
+  Ok '(d) -Strict : le meme lot 27 h plus tard -> code 1' ($code -eq 1) "code $code $out"
 } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 if ($script:fails) { Write-Output "pending_answers_test : $($script:fails) FAIL"; exit 1 }
 Write-Output 'pending_answers_test : PASS'; exit 0

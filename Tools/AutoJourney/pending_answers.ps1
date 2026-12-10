@@ -16,7 +16,8 @@
 param(
   [string]$Root = 'C:\Users\baudo\Documents\MyCrusader',
   [string[]]$Files = @(),
-  [switch]$Strict
+  [switch]$Strict,
+  [string]$Now = ''        # (d) heure de reference 'yyyy-MM-dd HH:mm' (tests) ; defaut : l'horloge
 )
 $ErrorActionPreference = 'Continue'
 $utf8 = New-Object Text.UTF8Encoding($false)
