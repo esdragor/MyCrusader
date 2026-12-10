@@ -1,0 +1,100 @@
+# pending_answers_test.ps1 : test de pending_answers.ps1 (lignes [?] de la file, fiches Retours\ et fiches Q archivees sans Reponse) et de ses
+# branchements : status.ps1 (liste en tete), session_gate.ps1 -Phase Close (FAIL si -Strict echoue), commit_docs.ps1 (refuse d'archiver une fiche Q
+# sans Reponse, code 8). Dossiers et depots jetables dans %TEMP%. ASCII seulement.
+# Usage : powershell -ExecutionPolicy Bypass -File <wt>\Tools\AutoJourney\pending_answers_test.ps1 ; code 0 = tout PASS.
+$ErrorActionPreference = 'Continue'
+$Tool = Join-Path $PSScriptRoot 'pending_answers.ps1'
+$Status = Join-Path $PSScriptRoot 'status.ps1'
+$Gate = Join-Path $PSScriptRoot 'session_gate.ps1'
+$CommitDocs = Join-Path $PSScriptRoot 'commit_docs.ps1'
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ('pending_answers_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$main = Join-Path $tmp 'MyCrusader'
+$utf8 = New-Object Text.UTF8Encoding($false)
+$e = [string][char]0xE9; $a = [string][char]0xE0
+$script:fails = 0
+function Ok([string]$Name, [bool]$Cond, [string]$More = '') { if ($Cond) { Write-Output "PASS $Name" } else { $script:fails++; Write-Output "FAIL $Name $More" } }
+function Put([string]$Base, [string]$Rel, [string[]]$Lines) { $p = Join-Path $Base $Rel; [void][IO.Directory]::CreateDirectory((Split-Path -Parent $p)); [IO.File]::WriteAllText($p, ($Lines -join "`r`n") + "`r`n", $utf8) }
+function Git { param([string]$Repo) & git.exe -C $Repo @args 2>&1 }
+function Run([string[]]$More) { $script:out = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $main @More 2>&1 | Out-String; $script:code = $LASTEXITCODE }
+try {
+  [void][IO.Directory]::CreateDirectory($main)
+  Git $main init -q | Out-Null
+  Put $main 'Auto_Journey_File.md' @('# File', '<!-- GENERE debut : make_tracking.ps1 -->',
+    '- [?] {prio:10 wt:Alpha} question ouverte `Retours\Q-ok.md` -> Docs/Sujets/S.md',
+    "- [?] {prio:20 wt:Beta} (attend l'utilisateur) essai ``Retours\E-gone.md`` -> Docs/Sujets/S.md",
+    '- [?] {prio:30 wt:libre} attend sans fiche -> Docs/Sujets/S.md',
+    '- [?] {prio:40 wt:libre} vieille question Q-old.md -> Docs/Sujets/S.md',
+    '- [ ] {prio:50 wt:libre} pas une question Q-ignored.md -> Docs/Sujets/S.md',
+    '<!-- GENERE fin -->')
+  Put $main 'Retours/Q-ok.md' @('# [A REPONDRE] ok', 'Options : A, B', '', 'Reponse:')
+  Put $main 'Retours/Q-answered.md' @('# Q', 'Reponse: B (utilisateur, 2026-12-10)')
+  Put $main 'Retours/Q-next.md' @('# Q', 'Reponse (utilisateur, 2026-12-08) :', '- Q1 : B', '- Q2 : C')
+  Put $main 'Retours/Q-placeholder.md' @('# Q', "R$($e)ponse : ($a remplir : A, B ou C)")
+  Put $main 'Retours/E-open.md' @('# [A ESSAYER] essai', "R$($e)ponse attendue : OK, BUG: ...")
+  Put $main 'Docs/Archive/Retours_2026-12-09/Q-old.md' @('# [A REPONDRE] vieille', 'Options : A, B')
+  Put $main 'Docs/Archive/Retours_2026-12-09/Q-done.md' @('# Q', '**Reponse :** A')
+  Put $main 'Docs/Archive/Retours_2026-12-09/E-arch.md' @('# [A ESSAYER] vieil essai')
+  Put $main 'EtapeDefini.md' @('# Etapes')
+
+  Run @()
+  Ok 'sans -Strict : code 0' ($code -eq 0) "code $code $out"
+  Ok '[?] fiche presente dans Retours\ : ligne qui la nomme' ($out -match '(?m)^\[\?\] .*prio:10.*Q-ok\.md.*Retours') $out
+  Ok '[?] fiche introuvable : INTROUVABLE' ($out -match '(?m)^\[\?\] .*prio:20.*E-gone\.md.*INTROUVABLE') $out
+  Ok '[?] sans fiche : SANS FICHE' ($out -match '(?m)^\[\?\] .*prio:30.*SANS FICHE') $out
+  Ok '[?] fiche archivee : ARCHIVEE' ($out -match '(?m)^\[\?\] .*prio:40.*Q-old\.md.*ARCHIVEE') $out
+  Ok 'ligne [ ] ignoree' ($out -notmatch 'Q-ignored') $out
+  Ok 'Retours\ : Reponse: vide, (a remplir), Reponse attendue = SANS REPONSE' ($out -match '(?m)^SANS REPONSE Retours\\Q-ok\.md' -and $out -match '(?m)^SANS REPONSE Retours\\Q-placeholder\.md' -and $out -match '(?m)^SANS REPONSE Retours\\E-open\.md') $out
+  Ok 'Retours\ : Reponse sur la ligne ou sur la ligne suivante = repondue' ($out -notmatch 'SANS REPONSE Retours\\Q-(answered|next)\.md') $out
+  Ok 'archive : fiche Q sans Reponse listee, Q repondue et E ignorees' ($out -match '(?m)^ARCHIVEE SANS REPONSE Docs/Archive/Retours_2026-12-09/Q-old\.md' -and $out -notmatch 'Q-done' -and $out -notmatch 'E-arch') $out
+  $items = @($out -split "`r?`n" | Where-Object { $_ -match '^(\[\?\] |SANS REPONSE |ARCHIVEE SANS REPONSE )' })
+  Ok 'une ligne par element (4 [?] + 3 Retours + 1 archive)' ($items.Count -eq 8) "n=$($items.Count) $out"
+  Run @('-Strict')
+  Ok '-Strict : fiche introuvable ou Q archivee sans Reponse -> code 1' ($code -eq 1 -and $out -match 'STRICT') "code $code $out"
+
+  # branchement status.ps1 : la liste en tete (avant les lignes des worktrees)
+  $st = & powershell -NoProfile -ExecutionPolicy Bypass -File $Status -Docs $tmp 2>&1 | Out-String
+  $stl = @($st -split "`r?`n")
+  $iP = -1; $iW = -1
+  for ($i = 0; $i -lt $stl.Count; $i++) { if ($iP -lt 0 -and $stl[$i] -match 'E-gone\.md.*INTROUVABLE') { $iP = $i }; if ($iW -lt 0 -and $stl[$i] -match '^MyCrusader\(main\)') { $iW = $i } }
+  Ok 'status.ps1 : liste de pending_answers en tete, avant les worktrees' ($iP -ge 0 -and $iW -gt $iP) "iP=$iP iW=$iW $st"
+
+  # branchement session_gate.ps1 -Phase Close
+  $noWt = Join-Path $tmp 'nowt'; [void][IO.Directory]::CreateDirectory($noWt)
+  function Run-Close { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Close -End 23:59 -MainDir $main -WorktreesDir $noWt -RetoursDir (Join-Path $main 'Retours') -JourFile (Join-Path $main 'Jour.md') -EtapeFile (Join-Path $main 'EtapeDefini.md') 2>&1 | Out-String }
+  $gc = Run-Close
+  Ok 'session_gate Close : pending_answers -Strict en echec -> FAIL qui nomme pending_answers' ($gc -match '(?m)^FAIL .*pending_answers') $gc
+
+  # reparation : la ligne [?] cite une fiche presente, la fiche archivee recoit sa Reponse
+  Put $main 'Auto_Journey_File.md' @('# File', '- [?] {prio:20 wt:Beta} essai `Retours\E-open.md` -> Docs/Sujets/S.md')
+  Put $main 'Docs/Archive/Retours_2026-12-09/Q-old.md' @('# vieille', 'Reponse: A (utilisateur)')
+  Run @('-Strict')
+  Ok '-Strict : plus rien d''introuvable ni de Q archivee sans Reponse -> code 0' ($code -eq 0) "code $code $out"
+  $gc = Run-Close
+  Ok 'session_gate Close : pending_answers -Strict vert -> PASS, aucun FAIL pending_answers' ($gc -match '(?m)^PASS .*pending_answers' -and $gc -notmatch '(?m)^FAIL .*pending_answers') $gc
+
+  # mode -Files (utilise par commit_docs.ps1)
+  Run @('-Files', 'Retours/Q-placeholder.md,Retours/Q-answered.md')
+  Ok '-Files : une fiche Q sans Reponse -> code 1, nommee seule' ($code -eq 1 -and $out -match 'Q-placeholder\.md' -and $out -notmatch 'Q-answered') "code $code $out"
+  Run @('-Files', (Join-Path $main 'Retours\Q-answered.md'))
+  Ok '-Files : fiche Q repondue (chemin absolu) -> code 0' ($code -eq 0) "code $code $out"
+
+  # branchement commit_docs.ps1 : archiver une fiche Q sans Reponse est refuse (code 8, aucun commit)
+  $repo = Join-Path $tmp 'cd'
+  [void][IO.Directory]::CreateDirectory($repo)
+  Git $repo init -q | Out-Null; Git $repo config user.name 'Test' | Out-Null; Git $repo config user.email 'test@example.com' | Out-Null; Git $repo config core.autocrlf false | Out-Null
+  Put $repo 'Retours/Q-noans.md' @('# Q', 'Options : A, B', 'Reponse:')
+  Put $repo 'Retours/Q-ans.md' @('# Q', 'Reponse: A (utilisateur)')
+  Git $repo add -A | Out-Null; Git $repo commit -q -m init | Out-Null
+  $head0 = (Git $repo rev-parse HEAD | Out-String).Trim()
+  [void][IO.Directory]::CreateDirectory((Join-Path $repo 'Docs/Archive/Retours_X'))
+  Git $repo mv Retours/Q-noans.md Docs/Archive/Retours_X/Q-noans.md | Out-Null
+  Git $repo mv Retours/Q-ans.md Docs/Archive/Retours_X/Q-ans.md | Out-Null
+  $cd = & powershell -NoProfile -ExecutionPolicy Bypass -File $CommitDocs -Root $repo -Only 'Retours/Q-noans.md,Docs/Archive/Retours_X/Q-noans.md' -Message 'Docs: archive' 2>&1 | Out-String
+  $cdc = $LASTEXITCODE
+  Ok 'commit_docs : archiver une fiche Q sans Reponse -> code 8, fiche nommee, aucun commit' ($cdc -eq 8 -and $cd -match 'Q-noans\.md' -and (Git $repo rev-parse HEAD | Out-String).Trim() -eq $head0) "code $cdc $cd"
+  $cd = & powershell -NoProfile -ExecutionPolicy Bypass -File $CommitDocs -Root $repo -Only 'Retours/Q-ans.md,Docs/Archive/Retours_X/Q-ans.md' -Message 'Docs: archive' 2>&1 | Out-String
+  $cdc = $LASTEXITCODE
+  Ok 'commit_docs : archiver une fiche Q repondue -> code 0, un commit' ($cdc -eq 0 -and (Git $repo rev-list --count "$head0..HEAD" | Out-String).Trim() -eq '1') "code $cdc $cd"
+} finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+if ($script:fails) { Write-Output "pending_answers_test : $($script:fails) FAIL"; exit 1 }
+Write-Output 'pending_answers_test : PASS'; exit 0
