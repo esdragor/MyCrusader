@@ -1309,7 +1309,7 @@ def segment_distance(point, a, b):
     return math.dist(point, (a[0] + t * dx, a[1] + t * dy))
 
 
-def far_middle(recipe, turn, accept):
+def far_middle(recipe, turn, accept, min_distance=RELAY_MIDDLE_MIN):
     """D647: the point of the middle relay, RELAY_MIDDLE_MIN or more from the middle of the map, off the altar's zone and (if the map has room) off the lava
     flows; accept(point) says whether the rest of the map lets it be there (bounds, bases, rocks, the other relays). The places' middle angles first (more
     than 2 places), then the frame's turn plus RELAY_MIDDLE_OFFSETS (2 places: across the axis of the places, on the side opposite the altar, as far from one base as from
@@ -1321,9 +1321,10 @@ def far_middle(recipe, turn, accept):
     if places > 2:
         angles += [math.radians(recipe.angles[0]) + (2 * k + 1) * math.pi / places for k in range(places)]
     angles += [turn + math.radians(offset) for offset in RELAY_MIDDLE_OFFSETS]
+    distances = RELAY_MIDDLE_DISTANCES if min_distance == RELAY_MIDDLE_MIN else tuple(min_distance + 400.0 * k for k in range(0, 13))
     for off_flows in (True, False):
         for angle in angles:
-            for distance in RELAY_MIDDLE_DISTANCES:
+            for distance in distances:
                 point = (distance * math.cos(angle), distance * math.sin(angle))
                 if math.dist(point, (altar_x, altar_y)) < RELAY_RADIUS + altar_radius:
                     continue
@@ -1332,6 +1333,19 @@ def far_middle(recipe, turn, accept):
                 if accept(point):
                     return point
     return None
+
+
+def moved_middle(recipe, turn, middle, others, min_distance, accept):
+    """D1016 (Q-ecarts-docs-1201 question 26 = B): the middle relay of a map with a marsh or a bowl (min_radius > 0: El Dorado, the Crown, the Fords' river) stands on
+    the axis of place 0, which puts it on a lava flow on some sizes and, on a 2-place map, next to one base. Moved here, to the nearest point far_middle finds that
+    accept(point) allows (off the flows, across the axis on 2 places: as far from one base as from the other), min_distance or more from the middle of the map; the
+    point itself when it is already fine (more than 2 places, off the flows) or when the map has no room for a better one."""
+    flows = volcano_site(recipe)["flows"]
+    on_flow = any(segment_distance(middle, flow[0], flow[-1]) < RELAY_LAVA_HALF_WIDTH + RELAY_EXTRA_ZONE for flow in flows)
+    if len(recipe.angles) != 2 and not on_flow:
+        return middle
+    moved = far_middle(recipe, turn, lambda p: accept(p, others), min_distance)
+    return middle if moved is None else moved
 
 
 def fixed_relays(recipe, ring, slots, avoid, rock_clear, keep_whole, min_radius):
@@ -1372,6 +1386,16 @@ def fixed_relays(recipe, ring, slots, avoid, rock_clear, keep_whole, min_radius)
         clear = clear and all(math.dist(p, rock) >= zone + rock_clear for p in group for rock in avoid)
         clear = clear and all(math.dist(p, pile) >= zone + 1.0 for p in group for pile in keep_whole)
         if clear:
+            def point_clear(p, others):
+                return (math.hypot(p[0], p[1]) >= min_radius - 1.0
+                        and abs(p[0]) <= recipe.bounds_half - zone - RELAY_BASE_MARGIN and abs(p[1]) <= recipe.bounds_half - zone - RELAY_BASE_MARGIN
+                        and all(math.dist(p, slot) >= BASE_REACH + zone + RELAY_BASE_MARGIN for slot in slots)
+                        and all(math.dist(p, q) >= 2.0 * zone + RELAY_FIXED_APART for q in others)
+                        and all(math.dist(p, (x, y)) >= zone + r + RELAY_FIXED_APART for x, y, r in ring)
+                        and all(math.dist(p, rock) >= zone + rock_clear for rock in avoid)
+                        and all(math.dist(p, pile) >= zone + 1.0 for pile in keep_whole))
+
+            group[0] = moved_middle(recipe, turn, group[0], group[1:], middle, point_clear)
             return [(x, y, zone) for x, y in group]
     return None
 
@@ -1444,6 +1468,7 @@ def snapped_relays(recipe, ring, slots, avoid, rock_clear, keep_whole, min_radiu
                 if mid is None:
                     continue
                 return [(x, y, zone) for x, y in [mid] + placed]
+            placed[0] = moved_middle(recipe, turn, placed[0], placed[1:], middle, clear)  # D1016
             return [(x, y, zone) for x, y in placed]
     return None
 
