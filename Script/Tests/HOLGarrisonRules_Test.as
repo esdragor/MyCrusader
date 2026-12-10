@@ -60,6 +60,20 @@ void Test_GarrisonKindsByDefault(FUnitTest& T)
 	T.AssertTrue(HOLGarrison::KindMayEnter(HOLGarrison::KindRangedInfantry, false, false, false), "Q2 C: ranged foot still enter");
 }
 
+// D365 (Regicide): the King enters any garrison building, like in AoE2, whatever the melee / hero / cavalry settings; the count is the
+// rule's own (AdmittedWith), a King takes a place like any occupant, an ally's King is refused like any ally (D374).
+void Test_GarrisonKingEntersWhateverTheSettings(FUnitTest& T)
+{
+	T.AssertTrue(HOLGarrison::KindMayEnter(HOLGarrison::KindKing, false, false, false), "D365: the King enters with all three settings off");
+	TArray<int> Slots = GarrisonInts(0, 0, 0, 1);
+	TArray<int> Kinds = GarrisonInts(HOLGarrison::KindKing, HOLGarrison::KindMeleeInfantry, HOLGarrison::KindKing, HOLGarrison::KindKing);
+	TArray<int> In = HOLGarrison::AdmittedWith(Slots, Kinds, 0, 3, 0, false, false, false);
+	T.AssertEquals(In.Num(), 2, "settings off: the two own Kings enter, the melee soldier and the ally's King do not");
+	T.AssertTrue(In.Num() == 2 && In[0] == 0 && In[1] == 2, "the first and third asked enter (the Kings)");
+	TArray<int> Full = HOLGarrison::AdmittedWith(GarrisonInts(0), GarrisonInts(HOLGarrison::KindKing), 0, 3, 3, false, false, false);
+	T.AssertEquals(Full.Num(), 0, "a full tower takes no King either");
+}
+
 // MIG-J-Garrison: a unit's kind from its type, each of the 16 combinations of the four marks the server reads (siege, hero, cavalry, ranged
 // attack), in the C++ twin's order; then through the real chain: a mounted shooter is a rider, kept out when the cavalry setting is off.
 void Test_GarrisonKindOfEachUnitType(FUnitTest& T)
