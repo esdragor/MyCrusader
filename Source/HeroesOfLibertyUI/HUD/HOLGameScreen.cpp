@@ -1120,7 +1120,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 		if (ShownOrderTypes.IsValidIndex(Cell))
 		{
 			ShownOrderTypes[Cell] = Command.Command == EHOLGridCommand::AttackMove ? FName(TEXT("AttackMove"))
-				: Command.Command == EHOLGridCommand::Stop ? FName(TEXT("Stop")) : Command.Command == EHOLGridCommand::Hold ? FName(TEXT("Hold"))
+				: Command.Command == EHOLGridCommand::Patrol ? FName(TEXT("Patrol")) : Command.Command == EHOLGridCommand::Stop ? FName(TEXT("Stop")) : Command.Command == EHOLGridCommand::Hold ? FName(TEXT("Hold"))
 				: Command.Command == EHOLGridCommand::Deploy ? ([&]() { FText Face; FName Key; return ReadDeployFace(GetOwningPlayer(), Face, Key) ? Key : FName(Command.bPack ? TEXT("Pack") : TEXT("Deploy")); })() : NAME_None;
 		}
 		// HUD H-10: the cell is the script's; what it shows is written to the cache the script's panel applies (same method names, the switch is as it was).
@@ -1283,6 +1283,10 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			GridCell->SetCommand(LOCTEXT("AttackMove", "Attaque"), EHOLGridCellState::Ready);
 			GridCell->SetTooltip(LOCTEXT("AttackMoveName", "Attaque-déplacement"), FHOLResources(), FHOLResources(),
 				LOCTEXT("AttackMoveEffect", "Puis clic au sol : attaque les ennemis en chemin"));
+			break;
+		case EHOLGridCommand::Patrol:
+			GridCell->SetCommand(LOCTEXT("Patrol", "Patrouille"), EHOLGridCellState::Ready);
+			GridCell->SetTooltip(LOCTEXT("PatrolName", "Patrouille"), FHOLResources(), FHOLResources(), LOCTEXT("PatrolEffect", "Puis clic au sol : va-et-vient jusqu'à ce point, attaque les ennemis en chemin"));
 			break;
 		case EHOLGridCommand::Stop:
 			GridCell->SetCommand(LOCTEXT("Stop", "Arrêt"), EHOLGridCellState::Ready);

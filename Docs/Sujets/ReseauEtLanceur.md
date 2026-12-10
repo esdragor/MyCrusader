@@ -50,10 +50,11 @@
 
 ## Tâches
 
-- [?] {prio:227 wt:Glorfindel} (attend l'utilisateur) Réseau : essai E5 avec un ami ; ensuite seulement remesure MaxServers (D502), r9, R8d ; `NetPlaytestInProgress.md`.
+- [?] {prio:227 wt:Glorfindel} (attend l'utilisateur) Réseau : essai E5 avec un ami ; ensuite seulement remesure MaxServers (D502), r9, R8d ; `NetPlaytestInProgress.md` ; fiche `Retours\Q-essai-reseau-e5.md`.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [LauncherInProgress.md](../../Docs/Archive/Journaux/LauncherInProgress.md).
 Ancien journal (archivé tel quel) : [NetPlaytestInProgress.md](../../Docs/Archive/Journaux/NetPlaytestInProgress.md).
+- 2026-12-09 : bug corrigé, le C# Dev Kit de VS Code refusait de charger Manager/HOLManager.sln (« SDK 8.0.314 plus ancien que le minimum 10.0.400 »). `Manager/global.json` passe de 8.0.314 à 10.0.400 (`latestFeature`, résout 10.0.405) ; projets toujours en net8.0. Build Release 0 erreur 0 avertissement, 1046 tests verts (HOLUpdate 47, HOLLauncher 543, HOLManager 378, HOLPublish 78). Les machines qui compilent Manager doivent avoir un SDK 10.0.4xx.

@@ -60,6 +60,7 @@ Origines : T2 = test 2 du 2026-10-30 ; Q = « Qualité des essais » du 2026-11-
 | ID | Règle | Contrôle | Où |
 |---|---|---|---|
 | L1-3 | Les agents ont fusionné `main` avant le rapport : l'agent de fusion ne rejoue que `tests,aiserver,aiduel` | `RAPPORT merge_main_fait` | RAPPORT |
+| L34-1 | Relevé suivi / code fait avant `commit_docs.ps1` (étape 7b, demande de l'utilisateur du 2026-12-10) : documents de sujet touchés par la séance relus contre le code, propositions appliquées par la principale | `BILAN releve_suivi cochees/reecrites/ajoutees/doutes` ; `grep -c "Ã"` = 0 sur les docs touchés | BILAN |
 
 ## Leçons du 2026-11-06 (séance d'1 h du 2026-11-05 après-midi) : contrôles ajoutés
 | ID | Règle | Contrôle | Où |

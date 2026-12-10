@@ -538,6 +538,13 @@ msgctxt "HOLFactionSlot,PowerNameDawnReinforcements"
 msgid "Renforts de l'Aube"
 msgstr "Renforts de l'Aube"
 
+#. Key:	PowerNameBlessedRampart
+#. SourceLocation:	Script/Factions/HOLPowerDisplay.as(73)
+#: Script/Factions/HOLPowerDisplay.as(73)
+msgctxt "HOLFactionSlot,PowerNameBlessedRampart"
+msgid "Rempart béni"
+msgstr "Rempart béni"
+
 #. Key:	NameDawnAura
 #. SourceLocation:	Script/Morale/HOLMoraleTable.as(161)
 #: Script/Morale/HOLMoraleTable.as(161)
@@ -5424,3 +5431,17 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quitter"
 
+
+#. Key:	DeployMounting
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+msgctxt "HOLGameScreen,DeployMounting"
+msgid "Montage…"
+msgstr "Montage…"
+
+#. Key:	DeployDismounting
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+msgctxt "HOLGameScreen,DeployDismounting"
+msgid "Démontage…"
+msgstr "Démontage…"

@@ -39,7 +39,9 @@
 - Diplomatie : auras entre alliés non faites (choix à poser)
 
 ## Tâches
+- [ ] {prio:53 wt:libre} (C++, raison : code appelé par entité et par pas, Diplomatie et équipes, D371 ; relevé du 2026-12-10, aucune ligne avant) Les auras et effets « alliés » (Bannière, Dernier Rempart, aura du héros sur les Moines) doivent toucher aussi les unités des coéquipiers et des alliés mutuels, pas seulement celles du propriétaire : remplacer le test d'égalité de propriétaire par le camp ou l'alliance, comme le fait déjà le soin (HOLHeal::IsAllyOf). Effet en jeu : la Bannière d'un héros protège aussi les soldats de son allié. Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:53).
