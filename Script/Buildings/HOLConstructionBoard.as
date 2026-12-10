@@ -181,4 +181,11 @@ class UHOLConstructionBoardScript : UHOLConstructionBoard
 	{
 		return int(HOLConstructionBoard::RubbleVerdict(bFoundation, bHasType));
 	}
+
+	/** FARAMIR-0918: 1 when the wall piece at Location is under the Dawn's Blessed Rampart at world time NowMs (HOLBlessedRampart.as), else 0. */
+	UFUNCTION(BlueprintOverride)
+	int ProtectedAnswer(FVector Location, int64 NowMs)
+	{
+		return HOLBlessedRampart::IsProtectedAt(Location, NowMs) ? 1 : 0;
+	}
 }
