@@ -2213,6 +2213,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					{
 						return;
 					}
+					// CELEBORN-1317 (hol.Combat.RetargetKeepSeconds): the search no more than the zone of control takes back the enemy a retarget just let go of
+					// (CELEBORN-1218: the search ("site search", TargetSwitch1115) took A back at the next step; HOLRetargetZoneTests stayed red on the zone fix alone).
+					if (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Enemy.Entity == Combat.RetargetedFrom)
+					{
+						return;
+					}
 					HOLCombat::FCandidate& Candidate = Candidates.AddDefaulted_GetRef();
 					Candidate.Id = Enemy.UnitId;
 					Candidate.Position = FVector2D(Enemy.Location);
