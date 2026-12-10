@@ -130,7 +130,7 @@ Check ($LASTEXITCODE -eq 3 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -
 Git $Repo checkout -q -- Docs/Autre.md Docs/Priorite_X.md | Out-Null   # l'etat du depot jetable sert encore aux cas session_gate ci-dessous
 
 # --- 2026-12-01 (accord de l'utilisateur) : une fiche rangee par git mv dans un sous-dossier de Docs/Archive/ est commitee par -Only ; rien d'autre n'est ouvert
-Put $Repo 'Retours/Q-mv.md' 'v1'
+Put $Repo 'Retours/Q-mv.md' "v1`r`nReponse: A"   # 2026-12-10 : une fiche Q archivee porte sa Reponse (sinon commit_docs refuse, code 8)
 Git $Repo add -- Retours/Q-mv.md | Out-Null
 Git $Repo commit -q -m 'mv setup' -- Retours/Q-mv.md | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $Repo 'Docs/Archive/Retours_X') | Out-Null

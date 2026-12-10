@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Croisade : valeurs des Pèlerins armés et répartition entre contingents (ELROND-1304)
+# [RÉPONDU] Croisade : valeurs des Pèlerins armés et répartition entre contingents (ELROND-1304)
 
 Contexte : le script compose maintenant la croisade (`HOLCrusadeContingents::Compose`, branche `templiers-1520`) : Pèlerins armés + contingent de la voie du palier 1 ; le C++ ne la lit pas encore. Trois points relèvent de toi (D90, D330, D893).
 
@@ -18,3 +18,5 @@ Recommandation : A pour avancer (une ligne à changer, `PerContingent` dans `HOL
 - Autre : valeurs de ta part.
 
 Recommandation : A. Défaut codé : le nom `ArmedPilgrim` seul, sans ligne de table, tant que le lot C++ n'est pas fait.
+
+Reponse: Q1 A, Q2 A (utilisateur, 2026-12-10)
