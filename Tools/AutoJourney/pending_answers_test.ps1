@@ -72,6 +72,16 @@ try {
   Ok '-Strict : plus rien d''introuvable ni de Q archivee sans Reponse -> code 0' ($code -eq 0) "code $code $out"
   $gc = Run-Close
   Ok 'session_gate Close : pending_answers -Strict vert -> PASS, aucun FAIL pending_answers' ($gc -match '(?m)^PASS .*pending_answers' -and $gc -notmatch '(?m)^FAIL .*pending_answers') $gc
+  # suite du 2026-12-10 : (1) une ligne [?] qui cite une fiche archivee REPONDUE (ligne restee [?]) et (2) une ligne [?] sans fiche font echouer -Strict
+  Put $main 'Auto_Journey_File.md' @('# File', '- [?] {prio:60 wt:libre} question deja tranchee `Q-done.md` -> Docs/Sujets/S.md')
+  Run @('-Strict')
+  Ok '(1) [?] qui cite une fiche archivee REPONDUE : ligne nommee, -Strict code 1' ($code -eq 1 -and $out -match '(?m)^\[\?\] .*prio:60.*Q-done\.md.*REPONDUE') "code $code $out"
+  Put $main 'Auto_Journey_File.md' @('# File', '- [?] {prio:70 wt:libre} attend sans fiche -> Docs/Sujets/S.md')
+  Run @('-Strict')
+  Ok '(2) [?] sans fiche : -Strict code 1' ($code -eq 1 -and $out -match '(?m)^\[\?\] .*prio:70.*SANS FICHE') "code $code $out"
+  $gc = Run-Close
+  Ok '(1)(2) session_gate Close : la ligne [?] sans fiche est detaillee sous le FAIL' ($gc -match '(?m)^FAIL .*pending_answers' -and $gc -match '(?m)^\s+\[\?\] .*prio:70.*SANS FICHE') $gc
+  Put $main 'Auto_Journey_File.md' @('# File', '- [?] {prio:20 wt:Beta} essai `Retours\E-open.md` -> Docs/Sujets/S.md')
 
   # mode -Files (utilise par commit_docs.ps1)
   Run @('-Files', 'Retours/Q-placeholder.md,Retours/Q-answered.md')
@@ -98,38 +108,52 @@ try {
   Ok 'commit_docs : archiver une fiche Q repondue -> code 0, un commit' ($cdc -eq 0 -and (Git $repo rev-list --count "$head0..HEAD" | Out-String).Trim() -eq '1') "code $cdc $cd"
 
   # (d) lots NON COMPILE (demande de l'utilisateur du 2026-12-10) : lignes de suivi (Avancement / Taches des documents de sujet, lignes manuelles
-  # d'EtapeDefini.md et d'Auto_Journey_File.md) qui portent l'ETAT 'NON COMPILE' ; -Strict echoue si l'une a plus de 24 h (sans date = ancienne).
+  # d'EtapeDefini.md et d'Auto_Journey_File.md) qui portent l'ETAT 'NON COMPILE' ; -Strict echoue si l'une a plus de 24 h.
+  # Date du lot (suite du 2026-12-10) : git blame (date d'auteur de la ligne) ; ligne non commitee ou fichier non suivi = date du fichier ;
+  # le texte de la ligne ne sert plus (faux positif Fortifications.md:73, CELEBORN-1544 ecrit vers 15:44 mais sans date dans le texte).
   $T = 'T' + [char]0xE2 + 'ches'; $E = [string][char]0xC9
   $main = Join-Path $tmp 'nc'
   [void][IO.Directory]::CreateDirectory($main)
+  Git $main init -q | Out-Null; Git $main config user.name 'Test' | Out-Null; Git $main config user.email 'test@example.com' | Out-Null; Git $main config core.autocrlf false | Out-Null
   Put $main 'Auto_Journey_File.md' @('# File')
-  Put $main 'Docs/Sujets/N.md' @('# N', '## Avancement',
+  $nHead = @('# N', '## Avancement',
     '- lot X : 2026-12-10 09:2x FARAMIR-0918 (aube-1520, C++ NON COMPILE) : reste build',
-    "- lot Y : CELEBORN-1432 14:3x : regle (walls-1520, non compil$($e)) ; reste after_commit",
-    "## $T",
+    "- lot Y : CELEBORN-1432 14:3x : regle (walls-1520, non compil$($e)) ; reste after_commit")
+  $nTail = @("## $T",
     '- [ ] {prio:1 wt:libre} (sans C++, OUTIL) un agent construit avant son rapport (3 builds rouges : lots NON COMPILE) -> x',
     "- [ ] {prio:2 wt:libre} 14 rapports C++ NON COMPIL$($E)S en une s$($e)ance",
     '- [ ] {prio:3 wt:libre} FUSION-146 (2026-12-01 12:16, BILAN-1220) : legions-1520 (2 tests script non lances, NON COMPILE), reste',
     '## Journal',
     '- 2026-12-10 09:2x GALADRIEL-0918 (C++ lot, NON COMPILE) : journal, jamais compte')
+  Put $main 'Docs/Sujets/N.md' ($nHead + $nTail)
+  Git $main add -A | Out-Null
+  $env:GIT_AUTHOR_DATE = '2026-12-01T12:00:00+01:00'; $env:GIT_COMMITTER_DATE = '2026-12-01T12:00:00+01:00'
+  Git $main commit -q -m init | Out-Null
+  Remove-Item Env:GIT_AUTHOR_DATE, Env:GIT_COMMITTER_DATE
+  $lotZ = '- lot Z : prio:16 porte (CELEBORN-1544, 22c62cca1, NON COMPILE, rouge NON VU) ; SUIVANT : lot C++'
+  Put $main 'Docs/Sujets/N.md' ($nHead + @($lotZ) + $nTail)
+  (Get-Item (Join-Path $main 'Docs/Sujets/N.md')).LastWriteTime = [datetime]'2026-12-10 14:44'
   Put $main 'EtapeDefini.md' @('# Etapes', '<!-- GENERE debut : make_tracking.ps1 -->', '- lot X (aube-1520, C++ NON COMPILE) : copie generee -> Docs/Sujets/N.md', '<!-- GENERE fin -->',
-    "- manuel 2026-12-09 20:00 ELROND-2000 (tiers, Non Compil$($e)) : reste build")
+    "- manuel 2026-11-01 ELROND-2000 (tiers, Non Compil$($e)) : reste build")
+  (Get-Item (Join-Path $main 'EtapeDefini.md')).LastWriteTime = [datetime]'2026-12-09 20:00'
   Run @('-Now', '2026-12-10 15:00')
   $nc = @($out -split "`r?`n" | Where-Object { $_ -match '^NON COMPILE ' })
   Ok '(d) sans -Strict : code 0' ($code -eq 0) "code $code $out"
-  Ok '(d) Avancement : lot recent (agent, date) liste, pas ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:3 .*FARAMIR-0918.*2026-12-10 09:2' -and $out -notmatch '(?m)^NON COMPILE Docs/Sujets/N\.md:3 .*ANCIEN') $out
-  Ok '(d) Avancement : lot sans date lisible (minuscules, accent) = ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:4 .*CELEBORN-1432.*ANCIEN') $out
-  Ok '(d) Taches : lot date du 2026-12-01 = ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:8 .*FUSION-146.*2026-12-01.*ANCIEN') $out
-  Ok '(d) faux positifs : une tache qui CITE des lots NON COMPILE n''est pas un lot (lignes 6, 7)' ($out -notmatch 'N\.md:(6|7) ') $out
-  Ok '(d) Journal et bloc genere d''EtapeDefini ignores ; ligne manuelle d''EtapeDefini de 19 h listee, pas ANCIEN' ($out -notmatch 'N\.md:10 ' -and $out -notmatch 'EtapeDefini\.md:3 ' -and $out -match '(?m)^NON COMPILE EtapeDefini\.md:5 .*ELROND-2000' -and $out -notmatch '(?m)^NON COMPILE EtapeDefini\.md:5 .*ANCIEN') $out
-  Ok '(d) une ligne par lot (4)' ($nc.Count -eq 4) "n=$($nc.Count) $out"
+  Ok '(d) ligne commitee le 2026-12-01 : date git blame (pas celle du texte) = ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:3 .*FARAMIR-0918.*date:2026-12-01 12:00 \(git\).*ANCIEN') $out
+  Ok '(d) lot sans date dans le texte (minuscules, accent), commite le 2026-12-01 = ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:4 .*CELEBORN-1432.*ANCIEN') $out
+  Ok '(d) ligne non commitee sans date dans le texte (Fortifications.md:73) : date du fichier, pas ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:5 .*CELEBORN-1544.*date:2026-12-10 14:44 \(fichier\)' -and $out -notmatch '(?m)^NON COMPILE Docs/Sujets/N\.md:5 .*ANCIEN') $out
+  Ok '(d) Taches : lot commite le 2026-12-01 = ANCIEN' ($out -match '(?m)^NON COMPILE Docs/Sujets/N\.md:9 .*FUSION-146.*ANCIEN') $out
+  Ok '(d) faux positifs : une tache qui CITE des lots NON COMPILE n''est pas un lot (lignes 7, 8)' ($out -notmatch 'N\.md:(7|8) ') $out
+  Ok '(d) Journal et bloc genere ignores ; EtapeDefini non suivi : date du fichier (19 h), pas celle du texte (2026-11-01)' ($out -notmatch 'N\.md:11 ' -and $out -notmatch 'EtapeDefini\.md:3 ' -and $out -match '(?m)^NON COMPILE EtapeDefini\.md:5 .*ELROND-2000.*date:2026-12-09 20:00 \(fichier\)' -and $out -notmatch '(?m)^NON COMPILE EtapeDefini\.md:5 .*ANCIEN') $out
+  Ok '(d) une ligne par lot (5)' ($nc.Count -eq 5) "n=$($nc.Count) $out"
   Run @('-Strict', '-Now', '2026-12-10 15:00')
   Ok '(d) -Strict : lot NON COMPILE de plus de 24 h -> code 1' ($code -eq 1 -and $out -match 'STRICT') "code $code $out"
-  Put $main 'Docs/Sujets/N.md' @('# N', '## Avancement', '- lot X : 2026-12-10 09:2x FARAMIR-0918 (aube-1520, C++ NON COMPILE) : reste build')
+  Put $main 'Docs/Sujets/N.md' @('# N', '## Avancement', $lotZ)
+  (Get-Item (Join-Path $main 'Docs/Sujets/N.md')).LastWriteTime = [datetime]'2026-12-10 14:44'
   Run @('-Strict', '-Now', '2026-12-10 15:00')
   Ok '(d) -Strict : lots de moins de 24 h seulement -> code 0' ($code -eq 0) "code $code $out"
-  Run @('-Strict', '-Now', '2026-12-11 12:00')
-  Ok '(d) -Strict : le meme lot 27 h plus tard -> code 1' ($code -eq 1) "code $code $out"
+  Run @('-Strict', '-Now', '2026-12-11 16:00')
+  Ok '(d) -Strict : le meme lot 25 h plus tard -> code 1' ($code -eq 1) "code $code $out"
 } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 if ($script:fails) { Write-Output "pending_answers_test : $($script:fails) FAIL"; exit 1 }
 Write-Output 'pending_answers_test : PASS'; exit 0
