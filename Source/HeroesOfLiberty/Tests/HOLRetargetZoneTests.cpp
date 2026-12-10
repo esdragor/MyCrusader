@@ -112,20 +112,53 @@ bool FHOLRetargetZoneTest::RunTest(const FString& Parameters)
 		};
 		const FScene Control = Build(FVector(0.0, 30000.0, 0.0), false);
 		const FScene Left = Build(FVector(30000.0, 30000.0, 0.0), true);
+			// CELEBORN-1448 (the third way back, seen by TargetSwitch1115 in melee_stuck_8: "site search unit #10 -> #1 (before aid #-1) ... from #1 left 2.85"):
+			// the search finds nobody (the guard of CELEBORN-1317 leaves A out), then the AID (MV.4: a friend fights A) hands A back. Scene: an idle S (Auto, no
+			// target, no order), a friend F 6 m away fighting A. Control: nothing recorded, S comes to the aid (takes A). Aid scene: A is RetargetedFrom: S must not.
+			struct FAidScene
+			{
+				uint32 Soldier = 0, Friend = 0, Foe = 0;
+			};
+			const auto BuildAid = [&](const FVector& Origin, const bool bLeftFoe)
+			{
+				FAidScene Scene;
+				Scene.Soldier = Place(0, Origin);
+				Scene.Friend = Place(0, Origin + FVector(600.0, 0.0, 0.0));
+				Scene.Foe = Place(1, Origin + FVector(600.0 + 2.0 * Radius + 20.0, 0.0, 0.0));
+				const FMassEntityHandle Soldier = Units->FindEntity(Scene.Soldier);
+				FHOLCombatFragment* Fight = Soldier.IsSet() ? EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Soldier) : nullptr;
+				if (Fight && bLeftFoe)
+				{
+					Fight->RetargetedFrom = Units->FindEntity(Scene.Foe);
+					Fight->RetargetedFromSeconds = 3.f;
+				}
+				return Scene;
+			};
+			const FAidScene AidControl = BuildAid(FVector(0.0, 60000.0, 0.0), false);
+			const FAidScene AidLeft = BuildAid(FVector(30000.0, 60000.0, 0.0), true);
+			bool bAidControlTookFoe = false;
+			bool bAidLeftTookFoe = false;
+			TestTrue(TEXT("the six aid units born"), AidControl.Soldier && AidControl.Friend && AidControl.Foe && AidLeft.Soldier && AidLeft.Friend && AidLeft.Foe);
 		if (TestTrue(TEXT("the six units born"), Control.Soldier && Control.Near && Control.Far && Left.Soldier && Left.Near && Left.Far))
 		{
 			bool bControlTookNear = false;
 			bool bLeftTookNear = false;
-			for (int32 Steps = 0; Steps < 8; ++Steps)
+			for (int32 Steps = 0; Steps < 20; ++Steps)
 			{
 				RunStep();
 				const FHOLCombatFragment* ControlFight = EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Units->FindEntity(Control.Soldier));
 				const FHOLCombatFragment* LeftFight = EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Units->FindEntity(Left.Soldier));
 				bControlTookNear |= ControlFight && ControlFight->Target == Units->FindEntity(Control.Near);
 				bLeftTookNear |= LeftFight && LeftFight->Target == Units->FindEntity(Left.Near);
+					const FHOLCombatFragment* AidControlFight = EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Units->FindEntity(AidControl.Soldier));
+					const FHOLCombatFragment* AidLeftFight = EntityManager->GetFragmentDataPtr<FHOLCombatFragment>(Units->FindEntity(AidLeft.Soldier));
+					bAidControlTookFoe |= AidControlFight && AidControlFight->Target == Units->FindEntity(AidControl.Foe);
+					bAidLeftTookFoe |= AidLeftFight && AidLeftFight->Target == Units->FindEntity(AidLeft.Foe);
 			}
 			TestTrue(TEXT("control (nothing recorded): the zone of control takes the enemy 1 m away within 8 steps"), bControlTookNear);
 			TestFalse(TEXT("the enemy a retarget just left is not taken back by the zone of control"), bLeftTookNear);
+				TestTrue(TEXT("aid control (nothing recorded): the idle soldier takes the enemy its friend fights within 20 steps"), bAidControlTookFoe);
+				TestFalse(TEXT("the enemy a retarget just left is not handed back by the aid"), bAidLeftTookFoe);
 		}
 	}
 	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
