@@ -190,6 +190,6 @@ class UHOLConstructionBoardScript : UHOLConstructionBoard
 	UFUNCTION(BlueprintOverride)
 	int ProtectedAnswer(FVector Location, int64 NowMs)
 	{
-		return HOLBlessedRampart::IsProtectedAt(Location, NowMs) ? 1 : 0;
+		return HOLBlessedRampart::IsProtectedAt(this, Location, NowMs) ? 1 : 0;
 	}
 }

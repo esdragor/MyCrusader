@@ -40,9 +40,8 @@ namespace HOLBlessedRampart
 	// The protection windows (server only, FARAMIR-0918): the centre of each covered segment and the world time (ms) it stops being protected.
 	// DamageBuilding asks the construction board (HOLConstructionBoard, ProtectedAnswer), which reads IsProtectedAt; the cast calls Protect.
 	// FARAMIR-0943: the compiler refuses mutable globals, so the windows live in the world's board (UHOLConstructionBoardScript: RampartCentres / RampartEndMs).
-	void ClearProtection()
+	void ClearProtection(UHOLConstructionBoardScript Board)
 	{
-		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
 		if (Board == nullptr)
 		{
 			return;
@@ -52,9 +51,8 @@ namespace HOLBlessedRampart
 	}
 
 	// The cast at world time NowMs: every covered centre is invulnerable until NowMs + DurationMs (a second cast on the same centre renews it).
-	void Protect(const TArray<FVector>& Centres, int64 NowMs)
+	void Protect(UHOLConstructionBoardScript Board, const TArray<FVector>& Centres, int64 NowMs)
 	{
-		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
 		if (Board == nullptr)
 		{
 			return;
@@ -82,9 +80,8 @@ namespace HOLBlessedRampart
 	}
 
 	// Is the wall piece centred at Location invulnerable at world time NowMs (ms)? Windows that ended are dropped on the way.
-	bool IsProtectedAt(const FVector& Location, int64 NowMs)
+	bool IsProtectedAt(UHOLConstructionBoardScript Board, const FVector& Location, int64 NowMs)
 	{
-		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
 		if (Board == nullptr)
 		{
 			return false;
@@ -113,7 +110,7 @@ namespace HOLBlessedRampart
 		Result.Cost = 40;
 		Result.CooldownMs = 60000;
 		Result.MinTier = 1;
-		Result.bEffectCoded = false;
+		Result.bEffectCoded = true;
 		return Result;
 	}
 
@@ -175,17 +172,30 @@ namespace HOLBlessedRampart
 		return Centres;
 	}
 
-	// The cast of seat Slot at Point, world time NowMs: the stretch of the player's own walls around the click becomes invulnerable. Returns how many
-	// segments were covered (0 = no wall within reach: nothing happened, the caller refuses the cast and charges nothing).
-	int CastAt(int Slot, const FVector& Point, int64 NowMs)
+	// The cast over the given wall centres, on the given board: the stretch around the click becomes invulnerable. Returns how many segments were covered
+	// (0 = no wall within reach: nothing happened, the caller refuses the cast and charges nothing).
+	int CastOver(UHOLConstructionBoardScript Board, const TArray<FVector>& Walls, const FVector& Point, int64 NowMs)
 	{
-		const TArray<FVector> Walls = WallCentresOf(Slot);
 		const TArray<int> Covered = CoveredSegments(Walls, Point);
 		TArray<FVector> Centres;
 		for (int Each = 0; Each < Covered.Num(); Each++)
 		{
 			Centres.Add(Walls[Covered[Each]]);
 		}
-		return 0;
+		if (Centres.Num() > 0)
+		{
+			Protect(Board, Centres, NowMs);
+		}
+		return Centres.Num();
 	}
-}
+
+	// The cast of seat Slot at Point, world time NowMs, in the game's world: its own walls (WallCentresOf) over the world's board.
+	int CastAt(int Slot, const FVector& Point, int64 NowMs)
+	{
+		UHOLConstructionBoardScript Board = UHOLConstructionBoardScript::Get();
+		if (Board == nullptr)
+		{
+			return 0;
+		}
+		return CastOver(Board, WallCentresOf(Slot), Point, NowMs);
+	}}
