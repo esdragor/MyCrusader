@@ -727,7 +727,7 @@ TRANSLATIONS = {
     "HOLGameNames,TechLiturgy": ("Liturgy", "典礼"),
     "HOLGameNames,TechTemperedHalberds": ("Tempered Halberds", "焼き入れ戟"),
     "HOLGameNames,TechNecroTower": ("Necromancers' Tower", "死霊術師の塔"),
-    "HOLGameNames,CursedCemetery": ("Cursed Cemetery", "呪われた壓地"),
+    "HOLGameNames,CursedCemetery": ("Cursed Cemetery", "呪われた墓地"),
     "HOLGameNames,Abomination": ("Abomination", "アボミネーション"),
     "HOLGameNames,TechSuturePit": ("Suture Pit", "縫合の穴"),
     "HOLGameNames,TechCarvedBones": ("Carved Bones", "彫られた骨"),
