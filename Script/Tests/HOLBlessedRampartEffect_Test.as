@@ -100,3 +100,65 @@ void Test_BlessedRampartCastCoversOwnWallsOnly(FUnitTest& T)
 	HOLBlessedRampart::ClearProtection(Board);
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
+
+// FARAMIR-1007: the READ of the seat's walls (WallCentresOf) and the whole cast (CastAt) in a TEST world, through the real enumeration
+// (HOLConstructionRead::GetStandingBuildingCells, which takes its world from the script's world context: the scope gives it the test world).
+// Only the seat's FINISHED wall pieces count: an enemy wall and an unfinished own wall are not read.
+void Test_BlessedRampartWallCentresOfReadsTheTestWorld(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "test world ready");
+	if (TestWorld == nullptr)
+		return;
+	FAngelscriptGameThreadScopeWorldContext Scope(HOLTestWorld::GetWorldObject(TestWorld));
+	UHOLConstructionBoardScript Board = RampartBoard(TestWorld);
+	T.AssertTrue(Board != nullptr, "the test world has the script construction board");
+	HOLBlessedRampart::ClearProtection(Board);
+	AHOLBuilding OwnA = RampartPiece(TestWorld, FVector(2000.0, 2000.0, 0.0));
+	AHOLBuilding OwnB = RampartPiece(TestWorld, FVector(2150.0, 2000.0, 0.0));
+	AHOLBuilding Unfinished = HOLTestWorld::SpawnBuilding(TestWorld, n"StoneWall", 0, FVector(2300.0, 2000.0, 0.0), EHOLConstructionState::UnderConstruction);
+	AHOLBuilding Enemy = HOLTestWorld::SpawnBuilding(TestWorld, n"StoneWall", 1, FVector(2000.0, 2300.0, 0.0), EHOLConstructionState::Finished);
+	T.AssertTrue(OwnA != nullptr && OwnB != nullptr && Unfinished != nullptr && Enemy != nullptr, "the four wall pieces spawned");
+	if (OwnA != nullptr && OwnB != nullptr && Unfinished != nullptr && Enemy != nullptr)
+	{
+		HOLTestWorld::SetBuildingConstructionWork(Enemy, HOLTestWorld::GetBuildingTotalWork(Enemy));
+		const TArray<FVector> Read = HOLBlessedRampart::WallCentresOf(0);
+		T.AssertEquals(2, Read.Num(), "seat 0 reads its two finished wall pieces, not the unfinished one, not the enemy's");
+		T.AssertEquals(1, HOLBlessedRampart::WallCentresOf(1).Num(), "seat 1 reads its own wall piece only");
+		const int Full = HOLTestWorld::GetBuildingHealth(OwnA);
+		const int Covered = HOLBlessedRampart::CastAt(0, FVector(2000.0, 2000.0, 0.0), 0);
+		T.AssertEquals(2, Covered, "the cast in the test world covers the two own pieces of the stretch");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(OwnA, 50, false), "a covered own piece takes no damage");
+		T.AssertEquals(Full, HOLTestWorld::GetBuildingHealth(OwnA), "its health is untouched");
+		T.AssertTrue(HOLTestWorld::DamageBuildingByAttack(Enemy, 50, false) > 0, "the enemy wall beside the stretch is hurt");
+		T.AssertEquals(0, HOLBlessedRampart::CastAt(0, FVector(9000.0, 9000.0, 0.0), 0), "a click far from every wall covers nothing");
+	}
+	HOLBlessedRampart::ClearProtection(Board);
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// FARAMIR-1007: the windows live on the world's board, so a match starts clean by construction: a fresh world's board protects nothing,
+// whatever an earlier world's board held (no hook is needed at the start of a match).
+void Test_BlessedRampartFreshWorldStartsClean(FUnitTest& T)
+{
+	UHOLTestWorldHandle First = HOLTestWorld::CreateTestWorld();
+	UHOLConstructionBoardScript FirstBoard = RampartBoard(First);
+	T.AssertTrue(FirstBoard != nullptr, "first world has its board");
+	if (FirstBoard != nullptr)
+	{
+		TArray<FVector> Centres;
+		Centres.Add(FVector(2000.0, 2000.0, 0.0));
+		HOLBlessedRampart::Protect(FirstBoard, Centres, 0);
+		T.AssertTrue(HOLBlessedRampart::IsProtectedAt(FirstBoard, FVector(2000.0, 2000.0, 0.0), 0), "the first world protects the centre");
+	}
+	HOLTestWorld::DestroyTestWorld(First);
+	UHOLTestWorldHandle Second = HOLTestWorld::CreateTestWorld();
+	UHOLConstructionBoardScript SecondBoard = RampartBoard(Second);
+	T.AssertTrue(SecondBoard != nullptr, "second world has its board");
+	if (SecondBoard != nullptr)
+	{
+		T.AssertFalse(HOLBlessedRampart::IsProtectedAt(SecondBoard, FVector(2000.0, 2000.0, 0.0), 0), "a new world starts with no protected wall");
+		T.AssertEquals(0, SecondBoard.RampartCentres.Num(), "and no window");
+	}
+	HOLTestWorld::DestroyTestWorld(Second);
+}
