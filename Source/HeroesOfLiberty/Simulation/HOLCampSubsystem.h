@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Simulation/HOLCampBoard.h"
 #include "Simulation/HOLCampRules.h"
 #include "Match/HOLCampView.h"
 #include "Subsystems/WorldSubsystem.h"
@@ -17,6 +18,12 @@ namespace HOLCamps
 	HEROESOFLIBERTY_API void NoteHit(uint32 VictimId, int32 AttackerOwner, float Damage);
 }
 
+// The script door GetCampState casts EState to the bridge's enumeration: the two stay in the same order.
+static_assert(static_cast<uint8>(HOLCampRules::EState::Guarding) == static_cast<uint8>(EHOLCampBoardState::Guarding)
+	&& static_cast<uint8>(HOLCampRules::EState::Fighting) == static_cast<uint8>(EHOLCampBoardState::Fighting)
+	&& static_cast<uint8>(HOLCampRules::EState::Returning) == static_cast<uint8>(EHOLCampBoardState::Returning)
+	&& static_cast<uint8>(HOLCampRules::EState::Cleared) == static_cast<uint8>(EHOLCampBoardState::Cleared),
+	"HOLCampRules::EState and EHOLCampBoardState must stay in the same order");
 /**
  * The neutral camps of a match (NeutralsInProgress.md N3 to N5, GDD 8.4, D32), on the server (and in solo). A camp is a post and a
  * group of units of the Neutral owner (FHOLMatchConfig::NeutralOwner, hostile to every slot, D401). Its thoughts come from
@@ -40,19 +47,23 @@ public:
 	/** A camp of Count units of TypeName around Post (cm); its id. The units are born at the next step and adopted then. */
 	int32 AddCamp(const FVector& Post, FName TypeName, int32 Count);
 
-	HOLCampRules::EState GetCampState(int32 CampId) const { return Camps.IsValidIndex(CampId) ? Camps[CampId].State : HOLCampRules::EState::Cleared; }
+	/** The camp's state (guarding, fighting, returning, cleared) for the script door below; an unknown id reads as cleared. */
+	HOLCampRules::EState GetCampStateRaw(int32 CampId) const { return Camps.IsValidIndex(CampId) ? Camps[CampId].State : HOLCampRules::EState::Cleared; }
 
 	// N7: the doors of the script (the camp indicator reads them through UHOLCampSubsystem::Get()). The camps live where the
 	// simulation runs (solo, server): on a client there are none, so a client reads 0 camps (NeutralsInProgress.md N7, question
 	// Retours\Q-neutrals-camp-indicator.md: whether the state is replicated).
 
+	/** The camp's state as the script reads it (N7 indicator): guarding, fighting, returning or cleared; an unknown id reads as cleared. Same order as HOLCampRules::EState. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Neutrals")
+	EHOLCampBoardState GetCampState(int32 CampId) const { return static_cast<EHOLCampBoardState>(GetCampStateRaw(CampId)); }
 	/** How many camps the match has (0 on a client). Camp ids are 0 to this minus one. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Neutrals")
 	int32 GetNumCamps() const { return Camps.Num(); }
 
 	/** Cleared for good (its members all fallen: never reverses); false while it lives (guarding, fighting or returning). An unknown id reads as cleared. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Neutrals")
-	bool IsCampCleared(int32 CampId) const { return GetCampState(CampId) == HOLCampRules::EState::Cleared; }
+	bool IsCampCleared(int32 CampId) const { return GetCampStateRaw(CampId) == HOLCampRules::EState::Cleared; }
 
 	/** The members alive at the camp's last thought (every fourth step); 0 for an unknown id. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Neutrals")

@@ -214,12 +214,7 @@ void UHOLCommandSubsystem::IssueMoveOrder(const TConstArrayView<uint32> UnitIds,
 	// brought inside the bounds first (the server's own check: a modified client cannot send a point outside either).
 	if (World && !bFromTask)
 	{
-		if (const AHOLMapBounds* Bounds = AHOLMapBounds::Find(World))
-		{
-			const FBox2D Area = Bounds->GetPlayableArea();
-			Destination.X = FMath::Clamp(Destination.X, Area.Min.X, Area.Max.X);
-			Destination.Y = FMath::Clamp(Destination.Y, Area.Min.Y, Area.Max.Y);
-		}
+		Destination = AHOLMapBounds::ClampToPlayable(World, Destination);
 	}
 	if (UNavigationSystemV1* NavSystem = World && !bFromTask ? FNavigationSystem::GetCurrent<UNavigationSystemV1>(World) : nullptr)
 	{

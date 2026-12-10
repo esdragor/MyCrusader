@@ -38,6 +38,17 @@ AHOLMapBounds* AHOLMapBounds::Find(const UWorld* World)
 	return It ? *It : nullptr;
 }
 
+FVector AHOLMapBounds::ClampToPlayable(const UWorld* World, const FVector& Point)
+{
+	const AHOLMapBounds* Bounds = Find(World);
+	if (!Bounds)
+	{
+		return Point;
+	}
+	const FBox2D Area = Bounds->GetPlayableArea();
+	return FVector(FMath::Clamp(Point.X, Area.Min.X, Area.Max.X), FMath::Clamp(Point.Y, Area.Min.Y, Area.Max.Y), Point.Z);
+}
+
 FBox2D AHOLMapBounds::GetPlayableArea() const
 {
 	const FBox2D Whole = GetArea();

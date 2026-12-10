@@ -10,6 +10,7 @@
 #include "HeroesOfLibertyGameModeBase.h"
 #include "HeroesOfLibertyLog.h"
 #include "MassEntitySubsystem.h"
+#include "Map/HOLMapBounds.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLMatchConfig.h"
 #include "Match/HOLPlayerState.h"
@@ -695,7 +696,7 @@ bool UHOLHeroSubsystem::ConsumeCloseRanks(const int32 Slot)
 	return true;
 }
 
-bool UHOLHeroSubsystem::PlantBanner(const int32 Slot, const FVector& Location)
+bool UHOLHeroSubsystem::PlantBanner(const int32 Slot, const FVector& AskedLocation)
 {
 	UWorld* World = GetWorld();
 	const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
@@ -708,10 +709,12 @@ bool UHOLHeroSubsystem::PlantBanner(const int32 Slot, const FVector& Location)
 	FHOLUnitView Hero;
 	if (!HOLHeroAbility::CanCast(EHOLHeroAbility::Banner, Public.Level, Public.State == EHOLHeroState::Alive, Slots.BannerCooldownMs)
 		|| !Units->GetUnitView(Units->FindHeroUnit(Slot), Hero)
-		|| !HOLHeroAbility::CanPlantBanner(static_cast<float>(FVector::Dist2D(Hero.Location, Location))))
+		|| !HOLHeroAbility::CanPlantBanner(static_cast<float>(FVector::Dist2D(Hero.Location, AskedLocation))))
 	{
 		return false;
 	}
+	// ARWEN-1044 (D974, edge_walk_4): in reach but past the playable area, the banner is planted at its edge (the default: bounded as a walk is).
+	const FVector Location = AHOLMapBounds::ClampToPlayable(World, AskedLocation);
 	Slots.BannerCooldownMs = HOLHeroAbility::GetCooldownMs(EHOLHeroAbility::Banner);
 	Slots.BannerMs = HOLHeroAbility::BannerDurationMs;
 	Slots.BannerLocation = Location;

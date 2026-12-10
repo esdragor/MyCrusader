@@ -1,0 +1,23 @@
+# GLORFINDEL-0943 (p221, D1046) : Maj + clic droit sur un allie = deplacement EN FILE vers lui, jamais un Suivre. 4 Hommes d'armes (hol.Select.Army), un Paysan allie hors selection (hol.Follow.OwnUnits 1, comme follow_short). Clic droit normal sur le Paysan = "FollowBridge: follow started" (prouve par follow_short) ; ici hol.Select.RightClickGround X Y shift (bSelectAddHeld tenu autour de l'appui et du relache) doit donner "Order: 4 units to (...), queued" et AUCUN "follow started". Rouge avant le correctif : l'argument shift est ignore, le clic fait un Suivre, la ligne ", queued" n'arrive pas (waitlog expire). Plain, un joueur. Moins de 60 s.
+hol.Cheat.Resources 5000
+hol.Follow.OwnUnits 1
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Units.Spawn 4 -14800 2500 0 ManAtArms 100
+waitunits 4
+hol.Units.Spawn 1 -14800 4500 0 Peasant 20
+waitunits 5
+frames 30
+hol.Select.Army
+waitlog Selection: 4 units
+hol.Units.Where
+capture follow_shift_ally_start
+hol.Select.RightClickGround -14800 4500 shift
+waitlog , queued
+hol.Units.Where
+wait 4
+hol.Units.Where
+capture follow_shift_ally_queued
+note 4 Hommes d'armes (groupe du bas) recoivent un Maj + clic droit sur le Paysan allie (en haut) : ils marchent vers lui comme vers un point du sol (deplacement en file), sans suivi : aucune ligne "follow started".
+quit

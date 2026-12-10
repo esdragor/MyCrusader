@@ -235,6 +235,12 @@ namespace UE::HeroesOfLiberty::Simulation
 	float RearSlideTurnCommit = 1.f;
 	FAutoConsoleVariableRef CVarRearSlideTurnCommit(TEXT("hol.Combat.RearSlideTurnCommit"), RearSlideTurnCommit,
 		TEXT("s (default 1, with hol.Combat.RearSlideKeep): a rear slide that turns to the open side after RearSlideShutTime walks it at once and holds it this long (the target's side no longer turns it back: the cycle of one second, standing, of BUG-melee-stuck-attack); 0: as before"));
+	int32 RearSlideGoalCommit = 0;
+	FAutoConsoleVariableRef CVarRearSlideGoalCommit(TEXT("hol.Combat.RearSlideGoalCommit"), RearSlideGoalCommit,
+		TEXT("0 (default): a turn by the goal rule of a rear slide is not held (the hand may turn again 0.4 s later: the orbit round three friends, melee_stuck_8 #11); 1: it holds hol.Combat.RearSlideTurnCommit like a shut-side turn (81371c2f: degraded melee_stuck_8, CELEBORN-1229); logs GoalHeld"));
+	int32 RearSlideGroupHand = 0;
+	FAutoConsoleVariableRef CVarRearSlideGroupHand(TEXT("hol.Combat.RearSlideGroupHand"), RearSlideGroupHand,
+		TEXT("0 (default): the goal side of a rear slide is read against the current blocker; 1: against the friends' group at contact in front (HOLCombat::SlideGroupNormal), so it no longer changes sign with each new blocker (melee_stuck_8, CELEBORN-1304)"));
 	constexpr double RearSlideTurnGoalSide = 0.5;
 	/** RearSlideKeep: across the line, a unit this close (cm) to its army's middle takes its side by its id. */
 	constexpr double RearSlideMiddle = 100.0;
@@ -1088,7 +1094,24 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 		// the line: the neighbours all take the same way, a wave, and wrap round the flank).
 		double Hand = 0.;
 		bool bHandKept = false;
-		const double GoalSide = FVector2D::DotProduct(Goal, Left);
+		// CELEBORN-1304 (hol.Combat.RearSlideGroupHand): the goal side is read against the friends' group at contact in front (their mean way, when it lies
+		// within 60 degrees of the blocker's), not against the current blocker alone: it no longer changes sign each time the barring friend changes.
+		FVector2D GoalLeft = Left;
+		if (RearSlideGroupHand != 0)
+		{
+			TArray<FVector2D, TInlineAllocator<8>> FriendWays;
+			for (const int32 Other : Touching)
+			{
+				const FVector2D Way = (Positions[Other] - Position).GetSafeNormal();
+				if (FVector2D::DotProduct(Way, Ahead) > 0.)
+				{
+					FriendWays.Add(Way);
+				}
+			}
+			const FVector2D GroupNormal = HOLCombat::SlideGroupNormal(Normal, FriendWays);
+			GoalLeft = FVector2D(-GroupNormal.Y, GroupNormal.X);
+		}
+		const double GoalSide = FVector2D::DotProduct(Goal, GoalLeft);
 		const double KeptSide = FVector2D::DotProduct(FVector2D(Combat.SlideWay.X, Combat.SlideWay.Y), Left);
 		if (bKeep && FMath::Abs(KeptSide) > 0.2)
 		{
@@ -1160,7 +1183,17 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 			Side.Hand = Hand;
 			Side.ShutSeconds = Combat.SlideShutSeconds;
 			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept, GoalSide, bShutL1455, bShutR1455, DeltaTime,
-				RearSlideShutTime, RearSlideTurnGoalSide, RearSlideTurnCommit);
+				RearSlideShutTime, RearSlideTurnGoalSide, RearSlideTurnCommit, RearSlideGoalCommit != 0);
+				if (Entity.Index <= 16 && Step.Hand != Hand) // CELEBORN-1229 instrumentation (rule 3g): every turn of the hand, by the goal rule or by a shut side, with what the goal reads
+				{
+					UE_LOG(LogHOLSimulation, Display, TEXT("SlideTurnWhy: ent %d pos %.0f,%.0f t %.2f blocker %d hand %.0f -> %.0f kept %d goalSide %.2f keptSide %.2f shutBefore %.2f shutAfter %.2f handGoal %.2f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Entities[Blocker].Index, Hand, Step.Hand, bHandKept ? 1 : 0, GoalSide, KeptSide, Combat.SlideShutSeconds, Side.ShutSeconds, GoalSide * Hand);
+				}
+				if (Entity.Index <= 16 && RearSlideGoalCommit != 0 && bHandKept && Combat.SlideShutSeconds < 0.f && GoalSide * Hand < -RearSlideTurnGoalSide) // CELEBORN-1229: the commitment holds a goal turn that would have happened (the soldier keeps walking against its goal)
+				{
+					UE_LOG(LogHOLSimulation, Display, TEXT("GoalHeld: ent %d pos %.0f,%.0f t %.2f blocker %d hand %.0f goalSide %.2f keptSide %.2f commitLeft %.2f"),
+						Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Entities[Blocker].Index, Hand, GoalSide, KeptSide, -Combat.SlideShutSeconds);
+				}
 			if (Entity.Index <= 16 && !Step.bMoves) // CELEBORN-1455 instrumentation (melee_stuck_8 #11): why the kept way does not walk this step (H1 a friend shuts the side one step in two, H2 the goal rule turns the hand, H3 the blocker changes)
 				{
 					int32 ShutterL = -1, ShutterR = -1;
@@ -1491,12 +1524,15 @@ void UHOLFullSpeedProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 			{
 				const FVector2D Goal = FVector2D(MoveTarget.Center.X - Location.X, MoveTarget.Center.Y - Location.Y).GetSafeNormal();
 				// CELEBORN-1432: never a wanted way against its goal (the look-ahead's turn round a friend ahead of it, near a half circle one step in two, lost the slide's side).
-				const FVector2D Wanted = HOLCombat::SlideWantedWay(FVector2D(Direction.X * Speed, Direction.Y * Speed), Goal);
+				// CELEBORN-0943: a velocity turning too slowly to come in is braked near the goal point (SlideTurnSpeed), else the soldier orbits it (melee_stuck_8, unit #5).
+				const FVector2D LastStep(LastVelocities[EntityIt].Value.X, LastVelocities[EntityIt].Value.Y);
+				const double SlideSpeed = HOLCombat::SlideTurnSpeed(Speed, LastStep, Goal, FVector2D(MoveTarget.Center.X - Location.X, MoveTarget.Center.Y - Location.Y).Size());
+				const FVector2D Wanted = HOLCombat::SlideWantedWay(FVector2D(Direction.X * SlideSpeed, Direction.Y * SlideSpeed), Goal);
 				const FVector2D Last(LastVelocities[EntityIt].Value.X, LastVelocities[EntityIt].Value.Y);
 				FVector2D Slid;
 				bool bSliding = false;
 				if (SlideAlongFriends(Context.GetEntity(EntityIt), FVector2D(Location.X, Location.Y), AgentRadii[EntityIt].Radius, Goal.IsZero() ? Wanted.GetSafeNormal() : Goal,
-					Wanted, Speed, Last, States[EntityIt].OwnerPlayer, DeltaTime, Combats[EntityIt], Slid, bSliding))
+					Wanted, static_cast<float>(SlideSpeed), Last, States[EntityIt].OwnerPlayer, DeltaTime, Combats[EntityIt], Slid, bSliding))
 				{
 					Velocity = FVector(Slid.X, Slid.Y, 0.);
 					HoldIfLooping(Combats[EntityIt], Velocity, DeltaTime, !IsGhost(States[EntityIt]) && Combats[EntityIt].bApproaching && !Combats[EntityIt].bAttacking && !Combats[EntityIt].bFlanking);
