@@ -120,8 +120,36 @@ void HOLCorpse::CollectSeeds(const FMassEntityManager& EntityManager, const TCon
 
 bool HOLCorpse::TakeNearest(FMassEntityManager& EntityManager, const FVector& Where, const uint8 OwnerPlayer, const float RadiusCm)
 {
-	// Red stub (GALADRIEL-0918): compiles, takes nothing; the test HeroesOfLiberty.Animation.Corpse.TakeNearest fails on it.
-	return false;
+	// Ground distance (X, Y) to the body's place as laid (its Base); the nearest body of the owner within the radius goes.
+	FMassEntityQuery Query(EntityManager.AsShared());
+	Query.AddTagRequirement<FHOLCorpseTag>(EMassFragmentPresence::All);
+	Query.AddRequirement<FHOLCorpseFragment>(EMassFragmentAccess::ReadOnly);
+	FMassEntityHandle Nearest;
+	double NearestSquared = static_cast<double>(RadiusCm) * RadiusCm;
+	FMassExecutionContext ExecutionContext(EntityManager);
+	Query.ForEachEntityChunk(ExecutionContext, [&](FMassExecutionContext& Chunk)
+	{
+		const TConstArrayView<FHOLCorpseFragment> Bodies = Chunk.GetFragmentView<FHOLCorpseFragment>();
+		for (int32 Index = 0; Index < Bodies.Num(); ++Index)
+		{
+			if (Bodies[Index].OwnerPlayer != OwnerPlayer)
+			{
+				continue;
+			}
+			const double Squared = FVector::DistSquaredXY(Bodies[Index].Base.GetLocation(), Where);
+			if (Squared <= NearestSquared)
+			{
+				NearestSquared = Squared;
+				Nearest = Chunk.GetEntity(Index);
+			}
+		}
+	});
+	if (!Nearest.IsSet())
+	{
+		return false;
+	}
+	EntityManager.DestroyEntity(Nearest);
+	return true;
 }
 
 void HOLCorpse::Lay(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, const TConstArrayView<FHOLCorpseSeed> Seeds,
