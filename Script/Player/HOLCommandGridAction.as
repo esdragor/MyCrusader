@@ -78,6 +78,8 @@ namespace HOLCommandGridAction
 	int GetAimSeal() { return 102; }
 	// DIAG-CROISADE-1925 (D88): the crusade call waits for the player's target on the ground.
 	int GetAimCrusade() { return 103; }
+	// GLORFINDEL-1007 (p219): the patrol (case F) waits for the second point on the ground.
+	int GetAimPatrol() { return 104; }
 
 	// The farthest whole cm the server lets the hero plant his Banner (HOLHeroAbilityRead::CanPlantBanner is the ONE source, no copied 1600; found by halving, as HOLAIPowerCall does).
 	int GetBannerReachCm()

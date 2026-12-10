@@ -9,6 +9,8 @@ enum EHOLGridGroundKind
 	CastUnitAbility,
 	HeroAbility,
 	AttackMove,
+	// GLORFINDEL-1007 (p219): the ground click of the armed patrol mode (104): the selected units patrol between where they stand and the point.
+	Patrol,
 	CrusadeCall,
 	// ARWEN-1940: the click on the crusade aim hit no enemy building (ground, an ally's building): nothing is sent, the aim stays armed.
 	CrusadeRefused
