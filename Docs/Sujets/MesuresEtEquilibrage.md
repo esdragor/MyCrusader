@@ -26,7 +26,7 @@
 
 ### Équilibrage et modes de jeu
 
-- Durée de construction des bâtiments divisée par 2 (D557) : commitée, validation de l'utilisateur (à vérifier)
+- Durée de construction des bâtiments divisée par 2 (D557) : FAIT et DANS main (429b80746, ancetre verifie ; ARWEN-1345 2026-12-10 : Tools/Data/BuildingTypes.csv relu, Maison 10 s, camps et Moulin 12,5 s, Caserne et Champ de tir 20 s, Ferme 7,5 s) ; D557 est une demande de l utilisateur ; reste seulement a confirmer que le rythme lui convient en jeu
 - Mode *Battlefield* : salon où l'on choisit ses armées et où l'on apparaît avec *(après le prototype, D416)*
 - Mesures : PT0 dans main ; PT1 (C++) à vérifier ; PT3 et PT6 en tâche (bloqués par PT2) ; petits chiffres à chaque étape
 
@@ -38,3 +38,4 @@
 
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [PlaytestInProgress.md](../../Docs/Archive/Journaux/PlaytestInProgress.md).
+- ARWEN-1345 (2026-12-10 13:50, essais-1520, docs seulement) : D557 (duree de construction / 2) verifie a la lecture : 429b80746 DANS main, BuildingTypes.csv aux valeurs de la decision ; ligne Avancement mise a jour (plus de « commitee », reste la confirmation de l utilisateur en jeu).
