@@ -36,6 +36,13 @@ public:
 	static AHOLMapBounds* Find(const UWorld* World);
 
 	/**
+	 * Point brought back inside the playable area (X and Y clamped, Z kept); Point itself when World is null or the map has no bounds. The ONE bounding of the
+	 * server's orders: a walk by the player (UHOLCommandSubsystem::IssueMoveOrder), a rally point (UHOLProductionSubsystem::ApplyOrders), the hero's banner
+	 * (UHOLHeroSubsystem::PlantBanner) (ARWEN-1044, D974: edge_walk_4).
+	 */
+	static FVector ClampToPlayable(const UWorld* World, const FVector& Point);
+
+	/**
 	 * The largest map (D344, the user's choice of 2026-10-22): 220 x 220 tiles of UHOLBuildingSettings::TileSize (4 m:
 	 * 880 m a side), centred on the world's origin. The unit replication's positions reach just past it (13 bits at
 	 * 11 cm: +-450 m).
