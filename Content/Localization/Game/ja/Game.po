@@ -718,7 +718,7 @@ msgstr "死体を蘇らせる"
 #: Script/Player/HOLCommandGridFace.as(186)
 msgctxt "HOLCommandGridFace,RaiseCorpseEffect"
 msgid "Le Nécromancien relève le cadavre le plus proche, à 12 m au plus, en squelette : 3 s de canalisation (2,25 s avec la Tour des nécromanciens), 1 place de population."
-msgstr "ネクロマンサーは12 m以内の最も近い死体をスケルトンとして蘇らせる。詠唱3秒(死霊術師の塔の研究後は2.25秒)、人口1。"
+msgstr "死霊術師は12 m以内の最も近い死体をスケルトンとして蘇らせる。詠唱3秒(死霊術師の塔の研究後は2.25秒)、人口1。"
 
 #. Key:	CrusadeCallShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(191)
@@ -2909,7 +2909,7 @@ msgstr "スケルトン槍兵"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(141)
 msgctxt "HOLGameNames,Legions_ManAtArms"
 msgid "Garde noire"
-msgstr "黒衛兵"
+msgstr "黒の衛兵"
 
 #. Key:	Legions_Archer
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(142)
@@ -2930,7 +2930,7 @@ msgstr "スケルトン弩兵"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(144)
 msgctxt "HOLGameNames,Legions_LightCavalry"
 msgid "Cavalier funeste"
-msgstr "恐怖の騎兵"
+msgstr "冥府の騎兵"
 
 #. Key:	Legions_Ram
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(145)

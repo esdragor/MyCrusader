@@ -499,10 +499,10 @@ TRANSLATIONS = {
     # L2 names of the Legions (user answers of 2026-11-07; the French source text is in HOLGameNames.cpp and FactionOverrides.csv).
     # The Japanese follows the Dawn's style (槍兵, 重装歩兵, 弓兵, 弩兵, 破城槌, マンゴネル) and is a proposal for the user to read again.
     "HOLGameNames,Legions_Spearman": ("Skeleton Spearman", "スケルトン槍兵"),
-    "HOLGameNames,Legions_ManAtArms": ("Black Guard", "黒衛兵"),
+    "HOLGameNames,Legions_ManAtArms": ("Black Guard", "黒の衛兵"),
     "HOLGameNames,Legions_Archer": ("Skeleton Archer", "スケルトン弓兵"),
     "HOLGameNames,Legions_Crossbowman": ("Skeleton Crossbowman", "スケルトン弩兵"),
-    "HOLGameNames,Legions_LightCavalry": ("Dread Rider", "恐怖の騎兵"),
+    "HOLGameNames,Legions_LightCavalry": ("Dread Rider", "冥府の騎兵"),
     "HOLGameNames,Legions_Ram": ("Bone Ram", "骨の破城槌"),
     "HOLGameNames,Legions_Mangonel": ("Bone Mangonel", "骨のマンゴネル"),
     # L4: the Damned Warrior (GDD "Guerrier Damné") and its necrotic rage button (GDD "Rage nécrotique"); the Japanese is a proposal for the user to read again.
