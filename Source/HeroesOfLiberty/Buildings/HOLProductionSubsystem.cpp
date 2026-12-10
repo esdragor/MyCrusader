@@ -9,6 +9,7 @@
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
 #include "Buildings/HOLProductionBoard.h"
+#include "Map/HOLMapBounds.h"
 #include "Buildings/HOLConstructionRules.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/World.h"
@@ -411,7 +412,10 @@ void UHOLProductionSubsystem::ApplyOrders()
 				{
 					Site = nullptr;
 				}
-				const FVector Point = Site ? Site->GetActorLocation() : Order.Location;
+				// ARWEN-1044 (D974, edge_walk_4): a rally point on the ground is brought back inside the playable area, as IssueMoveOrder does for a walk; a site and
+				// a source keep their own place.
+				const bool bOnGround = !Site && Order.SourceIndex == INDEX_NONE;
+				const FVector Point = Site ? Site->GetActorLocation() : bOnGround ? AHOLMapBounds::ClampToPlayable(GetWorld(), Order.Location) : Order.Location;
 				const int32 SourceIndex = Site ? INDEX_NONE : Order.SourceIndex;
 				const FString OnWhat = Site ? FString::Printf(TEXT(", on site %s"), *Site->GetTypeName().ToString())
 					: SourceIndex != INDEX_NONE ? FString::Printf(TEXT(", on source %d"), SourceIndex) : FString();
