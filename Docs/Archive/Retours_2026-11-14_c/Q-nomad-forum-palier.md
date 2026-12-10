@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Nomade : « le centre doit apparaître dans le palier 2 » (D797), quel sens ?
+# [RÉPONDU] Nomade : « le centre doit apparaître dans le palier 2 » (D797), quel sens ?
 
 Contexte : ton réglage sur `nomad_start` (2026-11-14). Le centre secondaire est débloqué au palier « 1 — Essor » du GDD (§ 11.1, D129, D384), page affichée « Palier II — Essor » dans la grille des Paysans (les pages s'affichent I, II, III, IV). Avant ce réglage, le forum du Nomade était page I, case C.
 
@@ -12,3 +12,5 @@ Réglages (une ligne à changer) : `hol.Nomad.ForumAge` (page : 0 = I, 1 = II d�
 Recommandation : **A** (le forum garde sa place de « centre » dans la grille, sans bloquer le départ du Nomade, qui sinon n'a ni population ni production).
 
 Agent : HALDIR-1114e (branche maps).
+
+Reponse: A (D803) : forum du Nomade page Palier II case C, constructible dès le départ, autres bâtiments de la page II grisés jusqu'au palier (utilisateur, 2026-11-14 13:4x ; trouvée en Docs/GDD/Systemes/14_VictoireModesEtMomentum/Nomade.md:23 et Docs/Archive/Journaux/NomadInProgress.md:184, ajoutée le 2026-12-10)
