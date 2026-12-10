@@ -8,9 +8,11 @@
 #   SANS REPONSE Retours\<fiche>             (Retours\Q-*.md et E-*.md sans ligne Reponse)
 #   ARCHIVEE SANS REPONSE Docs/Archive/Retours_*/Q-*.md
 #   puis une ligne de bilan "pending_answers : ...".
-# Reponse = une ligne qui commence par Reponse / Réponse (gras ou non, "(utilisateur, date)" permis) suivie de ':' et d'un texte, ou d'une ligne
+# Reponse = une ligne qui commence par Reponse (accent permis, gras ou non, "(utilisateur, date)" permis) suivie de ':' et d'un texte, ou d'une ligne
 #   non vide juste apres ; "(a remplir ...)" et "Reponse attendue" ne comptent pas.
-# Code : 0 ; -Strict : 1 si une ligne [?] cite une fiche INTROUVABLE ou si une fiche Q archivee n'a pas de Reponse (session_gate -Phase Close).
+#   NON COMPILE <doc>:<ligne> agent:<X> date:<d> [ANCIEN] : <ligne>   (lots non compiles, voir (d) plus bas)
+# Code : 0 ; -Strict : 1 si une ligne [?] cite une fiche INTROUVABLE, si une fiche Q archivee n'a pas de Reponse ou si un lot NON COMPILE a plus
+#   de 24 h (session_gate -Phase Close).
 # -Files "a,b" (chemins relatifs a -Root ou absolus) : controle seulement ces fiches Q-*.md (les autres sont ignorees) ; code 1 si l'une n'a pas
 #   de Reponse (commit_docs.ps1 refuse ainsi d'archiver une fiche Q sans Reponse). Test : pending_answers_test.ps1.
 param(
@@ -76,9 +78,62 @@ $nArc = 0
 foreach ($f in @($arcFiles | Where-Object { $_.Name -match '^Q-.+\.md$' } | Sort-Object FullName)) {
   if (-not (Test-Answered (Read-Text $f.FullName))) { $nArc++; Write-Output ("ARCHIVEE SANS REPONSE {0}" -f (Rel $f.FullName)) }
 }
-Write-Output ("pending_answers : {0} ligne(s) [?] ({1} fiche(s) introuvable(s), {2} sans fiche) ; {3} fiche(s) Retours\ sans Reponse ; {4} fiche(s) Q archivee(s) sans Reponse" -f $nQ, $nMissing, $nNoFiche, $nOpen, $nArc)
-if ($Strict -and ($nMissing -gt 0 -or $nArc -gt 0)) {
-  Write-Output ("STRICT FAIL : {0} fiche(s) citee(s) par une ligne [?] introuvable(s), {1} fiche(s) Q archivee(s) sans Reponse : poser la question a l'utilisateur (ou repasser la ligne en [ ] / [B] si ce n'est pas une question)" -f $nMissing, $nArc)
+# (d) 2026-12-10 (demande de l'utilisateur) : lots NON COMPILE. Lignes de suivi = sections '## Avancement' / '## Taches' des documents de Docs\GDD
+# et Docs\Sujets (les sources ; le Journal est de l'historique) + lignes MANUELLES d'EtapeDefini.md et d'Auto_Journey_File.md (hors bloc GENERE,
+# copie des sources). Seule une mention d'ETAT compte : 'NON COMPILE' (casse et accents libres, pluriel permis) en element de liste (apres '(' ',' ';',
+# 'C++' / 'lot' permis entre deux) et suivi de ')' ',' ';' ':' ou fin de ligne, ou suivi de ' :' ; une tache qui CITE des 'lots NON COMPILE' n'est
+# pas un lot. Date du lot = la derniere date 'AAAA-MM-JJ [HH:mm|HH:mx]' ecrite AVANT la mention (sinon la premiere apres) ; sans date = ANCIEN.
+# -Strict : un lot de plus de 24 h = echec (compiler et tester, ou declarer le lot abandonne, au plus tard a la cloture suivante).
+$inv = [Globalization.CultureInfo]::InvariantCulture
+$nowAt = Get-Date
+if ($Now) { $nowAt = [datetime]::ParseExact($Now, 'yyyy-MM-dd HH:mm', $inv) }
+$ncRe = '(?i)((?<=[(,;]\s*(?:(?:C\+\+|lot)\s*,?\s*)*)NON COMPILES?(?=\s*(?:[),;:]|$))|NON COMPILES?(?=\s+:))'
+$dateRe = '(20\d\d-\d\d-\d\d)(?:[ T](\d{1,2}):(\d)([0-9x]))?'
+$agentRe = '(?<![A-Za-z0-9])[A-Z][A-Z0-9]+(?:-[A-Z][A-Z0-9]*)*-\d{3,4}[a-z]{0,3}(?![A-Za-z0-9])'
+function Get-NcLine([string]$Rel, [int]$No, [string]$Line) {
+  $flat = $Line.Replace([string][char]0xE9, 'e').Replace([string][char]0xC9, 'E')
+  $m = [regex]::Match($flat, $ncRe)
+  if (-not $m.Success) { return $null }
+  $ds = @([regex]::Matches($flat, $dateRe))
+  $d = @($ds | Where-Object { $_.Index -lt $m.Index } | Select-Object -Last 1)
+  if (-not $d.Count) { $d = @($ds | Select-Object -First 1) }
+  $at = $null; $dTxt = 'sans date'
+  if ($d.Count) {
+    $g = $d[0].Groups; $dTxt = $d[0].Value
+    $hm = if ($g[2].Success) { '{0:00}:{1}{2}' -f [int]$g[2].Value, $g[3].Value, ($g[4].Value -replace 'x', '0') } else { '00:00' }
+    $tmpAt = [datetime]::MinValue
+    if ([datetime]::TryParseExact($g[1].Value + ' ' + $hm, 'yyyy-MM-dd HH:mm', $inv, [Globalization.DateTimeStyles]::None, [ref]$tmpAt)) { $at = $tmpAt }
+  }
+  $ag = [regex]::Match($Line, $agentRe)
+  $old = ($null -eq $at) -or (($nowAt - $at).TotalHours -gt 24)
+  $ext = $Line.Trim(); if ($ext.Length -gt 90) { $ext = $ext.Substring(0, 90) + '...' }
+  [pscustomobject]@{ Old = $old; Text = ("NON COMPILE {0}:{1} agent:{2} date:{3}{4} : {5}" -f $Rel, $No, $(if ($ag.Success) { $ag.Value } else { '?' }), $dTxt, $(if ($old) { ' ANCIEN (> 24 h ou sans date)' } else { '' }), $ext) }
+}
+$ncAll = New-Object System.Collections.Generic.List[object]
+foreach ($top in 'EtapeDefini.md', 'Auto_Journey_File.md') {
+  $ls = @((Read-Text (Join-Path $Root $top)) -split "`r?`n"); $inGen = $false
+  for ($i = 0; $i -lt $ls.Count; $i++) {
+    if ($ls[$i] -match '^<!-- GENERE debut') { $inGen = $true; continue }
+    if ($ls[$i] -match '^<!-- GENERE fin') { $inGen = $false; continue }
+    if ($inGen) { continue }
+    $r = Get-NcLine $top ($i + 1) $ls[$i]; if ($r) { $ncAll.Add($r) }
+  }
+}
+foreach ($sub in 'Docs\GDD', 'Docs\Sujets') {
+  foreach ($doc in @(Get-ChildItem (Join-Path $Root $sub) -Recurse -File -Filter '*.md' -ErrorAction SilentlyContinue | Sort-Object FullName)) {
+    $ls = @((Read-Text $doc.FullName) -split "`r?`n"); $inSec = $false
+    for ($i = 0; $i -lt $ls.Count; $i++) {
+      if ($ls[$i] -match '^#{1,2}\s') { $inSec = ($ls[$i] -match '^##\s+(Avancement|T\S*ches)\s*$'); continue }
+      if (-not $inSec) { continue }
+      $r = Get-NcLine (Rel $doc.FullName) ($i + 1) $ls[$i]; if ($r) { $ncAll.Add($r) }
+    }
+  }
+}
+foreach ($r in $ncAll) { Write-Output $r.Text }
+$nNc = $ncAll.Count; $nNcOld = @($ncAll | Where-Object { $_.Old }).Count
+Write-Output ("pending_answers : {0} ligne(s) [?] ({1} fiche(s) introuvable(s), {2} sans fiche) ; {3} fiche(s) Retours\ sans Reponse ; {4} fiche(s) Q archivee(s) sans Reponse ; {5} lot(s) NON COMPILE ({6} de plus de 24 h)" -f $nQ, $nMissing, $nNoFiche, $nOpen, $nArc, $nNc, $nNcOld)
+if ($Strict -and ($nMissing -gt 0 -or $nArc -gt 0 -or $nNcOld -gt 0)) {
+  Write-Output ("STRICT FAIL : {0} fiche(s) citee(s) par une ligne [?] introuvable(s), {1} fiche(s) Q archivee(s) sans Reponse, {2} lot(s) NON COMPILE de plus de 24 h : poser la question a l'utilisateur (ou repasser la ligne en [ ] / [B] si ce n'est pas une question) ; compiler et tester le lot, ou le declarer abandonne" -f $nMissing, $nArc, $nNcOld)
   exit 1
 }
 exit 0
