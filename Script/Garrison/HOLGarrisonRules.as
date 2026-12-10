@@ -79,6 +79,10 @@ namespace HOLGarrison
 	// May a unit of this kind garrison, given the three settings of Q2? Siege never does; ranged foot always do.
 	bool KindMayEnter(int Kind, bool bMeleeInfantry, bool bHero, bool bCavalry)
 	{
+		if (Kind == KindKing)
+		{
+			return true;
+		}
 		if (Kind == KindRangedInfantry)
 		{
 			return true;
