@@ -3056,7 +3056,7 @@ msgstr "ネクロポリス"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(230)
 msgctxt "HOLGameNames,CursedCemetery"
 msgid "Cimetière maudit"
-msgstr ""
+msgstr "呪われた墓地"
 
 #. Key:	DamnedPit
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(235)
@@ -3406,35 +3406,35 @@ msgstr "死霊術師の塔"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(445)
 msgctxt "HOLGameNames,TechSuturePit"
 msgid "Fosse de suture"
-msgstr ""
+msgstr "縫合の穴"
 
 #. Key:	TechCarvedBones
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(450)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(450)
 msgctxt "HOLGameNames,TechCarvedBones"
 msgid "Os taillés"
-msgstr ""
+msgstr "彫られた骨"
 
 #. Key:	TechPutridFlesh
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(455)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(455)
 msgctxt "HOLGameNames,TechPutridFlesh"
 msgid "Chair putride"
-msgstr ""
+msgstr "腐った肉"
 
 #. Key:	TechFuneralRites
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(460)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(460)
 msgctxt "HOLGameNames,TechFuneralRites"
 msgid "Rites funèbres"
-msgstr ""
+msgstr "葬送の儀"
 
 #. Key:	TechPoisonedBlades
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(465)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(465)
 msgctxt "HOLGameNames,TechPoisonedBlades"
 msgid "Lames empoisonnées"
-msgstr ""
+msgstr "毒の刃"
 
 #. Key:	TechBlessingOfArms
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(469)
@@ -3644,7 +3644,7 @@ msgstr "{0}秒\nキャンセル"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(63)
 msgctxt "HOLGameNames,Abomination"
 msgid "Abomination"
-msgstr ""
+msgstr "アボミネーション"
 
 #. Key:	Necromancer
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(68)

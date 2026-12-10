@@ -3056,7 +3056,7 @@ msgstr "Necropolis"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(230)
 msgctxt "HOLGameNames,CursedCemetery"
 msgid "Cimetière maudit"
-msgstr ""
+msgstr "Cursed Cemetery"
 
 #. Key:	DamnedPit
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(235)
@@ -3406,35 +3406,35 @@ msgstr "Necromancers' Tower"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(445)
 msgctxt "HOLGameNames,TechSuturePit"
 msgid "Fosse de suture"
-msgstr ""
+msgstr "Suture Pit"
 
 #. Key:	TechCarvedBones
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(450)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(450)
 msgctxt "HOLGameNames,TechCarvedBones"
 msgid "Os taillés"
-msgstr ""
+msgstr "Carved Bones"
 
 #. Key:	TechPutridFlesh
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(455)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(455)
 msgctxt "HOLGameNames,TechPutridFlesh"
 msgid "Chair putride"
-msgstr ""
+msgstr "Putrid Flesh"
 
 #. Key:	TechFuneralRites
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(460)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(460)
 msgctxt "HOLGameNames,TechFuneralRites"
 msgid "Rites funèbres"
-msgstr ""
+msgstr "Funeral Rites"
 
 #. Key:	TechPoisonedBlades
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(465)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(465)
 msgctxt "HOLGameNames,TechPoisonedBlades"
 msgid "Lames empoisonnées"
-msgstr ""
+msgstr "Poisoned Blades"
 
 #. Key:	TechBlessingOfArms
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(469)
@@ -3644,7 +3644,7 @@ msgstr "{0} s\nCancel"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(63)
 msgctxt "HOLGameNames,Abomination"
 msgid "Abomination"
-msgstr ""
+msgstr "Abomination"
 
 #. Key:	Necromancer
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(68)
