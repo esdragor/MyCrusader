@@ -662,7 +662,7 @@ if ($Phase -eq 'Close') {
   $paOut = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'pending_answers.ps1') -Root $Main -Strict 2>&1 | ForEach-Object { [string]$_ })
   if ($LASTEXITCODE -ne 0) {
     Say 'FAIL' ("pending_answers -Strict : " + (($paOut | Where-Object { $_ -match '^STRICT FAIL' }) -join ' '))
-    foreach ($pl in @($paOut | Where-Object { $_ -match 'INTROUVABLE|^ARCHIVEE SANS REPONSE' })) { Write-Output ("     " + $pl) }
+    foreach ($pl in @($paOut | Where-Object { $_ -cmatch 'INTROUVABLE \(|^ARCHIVEE SANS REPONSE |^NON COMPILE .* ANCIEN ' })) { Write-Output ("     " + $pl) }
   } else { Say 'PASS' ("pending_answers -Strict : " + (($paOut | Where-Object { $_ -match '^pending_answers :' }) -join ' ')) }
   $jour = Get-Content $JourFile -Raw -ErrorAction SilentlyContinue
   $m2 = '### Lecons appliquees ' + $now.ToString('yyyy-MM-dd')

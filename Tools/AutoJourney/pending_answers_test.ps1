@@ -63,6 +63,7 @@ try {
   function Run-Close { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Close -End 23:59 -MainDir $main -WorktreesDir $noWt -RetoursDir (Join-Path $main 'Retours') -JourFile (Join-Path $main 'Jour.md') -EtapeFile (Join-Path $main 'EtapeDefini.md') 2>&1 | Out-String }
   $gc = Run-Close
   Ok 'session_gate Close : pending_answers -Strict en echec -> FAIL qui nomme pending_answers' ($gc -match '(?m)^FAIL .*pending_answers') $gc
+  Ok 'session_gate Close : detail = la fiche introuvable et la Q archivee, pas le bilan ni les fiches presentes' ($gc -match '(?m)^\s+\[\?\] .*E-gone\.md.*INTROUVABLE' -and $gc -match '(?m)^\s+ARCHIVEE SANS REPONSE .*Q-old\.md' -and $gc -notmatch '(?m)^\s+pending_answers :' -and $gc -notmatch '(?m)^\s+\[\?\] .*Q-ok\.md') $gc
 
   # reparation : la ligne [?] cite une fiche presente, la fiche archivee recoit sa Reponse
   Put $main 'Auto_Journey_File.md' @('# File', '- [?] {prio:20 wt:Beta} essai `Retours\E-open.md` -> Docs/Sujets/S.md')
