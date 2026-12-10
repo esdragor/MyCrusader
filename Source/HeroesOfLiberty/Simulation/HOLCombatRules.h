@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Simulation/HOLUnitTypes.h"
+#include "Simulation/HOLGroupMoveRules.h"
 
 /**
  * Pure rules of the melee (J7b.1, J7-Q4: home-made processor, AoE4-like rules): the damage of a hit, the cadence of the
@@ -484,7 +485,7 @@ namespace HOLCombat
 	 * (ShutSeconds negative while committed); a committed side that shuts in turn starts the count again.
 	 */
 	inline FSlideSideResult AdvanceSlideSide(FSlideSideState& State, const bool bApplyGoalRule, const double GoalSide, const bool bShutPlus, const bool bShutMinus,
-		const float Dt, const float ShutTime, const double TurnGoalSide, const float Commit)
+		const float Dt, const float ShutTime, const double TurnGoalSide, const float Commit, const bool bGoalCommit = true)
 	{
 		// CELEBORN-1950 (residue #2 of melee_stuck, CELEBORN-1151): the goal rule turned back towards the goal side as soon as a
 		// committed turn was over, even when that side was still shut: a cycle of ~1 s. Turn back only when the goal side is open.
@@ -492,7 +493,9 @@ namespace HOLCombat
 		if (bApplyGoalRule && (State.ShutSeconds >= 0.f || Commit <= 0.f) && GoalSide * State.Hand < -TurnGoalSide && !bGoalSideShut)
 		{
 			State.Hand = -State.Hand;
-			State.ShutSeconds = 0.f;
+			// CELEBORN-1229: 81371c2f held the turn commitment after a goal turn (the orbit round three friends, melee_stuck_8 #11) but degraded the
+			// scenario (5 OK / 3 FAIL before, 0 OK / 5 FAIL after): behind hol.Combat.RearSlideGoalCommit (default 0) while its cause is read.
+			State.ShutSeconds = (bGoalCommit && Commit > 0.f) ? -Commit : 0.f;
 		}
 		FSlideSideResult Out;
 		const bool bWayShut = State.Hand > 0. ? bShutPlus : bShutMinus;
@@ -525,6 +528,29 @@ namespace HOLCombat
 	}
 
 	/**
+	 * CELEBORN-1304 (melee_stuck_8, cause seen by CELEBORN-1229): the unit vector the goal side of a rear slide is read against. The goal side
+	 * (dot of the goal with the left of that vector) was read against the CURRENT blocker: with two friends barring the way at +40 / -40 degrees and
+	 * the goal straight on, it was -0.64 with one and +0.64 with the other, and the hand turned each time the blocker changed (an orbit of 1 s).
+	 * Now (the friends' group): the mean way to the friends at contact (the blocker included), when it is within AlignMin of the blocker's way
+	 * (dot >= AlignMin: the group lies on the blocker's side); else the blocker's way. Zero mean (friends all round): the blocker's way.
+	 */
+	inline FVector2D SlideGroupNormal(const FVector2D& BlockerNormal, TConstArrayView<FVector2D> FriendWays, const double AlignMin = 0.5)
+	{
+		FVector2D Sum = FVector2D::ZeroVector;
+		for (const FVector2D& Way : FriendWays)
+		{
+			Sum += Way;
+		}
+		const double Length = Sum.Size();
+		if (Length < 0.001)
+		{
+			return BlockerNormal;
+		}
+		const FVector2D Mean = Sum / Length;
+		return FVector2D::DotProduct(Mean, BlockerNormal) >= AlignMin ? Mean : BlockerNormal;
+	}
+
+	/**
 	 * CELEBORN-1432 (residue #2 of melee_stuck_8, unit #15): the way a rear slide takes as wanted. The caller's wanted way is the walk's course after the
 	 * look-ahead's turn round the bodies on it; that turn can be near a half circle (460,523 against -685,-129 a step before, a friend ahead of the
 	 * goal) and, one step in two, put the barring friend out of the slide's cone: the slide forgot its side (SlideForget why 4) and chose a new one,
@@ -534,6 +560,22 @@ namespace HOLCombat
 	inline FVector2D SlideWantedWay(const FVector2D& Wanted, const FVector2D& Goal)
 	{
 		return !Goal.IsZero() && FVector2D::DotProduct(Wanted, Goal) < 0. ? Goal * Wanted.Size() : Wanted;
+	}
+
+	/**
+	 * CELEBORN-0943 (residue #2 of melee_stuck_8, unit #5 of CELEBORN-0918 runs 1/3/4: 634 degrees in 3 s, 1805 cm walked, 431 cm net): a rear slide's
+	 * velocity is smoothed (a turn of at most Speed * RearSlideMaxChange a step), so a soldier that overshoots its goal point at full speed (the SlideTurn
+	 * lines of ent 5: wanted 341,608 then -679,-159 then 211,-664 within 1.8 s, blocker -1) orbits it, its turning circle wider than its distance to the
+	 * goal (the same fault as bug #19 of ai_tower on a final leg, braked by HOLGroupMove::ArrivalSpeed). The speed a slide may wanted: the full Speed while
+	 * the last velocity still heads within 60 degrees of the goal's way (a straight approach is never slowed); else braked to the turning circle that fits.
+	 */
+	inline double SlideTurnSpeed(const double Speed, const FVector2D& LastVelocity, const FVector2D& Goal, const double GoalDistance)
+	{
+		if (Goal.IsZero() || LastVelocity.IsNearlyZero() || FVector2D::DotProduct(LastVelocity.GetSafeNormal(), Goal) >= 0.5)
+		{
+			return Speed;
+		}
+		return FMath::Min(Speed, HOLGroupMove::ArrivalSpeed(Speed, GoalDistance));
 	}
 
 	/**

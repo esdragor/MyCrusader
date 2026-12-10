@@ -134,6 +134,10 @@ namespace HOLConstructionBoard
 /** The script side of UHOLConstructionBoard: only asks the namespace. */
 class UHOLConstructionBoardScript : UHOLConstructionBoard
 {
+	// FARAMIR-0943: the Blessed Rampart windows (HOLBlessedRampart::Protect / IsProtectedAt): centre of each protected wall piece and the world time (ms) its window ends.
+	TArray<FVector> RampartCentres;
+	TArray<int64> RampartEndMs;
+
 	UFUNCTION(BlueprintOverride)
 	int PlaceAnswer(bool bBuildable, bool bFactionOpen, int BuildingAge, int Tier, int Refusal, FHOLResources Stock, FHOLResources Cost)
 	{
@@ -180,5 +184,12 @@ class UHOLConstructionBoardScript : UHOLConstructionBoard
 	int RubbleAnswer(bool bFoundation, bool bHasType)
 	{
 		return int(HOLConstructionBoard::RubbleVerdict(bFoundation, bHasType));
+	}
+
+	/** FARAMIR-0918: 1 when the wall piece at Location is under the Dawn's Blessed Rampart at world time NowMs (HOLBlessedRampart.as), else 0. */
+	UFUNCTION(BlueprintOverride)
+	int ProtectedAnswer(FVector Location, int64 NowMs)
+	{
+		return HOLBlessedRampart::IsProtectedAt(this, Location, NowMs) ? 1 : 0;
 	}
 }

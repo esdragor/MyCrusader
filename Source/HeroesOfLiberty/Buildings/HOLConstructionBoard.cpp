@@ -69,6 +69,12 @@ int32 UHOLConstructionBoard::AskRubble(const UWorld* World, const bool bFoundati
 	return Board ? Board->RubbleAnswer(bFoundation, bHasType) : -1;
 }
 
+int32 UHOLConstructionBoard::AskProtected(const UWorld* World, const FVector& Location, const int64 NowMs)
+{
+	UHOLConstructionBoard* Board = Find(World);
+	return Board ? Board->ProtectedAnswer(Location, NowMs) : -1;
+}
+
 bool UHOLConstructionBoard::ShouldCreateSubsystem(UObject* Outer) const
 {
 	// Never the abstract C++ class, nor a script class replaced by a reload (as UHOLMatchFlowSubsystem).
@@ -102,3 +108,4 @@ FHOLResources UHOLConstructionBoard::QueueTotalAnswer_Implementation(const TArra
 int32 UHOLConstructionBoard::DestroyAnswer_Implementation(const bool, const bool, const bool) { return -1; }
 
 int32 UHOLConstructionBoard::RubbleAnswer_Implementation(const bool, const bool) { return -1; }
+int32 UHOLConstructionBoard::ProtectedAnswer_Implementation(const FVector, const int64) { return -1; }

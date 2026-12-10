@@ -23,6 +23,7 @@ namespace HOLCommandGridRules
 	const int StopCell = 5;
 	const int HoldCell = 11;
 	const int DeployCell = 6;
+	const int PatrolCell = 7;
 	// D813 (Q-garrison-ui Q1 C, Q-garrison-cell): the Sortir tous cell of a finished building with occupants; one line to move it (F on the AZERTY grid, second row, last column).
 	const int UngarrisonAllCell = 7;
 	// D1005: the main Forum's Sortir tous cell (R, cell 3: free there, the Forum's units are cells 0 1, the Crusade call 4, the lanes 5 6 7).
@@ -45,6 +46,8 @@ namespace HOLCommandGridRules
 	int GetStopCell() { return StopCell; }
 	int GetHoldCell() { return HoldCell; }
 	int GetDeployCell() { return DeployCell; }
+	// GLORFINDEL-1044 (p219): the patrol, case F (second row, last column) of the units' orders panel.
+	int GetPatrolCell() { return PatrolCell; }
 	float GetLockedAgePanelOpacity() { return LockedAgePanelOpacity; }
 
 	// S1-d (GLORFINDEL-1123o): the Monk's Seal of Light cell (R, cell 3: free next to the hero's A Z and the rage's E); default pending the user's choice of key (Q-sceau-touche).
@@ -338,6 +341,10 @@ namespace HOLCommandGridRules
 			if (Cell == AttackMoveCell && Context.bSoldiers && !Context.bOnlyKings)
 			{
 				Result.Command = EHOLGridCommandKind::AttackMove;
+			}
+			else if (Cell == PatrolCell && Context.bSoldiers && !Context.bOnlyKings)
+			{
+				Result.Command = EHOLGridCommandKind::Patrol;
 			}
 			else if (Cell == StopCell)
 			{
