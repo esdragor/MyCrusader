@@ -8,13 +8,13 @@ hol.Dawn.BlessedRampart 1
 hol.Cheat.Tier 2
 hol.Cheat.Honor 100
 waitlog RpcCheat: honor set to 100 for sender slot 0
-hol.Camera.FocusSlot 0
+hol.Camera.Focus -17550 850
 hol.Cheat.SpawnBuilding Palisade 0 -1200 600 0
 hol.Cheat.SpawnBuilding Palisade 0 -1200 800 0
 hol.Cheat.SpawnBuilding Palisade 0 -1200 1000 0
 frames 20
-hol.Camera.FocusSlot 0
-hol.Camera.Zoom 3
+hol.Camera.Focus -17550 850
+hol.Camera.Zoom 2
 frames 8
 hol.HUD.Report
 waitlog faction slot: slot gauge 100 / 100
@@ -25,7 +25,7 @@ waitlog FactionAim: aim 1
 frames 4
 capture rampart_blessed_aim
 note 2. La case du Rempart beni est en visee : le prochain clic sol pose le sort.
-hol.Camera.FocusSlot 0
+hol.Camera.Focus -17550 850
 frames 2
 hol.Select.LeftClickGround -17535 800
 waitlog RpcPower: Blessed Rampart put down by slot 0
