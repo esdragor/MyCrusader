@@ -102,16 +102,22 @@ namespace HOLBlessedRampart
 		}
 		return bProtected;
 	}
-	// FARAMIR-1329 (RED STUB): where the placeholder halo is drawn and for how long. Not written yet: nothing is drawn.
+	// FARAMIR-1329: where the placeholder halo is drawn: over the segments the cast covers (CoveredSegments), no other, none when the click has no target.
 	TArray<FVector> HaloCentres(const TArray<FVector>& Walls, const FVector& Point)
 	{
-		TArray<FVector> Empty;
-		return Empty;
+		TArray<FVector> Centres;
+		const TArray<int> Covered = CoveredSegments(Walls, Point);
+		for (int Each = 0; Each < Covered.Num(); Each++)
+		{
+			Centres.Add(Walls[Covered[Each]]);
+		}
+		return Centres;
 	}
 
+	// How long the halo stays: as long as the segments stay protected (DurationMs), never a second number.
 	float HaloSeconds()
 	{
-		return 0.f;
+		return float(DurationMs()) / 1000.f;
 	}
 	// The book row (D85: tier 1, between the Sacred Light and the Reinforcements). Default A: 40 Honor, 60 s.
 	FHOLPowerRow Row()
