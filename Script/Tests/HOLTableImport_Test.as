@@ -277,5 +277,6 @@ void Test_TableImportTechnologyRows(FUnitTest& T)
 	T.AssertEquals(2, TableImportNumber(RowNames, Columns, Values, "PloughII", "MinTier"), "PloughII opens at tier 2");
 	T.AssertEquals("PloughI", TableImportField(RowNames, Columns, Values, "PloughII", "Requires", bFound), "PloughII requires PloughI");
 	T.AssertTrue(TableImportBoolIs(RowNames, Columns, Values, "PloughI", "Implemented", true), "PloughI is implemented");
-	T.AssertTrue(TableImportBoolIs(RowNames, Columns, Values, "ReinforcedRam", "Implemented", false), "ReinforcedRam is not implemented yet (Soon)");
+	T.AssertTrue(TableImportBoolIs(RowNames, Columns, Values, "ReinforcedRam", "Implemented", true), "ReinforcedRam is implemented (RamHealth, coded since S5)");
+	T.AssertTrue(TableImportBoolIs(RowNames, Columns, Values, "ImprovedAlarmBell", "Implemented", false), "ImprovedAlarmBell is not implemented yet (Soon)");
 }
