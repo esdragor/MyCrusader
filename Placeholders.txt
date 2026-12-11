@@ -83,8 +83,9 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Icone du Lancier dans le cadre de garnison de la Tour de guet en bois : les boutons d'occupant s'affichent en carres sombres, l'icone du Lancier n'est pas identifiable (tower_wood_garrison, HALDIR-1127m1, a regarder en vrai ; icone de la cabine attendue) [style]
 - Fleche de tour chez un client : tiree a la replication du compteur ArrowShotCount (pas a l'instant du tir), jusqu'a 8 fleches par paquet, cible = derniere position (pas suivie) (integ-41 CELEBORN-1123c, DANS main) [forme]
 - Porte de bois [à venir]
-- Porte de pierre [à venir]
-- Tour de pierre [à venir]
+- Porte de pierre (ligne de table provisoire, ARWEN-1030 : 1 case, 1200 PV, 20 pierre, 12 s, palier 1, emplacement de grille 2 (page II), aucun maillage ni icone, forme du moteur BlockAndTower ; passage de la porte au pathfinding C++ non branche ; valeurs derriere BuildingTypes.csv, Retours\Q-porte-pierre.md) [forme]
+- Tour de pierre (ligne de table provisoire, ARWEN-1030 : 1500 PV, 150 pierre, 30 s, palier 1, garnison 5, tir 6 / 1,625 s / 3400 cm, emplacement de grille 3 (page II), aucun maillage ni icone ; acces au rempart et raccord aux murs en C++ non faits ; valeurs derriere BuildingTypes.csv) [forme]
+- Tour renforcée (ligne de table provisoire, ARWEN-1030 : 2400 PV, 250 pierre, 45 s, palier 2, garnison 8, tir 8 / 1,5 s / 3800 cm, emplacement de grille 7 (page III), aucun maillage ni icone ; memes manques C++ que la Tour de pierre ; valeurs derriere BuildingTypes.csv) [forme]
 - Rempart praticable [à venir]
 - Autel du Jugement, Crypte des saints, Ossuaire (hors prototype) [à venir]
 
