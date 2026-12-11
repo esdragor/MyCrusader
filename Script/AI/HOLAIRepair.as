@@ -43,6 +43,57 @@ namespace HOLAIRepair
 	FHOLAIRepairCall Plan(int PlayerIndex, const FHOLAISummary& Summary, const TArray<int>& FreePeasants, const TArray<int>& Damages, const TArray<int>& MaxHealths, bool bThreatened)
 	{
 		FHOLAIRepairCall Call;
+		if (bThreatened || FreePeasants.Num() == 0)
+			return Call;
+		// The building: own, finished, hurt (HOLRepairRules::CanRepair) and under the threshold; the lowest health first, the first of the list on a tie.
+		int BestPercent = 101;
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			if (!Damages.IsValidIndex(Index) || !MaxHealths.IsValidIndex(Index))
+				continue;
+			const FHOLAIBuilding Building = Summary.Buildings[Index];
+			const bool bFinished = Building.State == EHOLConstructionState::Finished;
+			if (!HOLRepairRules::CanRepair(Building.OwnerPlayer == PlayerIndex, bFinished, Damages[Index], FreePeasants.Num()))
+				continue;
+			const int Percent = HealthPercent(MaxHealths[Index], Damages[Index]);
+			if (Percent >= BelowPercent())
+				continue;
+			if (Percent < BestPercent)
+			{
+				BestPercent = Percent;
+				Call.BuildingIndex = Index;
+			}
+		}
+		if (Call.BuildingIndex < 0)
+			return Call;
+		// The Peasants: the nearest free ones to the building (a Peasant whose place is unknown goes last).
+		const FVector Where = Summary.Buildings[Call.BuildingIndex].Location;
+		TArray<int> Left = FreePeasants;
+		const int Crew = Math::Min(CrewSize(), Left.Num());
+		for (int Pick = 0; Pick < Crew; Pick++)
+		{
+			int BestAt = 0;
+			float BestDistance = -1.f;
+			for (int At = 0; At < Left.Num(); At++)
+			{
+				float Distance = 1.0e12f;
+				for (int Each = 0; Each < Summary.Peasants.Num(); Each++)
+				{
+					if (Summary.Peasants[Each].Id == Left[At])
+					{
+						Distance = (Summary.Peasants[Each].Location - Where).Size();
+						break;
+					}
+				}
+				if (BestDistance < 0.f || Distance < BestDistance)
+				{
+					BestDistance = Distance;
+					BestAt = At;
+				}
+			}
+			Call.PeasantIds.Add(Left[BestAt]);
+			Left.RemoveAt(BestAt);
+		}
 		return Call;
 	}
 }
