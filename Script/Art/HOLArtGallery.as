@@ -52,12 +52,13 @@ namespace HOLArtGallery
 		return "/Game/Resources/SourceTypes.SourceTypes";
 	}
 
+	// Buildings: 5 columns x up to 6 rows must stay within MaxFrameWidth (5 * 1900 + 1900 = 11400 <= 12000); 2200 overflowed at 27 types (13200).
 	double Spacing(const FString& Family)
 	{
 		if (Family == "Units")
 			return 800.0;
 		if (Family == "Buildings")
-			return 2200.0;
+			return 1900.0;
 		return 1200.0;
 	}
 
