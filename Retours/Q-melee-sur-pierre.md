@@ -20,3 +20,5 @@ Valeur par défaut codée : le lot C++ code la capacité (colonne `MeleeDamagePe
 RETRAIT_CAPACITE : ce lot retire à la mêlée et au héros la capacité de blesser le mur de pierre (branche `templiers-1520`, réglable par la colonne).
 
 Reponse: A (une cible a MeleeDamagePercent 0 est ecartee pour une unite sans siege : elle cherche une autre cible ou contourne ; choix de cible IA et ordres a brancher) (2026-12-11, utilisateur, interface de choix).
+
+Reponse 2 : Porte de pierre, Tour de pierre et Tour renforcee = siege seul aussi (MeleeDamagePercent 0, comme StoneWall) (2026-12-11, utilisateur, interface de choix, apres INTEG-1517).
