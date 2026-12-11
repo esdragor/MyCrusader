@@ -14,3 +14,5 @@ Recommandation : **A** (minimal, un build, testable sans éditeur). À ne lancer
 Valeur par défaut codée : aucune navigation sur le mur (le tag est posé par `SetOnRampart`, rien ne déplace l'unité sur le mur) ; la valeur A est le défaut proposé quand le lot navigation sera ouvert.
 
 Reponse: A (polyligne UHOLRampartSubsystem, montee et descente par les tours ; apres la fusion de walls-1520) (2026-12-11, utilisateur, interface de choix).
+
+Reponse 2 : la Porte de pierre (StoneGate) est AUSSI un point d acces au chemin de ronde, comme les tours (IsAccessPoint(n"StoneGate") + 1 test ; point 3 de PLAN-251-RAMPART-NAV.md) (2026-12-11, utilisateur, interface de choix).
