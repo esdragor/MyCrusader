@@ -120,7 +120,8 @@ public:
 	 * hol.Nav.Path shows it too.
 	 */
 	static TSharedPtr<FNavigationPath, ESPMode::ThreadSafe> FindPathThroughWays(UWorld& World, UNavigationSystemV1& NavSystem, const ANavigationData& NavData,
-		const FVector& Start, const FVector& Target, const TSharedPtr<FNavigationPath, ESPMode::ThreadSafe>& Found);
+		const FVector& Start, const FVector& Target, const TSharedPtr<FNavigationPath, ESPMode::ThreadSafe>& Found,
+		const FSharedConstNavQueryFilter& Filter = nullptr);
 	/** Walkers given a new path because a new footprint cut their way, since the program started (J6b.2, D314, stress test S7). */
 	static int64 GetTotalFootprintRepaths() { return TotalFootprintRepaths; }
 	/** Kept paths of the task walks dropped because a new footprint cut them, since the program started (J6b.2, D314). */
