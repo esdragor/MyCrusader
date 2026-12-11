@@ -2944,7 +2944,7 @@ msgstr "Skeleton Crossbowman"
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(144)
 msgctxt "HOLGameNames,Legions_LightCavalry"
 msgid "Cavalier funeste"
-msgstr "Dread Rider"
+msgstr "Doom Rider"
 
 #. Key:	Legions_Ram
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(145)

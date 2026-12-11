@@ -502,7 +502,7 @@ TRANSLATIONS = {
     "HOLGameNames,Legions_ManAtArms": ("Black Guard", "黒の衛兵"),
     "HOLGameNames,Legions_Archer": ("Skeleton Archer", "スケルトン弓兵"),
     "HOLGameNames,Legions_Crossbowman": ("Skeleton Crossbowman", "スケルトン弩兵"),
-    "HOLGameNames,Legions_LightCavalry": ("Dread Rider", "冥府の騎兵"),
+    "HOLGameNames,Legions_LightCavalry": ("Doom Rider", "冥府の騎兵"),
     "HOLGameNames,Legions_Ram": ("Bone Ram", "骨の破城槌"),
     "HOLGameNames,Legions_Mangonel": ("Bone Mangonel", "骨のマンゴネル"),
     # L4: the Damned Warrior (GDD "Guerrier Damné") and its necrotic rage button (GDD "Rage nécrotique"); the Japanese is a proposal for the user to read again.
