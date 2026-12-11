@@ -282,7 +282,7 @@ namespace UE::HeroesOfLiberty::Orders
 	 * way's middle, another on to the target, spliced: points and polygons); the shorter is kept.
 	 */
 	FNavPathSharedPtr FindPathThroughWaysImpl(UWorld& World, UNavigationSystemV1& NavSystem, const ANavigationData& NavData, const FVector& Start,
-		const FVector& Target, const FNavPathSharedPtr& Found)
+		const FVector& Target, const FNavPathSharedPtr& Found, const FSharedConstNavQueryFilter& Filter)
 	{
 		double Best = GetPathLength(Found->GetPathPoints());
 		if (ThroughWays == 0 || Best <= FVector::Dist2D(Start, Target) * ThroughWayMinRatio)
@@ -324,9 +324,10 @@ namespace UE::HeroesOfLiberty::Orders
 			{
 				continue;
 			}
-			const FPathFindingResult In = NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Start, Middle.Location));
+			// CELEBORN-1421: the same filter as the path Found (the gates its seat is let through only), else the splice crosses a gate refused to the seat.
+			const FPathFindingResult In = NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Start, Middle.Location, Filter));
 			const FPathFindingResult Out = In.IsSuccessful() && In.Path.IsValid() && !In.Path->IsPartial()
-				? NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Middle.Location, Target)) : FPathFindingResult();
+				? NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Middle.Location, Target, Filter)) : FPathFindingResult();
 			FNavMeshPath* InMesh = In.Path.IsValid() ? In.Path->CastPath<FNavMeshPath>() : nullptr;
 			const FNavMeshPath* OutMesh = Out.IsSuccessful() && Out.Path.IsValid() && !Out.Path->IsPartial() ? Out.Path->CastPath<FNavMeshPath>() : nullptr;
 			if (!InMesh || !OutMesh)
@@ -1068,10 +1069,10 @@ void UHOLUnitOrderProcessor::RequestCutPaths(FMassEntityManager& EntityManager, 
 }
 
 FNavPathSharedPtr UHOLUnitOrderProcessor::FindPathThroughWays(UWorld& World, UNavigationSystemV1& NavSystem, const ANavigationData& NavData, const FVector& Start,
-	const FVector& Target, const FNavPathSharedPtr& Found)
+	const FVector& Target, const FNavPathSharedPtr& Found, const FSharedConstNavQueryFilter& Filter)
 {
 	return Found.IsValid() && !Found->IsPartial() && Found->GetPathPoints().Num() > 2
-		? UE::HeroesOfLiberty::Orders::FindPathThroughWaysImpl(World, NavSystem, NavData, Start, Target, Found) : Found;
+		? UE::HeroesOfLiberty::Orders::FindPathThroughWaysImpl(World, NavSystem, NavData, Start, Target, Found, Filter) : Found;
 }
 
 bool UHOLUnitOrderProcessor::DoesCrossBuilding(const UWorld& World, const FVector& Start, const FVector& Target, const ANavigationData* NavData,
@@ -3718,7 +3719,7 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 							// Around two neighbouring buildings: perhaps shorter between them (D324).
 							if (!Path->IsPartial() && Path->GetPathPoints().Num() > 2)
 							{
-								Path = FindPathThroughWaysImpl(*World, *NavSystem, *NavData, Start.Location, Request.Target, Path);
+								Path = FindPathThroughWaysImpl(*World, *NavSystem, *NavData, Start.Location, Request.Target, Path, Query.QueryFilter);
 							}
 						}
 						else if (Result.Path->IsPartial() && Result.Path->GetPathPoints().Num() == 1)
