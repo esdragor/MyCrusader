@@ -6,6 +6,8 @@
 #include "NavigationData.h"
 #include "Player/HOLWallLineBridge.h"
 
+DEFINE_LOG_CATEGORY_STATIC(LogHOLGateNav, Display, All);
+
 namespace
 {
 	/** The type of the last gate seen (the rule only asks "is a gate of this owner open to this seat"), and the filters made from it. */
@@ -78,4 +80,20 @@ FSharedConstNavQueryFilter HOLGateNav::GetUnitFilter(const ANavigationData* NavD
 	}
 	GateFilters.BySeat.Add(Key, Filter);
 	return Filter;
+}
+
+bool HOLGateNav::Raycast(const ANavigationData* NavData, const int32 UnitSeat, const FVector& From, const FVector& To, FVector& OutHit)
+{
+	const FSharedConstNavQueryFilter Filter = GetUnitFilter(NavData, UnitSeat);
+	const bool bBlockedDefault = NavData->Raycast(From, To, OutHit, NavData->GetDefaultQueryFilter());
+	if (!Filter.IsValid())
+	{
+		return bBlockedDefault;
+	}
+	const bool bBlocked = NavData->Raycast(From, To, OutHit, Filter);
+	if (bBlocked && !bBlockedDefault)
+	{
+		UE_LOG(LogHOLGateNav, Display, TEXT("GATEDIAG ray seat %d (%.0f, %.0f) -> (%.0f, %.0f): default filter clear, seat filter BLOCKED (a gate refuses this seat)"), UnitSeat, From.X, From.Y, To.X, To.Y);
+	}
+	return bBlocked;
 }

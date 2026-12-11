@@ -50,4 +50,10 @@ namespace HOLGateNav
 	 * UnitSeat excluded (GatePassesUnit asked per seat). nullptr (= the default filter) until a gate has been seen.
 	 */
 	HEROESOFLIBERTY_API FSharedConstNavQueryFilter GetUnitFilter(const ANavigationData* NavData, int32 UnitSeat);
+
+	/**
+	 * NavData->Raycast for a unit of UnitSeat: the ray with the seat's filter (the default one plus the seat areas of the gates that refuse it),
+	 * so a straight walk or a look-ahead cannot cross a gate the path query refused. Logs (GATEDIAG) when the default filter would have let it through.
+	 */
+	HEROESOFLIBERTY_API bool Raycast(const ANavigationData* NavData, int32 UnitSeat, const FVector& From, const FVector& To, FVector& OutHit);
 }
