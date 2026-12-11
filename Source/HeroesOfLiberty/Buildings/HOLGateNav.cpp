@@ -47,8 +47,10 @@ TSubclassOf<UNavAreaBase> HOLGateNav::GetObstacleArea(const AHOLBuilding& Buildi
 			GateFilters.GateType = Building.GetTypeName();
 			GateFilters.BySeat.Reset();
 		}
+		UE_LOG(LogHOLGateNav, Display, TEXT("GATEDIAG area: gate %s owner %d finished, area %s (PassMask != 0)"), *Building.GetTypeName().ToString(), Owner, *GetNameSafe(GetSeatArea(Owner)));
 		return GetSeatArea(Owner);
 	}
+	UE_LOG(LogHOLGateNav, Display, TEXT("GATEDIAG area: building %s owner %d finished %d -> Null area"), *Building.GetTypeName().ToString(), Owner, Building.IsFinished() ? 1 : 0);
 	return UNavArea_Null::StaticClass();
 }
 
@@ -77,6 +79,8 @@ FSharedConstNavQueryFilter HOLGateNav::GetUnitFilter(const ANavigationData* NavD
 		{
 			Filter->SetExcludedArea(static_cast<uint8>(AreaId));
 		}
+		UE_LOG(LogHOLGateNav, Display, TEXT("GATEDIAG filter: unit seat %d, gate owner %d area id %d, passes %d"), Key, Owner, AreaId,
+			UHOLWallLineBridge::NativeGatePassesUnit(GateFilters.GateType, Owner, Key) ? 1 : 0);
 	}
 	GateFilters.BySeat.Add(Key, Filter);
 	return Filter;
