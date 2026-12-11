@@ -39,11 +39,13 @@ GRID = [
     ("ReinforcedRam", 1, "SiegeWorkshop"), ("HeavyMunitions", 2, "SiegeWorkshop"),
     ("Liturgy", 1, "Sanctuary"), ("TemperedHalberds", 1, "Barracks"), ("BlessingOfArms", 2, "Sanctuary"), ("VowOfPoverty", 2, "Chapel"),
     ("NecroTower", 2, "Necropolis"),
+    ("CarvedBones", 1, "Necropolis"), ("PutridFlesh", 1, "Necropolis"), ("FuneralRites", 2, "BloodAltar"), ("PoisonedBlades", 2, "DamnedPit"),
+    ("SuturePit", 3, "Necropolis"),
 ]
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 # GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c);
 # from tier 2 and implemented since d515170a3 (D1026, D957).
-LEGIONS_OWN = {"NecroTower"}
+LEGIONS_OWN = {"NecroTower", "CarvedBones", "PutridFlesh", "FuneralRites", "PoisonedBlades", "SuturePit"}
 PLANNED_BUILDINGS = {"Academy"}
 CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "GatherWood", "GatherStone", "GatherGold", "GatherFood",
                "WorkerSpeed", "WorkerCarry", "MonkCostDiscount", "RamHealth", "MangonelDamage",
@@ -51,8 +53,9 @@ CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "
                # is HOLLegionsValues.as (checked equal to the CSV by tower_percent_problems): NecromancerRaiseSpeed -> HOLRaiseRules::ChannelMs,
                # CurseStrength -> HOLNecroCurse::CastCurse -> UHOLUnitSubsystem::CastNecroCurse -> CurseStrengthOf -> HOLNecroTower::CurseStrength.
                "NecromancerRaiseSpeed", "CurseStrength"}
-KNOWN_STATS = CODED_STATS | {"GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed",
-                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane"}
+KNOWN_STATS = CODED_STATS | {"AbominationUnlock", "GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed",
+                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
+                             "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"}
 EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
@@ -145,8 +148,8 @@ def check(techs_text, buildings_text):
         name = row["Name"]
         if not row["DisplayName"].strip():
             problems.append("%s: has no name to show" % name)
-        if row["MinTier"] not in ("1", "2"):
-            problems.append("%s: tier 1 or 2 expected, got %s" % (name, row["MinTier"]))
+        if row["MinTier"] not in ("1", "2", "3"):
+            problems.append("%s: tier 1, 2 or 3 expected, got %s" % (name, row["MinTier"]))
         if row["MinHeroLevel"] != "0":
             problems.append("%s: the tier alone decides (T-Q1 = A, D583): hero level 0, got %s" % (name, row["MinHeroLevel"]))
         if row["Building"] not in buildings and row["Building"] not in PLANNED_BUILDINGS:
