@@ -736,6 +736,14 @@ int32 UHOLConstructionSubsystem::DamageBuilding(AHOLBuilding& Building, const in
 	return Dealt;
 }
 
+TArray<AHOLBuilding*> UHOLConstructionSubsystem::DamageBuildingsInArea(UWorld& World, const FVector2D& Centre, const float Radius, const int32 Damage,
+	const EHOLAttackType AttackType, TFunctionRef<bool(const AHOLBuilding&)> IsFoe, TArray<int32>& OutDealt)
+{
+	// RED STUB (ELROND-1030): the siege shot's area touches no building yet.
+	OutDealt.Reset();
+	return TArray<AHOLBuilding*>();
+}
+
 FHOLResources UHOLConstructionSubsystem::RefundProductionQueue(AHOLBuilding& Building)
 {
 	FHOLResources Refund;
