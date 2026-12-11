@@ -585,6 +585,12 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		// 3e. The duel (D4, D9): the answer to a challenge received, or a challenge when a fight is near.
 		ThinkDuel(PlayerIndex, Step, Summary, Data);
 
+		// 3f. FARAMIR-1447 (prio:253): free Peasants repair the most damaged own building (HOLAIRepair.as), never during an assault; they leave the gather list.
+		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Economy))
+		{
+			ThinkRepair(PlayerIndex, Step, Summary, Data, Free);
+		}
+
 		// 4. The idle Peasants (the builder left out) spread by the needs, one gather order per resource.
 		FHOLAIStranded Stranded;
 		Strandeds.Find(PlayerIndex, Stranded);
@@ -627,6 +633,24 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			}
 		}
 		return true;
+	}
+
+	// FARAMIR-1447 (prio:253): the repair of the slot's damaged buildings by its free Peasants (HOLAIRepair::Plan, the order is the build order on a finished damaged building).
+	// The summary carries no building health yet (C++ lot: FHOLAIBuilding.DamageTaken / MaxHealth), so the arrays are empty and the plan is a no-op until then.
+	void ThinkRepair(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data, TArray<int>& Free)
+	{
+		TArray<int> Damages;
+		TArray<int> MaxHealths;
+		const bool bThreatened = HOLAIArmy::Threat(Summary, Data.Army).bThreatened;
+		const FHOLAIRepairCall Call = HOLAIRepair::Plan(PlayerIndex, Summary, Free, Damages, MaxHealths, bThreatened);
+		if (Call.BuildingIndex < 0)
+			return;
+		if (HOLAIOrder::IssueAIBuildOrder(PlayerIndex, Summary.Buildings[Call.BuildingIndex].Location, Call.PeasantIds))
+		{
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Call.PeasantIds.Num()} Peasants repair {Summary.Buildings[Call.BuildingIndex].TypeName}");
+			for (int Each = 0; Each < Call.PeasantIds.Num(); Each++)
+				Free.Remove(Call.PeasantIds[Each]);
+		}
 	}
 
 	// The technologies (T7, GDD 11): the research HOLAITech::Choose wants, queued at its building as a unit would be (a research is an item of the
