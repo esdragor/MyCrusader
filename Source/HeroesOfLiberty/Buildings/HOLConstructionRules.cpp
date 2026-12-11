@@ -434,6 +434,13 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 	return FMath::Max(1, Damage - Armor);
 }
 
+int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackType AttackType, const int32 RangedArmor, const int32 MeleeDamagePercent)
+{
+	// STUB (ELROND-1304, NOT COMPILED): MeleeDamagePercent is ignored, so the red test sees stone take melee.
+	(void)MeleeDamagePercent;
+	return GetBuildingDamage(Damage, AttackType, RangedArmor);
+}
+
 int32 HOLConstruction::GetPopulationProvided(const int32 TypePopulation, const bool bFinished)
 {
 	return bFinished ? FMath::Max(TypePopulation, 0) : 0;

@@ -269,6 +269,13 @@ namespace HOLConstruction
 	 */
 	HEROESOFLIBERTY_API int32 GetBuildingDamage(int32 Damage, EHOLAttackType AttackType, int32 RangedArmor);
 
+	/**
+	 * D692 / D1001 (ELROND-1304 stub, NOT COMPILED): same, with the building's MeleeDamagePercent. Melee and hero blows keep that
+	 * percent of Damage (0 -> 0 dealt, no 1-damage floor; otherwise 1 at least); siege and ranged are as the three-argument one.
+	 * STUB: ignores the percent until the C++ batch writes the rule.
+	 */
+	HEROESOFLIBERTY_API int32 GetBuildingDamage(int32 Damage, EHOLAttackType AttackType, int32 RangedArmor, int32 MeleeDamagePercent);
+
 	/** Population places a building gives its owner (D312: only once finished; D83: centres and houses). */
 	HEROESOFLIBERTY_API int32 GetPopulationProvided(int32 TypePopulation, bool bFinished);
 
