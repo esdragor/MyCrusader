@@ -1,0 +1,33 @@
+# Reparation par les Paysans, GESTE REEL (Fortifications prio:81, FARAMIR-1329) : meme scenario que repair_peasants, mais le clic droit sur la maison abimee est le VRAI clic (hol.Select.RightClickGround, point absolu = point near - 16400 en X, soit -1400 1200 -> -17800 1200). Le 2e hol.Select.OrderNear devient le clic reel.
+# Configuration par defaut (un joueur, Plain), positions dans le repere du centre. Regle en script (HOLRepairRules.as : hol.Repair.PercentPerSecond 2 par Paysan, CostPercent 50),
+# soin partiel AHOLBuilding::RepairPoints, travail par pas UHOLBuildProcessor::ApplyRepair, ordre OrderAt (clic droit sur un batiment fini abime).
+hol.Cheat.Resources 5000
+hol.Cheat.Population 165
+hol.Camera.FocusNear -600 0
+frames 2
+hol.Units.SpawnHere 4 Peasant 0 150
+waitunits 4
+hol.Build.PlaceNear House -1400 1200
+waitlog Construction: slot 0 placed House foundation
+hol.Build.Instant 1
+hol.Select.Own
+waitlog Selection: 4 units (own)
+hol.Select.OrderNear -1400 1200
+waitlog Construction: slot 0 finished House
+hol.Build.Instant 0
+hol.Camera.FocusNear -1400 700
+frames 5
+note 1. Maison finie, 600 PV : 300 de degats, sa barre de vie paraît a moitie.
+hol.Cheat.DamageNear 300 -1400 1200
+wait 1
+capture rpc_damaged
+# Les quatre Paysans (toujours selectionnes) : clic droit sur la maison abimee = reparer.
+hol.Select.RightClickGround -17800 1200
+waitlog Order: 4 units repair
+note 2. Clic droit : les Paysans vont a la maison, la barre remonte par pas, les ressources baissent au prorata.
+wait 3
+capture rpc_midway
+waitlog Repair: slot 0 repaired House
+wait 1
+capture rpc_done
+note 3. Maison reparee : barre pleine, Paysans au repos.
