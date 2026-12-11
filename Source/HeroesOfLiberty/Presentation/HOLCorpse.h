@@ -71,6 +71,13 @@ namespace HOLCorpse
 	HEROESOFLIBERTY_API void Lay(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, TConstArrayView<FHOLCorpseSeed> Seeds,
 		TArray<FMassEntityHandle>* OutBodies = nullptr);
 
+	/**
+	 * GALADRIEL-0918 (D1029, p6): a body raised by the script leaves the field. Destroys the body (FHOLCorpseTag) of OwnerPlayer
+	 * nearest to Where (ground distance), at RadiusCm at most; true when one went. Called by the reception, from the raised
+	 * deaths' places (UHOLUnitSubsystem::TakeDeath).
+	 */
+	HEROESOFLIBERTY_API bool TakeNearest(FMassEntityManager& EntityManager, const FVector& Where, uint8 OwnerPlayer, float RadiusCm);
+
 	/** The bodies of a world that went, since it began (counted when they go, read by hol.Units.CorpseReport). */
 	struct FRemovedStats
 	{
