@@ -162,3 +162,39 @@ void Test_BlessedRampartFreshWorldStartsClean(FUnitTest& T)
 	}
 	HOLTestWorld::DestroyTestWorld(Second);
 }
+
+// FARAMIR-1700: what the cast reports, so a scenario SEES the effect: the number of protected segments, counted from the real windows of the board
+// (never the number the cast was asked for), while the real DamageBuilding deals nothing to them. A second cast on a covered centre renews it, it does not add one.
+// The count falls to 0 the millisecond the windows end, and a segment outside the stretch is never counted.
+void Test_BlessedRampartCountsTheProtectedSegments(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	UHOLConstructionBoardScript Board = RampartBoard(TestWorld);
+	T.AssertTrue(Board != nullptr, "the test world has the script construction board");
+	if (Board == nullptr)
+		return;
+	HOLBlessedRampart::ClearProtection(Board);
+	AHOLBuilding Wall = RampartPiece(TestWorld, FVector(2000.0, 2000.0, 0.0));
+	AHOLBuilding Next = RampartPiece(TestWorld, FVector(2150.0, 2000.0, 0.0));
+	AHOLBuilding Far = RampartPiece(TestWorld, FVector(5000.0, 2000.0, 0.0));
+	T.AssertTrue(Wall != nullptr && Next != nullptr && Far != nullptr, "the three wall pieces spawned");
+	if (Wall != nullptr && Next != nullptr && Far != nullptr)
+	{
+		TArray<FVector> Walls;
+		Walls.Add(Wall.GetActorLocation());
+		Walls.Add(Next.GetActorLocation());
+		Walls.Add(Far.GetActorLocation());
+		T.AssertEquals(0, HOLBlessedRampart::ProtectedCount(Board, 1000), "nothing is protected before the cast");
+		const int Asked = HOLBlessedRampart::CastOver(Board, Walls, FVector(2000.0, 2000.0, 0.0), 1000);
+		T.AssertEquals(2, Asked, "the cast covers the two pieces of the stretch, not the far one");
+		T.AssertEquals(Asked, HOLBlessedRampart::ProtectedCount(Board, 1000), "the count read from the windows is the number the cast covered");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(Wall, 50, false), "and the real damage chain deals nothing to them");
+		HOLBlessedRampart::CastOver(Board, Walls, FVector(2000.0, 2000.0, 0.0), 3000);
+		T.AssertEquals(2, HOLBlessedRampart::ProtectedCount(Board, 3000), "a second cast renews the two windows, it does not add two");
+		T.AssertEquals(2, HOLBlessedRampart::ProtectedCount(Board, 3000 + HOLBlessedRampart::DurationMs() - 1), "still two until the last millisecond of the renewed window");
+		T.AssertEquals(0, HOLBlessedRampart::ProtectedCount(Board, 3000 + HOLBlessedRampart::DurationMs()), "none once the windows have ended");
+		T.AssertTrue(HOLTestWorld::GetBuildingHealth(Far) > 1, "the far piece was never counted nor touched");
+	}
+	HOLBlessedRampart::ClearProtection(Board);
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}

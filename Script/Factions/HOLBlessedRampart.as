@@ -102,6 +102,14 @@ namespace HOLBlessedRampart
 		}
 		return bProtected;
 	}
+
+	// FARAMIR-1700: how many wall segments are protected at world time NowMs (ms), counted without dropping the windows. The cast logs it, so a scenario
+	// can read the effect ("protects N wall segments") next to the damage it then deals. RED STUB: answers 0 until the rule is written.
+	int ProtectedCount(UHOLConstructionBoardScript Board, int64 NowMs)
+	{
+		return 0;
+	}
+
 	// FARAMIR-1329: where the placeholder halo is drawn: over the segments the cast covers (CoveredSegments), no other, none when the click has no target.
 	TArray<FVector> HaloCentres(const TArray<FVector>& Walls, const FVector& Point)
 	{
