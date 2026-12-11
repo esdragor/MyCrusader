@@ -19,9 +19,10 @@ waitlog Select army: 3 soldiers
 frames 5
 note 1. AVANT : le Centre secondaire du joueur et ses 3 Lanciers selectionnes a cote, encore dehors.
 capture secondary_garrison_before
-# Un VRAI clic droit sur le Centre secondaire (il accepte les ressources comme le Forum) : l'ordre de DEPOT passe avant la garnison (HOLPlayerController.cpp:1579-1588, Q-garrison-ui Q2 A).
-hol.Select.RightClickGround -12400 0
-waitlog Scripted right click at
+# Un VRAI clic droit sur le Centre secondaire (il accepte les ressources comme le Forum) est un ordre de DEPOT : "Order: 3 units drop off at SecondaryCentre", aucune entree
+# (HOLPlayerController.cpp:1579-1588, les depots passent avant la garnison, Q-garrison-ui Q2 A ; rouge 0df879da4 vu 17:02).
+# L'ordre de garnison passe donc par hol.Units.Garrison SecondaryCentre (meme RequestGarrisonUnits que le clic droit d'une tour, comme forum_garrison) : GESTE: interne.
+hol.Units.Garrison SecondaryCentre
 waitlog Garrison: slot 0 puts
 frames 20
 note 2. APRES : les Lanciers sont entres dans le Centre secondaire : ils ont disparu de l'ecran.
