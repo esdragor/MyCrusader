@@ -172,7 +172,7 @@ frames 5
 hol.Select.ClickGround -12200 6600
 frames 10
 hol.HUD.Report
-waitlog HUD cells: A: 冕府の騎兵
+waitlog HUD cells: A: 冥府の騎兵
 hol.Camera.FocusNear 2500 8500
 frames 5
 hol.Select.ClickGround -12200 8600
