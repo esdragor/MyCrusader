@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Simulation/HOLCombatProcessor.h"
+#include "Simulation/HOLRampartBoard.h"
 
 #include "Async/ParallelFor.h"
 #include "Buildings/HOLBuilding.h"
@@ -307,6 +308,7 @@ void UHOLCombatProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>&
 	EntityQuery.AddTagRequirement<FHOLLightUnitTag>(EMassFragmentPresence::All);
 	// F7 lot 3a: a garrisoned unit is no fighter: it strikes nobody and nobody finds it (a target that leaves the list is let go).
 	EntityQuery.AddTagRequirement<FHOLGarrisonedTag>(EMassFragmentPresence::None);
+	EntityQuery.AddTagRequirement<FHOLOnRampartTag>(EMassFragmentPresence::Optional);
 }
 
 int32 UHOLCombatProcessor::BucketOf(const FIntPoint& Cell)
@@ -1058,6 +1060,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	const int64 StepIndex = Simulation ? Simulation->GetStepIndex() : 0;
 	RedirectStepIndex = StepIndex;
 	const int32 StepMs = HOLCombat::ToMilliseconds(Context.GetDeltaTimeSeconds());
+	RampartHeightDamagePercent = UHOLRampartBoard::HeightDamagePercentNow(World);
 	// F5 (FogInProgress.md point 3): a unit takes on by itself only what its camp sees (the fog of the last step's end).
 	const UHOLVisionSubsystem* Vision = World ? World->GetSubsystem<UHOLVisionSubsystem>() : nullptr;
 	if (Vision && (!Vision->IsStarted() || Vision->GetMode() == EHOLFogMode::Disabled))
@@ -1187,6 +1190,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		const FHOLUnitTypeConstants& Constants = Context.GetConstSharedFragment<FHOLUnitTypeConstants>();
 		MaxRadius = FMath::Max(MaxRadius, Constants.Radius);
 		const bool bHeroes = HOLIsHero(Constants.ArmorCategoryMask);
+		const bool bOnRampart = Context.DoesArchetypeHaveTag<FHOLOnRampartTag>();
 		const bool bRedirects = Constants.DamageRedirectPercent > 0;
 		for (FMassExecutionContext::FEntityIterator EntityIt = Context.CreateEntityIterator(); EntityIt; ++EntityIt)
 		{
@@ -1213,6 +1217,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Fighter.Movement = &Movements[EntityIt];
 			Fighter.Deploy = Deploys.IsEmpty() ? nullptr : &Deploys[EntityIt];
 			Fighter.Constants = &Constants;
+			Fighter.bOnRampart = bOnRampart;
 			// N4: a neutral camp's member at its post or walking back is left out of the fight as a worker at its task is (it answers a blow by its camp's thought).
 			Fighter.bBusy = Gathers[EntityIt].IsGathering() || Builds[EntityIt].IsBuilding()
 				|| (States[EntityIt].OwnerPlayer == FHOLMatchConfig::NeutralOwner && HOLCamps::IsPassive(Fighter.UnitId));
@@ -3397,7 +3402,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Touch(Index);
 		}
 		// PLAN-MORAL-1120 step 5 (S2-a): the Dealt lever of the striker's morale (one source, the rule) scales the blow, as the Taken lever of the victim reduces it.
-			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType)) * static_cast<float>(MoraleDealtPercent) / 100.f;
+			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType), Fighter.bOnRampart && Constants.AttackType == EHOLAttackType::Ranged ? RampartHeightDamagePercent : 0) * static_cast<float>(MoraleDealtPercent) / 100.f;
 			// SAURON-1455 (D941 B): the lanes' damage rule (HOLSpecEffects.as, the single source) sees the blow, behind hol.Spec.Effects.Enabled (default 0:
 			// never asked, the blow is unchanged). The blow goes to the script in hundredths of a health point (its rules are integer percents). The first blow
 			// is read BEFORE ++Combat.Hits counts it; "left the line", "engaged by a Knight" and the Marshal's distance are not in the Mass state yet (defaults).

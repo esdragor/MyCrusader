@@ -39,7 +39,9 @@ namespace HOLCombat
 		const float Attack = HOLHeroXP::GetLevelStat(static_cast<float>(Attacker.Attack), AttackerLevel) * (1.f + 0.01f * static_cast<float>(FMath::Max(AttackerAttackPercent, 0)));
 		// F2: the Forge armour percent of the defender's player takes its share off the hit after the armour (exact at 0), 1 at least.
 	const float Gross = (Attack + Net) * static_cast<float>(100 - FMath::Clamp(DefenderArmorPercent, 0, 90)) / 100.f;
-	const float Hit = FMath::Max(Gross, 1.f);
+	const float Plain = FMath::Max(Gross, 1.f);
+		// FORTIFICATIONS prio:249 (D23, D693): the percent a shooter on the wall walk adds to its blow (the script rule gives it; exact at 0).
+		const float Hit = AttackerHeightPercent > 0 ? Plain * (1.f + 0.01f * static_cast<float>(AttackerHeightPercent)) : Plain;
 		// D17: a hero takes HeroTroopDamageFactor of a troop's hit (any attacker but another hero), unrounded.
 		if (Defender.HasArmorCategory(EHOLArmorCategory::Hero) && !Attacker.HasArmorCategory(EHOLArmorCategory::Hero))
 		{
