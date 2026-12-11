@@ -1,7 +1,9 @@
 # CELEBORN-1213 (D892, prio:16) : le PASSAGE REEL de la porte par camp. Un mur de palissade de 60 m (x -18000, y -3000 a 3000) avec une porte finie au milieu (y ~ 0), posee par le joueur 0 (equipe 1).
 # Trois Paysans partent a l'ouest du mur (x -19000, y 0) vers l'est (x -17000, y 0), UN A LA FOIS : le proprietaire (slot 0), le coequipier (slot 2, equipe 1) et l'ennemi (slot 1, equipe 2).
 # Attendu (lignes `Units report` au journal, regle UNIQUE HOLWallLine::GatePassesUnit) : le proprietaire arrive de l'autre cote (x > -18000) en < 10 s par la porte (2000 cm) ; le coequipier et l'ennemi
-# ne traversent NI par la porte NI a cote : a 10 s ils sont encore a l'ouest (x < -18000), le contournement par un bout fait ~8000 cm (> 20 s). Rouge attendu avant le lot C++ : le proprietaire reste a l'ouest (porte fermee a tous).
+# ne traversent NI par la porte NI a cote : a 4 s ils sont encore a l'ouest (x < -18000). CELEBORN-1315 : le contournement par le bout nord du mur fait ~7400 cm ; le pas de marche est de 800 cm/s (journal `Block march: ... pace 800 cm/s`) :
+# il est fait en ~9 s, donc a 10 s le coequipier est legitimement a l'est (trace FindPathSync du siege 2 : (-18998,1) (-18088,3192) (-17803,3192) (-17784,2964) (-16455,-363), aucun vide a cote de la porte) ; a 4 s il n'a fait que 3200 cm.
+# Le proprietaire passe la porte (2000 cm) en ~2,5 s : verifie a 10 s.
 # branches: walls-1520
 # Geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Units.Move) : LOGIQUE SEULEMENT.
 waitlog Starting hero of slot 0 spawned at
@@ -49,14 +51,14 @@ note 4. LE COEQUIPIER (slot 2, equipe 1) : il ne doit pas passer (porte ni a cot
 hol.Units.Spawn 1 -19000 0 2 Peasant 10
 frames 20
 hol.Units.Move -17000 0 2
-wait 10
+wait 4
 hol.Units.Report 60
 capture wall_gate_camps_ally
 note 5. L ENNEMI (slot 1, equipe 2) : il ne doit pas passer non plus.
 hol.Units.Spawn 1 -19000 0 1 Peasant 10
 frames 20
 hol.Units.Move -17000 0 1
-wait 10
+wait 4
 hol.Units.Report 60
 capture wall_gate_camps_enemy
 hol.Test.Sanity

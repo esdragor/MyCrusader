@@ -3803,23 +3803,6 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 			}
 		}
 
-		// GATEDIAG (CELEBORN-1315, to remove): the points of the path this walk follows, and what decided it.
-		if (NavData && Request.Entities.Num() > 0 && FMath::Abs(Request.Target.X - Request.Start.X) > 500.f)
-		{
-			FString PathText;
-			if (Path.IsValid())
-			{
-				for (const FNavPathPoint& Point : Path->GetPathPoints())
-				{
-					PathText += FString::Printf(TEXT("(%.0f,%.0f) "), Point.Location.X, Point.Location.Y);
-				}
-			}
-			UE_LOG(LogHOLCommands, Display, TEXT("GATEDIAG path: seat %d %s from (%.0f, %.0f) to (%.0f, %.0f), partial %d, kept %d, walkStraight %d, noWay %d, stayHere %d, followPath %d, DirectPaths %d, points: %s"),
-				static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer), Path.IsValid() ? TEXT("path") : TEXT("NO PATH"),
-				Request.Start.X, Request.Start.Y, Request.Target.X, Request.Target.Y, Path.IsValid() && Path->IsPartial() ? 1 : 0, Kept ? 1 : 0, bWalkStraight ? 1 : 0, bNoWay ? 1 : 0, bStayHere ? 1 : 0, bFollowPath ? 1 : 0, static_cast<int32>(DirectPaths), *PathText);
-			HOLGateNav::LogNavProbe(NavData, (Request.Start.X + Request.Target.X) * 0.5f);
-		}
-
 		for (const FMassEntityHandle Entity : Request.Entities)
 		{
 			FHOLMoveOrderFragment& Order = EntityManager.GetFragmentDataChecked<FHOLMoveOrderFragment>(Entity);
