@@ -3107,6 +3107,27 @@ msgctxt "HOLGameNames,StoneWall"
 msgid "Mur de pierre"
 msgstr "Stone wall"
 
+#. Key:	StoneGate
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
+msgctxt "HOLGameNames,StoneGate"
+msgid "Porte de pierre"
+msgstr "Stone gate"
+
+#. Key:	StoneTower
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
+msgctxt "HOLGameNames,StoneTower"
+msgid "Tour de pierre"
+msgstr "Stone tower"
+
+#. Key:	ReinforcedTower
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(266)
+msgctxt "HOLGameNames,ReinforcedTower"
+msgid "Tour renforcée"
+msgstr "Reinforced tower"
+
 #. Key:	Ram
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(27)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(27)

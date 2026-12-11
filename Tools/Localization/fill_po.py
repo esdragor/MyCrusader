@@ -451,6 +451,11 @@ TRANSLATIONS = {
     "HOLGameNames,PalisadeGate": ("Palisade gate", "木の柵の門"),
     "HOLGameNames,TowerWood": ("Wooden watchtower", "木造の見張り塔"),
     "HOLGameNames,StoneWall": ("Stone wall", "石壁"),
+    # Fortifications F7 (ARWEN-1329): the three stone buildings of the table (ARWEN-1030). The keys sit in the .po files; the LOCTEXT of
+    # HOLGameNames.cpp::GetBuildingName (C++ lot) is still missing, until then the grid shows the table's French name in every language.
+    "HOLGameNames,StoneGate": ("Stone gate", "石の門"),
+    "HOLGameNames,StoneTower": ("Stone tower", "石の塔"),
+    "HOLGameNames,ReinforcedTower": ("Reinforced tower", "強化された塔"),
     "HOLGameNames,LightCavalry": ("Light Cavalry", "軽騎兵"),
     # F1 (FortificationsInProgress.md): the Forge. NOT YET USED, same rule as the Stable: the key exists in the .po files only once
     # HOLGameNames.cpp::GetBuildingName has its LOCTEXT("Forge", "Forge") (C++); until then the table's French name (DisplayName) shows in every language.
