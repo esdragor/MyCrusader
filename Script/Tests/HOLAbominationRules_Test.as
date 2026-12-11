@@ -39,3 +39,22 @@ void Test_AbominationHitsStructuresHarder(FUnitTest& T)
 	const int Never = HOLAbomination::DamageAgainst(60, true, -40);
 	T.AssertEquals(60, Never, "a negative bonus never weakens the Abomination");
 }
+
+// GALADRIEL-1447 (D184, L11): the client grid greys the Abomination cell until the owner has finished the Suture Pit (the server refuses it too, code 7).
+// Real chain: HOLCommandGridRules::GetCommand over a finished Legions building that produces the Abomination; the greyed flag is what the grid face and action read.
+void Test_GridGreysTheAbominationUntilTheSuturePitIsDone(FUnitTest& T)
+{
+	FHOLGridContextView Grid;
+	Grid.bOwnBuilding = true;
+	Grid.bBuildingFinished = true;
+	Grid.Produces.Add(n"Necromancer");
+	Grid.Produces.Add(n"Abomination");
+	FHOLGridCommandView Before = HOLCommandGridRules::GetCommand(Grid, 1);
+	T.AssertTrue(Before.Command == EHOLGridCommandKind::Produce && Before.TypeName == n"Abomination", "the second cell of the building produces the Abomination");
+	T.AssertTrue(Before.bGreyed, "without the Suture Pit the Abomination cell is greyed");
+	FHOLGridCommandView Other = HOLCommandGridRules::GetCommand(Grid, 0);
+	T.AssertFalse(Other.bGreyed, "another unit of the same building is never greyed by the Suture Pit rule");
+	Grid.Researched.Add(n"SuturePit");
+	FHOLGridCommandView After = HOLCommandGridRules::GetCommand(Grid, 1);
+	T.AssertFalse(After.bGreyed, "with the Suture Pit done the Abomination cell is open");
+}
