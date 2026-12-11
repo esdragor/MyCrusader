@@ -110,6 +110,11 @@ public:
 	void GetDeathLog(TArray<FHOLUnitDeathRecord>& OutDeaths) const { OutDeaths = DeathLog; }
 	/** A raised body leaves the log; false when the sequence is no longer there. */
 	bool TakeDeath(int32 Sequence);
+	/**
+	 * GALADRIEL-0918 (D1029, p6): the places (Location, OwnerSlot) of the bodies TakeDeath raised since the last call, oldest first; the list
+	 * is emptied. The displaying machine's reception takes them off the field (HOLCorpse::TakeNearest).
+	 */
+	void DrainBodiesTaken(TArray<FHOLUnitDeathRecord>& OutBodies);
 	void RequestDestroyAllUnits();
 	/**
 	 * D358: a defeated slot collapses. Every living unit of Owner goes to 0 health and Dying (MarkUnitDying): the combat
@@ -213,6 +218,19 @@ public:
 	void GetGarrisonUnitIds(const AHOLBuilding* Building, TArray<uint32>& OutUnitIds) const;
 
 	/**
+	 * FORTIFICATIONS prio:251 (D24): puts a unit on the wall walk of a wall segment (null Segment: back on the ground), server and solo, without any
+	 * check (the access rule is the script's HOLRampart::MayClimb). The unit carries FHOLOnRampartTag and is listed in the segment's RampartOccupants.
+	 * False for an unknown unit.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rampart")
+	bool SetOnRampart(int32 UnitId, AHOLBuilding* Segment);
+	/** Whether the unit stands on a wall segment's wall walk now (false: on the ground, or unknown). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rampart")
+	bool IsOnRampart(int32 UnitId) const;
+	/** A unit record without a Mass body (tests of the identifier table, HOLTestWorld::AddBodylessUnit): returns its identifier. */
+	uint32 RegisterBodylessUnit(FName TypeName, uint8 OwnerPlayer);
+
+	/**
 	 * S5 (Reinforced Ram, GDD 11.1): the percent a slot's technologies add to the health of units of this type (0 for a type that no
 	 * technology changes, HOLSiege::GetHealthStat). Server and solo only: the clients do not know the other players' technologies.
 	 */
@@ -278,6 +296,8 @@ private:
 		bool bOutsidePopulation = false;
 		/** F7 lot 2: the building it is garrisoned in (SetGarrison); null on the field. A building gone lets it back into the views. */
 		TWeakObjectPtr<AHOLBuilding> Garrison;
+		/** FORTIFICATIONS prio:251: the wall segment whose wall walk it stands on (SetOnRampart); null on the ground. */
+		TWeakObjectPtr<AHOLBuilding> OnRampart;
 	};
 
 	const UDataTable* GetTypeTable() const;
@@ -332,4 +352,6 @@ private:
 	/** GALADRIEL-2230: the bounded log of deaths (RecordUnitDeath), 512 at most. */
 	TArray<FHOLUnitDeathRecord> DeathLog;
 	int32 NextDeathSequence = 1;
+	/** GALADRIEL-0918: the deaths TakeDeath raised, read once by DrainBodiesTaken; 64 at most (a machine that draws nothing never drains). */
+	TArray<FHOLUnitDeathRecord> BodiesTaken;
 };

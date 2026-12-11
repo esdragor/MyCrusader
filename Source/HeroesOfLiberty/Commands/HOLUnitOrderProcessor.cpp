@@ -6,6 +6,7 @@
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
 #include "Buildings/HOLConstructionRules.h"
+#include "Buildings/HOLGateNav.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
 #include "GameFramework/GameStateBase.h"
@@ -281,7 +282,7 @@ namespace UE::HeroesOfLiberty::Orders
 	 * way's middle, another on to the target, spliced: points and polygons); the shorter is kept.
 	 */
 	FNavPathSharedPtr FindPathThroughWaysImpl(UWorld& World, UNavigationSystemV1& NavSystem, const ANavigationData& NavData, const FVector& Start,
-		const FVector& Target, const FNavPathSharedPtr& Found)
+		const FVector& Target, const FNavPathSharedPtr& Found, const FSharedConstNavQueryFilter& Filter)
 	{
 		double Best = GetPathLength(Found->GetPathPoints());
 		if (ThroughWays == 0 || Best <= FVector::Dist2D(Start, Target) * ThroughWayMinRatio)
@@ -323,9 +324,10 @@ namespace UE::HeroesOfLiberty::Orders
 			{
 				continue;
 			}
-			const FPathFindingResult In = NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Start, Middle.Location));
+			// CELEBORN-1421: the same filter as the path Found (the gates its seat is let through only), else the splice crosses a gate refused to the seat.
+			const FPathFindingResult In = NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Start, Middle.Location, Filter));
 			const FPathFindingResult Out = In.IsSuccessful() && In.Path.IsValid() && !In.Path->IsPartial()
-				? NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Middle.Location, Target)) : FPathFindingResult();
+				? NavSystem.FindPathSync(FPathFindingQuery(&World, NavData, Middle.Location, Target, Filter)) : FPathFindingResult();
 			FNavMeshPath* InMesh = In.Path.IsValid() ? In.Path->CastPath<FNavMeshPath>() : nullptr;
 			const FNavMeshPath* OutMesh = Out.IsSuccessful() && Out.Path.IsValid() && !Out.Path->IsPartial() ? Out.Path->CastPath<FNavMeshPath>() : nullptr;
 			if (!InMesh || !OutMesh)
@@ -1067,10 +1069,10 @@ void UHOLUnitOrderProcessor::RequestCutPaths(FMassEntityManager& EntityManager, 
 }
 
 FNavPathSharedPtr UHOLUnitOrderProcessor::FindPathThroughWays(UWorld& World, UNavigationSystemV1& NavSystem, const ANavigationData& NavData, const FVector& Start,
-	const FVector& Target, const FNavPathSharedPtr& Found)
+	const FVector& Target, const FNavPathSharedPtr& Found, const FSharedConstNavQueryFilter& Filter)
 {
 	return Found.IsValid() && !Found->IsPartial() && Found->GetPathPoints().Num() > 2
-		? UE::HeroesOfLiberty::Orders::FindPathThroughWaysImpl(World, NavSystem, NavData, Start, Target, Found) : Found;
+		? UE::HeroesOfLiberty::Orders::FindPathThroughWaysImpl(World, NavSystem, NavData, Start, Target, Found, Filter) : Found;
 }
 
 bool UHOLUnitOrderProcessor::DoesCrossBuilding(const UWorld& World, const FVector& Start, const FVector& Target, const ANavigationData* NavData,
@@ -1925,7 +1927,7 @@ void UHOLUnitOrderProcessor::StartBlockMarch(FMassEntityManager& EntityManager, 
 	const auto IsWayCut = [&](const FVector2D& From)
 	{
 		FVector ShortHit;
-		return NavData && NavData->Raycast(FVector(From, Height), FVector(From + FVector2D(EndCentre) - Centre, EndCentre.Z), ShortHit, NavData->GetDefaultQueryFilter());
+		return NavData && HOLGateNav::Raycast(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entities[0]).OwnerPlayer), FVector(From, Height), FVector(From + FVector2D(EndCentre) - Centre, EndCentre.Z), ShortHit);
 	};
 	bool bWayCut = IsWayCut(Centre);
 	for (int32 Unit = 0; Unit < Num && !bWayCut && FVector2D::Distance(Centre, FVector2D(EndCentre)) <= Size * HOLFormation::BlockMarchMinDistanceInDepths; ++Unit)
@@ -1948,7 +1950,8 @@ void UHOLUnitOrderProcessor::StartBlockMarch(FMassEntityManager& EntityManager, 
 				|| NavSystem->ProjectPointToNavigation(Fallback, StartOnNav, FVector(500.f, 500.f, 500.f), NavData))
 			{
 				Start = StartOnNav.Location;
-				const FPathFindingQuery Query(&World, *NavData, Start, EndCentre);
+				// CELEBORN-1213 (D892): the block's seat decides which gates its path may cross (the gate's area excluded for the seats its rule refuses).
+				const FPathFindingQuery Query(&World, *NavData, Start, EndCentre, HOLGateNav::GetUnitFilter(NavData, EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entities[0]).OwnerPlayer));
 				const FPathFindingResult Result = NavSystem->FindPathSync(Query);
 				if (Result.IsSuccessful() && Result.Path.IsValid())
 				{
@@ -2335,7 +2338,7 @@ void UHOLUnitOrderProcessor::AdvanceBlocks(FMassEntityManager& EntityManager, co
 		Order.Slot = Place;
 		Order.bReforming = true;
 		FVector Hit;
-		if (NavData && NavData->Raycast(Transform.GetTransform().GetLocation(), Order.Slot, Hit, NavData->GetDefaultQueryFilter()))
+		if (NavData && HOLGateNav::Raycast(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entity).OwnerPlayer), Transform.GetTransform().GetLocation(), Order.Slot, Hit))
 		{
 			Order.Phase = EHOLMovePhase::WaitingPath;
 			FPathRequest& Request = PendingPaths.AddDefaulted_GetRef();
@@ -2845,7 +2848,7 @@ void UHOLUnitOrderProcessor::AdvanceBlocks(FMassEntityManager& EntityManager, co
 				Order.Slot = Block.Places[Unit];
 				Order.bReforming = true;
 				FVector Hit;
-				if (NavData && NavData->Raycast(Transform.GetTransform().GetLocation(), Order.Slot, Hit, NavData->GetDefaultQueryFilter()))
+				if (NavData && HOLGateNav::Raycast(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entity).OwnerPlayer), Transform.GetTransform().GetLocation(), Order.Slot, Hit))
 				{
 					// Its place is not straight ahead (behind a tree): a path there.
 					Order.Phase = EHOLMovePhase::WaitingPath;
@@ -3643,7 +3646,7 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 		// the navmesh lets it walk straight (one ray, much cheaper than a path; a tree may stand between).
 		FVector Hit;
 		const bool bCheckKept = Kept && (Kept->Corridor.IsValid() ? CheckReusedDetour != 0 : CheckReusedStraight != 0);
-		const bool bStraightBlocked = bCheckKept && NavData->Raycast(Request.Start, Request.Target, Hit, NavData->GetDefaultQueryFilter());
+		const bool bStraightBlocked = bCheckKept && HOLGateNav::Raycast(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer), Request.Start, Request.Target, Hit);
 		bool bWalkStraight = false;
 		if (Kept && !Kept->Corridor.IsValid() && bStraightBlocked)
 		{
@@ -3664,8 +3667,8 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 				const double KeptRatio = GetPathLength(Points) / FMath::Max(FVector::Dist2D(Points[0].Location, Points.Last().Location), 1.);
 				const double Allowed = FVector::Dist2D(Request.Start, Request.Target) * FMath::Max(KeptRatio, 1.) * ReusedDetourRatioMargin + DetourSlack;
 				if (GetSplicedLength(Points, Request.Start, Request.Target) > Allowed
-					|| NavData->Raycast(Request.Start, Points[1].Location, Hit, NavData->GetDefaultQueryFilter())
-					|| NavData->Raycast(Points[Points.Num() - 2].Location, Request.Target, Hit, NavData->GetDefaultQueryFilter()))
+					|| HOLGateNav::Raycast(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer), Request.Start, Points[1].Location, Hit)
+					|| HOLGateNav::Raycast(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer), Points[Points.Num() - 2].Location, Request.Target, Hit))
 				{
 					Kept = nullptr;
 				}
@@ -3700,7 +3703,8 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 				if (NavSystem->ProjectPointToNavigation(Request.Start, Start, StartExtent, NavData)
 					|| NavSystem->ProjectPointToNavigation(Request.Start, Start, FVector(Settings->OrderTargetProjectionExtent), NavData))
 				{
-					const FPathFindingQuery Query(World, *NavData, Start.Location, Request.Target);
+					// CELEBORN-1213 (D892): the path of the request's units (one order, one seat) crosses the gates their seat is let through only.
+					const FPathFindingQuery Query(World, *NavData, Start.Location, Request.Target, HOLGateNav::GetUnitFilter(NavData, EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer));
 					const FPathFindingResult Result = NavSystem->FindPathSync(Query);
 					if (Result.IsSuccessful() && Result.Path.IsValid())
 					{
@@ -3715,7 +3719,7 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 							// Around two neighbouring buildings: perhaps shorter between them (D324).
 							if (!Path->IsPartial() && Path->GetPathPoints().Num() > 2)
 							{
-								Path = FindPathThroughWaysImpl(*World, *NavSystem, *NavData, Start.Location, Request.Target, Path);
+								Path = FindPathThroughWaysImpl(*World, *NavSystem, *NavData, Start.Location, Request.Target, Path, Query.QueryFilter);
 							}
 						}
 						else if (Result.Path->IsPartial() && Result.Path->GetPathPoints().Num() == 1)
@@ -3778,7 +3782,7 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 		// 2486), and whether it is a kept one (D305) taken from another walk of the same 600 cm cells.
 		if (LogDetours != 0 && Request.bReusable && NavSystem && NavData)
 		{
-			const FPathFindingResult Fresh = NavSystem->FindPathSync(FPathFindingQuery(NavData, *NavData, Request.Start, Request.Target));
+			const FPathFindingResult Fresh = NavSystem->FindPathSync(FPathFindingQuery(NavData, *NavData, Request.Start, Request.Target, HOLGateNav::GetUnitFilter(NavData, EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer)));
 			const double FreshLength = Fresh.IsSuccessful() && Fresh.Path.IsValid() ? Fresh.Path->GetLength() : -1.;
 			const double FollowedLength = Path.IsValid() ? GetSplicedLength(Path->GetPathPoints(), Request.Start, Request.Target) : FVector::Dist2D(Request.Start, Request.Target);
 			if (FollowedLength > FVector::Dist2D(Request.Start, Request.Target) * DetourRatio + DetourSlack || FreshLength > FVector::Dist2D(Request.Start, Request.Target) * DetourRatio + DetourSlack)
@@ -3825,7 +3829,7 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 			if (bCheckOwnWays)
 			{
 				FVector OwnHit;
-				bOwnWayBlocked = NavData->Raycast(Transform.GetTransform().GetLocation(), Order.Slot, OwnHit, NavData->GetDefaultQueryFilter());
+				bOwnWayBlocked = HOLGateNav::Raycast(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entity).OwnerPlayer), Transform.GetTransform().GetLocation(), Order.Slot, OwnHit);
 				if (bOwnWayBlocked && !StraightCorridor.IsValid())
 				{
 					StraightCorridor = MakeCorridor(*Path, *NavData, Settings->PathCorridorWidth);
@@ -4024,7 +4028,7 @@ void UHOLUnitOrderProcessor::AdvanceUnits(FMassEntityManager& EntityManager, FMa
 				const double LeaveDistance = FMath::Max(LeavePathDistance, FVector::Dist2D(Order.Slot, PathEnd) + 100.);
 				FVector Hit;
 				if (FVector::DistSquared2D(Location, PathEnd) <= FMath::Square(LeaveDistance)
-					&& !NavData->Raycast(Location, Order.Slot, Hit, NavData->GetDefaultQueryFilter()))
+					&& !HOLGateNav::Raycast(NavData, static_cast<int32>(States[EntityIt].OwnerPlayer), Location, Order.Slot, Hit))
 				{
 					LogFinalLegCaller(EntityManager, Context.GetEntity(EntityIt), TEXT("LeavePath"), Order.Slot);
 					StartFinalLeg(*World, Transform, Constants, States[EntityIt].OwnerPlayer, Order, MoveTarget, ShortPath, CachedPath);
@@ -4049,7 +4053,7 @@ void UHOLUnitOrderProcessor::AdvanceUnits(FMassEntityManager& EntityManager, FMa
 					}
 					else if (HOLFormation::WatchPlace(Order.PlaceHold, FVector2D(Location), FVector2D(Order.Slot), Constants.Radius))
 					{
-						if (NavData && NavData->Raycast(Location, Order.Slot, Hit, NavData->GetDefaultQueryFilter()))
+						if (NavData && HOLGateNav::Raycast(NavData, static_cast<int32>(States[EntityIt].OwnerPlayer), Location, Order.Slot, Hit))
 						{
 							Order.PlaceHold.Clear();
 						}

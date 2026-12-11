@@ -1,10 +1,12 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Simulation/HOLCombatProcessor.h"
+#include "Simulation/HOLRampartBoard.h"
 
 #include "Async/ParallelFor.h"
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
+#include "Buildings/HOLConstructionRules.h"
 #include "Buildings/HOLConstructionSubsystem.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/World.h"
@@ -182,6 +184,9 @@ namespace UE::HeroesOfLiberty::Combat
 	int32 ZoneSkipFull = 1;
 	FAutoConsoleVariableRef CVarZoneSkipFull(TEXT("hol.Combat.ZoneSkipFull"), ZoneSkipFull,
 		TEXT("1 (default, with hol.Combat.ZoneOfControl and hol.Combat.PreferFreeTarget): the zone of control does not take an enemy with every place around it taken (other than the target already held): the search and the zone no longer swing the soldier between two enemies; 0: as before (BUG-melee-stuck-attack)"));
+	float RetargetKeepSeconds = 3.f;
+	FAutoConsoleVariableRef CVarRetargetKeepSeconds(TEXT("hol.Combat.RetargetKeepSeconds"), RetargetKeepSeconds,
+		TEXT("s (default 3, CELEBORN-1218, with hol.Combat.ZoneOfControl): the zone of control does not take back, for this long, the enemy a retarget (TryRetarget) just let go of: the retarget and the zone no longer swing a melee between two enemies (melee_stuck residue #2, np back to 0 at each retarget); 0: as before"));
 	float ZoneOfControl = 150.f;
 	FAutoConsoleVariableRef CVarZoneOfControl(TEXT("hol.Combat.ZoneOfControl"), ZoneOfControl,
 		TEXT("cm edge to edge (default 150): a melee walking to fight (hol.Combat.StopAtContact), no enemy in its reach, takes the nearest enemy this close and walks to it alone (its target kept while in the zone); 0: as before"));
@@ -307,6 +312,7 @@ void UHOLCombatProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>&
 	EntityQuery.AddTagRequirement<FHOLLightUnitTag>(EMassFragmentPresence::All);
 	// F7 lot 3a: a garrisoned unit is no fighter: it strikes nobody and nobody finds it (a target that leaves the list is let go).
 	EntityQuery.AddTagRequirement<FHOLGarrisonedTag>(EMassFragmentPresence::None);
+	EntityQuery.AddTagRequirement<FHOLOnRampartTag>(EMassFragmentPresence::Optional);
 }
 
 int32 UHOLCombatProcessor::BucketOf(const FIntPoint& Cell)
@@ -710,6 +716,14 @@ void UHOLCombatProcessor::FinishDying(const UWorld* World, UHOLUnitSubsystem& Un
 	}
 }
 
+// Q-melee-sur-pierre = A (ELROND-1543): a building none of that unit's blows can hurt (its MeleeDamagePercent is 0 and the unit has no siege)
+// is no target: not chosen, not kept, not an ordered one (the single rule: HOLConstruction::IsUnhurtBy).
+static bool IsBuildingUnhurtBy(const AHOLBuilding* Building, const EHOLAttackType AttackType)
+{
+	const FHOLBuildingTypeRow* Row = Building ? Building->GetType() : nullptr;
+	return Row && HOLConstruction::IsUnhurtBy(AttackType, Row->MeleeDamagePercent);
+}
+
 int32 UHOLCombatProcessor::FindStepBuilding(const AHOLBuilding* Building) const
 {
 	if (!Building)
@@ -1058,6 +1072,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	const int64 StepIndex = Simulation ? Simulation->GetStepIndex() : 0;
 	RedirectStepIndex = StepIndex;
 	const int32 StepMs = HOLCombat::ToMilliseconds(Context.GetDeltaTimeSeconds());
+	RampartHeightDamagePercent = UHOLRampartBoard::HeightDamagePercentNow(World);
 	// F5 (FogInProgress.md point 3): a unit takes on by itself only what its camp sees (the fog of the last step's end).
 	const UHOLVisionSubsystem* Vision = World ? World->GetSubsystem<UHOLVisionSubsystem>() : nullptr;
 	if (Vision && (!Vision->IsStarted() || Vision->GetMode() == EHOLFogMode::Disabled))
@@ -1187,6 +1202,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		const FHOLUnitTypeConstants& Constants = Context.GetConstSharedFragment<FHOLUnitTypeConstants>();
 		MaxRadius = FMath::Max(MaxRadius, Constants.Radius);
 		const bool bHeroes = HOLIsHero(Constants.ArmorCategoryMask);
+		const bool bOnRampart = Context.DoesArchetypeHaveTag<FHOLOnRampartTag>();
 		const bool bRedirects = Constants.DamageRedirectPercent > 0;
 		for (FMassExecutionContext::FEntityIterator EntityIt = Context.CreateEntityIterator(); EntityIt; ++EntityIt)
 		{
@@ -1213,6 +1229,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Fighter.Movement = &Movements[EntityIt];
 			Fighter.Deploy = Deploys.IsEmpty() ? nullptr : &Deploys[EntityIt];
 			Fighter.Constants = &Constants;
+			Fighter.bOnRampart = bOnRampart;
 			// N4: a neutral camp's member at its post or walking back is left out of the fight as a worker at its task is (it answers a blow by its camp's thought).
 			Fighter.bBusy = Gathers[EntityIt].IsGathering() || Builds[EntityIt].IsBuilding()
 				|| (States[EntityIt].OwnerPlayer == FHOLMatchConfig::NeutralOwner && HOLCamps::IsPassive(Fighter.UnitId));
@@ -1806,6 +1823,26 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					Kill(Around, Arrow.ShooterSlot, Arrow.ShooterId);
 				}
 			}
+			if (Arrow.AreaBuildingDamage > 0)
+			{
+				// ELROND-1030 (D692 (3)): the buildings of the shooter's foes within the area take the shooter's building attack (no friendly fire, D369 as for units).
+				TArray<int32> BuildingsDealt;
+				const TArray<AHOLBuilding*> BuildingsHit = UHOLConstructionSubsystem::DamageBuildingsInArea(*World, Centre, Arrow.AreaRadius, Arrow.AreaBuildingDamage,
+					static_cast<EHOLAttackType>(Arrow.BuildingAttackType), [this, &Arrow](const AHOLBuilding& Building)
+					{
+						const int32 StepIndexOfBuilding = FindStepBuilding(&Building);
+						return StepIndexOfBuilding != INDEX_NONE && StepBuildings[StepIndexOfBuilding].Camp != Arrow.ShooterCamp
+							&& (!StepCamps.IsDiplomacy() || StepCamps.FiresAtOnce(Arrow.ShooterSlot, StepBuildings[StepIndexOfBuilding].OwnerPlayer));
+					}, BuildingsDealt);
+				for (int32 HitIndex = 0; HitIndex < BuildingsHit.Num(); ++HitIndex)
+				{
+					if (Shooter != INDEX_NONE)
+					{
+						Fighters[Shooter].Combat->DamageDealt += BuildingsDealt[HitIndex];
+					}
+					MarkBuildingGone(BuildingsHit[HitIndex]);
+				}
+			}
 			if (LogHits != 0)
 			{
 				UE_LOG(LogHOLSimulation, Display, TEXT("Combat: step %lld area of #%u %s around #%u: %d other units hit within %.0f cm"), StepIndex, Arrow.ShooterId,
@@ -2210,6 +2247,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					{
 						return;
 					}
+					// CELEBORN-1317 (hol.Combat.RetargetKeepSeconds): the search no more than the zone of control takes back the enemy a retarget just let go of
+					// (CELEBORN-1218: the search took A back at the next step; HOLRetargetZoneTests stayed red on the zone fix alone). The aid below has the same guard (CELEBORN-1448).
+					if (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Enemy.Entity == Combat.RetargetedFrom)
+					{
+						return;
+					}
 					HOLCombat::FCandidate& Candidate = Candidates.AddDefaulted_GetRef();
 					Candidate.Id = Enemy.UnitId;
 					Candidate.Position = FVector2D(Enemy.Location);
@@ -2435,7 +2478,9 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						// D769 (the flicker of the helpers): a foe he would not take on by himself (a Neutral toward him) is not aided against: the D6 rule let it go at the next
 						// step, the search took it again. Whoever strikes a comrade is the helpers' LastAttacker already (AssistNeighbours).
 						if (Other == INDEX_NONE || Fighters[Other].State->CurrentHealth <= 0 || Fighters[Other].Camp == Fighter.Camp || !CanTouch(Fighter, Fighters[Other])
-							|| (!IsAutoFoe(Fighter, Fighters[Other]) && Fighters[Other].Entity != Combat.LastAttacker))
+							|| (!IsAutoFoe(Fighter, Fighters[Other]) && Fighters[Other].Entity != Combat.LastAttacker)
+								// CELEBORN-1448: the aid no more than the search (CELEBORN-1317) or the zone takes back the enemy a retarget just let go of (melee_stuck_8: search none, aid gave it back).
+								|| (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Fighters[Other].Entity == Combat.RetargetedFrom))
 						{
 							continue;
 						}
@@ -2474,6 +2519,10 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		// J7c.4, trial feedback: a melee walking to fight (an attack-move or an approach), its target out of reach, takes
 		// the enemy it already touches, of least unit id (no draw), and stops below: it no longer slides past a body to its
 		// target. Every step, the full search at its rate unchanged; an ordered target is never replaced (bMaySeek).
+		if (Combat.RetargetedFromSeconds > 0.f)
+		{
+			Combat.RetargetedFromSeconds = FMath::Max(0.f, Combat.RetargetedFromSeconds - static_cast<float>(StepMs) / 1000.f); // CELEBORN-1218
+		}
 		bool bZoneTaken = false; // a target taken by the zone of control: walked to at once, not to the former one
 		if (bStopAtContact && bMaySeek && !bMeleeLocked && Fighter.Order->Phase != EHOLMovePhase::None && !HOLCombat::IsRangedAttack(Constants.AttackRange)
 			&& (Combat.TargetBuilding.IsExplicitlyNull() || Constants.AggressionRadius > 0.f) // D345.2b: not a Peasant sent to a building
@@ -2514,6 +2563,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						// nearest one with none at the next step, and the soldier swung between the two for seconds, its attack never begun (#5: #12 <-> #9 over 160 steps).
 						// An enemy with every place taken (other than its target) is no choice of the zone: it cannot be struck anyway.
 						if (ZoneSkipFull != 0 && bPreferFree && Other != Target && PlacesAround(Other) >= HOLCombat::MaxAttackers)
+						{
+							continue;
+						}
+						// CELEBORN-1218 (hol.Combat.RetargetKeepSeconds): the enemy a retarget just let go of is no choice of the zone for a while (the retarget took another
+						// target outside the zone, the zone took the old one back at the next step, np back to 0 at each retarget: melee_stuck residue #2).
+						if (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Enemy.Entity == Combat.RetargetedFrom)
 						{
 							continue;
 						}
@@ -2614,7 +2669,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			if (!Combat.TargetBuilding.IsExplicitlyNull())
 			{
 				BuildingIndex = FindStepBuilding(Combat.TargetBuilding.Get());
-				if (BuildingIndex != INDEX_NONE && (StepBuildings[BuildingIndex].Camp == Fighter.Camp
+				if (BuildingIndex != INDEX_NONE && (IsBuildingUnhurtBy(StepBuildings[BuildingIndex].Building, Constants.BuildingAttackType) // Q-melee-sur-pierre = A: dropped even if ordered (the order ends, the queue goes on)
+							|| StepBuildings[BuildingIndex].Camp == Fighter.Camp
 						|| !StepCamps.AreHostile(Fighter.State->OwnerPlayer, StepBuildings[BuildingIndex].OwnerPlayer))) // an ally's, since the alliance (D6)
 				{
 					BuildingIndex = INDEX_NONE;
@@ -2646,7 +2702,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					for (int32 Other = 0; Other < StepBuildings.Num(); ++Other)
 					{
 						const FStepBuilding& Step = StepBuildings[Other];
-						if (!Step.bGone && Step.Camp != Fighter.Camp && (!StepCamps.IsDiplomacy() || StepCamps.FiresAtOnce(Fighter.State->OwnerPlayer, Step.OwnerPlayer)))
+						if (!Step.bGone && !IsBuildingUnhurtBy(Step.Building, Constants.BuildingAttackType) /* Q-melee-sur-pierre = A: no building it cannot hurt */ && Step.Camp != Fighter.Camp && (!StepCamps.IsDiplomacy() || StepCamps.FiresAtOnce(Fighter.State->OwnerPlayer, Step.OwnerPlayer)))
 						{
 							HOLCombat::FBuildingCandidate& Candidate = BuildingCandidates.AddDefaulted_GetRef();
 							Candidate.Id = Step.Id;
@@ -2890,6 +2946,13 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				if (MarkBuildingGone(Step.Building))
 				{
 					HOLOrderChain::EndBuildingTarget(Combat.TargetBuilding, Combat.OrderedBuilding); // D345: an ordered one's order over, its queue goes on
+					Combat.bAttacking = false;
+				}
+				else if (Dealt <= 0 && IsBuildingUnhurtBy(Step.Building, Constants.BuildingAttackType))
+				{
+					// Q-melee-sur-pierre = A, the net: a blow that did nothing to a building it cannot hurt ends that target (no loop at 0 damage
+					// even if it got through the choices above); the unit takes another next step.
+					HOLOrderChain::EndBuildingTarget(Combat.TargetBuilding, Combat.OrderedBuilding);
 					Combat.bAttacking = false;
 				}
 				continue;
@@ -3226,6 +3289,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						Combat.PlaceTargetWhere = FVector2f(FVector2D(Fighters[NewTarget].Location));
 						Combat.bHasPlace = false;
 						Combat.NoProgressSeconds = 0.f;
+						Combat.RetargetedFrom = Enemy.Entity; // CELEBORN-1218: the zone of control does not take it back for RetargetKeepSeconds
+						Combat.RetargetedFromSeconds = RetargetKeepSeconds;
 						Combat.BestEdge = static_cast<float>(HOLCombat::GetEdgeDistance(Position, Constants.Radius, FVector2D(Fighters[NewTarget].Location), Fighters[NewTarget].Constants->Radius));
 						UE_LOG(LogHOLSimulation, Verbose, TEXT("Combat: step %lld #%u retargets (walled in or place across), takes #%u for #%u"), StepIndex, Fighter.UnitId, Fighters[NewTarget].UnitId, Enemy.UnitId);
 						return true;
@@ -3397,7 +3462,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Touch(Index);
 		}
 		// PLAN-MORAL-1120 step 5 (S2-a): the Dealt lever of the striker's morale (one source, the rule) scales the blow, as the Taken lever of the victim reduces it.
-			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType)) * static_cast<float>(MoraleDealtPercent) / 100.f;
+			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType), Fighter.bOnRampart && Constants.AttackType == EHOLAttackType::Ranged ? RampartHeightDamagePercent : 0) * static_cast<float>(MoraleDealtPercent) / 100.f;
 			// SAURON-1455 (D941 B): the lanes' damage rule (HOLSpecEffects.as, the single source) sees the blow, behind hol.Spec.Effects.Enabled (default 0:
 			// never asked, the blow is unchanged). The blow goes to the script in hundredths of a health point (its rules are integer percents). The first blow
 			// is read BEFORE ++Combat.Hits counts it; "left the line", "engaged by a Knight" and the Marshal's distance are not in the Mass state yet (defaults).
@@ -3426,6 +3491,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Arrow.ShooterSlot = Fighter.State->OwnerPlayer;
 			Arrow.Damage = DuelScaled(Fighter, Damage);
 			Arrow.AreaRadius = Constants.AreaRadius; // S4 (SQ1 = B): the Mangonel's blow reaches the enemies around the target
+			if (Constants.AreaRadius > 0.f)
+			{
+				// ELROND-1030 (D692 (3)): and the foe's buildings around it, with the shooter's building attack (siege for the Mangonel).
+				Arrow.AreaBuildingDamage = GetBuildingAttackWithTechnology(Fighter);
+				Arrow.BuildingAttackType = static_cast<uint8>(Constants.BuildingAttackType);
+			}
 			Arrow.ShooterCamp = Fighter.Camp;
 			Arrow.ReleaseStep = StepIndex;
 			Arrow.ArrivalStep = StepIndex + HOLCombat::GetArrowFlightSteps(FlightMs, StepMs);

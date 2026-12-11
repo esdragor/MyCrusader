@@ -265,9 +265,26 @@ namespace HOLConstruction
 	/**
 	 * Damage one attack deals a building (D345): a ranged attack loses the building's RangedArmor (40 for every building
 	 * today), 1 at least (an arrow always scratches it: 5 -> 1, 50 -> 10); melee, siege and hero attacks meet no armour
-	 * (full damage, 1 at least). The hero's x0.3 against buildings has no carrier yet.
+	 * (full damage, 1 at least) in this three-argument form, which knows nothing of the building's material (the four-argument
+	 * one below does). The hero's x0.3 against buildings has no carrier yet.
 	 */
 	HEROESOFLIBERTY_API int32 GetBuildingDamage(int32 Damage, EHOLAttackType AttackType, int32 RangedArmor);
+
+	/**
+	 * D692 / D1001: same, with the building's MeleeDamagePercent (the table column). Melee and hero blows keep that percent of
+	 * Damage (0 -> 0 dealt, no 1-damage floor: stone is hurt by siege only; otherwise 1 at least: wood takes reduced melee); siege
+	 * and ranged are as the three-argument one (siege full, an arrow loses RangedArmor).
+	 */
+	HEROESOFLIBERTY_API int32 GetBuildingDamage(int32 Damage, EHOLAttackType AttackType, int32 RangedArmor, int32 MeleeDamagePercent);
+
+	/**
+	 * Q-melee-sur-pierre = A (the user, 2026-12-11): true when a blow of that type does nothing to a building whose MeleeDamagePercent
+	 * is that: a melee or hero blow at 0 percent (stone wall, gate, towers: siege only). Siege and ranged blows are never unhurt here
+	 * (an arrow always scratches, siege takes the building down). The single source: GetBuildingDamage returns 0 exactly then, and the
+	 * combat processor drops such a building as a target (own choice, ordered, and the net when a blow dealt 0) so the unit looks for
+	 * another target or goes round instead of striking for 0 for ever.
+	 */
+	HEROESOFLIBERTY_API bool IsUnhurtBy(EHOLAttackType AttackType, int32 MeleeDamagePercent);
 
 	/** Population places a building gives its owner (D312: only once finished; D83: centres and houses). */
 	HEROESOFLIBERTY_API int32 GetPopulationProvided(int32 TypePopulation, bool bFinished);

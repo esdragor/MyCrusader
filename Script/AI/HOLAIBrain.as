@@ -110,6 +110,20 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Emptied} tower(s) emptied");
 	}
 
+	// FORTIFICATIONS prio:252 (HOLAIRamparts.as): the slot's shooters near a stone wall segment with an assault close go up on the wall walk (state only,
+	// the navigation is prio:251), and come down when the assault is gone.
+	void ThinkRamparts(int PlayerIndex, int64 Step, const FHOLAISummary& Summary)
+	{
+		AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
+		if (State == nullptr)
+		{
+			return;
+		}
+		UHOLUnitSubsystem Units = HOLUnitAbilityRead::GetUnitSubsystemOf(State);
+		const int Sent = HOLAIRamparts::Issue(PlayerIndex, Summary, Units);
+		if (Sent > 0)
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Sent} shooter(s) on the rampart");
+	}
 	// The Damned Warriors of the slot in a melee cast their rage (HOLAIRage.as); the server refuses what the rule got wrong (cooldown, health).
 	void ThinkRage(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
 	{
@@ -1352,6 +1366,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		ThinkKnightChallenge(PlayerIndex, Step, FullSummary, Data);
 		ThinkPowers(PlayerIndex, Step, FullSummary, Data);
 		ThinkGarrison(PlayerIndex, Step, Level, FullSummary);
+		ThinkRamparts(PlayerIndex, Step, FullSummary);
 		if (State.bDefending != bWas)
 		{
 			const FString Change = State.bDefending ? "defence begins" : "defence ends, home";

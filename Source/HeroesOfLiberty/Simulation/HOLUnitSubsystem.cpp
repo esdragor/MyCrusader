@@ -929,8 +929,21 @@ bool UHOLUnitSubsystem::TakeDeath(const int32 Sequence)
 	{
 		return false;
 	}
+	// The place and owner are read before the record goes: the reception takes the body off the field with them.
+	constexpr int32 MaxBodiesTaken = 64;
+	if (BodiesTaken.Num() >= MaxBodiesTaken)
+	{
+		BodiesTaken.RemoveAt(0);
+	}
+	BodiesTaken.Add(DeathLog[Index]);
 	DeathLog.RemoveAt(Index);
 	return true;
+}
+
+void UHOLUnitSubsystem::DrainBodiesTaken(TArray<FHOLUnitDeathRecord>& OutBodies)
+{
+	OutBodies = MoveTemp(BodiesTaken);
+	BodiesTaken.Reset();
 }
 
 void UHOLUnitSubsystem::MarkUnitDying(const uint32 UnitId, const int32 KillerPlayer)
@@ -1452,6 +1465,64 @@ bool UHOLUnitSubsystem::SetGarrison(const uint32 UnitId, AHOLBuilding* Building)
 		}
 	}
 	return true;
+}
+
+bool UHOLUnitSubsystem::SetOnRampart(const int32 UnitId, AHOLBuilding* Segment)
+{
+	FHOLUnitRecord* Unit = Units.Find(static_cast<uint32>(UnitId));
+	if (!Unit)
+	{
+		return false;
+	}
+	// The segment's own list of the units on its wall walk follows the record (as the garrison list).
+	if (AHOLBuilding* Before = Unit->OnRampart.Get())
+	{
+		Before->RemoveRampartOccupant(UnitId);
+	}
+	if (Segment)
+	{
+		Segment->AddRampartOccupant(UnitId);
+	}
+	Unit->OnRampart = Segment;
+	// The tag the combat reads (a shooter carrying it hits harder). Deferred while Mass processes, at once otherwise (as SetGarrison).
+	UMassEntitySubsystem* EntitySubsystem = GetWorld() ? GetWorld()->GetSubsystem<UMassEntitySubsystem>() : nullptr;
+	if (EntitySubsystem && Unit->Entity.IsSet() && EntitySubsystem->GetEntityManager().IsEntityValid(Unit->Entity))
+	{
+		FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+		if (EntityManager.IsProcessing())
+		{
+			if (Segment)
+			{
+				EntityManager.Defer().AddTag<FHOLOnRampartTag>(Unit->Entity);
+			}
+			else
+			{
+				EntityManager.Defer().RemoveTag<FHOLOnRampartTag>(Unit->Entity);
+			}
+		}
+		else if (Segment)
+		{
+			EntityManager.AddTagToEntity(Unit->Entity, FHOLOnRampartTag::StaticStruct());
+		}
+		else
+		{
+			EntityManager.RemoveTagFromEntity(Unit->Entity, FHOLOnRampartTag::StaticStruct());
+		}
+	}
+	return true;
+}
+
+bool UHOLUnitSubsystem::IsOnRampart(const int32 UnitId) const
+{
+	const FHOLUnitRecord* Unit = Units.Find(static_cast<uint32>(UnitId));
+	return Unit && Unit->OnRampart.IsValid();
+}
+
+uint32 UHOLUnitSubsystem::RegisterBodylessUnit(const FName TypeName, const uint8 OwnerPlayer)
+{
+	const uint32 UnitId = NextUnitId++;
+	Units.Add(UnitId, FHOLUnitRecord{FMassEntityHandle(), TypeName, OwnerPlayer});
+	return UnitId;
 }
 
 AHOLBuilding* UHOLUnitSubsystem::GetGarrison(const uint32 UnitId) const

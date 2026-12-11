@@ -370,6 +370,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static int32 GetUnitCostTotal(UHOLTestWorldHandle* TestWorld, FName TypeName);
 
+	// ---- GLORFINDEL-1329 (FORTIFICATIONS prio:251 / prio:249): the rampart tag and the height bonus. Thin wrappers ----
+
+	/** UHOLUnitSubsystem::RegisterBodylessUnit(TypeName, Owner): a unit record without a Mass body; its identifier, 0 without a unit subsystem. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static int32 AddBodylessUnit(UHOLTestWorldHandle* TestWorld, FName TypeName, int32 Owner);
+
+	/** HOLCombat::GetDamage of a ranged attacker of this Attack against a defender with no armour and no bonus, HeightPercent being the height bonus the combat applies. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static float GetShotDamage(int32 Attack, int32 HeightPercent);
+
 	// ---- Lot D853 g (CELEBORN-1119cc): the building tests without components (HOLBuildingTests.cpp: Foundation, Selection, Damage). Thin wrappers on the real AHOLBuilding methods ----
 
 	/** AHOLBuilding::SetConstructionState(State) (nothing for null). */

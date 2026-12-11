@@ -1,0 +1,8 @@
+# branches: walls-1520
+# STATUT : CELEBORN-1213, geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Units.Move), LOGIQUE SEULEMENT.
+# OBJET attendu : une porte de palissade dans un mur de 60 m ; le Paysan du proprietaire est de l'autre cote, ceux du coequipier et de l'ennemi sont encore devant le mur.
+# <nom de capture> | ce que l'utilisateur doit voir
+wall_gate_camps_gate | une longue ligne de palissade avec une porte au milieu
+wall_gate_camps_owner | le Paysan du proprietaire a l est de la porte
+wall_gate_camps_ally | le Paysan du coequipier a l ouest du mur, pas passe
+wall_gate_camps_enemy | le Paysan de l ennemi a l ouest du mur, pas passe

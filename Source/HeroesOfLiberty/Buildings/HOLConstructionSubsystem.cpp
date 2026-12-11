@@ -720,7 +720,7 @@ int32 UHOLConstructionSubsystem::DamageBuilding(AHOLBuilding& Building, const in
 		}
 	}
 	const int32 Before = Building.GetHealth();
-	const int32 Left = Building.TakeDamagePoints(HOLConstruction::GetBuildingDamage(Damage, AttackType, Type->RangedArmor));
+	const int32 Left = Building.TakeDamagePoints(HOLConstruction::GetBuildingDamage(Damage, AttackType, Type->RangedArmor, Type->MeleeDamagePercent));
 	const int32 Dealt = Before - Left;
 	UE_LOG(LogHOLCommands, Display, TEXT("Building damaged: %s of slot %d took %d (%d %s), health %d/%d"), *Building.GetTypeName().ToString(),
 		Building.GetOwnerPlayer(), Dealt, Damage, *UEnum::GetValueAsString(AttackType), Left, Type->MaxHealth);
@@ -734,6 +734,34 @@ int32 UHOLConstructionSubsystem::DamageBuilding(AHOLBuilding& Building, const in
 		}
 	}
 	return Dealt;
+}
+
+TArray<AHOLBuilding*> UHOLConstructionSubsystem::DamageBuildingsInArea(UWorld& World, const FVector2D& Centre, const float Radius, const int32 Damage,
+	const EHOLAttackType AttackType, TFunctionRef<bool(const AHOLBuilding&)> IsFoe, TArray<int32>& OutDealt)
+{
+	OutDealt.Reset();
+	// The buildings are gathered first: DamageBuilding may destroy one, which leaves the registry the iterator walks.
+	TArray<AHOLBuilding*> Struck;
+	for (FHOLBuildingIterator It(&World); It; ++It)
+	{
+		AHOLBuilding* Building = *It;
+		if (!IsValid(Building) || Building->IsActorBeingDestroyed() || Building->IsFoundation() || !Building->GetType() || Building->GetHealth() <= 0 || !IsFoe(*Building))
+		{
+			continue;
+		}
+		// The circle's edge in, counted from the nearest point of the body box (a 4 m wall is hit by a shot at its foot).
+		const FBox2D Body = Building->GetBodyBounds();
+		const FVector2D Nearest(FMath::Clamp(Centre.X, Body.Min.X, Body.Max.X), FMath::Clamp(Centre.Y, Body.Min.Y, Body.Max.Y));
+		if (FVector2D::DistSquared(Centre, Nearest) <= FMath::Square(static_cast<double>(Radius)))
+		{
+			Struck.Add(Building);
+		}
+	}
+	for (AHOLBuilding* Building : Struck)
+	{
+		OutDealt.Add(DamageBuilding(*Building, Damage, AttackType));
+	}
+	return Struck;
 }
 
 FHOLResources UHOLConstructionSubsystem::RefundProductionQueue(AHOLBuilding& Building)

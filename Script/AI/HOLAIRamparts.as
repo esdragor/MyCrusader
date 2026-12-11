@@ -1,0 +1,190 @@
+// The AI and the ramparts (FORTIFICATIONS prio:252, F14, GDD 6.2; D24, D694 (3)).
+// DEFENCE: when an assault comes near one of its stone wall segments, the AI's shooters near that segment go up on the wall walk (HOLRampart::MayClimb
+// for the access rule: a finished stone tower or reinforced tower of its own; UHOLUnitSubsystem::SetOnRampart for the state); when no assault is near
+// any segment any more, they come down. Only the STATE is set here: the two-level navigation (the unit really walking up the tower) is the C++ of
+// prio:251 and is NOT done; until it lands the unit is marked and listed on the segment (so that the combat gives it the height bonus and the siege
+// sees the occupied wall) while it stays where it stands.
+// ATTACK: the segment the AI's siege aims at is the nearest one that carries units, else the nearest one (HOLRampart::PickSiegeTarget). NOT wired:
+// the summary carries no enemy building (fog, FHOLAISummary), so the list of the enemy segments must come from the C++ (reported).
+// Provisional values (AI choices, until the simulations): hol.AI.Ramparts 0 switches the whole thing off.
+
+const FConsoleVariable CVar_AIRamparts("hol.AI.Ramparts", 1);
+// An enemy soldier within this distance (cm) of one of its segments is an assault near it.
+const FConsoleVariable CVar_AIRampartAssaultRadius("hol.AI.RampartAssaultRadius", 3000);
+// Its shooters within this distance (cm) of the threatened segment go up.
+const FConsoleVariable CVar_AIRampartReach("hol.AI.RampartReach", 2500);
+// At most this many shooters on one segment.
+const FConsoleVariable CVar_AIRampartPerSegment("hol.AI.RampartPerSegment", 4);
+
+// One call: the segment (index into the summary's buildings) and the ids of the shooters sent up, nearest first.
+struct FHOLAIRampartCall
+{
+	int SegmentIndex = -1;
+	TArray<int> UnitIds;
+}
+
+namespace HOLAIRamparts
+{
+	double FlatDistance(FVector A, FVector B)
+	{
+		const double DX = A.X - B.X;
+		const double DY = A.Y - B.Y;
+		return Math::Sqrt(DX * DX + DY * DY);
+	}
+
+	// The AI owns a finished access point (stone tower or reinforced tower) a shooter of its own slot may climb by (HOLRampart::MayClimb).
+	bool HasAccess(int PlayerIndex, const FHOLAISummary& Summary)
+	{
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding Building = Summary.Buildings[Index];
+			if (Building.OwnerPlayer != PlayerIndex)
+				continue;
+			if (HOLRampart::MayClimb(HOLGarrison::KindRangedInfantry, PlayerIndex, PlayerIndex, false, Building.TypeName, Building.State == EHOLConstructionState::Finished))
+				return true;
+		}
+		return false;
+	}
+
+	// The distance from Place to the nearest enemy soldier (a peasant is no assault) within the assault radius; -1 = none.
+	double AssaultDistance(const FHOLAISummary& Summary, FVector Place)
+	{
+		const double Radius = double(Math::Max(0, CVar_AIRampartAssaultRadius.GetInt()));
+		double Best = -1.0;
+		for (int Index = 0; Index < Summary.Enemies.Num(); Index++)
+		{
+			const FHOLAIUnit Enemy = Summary.Enemies[Index];
+			if (Enemy.Health <= 0 || HOLAIWorker::IsEnemyWorker(Enemy.Type))
+				continue;
+			const double Distance = FlatDistance(Enemy.Location, Place);
+			if (Distance <= Radius && (Best < 0.0 || Distance < Best))
+				Best = Distance;
+		}
+		return Best;
+	}
+
+	// The own finished stone wall segments (indices into the summary's buildings) with an assault near them, the nearest assault first.
+	TArray<int> ThreatenedSegments(int PlayerIndex, const FHOLAISummary& Summary)
+	{
+		TArray<int> Found;
+		TArray<double> Distances;
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding Building = Summary.Buildings[Index];
+			if (Building.OwnerPlayer != PlayerIndex || Building.State != EHOLConstructionState::Finished || !HOLRampart::IsWalkableWall(Building.TypeName))
+				continue;
+			const double Distance = AssaultDistance(Summary, Building.Location);
+			if (Distance < 0.0)
+				continue;
+			int At = Found.Num();
+			while (At > 0 && Distances[At - 1] > Distance)
+				At--;
+			Found.Insert(Index, At);
+			Distances.Insert(Distance, At);
+		}
+		return Found;
+	}
+
+	// For each threatened segment (nearest assault first), the shooters of the slot near it that go up, nearest first, up to the places left on the wall
+	// walk; a unit is promised to one segment only. Nothing without an access tower or with the setting at 0.
+	TArray<FHOLAIRampartCall> Plan(int PlayerIndex, const FHOLAISummary& Summary)
+	{
+		TArray<FHOLAIRampartCall> Calls;
+		if (CVar_AIRamparts.GetInt() == 0 || !HasAccess(PlayerIndex, Summary))
+			return Calls;
+		const double Reach = double(Math::Max(0, CVar_AIRampartReach.GetInt()));
+		const int Cap = Math::Max(0, CVar_AIRampartPerSegment.GetInt());
+		const TArray<int> Threatened = ThreatenedSegments(PlayerIndex, Summary);
+		TArray<int> Taken;
+		for (int Each = 0; Each < Threatened.Num(); Each++)
+		{
+			const FHOLAIBuilding Segment = Summary.Buildings[Threatened[Each]];
+			TArray<int> Already;
+			if (Segment.Actor != nullptr)
+				Segment.Actor.GetRampartOccupants(Already);
+			int Free = Cap - Already.Num();
+			TArray<int> Ids;
+			TArray<double> Distances;
+			for (int Index = 0; Index < Summary.Army.Num(); Index++)
+			{
+				const FHOLAIUnit Unit = Summary.Army[Index];
+				if (Unit.OwnerSlot != PlayerIndex || Unit.Health <= 0 || Unit.GarrisonKind != HOLGarrison::KindRangedInfantry)
+					continue;
+				if (Taken.Contains(Unit.Id) || Already.Contains(Unit.Id))
+					continue;
+				const double Distance = FlatDistance(Unit.Location, Segment.Location);
+				if (Distance > Reach)
+					continue;
+				int At = Ids.Num();
+				while (At > 0 && Distances[At - 1] > Distance)
+					At--;
+				Ids.Insert(Unit.Id, At);
+				Distances.Insert(Distance, At);
+			}
+			FHOLAIRampartCall Call;
+			Call.SegmentIndex = Threatened[Each];
+			for (int Pick = 0; Pick < Ids.Num() && Free > 0; Pick++)
+			{
+				Call.UnitIds.Add(Ids[Pick]);
+				Taken.Add(Ids[Pick]);
+				Free--;
+			}
+			if (Call.UnitIds.Num() > 0)
+				Calls.Add(Call);
+		}
+		return Calls;
+	}
+
+	// The AI's rampart orders of this think: the planned shooters go up (SetOnRampart); with no assault near any segment, every unit of the slot that
+	// stands on a wall walk comes down. Returns how many went up. Server and solo only (the state is the simulation's).
+	int Issue(int PlayerIndex, const FHOLAISummary& Summary, UHOLUnitSubsystem Units)
+	{
+		if (Units == nullptr || CVar_AIRamparts.GetInt() == 0)
+			return 0;
+		int Sent = 0;
+		const TArray<FHOLAIRampartCall> Calls = Plan(PlayerIndex, Summary);
+		for (int Each = 0; Each < Calls.Num(); Each++)
+		{
+			AHOLBuilding Segment = Summary.Buildings[Calls[Each].SegmentIndex].Actor;
+			if (Segment == nullptr)
+				continue;
+			for (int Index = 0; Index < Calls[Each].UnitIds.Num(); Index++)
+			{
+				const int UnitId = Calls[Each].UnitIds[Index];
+				if (!Units.IsOnRampart(UnitId) && Units.SetOnRampart(UnitId, Segment))
+					Sent++;
+			}
+		}
+		if (ThreatenedSegments(PlayerIndex, Summary).Num() == 0)
+		{
+			for (int Index = 0; Index < Summary.Army.Num(); Index++)
+			{
+				const FHOLAIUnit Unit = Summary.Army[Index];
+				if (Unit.OwnerSlot == PlayerIndex && Units.IsOnRampart(Unit.Id))
+					Units.SetOnRampart(Unit.Id, nullptr);
+			}
+		}
+		return Sent;
+	}
+
+	// The segment the siege aims at among the given enemy segments (finished stone walls): the nearest one to From that carries units, else the nearest
+	// one (HOLRampart::PickSiegeTarget); null without a segment.
+	AHOLBuilding PickAttackTarget(const TArray<AHOLBuilding>& Segments, FVector From)
+	{
+		TArray<AHOLBuilding> Kept;
+		TArray<int> Occupants;
+		TArray<double> Distances;
+		for (int Index = 0; Index < Segments.Num(); Index++)
+		{
+			if (Segments[Index] == nullptr)
+				continue;
+			TArray<int> On;
+			Segments[Index].GetRampartOccupants(On);
+			Kept.Add(Segments[Index]);
+			Occupants.Add(On.Num());
+			Distances.Add(FlatDistance(Segments[Index].GetActorLocation(), From));
+		}
+		const int Picked = HOLRampart::PickSiegeTarget(Occupants, Distances);
+		return Picked >= 0 ? Kept[Picked] : nullptr;
+	}
+}

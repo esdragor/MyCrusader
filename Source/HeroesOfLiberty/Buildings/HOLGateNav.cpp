@@ -1,0 +1,89 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "Buildings/HOLGateNav.h"
+#include "Buildings/HOLBuilding.h"
+#include "NavAreas/NavArea_Null.h"
+#include "NavigationData.h"
+#include "Player/HOLWallLineBridge.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogHOLGateNav, Display, All);
+
+namespace
+{
+	/** The type of the last gate seen (the rule only asks "is a gate of this owner open to this seat"), and the filters made from it. */
+	struct FGateFilters
+	{
+		FName GateType;
+		TWeakObjectPtr<const ANavigationData> Nav;
+		TMap<int32, FSharedConstNavQueryFilter> BySeat;
+	};
+	FGateFilters GateFilters;
+}
+
+TSubclassOf<UNavArea> HOLGateNav::GetSeatArea(const int32 OwnerSeat)
+{
+	switch (OwnerSeat)
+	{
+	case 0: return UNavArea_GateSeat0::StaticClass();
+	case 1: return UNavArea_GateSeat1::StaticClass();
+	case 2: return UNavArea_GateSeat2::StaticClass();
+	case 3: return UNavArea_GateSeat3::StaticClass();
+	case 4: return UNavArea_GateSeat4::StaticClass();
+	case 5: return UNavArea_GateSeat5::StaticClass();
+	case 6: return UNavArea_GateSeat6::StaticClass();
+	case 7: return UNavArea_GateSeat7::StaticClass();
+	default: return nullptr;
+	}
+}
+
+TSubclassOf<UNavAreaBase> HOLGateNav::GetObstacleArea(const AHOLBuilding& Building)
+{
+	TMap<uint64, uint32> Cache;
+	const int32 Owner = Building.GetOwnerPlayer();
+	if (Building.IsFinished() && Owner >= 0 && Owner < NumSeats && UHOLWallLineBridge::NativeGatePassMask(&Building, Cache) != 0)
+	{
+		if (GateFilters.GateType != Building.GetTypeName())
+		{
+			GateFilters.GateType = Building.GetTypeName();
+			GateFilters.BySeat.Reset();
+		}
+		return GetSeatArea(Owner);
+	}
+	return UNavArea_Null::StaticClass();
+}
+
+FSharedConstNavQueryFilter HOLGateNav::GetUnitFilter(const ANavigationData* NavData, const int32 UnitSeat)
+{
+	if (!NavData || GateFilters.GateType.IsNone())
+	{
+		return nullptr;
+	}
+	if (GateFilters.Nav.Get() != NavData)
+	{
+		GateFilters.Nav = NavData;
+		GateFilters.BySeat.Reset();
+	}
+	// Seats out of 0..7 (neutral, none) share one filter: every gate refuses them.
+	const int32 Key = UnitSeat >= 0 && UnitSeat < NumSeats ? UnitSeat : INDEX_NONE;
+	if (const FSharedConstNavQueryFilter* Found = GateFilters.BySeat.Find(Key))
+	{
+		return *Found;
+	}
+	FSharedNavQueryFilter Filter = NavData->GetDefaultQueryFilter()->GetCopy();
+	for (int32 Owner = 0; Owner < NumSeats; ++Owner)
+	{
+		const int32 AreaId = NavData->GetAreaID(GetSeatArea(Owner));
+		if (AreaId != INDEX_NONE && !UHOLWallLineBridge::NativeGatePassesUnit(GateFilters.GateType, Owner, Key))
+		{
+			Filter->SetExcludedArea(static_cast<uint8>(AreaId));
+		}
+	}
+	GateFilters.BySeat.Add(Key, Filter);
+	return Filter;
+}
+
+bool HOLGateNav::Raycast(const ANavigationData* NavData, const int32 UnitSeat, const FVector& From, const FVector& To, FVector& OutHit)
+{
+	const FSharedConstNavQueryFilter Filter = GetUnitFilter(NavData, UnitSeat);
+	return NavData->Raycast(From, To, OutHit, Filter.IsValid() ? Filter : NavData->GetDefaultQueryFilter());
+}

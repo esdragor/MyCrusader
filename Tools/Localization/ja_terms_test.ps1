@@ -24,6 +24,29 @@ foreach ($line in (Get-Content -LiteralPath $py -Encoding UTF8)) {
     }
 }
 
+# Rule (D1051, E-legions_roster_names answer B): Black Guard = kuro no eihei, Doom Rider = meifu no kihei, and the Necromancer is
+# shirei-jutsushi (never the loan word "necromancer") in the RaiseCorpseEffect text. Written as code points (the file has no BOM).
+$guard = -join [char[]](0x9ED2,0x306E,0x885B,0x5175)
+$rider = -join [char[]](0x51A5,0x5E9C,0x306E,0x9A0E,0x5175)
+$loanNecro = -join [char[]](0x30CD,0x30AF,0x30ED,0x30DE,0x30F3,0x30B5,0x30FC)
+$want = @{ "HOLGameNames,Legions_ManAtArms" = $guard; "HOLGameNames,Legions_LightCavalry" = $rider }
+$msgctxt = ""
+foreach ($line in (Get-Content -LiteralPath $po -Encoding UTF8)) {
+    if ($line -match '^msgctxt "(.*)"$') { $msgctxt = $Matches[1] }
+    elseif ($line -match '^msgstr "(.*)"$') {
+        $str = $Matches[1]
+        if ($want.ContainsKey($msgctxt) -and $str -ne $want[$msgctxt]) { $bad += "Game.po $msgctxt : '$str' (expected '$($want[$msgctxt])')" }
+        if ($msgctxt -eq "HOLCommandGridFace,RaiseCorpseEffect" -and $str.Contains($loanNecro)) { $bad += "Game.po $msgctxt : loan word necromancer still used" }
+    }
+}
+foreach ($line in (Get-Content -LiteralPath $py -Encoding UTF8)) {
+    if ($line -match '^\s*"([^"]+)":\s*\("([^"]*)",\s*"([^"]*)"\)') {
+        $key = $Matches[1]; $ja = $Matches[3]
+        if ($want.ContainsKey($key) -and $ja -ne $want[$key]) { $bad += "fill_po.py $key : '$ja' (expected '$($want[$key])')" }
+        if ($key -eq "HOLCommandGridFace,RaiseCorpseEffect" -and $ja.Contains($loanNecro)) { $bad += "fill_po.py $key : loan word necromancer still used" }
+    }
+}
+
 if ($bad.Count -gt 0) {
     Write-Host "ja_terms_test: RED ($($bad.Count))"
     $bad | ForEach-Object { Write-Host "  $_" }

@@ -63,6 +63,30 @@ $o = Run $L
 Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-FINI ' -and $o[0] -match 'BILAN LOT 2/2 finis' -and $o[0] -match 'INTEG-1 13/13' -and $o[0] -match 'LOTA-1 13/13') 'lot : both agents (ordinary + INTEG-*) finished = ONE line LOT-FINI with the BILAN LOT, exit 3' "code=$Code out=$($o -join '|')"
 $o = Run $L
 Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-DEJA-FINI ') 'lot : already announced = ONE line LOT-DEJA-FINI, exit 0 (one relance only)' "code=$Code out=$($o -join '|')"
+# WATCH-1625 : the veilleur also reads the agent reports Docs\Rapports\<NOM>-<HHmm>[suffix].md (NOM = worktree name in capitals). A worktree whose agent finished a check WITHOUT commit
+# is not "idle" : activity = max(date of the last commit, LastWriteTime of its last agent report). Segment "sans activite 45 min : <Names>" at the end of CHANGE and of RIEN.
+$Wts3 = Join-Path $Tmp 'wts3'; $Rap3 = Join-Path $Tmp 'Rapports3'; $State3 = Join-Path $Tmp 'watch3.state'
+New-Item -ItemType Directory -Path $Rap3 -Force | Out-Null
+$old2h = (Get-Date).AddHours(-2).ToString('yyyy-MM-ddTHH:mm:ss')
+$env:GIT_AUTHOR_DATE = $old2h; $env:GIT_COMMITTER_DATE = $old2h
+NewRepo (Join-Path $Wts3 'HeroesOfLiberty-Gamma'); NewRepo (Join-Path $Wts3 'HeroesOfLiberty-Delta')
+Remove-Item Env:GIT_AUTHOR_DATE, Env:GIT_COMMITTER_DATE -ErrorAction SilentlyContinue
+NewRepo (Join-Path $Wts3 'HeroesOfLiberty-Eps')
+Put (Join-Path $Rap3 'DELTA-1400.md') "old report`n"; (Get-Item (Join-Path $Rap3 'DELTA-1400.md')).LastWriteTime = (Get-Date).AddHours(-2)
+Put (Join-Path $Rap3 'ENONCE-GAMMA-1600.md') "not an agent report`n"
+$W = @('-Main', $Main, '-Docs', $Wts3, '-ReportDir', $Rap3, '-StateFile', $State3)
+$o = Run $W
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR ETAT-INITIAL ') 'reports : first run on 3 worktrees = ETAT-INITIAL' "code=$Code out=$($o -join '|')"
+Put (Join-Path $Rap3 'GAMMA-1620.md') "fresh report`n"; (Get-Item (Join-Path $Rap3 'GAMMA-1620.md')).LastWriteTime = (Get-Date).AddMinutes(-10)
+$o = Run $W
+Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match 'Gamma rapport GAMMA-1620' -and $o[0] -notmatch 'Delta [0-9a-f]' -and $o[0] -notmatch 'Eps') '(a) new report without commit : CHANGE names the report "Gamma rapport GAMMA-1620"' "code=$Code out=$($o -join '|')"
+Check ($o[0] -match 'sans activite 45 min : Delta$') '(c) commit and report 2 h old : Delta is in "sans activite 45 min" (last segment)' "out=$($o -join '|')"
+Check ($o[0] -notmatch 'sans activite[^;]*Gamma') '(b) commit 2 h old but report 10 min old : Gamma is NOT in "sans activite"' "out=$($o -join '|')"
+Check ($o[0] -notmatch 'sans activite[^;]*Eps') 'fresh commit : Eps is NOT in "sans activite"' "out=$($o -join '|')"
+$o = Run $W
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR RIEN .*sans activite 45 min : Delta$') 'reports : nothing changed = ONE line RIEN that still carries "sans activite 45 min : Delta", exit 0' "code=$Code out=$($o -join '|')"
+$o = Run ($W + @('-Now', (Get-Date).AddHours(3).ToString('yyyy-MM-dd HH:mm')))
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match 'sans activite 45 min : Delta, Eps, Gamma$') '-Now 3 h later : every worktree is idle (Delta, Eps, Gamma)' "code=$Code out=$($o -join '|')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 if ($Fails -gt 0) { Write-Output "watch_line_test : $Fails FAIL"; exit 1 }
 Write-Output 'watch_line_test : all PASS'

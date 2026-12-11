@@ -34,6 +34,7 @@
 #include "AI/HOLAITools.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Commands/HOLProductionCommand.h"
+#include "Simulation/HOLCombatRules.h"
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Components/StaticMeshComponent.h"
@@ -1014,6 +1015,31 @@ int32 UHOLTestWorldLibrary::GetUnitCostTotal(UHOLTestWorldHandle* TestWorld, con
 	}
 #endif
 	return -1;
+}
+
+// ---- GLORFINDEL-1329 (FORTIFICATIONS prio:251 / prio:249) ----
+
+int32 UHOLTestWorldLibrary::AddBodylessUnit(UHOLTestWorldHandle* TestWorld, const FName TypeName, const int32 Owner)
+{
+#if WITH_DEV_AUTOMATION_TESTS
+	if (UWorld* World = HOLTestWorldLibNs::HOLTestWorldLibWorldOf(TestWorld))
+	{
+		if (UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>())
+		{
+			return static_cast<int32>(Units->RegisterBodylessUnit(TypeName, static_cast<uint8>(Owner)));
+		}
+	}
+#endif
+	return 0;
+}
+
+float UHOLTestWorldLibrary::GetShotDamage(const int32 Attack, const int32 HeightPercent)
+{
+	FHOLUnitTypeConstants Archer;
+	Archer.Attack = Attack;
+	Archer.AttackType = EHOLAttackType::Ranged;
+	const FHOLUnitTypeConstants Target;
+	return HOLCombat::GetDamage(Archer, Target, 1, 0, 0, 0, HeightPercent);
 }
 
 // ---- Lot D853 g (CELEBORN-1119cc): the building tests without components ----
