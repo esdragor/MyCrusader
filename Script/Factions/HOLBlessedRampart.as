@@ -102,6 +102,17 @@ namespace HOLBlessedRampart
 		}
 		return bProtected;
 	}
+	// FARAMIR-1329 (RED STUB): where the placeholder halo is drawn and for how long. Not written yet: nothing is drawn.
+	TArray<FVector> HaloCentres(const TArray<FVector>& Walls, const FVector& Point)
+	{
+		TArray<FVector> Empty;
+		return Empty;
+	}
+
+	float HaloSeconds()
+	{
+		return 0.f;
+	}
 	// The book row (D85: tier 1, between the Sacred Light and the Reinforcements). Default A: 40 Honor, 60 s.
 	FHOLPowerRow Row()
 	{
