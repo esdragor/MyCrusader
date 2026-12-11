@@ -7,20 +7,29 @@ void Test_RampartWalkableWallAndAccessPoints(FUnitTest& T)
 	T.AssertTrue(HOLRampart::IsWalkableWall(n"StoneWall"), "the stone wall has a wall walk");
 	T.AssertFalse(HOLRampart::IsWalkableWall(n"Palisade"), "the palisade has none");
 	T.AssertFalse(HOLRampart::IsWalkableWall(n"WoodWall"), "no wooden wall has one");
-	T.AssertTrue(HOLRampart::IsAccessPoint(n"TowerStone"), "a stone tower is an access point");
-	T.AssertTrue(HOLRampart::IsAccessPoint(n"TowerReinforced"), "a reinforced tower is an access point");
+	T.AssertTrue(HOLRampart::IsAccessPoint(n"StoneTower"), "a stone tower is an access point");
+	T.AssertTrue(HOLRampart::IsAccessPoint(n"ReinforcedTower"), "a reinforced tower is an access point");
 	T.AssertFalse(HOLRampart::IsAccessPoint(n"TowerWood"), "a watch tower is not (it is the AoE4 tower, D694 (2))");
 	T.AssertFalse(HOLRampart::IsAccessPoint(n"House"), "a house is not");
+}
+
+// The access points are named like the ROWS of the building type table (StoneTower, ReinforcedTower), not like a plan of names: each is a real row.
+void Test_RampartAccessPointsAreTableRows(FUnitTest& T)
+{
+	FHOLBuildingTypeRow Stone;
+	FHOLBuildingTypeRow Reinforced;
+	T.AssertTrue(HOLBuildingType::FindRow(n"StoneTower", Stone) && HOLRampart::IsAccessPoint(n"StoneTower"), "the stone tower row is an access point");
+	T.AssertTrue(HOLBuildingType::FindRow(n"ReinforcedTower", Reinforced) && HOLRampart::IsAccessPoint(n"ReinforcedTower"), "the reinforced tower row is an access point");
 }
 
 // Foot soldiers and shooters climb, the hero too (D1002), never cavalry nor siege (D694 (3)).
 void Test_RampartOnlyFootKindsClimb(FUnitTest& T)
 {
-	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 0, 0, false, n"TowerStone", true), "a melee soldier climbs by his own stone tower");
-	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindRangedInfantry, 0, 0, false, n"TowerStone", true), "a shooter climbs");
-	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindHero, 0, 0, false, n"TowerReinforced", true), "a hero climbs (D1002)");
-	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindCavalry, 0, 0, false, n"TowerStone", true), "cavalry does not climb");
-	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindSiege, 0, 0, false, n"TowerStone", true), "siege does not climb");
+	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 0, 0, false, n"StoneTower", true), "a melee soldier climbs by his own stone tower");
+	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindRangedInfantry, 0, 0, false, n"StoneTower", true), "a shooter climbs");
+	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindHero, 0, 0, false, n"ReinforcedTower", true), "a hero climbs (D1002)");
+	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindCavalry, 0, 0, false, n"StoneTower", true), "cavalry does not climb");
+	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindSiege, 0, 0, false, n"StoneTower", true), "siege does not climb");
 	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindRangedInfantry, 0, 0, false, n"TowerWood", true), "nobody climbs by a watch tower");
 }
 
@@ -28,11 +37,11 @@ void Test_RampartOnlyFootKindsClimb(FUnitTest& T)
 // nobody climbs by an access point still being built.
 void Test_RampartAccessBelongsToOwnerAndAlly(FUnitTest& T)
 {
-	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 2, 0, false, n"TowerStone", true), "an enemy does not climb my rampart");
-	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 2, 2, false, n"TowerStone", true), "an enemy who took the tower (it is his now) climbs");
-	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 1, 0, true, n"TowerStone", true), "an ally climbs my rampart");
-	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 1, 0, false, n"TowerStone", true), "the same ally after the rupture does not");
-	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 0, 0, false, n"TowerStone", false), "an unfinished tower gives no access");
+	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 2, 0, false, n"StoneTower", true), "an enemy does not climb my rampart");
+	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 2, 2, false, n"StoneTower", true), "an enemy who took the tower (it is his now) climbs");
+	T.AssertTrue(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 1, 0, true, n"StoneTower", true), "an ally climbs my rampart");
+	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 1, 0, false, n"StoneTower", true), "the same ally after the rupture does not");
+	T.AssertFalse(HOLRampart::MayClimb(HOLGarrison::KindMeleeInfantry, 0, 0, false, n"StoneTower", false), "an unfinished tower gives no access");
 
 	T.AssertTrue(HOLRampart::MayDescend(0, 0, false), "the owner comes down by his tower");
 	T.AssertTrue(HOLRampart::MayDescend(1, 0, true), "an ally comes down while allied");

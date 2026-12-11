@@ -48,7 +48,7 @@ void Test_AIMansRampartWhenAssaultNear(FUnitTest& T)
 
 	FHOLAISummary Summary;
 	Summary.Buildings.Add(AirBuilding(0, n"StoneWall", WallPlace, Wall));
-	Summary.Buildings.Add(AirBuilding(0, n"TowerStone", WallPlace + FVector(400.0, 0.0, 0.0), nullptr));
+	Summary.Buildings.Add(AirBuilding(0, n"StoneTower", WallPlace + FVector(400.0, 0.0, 0.0), nullptr));
 	Summary.Army.Add(AirUnit(Archer, 0, n"Archer", HOLGarrison::KindRangedInfantry, WallPlace + FVector(0.0, -500.0, 0.0)));
 	Summary.Army.Add(AirUnit(Spearman, 0, n"Spearman", HOLGarrison::KindMeleeInfantry, WallPlace + FVector(0.0, -600.0, 0.0)));
 	Summary.Army.Add(AirUnit(FarArcher, 0, n"Archer", HOLGarrison::KindRangedInfantry, WallPlace + FVector(0.0, -30000.0, 0.0)));
@@ -95,7 +95,7 @@ void Test_AIRampartCalmNoTowerAndStandDown(FUnitTest& T)
 	T.AssertFalse(Units.IsOnRampart(Archer), "without a tower the Archer stays on the ground");
 
 	// With the tower but a far enemy: calm, nobody goes up.
-	Summary.Buildings.Add(AirBuilding(0, n"TowerStone", WallPlace + FVector(400.0, 0.0, 0.0), nullptr));
+	Summary.Buildings.Add(AirBuilding(0, n"StoneTower", WallPlace + FVector(400.0, 0.0, 0.0), nullptr));
 	Summary.Enemies.Empty();
 	Summary.Enemies.Add(AirUnit(900, 1, n"Spearman", HOLGarrison::KindMeleeInfantry, WallPlace + FVector(0.0, 40000.0, 0.0)));
 	T.AssertEquals(HOLAIRamparts::Issue(0, Summary, Units), 0, "a far enemy: nobody is sent up");
