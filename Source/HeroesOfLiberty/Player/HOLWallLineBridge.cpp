@@ -40,6 +40,33 @@ bool UHOLWallLineBridge::NativeGateReplaces(const FName GateType, const FName Ex
 	return Bridge && !GateType.IsNone() && Bridge->BP_GateReplaces(GateType, ExistingType, ExistingOwner, GateOwner);
 }
 
+bool UHOLWallLineBridge::NativeGatePassesUnit(const FName GateType, const int32 GateOwner, const int32 UnitOwner)
+{
+	UHOLWallLineBridge* Bridge = Get();
+	return Bridge && !GateType.IsNone() && Bridge->BP_GatePassesUnit(GateType, GateOwner, UnitOwner);
+}
+
+uint32 UHOLWallLineBridge::NativeGatePassMask(const AHOLBuilding* Building, TMap<uint64, uint32>& Cache)
+{
+	// A gate lets its owner through only when FINISHED: a site or a foundation is closed to all (D892).
+	if (!Building || !Building->IsFinished())
+	{
+		return 0;
+	}
+	const uint64 Key = (static_cast<uint64>(Building->GetTypeName().GetComparisonIndex().ToUnstableInt()) << 8) | Building->GetOwnerPlayer();
+	if (const uint32* Found = Cache.Find(Key))
+	{
+		return *Found;
+	}
+	uint32 Mask = 0;
+	for (int32 Seat = 0; Seat < 32; ++Seat)
+	{
+		Mask |= NativeGatePassesUnit(Building->GetTypeName(), Building->GetOwnerPlayer(), Seat) ? (1u << Seat) : 0u;
+	}
+	Cache.Add(Key, Mask);
+	return Mask;
+}
+
 bool UHOLWallLineBridge::NativeGateFootprint(const FName GateType, const FVector& Point, const double Pitch, const int32 SubDivision, const bool bAlongX, FBox2D& OutBox)
 {
 	UHOLWallLineBridge* Bridge = Get();

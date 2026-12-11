@@ -110,6 +110,11 @@ public:
 	void GetDeathLog(TArray<FHOLUnitDeathRecord>& OutDeaths) const { OutDeaths = DeathLog; }
 	/** A raised body leaves the log; false when the sequence is no longer there. */
 	bool TakeDeath(int32 Sequence);
+	/**
+	 * GALADRIEL-0918 (D1029, p6): the places (Location, OwnerSlot) of the bodies TakeDeath raised since the last call, oldest first; the list
+	 * is emptied. The displaying machine's reception takes them off the field (HOLCorpse::TakeNearest).
+	 */
+	void DrainBodiesTaken(TArray<FHOLUnitDeathRecord>& OutBodies);
 	void RequestDestroyAllUnits();
 	/**
 	 * D358: a defeated slot collapses. Every living unit of Owner goes to 0 health and Dying (MarkUnitDying): the combat
@@ -347,4 +352,6 @@ private:
 	/** GALADRIEL-2230: the bounded log of deaths (RecordUnitDeath), 512 at most. */
 	TArray<FHOLUnitDeathRecord> DeathLog;
 	int32 NextDeathSequence = 1;
+	/** GALADRIEL-0918: the deaths TakeDeath raised, read once by DrainBodiesTaken; 64 at most (a machine that draws nothing never drains). */
+	TArray<FHOLUnitDeathRecord> BodiesTaken;
 };

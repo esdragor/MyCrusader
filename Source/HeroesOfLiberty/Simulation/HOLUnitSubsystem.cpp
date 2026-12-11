@@ -929,8 +929,21 @@ bool UHOLUnitSubsystem::TakeDeath(const int32 Sequence)
 	{
 		return false;
 	}
+	// The place and owner are read before the record goes: the reception takes the body off the field with them.
+	constexpr int32 MaxBodiesTaken = 64;
+	if (BodiesTaken.Num() >= MaxBodiesTaken)
+	{
+		BodiesTaken.RemoveAt(0);
+	}
+	BodiesTaken.Add(DeathLog[Index]);
 	DeathLog.RemoveAt(Index);
 	return true;
+}
+
+void UHOLUnitSubsystem::DrainBodiesTaken(TArray<FHOLUnitDeathRecord>& OutBodies)
+{
+	OutBodies = MoveTemp(BodiesTaken);
+	BodiesTaken.Reset();
 }
 
 void UHOLUnitSubsystem::MarkUnitDying(const uint32 UnitId, const int32 KillerPlayer)

@@ -159,6 +159,8 @@ protected:
 		uint8 BuildingAttackType = 0;
 		/** S4 (SQ1 = B): the area (cm) around the unit it lands on within which the shooter's enemies take the same blow (the Mangonel's 250); 0: none. */
 		float AreaRadius = 0.f;
+		/** ELROND-1030 (D692 (3)): the shooter's BuildingAttack (of BuildingAttackType) the area deals the foe's buildings around the landing point; 0: none. */
+		int32 AreaBuildingDamage = 0;
 		/** The shooter's camp: who is an enemy of the area. */
 		int32 ShooterCamp = INDEX_NONE;
 	};

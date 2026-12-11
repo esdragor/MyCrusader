@@ -20,6 +20,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerColors.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Buildings/HOLGateNav.h"
 #include "NavAreas/NavArea_Null.h"
 #include "Net/UnrealNetwork.h"
 #include "Presentation/HOLArrowSubsystem.h"
@@ -373,6 +374,24 @@ void AHOLBuilding::RestoreHealth()
 		ForceNetUpdate();
 		OnConstructionChanged.Broadcast();
 	}
+}
+
+bool AHOLBuilding::NeedsRepair() const
+{
+	return DamageTaken > 0 && IsFinished() && !IsForumDown();
+}
+
+int32 AHOLBuilding::RepairPoints(const int32 Points)
+{
+	if (Points <= 0 || !NeedsRepair())
+	{
+		return 0;
+	}
+	const int32 Restored = FMath::Min(Points, static_cast<int32>(DamageTaken));
+	DamageTaken = static_cast<uint16>(DamageTaken - Restored);
+	ForceNetUpdate();
+	OnConstructionChanged.Broadcast();
+	return Restored;
 }
 
 bool AHOLBuilding::IsForumDown() const
@@ -1198,10 +1217,15 @@ void AHOLBuilding::FitNavObstacle(const FHOLBuildingTypeRow& Type)
 	const FVector Extent(Body * 0.5 + FVector2D(UHOLBuildingSettings::GetBodyClearance()), Type.Height * 0.5);
 	const bool bBlocks = BlocksNavigation();
 	const bool bWasBlocking = NavObstacle->CanEverAffectNavigation();
-	if (bBlocks == bWasBlocking && NavObstacle->GetUnscaledBoxExtent().Equals(Extent, 0.01))
+	// CELEBORN-1213 (D892): a FINISHED gate is the area of its owner's seat (walkable to the seats its rule lets through, each query
+	// filter excludes the others); any other building (a gate site included) stays UNavArea_Null, closed to all.
+	const TSubclassOf<UNavAreaBase> Area = HOLGateNav::GetObstacleArea(*this);
+	const bool bSameArea = NavObstacle->GetDesiredAreaClass() == Area;
+	if (bBlocks == bWasBlocking && bSameArea && NavObstacle->GetUnscaledBoxExtent().Equals(Extent, 0.01))
 	{
 		return;
 	}
+	NavObstacle->SetAreaClassOverride(Area);
 	NavObstacle->SetBoxExtent(Extent);
 	NavObstacle->SetRelativeLocation(FVector(0., 0., Type.Height * 0.5));
 	// Counted by the navmesh from now on with its size, or no more; a bare foundation never is (D312). Registered with

@@ -139,6 +139,8 @@ namespace HOLAvoid
 		FVector2D HalfExtent = FVector2D::ZeroVector;
 		double Cos = 1.;
 		double Sin = 0.;
+		/** CELEBORN-1030 (D892): bit i = a finished gate that lets the units of seat i through (0 for any other building). */
+		uint32 PassMask = 0;
 	};
 
 	/** Distance from Point to Box widened by Keep (a body's radius), negative inside. */

@@ -183,6 +183,9 @@ namespace UE::HeroesOfLiberty::Combat
 	int32 ZoneSkipFull = 1;
 	FAutoConsoleVariableRef CVarZoneSkipFull(TEXT("hol.Combat.ZoneSkipFull"), ZoneSkipFull,
 		TEXT("1 (default, with hol.Combat.ZoneOfControl and hol.Combat.PreferFreeTarget): the zone of control does not take an enemy with every place around it taken (other than the target already held): the search and the zone no longer swing the soldier between two enemies; 0: as before (BUG-melee-stuck-attack)"));
+	float RetargetKeepSeconds = 3.f;
+	FAutoConsoleVariableRef CVarRetargetKeepSeconds(TEXT("hol.Combat.RetargetKeepSeconds"), RetargetKeepSeconds,
+		TEXT("s (default 3, CELEBORN-1218, with hol.Combat.ZoneOfControl): the zone of control does not take back, for this long, the enemy a retarget (TryRetarget) just let go of: the retarget and the zone no longer swing a melee between two enemies (melee_stuck residue #2, np back to 0 at each retarget); 0: as before"));
 	float ZoneOfControl = 150.f;
 	FAutoConsoleVariableRef CVarZoneOfControl(TEXT("hol.Combat.ZoneOfControl"), ZoneOfControl,
 		TEXT("cm edge to edge (default 150): a melee walking to fight (hol.Combat.StopAtContact), no enemy in its reach, takes the nearest enemy this close and walks to it alone (its target kept while in the zone); 0: as before"));
@@ -1811,6 +1814,26 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					Kill(Around, Arrow.ShooterSlot, Arrow.ShooterId);
 				}
 			}
+			if (Arrow.AreaBuildingDamage > 0)
+			{
+				// ELROND-1030 (D692 (3)): the buildings of the shooter's foes within the area take the shooter's building attack (no friendly fire, D369 as for units).
+				TArray<int32> BuildingsDealt;
+				const TArray<AHOLBuilding*> BuildingsHit = UHOLConstructionSubsystem::DamageBuildingsInArea(*World, Centre, Arrow.AreaRadius, Arrow.AreaBuildingDamage,
+					static_cast<EHOLAttackType>(Arrow.BuildingAttackType), [this, &Arrow](const AHOLBuilding& Building)
+					{
+						const int32 StepIndexOfBuilding = FindStepBuilding(&Building);
+						return StepIndexOfBuilding != INDEX_NONE && StepBuildings[StepIndexOfBuilding].Camp != Arrow.ShooterCamp
+							&& (!StepCamps.IsDiplomacy() || StepCamps.FiresAtOnce(Arrow.ShooterSlot, StepBuildings[StepIndexOfBuilding].OwnerPlayer));
+					}, BuildingsDealt);
+				for (int32 HitIndex = 0; HitIndex < BuildingsHit.Num(); ++HitIndex)
+				{
+					if (Shooter != INDEX_NONE)
+					{
+						Fighters[Shooter].Combat->DamageDealt += BuildingsDealt[HitIndex];
+					}
+					MarkBuildingGone(BuildingsHit[HitIndex]);
+				}
+			}
 			if (LogHits != 0)
 			{
 				UE_LOG(LogHOLSimulation, Display, TEXT("Combat: step %lld area of #%u %s around #%u: %d other units hit within %.0f cm"), StepIndex, Arrow.ShooterId,
@@ -2215,6 +2238,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					{
 						return;
 					}
+					// CELEBORN-1317 (hol.Combat.RetargetKeepSeconds): the search no more than the zone of control takes back the enemy a retarget just let go of
+					// (CELEBORN-1218: the search took A back at the next step; HOLRetargetZoneTests stayed red on the zone fix alone). The aid below has the same guard (CELEBORN-1448).
+					if (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Enemy.Entity == Combat.RetargetedFrom)
+					{
+						return;
+					}
 					HOLCombat::FCandidate& Candidate = Candidates.AddDefaulted_GetRef();
 					Candidate.Id = Enemy.UnitId;
 					Candidate.Position = FVector2D(Enemy.Location);
@@ -2440,7 +2469,9 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						// D769 (the flicker of the helpers): a foe he would not take on by himself (a Neutral toward him) is not aided against: the D6 rule let it go at the next
 						// step, the search took it again. Whoever strikes a comrade is the helpers' LastAttacker already (AssistNeighbours).
 						if (Other == INDEX_NONE || Fighters[Other].State->CurrentHealth <= 0 || Fighters[Other].Camp == Fighter.Camp || !CanTouch(Fighter, Fighters[Other])
-							|| (!IsAutoFoe(Fighter, Fighters[Other]) && Fighters[Other].Entity != Combat.LastAttacker))
+							|| (!IsAutoFoe(Fighter, Fighters[Other]) && Fighters[Other].Entity != Combat.LastAttacker)
+								// CELEBORN-1448: the aid no more than the search (CELEBORN-1317) or the zone takes back the enemy a retarget just let go of (melee_stuck_8: search none, aid gave it back).
+								|| (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Fighters[Other].Entity == Combat.RetargetedFrom))
 						{
 							continue;
 						}
@@ -2479,6 +2510,10 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		// J7c.4, trial feedback: a melee walking to fight (an attack-move or an approach), its target out of reach, takes
 		// the enemy it already touches, of least unit id (no draw), and stops below: it no longer slides past a body to its
 		// target. Every step, the full search at its rate unchanged; an ordered target is never replaced (bMaySeek).
+		if (Combat.RetargetedFromSeconds > 0.f)
+		{
+			Combat.RetargetedFromSeconds = FMath::Max(0.f, Combat.RetargetedFromSeconds - static_cast<float>(StepMs) / 1000.f); // CELEBORN-1218
+		}
 		bool bZoneTaken = false; // a target taken by the zone of control: walked to at once, not to the former one
 		if (bStopAtContact && bMaySeek && !bMeleeLocked && Fighter.Order->Phase != EHOLMovePhase::None && !HOLCombat::IsRangedAttack(Constants.AttackRange)
 			&& (Combat.TargetBuilding.IsExplicitlyNull() || Constants.AggressionRadius > 0.f) // D345.2b: not a Peasant sent to a building
@@ -2519,6 +2554,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						// nearest one with none at the next step, and the soldier swung between the two for seconds, its attack never begun (#5: #12 <-> #9 over 160 steps).
 						// An enemy with every place taken (other than its target) is no choice of the zone: it cannot be struck anyway.
 						if (ZoneSkipFull != 0 && bPreferFree && Other != Target && PlacesAround(Other) >= HOLCombat::MaxAttackers)
+						{
+							continue;
+						}
+						// CELEBORN-1218 (hol.Combat.RetargetKeepSeconds): the enemy a retarget just let go of is no choice of the zone for a while (the retarget took another
+						// target outside the zone, the zone took the old one back at the next step, np back to 0 at each retarget: melee_stuck residue #2).
+						if (RetargetKeepSeconds > 0.f && Combat.RetargetedFromSeconds > 0.f && Other != Target && Enemy.Entity == Combat.RetargetedFrom)
 						{
 							continue;
 						}
@@ -3231,6 +3272,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 						Combat.PlaceTargetWhere = FVector2f(FVector2D(Fighters[NewTarget].Location));
 						Combat.bHasPlace = false;
 						Combat.NoProgressSeconds = 0.f;
+						Combat.RetargetedFrom = Enemy.Entity; // CELEBORN-1218: the zone of control does not take it back for RetargetKeepSeconds
+						Combat.RetargetedFromSeconds = RetargetKeepSeconds;
 						Combat.BestEdge = static_cast<float>(HOLCombat::GetEdgeDistance(Position, Constants.Radius, FVector2D(Fighters[NewTarget].Location), Fighters[NewTarget].Constants->Radius));
 						UE_LOG(LogHOLSimulation, Verbose, TEXT("Combat: step %lld #%u retargets (walled in or place across), takes #%u for #%u"), StepIndex, Fighter.UnitId, Fighters[NewTarget].UnitId, Enemy.UnitId);
 						return true;
@@ -3431,6 +3474,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Arrow.ShooterSlot = Fighter.State->OwnerPlayer;
 			Arrow.Damage = DuelScaled(Fighter, Damage);
 			Arrow.AreaRadius = Constants.AreaRadius; // S4 (SQ1 = B): the Mangonel's blow reaches the enemies around the target
+			if (Constants.AreaRadius > 0.f)
+			{
+				// ELROND-1030 (D692 (3)): and the foe's buildings around it, with the shooter's building attack (siege for the Mangonel).
+				Arrow.AreaBuildingDamage = GetBuildingAttackWithTechnology(Fighter);
+				Arrow.BuildingAttackType = static_cast<uint8>(Constants.BuildingAttackType);
+			}
 			Arrow.ShooterCamp = Fighter.Camp;
 			Arrow.ReleaseStep = StepIndex;
 			Arrow.ArrivalStep = StepIndex + HOLCombat::GetArrowFlightSteps(FlightMs, StepMs);

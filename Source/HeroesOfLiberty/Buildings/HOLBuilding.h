@@ -185,6 +185,12 @@ public:
 	/** Server only (V2): all its health back, the damage taken forgotten (a main forum rebuilt, D352). */
 	void RestoreHealth();
 	/**
+	 * Peasant repair (D694 (4), prio:81): a finished building (not a main forum down) that took damage. Server and clients (replicated DamageTaken).
+	 */
+	bool NeedsRepair() const;
+	/** Server only: Points health points given back, never more than the damage taken; returns how many were restored (0 for a site or an undamaged building). */
+	int32 RepairPoints(int32 Points);
+	/**
 	 * V2 (D350): the main forum of its owner, the centre the match gave it at the start (J2), the only building with lives:
 	 * at 0 health it falls into ruin instead of being destroyed (AHOLGameState::HandleForumFall). Replicated to everyone.
 	 * A secondary centre is destroyed as any building. Server only to set, before FinishSpawning.

@@ -53,6 +53,7 @@
 
 ## Avancement
 - GALADRIEL-1818 : Facile garnit sa tour attaquee FAIT sur legions-1520 (test rouge 4378a612 vu 18:35, correctif d262f907 ; apres correctif 2618/2619, seul reste Test_LegionsNecropolisGrid, rouge connu Q-necro-tour-test-1726) ; essai non fait ; delai Facile = 3 s de Normale, a confirmer
+- FARAMIR-1447 (aube-1520, sans C++) : l'IA repare ses batiments abimes (prio:253, partie reparation) : regle de decision HOLAIRepair.as + test rouge 5d0bcfde2 ; correctif et branchement du cerveau a suivre ; RESTE C++ : FHOLAIBuilding.DamageTaken / MaxHealth (HOLAISummary.cpp ~l.412) pour que le cerveau lise la sante (sinon no-op)
 
 ## Tâches
 - [ ] {prio:253 wt:libre} (script, IA, D696 ; relevé du 2026-12-10 ; APRÈS prio:81 réparation et prio:252 F14 de Fortifications.md) IA Normale et Difficile : bâtir une Forge, des murs et des portes, réparer, et utiliser ses engins contre murs et portes (l'IA Normale construit donc aussi l'atelier de siège ; aujourd'hui HOLAISiege.as:4-10 MinDifficulty = 2) ; l'IA Facile ne bâtit que la Forge. Test rouge d abord.
