@@ -87,6 +87,11 @@ for ($i = 0; $i -lt $scenario.Count; $i++) {
 }
 Test-Case "legions_roster_gesture.txt: en and ja names were checked" ($checked -ge 8)
 
+# GALADRIEL-1135: play.ps1 -Hidden closes the game at the scenario's real end only when the last step is `quit` (play.ps1 $LastStep / $EndsWithQuit, HOLTestSequence.cpp);
+# without it the replay of legions_roster_gesture ran 240 s (-TimeoutSec) for 30 s of play. Same last-step rule as play.ps1: blank and # lines do not count.
+$lastStep = $scenario | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') } | Select-Object -Last 1
+Test-Case "legions_roster_gesture.txt: last step is quit (hidden replay ends at its real end)" ($lastStep -eq 'quit')
+
 if ($fail -gt 0) { "legions_names_gathered_test: $fail FAIL"; exit 1 }
 "legions_names_gathered_test: all PASS"
 exit 0
