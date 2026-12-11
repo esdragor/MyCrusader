@@ -353,12 +353,20 @@ void AHOLBuilding::RestoreHealth()
 
 bool AHOLBuilding::NeedsRepair() const
 {
-	return false; // red stub (FARAMIR-1213): the test fails until the repair is wired
+	return DamageTaken > 0 && IsFinished() && !IsForumDown();
 }
 
 int32 AHOLBuilding::RepairPoints(const int32 Points)
 {
-	return 0; // red stub
+	if (Points <= 0 || !NeedsRepair())
+	{
+		return 0;
+	}
+	const int32 Restored = FMath::Min(Points, static_cast<int32>(DamageTaken));
+	DamageTaken = static_cast<uint16>(DamageTaken - Restored);
+	ForceNetUpdate();
+	OnConstructionChanged.Broadcast();
+	return Restored;
 }
 
 bool AHOLBuilding::IsForumDown() const
