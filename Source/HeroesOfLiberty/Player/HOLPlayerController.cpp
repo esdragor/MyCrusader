@@ -49,6 +49,7 @@
 #include "Player/HOLGameMenuRulesBridge.h"
 #include "Player/HOLGridActionBridge.h"
 #include "Player/HOLWallLineBridge.h"
+#include "Buildings/HOLRepairBridge.h"
 #include "Player/HOLFollowBridge.h"
 #include "Buildings/HOLConstructionReadLibrary.h"
 #include "Player/HOLRTSCamera.h"
@@ -1435,9 +1436,21 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 	// units go and help build it.
 	AHOLBuilding* Site = !Own.IsEmpty() ? FindBuildingAt(ViewportFraction) : nullptr;
 	const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState();
-	if (Site && HOLPlayerState && Site->GetOwnerPlayer() == HOLPlayerState->GetPlayerIndex() && Site->NeedsBuilders())
+	// Or one of its finished buildings that took damage, with at least one worker among them (Peasants carry): they repair it (prio:81, D694 (4); the rule is script).
+	bool bRepair = false;
+	if (Site && HOLPlayerState && Site->GetOwnerPlayer() == HOLPlayerState->GetPlayerIndex() && !Site->NeedsBuilders() && Site->NeedsRepair())
 	{
-		UE_LOG(LogHOLMatch, Display, TEXT("Order: %d units build %s%s"), Own.Num(), *DescribeBuilding(Site), bShift ? TEXT(", queued") : TEXT(""));
+		int32 Workers = 0;
+		for (const uint32 UnitId : Own)
+		{
+			FHOLUnitView View;
+			Workers += HOLUnitView::Find(*GetWorld(), UnitId, View) && View.CarryCapacity > 0 ? 1 : 0;
+		}
+		bRepair = UHOLRepairBridge::NativeCanRepair(/*bOwnBuilding*/ true, Site->IsFinished(), Site->GetDamageTaken(), Workers);
+	}
+	if (Site && HOLPlayerState && Site->GetOwnerPlayer() == HOLPlayerState->GetPlayerIndex() && (Site->NeedsBuilders() || bRepair))
+	{
+		UE_LOG(LogHOLMatch, Display, TEXT("Order: %d units %s %s%s"), Own.Num(), bRepair ? TEXT("repair") : TEXT("build"), *DescribeBuilding(Site), bShift ? TEXT(", queued") : TEXT(""));
 		RequestBuildUnits(Own, Site, bShift);
 		OnOrderGiven.Broadcast(Site->GetActorLocation());
 		UHOLCombatSoundSubsystem::RaiseOrder(GetWorld(), UHOLCombatSoundSubsystem::BuildKind, Own, Site->GetActorLocation()); // AR6-d

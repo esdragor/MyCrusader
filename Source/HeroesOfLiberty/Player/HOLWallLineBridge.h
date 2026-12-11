@@ -31,6 +31,10 @@ public:
 
 	/** HOLWallLine::IsGateType(GateType) && GateReplaces(ExistingType, ExistingOwner, GateOwner): false without the script class. */
 	static bool NativeGateReplaces(FName GateType, FName ExistingType, int32 ExistingOwner, int32 GateOwner);
+	/** HOLWallLine::GatePassesUnit (CELEBORN-1030, D892): whether a gate of GateType owned by GateOwner lets the units of UnitOwner through; false without the script class. The ONE rule: never copied in C++. */
+	static bool NativeGatePassesUnit(FName GateType, int32 GateOwner, int32 UnitOwner);
+	/** Bit i set when the FINISHED gate Building lets the units of seat i through (NativeGatePassesUnit for each seat); 0 for a site, a destroyed or no gate. Cache (type, owner) -> mask: one script call a kind and an owner, not a building. */
+	static uint32 NativeGatePassMask(const AHOLBuilding* Building, TMap<uint64, uint32>& Cache);
 	/** HOLWallLine::GateFootprint (ELROND-1128b): the box of the sub-cells a gate laid at Point covers, along X or Y; false without the script class or for a type that is not a gate. */
 	static bool NativeGateFootprint(FName GateType, const FVector& Point, double Pitch, int32 SubDivision, bool bAlongX, FBox2D& OutBox);
 	/** HOLWallLine::GatePoseAlongX (ELROND-1128b): the axis a gate laid alone lies along (the finished palisade of its seat under it; a tie, or no script class, lies along X). */
@@ -53,6 +57,9 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
 	bool BP_GateReplaces(FName GateType, FName ExistingType, int32 ExistingOwner, int32 GateOwner);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")
+	bool BP_GatePassesUnit(FName GateType, int32 GateOwner, int32 UnitOwner);
 
 	/** MinX, MinY, MaxX, MaxY (world units) of HOLWallLine::GateFootprint; empty for a type that is not a gate. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Walls")

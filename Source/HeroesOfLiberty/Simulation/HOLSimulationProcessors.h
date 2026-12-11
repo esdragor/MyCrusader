@@ -160,6 +160,8 @@ protected:
 		double Sin = 0.;
 		/** Where a body can touch it: its bounds widened by the largest body. */
 		FBox2D Reach;
+		/** CELEBORN-1030 (D892): bit i = a finished gate that lets the units of seat i through (0 for any other building). */
+		uint32 PassMask = 0;
 	};
 	TArray<FFootprint> Footprints;
 	/**
