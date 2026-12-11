@@ -107,6 +107,8 @@ protected:
 		const FHOLUnitTypeConstants* Constants = nullptr;
 		/** It gathers or builds: a worker at its task takes on nobody by itself (J7b.3 gives orders). */
 		bool bBusy = false;
+		/** FORTIFICATIONS prio:249: carries FHOLOnRampartTag (on the wall walk of a stone wall segment). */
+		bool bOnRampart = false;
 		/** Its owner's camp of the step (FHOLCampTable): units of one camp never fight each other. */
 		uint8 Camp = 0;
 	};
@@ -288,6 +290,8 @@ protected:
 	TArray<int32> NextInCell;
 	TArray<FIntPoint> Cells;
 	float MaxRadius = 1.f;
+	/** FORTIFICATIONS prio:249: the percent a shooter on the wall walk adds to its blow, asked of the script board once a step (UHOLRampartBoard). */
+	int32 RampartHeightDamagePercent = 0;
 	/**
 	 * The fast paths' search grid (J7c.4, S3), rebuilt each step over the units' box, in the very cells of the hashed one
 	 * (CellSize): the units sorted by (side, cell, identifier) by a counting sort, so a searcher walks each enemy side's
