@@ -1811,6 +1811,14 @@ for (FString Command : Commands)
 			Log(n"LogHOLMatch", f"RpcEconomy: queue refused ({ResearchRefusal}, research lane not unlocked) for sender slot {Slot} type {TypeName}");
 			return;
 		}
+		TArray<FName> SeatDone;
+		HOLAITechnology::ReadAITechnologiesDone(Slot, SeatDone);
+		const int AbominationRefusal = HOLRpc::QueueProductionAbominationRefusal(UHOLSpecializationBoardScript::Get(), SeatDone, Slot, TypeName); // GALADRIEL-1329 (D184): the Abomination needs the Suture Pit
+		if (AbominationRefusal != 0)
+		{
+			Log(n"LogHOLMatch", f"RpcEconomy: queue refused ({AbominationRefusal}, Suture Pit not researched) for sender slot {Slot} type {TypeName}");
+			return;
+		}
 		Log(n"LogHOLMatch", f"RpcEconomy: queue received by the server: slot {Slot} type {TypeName}");
 		HOLRpcBridge::QueueProduction(this, Building, TypeName);
 	}

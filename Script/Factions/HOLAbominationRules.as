@@ -43,7 +43,11 @@ namespace HOLRpc
 	// (SeatDone = the technologies the seat finished, UHOLAITechnologyLibrary::ReadAITechnologiesDone). Any other type goes on. No board (a test world) = the order goes on.
 	int QueueProductionAbominationRefusal(UHOLSpecializationBoardScript Seats, const TArray<FName>& SeatDone, int SenderSlot, FName TypeName)
 	{
-		// STUB (red first): the gate is not wired yet, every order goes on.
-		return 0;
+		if (Seats == nullptr || TypeName != n"Abomination")
+		{
+			return 0;
+		}
+		const bool bLegions = EHOLFaction(Seats.SeatFactionOf(SenderSlot)) == EHOLFaction::BlackLegions;
+		return HOLAbomination::CanTrain(bLegions, SeatDone.Contains(n"SuturePit")) ? 0 : 7;
 	}
 }
