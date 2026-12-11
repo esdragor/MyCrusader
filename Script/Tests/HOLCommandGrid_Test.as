@@ -534,7 +534,7 @@ void Test_CGTables(FUnitTest& T)
 	FHOLGridContextView Context;
 	Context.bBuilders = true;
 	Context = HOLCommandGridRead::WithTableBuildables(Context);
-	T.AssertEquals(26, Context.BuildableTypes.Num(), "twenty-six buildable types (ARWEN-1030: the Stone gate, Stone tower and Reinforced tower added, then TowerWood, SecondaryCentre, Palisade, PalisadeGate and StoneWall added, then the Templars' Citadel, then the Legions' Damned Pit and Blood Altar, then the Dawn's Field Chapel at slot 11, then the Legions' Necropolis at slot 11 too: D957, a seat's grid is filtered by faction)");
+	T.AssertEquals(27, Context.BuildableTypes.Num(), "twenty-seven buildable types (ARWEN-1030: the Stone gate, Stone tower and Reinforced tower added, then TowerWood, SecondaryCentre, Palisade, PalisadeGate and StoneWall added, then the Templars' Citadel, then the Legions' Damned Pit and Blood Altar, then the Dawn's Field Chapel at slot 11, then the Legions' Necropolis at slot 11 too: the Legions' Cursed Cemetery (L11) last, D957, a seat's grid is filtered by faction)");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 0).TypeName == n"House", "A: house");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 1).TypeName == n"LumberCamp", "Z: lumber camp");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 2).TypeName == n"MiningCamp", "E: mining camp");

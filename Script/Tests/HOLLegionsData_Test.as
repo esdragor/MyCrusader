@@ -186,7 +186,8 @@ void Test_LegionsNecropolisRow(FUnitTest& T)
 void Test_LegionsNecropolisGrid(FUnitTest& T)
 {
 	TArray<FName> Researches = HOLCommandGridRead::GetBuildingResearches(n"Necropolis");
-	T.AssertEquals(1, Researches.Num(), "Necropolis: researches one technology");
+	T.AssertEquals(4, Researches.Num(), "Necropolis: researches four technologies (the Tower, Carved Bones, Putrid Flesh, the Suture Pit)");
+	T.AssertTrue(Researches.Contains(n"CarvedBones") && Researches.Contains(n"PutridFlesh") && Researches.Contains(n"SuturePit"), "Necropolis: the L10 and L11 Legions technologies are in its row");
 	T.AssertTrue(Researches.Contains(n"NecroTower"), "Necropolis: researches the Necromancers' Tower");
 	T.AssertFalse(HOLCommandGridRead::GetBuildingResearches(n"Barracks").Contains(n"NecroTower"), "the Barracks no longer research the Tower (D957)");
 	T.AssertEquals(200, HOLCommandGridRead::GetTechnologyFoodCost(n"NecroTower"), "NecroTower: 200 food");

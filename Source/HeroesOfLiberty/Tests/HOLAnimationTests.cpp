@@ -5,6 +5,11 @@
 #include "Animation/AnimSequenceTransformProviderData.h"
 #include "Engine/SkinnedAsset.h"
 #include "Engine/DataTable.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "MassCommonFragments.h"
+#include "MassEntityManager.h"
+#include "MassEntitySubsystem.h"
 #include "Misc/AutomationTest.h"
 #include "Presentation/HOLCorpse.h"
 #include "Presentation/HOLUnitAnimation.h"
@@ -374,6 +379,50 @@ bool FHOLAnimationCorpseTest::RunTest(const FString& Parameters)
 	FHOLUnitTypeConstants NoFall = Peasant;
 	NoFall.FallSequence = INDEX_NONE;
 	TestFalse(TEXT("no fall: no body"), HOLCorpse::LeavesCorpse(NoFall, EHOLUnitActivity::Dying, 0));
+	return true;
+}
+
+// GALADRIEL-0918 (D1029, p6): a body the script raises leaves the field. The bodies are real Mass entities of the corpse archetype
+// (tag, fragment, transform); TakeNearest finds the nearest of the owner within the radius and destroys it.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLAnimationCorpseTakeNearestTest, "HeroesOfLiberty.Animation.Corpse.TakeNearest", UE::HeroesOfLiberty::Tests::Animation::Flags)
+bool FHOLAnimationCorpseTakeNearestTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+		const UScriptStruct* const Fragments[] = { FTransformFragment::StaticStruct(), FHOLCorpseFragment::StaticStruct(), FHOLCorpseTag::StaticStruct() };
+		const FMassArchetypeHandle Archetype = EntityManager.CreateArchetype(Fragments);
+		const auto Lay = [&EntityManager, &Archetype](const FVector& Place, const uint8 Owner)
+		{
+			const FMassEntityHandle Body = EntityManager.CreateEntity(Archetype);
+			FHOLCorpseFragment& Fragment = EntityManager.GetFragmentDataChecked<FHOLCorpseFragment>(Body);
+			Fragment.Base = FTransform(Place);
+			Fragment.OwnerPlayer = Owner;
+			EntityManager.GetFragmentDataChecked<FTransformFragment>(Body).SetTransform(Fragment.Base);
+			return Body;
+		};
+		const FMassEntityHandle Near = Lay(FVector(150.0, 0.0, 0.0), 1);
+		const FMassEntityHandle Far = Lay(FVector(0.0, 0.0, 0.0), 1);
+		const FMassEntityHandle OtherOwner = Lay(FVector(100.0, 20.0, 0.0), 2);
+		const FMassEntityHandle OutOfRange = Lay(FVector(900.0, 0.0, 0.0), 1);
+
+		const FVector Raised(100.0, 0.0, 0.0);
+		TestTrue(TEXT("a body of the owner within 200 cm: one is taken"), HOLCorpse::TakeNearest(EntityManager, Raised, 1, 200.f));
+		TestFalse(TEXT("the nearest of the owner (50 cm) is gone"), EntityManager.IsEntityValid(Near));
+		TestTrue(TEXT("the farther one of the owner (100 cm) stays"), EntityManager.IsEntityValid(Far));
+		TestTrue(TEXT("a body of another owner, though nearer (20 cm), stays"), EntityManager.IsEntityValid(OtherOwner));
+		TestTrue(TEXT("a second raise takes the next one"), HOLCorpse::TakeNearest(EntityManager, Raised, 1, 200.f));
+		TestFalse(TEXT("the second body of the owner is gone"), EntityManager.IsEntityValid(Far));
+		TestFalse(TEXT("no body of the owner left within 200 cm: nothing taken"), HOLCorpse::TakeNearest(EntityManager, Raised, 1, 200.f));
+		TestTrue(TEXT("the body 800 cm away stays"), EntityManager.IsEntityValid(OutOfRange));
+		TestTrue(TEXT("the other owner's body is still there"), EntityManager.IsEntityValid(OtherOwner));
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
 	return true;
 }
 

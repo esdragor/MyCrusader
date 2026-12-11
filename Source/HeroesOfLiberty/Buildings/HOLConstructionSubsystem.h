@@ -82,6 +82,14 @@ public:
 	static int32 DamageBuilding(AHOLBuilding& Building, int32 Damage, EHOLAttackType AttackType);
 
 	/**
+	 * Server only (D692 (3), ELROND-1030): the area of a siege shot (the Mangonel's 250 cm) reaches the BUILDINGS around Centre as it reaches the units:
+	 * every standing finished building whose body box lies within Radius cm of Centre (the box's nearest point, so a 4 m wall is hit by a shot at its foot)
+	 * and for which IsFoe is true takes Damage of AttackType through DamageBuilding. Returns the buildings it hit (their lost health in OutDealt, same order).
+	 */
+	static TArray<AHOLBuilding*> DamageBuildingsInArea(UWorld& World, const FVector2D& Centre, float Radius, int32 Damage, EHOLAttackType AttackType,
+		TFunctionRef<bool(const AHOLBuilding&)> IsFoe, TArray<int32>& OutDealt);
+
+	/**
 	 * Server only (D345.2a): Building destroyed at once. It stops serving its owner (it leaves the world: population, deposit,
 	 * production, rally, selection, its builders as on a cancel), its footprint reopens; every item of its queue is refunded
 	 * in full, a site the share of its cost not built (HOLConstruction::GetCancelRefund); rubble (AHOLRubble) stays 10 s

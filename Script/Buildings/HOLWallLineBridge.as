@@ -16,6 +16,12 @@ class UHOLWallLineBridgeScript : UHOLWallLineBridge
 	}
 
 	UFUNCTION(BlueprintOverride)
+	bool GatePassesUnit(FName GateType, int GateOwner, int UnitOwner)
+	{
+		return HOLWallLine::GatePassesUnit(GateType, GateOwner, UnitOwner);
+	}
+
+	UFUNCTION(BlueprintOverride)
 	TArray<double> GateFootprint(FName GateType, FVector Point, double Pitch, int SubDivision, bool bAlongX)
 	{
 		HOLWallLine::FHOLWallPieceBox Box = HOLWallLine::GateFootprint(GateType, Point, Pitch, SubDivision, bAlongX);

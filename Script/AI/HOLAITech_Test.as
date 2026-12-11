@@ -336,7 +336,8 @@ void Test_AITechDefaultOrderIsInTheTable(FUnitTest& T)
 				T.AssertTrue(Table[Row].bImplemented, Rule.Order[Index].ToString() + " has a coded effect");
 				const bool bEconomy = Table[Row].Category == 0;
 				const bool bForgeAttack = Table[Row].Category == 1 && Table[Row].Building == n"Forge";
-				T.AssertTrue(bEconomy || bForgeAttack, Rule.Order[Index].ToString() + " is an economy technology or an attack line of the Forge");
+				const bool bNecroTower = Rule.Order[Index] == n"NecroTower" && Table[Row].Building == n"Necropolis";
+				T.AssertTrue(bEconomy || bForgeAttack || bNecroTower, Rule.Order[Index].ToString() + " is an economy technology, an attack line of the Forge or the Necromancers' Tower of the Necropolis");
 			}
 		}
 		T.AssertTrue(bFound, Rule.Order[Index].ToString() + " is a row of the table");
@@ -385,4 +386,37 @@ void Test_AITechGivesUpAfterSaveSeconds(FUnitTest& T)
 	T.AssertEquals(0, Gave.Earmark.Num(), "nothing earmarked");
 	T.AssertFalse(HOLAITech::Think(Rule, Memory, 200.f, Table, Done, Buildings, Poor, 25, 1, 3, 2).bSaving, "still given up");
 	T.AssertTrue(HOLAITech::Think(Rule, Memory, 100.f + Rule.SaveSeconds + 1.f + Rule.GiveUpSeconds + 1.f, Table, Done, Buildings, Poor, 25, 1, 3, 2).bSaving, "saves again after the pause");
+}
+
+// L10 / L11 (GALADRIEL-1115, D583): the Legions' AI researches the Necromancers' Tower (the one Legions line whose effect is coded) at its finished Necropolis,
+// once its hero is at tier 2. A Dawn AI (no Necropolis) never gets it: the technology of an absent building is passed over.
+void Test_AILegionsResearchesTheNecromancersTowerAtTheNecropolis(FUnitTest& T)
+{
+	TArray<FHOLAITechnology> Table;
+	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the real table is there");
+	TArray<FName> Done;
+	Done.Add(n"PloughI");
+	Done.Add(n"DoubleAxesI");
+	Done.Add(n"WheelbarrowI");
+	Done.Add(n"MinerPicksI");
+	Done.Add(n"PloughII");
+	Done.Add(n"DoubleAxesII");
+	Done.Add(n"WheelbarrowII");
+	Done.Add(n"MinerPicksII");
+	const TArray<int> Rich = AITechStock(900, 900, 0, 900);
+	const FHOLAITechSettings Rule = HOLAITech::DefaultSettings();
+
+	TArray<FHOLAIBuilding> Legions;
+	Legions.Add(AITechBuilding(n"Necropolis", 1200, true, NAME_None));
+	const FHOLAITechChoice Choice = HOLAITech::Choose(Rule, Table, Done, Legions, Rich, 25, 2, 3, 1);
+	T.AssertTrue(Choice.bResearch, "a Legions AI at tier 2 with a finished Necropolis researches");
+	T.AssertTrue(Choice.Technology == n"NecroTower", "the Necromancers' Tower");
+	T.AssertEquals(1200.f, float(Choice.BuildingAt.X), "in the Necropolis");
+
+	const FHOLAITechChoice TooEarly = HOLAITech::Choose(Rule, Table, Done, Legions, Rich, 25, 1, 3, 1);
+	T.AssertFalse(TooEarly.bResearch, "tier 1: the Tower (tier 2) is not open");
+
+	TArray<FHOLAIBuilding> Dawn;
+	Dawn.Add(AITechBuilding(n"Farm", 700, true, NAME_None));
+	T.AssertFalse(HOLAITech::Choose(Rule, Table, Done, Dawn, Rich, 25, 2, 3, 1).bResearch, "a Dawn AI has no Necropolis: no Tower");
 }

@@ -1,0 +1,38 @@
+# Rempart beni de l'Aube (FARAMIR-1345, D85 / D686, aube-1520) : la case du Rempart (hol.Dawn.BlessedRampart 1, ligne 1 du livre) puis un clic sol a cote d'un mur couvre les murs finis du joueur pendant 8 s. Aube (slot 0, humain) contre une IA gelee (slot 1). 3 minutes au plus.
+# Geste : vrai clic sur FactionBox1 (hol.Mouse.Click, comme faction_click_cast) puis vrai clic sol (hol.Select.LeftClickGround). Les palissades naissent finies (hol.Cheat.SpawnBuilding). Le halo du sort n'existe pas encore : la preuve visible est le journal et la jauge.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+frames 10
+hol.Dawn.BlessedRampart 1
+hol.Cheat.Tier 2
+hol.Cheat.Honor 100
+waitlog RpcCheat: honor set to 100 for sender slot 0
+hol.Camera.Focus -17550 850
+hol.Cheat.SpawnBuilding Palisade 0 -1200 600 0
+hol.Cheat.SpawnBuilding Palisade 0 -1200 800 0
+hol.Cheat.SpawnBuilding Palisade 0 -1200 1000 0
+frames 20
+hol.Camera.Focus -17550 850
+hol.Camera.Zoom 2
+frames 8
+hol.HUD.Report
+waitlog faction slot: slot gauge 100 / 100
+capture rampart_blessed_before
+note 1. Trois palissades du joueur au sol pres du centre ; le panneau de faction montre la Lumiere sacree et le Rempart beni (deux cases), Honneur 100.
+hol.Mouse.Click FactionBox1
+waitlog FactionAim: aim 1
+frames 4
+capture rampart_blessed_aim
+note 2. La case du Rempart beni est en visee : le prochain clic sol pose le sort.
+hol.Camera.Focus -17550 850
+frames 2
+hol.Select.LeftClickGround -17535 800
+waitlog RpcPower: Blessed Rampart put down by slot 0
+frames 20
+hol.HUD.Report
+waitlog faction slot: slot gauge
+capture rampart_blessed_after
+note 3. Le clic a pose le Rempart beni sur les palissades : l'Honneur a baisse, la case est en recharge.
+hol.Test.Sanity
+quit
