@@ -6,6 +6,7 @@
 # Usage: powershell -ExecutionPolicy Bypass -File wall_gate_camps_group_check.ps1 -Log <HeroesOfLiberty.log>   (exit 0 PASS, 1 FAIL, 2 not enough reports)
 param([Parameter(Mandatory = $true)] [string] $Log)
 $WallX = -18000
+$WallHalfLength = 3000   # the wall runs from y -3000 to y 3000 (hol.Wall.PlaceLine Palisade -18000 -3000 -18000 3000)
 $Reports = @(Select-String -Path $Log -Pattern 'Units report: \d+ units:' | ForEach-Object { $_.Line } | Select-Object -Last 3)
 if ($Reports.Count -lt 3) { "FAIL: $($Reports.Count) Units report line(s) in $Log, expected 3 (did the scenario finish?)"; exit 2 }
 function Get-CampUnits([string] $Line, [int] $Slot) {
@@ -23,10 +24,12 @@ foreach ($Row in @(@('owner group (slot 0), 10 s', $Reports[0], 0, $true), @('en
 	$Units = @(Get-CampUnits $Row[1] $Row[2])
 	if ($Units.Count -lt 10) { "FAIL: $($Row[0]): only $($Units.Count) Peasant(s) in the arena, expected the group of 10 (the owner has 1 more for the selection)"; $Fails++; continue }
 	$Group = @($Units | Sort-Object Id | Select-Object -Last 10)
-	$East = @($Group | Where-Object { $_.X -gt $WallX })
+	# CELEBORN-1717: only a Peasant east of the wall INSIDE its y band crossed the wall line (through the gate = the rule); one east of the wall's end (|y| >= $WallHalfLength) went AROUND the 60 m wall, which is legitimate
+	$East = @($Group | Where-Object { $_.X -gt $WallX -and [math]::Abs($_.Y) -lt $WallHalfLength })
+	$Around = @($Group | Where-Object { $_.X -gt $WallX -and [math]::Abs($_.Y) -ge $WallHalfLength })
 	# owner: the group passes (most of it east); enemy and teammate: nobody east
 	$Ok = if ($Row[3]) { $East.Count -ge 8 } else { $East.Count -eq 0 }
-	"$(if ($Ok) { 'ok  ' } else { 'FAIL' }) $($Row[0]): $($East.Count) of $($Group.Count) Peasants east of the wall (expected $(if ($Row[3]) { '>= 8' } else { '0' })); east: $(($East | ForEach-Object { "#$($_.Id)($($_.X),$($_.Y))" }) -join ' ')"
+	"$(if ($Ok) { 'ok  ' } else { 'FAIL' }) $($Row[0]): $($East.Count) of $($Group.Count) Peasants east of the wall inside its y band (expected $(if ($Row[3]) { '>= 8' } else { '0' })); east: $(($East | ForEach-Object { "#$($_.Id)($($_.X),$($_.Y))" }) -join ' ')$(if ($Around.Count -gt 0) { "; around the wall's end (not counted): $(($Around | ForEach-Object { "#$($_.Id)($($_.X),$($_.Y))" }) -join ' ')" })"
 	if (-not $Ok) { $Fails++ }
 }
 if ($Fails -eq 0) { "PASS: wall_gate_camps_group (the owner's group passes, the teammate's and the enemy's do not)"; exit 0 }
