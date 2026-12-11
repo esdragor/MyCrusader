@@ -7,6 +7,9 @@
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
 #include "Buildings/HOLConstructionRules.h"
+#include "Buildings/HOLRepairBridge.h"
+#include "GameFramework/GameStateBase.h"
+#include "Match/HOLPlayerState.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -303,7 +306,7 @@ void UHOLBuildProcessor::ApplyBuildOrders(const FStepContext& Step)
 		}
 		// A camp finished meanwhile (a unit born with its rally point on it a step too late, a right click on a site finishing
 		// at once): the nearest source it accepts, as its builders (D312, J6b.1), by a gather order of its owner's.
-		if (!bGather && !bDeposit && Site && !Site->NeedsBuilders() && !Order.bQueue && (Order.PlayerIndex == INDEX_NONE || Site->GetOwnerPlayer() == Order.PlayerIndex))
+		if (!bGather && !bDeposit && Site && !Site->NeedsBuilders() && !Site->NeedsRepair() && !Order.bQueue && (Order.PlayerIndex == INDEX_NONE || Site->GetOwnerPlayer() == Order.PlayerIndex))
 		{
 			double Gap = 0.;
 			const int32 CampSource = FindCampSource(*Step.Sources, *Site, &Gap);
@@ -326,7 +329,7 @@ void UHOLBuildProcessor::ApplyBuildOrders(const FStepContext& Step)
 			continue;
 		}
 		// Only the player's own site, not finished yet, or its main forum down (D288, V2.2): a client could name any building.
-		if (!bGather && !bDeposit && (!Site || !Site->NeedsBuilders() || (Order.PlayerIndex != INDEX_NONE && Site->GetOwnerPlayer() != Order.PlayerIndex)))
+		if (!bGather && !bDeposit && (!Site || !(Site->NeedsBuilders() || Site->NeedsRepair()) || (Order.PlayerIndex != INDEX_NONE && Site->GetOwnerPlayer() != Order.PlayerIndex)))
 		{
 			UE_LOG(LogHOLCommands, Display, TEXT("Build order of slot %d ignored: not its site under construction"), Order.PlayerIndex);
 			continue;
@@ -438,7 +441,7 @@ void UHOLBuildProcessor::Advance(const FStepContext& Step, FBuilder& Builder)
 	// J6a.4), else idle.
 	const FWorkItem Before = Queue->Current;
 	if (!HOLConstruction::AdvanceWorkQueue<TWeakObjectPtr<AHOLBuilding>>(Queue->Items, bGatherHead,
-		[](const TWeakObjectPtr<AHOLBuilding>& Site) { return Site.IsValid() && Site->NeedsBuilders(); }))
+		[](const TWeakObjectPtr<AHOLBuilding>& Site) { return Site.IsValid() && (Site->NeedsBuilders() || Site->NeedsRepair()); }))
 	{
 		// A main forum rebuilt (V2.2) ends as a site finished. A deposit unloaded at is no site finished (D485): idle after it,
 		// neither its camp's source nor a nearby site.
@@ -950,6 +953,12 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 			}
 			continue;
 		}
+		// A finished damaged building (prio:81): its Peasants at work repair it instead of building.
+		if (Site && Builders > 0 && Site->NeedsRepair())
+		{
+			ApplyRepair(World, Pair.Key, *Site, Builders);
+			continue;
+		}
 		if (!Site || Site->IsFinished() || Builders <= 0)
 		{
 			continue;
@@ -1033,6 +1042,14 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 			bInstant ? TEXT(", instant") : TEXT(""));
 		SiteStats.Remove(Pair.Key);
 	}
+	// The repairs of buildings healed, gone, or no longer worked on.
+	for (auto It = RepairStates.CreateIterator(); It; ++It)
+	{
+		if (!It.Key().IsValid() || !It.Key()->NeedsRepair() || !WorkersBySite.Contains(It.Key()))
+		{
+			It.RemoveCurrent();
+		}
+	}
 	// The stats of sites cancelled or gone; a site nobody works on any more shows no builder (J6a.5).
 	for (auto It = SiteStats.CreateIterator(); It; ++It)
 	{
@@ -1051,6 +1068,71 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 		}
 	}
 	PublishForumBuilders(World, ForumBuilders);
+}
+
+void UHOLBuildProcessor::ApplyRepair(UWorld* World, const TWeakObjectPtr<AHOLBuilding>& Key, AHOLBuilding& Site, const int32 Workers)
+{
+	const int32 Slot = Site.GetOwnerPlayer();
+	const int32 MaxHealth = Site.GetMaxHealth();
+	const int32 Damage = Site.GetDamageTaken();
+	if (!World || !World->GetGameState() || !UHOLRepairBridge::NativeCanRepair(/*bOwnBuilding*/ true, Site.IsFinished(), Damage, Workers))
+	{
+		return;
+	}
+	AHOLPlayerState* Owner = nullptr;
+	for (APlayerState* PlayerState : World->GetGameState()->PlayerArray)
+	{
+		AHOLPlayerState* HOLPlayerState = Cast<AHOLPlayerState>(PlayerState);
+		if (HOLPlayerState && HOLPlayerState->GetPlayerIndex() == Slot)
+		{
+			Owner = HOLPlayerState;
+			break;
+		}
+	}
+	if (!Owner)
+	{
+		return;
+	}
+	const UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	const float Seconds = Simulation && Simulation->GetStepSeconds() > 0.f ? Simulation->GetStepSeconds() : 0.05f;
+	FRepairState& State = RepairStates.FindOrAdd(Key);
+	State.Remainder = FMath::Min(State.Remainder + UHOLRepairBridge::NativePointsRepaired(MaxHealth, Damage, Workers, Seconds), static_cast<float>(Damage));
+	const int32 Whole = FMath::Min(FMath::FloorToInt(State.Remainder), Damage);
+	if (Whole <= 0)
+	{
+		return;
+	}
+	// The cost of every point restored since the Peasants came, rounded up once over the whole (never per step): the new total less what was paid.
+	const FHOLResources BuildCost = Site.HasPaidCost() ? Site.GetPaidCost() : UHOLBuildingSettings::GetBuildCost(World, Site.GetTypeName(), Slot);
+	const int32 NewPoints = State.Points + Whole;
+	FHOLResources NewPaid;
+	FHOLResources Delta;
+	for (const EHOLResource Resource : { EHOLResource::Food, EHOLResource::Wood, EHOLResource::Stone, EHOLResource::Gold })
+	{
+		NewPaid[Resource] = UHOLRepairBridge::NativeResourceCost(BuildCost[Resource], MaxHealth, NewPoints);
+		Delta[Resource] = FMath::Max(0, NewPaid[Resource] - State.Paid[Resource]);
+	}
+	FHOLResources Stock = Owner->GetResources();
+	if (!Stock.Covers(Delta))
+	{
+		return; // too poor: the Peasants wait, the health owed is kept
+	}
+	const int32 Restored = Site.RepairPoints(Whole);
+	if (Restored <= 0)
+	{
+		return;
+	}
+	Stock -= Delta;
+	Owner->SetResources(Stock);
+	State.Remainder -= static_cast<float>(Restored);
+	State.Points += Restored;
+	State.Paid = NewPaid;
+	if (!Site.NeedsRepair())
+	{
+		const FVector Location = Site.GetActorLocation();
+		UE_LOG(LogHOLCommands, Display, TEXT("Repair: slot %d repaired %s at (%.0f, %.0f): %d points restored, paid %s, %d Peasants at the last step"), Slot,
+			*Site.GetTypeName().ToString(), Location.X, Location.Y, State.Points, *State.Paid.ToString(), Workers);
+	}
 }
 
 void UHOLBuildProcessor::PublishForumBuilders(UWorld* World, const TMap<int32, int32>& BuildersBySlot)

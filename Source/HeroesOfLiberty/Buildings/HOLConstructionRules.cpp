@@ -434,6 +434,28 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 	return FMath::Max(1, Damage - Armor);
 }
 
+int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackType AttackType, const int32 RangedArmor, const int32 MeleeDamagePercent)
+{
+	// D692 / D1001: siege and ranged blows are as the three-argument rule (siege takes no armour, an arrow loses RangedArmor); melee
+	// and hero blows keep MeleeDamagePercent of their damage. At 0 percent nothing gets through (the stone wall, siege only), so the
+	// 1-damage floor of the other blows does not apply there.
+	if (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero)
+	{
+		if (IsUnhurtBy(AttackType, MeleeDamagePercent))
+		{
+			return 0;
+		}
+		return FMath::Max(1, Damage * FMath::Min(MeleeDamagePercent, 100) / 100);
+	}
+	return GetBuildingDamage(Damage, AttackType, RangedArmor);
+}
+
+bool HOLConstruction::IsUnhurtBy(const EHOLAttackType AttackType, const int32 MeleeDamagePercent)
+{
+	// Melee and hero blows keep MeleeDamagePercent of their damage; at 0 percent (or below) nothing gets through. Siege and ranged always do.
+	return (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero) && MeleeDamagePercent <= 0;
+}
+
 int32 HOLConstruction::GetPopulationProvided(const int32 TypePopulation, const bool bFinished)
 {
 	return bFinished ? FMath::Max(TypePopulation, 0) : 0;

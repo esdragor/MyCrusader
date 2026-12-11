@@ -196,9 +196,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Construction")
 	static int32 GetHealthWithDamage(int32 MaxHealth, int64 Work, int64 TotalWork, int32 Damage);
 
-	/** HOLConstruction::GetBuildingDamage (AttackType: 0 Melee, 1 Ranged, 2 Siege, 3 Hero). */
+	/** HOLConstruction::GetBuildingDamage (AttackType: 0 Melee, 1 Ranged, 2 Siege, 3 Hero; MeleeDamagePercent: the type's column, 100 = all, 0 = siege only). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Construction")
-	static int32 GetBuildingDamage(int32 Damage, int32 AttackType, int32 RangedArmor);
+	static int32 GetBuildingDamage(int32 Damage, int32 AttackType, int32 RangedArmor, int32 MeleeDamagePercent);
 
 	/** HOLConstruction::GetPopulationProvided. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Construction")

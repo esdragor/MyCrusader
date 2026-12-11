@@ -504,6 +504,62 @@ bool FHOLBuildingFoundationTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// D692 / D1001 (ELROND-1304, NOT COMPILED, red by design: the stub reads no MeleeDamagePercent and the CSV has no such column yet):
+// a stone wall is hurt by siege only, a wooden building takes a reduced melee blow plus the full siege one. Through the real
+// chain: the type row, then UHOLConstructionSubsystem::DamageBuilding on a finished building (health read back).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingMeleeVersusMaterialTest, "HeroesOfLiberty.Buildings.MeleeVersusMaterial", UE::HeroesOfLiberty::Tests::Buildings::Flags)
+bool FHOLBuildingMeleeVersusMaterialTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	const FName StoneName(TEXT("StoneWall"));
+	const FName WoodName(TEXT("TowerWood"));
+	const FHOLBuildingTypeRow* Stone = UHOLBuildingSettings::FindType(StoneName);
+	const FHOLBuildingTypeRow* Wood = UHOLBuildingSettings::FindType(WoodName);
+	AHOLBuilding* StoneWall = World->SpawnActor<AHOLBuilding>();
+	AHOLBuilding* WoodTower = World->SpawnActor<AHOLBuilding>();
+	if (TestNotNull(TEXT("StoneWall in the table"), Stone) && TestNotNull(TEXT("TowerWood in the table"), Wood)
+		&& TestNotNull(TEXT("stone spawned"), StoneWall) && TestNotNull(TEXT("wood spawned"), WoodTower))
+	{
+		TestEqual(TEXT("stone: no melee reaches it (column MeleeDamagePercent 0)"), Stone->MeleeDamagePercent, 0);
+		TestTrue(TEXT("wood: a reduced melee blow (column between 1 and 99)"), Wood->MeleeDamagePercent > 0 && Wood->MeleeDamagePercent < 100);
+
+		for (AHOLBuilding* Building : { StoneWall, WoodTower })
+		{
+			Building->Setup(Building == StoneWall ? StoneName : WoodName, 0, 1, EHOLConstructionState::Foundation);
+			Building->SetConstructionState(EHOLConstructionState::Finished);
+			Building->SetConstructionWork(Building->GetTotalWork());
+		}
+		const int32 StoneFull = StoneWall->GetHealth();
+		const int32 WoodFull = WoodTower->GetHealth();
+		constexpr int32 Blow = 100;
+
+		TestEqual(TEXT("stone, melee blow: nothing dealt"), UHOLConstructionSubsystem::DamageBuilding(*StoneWall, Blow, EHOLAttackType::Melee), 0);
+		TestEqual(TEXT("stone, hero blow: nothing dealt"), UHOLConstructionSubsystem::DamageBuilding(*StoneWall, Blow, EHOLAttackType::Hero), 0);
+		TestEqual(TEXT("stone, after melee and hero: health unchanged"), StoneWall->GetHealth(), StoneFull);
+		TestEqual(TEXT("stone, siege blow: all of it dealt"), UHOLConstructionSubsystem::DamageBuilding(*StoneWall, Blow, EHOLAttackType::Siege), Blow);
+		TestEqual(TEXT("stone, health after the siege blow"), StoneWall->GetHealth(), StoneFull - Blow);
+
+		const int32 WoodMelee = UHOLConstructionSubsystem::DamageBuilding(*WoodTower, Blow, EHOLAttackType::Melee);
+		TestTrue(TEXT("wood, melee blow: something dealt, less than the blow"), WoodMelee > 0 && WoodMelee < Blow);
+		TestEqual(TEXT("wood, melee blow: the column's share of it"), WoodMelee, Blow * Wood->MeleeDamagePercent / 100);
+		TestEqual(TEXT("wood, siege blow: all of it dealt"), UHOLConstructionSubsystem::DamageBuilding(*WoodTower, Blow, EHOLAttackType::Siege), Blow);
+		TestEqual(TEXT("wood, health after both"), WoodTower->GetHealth(), WoodFull - WoodMelee - Blow);
+
+		// The pure rule, with a percent the table does not carry (not the only proof: the two blocks above run the chain).
+		TestEqual(TEXT("rule: 0 percent melee, no 1-damage floor"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Melee, 40, 0), 0);
+		TestEqual(TEXT("rule: 50 percent melee"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Melee, 40, 50), 50);
+		TestEqual(TEXT("rule: 0 percent, siege untouched"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Siege, 40, 0), 100);
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
+	return true;
+}
+
 // D345.2a: a building's health (its work's share, the damage kept), its armour against arrows, its destruction (its
 // footprint reopened, rubble that blocks nothing nor answers a click).
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingDamageTest, "HeroesOfLiberty.Buildings.Damage", UE::HeroesOfLiberty::Tests::Buildings::Flags)

@@ -26,6 +26,8 @@ const FConsoleVariable CVar_WallGateRefundPercent("hol.Wall.GateRefundPercent", 
 const FConsoleVariable CVar_WallGateSnapRadius("hol.Wall.GateSnapRadius", 150);
 // D1042 (walls at a free angle): a drag within this many degrees of an axis or a 45-degree diagonal is laid exactly on it (3, the default; 0 = no snap, every drag follows its own line).
 const FConsoleVariable CVar_WallSnapDegrees("hol.Wall.SnapDegrees", 3.0);
+// ARWEN-1030 (Retours\Q-porte-pierre.md): 1 (default A) = the stone gate also opens to the owner's teammates (D694 (1)); 0 = owner alone, as the palisade gate (D892).
+const FConsoleVariable CVar_GateStoneAllies("hol.Gate.StoneAllies", 1);
 
 namespace HOLWallLine
 {
@@ -921,6 +923,27 @@ namespace HOLWallLine
 	bool GatePassesUnit(FName GateType, int GateOwner, int UnitOwner)
 	{
 		return IsGateType(GateType) && GateOwner >= 0 && GateOwner == UnitOwner;
+	}
+
+	FName StoneGateTypeName()
+	{
+		return n"StoneGate";
+	}
+
+	// ARWEN-1030 (Retours\Q-porte-pierre.md, D694 (1) vs D892): hol.Gate.StoneAllies 1 (default A) = the stone gate lets its owner AND its teammates through; 0 = owner alone like the palisade gate.
+	bool StoneGateOpensToTeammates()
+	{
+		return CVar_GateStoneAllies.GetInt() != 0;
+	}
+
+	// The passage rule of every gate: the palisade gate = owner alone (D892, unchanged); the stone gate = owner, plus the teammates while hol.Gate.StoneAllies is 1 (D694 (1)).
+	// bUnitIsTeammate is read by the caller from the diplomacy (an ex-ally is no teammate, D374). Any other type, a wall included, lets nobody through.
+	// The real passage (navigation / collision) is C++ and not wired yet: this is the one rule it will read.
+	bool GatePassesUnitOfTeam(FName GateType, int GateOwner, int UnitOwner, bool bUnitIsTeammate)
+	{
+		if (GateType == StoneGateTypeName())
+			return GateOwner >= 0 && (GateOwner == UnitOwner || (bUnitIsTeammate && StoneGateOpensToTeammates()));
+		return GatePassesUnit(GateType, GateOwner, UnitOwner);
 	}
 
 	// CELEBORN-1216 (BUG wall_gate_replace part 2, user 2026-12-07: "when I click a wall, ghost or not, I must be able to turn it into a gate if there is room"): the answer to a click on a wall.
