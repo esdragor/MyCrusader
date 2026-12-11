@@ -2072,6 +2072,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			const bool bMaySeek = (!bWalkingOrder || HOLCombat::IsWalkStalled(Fighter.Order->StuckSteps, WalkRiposteSteps)) && !Combat.bOrderedTarget; // not on an attack-move
 			if (Fighter.bBusy || !bMaySeek || ((static_cast<int64>(Fighter.UnitId) + StepIndex) % SearchSteps) != 0)
 			{
+if (Fighter.Location.Y > 50000.0) { UE_LOG(LogHOLSimulation, Display, TEXT("AidDiag1135 H0 fast-idle skip unit #%u step %lld busy %d walkingOrder %d phase %d stuck %d orderedTarget %d maySeek %d searchStep %d searchSteps %d"), Fighter.UnitId, StepIndex, Fighter.bBusy ? 1 : 0, bWalkingOrder ? 1 : 0, static_cast<int32>(Fighter.Order->Phase), static_cast<int32>(Fighter.Order->StuckSteps), Combat.bOrderedTarget ? 1 : 0, bMaySeek ? 1 : 0, ((static_cast<int64>(Fighter.UnitId) + StepIndex) % SearchSteps) == 0 ? 1 : 0, static_cast<int32>(SearchSteps)); }
 				if (!Fighter.bBusy)
 				{
 					Combat.bFlanking = false;
@@ -2169,6 +2170,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		{
 			bMeleeLocked = HOLCombat::IsInRange(Position, Constants.Radius, FVector2D(Fighters[Target].Location), Fighters[Target].Constants->Radius, Constants.AttackRange + MeleeLock);
 		}
+if (Fighter.Location.Y > 50000.0) { UE_LOG(LogHOLSimulation, Display, TEXT("AidDiag1135 H1 unit #%u camp %d y %.0f maySeek %d locked %d searchStep %d lost %d mode %d target %d"), Fighter.UnitId, Fighter.Camp, Fighter.Location.Y, bMaySeek ? 1 : 0, bMeleeLocked ? 1 : 0, bSearchStep ? 1 : 0, bLost ? 1 : 0, static_cast<int32>(Combat.Mode), Target); }
 		if (bMaySeek && !bMeleeLocked && (bSearchStep || bLost))
 		{
 			HOLCombat::FSeeker Seeker;
@@ -2420,10 +2422,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			// MV.4, choice C (hol.Combat.AidRadius): no enemy found within its own aggression, an idle melee soldier comes to the
 			// aid of a friend fighting within the radius: the nearest enemy (edge to edge, least id on a tie) that such a friend
 			// strikes or is hit by. Walked to as any target (below); the next searches keep it while no other is in reach.
+if (Fighter.Location.Y > 50000.0) { UE_LOG(LogHOLSimulation, Display, TEXT("AidDiag1135 H2 unit #%u newTarget %d aidRadius %.0f dense %d noBuilding %d shouldAid %d seekMode %d ranged %d aggression %.0f"), Fighter.UnitId, NewTarget, AidRadius, bDenseGrid ? 1 : 0, Combat.TargetBuilding.IsExplicitlyNull() ? 1 : 0, HOLCombat::ShouldComeToAid(Seeker.Mode, Seeker.bRanged, Seeker.AggressionRadius, false, 0., AidRadius) ? 1 : 0, static_cast<int32>(Seeker.Mode), Seeker.bRanged ? 1 : 0, Seeker.AggressionRadius); }
 			if (NewTarget == INDEX_NONE && AidRadius > 0.f && bDenseGrid &&Combat.TargetBuilding.IsExplicitlyNull()
 				&& HOLCombat::ShouldComeToAid(Seeker.Mode, Seeker.bRanged, Seeker.AggressionRadius, false, 0., AidRadius))
 			{
 				GatherFriends(Index, AidRadius, Friends);
+if (Fighter.Location.Y > 50000.0) { for (const int32 FriendDiag : Friends) { UE_LOG(LogHOLSimulation, Display, TEXT("AidDiag1135 H3 unit #%u friend #%u camp %d hp %d attacking %d attackers %d lastAttacker %d target %d"), Fighter.UnitId, Fighters[FriendDiag].UnitId, Fighters[FriendDiag].Camp, static_cast<int32>(Fighters[FriendDiag].State->CurrentHealth), Fighters[FriendDiag].Combat->bAttacking ? 1 : 0, Fighters[FriendDiag].Combat->AttackerCount, Fighters[FriendDiag].Combat->LastAttacker.IsSet() ? 1 : 0, Fighters[FriendDiag].Combat->Target.IsSet() ? 1 : 0); } UE_LOG(LogHOLSimulation, Display, TEXT("AidDiag1135 H3 unit #%u friends gathered %d"), Fighter.UnitId, Friends.Num()); }
 				double FriendDistance = -1.;
 				int32 Aided = INDEX_NONE;
 				double AidedDistance = 0.;
