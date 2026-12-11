@@ -138,7 +138,7 @@ frames 5
 hol.Select.ClickGround -12200 6600
 frames 10
 hol.HUD.Report
-waitlog HUD cells: A: Dread Rider
+waitlog HUD cells: A: Doom Rider
 hol.Camera.FocusNear 2500 8500
 frames 5
 hol.Select.ClickGround -12200 8600
@@ -159,7 +159,7 @@ frames 5
 hol.Select.ClickGround -12200 2600
 frames 10
 hol.HUD.Report
-waitlog HUD cells: A: スケルトン槍兵; Z: 黒衛兵
+waitlog HUD cells: A: スケルトン槍兵; Z: 黒の衛兵
 capture legions_gesture_ja_barracks
 hol.Camera.FocusNear 2500 4500
 frames 5
@@ -172,7 +172,7 @@ frames 5
 hol.Select.ClickGround -12200 6600
 frames 10
 hol.HUD.Report
-waitlog HUD cells: A: 恐怖の騎兵
+waitlog HUD cells: A: 冥府の騎兵
 hol.Camera.FocusNear 2500 8500
 frames 5
 hol.Select.ClickGround -12200 8600
@@ -189,3 +189,4 @@ capture legions_gesture_ja_ram
 hol.UI.Language fr
 frames 10
 note Real gestures: you click the Legions' buildings and units; A / Z produce; the names read Lancier squelette, Garde noire, Archer squelette, Arbalétrier squelette, Cavalier funeste, Bélier d'os, Mangonneau d'os; the Aube unit and Aube Barracks (red) keep the Aube names.
+quit

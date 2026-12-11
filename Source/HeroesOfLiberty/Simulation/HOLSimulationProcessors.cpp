@@ -8,6 +8,7 @@
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
 #include "Buildings/HOLConstructionRules.h"
+#include "Player/HOLWallLineBridge.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "EngineUtils.h"
@@ -445,6 +446,7 @@ bool UHOLFullSpeedProcessor::BuildLookAhead(FMassExecutionContext& Context)
 	// The buildings' bodies (EtapeDefini E): a few per player, read again at each step as the keep-out's.
 	Footprints.Reset();
 	FootprintRadii.Reset();
+	TMap<uint64, uint32> GatePassCache;
 	if (const UWorld* World = Context.GetWorld())
 	{
 		for (FHOLBuildingIterator It(World); It; ++It)
@@ -459,6 +461,7 @@ bool UHOLFullSpeedProcessor::BuildLookAhead(FMassExecutionContext& Context)
 			Box.Centre = FVector2D(It->GetActorLocation());
 			Box.HalfExtent = It->GetBodySize() * 0.5;
 			FMath::SinCos(&Box.Sin, &Box.Cos, FMath::DegreesToRadians(It->GetActorRotation().Yaw));
+			Box.PassMask = UHOLWallLineBridge::NativeGatePassMask(*It, GatePassCache);
 			FootprintRadii.Add(Box.HalfExtent.Size());
 		}
 	}
@@ -842,6 +845,11 @@ FVector UHOLFullSpeedProcessor::AvoidBodies(const FMassEntityHandle Entity, cons
 	TArray<int32, TInlineAllocator<8>> Walls;
 	for (int32 Index = 0; Index < Footprints.Num(); ++Index)
 	{
+		// CELEBORN-1030 (D892): a finished gate of this unit's seat is no wall to it (the avoidance would glue its owner to the open gate).
+		if (Owner < 32 && ((Footprints[Index].PassMask >> Owner) & 1u))
+		{
+			continue;
+		}
 		if (FVector2D::DistSquared(Footprints[Index].Centre, Position) < FMath::Square(FootprintRadii[Index] + Radius + WallDistance))
 		{
 			Walls.Add(Index);
@@ -2511,6 +2519,7 @@ void UHOLFootprintKeepOutProcessor::Execute(FMassEntityManager& EntityManager, F
 	}
 	// A few buildings per player: read again at each step, as the gathering's deposits.
 	Footprints.Reset();
+	TMap<uint64, uint32> GatePassCache;
 	for (FHOLBuildingIterator It(World); It; ++It)
 	{
 		const FHOLBuildingTypeRow* Type = It->GetType();
@@ -2521,6 +2530,8 @@ void UHOLFootprintKeepOutProcessor::Execute(FMassEntityManager& EntityManager, F
 		}
 		FFootprint& Footprint = Footprints.AddDefaulted_GetRef();
 		Footprint.Centre = FVector2D(It->GetActorLocation());
+		// CELEBORN-1030 (D892): the seats a FINISHED gate lets through (the script's rule, GatePassesUnit): its body is no keep-out for them.
+		Footprint.PassMask = UHOLWallLineBridge::NativeGatePassMask(*It, GatePassCache);
 		// The building's body, inset in its tiles (D324): a unit walks between two neighbours.
 		Footprint.HalfExtent = It->GetBodySize() * 0.5;
 		FMath::SinCos(&Footprint.Sin, &Footprint.Cos, FMath::DegreesToRadians(It->GetActorRotation().Yaw));
@@ -2633,7 +2644,7 @@ void UHOLFootprintKeepOutProcessor::Execute(FMassEntityManager& EntityManager, F
 	// A point put out of the bodies near it (a few passes: two neighbours); then, if no body was put back, a unit standing
 	// still out of their visible walls, one bounded step a step, unless wedged between two (C.3). bPutBack: a body put back (C.2).
 	const auto PushOut = [this, GetCell, VisualGap](FVector2D& Position, const double Radius, const double KeepInside, const double Keep, const bool bStill,
-		bool& bPutBack, const bool bSquareCorners = false)
+		bool& bPutBack, const uint8 UnitOwner, const bool bSquareCorners = false)
 	{
 		bool bMoved = false;
 		bPutBack = false;
@@ -2654,6 +2665,11 @@ void UHOLFootprintKeepOutProcessor::Execute(FMassEntityManager& EntityManager, F
 			{
 				const FFootprint& Footprint = Footprints[CellFootprints[Item]];
 				if (!Footprint.Reach.IsInsideOrOn(Position))
+				{
+					continue;
+				}
+				// CELEBORN-1030 (D892): a finished gate lets its owner's units through: no keep-out for them (the neighbouring wall pieces keep theirs).
+				if (UnitOwner < 32 && ((Footprint.PassMask >> UnitOwner) & 1u))
 				{
 					continue;
 				}
@@ -2685,7 +2701,7 @@ void UHOLFootprintKeepOutProcessor::Execute(FMassEntityManager& EntityManager, F
 		for (int32 Item = CellStarts[CellIndex]; Item < CellStarts[CellIndex + 1]; ++Item)
 		{
 			const FFootprint& Footprint = Footprints[CellFootprints[Item]];
-			if (Footprint.Reach.ExpandBy(KeepOutMaxRadius).IsInsideOrOn(Position))
+			if (Footprint.Reach.ExpandBy(KeepOutMaxRadius).IsInsideOrOn(Position) && !(UnitOwner < 32 && ((Footprint.PassMask >> UnitOwner) & 1u)))
 			{
 				Near.Add({ Footprint.Centre, Footprint.HalfExtent, Footprint.Cos, Footprint.Sin });
 			}
@@ -2751,13 +2767,13 @@ void UHOLFootprintKeepOutProcessor::Execute(FMassEntityManager& EntityManager, F
 			bool bPutBack = false;
 			// Loop 9: those out of the square slab, its corners too (the round rule round the body left them ~30 cm in a corner);
 			// EtapeDefini R: the units standing still as well (their bodies stayed ~30 cm in the slab's corners).
-			const bool bMoved = PushOut(Position, Radius, KeepInside, Keep, bKeptOut, bPutBack, bKeptOut);
+			const bool bMoved = PushOut(Position, Radius, KeepInside, Keep, bKeptOut, bPutBack, States[EntityIt].OwnerPlayer, bKeptOut);
 			// Its formation place goes out with it: held in the wall, it would walk back in (C.1).
 			if (bKeptOut && Order.PlaceHold.bHeld)
 			{
 				FVector2D Place(Order.Slot.X, Order.Slot.Y);
 				bool bPlacePutBack = false;
-				if (PushOut(Place, Radius, KeepInside, Keep, true, bPlacePutBack, true))
+				if (PushOut(Place, Radius, KeepInside, Keep, true, bPlacePutBack, States[EntityIt].OwnerPlayer, true))
 				{
 					Order.Slot = FVector(Place.X, Place.Y, Order.Slot.Z);
 				}

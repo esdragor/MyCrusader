@@ -663,6 +663,12 @@ struct HEROESOFLIBERTY_API FHOLCombatFragment : public FMassFragment
 	float PlaceAngle = 0.f;
 	float BestEdge = MAX_flt;
 	float NoProgressSeconds = 0.f;
+	/**
+	 * CELEBORN-1218 (hol.Combat.RetargetKeepSeconds, melee_stuck residue #2): the enemy a retarget just left, and for how long (s) the zone of control may not
+	 * take it back (the retarget and the zone swung the soldier between two enemies, np back to 0 at each retarget). Written by UHOLCombatProcessor only.
+	 */
+	FMassEntityHandle RetargetedFrom;
+	float RetargetedFromSeconds = 0.f;
 	bool bHasPlace = false;
 
 	/**

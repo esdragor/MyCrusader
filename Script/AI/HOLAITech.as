@@ -71,6 +71,8 @@ namespace HOLAITech
 		Rule.Order.Add(n"DoubleAxesII");
 		Rule.Order.Add(n"WheelbarrowII");
 		Rule.Order.Add(n"MinerPicksII");
+		// L10 / L11 (D583): the Legions AI researches the Necromancers' Tower in its finished Necropolis (tier 2); a Dawn AI has no Necropolis, so it is passed over.
+		Rule.Order.Add(n"NecroTower");
 		// F1 (FortificationsInProgress.md, Q-Fortifications-ForgeValues Q2 = A by default): after the economy, the Forge's attack lines (it builds no Forge before F14: with none standing these are passed over).
 		Rule.Order.Add(n"MeleeAttackI");
 		Rule.Order.Add(n"RangedAttackI");

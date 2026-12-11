@@ -339,6 +339,18 @@ void UHOLUnitReceptionSubsystem::ReadSlots(const double Now)
 		NumDisplayed -= Departures.Num();
 		Stats.NumDepartures += Departures.Num();
 	}
+	// GALADRIEL-0918 (D1029, p6): the bodies the script raised (UHOLUnitSubsystem::TakeDeath) leave the field, the nearest of the dead
+	// unit's owner within 200 cm of where it fell. Solo and host; a remote client waits for the replicated event (network lot).
+	if (UHOLUnitSubsystem* Units = GetWorld()->GetSubsystem<UHOLUnitSubsystem>())
+	{
+		TArray<FHOLUnitDeathRecord> BodiesTaken;
+		Units->DrainBodiesTaken(BodiesTaken);
+		constexpr float RaisedBodyRadiusCm = 200.f;
+		for (const FHOLUnitDeathRecord& Taken : BodiesTaken)
+		{
+			HOLCorpse::TakeNearest(EntityManager, Taken.Location, static_cast<uint8>(Taken.OwnerSlot), RaisedBodyRadiusCm);
+		}
+	}
 	// A slot that changed hands again in the same pass, or whose unit another slot draws, has nothing to create.
 	Arrivals.RemoveAll([this](const int32 SlotIndex)
 	{

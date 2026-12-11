@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+forum_garrison_before | le Forum du joueur (grand batiment central) au milieu de l'ecran, 3 Lanciers bleus selectionnes (cercles blancs) juste a cote, dehors ; panneau Lancier (3) en bas a gauche
+forum_garrison_after | le meme Forum, les 3 Lanciers ont DISPARU de l'ecran (entres dans la garnison du Forum), plus de cercles ni de panneau Lancier (3)
+forum_garrison_during | le Forum du joueur et 3 Lanciers ROUGES ennemis a ~15 m : une fleche du Forum en vol vers eux (le Forum tire parce qu'il est garni)
