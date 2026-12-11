@@ -26,10 +26,10 @@ waitlog Selection: Peasant #
 hol.Camera.TestCursor off
 note 1. Un mur de palissade de 60 m va etre pose et fini (x -18000).
 hol.Wall.PlaceLine Palisade -18000 -3000 -18000 3000
-waitlog finished Palisade at (-18000, 2950)
+waitlog finished Palisade at (-17950, 3050)
 hol.Camera.Focus -18000 0
 note 2. La Porte est posee sur le mur, au milieu (y ~ 0).
-hol.Wall.GateOnWall -17980 20
+hol.Wall.GateOnWall -17950 20
 waitlog Gate construction started
 frames 40
 wait 4
