@@ -4,7 +4,12 @@
 #   VEILLEUR ETAT-INITIAL HH:mm : main <sha>, N worktrees, M rapports      (no previous state : written, exit 0)
 #   VEILLEUR RIEN HH:mm (main <sha>, N worktrees, M rapports)               (nothing changed : the main session reads nothing else, exit 0)
 #   VEILLEUR CHANGE HH:mm : main a->b ; <worktree> a/d->b/d ; rapports 5->6 (something changed : only the changes are named, exit 3)
+# Agent reports (WATCH-1625) : the veilleur also reads Docs\Rapports\<NOM>-<HHmm>[suffix].md (NOM = worktree name in capitals ; ENONCE-, CHEF-, INTEG-, 0a-, 0-... are not
+# matched). Per worktree it keeps the most recent report ; a worktree whose only change is a new report appears as "<Worktree> rapport SAURON-1546". Activity of a worktree =
+# max(date of its last commit, LastWriteTime of its last agent report) ; the last segment of CHANGE and of RIEN is "sans activite 45 min : <Worktrees>" (omitted when none) :
+# this is what the main session reports (a check finished WITHOUT commit is not an idle worktree). State written by an older version (no "rapport-suivi" marker) : no report change reported once (migration).
 # Usage : watch_line.ps1 [-Main <git repo of the main copy>] [-Docs <folder holding the HeroesOfLiberty-* worktrees>] [-ReportDir <Docs\Rapports>] [-StateFile <file>]
+#                        [-Now <HH:mm or date, for tests>] [-IdleMin <minutes, default 45>]
 # Exit : 0 initial or nothing changed ; 3 something changed ; 2 main repo or folder unusable. Test : watch_line_test.ps1.
 param(
   [string]$Docs = 'C:\Users\baudo\Documents',
@@ -12,7 +17,9 @@ param(
   [string]$ReportDir = '',
   [string]$StateFile = '',
   [string]$Jour = '',
-  [string]$Lot = ''
+  [string]$Lot = '',
+  [string]$Now = '',
+  [int]$IdleMin = 45
 )
 $ErrorActionPreference = 'Continue'
 if (-not $Main) { $Main = Join-Path $Docs 'MyCrusader' }
@@ -20,7 +27,10 @@ if (-not $ReportDir) { $ReportDir = Join-Path $Main 'Docs\Rapports' }
 if (-not $StateFile) { $StateFile = Join-Path ([IO.Path]::GetTempPath()) 'hol_watch_line.state' }
 if (-not (Test-Path -LiteralPath $Main -PathType Container) -or -not (Test-Path -LiteralPath $Docs -PathType Container)) { Write-Output "VEILLEUR ERREUR : dossier introuvable ($Main ou $Docs)"; exit 2 }
 $Utf8 = New-Object Text.UTF8Encoding $false
-$Now = (Get-Date).ToString('HH:mm')
+$NowDt = Get-Date
+if ($Now -match '^\s*(\d{1,2}):(\d{2})\s*$') { $NowDt = [datetime]::Today.AddHours([int]$Matches[1]).AddMinutes([int]$Matches[2]) }
+elseif ($Now) { try { $NowDt = [datetime]::Parse($Now) } catch { } }
+$Now = $NowDt.ToString('HH:mm')
 # Relance par LOT (AXE 2 / prio:87, SAURON-1424) : with -Jour <Auto_Journey_Jour.md> [-Lot <regex>] the veilleur watches ONE lot instead of the repo state : batch_report.ps1 -FromJour lists the
 # agents of the table (Agent column, filtered by -Lot) and counts those whose report holds the 13 fields. The state file then holds only `lot=<finis>/<N>`.
 #   VEILLEUR LOT-ATTEND HH:mm : lot 1/2 finis                (not every agent finished : nothing to read, exit 0, worktree or report changes are ignored)
@@ -48,15 +58,31 @@ $mainSha = ([string](git -C $Main rev-parse --short HEAD 2>$null)).Trim()
 if (-not $mainSha) { Write-Output "VEILLEUR ERREUR : $Main n'est pas un depot git"; exit 2 }
 $cur['main'] = $mainSha
 $nWt = 0
+$reps = [ordered]@{}
+$idle = New-Object System.Collections.Generic.List[string]
+$repFiles = if (Test-Path -LiteralPath $ReportDir -PathType Container) { @(Get-ChildItem -LiteralPath $ReportDir -Filter '*.md' -File -ErrorAction SilentlyContinue) } else { @() }
 foreach ($d in Get-ChildItem -LiteralPath $Docs -Directory -Filter 'HeroesOfLiberty-*' -ErrorAction SilentlyContinue | Sort-Object Name) {
   if (-not (Test-Path -LiteralPath (Join-Path $d.FullName '.git'))) { continue }
   $sha = ([string](git -C $d.FullName rev-parse --short HEAD 2>$null)).Trim()
   $dirty = @(git -C $d.FullName status --porcelain -uno 2>$null).Count
   $nWt++
-  $cur[($d.Name -replace '^HeroesOfLiberty-', '')] = "$sha/$dirty"
+  $wn = $d.Name -replace '^HeroesOfLiberty-', ''
+  $cur[$wn] = "$sha/$dirty"
+  $last = $repFiles | Where-Object { $_.Name -match ('^' + [regex]::Escape($wn.ToUpper()) + '-\d{4}') } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  $act = [datetime]::MinValue
+  $ct = ([string](git -C $d.FullName log -1 --format=%ct 2>$null)).Trim()
+  if ($ct -match '^\d+$') { $act = [DateTimeOffset]::FromUnixTimeSeconds([long]$ct).LocalDateTime }
+  if ($last) {
+    $reps[$wn] = [IO.Path]::GetFileNameWithoutExtension($last.Name) + '@' + $last.LastWriteTime.ToString('yyyyMMddHHmmss')
+    if ($last.LastWriteTime -gt $act) { $act = $last.LastWriteTime }
+  }
+  if (($NowDt - $act).TotalMinutes -gt $IdleMin) { $idle.Add($wn) }
 }
 $nRap = if (Test-Path -LiteralPath $ReportDir -PathType Container) { @(Get-ChildItem -LiteralPath $ReportDir -Filter '*.md' -File).Count } else { 0 }
 $cur['rapports'] = "$nRap"
+foreach ($k in $reps.Keys) { $cur["rapport:$k"] = $reps[$k] }
+$cur['rapport-suivi'] = '1'   # marker : once present in the state, a worktree without "rapport:" key that gets its first report is a change
+$idleSeg = if ($idle.Count -gt 0) { " ; sans activite $IdleMin min : " + ($idle -join ', ') } else { '' }
 $old = $null
 if (Test-Path -LiteralPath $StateFile) {
   $old = @{}
@@ -67,10 +93,20 @@ $tail = "main $mainSha, $nWt worktrees, $nRap rapports"
 if ($null -eq $old) { Write-Output "VEILLEUR ETAT-INITIAL ${Now} : $tail"; exit 0 }
 $chg = New-Object System.Collections.Generic.List[string]
 foreach ($k in $cur.Keys) {
+  if ($k -eq 'rapport-suivi') { continue }
+  if ($k -like 'rapport:*') {
+    $wk = $k.Substring(8)
+    $oldRap = if ($old.ContainsKey($k)) { $old[$k] } elseif ($old.ContainsKey('rapport-suivi')) { '-' } else { $cur[$k] }
+    if ($oldRap -ne $cur[$k]) {
+      $wasChanged = $chg | Where-Object { $_ -like "$wk *" }
+      if (-not $wasChanged) { $chg.Add("$wk rapport " + ($cur[$k] -replace '@.*$', '')) }
+    }
+    continue
+  }
   $o = if ($old.ContainsKey($k)) { $old[$k] } else { '-' }
   if ($o -ne $cur[$k]) { $chg.Add("$k $o->$($cur[$k])") }
 }
-foreach ($k in $old.Keys) { if (-not $cur.Contains($k)) { $chg.Add("$k $($old[$k])->-") } }
-if ($chg.Count -eq 0) { Write-Output "VEILLEUR RIEN ${Now} ($tail)"; exit 0 }
-Write-Output ("VEILLEUR CHANGE ${Now} : " + ($chg -join ' ; '))
+foreach ($k in $old.Keys) { if (-not $cur.Contains($k) -and $k -notlike 'rapport:*' -and $k -ne 'rapport-suivi') { $chg.Add("$k $($old[$k])->-") } }
+if ($chg.Count -eq 0) { Write-Output "VEILLEUR RIEN ${Now} ($tail)$idleSeg"; exit 0 }
+Write-Output ("VEILLEUR CHANGE ${Now} : " + ($chg -join ' ; ') + $idleSeg)
 exit 3

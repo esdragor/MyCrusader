@@ -145,6 +145,12 @@ public:
 	/** The units garrisoned here, for the owner's client as for the server (replicated to the owner only): their ids, in order. Empty for a building that is not the viewer's. */
 	UFUNCTION(BlueprintCallable, Category = "Garrison")
 	void GetGarrisonOccupants(TArray<int32>& OutUnitIds) const;
+	/** Server: UnitId goes on / off the wall walk of this wall segment (UHOLUnitSubsystem::SetOnRampart). Kept sorted, no duplicate. */
+	void AddRampartOccupant(int32 UnitId);
+	void RemoveRampartOccupant(int32 UnitId);
+	/** The units standing on this segment's wall walk (replicated to the owner only), their ids in order. */
+	UFUNCTION(BlueprintCallable, Category = "Rampart")
+	void GetRampartOccupants(TArray<int32>& OutUnitIds) const;
 
 	/** The construction state, work or damage taken changed: on the server when set, on every machine when it arrives. For the HUD. */
 	DECLARE_MULTICAST_DELEGATE(FOnConstructionChanged);
@@ -561,6 +567,10 @@ private:
 	/** Ids of the units garrisoned here, sorted, to the owner only (one int each, changes on enter or exit). */
 	UPROPERTY(Replicated)
 	TArray<int32> GarrisonOccupants;
+
+	/** FORTIFICATIONS prio:251: ids of the units on this wall segment's wall walk, sorted, to the owner only. */
+	UPROPERTY(Replicated)
+	TArray<int32> RampartOccupants;
 
 	/** V2: the main forum of its owner (IsPrimaryForum). */
 	UPROPERTY(ReplicatedUsing = OnRep_PrimaryForum)

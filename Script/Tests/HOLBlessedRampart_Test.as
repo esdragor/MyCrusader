@@ -109,3 +109,50 @@ void Test_BlessedRampartCoversTheStretchAround(FUnitTest& T)
 	T.AssertTrue(End.Num() > 1 && End.Num() < Covered.Num(), "at the end of the wall the stretch is cut short");
 	T.AssertEquals(HOLBlessedRampart::DurationMs(), 8000, "default A: 8 s");
 }
+
+// FARAMIR-1329: the halo of the cast (placeholder look, FARAMIR-1329) is drawn over EXACTLY the segments the cast protects, for exactly the time they stay
+// protected. Read through the real chain: CastOver protects, HaloCentres says where to draw, IsProtectedAt (the window DamageBuilding reads) judges both.
+void Test_BlessedRampartHaloMatchesTheProtectedStretch(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	UHOLConstructionBoardScript Board = Cast<UHOLConstructionBoardScript>(HOLTestWorld::GetWorldSubsystem(TestWorld, UHOLConstructionBoardScript));
+	T.AssertTrue(Board != nullptr, "the test world has the script construction board");
+	if (Board == nullptr)
+		return;
+	HOLBlessedRampart::ClearProtection(Board);
+	TArray<FVector> Walls;
+	for (int Index = 0; Index < 21; Index++)
+	{
+		Walls.Add(FVector(Index * 150.0, 0.0, 0.0));
+	}
+	const FVector Click = FVector(1510.0, 30.0, 0.0);
+	const int Covered = HOLBlessedRampart::CastOver(Board, Walls, Click, 1000);
+	const TArray<FVector> Halo = HOLBlessedRampart::HaloCentres(Walls, Click);
+	T.AssertTrue(Covered > 1, "the cast covers a stretch");
+	T.AssertEquals(Covered, Halo.Num(), "the halo is drawn over as many segments as the cast protects");
+	int HaloProtected = 0;
+	for (int Each = 0; Each < Halo.Num(); Each++)
+	{
+		if (HOLBlessedRampart::IsProtectedAt(Board, Halo[Each], 1000))
+		{
+			HaloProtected++;
+		}
+	}
+	T.AssertEquals(Halo.Num(), HaloProtected, "every segment under the halo is protected");
+	int Bare = 0;
+	for (int Each = 0; Each < Walls.Num(); Each++)
+	{
+		if (!Halo.Contains(Walls[Each]) && HOLBlessedRampart::IsProtectedAt(Board, Walls[Each], 1000))
+		{
+			Bare++;
+		}
+	}
+	T.AssertEquals(0, Bare, "no protected segment is left without halo");
+	const int ShownMs = int(HOLBlessedRampart::HaloSeconds() * 1000.0);
+	T.AssertTrue(ShownMs > 0, "the halo stays on screen");
+	T.AssertTrue(HOLBlessedRampart::IsProtectedAt(Board, Walls[10], 1000 + ShownMs - 1), "the segment is still protected when the halo goes out");
+	T.AssertFalse(HOLBlessedRampart::IsProtectedAt(Board, Walls[10], 1000 + ShownMs), "and no longer protected the moment it is out");
+	T.AssertEquals(0, HOLBlessedRampart::HaloCentres(Walls, FVector(1500.0, 5000.0, 0.0)).Num(), "a cast with no target draws no halo");
+	HOLBlessedRampart::ClearProtection(Board);
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}

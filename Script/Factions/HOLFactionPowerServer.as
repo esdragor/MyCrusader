@@ -552,6 +552,20 @@ namespace HOLFactionPowerServer
 		Log(n"LogHOLMatch", f"Sacred Light placeholder: golden ring of {int(Radius)} cm for {Seconds} s at ({int(Point.X)}, {int(Point.Y)})");
 	}
 
+	// FARAMIR-1329: PLACEHOLDER look of the Blessed Rampart (the effect had no drawing): a golden ring on top of each protected wall segment (the stretch the cast covers,
+	// HOLBlessedRampart::HaloCentres) for the protection's duration (HaloSeconds). Same debug-draw model and limits as the Sacred Light ring: solo and host only, nothing
+	// on a client or a dedicated server. Listed in Placeholders.txt until real art exists.
+	void DrawBlessedRampartPlaceholder(int Slot, FVector Point)
+	{
+		const TArray<FVector> Centres = HOLBlessedRampart::HaloCentres(HOLBlessedRampart::WallCentresOf(Slot), Point);
+		const float Seconds = HOLBlessedRampart::HaloSeconds();
+		for (int Each = 0; Each < Centres.Num(); Each++)
+		{
+			const FVector Top = FVector(Centres[Each].X, Centres[Each].Y, Centres[Each].Z + 250.0);
+			System::DrawDebugCircle(Top, 110.f, 32, FLinearColor(1.0, 0.8, 0.1, 1.0), Seconds, 20.f, FVector(1.0, 0.0, 0.0), FVector(0.0, 1.0, 0.0), false);
+		}
+		Log(n"LogHOLMatch", f"Blessed Rampart placeholder: {Centres.Num()} golden rings for {Seconds} s");
+	}
 	// GLORFINDEL-1123k: PLACEHOLDER look of the Seal of Light zone (the slowing zone the Monk puts down): pale blue, so it reads apart from the golden Sacred
 	// Light; radius and duration read from the zone constants (HOLZoneEffect::GetLightSeal*), never copied. Same limits and Placeholders.txt line as above.
 	void DrawLightSealPlaceholder(FVector Point)
@@ -608,6 +622,7 @@ namespace HOLFactionPowerServer
 			}
 			State.SetFactionResource(Slot, Decision.NewGaugeValue);
 			State.SetPowerCooldownEndMs(Slot, PowerIndex, Decision.NewCooldownEndMs);
+			DrawBlessedRampartPlaceholder(Slot, Pose);
 			Log(n"LogHOLMatch", f"RpcPower: Blessed Rampart put down by slot {Slot}, Honor now {Decision.NewGaugeValue}");
 			return true;
 		}

@@ -720,7 +720,7 @@ int32 UHOLConstructionSubsystem::DamageBuilding(AHOLBuilding& Building, const in
 		}
 	}
 	const int32 Before = Building.GetHealth();
-	const int32 Left = Building.TakeDamagePoints(HOLConstruction::GetBuildingDamage(Damage, AttackType, Type->RangedArmor));
+	const int32 Left = Building.TakeDamagePoints(HOLConstruction::GetBuildingDamage(Damage, AttackType, Type->RangedArmor, Type->MeleeDamagePercent));
 	const int32 Dealt = Before - Left;
 	UE_LOG(LogHOLCommands, Display, TEXT("Building damaged: %s of slot %d took %d (%d %s), health %d/%d"), *Building.GetTypeName().ToString(),
 		Building.GetOwnerPlayer(), Dealt, Damage, *UEnum::GetValueAsString(AttackType), Left, Type->MaxHealth);
