@@ -450,6 +450,12 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 	return GetBuildingDamage(Damage, AttackType, RangedArmor);
 }
 
+bool HOLConstruction::IsUnhurtBy(const EHOLAttackType AttackType, const int32 MeleeDamagePercent)
+{
+	// Stub of the red commit (ELROND-1543): nothing is ever unhurt, the combat processor keeps striking the stone wall for 0.
+	return false;
+}
+
 int32 HOLConstruction::GetPopulationProvided(const int32 TypePopulation, const bool bFinished)
 {
 	return bFinished ? FMath::Max(TypePopulation, 0) : 0;
