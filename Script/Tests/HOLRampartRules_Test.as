@@ -96,3 +96,29 @@ void Test_RampartSiegeAimsAtOccupiedSegmentFirst(FUnitTest& T)
 	int Nothing = HOLRampart::PickSiegeTarget(None, NoDistances);
 	T.AssertEquals(-1, Nothing, "no segment, no target");
 }
+
+// Height bonus (prio:249, D23, D693): a shooter on the wall walk or garrisoned in a tower deals +20 % damage and reaches +10 % farther (provisional
+// settings); the same shooter on the ground, and a melee soldier on the wall, get nothing. Tests read the effect from the rule on a base of 100.
+void Test_RampartHeightBonusForShootersOnly(FUnitTest& T)
+{
+	double OnWall = HOLRampart::HeightDamage(100, HOLGarrison::KindRangedInfantry, true, false);
+	T.AssertTrue(Math::Abs(OnWall - 120) < 0.001, "a shooter on the wall walk deals 120 for a base of 100");
+	double InTower = HOLRampart::HeightDamage(100, HOLGarrison::KindRangedInfantry, false, true);
+	T.AssertTrue(Math::Abs(InTower - 120) < 0.001, "a shooter garrisoned in a tower deals 120 too");
+	double OnGround = HOLRampart::HeightDamage(100, HOLGarrison::KindRangedInfantry, false, false);
+	T.AssertTrue(Math::Abs(OnGround - 100) < 0.001, "on the ground: the base damage");
+	double Melee = HOLRampart::HeightDamage(100, HOLGarrison::KindMeleeInfantry, true, false);
+	T.AssertTrue(Math::Abs(Melee - 100) < 0.001, "a melee soldier on the wall gets no bonus (shooters only)");
+	double Both = HOLRampart::HeightDamage(100, HOLGarrison::KindRangedInfantry, true, true);
+	T.AssertTrue(Math::Abs(Both - 120) < 0.001, "the bonus does not stack when both flags are set");
+}
+
+void Test_RampartHeightBonusReach(FUnitTest& T)
+{
+	double Up = HOLRampart::HeightRange(1000, HOLGarrison::KindRangedInfantry, true, false);
+	T.AssertTrue(Math::Abs(Up - 1100) < 0.001, "a shooter on the wall walk reaches 1100 cm for a base of 1000");
+	double Down = HOLRampart::HeightRange(1000, HOLGarrison::KindRangedInfantry, false, false);
+	T.AssertTrue(Math::Abs(Down - 1000) < 0.001, "on the ground: the base reach");
+	double Melee = HOLRampart::HeightRange(150, HOLGarrison::KindMeleeInfantry, false, true);
+	T.AssertTrue(Math::Abs(Melee - 150) < 0.001, "a melee soldier in a tower reaches no farther");
+}

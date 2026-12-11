@@ -9,6 +9,10 @@
 const FConsoleVariable CVar_RampartHero("hol.Rampart.Hero", 1);
 // Provisional (value to propose, F12): a fall costs this share of the unit's maximum health, rounded up, at least 1.
 const FConsoleVariable CVar_RampartFallDamagePercent("hol.Rampart.FallDamagePercent", 25);
+// Provisional (value to propose, Retours\Q-bonus-hauteur-tireurs.md): the height bonus of a shooter on the wall walk or in a tower, in percent of
+// its damage and of its range ("+ damage and / or + range", D693: both on by default; 0 switches one off).
+const FConsoleVariable CVar_RampartHeightDamagePercent("hol.Rampart.HeightDamagePercent", 20);
+const FConsoleVariable CVar_RampartHeightRangePercent("hol.Rampart.HeightRangePercent", 10);
 
 namespace HOLRampart
 {
@@ -102,5 +106,16 @@ namespace HOLRampart
 			}
 		}
 		return Best;
+	}
+
+	// F12 / prio:249 (D23, D693): a SHOOTER on the wall walk or garrisoned in a tower hits harder and farther than on the ground. STUB (red commit).
+	double HeightDamage(double BaseDamage, int Kind, bool bOnRampart, bool bInTower)
+	{
+		return BaseDamage;
+	}
+
+	double HeightRange(double BaseRange, int Kind, bool bOnRampart, bool bInTower)
+	{
+		return BaseRange;
 	}
 }
