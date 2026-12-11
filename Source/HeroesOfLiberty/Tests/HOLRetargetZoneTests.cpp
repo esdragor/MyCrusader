@@ -54,7 +54,7 @@ bool FHOLRetargetZoneTest::RunTest(const FString& Parameters)
 		int64 Step = 0;
 		const auto RunStep = [&]
 		{
-			++Step;
+			Step = Simulation->AdvanceStepIndexForTests(); // CELEBORN-1135: the processor reads Simulation->GetStepIndex(); left at 0, an idle soldier searches only when (UnitId + 0) % SearchSteps == 0, so the aid scene's soldiers (#7, #10) never looked.
 			Simulation->GetOnStepStarted().Broadcast(Step);
 			Units->ServeBirthRequests();
 			FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
