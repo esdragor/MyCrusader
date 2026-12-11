@@ -28,9 +28,10 @@ bool FHOLMangonelBuildingSplashTest::RunTest(const FString& Parameters)
 	Context.SetCurrentWorld(World);
 	World->InitializeActorsForPlay(FURL());
 
-	// The foe's (slot 1) palisade and stone wall, 4 m wide: the shot lands at x = 0, the palisade's edge is 100 cm away, the wall's 150 cm.
-	AHOLBuilding* Palisade = World->SpawnActor<AHOLBuilding>(FVector(300.0, 0.0, 0.0), FRotator::ZeroRotator);
-	AHOLBuilding* StoneWall = World->SpawnActor<AHOLBuilding>(FVector(-350.0, 0.0, 0.0), FRotator::ZeroRotator);
+	// The foe's (slot 1) palisade and stone wall. A wall piece is 1/hol.Wall.SubDivision of its 4 m footprint (D898 G6: 1 m at the default 4), not 4 m:
+	// the shot lands at x = 0, the palisade's near edge is 100 cm away (centre 150), the wall's 150 cm (centre -200), both inside the 250 cm radius.
+	AHOLBuilding* Palisade = World->SpawnActor<AHOLBuilding>(FVector(150.0, 0.0, 0.0), FRotator::ZeroRotator);
+	AHOLBuilding* StoneWall = World->SpawnActor<AHOLBuilding>(FVector(-200.0, 0.0, 0.0), FRotator::ZeroRotator);
 	AHOLBuilding* FarWall = World->SpawnActor<AHOLBuilding>(FVector(5000.0, 0.0, 0.0), FRotator::ZeroRotator);
 	AHOLBuilding* OwnWall = World->SpawnActor<AHOLBuilding>(FVector(0.0, 400.0, 0.0), FRotator::ZeroRotator);
 	if (TestNotNull(TEXT("palisade"), Palisade) && TestNotNull(TEXT("stone wall"), StoneWall) && TestNotNull(TEXT("far wall"), FarWall) && TestNotNull(TEXT("own wall"), OwnWall))
