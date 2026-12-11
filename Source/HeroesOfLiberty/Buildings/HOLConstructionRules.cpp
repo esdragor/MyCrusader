@@ -441,7 +441,7 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 	// 1-damage floor of the other blows does not apply there.
 	if (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero)
 	{
-		if (MeleeDamagePercent <= 0)
+		if (IsUnhurtBy(AttackType, MeleeDamagePercent))
 		{
 			return 0;
 		}
@@ -452,8 +452,8 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 
 bool HOLConstruction::IsUnhurtBy(const EHOLAttackType AttackType, const int32 MeleeDamagePercent)
 {
-	// Stub of the red commit (ELROND-1543): nothing is ever unhurt, the combat processor keeps striking the stone wall for 0.
-	return false;
+	// Melee and hero blows keep MeleeDamagePercent of their damage; at 0 percent (or below) nothing gets through. Siege and ranged always do.
+	return (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero) && MeleeDamagePercent <= 0;
 }
 
 int32 HOLConstruction::GetPopulationProvided(const int32 TypePopulation, const bool bFinished)
