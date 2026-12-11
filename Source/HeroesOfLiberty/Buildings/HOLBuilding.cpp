@@ -352,6 +352,24 @@ void AHOLBuilding::RestoreHealth()
 	}
 }
 
+bool AHOLBuilding::NeedsRepair() const
+{
+	return DamageTaken > 0 && IsFinished() && !IsForumDown();
+}
+
+int32 AHOLBuilding::RepairPoints(const int32 Points)
+{
+	if (Points <= 0 || !NeedsRepair())
+	{
+		return 0;
+	}
+	const int32 Restored = FMath::Min(Points, static_cast<int32>(DamageTaken));
+	DamageTaken = static_cast<uint16>(DamageTaken - Restored);
+	ForceNetUpdate();
+	OnConstructionChanged.Broadcast();
+	return Restored;
+}
+
 bool AHOLBuilding::IsForumDown() const
 {
 	const UWorld* World = GetWorld();

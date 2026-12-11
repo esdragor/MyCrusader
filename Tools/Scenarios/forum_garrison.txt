@@ -1,0 +1,40 @@
+# Forum garni (garnison-1120, SAURON-1304) : 3 Lanciers entrent dans le Forum du joueur (10 places), un ennemi approche, le Forum tire (5 de degat / 1,625 s, portee 30 m, ne tire que garni).
+# Modele : tower_wood_garrison (entree au VRAI clic droit) + tower_wood (tir : hol.Combat.LogBuildingShots, hol.Combat.ArrowReport). Plain, deux joueurs (forum_garrison.json).
+# Le Forum du joueur (MainCentre, pose par la partie) est a -16400 0 : hol.Camera.FocusNear 0 0 = le Forum. Entree effective = journal " Garrison: slot 0 puts " (HOLGarrisonSubsystem.cpp:193).
+hol.Cheat.Resources 5000
+hol.Cheat.Population 165
+hol.AI.ThinkSteps 100000
+hol.Camera.FocusNear 0 0
+frames 5
+hol.Camera.FocusNear 1800 0
+hol.Units.SpawnHere 3 Spearman 0 250
+waitunits 3
+hol.Camera.FocusNear 900 0
+hol.Camera.Zoom 2
+hol.Select.Army
+waitlog Select army: 3 soldiers
+frames 5
+note 1. AVANT : le Forum du joueur et ses 3 Lanciers selectionnes a cote, encore dehors.
+capture forum_garrison_before
+# Un VRAI clic droit sur le Forum est un ordre de DEPOT (HOLPlayerController.cpp:1579-1588, les depots passent avant la garnison, Q-garrison-ui Q2 A) : "Order: 3 units drop off at MainCentre", aucune entree (rouge 6221d6c4d).
+# L'ordre de garnison passe donc par hol.Units.Garrison MainCentre (meme RequestGarrisonUnits que le clic droit d'une tour) : GESTE: interne.
+hol.Units.Garrison MainCentre
+waitlog Garrison: slot 0 puts
+frames 20
+note 2. APRES : les Lanciers sont entres dans le Forum : ils ont disparu de l'ecran.
+capture forum_garrison_after
+hol.Combat.LogBuildingShots 1
+hol.Arrow.Scale 3
+hol.Arrow.SlowMotion 4
+hol.Camera.FocusNear 1500 0
+hol.Units.SpawnHere 3 Spearman 1 250
+waitunits 3
+hol.Camera.FocusNear 900 0
+hol.Camera.Zoom 1
+waitshaders 60
+note 3. Trois Lanciers ennemis a ~15 m du Forum garni : il lache une fleche.
+waitlog Combat: building shot
+hol.Combat.ArrowReport
+capture forum_garrison_during
+hol.Test.Sanity
+quit

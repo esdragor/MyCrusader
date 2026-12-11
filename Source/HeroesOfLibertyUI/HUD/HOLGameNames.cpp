@@ -57,6 +57,11 @@ namespace HOLGameNames
 			// Barracks tooltip (no table row there) and the grid show a name, not the raw type id.
 			return LOCTEXT("DamnedWarrior", "Guerrier damné");
 		}
+		if (TypeName == FName(TEXT("Abomination")))
+		{
+			// GALADRIEL-1007 (GDD 13.3, D184, L11 tier 3): the Legions' Abomination, living siege, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("Abomination", "Abomination");
+		}
 		if (TypeName == FName(TEXT("Necromancer")))
 		{
 			// L4 (GDD 11.1, the Legions' Necropolis): a key of its own so that the grid and tooltips show a name, not the raw type id; translated in Tools/Localization/fill_po.py.
@@ -218,6 +223,11 @@ namespace HOLGameNames
 		{
 			// GALADRIEL-1455 (GDD 11.1): the Legions' Necropolis, translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("Necropolis", "Nécropole");
+		}
+		if (TypeName == FName(TEXT("CursedCemetery")))
+		{
+			// GALADRIEL-1007 (GDD 13.3, D184, L11 tier 3): the Legions' Cursed Cemetery building, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("CursedCemetery", "Cimetière maudit");
 		}
 		if (TypeName == FName(TEXT("DamnedPit")))
 		{
@@ -428,6 +438,31 @@ namespace HOLGameNames
 		{
 			// GALADRIEL-1455 (GDD 11.1): the Legions' Necromancers' Tower technology, translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("TechNecroTower", "Tour des nécromanciens");
+		}
+		if (TypeName == FName(TEXT("SuturePit")))
+		{
+			// GALADRIEL-1007 (GDD 13.3, L11 tier 3, unlocks the Abomination): Legions technology, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechSuturePit", "Fosse de suture");
+		}
+		if (TypeName == FName(TEXT("CarvedBones")))
+		{
+			// GALADRIEL-1007 (GDD 13.3, L10): Legions technology, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechCarvedBones", "Os taillés");
+		}
+		if (TypeName == FName(TEXT("PutridFlesh")))
+		{
+			// GALADRIEL-1007 (GDD 13.3, L10): Legions technology, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechPutridFlesh", "Chair putride");
+		}
+		if (TypeName == FName(TEXT("FuneralRites")))
+		{
+			// GALADRIEL-1007 (GDD 13.3, L10): Legions technology, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechFuneralRites", "Rites funèbres");
+		}
+		if (TypeName == FName(TEXT("PoisonedBlades")))
+		{
+			// GALADRIEL-1007 (GDD 13.3, L10): Legions technology, translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("TechPoisonedBlades", "Lames empoisonnées");
 		}
 		if (TypeName == FName(TEXT("BlessingOfArms")))
 		{

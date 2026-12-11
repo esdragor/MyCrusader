@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Buildings/HOLConstructionRules.h"
+#include "Match/HOLResources.h"
 #include "CoreMinimal.h"
 #include "MassEntityQuery.h"
 #include "MassProcessor.h"
@@ -162,6 +163,8 @@ private:
 	 * next step).
 	 */
 	void StartUnloading(FBuilder& Builder, const FWorkItem& Item);
+	/** Peasant repair (prio:81): one step of Workers at a finished damaged building (the figures are HOLRepairRules.as's, through UHOLRepairBridge; the cost is debited pro rata). */
+	void ApplyRepair(UWorld* World, const TWeakObjectPtr<AHOLBuilding>& Key, AHOLBuilding& Site, int32 Workers);
 	/**
 	 * Its player's nearest site not finished (bare foundations too) within hol.Build.NextSiteRange of Finished, footprint to
 	 * footprint (HOLConstruction::FindNextSite), or null.
@@ -215,6 +218,14 @@ private:
 	/** This step's builders at work, by site. */
 	TMap<TWeakObjectPtr<AHOLBuilding>, int32> WorkersBySite;
 	TMap<TWeakObjectPtr<AHOLBuilding>, FSiteStats> SiteStats;
+	/** A building's repair so far (FARAMIR-1213): health owed below a whole point, points restored and resources paid since the Peasants came. */
+	struct FRepairState
+	{
+		float Remainder = 0.f;
+		int32 Points = 0;
+		FHOLResources Paid;
+	};
+	TMap<TWeakObjectPtr<AHOLBuilding>, FRepairState> RepairStates;
 	/** This step's camps whose builders went on (J6b.1). */
 	TMap<TWeakObjectPtr<AHOLBuilding>, FCampSend> CampSends;
 	int32 StepsSinceSweep = 0;

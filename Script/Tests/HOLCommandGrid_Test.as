@@ -534,7 +534,7 @@ void Test_CGTables(FUnitTest& T)
 	FHOLGridContextView Context;
 	Context.bBuilders = true;
 	Context = HOLCommandGridRead::WithTableBuildables(Context);
-	T.AssertEquals(23, Context.BuildableTypes.Num(), "twenty-three buildable types (TowerWood, SecondaryCentre, Palisade, PalisadeGate and StoneWall added, then the Templars' Citadel, then the Legions' Damned Pit and Blood Altar, then the Dawn's Field Chapel at slot 11, then the Legions' Necropolis at slot 11 too: D957, a seat's grid is filtered by faction)");
+	T.AssertEquals(27, Context.BuildableTypes.Num(), "twenty-seven buildable types (ARWEN-1030: the Stone gate, Stone tower and Reinforced tower added, then TowerWood, SecondaryCentre, Palisade, PalisadeGate and StoneWall added, then the Templars' Citadel, then the Legions' Damned Pit and Blood Altar, then the Dawn's Field Chapel at slot 11, then the Legions' Necropolis at slot 11 too: the Legions' Cursed Cemetery (L11) last, D957, a seat's grid is filtered by faction)");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 0).TypeName == n"House", "A: house");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 1).TypeName == n"LumberCamp", "Z: lumber camp");
 	T.AssertTrue(HOLCommandGridRules::GetAgeBuilding(Context, 0, 2).TypeName == n"MiningCamp", "E: mining camp");
@@ -566,9 +566,9 @@ void Test_CGTables(FUnitTest& T)
 	T.AssertTrue(ForgeCell.TypeName == n"Forge" && ForgeCell.Command == EHOLGridCommandKind::Build && ForgeCell.Age == 1 && ForgeCell.bGreyed, "II W: the Forge, greyed");
 	FHOLGridCommandView SecondaryCentreCell = HOLCommandGridRules::GetAgeBuilding(Context, 1, 1);
 	T.AssertTrue(SecondaryCentreCell.TypeName == n"SecondaryCentre" && SecondaryCentreCell.Command == EHOLGridCommandKind::Build && SecondaryCentreCell.Age == 1 && SecondaryCentreCell.bGreyed, "II Z: the Secondary centre, greyed");
+	// ARWEN-1030: page II cells 2 and 3 are the Stone gate and the Stone tower (Military, age II, grid slots 2 and 3), the Reinforced tower is page III cell 7.
+	T.AssertTrue(CGTablesHasBuildable(Context, n"StoneGate", 1, 2) && CGTablesHasBuildable(Context, n"StoneTower", 1, 3) && CGTablesHasBuildable(Context, n"ReinforcedTower", 2, 7), "the stone gate and tower on page II, the reinforced tower on page III");
 	TArray<int> EmptyII;
-	EmptyII.Add(2);
-	EmptyII.Add(3);
 	// SAURON-1128f: page II cell 9 is the Citadel of the Templars (BuildingTypes.csv: Military, age II, grid slot 9), no longer empty.
 	FHOLGridCommandView CitadelCell = HOLCommandGridRules::GetAgeBuilding(Context, 1, 9);
 	// GALADRIEL-1329a: this context lists every faction's buildings (no faction filter), so page II cell 9 holds the Templars' Citadel AND the Legions'
