@@ -6,6 +6,7 @@
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
 #include "Buildings/HOLConstructionRules.h"
+#include "Buildings/HOLGateNav.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
 #include "GameFramework/GameStateBase.h"
@@ -1948,7 +1949,8 @@ void UHOLUnitOrderProcessor::StartBlockMarch(FMassEntityManager& EntityManager, 
 				|| NavSystem->ProjectPointToNavigation(Fallback, StartOnNav, FVector(500.f, 500.f, 500.f), NavData))
 			{
 				Start = StartOnNav.Location;
-				const FPathFindingQuery Query(&World, *NavData, Start, EndCentre);
+				// CELEBORN-1213 (D892): the block's seat decides which gates its path may cross (the gate's area excluded for the seats its rule refuses).
+				const FPathFindingQuery Query(&World, *NavData, Start, EndCentre, HOLGateNav::GetUnitFilter(NavData, EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entities[0]).OwnerPlayer));
 				const FPathFindingResult Result = NavSystem->FindPathSync(Query);
 				if (Result.IsSuccessful() && Result.Path.IsValid())
 				{
@@ -3700,7 +3702,8 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 				if (NavSystem->ProjectPointToNavigation(Request.Start, Start, StartExtent, NavData)
 					|| NavSystem->ProjectPointToNavigation(Request.Start, Start, FVector(Settings->OrderTargetProjectionExtent), NavData))
 				{
-					const FPathFindingQuery Query(World, *NavData, Start.Location, Request.Target);
+					// CELEBORN-1213 (D892): the path of the request's units (one order, one seat) crosses the gates their seat is let through only.
+					const FPathFindingQuery Query(World, *NavData, Start.Location, Request.Target, HOLGateNav::GetUnitFilter(NavData, EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer));
 					const FPathFindingResult Result = NavSystem->FindPathSync(Query);
 					if (Result.IsSuccessful() && Result.Path.IsValid())
 					{
@@ -3778,7 +3781,7 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 		// 2486), and whether it is a kept one (D305) taken from another walk of the same 600 cm cells.
 		if (LogDetours != 0 && Request.bReusable && NavSystem && NavData)
 		{
-			const FPathFindingResult Fresh = NavSystem->FindPathSync(FPathFindingQuery(NavData, *NavData, Request.Start, Request.Target));
+			const FPathFindingResult Fresh = NavSystem->FindPathSync(FPathFindingQuery(NavData, *NavData, Request.Start, Request.Target, HOLGateNav::GetUnitFilter(NavData, EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Request.Entities[0]).OwnerPlayer)));
 			const double FreshLength = Fresh.IsSuccessful() && Fresh.Path.IsValid() ? Fresh.Path->GetLength() : -1.;
 			const double FollowedLength = Path.IsValid() ? GetSplicedLength(Path->GetPathPoints(), Request.Start, Request.Target) : FVector::Dist2D(Request.Start, Request.Target);
 			if (FollowedLength > FVector::Dist2D(Request.Start, Request.Target) * DetourRatio + DetourSlack || FreshLength > FVector::Dist2D(Request.Start, Request.Target) * DetourRatio + DetourSlack)
