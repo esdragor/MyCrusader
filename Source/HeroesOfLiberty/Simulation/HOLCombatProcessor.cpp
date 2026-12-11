@@ -1806,6 +1806,26 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					Kill(Around, Arrow.ShooterSlot, Arrow.ShooterId);
 				}
 			}
+			if (Arrow.AreaBuildingDamage > 0)
+			{
+				// ELROND-1030 (D692 (3)): the buildings of the shooter's foes within the area take the shooter's building attack (no friendly fire, D369 as for units).
+				TArray<int32> BuildingsDealt;
+				const TArray<AHOLBuilding*> BuildingsHit = UHOLConstructionSubsystem::DamageBuildingsInArea(*World, Centre, Arrow.AreaRadius, Arrow.AreaBuildingDamage,
+					static_cast<EHOLAttackType>(Arrow.BuildingAttackType), [this, &Arrow](const AHOLBuilding& Building)
+					{
+						const int32 StepIndexOfBuilding = FindStepBuilding(&Building);
+						return StepIndexOfBuilding != INDEX_NONE && StepBuildings[StepIndexOfBuilding].Camp != Arrow.ShooterCamp
+							&& (!StepCamps.IsDiplomacy() || StepCamps.FiresAtOnce(Arrow.ShooterSlot, StepBuildings[StepIndexOfBuilding].OwnerPlayer));
+					}, BuildingsDealt);
+				for (int32 HitIndex = 0; HitIndex < BuildingsHit.Num(); ++HitIndex)
+				{
+					if (Shooter != INDEX_NONE)
+					{
+						Fighters[Shooter].Combat->DamageDealt += BuildingsDealt[HitIndex];
+					}
+					MarkBuildingGone(BuildingsHit[HitIndex]);
+				}
+			}
 			if (LogHits != 0)
 			{
 				UE_LOG(LogHOLSimulation, Display, TEXT("Combat: step %lld area of #%u %s around #%u: %d other units hit within %.0f cm"), StepIndex, Arrow.ShooterId,
@@ -3426,6 +3446,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Arrow.ShooterSlot = Fighter.State->OwnerPlayer;
 			Arrow.Damage = DuelScaled(Fighter, Damage);
 			Arrow.AreaRadius = Constants.AreaRadius; // S4 (SQ1 = B): the Mangonel's blow reaches the enemies around the target
+			if (Constants.AreaRadius > 0.f)
+			{
+				// ELROND-1030 (D692 (3)): and the foe's buildings around it, with the shooter's building attack (siege for the Mangonel).
+				Arrow.AreaBuildingDamage = GetBuildingAttackWithTechnology(Fighter);
+				Arrow.BuildingAttackType = static_cast<uint8>(Constants.BuildingAttackType);
+			}
 			Arrow.ShooterCamp = Fighter.Camp;
 			Arrow.ReleaseStep = StepIndex;
 			Arrow.ArrivalStep = StepIndex + HOLCombat::GetArrowFlightSteps(FlightMs, StepMs);
