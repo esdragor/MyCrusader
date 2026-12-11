@@ -25,7 +25,8 @@ namespace TechnologyTableTest
 	}
 }
 
-// T3/T4: of the 26 technologies, 18 are playable (the 8 economy ones, the Vow of Poverty, the Necromancers' Tower (D1026), the Forge's 4 attack and 4 armour lines).
+// T3/T4: of the 26 technologies, 20 are playable (the 8 economy ones, the Vow of Poverty, the Necromancers' Tower (D1026), the Forge's 4 attack and 4 armour lines,
+// the Reinforced Ram and the Heavy Munitions, whose effects are coded since S5: RamHealth, MangonelDamage).
 void Test_TechnologyTable_Playable(FUnitTest& T)
 {
 	TArray<FName> Expected;
@@ -47,17 +48,17 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"InfantryArmorII");
 	Expected.Add(n"CavalryArmorI");
 	Expected.Add(n"CavalryArmorII");
+	Expected.Add(n"ReinforcedRam");
+	Expected.Add(n"HeavyMunitions");
 
 	TArray<FName> Playable = HOLTechnologyCheck::GetPlayableTechnologies();
-	T.AssertEquals(18, Playable.Num(), "18 technologies are playable");
+	T.AssertEquals(20, Playable.Num(), "20 technologies are playable");
 
 	TArray<FHOLAITechnology> Table;
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");
 	TArray<FName> Soon;
 	Soon.Add(n"ImprovedAlarmBell");
 	Soon.Add(n"TemperedHalberds");
-	Soon.Add(n"ReinforcedRam");
-	Soon.Add(n"HeavyMunitions");
 	for (int Index = 0; Index < Soon.Num(); Index++)
 	{
 		bool bInTable = false;
