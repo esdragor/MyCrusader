@@ -1,0 +1,86 @@
+# CELEBORN-1213 (D892, prio:16) : le PASSAGE REEL de la porte par camp. Un mur de palissade de 60 m (x -18000, y -3000 a 3000) avec une porte finie au milieu (y ~ 0), posee par le joueur 0 (equipe 1).
+# Trois Paysans partent a l'ouest du mur (x -19000, y 0) vers l'est (x -17000, y 0), UN A LA FOIS : le proprietaire (slot 0), le coequipier (slot 2, equipe 1) et l'ennemi (slot 1, equipe 2).
+# Attendu (lignes `Units report` au journal, regle UNIQUE HOLWallLine::GatePassesUnit) : le proprietaire arrive de l'autre cote (x > -18000) en < 10 s par la porte (2000 cm) ; le coequipier et l'ennemi
+# ne traversent NI par la porte NI a cote : a 4 s ils sont encore a l'ouest (x < -18000). CELEBORN-1315 : le contournement par le bout nord du mur fait ~7400 cm ; le pas de marche est de 800 cm/s (journal `Block march: ... pace 800 cm/s`) :
+# il est fait en ~9 s, donc a 10 s le coequipier est legitimement a l'est (trace FindPathSync du siege 2 : (-18998,1) (-18088,3192) (-17803,3192) (-17784,2964) (-16455,-363), aucun vide a cote de la porte) ; a 4 s il n'a fait que 3200 cm.
+# Le proprietaire passe la porte (2000 cm) en ~2,5 s : verifie a 10 s.
+# branches: walls-1520
+# Geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Units.Move) : LOGIQUE SEULEMENT.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Units.LogDetours 1
+hol.Units.ThroughWays 0
+hol.Cheat.Resources 20000
+hol.Cheat.Population 40
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 2
+hol.Units.Spawn 1 -19000 -1500 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -18000 0
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+note 1. Un mur de palissade de 60 m va etre pose et fini (x -18000).
+hol.Wall.PlaceLine Palisade -18000 -3000 -18000 3000
+waitlog finished Palisade at (-17950, 3050)
+hol.Camera.Focus -18000 0
+note 2. La Porte est posee sur le mur, au milieu (y ~ 0).
+hol.Wall.GateOnWall -17950 20
+waitlog Gate construction started
+frames 40
+wait 4
+hol.Build.Report
+waitlog Build report
+capture wall_gate_camps_gate
+hol.Test.Sanity
+note 3. LE PROPRIETAIRE (slot 0) : un Paysan a l ouest va a l est ; il doit passer par la porte.
+hol.Units.Spawn 1 -19000 0 0 Peasant 10
+frames 20
+hol.Units.Report 60
+hol.Units.Move -17000 0 0
+wait 10
+hol.Units.Report 60
+capture wall_gate_camps_owner
+note 4. LE COEQUIPIER (slot 2, equipe 1) : il ne doit pas passer (porte ni a cote).
+hol.Units.Spawn 1 -19000 0 2 Peasant 10
+frames 20
+hol.Units.Move -17000 0 2
+wait 4
+hol.Units.Report 60
+capture wall_gate_camps_ally
+note 5. L ENNEMI (slot 1, equipe 2) : sonde CELEBORN-1329, position pas a pas.
+hol.Units.Spawn 1 -19000 0 1 Peasant 10
+frames 20
+hol.Units.Report 60
+hol.Units.Move -17000 0 1
+wait 0.5
+hol.Units.Report 60
+hol.Units.Orders 1
+wait 0.5
+hol.Units.Report 60
+wait 0.5
+hol.Units.Report 60
+wait 0.5
+hol.Units.Report 60
+hol.Units.Orders 1
+wait 0.5
+hol.Units.Report 60
+wait 0.5
+hol.Units.Report 60
+wait 0.5
+hol.Units.Report 60
+wait 0.5
+hol.Units.Report 60
+hol.Units.Orders 1
+wait 4
+hol.Units.Report 60
+capture wall_gate_camps_enemy
+quit
