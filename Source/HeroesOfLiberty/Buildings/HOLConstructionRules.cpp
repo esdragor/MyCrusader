@@ -441,13 +441,19 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 	// 1-damage floor of the other blows does not apply there.
 	if (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero)
 	{
-		if (MeleeDamagePercent <= 0)
+		if (IsUnhurtBy(AttackType, MeleeDamagePercent))
 		{
 			return 0;
 		}
 		return FMath::Max(1, Damage * FMath::Min(MeleeDamagePercent, 100) / 100);
 	}
 	return GetBuildingDamage(Damage, AttackType, RangedArmor);
+}
+
+bool HOLConstruction::IsUnhurtBy(const EHOLAttackType AttackType, const int32 MeleeDamagePercent)
+{
+	// Melee and hero blows keep MeleeDamagePercent of their damage; at 0 percent (or below) nothing gets through. Siege and ranged always do.
+	return (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero) && MeleeDamagePercent <= 0;
 }
 
 int32 HOLConstruction::GetPopulationProvided(const int32 TypePopulation, const bool bFinished)

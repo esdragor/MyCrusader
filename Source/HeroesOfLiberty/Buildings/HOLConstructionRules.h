@@ -277,6 +277,15 @@ namespace HOLConstruction
 	 */
 	HEROESOFLIBERTY_API int32 GetBuildingDamage(int32 Damage, EHOLAttackType AttackType, int32 RangedArmor, int32 MeleeDamagePercent);
 
+	/**
+	 * Q-melee-sur-pierre = A (the user, 2026-12-11): true when a blow of that type does nothing to a building whose MeleeDamagePercent
+	 * is that: a melee or hero blow at 0 percent (stone wall, gate, towers: siege only). Siege and ranged blows are never unhurt here
+	 * (an arrow always scratches, siege takes the building down). The single source: GetBuildingDamage returns 0 exactly then, and the
+	 * combat processor drops such a building as a target (own choice, ordered, and the net when a blow dealt 0) so the unit looks for
+	 * another target or goes round instead of striking for 0 for ever.
+	 */
+	HEROESOFLIBERTY_API bool IsUnhurtBy(EHOLAttackType AttackType, int32 MeleeDamagePercent);
+
 	/** Population places a building gives its owner (D312: only once finished; D83: centres and houses). */
 	HEROESOFLIBERTY_API int32 GetPopulationProvided(int32 TypePopulation, bool bFinished);
 
