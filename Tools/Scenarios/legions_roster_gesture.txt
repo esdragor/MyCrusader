@@ -189,3 +189,4 @@ capture legions_gesture_ja_ram
 hol.UI.Language fr
 frames 10
 note Real gestures: you click the Legions' buildings and units; A / Z produce; the names read Lancier squelette, Garde noire, Archer squelette, Arbalétrier squelette, Cavalier funeste, Bélier d'os, Mangonneau d'os; the Aube unit and Aube Barracks (red) keep the Aube names.
+quit
