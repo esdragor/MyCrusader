@@ -36,3 +36,14 @@ namespace HOLAbomination
 		return (BaseDamage * (100 + PercentMore)) / 100;
 	}
 }
+
+namespace HOLRpc
+{
+	// GALADRIEL-1329 (D184): ServerQueueProduction, Suture Pit gate: 7 = the Abomination asked by a seat that is not a Legions seat or has not researched the Suture Pit
+	// (SeatDone = the technologies the seat finished, UHOLAITechnologyLibrary::ReadAITechnologiesDone). Any other type goes on. No board (a test world) = the order goes on.
+	int QueueProductionAbominationRefusal(UHOLSpecializationBoardScript Seats, const TArray<FName>& SeatDone, int SenderSlot, FName TypeName)
+	{
+		// STUB (red first): the gate is not wired yet, every order goes on.
+		return 0;
+	}
+}
