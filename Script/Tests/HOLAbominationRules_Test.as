@@ -58,3 +58,32 @@ void Test_GridGreysTheAbominationUntilTheSuturePitIsDone(FUnitTest& T)
 	FHOLGridCommandView After = HOLCommandGridRules::GetCommand(Grid, 1);
 	T.AssertFalse(After.bGreyed, "with the Suture Pit done the Abomination cell is open");
 }
+// GALADRIEL-1543 (D184, L11, Q-abomination-batiment default A): the Abomination is in the Produces of the Legions' Necropolis, so its cell appears in the grid.
+// Real chain: the table's Produces of the Necropolis (HOLCommandGridRead::GetProducesOf) -> HOLCommandGridRules::GetCommand; the cell is greyed until the Suture Pit is done.
+void Test_NecropolisGridHasTheAbominationCell(FUnitTest& T)
+{
+	FHOLGridContextView Grid;
+	Grid.bOwnBuilding = true;
+	Grid.bBuildingFinished = true;
+	Grid.Produces = HOLCommandGridRead::GetProducesOf(n"Necropolis");
+	int AbominationCell = -1;
+	for (int Cell = 0; Cell < Grid.Produces.Num(); Cell++)
+	{
+		if (Grid.Produces[Cell] == n"Abomination")
+		{
+			AbominationCell = Cell;
+		}
+	}
+	T.AssertTrue(AbominationCell >= 0, "the Necropolis table row produces the Abomination, so its cell appears in the grid");
+	if (AbominationCell < 0)
+	{
+		return;
+	}
+	FHOLGridCommandView Before = HOLCommandGridRules::GetCommand(Grid, AbominationCell);
+	T.AssertTrue(Before.Command == EHOLGridCommandKind::Produce && Before.TypeName == n"Abomination", "the Abomination cell of the Necropolis is a produce command");
+	T.AssertTrue(Before.bGreyed, "the Abomination cell of the Necropolis is greyed without the Suture Pit");
+	Grid.Researched.Add(n"SuturePit");
+	FHOLGridCommandView After = HOLCommandGridRules::GetCommand(Grid, AbominationCell);
+	T.AssertFalse(After.bGreyed, "with the Suture Pit done the Abomination cell of the Necropolis is open");
+	T.AssertTrue(Grid.Produces.Contains(n"Necromancer"), "the Necropolis still trains the Necromancer");
+}
