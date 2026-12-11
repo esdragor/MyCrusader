@@ -1,10 +1,12 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Simulation/HOLCombatProcessor.h"
+#include "Simulation/HOLRampartBoard.h"
 
 #include "Async/ParallelFor.h"
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
+#include "Buildings/HOLConstructionRules.h"
 #include "Buildings/HOLConstructionSubsystem.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/World.h"
@@ -310,6 +312,7 @@ void UHOLCombatProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>&
 	EntityQuery.AddTagRequirement<FHOLLightUnitTag>(EMassFragmentPresence::All);
 	// F7 lot 3a: a garrisoned unit is no fighter: it strikes nobody and nobody finds it (a target that leaves the list is let go).
 	EntityQuery.AddTagRequirement<FHOLGarrisonedTag>(EMassFragmentPresence::None);
+	EntityQuery.AddTagRequirement<FHOLOnRampartTag>(EMassFragmentPresence::Optional);
 }
 
 int32 UHOLCombatProcessor::BucketOf(const FIntPoint& Cell)
@@ -713,6 +716,14 @@ void UHOLCombatProcessor::FinishDying(const UWorld* World, UHOLUnitSubsystem& Un
 	}
 }
 
+// Q-melee-sur-pierre = A (ELROND-1543): a building none of that unit's blows can hurt (its MeleeDamagePercent is 0 and the unit has no siege)
+// is no target: not chosen, not kept, not an ordered one (the single rule: HOLConstruction::IsUnhurtBy).
+static bool IsBuildingUnhurtBy(const AHOLBuilding* Building, const EHOLAttackType AttackType)
+{
+	const FHOLBuildingTypeRow* Row = Building ? Building->GetType() : nullptr;
+	return Row && HOLConstruction::IsUnhurtBy(AttackType, Row->MeleeDamagePercent);
+}
+
 int32 UHOLCombatProcessor::FindStepBuilding(const AHOLBuilding* Building) const
 {
 	if (!Building)
@@ -1061,6 +1072,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	const int64 StepIndex = Simulation ? Simulation->GetStepIndex() : 0;
 	RedirectStepIndex = StepIndex;
 	const int32 StepMs = HOLCombat::ToMilliseconds(Context.GetDeltaTimeSeconds());
+	RampartHeightDamagePercent = UHOLRampartBoard::HeightDamagePercentNow(World);
 	// F5 (FogInProgress.md point 3): a unit takes on by itself only what its camp sees (the fog of the last step's end).
 	const UHOLVisionSubsystem* Vision = World ? World->GetSubsystem<UHOLVisionSubsystem>() : nullptr;
 	if (Vision && (!Vision->IsStarted() || Vision->GetMode() == EHOLFogMode::Disabled))
@@ -1190,6 +1202,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		const FHOLUnitTypeConstants& Constants = Context.GetConstSharedFragment<FHOLUnitTypeConstants>();
 		MaxRadius = FMath::Max(MaxRadius, Constants.Radius);
 		const bool bHeroes = HOLIsHero(Constants.ArmorCategoryMask);
+		const bool bOnRampart = Context.DoesArchetypeHaveTag<FHOLOnRampartTag>();
 		const bool bRedirects = Constants.DamageRedirectPercent > 0;
 		for (FMassExecutionContext::FEntityIterator EntityIt = Context.CreateEntityIterator(); EntityIt; ++EntityIt)
 		{
@@ -1216,6 +1229,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Fighter.Movement = &Movements[EntityIt];
 			Fighter.Deploy = Deploys.IsEmpty() ? nullptr : &Deploys[EntityIt];
 			Fighter.Constants = &Constants;
+			Fighter.bOnRampart = bOnRampart;
 			// N4: a neutral camp's member at its post or walking back is left out of the fight as a worker at its task is (it answers a blow by its camp's thought).
 			Fighter.bBusy = Gathers[EntityIt].IsGathering() || Builds[EntityIt].IsBuilding()
 				|| (States[EntityIt].OwnerPlayer == FHOLMatchConfig::NeutralOwner && HOLCamps::IsPassive(Fighter.UnitId));
@@ -2655,7 +2669,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			if (!Combat.TargetBuilding.IsExplicitlyNull())
 			{
 				BuildingIndex = FindStepBuilding(Combat.TargetBuilding.Get());
-				if (BuildingIndex != INDEX_NONE && (StepBuildings[BuildingIndex].Camp == Fighter.Camp
+				if (BuildingIndex != INDEX_NONE && (IsBuildingUnhurtBy(StepBuildings[BuildingIndex].Building, Constants.BuildingAttackType) // Q-melee-sur-pierre = A: dropped even if ordered (the order ends, the queue goes on)
+							|| StepBuildings[BuildingIndex].Camp == Fighter.Camp
 						|| !StepCamps.AreHostile(Fighter.State->OwnerPlayer, StepBuildings[BuildingIndex].OwnerPlayer))) // an ally's, since the alliance (D6)
 				{
 					BuildingIndex = INDEX_NONE;
@@ -2687,7 +2702,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					for (int32 Other = 0; Other < StepBuildings.Num(); ++Other)
 					{
 						const FStepBuilding& Step = StepBuildings[Other];
-						if (!Step.bGone && Step.Camp != Fighter.Camp && (!StepCamps.IsDiplomacy() || StepCamps.FiresAtOnce(Fighter.State->OwnerPlayer, Step.OwnerPlayer)))
+						if (!Step.bGone && !IsBuildingUnhurtBy(Step.Building, Constants.BuildingAttackType) /* Q-melee-sur-pierre = A: no building it cannot hurt */ && Step.Camp != Fighter.Camp && (!StepCamps.IsDiplomacy() || StepCamps.FiresAtOnce(Fighter.State->OwnerPlayer, Step.OwnerPlayer)))
 						{
 							HOLCombat::FBuildingCandidate& Candidate = BuildingCandidates.AddDefaulted_GetRef();
 							Candidate.Id = Step.Id;
@@ -2931,6 +2946,13 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				if (MarkBuildingGone(Step.Building))
 				{
 					HOLOrderChain::EndBuildingTarget(Combat.TargetBuilding, Combat.OrderedBuilding); // D345: an ordered one's order over, its queue goes on
+					Combat.bAttacking = false;
+				}
+				else if (Dealt <= 0 && IsBuildingUnhurtBy(Step.Building, Constants.BuildingAttackType))
+				{
+					// Q-melee-sur-pierre = A, the net: a blow that did nothing to a building it cannot hurt ends that target (no loop at 0 damage
+					// even if it got through the choices above); the unit takes another next step.
+					HOLOrderChain::EndBuildingTarget(Combat.TargetBuilding, Combat.OrderedBuilding);
 					Combat.bAttacking = false;
 				}
 				continue;
@@ -3440,7 +3462,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Touch(Index);
 		}
 		// PLAN-MORAL-1120 step 5 (S2-a): the Dealt lever of the striker's morale (one source, the rule) scales the blow, as the Taken lever of the victim reduces it.
-			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType)) * static_cast<float>(MoraleDealtPercent) / 100.f;
+			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType), Fighter.bOnRampart && Constants.AttackType == EHOLAttackType::Ranged ? RampartHeightDamagePercent : 0) * static_cast<float>(MoraleDealtPercent) / 100.f;
 			// SAURON-1455 (D941 B): the lanes' damage rule (HOLSpecEffects.as, the single source) sees the blow, behind hol.Spec.Effects.Enabled (default 0:
 			// never asked, the blow is unchanged). The blow goes to the script in hundredths of a health point (its rules are integer percents). The first blow
 			// is read BEFORE ++Combat.Hits counts it; "left the line", "engaged by a Knight" and the Marshal's distance are not in the Mass state yet (defaults).

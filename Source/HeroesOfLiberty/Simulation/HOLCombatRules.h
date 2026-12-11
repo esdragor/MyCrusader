@@ -41,7 +41,7 @@ namespace HOLCombat
 	 * F2: DefenderArmorPercent is the percent of the hit (after the armour) the defender's player took off by Forge armour
 	 * technologies (Maille, Barde: HOLTechnology::GetArmorStat), 0 by default; the hit stays 1 at least.
 	 */
-	HEROESOFLIBERTY_API float GetDamage(const FHOLUnitTypeConstants& Attacker, const FHOLUnitTypeConstants& Defender, int32 AttackerLevel = 1, int32 DefenderArmorBonus = 0, int32 AttackerAttackPercent = 0, int32 DefenderArmorPercent = 0);
+	HEROESOFLIBERTY_API float GetDamage(const FHOLUnitTypeConstants& Attacker, const FHOLUnitTypeConstants& Defender, int32 AttackerLevel = 1, int32 DefenderArmorBonus = 0, int32 AttackerAttackPercent = 0, int32 DefenderArmorPercent = 0, int32 AttackerHeightPercent = 0);
 
 	/**
 	 * F8 T3 (D884): the damage of a building's arrow on a unit: Base (the row's BuildingAttack) less the Victim's RANGED armour (a talent's bonus

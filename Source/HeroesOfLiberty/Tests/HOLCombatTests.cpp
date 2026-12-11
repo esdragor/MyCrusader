@@ -1361,6 +1361,29 @@ bool FHOLCombatBuildingAttackTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("None within the radius"), HOLCombat::ChooseBuilding(FVector2D(0.0, 200.0), 60.f, 500.f, Buildings), INDEX_NONE);
 	TestEqual(TEXT("No radius, none"), HOLCombat::ChooseBuilding(FVector2D(0.0, 200.0), 60.f, 0.f, Buildings), INDEX_NONE);
 
+	// Q-melee-sur-pierre = A (ELROND-1543): a building whose MeleeDamagePercent is 0 is no target for a melee or hero blow (the
+	// stone wall: siege only); the rule says so from the same blow the building takes (GetBuildingDamage), siege and arrows keep it.
+	{
+		const EHOLAttackType AttackTypes[] = { EHOLAttackType::Melee, EHOLAttackType::Ranged, EHOLAttackType::Siege, EHOLAttackType::Hero };
+		const int32 Percents[] = { 0, 1, 50, 100 };
+		for (const EHOLAttackType AttackType : AttackTypes)
+		{
+			for (const int32 Percent : Percents)
+			{
+				const int32 Dealt = HOLConstruction::GetBuildingDamage(40, AttackType, 0, Percent);
+				TestEqual(*FString::Printf(TEXT("IsUnhurtBy agrees with the blow dealt (type %d, %d percent, dealt %d)"), static_cast<int32>(AttackType), Percent, Dealt),
+					HOLConstruction::IsUnhurtBy(AttackType, Percent), Dealt <= 0);
+			}
+		}
+		TestTrue(TEXT("A melee blow does nothing to a 0 percent building (stone wall)"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, 0));
+		TestTrue(TEXT("A hero blow does nothing to a 0 percent building"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Hero, 0));
+		TestFalse(TEXT("A siege blow always hurts the stone wall"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Siege, 0));
+		TestFalse(TEXT("An arrow always scratches it"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Ranged, 0));
+		TestFalse(TEXT("A melee blow hurts a wooden wall (50 percent)"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, 50));
+		TestFalse(TEXT("A melee blow hurts a building at 100 percent"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, 100));
+		TestTrue(TEXT("A negative column reads as 0 (as the damage rule does)"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, -5));
+	}
+
 	// The approach point: off the nearest side by its radius and the gap.
 	const FVector2D Point = HOLCombat::GetBuildingApproachPoint(FVector2D(1000.0, 200.0), 60.f, Box, 40.0);
 	TestTrue(TEXT("Approach point beside the nearest side"), Point.Equals(FVector2D(500.0, 200.0), 0.01));
