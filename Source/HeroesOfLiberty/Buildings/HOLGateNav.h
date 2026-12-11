@@ -56,4 +56,7 @@ namespace HOLGateNav
 	 * so a straight walk or a look-ahead cannot cross a gate the path query refused. Logs (GATEDIAG) when the default filter would have let it through.
 	 */
 	HEROESOFLIBERTY_API bool Raycast(const ANavigationData* NavData, int32 UnitSeat, const FVector& From, const FVector& To, FVector& OutHit);
+
+	/** GATEDIAG (CELEBORN-1315, to remove): logs the navmesh area id of points along the line x = X (every 25 cm for y -400..400), once per walk. */
+	HEROESOFLIBERTY_API void LogNavProbe(const ANavigationData* NavData, float X);
 }
