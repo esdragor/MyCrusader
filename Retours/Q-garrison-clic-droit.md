@@ -11,3 +11,5 @@ Contexte : le Forum et le Centre secondaire acceptent les ressources, donc un cl
 
 Recommandation : **A** (une touche déjà annoncée par D813, aucun nouveau mode, le dépôt par défaut ne change pas).
 Valeur par défaut codée : aucune (rien n'est codé : le geste interne `hol.Units.Garrison <Type>` reste la voie des scénarios jusqu'au lot C++).
+
+Reponse: B (le clic droit garnit si aucune unite selectionnee ne porte de ressource que le batiment accepte, sinon depot ; sans touche ; le client doit connaitre les charges) (2026-12-11, utilisateur, interface de choix).
