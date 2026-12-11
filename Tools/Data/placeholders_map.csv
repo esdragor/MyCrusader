@@ -51,6 +51,9 @@ SecondaryCentre,BuildingTypes,^- Centre secondaire \(SecondaryCentre\)
 Palisade,BuildingTypes,^- Palissade
 PalisadeGate,BuildingTypes,^- Porte de palissade
 StoneWall,BuildingTypes,^- Mur de pierre
+StoneGate,BuildingTypes,^- Porte de pierre
+StoneTower,BuildingTypes,^- Tour de pierre
+ReinforcedTower,BuildingTypes,^- Tour renforc.e
 TempleSergeant,UnitTypes,^- Sergent du Temple
 InfirmaryBrother,UnitTypes,^- Fr.re infirmier
 PaviseCrossbowman,UnitTypes,^- Arbal.trier . pavois
