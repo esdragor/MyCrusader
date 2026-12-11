@@ -56,6 +56,12 @@ foreach ($lang in 'fr', 'en', 'ja') {
     }
 }
 
+# D1051 (answer of 2026-12-10, accepted by the user): the English name of the Legions' light cavalry is Doom Rider, not Dread Rider.
+$enPo = Read-PoEntries (Join-Path $dir 'en\Game.po')
+Test-Case "en .po names HOLGameNames,Legions_LightCavalry Doom Rider" ($enPo["$ns,Legions_LightCavalry"] -eq 'Doom Rider')
+Test-Case "en locres holds Doom Rider" (Test-Contains ([IO.File]::ReadAllBytes((Join-Path $dir 'en\Game.locres'))) 'Doom Rider')
+Test-Case "fill_po.py says Doom Rider for Legions_LightCavalry" ([IO.File]::ReadAllText((Join-Path $Root 'Tools\Localization\fill_po.py'), [Text.Encoding]::UTF8) -match 'Legions_LightCavalry": \("Doom Rider"')
+
 if ($fail -gt 0) { "legions_names_gathered_test: $fail FAIL"; exit 1 }
 "legions_names_gathered_test: all PASS"
 exit 0
