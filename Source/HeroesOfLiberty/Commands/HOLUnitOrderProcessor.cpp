@@ -478,6 +478,17 @@ namespace UE::HeroesOfLiberty::Orders
 	FAutoConsoleVariableRef CVarLogFinalLegs(TEXT("hol.Orders.LogFinalLegs"), LogFinalLegs,
 		TEXT("1: log each final leg (a straight walk to a place) given to a unit on an attack-move, with the call site that gave it (D641 trace); 0 (default): off"));
 
+	int32 BlockGateSeatRaycasts = 1;
+	FAutoConsoleVariableRef CVarBlockGateSeatRaycasts(TEXT("hol.Units.BlockGateSeatRaycasts"), BlockGateSeatRaycasts,
+		TEXT("CELEBORN-1447: 1 (default): the straight-line checks of a block march (slot pulled back, corridor width, straggler's line, re-forming hold) refuse the gates of another camp as the paths do (the seat's filter); 0: the default filter (an enemy group walked through the gate to its place)"));
+
+	/** Whether the straight line From -> To is cut for a unit of seat Seat: a wall, an obstacle, or a gate that seat may not cross (CELEBORN-1447; hol.Units.BlockGateSeatRaycasts 0: the default filter, as before). */
+	bool IsLineCutForSeat(const ANavigationData* NavData, const int32 Seat, const FVector& From, const FVector& To, FVector& OutHit)
+	{
+		return BlockGateSeatRaycasts != 0 ? HOLGateNav::Raycast(NavData, Seat, From, To, OutHit)
+			: NavData->Raycast(From, To, OutHit, NavData->GetDefaultQueryFilter());
+	}
+
 	/** One line for hol.Orders.LogFinalLegs: Caller = the call site of StartFinalLeg, Place = where the leg ends. */
 	void LogFinalLegCaller(const FMassEntityManager& EntityManager, const FMassEntityHandle Entity, const TCHAR* Caller, const FVector& Place)
 	{
@@ -2691,7 +2702,7 @@ void UHOLUnitOrderProcessor::AdvanceBlocks(FMassEntityManager& EntityManager, co
 				const float Gap = static_cast<float>(FVector2D::Distance(FVector2D(Location), FVector2D(Order.MarchSlot)));
 				FVector Hit;
 				if (Order.ObstaclePushes >= UE::HeroesOfLiberty::Orders::BlockObstaclePushes || (Gap > HOLFormation::BlockSoftHoldDistance && NavData
-					&& NavData->Raycast(Location, FVector(FVector2D(Order.MarchSlot), Location.Z), Hit, NavData->GetDefaultQueryFilter())))
+					&& UE::HeroesOfLiberty::Orders::IsLineCutForSeat(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entity).OwnerPlayer), Location, FVector(FVector2D(Order.MarchSlot), Location.Z), Hit)))
 				{
 					CutOff[Unit] = true;
 					continue;
@@ -2952,7 +2963,7 @@ void UHOLUnitOrderProcessor::AdvanceBlocks(FMassEntityManager& EntityManager, co
 		}
 		if (!Block.bCorridor || MinY < Block.CorridorMinY - 1. || MaxY > Block.CorridorMaxY + 1.)
 		{
-			BuildCorridor(Block, MinY, MaxY, EntityManager.GetFragmentDataChecked<FTransformFragment>(Block.Entities[0]).GetTransform().GetLocation().Z, NavData);
+			BuildCorridor(Block, MinY, MaxY, EntityManager.GetFragmentDataChecked<FTransformFragment>(Block.Entities[0]).GetTransform().GetLocation().Z, NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Block.Entities[0]).OwnerPlayer));
 		}
 		const float ToGo = static_cast<float>(Block.Length - Block.Progress);
 		bool bAllInFiles = true;
@@ -2986,7 +2997,7 @@ void UHOLUnitOrderProcessor::AdvanceBlocks(FMassEntityManager& EntityManager, co
 			// Kept as a safety net: an obstacle the corridor missed (a unit, a corner between samples).
 			FVector Hit;
 			const FVector OnPath(Point, Z);
-			if (NavData && NavData->Raycast(OnPath, Slot, Hit, NavData->GetDefaultQueryFilter()))
+			if (NavData && UE::HeroesOfLiberty::Orders::IsLineCutForSeat(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Entity).OwnerPlayer), OnPath, Slot, Hit))
 			{
 				const FVector2D Back = FVector2D(Hit) - Point;
 				const double Room = FMath::Max(Back.Size() - Constants.Radius, 0.);
@@ -3069,7 +3080,7 @@ void UHOLUnitOrderProcessor::AdvanceBlocks(FMassEntityManager& EntityManager, co
 			const double Distance = FVector::Dist2D(Location, Target);
 			const double Reach = Straggler.bSteering ? HOLFormation::BlockStragglerPathDistance : HOLFormation::BlockStragglerSteerDistance;
 			FVector Hit;
-			const bool bClear = Distance <= Reach && !(NavData && NavData->Raycast(Location, Target, Hit, NavData->GetDefaultQueryFilter()));
+			const bool bClear = Distance <= Reach && !(NavData && UE::HeroesOfLiberty::Orders::IsLineCutForSeat(NavData, static_cast<int32>(EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Straggler.Entity).OwnerPlayer), Location, Target, Hit));
 			if (!bClear)
 			{
 				if (Straggler.bSteering)
@@ -3133,7 +3144,7 @@ void UHOLUnitOrderProcessor::AdvanceBlocks(FMassEntityManager& EntityManager, co
 	}
 }
 
-void UHOLUnitOrderProcessor::BuildCorridor(FBlockMarch& Block, const double MinY, const double MaxY, const double Z, const ANavigationData* NavData)
+void UHOLUnitOrderProcessor::BuildCorridor(FBlockMarch& Block, const double MinY, const double MaxY, const double Z, const ANavigationData* NavData, const int32 UnitSeat)
 {
 	// A sample every CorridorSampleStep along the path, two raycasts across (left, right) on the navmesh, eroded by the
 	// units' radius: the free distance is a unit centre's, less CorridorMargin.
@@ -3164,7 +3175,7 @@ void UHOLUnitOrderProcessor::BuildCorridor(FBlockMarch& Block, const double MinY
 		const auto FreeTowards = [&](const FVector2D& Side)
 		{
 			FVector Hit;
-			return NavData->Raycast(Start, FVector(Point + Side * Reach, Z), Hit, NavData->GetDefaultQueryFilter())
+			return UE::HeroesOfLiberty::Orders::IsLineCutForSeat(NavData, UnitSeat, Start, FVector(Point + Side * Reach, Z), Hit)
 				? FMath::Max(FVector2D::Distance(FVector2D(Hit), Point) - HOLFormation::CorridorMargin, 0.) : Reach;
 		};
 		double Left = FreeTowards(-Right);
