@@ -86,7 +86,7 @@ Check ($o[0] -notmatch 'sans activite[^;]*Eps') 'fresh commit : Eps is NOT in "s
 $o = Run $W
 Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR RIEN .*sans activite 45 min : Delta$') 'reports : nothing changed = ONE line RIEN that still carries "sans activite 45 min : Delta", exit 0' "code=$Code out=$($o -join '|')"
 $o = Run ($W + @('-Now', (Get-Date).AddHours(3).ToString('yyyy-MM-dd HH:mm')))
-Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match 'sans activite 45 min : Gamma, Delta, Eps$') '-Now 3 h later : every worktree is idle (Gamma, Delta, Eps)' "code=$Code out=$($o -join '|')"
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match 'sans activite 45 min : Delta, Eps, Gamma$') '-Now 3 h later : every worktree is idle (Delta, Eps, Gamma)' "code=$Code out=$($o -join '|')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 if ($Fails -gt 0) { Write-Output "watch_line_test : $Fails FAIL"; exit 1 }
 Write-Output 'watch_line_test : all PASS'
