@@ -923,6 +923,12 @@ namespace HOLWallLine
 		return IsGateType(GateType) && GateOwner >= 0 && GateOwner == UnitOwner;
 	}
 
+	// ARWEN-1030 STUB (red first): the passage rule of every gate, teammates included for the stone gate. The real rule comes in the next commit.
+	bool GatePassesUnitOfTeam(FName GateType, int GateOwner, int UnitOwner, bool bUnitIsTeammate)
+	{
+		return GatePassesUnit(GateType, GateOwner, UnitOwner);
+	}
+
 	// CELEBORN-1216 (BUG wall_gate_replace part 2, user 2026-12-07: "when I click a wall, ghost or not, I must be able to turn it into a gate if there is room"): the answer to a click on a wall.
 	struct FHOLGateOnWall
 	{
