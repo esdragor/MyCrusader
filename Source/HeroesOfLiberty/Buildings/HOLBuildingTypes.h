@@ -84,6 +84,14 @@ struct HEROESOFLIBERTY_API FHOLBuildingTypeRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Building", meta = (ClampMin = "0"))
 	int32 RangedArmor = 40;
 
+	/**
+	 * D692 / D1001: percent of a melee or hero blow that reaches the building, 100 = all of it, 0 = only siege hurts it (StoneWall),
+	 * between = reduced melee (TowerWood, Palisade, PalisadeGate: 50, Q-bois-melee-reduite). Siege always deals its full damage;
+	 * ranged keeps RangedArmor. Read by HOLConstruction::GetBuildingDamage (four arguments) from DamageBuilding.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Building", meta = (ClampMin = "0", ClampMax = "100"))
+	int32 MeleeDamagePercent = 100;
+
 	// AR0-d2 (3): no Mesh column any more; the final model is the type's DA_Art (HOLArtVisual::ResolveMesh), none = the
 	// provisional shape of D261 (a block and a tower, the top at the owner's colour).
 

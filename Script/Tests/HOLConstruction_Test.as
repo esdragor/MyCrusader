@@ -197,12 +197,18 @@ void Test_Construction_Payment(FUnitTest& T)
 // D345.2a: the damage an attack deals a building (its ranged armour, 40) and its health with the damage taken.
 void Test_Construction_Damage(FUnitTest& T)
 {
-	T.AssertEquals(1, HOLConstructionRead::GetBuildingDamage(5, 1, 40), "5 ranged: 1 at least");
-	T.AssertEquals(1, HOLConstructionRead::GetBuildingDamage(40, 1, 40), "40 ranged: 1 at least");
-	T.AssertEquals(10, HOLConstructionRead::GetBuildingDamage(50, 1, 40), "50 ranged: 10");
-	T.AssertEquals(20, HOLConstructionRead::GetBuildingDamage(20, 0, 40), "20 melee: 20, no armour");
-	T.AssertEquals(30, HOLConstructionRead::GetBuildingDamage(30, 2, 40), "30 siege: 30, no armour");
-	T.AssertEquals(12, HOLConstructionRead::GetBuildingDamage(12, 3, 40), "12 hero: 12, no armour");
+	T.AssertEquals(1, HOLConstructionRead::GetBuildingDamage(5, 1, 40, 100), "5 ranged: 1 at least");
+	T.AssertEquals(1, HOLConstructionRead::GetBuildingDamage(40, 1, 40, 100), "40 ranged: 1 at least");
+	T.AssertEquals(10, HOLConstructionRead::GetBuildingDamage(50, 1, 40, 100), "50 ranged: 10");
+	T.AssertEquals(20, HOLConstructionRead::GetBuildingDamage(20, 0, 40, 100), "20 melee: 20, no armour");
+	T.AssertEquals(30, HOLConstructionRead::GetBuildingDamage(30, 2, 40, 100), "30 siege: 30, no armour");
+	T.AssertEquals(12, HOLConstructionRead::GetBuildingDamage(12, 3, 40, 100), "12 hero: 12, no armour");
+	// D692 / D1001: the type's MeleeDamagePercent (0 = stone, siege only; 50 = wood, reduced melee).
+	T.AssertEquals(0, HOLConstructionRead::GetBuildingDamage(100, 0, 40, 0), "melee on stone: 0");
+	T.AssertEquals(0, HOLConstructionRead::GetBuildingDamage(100, 3, 40, 0), "hero on stone: 0");
+	T.AssertEquals(100, HOLConstructionRead::GetBuildingDamage(100, 2, 40, 0), "siege on stone: all of it");
+	T.AssertEquals(50, HOLConstructionRead::GetBuildingDamage(100, 0, 40, 50), "melee on wood: half");
+	T.AssertEquals(1, HOLConstructionRead::GetBuildingDamage(1, 0, 40, 50), "melee on wood: 1 at least");
 
 	int64 Total = 1000;
 	T.AssertEquals(1, HOLConstructionRead::GetHealthWithDamage(600, 0, Total, 0), "a bare foundation: 1");
