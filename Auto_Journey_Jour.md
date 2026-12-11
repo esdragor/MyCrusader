@@ -286,6 +286,7 @@ Le bilan de CLOTURE-1638 (impact joueur, essais, rouges, anomalies d'outils, ver
 - L34-1 (releve des documents de sujet contre le code avant commit_docs) : appliquee : releve 7b (3127ee748), doutes appliques (8e52cebeb), controle d'encodage (mojibake) = 0.
 - L29-7 / L28-5 (premier Edit avant le 6e appel) : non appliquee : CLOTURE-1640 a fait ~14 appels de lecture / sync avant le premier Edit (l'ordre impératif stray, commit_docs, sync, gate precedait l'ecriture ; le gate Close lit le bilan, qui doit donc etre ecrit avant).
 - 17:07 seance prolongee a 18:00 (demande de l'utilisateur : agent pour le conflit Localization de legions-int-2206, seul FAIL du gate Close)
+- 17:23 GALADRIEL-1707 : conflit Localization de legions-int-2206 regle (merge 63c43b66e, correctifs 08397e828 et 1384a62f8, after_commit PASS 2810/2810) ; sync -NoBuild puis session_gate -Phase Close : aucun FAIL. Seance close.
 
 ## Syntheses d'integration
 
