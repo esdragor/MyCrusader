@@ -499,10 +499,10 @@ TRANSLATIONS = {
     # L2 names of the Legions (user answers of 2026-11-07; the French source text is in HOLGameNames.cpp and FactionOverrides.csv).
     # The Japanese follows the Dawn's style (槍兵, 重装歩兵, 弓兵, 弩兵, 破城槌, マンゴネル) and is a proposal for the user to read again.
     "HOLGameNames,Legions_Spearman": ("Skeleton Spearman", "スケルトン槍兵"),
-    "HOLGameNames,Legions_ManAtArms": ("Black Guard", "黒衛兵"),
+    "HOLGameNames,Legions_ManAtArms": ("Black Guard", "黒の衛兵"),
     "HOLGameNames,Legions_Archer": ("Skeleton Archer", "スケルトン弓兵"),
     "HOLGameNames,Legions_Crossbowman": ("Skeleton Crossbowman", "スケルトン弩兵"),
-    "HOLGameNames,Legions_LightCavalry": ("Dread Rider", "恐怖の騎兵"),
+    "HOLGameNames,Legions_LightCavalry": ("Doom Rider", "冥府の騎兵"),
     "HOLGameNames,Legions_Ram": ("Bone Ram", "骨の破城槌"),
     "HOLGameNames,Legions_Mangonel": ("Bone Mangonel", "骨のマンゴネル"),
     # L4: the Damned Warrior (GDD "Guerrier Damné") and its necrotic rage button (GDD "Rage nécrotique"); the Japanese is a proposal for the user to read again.
@@ -727,6 +727,13 @@ TRANSLATIONS = {
     "HOLGameNames,TechLiturgy": ("Liturgy", "典礼"),
     "HOLGameNames,TechTemperedHalberds": ("Tempered Halberds", "焼き入れ戟"),
     "HOLGameNames,TechNecroTower": ("Necromancers' Tower", "死霊術師の塔"),
+    "HOLGameNames,CursedCemetery": ("Cursed Cemetery", "呪われた墓地"),
+    "HOLGameNames,Abomination": ("Abomination", "アボミネーション"),
+    "HOLGameNames,TechSuturePit": ("Suture Pit", "縫合の穴"),
+    "HOLGameNames,TechCarvedBones": ("Carved Bones", "彫られた骨"),
+    "HOLGameNames,TechPutridFlesh": ("Putrid Flesh", "腐った肉"),
+    "HOLGameNames,TechFuneralRites": ("Funeral Rites", "葬送の儀"),
+    "HOLGameNames,TechPoisonedBlades": ("Poisoned Blades", "毒の刃"),
     "HOLGameNames,TechBlessingOfArms": ("Blessing of Arms", "武器の祝福"),
     "HOLGameNames,TechVowOfPoverty": ("Vow of Poverty", "清貧の誓い"),
     "HOLGameNames,TechStatMeleeAttack": ("Melee damage", "近接ダメージ"),
