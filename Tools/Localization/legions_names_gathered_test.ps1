@@ -62,6 +62,31 @@ Test-Case "en .po names HOLGameNames,Legions_LightCavalry Doom Rider" ($enPo["$n
 Test-Case "en locres holds Doom Rider" (Test-Contains ([IO.File]::ReadAllBytes((Join-Path $dir 'en\Game.locres'))) 'Doom Rider')
 Test-Case "fill_po.py says Doom Rider for Legions_LightCavalry" ([IO.File]::ReadAllText((Join-Path $Root 'Tools\Localization\fill_po.py'), [Text.Encoding]::UTF8) -match 'Legions_LightCavalry": \("Doom Rider"')
 
+# GALADRIEL-1103: the names the legions_roster_gesture scenario waits for (waitlog "HUD cells: A: <name>; Z: <name>" and "HUD selection name: <name>$") must be
+# real .po texts of the language the scenario switched to (hol.UI.Language en / ja): a mistyped character (U+5195 for U+51A5 in the ja Doom Rider, line 175, found
+# 2026-12-11) makes the waitlog never match and the replay hang, while every .po-side test above stays green.
+$scenario = [IO.File]::ReadAllLines((Join-Path $Root 'Tools\Scenarios\legions_roster_gesture.txt'), [Text.Encoding]::UTF8)
+$poTexts = @{}
+foreach ($poLang in 'en', 'ja') {
+    $poTexts[$poLang] = @{}
+    foreach ($v in (Read-PoEntries (Join-Path $dir "$poLang\Game.po")).Values) { $poTexts[$poLang][[regex]::Unescape($v)] = $true }
+}
+$scenarioLang = 'fr'
+$checked = 0
+for ($i = 0; $i -lt $scenario.Count; $i++) {
+    $line = $scenario[$i]
+    if ($line -match '^hol\.UI\.Language\s+(\w+)') { $scenarioLang = $Matches[1]; continue }
+    if (-not $poTexts.ContainsKey($scenarioLang)) { continue }
+    $names = @()
+    if ($line -match '^waitlog HUD cells: (.+)$') { $names = @($Matches[1] -split '; ' | ForEach-Object { $_ -replace '^[A-Z]: ', '' }) }
+    elseif ($line -match '^waitlog HUD selection name: (.+)\$$') { $names = @($Matches[1]) }
+    foreach ($n in $names) {
+        $checked++
+        Test-Case "legions_roster_gesture.txt L$($i + 1) ($scenarioLang) '$n' is a $scenarioLang .po text" ($poTexts[$scenarioLang].ContainsKey($n))
+    }
+}
+Test-Case "legions_roster_gesture.txt: en and ja names were checked" ($checked -ge 8)
+
 if ($fail -gt 0) { "legions_names_gathered_test: $fail FAIL"; exit 1 }
 "legions_names_gathered_test: all PASS"
 exit 0
