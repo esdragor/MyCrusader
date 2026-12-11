@@ -85,9 +85,9 @@ struct HEROESOFLIBERTY_API FHOLBuildingTypeRow : public FTableRowBase
 	int32 RangedArmor = 40;
 
 	/**
-	 * D692 / D1001 (ELROND-1304 stub, NOT COMPILED): percent of a melee or hero blow that reaches the building, 100 = all of it (every
-	 * row today), 0 = only siege hurts it (StoneWall), between = reduced melee (TowerWood, Palisade, PalisadeGate). Siege always
-	 * deals its full damage; ranged keeps RangedArmor. STUB: read by nothing yet (GetBuildingDamage ignores it).
+	 * D692 / D1001: percent of a melee or hero blow that reaches the building, 100 = all of it, 0 = only siege hurts it (StoneWall),
+	 * between = reduced melee (TowerWood, Palisade, PalisadeGate: 50, Q-bois-melee-reduite). Siege always deals its full damage;
+	 * ranged keeps RangedArmor. Read by HOLConstruction::GetBuildingDamage (four arguments) from DamageBuilding.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Building", meta = (ClampMin = "0", ClampMax = "100"))
 	int32 MeleeDamagePercent = 100;

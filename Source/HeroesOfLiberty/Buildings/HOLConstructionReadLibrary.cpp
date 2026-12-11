@@ -187,9 +187,9 @@ int32 UHOLConstructionReadLibrary::GetHealthWithDamage(const int32 MaxHealth, co
 	return HOLConstruction::GetHealthWithDamage(MaxHealth, Work, TotalWork, Damage);
 }
 
-int32 UHOLConstructionReadLibrary::GetBuildingDamage(const int32 Damage, const int32 AttackType, const int32 RangedArmor)
+int32 UHOLConstructionReadLibrary::GetBuildingDamage(const int32 Damage, const int32 AttackType, const int32 RangedArmor, const int32 MeleeDamagePercent)
 {
-	return HOLConstruction::GetBuildingDamage(Damage, static_cast<EHOLAttackType>(AttackType), RangedArmor);
+	return HOLConstruction::GetBuildingDamage(Damage, static_cast<EHOLAttackType>(AttackType), RangedArmor, MeleeDamagePercent);
 }
 
 int32 UHOLConstructionReadLibrary::GetPopulationProvided(const int32 TypePopulation, const bool bFinished)

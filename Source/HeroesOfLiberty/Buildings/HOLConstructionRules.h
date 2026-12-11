@@ -265,14 +265,15 @@ namespace HOLConstruction
 	/**
 	 * Damage one attack deals a building (D345): a ranged attack loses the building's RangedArmor (40 for every building
 	 * today), 1 at least (an arrow always scratches it: 5 -> 1, 50 -> 10); melee, siege and hero attacks meet no armour
-	 * (full damage, 1 at least). The hero's x0.3 against buildings has no carrier yet.
+	 * (full damage, 1 at least) in this three-argument form, which knows nothing of the building's material (the four-argument
+	 * one below does). The hero's x0.3 against buildings has no carrier yet.
 	 */
 	HEROESOFLIBERTY_API int32 GetBuildingDamage(int32 Damage, EHOLAttackType AttackType, int32 RangedArmor);
 
 	/**
-	 * D692 / D1001 (ELROND-1304 stub, NOT COMPILED): same, with the building's MeleeDamagePercent. Melee and hero blows keep that
-	 * percent of Damage (0 -> 0 dealt, no 1-damage floor; otherwise 1 at least); siege and ranged are as the three-argument one.
-	 * STUB: ignores the percent until the C++ batch writes the rule.
+	 * D692 / D1001: same, with the building's MeleeDamagePercent (the table column). Melee and hero blows keep that percent of
+	 * Damage (0 -> 0 dealt, no 1-damage floor: stone is hurt by siege only; otherwise 1 at least: wood takes reduced melee); siege
+	 * and ranged are as the three-argument one (siege full, an arrow loses RangedArmor).
 	 */
 	HEROESOFLIBERTY_API int32 GetBuildingDamage(int32 Damage, EHOLAttackType AttackType, int32 RangedArmor, int32 MeleeDamagePercent);
 
