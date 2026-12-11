@@ -108,14 +108,24 @@ namespace HOLRampart
 		return Best;
 	}
 
-	// F12 / prio:249 (D23, D693): a SHOOTER on the wall walk or garrisoned in a tower hits harder and farther than on the ground. STUB (red commit).
+	// F12 / prio:249 (D23, D693): a SHOOTER on the wall walk or garrisoned in a tower hits harder and farther than on the ground; nobody else, and the
+	// bonus does not stack (wall walk and tower together count once). The combat itself (HOLCombatRules GetDamage, Mass) stays C++: it must call these.
+	bool HasHeight(int Kind, bool bOnRampart, bool bInTower)
+	{
+		return Kind == HOLGarrison::KindRangedInfantry && (bOnRampart || bInTower);
+	}
+
 	double HeightDamage(double BaseDamage, int Kind, bool bOnRampart, bool bInTower)
 	{
-		return BaseDamage;
+		if (!HasHeight(Kind, bOnRampart, bInTower))
+			return BaseDamage;
+		return BaseDamage * (100 + Math::Max(0, CVar_RampartHeightDamagePercent.GetInt())) / 100;
 	}
 
 	double HeightRange(double BaseRange, int Kind, bool bOnRampart, bool bInTower)
 	{
-		return BaseRange;
+		if (!HasHeight(Kind, bOnRampart, bInTower))
+			return BaseRange;
+		return BaseRange * (100 + Math::Max(0, CVar_RampartHeightRangePercent.GetInt())) / 100;
 	}
 }
