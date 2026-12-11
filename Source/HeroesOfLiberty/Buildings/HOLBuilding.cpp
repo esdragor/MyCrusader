@@ -137,6 +137,7 @@ void AHOLBuilding::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 	DOREPLIFETIME_CONDITION(AHOLBuilding, RallyWaypoints, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(AHOLBuilding, BuildersAtWork, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(AHOLBuilding, GarrisonOccupants, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AHOLBuilding, RampartOccupants, COND_OwnerOnly);
 }
 
 const FHOLBuildingTypeRow* AHOLBuilding::GetType() const
@@ -295,6 +296,29 @@ void AHOLBuilding::RemoveGarrisonOccupant(const int32 UnitId)
 void AHOLBuilding::GetGarrisonOccupants(TArray<int32>& OutUnitIds) const
 {
 	OutUnitIds = GarrisonOccupants;
+}
+
+void AHOLBuilding::AddRampartOccupant(const int32 UnitId)
+{
+	if (!RampartOccupants.Contains(UnitId))
+	{
+		RampartOccupants.Add(UnitId);
+		RampartOccupants.Sort();
+		ForceNetUpdate();
+	}
+}
+
+void AHOLBuilding::RemoveRampartOccupant(const int32 UnitId)
+{
+	if (RampartOccupants.Remove(UnitId) > 0)
+	{
+		ForceNetUpdate();
+	}
+}
+
+void AHOLBuilding::GetRampartOccupants(TArray<int32>& OutUnitIds) const
+{
+	OutUnitIds = RampartOccupants;
 }
 
 void AHOLBuilding::SetBuildersAtWork(const int32 InBuilders)

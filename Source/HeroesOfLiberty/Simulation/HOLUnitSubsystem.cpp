@@ -1454,6 +1454,24 @@ bool UHOLUnitSubsystem::SetGarrison(const uint32 UnitId, AHOLBuilding* Building)
 	return true;
 }
 
+bool UHOLUnitSubsystem::SetOnRampart(const int32 UnitId, AHOLBuilding* Segment)
+{
+	// Stub that compiles (red first): nothing is flagged yet.
+	return false;
+}
+
+bool UHOLUnitSubsystem::IsOnRampart(const int32 UnitId) const
+{
+	return false;
+}
+
+uint32 UHOLUnitSubsystem::RegisterBodylessUnit(const FName TypeName, const uint8 OwnerPlayer)
+{
+	const uint32 UnitId = NextUnitId++;
+	Units.Add(UnitId, FHOLUnitRecord{FMassEntityHandle(), TypeName, OwnerPlayer});
+	return UnitId;
+}
+
 AHOLBuilding* UHOLUnitSubsystem::GetGarrison(const uint32 UnitId) const
 {
 	const FHOLUnitRecord* Unit = Units.Find(UnitId);
