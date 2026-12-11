@@ -351,6 +351,16 @@ void AHOLBuilding::RestoreHealth()
 	}
 }
 
+bool AHOLBuilding::NeedsRepair() const
+{
+	return false; // red stub (FARAMIR-1213): the test fails until the repair is wired
+}
+
+int32 AHOLBuilding::RepairPoints(const int32 Points)
+{
+	return 0; // red stub
+}
+
 bool AHOLBuilding::IsForumDown() const
 {
 	const UWorld* World = GetWorld();
