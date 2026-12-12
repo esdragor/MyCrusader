@@ -360,6 +360,47 @@ $Rc = $LASTEXITCODE
 Check (($Rc -eq 2) -and (($Out -join ' ') -match 'FAIL \(conflit\)') -and (($Out -join ' ') -match 'Script/a\.as')) 'real run, conflict on UnitTypes.uasset AND Script/a.as: exit 2, the .as file named (no ours resolution)' "code=$Rc out=$($Out -join ' | ')"
 Git $Repo merge --abort 2>&1 | Out-Null
 Git $Repo checkout -q -f main | Out-Null
+# 9b. SAURON-1255 (axis 3 of 2026-12-11: "conflicts BuildingTypes = 2 FAIL at the Close gate"): two greens that each ADD rows to Tools/Data/BuildingTypes.csv
+#     conflict at the merge (adjacent lines). Rule: a conflict whose files are ONLY table .uasset and/or BuildingTypes.csv is resolved by the UNION of the lines
+#     (git merge-file --union), the .uasset by ours, then the regen rebuilds the .uasset from the merged CSV. A duplicated key (same first column on two
+#     lines: both greens changed the same row) is NOT a union: the merge still stops (exit 2, the key named). Any other file in the conflict still stops.
+foreach ($B in 'gb1', 'gb2', 'gc1', 'gc2', 'gd1', 'gd2') { Git $Repo branch $B main | Out-Null }
+CommitOn $Repo 'gb1' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowa,1" | Out-Null
+CommitOn $Repo 'gb1' 'Content/Buildings/BuildingTypes.uasset' 'bld-g1' | Out-Null
+CommitOn $Repo 'gb2' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowb,2" | Out-Null
+CommitOn $Repo 'gb2' 'Content/Buildings/BuildingTypes.uasset' 'bld-g2' | Out-Null
+CommitOn $Repo 'gc1' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowc,3" | Out-Null
+CommitOn $Repo 'gc2' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowd,4" | Out-Null
+CommitOn $Repo 'gd1' 'Tools/Data/BuildingTypes.csv' "id,hp`nsame,1" | Out-Null
+CommitOn $Repo 'gd2' 'Tools/Data/BuildingTypes.csv' "id,hp`nsame,2" | Out-Null
+Git $Repo checkout -q -f main | Out-Null
+$P = Run-Plan ($Base + @('-Greens', 'gb1,gb2') + $RegenArgs)
+Check (($P.Code -eq 0) -and (($P.Out -join ' | ') -match 'union')) 'DryRun, two greens adding rows to BuildingTypes.csv: exit 0 and the union resolution is announced' "code=$($P.Code) out=$($P.Out -join ' | ')"
+$P = Run-Plan ($Base + @('-Greens', 'gd1,gd2') + $RegenArgs)
+Check (($P.Code -eq 1) -and (($P.Out -join ' | ') -match 'same')) 'DryRun, two greens changing the SAME BuildingTypes.csv row: exit 1, the duplicated key named' "code=$($P.Code) out=$($P.Out -join ' | ')"
+Git $Repo checkout -q -f main | Out-Null
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union1 -Greens 'gb1,gb2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
+$Rc = $LASTEXITCODE
+$Csv = (Git $Repo show 'integ-union1:Tools/Data/BuildingTypes.csv' | Out-String)
+$Asset = (Git $Repo show 'integ-union1:Content/Buildings/BuildingTypes.uasset' | Out-String).Trim()
+$Merges = @(Git $Repo log --merges --format=%s main..integ-union1)
+Check ($Rc -eq 0) 'real run, greens conflicting on BuildingTypes.csv + .uasset: exit 0 (was 2)' "code=$Rc out=$($Out -join ' | ')"
+Check (($Csv -match 'rowa,1') -and ($Csv -match 'rowb,2') -and ($Csv -notmatch '<<<<<<<')) 'union: the merged CSV keeps the rows of BOTH greens, no conflict marker' "csv=$Csv"
+Check (($Out -join ' ') -match 'regen: lance') 'union: the regen runs ("regen: lance")' ($Out -join ' | ')
+Check ($Asset -eq 'bld-regen') 'union: the integration branch carries the REGENERATED .uasset' "asset=$Asset"
+Check ($Merges.Count -eq 2) 'union: both greens are merged (2 merge commits)' "merges=$($Merges -join ',')"
+Git $Repo checkout -q -f main | Out-Null
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union2 -Greens 'gc1,gc2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
+$Rc = $LASTEXITCODE
+$Csv = (Git $Repo show 'integ-union2:Tools/Data/BuildingTypes.csv' | Out-String)
+$Asset = (Git $Repo show 'integ-union2:Content/Buildings/BuildingTypes.uasset' | Out-String).Trim()
+Check (($Rc -eq 0) -and ($Csv -match 'rowc,3') -and ($Csv -match 'rowd,4') -and ($Asset -eq 'bld-regen')) 'real run, greens conflicting on BuildingTypes.csv ONLY (no .uasset change): union, then the regen rebuilds the .uasset' "code=$Rc asset=$Asset csv=$Csv out=$($Out -join ' | ')"
+Git $Repo checkout -q -f main | Out-Null
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union3 -Greens 'gd1,gd2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
+$Rc = $LASTEXITCODE
+Check (($Rc -eq 2) -and (($Out -join ' ') -match 'FAIL \(conflit\)') -and (($Out -join ' ') -match 'same')) 'real run, both greens change the SAME BuildingTypes.csv row: exit 2, the duplicated key named (no silent union)' "code=$Rc out=$($Out -join ' | ')"
+Git $Repo merge --abort 2>&1 | Out-Null
+Git $Repo checkout -q -f main | Out-Null
 
 # 10. AXE 5 (HALDIR-1329a): the full gate_test (~20 min) outlives an agent: integrate.ps1 launches it DETACHED after the merge of the greens and it writes
 #     Docs\GATETEST-<Branch>.txt (first line "EN COURS", last line "GATETEST <Branch> : PASS|FAIL (code N)"). Here a FAKE gate script (-GateTestScript, 8 s
