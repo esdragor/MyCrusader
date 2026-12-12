@@ -560,6 +560,48 @@ bool FHOLBuildingShotArrowsPerOccupantTest::RunTest(const FString& Parameters)
 	CombatEnabled->Set(FormerCombat, ECVF_SetByCode);
 	return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingShotVolleyDrawnApartTest, "HeroesOfLiberty.BuildingShot.VolleyDrawnApart", UE::HeroesOfLiberty::Tests::BuildingShot::Flags)
+
+// SAURON-1355 (E-forum_garrison: "ne tire qu'une fleche alors qu'il y a 3 hommes dedans"): the simulation looses 1 + occupants arrows (the test above) and the processor
+// asks the display for each, but with the SAME From, To and start: the 4 arrows of a volley were drawn on one line, one on top of the other = one arrow seen. The launch below is
+// the exact call of ReleaseBuildingArrows (the same FHOLArrowLaunch, once per arrow): the arrows in flight must leave from different places (0, 1 and 3 occupants = 1, 2, 4 arrows).
+bool FHOLBuildingShotVolleyDrawnApartTest::RunTest(const FString& Parameters)
+{
+	const int32 OccupantCounts[] = {0, 1, 3};
+	for (const int32 Occupants : OccupantCounts)
+	{
+		UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+		FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+		Context.SetCurrentWorld(World);
+		World->InitializeActorsForPlay(FURL());
+		UHOLArrowSubsystem* Display = World->GetSubsystem<UHOLArrowSubsystem>();
+		if (TestNotNull(TEXT("the arrow display"), Display))
+		{
+			FHOLArrowLaunch Launch;
+			Launch.From = FVector(3000.0, 0.0, 400.0);
+			Launch.To = FVector(0.0, 0.0, 0.0);
+			Launch.FlightMs = 800;
+			const int32 Arrows = 1 + Occupants;
+			for (int32 Shot = 0; Shot < Arrows; ++Shot)
+			{
+				Display->Launch(Launch);
+			}
+			TestEqual(*FString::Printf(TEXT("%d occupants: %d arrows in flight"), Occupants, Arrows), Display->GetInFlightCount(), Arrows);
+			TArray<FVector> Origins;
+			for (int32 Index = 0; Index < Display->GetInFlightCount(); ++Index)
+			{
+				const FVector Origin = Display->GetInFlightFrom(Index);
+				for (const FVector& Other : Origins)
+				{
+					TestFalse(*FString::Printf(TEXT("%d occupants: arrow %d leaves from a place of its own (not on another arrow)"), Occupants, Index), Origin.Equals(Other, 1.0));
+				}
+				Origins.Add(Origin);
+			}
+		}
+		GEngine->DestroyWorldContext(World);
+	}
+	return true;
+}
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingShotCadenceTest, "HeroesOfLiberty.Combat.BuildingShotCadence", UE::HeroesOfLiberty::Tests::BuildingShot::Flags)
 
 // F8 T4: the cadence BuildingAttackInterval (1.625 s on the TowerWood row), counted in SIMULATION time (the fixed step of the processor, never the wall clock):
