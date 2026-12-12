@@ -364,22 +364,22 @@ Git $Repo checkout -q -f main | Out-Null
 #     conflict at the merge (adjacent lines). Rule: a conflict whose files are ONLY table .uasset and/or BuildingTypes.csv is resolved by the UNION of the lines
 #     (git merge-file --union), the .uasset by ours, then the regen rebuilds the .uasset from the merged CSV. A duplicated key (same first column on two
 #     lines: both greens changed the same row) is NOT a union: the merge still stops (exit 2, the key named). Any other file in the conflict still stops.
-foreach ($B in 'gb1', 'gb2', 'gc1', 'gc2', 'gd1', 'gd2') { Git $Repo branch $B main | Out-Null }
-CommitOn $Repo 'gb1' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowa,1" | Out-Null
-CommitOn $Repo 'gb1' 'Content/Buildings/BuildingTypes.uasset' 'bld-g1' | Out-Null
-CommitOn $Repo 'gb2' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowb,2" | Out-Null
-CommitOn $Repo 'gb2' 'Content/Buildings/BuildingTypes.uasset' 'bld-g2' | Out-Null
-CommitOn $Repo 'gc1' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowc,3" | Out-Null
-CommitOn $Repo 'gc2' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowd,4" | Out-Null
-CommitOn $Repo 'gd1' 'Tools/Data/BuildingTypes.csv' "id,hp`nsame,1" | Out-Null
-CommitOn $Repo 'gd2' 'Tools/Data/BuildingTypes.csv' "id,hp`nsame,2" | Out-Null
+foreach ($B in 'xgb1', 'xgb2', 'xgc1', 'xgc2', 'xgd1', 'xgd2') { Git $Repo branch $B main | Out-Null }
+CommitOn $Repo 'xgb1' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowa,1" | Out-Null
+CommitOn $Repo 'xgb1' 'Content/Buildings/BuildingTypes.uasset' 'bld-g1' | Out-Null
+CommitOn $Repo 'xgb2' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowb,2" | Out-Null
+CommitOn $Repo 'xgb2' 'Content/Buildings/BuildingTypes.uasset' 'bld-g2' | Out-Null
+CommitOn $Repo 'xgc1' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowc,3" | Out-Null
+CommitOn $Repo 'xgc2' 'Tools/Data/BuildingTypes.csv' "id,hp`nrowd,4" | Out-Null
+CommitOn $Repo 'xgd1' 'Tools/Data/BuildingTypes.csv' "id,hp`nsame,1" | Out-Null
+CommitOn $Repo 'xgd2' 'Tools/Data/BuildingTypes.csv' "id,hp`nsame,2" | Out-Null
 Git $Repo checkout -q -f main | Out-Null
-$P = Run-Plan ($Base + @('-Greens', 'gb1,gb2') + $RegenArgs)
+$P = Run-Plan ($Base + @('-Greens', 'xgb1,xgb2') + $RegenArgs)
 Check (($P.Code -eq 0) -and (($P.Out -join ' | ') -match 'union')) 'DryRun, two greens adding rows to BuildingTypes.csv: exit 0 and the union resolution is announced' "code=$($P.Code) out=$($P.Out -join ' | ')"
-$P = Run-Plan ($Base + @('-Greens', 'gd1,gd2') + $RegenArgs)
+$P = Run-Plan ($Base + @('-Greens', 'xgd1,xgd2') + $RegenArgs)
 Check (($P.Code -eq 1) -and (($P.Out -join ' | ') -match 'same')) 'DryRun, two greens changing the SAME BuildingTypes.csv row: exit 1, the duplicated key named' "code=$($P.Code) out=$($P.Out -join ' | ')"
 Git $Repo checkout -q -f main | Out-Null
-$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union1 -Greens 'gb1,gb2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union1 -Greens 'xgb1,xgb2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
 $Rc = $LASTEXITCODE
 $Csv = (Git $Repo show 'integ-union1:Tools/Data/BuildingTypes.csv' | Out-String)
 $Asset = (Git $Repo show 'integ-union1:Content/Buildings/BuildingTypes.uasset' | Out-String).Trim()
@@ -390,13 +390,13 @@ Check (($Out -join ' ') -match 'regen: lance') 'union: the regen runs ("regen: l
 Check ($Asset -eq 'bld-regen') 'union: the integration branch carries the REGENERATED .uasset' "asset=$Asset"
 Check ($Merges.Count -eq 2) 'union: both greens are merged (2 merge commits)' "merges=$($Merges -join ',')"
 Git $Repo checkout -q -f main | Out-Null
-$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union2 -Greens 'gc1,gc2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union2 -Greens 'xgc1,xgc2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
 $Rc = $LASTEXITCODE
 $Csv = (Git $Repo show 'integ-union2:Tools/Data/BuildingTypes.csv' | Out-String)
 $Asset = (Git $Repo show 'integ-union2:Content/Buildings/BuildingTypes.uasset' | Out-String).Trim()
 Check (($Rc -eq 0) -and ($Csv -match 'rowc,3') -and ($Csv -match 'rowd,4') -and ($Asset -eq 'bld-regen')) 'real run, greens conflicting on BuildingTypes.csv ONLY (no .uasset change): union, then the regen rebuilds the .uasset' "code=$Rc asset=$Asset csv=$Csv out=$($Out -join ' | ')"
 Git $Repo checkout -q -f main | Out-Null
-$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union3 -Greens 'gd1,gd2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
+$Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Branch integ-union3 -Greens 'xgd1,xgd2' -SkipBuildTests @RegenArgs 2>&1 | ForEach-Object { "$_" })
 $Rc = $LASTEXITCODE
 Check (($Rc -eq 2) -and (($Out -join ' ') -match 'FAIL \(conflit\)') -and (($Out -join ' ') -match 'same')) 'real run, both greens change the SAME BuildingTypes.csv row: exit 2, the duplicated key named (no silent union)' "code=$Rc out=$($Out -join ' | ')"
 Git $Repo merge --abort 2>&1 | Out-Null
