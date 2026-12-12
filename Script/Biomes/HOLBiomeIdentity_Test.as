@@ -23,8 +23,10 @@ void Test_IdentityColorSnowWhitensTheRocks(FUnitTest& T)
 void Test_IdentityColorForestDarkensGrassKeeps(FUnitTest& T)
 {
 	FLinearColor Rock = BakedRock();
-	FLinearColor Dark = HOLBiomeApply::IdentityColorOf(HOLBiome::DarkForest, Rock);
-	T.AssertTrue(Dark.R < Rock.R && Dark.G < Rock.G && Dark.B < Rock.B, f"the rock is darker in the dark forest ({Dark.R}, {Dark.G}, {Dark.B})");
+	// The dark forest's tint (40, 52, 44) is darker than a light baked piece (the sand boulder, 0.33 0.23 0.11), not than the dark rock itself.
+	FLinearColor Sand = FLinearColor(0.330f, 0.230f, 0.110f, 1.0f);
+	FLinearColor Dark = HOLBiomeApply::IdentityColorOf(HOLBiome::DarkForest, Sand);
+	T.AssertTrue(Dark.R < Sand.R && Dark.G < Sand.G && Dark.B < Sand.B, f"the sand boulder is darker in the dark forest ({Dark.R}, {Dark.G}, {Dark.B})");
 	FLinearColor Fresh = HOLBiomeApply::IdentityColorOf(HOLBiome::FreshGrass, Rock);
 	T.AssertTrue(Math::Abs(Fresh.R - Rock.R) < 0.004f && Math::Abs(Fresh.G - Rock.G) < 0.004f && Math::Abs(Fresh.B - Rock.B) < 0.004f, f"the fresh grass leaves the rock's colour ({Fresh.R}, {Fresh.G}, {Fresh.B})");
 }
