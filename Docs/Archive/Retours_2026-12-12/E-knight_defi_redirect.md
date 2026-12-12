@@ -1,4 +1,5 @@
 # [À ESSAYER] E-knight_defi_redirect : le Chevalier Vertueux lance le Défi (touche W) et prend 100 % des coups portés à un allié à 8 m ou moins pendant 8 s
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN   (2 PNG ouverts et vus + journal de la redirection ; l'état du jeu est celui de aube-1520 @ a60308fa)
 - RECETTE FARAMIR-1229 (2026-12-09 12:3x, aube-1520 @ 24e42234, play.ps1 knight_defi_redirect -Hidden -Root Faramir) : PNG knight_defi_redirect_ally OUVERT et VU : Lancier allie selectionne, PV 80 / 80 pendant le Defi (Chevalier 147 -> 131 au journal) ; comble le NON VERIFIE de SAURON-1146 (barre trop petite).

@@ -1,4 +1,5 @@
 ﻿# [À ESSAYER] E-wall_gate_replace : tu poses une palissade finie, puis la Porte de palissade (touches A puis C) par-dessus : la porte remplace les murs sous elle, le Bois est remboursé à 25 %
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN (RECETTE-1450, 2026-12-07 14:56, Faramir aube-1520 = main 75d3e530 + docs 8f30ba26, build PASS 161 s ; preflight PASS 67 s et les 4 PNG ouverts : voir RECETTE-1450 plus bas) ; rendu caché, le fantome pendant le glisser et le geste manuel sur mur fantome ne sont PAS vus par l'agent
 GESTE: réel (Paysan sélectionné par hol.Select.ClickUnit, VRAIES touches hol.UI.Key A puis D = Palissade, vrai glisser hol.Mouse.Drag de la ligne ; puis VRAIES touches A puis C = Porte de palissade et second vrai glisser court par-dessus le mur ; journal « Key pressed: A / D / A / C » ; restent internes : la caméra hol.Camera.Focus et la mise en place du Paysan par hol.Units.Spawn)

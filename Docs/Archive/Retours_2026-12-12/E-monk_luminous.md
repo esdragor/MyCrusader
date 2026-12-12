@@ -1,4 +1,5 @@
 # [À ESSAYER] E-monk_luminous : le Moine Lumineux de l'Aube à l'écran (Chapelle qui le forme, bloc du bas "Moine Lumineux", case du Sceau, soin d'un Lancier)
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN (ce que l'écran montre ; la sélection du Moine se fait par type, `hol.Select.Type`, pas par un clic : voir GESTE)
 GESTE: réel

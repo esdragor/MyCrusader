@@ -56,10 +56,10 @@ void Test_BlessedRampartWallTakesNoDamage(FUnitTest& T)
 		TArray<FVector> Centres;
 		Centres.Add(Covered.GetActorLocation());
 		HOLBlessedRampart::Protect(Board, Centres, 0);
-		const int Dealt = HOLTestWorld::DamageBuildingByAttack(Covered, 50, true);
+		const int Dealt = HOLTestWorld::DamageBuildingBySiege(Covered, 50);
 		T.AssertEquals(0, Dealt, "a protected segment takes no damage");
 		T.AssertEquals(Full, HOLTestWorld::GetBuildingHealth(Covered), "its health is untouched");
-		const int BareDealt = HOLTestWorld::DamageBuildingByAttack(Bare, 50, true);
+		const int BareDealt = HOLTestWorld::DamageBuildingBySiege(Bare, 50);
 		T.AssertTrue(BareDealt > 0, "a segment outside the stretch is hurt as before");
 		T.AssertEquals(Full - BareDealt, HOLTestWorld::GetBuildingHealth(Bare), "its health fell by what was dealt");
 	}
@@ -92,10 +92,10 @@ void Test_BlessedRampartCastCoversOwnWallsOnly(FUnitTest& T)
 		T.AssertEquals(0, HOLBlessedRampart::CastOver(Board, Walls, FVector(9000.0, 9000.0, 0.0), 0), "a click far from every wall covers nothing");
 		const int Covered = HOLBlessedRampart::CastOver(Board, Walls, FVector(2000.0, 2000.0, 0.0), 0);
 		T.AssertEquals(2, Covered, "the two own pieces of the stretch are covered, not the enemy's, not the far one");
-		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(OwnA, 50, true), "a covered own piece takes no damage");
-		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(OwnB, 50, true), "the second one too");
-		T.AssertTrue(HOLTestWorld::DamageBuildingByAttack(Enemy, 50, true) > 0, "the enemy wall beside the stretch is hurt");
-		T.AssertTrue(HOLTestWorld::DamageBuildingByAttack(OwnFar, 50, true) > 0, "the own wall beyond the stretch is hurt");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingBySiege(OwnA, 50), "a covered own piece takes no damage");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingBySiege(OwnB, 50), "the second one too");
+		T.AssertTrue(HOLTestWorld::DamageBuildingBySiege(Enemy, 50) > 0, "the enemy wall beside the stretch is hurt");
+		T.AssertTrue(HOLTestWorld::DamageBuildingBySiege(OwnFar, 50) > 0, "the own wall beyond the stretch is hurt");
 	}
 	HOLBlessedRampart::ClearProtection(Board);
 	HOLTestWorld::DestroyTestWorld(TestWorld);
@@ -128,9 +128,9 @@ void Test_BlessedRampartWallCentresOfReadsTheTestWorld(FUnitTest& T)
 		const int Full = HOLTestWorld::GetBuildingHealth(OwnA);
 		const int Covered = HOLBlessedRampart::CastAt(0, FVector(2000.0, 2000.0, 0.0), 0);
 		T.AssertEquals(2, Covered, "the cast in the test world covers the two own pieces of the stretch");
-		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(OwnA, 50, true), "a covered own piece takes no damage");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingBySiege(OwnA, 50), "a covered own piece takes no damage");
 		T.AssertEquals(Full, HOLTestWorld::GetBuildingHealth(OwnA), "its health is untouched");
-		T.AssertTrue(HOLTestWorld::DamageBuildingByAttack(Enemy, 50, true) > 0, "the enemy wall beside the stretch is hurt");
+		T.AssertTrue(HOLTestWorld::DamageBuildingBySiege(Enemy, 50) > 0, "the enemy wall beside the stretch is hurt");
 		T.AssertEquals(0, HOLBlessedRampart::CastAt(0, FVector(9000.0, 9000.0, 0.0), 0), "a click far from every wall covers nothing");
 	}
 	HOLBlessedRampart::ClearProtection(Board);
@@ -161,4 +161,40 @@ void Test_BlessedRampartFreshWorldStartsClean(FUnitTest& T)
 		T.AssertEquals(0, SecondBoard.RampartCentres.Num(), "and no window");
 	}
 	HOLTestWorld::DestroyTestWorld(Second);
+}
+
+// FARAMIR-1700: what the cast reports, so a scenario SEES the effect: the number of protected segments, counted from the real windows of the board
+// (never the number the cast was asked for), while the real DamageBuilding deals nothing to them. A second cast on a covered centre renews it, it does not add one.
+// The count falls to 0 the millisecond the windows end, and a segment outside the stretch is never counted.
+void Test_BlessedRampartCountsTheProtectedSegments(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	UHOLConstructionBoardScript Board = RampartBoard(TestWorld);
+	T.AssertTrue(Board != nullptr, "the test world has the script construction board");
+	if (Board == nullptr)
+		return;
+	HOLBlessedRampart::ClearProtection(Board);
+	AHOLBuilding Wall = RampartPiece(TestWorld, FVector(2000.0, 2000.0, 0.0));
+	AHOLBuilding Next = RampartPiece(TestWorld, FVector(2150.0, 2000.0, 0.0));
+	AHOLBuilding Far = RampartPiece(TestWorld, FVector(5000.0, 2000.0, 0.0));
+	T.AssertTrue(Wall != nullptr && Next != nullptr && Far != nullptr, "the three wall pieces spawned");
+	if (Wall != nullptr && Next != nullptr && Far != nullptr)
+	{
+		TArray<FVector> Walls;
+		Walls.Add(Wall.GetActorLocation());
+		Walls.Add(Next.GetActorLocation());
+		Walls.Add(Far.GetActorLocation());
+		T.AssertEquals(0, HOLBlessedRampart::ProtectedCount(Board, 1000), "nothing is protected before the cast");
+		const int Asked = HOLBlessedRampart::CastOver(Board, Walls, FVector(2000.0, 2000.0, 0.0), 1000);
+		T.AssertEquals(2, Asked, "the cast covers the two pieces of the stretch, not the far one");
+		T.AssertEquals(Asked, HOLBlessedRampart::ProtectedCount(Board, 1000), "the count read from the windows is the number the cast covered");
+		T.AssertEquals(0, HOLTestWorld::DamageBuildingByAttack(Wall, 50, false), "and the real damage chain deals nothing to them");
+		HOLBlessedRampart::CastOver(Board, Walls, FVector(2000.0, 2000.0, 0.0), 3000);
+		T.AssertEquals(2, HOLBlessedRampart::ProtectedCount(Board, 3000), "a second cast renews the two windows, it does not add two");
+		T.AssertEquals(2, HOLBlessedRampart::ProtectedCount(Board, 3000 + HOLBlessedRampart::DurationMs() - 1), "still two until the last millisecond of the renewed window");
+		T.AssertEquals(0, HOLBlessedRampart::ProtectedCount(Board, 3000 + HOLBlessedRampart::DurationMs()), "none once the windows have ended");
+		T.AssertTrue(HOLTestWorld::GetBuildingHealth(Far) > 1, "the far piece was never counted nor touched");
+	}
+	HOLBlessedRampart::ClearProtection(Board);
+	HOLTestWorld::DestroyTestWorld(TestWorld);
 }

@@ -1,4 +1,5 @@
 # [À ESSAYER] E-wall_fine_ghost : tracer une palissade a la souris sur la grille fine (SubDivision 4) et voir les fantomes d'1 m pendant le glisser, puis les fondations d'1 m apres le relache
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : LOGIQUE SEULEMENT (CELEBORN-1455, 2026-11-30 : le rejeu CELEBORN-1415 de 14:32 a ete fait sur le binaire de Haldir pendant un changement de branche de la principale : NON COMPTE, a rejouer sur un build final de la principale avec son feu vert ecrit ; les constats during/after plus bas sont ceux des recettes anterieures sur d'autres worktrees, pas une preuve actuelle)
 GESTE: réel      (CELEBORN-0953b : clic gauche hol.Select.Click 0.5 0.5 sur le Paysan, puis VRAIES touches hol.UI.Key A puis D, puis vrai glisser hol.Mouse.Drag ; plus de hol.Select.ClickUnit / hol.Select.Grid)

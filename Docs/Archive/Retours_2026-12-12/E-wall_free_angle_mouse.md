@@ -1,4 +1,5 @@
 # [À ESSAYER] E-wall_free_angle_mouse : tu poses trois murs de palissade à angle libre (~17°, ~2° qui s'accroche à l'horizontale, 45°), puis une Porte en cliquant À CÔTÉ du milieu de chaque mur : la porte prend l'angle du mur
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN (HALDIR-1108, 2026-12-08 11:34, rendu caché, pas la fenêtre du joueur) ; à jouer par l'utilisateur après la fusion de integ-169 dans main
 GESTE: réel (Paysan sélectionné par hol.Select.ClickUnit, VRAIES touches hol.UI.Key A puis D = Palissade, vrai glisser hol.Mouse.Drag ; puis vrai clic hol.Select.Click un peu SOUS le milieu du mur et VRAIES touches A puis C = Porte de palissade ; journal « Key pressed : A / D / A / C » ; restent internes : la caméra hol.Camera.Focus et la mise en place des Paysans par hol.Units.Spawn)

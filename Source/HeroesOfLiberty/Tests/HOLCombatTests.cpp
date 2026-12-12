@@ -1378,7 +1378,8 @@ bool FHOLCombatBuildingAttackTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("A melee blow does nothing to a 0 percent building (stone wall)"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, 0));
 		TestTrue(TEXT("A hero blow does nothing to a 0 percent building"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Hero, 0));
 		TestFalse(TEXT("A siege blow always hurts the stone wall"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Siege, 0));
-		TestFalse(TEXT("An arrow always scratches it"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Ranged, 0));
+		TestTrue(TEXT("An arrow does nothing to a 0 percent building either (D692 (1))"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Ranged, 0));
+		TestFalse(TEXT("An arrow still hurts a wooden wall (50 percent)"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Ranged, 50));
 		TestFalse(TEXT("A melee blow hurts a wooden wall (50 percent)"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, 50));
 		TestFalse(TEXT("A melee blow hurts a building at 100 percent"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, 100));
 		TestTrue(TEXT("A negative column reads as 0 (as the damage rule does)"), HOLConstruction::IsUnhurtBy(EHOLAttackType::Melee, -5));

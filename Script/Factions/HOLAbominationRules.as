@@ -11,6 +11,12 @@ namespace HOLAbomination
 		return bLegions && bSuturePitResearched;
 	}
 
+	// GALADRIEL-1447: the grid cell of a unit type is greyed when it is the Abomination and the owner has not finished the Suture Pit (Researched = the technologies the owner finished).
+	bool IsGridCellGreyed(FName TypeName, const TArray<FName>& Researched)
+	{
+		return TypeName == n"Abomination" && !Researched.Contains(n"SuturePit");
+	}
+
 	// Corpses left when the Abomination dies: Burst corpses, never more than the room left under the map cap, never negative.
 	int CorpsesOnDeath(int Burst, int CorpsesOnMap, int MapCap)
 	{

@@ -1,4 +1,5 @@
 # [À ESSAYER] E-rampart_blessed : poser le Rempart béni de l'Aube sur trois palissades (case du panneau de faction puis clic sol) et voir l'Honneur baisser et la case passer en recharge
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : LOGIQUE SEULEMENT   (le halo du sort n'existe pas : seul le panneau et le journal prouvent le sort ; pas de rendu de l'effet sur les murs ; l'effet (murs sans dégâts 8 s) est branché mais aucun scénario ne frappe un mur protégé)
 GESTE: réel      (vrai clic sur FactionBox1 par hol.Mouse.Click, puis vrai clic sol hol.Select.LeftClickGround ; la touche de la case n'est pas pressée)

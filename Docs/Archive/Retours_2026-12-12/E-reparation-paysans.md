@@ -1,4 +1,5 @@
 # [À ESSAYER] E-reparation-paysans : tes quatre Paysans réparent une Maison abîmée de ta base sur ordre : la barre de vie remonte, un peu de bois en moins
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN (rejeu hors écran, PNG ouverts) ; sons non entendus ; la commande n'est pas encore jouable telle quelle (aube-1520 n'a pas reçu main, voir NON VÉRIFIÉ)
 GESTE: réel

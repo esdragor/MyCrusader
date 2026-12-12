@@ -1,4 +1,5 @@
 # [À ESSAYER] E-wall_gate_camps : une porte de palissade dans un mur de 60 m laisse passer ton Paysan, pas celui de ton coéquipier ni celui de l'ennemi (clé wall_gate_camps)
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : LOGIQUE SEULEMENT   (jamais listé prêt : geste interne ; aucun préflight PASS sur la DLL du 16:23 pour wall_gate_camps ; le jeu n'a pas été relancé par ARWEN-1700, consigne de la vague 5 : aucun lancement)
 GESTE: interne      (le mur, la porte et les marches sont posés par des commandes `hol.Wall.PlaceLine`, `hol.Wall.GateOnWall`, `hol.Units.Move` ; aucune vraie touche ni vrai clic ; le modèle d'un geste réel est `Tools\Scenarios\neutrals_qground.txt`)
