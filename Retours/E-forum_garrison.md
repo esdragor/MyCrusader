@@ -1,4 +1,5 @@
-# [À ESSAYER] E-forum_garrison : 3 Lanciers entrent dans le Forum du joueur (garnison de 10 places) et le Forum tire des flèches sur trois ennemis proches
+# [OK SAUF BUG] E-forum_garrison : 3 Lanciers entrent dans le Forum du joueur (garnison de 10 places) et le Forum tire des flèches sur trois ennemis proches
+Reponse: OK SAUF BUG (utilisateur, 2026-12-12) : "ne tire qu une fleche alors qu il y a 3 hommes dedans (ca devrait etre 4 du coup)" -> Retours\BUG-forum_garrison-fleches.md ; fiche gardee dans Retours\ tant que le bug est ouvert (REPONSES-1322)
 
 STATUT : LOGIQUE SEULEMENT   (LOGIQUE SEULEMENT n'est jamais listé prêt ; le clic droit réel sur le Forum est un dépôt de ressources, pas une garnison : HOLPlayerController.cpp:1579-1598, lot C++)
 GESTE: interne      (commande `hol.Units.Garrison MainCentre`, même RequestGarrisonUnits que le clic droit d'une tour ; pas de vrai clic possible sur le Forum aujourd'hui)
