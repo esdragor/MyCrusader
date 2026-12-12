@@ -1,4 +1,5 @@
 # [À ESSAYER] E-deploy : D monte puis démonte le Mangonneau (la case D change de libellé avec une barre de progression), un clic droit au sol le démonte puis le fait marcher et le remonte tout seul, un clic droit sur la Maison ennemie le monte puis il tire (-45 PV par coup)
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN (ELROND-0947, 2026-12-09 10:02-10:05, rendu caché 1066x600, worktree Elrond templiers-1520 = main 57030ce8 + 915eaff6 ; les 21 PNG du .look ouverts sur 3 planches-contacts à mi-échelle, étiquetées ; état des cases D et PV de la Maison lus par les lignes HUD report du journal) ; remplace le statut d'ARWEN-1105 (gate Essay FAIL, Arwen non synchronisé)
 - RECETTE FARAMIR-1229 (2026-12-09 12:3x, aube-1520 @ 24e42234, play.ps1 deploy -Hidden -Root Faramir) : PNG deploy_house2_hp OUVERT et VU : 2e Maison selectionnee par vrai clic, PV 510 / 600 ; comble le NON VERIFIE de SAURON-1146.

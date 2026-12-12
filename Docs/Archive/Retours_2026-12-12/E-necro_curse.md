@@ -1,4 +1,5 @@
 # [À ESSAYER] E-necro_curse : le Nécromancien lance sa Malédiction à la touche X, la case se grise et compte la recharge (40 s)
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN   (GLORFINDEL-0940 2026-12-03, scénario refait : un Lancier MARCHE dans la zone de 8 m à la vraie touche X ; 8 PNG ouverts et vus ; le ralentissement se voit : le Lancier maudit avance d'environ 75 px par 0,9 s, le même Lancier non maudit au retour d'environ 150 px ; la Malédiction n'a toujours AUCUN retour visuel (ni anneau, ni icône, ni son : Q-necro_curse_retour_visuel, défaut C))
 GESTE: réel      (hol.Select.Type Necromancer puis vraie touche X par hol.UI.Key = vrai événement clavier Slate, comme knight_defi)

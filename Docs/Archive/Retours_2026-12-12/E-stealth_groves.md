@@ -1,4 +1,5 @@
 # [À ESSAYER] E-stealth_groves : le bosquet de la zone de furtivité 0 de Forest_Small, arbres de 120 cm (cônes verts provisoires), est visible et lisible de loin, à distance moyenne et de près
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : LOGIQUE SEULEMENT   (arbres vus à l'écran sur les 3 PNG, mais geste interne, matériau sans opacité, cônes provisoires)
 GESTE: interne
