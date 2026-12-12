@@ -75,10 +75,27 @@ namespace HOLBiomeApply
 		return FLinearColor(SrgbChannelToLinear(Color.R), SrgbChannelToLinear(Color.G), SrgbChannelToLinear(Color.B), 1.0f);
 	}
 
-	// D656: the colour (linear, as the baked decor's matte material holds it) a piece of the map's identity decor takes in a biome. STUB (red).
+	// The 8-bit sRGB value (0 to 255, rounded) of a linear channel: the other way of SrgbChannelToLinear.
+	int LinearChannelToByte(float C)
+	{
+		float Encoded = C <= 0.0031308f ? C * 12.92f : 1.055f * Math::Pow(C, 1.0f / 2.4f) - 0.055f;
+		int Byte = int(Encoded * 255.0f + 0.5f);
+		return Byte < 0 ? 0 : (Byte > 255 ? 255 : Byte);
+	}
+
+	// D656: the colour (linear, as the baked decor's matte material holds it) a piece of the map's identity decor takes in a biome. The rule
+	// works on 8-bit pieces (HOLBiome::RecolorIdentity, the same on the server and the clients): the colour goes to 8-bit sRGB, through the
+	// rule, and back to linear. A piece of the decor, never a game object (D655: the game's rocks are not in the baked Decor components).
 	FLinearColor IdentityColorOf(int Index, const FLinearColor& Original)
 	{
-		return Original;
+		TArray<FHOLDecorPiece> Pieces;
+		FHOLDecorPiece Piece;
+		Piece.R = LinearChannelToByte(Original.R);
+		Piece.G = LinearChannelToByte(Original.G);
+		Piece.B = LinearChannelToByte(Original.B);
+		Pieces.Add(Piece);
+		TArray<FHOLDecorPiece> Result = HOLBiome::RecolorIdentity(Index, Pieces);
+		return SrgbToLinear(FLinearColor(float(Result[0].R) / 255.0f, float(Result[0].G) / 255.0f, float(Result[0].B) / 255.0f, 1.0f));
 	}
 
 	// The biome to put on the world (B1 visual): the console's override first (hol.Biome.Index 0 to 4, the scenarios and the tour of the
