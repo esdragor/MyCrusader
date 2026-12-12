@@ -232,6 +232,11 @@ namespace HOLCommandGridRules
 				// ELROND-1415 (D948, D956): the finished main Forum of a Templar seat calls the crusade (the Produce cells above keep their cells first).
 				Result.Command = EHOLGridCommandKind::CrusadeCall;
 			}
+			else if (Context.bSecondaryCentre && !Context.bBuildingGroup && Cell == GetAlarmBellCell())
+			{
+				// GLORFINDEL-1320 (D883, answer 2026-12-11): the finished secondary centre rings the alarm bell: the Peasants near enter its garrison (an instant order, no aim).
+				Result.Command = EHOLGridCommandKind::AlarmBell;
+			}
 			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == GetUngarrisonAllCellFor(Context.bPrimaryForum))
 			{
 				// D813 (Q-garrison-ui Q1 C): the garrison's Sortir tous cell (HOLControllerCommand::RequestUngarrisonAllSelected).

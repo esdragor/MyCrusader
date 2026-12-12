@@ -197,6 +197,14 @@ namespace HOLCommandGridFace
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallName", "Appel de croisade");
 			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "CrusadeCallEffect", "Appelle la croisade des Templiers ; le bouton se grise avec les secondes restantes pendant la recharge.");
 		}
+		else if (Command.Command == EHOLGridCommandKind::AlarmBell)
+		{
+			// GLORFINDEL-1320 (D883): a text cell (no icon, Placeholders.txt); no cost, no cool-down.
+			Result.Label = NSLOCTEXT("HOLCommandGridFace", "AlarmBellShort", "Cloche");
+			Result.ReportName = n"AlarmBell";
+			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "AlarmBellName", "Cloche d'alarme");
+			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "AlarmBellEffect", "Les Paysans proches entrent en garnison dans ce Centre secondaire (dans la limite de ses places).");
+		}
 		else if (Command.Command == EHOLGridCommandKind::NecroticRage)
 		{
 			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "NecroticRageShort", "Rage"), Facts.CooldownSeconds);
