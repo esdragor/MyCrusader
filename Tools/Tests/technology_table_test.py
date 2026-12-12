@@ -49,6 +49,9 @@ GRID = [
 ]
 # Palier 3 units (D180: no research needed, available with the tier): rows of UnitTypes.csv, MinTier 3, common to every faction.
 TIER3_UNITS = ("Trebuchet", "Cannon")
+# D180 / D59 / D61 / D187: the Trebuchet is everybody's; the Cannon is the Dawn's powder (the Legions have none, the Heirs have the Bombard,
+# the Templars the Maltese cannon), the same way as the Arquebusier. Default coded, Retours\Q-cannon-factions.md.
+TIER3_FACTION = {"Trebuchet": "Common", "Cannon": "Dawn"}
 TIER3_NEW_STATS = {"GunpowderDamage", "ShooterRange", "TrebuchetDeploySpeed", "GarrisonArrows"}
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 # GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c);
@@ -277,10 +280,19 @@ def tier3_unit_problems(units_path, buildings_path):
             continue
         if row["MinTier"] != "3":
             problems.append("%s: tier 3 expected, got %s" % (name, row["MinTier"]))
-        if row["Faction"] != "Common":
-            problems.append("%s: faction Common expected, got %s" % (name, row["Faction"]))
+        if row["Faction"] != TIER3_FACTION[name]:
+            problems.append("%s: faction %s expected, got %s" % (name, TIER3_FACTION[name], row["Faction"]))
         if row["AttackType"] != "Siege":
             problems.append("%s: attack type Siege expected, got %s" % (name, row["AttackType"]))
+    # D180: both are produced by the SiegeWorkshop, after the Ram and the Mangonel (the order of the grid).
+    with open(buildings_path, encoding="utf-8-sig", newline="") as handle:
+        workshop = {row["Name"]: row for row in csv.DictReader(handle)}.get("SiegeWorkshop")
+    if workshop is None:
+        problems.append("SiegeWorkshop is not a row of BuildingTypes.csv")
+    else:
+        produced = re.findall(r'[A-Za-z]\w*', workshop["Produces"])
+        if produced != ["Ram", "Mangonel", "Trebuchet", "Cannon"]:
+            problems.append("SiegeWorkshop Produces: [Ram, Mangonel, Trebuchet, Cannon] expected, got %s" % produced)
     return problems
 
 

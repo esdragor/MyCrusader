@@ -65,10 +65,11 @@ void Test_SiegeRemaining_TableWorkshop(FUnitTest& T)
 	T.AssertEquals(4, Workshop.BuildGridSlot, "Workshop: Q of page II (slot 4, military row)");
 	T.AssertTrue(Math::Abs(Workshop.Footprint.X - 3.0 * Grid) < 0.01 && Math::Abs(Workshop.Footprint.Y - 3.0 * Grid) < 0.01, "Workshop: 3 x 3 tiles");
 	T.AssertEquals(1500, Workshop.MaxHealth, "Workshop: 1 500 health");
-	T.AssertEquals(2, Workshop.Produces.Num(), "Workshop: produces two engines");
-	if (Workshop.Produces.Num() == 2)
+	T.AssertEquals(4, Workshop.Produces.Num(), "Workshop: produces four engines (palier 3 adds the Trebuchet and the Cannon, D180)");
+	if (Workshop.Produces.Num() == 4)
 	{
 		T.AssertTrue(Workshop.Produces[0] == n"Ram" && Workshop.Produces[1] == n"Mangonel", "Workshop: produces the Ram then the Mangonel");
+		T.AssertTrue(Workshop.Produces[2] == n"Trebuchet" && Workshop.Produces[3] == n"Cannon", "Workshop: then the Trebuchet and the Cannon");
 	}
 	T.AssertEquals(0, Workshop.PopulationProvided, "Workshop: no population");
 	T.AssertEquals(0, Workshop.Accepts.Num(), "Workshop: not a deposit");
