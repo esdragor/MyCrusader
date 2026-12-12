@@ -106,6 +106,52 @@ function Get-RegenNeed([string[]] $Changed) {
   foreach ($Table in $Tables) { if (($Changed -contains $Table.Csv) -and -not ($Changed -contains $Table.Asset)) { $Need += $Table.Csv } }
   return $Need
 }
+# SAURON-1255 (axis 3 of 2026-12-11: BuildingTypes conflicts = 2 FAIL at the Close gate): two greens that each ADD rows to Tools/Data/BuildingTypes.csv conflict
+# at the merge (adjacent lines). A conflict whose files are ONLY table .uasset and/or this CSV is resolved by the UNION of the lines (git merge-file --union) ;
+# the .uasset goes by ours and the regen rebuilds it from the merged CSV. A key (first column) on two lines that are not the same line = both greens changed the
+# same row = no union, the merge stops. A stale copy of a row the other green modified (the base line) is dropped, an identical added row is kept once.
+$UnionCsv = 'Tools/Data/BuildingTypes.csv'
+$UnionAsset = 'Content/Buildings/BuildingTypes.uasset'
+function Merge-CsvUnion([string] $OursSpec, [string] $BaseSpec, [string] $TheirsSpec) {
+  # Specs are git blob specs (":2:path", "<rev>:path"). Returns @{ Ok; Bytes; Dups } ; Dups = keys kept twice with different lines (or the error text when not Ok).
+  $Dir = Join-Path ([IO.Path]::GetTempPath()) ('sauron-union-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+  New-Item -ItemType Directory -Path $Dir -Force | Out-Null
+  try {
+    foreach ($Pair in @(@('o', $OursSpec), @('b', $BaseSpec), @('t', $TheirsSpec))) {
+      $File = Join-Path $Dir $Pair[0]
+      & cmd.exe /c "git.exe -C `"$Root`" show `"$($Pair[1])`" > `"$File`" 2>nul" | Out-Null
+      if (-not (Test-Path -LiteralPath $File)) { [IO.File]::WriteAllBytes($File, [byte[]]@()) }
+    }
+    $Merged = Join-Path $Dir 'm'
+    & cmd.exe /c "git.exe -C `"$Root`" merge-file --union -p `"$Dir\o`" `"$Dir\b`" `"$Dir\t`" > `"$Merged`" 2>nul" | Out-Null
+    if (($LASTEXITCODE -gt 127) -or ($LASTEXITCODE -lt 0)) { return @{ Ok = $false; Bytes = @(); Dups = @("git merge-file a echoue (code $LASTEXITCODE)") } }
+    $BaseLine = @{}
+    foreach ($Line in @([IO.File]::ReadAllText((Join-Path $Dir 'b')) -split "\r?\n")) { if ($Line) { $BaseLine[($Line -split ',', 2)[0]] = $Line } }
+    $Text = [IO.File]::ReadAllText($Merged)
+    $Eol = $(if ($Text.Contains("`r`n")) { "`r`n" } else { "`n" })
+    $Kept = New-Object System.Collections.ArrayList
+    $Dups = @()
+    $Seen = @{}
+    foreach ($Line in @($Text -split "\r?\n")) {
+      if (-not $Line) { continue }
+      $Key = ($Line -split ',', 2)[0]
+      if (-not $Seen.ContainsKey($Key)) { $Seen[$Key] = New-Object System.Collections.ArrayList }
+      if ($Seen[$Key] -contains $Line) { continue }   # same line twice: keep one
+      [void] $Seen[$Key].Add($Line)
+      [void] $Kept.Add(@($Key, $Line))
+    }
+    $Out = @()
+    foreach ($Item in $Kept) {
+      $Same = @($Seen[$Item[0]])
+      if ($Same.Count -eq 1) { $Out += $Item[1]; continue }
+      $NonBase = @($Same | Where-Object { $_ -ne $BaseLine[$Item[0]] })
+      if ($NonBase.Count -eq 1) { if ($Item[1] -eq $NonBase[0]) { $Out += $Item[1] }; continue }   # one side modified the row, the other kept the base line
+      if ($Dups -notcontains $Item[0]) { $Dups += $Item[0] }
+    }
+    $Final = ($Out -join $Eol) + $Eol
+    return @{ Ok = $true; Bytes = [Text.UTF8Encoding]::new($false).GetBytes($Final); Dups = $Dups }
+  } finally { Remove-Item -LiteralPath $Dir -Recurse -Force -ErrorAction SilentlyContinue }
+}
 $GreensChanged = @()
 foreach ($GreenItem in $GreenList) { $GreensChanged += @(Git-Out diff --name-only "$Base...$GreenItem") }
 $RegenNeed = @(Get-RegenNeed $GreensChanged)
@@ -207,6 +253,7 @@ if ($DryRun) {
   # (b) the greens merge one after the other from main (the reds are dropped before, L20-6): a conflict between two greens is found here (integ-72)
   $SimCur = $MainSha
   $SimOurs = @()
+  $SimUnions = @()
   foreach ($GreenItem in $GreenList) {
     $GreenSha = (Git-Out rev-parse "$GreenItem^{commit}" | Select-Object -First 1).Trim()
     $SimOut = @(Git-Out merge-tree --write-tree --name-only $SimCur $GreenSha)
@@ -216,9 +263,16 @@ if ($DryRun) {
     } elseif ($SimCode -eq 1) {
       $SimFiles = @(Get-SimConflictFiles $SimOut)
       # L31-5 (HALDIR-1329a): a conflict on table .uasset ONLY is not a failure: the real run resolves it by ours and the regen rebuilds the asset.
-      $SimNonTable = @($SimFiles | Where-Object { (Get-TableAssets) -notcontains $_ })
+      $SimNonTable = @($SimFiles | Where-Object { ((Get-TableAssets) -notcontains $_) -and ($_ -ne $UnionCsv) })
       if ($SimFiles.Count -and -not $SimNonTable.Count) {
-        $SimOurs += @($SimFiles)
+        if ($SimFiles -contains $UnionCsv) {
+          # SAURON-1255: same union as the real run (base = merge-base of the merged side and the green) ; a row changed by both greens fails here
+          $SimBase = (Git-Out merge-base $SimCur $GreenSha | Select-Object -First 1).Trim()
+          $SimUnion = Merge-CsvUnion "${SimCur}:$UnionCsv" "${SimBase}:$UnionCsv" "${GreenSha}:$UnionCsv"
+          if (-not $SimUnion.Ok -or $SimUnion.Dups.Count) { $SimFail += "vert '$GreenItem' : $UnionCsv, pas d'union possible, cle(s) en double (les deux verts changent la meme ligne) : $($SimUnion.Dups -join ', ')"; break }
+          $SimUnions += $UnionCsv
+        }
+        $SimOurs += @($SimFiles | Where-Object { $_ -ne $UnionCsv })
         $SimCur = (Git-Out -c user.name=integrate-dryrun -c user.email=integrate-dryrun@localhost commit-tree $SimOut[0].Trim() -p $SimCur -p $GreenSha -m 'integrate -DryRun simulation (ours)' | Select-Object -First 1).Trim()
         continue
       }
@@ -231,6 +285,7 @@ if ($DryRun) {
   if ($SimFail.Count) { foreach ($Line in $SimFail) { Write-Output "integrate : DRYRUN FAIL : $Line" }; exit 1 }
   if ($GateWanted) { Write-Output "integrate : gate_test detache apres la fusion des verts : $GateTestScript -> $GateFile (-NoGateTest pour ne pas le lancer)" }
   if ($SimOurs.Count) { Write-Output "integrate : DryRun : conflit .uasset de table resolu par ours ($(($SimOurs | Select-Object -Unique) -join ', ')) : le .uasset est regenere depuis le CSV apres le build (L31-5)" }
+  if ($SimUnions.Count) { Write-Output "integrate : DryRun : conflit $UnionCsv resolu par union des lignes ; le .uasset est regenere depuis le CSV apres le build (SAURON-1255)" }
   Write-Output 'integrate : DryRun simulation git : PASS (rouges appliques sans conflit, parents presents ou fusions acceptees ; verts sans conflit)'
   exit 0
 }
@@ -389,6 +444,7 @@ if ($RedList.Count) {
 $Since = Get-Date
 $Merged = 0
 $OursAssets = @()   # table .uasset resolved by ours (L31-5): their CSV must be regenerated even when the .uasset shows as changed
+$UnionDone = @()    # SAURON-1255: CSV resolved by union of the lines
 foreach ($GreenItem in $GreenList) {
   $Out = Git-Out merge --no-ff --no-edit $GreenItem
   Add-Content -Path $LogPath -Value ($Out -join "`n") -Encoding ASCII
@@ -396,21 +452,32 @@ foreach ($GreenItem in $GreenList) {
     # L31-5 (HALDIR-1329a): a conflict on table .uasset ONLY (binary, nothing to merge by hand) is resolved by ours and committed; the regen after the build
     # rebuilds the .uasset from the merged CSV (never "theirs" blind, agent_rules 12). Any other file in the conflict still stops here.
     $ConflictFiles = @(Git-Out diff --name-only --diff-filter=U | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-    $NonTable = @($ConflictFiles | Where-Object { (Get-TableAssets) -notcontains $_ })
+    $NonTable = @($ConflictFiles | Where-Object { ((Get-TableAssets) -notcontains $_) -and ($_ -ne $UnionCsv) })
     if (-not $ConflictFiles.Count -or $NonTable.Count) { Stop-Conflict "merge $GreenItem" }
-    foreach ($ConflictFile in $ConflictFiles) {
+    $AssetFiles = @($ConflictFiles | Where-Object { $_ -ne $UnionCsv })
+    if ($ConflictFiles -contains $UnionCsv) {
+      # SAURON-1255: union of the lines of BuildingTypes.csv (stages :1 base, :2 ours, :3 theirs) ; a row changed by both greens stops the merge.
+      $Union = Merge-CsvUnion ":2:$UnionCsv" ":1:$UnionCsv" ":3:$UnionCsv"
+      if (-not $Union.Ok -or $Union.Dups.Count) { Log "integrate : $UnionCsv : pas d'union possible, cle(s) en double ou erreur : $($Union.Dups -join ', ')"; Stop-Conflict "merge $GreenItem ($UnionCsv : cle en double $($Union.Dups -join ', '))" }
+      [IO.File]::WriteAllBytes((Join-Path $Root ($UnionCsv -replace '/', '\')), [byte[]]$Union.Bytes)
+      Git-Out add -- $UnionCsv | Out-Null
+      $UnionDone += $UnionCsv
+      $OursAssets += $UnionAsset   # the merged CSV differs from both greens: its .uasset must be regenerated
+    }
+    foreach ($ConflictFile in $AssetFiles) {
       Git-Out checkout --ours -- $ConflictFile | Out-Null
       Git-Out add -- $ConflictFile | Out-Null
     }
     $Out = Git-Out commit -q --no-edit
     Add-Content -Path $LogPath -Value ($Out -join "`n") -Encoding ASCII
     if ($LASTEXITCODE -ne 0) { Stop-Conflict "merge $GreenItem (commit apres ours)" }
-    $OursAssets += $ConflictFiles
-    Log "integrate : merge $GreenItem : conflit .uasset de table resolu par ours ($($ConflictFiles -join ', ')) ; regenere apres le build"
+    $OursAssets += $AssetFiles
+    if ($AssetFiles.Count) { Log "integrate : merge $GreenItem : conflit .uasset de table resolu par ours ($($AssetFiles -join ', ')) ; regenere apres le build" }
+    if ($ConflictFiles -contains $UnionCsv) { Log "integrate : merge $GreenItem : conflit $UnionCsv resolu par union des lignes ; .uasset regenere apres le build" }
   }
   $Merged++
 }
-$Rows['merge verts'] = "PASS ($Merged merge, $(Stage-Time $Since)$(if ($OursAssets.Count) { "; .uasset resolu par ours : $(($OursAssets | Select-Object -Unique) -join ', ')" }))"
+$Rows['merge verts'] = "PASS ($Merged merge, $(Stage-Time $Since)$(if ($OursAssets.Count) { "; .uasset resolu par ours : $(($OursAssets | Select-Object -Unique) -join ', ')" })$(if ($UnionDone.Count) { "; CSV resolu par union : $(($UnionDone | Select-Object -Unique) -join ', ')" }))"
 Log "integrate : $Merged vert(s) fusionne(s)"
 if ($GateWanted) {
   # Detached hidden powershell: first line "EN COURS", then the gate_test output, last line "GATETEST <Branch> : PASS|FAIL (code N)" (read it with Get-Content).

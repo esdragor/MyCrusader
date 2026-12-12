@@ -284,8 +284,8 @@ protected:
 		float Pace, int32 FirstRequest, int32 NumClusters);
 	/** The blocks' step: the march along the path (its units sliding to their files on the move), then each unit to its arrival place (its final leg). */
 	void AdvanceBlocks(FMassEntityManager& EntityManager, float DeltaTime, const ANavigationData* NavData);
-	/** A block's corridor (MV.5) for its files spanning [MinY, MaxY] across: its path sampled, the free width across read on the navmesh at height Z. */
-	static void BuildCorridor(FBlockMarch& Block, double MinY, double MaxY, double Z, const ANavigationData* NavData);
+	/** A block's corridor (MV.5) for its files spanning [MinY, MaxY] across: its path sampled, the free width across read on the navmesh at height Z, for a unit of seat UnitSeat (the gates of other camps cut the line, CELEBORN-1447). */
+	static void BuildCorridor(FBlockMarch& Block, double MinY, double MaxY, double Z, const ANavigationData* NavData, int32 UnitSeat);
 
 	/** One cluster of an order waiting for its path. */
 	struct FPathRequest

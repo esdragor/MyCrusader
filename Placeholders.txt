@@ -36,6 +36,8 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Bélier d'os Légions [mannequin]
 - Mangonneau Aube (mannequin fixe) [mannequin]
 - Mangonneau d'os Légions [mannequin]
+- Trébuchet (mannequin fixe de l'Atelier de siège ; valeurs d'unité provisoires, palier 3, D180) [mannequin]
+- Canon (mannequin fixe de l'Atelier de siège ; valeurs d'unité provisoires, palier 3, D180) [mannequin]
 - Moine (commun) [mannequin]
 - Roi [mannequin]
 - Héros Paladin-Commandant Aube [mannequin]

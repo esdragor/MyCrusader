@@ -1,0 +1,62 @@
+# CELEBORN-1447 : wall_gate_camps avec des GROUPES (formation en bloc) : 10 Paysans ennemis puis 10 Paysans du coequipier partent a l'ouest du mur (x -19000 +- 600) vers l'est (x -17000, y 0).
+# Les sites de marche en bloc (traînards, glissement des places, corridor) testaient le navmesh SANS le filtre du siege : un groupe ennemi rejoignait sa place en ligne droite a travers la porte d'un autre camp.
+# Attendu (lignes `Units report` au journal, regle UNIQUE HOLWallLine::GatePassesUnit) : a 4 s AUCUN Paysan ennemi ni coequipier n'est a l'est du mur (x > -18000) ; a 10 s le groupe du proprietaire est a l'est.
+# branches: walls-1520
+# Geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Units.Move) : LOGIQUE SEULEMENT.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Resources 20000
+hol.Cheat.Population 80
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 2
+hol.Units.Spawn 1 -19000 -1500 0 Peasant 10
+frames 40
+hol.Test.Sanity
+hol.Camera.Zoom 3
+hol.Camera.Focus -18000 0
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+note 1. Un mur de palissade de 60 m va etre pose et fini (x -18000).
+hol.Wall.PlaceLine Palisade -18000 -3000 -18000 3000
+waitlog finished Palisade at (-17950, 3050)
+hol.Camera.Focus -18000 0
+note 2. La Porte est posee sur le mur, au milieu (y ~ 0).
+hol.Wall.GateOnWall -17950 20
+waitlog Gate construction started
+frames 40
+wait 4
+hol.Build.Report
+waitlog Build report
+capture wall_gate_camps_group_gate
+hol.Test.Sanity
+note 3. LE GROUPE DU PROPRIETAIRE (slot 0) : 10 Paysans a l ouest vont a l est ; ils doivent passer par la porte.
+hol.Units.Spawn 10 -19000 0 0 Peasant 600
+frames 20
+hol.Units.Report 80
+hol.Units.Move -17000 0 0
+wait 10
+hol.Units.Report 80
+capture wall_gate_camps_group_owner
+note 4. LE GROUPE ENNEMI (slot 1, equipe 2) : 10 Paysans, ils ne doivent pas passer.
+hol.Units.Spawn 10 -19000 0 1 Peasant 600
+frames 20
+hol.Units.Move -17000 0 1
+wait 4
+hol.Units.Report 80
+capture wall_gate_camps_group_enemy
+note 5. LE GROUPE DU COEQUIPIER (slot 2, equipe 1) : 10 Paysans, ils ne doivent pas passer.
+hol.Units.Spawn 10 -19000 0 2 Peasant 600
+frames 20
+hol.Units.Move -17000 0 2
+wait 4
+hol.Units.Report 80
+capture wall_gate_camps_group_ally
+hol.Test.Sanity
+quit

@@ -1589,9 +1589,13 @@ void AHOLPlayerController::OrderAt(const FVector2D& ViewportFraction, const bool
 		}
 		// D485 (EtapeDefini L): one of the player's finished buildings taking deliveries (its sites went above): the units
 		// carrying what it takes unload there, the others walk to the ground point; the server sorts them (it knows the loads).
+		// FARAMIR-1255 (D813 Q2 B): a deposit that also has garrison places (Forum, secondary Centre) is garrisoned when no selected unit carries a resource it
+		// accepts (the garrison branch below), else it stays a drop-off.
 		const FHOLBuildingTypeRow* SiteType = Site ? Site->GetType() : nullptr;
+		const bool bGarrisonOverDeposit = Site && HOLPlayerState && HOLPlayerOrders::TakesGarrisonOrder(*Site, HOLPlayerState->GetPlayerIndex())
+			&& HOLPlayerOrders::GarrisonInsteadOfDeposit(*GetWorld(), *Site, Own);
 		if (Site && SiteType && HOLPlayerState && Site->GetOwnerPlayer() == HOLPlayerState->GetPlayerIndex() && !Site->NeedsBuilders()
-			&& Site->TakesDeliveries() && !SiteType->Accepts.IsEmpty())
+			&& Site->TakesDeliveries() && !SiteType->Accepts.IsEmpty() && !bGarrisonOverDeposit)
 		{
 			UE_LOG(LogHOLMatch, Display, TEXT("Order: %d units drop off at %s%s"), Own.Num(), *DescribeBuilding(Site), bShift ? TEXT(", queued") : TEXT(""));
 			RequestDropOffUnits(Own, Site, Ground, bShift);

@@ -539,7 +539,9 @@ bool FHOLBuildingMeleeVersusMaterialTest::RunTest(const FString& Parameters)
 
 		TestEqual(TEXT("stone, melee blow: nothing dealt"), UHOLConstructionSubsystem::DamageBuilding(*StoneWall, Blow, EHOLAttackType::Melee), 0);
 		TestEqual(TEXT("stone, hero blow: nothing dealt"), UHOLConstructionSubsystem::DamageBuilding(*StoneWall, Blow, EHOLAttackType::Hero), 0);
-		TestEqual(TEXT("stone, after melee and hero: health unchanged"), StoneWall->GetHealth(), StoneFull);
+		// D692 (1) (the user, 2026-12-11): an arrow takes nothing off stone either (no 1-damage floor), the health is the proof.
+		TestEqual(TEXT("stone, arrow: nothing dealt"), UHOLConstructionSubsystem::DamageBuilding(*StoneWall, Blow, EHOLAttackType::Ranged), 0);
+		TestEqual(TEXT("stone, after melee, hero and arrow: health unchanged"), StoneWall->GetHealth(), StoneFull);
 		TestEqual(TEXT("stone, siege blow: all of it dealt"), UHOLConstructionSubsystem::DamageBuilding(*StoneWall, Blow, EHOLAttackType::Siege), Blow);
 		TestEqual(TEXT("stone, health after the siege blow"), StoneWall->GetHealth(), StoneFull - Blow);
 
@@ -548,11 +550,15 @@ bool FHOLBuildingMeleeVersusMaterialTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("wood, melee blow: the column's share of it"), WoodMelee, Blow * Wood->MeleeDamagePercent / 100);
 		TestEqual(TEXT("wood, siege blow: all of it dealt"), UHOLConstructionSubsystem::DamageBuilding(*WoodTower, Blow, EHOLAttackType::Siege), Blow);
 		TestEqual(TEXT("wood, health after both"), WoodTower->GetHealth(), WoodFull - WoodMelee - Blow);
+		// Wood is unchanged (Q-bois-tirs-zero, default: stone only): an arrow still loses RangedArmor, 1 at least.
+		TestEqual(TEXT("wood, arrow: the blow less RangedArmor"), UHOLConstructionSubsystem::DamageBuilding(*WoodTower, Blow, EHOLAttackType::Ranged), Blow - Wood->RangedArmor);
 
 		// The pure rule, with a percent the table does not carry (not the only proof: the two blocks above run the chain).
 		TestEqual(TEXT("rule: 0 percent melee, no 1-damage floor"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Melee, 40, 0), 0);
 		TestEqual(TEXT("rule: 50 percent melee"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Melee, 40, 50), 50);
 		TestEqual(TEXT("rule: 0 percent, siege untouched"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Siege, 40, 0), 100);
+		TestEqual(TEXT("rule: 0 percent, an arrow does nothing (no 1-damage floor)"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Ranged, 40, 0), 0);
+		TestEqual(TEXT("rule: 50 percent, an arrow keeps the 3-argument rule"), HOLConstruction::GetBuildingDamage(100, EHOLAttackType::Ranged, 40, 50), 60);
 	}
 
 	GEngine->DestroyWorldContext(World);

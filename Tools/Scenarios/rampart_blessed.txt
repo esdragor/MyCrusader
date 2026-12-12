@@ -12,6 +12,8 @@ hol.Camera.Focus -17550 850
 hol.Cheat.SpawnBuilding Palisade 0 -1200 600 0
 hol.Cheat.SpawnBuilding Palisade 0 -1200 800 0
 hol.Cheat.SpawnBuilding Palisade 0 -1200 1000 0
+# FARAMIR-1700 : une 4e palissade du joueur, hors de l'etendue de 12 m du sort (18 m de la 1re) : elle reste vulnerable, c'est le temoin.
+hol.Cheat.SpawnBuilding Palisade 0 -1200 2600 0
 frames 20
 hol.Camera.Focus -17550 850
 hol.Camera.Zoom 2
@@ -29,10 +31,24 @@ hol.Camera.Focus -17550 850
 frames 2
 hol.Select.LeftClickGround -17535 800
 waitlog RpcPower: Blessed Rampart put down by slot 0
+waitlog RpcPower: Blessed Rampart protects 3 wall segments for 8 s
 frames 20
 hol.HUD.Report
 waitlog faction slot: slot gauge
 capture rampart_blessed_after
 note 3. Le clic a pose le Rempart beni sur les palissades : l'Honneur a baisse, la case est en recharge.
+# FARAMIR-1700 : l'EFFET vu par le journal (le scenario n'a pas de verbe "absent" : la preuve est un decompte de PV). Palissade 400 PV, coup de siege de 40
+# (le siege touche le bois a plein : D692). 1. le sort annonce 3 segments proteges ; 2. un coup sur le segment protege : "Cheat:" est ecrit, "Building damaged:" NON
+# (DamageBuilding rend 0 avant son journal) ; 3. un coup sur la palissade temoin : "Building damaged ... health 360/400" ; 4. la fenetre de 8 s finie, un coup sur le
+# meme segment : "health 360/400" (360 et non 320 : le premier coup n'a rien retire).
+hol.Cheat.DamageNear 40 -1200 800 own siege
+waitlog Cheat: 40
+hol.Cheat.DamageNear 40 -1200 2600 own siege
+waitlog Building damaged: Palisade of slot 0 took 40
+note 4. Le segment protege n'a perdu aucun PV (aucune ligne Building damaged) ; la palissade hors de l'etendue a perdu 40 PV (360 / 400).
+wait 10
+hol.Cheat.DamageNear 40 -1200 800 own siege
+waitlog ), health 360/400
+note 5. Les 8 s sont finies : le meme segment perd 40 PV, 360 / 400 (et non 320 / 400 : le coup protege n'a rien retire).
 hol.Test.Sanity
 quit

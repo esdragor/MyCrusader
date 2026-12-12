@@ -207,6 +207,8 @@ void Test_Construction_Damage(FUnitTest& T)
 	T.AssertEquals(0, HOLConstructionRead::GetBuildingDamage(100, 0, 40, 0), "melee on stone: 0");
 	T.AssertEquals(0, HOLConstructionRead::GetBuildingDamage(100, 3, 40, 0), "hero on stone: 0");
 	T.AssertEquals(100, HOLConstructionRead::GetBuildingDamage(100, 2, 40, 0), "siege on stone: all of it");
+	T.AssertEquals(0, HOLConstructionRead::GetBuildingDamage(100, 1, 40, 0), "arrow on stone: 0, no 1-damage floor (D692 (1))");
+	T.AssertEquals(60, HOLConstructionRead::GetBuildingDamage(100, 1, 40, 50), "arrow on wood: as before, RangedArmor off");
 	T.AssertEquals(50, HOLConstructionRead::GetBuildingDamage(100, 0, 40, 50), "melee on wood: half");
 	T.AssertEquals(1, HOLConstructionRead::GetBuildingDamage(1, 0, 40, 50), "melee on wood: 1 at least");
 

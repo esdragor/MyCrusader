@@ -176,7 +176,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGameNamesBuildingKeysTest, "HeroesOfLiberty
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FHOLGameNamesBuildingKeysTest::RunTest(const FString& Parameters)
 {
-	const TCHAR* const Types[] = { TEXT("Stable"), TEXT("Palisade"), TEXT("PalisadeGate"), TEXT("TowerWood"), TEXT("StoneWall") };
+	// ARWEN-1447 (prio:241 / prio:250): the Stone gate, Stone tower and Reinforced tower rows (Tools/Data/BuildingTypes.csv) have their own key too (en / ja in Game.po).
+	const TCHAR* const Types[] = { TEXT("Stable"), TEXT("Palisade"), TEXT("PalisadeGate"), TEXT("TowerWood"), TEXT("StoneWall"), TEXT("StoneGate"), TEXT("StoneTower"), TEXT("ReinforcedTower") };
 	for (const TCHAR* Type : Types)
 	{
 		const FText Name = HOLGameNames::GetBuildingName(FName(Type), nullptr);
