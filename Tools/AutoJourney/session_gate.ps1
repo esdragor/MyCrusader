@@ -243,6 +243,11 @@ if ($Phase -eq 'Launch') {
   $l281Msg = "$l281N build(s) en file (dernier demarre il y a $l281Last min), $l281Qc quick_check, $l281Pf preflight en cours"
   if ($l281N -gt $MaxBuilds -and $l281Last -gt $MaxBuildMinutes) { Say 'FAIL' "L28-1 : $l281Msg : plus de $MaxBuilds builds et le dernier tourne depuis plus de $MaxBuildMinutes min, la machine est saturee ; attendre la fin d'un build avant de lancer un agent" }
   else { Say 'PASS' "L28-1 : $l281Msg (plafond $MaxBuilds builds / $MaxBuildMinutes min)" }
+  # CELEBORN-1320 (prio:11, axe 1 du 2026-12-11) : plus de $MaxEditors UnrealEditor.exe ouverts (une 4e fenetre de moteur) = FAIL, sur le chemin ordinaire ET sur -Integration
+  # (2026-12-11 : 4 editeurs, memoire virtuelle 22,9 Go, BUILD LENT 2295 s au lieu de 148 s). -EditorCount remplace le compte reel (tests).
+  $l1320N = if ($EditorCount -ge 0) { $EditorCount } else { @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq 'UnrealEditor.exe' }).Count }
+  if ($l1320N -gt $MaxEditors) { Say 'FAIL' "EDITEURS (CELEBORN-1320) : $l1320N UnrealEditor.exe ouverts pour un plafond de $MaxEditors : une 4e fenetre de moteur sature la memoire et allonge les builds ; attendre la fin d'un editeur (quick_check, jeu, tests) avant ce lancement" }
+  else { Say 'PASS' "EDITEURS (CELEBORN-1320) : $l1320N UnrealEditor.exe ouverts (plafond $MaxEditors)" }
   # Plafond de 3 agents C++ (regle 10) : worktrees DISTINCTS qui ont un ticket vivant dans la file de build.ps1 (proprietaire en vie ; un -Wait peut en poser deux)
   # + worktrees dont IN_USE.txt est OCCUPE (1re ligne non vide contient 'OCCUPE') ET porte la ligne 'CPP: oui' (L13-2, 2026-11-13 : le TEXTE libre
   # citant 'C++' faisait compter Haldir et Sauron, sans C++, faux FAIL vu 3 fois). FAIL pour un agent C++, WARN avec -NoCpp (L11-7).

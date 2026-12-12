@@ -14,6 +14,7 @@
 # 4 orphan (the process that launched this build is gone, so it left the queue without compiling), 5 wait exceeded
 # (-MaxWaitMin N: more than N minutes in the queue, left it without compiling).
 #
+# -Priority agent (CELEBORN-1320, prio:11; build_wait.ps1 asks it by default, or HOL_BUILD_PRIORITY=agent): an agent C++ build goes before the integration builds (merge) and before every normal build, never before the build already compiling; the BUILD LENT median counts it as normal.
 # -Priority merge (or the environment variable HOL_BUILD_PRIORITY=merge): for the grouped-merge build. It goes before every
 #   normal build in the queue, never before the build that is already compiling. Queue order: 1. merge; 2. copies that have
 #   compiled nothing for 30 min (or ever, per BuildQueue.csv); 3. the rest, first come first served.
@@ -49,7 +50,7 @@ param(
     [string] $Config = "Development",
     [switch] $Force,
     [switch] $Wait,
-    [ValidateSet("normal", "merge", "agent")] [string] $Priority = $(if ($env:HOL_BUILD_PRIORITY -eq "merge") { "merge" } else { "normal" }),
+    [ValidateSet("normal", "merge", "agent")] [string] $Priority = $(if (@('merge', 'agent') -contains $env:HOL_BUILD_PRIORITY) { $env:HOL_BUILD_PRIORITY } else { "normal" }),
     [string] $QueueDir = "C:\Users\baudo\Documents\MyCrusader\Docs\BuildQueue.state",
     [string] $CsvPath = "C:\Users\baudo\Documents\MyCrusader\Docs\BuildQueue.csv",
     [string] $FakeBuild = "",
@@ -178,7 +179,7 @@ function Get-SlowVerdict($Seconds, $Prio, $Actions = -1) {
     # median of every earlier PASS of the type. Returns "" or the verdict text.
     if (-not (Test-Path $CsvPath)) { return "" }
     try {
-        $Rows = @(Import-Csv $CsvPath | Where-Object { $_.result -eq 'PASS' -and "$($_.priority)" -eq "$Prio" -and [int] $_.duration_s -gt 0 })
+        $Rows = @(Import-Csv $CsvPath | Where-Object { $_.result -eq 'PASS' -and "$(if ($_.priority -eq 'agent') { 'normal' } else { $_.priority })" -eq "$(if ($Prio -eq 'agent') { 'normal' } else { $Prio })" -and [int] $_.duration_s -gt 0 })
         $Close = ""
         if ($Actions -ge 0) {
             $Rows = @($Rows | Where-Object { "$($_.load)" -match '(^|; )actions (\d+)(;|$)' -and [int] $Matches[2] -ge $Actions / $SlowActionsBand -and [int] $Matches[2] -le $Actions * $SlowActionsBand })
@@ -216,13 +217,14 @@ function Get-LastEnds {
     $Ends
 }
 function Get-Order($Waiting) {
-    # merge first; then copies with nothing compiled for 30 min; then first come first served.
+    # agent C++ builds first (CELEBORN-1320), then merge (integration); then copies with nothing compiled for 30 min; then first come first served.
     $Ends = Get-LastEnds
     $Now = Get-Date
     $Waiting | Sort-Object @{ Expression = {
-            if ($_.priority -eq 'merge') { 0 }
-            elseif (-not $Ends.ContainsKey($_.worktree) -or ($Now - $Ends[$_.worktree]).TotalMinutes -ge $StarvedMinutes) { 1 }
-            else { 2 } } }, @{ Expression = { [datetime]::Parse($_.requested, [Globalization.CultureInfo]::InvariantCulture, 'RoundtripKind') } }, @{ Expression = { $_.id } }
+            if ($_.priority -eq 'agent') { 0 }
+            elseif ($_.priority -eq 'merge') { 1 }
+            elseif (-not $Ends.ContainsKey($_.worktree) -or ($Now - $Ends[$_.worktree]).TotalMinutes -ge $StarvedMinutes) { 2 }
+            else { 3 } } }, @{ Expression = { [datetime]::Parse($_.requested, [Globalization.CultureInfo]::InvariantCulture, 'RoundtripKind') } }, @{ Expression = { $_.id } }
 }
 function Clean-Dead($Tickets) {
     # Inside the lock. Drops tickets whose owner is gone (logging them) and returns the survivors.
@@ -280,7 +282,9 @@ try {
         # -Wait tickets are never replaced: this build queues behind them (it compiles after, quick when nothing changed)
         foreach ($Old in @($Others | Where-Object { $_.root -eq $Ticket.root -and $_.state -eq 'waiting' -and -not $_.wait })) {
             # one waiting build per copy: the newest replaces it, keeps its place in the line and the better priority
-            if ($Old.priority -eq 'merge') { $Ticket.priority = 'merge' }
+            # better of the two priorities: agent > merge > normal
+            $Rank = @{ agent = 0; merge = 1; normal = 2 }
+            if ($Rank[[string]$Old.priority] -lt $Rank[[string]$Ticket.priority]) { $Ticket.priority = $Old.priority }
             if ([datetime]::Parse($Old.requested, [Globalization.CultureInfo]::InvariantCulture, 'RoundtripKind') -lt $Requested) {
                 $Ticket.requested = $Old.requested
             }
