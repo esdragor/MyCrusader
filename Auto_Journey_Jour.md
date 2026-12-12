@@ -175,3 +175,4 @@ integ-191 : ELROND-1543, GLORFINDEL-1447, ELROND-1447, FARAMIR-1447, SAURON-1329
 | 0a-RETOURSDIR-1222 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a du dossier Retours\ (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-JOUR-1222 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (garder intacte la section ## Agents du 2026-12-12 de la seance en cours) (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
 | 0a-FILE-1222 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_File.md (fichier genere : seul l en-tete a la main) (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+- 12:27 fin et mode demandes a 12:27 : confirmes par l'utilisateur, autonome, fin 16:20 ; 0a fini 12:36 (0a-PROC/RETOURSDIR/FILE/JOUR-1222, 351.6k tokens d'agents)
