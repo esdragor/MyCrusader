@@ -59,12 +59,12 @@ namespace HOLDawnValues
 	// hol.Lices.* of HOLProductionSubsystem.cpp, declared with the neutral defaults -1 / 0; HOLLicesGameValues_Test.as checks the two agree).
 	int LicesOption()
 	{
-		return -1;
+		return 0;
 	}
 
 	int LicesKnightFasterPercent()
 	{
-		return 0;
+		return 25;
 	}
 
 	int HonorKillRadiusCm()
