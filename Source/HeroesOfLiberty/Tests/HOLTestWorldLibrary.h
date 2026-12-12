@@ -430,6 +430,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static int32 DamageBuildingByAttack(AHOLBuilding* Building, int32 Damage, bool bRanged);
 
+	/** UHOLConstructionSubsystem::DamageBuilding(*Building, Damage, Siege): the health actually taken off (siege takes no armour, stone included). 0 for null. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static int32 DamageBuildingBySiege(AHOLBuilding* Building, int32 Damage);
+
 	/** The type row's MaxHealth (UHOLBuildingSettings::FindType(TypeName)), -1 without a row. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static int32 GetBuildingTypeMaxHealth(FName TypeName);

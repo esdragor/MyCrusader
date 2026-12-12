@@ -279,8 +279,8 @@ namespace HOLConstruction
 
 	/**
 	 * Q-melee-sur-pierre = A (the user, 2026-12-11): true when a blow of that type does nothing to a building whose MeleeDamagePercent
-	 * is that: a melee or hero blow at 0 percent (stone wall, gate, towers: siege only). Siege and ranged blows are never unhurt here
-	 * (an arrow always scratches, siege takes the building down). The single source: GetBuildingDamage returns 0 exactly then, and the
+	 * is that: a melee, hero or ranged blow at 0 percent (stone wall, gate, towers: siege only; D692 (1), the arrow part behind the cvar
+	 * hol.Building.StoneStopsArrows, 1 by default). Siege is never unhurt here (it takes the building down). The single source: GetBuildingDamage returns 0 exactly then, and the
 	 * combat processor drops such a building as a target (own choice, ordered, and the net when a blow dealt 0) so the unit looks for
 	 * another target or goes round instead of striking for 0 for ever.
 	 */
