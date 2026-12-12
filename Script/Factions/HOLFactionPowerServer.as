@@ -625,7 +625,10 @@ namespace HOLFactionPowerServer
 			DrawBlessedRampartPlaceholder(Slot, Pose);
 			Log(n"LogHOLMatch", f"RpcPower: Blessed Rampart put down by slot {Slot}, Honor now {Decision.NewGaugeValue}");
 			// FARAMIR-1700: the effect as the world's board holds it (a scenario waits on this line, then deals damage to the stretch and beside it).
-			Log(n"LogHOLMatch", f"RpcPower: Blessed Rampart protects {HOLBlessedRampart::ProtectedCount(UHOLConstructionBoardScript::Get(), int64(RampartNowMs))} wall segments for {int(HOLBlessedRampart::DurationMs() / 1000)} s");
+			UHOLConstructionBoardScript RampartBoard = UHOLConstructionBoardScript::Get();
+			const int64 RampartNowMs64 = int64(RampartNowMs);
+			const int RampartProtected = HOLBlessedRampart::ProtectedCount(RampartBoard, RampartNowMs64);
+			Log(n"LogHOLMatch", f"RpcPower: Blessed Rampart protects {RampartProtected} wall segments for {int(HOLBlessedRampart::DurationMs() / 1000)} s");
 			return true;
 		}
 		// S1-b: the faction power is the book's Sacred Light (started FIRST: a failed start costs nothing), then the Honor and the row's cool-down are written.
