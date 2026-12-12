@@ -246,6 +246,12 @@ namespace HOLPlayerOrders
 		return UHOLGarrisonSubsystem::GetSlots(Building) > 0;
 	}
 
+	bool GarrisonInsteadOfDeposit(UWorld& World, const AHOLBuilding& Building, const TConstArrayView<uint32> UnitIds)
+	{
+		// RED STUB (FARAMIR-1255): the garrison never wins over the deposit, as AHOLPlayerController::OrderAt today.
+		return false;
+	}
+
 	bool Garrison(UWorld& World, const int32 PlayerIndex, const TConstArrayView<uint32> UnitIds, AHOLBuilding* Building)
 	{
 		return Verdict(&World, TEXT("Garrison"), UHOLPlayerOrdersBoard::AskGarrison(&World, PlayerIndex, ToBridgeIds(UnitIds), Building));
