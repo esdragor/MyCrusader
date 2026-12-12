@@ -1,9 +1,10 @@
-# [À ESSAYER] E-forum_garrison : 3 Lanciers entrent dans le Forum du joueur (garnison de 10 places) et le Forum tire des flèches sur trois ennemis proches
+# [OK SAUF BUG] E-forum_garrison : 3 Lanciers entrent dans le Forum du joueur (garnison de 10 places) et le Forum tire des flèches sur trois ennemis proches
+Reponse: OK SAUF BUG (utilisateur, 2026-12-12) : "ne tire qu une fleche alors qu il y a 3 hommes dedans (ca devrait etre 4 du coup)" -> Retours\BUG-forum_garrison-fleches.md ; fiche gardee dans Retours\ tant que le bug est ouvert (REPONSES-1322)
 
-STATUT : LOGIQUE SEULEMENT   (LOGIQUE SEULEMENT n'est jamais listé prêt ; le clic droit réel sur le Forum est un dépôt de ressources, pas une garnison : HOLPlayerController.cpp:1579-1598, lot C++)
-GESTE: interne      (commande `hol.Units.Garrison MainCentre`, même RequestGarrisonUnits que le clic droit d'une tour ; pas de vrai clic possible sur le Forum aujourd'hui)
+STATUT : LOGIQUE SEULEMENT   (LOGIQUE SEULEMENT n'est jamais listé prêt ; preflight FAIL (1) le 2026-12-12 13:24 sur l'avertissement de base « Unit type 'Abomination' has no mesh » (DA_Art vide créé par b30227353, présent dans tout scénario de ce tip), pas sur le scénario ; SON non entendu)
+GESTE: réel      (hol.Select.RightClickGround -16400 0 sur le Forum, modèle neutrals_qground, FARAMIR-1320 : journal 13:23:46 « Order: 3 units garrison MainCentre of slot 0 (own) » puis « Garrison: slot 0 puts 3 of 3 units in MainCentre (10 places, 0 inside before) » ; plus de hol.Units.Garrison ; D813 Q2 B, correctif fdc669249)
 SON: non entendu   (lancé avec -nosound)
-branches: garnison-1120
+branches: clic-droit-1255
 
 Règle (L7-6) : un essai de GESTE ou de SON reste LOGIQUE SEULEMENT tant que la ligne dit `interne` ou `non entendu`.
 
@@ -12,6 +13,9 @@ Ce que tu regardes (1 min, le scénario joue seul ; les étapes sont numérotée
 2. APRÈS : les trois Lanciers ont disparu de l'écran (entrés dans la garnison du Forum, 10 places), plus de cercle de sélection.
 3. Trois Lanciers ennemis rouges arrivent à environ 15 m : le Forum, parce qu'il est garni, tire des flèches sur eux (le Forum vide ne tire pas).
 
+Pré-vol FARAMIR-1320 (2026-12-12 13:23-13:24, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Faramir, branche clic-droit-1255 29ae49337, main 3735da8c7) : preflight.ps1 forum_garrison -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir FAIL (1) : seule ligne en échec = « Unit type 'Abomination' has no mesh () : it stays invisible » (LogHOLSimulation au démarrage, avant le scénario) ; check PASS 35 s, sanity audit OK, 3 PNG. Le bug des flèches de l'utilisateur (BUG-forum_garrison-fleches) n'est pas traité ici.
+PNG rouverts et vus par FARAMIR-1320 (13:23, Saved_Tests\Screenshots\WindowsEditor\HOL du worktree Faramir) : before = toit du Forum, 3 Lanciers bleus sélectionnés au nord, panneau Lancier (3) ; after = même Forum, Lanciers disparus, plus de panneau ; during = une flèche en vol sur le toit, 3 Lanciers rouges au nord, barre de vie verte.
+Historique (SAURON-1304 / ARWEN-1700, avant clic-droit-1255 ; le clic droit déposait alors) :
 Pré-vol (2026-12-11 13:13-13:20, agent SAURON-1304, worktree C:\Users\baudo\Documents\HeroesOfLiberty-Sauron, branche garnison-1120 26c049a94, avant la fusion de main) : `preflight.ps1 forum_garrison -Root C:\Users\baudo\Documents\HeroesOfLiberty-Sauron` PASS (check 22 s, sanity audit OK, 3 PNG). Fiche écrite par SAURON-1329 après la fusion de main (70a0d1dc8) ; le pré-vol sur ce tip fusionné reste à relancer (voir NON VÉRIFIÉ).
 Vérifié par ARWEN-1700 (2026-12-11 17:0x, sans jeu) :
 - Pourquoi le clic droit réel ne garnit pas : `AHOLPlayerController::OrderAt`, branche des dépôts HOLPlayerController.cpp:1579-1588 (bâtiment du joueur fini, `TakesDeliveries()` et `Accepts` non vide) rend la main AVANT la branche de garnison :1591-1598 (`HOLPlayerOrders::TakesGarrisonOrder`, cvar `hol.Garrison.RightClickEnters` 1) ; le Forum (`MainCentre`, BuildingTypes.csv) accepte (Food, Wood, Stone, Gold) : un clic droit de soldats sur ton Forum est donc un ordre « dépôt » (les non-porteurs marchent vers le point du sol), jamais une entrée. C'est la règle Q-garrison-ui Q2 défaut A (« les dépôts d'abord »), pas un oubli : mais pour un joueur, des soldats que l'on veut abriter dans le Forum ne peuvent pas y entrer à la souris. Question de design (garnir si les unités ne portent rien) : un fichier `Retours\Q-garrison-clic-droit.md` existe déjà (créé par un autre agent, non relu ici) ; rien n'est tranché par cette fiche.
@@ -24,5 +28,5 @@ PNG OUVERTS et vus (par SAURON-1304 ; forum_garrison_during rouvert par ARWEN-17
 NON VÉRIFIÉ : geste réel (clic droit sur le Forum = dépôt, jamais garnison) ; son ; scénario non rejoué avec play.ps1 ni preflight sur le tip fusionné avec main (DLL du 15:46 postérieure aux PNG du 13:19) ; la barre de vie des ennemis touchés et le nombre de flèches par salve à l'écran ; les valeurs (10 places Forum, 5 places Centre secondaire, flèche de tour) sont le défaut de Q-forum-garnison (A + A), pas validées par l'utilisateur ; sortir la garnison (case « Sortir tous ») non rejoué dans ce scénario ; Forum détruit avec garnison à l'intérieur.
 
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle, jamais « même commande avec… ».
-Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Sauron\Tools\Scenarios\play.ps1 forum_garrison -Root C:\Users\baudo\Documents\HeroesOfLiberty-Sauron`
+Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\Scenarios\play.ps1 forum_garrison -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.

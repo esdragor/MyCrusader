@@ -1,4 +1,5 @@
 # [À ESSAYER] E-monk_templar_noseal : le Moine des Templiers sélectionné n'a plus la case Sceau (R), il reste un soigneur (D1045)
+Reponse: OK (utilisateur, 2026-12-12 ; essai joue, reporte dans Auto_Journey_Retours.md ; REPONSES-1322)
 
 STATUT : VU À L'ÉCRAN (ce que l'écran montre : bloc du bas "Moine", grille sans case R ; la pression de la touche R n'est pas jouée par le scénario)
 - RECETTE FARAMIR-1229 (2026-12-09 12:3x, aube-1520 @ 24e42234, play.ps1 monk_templar_noseal -Hidden -Root Faramir) : touche R pressee (vrai evenement clavier, journal Key pressed: R), PNG monk_templar_noseal_keyR OUVERT et VU : Moine selectionne, case R vide, aucun anneau ni zone de lumiere ; comble le NON VERIFIE de SAURON-1146.

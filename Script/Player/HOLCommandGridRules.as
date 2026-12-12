@@ -220,6 +220,8 @@ namespace HOLCommandGridRules
 			{
 				Result.Command = EHOLGridCommandKind::Produce;
 				Result.TypeName = Context.Produces[Cell];
+				// GALADRIEL-1447 (D184, L11): the Abomination cell stays greyed until the owner has finished the Suture Pit (the server refuses it too: HOLRpc::QueueProductionAbominationRefusal).
+				Result.bGreyed = HOLAbomination::IsGridCellGreyed(Result.TypeName, Context.Researched);
 			}
 			else if (Context.bCrusadeSeat && Context.bPrimaryForum && !Context.bBuildingGroup && Cell == GetCrusadeCallCell())
 			{

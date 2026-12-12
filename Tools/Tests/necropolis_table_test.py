@@ -66,7 +66,7 @@ def main():
         check(allows(row["Faction"], "Legions") and not allows(row["Faction"], "Dawn") and not allows(row["Faction"], "Templars"),
               "Necropolis is the Legions' alone, got Faction %s" % row["Faction"])
         grid = produces(row["Produces"])
-        check(grid == ["Necromancer"], "Necropolis produces the Necromancer alone, got %s" % grid)
+        check(grid == ["Necromancer", "Abomination"], "Necropolis produces the Necromancer and the Abomination (GALADRIEL-1543), got %s" % grid)
         check(all(name in units and allows(units[name]["Faction"], "Legions") for name in grid), "every unit the Necropolis produces is a Legions unit")
         check(int(row["MaxQueue"]) >= 1, "Necropolis has a production queue")
     # No other building of the Legions already sits on the same cell of the same page (only the Dawn's Field Chapel shares cell 11).

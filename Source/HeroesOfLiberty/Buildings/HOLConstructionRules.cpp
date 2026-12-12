@@ -428,6 +428,12 @@ int32 HOLConstruction::GetHealthWithDamage(const int32 MaxHealth, const int64 Wo
 	return FMath::Max(0, GetHealth(MaxHealth, Work, TotalWork) - FMath::Max(Damage, 0));
 }
 
+// D692 (1), the user 2026-12-11 (RETRAIT_CAPACITE: archers no longer wear stone down): 1 = an arrow does 0 to a building whose
+// MeleeDamagePercent is 0 (stone wall, gate, towers: siege only); 0 = the old rule (RangedArmor, 1 damage at least).
+static TAutoConsoleVariable<int32> CVarStoneStopsArrows(
+	TEXT("hol.Building.StoneStopsArrows"), 1,
+	TEXT("1 = arrows do 0 damage to stone buildings (MeleeDamagePercent 0, D692 (1)); 0 = they scratch them for 1 at least."));
+
 int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackType AttackType, const int32 RangedArmor)
 {
 	const int32 Armor = AttackType == EHOLAttackType::Ranged ? FMath::Max(RangedArmor, 0) : 0;
@@ -436,15 +442,15 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 
 int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackType AttackType, const int32 RangedArmor, const int32 MeleeDamagePercent)
 {
-	// D692 / D1001: siege and ranged blows are as the three-argument rule (siege takes no armour, an arrow loses RangedArmor); melee
-	// and hero blows keep MeleeDamagePercent of their damage. At 0 percent nothing gets through (the stone wall, siege only), so the
-	// 1-damage floor of the other blows does not apply there.
+	// D692 / D1001: siege blows are as the three-argument rule (no armour); melee and hero blows keep MeleeDamagePercent of their damage;
+	// an arrow loses RangedArmor (1 at least). At 0 percent nothing but siege gets through (the stone wall, D692 (1), the user 2026-12-11:
+	// arrows too), so the 1-damage floor of the other blows does not apply there.
+	if (IsUnhurtBy(AttackType, MeleeDamagePercent))
+	{
+		return 0;
+	}
 	if (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero)
 	{
-		if (IsUnhurtBy(AttackType, MeleeDamagePercent))
-		{
-			return 0;
-		}
 		return FMath::Max(1, Damage * FMath::Min(MeleeDamagePercent, 100) / 100);
 	}
 	return GetBuildingDamage(Damage, AttackType, RangedArmor);
@@ -452,7 +458,12 @@ int32 HOLConstruction::GetBuildingDamage(const int32 Damage, const EHOLAttackTyp
 
 bool HOLConstruction::IsUnhurtBy(const EHOLAttackType AttackType, const int32 MeleeDamagePercent)
 {
-	// Melee and hero blows keep MeleeDamagePercent of their damage; at 0 percent (or below) nothing gets through. Siege and ranged always do.
+	// Melee and hero blows keep MeleeDamagePercent of their damage; at 0 percent (or below) nothing gets through, and an arrow
+	// neither (D692 (1), hol.Building.StoneStopsArrows). Siege always does.
+	if (AttackType == EHOLAttackType::Ranged)
+	{
+		return MeleeDamagePercent <= 0 && CVarStoneStopsArrows.GetValueOnAnyThread() != 0;
+	}
 	return (AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Hero) && MeleeDamagePercent <= 0;
 }
 
