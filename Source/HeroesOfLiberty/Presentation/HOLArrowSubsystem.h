@@ -128,6 +128,10 @@ private:
 	{
 		FVector From;
 		FVector LastTarget;
+		/** SAURON-1355: the line of the shot before its lane (Origin to Goal, the twins of a volley share it) and the sideways shift of this arrow's lane. */
+		FVector Origin = FVector::ZeroVector;
+		FVector Goal = FVector::ZeroVector;
+		FVector Lateral = FVector::ZeroVector;
 		FMassEntityHandle Target;
 		double Start = 0.0;
 		double Duration = 0.0;
