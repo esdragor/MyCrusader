@@ -273,6 +273,35 @@ if ($Phase -eq 'Launch') {
   $marker = '## Agents du ' + $now.ToString('yyyy-MM-dd')
   if ($jour -and $jour.Contains($marker)) { Say 'PASS' "tableau agent -> id -> worktree present ($marker)" }
   else { Say 'FAIL' "pas de tableau '$marker' dans Auto_Journey_Jour.md : l'ecrire AVANT de lancer ou d'envoyer un message (colonnes : nom, id, worktree, branche, tache, heure de lancement)" }
+  # CELEBORN-1255 (prio:12, axe 2 du 2026-12-11 ; 5 agents prepares jamais lances en vague 1, 29 min) : une ligne du Jour dont l'ENONCE a plus de $StartWaitMin min et dont l'agent n'a pas demarre
+  # (ni IN_USE.txt 'OCCUPE par <AGENT>' / 'libre : <AGENT>' dans son worktree, ni commit 'Agent: <AGENT>', ni rapport <AGENT>.md, ni nombre de commits au tableau) = FAIL VAGUE-DEMARRAGE.
+  # Meme controle sur le chemin ordinaire et sur -Integration (brief_commun 3n) ; pendant launch_wave.ps1 (HOL_WAVE_PREPARING=1) les lignes de la vague en preparation ne sont qu'un WARN.
+  if (-not $EnonceDir) { $EnonceDir = "$Main\Docs\Rapports" }
+  if ($jour -and $jour.Contains($marker) -and (Test-Path -LiteralPath $EnonceDir -PathType Container)) {
+    $vgLevel = if ($env:HOL_WAVE_PREPARING) { 'WARN' } else { 'FAIL' }
+    $vgIn = $false; $vgSeen = 0
+    foreach ($vl in ($jour -split "`r?`n")) {
+      if ($vl -match '^## ') { $vgIn = $vl.StartsWith($marker); continue }
+      if (-not $vgIn -or $vl -notmatch '^\|') { continue }
+      $vc = @($vl.Trim().Trim('|') -split '\|' | ForEach-Object { $_.Trim() })
+      $va = $vc[0]
+      if (-not $va -or $va -match '^(Agent|:?-+:?)$' -or $va -eq $AgentName) { continue }
+      $ve = Join-Path $EnonceDir "ENONCE-$va.txt"
+      if (-not (Test-Path -LiteralPath $ve -PathType Leaf)) { continue }
+      $vt = (Get-Item -LiteralPath $ve).LastWriteTime
+      if ($vt.Date -ne $now.Date -or ($now - $vt).TotalMinutes -le $StartWaitMin) { continue }
+      $vgSeen++
+      $vStarted = (Test-Path -LiteralPath (Join-Path $EnonceDir "$va.md")) -or (@(Get-ChildItem -LiteralPath $EnonceDir -Filter "$va-*.md" -File -ErrorAction SilentlyContinue).Count -gt 0)
+      if (-not $vStarted -and $vc.Count -ge 4 -and $vc[3] -and $vc[3] -ne '-') { $vStarted = $true }
+      if (-not $vStarted -and $vc.Count -ge 2 -and $vc[1] -match '^HeroesOfLiberty-[A-Za-z0-9_-]+$') {
+        $vw = Join-Path $WorktreesDir $vc[1]
+        $viu = Join-Path $vw 'IN_USE.txt'
+        if (Test-Path -LiteralPath $viu) { $vi1 = [string](Get-Content -LiteralPath $viu -TotalCount 1 -ErrorAction SilentlyContinue); if ($vi1 -match ('(OCCUPE par|libre :)\s+' + [regex]::Escape($va) + '\b')) { $vStarted = $true } }
+        if (-not $vStarted -and (Test-Path -LiteralPath (Join-Path $vw '.git'))) { if (@(git -C $vw log -1 --fixed-strings "--grep=Agent: $va" --format=%h 2>$null).Count -gt 0) { $vStarted = $true } }
+      }
+      if (-not $vStarted) { Say $vgLevel ("VAGUE-DEMARRAGE : {0} : ENONCE du {1} (il y a {2} min, seuil {3}) mais l'agent n'a pas demarre (ni IN_USE.txt OCCUPE, ni commit 'Agent: {0}', ni rapport {0}.md) : lance TOUS les Agent d'une vague dans UN message apres launch_wave.ps1, ou retire la ligne du Jour" -f $va, $vt.ToString('HH:mm'), [int]($now - $vt).TotalMinutes, $StartWaitMin) }
+    }
+  }
 
   $st = git -C $Main status --short 2>$null
   Test-Tracking $Main
