@@ -1042,6 +1042,11 @@ float UHOLTestWorldLibrary::GetShotDamage(const int32 Attack, const int32 Height
 	return HOLCombat::GetDamage(Archer, Target, 1, 0, 0, 0, HeightPercent);
 }
 
+float UHOLTestWorldLibrary::GetShotRange(const float AttackRange, const int32 HeightRangePercent)
+{
+	return HOLCombat::GetHeightRange(AttackRange, HeightRangePercent);
+}
+
 // ---- Lot D853 g (CELEBORN-1119cc): the building tests without components ----
 
 void UHOLTestWorldLibrary::SetBuildingConstructionState(AHOLBuilding* Building, const EHOLConstructionState State)

@@ -380,6 +380,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static float GetShotDamage(int32 Attack, int32 HeightPercent);
 
+	/** HOLCombat::GetHeightRange: the reach (cm) of a unit of this AttackRange on the wall walk, HeightRangePercent being the percent the combat applies (prio:249). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static float GetShotRange(float AttackRange, int32 HeightRangePercent);
+
 	// ---- Lot D853 g (CELEBORN-1119cc): the building tests without components (HOLBuildingTests.cpp: Foundation, Selection, Damage). Thin wrappers on the real AHOLBuilding methods ----
 
 	/** AHOLBuilding::SetConstructionState(State) (nothing for null). */

@@ -20,6 +20,12 @@ namespace HOLCombat
 		}
 	}
 
+	float GetHeightRange(const float AttackRange, const int32 HeightRangePercent)
+	{
+		// STUB (red first): the reach is not lengthened yet.
+		return AttackRange;
+	}
+
 	float GetDamage(const FHOLUnitTypeConstants& Attacker, const FHOLUnitTypeConstants& Defender, const int32 AttackerLevel, const int32 DefenderArmorBonus, const int32 AttackerAttackPercent, const int32 DefenderArmorPercent, const int32 AttackerHeightPercent)
 	{
 		int32 Damage = 0;
