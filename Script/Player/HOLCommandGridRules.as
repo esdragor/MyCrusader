@@ -81,6 +81,12 @@ namespace HOLCommandGridRules
 		return 4;
 	}
 
+	// GLORFINDEL-1320 (D883, answer 2026-12-11): the alarm bell cell of the finished secondary centre (W, cell 8 = the research row's first cell: the secondary centre has no research). The ONLY place of this choice.
+	int GetAlarmBellCell()
+	{
+		return 8;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{
@@ -227,6 +233,11 @@ namespace HOLCommandGridRules
 			{
 				// ELROND-1415 (D948, D956): the finished main Forum of a Templar seat calls the crusade (the Produce cells above keep their cells first).
 				Result.Command = EHOLGridCommandKind::CrusadeCall;
+			}
+			else if (Context.bSecondaryCentre && !Context.bBuildingGroup && Cell == GetAlarmBellCell())
+			{
+				// GLORFINDEL-1320 (D883, answer 2026-12-11): the finished secondary centre rings the alarm bell: the Peasants near enter its garrison (an instant order, no aim).
+				Result.Command = EHOLGridCommandKind::AlarmBell;
 			}
 			else if (Context.bGarrisonOccupied && !Context.bBuildingGroup && Cell == GetUngarrisonAllCellFor(Context.bPrimaryForum))
 			{

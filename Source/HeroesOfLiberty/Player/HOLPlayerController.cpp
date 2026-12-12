@@ -2398,6 +2398,8 @@ void AHOLPlayerController::GetGridCommands(TArray<FHOLGridCommand>& OutCommands)
 		Context.bGarrisonOccupied = Context.bBuildingFinished && GarrisonOccupants.Num() > 0;
 		Context.bForumDown = Building->IsForumDown();
 		Context.bMarket = Building->GetTypeName() == HOLBuildingTypeNames::Market;
+		// GLORFINDEL-1320 (D883): the secondary centre's alarm bell cell (the rule asks it finished).
+		Context.bSecondaryCentre = Building->GetTypeName() == HOLBuildingTypeNames::SecondaryCentre;
 		// SP3: the main Forum's specialization cells, read from the owner's view and the hero's tier (the server decides, D203).
 		Context.bPrimaryForum = Building->IsPrimaryForum();
 		if (Context.bPrimaryForum && HOLPlayerState)
@@ -2730,6 +2732,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	case EHOLGridCommand::NecroticCurse:
 	case EHOLGridCommand::RaiseCorpse:
 	case EHOLGridCommand::CrusadeCall:
+	case EHOLGridCommand::AlarmBell:
 	case EHOLGridCommand::Patrol:
 	case EHOLGridCommand::AttackMove:
 	case EHOLGridCommand::Stop:
@@ -2815,6 +2818,11 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 			// ELROND-1415 (D948): the crusade call button runs the same gesture as hol.Crusade.Request (script HOLControllerCommandsC2 -> ServerCrusadeCall, no target: the server picks the rally).
 			UE_LOG(LogHOLMatch, Display, TEXT("Grid: crusade call"));
 			ConsoleCommand(TEXT("hol.Crusade.Request"));
+			return;
+		case EHOLGridCommand::AlarmBell:
+			// GLORFINDEL-1320 (D883): the secondary centre's alarm bell, an instant order without aim: the Peasants of the owner near the selected building enter its garrison.
+			UE_LOG(LogHOLMatch, Display, TEXT("Grid: alarm bell"));
+			UHOLControllerCommandLibrary::RequestAlarmBellSelected(this, UHOLControllerCommandLibrary::AlarmBellRadiusCm);
 			return;
 		case EHOLGridCommand::NecroticRage:
 			UE_LOG(LogHOLMatch, Display, TEXT("Grid: necrotic rage"));

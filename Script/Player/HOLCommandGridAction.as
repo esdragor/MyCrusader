@@ -234,6 +234,12 @@ namespace HOLCommandGridAction
 			Result.UnitId = Context.NecromancerUnitId;
 			Result.Report = n"RaiseCorpse";
 		}
+		else if (Kind == EHOLGridCommandKind::AlarmBell)
+		{
+			// GLORFINDEL-1320 (D883): the alarm bell is sent at once, no aim; the executor (C++ UHOLControllerCommandLibrary::RequestAlarmBellSelected) garrisons the Peasants near the selected centre.
+			Result.Kind = EHOLGridActionKind::Send;
+			Result.Report = n"AlarmBell";
+		}
 		else if (Kind == EHOLGridCommandKind::CrusadeCall)
 		{
 			// DIAG-CROISADE-1925 (D88: the player DESIGNATES the target; the call sent at once had no aim, so the next ground click did nothing, the user's bug of crusade_button):
