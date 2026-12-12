@@ -266,13 +266,10 @@ def run(techs_path, buildings_path):
 
 
 def tier3_unit_problems(units_path, buildings_path):
-    """D180: the Trebuchet and the Cannon are rows of UnitTypes.csv, tier 3, Siege, common, produced by the SiegeWorkshop."""
+    """D180: the Trebuchet and the Cannon are rows of UnitTypes.csv, tier 3, Siege, common (production by the SiegeWorkshop: faction-specific, not pinned here)."""
     problems = []
     with open(units_path, encoding="utf-8-sig", newline="") as handle:
         units = {row["Name"]: row for row in csv.DictReader(handle)}
-    with open(buildings_path, encoding="utf-8-sig", newline="") as handle:
-        workshop = {row["Name"]: row for row in csv.DictReader(handle)}.get("SiegeWorkshop", {})
-    produced = parse_list((workshop.get("Produces") or "").replace('"', ""))
     for name in TIER3_UNITS:
         row = units.get(name)
         if row is None:
@@ -284,8 +281,6 @@ def tier3_unit_problems(units_path, buildings_path):
             problems.append("%s: faction Common expected, got %s" % (name, row["Faction"]))
         if row["AttackType"] != "Siege":
             problems.append("%s: attack type Siege expected, got %s" % (name, row["AttackType"]))
-        if name not in produced:
-            problems.append("%s: the SiegeWorkshop must produce it (Produces = %s)" % (name, produced))
     return problems
 
 

@@ -66,3 +66,5 @@ Trapper,UnitTypes,^- Pi.ges du Pi.geur
 ArmedPilgrim,UnitTypes,^- Pèlerin armé
 Abomination,UnitTypes,^- Abomination L
 CursedCemetery,BuildingTypes,^- Cimeti.re maudit
+Trebuchet,UnitTypes,^- Tr.buchet
+Cannon,UnitTypes,^- Canon
