@@ -248,8 +248,17 @@ namespace HOLPlayerOrders
 
 	bool GarrisonInsteadOfDeposit(UWorld& World, const AHOLBuilding& Building, const TConstArrayView<uint32> UnitIds)
 	{
-		// RED STUB (FARAMIR-1255): the garrison never wins over the deposit, as AHOLPlayerController::OrderAt today.
-		return false;
+		// D813 Q2 B: one carrier of a resource the building accepts keeps the click a drop-off (the carried resource is in the unit view, a client has it too).
+		const FHOLBuildingTypeRow* Type = Building.GetType();
+		for (const uint32 UnitId : UnitIds)
+		{
+			FHOLUnitView View;
+			if (Type && HOLUnitView::Find(World, UnitId, View) && View.bCarrying && Type->AcceptsResource(View.LoadResource))
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	bool Garrison(UWorld& World, const int32 PlayerIndex, const TConstArrayView<uint32> UnitIds, AHOLBuilding* Building)
