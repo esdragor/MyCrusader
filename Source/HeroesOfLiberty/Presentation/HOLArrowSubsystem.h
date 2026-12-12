@@ -67,6 +67,8 @@ public:
 	int64 GetLaunchedCount() const { return Launched; }
 	/** AR0-a4 (tests): the mesh the Index-th arrow in flight is drawn with (its group's), or null. */
 	const UStaticMesh* GetInFlightMesh(int32 Index) const { return Arrows.IsValidIndex(Index) && Meshes.IsValidIndex(Arrows[Index].Group) ? Meshes[Arrows[Index].Group].Get() : nullptr; }
+	/** SAURON-1355 (tests): where the Index-th arrow in flight leaves (cm, world), or zero. */
+	FVector GetInFlightFrom(int32 Index) const { return Arrows.IsValidIndex(Index) ? Arrows[Index].From : FVector::ZeroVector; }
 	int64 GetLandedCount() const { return Landed; }
 	int64 GetGapCount() const { return GapCount; }
 	double GetGapMeanMs() const { return GapCount > 0 ? GapSumMs / GapCount : 0.0; }
