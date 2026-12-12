@@ -81,6 +81,12 @@ namespace HOLCommandGridRules
 		return 4;
 	}
 
+	// GLORFINDEL-1320 (D883, answer 2026-12-11): the alarm bell cell of the finished secondary centre (W, cell 8 = the research row's first cell: the secondary centre has no research). The ONLY place of this choice.
+	int GetAlarmBellCell()
+	{
+		return 8;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{

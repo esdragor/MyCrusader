@@ -91,6 +91,8 @@ bool FHOLBindingsLightSealTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("RaiseCorpse follows CrusadeCall (GALADRIEL-2230, D1029)"), static_cast<int32>(EHOLGridCommand::RaiseCorpse), static_cast<int32>(EHOLGridCommand::CrusadeCall) + 1);
 	TestEqual(TEXT("Patrol has the same number in the rule's enum and the script's UENUM"), static_cast<uint8>(EHOLGridCommandKind::Patrol), static_cast<uint8>(EHOLGridCommand::Patrol));
 	TestEqual(TEXT("Patrol follows RaiseCorpse (GLORFINDEL-1044, case F)"), static_cast<int32>(EHOLGridCommand::Patrol), static_cast<int32>(EHOLGridCommand::RaiseCorpse) + 1);
+	TestEqual(TEXT("AlarmBell has the same number in the rule's enum and the script's UENUM (GLORFINDEL-1320, D883)"), static_cast<uint8>(EHOLGridCommandKind::AlarmBell), static_cast<uint8>(EHOLGridCommand::AlarmBell));
+	TestEqual(TEXT("AlarmBell follows Patrol"), static_cast<int32>(EHOLGridCommand::AlarmBell), static_cast<int32>(EHOLGridCommand::Patrol) + 1);
 	FHOLGridContext Context;
 	TestFalse(TEXT("bMonkUnit false by default"), Context.bMonkUnit);
 	FHOLGridContextView View;

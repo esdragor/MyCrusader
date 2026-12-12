@@ -33,6 +33,7 @@ enum class EHOLGridCommandKind : uint8
 	CrusadeCall,
 	RaiseCorpse,
 	Patrol,
+	AlarmBell,
 };
 
 /** EHOLCommandFeedback as a UENUM, same order. */
@@ -139,6 +140,9 @@ struct FHOLGridContextView
 	bool bNecromancerUnit = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bCrusadeSeat = false;
+	/** FHOLGridContext::bSecondaryCentre (GLORFINDEL-1320, D883). */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	bool bSecondaryCentre = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bPrimaryForum = false;
 	/** FHOLGridContext::HeroCooldownSeconds[3], indexed by the hero ability number (GetHeroAbilityAura / CloseRanks / Banner); a missing entry is 0. */
