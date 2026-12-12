@@ -75,6 +75,12 @@ namespace HOLBiomeApply
 		return FLinearColor(SrgbChannelToLinear(Color.R), SrgbChannelToLinear(Color.G), SrgbChannelToLinear(Color.B), 1.0f);
 	}
 
+	// D656: the colour (linear, as the baked decor's matte material holds it) a piece of the map's identity decor takes in a biome. STUB (red).
+	FLinearColor IdentityColorOf(int Index, const FLinearColor& Original)
+	{
+		return Original;
+	}
+
 	// The biome to put on the world (B1 visual): the console's override first (hol.Biome.Index 0 to 4, the scenarios and the tour of the
 	// five biomes), else the match's key (the lobby's choice, replicated with the configuration). -1 = the map's own: the look the map file
 	// carries (Tools/Editor/maps/ambience.py) is left as it is, nothing is set. "default" and an unknown key are the map's own.
