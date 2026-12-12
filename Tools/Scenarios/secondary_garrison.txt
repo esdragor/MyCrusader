@@ -1,0 +1,43 @@
+# Centre secondaire garni (fort-garnison-1700, SAURON-1700) : 3 Lanciers entrent dans le Centre secondaire du joueur (5 places, D384 / Q-forum-garnison A) au VRAI clic droit, un ennemi approche, le centre tire (5 de degat / 1,625 s, portee 30 m, ne tire que garni).
+# Modele : forum_garrison (SAURON-1304) pour le Forum, tower_wood_garrison pour le clic droit reel. Plain, deux joueurs (secondary_garrison.json).
+# Le centre secondaire est pose par l'aide d'essai hol.Cheat.SpawnBuilding (la pose au geste reel est jouee par secondary_centre) a 4000 0 du Forum : -12400 0.
+hol.Cheat.Resources 5000
+hol.Cheat.Population 165
+hol.AI.ThinkSteps 100000
+hol.Camera.FocusNear 4000 0
+frames 5
+hol.Cheat.SpawnBuilding SecondaryCentre 0 4000 0
+waitlog Cheat: spawned SecondaryCentre of slot 0
+frames 5
+hol.Camera.FocusNear 5200 0
+hol.Units.SpawnHere 3 Spearman 0 250
+waitunits 3
+hol.Camera.FocusNear 4600 0
+hol.Camera.Zoom 2
+hol.Select.Army
+waitlog Select army: 3 soldiers
+frames 5
+note 1. AVANT : le Centre secondaire du joueur et ses 3 Lanciers selectionnes a cote, encore dehors.
+capture secondary_garrison_before
+# VRAI clic droit sur le Centre secondaire (il accepte les ressources comme le Forum) : des soldats qui ne portent rien garnissent (D813 Q2 B, HOLPlayerOrders::GarrisonInsteadOfDeposit, clic-droit-1255).
+hol.Select.RightClickGround -12400 0
+waitlog Scripted right click at
+waitlog Garrison: slot 0 puts
+frames 20
+note 2. APRES : les Lanciers sont entres dans le Centre secondaire : ils ont disparu de l'ecran.
+capture secondary_garrison_after
+hol.Combat.LogBuildingShots 1
+hol.Arrow.Scale 3
+hol.Arrow.SlowMotion 4
+hol.Camera.FocusNear 5500 0
+hol.Units.SpawnHere 3 Spearman 1 250
+waitunits 3
+hol.Camera.FocusNear 4600 0
+hol.Camera.Zoom 1
+waitshaders 60
+note 3. Trois Lanciers ennemis a ~15 m du Centre secondaire garni : il lache une fleche.
+waitlog Combat: building shot
+hol.Combat.ArrowReport
+capture secondary_garrison_during
+hol.Test.Sanity
+quit

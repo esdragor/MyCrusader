@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+secondary_garrison_before | le Centre secondaire du joueur (batiment moyen au centre de l'ecran), 3 Lanciers bleus selectionnes (cercles blancs) juste a cote, dehors ; panneau Lancier (3) en bas a gauche
+secondary_garrison_after | le meme Centre secondaire, les 3 Lanciers ont DISPARU de l'ecran (entres dans la garnison), plus de cercles ni de panneau Lancier (3)
+secondary_garrison_during | le Centre secondaire du joueur et 3 Lanciers ROUGES ennemis a ~15 m : une fleche du centre en vol vers eux (il tire parce qu'il est garni)
