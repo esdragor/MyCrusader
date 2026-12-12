@@ -959,6 +959,105 @@ bool FHOLGarrisonRightClickTest::RunTest(const FString& Parameters)
 	Table->RemoveRow(TestTowerType);
 	return true;
 }
+// FARAMIR-1255 (D813 Q2, Retours/Q-garrison-clic-droit.md answer B): a right click on a building that is a deposit AND has garrison places (Forum, secondary
+// Centre) garrisons when no selected unit carries a resource the building accepts, and stays a drop-off when one does. The carried resource is read from the
+// unit view (what a client knows); the effect is read through the real chain (HOLPlayerOrders::Garrison, the queue, the step): the Spearman ends inside.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGarrisonDepotRightClickTest, "HeroesOfLiberty.Garrison.DepotRightClick", UE::HeroesOfLiberty::Tests::GarrisonOrder::Flags)
+
+bool FHOLGarrisonDepotRightClickTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::GarrisonOrder;
+	UDataTable* Table = const_cast<UDataTable*>(GetDefault<UHOLBuildingSettings>()->BuildingTypesTable.LoadSynchronous());
+	const FHOLBuildingTypeRow* HouseRow = Table ? Table->FindRow<FHOLBuildingTypeRow>(HOLBuildingTypeNames::House, TEXT("garrison test")) : nullptr;
+	if (!TestNotNull(TEXT("the building type table and its House row"), HouseRow))
+	{
+		return false;
+	}
+	FHOLBuildingTypeRow DepotRow = *HouseRow;
+	DepotRow.GarrisonSlots = 2;
+	DepotRow.Accepts = { EHOLResource::Wood, EHOLResource::Food };
+	Table->AddRow(TestTowerType, DepotRow);
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* GameState = World->SpawnActor<AHOLGameState>();
+	World->SetGameState(GameState);
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	AHOLBuilding* Depot = World->SpawnActor<AHOLBuilding>(FVector(3000.0, 0.0, 0.0), FRotator::ZeroRotator);
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("simulation"), Simulation) && TestNotNull(TEXT("mass"), EntitySubsystem) && TestNotNull(TEXT("depot"), Depot))
+	{
+		Depot->Setup(TestTowerType, 0, 0);
+		const auto RunStep = [Simulation, Units]
+		{
+			const int64 Step = Simulation->AdvanceStepIndexForTests();
+			Simulation->GetOnStepStarted().Broadcast(Step);
+			Units->ServeBirthRequests();
+			Simulation->GetOnStepEnded().Broadcast(Step);
+		};
+		const auto Place = [Units](const TCHAR* TypeName, const FVector& Location)
+		{
+			TArray<uint32> Before;
+			Units->GetAllUnitIds(Before);
+			FHOLUnitSpawnRequest Request;
+			Request.TypeName = FName(TypeName);
+			Request.Count = 1;
+			Request.OwnerPlayer = 0;
+			Request.Center = Location;
+			Units->RequestUnits(Request);
+			Units->ServeBirthRequests();
+			TArray<uint32> After;
+			Units->GetAllUnitIds(After);
+			uint32 Born = 0;
+			for (const uint32 Id : After)
+			{
+				Born = Before.Contains(Id) ? Born : Id;
+			}
+			return Born;
+		};
+		const uint32 Soldier = Place(TEXT("Spearman"), FVector(2000.0, -600.0, 0.0));
+		const uint32 Carrier = Place(TEXT("Peasant"), FVector(2000.0, 600.0, 0.0));
+		FHOLGatherFragment* Gather = nullptr;
+		if (Carrier)
+		{
+			const FMassEntityHandle Entity = Units->FindEntity(Carrier);
+			FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+			Gather = EntityManager.IsEntityValid(Entity) ? EntityManager.GetFragmentDataPtr<FHOLGatherFragment>(Entity) : nullptr;
+		}
+		if (TestTrue(TEXT("the Spearman and the Peasant born, the Peasant has a gather fragment"), Soldier && Carrier && Gather))
+		{
+			const uint32 SoldierOnly[] = { Soldier };
+			const uint32 CarrierOnly[] = { Carrier };
+			const uint32 Both[] = { Soldier, Carrier };
+			TestTrue(TEXT("the depot with places takes the garrison order of its owner"), HOLPlayerOrders::TakesGarrisonOrder(*Depot, 0));
+			TestTrue(TEXT("nobody carries: the right click garrisons"), HOLPlayerOrders::GarrisonInsteadOfDeposit(*World, *Depot, Both));
+
+			Gather->Load.Resource = EHOLResource::Wood;
+			Gather->Load.Amount = 10;
+			TestFalse(TEXT("a Peasant carrying wood, which the depot accepts: a drop-off"), HOLPlayerOrders::GarrisonInsteadOfDeposit(*World, *Depot, CarrierOnly));
+			TestFalse(TEXT("one carrier in the selection keeps the whole click a drop-off"), HOLPlayerOrders::GarrisonInsteadOfDeposit(*World, *Depot, Both));
+			TestTrue(TEXT("the Spearman alone, the carrier not selected: garrison"), HOLPlayerOrders::GarrisonInsteadOfDeposit(*World, *Depot, SoldierOnly));
+
+			Gather->Load.Resource = EHOLResource::Stone;
+			TestTrue(TEXT("a Peasant carrying stone, which the depot does not accept: garrison"), HOLPlayerOrders::GarrisonInsteadOfDeposit(*World, *Depot, CarrierOnly));
+
+			// The effect, through the real chain: the garrison order of the click enters the queue and the Spearman ends inside.
+			if (HOLPlayerOrders::GarrisonInsteadOfDeposit(*World, *Depot, SoldierOnly))
+			{
+				TestTrue(TEXT("the garrison order enters the queue"), HOLPlayerOrders::Garrison(*World, 0, SoldierOnly, Depot));
+			}
+			RunStep();
+			TestTrue(TEXT("after the step the Spearman is inside the depot"), Units->GetGarrison(Soldier) == Depot);
+		}
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	Table->RemoveRow(TestTowerType);
+	return true;
+}
 // F7 lot 4a (ELROND-1120h): the order "this unit comes out" (HOLPlayerOrders::UngarrisonUnit) takes ONE occupant out of its tower at the next step, the others stay
 // inside; refused to another slot, to a unit on the field and to an unknown unit. The owner's list of occupants (AHOLBuilding::GetGarrisonOccupants, replicated to
 // the owner: what the client's frame reads) follows every enter and exit.

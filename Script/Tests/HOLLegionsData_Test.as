@@ -177,8 +177,9 @@ void Test_LegionsNecropolisRow(FUnitTest& T)
 	T.AssertEquals(1, HOLConstructionRead::GetBuildingTypeCategory(Row), "Necropolis: military");
 	T.AssertEquals(11, HOLCommandGridRead::GetBuildGridSlotOfType(n"Necropolis"), "Necropolis: the builders' cell 11");
 	TArray<FName> Produces = HOLCommandGridRead::GetProducesOf(n"Necropolis");
-	T.AssertEquals(1, Produces.Num(), "Necropolis: produces one unit type");
+	T.AssertEquals(2, Produces.Num(), "Necropolis: produces two unit types (the Necromancer and, from L11, the Abomination)");
 	T.AssertTrue(Produces.Contains(n"Necromancer"), "Necropolis: produces the Necromancer");
+	T.AssertTrue(Produces.Contains(n"Abomination"), "Necropolis: produces the Abomination (GALADRIEL-1543, Q-abomination-batiment default A)");
 }
 
 // D957 Q2 A through the real command grid: a finished Necropolis shows the Necromancer on A and the Necromancers' Tower on the research row (W), the Barracks do not

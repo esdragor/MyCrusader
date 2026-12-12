@@ -274,6 +274,21 @@ namespace HOLGameNames
 			// F1 (Fortifications, D892); en / ja wait for the answer to Q-noms-murs-en-ja (Tools/Localization/fill_po.py).
 			return LOCTEXT("StoneWall", "Mur de pierre");
 		}
+		if (TypeName == FName(TEXT("StoneGate")))
+		{
+			// ARWEN-1447 (prio:241 / prio:250, D694): en / ja in Game.po fr / en / ja and Tools/Localization/fill_po.py (ARWEN-1329).
+			return LOCTEXT("StoneGate", "Porte de pierre");
+		}
+		if (TypeName == FName(TEXT("StoneTower")))
+		{
+			// ARWEN-1447 (prio:241 / prio:250, D694): en / ja in Game.po fr / en / ja and Tools/Localization/fill_po.py (ARWEN-1329).
+			return LOCTEXT("StoneTower", "Tour de pierre");
+		}
+		if (TypeName == FName(TEXT("ReinforcedTower")))
+		{
+			// ARWEN-1447 (prio:241 / prio:250, D694): en / ja in Game.po fr / en / ja and Tools/Localization/fill_po.py (ARWEN-1329).
+			return LOCTEXT("ReinforcedTower", "Tour renforcée");
+		}
 		if (Row && !Row->DisplayName.IsEmpty())
 		{
 			return Row->DisplayName;

@@ -430,6 +430,32 @@ void Test_StoneWallIsATableRow(FUnitTest& T)
 	T.AssertTrue(Figures.BuildTime > 0.f, "the stone wall takes time to build (D867: each cell is a building site)");
 }
 
+// ELROND-1700 (prio:58, user answer 2026-12-11): the stone gate, the stone tower and the reinforced tower are SIEGE ONLY like the stone wall:
+// MeleeDamagePercent 0 in the table row, so a melee or hero blow does nothing to them and a siege blow keeps all its damage (D692 (1), D1001).
+// The damage is computed by the real rule (HOLConstructionRead::GetBuildingDamage) from the real row of the table, nothing typed by hand.
+void Test_StoneBuildingsAreSiegeOnly(FUnitTest& T)
+{
+	TArray<FName> Stone;
+	Stone.Add(n"StoneWall");
+	Stone.Add(n"StoneGate");
+	Stone.Add(n"StoneTower");
+	Stone.Add(n"ReinforcedTower");
+	for (int Index = 0; Index < Stone.Num(); Index++)
+	{
+		FString Name = Stone[Index].ToString();
+		FHOLBuildingTypeRow Row;
+		T.AssertTrue(HOLBuildingType::FindRow(Stone[Index], Row), Name + " is a row of the building type table");
+		T.AssertEquals(0, Row.MeleeDamagePercent, Name + " takes no melee damage (siege only)");
+		T.AssertEquals(0, HOLConstructionRead::GetBuildingDamage(100, 0, Row.RangedArmor, Row.MeleeDamagePercent), Name + ": a melee blow of 100 does 0");
+		T.AssertEquals(0, HOLConstructionRead::GetBuildingDamage(100, 3, Row.RangedArmor, Row.MeleeDamagePercent), Name + ": a hero blow of 100 does 0");
+		T.AssertEquals(100, HOLConstructionRead::GetBuildingDamage(100, 2, Row.RangedArmor, Row.MeleeDamagePercent), Name + ": a siege blow of 100 does 100");
+	}
+	// The wooden buildings keep their reduced melee (a palisade is not siege only).
+	FHOLBuildingTypeRow Wood;
+	T.AssertTrue(HOLBuildingType::FindRow(n"Palisade", Wood), "the palisade row is there to compare with");
+	T.AssertTrue(Wood.MeleeDamagePercent > 0, "the palisade still takes melee damage");
+}
+
 // F10: the wooden gate only replaces a section of wooden palisade (D691: the stone gate is another building), never a stone wall.
 void Test_WoodGateDoesNotReplaceStoneWall(FUnitTest& T)
 {

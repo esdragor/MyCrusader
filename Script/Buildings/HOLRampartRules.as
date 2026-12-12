@@ -2,8 +2,8 @@
 // by a tower or a stone gate, who may come down, what a fall costs, which units fall when a segment goes, which wall the siege aims at first.
 // No world access, tested in Script\Tests\HOLRampartRules_Test.as. NOT here (C++, reported): the two-level navigation (walk surface on the top
 // of the segments, links to the ground at the towers and gates), the per-unit "on the rampart" state, the render height, the fall itself.
-// The type names are the ones the plan gives (StoneWall exists in BuildingTypes.csv; TowerStone / TowerReinforced are the names of the tower rows to come,
-// as in HOLGarrisonRules.as). The stone gate and the Bastion are NOT listed: their row names are not decided yet (F10, D714).
+// The type names are the ROW names of BuildingTypes.csv (StoneWall, StoneTower, ReinforcedTower; the rows exist since walls-1520, F10),
+// not the names the plan once gave (TowerStone / TowerReinforced). The stone gate (StoneGate) and the Bastion are NOT listed: whether the gate is an access is not decided (F10, D714).
 
 // D1002: 1 (the default) = the hero climbs with the foot soldiers and the shooters; 0 = he stays on the ground.
 const FConsoleVariable CVar_RampartHero("hol.Rampart.Hero", 1);
@@ -25,7 +25,7 @@ namespace HOLRampart
 	// D694 (2): a unit gets up by a stone tower or a reinforced tower (the watch tower is the AoE4 tower, not an access).
 	bool IsAccessPoint(FName BuildingType)
 	{
-		return BuildingType == n"TowerStone" || BuildingType == n"TowerReinforced";
+		return BuildingType == n"StoneTower" || BuildingType == n"ReinforcedTower";
 	}
 
 	// D694 (3), D1002: foot soldiers and shooters (and the hero, setting hol.Rampart.Hero); never cavalry nor siege. Kinds are HOLGarrison::Kind*.

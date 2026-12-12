@@ -61,6 +61,19 @@ $nWt = 0
 $reps = [ordered]@{}
 $idle = New-Object System.Collections.Generic.List[string]
 $repFiles = if (Test-Path -LiteralPath $ReportDir -PathType Container) { @(Get-ChildItem -LiteralPath $ReportDir -Filter '*.md' -File -ErrorAction SilentlyContinue) } else { @() }
+$repWt = @{}   # report file name -> worktree short name, read from the Worktree field of ENONCE-<AGENT>.txt (AGENT = report name, then without its trailing -segments)
+foreach ($rf in $repFiles) {
+  $ag = [IO.Path]::GetFileNameWithoutExtension($rf.Name)
+  while ($ag) {
+    $ef = Join-Path $ReportDir "ENONCE-$ag.txt"
+    if (Test-Path -LiteralPath $ef -PathType Leaf) {
+      $em = [regex]::Match([IO.File]::ReadAllText($ef), '(?m)^Worktree\s+(\S.*?)\s+\(branche')
+      if ($em.Success) { $repWt[$rf.Name] = ((Split-Path $em.Groups[1].Value.Trim() -Leaf) -replace '^HeroesOfLiberty-', '') }
+      break
+    }
+    $cut = $ag.LastIndexOf('-'); if ($cut -le 0) { break }; $ag = $ag.Substring(0, $cut)
+  }
+}
 foreach ($d in Get-ChildItem -LiteralPath $Docs -Directory -Filter 'HeroesOfLiberty-*' -ErrorAction SilentlyContinue | Sort-Object Name) {
   if (-not (Test-Path -LiteralPath (Join-Path $d.FullName '.git'))) { continue }
   $sha = ([string](git -C $d.FullName rev-parse --short HEAD 2>$null)).Trim()
@@ -68,7 +81,8 @@ foreach ($d in Get-ChildItem -LiteralPath $Docs -Directory -Filter 'HeroesOfLibe
   $nWt++
   $wn = $d.Name -replace '^HeroesOfLiberty-', ''
   $cur[$wn] = "$sha/$dirty"
-  $last = $repFiles | Where-Object { $_.Name -match ('^' + [regex]::Escape($wn.ToUpper()) + '-\d{4}') } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  # CELEBORN-1255 (prio:14) : a report with an ENONCE-<AGENT>.txt belongs to the worktree named by ITS "Worktree <path> (branche ...)" field ; the name prefix only serves reports without enonce
+  $last = $repFiles | Where-Object { $rw = $repWt[$_.Name]; if ($rw) { $rw -eq $wn } else { $_.Name -match ('^' + [regex]::Escape($wn.ToUpper()) + '-\d{4}') } } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   $act = [datetime]::MinValue
   $ct = ([string](git -C $d.FullName log -1 --format=%ct 2>$null)).Trim()
   if ($ct -match '^\d+$') { $act = [DateTimeOffset]::FromUnixTimeSeconds([long]$ct).LocalDateTime }

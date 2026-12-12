@@ -86,6 +86,12 @@ namespace HOLPlayerOrders
 	 * deposits) and again by the server (Garrison below). Kinds and free places are the garrison's at the step (the script's HOLGarrison::Admitted).
 	 */
 	HEROESOFLIBERTY_API bool TakesGarrisonOrder(const AHOLBuilding& Building, int32 PlayerIndex);
+	/**
+	 * FARAMIR-1255 (D813 Q2, Retours/Q-garrison-clic-droit.md answer B): a right click of UnitIds on a building that is a deposit AND has garrison places (Forum,
+	 * secondary Centre) garrisons when no selected unit carries a resource the building accepts (the client knows the carried resource from the unit view); one
+	 * carrier of an accepted resource keeps it a drop-off. Read by AHOLPlayerController::OrderAt before the deposit branch, behind TakesGarrisonOrder.
+	 */
+	HEROESOFLIBERTY_API bool GarrisonInsteadOfDeposit(UWorld& World, const AHOLBuilding& Building, TConstArrayView<uint32> UnitIds);
 	/** F7 lot 4b: UnitIds enter Building (UHOLCommandSubsystem::IssueGarrisonOrder) when TakesGarrisonOrder; false: refused here, the caller moves them. */
 	HEROESOFLIBERTY_API bool Garrison(UWorld& World, int32 PlayerIndex, TConstArrayView<uint32> UnitIds, AHOLBuilding* Building);
 	/** F7 lot 4a: every occupant of Building out (UHOLCommandSubsystem::IssueUngarrisonAllOrder), the building's owner only. */

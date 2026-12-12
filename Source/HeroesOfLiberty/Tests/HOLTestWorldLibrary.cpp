@@ -1128,6 +1128,17 @@ int32 UHOLTestWorldLibrary::DamageBuildingByAttack(AHOLBuilding* Building, const
 	return 0;
 }
 
+int32 UHOLTestWorldLibrary::DamageBuildingBySiege(AHOLBuilding* Building, const int32 Damage)
+{
+#if WITH_DEV_AUTOMATION_TESTS
+	if (Building)
+	{
+		return UHOLConstructionSubsystem::DamageBuilding(*Building, Damage, EHOLAttackType::Siege);
+	}
+#endif
+	return 0;
+}
+
 int32 UHOLTestWorldLibrary::GetBuildingTypeMaxHealth(const FName TypeName)
 {
 #if WITH_DEV_AUTOMATION_TESTS
