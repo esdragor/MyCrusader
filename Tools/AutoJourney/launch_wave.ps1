@@ -1,0 +1,60 @@
+# launch_wave.ps1 (CELEBORN-1255, prio:12, axe 2 du 2026-12-11) : prepares EVERY enonce of a wave in ONE call and returns the list to launch.
+# Measure that led to it : 5 agents prepared but never launched in wave 1 (29 min), blocking Agent calls of 14-22 min in wave 2. The chief now runs this script once,
+# then sends ALL the Agent calls in ONE message (one prompt per LANCER line below). session_gate Launch fails a Jour row whose agent did not start 2 min after its
+# ENONCE (VAGUE-DEMARRAGE) ; while this script prepares the wave it sets HOL_WAVE_PREPARING=1 so the rows of the wave itself are only a WARN.
+# Spec file (UTF-8), one agent per line, blank lines and lines starting with # ignored :  AGENT | ROOT | TASK | FLAGS | TACHE
+#   FLAGS (optional) = launch_agent.ps1 switches/values : -Cpp -Bug -Recette -After -Diag -Integration -Minutes N -Domain "<words>"
+#   TACHE (optional) = extra enonce lines, "\n" separates lines.
+# Output : the launch_agent.ps1 line of each agent (PASS ... / FAIL ...), then one `LANCER <AGENT> : <prompt>` line per prepared agent, then `VAGUE n/m prets`.
+# Exit : 0 every line prepared ; 1 at least one FAIL (the others are still prepared) ; 2 spec unusable. A FAIL line never stops the others.
+# Usage : launch_wave.ps1 -Spec <file> [-FeuVert <file>] [-MainRoot <copie principale>]   (tests : -JourFile -EnonceDir -GateScript -Now -NoGate -DomainsFile). Test : launch_wave_test.ps1.
+param(
+  [Parameter(Mandatory = $true)][string]$Spec,
+  [string]$FeuVert = '',
+  [string]$MainRoot = 'C:\Users\baudo\Documents\MyCrusader',
+  [string]$JourFile = '',
+  [string]$EnonceDir = '',
+  [string]$GateScript = '',
+  [string]$DomainsFile = '',
+  [string]$Now = '',
+  [switch]$NoGate
+)
+$ErrorActionPreference = 'Continue'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Launch = Join-Path $Here 'launch_agent.ps1'
+if (-not (Test-Path -LiteralPath $Spec -PathType Leaf)) { Write-Output "FAIL spec introuvable : $Spec"; exit 2 }
+$specLines = @([IO.File]::ReadAllLines($Spec, (New-Object Text.UTF8Encoding $false)) | Where-Object { $_.Trim() -and $_.TrimStart() -notmatch '^#' })
+if ($specLines.Count -eq 0) { Write-Output "FAIL spec vide : $Spec"; exit 2 }
+$env:HOL_WAVE_PREPARING = '1'
+$ok = 0
+$prompts = New-Object System.Collections.Generic.List[string]
+try {
+  foreach ($ln in $specLines) {
+    $f = @($ln -split '\|' | ForEach-Object { $_.Trim() })
+    if ($f.Count -lt 3 -or -not $f[0] -or -not $f[1] -or -not $f[2]) { Write-Output "FAIL ligne illisible (AGENT | ROOT | TASK | FLAGS) : $ln"; continue }
+    $agent = $f[0]
+    $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Launch, '-Agent', $agent, '-Root', $f[1], '-Task', $f[2], '-MainRoot', $MainRoot)
+    if ($f.Count -ge 4 -and $f[3]) {
+      foreach ($tok in [regex]::Matches($f[3], '"([^"]*)"|(\S+)')) { $a += $(if ($tok.Groups[1].Success) { $tok.Groups[1].Value } else { $tok.Groups[2].Value }) }
+    }
+    if ($f.Count -ge 5 -and $f[4]) { $a += @('-Tache', $f[4].Replace('\n', "`r`n")) }
+    if ($FeuVert) { $a += @('-FeuVert', $FeuVert) }
+    if ($JourFile) { $a += @('-JourFile', $JourFile) }
+    if ($EnonceDir) { $a += @('-EnonceDir', $EnonceDir) }
+    if ($GateScript) { $a += @('-GateScript', $GateScript) }
+    if ($DomainsFile) { $a += @('-DomainsFile', $DomainsFile) }
+    if ($Now) { $a += @('-Now', $Now) }
+    if ($NoGate) { $a += '-NoGate' }
+    $res = (@(& powershell.exe @a 2>&1 | ForEach-Object { "$_" }) -join ' ').Trim()
+    if ($LASTEXITCODE -eq 0 -and $res -match '^PASS \S+ arret \S+ enonce (.+?)( WARN .*)?$') {
+      $ok++
+      Write-Output $res
+      $prompts.Add(('LANCER {0} : Lis {1} et ex{2}cute-le. Ne contacte aucune autre session Claude.' -f $agent, $Matches[1], [char]0xE9))
+    }
+    else { Write-Output ("FAIL $agent : " + ($res -replace '^FAIL\s*', '')) }
+  }
+}
+finally { $env:HOL_WAVE_PREPARING = '' }
+foreach ($p in $prompts) { Write-Output $p }
+Write-Output ('VAGUE {0}/{1} prets' -f $ok, $specLines.Count)
+exit $(if ($ok -eq $specLines.Count) { 0 } else { 1 })

@@ -87,6 +87,26 @@ $o = Run $W
 Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR RIEN .*sans activite 45 min : Delta$') 'reports : nothing changed = ONE line RIEN that still carries "sans activite 45 min : Delta", exit 0' "code=$Code out=$($o -join '|')"
 $o = Run ($W + @('-Now', (Get-Date).AddHours(3).ToString('yyyy-MM-dd HH:mm')))
 Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match 'sans activite 45 min : Delta, Eps, Gamma$') '-Now 3 h later : every worktree is idle (Delta, Eps, Gamma)' "code=$Code out=$($o -join '|')"
+# CELEBORN-1255 (prio:14) : a report is tied to its worktree by the "Worktree <path> (branche ...)" field of its ENONCE-<AGENT>.txt, not by the name prefix
+# (the INTEG-* of the Haldir worktree did not count : false "sans activite" at 17:38 ; an agent named IRIS working in the Jade worktree).
+$Wts4 = Join-Path $Tmp 'wts4'; $Rap4 = Join-Path $Tmp 'Rapports4'; $State4 = Join-Path $Tmp 'watch4.state'
+New-Item -ItemType Directory -Path $Rap4 -Force | Out-Null
+$env:GIT_AUTHOR_DATE = $old2h; $env:GIT_COMMITTER_DATE = $old2h
+foreach ($n in 'Haldir', 'Iris', 'Jade') { NewRepo (Join-Path $Wts4 "HeroesOfLiberty-$n") }
+Remove-Item Env:GIT_AUTHOR_DATE, Env:GIT_COMMITTER_DATE -ErrorAction SilentlyContinue
+Put (Join-Path $Rap4 'ENONCE-INTEG-1700.txt') ("Tu es INTEG-1700 (x). Lis brief.`r`nARRET DUR a 18:00 (x).`r`nWorktree " + (Join-Path $Wts4 'HeroesOfLiberty-Haldir') + " (branche integ-9) ; sans C++.`r`nLis ta ligne.`r`n")
+Put (Join-Path $Rap4 'ENONCE-IRIS-1710.txt') ("Tu es IRIS-1710 (x). Lis brief.`r`nARRET DUR a 18:00 (x).`r`nWorktree " + (Join-Path $Wts4 'HeroesOfLiberty-Jade') + " (branche b) ; sans C++.`r`nLis ta ligne.`r`n")
+$V = @('-Main', $Main, '-Docs', $Wts4, '-ReportDir', $Rap4, '-StateFile', $State4)
+$o = Run $V
+Check ($Code -eq 0 -and $o[0] -match '^VEILLEUR ETAT-INITIAL ') 'enonce worktree : first run = ETAT-INITIAL' "code=$Code out=$($o -join '|')"
+Put (Join-Path $Rap4 'INTEG-1700.md') "report`n"; (Get-Item (Join-Path $Rap4 'INTEG-1700.md')).LastWriteTime = (Get-Date).AddMinutes(-10)
+Put (Join-Path $Rap4 'IRIS-1710.md') "report`n"; (Get-Item (Join-Path $Rap4 'IRIS-1710.md')).LastWriteTime = (Get-Date).AddMinutes(-10)
+$o = Run $V
+Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match 'Haldir rapport INTEG-1700') 'enonce worktree : INTEG-1700 (prefix matches no worktree) is attributed to Haldir by the Worktree field of its ENONCE' "code=$Code out=$($o -join '|')"
+Check ($o[0] -match 'Jade rapport IRIS-1710' -and $o[0] -notmatch 'Iris rapport') 'enonce worktree : IRIS-1710 working in Jade is attributed to Jade, not to Iris (the name prefix)' "out=$($o -join '|')"
+Check ($o[0] -match 'sans activite 45 min : Iris$' -and $o[0] -notmatch 'sans activite[^;]*(Haldir|Jade)') 'enonce worktree : Haldir and Jade have a fresh report (not idle) ; Iris, with no report of its own, is the only idle one' "out=$($o -join '|')"
+$o = Run $V
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR RIEN .*sans activite 45 min : Iris$') 'enonce worktree : nothing changed = ONE line RIEN, still only Iris idle' "code=$Code out=$($o -join '|')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 if ($Fails -gt 0) { Write-Output "watch_line_test : $Fails FAIL"; exit 1 }
 Write-Output 'watch_line_test : all PASS'
