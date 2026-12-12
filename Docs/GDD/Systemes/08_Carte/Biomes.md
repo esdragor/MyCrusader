@@ -27,9 +27,10 @@
 ## Avancement
 
 ## Tâches
-- [ ] {prio:266 wt:libre} (script, Biomes, D656 ; relevé du 2026-12-10, aucune ligne avant) Appeler HOLBiome::RecolorIdentity depuis HOLBiomeApplier.as pour teinter le décor d'identité de la carte (rochers des Cols, roseaux d'El Dorado) vers la teinte du biome, en gardant forme et place. Effet en jeu : les Cols en neige ont des rochers blancs givrés, au lieu de rochers gris sur un sol blanc. Test rouge d abord.
+- [x] {prio:266 wt:Sauron} (script, Biomes, D656) Recolorer le decor d'identite de la carte (HOLBiome::RecolorIdentity via HOLBiomeApply::IdentityColorOf, HOLBiomeApplier.RecolorIdentityDecor) : branche biome-recolor-1315, 3 commits (SAURON-1320), tests 2855/2855, a voir en jeu (Cols en neige).
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:266).
+- 2026-12-12 13:41 SAURON-1320 : decor d'identite recolore par le biome (HOLBiomeApplier.RecolorIdentityDecor sur les composants Decor_<kind> du decor cuit ; matiere d'origine rendue au retour a la carte). Rouge 2852/2855 vu a 13:29, vert 2855/2855 a 13:40. Branche biome-recolor-1315, merge main non fait. Rendu en jeu non regarde.
