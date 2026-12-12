@@ -23,7 +23,7 @@ BloodAltar,Autel de sang,"(X=800.0,Y=800.0)",600,900,40,100,0,"(""DamnedWarrior"
 Citadel,Citadelle,"(X=1600.0,Y=1600.0)",900,3000,60,100,0,,1,,"(Food=0,Wood=100,Stone=300,Gold=0)",60,9,1,Military,False,,BlockAndTower,4000,Templars,10,5,1.625,3000,False
 FieldChapel,Chapelle de campagne,"(X=800.0,Y=800.0)",500,600,40,100,0,"(""LuminousMonk"")",5,,"(Food=0,Wood=150,Stone=0,Gold=0)",20,11,0,Military,False,,BlockAndTower,3200,Dawn,0,0,0,0,False
 Necropolis,Nécropole,"(X=1200.0,Y=1200.0)",600,1500,40,100,0,"(""Necromancer"")",5,,"(Food=0,Wood=150,Stone=0,Gold=100)",30,11,0,Military,False,,BlockAndTower,3200,Legions,0,0,0,0,False
-StoneGate,Porte de pierre,"(X=400.0,Y=100.0)",200,1200,40,100,0,,1,,"(Food=0,Wood=0,Stone=20,Gold=0)",12,2,1,Military,False,,BlockAndTower,800,Common,0,0,0,0,False
-StoneTower,Tour de pierre,"(X=800.0,Y=800.0)",1000,1500,40,100,0,,1,,"(Food=0,Wood=0,Stone=150,Gold=0)",30,3,1,Military,False,,BlockAndTower,5600,Common,5,6,1.625,3400,True
-ReinforcedTower,Tour renforcée,"(X=800.0,Y=800.0)",1200,2400,40,100,0,,1,,"(Food=0,Wood=0,Stone=250,Gold=0)",45,7,2,Military,False,,BlockAndTower,6400,Common,8,8,1.5,3800,True
+StoneGate,Porte de pierre,"(X=400.0,Y=100.0)",200,1200,40,0,0,,1,,"(Food=0,Wood=0,Stone=20,Gold=0)",12,2,1,Military,False,,BlockAndTower,800,Common,0,0,0,0,False
+StoneTower,Tour de pierre,"(X=800.0,Y=800.0)",1000,1500,40,0,0,,1,,"(Food=0,Wood=0,Stone=150,Gold=0)",30,3,1,Military,False,,BlockAndTower,5600,Common,5,6,1.625,3400,True
+ReinforcedTower,Tour renforcée,"(X=800.0,Y=800.0)",1200,2400,40,0,0,,1,,"(Food=0,Wood=0,Stone=250,Gold=0)",45,7,2,Military,False,,BlockAndTower,6400,Common,8,8,1.5,3800,True
 CursedCemetery,Cimetière maudit,"(X=1200.0,Y=1200.0)",600,1200,40,100,0,,1,,"(Food=0,Wood=100,Stone=200,Gold=150)",45,10,2,Military,False,,BlockAndTower,3200,Legions,0,0,0,0,False
