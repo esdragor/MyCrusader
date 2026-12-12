@@ -41,6 +41,8 @@ param(
   [switch]$Integration,                  # Launch (SAURON-1240) : agent d'integration (INTEG-*) : exempte du refus integ-N, le feu vert de la seance est Docs\Rapports\FEUVERT-integ-2026-12-07.txt
   [string]$FeuVert = '',                  # Launch (SAURON-1105) : fichier existant non vide portant l'accord ecrit de l'utilisateur ; sans lui, -Root d'un worktree integ-N = FAIL (meme regle que launch_agent.ps1)
   [string]$AgentName = '',                # Launch (L19-1) : nom de l'agent a lancer ; NETTOYAGE-* et ETAPE0-* (lances avant la lecture de la check-list) = WARN au lieu de FAIL
+  [int]$MaxEditors = 3,                  # Launch (CELEBORN-1320, prio:11) : UnrealEditor.exe ouverts au-dela desquels FAIL (une 4e est refusee)
+  [int]$EditorCount = -1,                # Launch (CELEBORN-1320) : nombre d'editeurs a la place du compte reel (tests) ; -1 = compter les processus
   [string]$EnonceDir = '',                # Launch (CELEBORN-1255, prio:12) : dossier des ENONCE-<AGENT>.txt (defaut <copie principale>\Docs\Rapports) ; sert aux tests
   [int]$StartWaitMin = 2,                 # Launch (CELEBORN-1255) : minutes apres l'ENONCE au-dela desquelles une ligne du Jour sans agent demarre = FAIL VAGUE-DEMARRAGE
   [Parameter(ValueFromRemainingArguments=$true)][string[]]$ScenarioNames = @(),   # noms de scenarios apres -Scenarios : acceptes et ignores (jamais pris pour une heure)

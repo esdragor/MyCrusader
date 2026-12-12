@@ -49,7 +49,7 @@ param(
     [string] $Config = "Development",
     [switch] $Force,
     [switch] $Wait,
-    [ValidateSet("normal", "merge")] [string] $Priority = $(if ($env:HOL_BUILD_PRIORITY -eq "merge") { "merge" } else { "normal" }),
+    [ValidateSet("normal", "merge", "agent")] [string] $Priority = $(if ($env:HOL_BUILD_PRIORITY -eq "merge") { "merge" } else { "normal" }),
     [string] $QueueDir = "C:\Users\baudo\Documents\MyCrusader\Docs\BuildQueue.state",
     [string] $CsvPath = "C:\Users\baudo\Documents\MyCrusader\Docs\BuildQueue.csv",
     [string] $FakeBuild = "",
