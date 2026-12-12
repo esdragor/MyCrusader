@@ -1073,6 +1073,12 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	RedirectStepIndex = StepIndex;
 	const int32 StepMs = HOLCombat::ToMilliseconds(Context.GetDeltaTimeSeconds());
 	RampartHeightDamagePercent = UHOLRampartBoard::HeightDamagePercentNow(World);
+	RampartHeightRangePercent = UHOLRampartBoard::HeightRangePercentNow(World);
+	// prio:249: the reach a unit shoots and searches with this step: its type's AttackRange, lengthened on the wall walk (shooters only).
+	const auto ReachOf = [this](const FFighter& Fighter)
+	{
+		return HOLCombat::GetHeightRange(Fighter.Constants->AttackRange, Fighter.bOnRampart ? RampartHeightRangePercent : 0);
+	};
 	// F5 (FogInProgress.md point 3): a unit takes on by itself only what its camp sees (the fog of the last step's end).
 	const UHOLVisionSubsystem* Vision = World ? World->GetSubsystem<UHOLVisionSubsystem>() : nullptr;
 	if (Vision && (!Vision->IsStarted() || Vision->GetMode() == EHOLFogMode::Disabled))
@@ -1534,7 +1540,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				continue;
 			}
 			HOLCombat::FSeeker Seeker;
-			Seeker.AttackRange = Constants.AttackRange;
+			Seeker.AttackRange = ReachOf(Fighter);
 			Seeker.AggressionRadius = Constants.AggressionRadius;
 			Seeker.bCanAttackUnits = Constants.Attack > 0; // S4 (SQ1 = B): the Ram takes no unit on by itself
 			Seeker.Mode = Combat.Mode == EHOLCombatMode::Hold ? HOLCombat::ESeekMode::Hold
@@ -1542,7 +1548,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			const float SearchRadius = HOLCombat::GetSearchRadius(Seeker);
 			const int32 Target = FindFighter(Combat.Target);
 			if (SearchRadius <= 0.f || (Target != INDEX_NONE && Fighters[Target].State->CurrentHealth > 0
-				&& HOLCombat::IsInRange(FVector2D(Fighter.Location), Constants.Radius, FVector2D(Fighters[Target].Location), Fighters[Target].Constants->Radius, Constants.AttackRange)))
+				&& HOLCombat::IsInRange(FVector2D(Fighter.Location), Constants.Radius, FVector2D(Fighters[Target].Location), Fighters[Target].Constants->Radius, Seeker.AttackRange)))
 			{
 				continue;
 			}
@@ -1973,7 +1979,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			HOLCombat::FSeeker Seeker;
 			Seeker.Position = Position;
 			Seeker.Radius = Constants.Radius;
-			Seeker.AttackRange = Constants.AttackRange;
+			Seeker.AttackRange = ReachOf(Fighter);
 			Seeker.AggressionRadius = Constants.AggressionRadius;
 			Seeker.bCanAttackUnits = Constants.Attack > 0; // S4 (SQ1 = B): the Ram takes no unit on by itself
 			Seeker.bRanged = HOLCombat::IsRangedAttack(Constants.AttackRange);
@@ -2208,7 +2214,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			HOLCombat::FSeeker Seeker;
 			Seeker.Position = Position;
 			Seeker.Radius = Constants.Radius;
-			Seeker.AttackRange = Constants.AttackRange;
+			Seeker.AttackRange = ReachOf(Fighter);
 			Seeker.AggressionRadius = Constants.AggressionRadius;
 			Seeker.bCanAttackUnits = Constants.Attack > 0; // S4 (SQ1 = B): the Ram takes no unit on by itself
 			Seeker.bRanged = HOLCombat::IsRangedAttack(Constants.AttackRange);
@@ -2549,7 +2555,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					continue;
 				}
 				if ((Touched == INDEX_NONE || Enemy.UnitId < Fighters[Touched].UnitId)
-					&& HOLCombat::IsInRange(Position, Constants.Radius, FVector2D(Enemy.Location), Enemy.Constants->Radius, Constants.AttackRange))
+					&& HOLCombat::IsInRange(Position, Constants.Radius, FVector2D(Enemy.Location), Enemy.Constants->Radius, ReachOf(Fighter)))
 				{
 					Touched = Other;
 				}
@@ -3168,7 +3174,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			continue;
 		}
 		const FVector2D EnemyPosition(Enemy.Location);
-		if (!HOLCombat::IsInRange(Position, Constants.Radius, EnemyPosition, Enemy.Constants->Radius, Constants.AttackRange))
+		if (!HOLCombat::IsInRange(Position, Constants.Radius, EnemyPosition, Enemy.Constants->Radius, ReachOf(Fighter)))
 		{
 			Combat.bAttacking = false;
 			HOLCombat::TickIdle(Combat.CooldownMs, StepMs);
