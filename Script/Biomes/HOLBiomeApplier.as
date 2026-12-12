@@ -36,6 +36,54 @@ class UHOLBiomeApplier : UScriptWorldSubsystem
 	// The generic decor laid for the biome (B3): one actor with an instanced mesh per kind. Null when none is laid.
 	AHOLBiomeDecor DecorLayer;
 
+	// The map's own identity decor (D656: the baked "Decor_<kind>" instanced meshes, the Cols' rocks, El Dorado's reeds): the components this
+	// applier recoloured, the material and the colour each one had (given back when the match goes back to the map's own look).
+	TArray<UStaticMeshComponent> IdentityComponents;
+	TArray<UMaterialInterface> IdentityOriginals;
+	TArray<FLinearColor> IdentityColors;
+
+	// Recolours the map's baked identity decor toward the biome's tint (HOLBiomeApply::IdentityColorOf -> HOLBiome::RecolorIdentity): the
+	// shape, place, turn and size stay (only the matte colour of each kind moves). Generic decor (AHOLBiomeDecor) and game objects are not
+	// among the baked Decor components of AStaticMeshActor, so they are never touched.
+	void RecolorIdentityDecor(int Biome)
+	{
+		if (IdentityComponents.Num() == 0)
+		{
+			TArray<AStaticMeshActor> Meshes;
+			GetAllActorsOfClass(Meshes);
+			for (AStaticMeshActor Mesh : Meshes)
+			{
+				TArray<UHierarchicalInstancedStaticMeshComponent> Parts;
+				Mesh.GetComponentsByClass(Parts);
+				for (UHierarchicalInstancedStaticMeshComponent Part : Parts)
+				{
+					if (!Part.GetName().ToString().StartsWith("Decor_"))
+					{
+						continue;
+					}
+					UMaterialInterface Material = Part.GetMaterial(0);
+					UMaterialInstanceDynamic Paint = Part.CreateDynamicMaterialInstance(0);
+					if (Material == nullptr || Paint == nullptr)
+					{
+						continue;
+					}
+					IdentityComponents.Add(Part);
+					IdentityOriginals.Add(Material);
+					IdentityColors.Add(Paint.GetVectorParameterValue(n"Color"));
+				}
+			}
+		}
+		for (int I = 0; I < IdentityComponents.Num(); I++)
+		{
+			UMaterialInstanceDynamic Paint = Cast<UMaterialInstanceDynamic>(IdentityComponents[I].GetMaterial(0));
+			if (Paint != nullptr)
+			{
+				Paint.SetVectorParameterValue(n"Color", HOLBiomeApply::IdentityColorOf(Biome, IdentityColors[I]));
+			}
+		}
+		Log(n"LogHOLMatch", f"Biome identity decor expect: kinds={IdentityComponents.Num()} biome={Biome}");
+	}
+
 	// The densities (per hectare) the map asks of each slot of the biome's kind list: PROVISIONAL, the middle of what the baked DECOR of the
 	// maps asks (Tools/Editor/maps), until each map names its own (Reference of HOLBiomeDecor::Plan).
 	TArray<double> ReferenceDensities()
@@ -159,6 +207,7 @@ class UHOLBiomeApplier : UScriptWorldSubsystem
 		Log(n"LogHOLMatch", HOLBiomeApply::ExpectLine(Look));
 		ApplyToWorld(Look);
 		LayDecor(Wanted);
+		RecolorIdentityDecor(Wanted);
 	}
 
 	void RememberMapLook()
@@ -226,6 +275,13 @@ class UHOLBiomeApplier : UScriptWorldSubsystem
 		}
 		GroundComponents.Empty();
 		GroundOriginals.Empty();
+		for (int I = 0; I < IdentityComponents.Num(); I++)
+		{
+			IdentityComponents[I].SetMaterial(0, IdentityOriginals[I]);
+		}
+		IdentityComponents.Empty();
+		IdentityOriginals.Empty();
+		IdentityColors.Empty();
 	}
 
 	// The lights, the haze and the ground of the loaded map.
