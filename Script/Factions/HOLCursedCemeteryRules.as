@@ -30,9 +30,47 @@ namespace HOLCursedCemetery
 		return InZone(Cemeteries, Death, Radius);
 	}
 
-	// GALADRIEL-1530 (D184), STUB (red first): the deaths of the log newer than SeenUpTo that rise as Skeletons. Returns the new cursor.
+	// GALADRIEL-1530 (D184): the deaths of the log (oldest first) newer than SeenUpTo that rise as Skeletons. CemeterySlots[i] / CemeteryPlaces[i] = owner and place of
+	// a standing Cemetery; LiveRisenOwners = one entry (the owner's slot) per risen Skeleton alive; Cap is per owner. A death rises for the first Cemetery whose zone holds
+	// it, whose owner is not the dead unit's owner (enemy; the caller's diplomacy is not read here) and whose owner is under the cap (the ones counted in this call too).
+	// A death over the cap is lost (the cursor passes it). Returns the new cursor (the newest sequence seen). OutSequences / OutOwners are filled in step.
 	int DeathsThatRise(const TArray<FHOLUnitDeathRecord>& Deaths, int SeenUpTo, const TArray<int>& CemeterySlots, const TArray<FVector2D>& CemeteryPlaces, double Radius, const TArray<int>& LiveRisenOwners, int Cap, TArray<int>& OutSequences, TArray<int>& OutOwners)
 	{
-		return SeenUpTo;
+		int Cursor = SeenUpTo;
+		TArray<int> LiveNow = LiveRisenOwners;
+		for (int Each = 0; Each < Deaths.Num(); Each++)
+		{
+			if (Deaths[Each].Sequence <= SeenUpTo)
+			{
+				continue;
+			}
+			if (Deaths[Each].Sequence > Cursor)
+			{
+				Cursor = Deaths[Each].Sequence;
+			}
+			const FVector2D Where = FVector2D(Deaths[Each].Location.X, Deaths[Each].Location.Y);
+			for (int Zone = 0; Zone < CemeterySlots.Num() && Zone < CemeteryPlaces.Num(); Zone++)
+			{
+				const int Owner = CemeterySlots[Zone];
+				int Live = 0;
+				for (int Count = 0; Count < LiveNow.Num(); Count++)
+				{
+					if (LiveNow[Count] == Owner)
+					{
+						Live++;
+					}
+				}
+				TArray<FVector2D> OneZone;
+				OneZone.Add(CemeteryPlaces[Zone]);
+				if (RisesAsSkeleton(OneZone, Where, Radius, Deaths[Each].OwnerSlot != Owner, Live, Cap))
+				{
+					OutSequences.Add(Deaths[Each].Sequence);
+					OutOwners.Add(Owner);
+					LiveNow.Add(Owner);
+					break;
+				}
+			}
+		}
+		return Cursor;
 	}
 }
