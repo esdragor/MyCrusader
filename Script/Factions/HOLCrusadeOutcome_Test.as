@@ -83,6 +83,55 @@ void Test_SuccessGivesHeroXpAndNormalCooldown(FUnitTest& T)
 	T.AssertTrue(Won.HeroXP < Duel * 10, "the XP is moderate, not a level");
 }
 
+// ---- FARAMIR-1530 (prio:21): the two C++ doors the end of a crusade goes through (hero XP, the C++ main cooldown), in a test world ----
+
+// EFFECT: a success gives the hero the XP the rule decided, in his true sheet (UHOLHeroSubsystem::AwardCrusadeXP).
+void Test_SuccessDoorGivesTheHeroXp(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "the test world");
+	if (TestWorld == nullptr)
+		return;
+	{
+		FAngelscriptGameThreadScopeWorldContext Scope(HOLTestWorld::GetWorldObject(TestWorld));
+		HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+		const int HeroUnit = HOLTestWorld::SpawnTestHero(TestWorld, 0, FVector(1000.0, 1000.0, 0.0));
+		T.AssertTrue(HeroUnit > 0, "the living hero of slot 0");
+		const int Before = HOLHero::GetHeroXP(0);
+		const FHOLCrusadeEnd Won = HOLCrusadeOutcome::ResolveEnd(true, HOLRpc::CrusadeMainCooldownSeconds());
+		HOLCrusadeOutcome::ApplyDoors(0, Won);
+		const int After = HOLHero::GetHeroXP(0);
+		T.AssertTrue(Won.HeroXP > 0, "the rule gives XP on a success");
+		T.AssertEquals(Before + Won.HeroXP, After, "the hero's XP went up by the rule's amount");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// EFFECT: a failure writes the LONG cooldown into the C++ gate of the main call (UHOLCrusadeSubsystem::StartMainCooldownForSlot), longer than the normal 300 s.
+void Test_FailureDoorWritesTheLongCooldownInC(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "the test world");
+	if (TestWorld == nullptr)
+		return;
+	{
+		FAngelscriptGameThreadScopeWorldContext Scope(HOLTestWorld::GetWorldObject(TestWorld));
+		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+		T.AssertTrue(Crusade != nullptr, "the crusade subsystem of the test world");
+		if (Crusade != nullptr)
+		{
+			const int Normal = HOLRpc::CrusadeMainCooldownSeconds();
+			const FHOLCrusadeEnd Lost = HOLCrusadeOutcome::ResolveEnd(false, Normal);
+			T.AssertEquals(0, Crusade.GetMainCooldownSecondsForSlot(0), "no cooldown before the failure");
+			HOLCrusadeOutcome::ApplyDoors(0, Lost);
+			const int Left = Crusade.GetMainCooldownSecondsForSlot(0);
+			T.AssertEquals(Lost.CooldownSeconds, Left, "the C++ gate now holds the rule's long cooldown");
+			T.AssertTrue(Left > Normal, "the C++ cooldown is longer than the normal one");
+		}
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
 // EFFECT (chain): the footprint comes from the BuildingTypes row — a point just outside the enemy building is not the target's, so no
 // building at that point means destroyed (the same geometry as HOLRpc::CrusadeTargetBuilding).
 void Test_TargetTakenOnlyInsideTheFootprint(FUnitTest& T)

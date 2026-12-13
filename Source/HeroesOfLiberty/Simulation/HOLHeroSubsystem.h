@@ -50,6 +50,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Hero")
 	void AwardDuelXP(int32 Slot);
 
+	/** prio:21 (GDD 13.7, D88 / D138): the XP of a successful crusade, added to the slot's sheet (AddXP, the Combat source); the script rule decides the amount. Authority only. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Hero")
+	void AwardCrusadeXP(int32 Slot, int32 XP);
+
 	/** Development (hol.Hero.SetXP): the slot's XP set, its copies written at once. False out of range or on a client. */
 	bool SetXP(int32 Slot, int32 XP);
 

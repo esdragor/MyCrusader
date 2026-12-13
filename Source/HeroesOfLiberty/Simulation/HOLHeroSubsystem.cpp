@@ -507,6 +507,11 @@ void UHOLHeroSubsystem::AwardDuelXP(const int32 Slot)
 {
 	AddXP(Slot, HOLHeroXP::GetXP(HOLHeroXP::DuelXP, EHOLXPSource::Duel), EHOLXPSource::Duel);
 }
+void UHOLHeroSubsystem::AwardCrusadeXP(const int32 Slot, const int32 XP)
+{
+	AddXP(Slot, XP, EHOLXPSource::Combat);
+}
+
 bool UHOLHeroSubsystem::SetXP(const int32 Slot, const int32 XP)
 {
 	if (!Sheets.IsValidIndex(Slot) || !GetWorld() || GetWorld()->GetNetMode() == NM_Client)

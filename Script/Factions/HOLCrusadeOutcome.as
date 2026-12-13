@@ -73,9 +73,28 @@ namespace HOLCrusadeOutcome
 	// processor lays it), and the long cooldown is written where the client reads it (the replicated PowerCooldownEndMs, index 7).
 	// NOT DONE, doors missing in C++ (TYPES_A_EXPOSER): the hero XP of a success (UHOLHeroSubsystem::AddXP is not a UFUNCTION) and the
 	// C++ main cooldown of the failure (UHOLCrusadeSubsystem::LaunchMain is not a UFUNCTION: the gate of CallMainForSlot stays at the normal 300 s).
+	// The two C++ doors of the end (FARAMIR-1530): the hero XP of a success (UHOLHeroSubsystem::AwardCrusadeXP) and the failure's LONG cooldown written into
+	// the C++ gate of the main call (UHOLCrusadeSubsystem::StartMainCooldownForSlot), so a direct hol.Crusade.Call cannot pass after 300 s.
+	void ApplyDoors(int Slot, const FHOLCrusadeEnd& End)
+	{
+		if (End.HeroXP > 0)
+		{
+			UHOLHeroSubsystem Heroes = UHOLHeroSubsystem::Get();
+			if (Heroes != nullptr)
+				Heroes.AwardCrusadeXP(Slot, End.HeroXP);
+		}
+		if (End.bDisillusion)
+		{
+			UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+			if (Crusade != nullptr)
+				Crusade.StartMainCooldownForSlot(Slot, End.CooldownSeconds);
+		}
+	}
+
 	void ApplyEnd(UObject Context, int Slot, bool Succeeded)
 	{
 		const FHOLCrusadeEnd End = ResolveEnd(Succeeded, HOLRpc::CrusadeMainCooldownSeconds());
+		ApplyDoors(Slot, End);
 		if (End.bDisillusion)
 		{
 			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
@@ -85,7 +104,7 @@ namespace HOLCrusadeOutcome
 			HOLRpc::NoteCrusadeCall(State, Slot, int(Gameplay::GetTimeSeconds() * 1000.0), End.CooldownSeconds);
 		}
 		const FString Kind = Succeeded ? "success" : "failure";
-		Log(n"LogHOLMatch", f"Crusade: slot {Slot} crusade ended: {Kind}, disillusion {End.bDisillusion} {End.DisillusionSeconds} s, cooldown {End.CooldownSeconds} s, hero XP {End.HeroXP} (door to expose)");
+		Log(n"LogHOLMatch", f"Crusade: slot {Slot} crusade ended: {Kind}, disillusion {End.bDisillusion} {End.DisillusionSeconds} s, cooldown {End.CooldownSeconds} s, hero XP {End.HeroXP}");
 	}
 
 	// True when the point Target lies inside the footprint of Building (the BuildingTypes row's, 1200 x 1200 when the row is missing):
