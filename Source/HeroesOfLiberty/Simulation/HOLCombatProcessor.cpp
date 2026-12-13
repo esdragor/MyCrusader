@@ -2943,6 +2943,21 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 					}
 					continue;
 				}
+				// ELROND-1330 (D1060 = A): a siege engine that fires from afar (the Mangonel; the Ram strikes at contact) shows a projectile in
+				// flight from the engine to the wall's nearest point. Presentation only: the blow below stays instant, the damage rule does not change.
+				if (World && HOLCombat::IsRangedAttack(Constants.AttackRange))
+				{
+					if (UHOLArrowSubsystem* ArrowDisplay = World->GetSubsystem<UHOLArrowSubsystem>())
+					{
+						FHOLArrowLaunch Launch;
+						Launch.From = Fighter.Location;
+						Launch.To = FVector(Aim.X, Aim.Y, Fighter.Location.Z);
+						Launch.FlightMs = HOLCombat::GetArrowFlightMilliseconds(Position, Aim, HOLCombat::GetArrowSpeed());
+						Launch.ShooterType = Constants.TypeName;
+						Launch.ShooterSlot = Fighter.State->OwnerPlayer;
+						ArrowDisplay->Launch(Launch);
+					}
+				}
 				const int32 Dealt = UHOLConstructionSubsystem::DamageBuilding(*Step.Building, GetBuildingAttackWithTechnology(Fighter), Constants.BuildingAttackType);
 				Combat.DamageDealt += Dealt;
 				if (LogHits != 0)
