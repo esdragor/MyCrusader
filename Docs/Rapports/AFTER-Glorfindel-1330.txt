@@ -1,0 +1,15 @@
+=== build.ps1 -LiveCoding=0 -Wait (exit 0, 67 s) ===
+build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (2026-12-07T13:24:38) is older than its C++ source Source\HeroesOfLiberty\Simulation\HOLUnitScriptLibrary.cpp (2026-12-07T13:30:21): Tools\build.ps1 in that copy first
+queued behind the build of: HeroesOfLiberty-Galadriel (position 1 of 1 waiting; one build at a time on this engine; normal)
+build : HOL_BuildSource.txt = source=2278b93f09e9c24e165d00b42d1c12ed2fe86ef7 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Glorfindel, 55 s)
+=== quick_check.ps1 -Parts tests (exit 1) ===
+  check_placeholders : PASS (61 provisional types, 61 map entries, 199 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2711/2712 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: HeroesOfLiberty.Simulation.UnitScriptLibrary.AttackRangeCached)
+quick_check : FAIL in 219 s (game launch done at 1 s)
+red summary : 1 regression(s) : tests 2711/2712 ; 0 rouge(s) connu(s)
+=== resume ===
+FAIL tests 2711/2712 : HeroesOfLiberty.Simulation.UnitScriptLibrary.AttackRangeCached

@@ -175,3 +175,12 @@ Séance du 2026-12-12 (12:20 -> 14:08 dernière ligne écrite, autonome, 4 h pr�
 | nom | id | worktree | branche | tache | lancement |
 |---|---|---|---|---|---|
 | 0a-JOUR-1313 | HeroesOfLiberty-MyCrusader | main | - | Nettoyage 0a de Auto_Journey_Jour.md + Auto_Journey_Retours.md (archiver dans Docs/Archive, jamais supprimer ; D954 ; commit par nom de fichier) | sans C++ |
+| SAURON-1330 | HeroesOfLiberty-Sauron | aube-lices-1410 | - | Aube : compiler et tester aube-lices-1410 (prio:41 wt:Sauron), puis prio:42 Defi renforce (script) | C++ : raison dite dans la tache |
+| ELROND-1330 | HeroesOfLiberty-Elrond | rempart-portee-1315 | - | Projectile visible en vol des engins de siege (prio:166 wt:Elrond = prio:97, D1060 = A, C++ de presentation) | C++ : raison dite dans la tache |
+| GALADRIEL-1330 | HeroesOfLiberty-Galadriel | palier3-1255 | - | Palier 3 : reste script et donnees (prio:168), 13 rouges anterieurs, question Canon de l'Aube | sans C++ |
+| GLORFINDEL-1330 | HeroesOfLiberty-Glorfindel | cloche-1255 | - | Scenario patrol au geste reel (prio:219 wt:Glorfindel, partie sans C++) | sans C++ |
+| FARAMIR-1330 | HeroesOfLiberty-Faramir | clic-droit-1255 | - | Rempart beni : cvar par defaut 1 et rejeu rampart_blessed (prio:60 wt:Faramir) | sans C++ |
+| ARWEN-1330 | HeroesOfLiberty-Arwen | merge-integ-1255 | - | Mesh provisoire des 7 DA_Art vides (prio:5, ArtVisuals.csv, Placeholders.txt) | sans C++ |
+
+- fin et mode demandés à 13:14 : fin 17:12, autonome (défaut confirmé par l'utilisateur) ; 0a fini à 13:20 (e5d5e6d51, 45c3848d9/740d881e1/f8c595361, e6b2027b1, 13b36305e).
+- check-list lue par ETAPE0 (L34) ; plan : Docs\Rapports\ETAPE0-1322.md.
