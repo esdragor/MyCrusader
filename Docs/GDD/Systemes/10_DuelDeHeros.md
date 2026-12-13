@@ -162,6 +162,7 @@ Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintena
 ### Duel de héros *(GDD § 10, `DuelInProgress.md`)*
 
 - Reste : capacités propres des héros (D121, D122), récompenses de fin de duel (étape D7) : moral, Honneur, XP et gloire de croisade branchés (`HOLDuelLedger.as:131-139` et `:341-365`), effets de faction hors Honneur et gloire (recharge de la Bannière, Champion damné et *Moisson*...) non trouvés dans `Script/Duel` (à vérifier), textes de la fenêtre non localisés (à vérifier), ordre d'origine non repris après `ClearCircle` (à vérifier)
+- GLORFINDEL-1400 : kit du Juge (Riposte, Coup de bouclier, Sentence, Fautes) fait en regles pures, branche paladin-juge-1400 (worktree Glorfindel, contient patrol-scenario-1330), rouge vu 14:09 (2863/2870), vert vu 14:25 (2870/2870) ; reste : branchement au match (HOLDuelLedger) et a l'IA, affichage des Fautes, Verdict
 
 ## Tâches
 - [ ] {prio:65 wt:libre} (script + C++ : aucun setter script de BannerCooldownMs, HOLHeroSubsystem.cpp:718/916 et SetReadyStep .h:218 sont C++ ; liaison à exposer : HOLHero::ResetBannerCooldown(Slot), SAURON-1410 ; Duel / Aube, D35 ; relevé du 2026-12-10, aucune ligne avant) Victoire en duel de l'Aube : en plus de l'Honneur déjà versé, recharge immédiate de la Bannière de l'Aube du vainqueur (BannerCooldownMs à 0). Effet en jeu : le Paladin qui gagne un duel peut replanter sa Bannière tout de suite. Test rouge d abord.
@@ -172,3 +173,4 @@ Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintena
 Détail daté, le plus récent en dernier.
 Ancien journal (archivé tel quel) : [DuelInProgress.md](../../../Docs/Archive/Journaux/DuelInProgress.md).
 - 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 2 ajoutées (prio:65, prio:66).
+- 2026-12-13 GLORFINDEL-1400 : prio:66 Kit du Juge, Script/Duel/HOLDuelJudge.as (+ _Test.as, 9 tests) sur paladin-juge-1400 : Riposte = parade commune + contre-attaque 60 % + 1 Faute (max 5) ; Riposte ratee (fenetre close sans parade) = exposition 800 ms, +50 % de degats subis ; Coup de bouclier = coup 40 %, recharge 6 s, interrompt une attaque forte en preparation sauf cible non interruptible (D99) ; Sentence = consomme toutes les Fautes, 50 % + 50 % par Faute. Valeurs a regler en test (Preset). Commits 3c73d8241 (rouge) puis le correctif. Non fait : branchement au HOLDuelLedger / HOLAIDuel, affichage des Fautes, Verdict.
