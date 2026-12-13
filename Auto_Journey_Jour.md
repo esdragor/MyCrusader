@@ -183,6 +183,14 @@ Séance du 2026-12-12 (12:20 -> 14:08 dernière ligne écrite, autonome, 4 h pr�
 | ARWEN-1330 | HeroesOfLiberty-Arwen | merge-integ-1255 | - | Mesh provisoire des 7 DA_Art vides (prio:5, ArtVisuals.csv, Placeholders.txt) | sans C++ |
 | GALADRIEL-1345 | HeroesOfLiberty-Galadriel | palier3-1330 | - | Rejouer la croisade des Templiers en jeu (prio:34, sans C++) | sans C++ |
 | GLORFINDEL-1345 | HeroesOfLiberty-Glorfindel | patrol-scenario-1330 | - | Tests du correctif patrouille puis Patrouille prio:231 (sans C++) | sans C++ |
+| INTEG-1330 | HeroesOfLiberty-Haldir | integ-192 | - | Integration integ-192 : build groupe, quick_check complet, rejeux forum_garrison / secondary_garrison / cloche, verdict PRETE | C++ : raison dite dans la tache | INTEG-192 NON PRETE 62eb1b45d : palier3-1255 sorti (revert, 13 rouges), tests 2864/2864, quick_check -Full 2 rouges (sides fight rightclick, combat bodies ; code identique a main, non rejoue sur main), gate Merge 1 FAIL (ENONCE-* non commites de la copie principale) ; forum_garrison 4 fleches en eventail VU |
+| SAURON-1345 | HeroesOfLiberty-Sauron | aube-lices-1410 | - | Monastere +25 % de PV soignes (prio:43, C++ lot, Aube) | C++ : raison dite dans la tache |
+| ELROND-1345 | HeroesOfLiberty-Elrond | siege-projectile-1330 | - | Bois : plancher 1 PV sous les tirs, a prouver par un test (prio:1 Fortifications, C++) | C++ : raison dite dans la tache |
+| CELEBORN-1400 | HeroesOfLiberty-Celeborn | forum-tire-vide-1330 | - | Forum et Centre secondaire VIDES tirent (prio:4, BuildingFiresEmpty, donnees + test), puis prio:2 | sans C++ |
+| FARAMIR-1400 | HeroesOfLiberty-Faramir | rampart-blessed-1330 | - | Rempart beni : tests et rejeu rampart_blessed sur binaire a jour, puis prio:81 | sans C++ |
+| ARWEN-1400 | HeroesOfLiberty-Arwen | art-placeholders-1330 | - | Mesh provisoire : lancer make_art_placeholder_meshes.py en editeur, commit des .uasset (prio:5), puis prio:129 | sans C++ |
+| GALADRIEL-1400 | HeroesOfLiberty-Galadriel | palier3-1330 | - | IA et volcan, parties manquantes (prio:62, script, IA) | sans C++ |
+| GLORFINDEL-1400 | HeroesOfLiberty-Glorfindel | patrol-scenario-1330 | - | Kit de duel du Paladin Le Juge (prio:66, script, Duel / Aube) | sans C++ |
 
 - fin et mode demandés à 13:14 : fin 17:12, autonome (défaut confirmé par l'utilisateur) ; 0a fini à 13:20 (e5d5e6d51, 45c3848d9/740d881e1/f8c595361, e6b2027b1, 13b36305e).
 - check-list lue par ETAPE0 (L34) ; plan : Docs\Rapports\ETAPE0-1322.md.

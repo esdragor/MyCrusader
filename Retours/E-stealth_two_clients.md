@@ -1,9 +1,9 @@
-# [PLAN, NON LANCÉ] E-stealth_two_clients : sur un serveur dédié, le joueur Alice ne reçoit PAS l'unité de Bob cachée dans un bosquet, puis la reçoit quand une unité d'Alice s'approche à 800 cm ou entre dans la zone
+# [LANCÉ 2026-12-13, PASS, GESTE INTERNE] E-stealth_two_clients : sur un serveur dédié, Alice ne reçoit PAS l'unité de Bob cachée dans un bosquet, puis la reçoit quand une unité d'Alice s'approche à moins de 800 cm
 
-STATUT : LOGIQUE SEULEMENT   (plan écrit par ARWEN-1418, rien lancé : ni preflight, ni PNG, ni scénario ; jamais listé prêt tant que le script de la partie à deux clients n'existe pas et que son préflight n'est pas PASS)
-GESTE: réel   (visé : Alice sélectionne ses hommes et les envoie par un vrai clic droit au sol, `hol.Select.Army` puis `hol.Select.LeftClickGround`, modèle `neutrals_qground` ; les unités de Bob sont posées par le serveur, c'est le décor de l'essai, pas le geste essayé)
+STATUT : LOGIQUE SEULEMENT   (ARWEN-1400, 2026-12-13 14:36 : Tools\Scenarios\stealth_two_clients_run.ps1 LANCÉ, PASS 6/6 (sans -Witness), témoin rouge -Witness : b1-absent-before FAIL comme attendu ; les unités sont posées par hol.Units.Spawn / Remove sur le serveur, PAS par un clic d'Alice : reste LOGIQUE SEULEMENT tant que le geste réel manque ; aucun PNG, le verdict lit les listes NetSample)
+GESTE: interne   (hol.Units.Spawn / hol.Units.Remove sur le serveur ; visé : un vrai clic droit d'Alice, pas fait)
 SON: sans objet
-branches: essais-1520   (le filtre réseau de furtivité et sa perf : rouge dabf72c51, correctif b1e4326b ; test C++ 36544b0c ; zones et bosquet c4f13faf)
+branches: art-placeholders-1330   (contient le script ; le filtre lui-même est dans main : rouge dabf72c51, correctif b1e4326b, test C++ 36544b0c)
 
 ## Ce que l'essai prouve (reste de la ligne `prio:129 wt:Arwen` de `Auto_Journey_File.md` : « reste : essai à geste réel deux clients »)
 Le filtre est livré dans le code : `UHOLUnitReplicationSubsystem` -> `GetCampsSeeingUnit` -> `MaskCamps` -> `UHOLStealthRuleFilter` (`Script\Fog\HOLStealthFilter.as`, règle `HOLStealth::IsVisibleToCamp`, `Script\Fog\HOLStealthRules.as`). Il n'a été vu qu'en test unitaire script (`HOLStealthFilter_Test.as`, `MaskCamps` appelé à la main) et en solo (`stealth_zones`, id 11, ligne `StealthOwn`). JAMAIS vu sur un VRAI client distant : la chaîne serveur -> masque de camps -> paquet -> réception du client n'a pas été regardée de bout en bout. L'effet à voir : la liste des unités reçues par Alice.

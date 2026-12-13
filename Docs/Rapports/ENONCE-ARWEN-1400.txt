@@ -1,0 +1,12 @@
+Tu es ARWEN-1400 (Mesh provisoire : lancer make_art_placeholder_meshes.py en editeur, commit des .uasset (prio:5), puis prio:129). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 14:46 (Get-Date PowerShell lu juste avant ; 45 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Arwen (branche art-placeholders-1330) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Mesh provisoire : lancer make_art_placeholder_meshes.py en editeur, commit des .uasset (prio:5), puis prio:129 ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: ARWEN-1400", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\ARWEN-1400.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Sans C++. Reste sur art-placeholders-1330 (rouge de5f0e800, correctif 73e816f9b). Le chef a compile ton worktree a 13:57 (build PASS) : verifie Get-StaleBinaryProblem vide.
+1) Lance Tools\Editor\make_art_placeholder_meshes.py en editeur masque, commit des .uasset, puis le pre-vol forum_garrison (les warnings 'has no mesh' de l'Abomination doivent disparaitre ; Cannon et Trebuchet sans mesh viennent de palier3, hors main : dis-le). Ligne prio:5 a jour ; Placeholders.txt (chemin absolu de la copie principale) a jour.
+2) Les 6 batiments restent sur bloc et tour : question deja posee (Retours\Q-art-mesh-batiments-1330.md), pas de travail dessus.
+3) Fini avant l'arret : enchaine prio:129 wt:Arwen (furtivite), partie sans C++. Aucune fusion.
