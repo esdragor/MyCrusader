@@ -10,3 +10,5 @@ Options :
 Recommandation : A (c'est ce qui a été répondu ; B retire au joueur la capacité d'abîmer le bois à l'arc, règle 3h de brief_commun.md).
 
 Valeur par défaut codée : A, pierre seule, comme répondu ; le bois reste derrière le plancher de 1 PV (une ligne de donnée ou un cvar à changer pour B).
+
+Reponse: A (pierre seule à 0 dégât des tirs ; le bois garde le plancher de 1 PV par flèche ; défaut déjà codé ; D1053, Fortifications.md prio:1) (2026-12-13, utilisateur, session principale).
