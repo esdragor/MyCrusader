@@ -8,6 +8,7 @@
 #include "Map/HOLVisionSubsystem.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLDiplomacyRules.h"
+#include "Simulation/HOLCombatRules.h"
 #include "Simulation/HOLSimulationSettings.h"
 #include "MassEntitySubsystem.h"
 #include "Simulation/HOLSimulationFragments.h"
@@ -257,4 +258,73 @@ bool UHOLUnitScriptLibrary::IsUnitIdle(const UObject* WorldContextObject, const 
 	}
 	const FHOLMoveOrderFragment* Move = EntityManager.GetFragmentDataPtr<FHOLMoveOrderFragment>(Entity);
 	return Move == nullptr || Move->Phase == EHOLMovePhase::None;
+}
+
+namespace
+{
+	/** CELEBORN-1530: the state of a living unit this machine simulates (server, solo) and its maximum health, as UHOLUnitSubsystem::WoundUnits reads them. Null for an unknown, dying or garrisoned unit or a client. */
+	FHOLUnitStateFragment* FindHealthState(const UWorld* World, const int32 UnitId, float& OutMax)
+	{
+		OutMax = 0.f;
+		FHOLUnitView View;
+		if (!World || UnitId <= 0 || World->GetNetMode() == NM_Client || !HOLUnitView::Find(*World, static_cast<uint32>(UnitId), View, false))
+		{
+			return nullptr;
+		}
+		UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+		UMassEntitySubsystem* Entities = World->GetSubsystem<UMassEntitySubsystem>();
+		if (!Units || !Entities)
+		{
+			return nullptr;
+		}
+		FMassEntityManager& EntityManager = Entities->GetMutableEntityManager();
+		const FMassEntityHandle Entity = Units->FindEntity(static_cast<uint32>(UnitId));
+		if (!EntityManager.IsEntityValid(Entity))
+		{
+			return nullptr;
+		}
+		FHOLUnitStateFragment* State = EntityManager.GetFragmentDataPtr<FHOLUnitStateFragment>(Entity);
+		const FHOLCombatFragment* Combat = EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(Entity);
+		const FHOLUnitTypeConstants* Constants = EntityManager.GetConstSharedFragmentDataPtr<FHOLUnitTypeConstants>(Entity);
+		if (!State || !Combat || !Constants)
+		{
+			return nullptr;
+		}
+		OutMax = static_cast<float>(HOLCombat::GetMaxHealth(*Constants, Combat->Level, Units->GetTechnologyHealthPercent(*Constants, State->OwnerPlayer)));
+		return State;
+	}
+}
+
+bool UHOLUnitScriptLibrary::GetUnitHealth(const UObject* WorldContextObject, const int32 UnitId, float& OutHealth, float& OutMaxHealth)
+{
+	OutHealth = 0.f;
+	OutMaxHealth = 0.f;
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	float Max = 0.f;
+	const FHOLUnitStateFragment* State = FindHealthState(World, UnitId, Max);
+	if (!State)
+	{
+		return false;
+	}
+	OutHealth = State->CurrentHealth;
+	OutMaxHealth = Max;
+	return true;
+}
+
+float UHOLUnitScriptLibrary::DrainUnitHealth(const UObject* WorldContextObject, const int32 FromUnitId, const int32 ToUnitId, const float Amount)
+{
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	float VictimMax = 0.f;
+	float DrainerMax = 0.f;
+	FHOLUnitStateFragment* Victim = Amount > 0.f && FromUnitId != ToUnitId ? FindHealthState(World, ToUnitId, VictimMax) : nullptr;
+	FHOLUnitStateFragment* Drainer = Victim ? FindHealthState(World, FromUnitId, DrainerMax) : nullptr;
+	if (!Victim || !Drainer || Victim->CurrentHealth <= 0.f || Drainer->CurrentHealth <= 0.f)
+	{
+		return 0.f;
+	}
+	// Taken from the victim without going below 0 (FinishDying then runs the normal death: corpse, death log), given up to the drainer's maximum.
+	const float Taken = FMath::Min(Amount, Victim->CurrentHealth);
+	Victim->CurrentHealth -= Taken;
+	Drainer->CurrentHealth = FMath::Min(DrainerMax, Drainer->CurrentHealth + Taken);
+	return Taken;
 }
