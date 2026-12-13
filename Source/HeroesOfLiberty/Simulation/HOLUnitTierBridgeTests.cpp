@@ -41,7 +41,7 @@ bool FHOLUnitTierServerBoardTest::RunTest(const FString& Parameters)
 
 		// The server's and the grid's call (the static one) is the board's answer, on every unit of the table and every tier. The expected answers are
 		// LITERALS worked out by hand from the column MinTier (tier 0: Peasant, Spearman, Archer, Zombie, Hero, King; tier 1: ManAtArms, Crossbowman,
-		// LightCavalry, Monk, Ram, DamnedWarrior; tier 2: Mangonel; tier 3: Arquebusier; Trebuchet and Cannon have no row yet: NotListed): 0 Available,
+		// LightCavalry, Monk, Ram, DamnedWarrior; tier 2: Mangonel; tier 3: Arquebusier, Trebuchet, Cannon): 0 Available,
 		// 1 NotListed, 2 TierTooLow; the building is finished and the stock pays, so no 3 or 4.
 		struct FExpected
 		{
@@ -54,7 +54,7 @@ bool FHOLUnitTierServerBoardTest::RunTest(const FString& Parameters)
 			{TEXT("ManAtArms"), {2, 0, 0, 0}}, {TEXT("Crossbowman"), {2, 0, 0, 0}}, {TEXT("LightCavalry"), {2, 0, 0, 0}}, {TEXT("Monk"), {2, 0, 0, 0}},
 			{TEXT("Ram"), {2, 0, 0, 0}}, {TEXT("DamnedWarrior"), {2, 0, 0, 0}},
 			{TEXT("Mangonel"), {2, 2, 0, 0}}, {TEXT("Arquebusier"), {2, 2, 2, 0}},
-			{TEXT("Trebuchet"), {1, 1, 1, 1}}, {TEXT("Cannon"), {1, 1, 1, 1}}};
+			{TEXT("Trebuchet"), {2, 2, 2, 0}}, {TEXT("Cannon"), {2, 2, 2, 0}}};
 		for (const FExpected& Row : Expected)
 		{
 			for (int32 Tier = 0; Tier <= 3; ++Tier)
