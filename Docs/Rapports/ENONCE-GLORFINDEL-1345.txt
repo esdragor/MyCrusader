@@ -1,0 +1,12 @@
+Tu es GLORFINDEL-1345 (Tests du correctif patrouille puis Patrouille prio:231 (sans C++)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 14:16 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (branche patrol-scenario-1330) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Tests du correctif patrouille puis Patrouille prio:231 (sans C++) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: GLORFINDEL-1345", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\GLORFINDEL-1345.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Sans C++. Reste sur patrol-scenario-1330 (rouge 0f61292d2, correctif 4126f0432, quick_check pas encore lance).
+1) quick_check -Parts tests sur ce tip (Test_PatrolBridgeStepWithSendsAnIdleUnitBackWhenItStoppedShortOfB doit etre vert ; tout rouge lu).
+2) Ligne prio:231 wt:Glorfindel (Patrouille, B5, D818) de Auto_Journey_File.md, document de sujet en fin de ligne : la partie sans C++ seulement ; test rouge d'abord.
+Le preflight peut echouer sur 'Abomination has no mesh' (hors tache, ARWEN prio:5) : dis-le sans le corriger. Aucune fusion.

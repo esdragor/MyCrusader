@@ -1,0 +1,8 @@
+Tu es SAURON-1345 (integfix-2050 a9485fa24 : cartes .umap du relais du milieu non regenerees (D1016) : regenerer les cartes touchees par l outil existant (sans nouveau C++), relancer relay_middle_test.py et les scenarios relay_*, Q-relais-milieu-petites-1246 reste a defaut A (ne pas la reposer). Merge main si propre. Commit.). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 14:17 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Sauron (branche integfix-2050) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : integfix-2050 a9485fa24 : cartes .umap du relais du milieu non regenerees (D1016) : regenerer les cartes touchees par l outil existant (sans nouveau C++), relancer relay_middle_test.py et les scenarios relay_*, Q-relais-milieu-petites-1246 reste a defaut A (ne pas la reposer). Merge main si propre. Commit. ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: SAURON-1345", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\SAURON-1345.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
