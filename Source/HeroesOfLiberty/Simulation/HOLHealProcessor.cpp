@@ -41,6 +41,17 @@ namespace UE::HeroesOfLiberty::Heal
 		TEXT("Aube A10 Monastere: the tier 2 option (0, 1...) that is the Monastere; -1 (default): none, every seat heals at the base rate per Honor. The game value is still to be proposed (D345)."));
 	TAutoConsoleVariable<int32> CVarMonasteryHealHpPerPoint(TEXT("hol.Honor.MonasteryHealHpPerPoint"), 0,
 		TEXT("Aube A10 Monastere: HP healed per Honor of a seat that applied the Monastere (a smaller number than the base rate); 0 (default): no bonus. The game value is still to be proposed (D345)."));
+	// SAURON-1345 (D1058 Q2 = A, prio:43; C++ because the heal is a per-unit, per-step Mass rule, D839): the Monastere makes the Luminous Monks heal
+	// this many percent more hit points (default 25; 0 = as before).
+	TAutoConsoleVariable<int32> CVarMonasteryHealPercent(TEXT("hol.Honor.MonasteryHealPercent"), 25,
+		TEXT("Aube Monastere (D1058): +N % hit points healed by the Monks of a seat that applied the Monastere (hol.Honor.MonasteryOption); default 25, 0 = as before."));
+
+	/** The percent a seat's Monk heals more once it applied the Monastere, 0 otherwise. STUB (red commit): the bonus is not applied yet. */
+	int32 MonasteryHealPercentOf(const UWorld* World, const int32 Slot)
+	{
+		return 0;
+	}
+
 	// Aube A5d: HP the Knight's Challenge absorbs (the share of the blow it takes) per Honor; 0 (default) = that source is off. The game value is still to be proposed (D345).
 	TAutoConsoleVariable<int32> CVarAbsorbHpPerPoint(TEXT("hol.Honor.AbsorbHpPerPoint"), 0,
 		TEXT("Aube A5d: HP absorbed by the Knight's Challenge that make 1 Honor for the Knight's owner; 0 (default): off. The game value is still to be proposed (D345)."));
@@ -239,6 +250,8 @@ void UHOLHealProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 {
 	Links.Reset();
 	LastCandidateCount = 0;
+	// The Monastere's percent of each healer's owner for this step (one ask of the board per seat and step), -1 = not asked yet.
+	TMap<uint32, int32> MonasteryPercentBySlot;
 	UWorld* World = EntityManager.GetWorld();
 	const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
 	if (!Units)
@@ -477,7 +490,13 @@ void UHOLHealProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 				&& HOLHeroAbility::IsWithinAura(static_cast<float>(FVector2D::Distance(Auras[AuraIndex].Location, Healer.Candidate.Location)));
 		}
 		const bool bBoosted = bTalent && bInAura;
-		const float HealRate = Healer.Constants->HealRate * static_cast<float>(HOLHeroAbility::GetHealRatePercent(bInAura, bTalent)) / 100.f;
+		int32& MonasteryPercent = MonasteryPercentBySlot.FindOrAdd(HealerOwner, -1);
+		if (MonasteryPercent < 0)
+		{
+			MonasteryPercent = UE::HeroesOfLiberty::Heal::MonasteryHealPercentOf(World, static_cast<int32>(HealerOwner));
+		}
+		const float HealRate = Healer.Constants->HealRate * static_cast<float>(HOLHeroAbility::GetHealRatePercent(bInAura, bTalent)) / 100.f
+			* static_cast<float>(100 + MonasteryPercent) / 100.f;
 		const float After = HOLHeal::GetHealedHealth(Before, Target.Candidate.MaxHealth, HealRate, StepMs);
 		Target.State->CurrentHealth = After;
 		Candidates[Chosen].Health = After;
