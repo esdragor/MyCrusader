@@ -5,7 +5,7 @@
 void Test_SacredLightFromFullBar(FUnitTest& T)
 {
 	TArray<FHOLPowerRow> Rows = HOLDawnPowers::Rows();
-	T.AssertEquals(1, Rows.Num(), "one power in the Dawn's book");
+	T.AssertEquals(2, Rows.Num(), "two powers in the Dawn's book: the Sacred Light and the Blessed Rampart (D1009)");
 	FHOLPowerRow Row = Rows[0];
 	T.AssertEquals("SacredLight", Row.Key, "the power is the Sacred Light");
 	// The book shows it greyed while its effect is not coded; the cost rule is tested as if it were.
