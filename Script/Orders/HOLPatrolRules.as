@@ -50,20 +50,26 @@ namespace HOLPatrolRules
 	// Returns true when a new leg starts (the caller gives the unit a new attack-move to LegTarget).
 	bool Advance(FHOLPatrolState& State, FVector UnitLocation, float Radius)
 	{
-		if (!State.bActive)
-			return false;
-		FVector Away = LegTarget(State) - UnitLocation;
-		Away.Z = 0.f;
-		if (Away.Size() > Radius)
-			return false;
-		State.bTowardB = !State.bTowardB;
-		return true;
+		return Advance(State, UnitLocation, Radius, false);
 	}
 
-	// STUB (red, GLORFINDEL-1330): bIdle is not read yet, so a unit that stopped short of the leg end (a group spreads round the clicked point) never turns round.
+	// Same, with the idle fact of the unit (GLORFINDEL-1330): a group sent to one point spreads round it, so a unit can stop outside the arrive radius (3 of 4 units at 150 to 183 cm
+	// in patrol_gesture) ; a unit seen moving on this leg that is now idle has finished its order, so the leg ends there too. An idle unit not yet seen moving has not started its order.
 	bool Advance(FHOLPatrolState& State, FVector UnitLocation, float Radius, bool bIdle)
 	{
-		return Advance(State, UnitLocation, Radius);
+		if (!State.bActive)
+			return false;
+		if (!bIdle)
+			State.bSeenMoving = true;
+		FVector Away = LegTarget(State) - UnitLocation;
+		Away.Z = 0.f;
+		const bool bAtEnd = Away.Size() <= Radius;
+		const bool bStoppedShort = bIdle && State.bSeenMoving;
+		if (!bAtEnd && !bStoppedShort)
+			return false;
+		State.bTowardB = !State.bTowardB;
+		State.bSeenMoving = false;
+		return true;
 	}
 
 	// Any manual order (move, attack, attack-move, stop, hold, another patrol) ends this patrol.

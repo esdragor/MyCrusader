@@ -47,21 +47,27 @@ namespace HOLPatrolOrders
 		const int Index = IndexOf(Book, UnitId);
 		if (Index < 0)
 			return false;
-		FHOLPatrolState State = Book.States[Index];
-		if (!HOLPatrolRules::Advance(State, UnitLocation, HOLPatrolRules::ArriveRadius))
+		return Step(Commands, PlayerIndex, Book, UnitId, UnitLocation, false);
+	}
+
+	// The step that also knows whether the unit is idle (GLORFINDEL-1330): an idle unit that walked the leg and stopped short of its end turns round too.
+	bool Step(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, int UnitId, const FVector& UnitLocation, bool bIdle)
+	{
+		const int Index = IndexOf(Book, UnitId);
+		if (Index < 0)
 			return false;
+		FHOLPatrolState State = Book.States[Index];
+		if (!HOLPatrolRules::Advance(State, UnitLocation, HOLPatrolRules::ArriveRadius, bIdle))
+		{
+			Book.States[Index] = State;
+			return false;
+		}
 		Book.States[Index] = State;
 		if (HOLPatrolRules::LegOrder(State) != EHOLPatrolOrder::AttackMove)
 			return false;
 		TArray<int> Units;
 		Units.Add(UnitId);
 		return HOLPlayerOrders::AttackMove(Commands, PlayerIndex, Units, HOLPatrolRules::LegTarget(State), false);
-	}
-
-	// STUB (red, GLORFINDEL-1330): the step that also knows whether the unit is idle ; for now it only looks at the position.
-	bool Step(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, int UnitId, const FVector& UnitLocation, bool bIdle)
-	{
-		return Step(Commands, PlayerIndex, Book, UnitId, UnitLocation);
 	}
 
 	// A manual order of these units ends their patrols. Returns how many patrols REALLY ended (an unknown or already ended one counts 0).

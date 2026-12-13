@@ -34,21 +34,8 @@ namespace HOLPatrolBridge
 	// Returns how many orders entered the queue.
 	int StepWith(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, const TArray<FVector>& Positions, const TArray<bool>& bAlive)
 	{
-		int Issued = 0;
-		// Backwards: the entries that leave are removed while iterating.
-		for (int Index = Book.UnitIds.Num() - 1; Index >= 0; Index--)
-		{
-			const bool bGone = Index >= Positions.Num() || Index >= bAlive.Num() || !bAlive[Index];
-			if (bGone || !Book.States[Index].bActive)
-			{
-				Book.UnitIds.RemoveAt(Index);
-				Book.States.RemoveAt(Index);
-				continue;
-			}
-			if (HOLPatrolOrders::Step(Commands, PlayerIndex, Book, Book.UnitIds[Index], Positions[Index]))
-				Issued++;
-		}
-		return Issued;
+		TArray<bool> NoIdleFact;
+		return StepWith(Commands, PlayerIndex, Book, Positions, bAlive, NoIdleFact);
 	}
 
 	// The armed click of mode 104: the first leg goes by the ordinary routed attack-move (the RPC of a client, the end of a Follow by NativeManualOrder), then each unit
@@ -84,10 +71,24 @@ namespace HOLPatrolBridge
 		return true;
 	}
 
-	// STUB (red, GLORFINDEL-1330): the step with the idle fact of each unit (bIdle parallel to Positions) ; for now it ignores bIdle.
+	// The step with the idle fact of each unit (GLORFINDEL-1330 ; bIdle is parallel to Positions, a missing entry reads as not idle).
 	int StepWith(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, const TArray<FVector>& Positions, const TArray<bool>& bAlive, const TArray<bool>& bIdle)
 	{
-		return StepWith(Commands, PlayerIndex, Book, Positions, bAlive);
+		int Issued = 0;
+		for (int Index = Book.UnitIds.Num() - 1; Index >= 0; Index--)
+		{
+			const bool bGone = Index >= Positions.Num() || Index >= bAlive.Num() || !bAlive[Index];
+			if (bGone || !Book.States[Index].bActive)
+			{
+				Book.UnitIds.RemoveAt(Index);
+				Book.States.RemoveAt(Index);
+				continue;
+			}
+			const bool bUnitIdle = Index < bIdle.Num() && bIdle[Index];
+			if (HOLPatrolOrders::Step(Commands, PlayerIndex, Book, Book.UnitIds[Index], Positions[Index], bUnitIdle))
+				Issued++;
+		}
+		return Issued;
 	}
 
 	// The controller's Tick (through HOLFollowBridge.as Step): the order step of every patrolling unit of the local player.
@@ -112,14 +113,7 @@ namespace HOLPatrolBridge
 			const bool bFound = HOLUnitScript::GetUnitLocation(Holder.Book.UnitIds[Index], Place);
 			Positions.Add(Place);
 			bAlive.Add(bFound);
-			const bool bUnitIdle = bFound && HOLUnitScript::IsUnitIdle(Holder.Book.UnitIds[Index]);
-			bIdle.Add(bUnitIdle);
-			// Diagnostic (3g, GLORFINDEL-1330): an idle unit that is not at the end of its leg is the stuck case.
-			if (bUnitIdle)
-			{
-				const FVector End = HOLPatrolRules::LegTarget(Holder.Book.States[Index]);
-				HOLScriptLog::LogDisplay(n"LogHOLMatch", f"PatrolBridge: diag unit #{Holder.Book.UnitIds[Index]} idle, {(End - Place).Size2D()} cm from the leg end, radius {HOLPatrolRules::ArriveRadius}, seen moving {Holder.Book.States[Index].bSeenMoving}");
-			}
+			bIdle.Add(bFound && HOLUnitScript::IsUnitIdle(Holder.Book.UnitIds[Index]));
 		}
 		StepWith(Commands, PlayerIndex, Holder.Book, Positions, bAlive, bIdle);
 	}
