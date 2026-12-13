@@ -12,9 +12,36 @@ class UHOLCrusadeOutcomeHolder : UScriptWorldSubsystem
 	int LastCheckSecond = -1;
 }
 
+// How a crusade of the main call ENDS (GDD 13.7, D88 / D138, prio:21): the rule's answer, one source (ResolveEnd). Success: moderate XP to the
+// hero (a feat of arms, D05, even if he did not follow) and the NORMAL cooldown. Failure (the delay is over): Disillusion (a morale malus)
+// and the LONG cooldown, no XP.
+struct FHOLCrusadeEnd
+{
+	bool bDisillusion = false;
+	int DisillusionSeconds = 0;
+	int CooldownSeconds = 0;
+	int HeroXP = 0;
+}
+
 namespace HOLCrusadeOutcome
 {
 	const int MaxSlots = 8; // FHOLMatchConfig::MaxSlots (HOLRpcPlayer.as's HOLRpcSlots, a file constant not visible here)
+
+	const int EndNone = 0;
+	const int EndSuccess = 1;
+	const int EndFailure = 2;
+
+	// RED STUB (prio:21): returns nothing, the tests below fail until the rule is written.
+	int ClassifyEnd(bool WasCrusading, bool IsCrusading, bool bPaidThisTick)
+	{
+		return EndNone;
+	}
+
+	FHOLCrusadeEnd ResolveEnd(bool Succeeded, int NormalCooldownSeconds)
+	{
+		FHOLCrusadeEnd End;
+		return End;
+	}
 
 	// True when the point Target lies inside the footprint of Building (the BuildingTypes row's, 1200 x 1200 when the row is missing):
 	// the same geometry as HOLRpc::CrusadeTargetBuilding (the target is a point inside an enemy building, D1033).
