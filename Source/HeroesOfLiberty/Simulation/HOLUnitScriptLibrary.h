@@ -84,6 +84,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static bool SpawnUnitFor(const UObject* WorldContextObject, int32 OwnerSlot, FName TypeName, FVector Location);
 
+	/** CELEBORN-1530 (necromancer life drain): a living unit's health points on the server and in solo (the simulation's FHOLUnitStateFragment::CurrentHealth)
+	 *  and its maximum (HOLCombat::GetMaxHealth at its level and technology). False, both outputs 0, for an unknown, dying or garrisoned unit, on a pure client (no entity) or without a world. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static bool GetUnitHealth(const UObject* WorldContextObject, int32 UnitId, float& OutHealth, float& OutMaxHealth);
+
+	/** CELEBORN-1530 (necromancer life drain; server and solo): takes at most Amount health points from ToUnitId (never more than it has) and gives them to FromUnitId
+	 *  (never above its maximum); returns the points actually taken from the victim (0 when either unit is unknown, dying or garrisoned, Amount <= 0, or on a client).
+	 *  A victim brought to 0 dies by the normal dying path (HOLCombatProcessor::FinishDying: corpse, death log). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static float DrainUnitHealth(const UObject* WorldContextObject, int32 FromUnitId, int32 ToUnitId, float Amount);
+
 private:
 	static int32 EnemyGatherCount;
 	static int32 AttackRangeLookupCount;
