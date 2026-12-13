@@ -624,8 +624,8 @@ static const FFrozenVisual FrozenVisuals[] =
 	{ TEXT("PaviseCrossbowman"), TEXT("FallSequence"), TEXT("5") },
 	{ TEXT("PaviseCrossbowman"), TEXT("Projectile"), TEXT("/Game/Units/Props/SM_Bolt.SM_Bolt") },
 	{ TEXT("PaviseCrossbowman"), TEXT("MuzzleSmoke"), TEXT("") },
-// Abomination: added to the unit table after the CSV visual columns were removed; its art asset is empty, so every field is the default (empty value).
-	{ TEXT("Abomination"), TEXT("Mesh"), TEXT("") },
+// Abomination: added to the unit table after the CSV visual columns were removed; its art asset holds only the engine's Cylinder as a provisional mesh (art-placeholders-1330, ArtVisuals.csv "Provisoire"), every other field is the default (empty value).
+	{ TEXT("Abomination"), TEXT("Mesh"), TEXT("/Engine/BasicShapes/Cylinder.Cylinder") },
 	{ TEXT("Abomination"), TEXT("MeshYawOffset"), TEXT("") },
 	{ TEXT("Abomination"), TEXT("MeshScale"), TEXT("") },
 	{ TEXT("Abomination"), TEXT("SkinnedMesh"), TEXT("") },
