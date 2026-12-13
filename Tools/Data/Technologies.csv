@@ -39,7 +39,7 @@ DoubleAxesIII,Haches doubles III,Economy,Common,LumberCamp,3,0,"(Food=300,Wood=3
 MinerPicksIII,Pics de mineur III,Economy,Common,MiningCamp,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,MinerPicksII,"(GatherStone,GatherGold)",30,True
 PloughIII,Charrue III,Economy,Common,Farm,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,PloughII,(GatherFood),30,True
 WheelbarrowIII,Brouette III,Economy,Common,Farm,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,WheelbarrowII,"(WorkerSpeed,WorkerCarry)",30,True
-RefinedPowder,Poudre raffinée,Military,Common,Forge,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(GunpowderDamage),20,False
+RefinedPowder,Poudre raffinée,Military,Common,Forge,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,RangedAttackIII,(GunpowderDamage),20,False
 Fortifications,Fortifications,Infrastructure,Common,Academy,3,0,"(Food=0,Wood=450,Stone=300,Gold=0)",60,Masonry,(WallTowerHealth),40,False
 Ballistics,Balistique,Military,Common,Academy,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(ShooterRange),15,False
 Counterweight,Contrepoids,Military,Common,SiegeWorkshop,3,0,"(Food=0,Wood=300,Stone=0,Gold=300)",60,,(TrebuchetDeploySpeed),30,False
