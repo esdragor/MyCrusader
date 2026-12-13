@@ -18,3 +18,5 @@ Recommandation : A (le plus simple, aucune porte à tester, réversible).
 Valeur par défaut codée : A. `CanRepair` ne regarde aucune tech ; pour passer à B il suffira d'ajouter la porte dans `HOLRepairRules::CanRepair` derrière un cvar (`hol.Repair.RequireMasonry`, une ligne).
 
 Lot C++ de branchement (signalement seulement, non écrit ici) : (1) branche « bâtiment fini abîmé » au clic droit (`HOLPlayerController.cpp:1431`, aujourd'hui `NeedsBuilders()` = `!IsFinished() || IsForumDown()`, `HOLBuilding.cpp:375`) ; (2) soin partiel `AHOLBuilding::Repair(Points)` (aujourd'hui seulement `TakeDamagePoints` / `RestoreHealth`, `HOLBuilding.h:178-180`) exposé au script ; (3) pas de travail dans `HOLUnitOrderProcessor.cpp` appelant `HOLRepairRules::PointsRepaired` / `ResourceCost` ; (4) débit des ressources ; (5) scénario `repair_peasant`.
+
+Reponse: A (réparation toujours permise, la Maçonnerie l'améliore ; tâche prio:82 de Fortifications.md, valeurs à proposer ; D1057) (2026-12-13, utilisateur, session principale).
