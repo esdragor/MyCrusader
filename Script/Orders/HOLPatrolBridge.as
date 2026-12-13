@@ -3,7 +3,7 @@
 // HOLFollowBridge.as forwards those two calls here as well (one source for the call sites, no new C++ call). This file holds the patrol book of the local player,
 // the begin of patrols from the armed ground click (mode 104, HOLGridGroundClick::Execute) and the order step.
 // Still to do in C++ (the lot): the grid case F that ARMS mode 104 (EHOLGridCommandKind / EHOLGridCommand Patrol, HOLCommandGridAction::Decide, cell label).
-// Limit: the step runs on the authority (single player, host) only; a pure client's patrol legs would need an RPC like HOLFollowOrders' NetController.
+// The step runs on the authority (single player, host) through the command queue, and on a pure client through the routed attack-move RPC (CollectLegs, GLORFINDEL-1345, no C++).
 
 class UHOLPatrolBookHolder : UScriptWorldSubsystem
 {
@@ -72,10 +72,29 @@ namespace HOLPatrolBridge
 	}
 
 	// The step for a PURE CLIENT (GLORFINDEL-1345, prio:231): no command subsystem here, so the turned-round legs are handed back (OutUnitIds[i] goes to OutTargets[i])
-		// and the caller sends them by the routed attack-move (RPC). Same facts as StepWith. Returns how many legs were collected. STUB (red first): collects nothing.
+		// and the caller sends them by the routed attack-move (RPC). Same facts as StepWith. Returns how many legs were collected.
 		int CollectLegs(FHOLPatrolBook& Book, const TArray<FVector>& Positions, const TArray<bool>& bAlive, const TArray<bool>& bIdle, TArray<int>& OutUnitIds, TArray<FVector>& OutTargets)
 		{
-			return 0;
+			int Collected = 0;
+			for (int Index = Book.UnitIds.Num() - 1; Index >= 0; Index--)
+			{
+				const bool bGone = Index >= Positions.Num() || Index >= bAlive.Num() || !bAlive[Index];
+				if (bGone || !Book.States[Index].bActive)
+				{
+					Book.UnitIds.RemoveAt(Index);
+					Book.States.RemoveAt(Index);
+					continue;
+				}
+				const bool bUnitIdle = Index < bIdle.Num() && bIdle[Index];
+				FVector Leg;
+				if (HOLPatrolOrders::StepLeg(Book, Book.UnitIds[Index], Positions[Index], bUnitIdle, Leg))
+				{
+					OutUnitIds.Add(Book.UnitIds[Index]);
+					OutTargets.Add(Leg);
+					Collected++;
+				}
+			}
+			return Collected;
 		}
 
 		// The step with the idle fact of each unit (GLORFINDEL-1330 ; bIdle is parallel to Positions, a missing entry reads as not idle).
@@ -109,7 +128,8 @@ namespace HOLPatrolBridge
 			return;
 		Holder.NextStepSeconds = Now + StepPeriodSeconds;
 		UHOLCommandSubsystem Commands = HOLCommandScript::GetCommands();
-		if (Commands == nullptr || !Controller.HasAuthority())
+		const bool bAuthority = Controller.HasAuthority();
+		if (bAuthority && Commands == nullptr)
 			return;
 		TArray<FVector> Positions;
 		TArray<bool> bAlive;
@@ -122,7 +142,29 @@ namespace HOLPatrolBridge
 			bAlive.Add(bFound);
 			bIdle.Add(bFound && HOLUnitScript::IsUnitIdle(Holder.Book.UnitIds[Index]));
 		}
-		StepWith(Commands, PlayerIndex, Holder.Book, Positions, bAlive, bIdle);
+		if (bAuthority)
+		{
+			StepWith(Commands, PlayerIndex, Holder.Book, Positions, bAlive, bIdle);
+			return;
+		}
+		// A pure client (GLORFINDEL-1345): the legs go to the server by the routed attack-move (RPC). That call is a manual order, which ends the patrol of the unit
+		// (RequestAttackMove -> NativeManualOrder -> OnManualOrder): the state of each unit is put back after its leg is sent.
+		TArray<int> LegUnits;
+		TArray<FVector> LegTargets;
+		CollectLegs(Holder.Book, Positions, bAlive, bIdle, LegUnits, LegTargets);
+		for (int Leg = 0; Leg < LegUnits.Num(); Leg++)
+		{
+			const int At = HOLPatrolOrders::IndexOf(Holder.Book, LegUnits[Leg]);
+			if (At < 0)
+				continue;
+			const FHOLPatrolState Saved = Holder.Book.States[At];
+			TArray<int> One;
+			One.Add(LegUnits[Leg]);
+			HOLControllerCommand::RequestAttackMoveUnits(Controller, One, LegTargets[Leg].X, LegTargets[Leg].Y, false);
+			const int After = HOLPatrolOrders::IndexOf(Holder.Book, LegUnits[Leg]);
+			if (After >= 0)
+				Holder.Book.States[After] = Saved;
+		}
 	}
 
 	// Any manual order of these units ends their patrol (the same call sites as the end of a Follow).

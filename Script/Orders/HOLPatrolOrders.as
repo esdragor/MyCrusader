@@ -53,6 +53,18 @@ namespace HOLPatrolOrders
 	// The step that also knows whether the unit is idle (GLORFINDEL-1330): an idle unit that walked the leg and stopped short of its end turns round too.
 	bool Step(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, int UnitId, const FVector& UnitLocation, bool bIdle)
 	{
+		FVector LegTarget;
+		if (!StepLeg(Book, UnitId, UnitLocation, bIdle, LegTarget))
+			return false;
+		TArray<int> Units;
+		Units.Add(UnitId);
+		return HOLPlayerOrders::AttackMove(Commands, PlayerIndex, Units, LegTarget, false);
+	}
+
+	// The decision of one order step with no command queue (GLORFINDEL-1345: the same code serves the queue above and a pure client's RPC): true when the unit turned round,
+	// OutTarget is then the point of the new leg (the book already holds the new state).
+	bool StepLeg(FHOLPatrolBook& Book, int UnitId, const FVector& UnitLocation, bool bIdle, FVector& OutTarget)
+	{
 		const int Index = IndexOf(Book, UnitId);
 		if (Index < 0)
 			return false;
@@ -65,9 +77,8 @@ namespace HOLPatrolOrders
 		Book.States[Index] = State;
 		if (HOLPatrolRules::LegOrder(State) != EHOLPatrolOrder::AttackMove)
 			return false;
-		TArray<int> Units;
-		Units.Add(UnitId);
-		return HOLPlayerOrders::AttackMove(Commands, PlayerIndex, Units, HOLPatrolRules::LegTarget(State), false);
+		OutTarget = HOLPatrolRules::LegTarget(State);
+		return true;
 	}
 
 	// A manual order of these units ends their patrols. Returns how many patrols REALLY ended (an unknown or already ended one counts 0).
