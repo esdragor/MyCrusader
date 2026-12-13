@@ -12,17 +12,17 @@ waitlog Cheat: spawned Citadel of slot 0 at (-12800, 2400)
 hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
 waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
 # ARWEN-2210 : camera au RASSEMBLEMENT (Citadelle B = centre + 3500 -6000, cible 1500 cm plus au sud), zoom 3000 cm comme crusade_button ; population relue avant l'appel.
-hol.Camera.FocusNear 3600 -6500
+hol.Camera.FocusNear 3600 -7500
 hol.Camera.Zoom -10
 hol.Camera.Zoom 11
 hol.Camera.Zoom -3
 frames 40
 hol.HUD.Report
 notereset 1/3 : siege Templier, deux Citadelles posees a l'est du centre ; camera sur la Citadelle B (la plus au sud) ; population relue avant l'appel (journal HUD report) ; appel de croisade vers un point juste au sud de B.
-# ARWEN-2230 (D1033) : le serveur n'accepte qu'une cible DANS un batiment ennemi : une Citadelle ennemie est posee au sud (slot 1, decalage 3500 -7500) et l'appel la vise (point -12800 -7500 lu au journal Cheat: spawned).
-hol.Cheat.SpawnBuilding Citadel 1 3500 -7500
+# ARWEN-2230 (D1033) : le serveur n'accepte qu'une cible DANS un batiment ennemi : une Citadelle ennemie est posee loin au sud (slot 1, decalage 3500 -12500, GALADRIEL-1345 : 6500 cm de la Citadelle B ; a -7500 elle touchait B et les 10 croises restaient coinces entre les deux batiments, invisibles) et l'appel la vise (point -12800 -12500 dans son emprise).
+hol.Cheat.SpawnBuilding Citadel 1 3500 -12500
 waitlog Cheat: spawned Citadel of slot 1 at
-hol.Crusade.Request -12800 -7500
+hol.Crusade.Request -12800 -12500
 waitlog RpcCrusade: slot 0 call made
 waitlog RpcCrusade: slot 0 target -12800
 waitlog crusaders born
@@ -31,12 +31,16 @@ frames 10
 # ARWEN-1110 (SUIVI-2323) : distance a la cible LUE au journal : hol.Units.Orders 0 donne par croise (slot 0, phase Block) son point de formation "slot (x, y)" (le "at N cm" est la distance de l'unite a CE point, ~705 cm, pas a la cible) ; la distance de ce point a la cible -12500 -13500 se calcule sur les 10 croises et doit BAISSER entre made et march (rejeu 11:16 : 6039 -> 2877 cm en moyenne).
 hol.Units.Orders 0
 capture crusade_call_made
-notereset 2/3 : hol.Crusade.Request -12500 -13500 : appel fait, les croises viennent de naitre au rassemblement (Citadelle B, journal RpcCrusade : rally -12800.0 -6000.0).
+notereset 2/3 : hol.Crusade.Request -12800 -12500 (Citadelle ennemie) : appel fait, les croises viennent de naitre au rassemblement (Citadelle B, journal RpcCrusade : rally -12800.0 -6000.0).
 wait 4
 frames 10
 hol.Units.Orders 0
 capture crusade_call_march
 hol.HUD.Report
+# GALADRIEL-1345 : vue reculee apres la marche : B, les croises sur le sol nu et la Citadelle ennemie (cible) dans la meme image.
+hol.Camera.Zoom -8
+frames 10
+capture crusade_call_wide
 notereset 3/3 : 3 s plus tard, meme camera : les croises avancent vers la cible ; la population relue (journal HUD report) est la meme qu'avant l'appel (croises hors population, D89).
 hol.Test.Sanity
 quit

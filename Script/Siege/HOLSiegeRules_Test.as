@@ -150,7 +150,7 @@ void Test_SiegeTechnologies(FUnitTest& T)
 		if (Table[Index].Name == n"HeavyMunitions")
 			HeavyMunitionsTier = Table[Index].MinTier;
 	}
-	T.AssertEquals(2, AtTheWorkshop, "two technologies at the siege workshop (GDD 11.1)");
+	T.AssertEquals(3, AtTheWorkshop, "three technologies at the siege workshop (GDD 11.1 and D715: Counterweight at tier 3)");
 	int RamEngine = int(EHOLSiegeEngine::Cannon);
 	int MangonelEngine = int(EHOLSiegeEngine::Cannon);
 	T.AssertTrue(HOLSiegeCheck::FindEngine(n"Ram", RamEngine), "Reinforced Ram improves the Ram, an engine");

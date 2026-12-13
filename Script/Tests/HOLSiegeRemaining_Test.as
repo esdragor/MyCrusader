@@ -115,6 +115,6 @@ void Test_SiegeRemaining_TableMangonel(FUnitTest& T)
 	T.AssertTrue(Math::Abs(Mangonel.BuildingAttackRange - 3000.0) < 0.01, "Mangonel: 3 000 cm reach on a building");
 	T.AssertTrue(Mangonel.MeleeArmor >= 0 && Mangonel.RangedArmor >= 0 && Mangonel.SiegeArmor >= 0 && Mangonel.HeroArmor >= 0, "Mangonel: armours not negative");
 	T.AssertTrue(Mangonel.SightRadius >= Mangonel.AttackRange + 400.0, "Mangonel: sees at least a tile beyond its reach");
-	// Only the Mangonel has an area; no other unit type does (the column is new).
-	T.AssertEquals(0, HOLSiegeCheck::CountAreaRowsExcept(n"Mangonel"), "no other unit type has area damage");
+	// Only the engines have an area: the Mangonel, and at palier 3 the Trebuchet and the Cannon (D715): no other unit type does.
+	T.AssertEquals(2, HOLSiegeCheck::CountAreaRowsExcept(n"Mangonel"), "only the Trebuchet and the Cannon have area damage besides the Mangonel");
 }
