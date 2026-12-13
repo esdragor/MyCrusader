@@ -1,0 +1,14 @@
+=== build.ps1 -LiveCoding=0 -Wait (exit 0, 343 s) ===
+build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\HeroesOfLiberty-Faramir (2026-12-08T13:41:12) is older than its C++ source Source\HeroesOfLiberty\Tests\HOLDamageRedirectTests.cpp (2026-12-08T13:45:09): Tools\build.ps1 in that copy first
+queued behind the build of: MyCrusader, HeroesOfLiberty-Celeborn (position 2 of 2 waiting; one build at a time on this engine; normal)
+queued behind the build of: HeroesOfLiberty-Celeborn (position 1 of 1 waiting; one build at a time on this engine; normal)
+build : HOL_BuildSource.txt = source=9ba825d916c5b908d0394467233204ea0368936e uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Faramir, 134 s)
+=== quick_check.ps1 -Parts tests (exit 0) ===
+  check_placeholders : PASS (61 provisional types, 61 map entries, 199 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2746/2746 : PASS
+quick_check : PASS in 189 s (game launch done at 0 s)
+=== resume ===
+PASS build 343 s, tests 2746/2746
