@@ -1,8 +1,27 @@
 // SAURON-1125b (Dawn A7, D919): the RULE of the Knight's challenge, in script (D839: one source). The numbers (8 s, 8 m, 45 s) are the row
 // KnightChallenge of Tools/Data/UnitAbilities.csv, read through HOLDawnValues; this file holds only the two relations the cast needs. The simulation
 // (C++, UHOLUnitSubsystem::CastKnightChallenge) only writes the result on the Knight's combat fragment.
+// SAURON-1330 (prio:42, D1058, Q-lices-valeurs-1410 Q2): percentage the Challenge radius grows once the Lices are applied (0 = as before); the Lices option is
+// the engine's hol.Lices.Option (HOLDawnValues::LicesOption mirrors it).
+const FConsoleVariable CVar_LicesChallengeRadiusPercent("hol.Lices.ChallengeRadiusPercent", 25);
+
 namespace HOLKnightChallenge
 {
+	// The Challenge radius (cm) of a seat whose choice is State: the table row's radius, widened by the Lices once applied (HOLLices::ChallengeRadiusCm).
+	int ChallengeRadiusCm(const FHOLSpecializationState& State)
+	{
+		return HOLLices::ChallengeRadiusCm(State, System::GetConsoleVariableIntValue("hol.Lices.Option"), HOLDawnValues::RadiusCm(), CVar_LicesChallengeRadiusPercent.GetInt());
+	}
+
+	// The same for the seat Slot of the server's board (the table radius when the board is absent).
+	int ChallengeRadiusOfSlot(int Slot)
+	{
+		UHOLSpecializationBoardScript Seats = UHOLSpecializationBoardScript::Get();
+		if (Seats == nullptr || Slot < 0)
+			return HOLDawnValues::RadiusCm();
+		return ChallengeRadiusCm(Seats.StateOf(Slot));
+	}
+
 	// The simulation step at which a challenge started at NowStep ends: the duration counted in whole steps.
 	int64 EndStepOf(int64 NowStep, int DurationMs, int StepMs)
 	{
@@ -19,7 +38,7 @@ namespace HOLKnightChallenge
 		if (StepMs <= 0)
 			return false;
 		const int64 EndStep = EndStepOf(HOLUnitAbilityRead::GetSimulationStep(Units), HOLDawnValues::KnightChallengeDurationMs(), StepMs);
-		return HOLUnitAbilityRead::CastKnightChallenge(Units, UnitId, RequiredOwner, EndStep, HOLDawnValues::RadiusCm(), HOLDawnValues::CooldownMs());
+		return HOLUnitAbilityRead::CastKnightChallenge(Units, UnitId, RequiredOwner, EndStep, ChallengeRadiusOfSlot(RequiredOwner), HOLDawnValues::CooldownMs());
 	}
 
 	// FARAMIR-1800 (D919, D923): the CLIENT read of the challenge. The simulation keeps the cool-down on the Knight's combat fragment (server side); each accepted
@@ -60,7 +79,7 @@ namespace HOLKnightChallenge
 			return;
 		State.SetPowerCooldownEndMs(Slot, MirrorCooldownIndex(), NowMs + HOLDawnValues::CooldownMs());
 		State.SetPowerCooldownEndMs(Slot, MirrorActiveIndex(), NowMs + HOLDawnValues::KnightChallengeDurationMs());
-		State.SetPowerCooldownEndMs(Slot, MirrorRadiusIndex(), HOLDawnValues::RadiusCm());
+		State.SetPowerCooldownEndMs(Slot, MirrorRadiusIndex(), ChallengeRadiusOfSlot(Slot));
 	}
 
 	// The Knight may cast: alive, and its cool-down over.
