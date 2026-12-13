@@ -46,10 +46,20 @@ namespace UE::HeroesOfLiberty::Heal
 	TAutoConsoleVariable<int32> CVarMonasteryHealPercent(TEXT("hol.Honor.MonasteryHealPercent"), 25,
 		TEXT("Aube Monastere (D1058): +N % hit points healed by the Monks of a seat that applied the Monastere (hol.Honor.MonasteryOption); default 25, 0 = as before."));
 
-	/** The percent a seat's Monk heals more once it applied the Monastere, 0 otherwise. STUB (red commit): the bonus is not applied yet. */
+	/**
+	 * The percent a seat's Monk heals more once it applied the Monastere, 0 otherwise (no option, percent 0, no world). "Applied" is asked from the
+	 * specialization board, the ONE source (HOLHonorSources::IsMonasteryActive through HealHpPerHonorOf): with a base of 2 and a Monastere value of 1,
+	 * the board answers 1 for a seat that applied the Monastere (a Dawn seat) and 2 for any other.
+	 */
 	int32 MonasteryHealPercentOf(const UWorld* World, const int32 Slot)
 	{
-		return 0;
+		const int32 Percent = CVarMonasteryHealPercent.GetValueOnGameThread();
+		const int32 Option = CVarMonasteryOption.GetValueOnGameThread();
+		if (!World || Percent <= 0 || Option < 0)
+		{
+			return 0;
+		}
+		return UHOLSpecializationSubsystem::HealHpPerHonorOf(World, Slot, 2, Option, 1) == 1 ? Percent : 0;
 	}
 
 	// Aube A5d: HP the Knight's Challenge absorbs (the share of the blow it takes) per Honor; 0 (default) = that source is off. The game value is still to be proposed (D345).
