@@ -1,0 +1,30 @@
+﻿  check_placeholders : PASS (67 provisional types, 67 map entries, 205 lines)
+parts: sides, combat, camera
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+sequence : PASS
+sides : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] fight rightclick. a right click on the ally's unit: a move as on mine, no attack (clicks 1, attack orders 0, moves 0)
+camera 2p : PASS
+camera 8p : PASS
+  combat away: hits 4 at the order, 4 4 s later; x -6076 -> -8148 -> -8141
+  combat: first hit 0.8 s after the spawn, kills at 11.6, 13.85, 15.2 s, MaA HP 143, 119, 135, total hits 68
+  combat bars: 3 then 4 bars (3 selected), unhurt unselected 3 / 2
+combat : PASS
+  combat anims: ManAtArms Attacking x2, Peasant Attacking x4, Peasant Dying x1, Spearman Attacking x3
+combat anims : PASS
+combat bodies : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] bodies gone at 31 s (4 removed, longest kept 76 s, oldest left 73.7 s)
+combat arrows : PASS
+combat arrows flee : PASS
+combat forget : PASS
+combat reinforce : PASS
+combat aid : PASS
+  orders: Peasant hits 3 before the stop, 3 2 s after
+  attack-move: engaged in 5 reports, Spearman dead at report 9 of 24, 7 hits, end -3474,-1350 -3476,-1499 -3476,-1649
+  hold: moved 0 cm before the Spearman, 0 cm after, 5 hits
+  queue: A #39, B #40 targeted in 5 reports, C #41
+  orders: the Spearman moved 0 cm once struck (reports 3 to 4)
+  push: the 12 standing Peasants moved 0 cm at most, Men-at-arms hits 11
+orders : PASS
+quick_check : FAIL in 47 s (game launch done at 45 s)
+red summary : 2 regression(s) : sides, combat bodies ; 0 rouge(s) connu(s)

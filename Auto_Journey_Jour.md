@@ -191,6 +191,13 @@ Séance du 2026-12-12 (12:20 -> 14:08 dernière ligne écrite, autonome, 4 h pr�
 | ARWEN-1400 | HeroesOfLiberty-Arwen | art-placeholders-1330 | - | Mesh provisoire : lancer make_art_placeholder_meshes.py en editeur, commit des .uasset (prio:5), puis prio:129 | sans C++ |
 | GALADRIEL-1400 | HeroesOfLiberty-Galadriel | palier3-1330 | - | IA et volcan, parties manquantes (prio:62, script, IA) | sans C++ |
 | GLORFINDEL-1400 | HeroesOfLiberty-Glorfindel | patrol-scenario-1330 | - | Kit de duel du Paladin Le Juge (prio:66, script, Duel / Aube) | sans C++ |
+| INTEG-1445 | HeroesOfLiberty-Haldir | integ-192 | - | INTEG-193 : integ-192 + 6 branches pretes, preuve sur main des 2 rouges, build, quick_check -Full, gate Merge | C++ : raison dite dans la tache |
+| GALADRIEL-1445 | HeroesOfLiberty-Galadriel | volcan-ia-1400 | - | palier3 : corriger les 3 rouges anterieurs (ServerBoard, MigrationKeepsEveryType, CGSWResearchRowFits) | C++ : raison dite dans la tache |
+| ELROND-1445 | HeroesOfLiberty-Elrond | bois-plancher-1345 | - | prio:6 cadavre du Necromancien retire apres la levee (C++) | C++ : raison dite dans la tache |
+| SAURON-1445 | HeroesOfLiberty-Sauron | aube-monastere-1345 | - | prio:260 rochers D802 (sans C++) | sans C++ |
+| CELEBORN-1445 | HeroesOfLiberty-Celeborn | forum-tire-vide-1330 | - | prio:45 drain de vie du Necromancien (script) | sans C++ |
+| FARAMIR-1445 | HeroesOfLiberty-Faramir | rampart-blessed-1330 | - | prio:21 fin de croisade (script) | sans C++ |
+| GLORFINDEL-1445 | HeroesOfLiberty-Glorfindel | paladin-juge-1400 | - | suite prio:66 kit du Juge branche a HOLDuelLedger et IA (script) | sans C++ |
 
 - fin et mode demandés à 13:14 : fin 17:12, autonome (défaut confirmé par l'utilisateur) ; 0a fini à 13:20 (e5d5e6d51, 45c3848d9/740d881e1/f8c595361, e6b2027b1, 13b36305e).
 - check-list lue par ETAPE0 (L34) ; plan : Docs\Rapports\ETAPE0-1322.md.
