@@ -206,6 +206,11 @@ Séance du 2026-12-12 (12:20 -> 14:08 dernière ligne écrite, autonome, 4 h pr�
 | SAURON-1530 | HeroesOfLiberty-Sauron | bastion-aube-1445 | - | prio:82 Maconnerie : reparation des Paysans plus rapide et moins chere (script + donnees) | sans C++ |
 | GLORFINDEL-1530 | HeroesOfLiberty-Glorfindel | juge-ledger-1445 | - | prio:61 Spectre Assassin : ligne de table et regles script (sans l intangible C++) | sans C++ |
 | ARWEN-1530 | HeroesOfLiberty-Arwen | art-placeholders-1330 | - | prio:128 verifier spec_voie puis prio:131 furtifs demi transparents | sans C++ |
+| FARAMIR-1600 | HeroesOfLiberty-Faramir | croisade-xp-1530 | - | prio:21 : voir le rouge puis le vert de croisade-xp-1530 (sans code neuf sauf correctif) | sans C++ |
+| GLORFINDEL-1600 | HeroesOfLiberty-Glorfindel | spectre-1530 | - | prio:61 Spectre : voir le vert de spectre-1530 et ranger la ligne de journal | sans C++ |
+| ELROND-1600 | HeroesOfLiberty-Elrond | autel-corps-1530 | - | rejeu legions_necro_raise_altar (Autel pose avant la mort) : le corps tient-il plus de 76 s | sans C++ |
+| SAURON-1600 | HeroesOfLiberty-Sauron | maconnerie-1530 | - | prio:83 Maconnerie : brancher ApplyRepair (HOLBuildProcessor.cpp) sur la regle script HOLRepairRules | C++ : raison dite dans la tache |
+| CELEBORN-1600 | HeroesOfLiberty-Celeborn | necro-drain-1445 | - | prio:45 drain : suivi Necromancien.md et file, puis test C++ de la liaison DrainUnitHealth | C++ : raison dite dans la tache |
 
 - fin et mode demandés à 13:14 : fin 17:12, autonome (défaut confirmé par l'utilisateur) ; 0a fini à 13:20 (e5d5e6d51, 45c3848d9/740d881e1/f8c595361, e6b2027b1, 13b36305e).
 - check-list lue par ETAPE0 (L34) ; plan : Docs\Rapports\ETAPE0-1322.md.

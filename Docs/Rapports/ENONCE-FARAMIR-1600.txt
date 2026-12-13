@@ -1,0 +1,9 @@
+Tu es FARAMIR-1600 (prio:21 : voir le rouge puis le vert de croisade-xp-1530 (sans code neuf sauf correctif)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 16:31 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Faramir (branche croisade-xp-1530) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:21 : voir le rouge puis le vert de croisade-xp-1530 (sans code neuf sauf correctif) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: FARAMIR-1600", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\FARAMIR-1600.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Branche croisade-xp-1530 (tip 72fc0104b, build PASS 15:45 : DLL a jour, aucun build). Suis Docs\Rapports\FARAMIR-1530.md, section a faire par la session principale : (1) rouge : git checkout d63fb3188 -- Script/Factions/HOLCrusadeOutcome.as puis quick_check -Parts tests du worktree (2 rouges attendus) ; (2) vert : git checkout HEAD -- Script/Factions/HOLCrusadeOutcome.as puis le meme quick_check. Note TEST_ROUGE vu a et le compte vert. Un test Door rouge avec le correctif : cause (board script ou fiche de heros absents du monde de test), correctif script si petit, sinon dis-le. Arret dur 16:32, un quick_check en file a l arret = note NON VU.
