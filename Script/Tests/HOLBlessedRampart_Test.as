@@ -2,11 +2,29 @@
 // values to be chosen by the user: Retours/Q-rempart-beni-valeurs-1304.md), the effect (invulnerable wall) is NOT coded, so the book
 // shows it "Soon"; the stretch a cast covers is a pure rule over the real wall segment centres.
 
+// FARAMIR-1330 (D1009 / D1050): the Blessed Rampart is the Dawn's tier 1 power, so the player's book has it by DEFAULT (hol.Dawn.BlessedRampart 1):
+// without it the Dawn had no power at tier 1 for the player. The real book (Rows(), the cvars as they are) has the Sacred Light as row 0 and the
+// Rampart as row 1 with the values of D1050 (40 Honor, 60 s, tier 1), the effect coded; the Reinforcements stay out (their cvar defaults to 0).
+void Test_BlessedRampartIsInTheDefaultBook(FUnitTest& T)
+{
+	TArray<FHOLPowerRow> Book = HOLDawnPowers::Rows();
+	T.AssertEquals(2, Book.Num(), "default book: the Sacred Light and the Blessed Rampart");
+	if (Book.Num() < 2)
+	{
+		return;
+	}
+	T.AssertEquals("SacredLight", Book[0].Key, "the Sacred Light stays row 0");
+	T.AssertEquals("BlessedRampart", Book[1].Key, "the Blessed Rampart is row 1 of the player's book");
+	T.AssertEquals(40, Book[1].Cost, "D1050: 40 Honor");
+	T.AssertEquals(60000, Book[1].CooldownMs, "D1050: 60 s");
+	T.AssertEquals(1, Book[1].MinTier, "tier 1 power");
+	T.AssertTrue(Book[1].bEffectCoded, "the effect is coded: Ready, not Soon");
+}
 // The book: switch off = unchanged; switch on = the Rampart is row 1 (tier order, the Sacred Light stays row 0), the Reinforcements move to row 2.
 void Test_BlessedRampartRowBehindSwitch(FUnitTest& T)
 {
 	T.AssertEquals(1, HOLDawnPowers::RowsWith(false, false).Num(), "both switches off: the Sacred Light alone");
-	T.AssertEquals(1, HOLDawnPowers::Rows().Num(), "the game's book follows the switches, default 0: one row");
+	T.AssertEquals(2, HOLDawnPowers::Rows().Num(), "the game's book follows the switches, defaults Rampart 1 / Reinforcements 0: two rows");
 	TArray<FHOLPowerRow> Rampart = HOLDawnPowers::RowsWith(false, true);
 	T.AssertEquals(2, Rampart.Num(), "Rampart switch on: two rows");
 	if (Rampart.Num() < 2)

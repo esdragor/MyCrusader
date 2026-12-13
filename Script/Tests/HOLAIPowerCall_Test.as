@@ -93,7 +93,10 @@ void Test_AIBrainCastsWithoutAPlantedBanner(FUnitTest& T)
 {
 	const TArray<FHOLPowerRow> Rows = HOLDawnPowers::Rows();
 	TArray<int> Ready;
-	Ready.Add(0);
+	for (int Row = 0; Row < Rows.Num(); Row++)
+	{
+		Ready.Add(0);
+	}
 	TArray<FVector> Army;
 	for (int Index = 0; Index < 7; Index++)
 	{
@@ -116,7 +119,10 @@ void Test_AIBrainCastsSacredLightWhenHonorAllows(FUnitTest& T)
 {
 	const TArray<FHOLPowerRow> Rows = HOLDawnPowers::Rows();
 	TArray<int> Ready;
-	Ready.Add(0);
+	for (int Row = 0; Row < Rows.Num(); Row++)
+	{
+		Ready.Add(0);
+	}
 	const FHOLAIPowerCallData Data = PowerCallData();
 	const FVector Origin(1000.0, 1000.0, 0.0);
 	const int64 Range = 800;
@@ -133,7 +139,10 @@ void Test_AIBrainCastsSacredLightWhenHonorAllows(FUnitTest& T)
 	const FHOLAIPowerOrder Idle = HOLAIPowerCall::Plan(Rows, Ready, 100, 0, 1, Data, None, Origin, Range);
 	T.AssertFalse(Idle.bCast, "no wounded unit: the AI does not cast");
 	TArray<int> Cooling;
-	Cooling.Add(9000);
+	for (int Row = 0; Row < Rows.Num(); Row++)
+	{
+		Cooling.Add(9000);
+	}
 	const FHOLAIPowerOrder Cold = HOLAIPowerCall::Plan(Rows, Cooling, 100, 0, 1, Data, PowerCallWounded(), Origin, Range);
 	T.AssertFalse(Cold.bCast, "a power still in cool-down is not cast");
 	// Wounded units beyond the cast range (the server would refuse the point): not chosen.
@@ -198,7 +207,10 @@ void Test_AISacredLightCastsOnAWoundedUnitAt1000cm(FUnitTest& T)
 {
 	const TArray<FHOLPowerRow> Rows = HOLDawnPowers::Rows();
 	TArray<int> Ready;
-	Ready.Add(0);
+	for (int Row = 0; Row < Rows.Num(); Row++)
+	{
+		Ready.Add(0);
+	}
 	const FVector Origin(1000.0, 1000.0, 0.0);
 	const int64 Range = int64(HOLDawnPowers::SacredLightRangeCm());
 	TArray<FVector> Near;

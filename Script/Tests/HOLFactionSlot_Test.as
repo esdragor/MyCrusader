@@ -175,8 +175,11 @@ void Test_FactionSlotCooldownFromGameState(FUnitTest& T)
 		const FHOLFactionSlotView Running = HOLFactionSlot::FromGameStateAt(State, 0, 2000, false, false);
 		const FHOLFactionSlotView Over = HOLFactionSlot::FromGameStateAt(State, 0, 6000, false, false);
 		const FHOLFactionSlotView OtherSlot = HOLFactionSlot::FromGameStateAt(State, 1, 2000, false, false);
-		T.AssertEquals(1, Running.Powers.Num(), "one box for the Dawn's book");
-		if (Running.Powers.Num() == 1 && Over.Powers.Num() == 1 && OtherSlot.Powers.Num() == 1)
+		// FARAMIR-1330: the real book is the Sacred Light and the Blessed Rampart by default (hol.Dawn.BlessedRampart 1): two boxes; box 0 is the one cooling.
+		const int Boxes = HOLDawnPowers::Rows().Num();
+		T.AssertEquals(2, Boxes, "the Dawn's book has two rows by default");
+		T.AssertEquals(Boxes, Running.Powers.Num(), "one box per row of the Dawn's book");
+		if (Running.Powers.Num() == Boxes && Over.Powers.Num() == Boxes && OtherSlot.Powers.Num() == Boxes)
 		{
 			T.AssertEquals(3000, Running.Powers[0].CooldownLeftMs, "the box shows the state's end time minus now");
 			T.AssertEquals(0, Over.Powers[0].CooldownLeftMs, "past the end time: nothing left");
