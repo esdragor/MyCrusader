@@ -15,6 +15,8 @@ struct FHOLPatrolState
 	FVector PointB;
 	bool bTowardB = true;
 	bool bActive = false;
+	// True once the unit was seen moving on the CURRENT leg (an idle unit before that has simply not started its order yet).
+	bool bSeenMoving = false;
 }
 
 namespace HOLPatrolRules
@@ -48,13 +50,25 @@ namespace HOLPatrolRules
 	// Returns true when a new leg starts (the caller gives the unit a new attack-move to LegTarget).
 	bool Advance(FHOLPatrolState& State, FVector UnitLocation, float Radius)
 	{
+		return Advance(State, UnitLocation, Radius, false);
+	}
+
+	// Same, with the idle fact of the unit (GLORFINDEL-1330): a group sent to one point spreads round it, so a unit can stop outside the arrive radius (3 of 4 units at 150 to 183 cm
+	// in patrol_gesture) ; a unit seen moving on this leg that is now idle has finished its order, so the leg ends there too. An idle unit not yet seen moving has not started its order.
+	bool Advance(FHOLPatrolState& State, FVector UnitLocation, float Radius, bool bIdle)
+	{
 		if (!State.bActive)
 			return false;
+		if (!bIdle)
+			State.bSeenMoving = true;
 		FVector Away = LegTarget(State) - UnitLocation;
 		Away.Z = 0.f;
-		if (Away.Size() > Radius)
+		const bool bAtEnd = Away.Size() <= Radius;
+		const bool bStoppedShort = bIdle && State.bSeenMoving;
+		if (!bAtEnd && !bStoppedShort)
 			return false;
 		State.bTowardB = !State.bTowardB;
+		State.bSeenMoving = false;
 		return true;
 	}
 
