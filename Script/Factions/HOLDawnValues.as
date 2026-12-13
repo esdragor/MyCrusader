@@ -55,6 +55,18 @@ namespace HOLDawnValues
 		return 100;
 	}
 
+	// SAURON-1410 (D124, D345): the Lices de l'Aube, tier 2 option and percentage the Virtuous Knight is trained faster once applied (the cvars
+	// hol.Lices.* of HOLProductionSubsystem.cpp, declared with the neutral defaults -1 / 0; HOLLicesGameValues_Test.as checks the two agree).
+	int LicesOption()
+	{
+		return 0;
+	}
+
+	int LicesKnightFasterPercent()
+	{
+		return 25;
+	}
+
 	int HonorKillRadiusCm()
 	{
 		return 1200;
