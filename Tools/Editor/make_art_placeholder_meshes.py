@@ -10,9 +10,11 @@ Test (no editor): Tools/Tests/make_art_placeholder_meshes_test.py.
 """
 import csv
 import os
+import sys
 
 import unreal
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -run=pythonscript does not put the script's folder on the path
 import art_visual_io
 
 DATA_DIR = os.path.join(unreal.Paths.project_dir(), "Tools", "Data")
