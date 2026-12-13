@@ -1,0 +1,12 @@
+﻿  check_placeholders : PASS (67 provisional types, 67 map entries, 205 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+editeur occupe, 3 en file (quick_check; 2 editors au plus sur la machine)
+editeur occupe, 2 en file (quick_check; 2 editors au plus sur la machine)
+editeur libre apres 85 s (quick_check)
+tests 2858/2861 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: Angelscript.UnitTests.Tests.HOLNecroDrain_Test.Test_DrainBounds, 
+Angelscript.UnitTests.Tests.HOLNecroDrain_Test.Test_DrainIsDueEverySecondForTheZoneDuration, 
+Angelscript.UnitTests.Tests.HOLNecroDrain_Test.Test_DrainTakesFromTheNearestAndHealsTheSum)
+quick_check : FAIL in 344 s (game launch done at 86 s)
+red summary : 1 regression(s) : tests 2858/2861 ; 0 rouge(s) connu(s)

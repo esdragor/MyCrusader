@@ -1,0 +1,7 @@
+﻿  check_placeholders : PASS (68 provisional types, 68 map entries, 206 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2880/2885 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: Angelscript.UnitTests.Tests.HOLCommandGrid_Test.Test_CGTables, Angelscript.UnitTests.Tests.HOLCommandGridFace_Test.Test_CGFProduceLaneLockOtherLanes, Angelscript.UnitTests.Tests.HOLProductionQueue_Test.Test_Production_Tables, Angelscript.UnitTests.Tests.HOLUnitAbilityRules_Test.Test_UnitAbilityEffectIsAMoraleEffect, HeroesOfLiberty.Art.Visual.MigrationKeepsEveryType)
+quick_check : FAIL in 250 s (game launch done at 1 s)
+red summary : 1 regression(s) : tests 2880/2885 ; 0 rouge(s) connu(s)

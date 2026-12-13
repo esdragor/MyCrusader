@@ -1,0 +1,5 @@
+﻿Heure PowerShell : 15:59:06  fin dure 17:12  reste 73 min
+WARN copie principale C:\Users\baudo\Documents\MyCrusader : 8 doc(s) modifie(s) non commite(s) : lancer Tools\AutoJourney\commit_docs.ps1 AVANT la fusion (sinon l'avance rapide est bloquee)
+PASS integ-194 : pre-vol de fusion OK
+WARN rappel : rien n'entre dans main sans build.ps1 PASS ET quick_check -Parts tests tout vert SUR LE RESULTAT DE LA FUSION ; un .uasset en conflit se REGENERE, jamais 'theirs'
+=> aucun FAIL
