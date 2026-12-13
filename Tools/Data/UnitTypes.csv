@@ -27,5 +27,5 @@ Necromancer,Nécromancien,60,740,70,250,"(Food=90,Wood=0,Stone=0,Gold=60)",24,1,
 CrusadePreacher,Prêcheur de croisade,60,740,80,250,"(Food=100,Wood=0,Stone=0,Gold=100)",25,1,"(Food=0,Wood=0,Stone=0,Gold=0)",0,(LightInfantry),Melee,0,1.875,50,130,0,0,0,0,(),0,Melee,0,2.1,400,False,3200,0,0,0,Templars,2,0,0,0
 Trapper,Piégeur,52,720,80,220,"(Food=80,Wood=0,Stone=0,Gold=40)",22,1,"(Food=0,Wood=0,Stone=0,Gold=0)",0,(Ranged),Ranged,8,2.125,12,1700,0,0,0,0,(),2133,Ranged,8,2.125,1700,True,4000,0,0,0,Shadow,1,0,0,0
 Abomination,Abomination,90,400,600,250,"(Food=250,Wood=0,Stone=0,Gold=150)",40,4,"(Food=0,Wood=0,Stone=0,Gold=0)",0,"(Heavy,Profane)",Melee,25,3,50,150,2,2,0,1,(),1600,Melee,60,3,400,False,3200,0,0,0,Legions,3,0,0,0
-Trebuchet,Trébuchet,190,150,250,500,"(Food=0,Wood=250,Stone=0,Gold=200)",50,5,"(Food=0,Wood=0,Stone=0,Gold=0)",0,(Siege),Siege,80,8,50,4500,0,60,0,0,(),0,Siege,80,8,4500,False,4000,300,0,0,Common,3,0,0,0
+Trebuchet,Trébuchet,190,150,250,500,"(Food=0,Wood=250,Stone=0,Gold=200)",50,5,"(Food=0,Wood=0,Stone=0,Gold=0)",0,(Siege),Siege,80,8,50,4500,0,60,0,0,(),0,Siege,80,8,4500,False,5000,300,0,0,Common,3,0,0,0
 Cannon,Canon,170,170,220,450,"(Food=0,Wood=150,Stone=0,Gold=300)",45,4,"(Food=0,Wood=0,Stone=0,Gold=0)",0,(Siege),Siege,60,6,50,3500,0,60,0,0,(),0,Siege,60,6,3500,False,4000,200,0,0,Common,3,0,0,0
