@@ -23,17 +23,17 @@ public:
 	/** HOLRepairRules::CanRepair: false without the script class. */
 	static bool NativeCanRepair(bool bOwnBuilding, bool bFinished, int32 DamageTaken, int32 Workers);
 	/** HOLRepairRules::PointsRepaired (health points, fractional) in DeltaSeconds: 0 without the script class. */
-	static float NativePointsRepaired(int32 MaxHealth, int32 DamageTaken, int32 Workers, float DeltaSeconds);
+	static float NativePointsRepaired(int32 MaxHealth, int32 DamageTaken, int32 Workers, float DeltaSeconds, bool bMasonry);
 	/** HOLRepairRules::ResourceCost of one resource of the building's cost for Points health points: 0 without the script class. */
-	static int32 NativeResourceCost(int32 BuildingCost, int32 MaxHealth, int32 Points);
+	static int32 NativeResourceCost(int32 BuildingCost, int32 MaxHealth, int32 Points, bool bMasonry);
 
 	// The script overrides (Angelscript drops the BP_ prefix).
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Repair")
 	bool BP_CanRepair(bool bOwnBuilding, bool bFinished, int32 DamageTaken, int32 Workers);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Repair")
-	float BP_PointsRepaired(int32 MaxHealth, int32 DamageTaken, int32 Workers, float DeltaSeconds);
+	float BP_PointsRepaired(int32 MaxHealth, int32 DamageTaken, int32 Workers, float DeltaSeconds, bool bMasonry);
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|Repair")
-	int32 BP_ResourceCost(int32 BuildingCost, int32 MaxHealth, int32 Points);
+	int32 BP_ResourceCost(int32 BuildingCost, int32 MaxHealth, int32 Points, bool bMasonry);
 };
