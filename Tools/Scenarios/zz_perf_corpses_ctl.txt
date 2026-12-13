@@ -1,0 +1,35 @@
+# Measure only (ELROND-1530) CONTROL of zz_perf_corpses: the same camera, but 0 bodies and only idle living Spearmen (slot 0, no enemy, combat has nothing to hit), 43 / 98 / 162 of them = the survivors left standing in the three battles of zz_perf_corpses ; the difference between the two runs at the same phase is the cost of the bodies themselves.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 5000
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Camera.Zoom 3
+panel hide
+frames 120
+hol.Units.SpawnHere 43 Spearman 0 1200
+waitlog SpawnHere: 43 Spearman of slot 0
+frames 120
+mark K1_43_idle
+csvprofile start
+frames 240
+csvprofile stop
+frames 10
+hol.Units.SpawnHere 55 Spearman 0 1500
+waitlog SpawnHere: 55 Spearman of slot 0
+frames 120
+mark K2_98_idle
+csvprofile start
+frames 240
+csvprofile stop
+frames 10
+hol.Units.SpawnHere 64 Spearman 0 1800
+waitlog SpawnHere: 64 Spearman of slot 0
+frames 120
+mark K3_162_idle
+csvprofile start
+frames 240
+csvprofile stop
+frames 10
+hol.Units.Where 0
+quit
