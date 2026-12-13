@@ -16,16 +16,35 @@ namespace HOLAIVolcano
 	const int PhaseErupting = 3;
 
 	// Does a slot of this level ask for the evacuation now? Sites: the views of the match's sites.
-	// STUB (red first): every level asks as soon as a site is in its alert or its eruption.
+	// Normal and Hard ask as soon as a site is in its alert or its eruption; Easy asks in the eruption, or in the alert once EasyLateSeconds or fewer are left.
 	bool ShouldEvacuate(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const FHOLAIVolcanoData& Data)
 	{
 		for (int Index = 0; Index < Sites.Num(); Index++)
 		{
-			if (Sites[Index].Phase == PhaseWarning || Sites[Index].Phase == PhaseErupting)
+			if (Sites[Index].Phase == PhaseErupting)
 			{
 				return true;
 			}
+			if (Sites[Index].Phase == PhaseWarning)
+			{
+				if (Level != EHOLAIDifficulty::Easy || float(Sites[Index].SecondsToErupt) <= Data.EasyLateSeconds)
+				{
+					return true;
+				}
+			}
 		}
 		return false;
+	}
+
+	// The slot's sites as the world gives them now (empty without the Catastrophe option, on a client or in a map without site).
+	TArray<FHOLVolcanoSiteView> ReadSites()
+	{
+		TArray<FHOLVolcanoSiteView> Sites;
+		const int Count = HOLVolcano::GetSiteCount();
+		for (int Index = 0; Index < Count; Index++)
+		{
+			Sites.Add(HOLVolcano::GetSiteView(Index));
+		}
+		return Sites;
 	}
 }
