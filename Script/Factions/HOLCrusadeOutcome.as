@@ -73,9 +73,15 @@ namespace HOLCrusadeOutcome
 	// processor lays it), and the long cooldown is written where the client reads it (the replicated PowerCooldownEndMs, index 7).
 	// NOT DONE, doors missing in C++ (TYPES_A_EXPOSER): the hero XP of a success (UHOLHeroSubsystem::AddXP is not a UFUNCTION) and the
 	// C++ main cooldown of the failure (UHOLCrusadeSubsystem::LaunchMain is not a UFUNCTION: the gate of CallMainForSlot stays at the normal 300 s).
+	// STUB (prio:21, red first, FARAMIR-1530): the two C++ doors (hero XP, the C++ main cooldown) are called here once the fix lands.
+	void ApplyDoors(int Slot, const FHOLCrusadeEnd& End)
+	{
+	}
+
 	void ApplyEnd(UObject Context, int Slot, bool Succeeded)
 	{
 		const FHOLCrusadeEnd End = ResolveEnd(Succeeded, HOLRpc::CrusadeMainCooldownSeconds());
+		ApplyDoors(Slot, End);
 		if (End.bDisillusion)
 		{
 			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
