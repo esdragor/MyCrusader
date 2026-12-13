@@ -29,4 +29,10 @@ namespace HOLCursedCemetery
 		}
 		return InZone(Cemeteries, Death, Radius);
 	}
+
+	// GALADRIEL-1530 (D184), STUB (red first): the deaths of the log newer than SeenUpTo that rise as Skeletons. Returns the new cursor.
+	int DeathsThatRise(const TArray<FHOLUnitDeathRecord>& Deaths, int SeenUpTo, const TArray<int>& CemeterySlots, const TArray<FVector2D>& CemeteryPlaces, double Radius, const TArray<int>& LiveRisenOwners, int Cap, TArray<int>& OutSequences, TArray<int>& OutOwners)
+	{
+		return SeenUpTo;
+	}
 }
