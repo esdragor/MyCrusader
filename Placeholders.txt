@@ -142,7 +142,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 == MATÉRIEL ET EFFETS DE JEU
 - Flèche (SM_Arrow, mesh fait par script : fût, pointe, 3 empennages) [style]
 - Carreau d'arbalète (SM_Bolt, mesh fait par script) [style]
-- Projectile du Mangonneau (aucun mesh : tir non dessiné) [rien]
+- Projectile du Mangonneau (SM_Arrow de repli : une flèche, pas un bloc de pierre ; tir sur bâtiment dessiné, ELROND-1330) [rien]
 - Bannière de l'Aube (SM_Banner, mesh fait par script, étendard planté) [style]
 - Marqueurs de sélection (anneaux, plaques) [forme]
 - Effet de soin (Moine : la ligne reste un DrawDebugLine : ABSENT en Shipping/Test ; le texte + / ++ est dessine par AHOLGameHUD::DrawHUD sous l'interface, FARAMIR-1127m4, NON COMPILE) [style]
@@ -255,6 +255,6 @@ Furtivite : contour au sol des zones = lignes de debug vert pale (System::DrawDe
  Furtivite : arbres bas des bosquets = cones du moteur verts (UHOLStealthGrove, Script\Fog\HOLStealthGrove.as), 100 cm de large sur 120 cm de haut (hol.Stealth.GroveTreeHeight, pied au sol, plus bas qu une unite de 1,80 m), pas le mesh d arbre final (ARWEN-0937, ARWEN-1016)
 - Pèlerin armé Templiers (type ArmedPilgrim, ligne de table provisoire, ELROND-1351 : copie d'un Paysan sans récolte, 50 PV, 3 de dégâts, gratuit, mannequin ; la foule de base de la croisade (D330), naît au rassemblement avec le contingent de la voie du palier 1 (HOLCrusadeContingents.as, BirthContingents), hors population ; valeurs et nom d'interface (HOLGameNames, absent) à choisir : Retours\Q-croisade-contingents-1304.md, question 2) [mannequin]
 
-- Abomination Légions (type Abomination, ligne de table provisoire, GALADRIEL-1007 : 600 PV, vitesse 400, 25 de dégâts (60 contre les bâtiments), 250 nourriture + 150 or, 40 s, population 4, palier 3, valeurs PROPOSéES à valider ; mannequin ; aucune apparition ni mort en cadavres branchées (HOLAbominationRules.as sans appelant, C++)) [forme]
+- Abomination Légions (type Abomination, ligne de table provisoire, GALADRIEL-1007 : 600 PV, vitesse 400, 25 de dégâts (60 contre les bâtiments), 250 nourriture + 150 or, 40 s, population 4, palier 3, valeurs PROPOSéES à valider ; mannequin ; Mesh = cylindre du moteur (/Engine/BasicShapes/Cylinder) posé dans DA_Art_Abomination par Tools/Editor/make_art_placeholder_meshes.py, branche art-placeholders-1330 (ARWEN-1330 / ARWEN-1400 : script lancé dans l'éditeur masqué le 2026-12-13 14:04, .uasset commité 0e7268bc7 sur art-placeholders-1330, pré-vol forum_garrison PASS sans « has no mesh ») ; aucune apparition ni mort en cadavres branchées (HOLAbominationRules.as sans appelant, C++)) [forme]
 - Cimetière maudit Légions (type CursedCemetery, ligne de table provisoire, GALADRIEL-1007 : 1 200 PV, 100 bois + 200 pierre + 150 or, 45 s, page III case 10 ; forme du moteur, aucun art ; zone et squelettes temporaires non branchés (HOLCursedCemeteryRules.as sans appelant, C++)) [forme]
 - Technologies Légions Fosse de suture (palier 3), Os taillés, Chair putride, Rites funèbres, Lames empoisonnées (lignes de Technologies.csv, GALADRIEL-0943 / 1007 : coûts et durées PROVISOIRES copiés des lignes voisines, Implemented False, aucun effet branché) [valeurs]

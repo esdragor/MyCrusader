@@ -1,0 +1,12 @@
+Tu es GALADRIEL-1345 (Rejouer la croisade des Templiers en jeu (prio:34, sans C++)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 14:16 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel (branche palier3-1330) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Rejouer la croisade des Templiers en jeu (prio:34, sans C++) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: GALADRIEL-1345", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\GALADRIEL-1345.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Sans C++. Reste sur ta branche palier3-1330 (binaire a jour, tests 2856/2859).
+Ligne prio:34 wt:libre (rejouer en jeu la croisade : naissance au rassemblement, marche vers la cible, population inchangee) de Auto_Journey_File.md, document de sujet en fin de ligne.
+Trouve ou ecris le scenario (Tools\Scenarios), play.ps1 -Hidden -Root C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel, OUVRE les PNG et dis ce que tu vois ; un ecart = test rouge puis correctif script, sinon note ESSAI pret (E-*.md si le pre-vol passe).
+Le preflight peut echouer sur 'Abomination has no mesh' (hors tache, ARWEN prio:5) : dis-le sans le corriger. Aucune fusion.

@@ -1,0 +1,6 @@
+﻿  check_placeholders : PASS (67 provisional types, 67 map entries, 205 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2860/2860 : PASS
+quick_check : PASS in 192 s (game launch done at 1 s)
+

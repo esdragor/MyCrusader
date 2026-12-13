@@ -1,0 +1,12 @@
+Tu es SAURON-1345 (Monastere +25 % de PV soignes (prio:43, C++ lot, Aube)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 14:45 (Get-Date PowerShell lu juste avant ; 45 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Sauron (branche aube-lices-1410) ; C++ : raison dite dans la tache.
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Monastere +25 % de PV soignes (prio:43, C++ lot, Aube) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: SAURON-1345", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\SAURON-1345.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+C++ : raison dite dans la ligne (lot C++ de la seance, soin par entite). Reste sur aube-lices-1410 (tests 2864/2864, tip 4edd4de66) : git switch -c aube-monastere-1345 depuis ce HEAD.
+Ligne prio:43 wt:libre (Monastere, seconde option du palier 2, hol.Honor.MonasteryOption = 1 : +25 % de PV soignes par les Moines Lumineux, cvar defaut 25, 0 = comme avant) de Auto_Journey_File.md, document de sujet en fin de ligne.
+Chaine d'appel prouvee jusqu'au premier .cpp ; test rouge d'abord, puis correctif ; Tools\build.ps1 -LiveCoding=0 -Wait, quick_check -Parts tests.
+Fichiers pris : HOLDawnPowers.as (FARAMIR), BuildingTypes.csv lignes MainCentre/SecondaryCentre (CELEBORN). Aucune fusion. Fini avant l'arret : enchaine prio:260 wt:Sauron (rochers, sans C++).

@@ -1,0 +1,14 @@
+What's new since V 0.4.5 (Dec 9), most recent first.
+- Palisade gate: only units of its own side can pass through it.
+- Repair: Peasants repair the damaged buildings of their side, for a share of the cost.
+- Crusade: the Forum's button greys out with the seconds left, then becomes ready again.
+- Mangonel: Deploy and Pack up with a progress bar; it packs up, walks and deploys again by itself. Its area also damages enemy buildings.
+- Knight's Challenge: blows aimed at nearby allies go to the Virtuous Knight.
+- Luminous Monk: the only one to cast the Seal of Light; the Templar Monk no longer casts it.
+- Necromancer's Necrotic Curse: a zone slows the enemies, and the button greys out during the cooldown.
+- Free-angle walls on the fine grid: the Palisade is built in full; a gate placed on a wall replaces the pieces beneath it.
+- Stealth groves: lower trees.
+- Forum: garrison of 10 places.
+- Walls: wood resists melee better.
+- Ramparts: archers posted on the rampart gain range and damage; the AI climbs up when the assault nears.
+- AI: it repairs its damaged buildings and garrisons its attacked Forum.

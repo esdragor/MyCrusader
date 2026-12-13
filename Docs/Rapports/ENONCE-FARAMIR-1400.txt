@@ -1,0 +1,12 @@
+Tu es FARAMIR-1400 (Rempart beni : tests et rejeu rampart_blessed sur binaire a jour, puis prio:81). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 14:46 (Get-Date PowerShell lu juste avant ; 45 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Faramir (branche rampart-blessed-1330) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Rempart beni : tests et rejeu rampart_blessed sur binaire a jour, puis prio:81 ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: FARAMIR-1400", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\FARAMIR-1400.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Sans C++. Reste sur rampart-blessed-1330 (rouge c0a709829, correctif eb8086b57, NON COMPILE jusqu'ici). Le chef a compile ton worktree a 13:55 (build PASS) : verifie Get-StaleBinaryProblem vide.
+1) quick_check -Parts tests sur c0a709829 (rouge VU) puis sur eb8086b57 (vert) ; mets la ligne prio:60 wt:Faramir a jour (COMPILE, tests lus).
+2) Rejeu play.ps1 rampart_blessed -Hidden -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir : OUVRE les PNG (halo, effet), dis ce que tu vois ; pre-vol PASS = fiche E-*.md.
+3) Fini avant l'arret : enchaine prio:81 wt:Faramir (Fortifications, D694 (4)), partie sans C++. Fichiers pris : HOLKnightChallenge et Lices (SAURON). Aucune fusion.
