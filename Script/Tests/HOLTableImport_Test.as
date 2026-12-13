@@ -217,7 +217,7 @@ void Test_TableImportSiegeTechnologies(FUnitTest& T)
 			AtTheWorkshop++;
 		}
 	}
-	T.AssertEquals(2, AtTheWorkshop, "two technologies at the siege workshop (GDD 11.1)");
+	T.AssertEquals(3, AtTheWorkshop, "three technologies at the siege workshop (GDD 11.1 and D715: Counterweight at tier 3)");
 
 	// Which engine each improves (Reinforced Ram -> Ram, Heavy Munitions -> Mangonel).
 	TArray<FString> Technologies;

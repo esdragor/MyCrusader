@@ -580,15 +580,17 @@ void Test_CGForgeLines(FUnitTest& T)
 	Forge.bOwnBuilding = true;
 	Forge.bBuildingFinished = true;
 	Forge.Researches = HOLCommandGridRead::GetBuildingResearches(n"Forge");
-	T.AssertEquals(8, Forge.Researches.Num(), "the Forge researches 8 technologies (4 lines, levels I and II)");
+	T.AssertEquals(13, Forge.Researches.Num(), "the Forge researches 13 technologies (4 lines, levels I to III, and the refined powder, D181)");
 
 	CGForgeCellsAre(T, Forge, n"MeleeAttackI", n"RangedAttackI", n"InfantryArmorI", n"CavalryArmorI", "nothing researched");
 	Forge.Researched.Add(n"MeleeAttackI");
 	CGForgeCellsAre(T, Forge, n"MeleeAttackII", n"RangedAttackI", n"InfantryArmorI", n"CavalryArmorI", "MeleeAttackI researched");
 	Forge.Researched.Add(n"MeleeAttackII");
-	CGForgeCellsAre(T, Forge, n"MeleeAttackII", n"RangedAttackI", n"InfantryArmorI", n"CavalryArmorI", "both melee levels researched: W stays on the last level");
+	CGForgeCellsAre(T, Forge, n"MeleeAttackIII", n"RangedAttackI", n"InfantryArmorI", n"CavalryArmorI", "both melee levels I and II researched: W moves to its level III (palier 3)");
+	Forge.Researched.Add(n"MeleeAttackIII");
+	CGForgeCellsAre(T, Forge, n"MeleeAttackIII", n"RangedAttackI", n"InfantryArmorI", n"CavalryArmorI", "all three melee levels researched: W stays on the last level");
 	Forge.Researched.Add(n"InfantryArmorI");
-	CGForgeCellsAre(T, Forge, n"MeleeAttackII", n"RangedAttackI", n"InfantryArmorII", n"CavalryArmorI", "InfantryArmorI researched: C moves to its level II");
+	CGForgeCellsAre(T, Forge, n"MeleeAttackIII", n"RangedAttackI", n"InfantryArmorII", n"CavalryArmorI", "InfantryArmorI researched: C moves to its level II");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Forge, 12).Command == EHOLGridCommandKind::None, "no fifth research cell");
 }
 // Whether a seat of this faction is offered the building: the game's own filter (UHOLBuildingSettings::GetBuildableTypes(FactionKey), the row's

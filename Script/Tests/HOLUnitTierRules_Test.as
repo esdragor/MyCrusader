@@ -34,8 +34,8 @@ void Test_UnitTierTable(FUnitTest& T)
 	T.AssertEquals(1, HOLUnitTier::MinTierOf("Monk"), "the Monk opens at tier 1");
 	T.AssertEquals(1, HOLUnitTier::MinTierOf("Ram"), "the Ram opens at tier 1");
 	T.AssertEquals(2, HOLUnitTier::MinTierOf("Mangonel"), "the Mangonel opens at tier 2");
-	T.AssertEquals(HOLUnitTier::UnknownTier, HOLUnitTier::MinTierOf("Trebuchet"), "the Trebuchet has no row in the column MinTier");
-	T.AssertEquals(HOLUnitTier::UnknownTier, HOLUnitTier::MinTierOf("Cannon"), "the Cannon has no row in the column MinTier");
+	T.AssertEquals(3, HOLUnitTier::MinTierOf("Trebuchet"), "the Trebuchet opens at tier 3 (palier 3, D715)");
+	T.AssertEquals(3, HOLUnitTier::MinTierOf("Cannon"), "the Cannon opens at tier 3 (palier 3, D715)");
 	T.AssertEquals(3, HOLUnitTier::MinTierOf("Arquebusier"), "the Arquebusier opens at tier 3");
 	T.AssertEquals(0, HOLUnitTier::MinTierOf("Zombie"), "the Zombie (Legions) is of tier 0, as its column MinTier");
 	T.AssertEquals(1, HOLUnitTier::MinTierOf("DamnedWarrior"), "the Damned Warrior (Legions) opens at tier 1, as its column MinTier");
@@ -68,8 +68,9 @@ void Test_UnitTierOpensSoldiers(FUnitTest& T)
 	T.AssertEquals(HOLUnitTier::Available, HOLUnitTier::Check("Arquebusier", 3, true, true), "the Arquebusier opens at tier 3");
 	T.AssertTrue(HOLUnitTier::IsAvailable("Arquebusier", 3, true, true), "available at tier 3");
 	T.AssertFalse(HOLUnitTier::IsAvailable("Arquebusier", 2, true, true), "not at tier 2");
-	// The Trebuchet and the Cannon have no row in UnitTypes.csv: Check says NotListed (Test_UnitTierSiegeEnginesNotListed), their tier is HOLSiege's.
-	T.AssertFalse(HOLUnitTier::IsAvailable("Trebuchet", 3, true, true), "the Trebuchet has no unit row, the siege rule decides");
+	// The Trebuchet and the Cannon have a row in UnitTypes.csv since palier 3 (MinTier 3, Test_UnitTierSiegeEnginesListedAtTier3).
+	T.AssertFalse(HOLUnitTier::IsAvailable("Trebuchet", 2, true, true), "the Trebuchet stays closed at tier 2");
+	T.AssertTrue(HOLUnitTier::IsAvailable("Trebuchet", 3, true, true), "the Trebuchet opens at tier 3");
 }
 
 // The reasons come in one order, the first is the one given to the player: tier, then building, then the stock; a type outside the table first.
@@ -196,17 +197,20 @@ void Test_UnitTierColumnOfEveryRow(FUnitTest& T)
 
 // The Trebuchet and the Cannon have NO row in Tools\Data\UnitTypes.csv (G7, G8): the column gives no tier, so the rule answers NotListed on every
 // tier (the production leaves them to HOLSiege::Check). Literals only, no twin to compare with.
-void Test_UnitTierSiegeEnginesNotListed(FUnitTest& T)
+void Test_UnitTierSiegeEnginesListedAtTier3(FUnitTest& T)
 {
 	TArray<FString> Engines;
 	Engines.Add("Trebuchet");
 	Engines.Add("Cannon");
 	for (int Engine = 0; Engine < Engines.Num(); Engine++)
 	{
-		T.AssertEquals(-1, HOLUnitTierRules::GetUnitMinTier(FName(Engines[Engine])), Engines[Engine] + " has no row in the column MinTier");
+		T.AssertEquals(3, HOLUnitTierRules::GetUnitMinTier(FName(Engines[Engine])), Engines[Engine] + " has a row in the column MinTier: 3");
 		for (int Tier = 0; Tier <= 3; Tier++)
 		{
-			T.AssertEquals(HOLUnitTier::NotListed, HOLUnitTier::Check(Engines[Engine], Tier, true, true), Engines[Engine] + " at tier " + Tier + ": not listed");
+			int Expected = HOLUnitTier::TierTooLow;
+			if (Tier == 3)
+				Expected = HOLUnitTier::Available;
+			T.AssertEquals(Expected, HOLUnitTier::Check(Engines[Engine], Tier, true, true), Engines[Engine] + " at tier " + Tier + ": closed below tier 3, open at tier 3");
 		}
 	}
 }
