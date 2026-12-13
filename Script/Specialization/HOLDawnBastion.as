@@ -24,15 +24,24 @@ namespace HOLDawnBastion
 		return BuildingType == n"StoneTower" || BuildingType == n"TowerWood";
 	}
 
-	// STUB (red commit): the Bastion does not change the health yet.
-	int BuildingMaxHealth(int Base, FName BuildingType, bool bBastionApplied)
+	int Percent(const FConsoleVariable& CVar)
 	{
-		return Base;
+		return Math::Max(0, CVar.GetInt());
 	}
 
-	// STUB (red commit): the blessed tower does not heal yet.
+	// The max health of a placed wall or tower: Base + the cvar percent of Base for the seat that applied the Bastion (integer arithmetic: 1200 and +25 % give 1500).
+	int BuildingMaxHealth(int Base, FName BuildingType, bool bBastionApplied)
+	{
+		return (bBastionApplied && IsWallOrTower(BuildingType)) ? Base + (Base * Percent(CVar_SpecBastionBuildingHpPercent)) / 100 : Base;
+	}
+
+	// The hit points a blessed tower gives an ally over one step: the cvar per second within the cvar radius, only for a tower of a seat that applied the Bastion.
 	float BlessedTowerHeal(FName BuildingType, bool bBastionApplied, float DistanceCm, float DeltaSeconds)
 	{
-		return 0.f;
+		if (!bBastionApplied || !IsTower(BuildingType) || DistanceCm > float(Percent(CVar_SpecBastionTowerHealRadiusCm)))
+		{
+			return 0.f;
+		}
+		return float(Percent(CVar_SpecBastionTowerHealPerSecond)) * DeltaSeconds;
 	}
 }
