@@ -1,0 +1,12 @@
+Tu es ELROND-1330 (Projectile visible en vol des engins de siege (prio:166 wt:Elrond = prio:97, D1060 = A, C++ de presentation)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 13:55 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Elrond (branche rempart-portee-1315) ; C++ : raison dite dans la tache.
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Projectile visible en vol des engins de siege (prio:166 wt:Elrond = prio:97, D1060 = A, C++ de presentation) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: ELROND-1330", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\ELROND-1330.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+C++ : raison = presentation visuelle appelee par tir (UHOLArrowSubsystem::Launch, D1060 = A). Cree la branche siege-projectile-1330 depuis ton HEAD actuel (rempart-portee-1315, a jour de main) : git switch -c siege-projectile-1330.
+Lignes prio:166 wt:Elrond et prio:97 wt:libre (meme tache : projectile visible en vol pour les engins de siege qui tirent, Mangonneau ; le Belier frappe au contact) de Auto_Journey_File.md, document de sujet en fin de ligne.
+Test rouge d'abord (un tir de Mangonneau cree un projectile visible), puis correctif, Tools\build.ps1 -LiveCoding=0 -Wait, quick_check -Parts tests. Coche les deux lignes a la fin (commit cite).
+Attention : HOLArrowSubsystem est aussi modifie dans integ-192 (forum-fleches-1355, INTEG-1330) : change le minimum et signale le conflit attendu. Aucune fusion.

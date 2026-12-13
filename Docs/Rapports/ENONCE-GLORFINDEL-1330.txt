@@ -1,0 +1,12 @@
+Tu es GLORFINDEL-1330 (Scenario patrol au geste reel (prio:219 wt:Glorfindel, partie sans C++)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 13:55 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (branche cloche-1255) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Scenario patrol au geste reel (prio:219 wt:Glorfindel, partie sans C++) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: GLORFINDEL-1330", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\GLORFINDEL-1330.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Sans C++. Cree la branche patrol-scenario-1330 depuis ton HEAD (cloche-1255, a jour de main, deja dans integ-192) : git switch -c patrol-scenario-1330.
+Ligne prio:219 wt:Glorfindel de Auto_Journey_File.md, document de sujet en fin de ligne : scenario patrol au geste reel (le curseur d'armement 104 est du C++ : a part, TYPES_A_EXPOSER).
+Scenario dans Tools\Scenarios + play.ps1 -Hidden -Root C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel, OUVRE les PNG et dis ce que tu vois.
+Ensuite la premiere [ ] de ta file sans C++ (prio:231 Patrouille ?). Aucune fusion.
