@@ -15,6 +15,8 @@ struct FHOLPatrolState
 	FVector PointB;
 	bool bTowardB = true;
 	bool bActive = false;
+	// True once the unit was seen moving on the CURRENT leg (an idle unit before that has simply not started its order yet).
+	bool bSeenMoving = false;
 }
 
 namespace HOLPatrolRules
@@ -56,6 +58,12 @@ namespace HOLPatrolRules
 			return false;
 		State.bTowardB = !State.bTowardB;
 		return true;
+	}
+
+	// STUB (red, GLORFINDEL-1330): bIdle is not read yet, so a unit that stopped short of the leg end (a group spreads round the clicked point) never turns round.
+	bool Advance(FHOLPatrolState& State, FVector UnitLocation, float Radius, bool bIdle)
+	{
+		return Advance(State, UnitLocation, Radius);
 	}
 
 	// Any manual order (move, attack, attack-move, stop, hold, another patrol) ends this patrol.

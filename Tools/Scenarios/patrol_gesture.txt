@@ -1,0 +1,28 @@
+# GLORFINDEL-1330 (p219, D818) : patrouille au GESTE REEL. 4 Hommes d'armes (hol.Select.Army), la touche F de la grille (hol.Select.Grid 7 = case F, comme hol.Select.Grid 4 = Q dans c31_f1) arme le mode 104, puis un vrai clic gauche sur le sol (hol.Select.LeftClickGround, par les gestionnaires d'entree) lance la patrouille : les hommes marchent vers le point B, puis reviennent vers leur point A, en boucle. Plain, un joueur. Moins de 90 s.
+# Preuve : "Grid: armed mode 104" (la case F arme), "PatrolBridge: patrol started" (le clic lance), puis les positions (hol.Units.Where) : allees vers B, retour vers A.
+hol.Cheat.Resources 5000
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Units.Spawn 4 -14800 2500 0 ManAtArms 100
+waitunits 4
+frames 30
+hol.Select.Army
+waitlog Selection: 4 units
+hol.Units.Where
+capture patrol_gesture_start
+hol.Select.Grid 7
+waitlog Grid: armed mode 104
+hol.Select.LeftClickGround -14800 4500
+waitlog Scripted left click at
+waitlog PatrolBridge: patrol started
+wait 4
+hol.Units.Where
+capture patrol_gesture_out
+wait 12
+hol.Units.Where
+capture patrol_gesture_back
+wait 10
+hol.Units.Where
+note 4 Hommes d'armes (groupe a gauche) : F puis clic sur le sol plus a droite = patrouille. Ils marchent vers le point cible (a droite), puis reviennent vers leur point de depart (a gauche), sans que le joueur redonne d'ordre. Preuve : patrol_gesture_check.ps1 -Log <journal> (aucun homme a l arret a la fin de la patrouille).
+quit

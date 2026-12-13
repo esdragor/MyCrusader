@@ -84,6 +84,12 @@ namespace HOLPatrolBridge
 		return true;
 	}
 
+	// STUB (red, GLORFINDEL-1330): the step with the idle fact of each unit (bIdle parallel to Positions) ; for now it ignores bIdle.
+	int StepWith(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, const TArray<FVector>& Positions, const TArray<bool>& bAlive, const TArray<bool>& bIdle)
+	{
+		return StepWith(Commands, PlayerIndex, Book, Positions, bAlive);
+	}
+
 	// The controller's Tick (through HOLFollowBridge.as Step): the order step of every patrolling unit of the local player.
 	void StepAll(AHOLPlayerController Controller, int PlayerIndex)
 	{
@@ -99,14 +105,23 @@ namespace HOLPatrolBridge
 			return;
 		TArray<FVector> Positions;
 		TArray<bool> bAlive;
+		TArray<bool> bIdle;
 		for (int Index = 0; Index < Holder.Book.UnitIds.Num(); Index++)
 		{
 			FVector Place;
 			const bool bFound = HOLUnitScript::GetUnitLocation(Holder.Book.UnitIds[Index], Place);
 			Positions.Add(Place);
 			bAlive.Add(bFound);
+			const bool bUnitIdle = bFound && HOLUnitScript::IsUnitIdle(Holder.Book.UnitIds[Index]);
+			bIdle.Add(bUnitIdle);
+			// Diagnostic (3g, GLORFINDEL-1330): an idle unit that is not at the end of its leg is the stuck case.
+			if (bUnitIdle)
+			{
+				const FVector End = HOLPatrolRules::LegTarget(Holder.Book.States[Index]);
+				HOLScriptLog::LogDisplay(n"LogHOLMatch", f"PatrolBridge: diag unit #{Holder.Book.UnitIds[Index]} idle, {(End - Place).Size2D()} cm from the leg end, radius {HOLPatrolRules::ArriveRadius}, seen moving {Holder.Book.States[Index].bSeenMoving}");
+			}
 		}
-		StepWith(Commands, PlayerIndex, Holder.Book, Positions, bAlive);
+		StepWith(Commands, PlayerIndex, Holder.Book, Positions, bAlive, bIdle);
 	}
 
 	// Any manual order of these units ends their patrol (the same call sites as the end of a Follow).

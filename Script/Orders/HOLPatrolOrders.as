@@ -58,6 +58,12 @@ namespace HOLPatrolOrders
 		return HOLPlayerOrders::AttackMove(Commands, PlayerIndex, Units, HOLPatrolRules::LegTarget(State), false);
 	}
 
+	// STUB (red, GLORFINDEL-1330): the step that also knows whether the unit is idle ; for now it only looks at the position.
+	bool Step(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, int UnitId, const FVector& UnitLocation, bool bIdle)
+	{
+		return Step(Commands, PlayerIndex, Book, UnitId, UnitLocation);
+	}
+
 	// A manual order of these units ends their patrols. Returns how many patrols REALLY ended (an unknown or already ended one counts 0).
 	int EndPatrols(FHOLPatrolBook& Book, const TArray<int>& UnitIds)
 	{

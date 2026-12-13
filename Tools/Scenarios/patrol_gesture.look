@@ -1,0 +1,5 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+patrol_gesture_start | 4 Hommes d'armes groupes (selectionnes) dans le bas de l'image, immobiles : aucun ordre donne
+patrol_gesture_out | Quelques secondes apres F puis le clic sur le sol : les Hommes d'armes ont quitte leur point de depart et marchent vers le point cible plus haut (patrouille, premier trajet)
+patrol_gesture_back | Apres l'arrivee au point cible : les Hommes d'armes reviennent vers leur point de depart (trajet retour de la patrouille)
+# GESTE: reel : hol.Select.Grid 7 (la touche F) puis hol.Select.LeftClickGround (vrai clic gauche par les gestionnaires d'entree). Noms verifies : les 3 captures du .txt = les 3 lignes du .look.
