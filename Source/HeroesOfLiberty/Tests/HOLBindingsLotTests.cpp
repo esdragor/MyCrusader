@@ -444,4 +444,83 @@ bool FHOLAttackRangeCachedTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// CELEBORN-1600 (necromancer life drain, D838: the Mass simulation is tested in C++): the binding HOLUnitScriptLibrary::DrainUnitHealth takes health points from a REAL Mass unit and
+// gives them to another, and GetUnitHealth reads them back. Every expected value is computed from the health the bindings themselves read before the call (never typed in).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLScriptUnitDrainHealthTest, "HeroesOfLiberty.Script.UnitDrainHealth", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)
+bool FHOLScriptUnitDrainHealthTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	WorldContext.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	if (TestNotNull(TEXT("units"), Units))
+	{
+		const uint32 Drainer = UE::HeroesOfLiberty::Tests::BindingsLot::Place(Units, FName(TEXT("Spearman")), FVector::ZeroVector);
+		const uint32 Victim = UE::HeroesOfLiberty::Tests::BindingsLot::Place(Units, FName(TEXT("Spearman")), FVector(300., 0., 0.));
+		if (TestTrue(TEXT("a drainer and a victim born through the real unit table"), Drainer && Victim && Drainer != Victim))
+		{
+			const int32 DrainerId = static_cast<int32>(Drainer);
+			const int32 VictimId = static_cast<int32>(Victim);
+			float DrainerHealth = 0.f, DrainerMax = 0.f, VictimHealth = 0.f, VictimMax = 0.f;
+			const auto Read = [&]()
+			{
+				const bool bDrainer = UHOLUnitScriptLibrary::GetUnitHealth(World, DrainerId, DrainerHealth, DrainerMax);
+				const bool bVictim = UHOLUnitScriptLibrary::GetUnitHealth(World, VictimId, VictimHealth, VictimMax);
+				return bDrainer && bVictim;
+			};
+			if (TestTrue(TEXT("both units are read"), Read()) && TestTrue(TEXT("a real unit has health and a maximum"), DrainerHealth > 0.f && DrainerMax >= DrainerHealth && VictimHealth > 0.f && VictimMax >= VictimHealth))
+			{
+				// 1. The drainer is wounded first (the victim drains it), so that the heal has room: the victim loses nothing it did not take, and gains up to its maximum.
+				const float Wound = DrainerHealth * 0.4f;
+				const float VictimBefore = VictimHealth;
+				TestTrue(TEXT("the wounding takes exactly what was asked from the drainer"), FMath::IsNearlyEqual(UHOLUnitScriptLibrary::DrainUnitHealth(World, VictimId, DrainerId, Wound), Wound, 0.01f));
+				const float DrainerWounded = DrainerHealth - Wound;
+				Read();
+				TestTrue(TEXT("the drainer now has the health it had minus the wound"), FMath::IsNearlyEqual(DrainerHealth, DrainerWounded, 0.01f));
+				TestTrue(TEXT("the one who drained it gains the points but never goes above its maximum"), FMath::IsNearlyEqual(VictimHealth, FMath::Min(VictimMax, VictimBefore + Wound), 0.01f));
+
+				// 2. A drain from the victim: the victim loses the amount, the drainer receives the same sum.
+				const float Amount = VictimMax * 0.25f;
+				const float VictimPre = VictimHealth;
+				const float DrainerPre = DrainerHealth;
+				const float Taken = UHOLUnitScriptLibrary::DrainUnitHealth(World, DrainerId, VictimId, Amount);
+				TestTrue(TEXT("the amount asked is returned"), FMath::IsNearlyEqual(Taken, Amount, 0.01f));
+				Read();
+				TestTrue(TEXT("the victim's health falls by what was taken"), FMath::IsNearlyEqual(VictimHealth, VictimPre - Taken, 0.01f));
+				TestTrue(TEXT("the drainer's health rises by what was taken"), FMath::IsNearlyEqual(DrainerHealth, FMath::Min(DrainerMax, DrainerPre + Taken), 0.01f) && DrainerHealth > DrainerPre);
+
+				// 3. Refusals: nothing moves for a zero or negative amount, a drain from oneself, an unknown unit, no world.
+				const float VictimKept = VictimHealth;
+				const float DrainerKept = DrainerHealth;
+				TestEqual(TEXT("a zero amount takes nothing"), UHOLUnitScriptLibrary::DrainUnitHealth(World, DrainerId, VictimId, 0.f), 0.f);
+				TestEqual(TEXT("a negative amount takes nothing"), UHOLUnitScriptLibrary::DrainUnitHealth(World, DrainerId, VictimId, -5.f), 0.f);
+				TestEqual(TEXT("draining oneself takes nothing"), UHOLUnitScriptLibrary::DrainUnitHealth(World, DrainerId, DrainerId, 5.f), 0.f);
+				TestEqual(TEXT("an unknown victim takes nothing"), UHOLUnitScriptLibrary::DrainUnitHealth(World, DrainerId, 987654, 5.f), 0.f);
+				TestEqual(TEXT("an unknown drainer takes nothing"), UHOLUnitScriptLibrary::DrainUnitHealth(World, 987654, VictimId, 5.f), 0.f);
+				TestEqual(TEXT("no world takes nothing"), UHOLUnitScriptLibrary::DrainUnitHealth(nullptr, DrainerId, VictimId, 5.f), 0.f);
+				Read();
+				TestTrue(TEXT("none of the refusals moved a health point"), FMath::IsNearlyEqual(VictimHealth, VictimKept, 0.01f) && FMath::IsNearlyEqual(DrainerHealth, DrainerKept, 0.01f));
+
+				// 4. More than the victim has: it gives all it has (never below 0), the drainer is healed by that sum only and capped at its maximum; a dead victim gives nothing more.
+				const float VictimLeft = VictimHealth;
+				const float DrainerBefore = DrainerHealth;
+				const float All = UHOLUnitScriptLibrary::DrainUnitHealth(World, DrainerId, VictimId, VictimMax * 10.f);
+				TestTrue(TEXT("the victim gives exactly what it had left, not the amount asked"), FMath::IsNearlyEqual(All, VictimLeft, 0.01f));
+				Read();
+				TestTrue(TEXT("the victim is brought to 0, not below"), FMath::IsNearlyEqual(VictimHealth, 0.f, 0.01f));
+				TestTrue(TEXT("the drainer is healed by that sum and never above its maximum"), FMath::IsNearlyEqual(DrainerHealth, FMath::Min(DrainerMax, DrainerBefore + All), 0.01f) && DrainerHealth <= DrainerMax + 0.01f);
+				TestEqual(TEXT("a victim at 0 gives nothing more"), UHOLUnitScriptLibrary::DrainUnitHealth(World, DrainerId, VictimId, 5.f), 0.f);
+			}
+		}
+		float NoHealth = 1.f, NoMax = 1.f;
+		TestFalse(TEXT("an unknown unit has no health to read"), UHOLUnitScriptLibrary::GetUnitHealth(World, 987654, NoHealth, NoMax));
+		TestTrue(TEXT("and both outputs are 0"), NoHealth == 0.f && NoMax == 0.f);
+		TestFalse(TEXT("no world: no health to read"), UHOLUnitScriptLibrary::GetUnitHealth(nullptr, 1, NoHealth, NoMax));
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS
