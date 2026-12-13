@@ -566,6 +566,49 @@ bool FHOLBuildingMeleeVersusMaterialTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// D692 (1), Q-bois-tirs-zero = A (ELROND-1345): stone takes nothing from arrows, wood keeps the floor of 1 health per arrow (an arrow
+// weaker than RangedArmor still scratches the Palisade, the Palisade Gate and the wooden Tower). Through the real chain: the type row,
+// then UHOLConstructionSubsystem::DamageBuilding on a finished building, the health read back.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingWoodArrowFloorTest, "HeroesOfLiberty.Buildings.WoodArrowFloor", UE::HeroesOfLiberty::Tests::Buildings::Flags)
+bool FHOLBuildingWoodArrowFloorTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	const FName Names[] = { FName(TEXT("Palisade")), FName(TEXT("PalisadeGate")), FName(TEXT("TowerWood")), FName(TEXT("StoneWall")), FName(TEXT("StoneGate")), FName(TEXT("StoneTower")) };
+	for (const FName& Name : Names)
+	{
+		const bool bStone = Name.ToString().StartsWith(TEXT("Stone"));
+		const FHOLBuildingTypeRow* Type = UHOLBuildingSettings::FindType(Name);
+		AHOLBuilding* Building = World->SpawnActor<AHOLBuilding>();
+		if (!TestNotNull(*FString::Printf(TEXT("%s in the table"), *Name.ToString()), Type) || !TestNotNull(TEXT("building spawned"), Building))
+		{
+			continue;
+		}
+		Building->Setup(Name, 0, 1, EHOLConstructionState::Foundation);
+		Building->SetConstructionState(EHOLConstructionState::Finished);
+		Building->SetConstructionWork(Building->GetTotalWork());
+		const int32 Full = Building->GetHealth();
+		TestTrue(*FString::Printf(TEXT("%s: an arrow weaker than its RangedArmor (%d)"), *Name.ToString(), Type->RangedArmor), Type->RangedArmor > 5);
+
+		// Five arrows of 5 damage, each less than the armour: wood loses 1 health per arrow, stone nothing.
+		const int32 PerArrow = bStone ? 0 : 1;
+		for (int32 Arrow = 1; Arrow <= 5; ++Arrow)
+		{
+			TestEqual(*FString::Printf(TEXT("%s, weak arrow %d: dealt"), *Name.ToString(), Arrow), UHOLConstructionSubsystem::DamageBuilding(*Building, 5, EHOLAttackType::Ranged), PerArrow);
+		}
+		TestEqual(*FString::Printf(TEXT("%s: health after five weak arrows"), *Name.ToString()), Building->GetHealth(), Full - 5 * PerArrow);
+		// An arrow of 0 damage (a modifier took it all) is still 1 on wood.
+		TestEqual(*FString::Printf(TEXT("%s, 0-damage arrow: dealt"), *Name.ToString()), UHOLConstructionSubsystem::DamageBuilding(*Building, 0, EHOLAttackType::Ranged), PerArrow);
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
+	return true;
+}
+
 // D345.2a: a building's health (its work's share, the damage kept), its armour against arrows, its destruction (its
 // footprint reopened, rubble that blocks nothing nor answers a click).
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingDamageTest, "HeroesOfLiberty.Buildings.Damage", UE::HeroesOfLiberty::Tests::Buildings::Flags)
