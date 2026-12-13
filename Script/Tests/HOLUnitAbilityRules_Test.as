@@ -16,6 +16,9 @@ void Test_UnitAbilityEffectIsAMoraleEffect(FUnitTest& T)
 		// An aura (D875, KnightChallenge: Self with a radius) is a zone centred on its caster, no morale effect yet: skipped like an aimed ability.
 		if (Row.Target != HOLUnitAbilityTable::TargetSelf || Row.RadiusCm > 0)
 			continue;
+		// The Dematerialization (SpectreAssassin) names no morale effect: its intangible window is the script rules HOLSpectreRules, not a morale row (GLORFINDEL-1600).
+		if (Row.Effect.IsEmpty())
+			continue;
 		int MoraleId = -1;
 		for (int M = 0; M < HOLMoraleTable::Count; M++)
 		{
