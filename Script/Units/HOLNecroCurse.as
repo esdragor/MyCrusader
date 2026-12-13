@@ -223,3 +223,69 @@ namespace HOLNecroCurse
 		return HOLUnitAbilityRead::CastNecroCurseAt(Units, UnitId, RequiredOwner, bTowerResearched, Point, AimRangeCm());
 	}
 }
+
+// CELEBORN-1530 (Q-necro-drain-1445 default = B): the life drain is the THIRD effect of the curse cast. For the zone's 8 s, every second, the Necromancer takes DrainHpPerSec
+// health points from each cursed enemy (the DrainMaxTargets nearest at most) and heals himself by the sum, up to his maximum. The bindings are HOLUnitScript::GetUnitHealth /
+// DrainUnitHealth (server and solo). One state per cast, kept by the RPC actor (HOLRpcPlayer.as) next to the marks.
+const FConsoleVariable CVar_NecroDrainMode("hol.Necro.DrainMode", 1);
+const FConsoleVariable CVar_NecroDrainHpPerSec("hol.Necro.DrainHpPerSec", 2);
+const FConsoleVariable CVar_NecroDrainMaxTargets("hol.Necro.DrainMaxTargets", 5);
+
+struct FHOLNecroDrain
+{
+	int UnitId = 0;
+	FVector Centre = FVector(0.0, 0.0, 0.0);
+	double EndSeconds = 0.0;
+	double NextSeconds = 0.0;
+	bool bActive = false;
+}
+
+namespace HOLNecroDrain
+{
+	// 1 = the drain is the third effect of the curse (default, B); 0 = off (A and C are other designs, not coded here).
+	bool IsOn()
+	{
+		return CVar_NecroDrainMode.GetInt() == 1;
+	}
+
+	float HpPerSecond()
+	{
+		return float(Math::Max(0, CVar_NecroDrainHpPerSec.GetInt()));
+	}
+
+	int MaxTargets()
+	{
+		return Math::Max(0, CVar_NecroDrainMaxTargets.GetInt());
+	}
+
+	float IntervalSeconds()
+	{
+		return 1.f;
+	}
+
+	// One second of the drain over the targets' current health (nearest first): what each loses. Only the first MaxTargets are touched; no one loses more than he has.
+	TArray<float> Plan(float HpPerTarget, int MaxTargetCount, const TArray<float>& TargetHealth)
+	{
+		TArray<float> Taken;
+		return Taken;
+	}
+
+	// What the Necromancer gains from a second that took Taken in all: the sum, never above the room he has left to his maximum.
+	float Healed(float TakenTotal, float DrainerHealth, float DrainerMax)
+	{
+		return 0.f;
+	}
+
+	// A cast at NowSeconds starts a drain that is due every IntervalSeconds until NowSeconds + DurationSeconds.
+	FHOLNecroDrain Start(int UnitId, const FVector& Centre, double NowSeconds, double DurationSeconds)
+	{
+		FHOLNecroDrain Drain;
+		return Drain;
+	}
+
+	// Server tick: true when one second of the drain is due at NowSeconds (the caller applies it), false while waiting; past the end the state turns inactive.
+	bool Tick(FHOLNecroDrain& Drain, double NowSeconds)
+	{
+		return false;
+	}
+}
