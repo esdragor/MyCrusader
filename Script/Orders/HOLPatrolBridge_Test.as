@@ -138,6 +138,44 @@ void Test_PatrolBridgeStepWithDropsAGoneUnit(FUnitTest& T)
 		T.AssertEquals(32, Book.UnitIds[0], "the living unit stays");
 }
 
+// EFFECT (GLORFINDEL-1345, prio:231 pure client): with NO command subsystem, the step hands back the legs to send by RPC: the unit that reached B gets a leg to ITS OWN point A,
+// a unit still on its way gets none, a dead unit leaves the book.
+void Test_PatrolBridgeCollectLegsGivesTheTurnedRoundLegsForAPureClient(FUnitTest& T)
+{
+	UHOLCommandSubsystem Commands = HOLCommandScript::MakeDetachedForTest();
+	FHOLPatrolBook Book;
+	TArray<int> Ids;
+	TArray<FVector> Places;
+	Ids.Add(51);
+	Places.Add(FVector(0.f, 0.f, 0.f));
+	Ids.Add(52);
+	Places.Add(FVector(0.f, 400.f, 0.f));
+	Ids.Add(53);
+	Places.Add(FVector(0.f, 800.f, 0.f));
+	const FVector B = FVector(3000.f, 0.f, 0.f);
+	HOLPatrolBridge::BeginMany(Commands, 0, Book, Ids, Places, B);
+	TArray<FVector> Now;
+	Now.Add(B);
+	Now.Add(FVector(1000.f, 400.f, 0.f));
+	Now.Add(B);
+	TArray<bool> Alive;
+	Alive.Add(true);
+	Alive.Add(true);
+	Alive.Add(false);
+	TArray<bool> Idle;
+	TArray<int> LegUnits;
+	TArray<FVector> LegTargets;
+	const int Collected = HOLPatrolBridge::CollectLegs(Book, Now, Alive, Idle, LegUnits, LegTargets);
+	T.AssertEquals(1, Collected, "one leg: only the unit that reached B");
+	T.AssertEquals(1, LegUnits.Num(), "one unit to send");
+	if (LegUnits.Num() == 1 && LegTargets.Num() == 1)
+	{
+		T.AssertEquals(51, LegUnits[0], "the arrived unit");
+		T.AssertTrue((LegTargets[0] - Places[0]).Size() < 1.f, "it goes back to its own point A");
+	}
+	T.AssertEquals(2, Book.UnitIds.Num(), "the dead unit left the book");
+}
+
 // EFFECT: the ground click of the armed patrol mode (104) gives a Patrol order with the selected units and the clicked point; with no selection, nothing.
 void Test_PatrolBridgeGroundClickGivesAPatrolOrder(FUnitTest& T)
 {

@@ -71,7 +71,14 @@ namespace HOLPatrolBridge
 		return true;
 	}
 
-	// The step with the idle fact of each unit (GLORFINDEL-1330 ; bIdle is parallel to Positions, a missing entry reads as not idle).
+	// The step for a PURE CLIENT (GLORFINDEL-1345, prio:231): no command subsystem here, so the turned-round legs are handed back (OutUnitIds[i] goes to OutTargets[i])
+		// and the caller sends them by the routed attack-move (RPC). Same facts as StepWith. Returns how many legs were collected. STUB (red first): collects nothing.
+		int CollectLegs(FHOLPatrolBook& Book, const TArray<FVector>& Positions, const TArray<bool>& bAlive, const TArray<bool>& bIdle, TArray<int>& OutUnitIds, TArray<FVector>& OutTargets)
+		{
+			return 0;
+		}
+
+		// The step with the idle fact of each unit (GLORFINDEL-1330 ; bIdle is parallel to Positions, a missing entry reads as not idle).
 	int StepWith(UHOLCommandSubsystem Commands, int PlayerIndex, FHOLPatrolBook& Book, const TArray<FVector>& Positions, const TArray<bool>& bAlive, const TArray<bool>& bIdle)
 	{
 		int Issued = 0;
