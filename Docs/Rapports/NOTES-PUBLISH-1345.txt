@@ -1,0 +1,14 @@
+Nouveautés depuis la V 0.4.5 (9 déc), de la plus récente à la plus ancienne.
+- Porte de palissade : seules les unités de son camp la franchissent.
+- Réparation : les Paysans réparent les bâtiments abîmés de leur camp, contre une part du coût.
+- Croisade : la case du Forum se grise avec les secondes restantes, puis redevient prête.
+- Mangonneau : Monter et Démonter avec une barre de progression ; il se démonte, marche et se remonte seul. Sa zone abîme aussi les bâtiments ennemis.
+- Défi du Chevalier : les coups visant les alliés proches vont au Chevalier vertueux.
+- Moine Lumineux : seul à lancer le Sceau de lumière ; le Moine des Templiers n'en lance plus.
+- Malédiction nécrotique du Nécromancien : une zone ralentit les ennemis, la case se grise pendant la recharge.
+- Murs à angle libre sur grille fine : la palissade se bâtit en entier ; une porte posée sur un mur remplace les pièces dessous.
+- Bosquets de furtivité : arbres plus bas.
+- Forum : garnison de 10 places.
+- Murs : le bois résiste mieux à la mêlée.
+- Remparts : les tireurs postés sur le rempart gagnent en portée et en dégâts ; l'IA y monte quand l'assaut approche.
+- IA : elle répare ses bâtiments abîmés et garnit son Forum attaqué.

@@ -181,6 +181,8 @@ Séance du 2026-12-12 (12:20 -> 14:08 dernière ligne écrite, autonome, 4 h pr�
 | GLORFINDEL-1330 | HeroesOfLiberty-Glorfindel | cloche-1255 | - | Scenario patrol au geste reel (prio:219 wt:Glorfindel, partie sans C++) | sans C++ |
 | FARAMIR-1330 | HeroesOfLiberty-Faramir | clic-droit-1255 | - | Rempart beni : cvar par defaut 1 et rejeu rampart_blessed (prio:60 wt:Faramir) | sans C++ |
 | ARWEN-1330 | HeroesOfLiberty-Arwen | merge-integ-1255 | - | Mesh provisoire des 7 DA_Art vides (prio:5, ArtVisuals.csv, Placeholders.txt) | sans C++ |
+| GALADRIEL-1345 | HeroesOfLiberty-Galadriel | palier3-1330 | - | Rejouer la croisade des Templiers en jeu (prio:34, sans C++) | sans C++ |
+| GLORFINDEL-1345 | HeroesOfLiberty-Glorfindel | patrol-scenario-1330 | - | Tests du correctif patrouille puis Patrouille prio:231 (sans C++) | sans C++ |
 
 - fin et mode demandés à 13:14 : fin 17:12, autonome (défaut confirmé par l'utilisateur) ; 0a fini à 13:20 (e5d5e6d51, 45c3848d9/740d881e1/f8c595361, e6b2027b1, 13b36305e).
 - check-list lue par ETAPE0 (L34) ; plan : Docs\Rapports\ETAPE0-1322.md.
