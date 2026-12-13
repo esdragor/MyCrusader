@@ -331,6 +331,59 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 		return HOLDuelKit::DamagePercentOf(KitSettings, Kits[Slot].Posture);
 	}
 
+	// The Paladin's Judge kit (HOLDuelJudge.as), one per slot, living only in a duel that is on. A slot is a Judge when SetJudge said so.
+	FHOLJudgeSettings JudgeSettings;
+	TArray<FHOLJudgeKit> Judges;
+	TArray<bool> JudgeSlots;
+
+	// STUB (red test first): the Judge kit is not wired to the ledger yet.
+	bool SetJudge(int Slot, bool bJudge)
+	{
+		return false;
+	}
+
+	bool IsJudge(int Slot)
+	{
+		return false;
+	}
+
+	bool PressParry(int Slot)
+	{
+		return false;
+	}
+
+	int StrongHitOn(int Victim, int BaseDamage, int OwnBlowDamage, int& OutCounterDamage)
+	{
+		OutCounterDamage = 0;
+		return BaseDamage;
+	}
+
+	int ShieldBashBy(int Slot, bool bStrongInPreparation, bool bTargetCanBeInterrupted, int OwnBlowDamage, bool& bOutInterrupted)
+	{
+		bOutInterrupted = false;
+		return 0;
+	}
+
+	int SentenceBy(int Slot, int OwnBlowDamage)
+	{
+		return 0;
+	}
+
+	int FaultsOf(int Slot)
+	{
+		return 0;
+	}
+
+	bool IsExposed(int Slot)
+	{
+		return false;
+	}
+
+	FHOLAIJudgeView JudgeViewOf(int Slot, bool bStrongInPreparation, bool bTargetCanBeInterrupted, int EnemyHealthPercent)
+	{
+		return FHOLAIJudgeView();
+	}
+
 	UFUNCTION(BlueprintOverride)
 	int AdvanceDuels(int DeltaMs, const TArray<int>& Health)
 	{
