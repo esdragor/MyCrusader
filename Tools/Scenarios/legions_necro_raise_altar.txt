@@ -5,9 +5,9 @@ hol.Cheat.Population 40
 hol.Cheat.Resources 5000
 hol.Camera.FocusNear 4000 0
 frames 2
-# The Altar must stand BEFORE the death: the extra seconds are fixed when the body is laid (HOLCorpse HoldExtraSeconds). 1st run (Altar after the death): body gone at 76 s.
-hol.Cheat.SpawnBuilding BloodAltar 0 4000 400
-waitlog Cheat: spawned BloodAltar of slot 0
+# ELROND-1600: D952 = the Altar lengthens the bodies of ITS OWNER only; the dead Spearman is of slot 1, so the Altar is of slot 1 (2nd run, ELROND-1530's slot-0 Altar gave 76 s by design). The Altar must stand BEFORE the death: the extra seconds are fixed when the body is laid (HOLCorpse HoldExtraSeconds). 1st run (Altar after the death): body gone at 76 s.
+hol.Cheat.SpawnBuilding BloodAltar 1 4000 400
+waitlog Cheat: spawned BloodAltar of slot 1
 hol.Units.SpawnHere 1 Necromancer 0 50
 waitlog SpawnHere: 1 Necromancer of slot 0
 hol.Units.SpawnHere 3 Spearman 0 150
