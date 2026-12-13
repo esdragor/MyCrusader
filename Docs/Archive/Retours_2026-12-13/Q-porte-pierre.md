@@ -14,3 +14,5 @@ Conséquences en jeu : A donne à une équipe de 2 à 4 joueurs des portes de pi
 Recommandation : A (suit D694 (1), qui visait justement la Porte de pierre ; la palissade garde D892).
 
 Valeur par défaut codée : cvar `hol.Gate.StoneAllies` (1 = A, 0 = B ; `Script\Buildings\HOLWallLineRules.as`, `HOLWallLine::GatePassesUnitOfTeam`) ; C = la même règle pour `PalisadeGate`, une ligne. ATTENTION : le branchement de cette règle au passage réel des unités (navigation / collision) est du C++ (comme pour la Porte de palissade, prio:16 de Fortifications.md) et n'est PAS fait : seule la règle script et son test existent.
+
+Reponse: A (propriétaire et coéquipiers ; la Porte de palissade reste au propriétaire seul ; défaut déjà codé hol.Gate.StoneAllies 1 ; passage réel C++ dans prio:241 ; D1055) (2026-12-13, utilisateur, session principale).

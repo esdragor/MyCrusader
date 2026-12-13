@@ -76,7 +76,7 @@ Le joueur doit pouvoir dire « J'ai perdu cette position parce que j'ai mal anti
 
 ## Tâches
 
-- [ ] {prio:60 wt:libre} (recettes de cartes, sans C++, D1016 ; relu 2026-12-10) recette faite dans main (common.py moved_middle, a9485fa24 ; rouge 98594f6f0). Reste : 1) fusionner dans main 7f91b2f69 (ElDorado Small et Fords Small régénérées, integfix-2050) ; 2) régénérer ElDorado Normal, Crown Small (refusée : 1175 arbres hors zones de relais, budget 1200) et Crown Normal ; 3) Gués Petite et Couronne Petite n'ont pas de point à égale distance : Retours/Q-relais-milieu-petites-1246.md, défaut A ; 4) rejouer relays_map et vérifier à l'écran.
+- [ ] {prio:60 wt:libre} (recettes de cartes, sans C++, D1016 ; relu 2026-12-10) recette faite dans main (common.py moved_middle, a9485fa24 ; rouge 98594f6f0). Reste : 1) fusionner dans main 7f91b2f69 (ElDorado Small et Fords Small régénérées, integfix-2050) ; 2) régénérer ElDorado Normal, Crown Small (refusée : 1175 arbres hors zones de relais, budget 1200) et Crown Normal ; 3) Gués Petite et Couronne Petite n'ont pas de point à égale distance : RÉPONDU A le 2026-12-10 (fiche archivée Docs/Archive/Retours_2026-12-10/Q-relais-milieu-petites-1246.md : on garde l'emplacement, NO_EQUAL reste, rien à faire) ; 4) rejouer relays_map et vérifier à l'écran.
 
 ## Journal
 

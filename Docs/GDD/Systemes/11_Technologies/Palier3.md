@@ -47,7 +47,7 @@ Technologies propres du palier 3 : vues avec la spécialisation de chaque factio
 
 ## Tâches
 
-- [ ] {prio:166 wt:Elrond} (C++, Elrond) Palier 3 : G6 fini cote agent, E-deploy [À ESSAYER] VU À L'ÉCRAN ; aucun agent actif ; reste = decision du projectile du coup de siege (presentation) + essai E-deploy par l'utilisateur ; tiers DANS main ; Palier3InProgress.md.
+- [ ] {prio:166 wt:Elrond} (C++, Elrond) Palier 3 : G6 fini cote agent, E-deploy VU À L'ÉCRAN et ESSAYÉ PAR L'UTILISATEUR : OK le 2026-12-12 (REPONSES-1322, fiche archivée Docs\Archive\Retours_2026-12-12\E-deploy.md) ; aucun agent actif ; reste = projectile du coup de siege (presentation), tranché D1060 = A (VisuelEtAnimations.md prio:97) ; tiers DANS main ; Palier3InProgress.md.
   - ELROND-1120pe 16:0x : aucune ligne Elrond sans C++ restante ; D869b : scenario deploy corrige (wait 0.3 avant deploying / packing, test deploy_timing_test.ps1 rouge 737a45a puis vert, integ-25), non rejoue ; reste rejeu cache + PNG
   - ELROND-1121a 10:56 : FAIT sans C++ (integ-25 0acd77c test rouge + 5375b7a) : deploy.txt wait 0.3 avant deploy_move_unmounting, FocusNear 3000 1500 (l. 10, 17) ; preflight deploy PASS, PNG vus ; Placeholders.txt l. 203 couvrait deja T_Unit_*.
   - ELROND-1121b 11:0x : verifie sans code : ligne garnison portrait DANS main (56c4496, 65ebacd, d3fcb3e : cadre, icones, case 7) ; F7 4c IA : HOLPlayerOrders est maintenant script (l appelant n est plus C++) mais AUCUNE tour a places en table (GarrisonSlots 0 partout) -> bloque par TowerWood F8, 4d idem ; SP3 DANS main ; aucune ligne Elrond sans essai / reponse / TowerWood / C++ ; Docs\Rapports\ELROND-1121b.md

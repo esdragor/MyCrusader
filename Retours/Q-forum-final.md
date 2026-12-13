@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Q-forum-final : quel Forum garder comme modèle final ?
+# [À RÉPONDRE après l'essai] Q-forum-final : quel Forum garder comme modèle final ?
 
 Contexte (D1024, 2026-12-01, file prio:210) : plusieurs variantes du Forum ont été faites ; les joueurs voient K en attendant ton choix. Variantes à départager : K, L, M, N, O, Q, T, U, V, W, X, Y, Z, AA et AB (essais `forum_review` pour K à T, `forum_review2` pour U à AD).
 
@@ -13,4 +13,4 @@ Recommandation : attendre l'essai prêt pour comparer ; d'ici là, A.
 
 Valeur par défaut codée : K.
 
-Reponse:
+Reponse (provisoire) : attendre l'essai pour comparer ; d'ici là, A (K reste) (2026-12-13, utilisateur, session principale). Question encore ouverte : à reposer quand l'essai forum_review / forum_review2 est prêt.
