@@ -65,4 +65,6 @@ CrusadePreacher,UnitTypes,^- Pr.cheur de croisade
 Trapper,UnitTypes,^- Pi.ges du Pi.geur
 ArmedPilgrim,UnitTypes,^- Pèlerin armé
 Abomination,UnitTypes,^- Abomination L
+Trebuchet,UnitTypes,^- Tr.buchet \(mannequin fixe
+Cannon,UnitTypes,^- Canon \(mannequin fixe
 CursedCemetery,BuildingTypes,^- Cimeti.re maudit
