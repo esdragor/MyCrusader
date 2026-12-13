@@ -42,6 +42,17 @@ namespace HOLRepairRules
 		return (Numerator + Denominator - 1) / Denominator;
 	}
 
+	// Masonry (prio:82): the same with the owner's Masonry researched (STUB: not wired yet).
+	float PointsRepaired(int MaxHealth, int DamageTaken, int Workers, float DeltaSeconds, bool bMasonry)
+	{
+		return PointsRepaired(MaxHealth, DamageTaken, Workers, DeltaSeconds);
+	}
+
+	int ResourceCost(int BuildingCost, int MaxHealth, int Points, bool bMasonry)
+	{
+		return ResourceCost(BuildingCost, MaxHealth, Points);
+	}
+
 	// A Peasant may repair: an own, finished, damaged building, with at least one Peasant.
 	bool CanRepair(bool bOwnBuilding, bool bFinished, int DamageTaken, int Workers)
 	{

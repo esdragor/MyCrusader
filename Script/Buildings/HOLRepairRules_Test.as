@@ -35,3 +35,21 @@ void Test_RepairPermission(FUnitTest& T)
 	T.AssertFalse(HOLRepairRules::CanRepair(true, true, 0, 1), "an intact building needs nothing");
 	T.AssertFalse(HOLRepairRules::CanRepair(true, true, 10, 0), "no Peasant");
 }
+
+// EFFECT (prio:82): with the Masonry researched the Peasants repair faster (+50 % by default, hol.Repair.MasonrySpeedPercent) and the repair costs less (-25 %, hol.Repair.MasonryCostPercent).
+// By hand: 2 Peasants, 3 s, 1000 points: 120 * 1.5 = 180; whole health of a building costing 200: 100 * 0.75 = 75; without the Masonry nothing changes.
+void Test_MasonryRepairsFasterAndCheaper(FUnitTest& T)
+{
+	T.AssertEquals(180.f, HOLRepairRules::PointsRepaired(1000, 400, 2, 3.f, true), "Masonry: 180 points instead of 120");
+	T.AssertEquals(120.f, HOLRepairRules::PointsRepaired(1000, 400, 2, 3.f, false), "no Masonry: as before");
+	T.AssertEquals(75, HOLRepairRules::ResourceCost(200, 1000, 1000, true), "Masonry: 75 instead of 100");
+	T.AssertEquals(100, HOLRepairRules::ResourceCost(200, 1000, 1000, false), "no Masonry: as before");
+	T.AssertEquals(60.f, HOLRepairRules::PointsRepaired(1000, 60, 2, 3.f, true), "Masonry never repairs more than the damage");
+}
+
+// EFFECT (prio:82): the Masonry changes neither the crew cap nor the permission: 9 Peasants still count as 5 (1000 * 2 % * 1.5 * 5 = 150 in 1 s).
+void Test_MasonryKeepsCrewCap(FUnitTest& T)
+{
+	T.AssertEquals(150.f, HOLRepairRules::PointsRepaired(1000, 900, 9, 1.f, true), "9 Peasants count as 5, with Masonry 150 points");
+	T.AssertTrue(HOLRepairRules::CanRepair(true, true, 10, 1), "the permission reads no technology");
+}
