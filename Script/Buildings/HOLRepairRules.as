@@ -5,6 +5,9 @@
 const FConsoleVariable CVar_RepairCostPercent("hol.Repair.CostPercent", 50);
 const FConsoleVariable CVar_RepairPercentPerSecond("hol.Repair.PercentPerSecond", 2);
 const FConsoleVariable CVar_RepairMaxWorkers("hol.Repair.MaxWorkers", 5);
+// Masonry (prio:82, Retours\Q-maconnerie-1530.md): percent faster / percent cheaper once the owner has researched it, 0 = as before.
+const FConsoleVariable CVar_RepairMasonrySpeedPercent("hol.Repair.MasonrySpeedPercent", 50);
+const FConsoleVariable CVar_RepairMasonryCostPercent("hol.Repair.MasonryCostPercent", 25);
 
 namespace HOLRepairRules
 {
@@ -42,15 +45,38 @@ namespace HOLRepairRules
 		return (Numerator + Denominator - 1) / Denominator;
 	}
 
-	// Masonry (prio:82): the same with the owner's Masonry researched (STUB: not wired yet).
+	// Masonry (prio:82): the same with the owner's Masonry researched or not (the permission, CanRepair, reads no technology). The plain overloads above are bMasonry = false.
 	float PointsRepaired(int MaxHealth, int DamageTaken, int Workers, float DeltaSeconds, bool bMasonry)
 	{
-		return PointsRepaired(MaxHealth, DamageTaken, Workers, DeltaSeconds);
+		if (!bMasonry)
+		{
+			return PointsRepaired(MaxHealth, DamageTaken, Workers, DeltaSeconds);
+		}
+		if (Workers <= 0 || DamageTaken <= 0 || MaxHealth <= 0 || DeltaSeconds <= 0.f)
+		{
+			return 0.f;
+		}
+		const int Crew = Math::Min(Workers, MaxWorkers());
+		const float Bonus = 1.f + float(Math::Max(0, CVar_RepairMasonrySpeedPercent.GetInt())) / 100.f;
+		const float Rate = float(Math::Max(0, CVar_RepairPercentPerSecond.GetInt())) / 100.f;
+		return Math::Min(float(DamageTaken), float(MaxHealth) * Rate * Bonus * float(Crew) * DeltaSeconds);
 	}
 
+	// Cost with the Masonry: CostPercent % of the cost, less MasonryCostPercent % of that, rounded up (int64: 100 * 100 * health overflows an int on big buildings).
 	int ResourceCost(int BuildingCost, int MaxHealth, int Points, bool bMasonry)
 	{
-		return ResourceCost(BuildingCost, MaxHealth, Points);
+		if (!bMasonry)
+		{
+			return ResourceCost(BuildingCost, MaxHealth, Points);
+		}
+		if (BuildingCost <= 0 || MaxHealth <= 0 || Points <= 0)
+		{
+			return 0;
+		}
+		const int64 Discount = 100 - Math::Clamp(CVar_RepairMasonryCostPercent.GetInt(), 0, 100);
+		const int64 Numerator = int64(BuildingCost) * int64(CostPercent()) * Discount * int64(Points);
+		const int64 Denominator = int64(10000) * int64(MaxHealth);
+		return int((Numerator + Denominator - 1) / Denominator);
 	}
 
 	// A Peasant may repair: an own, finished, damaged building, with at least one Peasant.
