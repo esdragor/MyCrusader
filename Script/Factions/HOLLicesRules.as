@@ -22,9 +22,10 @@ namespace HOLLices
 	}
 
 	// SAURON-1330 (prio:42, D1058): the Knight's Challenge radius with the Lices, widened by PercentBigger when applied (0 or less = as before); not applied = BaseCm.
-	// STUB (red commit): returns the base radius, the rule comes in the next commit.
 	int ChallengeRadiusCm(const FHOLSpecializationState& State, int LicesOption, int BaseCm, int PercentBigger)
 	{
-		return BaseCm;
+		if (!IsActive(State, LicesOption))
+			return BaseCm;
+		return (BaseCm * (100 + Math::Max(PercentBigger, 0))) / 100;
 	}
 }
