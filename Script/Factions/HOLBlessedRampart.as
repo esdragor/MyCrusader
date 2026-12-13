@@ -1,7 +1,7 @@
 // The Dawn's Blessed Rampart (Rempart beni, tier 1 power, D85 / D686 / D1009, Docs/GDD/Factions/OrdreDeLAube.md): a stretch of wall
 // becomes invulnerable for a few seconds. Pure rules, no world (D839): the values of the row, and which wall segments a cast covers.
 // The values are DEFAULT A of Retours/Q-rempart-beni-valeurs-1304.md (not decided by the user yet). The row is added to the book only
-// behind hol.Dawn.BlessedRampart (HOLDawnPowers::Rows, default 0) and its effect is NOT coded (bEffectCoded false): making a wall segment
+// behind hol.Dawn.BlessedRampart (HOLDawnPowers::Rows, default 1 since FARAMIR-1330; written when its effect was NOT coded, bEffectCoded false): making a wall segment
 // invulnerable needs a hook in the C++ combat processor, so the book shows it "Soon" (D601) until that lot exists.
 // Tested in Script/Tests/HOLBlessedRampart_Test.as.
 namespace HOLBlessedRampart
