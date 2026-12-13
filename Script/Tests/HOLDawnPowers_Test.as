@@ -65,7 +65,7 @@ void Test_SacredLightRangeIs1200(FUnitTest& T)
 void Test_DawnReinforcementsRowBehindSwitch(FUnitTest& T)
 {
 	T.AssertEquals(1, HOLDawnPowers::RowsWith(false).Num(), "switch off: the Sacred Light alone");
-	T.AssertEquals(1, HOLDawnPowers::Rows().Num(), "the game's book follows the switch, default 0: one row");
+	T.AssertEquals(2, HOLDawnPowers::Rows().Num(), "the game's book follows the switches, defaults Rampart 1 / Reinforcements 0: two rows (Sacred Light, Blessed Rampart)");
 	TArray<FHOLPowerRow> On = HOLDawnPowers::RowsWith(true);
 	T.AssertEquals(2, On.Num(), "switch on: two rows");
 	if (On.Num() < 2)
