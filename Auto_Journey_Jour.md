@@ -211,6 +211,8 @@ Séance du 2026-12-12 (12:20 -> 14:08 dernière ligne écrite, autonome, 4 h pr�
 | ELROND-1600 | HeroesOfLiberty-Elrond | autel-corps-1530 | - | rejeu legions_necro_raise_altar (Autel pose avant la mort) : le corps tient-il plus de 76 s | sans C++ |
 | SAURON-1600 | HeroesOfLiberty-Sauron | maconnerie-1530 | - | prio:83 Maconnerie : brancher ApplyRepair (HOLBuildProcessor.cpp) sur la regle script HOLRepairRules | C++ : raison dite dans la tache |
 | CELEBORN-1600 | HeroesOfLiberty-Celeborn | necro-drain-1445 | - | prio:45 drain : suivi Necromancien.md et file, puis test C++ de la liaison DrainUnitHealth | C++ : raison dite dans la tache |
+| INTEG-1630 | HeroesOfLiberty-Haldir | integ-194 | - | INTEG-195 : main + croisade-xp-1530, necro-drain-1445, palier3-legions-1530, furtif-vue-1530, autel-corps-1530 ; build ; quick_check -Full ; gate Merge ; ne fusionne pas dans main | C++ : raison dite dans la tache |
+| RECETTE-1630 | HeroesOfLiberty-Elrond | autel-corps-1530 | - | Recette sur main 22ee9cc2b : preflight + PNG de forum_garrison, rampart_blessed, crusade_call, secondary_garrison, stealth_two_clients, cloche ; liste des essais prets | sans C++ |
 
 - fin et mode demandés à 13:14 : fin 17:12, autonome (défaut confirmé par l'utilisateur) ; 0a fini à 13:20 (e5d5e6d51, 45c3848d9/740d881e1/f8c595361, e6b2027b1, 13b36305e).
 - check-list lue par ETAPE0 (L34) ; plan : Docs\Rapports\ETAPE0-1322.md.
