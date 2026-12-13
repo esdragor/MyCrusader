@@ -20,3 +20,5 @@ Valeur par défaut codée : A (une ligne à changer par centre dans `BuildingTyp
 
 Recommandation : **A** (D384 dit « a une garnison et tire » : le tir suit la garnison ; un Forum qui tire seul rend l'attaque d'une base de départ presque impossible).
 Valeur par défaut codée : A.
+
+Reponse: Q1 A (Forum 10 places, Centre secondaire 5, flèche de la tour de guet en bois ; défaut déjà codé) ; Q2 B (un centre vide tire : BuildingFiresEmpty True pour MainCentre et SecondaryCentre, comme la tour de guet en bois ; diffère du défaut, tâche prio:4 de GarnisonEtTirDesTours.md) ; D1054 (2026-12-13, utilisateur, session principale).
