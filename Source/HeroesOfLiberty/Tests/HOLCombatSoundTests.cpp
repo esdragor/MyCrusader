@@ -182,4 +182,71 @@ bool FHOLOrderSoundEventsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ELROND-1445 (prio:6, Necromancer): in solo nobody drains UHOLUnitSubsystem::BodiesTaken (the reception's ReadSlots needs a replicator), so a body
+// the script raised stayed lying. TakeDeath in a standalone world takes the nearest body of the dead unit's owner within 200 cm off the field at once.
+// The REAL chain: PlaceUnit -> RecordUnitDeath (the log the script reads) -> HOLCorpse::Lay (the body) -> TakeDeath.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLRaisedBodyLeavesInSoloTest, "HeroesOfLiberty.Animation.Corpse.RaisedBodyLeavesInSolo", UE::HeroesOfLiberty::Tests::CombatSound::Flags)
+
+bool FHOLRaisedBodyLeavesInSoloTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::CombatSound;
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		TestEqual(TEXT("a world with no network driver is standalone"), static_cast<int32>(World->GetNetMode()), static_cast<int32>(NM_Standalone));
+		FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+		const FVector Fell(500.0, 0.0, 0.0);
+		const uint32 Dead = PlaceUnit(*Units, FName(TEXT("ManAtArms")), 1, Fell);
+		if (TestTrue(TEXT("a Man-at-arms of slot 1 born"), Dead != 0))
+		{
+			Units->RecordUnitDeath(Dead, Fell);
+			TArray<FHOLUnitDeathRecord> Deaths;
+			Units->GetDeathLog(Deaths);
+			if (TestEqual(TEXT("one death logged"), Deaths.Num(), 1))
+			{
+				// Bodies laid: the dead unit's (slot 1, where it fell), another of slot 1 far away, one of slot 0 on the spot.
+				TArray<FHOLCorpseSeed> Seeds;
+				const auto AddSeed = [&Seeds](const uint8 Owner, const FVector& Place)
+				{
+					FHOLCorpseSeed& Seed = Seeds.AddDefaulted_GetRef();
+					Seed.TypeName = FName(TEXT("ManAtArms"));
+					Seed.Corpse.TypeName = Seed.TypeName;
+					Seed.Corpse.OwnerPlayer = Owner;
+					Seed.Corpse.Base = FTransform(Place);
+				};
+				AddSeed(1, Fell);
+				AddSeed(1, FVector(5000.0, 0.0, 0.0));
+				AddSeed(0, Fell);
+				TArray<FMassEntityHandle> Bodies;
+				HOLCorpse::Lay(EntityManager, *Units, Seeds, &Bodies);
+				if (TestEqual(TEXT("three bodies laid"), Bodies.Num(), 3))
+				{
+					// Lay groups by template: find each body by its place and owner, not by its order.
+					FMassEntityHandle Own, Far, Other;
+					for (const FMassEntityHandle Body : Bodies)
+					{
+						const FHOLCorpseFragment& Fragment = EntityManager.GetFragmentDataChecked<FHOLCorpseFragment>(Body);
+						(Fragment.OwnerPlayer == 0 ? Other : (Fragment.Base.GetLocation().X > 1000.0 ? Far : Own)) = Body;
+					}
+					TestTrue(TEXT("the raised unit's body is lying"), EntityManager.IsEntityValid(Own));
+					TestTrue(TEXT("the script raises the body (TakeDeath on the logged death)"), Units->TakeDeath(Deaths[0].Sequence));
+					TestFalse(TEXT("the raised body leaves the field in solo"), EntityManager.IsEntityValid(Own));
+					TestTrue(TEXT("another body of the owner, 4500 cm away, stays"), EntityManager.IsEntityValid(Far));
+					TestTrue(TEXT("a body of another owner on the spot stays"), EntityManager.IsEntityValid(Other));
+				}
+			}
+		}
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
+	return true;
+}
+
 #endif
