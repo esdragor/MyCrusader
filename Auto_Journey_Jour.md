@@ -198,6 +198,14 @@ Séance du 2026-12-12 (12:20 -> 14:08 dernière ligne écrite, autonome, 4 h pr�
 | CELEBORN-1445 | HeroesOfLiberty-Celeborn | forum-tire-vide-1330 | - | prio:45 drain de vie du Necromancien (script) | sans C++ |
 | FARAMIR-1445 | HeroesOfLiberty-Faramir | rampart-blessed-1330 | - | prio:21 fin de croisade (script) | sans C++ |
 | GLORFINDEL-1445 | HeroesOfLiberty-Glorfindel | paladin-juge-1400 | - | suite prio:66 kit du Juge branche a HOLDuelLedger et IA (script) | sans C++ |
+| INTEG-1530 | HeroesOfLiberty-Haldir | integ-193 | - | INTEG-194 : integ-193 + volcan-ia, corps-necro, croisade-fin, juge-ledger, bastion-aube ; build ; quick_check -Full ; gate Merge | C++ : raison dite dans la tache |
+| CELEBORN-1530 | HeroesOfLiberty-Celeborn | necro-drain-1445 | - | prio:45 drain de vie : liaisons C++ GetUnitHealth / DrainUnitHealth puis test script et correctif | C++ : raison dite dans la tache |
+| FARAMIR-1530 | HeroesOfLiberty-Faramir | croisade-fin-1445 | - | prio:21 suite : liaisons C++ XP du heros et recharge de croisade, puis brancher le script | C++ : raison dite dans la tache |
+| ELROND-1530 | HeroesOfLiberty-Elrond | corps-necro-1445 | - | rejeu legions_necro_raise sur corps-necro-1445 puis prio:60 Autel de sang (mesure du cout des corps) | sans C++ |
+| GALADRIEL-1530 | HeroesOfLiberty-Galadriel | volcan-ia-1400 | - | preflight Cannon/Trebuchet puis prio:62 palier 3 des Legions (donnees + script) | sans C++ |
+| SAURON-1530 | HeroesOfLiberty-Sauron | bastion-aube-1445 | - | prio:82 Maconnerie : reparation des Paysans plus rapide et moins chere (script + donnees) | sans C++ |
+| GLORFINDEL-1530 | HeroesOfLiberty-Glorfindel | juge-ledger-1445 | - | prio:61 Spectre Assassin : ligne de table et regles script (sans l intangible C++) | sans C++ |
+| ARWEN-1530 | HeroesOfLiberty-Arwen | art-placeholders-1330 | - | prio:128 verifier spec_voie puis prio:131 furtifs demi transparents | sans C++ |
 
 - fin et mode demandés à 13:14 : fin 17:12, autonome (défaut confirmé par l'utilisateur) ; 0a fini à 13:20 (e5d5e6d51, 45c3848d9/740d881e1/f8c595361, e6b2027b1, 13b36305e).
 - check-list lue par ETAPE0 (L34) ; plan : Docs\Rapports\ETAPE0-1322.md.

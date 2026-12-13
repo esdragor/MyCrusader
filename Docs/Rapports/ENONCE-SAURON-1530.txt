@@ -1,0 +1,9 @@
+Tu es SAURON-1530 (prio:82 Maconnerie : reparation des Paysans plus rapide et moins chere (script + donnees)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 15:57 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Sauron (branche bastion-aube-1445) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:82 Maconnerie : reparation des Paysans plus rapide et moins chere (script + donnees) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: SAURON-1530", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\SAURON-1530.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Branche NEUVE maconnerie-1530 depuis ton tip bastion-aube-1445 (2d0f1f230 entre dans integ-194 : ne commite plus dessus). Sans build. prio:82 wt:libre (Fortifications, D694, D1057, Docs du sujet nomme en fin de ligne) : la Maconnerie (Masonry, Technologies.csv l.19) ameliore la reparation par les Paysans (vitesse, cout) ; valeurs absentes = fiche Retours\Q-maconnerie-1530.md + defaut code derriere cvar. Test script rouge d abord (commit seul), correctif ; chaine d appel (3f) jusqu au premier .cpp : liaison manquante = TYPES_A_EXPOSER. quick_check -Parts tests autorise.
