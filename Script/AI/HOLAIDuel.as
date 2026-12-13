@@ -207,9 +207,16 @@ namespace HOLAIDuel
 		return D;
 	}
 
-	// The Judge's move now (stub: the AI does nothing with its kit yet).
+	// The Judge's move now: the shield blow first when the opponent prepares a strong attack that can be interrupted and the blow is
+	// ready; else Sentence when the Faults reach the bar, or one Fault is enough to finish a nearly down opponent; else it waits.
 	EHOLAIJudgeMove JudgeMove(const FHOLAIDuelSettings& S, const FHOLAIJudgeView& View)
 	{
+		if (View.bShieldBashReady && View.bEnemyStrongInPreparation && View.bEnemyCanBeInterrupted)
+			return EHOLAIJudgeMove::ShieldBash;
+		if (View.Faults >= S.SentenceMinFaults)
+			return EHOLAIJudgeMove::Sentence;
+		if (View.Faults >= 1 && View.EnemyHealthPercent <= S.FinisherHealthPercent)
+			return EHOLAIJudgeMove::Sentence;
 		return EHOLAIJudgeMove::Nothing;
 	}
 

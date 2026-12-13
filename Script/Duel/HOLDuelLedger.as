@@ -144,11 +144,14 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 			return;
 		Settings = HOLDuel::Preset();
 		KitSettings = HOLDuelKit::Preset();
+		JudgeSettings = HOLDuelJudge::Preset();
 		int NumSlots = Math::Max(HOLHero::GetNumSlots(), 8);
 		Book = HOLDuel::NewBook(NumSlots);
 		for (int Slot = 0; Slot < NumSlots; Slot++)
 		{
 			Kits.Add(FHOLDuelKit());
+			Judges.Add(FHOLJudgeKit());
+			JudgeSlots.Add(false);
 		}
 		bReady = true;
 	}
@@ -199,10 +202,8 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 			return false;
 		Book.Duels.Add(HOLDuel::Respond(Settings, HOLDuel::Challenge(Settings, Challenger, Target), true));
 		HOLDuel::BookSetArena(Book, Challenger, Target, HOLDuel::MakeArena(Settings, AX, AY, BX, BY));
-		if (Challenger >= 0 && Challenger < Kits.Num())
-			Kits[Challenger] = FHOLDuelKit();
-		if (Target >= 0 && Target < Kits.Num())
-			Kits[Target] = FHOLDuelKit();
+		ResetKitsOf(Challenger);
+		ResetKitsOf(Target);
 		return true;
 	}
 
@@ -237,10 +238,8 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 		if (HOLDuel::BookInDuel(Book, Slot) && HOLDuel::BookAdversaryOf(Book, Slot) == Challenger)
 		{
 			HOLDuel::BookSetArena(Book, Challenger, Slot, HOLDuel::MakeArena(Settings, AX, AY, BX, BY));
-			if (Challenger >= 0 && Challenger < Kits.Num())
-				Kits[Challenger] = FHOLDuelKit();
-			if (Slot >= 0 && Slot < Kits.Num())
-				Kits[Slot] = FHOLDuelKit();
+			ResetKitsOf(Challenger);
+			ResetKitsOf(Slot);
 			// D859 n. 3: the acceptor of a duel that begins gains HonorDuelAccept (the Dawn's slots alone).
 			TArray<bool> HasGauge;
 			TArray<int> Current;
@@ -336,52 +335,103 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 	TArray<FHOLJudgeKit> Judges;
 	TArray<bool> JudgeSlots;
 
-	// STUB (red test first): the Judge kit is not wired to the ledger yet.
+	// A slot's kits fresh (the common kit and the Judge's): when its duel begins.
+	void ResetKitsOf(int Slot)
+	{
+		if (Slot >= 0 && Slot < Kits.Num())
+			Kits[Slot] = FHOLDuelKit();
+		if (Slot >= 0 && Slot < Judges.Num())
+			Judges[Slot] = FHOLJudgeKit();
+	}
+
+	// Says whether the hero of a slot is the Paladin Judge (the match tells it when the heroes are chosen); false for a slot out of the book.
 	bool SetJudge(int Slot, bool bJudge)
 	{
-		return false;
+		EnsureBook();
+		if (Slot < 0 || Slot >= JudgeSlots.Num())
+			return false;
+		JudgeSlots[Slot] = bJudge;
+		return true;
 	}
 
 	bool IsJudge(int Slot)
 	{
-		return false;
+		return Slot >= 0 && Slot < JudgeSlots.Num() && JudgeSlots[Slot];
 	}
 
+	// The Judge's kit of a slot that is in a duel on and is a Judge (the others have none).
+	bool JudgeOn(int Slot)
+	{
+		EnsureBook();
+		return IsJudge(Slot) && Slot < Judges.Num() && InActiveDuel(Slot);
+	}
+
+	// The parry (the Riposte for a Judge) pressed by the slot's hero: true when its window is open now.
 	bool PressParry(int Slot)
 	{
-		return false;
+		EnsureBook();
+		if (Slot < 0 || Slot >= Kits.Num() || !InActiveDuel(Slot))
+			return false;
+		Kits[Slot] = HOLDuelKit::PressParry(KitSettings, Kits[Slot]);
+		return Kits[Slot].ParryWindowLeftMs > 0;
 	}
 
+	// An announced strong attack of BaseDamage lands on the Victim: the damage it takes. OwnBlowDamage is the Victim's own blow, the
+	// counter-attack of a Riposte (a Judge) is taken from it and returned in OutCounterDamage (0 for any other hero or without a parry).
 	int StrongHitOn(int Victim, int BaseDamage, int OwnBlowDamage, int& OutCounterDamage)
 	{
+		EnsureBook();
 		OutCounterDamage = 0;
-		return BaseDamage;
+		if (Victim < 0 || Victim >= Kits.Num() || !InActiveDuel(Victim))
+			return BaseDamage;
+		if (JudgeOn(Victim))
+			return HOLDuelJudge::TakeStrongHit(KitSettings, JudgeSettings, Kits[Victim], Judges[Victim], BaseDamage, OwnBlowDamage, OutCounterDamage);
+		return HOLDuelKit::TakeStrongHit(KitSettings, Kits[Victim], BaseDamage);
 	}
 
+	// The Judge's shield blow: the damage it deals; bOutInterrupted when it stops a strong attack in preparation. 0 for a hero that is not a Judge in a duel.
 	int ShieldBashBy(int Slot, bool bStrongInPreparation, bool bTargetCanBeInterrupted, int OwnBlowDamage, bool& bOutInterrupted)
 	{
 		bOutInterrupted = false;
-		return 0;
+		if (!JudgeOn(Slot))
+			return 0;
+		FHOLShieldBashResult Result = HOLDuelJudge::ShieldBash(JudgeSettings, Judges[Slot], bStrongInPreparation, bTargetCanBeInterrupted, OwnBlowDamage);
+		bOutInterrupted = Result.bInterrupted;
+		return Result.Damage;
 	}
 
+	// The Judge's Sentence: all its Faults consumed into the damage returned.
 	int SentenceBy(int Slot, int OwnBlowDamage)
 	{
-		return 0;
+		if (!JudgeOn(Slot))
+			return 0;
+		return HOLDuelJudge::Sentence(JudgeSettings, Judges[Slot], OwnBlowDamage);
 	}
 
+	// The Faults the Judge of this slot has piled on its opponent (the piles shown above him); 0 outside a duel.
 	int FaultsOf(int Slot)
 	{
-		return 0;
+		return JudgeOn(Slot) ? Judges[Slot].Faults : 0;
 	}
 
 	bool IsExposed(int Slot)
 	{
-		return false;
+		return JudgeOn(Slot) && Judges[Slot].ExposedLeftMs > 0;
 	}
 
+	// What the AI sees of its Judge kit (the caller tells what the opponent does and his health).
 	FHOLAIJudgeView JudgeViewOf(int Slot, bool bStrongInPreparation, bool bTargetCanBeInterrupted, int EnemyHealthPercent)
 	{
-		return FHOLAIJudgeView();
+		FHOLAIJudgeView View;
+		View.EnemyHealthPercent = EnemyHealthPercent;
+		View.bEnemyStrongInPreparation = bStrongInPreparation;
+		View.bEnemyCanBeInterrupted = bTargetCanBeInterrupted;
+		if (JudgeOn(Slot))
+		{
+			View.Faults = Judges[Slot].Faults;
+			View.bShieldBashReady = Judges[Slot].ShieldBashCooldownLeftMs <= 0;
+		}
+		return View;
 	}
 
 	UFUNCTION(BlueprintOverride)
@@ -396,7 +446,11 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 		EnsureBook();
 		for (int Slot = 0; Slot < Kits.Num(); Slot++)
 		{
-			Kits[Slot] = HOLDuelKit::Tick(Kits[Slot], DeltaMs);
+			// A Judge's kit runs down with its own exposure and shield blow recovery (a parry window run out unspent exposes it).
+			if (JudgeSlots[Slot])
+				HOLDuelJudge::Tick(Kits[Slot], Judges[Slot], JudgeSettings, DeltaMs);
+			else
+				Kits[Slot] = HOLDuelKit::Tick(Kits[Slot], DeltaMs);
 		}
 		TArray<FHOLDuelEnded> Ended = HOLDuel::Tick(Settings, Book, DeltaMs, Health);
 		PendingMorale.Append(HOLDuelLedgerRules::OrdersOfEndedPlaced(Settings, Ended, RefuserPlaces));
