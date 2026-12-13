@@ -41,15 +41,7 @@ GRID = [
     ("NecroTower", 2, "Necropolis"),
     ("CarvedBones", 1, "Necropolis"), ("PutridFlesh", 1, "Necropolis"), ("FuneralRites", 2, "BloodAltar"), ("PoisonedBlades", 2, "DamnedPit"),
     ("SuturePit", 3, "Necropolis"),
-    # Palier 3 common trunk (GDD 11.2, D180, D715, D716): the four Forge III, the camps and farm III, then the five own techs.
-    ("MeleeAttackIII", 3, "Forge"), ("RangedAttackIII", 3, "Forge"), ("InfantryArmorIII", 3, "Forge"), ("CavalryArmorIII", 3, "Forge"),
-    ("DoubleAxesIII", 3, "LumberCamp"), ("MinerPicksIII", 3, "MiningCamp"), ("PloughIII", 3, "Farm"), ("WheelbarrowIII", 3, "Farm"),
-    ("RefinedPowder", 3, "Forge"), ("Fortifications", 3, "Academy"), ("Ballistics", 3, "Academy"),
-    ("Counterweight", 3, "SiegeWorkshop"), ("GarrisonLevy", 3, "MainCentre"),
 ]
-# Palier 3 units (D180: no research needed, available with the tier): rows of UnitTypes.csv, MinTier 3, common to every faction.
-TIER3_UNITS = ("Trebuchet", "Cannon")
-TIER3_NEW_STATS = {"GunpowderDamage", "ShooterRange", "TrebuchetDeploySpeed", "GarrisonArrows"}
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 # GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c);
 # from tier 2 and implemented since d515170a3 (D1026, D957).
@@ -63,11 +55,8 @@ CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "
                "NecromancerRaiseSpeed", "CurseStrength"}
 KNOWN_STATS = CODED_STATS | {"AbominationUnlock", "GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed",
                              "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
-                             "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"} | TIER3_NEW_STATS
+                             "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"}
 EXPECTED_PLAYABLE = {
-    # Palier 3: the eight III that reuse a coded statistic (the five own techs have no effect coded yet: Soon, D601).
-    "MeleeAttackIII", "RangedAttackIII", "InfantryArmorIII", "CavalryArmorIII",
-    "DoubleAxesIII", "MinerPicksIII", "PloughIII", "WheelbarrowIII",
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
     "ReinforcedRam", "HeavyMunitions", "NecroTower",
@@ -213,8 +202,8 @@ def check(techs_text, buildings_text):
 
     # 5. Playable: building is a type AND Implemented.
     playable = {row["Name"] for row in rows if row["Building"] in buildings and row["Implemented"] == "True"}
-    if len(playable) != len(EXPECTED_PLAYABLE):
-        problems.append("%d technologies are playable, got %d" % (len(EXPECTED_PLAYABLE), len(playable)))
+    if len(playable) != 20:
+        problems.append("20 technologies are playable, got %d" % len(playable))
     for name in sorted(EXPECTED_PLAYABLE - playable):
         problems.append("%s is expected to be playable" % name)
     for name in sorted(playable - EXPECTED_PLAYABLE):
@@ -260,28 +249,7 @@ def run(techs_path, buildings_path):
     if wrong_flag == techs_text or not any("VowOfPoverty" in problem for problem in check(wrong_flag, buildings_text)):
         errors.append("a table with a wrong Implemented flag is refused")
     errors.extend(tower_percent_problems(techs_text))
-    errors.extend(tier3_unit_problems(os.path.join(os.path.dirname(techs_path), "UnitTypes.csv"),
-                                      os.path.join(os.path.dirname(techs_path), "BuildingTypes.csv")))
     return errors
-
-
-def tier3_unit_problems(units_path, buildings_path):
-    """D180: the Trebuchet and the Cannon are rows of UnitTypes.csv, tier 3, Siege, common (production by the SiegeWorkshop: faction-specific, not pinned here)."""
-    problems = []
-    with open(units_path, encoding="utf-8-sig", newline="") as handle:
-        units = {row["Name"]: row for row in csv.DictReader(handle)}
-    for name in TIER3_UNITS:
-        row = units.get(name)
-        if row is None:
-            problems.append("%s (palier 3, D180) is not a row of UnitTypes.csv" % name)
-            continue
-        if row["MinTier"] != "3":
-            problems.append("%s: tier 3 expected, got %s" % (name, row["MinTier"]))
-        if row["Faction"] != "Common":
-            problems.append("%s: faction Common expected, got %s" % (name, row["Faction"]))
-        if row["AttackType"] != "Siege":
-            problems.append("%s: attack type Siege expected, got %s" % (name, row["AttackType"]))
-    return problems
 
 
 def tower_percent_problems(techs_text):

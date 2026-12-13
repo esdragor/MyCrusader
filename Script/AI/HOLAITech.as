@@ -84,15 +84,6 @@ namespace HOLAITech
 		Rule.Order.Add(n"InfantryArmorII");
 		Rule.Order.Add(n"CavalryArmorI");
 		Rule.Order.Add(n"CavalryArmorII");
-		// G10 / G14 (Palier3.md): the level III lines (hero tier 3, D583 total of the line), after the II ones: economy, Forge attacks, Forge armours (ForArmy keeps its four I / II entries; III stay in this order). None is open at tier 2.
-		Rule.Order.Add(n"PloughIII");
-		Rule.Order.Add(n"DoubleAxesIII");
-		Rule.Order.Add(n"WheelbarrowIII");
-		Rule.Order.Add(n"MinerPicksIII");
-		Rule.Order.Add(n"MeleeAttackIII");
-		Rule.Order.Add(n"RangedAttackIII");
-		Rule.Order.Add(n"InfantryArmorIII");
-		Rule.Order.Add(n"CavalryArmorIII");
 		return Rule;
 	}
 

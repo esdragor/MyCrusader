@@ -31,16 +31,3 @@ PutridFlesh,Chair putride,Faction,Legions,Necropolis,1,0,"(Food=100,Wood=0,Stone
 FuneralRites,Rites funèbres,Faction,Legions,BloodAltar,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(FuneralHeal),10,False
 PoisonedBlades,Lames empoisonnées,Faction,Legions,DamnedPit,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(PoisonDamage),20,False
 SuturePit,Fosse de suture,Faction,Legions,Necropolis,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(AbominationUnlock),10,False
-MeleeAttackIII,Lames affûtées III,Military,Common,Forge,3,0,"(Food=450,Wood=0,Stone=0,Gold=300)",60,MeleeAttackII,(MeleeAttack),30,True
-RangedAttackIII,Empennage III,Military,Common,Forge,3,0,"(Food=450,Wood=0,Stone=0,Gold=300)",60,RangedAttackII,(RangedAttack),30,True
-InfantryArmorIII,Maille III,Military,Common,Forge,3,0,"(Food=450,Wood=0,Stone=0,Gold=300)",60,InfantryArmorII,(InfantryArmor),30,True
-CavalryArmorIII,Barde III,Military,Common,Forge,3,0,"(Food=450,Wood=0,Stone=0,Gold=300)",60,CavalryArmorII,(CavalryArmor),30,True
-DoubleAxesIII,Haches doubles III,Economy,Common,LumberCamp,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,DoubleAxesII,(GatherWood),30,True
-MinerPicksIII,Pics de mineur III,Economy,Common,MiningCamp,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,MinerPicksII,"(GatherStone,GatherGold)",30,True
-PloughIII,Charrue III,Economy,Common,Farm,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,PloughII,(GatherFood),30,True
-WheelbarrowIII,Brouette III,Economy,Common,Farm,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,WheelbarrowII,"(WorkerSpeed,WorkerCarry)",30,True
-RefinedPowder,Poudre raffinée,Military,Common,Forge,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(GunpowderDamage),20,False
-Fortifications,Fortifications,Infrastructure,Common,Academy,3,0,"(Food=0,Wood=450,Stone=300,Gold=0)",60,Masonry,(WallTowerHealth),40,False
-Ballistics,Balistique,Military,Common,Academy,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(ShooterRange),15,False
-Counterweight,Contrepoids,Military,Common,SiegeWorkshop,3,0,"(Food=0,Wood=300,Stone=0,Gold=300)",60,,(TrebuchetDeploySpeed),30,False
-GarrisonLevy,Levée de la garnison,Infrastructure,Common,MainCentre,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(GarrisonArrows),50,False
