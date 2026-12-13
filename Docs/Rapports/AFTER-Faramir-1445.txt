@@ -1,0 +1,12 @@
+=== build.ps1 -LiveCoding=0 -Wait (exit 0, 9 s) ===
+build : LaunchCheck debut (Get-StaleBinaryProblem) : vide (each dll newer than its sources)
+build : HOL_BuildSource.txt = source=5ab17db9e72cb3003147823e3d6dd0cc448cc865 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Faramir, 5 s)
+=== quick_check.ps1 -Parts tests (exit 0) ===
+  check_placeholders : PASS (53 provisional types, 53 map entries, 180 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2502/2502 : PASS
+quick_check : PASS in 210 s (game launch done at 1 s)
+=== resume ===
+PASS build 9 s, tests 2502/2502
