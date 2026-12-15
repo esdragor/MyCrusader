@@ -62,7 +62,8 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 	TArray<UHOLDropdown> SlotFactionLists;
 	// D1062: the « i » beside each faction list (SlotFactionInfo<n>): that faction's sheet on the Factions page. Shown and hidden with the list (the base's Refresh).
 	TArray<UHOLButton> SlotFactionInfoButtons;
-	const float FactionInfoWidth = 40.0;
+	// 64: the menu button style pads 24 px on each side (UHOLButtonStyle), so a narrower box squeezes the « i » away.
+	const float FactionInfoWidth = 64.0;
 
 	UHOLButton AddFactionInfoButton(UHorizontalBox Row, int SlotIndex)
 	{

@@ -8,7 +8,7 @@ class UHOLFactionsScreenScript : UHOLFactionsScreen
 	// The sheet's width, the list's, the pages' height (the panel stays inside a 1920 x 1080 screen).
 	const float ListWidth = 300.0;
 	const float SheetWidth = 960.0;
-	const float PageHeight = 560.0;
+	const float PageHeight = 620.0;
 	const float IconSize = 64.0;
 	const float TextWidth = 840.0;
 
