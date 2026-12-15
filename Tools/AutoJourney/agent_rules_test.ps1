@@ -40,7 +40,7 @@ Check (($rep -split '\r?\n' | Where-Object { $_ -match '^[\p{Lu}_/ ]+:' }).Count
 
 # ELROND-1357 (lecons outils du 2026-11-30) : la regle 9b dit de ne pas couper la sortie d'un gate par Select-Object -First et de comparer Tools\AutoJourney avant d'attendre un gate_test ; gate_test.ps1 le rappelle en tete de sortie.
 Check ($r -match '(?s)9b\..*Select-Object -First') 'agent_rules.md : regle 9b (ne pas couper la sortie d un gate par Select-Object -First)'
-Check ($r -match '(?s)9b\..*Tools.AutoJourney.*gate_test') 'agent_rules.md : regle 9b (comparer Tools\AutoJourney avant d attendre un gate_test)'
+Check ($r -match '(?s)9b\..*gate_test.*compare .Tools.AutoJourney') 'agent_rules.md : regle 9b (comparer Tools\AutoJourney avant d attendre un gate_test)'
 $gt = [IO.File]::ReadAllText((Join-Path $Here 'gate_test.ps1'), [Text.Encoding]::UTF8)
 Check ($gt -match 'Write-Output .NOTE gate_test.*Select-Object -First') 'gate_test.ps1 : rappel en tete de sortie (Select-Object -First)'
 

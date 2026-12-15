@@ -9,9 +9,12 @@ $Rules = Join-Path $Here 'agent_rules.md'
 $Fails = 0
 $Passes = 0
 $T0 = Get-Date
-$env:HOL_GATE_SKIP_NW = '1'   # le test complet lance session_gate ~100 fois ; no_window_test (7 s) a son propre test
+Write-Output 'NOTE gate_test : la synthese (=> N PASS, N FAIL) est en FIN de sortie : ne coupe jamais cette sortie par Select-Object -First ; compare Tools/AutoJourney du worktree avec main avant d attendre ce test (environ 12 min).'
+$env:HOL_GATE_SKIP_NW = '1'  # le test complet lance session_gate ~100 fois ; no_window_test (7 s) a son propre test
 function Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
-  if ($Ok) { $script:Passes++; Write-Output ("PASS $Name  (t={0}s)" -f [int]((Get-Date) - $T0).TotalSeconds) } else { $script:Fails++; Write-Output ("FAIL $Name  (t={0}s) $Detail" -f [int]((Get-Date) - $T0).TotalSeconds) }
+  # ELROND-1357 : duree calculee a part, jamais de -f sur une chaine qui interpole $Name / $Detail (des accolades dans le Detail levaient InvalidOperation)
+  $dt = [int]((Get-Date) - $T0).TotalSeconds
+  if ($Ok) { $script:Passes++; Write-Output ('PASS ' + $Name + '  (t=' + $dt + 's)') } else { $script:Fails++; Write-Output ('FAIL ' + $Name + '  (t=' + $dt + 's) ' + $Detail) }
 }
 # ELROND-1357 : Check ne doit jamais lever sur un Name/Detail a accolades (cas L32-4 : '... 2>&1 | Out-Null }' -> InvalidOperation dans -f) : une ligne FAIL propre, Fails +1, aucune exception.
 $cf0 = $Fails; $cp0 = $Passes; $cErr = ''; $cOut = ''
