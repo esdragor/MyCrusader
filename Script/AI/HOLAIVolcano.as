@@ -42,10 +42,43 @@ namespace HOLAIVolcano
 		return false;
 	}
 
-	// STUB (red): the weight of a deposit at Point for the slope rule; the rule comes in the next commit.
-	// Sites and Layouts go by index (FHOLVolcanoSiteLayout: the flows of a site as the map gives them).
+	// The next eruption window is far when every site is cooling (4) or at rest (5): Armed (1) can wake into the alert at any time (the altar), the alert
+	// (2) and the eruption (3) are the moment to leave. No site: no window to speak of.
+	bool IsWindowFar(const TArray<FHOLVolcanoSiteView>& Sites)
+	{
+		if (Sites.Num() == 0)
+		{
+			return false;
+		}
+		for (int Index = 0; Index < Sites.Num(); Index++)
+		{
+			if (Sites[Index].Phase != 4 && Sites[Index].Phase != 5)
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// The weight of a deposit at Point in the AI's choice of a source (D427: it settles on the slopes while the window is far and leaves at the alert):
+	// Data.SlopeBonus when the window is far and Point lies within Data.SlopeReach of a flow's line, else 0. Sites and Layouts go by index
+	// (FHOLVolcanoSiteLayout: the flows of a site as the map gives them; the distance is the simulation's own rule, HOLVolcanoRules::DistanceToFlow).
 	float SlopeBonus(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const FVector& Point, const FHOLAIVolcanoData& Data)
 	{
+		if (!IsWindowFar(Sites))
+		{
+			return 0.f;
+		}
+		for (int Site = 0; Site < Layouts.Num(); Site++)
+		{
+			for (int Flow = 0; Flow < Layouts[Site].Flows.Num(); Flow++)
+			{
+				if (HOLVolcanoRules::DistanceToFlow(Layouts[Site].Flows[Flow].Points, Point) <= Data.SlopeReach)
+				{
+					return Data.SlopeBonus;
+				}
+			}
+		}
 		return 0.f;
 	}
 
