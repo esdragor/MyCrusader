@@ -201,3 +201,5 @@ Lignes de la séance du 2026-12-13 copiées telles quelles dans `Docs\Archive\Au
 | ELROND-0950 | HeroesOfLiberty-Elrond | recette-1630 | - | prio:62 IA et volcan (D427, script) : parties manquantes, test rouge d'abord | sans C++ |
 | FARAMIR-0950 | HeroesOfLiberty-Faramir | croisade-xp-1530 | - | prio:60 Rempart beni : voir l'effet a l'ecran (scenario rampart_blessed, ProtectedCount) et corriger le .look | sans C++ |
 | GALADRIEL-0950 | HeroesOfLiberty-Galadriel | palier3-legions-1530 | - | prio:60 Autel de sang (D1007) : cout d'affichage des corps gardes, rejouer legions_necro_raise avec un Autel | sans C++ |
+| SAURON-1010 | HeroesOfLiberty-Sauron | maconnerie-1530 | - | prio:83 Maconnerie dans la reparation : rattraper main (fusion en echec), build, tests, essai | C++ : raison dite dans la tache |
+| CELEBORN-1010 | HeroesOfLiberty-Celeborn | necro-drain-1445 | - | prio:142 melee_stuck residu #2 : SlideAlongFriends inverse la marche apres changement de cible | C++ : raison dite dans la tache |
