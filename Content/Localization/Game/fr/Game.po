@@ -5522,3 +5522,59 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quitter"
 
+
+#. Key:	Title
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Title"
+msgid "Objectifs"
+msgstr "Objectifs"
+
+#. Key:	AllDone
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,AllDone"
+msgid "Tous les objectifs sont atteints"
+msgstr "Tous les objectifs sont atteints"
+
+#. Key:	Resource
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Resource"
+msgid "Amassez {0} {1}"
+msgstr "Amassez {0} {1}"
+
+#. Key:	Building
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Building"
+msgid "Construisez : {1} ({0})"
+msgstr "Construisez : {1} ({0})"
+
+#. Key:	Unit
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Unit"
+msgid "Formez : {1} ({0})"
+msgstr "Formez : {1} ({0})"
+
+#. Key:	Age
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Age"
+msgid "Atteignez l'âge {0}"
+msgstr "Atteignez l'âge {0}"
+
+#. Key:	EnemyDefeated
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,EnemyDefeated"
+msgid "Vainquez l'ennemi"
+msgstr "Vainquez l'ennemi"
+
+#. Key:	DuelWon
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,DuelWon"
+msgid "Gagnez {0} duel(s)"
+msgstr "Gagnez {0} duel(s)"

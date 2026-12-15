@@ -72,3 +72,35 @@ void Test_TutorialObjectiveChaining(FUnitTest& T)
 	T.AssertEquals(Moved, 0, "finished: nothing more to validate");
 	T.AssertEquals(Progress.Current, 3, "the index stays at the end");
 }
+
+// The reading: a slot's FHOLAISummary (the HOLAIBrain read) becomes the state, then the chain validates on it.
+void Test_TutorialObjectiveReadsSummary(FUnitTest& T)
+{
+	FHOLAISummary Summary;
+	Summary.Food.Stock = 120;
+	Summary.Tier = 1;
+	FHOLAIBuilding Built;
+	Built.TypeName = n"House";
+	Built.State = EHOLConstructionState::Finished;
+	Summary.Buildings.Add(Built);
+	FHOLAIBuilding Rising;
+	Rising.TypeName = n"Barracks";
+	Rising.State = EHOLConstructionState::UnderConstruction;
+	Summary.Buildings.Add(Rising);
+	FHOLAIUnit Peasant;
+	Peasant.Type = n"Peasant";
+	Summary.Peasants.Add(Peasant);
+	Summary.Peasants.Add(Peasant);
+
+	FHOLTutorialState State = HOLTutorialStateRead::FromSummary(Summary, false, 0);
+	TArray<FHOLTutorialObjective> List;
+	List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindResource(), n"Food", 100, FText()));
+	List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindUnit(), n"Peasant", 2, FText()));
+	List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindBuilding(), n"House", 1, FText()));
+	List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindAge(), NAME_None, 1, FText()));
+	List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindBuilding(), n"Barracks", 1, FText()));
+	FHOLTutorialProgress Progress;
+	int Moved = HOLTutorialObjectives::Advance(List, Progress, State);
+	T.AssertEquals(Moved, 4, "food, two peasants, a finished house, tier 1: four validated");
+	T.AssertEquals(Progress.Current, 4, "stopped on the barracks still under construction");
+}
