@@ -51,3 +51,26 @@ function Get-InUseTakenNote([string]$Dir, [bool]$SkipReadyBranches = $true) {
     }
     return $null
 }
+
+# TOOLS-1100 (2026-12-15) : worktrees DECLARES etrangers a la seance (crees par une autre session de l'utilisateur, jamais a toucher).
+# Fichier Docs\ForeignWorktrees.txt : une ligne = `<chemin absolu> | <raison> | <date>` ; '#' = commentaire. Lu par session_gate.ps1 (L28-8 : ne
+# compte pas ces worktrees, WARN nomme), launch_agent.ps1 (refuse -Root etranger) et status.ps1 (ligne ETRANGER). Retirer la ligne quand l'autre session a fini.
+function ConvertTo-WorktreeKey([string]$Path) { return (($Path -replace '/', '\').TrimEnd('\')).ToLowerInvariant() }
+# Renvoie des objets { Path; Key; Reason; Date } (liste vide si le fichier manque).
+function Get-ForeignWorktrees([string]$File) {
+    $out = @()
+    if (-not $File -or -not (Test-Path -LiteralPath $File)) { return $out }
+    foreach ($l in (Get-Content -LiteralPath $File -Encoding UTF8)) {
+        if (-not $l -or $l.Trim().StartsWith('#')) { continue }
+        $p = @($l -split '\|' | ForEach-Object { $_.Trim() })
+        if ($p.Count -lt 1 -or -not $p[0]) { continue }
+        $out += [pscustomobject]@{ Path = $p[0]; Key = (ConvertTo-WorktreeKey $p[0]); Reason = $(if ($p.Count -ge 2) { $p[1] } else { '' }); Date = $(if ($p.Count -ge 3) { $p[2] } else { '' }) }
+    }
+    return $out
+}
+# Renvoie l'entree declaree pour ce chemin de worktree, ou $null.
+function Get-ForeignWorktreeEntry([string]$File, [string]$Dir) {
+    if (-not $Dir) { return $null }
+    $k = ConvertTo-WorktreeKey $Dir
+    return @(Get-ForeignWorktrees $File | Where-Object { $_.Key -eq $k } | Select-Object -First 1)[0]
+}

@@ -183,6 +183,20 @@ foreach ($mode in @('', '-Integration')) {
   $gEt = @(& powershell.exe @($gaBase + @('-AgentName', 'ETAPE0-1353')) 2>&1)
   Check (@($gEt | Where-Object { $_ -match 'FAIL.*L19-1' }).Count -eq 0 -and @($gEt | Where-Object { $_ -match '^WARN.*L19-1' }).Count -eq 1) "session_gate Launch ($lbl) : agent ETAPE0-* du demarrage exempte de L19-1 (WARN, pas FAIL)" "out=$(($gEt | Where-Object { $_ -match 'L19-1' }) -join '|')"
 }
+# TOOLS-1100 : -Root = worktree declare etranger (Docs\ForeignWorktrees.txt) : FAIL code 1 sur le chemin ordinaire ET -Integration, meme avec -NoGate (brief_commun 3n) ; un -Root non declare part
+$ForeignRoot = Join-Path $Tmp 'HeroesOfLiberty-Etranger'
+New-Item -ItemType Directory -Path $ForeignRoot -Force | Out-Null
+$ForeignDecl = Join-Path $Tmp 'ForeignWorktrees.txt'
+[IO.File]::WriteAllText($ForeignDecl, "# test`r`n$ForeignRoot | cree par une autre session | 2026-12-15`r`n")
+foreach ($fi in @($false, $true)) {
+  $fa = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', 'TEST-F1100', '-Root', $ForeignRoot, '-FeuVert', $FvHere, '-Task', 'tF', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate', '-ForeignFile', $ForeignDecl)
+  if ($fi) { $fa += '-Integration' }
+  $fo = @(& powershell @fa 2>&1) -join "`n"
+  $flbl = if ($fi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  Check ($LASTEXITCODE -eq 1 -and $fo -match 'FAIL .*ETRANGER declare.*cree par une autre session') "TOOLS-1100 ($flbl) : -Root declare etranger -> FAIL code 1 nomme" "code=$LASTEXITCODE out=$fo"
+}
+$fok = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-F1100b' -Root $Here -FeuVert $FvHere -Task 'tF' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -ForeignFile $ForeignDecl 2>&1) -join "`n"
+Check ($fok -match '^PASS TEST-F1100b') 'TOOLS-1100 : -Root non declare etranger -> le lancement passe' $fok
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })

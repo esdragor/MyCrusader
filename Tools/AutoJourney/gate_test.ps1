@@ -705,6 +705,26 @@ Check ($s8a -match '(?m)^FAIL .*L28-8.*\b2\b') 'L28-8 launch: 2 worktrees hors m
 $s8b = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $S8Root -WorktreeRepo $S8Repo -MaxWorktrees 2 | Out-String
 Check ($s8b -match '(?m)^PASS .*L28-8' -and -not ($s8b -match '(?m)^FAIL .*L28-8')) 'L28-8 launch: 2 worktrees hors main pour un plafond de 2 -> PASS, aucun FAIL' $s8b
 & git -C $S8Repo worktree prune 2>&1 | Out-Null
+# --- TOOLS-1100 : L28-8 ne compte pas un worktree declare etranger (Docs\ForeignWorktrees.txt, ForeignSession.ps1) : WARN nomme ; 9 sans declaration = FAIL
+$F8Repo = Join-Path $Tmp 'F8Repo'
+New-Item -ItemType Directory -Path $F8Repo -Force | Out-Null
+& git -C $F8Repo init -q 2>&1 | Out-Null
+& git -C $F8Repo -c user.name=t -c user.email=t@t commit -q --allow-empty -m init 2>&1 | Out-Null
+foreach ($f8n in 1..9) { & git -C $F8Repo worktree add -q (Join-Path $Tmp "F8-w$f8n") -b "f8-w$f8n" 2>&1 | Out-Null }
+$F8Root = Join-Path $Tmp 'HeroesOfLiberty-F8'
+New-Item -ItemType Directory -Path $F8Root -Force | Out-Null
+$F8None = Join-Path $Tmp 'F8-absent.txt'
+$F8Decl = Join-Path $Tmp 'F8-foreign.txt'
+[IO.File]::WriteAllText($F8Decl, "# commentaire`r`n" + ((Join-Path $Tmp 'F8-w9').ToLowerInvariant().Replace('\', '/')) + " | cree par une autre session le 2026-12-15 10:07 | 2026-12-15`r`n", $NoBom)
+$f8a = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $F8Root -WorktreeRepo $F8Repo -ForeignFile $F8None | Out-String
+Check ($f8a -match '(?m)^FAIL .*L28-8.*\b9\b' -and $f8a -notmatch 'etranger declare') 'TOOLS-1100 launch: 9 worktrees sans declaration etrangere (plafond 8) -> FAIL L28-8 avec le compte 9' $f8a
+$f8b = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root $F8Root -WorktreeRepo $F8Repo -ForeignFile $F8Decl | Out-String
+Check ($f8b -match '(?m)^WARN .*L28-8.*etranger declare.*F8-w9.*autre session' -and $f8b -match '(?m)^PASS .*L28-8.*\b8\b.*1 etranger' -and $f8b -notmatch '(?m)^FAIL .*L28-8') 'TOOLS-1100 launch: 9 worktrees dont 1 declare etranger -> WARN nomme (chemin + raison) et PASS L28-8 a 8, aucun FAIL' $f8b
+$f8c = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -Integration -AgentName 'ZZTEST-1' -End 23:59 -Root $F8Root -WorktreeRepo $F8Repo -ForeignFile $F8Decl | Out-String
+Check ($f8c -match '(?m)^WARN .*L28-8.*F8-w9' -and $f8c -notmatch '(?m)^FAIL .*L28-8') 'TOOLS-1100 launch -Integration -AgentName : meme WARN et pas de FAIL L28-8 (chemin integration)' $f8c
+$f8d = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Launch -End 23:59 -Root (Join-Path $Tmp 'F8-w9') -WorktreeRepo $F8Repo -ForeignFile $F8Decl | Out-String
+Check ($f8d -match '(?m)^FAIL .*L28-8.*-Root.*etranger declare') 'TOOLS-1100 launch: -Root = worktree declare etranger -> FAIL (aucun agent dessus)' $f8d
+& git -C $F8Repo worktree prune 2>&1 | Out-Null
 # --- L28-1 (SAURON-1125mb) : Launch FAIL au-dela de 2 builds en file quand le dernier (le plus recent) tourne depuis plus de 5 min ; quick_check / preflight comptes dans le message
 $B1Q = Join-Path $Tmp 'b1queue'; $B1W = Join-Path $Tmp 'b1wts'
 New-Item -ItemType Directory -Path $B1Q, $B1W | Out-Null
