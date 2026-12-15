@@ -16,10 +16,6 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Con
 TRANSLATIONS = {
     # Tutoriel prio:308 (CELEBORN-1200): the How to play screen (Script/UI/HOLHowToPlayRules.as).
     "HOLHowToPlay,Heading": ("How to play", "遊び方"),
-    # CHECK2-CELEBORN-1200: the alarm bell cell of the Secondary Center (Script/Player/HOLCommandGridFace.as, 5362bca8b), gathered without en / ja.
-    "HOLCommandGridFace,AlarmBellShort": ("Bell", "警鐘"),
-    "HOLCommandGridFace,AlarmBellName": ("Alarm Bell", "警鐘"),
-    "HOLCommandGridFace,AlarmBellEffect": ("Nearby Peasants garrison inside this Secondary Center (up to its slots).", "近くの農民がこの第二の本拠地に駐留します（収容数まで）。"),
     "HOLHowToPlay,Previous": ("Previous", "前へ"),
     "HOLHowToPlay,Next": ("Next", "次へ"),
     "HOLHowToPlay,Back": ("Back", "戻る"),

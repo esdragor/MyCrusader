@@ -753,21 +753,21 @@ msgstr "Calls the Templars' crusade; the button greys out with the seconds left 
 #: Script/Player/HOLCommandGridFace.as(203)
 msgctxt "HOLCommandGridFace,AlarmBellShort"
 msgid "Cloche"
-msgstr "Bell"
+msgstr ""
 
 #. Key:	AlarmBellName
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(205)
 #: Script/Player/HOLCommandGridFace.as(205)
 msgctxt "HOLCommandGridFace,AlarmBellName"
 msgid "Cloche d'alarme"
-msgstr "Alarm Bell"
+msgstr ""
 
 #. Key:	AlarmBellEffect
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(206)
 #: Script/Player/HOLCommandGridFace.as(206)
 msgctxt "HOLCommandGridFace,AlarmBellEffect"
 msgid "Les Paysans proches entrent en garnison dans ce Centre secondaire (dans la limite de ses places)."
-msgstr "Nearby Peasants garrison inside this Secondary Center (up to its slots)."
+msgstr ""
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(210)
