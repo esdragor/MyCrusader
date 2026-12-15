@@ -6,7 +6,8 @@ hol.Cheat.Resources 5000
 hol.Camera.FocusNear 4000 0
 frames 2
 # ELROND-1600: D952 = the Altar lengthens the bodies of ITS OWNER only; the dead Spearman is of slot 1, so the Altar is of slot 1 (2nd run, ELROND-1530's slot-0 Altar gave 76 s by design). The Altar must stand BEFORE the death: the extra seconds are fixed when the body is laid (HOLCorpse HoldExtraSeconds). 1st run (Altar after the death): body gone at 76 s.
-hol.Cheat.SpawnBuilding BloodAltar 1 4000 400
+# GALADRIEL-1145: the Altar of slot 1 was DESTROYED at ~41 s by the 3 enemy Legions Spearmen (45 Melee hits of 20 on 900 HP, "Building destroyed: BloodAltar of slot 1" in the log) when it stood 4 m from them; so it stands 18 m away now (inside the 30 m of the Altar rule, outside the Spearmen's reach).
+hol.Cheat.SpawnBuilding BloodAltar 1 5800 400
 waitlog Cheat: spawned BloodAltar of slot 1
 hol.Units.SpawnHere 1 Necromancer 0 50
 waitlog SpawnHere: 1 Necromancer of slot 0

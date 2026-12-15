@@ -1310,21 +1310,6 @@ for (FString Command : Commands)
 		HOLConstructionRead::GetStandingBuildingCells(1, Cells, Types, Owners, Buildings, Finished);
 		TArray<int> AltarSlots;
 		TArray<FVector2D> AltarPlaces;
-		// GALADRIEL-0950 instrumentation (cause of "Altar not in the building list", L29-3): the library's list against every AHOLBuilding actor of the world.
-		TArray<AHOLBuilding> EveryBuilding;
-		GetAllActorsOfClass(EveryBuilding);
-		Log(n"LogHOLMatch", f"GALADRIEL-0950 PickRaiseSequence: library list {Types.Num()} buildings, world actors {EveryBuilding.Num()}");
-		for (int Seen = 0; Seen < EveryBuilding.Num(); Seen++)
-		{
-			const FVector SeenAt = EveryBuilding[Seen].GetActorLocation();
-			bool bInList = false;
-			for (int InList = 0; InList < Buildings.Num(); InList++)
-			{
-				if (Buildings[InList] == EveryBuilding[Seen])
-					bInList = true;
-			}
-			Log(n"LogHOLMatch", f"GALADRIEL-0950 actor {EveryBuilding[Seen].GetName()} at ({SeenAt.X}, {SeenAt.Y}) inLibraryList={bInList}");
-		}
 		for (int Each = 0; Each < Types.Num(); Each++)
 		{
 			if (Types[Each] != n"BloodAltar" || !Finished[Each])
