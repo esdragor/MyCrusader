@@ -1,0 +1,28 @@
+﻿Merge made by the 'ort' strategy.
+ Docs/Rapports/ENONCE-FARAMIR-1400.txt | 12 ++++--------
+ Docs/Rapports/FARAMIR-1400.md         | 37 ++++++++++++++++++++---------------
+ Docs/Rapports/INTEG-198b.md           | 12 ++++++++++++
+ Docs/Sujets/OutilsEtProcessus.md      |  1 +
+ 4 files changed, 38 insertions(+), 24 deletions(-)
+ create mode 100644 Docs/Rapports/INTEG-198b.md
+Heure PowerShell : 18:52:19  fin dure 17:26  reste -86 min
+WARN copie principale C:\Users\baudo\Documents\MyCrusader : 7 doc(s) modifie(s) non commite(s) : lancer Tools\AutoJourney\commit_docs.ps1 AVANT la fusion (sinon l'avance rapide est bloquee)
+PASS integ-198 : pre-vol de fusion OK
+WARN rappel : rien n'entre dans main sans build.ps1 PASS ET quick_check -Parts tests tout vert SUR LE RESULTAT DE LA FUSION ; un .uasset en conflit se REGENERE, jamais 'theirs'
+=> aucun FAIL
+Updating 8102548ac..6d4f42083
+Fast-forward
+ Tools/AutoJourney/agent_rules.md               |   2 +
+ Tools/AutoJourney/agent_rules_test.ps1         |   6 +
+ Tools/AutoJourney/gate_test.ps1                |  14 +-
+ Tools/Editor/make_peasant_mesh.py              |   2 +
+ Tools/Editor/make_skinned_mannequin.py         |   7 +
+ Tools/Editor/make_stealth_unit_materials.py    |  39 ++---
+ Tools/Editor/stealth_dither.py                 |  37 +++++
+ Tools/Scenarios/legions_necro_raise_altar.look |   4 +-
+ Tools/Scenarios/legions_necro_raise_altar.txt  |  21 ++-
+ Tools/Tests/stealth_materials_regen_test.py    | 198 +++++++++++++++++++++++++
+ 10 files changed, 295 insertions(+), 35 deletions(-)
+ create mode 100644 Tools/Editor/stealth_dither.py
+ create mode 100644 Tools/Tests/stealth_materials_regen_test.py
+PASS merge_integ : main = 6d4f42083 (= integ-198)
