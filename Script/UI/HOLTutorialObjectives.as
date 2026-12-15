@@ -103,24 +103,24 @@ namespace HOLTutorialObjectives
 	FText AllDoneText() { return NSLOCTEXT("HOLTutorialObjectives", "AllDone", "Tous les objectifs sont atteints"); }
 	FText ResourceText(int Amount, FText Label)
 	{
-		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Resource", "Amassez {0} {1}"), FText::AsNumber(Amount), Label);
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Resource", "Amassez {0} {1}"), FText::FromString(f"{Amount}"), Label);
 	}
 	FText BuildingText(int Amount, FText Label)
 	{
-		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Building", "Construisez : {1} ({0})"), FText::AsNumber(Amount), Label);
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Building", "Construisez : {1} ({0})"), FText::FromString(f"{Amount}"), Label);
 	}
 	FText UnitText(int Amount, FText Label)
 	{
-		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Unit", "Formez : {1} ({0})"), FText::AsNumber(Amount), Label);
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Unit", "Formez : {1} ({0})"), FText::FromString(f"{Amount}"), Label);
 	}
 	FText AgeText(int Age)
 	{
-		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Age", "Atteignez l'âge {0}"), FText::AsNumber(Age));
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Age", "Atteignez l'âge {0}"), FText::FromString(f"{Age}"));
 	}
 	FText EnemyDefeatedText() { return NSLOCTEXT("HOLTutorialObjectives", "EnemyDefeated", "Vainquez l'ennemi"); }
 	FText DuelWonText(int Count)
 	{
-		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "DuelWon", "Gagnez {0} duel(s)"), FText::AsNumber(Count));
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "DuelWon", "Gagnez {0} duel(s)"), FText::FromString(f"{Count}"));
 	}
 
 	// "Objective 2/5: <text>" for the journal and hol.HUD.Report.
