@@ -5574,8 +5574,8 @@ msgstr "Building and base"
 #. Key:	Body_Base
 #: Script/UI/HOLHowToPlayRules.as
 msgctxt "HOLHowToPlay,Body_Base"
-msgid "Choisissez des paysans, puis un bâtiment dans la grille en bas de l'écran, et posez-le sur le sol. Les maisons logent votre population ; les autres bâtiments forment des unités ou font progresser votre âge."
-msgstr "Select peasants, pick a building in the grid at the bottom of the screen and place it on the ground. Houses hold your population; other buildings train units or advance your age."
+msgid "Choisissez des paysans, puis un bâtiment dans la grille en bas de l'écran, et posez-le sur le sol. Les maisons logent votre population ; les autres bâtiments forment des unités ou recherchent des technologies."
+msgstr "Select peasants, pick a building in the grid at the bottom of the screen and place it on the ground. Houses hold your population; other buildings train units or research technologies."
 
 #. Key:	Title_Units
 #: Script/UI/HOLHowToPlayRules.as
@@ -5586,8 +5586,8 @@ msgstr "Units and control"
 #. Key:	Body_Units
 #: Script/UI/HOLHowToPlayRules.as
 msgctxt "HOLHowToPlay,Body_Units"
-msgid "Clic gauche ou rectangle pour choisir, clic droit pour déplacer ou attaquer. Ctrl et un chiffre gardent un groupe ; le chiffre seul le rappelle."
-msgstr "Left click or drag a box to select, right click to move or attack. Ctrl and a number store a group; the number alone recalls it."
+msgid "Clic gauche ou rectangle pour choisir, clic droit pour déplacer ou attaquer. Maj et un chiffre créent un groupe ; le chiffre seul le rappelle."
+msgstr "Left click or drag a box to select, right click to move or attack. Shift and a number make a group; the number alone recalls it."
 
 #. Key:	Title_Hero
 #: Script/UI/HOLHowToPlayRules.as
@@ -5598,8 +5598,8 @@ msgstr "Hero"
 #. Key:	Body_Hero
 #: Script/UI/HOLHowToPlayRules.as
 msgctxt "HOLHowToPlay,Body_Hero"
-msgid "Votre héros gagne de l'expérience au combat et des points de talent à chaque niveau. Mort, il peut revenir au Forum contre de l'or après un délai."
-msgstr "Your hero gains experience in battle and a talent point at each level. When he dies, he can return to the Forum for gold after a delay."
+msgid "Votre héros gagne de l'expérience en combattant et en explorant ; chaque niveau lui donne un point de talent, et les niveaux 3, 6 et 9 ouvrent un nouveau palier. Mort, il revient au Forum après un délai ; de l'or le ramène plus tôt."
+msgstr "Your hero gains experience by fighting and exploring; each level gives a talent point, and levels 3, 6 and 9 open a new tier. When he dies, he returns to the Forum after a delay; gold brings him back sooner."
 
 #. Key:	Title_Duel
 #: Script/UI/HOLHowToPlayRules.as
@@ -5610,8 +5610,8 @@ msgstr "Hero duel"
 #. Key:	Body_Duel
 #: Script/UI/HOLHowToPlayRules.as
 msgctxt "HOLHowToPlay,Body_Duel"
-msgid "Quand deux héros ennemis se rencontrent, ils peuvent s'affronter en duel. Le vaincu quitte le champ de bataille jusqu'à son retour : choisissez le bon moment."
-msgstr "When two enemy heroes meet, they can fight a duel. The loser leaves the battlefield until his return: pick the right moment."
+msgid "Votre héros peut défier un héros ennemi proche, loin de tout Forum. L'adversaire accepte ou refuse ; refuser baisse un peu le moral de ses troupes. Nul ne peut aider les duellistes : le vaincu meurt, les troupes du vainqueur reprennent courage."
+msgstr "Your hero can challenge a nearby enemy hero, away from any Forum. The opponent accepts or refuses; refusing slightly lowers his troops' morale. No one can help the duellists: the loser dies and the winner's troops take heart."
 
 #. Key:	Title_Victory
 #: Script/UI/HOLHowToPlayRules.as
@@ -5622,5 +5622,5 @@ msgstr "Victory"
 #. Key:	Body_Victory
 #: Script/UI/HOLHowToPlayRules.as
 msgctxt "HOLHowToPlay,Body_Victory"
-msgid "Abattez le Forum de chaque adversaire pour gagner. Les conditions de victoire de la partie se choisissent à l'écran Nouvelle partie."
-msgstr "Bring down every opponent's Forum to win. The match's victory conditions are chosen on the New game screen."
+msgid "Le Forum de chaque joueur a des vies : 2 au départ, une de plus à chaque palier. Abattu, il perd une vie puis se relève ; tenez ses ruines pour lui en prendre une autre. Le joueur dont le Forum n'a plus de vie a perdu."
+msgstr "Each player's Forum has lives: 2 at the start, one more per tier. Brought down, it loses a life, then rebuilds; hold its ruins to take another. A player whose Forum has no life left has lost."
