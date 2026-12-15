@@ -753,21 +753,21 @@ msgstr "テンプル騎士団の十字軍を招集する。再使用時間中は
 #: Script/Player/HOLCommandGridFace.as(203)
 msgctxt "HOLCommandGridFace,AlarmBellShort"
 msgid "Cloche"
-msgstr ""
+msgstr "警鐘"
 
 #. Key:	AlarmBellName
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(205)
 #: Script/Player/HOLCommandGridFace.as(205)
 msgctxt "HOLCommandGridFace,AlarmBellName"
 msgid "Cloche d'alarme"
-msgstr ""
+msgstr "警鐘"
 
 #. Key:	AlarmBellEffect
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(206)
 #: Script/Player/HOLCommandGridFace.as(206)
 msgctxt "HOLCommandGridFace,AlarmBellEffect"
 msgid "Les Paysans proches entrent en garnison dans ce Centre secondaire (dans la limite de ses places)."
-msgstr ""
+msgstr "近くの農民がこの第二の本拠地に駐留します（収容数まで）。"
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(210)
