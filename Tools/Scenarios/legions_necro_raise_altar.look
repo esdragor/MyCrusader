@@ -1,3 +1,3 @@
-legions_necro_raise_altar_before | OBJET : le Necromancien au centre (ses Lanciers sont retires apres le combat) (environ 60 px), un Autel de sang pose tout pres, un cadavre rouge au sol
-legions_necro_raise_altar_late | OBJET : 85 s plus tard, le Necromancien selectionne (environ 60 px), le cadavre rouge encore au sol a cote de l Autel
+legions_necro_raise_altar_before | OBJET : le Necromancien au centre (ses Lanciers sont retires apres le combat) (environ 60 px), un cadavre rouge au sol ; l Autel de sang du siege 1 est a 18 m, hors cadre (a droite)
+legions_necro_raise_altar_late | OBJET : 76 a 112 s apres la mort (journal : Corpse report oldest), le Necromancien selectionne (environ 60 px), le cadavre rouge encore au sol (corps affiche aussi longtemps qu il est relevable)
 legions_necro_raise_altar_done | OBJET : apres V, le cadavre a disparu, un Lancier de plus pres du Necromancien (environ 60 px)

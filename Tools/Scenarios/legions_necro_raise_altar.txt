@@ -23,13 +23,13 @@ hol.Units.Remove -12400 0 3000 0 Spearman
 hol.Units.CorpseReport
 mark ALTAR_body_laid_with_altar_near
 capture legions_necro_raise_altar_before
-wait 22
-wait 22
-wait 22
-wait 22
-wait 22
-wait 22
-wait 22
+# GALADRIEL-1245: the machine runs the game at ~0.3 s of simulation per second (several editors at once) and a step times out after 60 s of clock: slomo 4, 2 waits of 10 s (replay 13:07: 10 s of wait = ~40 s of body; reports 37.2 s then 78.0 s with the Altar = body still shown past 75 s; with 6 waits the body was removed at 113.8 s before V) (one wait 22 timed out at 60 s), a corpse report after each wait (the age of the body is logged: the raise must come at 76 to 112 s).
+console slomo 4
+wait 10
+hol.Units.CorpseReport
+wait 10
+hol.Units.CorpseReport
+console slomo 1
 hol.Units.CorpseReport
 hol.Select.Type Necromancer last
 waitlog Selection: Necromancer
