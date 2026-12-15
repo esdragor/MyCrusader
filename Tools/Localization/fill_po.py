@@ -14,6 +14,24 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Con
 
 # "Namespace,Key": (English, Japanese)
 TRANSLATIONS = {
+    # Tutoriel prio:308 (CELEBORN-1200): the How to play screen (Script/UI/HOLHowToPlayRules.as).
+    "HOLHowToPlay,Heading": ("How to play", "遊び方"),
+    "HOLHowToPlay,Previous": ("Previous", "前へ"),
+    "HOLHowToPlay,Next": ("Next", "次へ"),
+    "HOLHowToPlay,Back": ("Back", "戻る"),
+    "HOLHowToPlay,Factions": ("Each faction has its own units and powers: see the Factions page of the title screen.", "勢力ごとにユニットと力が異なります。タイトル画面の「勢力」ページをご覧ください。"),
+    "HOLHowToPlay,Title_Economy": ("Economy", "経済"),
+    "HOLHowToPlay,Body_Economy": ("Your peasants gather food, wood, stone and gold and bring them back to the Forum or a drop-off. Keep training peasants early in the match.", "農民は食料・木材・石・金を集め、町の中心や集積所に運びます。序盤は農民を絶えず生産しましょう。"),
+    "HOLHowToPlay,Title_Base": ("Building and base", "建設と拠点"),
+    "HOLHowToPlay,Body_Base": ("Select peasants, pick a building in the grid at the bottom of the screen and place it on the ground. Houses hold your population; other buildings train units or advance your age.", "農民を選び、画面下のグリッドから建物を選んで地面に置きます。家は人口を収容し、他の建物はユニットの生産や時代の進歩に使います。"),
+    "HOLHowToPlay,Title_Units": ("Units and control", "ユニットと操作"),
+    "HOLHowToPlay,Body_Units": ("Left click or drag a box to select, right click to move or attack. Ctrl and a number store a group; the number alone recalls it.", "左クリックまたは範囲選択で選び、右クリックで移動・攻撃します。Ctrl＋数字でグループを登録し、数字だけで呼び出します。"),
+    "HOLHowToPlay,Title_Hero": ("Hero", "英雄"),
+    "HOLHowToPlay,Body_Hero": ("Your hero gains experience in battle and a talent point at each level. When he dies, he can return to the Forum for gold after a delay.", "英雄は戦闘で経験を得て、レベルごとに才能ポイントを得ます。倒れても、一定時間後に金を払って町の中心に復帰できます。"),
+    "HOLHowToPlay,Title_Duel": ("Hero duel", "英雄の決闘"),
+    "HOLHowToPlay,Body_Duel": ("When two enemy heroes meet, they can fight a duel. The loser leaves the battlefield until his return: pick the right moment.", "敵の英雄同士が出会うと決闘できます。敗者は復帰するまで戦場を離れます。時機を見極めましょう。"),
+    "HOLHowToPlay,Title_Victory": ("Victory", "勝利"),
+    "HOLHowToPlay,Body_Victory": ("Bring down every opponent's Forum to win. The match's victory conditions are chosen on the New game screen.", "すべての相手の町の中心を破壊すれば勝利です。勝利条件は「新しいゲーム」画面で選びます。"),
     "HOLGameScreen,AttackMove": ("Attack", "攻撃"),
     "HOLGameScreen,AttackMoveName": ("Attack-move", "攻撃移動"),
     "HOLGameScreen,AttackMoveEffect": ("Then click the ground: attacks the enemies on the way", "続けて地面をクリック：途中の敵を攻撃"),

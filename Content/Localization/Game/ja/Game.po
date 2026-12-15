@@ -5522,3 +5522,105 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "終了"
 
+
+#. Key:	Heading
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Heading"
+msgid "Comment jouer"
+msgstr "遊び方"
+
+#. Key:	Previous
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Previous"
+msgid "Précédent"
+msgstr "前へ"
+
+#. Key:	Next
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Next"
+msgid "Suivant"
+msgstr "次へ"
+
+#. Key:	Back
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Back"
+msgid "Retour"
+msgstr "戻る"
+
+#. Key:	Factions
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Factions"
+msgid "Chaque faction a ses unités et ses pouvoirs : voyez la page Factions de l'écran titre."
+msgstr "勢力ごとにユニットと力が異なります。タイトル画面の「勢力」ページをご覧ください。"
+
+#. Key:	Title_Economy
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Title_Economy"
+msgid "Économie"
+msgstr "経済"
+
+#. Key:	Body_Economy
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Body_Economy"
+msgid "Vos paysans récoltent la nourriture, le bois, la pierre et l'or, et les rapportent au Forum ou à un dépôt. Formez des paysans sans arrêt au début de la partie."
+msgstr "農民は食料・木材・石・金を集め、町の中心や集積所に運びます。序盤は農民を絶えず生産しましょう。"
+
+#. Key:	Title_Base
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Title_Base"
+msgid "Construction et base"
+msgstr "建設と拠点"
+
+#. Key:	Body_Base
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Body_Base"
+msgid "Choisissez des paysans, puis un bâtiment dans la grille en bas de l'écran, et posez-le sur le sol. Les maisons logent votre population ; les autres bâtiments forment des unités ou font progresser votre âge."
+msgstr "農民を選び、画面下のグリッドから建物を選んで地面に置きます。家は人口を収容し、他の建物はユニットの生産や時代の進歩に使います。"
+
+#. Key:	Title_Units
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Title_Units"
+msgid "Unités et contrôle"
+msgstr "ユニットと操作"
+
+#. Key:	Body_Units
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Body_Units"
+msgid "Clic gauche ou rectangle pour choisir, clic droit pour déplacer ou attaquer. Ctrl et un chiffre gardent un groupe ; le chiffre seul le rappelle."
+msgstr "左クリックまたは範囲選択で選び、右クリックで移動・攻撃します。Ctrl＋数字でグループを登録し、数字だけで呼び出します。"
+
+#. Key:	Title_Hero
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Title_Hero"
+msgid "Héros"
+msgstr "英雄"
+
+#. Key:	Body_Hero
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Body_Hero"
+msgid "Votre héros gagne de l'expérience au combat et des points de talent à chaque niveau. Mort, il peut revenir au Forum contre de l'or après un délai."
+msgstr "英雄は戦闘で経験を得て、レベルごとに才能ポイントを得ます。倒れても、一定時間後に金を払って町の中心に復帰できます。"
+
+#. Key:	Title_Duel
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Title_Duel"
+msgid "Duel de héros"
+msgstr "英雄の決闘"
+
+#. Key:	Body_Duel
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Body_Duel"
+msgid "Quand deux héros ennemis se rencontrent, ils peuvent s'affronter en duel. Le vaincu quitte le champ de bataille jusqu'à son retour : choisissez le bon moment."
+msgstr "敵の英雄同士が出会うと決闘できます。敗者は復帰するまで戦場を離れます。時機を見極めましょう。"
+
+#. Key:	Title_Victory
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Title_Victory"
+msgid "Victoire"
+msgstr "勝利"
+
+#. Key:	Body_Victory
+#: Script/UI/HOLHowToPlayRules.as
+msgctxt "HOLHowToPlay,Body_Victory"
+msgid "Abattez le Forum de chaque adversaire pour gagner. Les conditions de victoire de la partie se choisissent à l'écran Nouvelle partie."
+msgstr "すべての相手の町の中心を破壊すれば勝利です。勝利条件は「新しいゲーム」画面で選びます。"
