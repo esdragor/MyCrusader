@@ -189,6 +189,7 @@ TRANSLATIONS = {
     "HOLGameScreen,AINormal": ("Normal", "ふつう"),
     "HOLGameScreen,AIHard": ("Hard", "むずかしい"),
     "HOLGameScreen,AIEvolving": ("Evolving", "成長型"),
+    "HOLGameScreen,AIInitiation": ("Initiation", "入門"),
     "HOLGameScreen,PopulationFull": ("Population full", "人口上限"),
     "HOLGameScreen,CancelHint": ("Click: cancel", "クリック：キャンセル"),
     "HOLGameScreen,UnitCount": ("{0} × {1}", "{0} × {1}"),
