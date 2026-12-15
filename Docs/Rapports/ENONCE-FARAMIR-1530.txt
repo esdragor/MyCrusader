@@ -1,0 +1,9 @@
+Tu es FARAMIR-1530 (prio:21 suite : liaisons C++ XP du heros et recharge de croisade, puis brancher le script). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 15:56 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Faramir (branche croisade-fin-1445) ; C++ : raison dite dans la tache.
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:21 suite : liaisons C++ XP du heros et recharge de croisade, puis brancher le script ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: FARAMIR-1530", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\FARAMIR-1530.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Suite de FARAMIR-1445 (Docs\Rapports\FARAMIR-1445.md). Branche NEUVE croisade-xp-1530 depuis ton tip croisade-fin-1445 (16f23a52c entre dans integ-194 : ne commite plus dessus). C++ admis : liaison a exposer au script. (1) Expose UHOLHeroSubsystem::AddXP (UFUNCTION ScriptCallable) et la recharge posee par UHOLCrusadeSubsystem::LaunchMain (setter ou duree lue du script), code minimal. (2) Tu compiles : Tools\build.ps1 -LiveCoding=0 -Wait (UN appel). (3) Test script rouge (succes = XP donnee au heros, echec = recharge longue cote C++), commit seul, puis branchement du script (valeurs par defaut de Retours\Q-croisade-fin-1445.md). quick_check -Parts tests.

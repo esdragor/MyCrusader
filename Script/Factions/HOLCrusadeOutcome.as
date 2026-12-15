@@ -10,11 +10,102 @@ class UHOLCrusadeOutcomeHolder : UScriptWorldSubsystem
 {
 	UPROPERTY()
 	int LastCheckSecond = -1;
+	// prio:21: the slots (bit per slot) that were on a crusade at the last check: a crusade that ended unpaid is a failure.
+	UPROPERTY()
+	int CrusadingMask = 0;
+}
+
+// How a crusade of the main call ENDS (GDD 13.7, D88 / D138, prio:21): the rule's answer, one source (ResolveEnd). Success: moderate XP to the
+// hero (a feat of arms, D05, even if he did not follow) and the NORMAL cooldown. Failure (the delay is over): Disillusion (a morale malus)
+// and the LONG cooldown, no XP.
+struct FHOLCrusadeEnd
+{
+	bool bDisillusion = false;
+	int DisillusionSeconds = 0;
+	int CooldownSeconds = 0;
+	int HeroXP = 0;
 }
 
 namespace HOLCrusadeOutcome
 {
 	const int MaxSlots = 8; // FHOLMatchConfig::MaxSlots (HOLRpcPlayer.as's HOLRpcSlots, a file constant not visible here)
+
+	const int EndNone = 0;
+	const int EndSuccess = 1;
+	const int EndFailure = 2;
+
+	// The values are absent from the GDD (Retours\Q-croisade-fin-1445.md): code defaults behind cvars, one line each to change.
+	const FConsoleVariable CVar_FailCooldownSeconds("hol.Crusade.FailCooldownSeconds", 600); // the LONG cooldown after a failure (normal: HOLRpc::CrusadeMainCooldownSeconds)
+	const FConsoleVariable CVar_DisillusionSeconds("hol.Crusade.DisillusionSeconds", 120); // the morale malus after a failure
+	const FConsoleVariable CVar_DisillusionRadiusCm("hol.Crusade.DisillusionRadiusCm", 6000); // around the slot's main centre
+	const FConsoleVariable CVar_SuccessHeroXP("hol.Crusade.SuccessHeroXP", 150); // the moderate XP of a success (one duel won = 150)
+
+	// How the crusade of a slot ended, from what the server tick saw: it was on at the last tick (WasCrusading), it is on now (IsCrusading),
+	// and the success door paid it this tick (bPaidThisTick). Ended and paid = success; ended unpaid = failure (the delay of 300 s, or the
+	// column dead); anything else = no end.
+	int ClassifyEnd(bool WasCrusading, bool IsCrusading, bool bPaidThisTick)
+	{
+		if (bPaidThisTick)
+			return EndSuccess;
+		if (WasCrusading && !IsCrusading)
+			return EndFailure;
+		return EndNone;
+	}
+
+	FHOLCrusadeEnd ResolveEnd(bool Succeeded, int NormalCooldownSeconds)
+	{
+		FHOLCrusadeEnd End;
+		if (Succeeded)
+		{
+			End.CooldownSeconds = NormalCooldownSeconds;
+			End.HeroXP = Math::Max(CVar_SuccessHeroXP.GetInt(), 0);
+		}
+		else
+		{
+			End.bDisillusion = true;
+			End.DisillusionSeconds = Math::Max(CVar_DisillusionSeconds.GetInt(), 1);
+			End.CooldownSeconds = Math::Max(CVar_FailCooldownSeconds.GetInt(), NormalCooldownSeconds + 1);
+		}
+		return End;
+	}
+
+	// The server side of the end (authority): the Disillusion lands on the slot's units around its main centre (the one morale door, the
+	// processor lays it), and the long cooldown is written where the client reads it (the replicated PowerCooldownEndMs, index 7).
+	// NOT DONE, doors missing in C++ (TYPES_A_EXPOSER): the hero XP of a success (UHOLHeroSubsystem::AddXP is not a UFUNCTION) and the
+	// C++ main cooldown of the failure (UHOLCrusadeSubsystem::LaunchMain is not a UFUNCTION: the gate of CallMainForSlot stays at the normal 300 s).
+	// The two C++ doors of the end (FARAMIR-1530): the hero XP of a success (UHOLHeroSubsystem::AwardCrusadeXP) and the failure's LONG cooldown written into
+	// the C++ gate of the main call (UHOLCrusadeSubsystem::StartMainCooldownForSlot), so a direct hol.Crusade.Call cannot pass after 300 s.
+	void ApplyDoors(int Slot, const FHOLCrusadeEnd& End)
+	{
+		if (End.HeroXP > 0)
+		{
+			UHOLHeroSubsystem Heroes = UHOLHeroSubsystem::Get();
+			if (Heroes != nullptr)
+				Heroes.AwardCrusadeXP(Slot, End.HeroXP);
+		}
+		if (End.bDisillusion)
+		{
+			UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+			if (Crusade != nullptr)
+				Crusade.StartMainCooldownForSlot(Slot, End.CooldownSeconds);
+		}
+	}
+
+	void ApplyEnd(UObject Context, int Slot, bool Succeeded)
+	{
+		const FHOLCrusadeEnd End = ResolveEnd(Succeeded, HOLRpc::CrusadeMainCooldownSeconds());
+		ApplyDoors(Slot, End);
+		if (End.bDisillusion)
+		{
+			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
+			HOLMorale::ApplyEffectAround(Context, HOLMoraleTable::Demoralised, int(Summary.CentreLocation.X), int(Summary.CentreLocation.Y), Slot,
+				End.DisillusionSeconds * 1000, CVar_DisillusionRadiusCm.GetInt());
+			AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
+			HOLRpc::NoteCrusadeCall(State, Slot, int(Gameplay::GetTimeSeconds() * 1000.0), End.CooldownSeconds);
+		}
+		const FString Kind = Succeeded ? "success" : "failure";
+		Log(n"LogHOLMatch", f"Crusade: slot {Slot} crusade ended: {Kind}, disillusion {End.bDisillusion} {End.DisillusionSeconds} s, cooldown {End.CooldownSeconds} s, hero XP {End.HeroXP}");
+	}
 
 	// True when the point Target lies inside the footprint of Building (the BuildingTypes row's, 1200 x 1200 when the row is missing):
 	// the same geometry as HOLRpc::CrusadeTargetBuilding (the target is a point inside an enemy building, D1033).
@@ -67,19 +158,24 @@ namespace HOLCrusadeOutcome
 		}
 		for (int Slot = 0; Slot < MaxSlots; Slot++)
 		{
-			if (!Crusade.IsCrusadingSlot(Slot))
-				continue;
+			const int Bit = 1 << Slot;
+			const bool bWas = (Holder.CrusadingMask & Bit) != 0;
+			bool bPaid = false;
 			FVector Target = FVector(0.0, 0.0, 0.0);
-			if (!Crusade.GetCallTarget(Slot, Target))
-				continue;
-			if (!TargetTaken(Slot, Target, Buildings))
-				continue;
-			int Ranks = 0;
-			int Gold = 0;
-			if (Crusade.NoteMainCallSuccessForSlot(Slot, HOLRpc::CrusadeMainCallGold(), Ranks, Gold))
+			if (Crusade.IsCrusadingSlot(Slot) && Crusade.GetCallTarget(Slot, Target) && TargetTaken(Slot, Target, Buildings))
 			{
-				Log(n"LogHOLMatch", f"Crusade: slot {Slot} crusade succeeded: target taken at ({int(Target.X)}, {int(Target.Y)}), glory rank {Ranks}, gold {Gold}");
+				int Ranks = 0;
+				int Gold = 0;
+				bPaid = Crusade.NoteMainCallSuccessForSlot(Slot, HOLRpc::CrusadeMainCallGold(), Ranks, Gold);
+				if (bPaid)
+					Log(n"LogHOLMatch", f"Crusade: slot {Slot} crusade succeeded: target taken at ({int(Target.X)}, {int(Target.Y)}), glory rank {Ranks}, gold {Gold}");
 			}
+			const bool bIs = Crusade.IsCrusadingSlot(Slot);
+			Holder.CrusadingMask = bIs ? (Holder.CrusadingMask | Bit) : (Holder.CrusadingMask & ~Bit);
+			// prio:21: the end of the crusade (success paid above, or failure: the delay of 300 s is over / the column is dead).
+			const int End = ClassifyEnd(bWas, bIs, bPaid);
+			if (End != EndNone)
+				ApplyEnd(Holder, Slot, End == EndSuccess);
 		}
 	}
 }

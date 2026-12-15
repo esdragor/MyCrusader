@@ -223,3 +223,136 @@ namespace HOLNecroCurse
 		return HOLUnitAbilityRead::CastNecroCurseAt(Units, UnitId, RequiredOwner, bTowerResearched, Point, AimRangeCm());
 	}
 }
+
+// CELEBORN-1530 (Q-necro-drain-1445 default = B): the life drain is the THIRD effect of the curse cast. For the zone's 8 s, every second, the Necromancer takes DrainHpPerSec
+// health points from each cursed enemy (the DrainMaxTargets nearest at most) and heals himself by the sum, up to his maximum. The bindings are HOLUnitScript::GetUnitHealth /
+// DrainUnitHealth (server and solo). One state per cast, kept by the RPC actor (HOLRpcPlayer.as) next to the marks.
+const FConsoleVariable CVar_NecroDrainMode("hol.Necro.DrainMode", 1);
+const FConsoleVariable CVar_NecroDrainHpPerSec("hol.Necro.DrainHpPerSec", 2);
+const FConsoleVariable CVar_NecroDrainMaxTargets("hol.Necro.DrainMaxTargets", 5);
+
+struct FHOLNecroDrain
+{
+	int UnitId = 0;
+	FVector Centre = FVector(0.0, 0.0, 0.0);
+	double EndSeconds = 0.0;
+	double NextSeconds = 0.0;
+	bool bActive = false;
+}
+
+namespace HOLNecroDrain
+{
+	// 1 = the drain is the third effect of the curse (default, B); 0 = off (A and C are other designs, not coded here).
+	bool IsOn()
+	{
+		return CVar_NecroDrainMode.GetInt() == 1;
+	}
+
+	float HpPerSecond()
+	{
+		return float(Math::Max(0, CVar_NecroDrainHpPerSec.GetInt()));
+	}
+
+	int MaxTargets()
+	{
+		return Math::Max(0, CVar_NecroDrainMaxTargets.GetInt());
+	}
+
+	float IntervalSeconds()
+	{
+		return 1.f;
+	}
+
+	// One second of the drain over the targets' current health (nearest first): what each loses. Only the first MaxTargets are touched; no one loses more than he has.
+	TArray<float> Plan(float HpPerTarget, int MaxTargetCount, const TArray<float>& TargetHealth)
+	{
+		TArray<float> Taken;
+		for (int I = 0; I < TargetHealth.Num(); I++)
+		{
+			const bool bReached = I < MaxTargetCount && HpPerTarget > 0.f;
+			Taken.Add(bReached ? Math::Min(HpPerTarget, Math::Max(TargetHealth[I], 0.f)) : 0.f);
+		}
+		return Taken;
+	}
+
+	// What the Necromancer gains from a second that took Taken in all: the sum, never above the room he has left to his maximum.
+	float Healed(float TakenTotal, float DrainerHealth, float DrainerMax)
+	{
+		return Math::Max(0.f, Math::Min(TakenTotal, DrainerMax - DrainerHealth));
+	}
+
+	// A cast at NowSeconds starts a drain that is due every IntervalSeconds until NowSeconds + DurationSeconds.
+	FHOLNecroDrain Start(int UnitId, const FVector& Centre, double NowSeconds, double DurationSeconds)
+	{
+		FHOLNecroDrain Drain;
+		Drain.UnitId = UnitId;
+		Drain.Centre = Centre;
+		Drain.EndSeconds = NowSeconds + DurationSeconds;
+		Drain.NextSeconds = NowSeconds + double(IntervalSeconds());
+		Drain.bActive = true;
+		return Drain;
+	}
+
+	// Server tick: true when one second of the drain is due at NowSeconds (the caller applies it), false while waiting; past the end the state turns inactive.
+	bool Tick(FHOLNecroDrain& Drain, double NowSeconds)
+	{
+		if (!Drain.bActive)
+			return false;
+		if (NowSeconds > Drain.EndSeconds)
+		{
+			Drain.bActive = false;
+			return false;
+		}
+		if (NowSeconds < Drain.NextSeconds)
+			return false;
+		Drain.NextSeconds = NowSeconds + double(IntervalSeconds());
+		return true;
+	}
+
+	// One second of the drain NOW (server, solo): the cursed enemies of the zone (8 m round Centre, the nearest to it first, MaxTargets at most) lose their health and the
+	// Necromancer UnitId gains it (the binding caps both). Returns the health taken in all; 0 when off, the Necromancer is gone or nobody is in the zone.
+	float ApplyNow(const FHOLNecroDrain& Drain)
+	{
+		float32 DrainerHealth = 0.f;
+		float32 DrainerMax = 0.f;
+		if (!IsOn() || !HOLUnitScript::GetUnitHealth(Drain.UnitId, DrainerHealth, DrainerMax))
+			return 0.f;
+		const double Radius = double(HOLZoneEffect::GetNecroCurseSlowRadiusCm());
+		TArray<int> EnemyIds;
+		TArray<FVector> EnemyLocations;
+		HOLUnitScript::GetEnemiesNear(Drain.UnitId, float(HOLNecroCurse::AimRangeCm()) + float(Radius), EnemyIds, EnemyLocations);
+		// The enemies of the zone, nearest to its centre first (selection by distance, the lists are short).
+		TArray<int> Ids;
+		TArray<double> Distances;
+		for (int I = 0; I < EnemyIds.Num(); I++)
+		{
+			const double Dx = EnemyLocations[I].X - Drain.Centre.X;
+			const double Dy = EnemyLocations[I].Y - Drain.Centre.Y;
+			const double Squared = Dx * Dx + Dy * Dy;
+			if (Squared > Radius * Radius)
+				continue;
+			int At = Ids.Num();
+			while (At > 0 && Distances[At - 1] > Squared)
+				At--;
+			Ids.Insert(EnemyIds[I], At);
+			Distances.Insert(Squared, At);
+		}
+		TArray<float> Health;
+		for (int I = 0; I < Ids.Num(); I++)
+		{
+			float32 TargetHealth = 0.f;
+			float32 TargetMax = 0.f;
+			HOLUnitScript::GetUnitHealth(Ids[I], TargetHealth, TargetMax);
+			Health.Add(TargetHealth);
+		}
+		const TArray<float> Taken = Plan(HpPerSecond(), MaxTargets(), Health);
+		float Total = 0.f;
+		for (int I = 0; I < Ids.Num(); I++)
+		{
+			if (Taken[I] > 0.f)
+				Total += HOLUnitScript::DrainUnitHealth(Drain.UnitId, Ids[I], Taken[I]);
+		}
+		Log(n"LogHOLMatch", f"Necro drain: {Total} health taken from {Ids.Num()} enemies in the zone, the Necromancer {Drain.UnitId} healed by up to {Healed(Total, DrainerHealth, DrainerMax)}");
+		return Total;
+	}
+}

@@ -1,0 +1,7 @@
+﻿  check_placeholders : PASS (67 provisional types, 67 map entries, 205 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2861/2862 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: HeroesOfLiberty.Script.UnitDrainHealth)
+quick_check : FAIL in 221 s (game launch done at 1 s)
+red summary : 1 regression(s) : tests 2861/2862 ; 0 rouge(s) connu(s)

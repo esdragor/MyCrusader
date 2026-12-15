@@ -3,8 +3,9 @@
 // effect yet, the book shows it "Soon" (D601) until the effect exists. MinTier: not decided, the default 0 is kept.
 // Tested in Script/Tests/HOLDawnPowers_Test.as.
 const FConsoleVariable CVar_DawnReinforcements("hol.Dawn.Reinforcements", 0);
-// FARAMIR-1304: the Blessed Rampart row (HOLBlessedRampart) is in the book only when this is not 0 (default 0: the player's book is unchanged).
-const FConsoleVariable CVar_DawnBlessedRampart("hol.Dawn.BlessedRampart", 0);
+// FARAMIR-1304: the Blessed Rampart row (HOLBlessedRampart) is in the book only when this is not 0.
+// FARAMIR-1330 (D1009 / D1050): default 1, the Rampart is the Dawn's tier 1 power and its effect is coded; with 0 the Dawn had no power at tier 1 for the player.
+const FConsoleVariable CVar_DawnBlessedRampart("hol.Dawn.BlessedRampart", 1);
 
 namespace HOLDawnPowers
 {

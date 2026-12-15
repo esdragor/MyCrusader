@@ -1,5 +1,5 @@
 Name,DisplayName,Footprint,Height,MaxHealth,RangedArmor,MeleeDamagePercent,PopulationProvided,Produces,MaxQueue,Accepts,Cost,BuildTime,BuildGridSlot,Age,Category,Walkable,Source,Shape,SightRadius,Faction,GarrisonSlots,BuildingAttack,BuildingAttackInterval,BuildingAttackRange,BuildingFiresEmpty
-MainCentre,Forum,"(X=1600.0,Y=1600.0)",1000,2400,40,100,10,"(""Peasant"",""Zombie"",""LayBrother"")",5,"(Food,Wood,Stone,Gold)","(Food=0,Wood=0,Stone=0,Gold=0)",150,-1,0,Economic,False,,BlockAndTower,6400,Common,10,5,1.625,3000,False
+MainCentre,Forum,"(X=1600.0,Y=1600.0)",1000,2400,40,100,10,"(""Peasant"",""Zombie"",""LayBrother"")",5,"(Food,Wood,Stone,Gold)","(Food=0,Wood=0,Stone=0,Gold=0)",150,-1,0,Economic,False,,BlockAndTower,6400,Common,10,5,1.625,3000,True
 House,Maison,"(X=800.0,Y=800.0)",400,600,40,100,10,,1,,"(Food=0,Wood=50,Stone=0,Gold=0)",10,0,0,Economic,False,,BlockAndTower,2000,Common,0,0,0,0,False
 LumberCamp,Camp de bûcherons,"(X=800.0,Y=800.0)",400,1000,40,100,0,,5,(Wood),"(Food=0,Wood=100,Stone=0,Gold=0)",12.5,1,0,Economic,False,,BlockAndTower,2000,Common,0,0,0,0,False
 MiningCamp,Camp de mineurs,"(X=800.0,Y=800.0)",400,1000,40,100,0,,5,"(Stone,Gold)","(Food=0,Wood=100,Stone=0,Gold=0)",12.5,2,0,Economic,False,,BlockAndTower,2000,Common,0,0,0,0,False
@@ -13,7 +13,7 @@ SiegeWorkshop,Atelier de siège,"(X=1200.0,Y=1200.0)",600,1500,40,100,0,"(""Ram"
 Chapel,Chapelle,"(X=1200.0,Y=1200.0)",600,1500,40,100,0,"(""Monk"",""InfirmaryBrother"",""CrusadePreacher"",""LuminousMonk"")",5,,"(Food=0,Wood=200,Stone=0,Gold=0)",30,5,1,Military,False,,BlockAndTower,3200,Dawn;Templars,0,0,0,0,False
 Stable,Écurie,"(X=1200.0,Y=1200.0)",600,1500,40,100,0,"(""LightCavalry"")",5,,"(Food=0,Wood=150,Stone=0,Gold=0)",20,6,1,Military,False,,BlockAndTower,3200,Common,0,0,0,0,False
 Forge,Forge,"(X=1200.0,Y=1200.0)",600,1500,40,100,0,,5,,"(Food=0,Wood=150,Stone=0,Gold=0)",25,8,1,Technological,False,,BlockAndTower,3200,Common,0,0,0,0,False
-SecondaryCentre,Centre secondaire,"(X=1600.0,Y=1600.0)",1000,2400,40,100,10,"(""Peasant"")",5,"(Food,Wood,Stone,Gold)","(Food=0,Wood=150,Stone=400,Gold=0)",150,1,1,Economic,False,,BlockAndTower,6400,Common,5,5,1.625,3000,False
+SecondaryCentre,Centre secondaire,"(X=1600.0,Y=1600.0)",1000,2400,40,100,10,"(""Peasant"")",5,"(Food,Wood,Stone,Gold)","(Food=0,Wood=150,Stone=400,Gold=0)",150,1,1,Economic,False,,BlockAndTower,6400,Common,5,5,1.625,3000,True
 TowerWood,Tour de guet en bois,"(X=800.0,Y=800.0)",800,800,40,50,0,,1,,"(Food=0,Wood=100,Stone=0,Gold=0)",20,7,0,Military,False,,BlockAndTower,4800,Common,3,5,1.625,3000,True
 Palisade,Palissade,"(X=400.0,Y=400.0)",200,400,40,50,0,,1,,"(Food=0,Wood=5,Stone=0,Gold=0)",5,6,0,Military,False,,BlockAndTower,800,Common,0,0,0,0,False
 PalisadeGate,Porte de palissade,"(X=400.0,Y=100.0)",200,400,40,50,0,,1,,"(Food=0,Wood=10,Stone=0,Gold=0)",8,10,0,Military,False,,BlockAndTower,800,Common,0,0,0,0,False

@@ -1,0 +1,9 @@
+Tu es GLORFINDEL-1600 (prio:61 Spectre : voir le vert de spectre-1530 et ranger la ligne de journal). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 16:31 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (branche spectre-1530) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:61 Spectre : voir le vert de spectre-1530 et ranger la ligne de journal ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: GLORFINDEL-1600", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\GLORFINDEL-1600.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Branche spectre-1530 (tip ff48a21bf, sans build). (1) quick_check -Parts tests du worktree : vert attendu (6 Test_Spectre* verts, rouge deja vu 15:47 par GLORFINDEL-1530) ; un rouge = cause et correctif script. (2) Docs\GDD\Factions\LegionsNoires.md (copie principale) : la ligne de journal GLORFINDEL-1530 a ete inseree au milieu du Journal : remets-la en dernier (edit_line.ps1), puis make_tracking.ps1. Arret dur 16:32.

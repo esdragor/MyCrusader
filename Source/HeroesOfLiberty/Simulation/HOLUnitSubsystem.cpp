@@ -929,6 +929,19 @@ bool UHOLUnitSubsystem::TakeDeath(const int32 Sequence)
 	{
 		return false;
 	}
+	// ELROND-1445 (prio:6): in solo nobody drains BodiesTaken (the reception only reads it from ReadSlots, which needs a replicator), so the body
+	// would stay lying after the raise: take the nearest body of the owner within 200 cm off the field now, nothing queued (a later drain would
+	// take a second body). The host and a client keep the queue (their reception drains it).
+	if (GetWorld() && GetWorld()->GetNetMode() == NM_Standalone)
+	{
+		if (UMassEntitySubsystem* EntitySubsystem = GetWorld()->GetSubsystem<UMassEntitySubsystem>())
+		{
+			constexpr float RaisedBodyRadiusCm = 200.f;
+			HOLCorpse::TakeNearest(EntitySubsystem->GetMutableEntityManager(), DeathLog[Index].Location, static_cast<uint8>(DeathLog[Index].OwnerSlot), RaisedBodyRadiusCm);
+		}
+		DeathLog.RemoveAt(Index);
+		return true;
+	}
 	// The place and owner are read before the record goes: the reception takes the body off the field with them.
 	constexpr int32 MaxBodiesTaken = 64;
 	if (BodiesTaken.Num() >= MaxBodiesTaken)

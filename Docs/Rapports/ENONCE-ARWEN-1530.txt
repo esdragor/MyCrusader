@@ -1,0 +1,9 @@
+Tu es ARWEN-1530 (prio:128 verifier spec_voie puis prio:131 furtifs demi transparents). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 15:57 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Arwen (branche art-placeholders-1330) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:128 verifier spec_voie puis prio:131 furtifs demi transparents ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: ARWEN-1530", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\ARWEN-1530.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Branche NEUVE furtif-vue-1530 depuis ton tip art-placeholders-1330 (deja dans integ-193 : ne commite plus dessus). Sans build. (1) prio:128 wt:Arwen (D902, spec_voie) : la ligne attend regen_tables + quick_check -Parts tests rejoues pour etre cochee : rejoue-les, coche si vert (edit_line.ps1 sur le document nomme en fin de ligne), sinon cause et correctif. (2) prio:129 / prio:131 wt:Arwen : unites du joueur a demi transparentes a l ecran quand elles sont furtives ; chaine d appel (3f) : correctif en C++ = arrete-toi et liste TYPES_A_EXPOSER ; sinon test script rouge puis correctif.

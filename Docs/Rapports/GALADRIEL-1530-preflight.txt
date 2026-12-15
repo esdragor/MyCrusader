@@ -1,0 +1,51 @@
+﻿OK    static: 0 s of explicit waits, 3 waitkey step(s) (Enter = next stage, the user decides when)
+OK    4 note(s) for the panel
+OK    pan exposure: every ground click is within 10 frames of the camera placement
+OK    enemy click: every hol.Select.ClickUnit on another player's unit names its slot (slot=<S>)
+OK    map: the trial plays on a generated map (mapSize), or has no .json
+OK    user's launch: play.ps1 names the local player if needed, every file the trial needs is committed
+OK    user's launch: binary not older than any C++ source of C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel
+check art_gallery : frames WARN line 4: 'frames 40' waits for the game by frames (> 30 ; hidden window ~150 frames/s: frames 600 = 4 s) : use 'wait <s>' or 'waitlog <text>'
+engine smoke tests: 20 'Condition failed' at start (UnifiedErrorTests.cpp under -culture=fr, English messages compared; not the scenario, not counted)
+LogCsvProfiler: Display: Metadata set : commandline="" C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\HeroesOfLiberty.uproject -game -RenderOffScreen -nosound -unattended -nosplash -culture=fr -LiveCoding=0 -asdebugport=0 -saveddirsuffix=Tests -abslog=C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Logs\scenario_art_gallery.log -ExecCmds="hol.Scenario art_gallery"""
+LogInit: Command Line: -RenderOffScreen -nosound -unattended -nosplash -culture=fr -LiveCoding=0 -asdebugport=0 -saveddirsuffix=Tests -abslog=C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Logs\scenario_art_gallery.log -ExecCmds="hol.Scenario art_gallery" -game
+[2026.12.13-14.30.05:654][  0]LogHOLTest: Display: Scenario art_gallery: /Game/Maps/Plain.Plain, 2 occupied slots
+[2026.12.13-14.30.05:656][  1]LogHOLTest: Display: Test sequence: 54 steps
+[2026.12.13-14.30.06:342][  7]LogMassRepresentation: Error: Trait /Game/Maps/Plain_Small.Plain_Small:HOLUnitSubsystem_0.MassMovableVisualizationTrait_0 is using StaticMeshInstance representation type for LODRepresentation[EMassLOD::High] while the trait's StaticMeshInstanceDesc is not valid (has no Meshes). Entities won't be visible at this LOD level.
+[2026.12.13-14.30.06:342][  7]LogMassRepresentation: Error: Trait /Game/Maps/Plain_Small.Plain_Small:HOLUnitSubsystem_0.MassMovableVisualizationTrait_0 is using StaticMeshInstance representation type for LODRepresentation[EMassLOD::Medium] while the trait's StaticMeshInstanceDesc is not valid (has no Meshes). Entities won't be visible at this LOD level.
+[2026.12.13-14.30.06:342][  7]LogMassRepresentation: Error: Trait /Game/Maps/Plain_Small.Plain_Small:HOLUnitSubsystem_0.MassMovableVisualizationTrait_0 is using StaticMeshInstance representation type for LODRepresentation[EMassLOD::Low] while the trait's StaticMeshInstanceDesc is not valid (has no Meshes). Entities won't be visible at this LOD level.
+[2026.12.13-14.30.06:342][  7]LogMassRepresentation: Error: Trait /Game/Maps/Plain_Small.Plain_Small:HOLUnitSubsystem_0.MassMovableVisualizationTrait_1 is using StaticMeshInstance representation type for LODRepresentation[EMassLOD::High] while the trait's StaticMeshInstanceDesc is not valid (has no Meshes). Entities won't be visible at this LOD level.
+[2026.12.13-14.30.06:342][  7]LogMassRepresentation: Error: Trait /Game/Maps/Plain_Small.Plain_Small:HOLUnitSubsystem_0.MassMovableVisualizationTrait_1 is using StaticMeshInstance representation type for LODRepresentation[EMassLOD::Medium] while the trait's StaticMeshInstanceDesc is not valid (has no Meshes). Entities won't be visible at this LOD level.
+[2026.12.13-14.30.06:342][  7]LogMassRepresentation: Error: Trait /Game/Maps/Plain_Small.Plain_Small:HOLUnitSubsystem_0.MassMovableVisualizationTrait_1 is using StaticMeshInstance representation type for LODRepresentation[EMassLOD::Low] while the trait's StaticMeshInstanceDesc is not valid (has no Meshes). Entities won't be visible at this LOD level.
+[2026.12.13-14.30.10:365][  7]LogHOLUI: Display: Scenario panel: scenario art_gallery preparing, 0 notes
+[2026.12.13-14.30.10:611][  8]LogHOLMatch: AI slot 1 step 4: technology: too early for this level
+[2026.12.13-14.30.10:635][  9]LogHOLCommands: Display: Production: slot 1 queued Peasant (1 in the queue, F 150 W 200 S 200 G 200)
+[2026.12.13-14.30.10:869][ 20]LogHOLCommands: Display: Production: slot 1 queued Peasant (2 in the queue, F 100 W 200 S 200 G 200)
+[2026.12.13-14.30.11:280][ 57]LogHOLTest: Display: Scenario panel: hidden
+[2026.12.13-14.30.16:843][158]LogHOLTest: Display: Scenario note: Unites : un exemplaire de chaque ligne de UnitTypes, etiquete au sol. Entree = batiments.
+[2026.12.13-14.30.16:881][159]LogHOLTest: Display: Scenario waits for the key: Entree : batiments
+[2026.12.13-14.30.17:858][191]LogHOLTest: Display: Scenario key: go on (auto)
+[2026.12.13-14.30.19:493][281]LogHOLTest: Display: Scenario note: Batiments : un exemplaire de chaque ligne de BuildingTypes, etiquete au sol. Entree = sources.
+[2026.12.13-14.30.19:509][282]LogHOLTest: Display: Scenario waits for the key: Entree : sources
+[2026.12.13-14.30.20:508][363]LogHOLTest: Display: Scenario key: go on (auto)
+[2026.12.13-14.30.21:977][409]LogHOLTest: Display: Scenario note: Sources : une vraie source par ligne de SourceTypes (HOLSourceAdd::AddNeutralSource), etiquetee au sol. Fin.
+[2026.12.13-14.30.21:995][410]LogHOLTest: Display: Scenario waits for the key: Entree : reperes d'echelle et eclairages
+[2026.12.13-14.30.22:991][484]LogHOLTest: Display: Scenario key: go on (auto)
+[2026.12.13-14.30.27:417][699]LogHOLTest: Display: Scenario note: Reperes et eclairages : barre rouge 1,80 m, emprise, grille, Height ; Steppe seche puis Neige. Fin.
+[2026.12.13-14.30.27:422][699]LogHOLTest: Display: Test sequence: done in 21.8 s (game time 21.9 s, x1.01, fixed step off, 699 frames)
+[2026.12.13-14.30.27:422][699]LogHOLTest: Display: Scenario art_gallery: ready
+check art_gallery : PASS (52 s)
+OK    check.ps1: the scenario reaches ready
+FAIL  8 warning/error line(s) in the log, first: [2026.12.13-14.30.06:342][  7]LogHOLSimulation: Warning: Unit type 'Abomination' has no mesh (): it stays invisible (a script error right at start usually means the build of this worktree is stale: Tools\build.ps1 first)
+OK    no missing asset, timed-out step or spectator in the log
+WARN  no 'HUD overlap:' line: the scenario does not call hol.HUD.Report at the moment of the screenshots (a panel hiding another is not checked)
+WARN  no 'Sanity:' audit line: the scenario does not call hol.Test.Sanity (neutral colours, spinning, shaking not checked)
+OK    point 'ag_units': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_units.png  <- OPEN IT and see: Unites : un exemplaire de chaque ligne de UnitTypes en grille, chacune avec son etiquette jaune au sol (nom de type, nom affiche)
+OK    point 'ag_buildings': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_buildings.png  <- OPEN IT and see: Batiments, moitie nord de la grille : les premieres rangees entieres de BuildingTypes, chacun avec son etiquette jaune au sol, aucune foret du terrain dans la grille
+OK    point 'ag_buildings_south': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_buildings_south.png  <- OPEN IT and see: Batiments, moitie sud de la grille : les dernieres rangees entieres (Siege, Barracks, MainCentre...), chacun avec son etiquette jaune, aucune foret du terrain dans la grille
+OK    point 'ag_sources': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_sources.png  <- OPEN IT and see: Sources : la vraie source (filon d'or, filon de pierre, arbre, baies...) de chaque ligne de SourceTypes en grille, aucun cylindre, avec son etiquette jaune au sol
+OK    point 'ag_marks': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_marks.png  <- OPEN IT and see: Reperes d'echelle sur la moitie sud des batiments : a cote de chaque batiment une barre rouge de 1,80 m, le contour cyan de son emprise au sol, les lignes blanches (cases de 4 m) et grises (sous-cases), un poteau orange de la hauteur Height
+OK    point 'ag_light_steppe': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_light_steppe.png  <- OPEN IT and see: Meme cadre que ag_marks sous l'eclairage Steppe seche (hol.Art.Light dry_steppe) : sol jaune-brun, lumiere chaude, different de ag_marks
+OK    point 'ag_light_snow': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_light_snow.png  <- OPEN IT and see: Meme cadre sous l'eclairage Neige (hol.Art.Light snow) : sol clair et froid, lumiere bleutee, different de ag_light_steppe ; etiquettes jaunes cernees de noir, lisibles sur le sol blanc
+OK    point 'ag_focus': C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Saved_Tests\Screenshots\WindowsEditor\HOL\ag_focus.png  <- OPEN IT and see: Vue rapprochee (hol.Art.Focus MainCentre) sous la Neige : le centre principal entier, sa barre rouge de 1,80 m a sa droite, son emprise cyan et son etiquette jaune cernee de noir lisible sur le sol blanc
+preflight art_gallery : FAIL (1)

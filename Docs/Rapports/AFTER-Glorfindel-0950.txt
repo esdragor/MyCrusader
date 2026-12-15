@@ -1,0 +1,15 @@
+=== build.ps1 -LiveCoding=0 -Wait (exit 0, 130 s) ===
+build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (2026-12-08T15:48:33) is older than its C++ source Source\HeroesOfLiberty\Player\HOLControllerCommandLibrary.cpp (2026-12-09T09:50:28): Tools\build.ps1 in that copy first
+build : HOL_BuildSource.txt = source=ec70e2844b50480ed520b4c63ec77fcb7268f20b uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Glorfindel, 126 s)
+=== quick_check.ps1 -Parts tests (exit 0) ===
+  check_placeholders : PASS (61 provisional types, 61 map entries, 199 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+editeur occupe, 3 en file (quick_check; 2 editors au plus sur la machine)
+editeur occupe, 2 en file (quick_check; 2 editors au plus sur la machine)
+editeur libre apres 183 s (quick_check)
+tests 2763/2763 : PASS
+quick_check : PASS in 461 s (game launch done at 184 s)
+=== resume ===
+PASS build 130 s, tests 2763/2763

@@ -589,6 +589,8 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 	TMap<int, int> CurseCooldownEndMs;
 	// GALADRIEL-1108 (D1036): the casts whose marks still follow the cursed enemies (HOLNecroCurse::TickVisual), ticked by the server below.
 	TArray<FHOLCurseVisual> CurseVisuals;
+	// CELEBORN-1530: the casts whose life drain still runs (HOLNecroDrain::Tick), ticked by the server below.
+	TArray<FHOLNecroDrain> NecroDrains;
 
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
@@ -609,6 +611,7 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 			HOLFactionPowerServer::TickPendingCasts();
 			TickPendingCurses();
 				TickCurseVisuals();
+				TickNecroDrains();
 			TickPendingRaises();
 			// D963: the server detects a crusade whose announced target was taken or destroyed and pays the slot (HOLCrusadeOutcome::TickOutcomes).
 			HOLCrusadeOutcome::TickOutcomes();
@@ -1438,8 +1441,30 @@ for (FString Command : Commands)
 		{
 			CurseVisuals.Add(HOLNecroCurse::StartVisual(UnitId, VisualCentre, Gameplay::GetTimeSeconds(), double(HOLZoneEffect::GetNecroCurseSlowDurationMs()) / 1000.0));
 		}
+		// CELEBORN-1530 (Q-necro-drain-1445 = B, hol.Necro.DrainMode 1): the third effect, the life drain, every second of the zone's 8 s.
+		if (HOLNecroDrain::IsOn() && (bAimed || HOLUnitScript::GetUnitLocation(UnitId, VisualCentre)))
+		{
+			NecroDrains.Add(HOLNecroDrain::Start(UnitId, VisualCentre, Gameplay::GetTimeSeconds(), double(HOLZoneEffect::GetNecroCurseSlowDurationMs()) / 1000.0));
+		}
 		HOLNecroCurse::NoteCast(Cast<AHOLGameState>(Gameplay::GetGameState()), Slot, CurseDecision.NewCooldownEndMs);
 		Log(n"LogHOLMatch", f"RpcUnitAbility: Necromancer curse cast by the Necromancer {UnitId} of slot {Slot}: {Cursed} enemies cursed");
+	}
+
+	// Server tick (CELEBORN-1530): one second of the life drain for every cast still running; a finished cast is dropped.
+	void TickNecroDrains()
+	{
+		const double Now = Gameplay::GetTimeSeconds();
+		for (int i = NecroDrains.Num() - 1; i >= 0; --i)
+		{
+			if (HOLNecroDrain::Tick(NecroDrains[i], Now))
+			{
+				HOLNecroDrain::ApplyNow(NecroDrains[i]);
+			}
+			if (!NecroDrains[i].bActive)
+			{
+				NecroDrains.RemoveAt(i);
+			}
+		}
 	}
 
 	// Server tick (D1036): the marks of every cast still running are redrawn over the enemies' new places; a finished cast is dropped.

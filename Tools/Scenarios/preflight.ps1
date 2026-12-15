@@ -6,7 +6,7 @@
 #   2. the user's time: waitkey steps and `wait` seconds in the .txt, and the wall time of the run, stay under -MaxSeconds (default 180 s,
 #      the user's limit: a trial lasts 3 minutes at most, the scenario puts the user in the situation, no dead wait: a waiting event is
 #      triggered by the scenario or released by a waitkey);
-#   3. the .txt holds at least one `note` (what the user must try) and no log line "LogHOL... Warning/Error" appeared during the run;
+#   3. the .txt holds at least one `note` (what the user must try) and no log line "LogHOL... Warning/Error" appeared during the run (one exemption: "Unit type 'X' has no mesh" for a type X listed provisional in Placeholders.txt, shown as a WARN line; PreflightWarnings.ps1);
 #   4. every point "to look at" is declared in Tools/Scenarios/<name>.look, one per line: `<capture name> | <what the user must see>`;
 #      the scenario must take it (`capture <capture name>`), the PNG must exist and be new: the script prints its path, THE AGENT
 #      MUST OPEN EACH PNG (Read) and see the point before writing the trial. No .look file = FAIL (a trial with nothing to see is not listed);
@@ -34,6 +34,7 @@ if (-not (Test-Path $Txt)) { Write-Host "preflight: no scenario '$Name'"; exit 1
 $Look = Join-Path $Root "Tools\Scenarios\$Name.look"
 $Fails = 0
 . (Join-Path $PSScriptRoot "HudRects.ps1")
+. (Join-Path $PSScriptRoot "PreflightWarnings.ps1")
 
 function Report([string]$Level, [string]$Text) {
     if ($Level -eq "FAIL") { $script:Fails++ }
@@ -123,7 +124,11 @@ if (Test-Path $Log) {
     # LogAutomationTest errors are written by the engine at frame 0 of every run (also on a clean one): not a verdict on the scenario.
     # Cause (SAURON-1116d): 20 "Condition failed" of the engine's smoke tests UnifiedErrorTests.cpp under -culture=fr (0 under
     # -culture=en), see CheckLog.ps1.
-    $Bad = @($Text | Select-String -Pattern 'LogHOL\w*: (Warning|Error)|Angelscript: Error|\]\w+: Error:' | Where-Object { $_.Line -notmatch 'LogHOLTest: Warning: .*waitkey|LogAutomationTest: Error' })
+    # CELEBORN-1410: ONE targeted exemption, "Unit type 'X' has no mesh" for a type X that Placeholders.txt lists as provisional
+    # (PreflightWarnings.ps1); every other warning, and the same warning for a real type, stays a FAIL.
+    $Verdict = Get-PreflightBadLines $Text (Join-Path $Root "Placeholders.txt")
+    $Bad = @($Verdict.Bad)
+    if ($Verdict.Exempt.Count -gt 0) { Report "WARN" "exempt: $($Verdict.Exempt.Count) 'has no mesh' warning(s) of provisional unit type(s) $($Verdict.Types -join ', ') (Placeholders.txt; the only exemption of the warning rule)" }
     if ($Bad.Count -gt 0) { Report "FAIL" "$($Bad.Count) warning/error line(s) in the log, first: $($Bad[0].Line.Trim()) (a script error right at start usually means the build of this worktree is stale: Tools\build.ps1 first)" } else { Report "OK" "no warning or error in the log" }
     # 6 (log): what the scenario asked for and did not get, even at Display level ("candidate missing": audio_compare_buildings_*, 2026-11-11).
     $Missing = @(Get-LogLaunchProblems $Text)

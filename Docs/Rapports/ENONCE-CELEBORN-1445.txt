@@ -1,0 +1,9 @@
+Tu es CELEBORN-1445 (prio:45 drain de vie du Necromancien (script)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 15:16 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn (branche forum-tire-vide-1330) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:45 drain de vie du Necromancien (script) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: CELEBORN-1445", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\CELEBORN-1445.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+prio:45 wt:libre (Legions, drain de vie du Necromancien, script + donnees). Valeurs a proposer : Retours\Q-necro-drain-1445.md ([A REPONDRE], options A/B/C, recommandation, defaut code derriere un cvar hol.Necro.*), puis le Necromancien vole des PV a un ennemi proche et se soigne d autant. Test script rouge d abord (commit seul), correctif ensuite. Suis la chaine d appel (3f) : si une liaison C++ manque, arrete-toi et liste TYPES_A_EXPOSER. Branche NEUVE necro-drain-1445 depuis ton tip forum-tire-vide-1330 (ne commite plus sur forum-tire-vide-1330 : elle entre dans integ-193). Sans build ; quick_check -Parts tests autorise. Ne touche pas HOLCorpse (pris par ELROND-1445).

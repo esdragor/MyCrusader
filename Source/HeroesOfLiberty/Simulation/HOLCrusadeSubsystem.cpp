@@ -442,6 +442,24 @@ bool UHOLCrusadeSubsystem::LaunchMain(const int32 Slot, const int32 Seconds)
 	return Launch(Slot, true, Seconds);
 }
 
+bool UHOLCrusadeSubsystem::StartMainCooldownForSlot(const int32 Slot, const int32 Seconds)
+{
+	UWorld* World = GetWorld();
+	UHOLCrusadeBoard* Board = UHOLCrusadeBoard::Find(World);
+	if (!World || World->GetNetMode() == NM_Client || !Board)
+	{
+		return false;
+	}
+	FSlotState& State = Slots.FindOrAdd(Slot);
+	State.Fronts = Board->CrusadeFrontsStart(State.Fronts, /*bMain*/ true, Seconds);
+	return true;
+}
+
+int32 UHOLCrusadeSubsystem::GetMainCooldownSecondsForSlot(const int32 Slot) const
+{
+	return GetFronts(Slot).MainCooldown;
+}
+
 bool UHOLCrusadeSubsystem::LaunchMini(const int32 Slot, const int32 Seconds)
 {
 	return Launch(Slot, false, Seconds);

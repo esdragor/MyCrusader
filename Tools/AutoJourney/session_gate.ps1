@@ -35,12 +35,16 @@ param(
   [string]$WorktreeRepo = '',             # Launch (L28-8) : depot dont on compte les worktrees (defaut : la copie principale) ; sert aux tests
   [int]$MaxBuilds = 2,                   # Launch (L28-1) : builds en file au-dela desquels, si le dernier tourne depuis plus de $MaxBuildMinutes min, FAIL
   [int]$MaxBuildMinutes = 5,
-  [int]$MaxWorktrees = 8,                 # Launch (L28-8) : worktrees hors copie principale connus ; au-dela = FAIL (SAURON-1124sf en avait cree un neuf)
+  [string]$ForeignFile = '',              # Launch (L28-8, TOOLS-1100) : worktrees declares etrangers a la seance (defaut <copie principale>\Docs\ForeignWorktrees.txt) : non comptes par L28-8 (WARN nomme) ; -Root etranger = FAIL
+  [int]$MaxWorktrees = 8,                # Launch (L28-8) : worktrees hors copie principale connus ; au-dela = FAIL (SAURON-1124sf en avait cree un neuf)
   [switch]$Isolated,                      # Launch (L32-1, FARAMIR-0932c) : ce lancement est ISOLE (pas dans un lot de relance) ; voir -At
   [string]$At = '',                       # Launch (L32-1) : heure 'HH:mm' a la place de l'horloge (sert aux tests)
   [switch]$Integration,                  # Launch (SAURON-1240) : agent d'integration (INTEG-*) : exempte du refus integ-N, le feu vert de la seance est Docs\Rapports\FEUVERT-integ-2026-12-07.txt
   [string]$FeuVert = '',                  # Launch (SAURON-1105) : fichier existant non vide portant l'accord ecrit de l'utilisateur ; sans lui, -Root d'un worktree integ-N = FAIL (meme regle que launch_agent.ps1)
   [string]$AgentName = '',                # Launch (L19-1) : nom de l'agent a lancer ; NETTOYAGE-* et ETAPE0-* (lances avant la lecture de la check-list) = WARN au lieu de FAIL
+  [int]$MaxEditors = 3,                  # Launch (CELEBORN-1320, prio:11) : UnrealEditor.exe ouverts au-dela desquels FAIL (une 4e est refusee)
+  [string]$EditorCmdLines = '',          # Launch (TOOLS-1505) : lignes de commande d'editeurs factices separees par '|||' a la place des vrais processus (tests)
+  [int]$EditorCount = -1,              # Launch (CELEBORN-1320) : nombre d'editeurs a la place du compte reel (tests) ; -1 = compter les processus
   [string]$EnonceDir = '',                # Launch (CELEBORN-1255, prio:12) : dossier des ENONCE-<AGENT>.txt (defaut <copie principale>\Docs\Rapports) ; sert aux tests
   [int]$StartWaitMin = 2,                 # Launch (CELEBORN-1255) : minutes apres l'ENONCE au-dela desquelles une ligne du Jour sans agent demarre = FAIL VAGUE-DEMARRAGE
   [Parameter(ValueFromRemainingArguments=$true)][string[]]$ScenarioNames = @(),   # noms de scenarios apres -Scenarios : acceptes et ignores (jamais pris pour une heure)
@@ -114,8 +118,24 @@ if ($Phase -eq 'Launch') {
   # SAURON-1125me : blocs `--porcelain` separes par une ligne vide ; le 1er bloc = copie principale (non comptee) ; un bloc `prunable` ou `bare` non plus
   $l288Lines = @(git -C $l288Repo worktree list --porcelain 2>$null)
   $l288Blocks = @(($l288Lines -join "`n") -split "(?:\r?\n){2,}" | Where-Object { $_ -match '(?m)^worktree ' })
-  $l288N = @($l288Blocks | Select-Object -Skip 1 | Where-Object { $_ -notmatch '(?m)^(prunable|bare)(\s|$)' }).Count
-  if ($l288N -gt $MaxWorktrees) { Say 'FAIL' "L28-8 : $l288N worktrees (hors copie principale) pour un plafond de $MaxWorktrees : un agent en a cree un neuf ; reutiliser un worktree existant ou 'git worktree remove'" } else { Say 'PASS' "L28-8 : $l288N worktrees (plafond $MaxWorktrees)" }
+  $l288Wts = @($l288Blocks | Select-Object -Skip 1 | Where-Object { $_ -notmatch '(?m)^(prunable|bare)(\s|$)' })
+  # TOOLS-1100 : un worktree declare etranger (Docs\ForeignWorktrees.txt, ForeignSession.ps1) n'est pas compte : WARN nomme (jamais FAIL), la declaration porte la raison
+  . (Join-Path $PSScriptRoot 'ForeignSession.ps1')
+  if (-not $ForeignFile) { $ForeignFile = Join-Path $Main 'Docs\ForeignWorktrees.txt' }
+  $l288Foreign = @(Get-ForeignWorktrees $ForeignFile)
+  $l288Own = @()
+  foreach ($l288B in $l288Wts) {
+    $l288Path = ([regex]::Match($l288B, '(?m)^worktree (.+?)\r?$')).Groups[1].Value
+    $l288Hit = @($l288Foreign | Where-Object { $_.Key -eq (ConvertTo-WorktreeKey $l288Path) } | Select-Object -First 1)
+    if ($l288Hit.Count -gt 0) { Say 'WARN' "L28-8 : worktree etranger declare, non compte : $l288Path ($($l288Hit[0].Reason)) [Docs\ForeignWorktrees.txt] : ne pas y lancer d'agent ni y toucher" }
+    else { $l288Own += $l288B }
+  }
+  $l288N = $l288Own.Count
+  $l288Skipped = $l288Wts.Count - $l288N
+  if ($l288N -gt $MaxWorktrees) { Say 'FAIL' "L28-8 : $l288N worktrees (hors copie principale et hors $l288Skipped etrangers declares) pour un plafond de $MaxWorktrees : un agent en a cree un neuf ; reutiliser un worktree existant ou 'git worktree remove' (worktree d'une autre session : le declarer dans Docs\ForeignWorktrees.txt)" } else { Say 'PASS' "L28-8 : $l288N worktrees (plafond $MaxWorktrees ; $l288Skipped etranger(s) declare(s) non compte(s))" }
+  # TOOLS-1100 : -Root = worktree declare etranger : aucun agent ne part dessus
+  $l288RootHit = if ($Root) { Get-ForeignWorktreeEntry $ForeignFile $Root } else { $null }
+  if ($l288RootHit) { Say 'FAIL' "L28-8 : -Root $Root est un worktree etranger declare ($($l288RootHit.Reason)) : aucun agent dessus (Docs\ForeignWorktrees.txt)" }
 }
 if ($Phase -eq 'Launch') {
   if ($left -lt $MinMinutes) { Say 'FAIL' ("il reste {0} min (< {1}) : AUCUN lancement d'agent" -f $left, $MinMinutes) }
@@ -241,6 +261,28 @@ if ($Phase -eq 'Launch') {
   $l281Msg = "$l281N build(s) en file (dernier demarre il y a $l281Last min), $l281Qc quick_check, $l281Pf preflight en cours"
   if ($l281N -gt $MaxBuilds -and $l281Last -gt $MaxBuildMinutes) { Say 'FAIL' "L28-1 : $l281Msg : plus de $MaxBuilds builds et le dernier tourne depuis plus de $MaxBuildMinutes min, la machine est saturee ; attendre la fin d'un build avant de lancer un agent" }
   else { Say 'PASS' "L28-1 : $l281Msg (plafond $MaxBuilds builds / $MaxBuildMinutes min)" }
+  # CELEBORN-1320 (prio:11, axe 1 du 2026-12-11) : plus de $MaxEditors UnrealEditor.exe ouverts (une 4e fenetre de moteur) = FAIL, sur le chemin ordinaire ET sur -Integration
+  # (2026-12-11 : 4 editeurs, memoire virtuelle 22,9 Go, BUILD LENT 2295 s au lieu de 148 s). -EditorCount remplace le compte reel (tests).
+  # TOOLS-1505 (2026-12-15 13:36 : 5 editeurs de C:\ShivaProject, autre projet, ont refuse 3 lancements) : seuls les editeurs dont la ligne de commande cite un
+  # .uproject HeroesOfLiberty comptent ; ceux d'un autre projet ne font qu'un WARN nomme (PID + projet), jamais un FAIL. Ligne illisible (acces refuse) = comptee (prudence).
+  # -EditorCmdLines (tests) : lignes de commande factices separees par '|||' a la place des vrais processus.
+  $l1320Foreign = @()
+  if ($EditorCount -ge 0) { $l1320N = $EditorCount }
+  else {
+    $l1320Procs = if ($EditorCmdLines) { @($EditorCmdLines -split '\|\|\|' | ForEach-Object -Begin { $i1505 = 0 } -Process { $i1505++; [pscustomobject]@{ ProcessId = "fake$i1505"; CommandLine = $_ } }) }
+                  else { @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq 'UnrealEditor.exe' }) }
+    $l1320N = 0
+    foreach ($l1320p in $l1320Procs) {
+      if ((-not $l1320p.CommandLine) -or ($l1320p.CommandLine -match 'HeroesOfLiberty[^\s"]*\.uproject')) { $l1320N++ }
+      else {
+        $l1320pj = if ($l1320p.CommandLine -match '([^\\/"\s]+)\.uproject') { $Matches[1] } else { 'projet inconnu' }
+        $l1320Foreign += "PID $($l1320p.ProcessId) ($l1320pj)"
+      }
+    }
+  }
+  if ($l1320N -gt $MaxEditors) { Say 'FAIL' "EDITEURS (CELEBORN-1320) : $l1320N UnrealEditor.exe ouverts pour un plafond de $MaxEditors : une 4e fenetre de moteur sature la memoire et allonge les builds ; attendre la fin d'un editeur (quick_check, jeu, tests) avant ce lancement" }
+  else { Say 'PASS' "EDITEURS (CELEBORN-1320) : $l1320N UnrealEditor.exe HeroesOfLiberty ouverts (plafond $MaxEditors)" }
+  if ($l1320Foreign.Count -gt 0) { Say 'WARN' "EDITEURS (TOOLS-1505) : $($l1320Foreign.Count) UnrealEditor.exe d'un autre projet, non comptes dans le plafond (ils pesent quand meme sur la memoire de la machine) : $($l1320Foreign -join ', ')" }
   # Plafond de 3 agents C++ (regle 10) : worktrees DISTINCTS qui ont un ticket vivant dans la file de build.ps1 (proprietaire en vie ; un -Wait peut en poser deux)
   # + worktrees dont IN_USE.txt est OCCUPE (1re ligne non vide contient 'OCCUPE') ET porte la ligne 'CPP: oui' (L13-2, 2026-11-13 : le TEXTE libre
   # citant 'C++' faisait compter Haldir et Sauron, sans C++, faux FAIL vu 3 fois). FAIL pour un agent C++, WARN avec -NoCpp (L11-7).

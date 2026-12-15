@@ -129,5 +129,23 @@ $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $realBuild -Root $wt 
 Check ((Src-Text) -eq $print) "FAIL of another target (Server): the editor fingerprint is kept (got '$(Src-Text)')"
 $ErrorActionPreference = 'Stop'
 
+# 10. CELEBORN-1320 (prio:11) : an agent build asks build.ps1 for -Priority agent (before the integration builds, which pass -Priority merge)
+Write-Output '[10] default priority agent; an explicit -Priority or HOL_BUILD_PRIORITY is respected'
+$argsLog10 = Join-Path $tmp 'args10.txt'
+$fb10 = New-FakeBuild 'fb_prio' ("Set-Content '$argsLog10' (`$args -join ' '); Write-Host 'build : PASS (x)'; exit 0")
+$wt = New-Wt 'wt10a'
+$r = Invoke-Tool @($wt, '-BuildScript', $fb10)
+$l10 = Get-Content $argsLog10 -Raw
+Check ($l10 -match '-Priority agent') "no priority given: build.ps1 got -Priority agent (got: $($l10.Trim()))"
+$wt = New-Wt 'wt10b'
+$r = Invoke-Tool @($wt, '-BuildScript', $fb10, '-Priority', 'merge')
+$l10 = Get-Content $argsLog10 -Raw
+Check ($l10 -match '-Priority merge' -and $l10 -notmatch 'agent') "-Priority merge given (integration): kept, no agent added (got: $($l10.Trim()))"
+$wt = New-Wt 'wt10c'
+$env:HOL_BUILD_PRIORITY = 'merge'
+$r = Invoke-Tool @($wt, '-BuildScript', $fb10)
+Remove-Item Env:HOL_BUILD_PRIORITY
+$l10 = Get-Content $argsLog10 -Raw
+Check ($l10 -notmatch '-Priority') "HOL_BUILD_PRIORITY=merge: the variable decides, no -Priority added (got: $($l10.Trim()))"
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 if ($failures -eq 0) { Write-Output 'build_wait_test : PASS'; exit 0 } else { Write-Output "build_wait_test : FAIL ($failures)"; exit 1 }

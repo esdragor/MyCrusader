@@ -8,4 +8,10 @@ class UHOLRampartBoardScript : UHOLRampartBoard
 	{
 		return int(HOLRampart::HeightDamage(100.0, HOLGarrison::KindRangedInfantry, true, false) + 0.5) - 100;
 	}
+
+	UFUNCTION(BlueprintOverride)
+	int RampartHeightRangePercent()
+	{
+		return int(HOLRampart::HeightRange(100.0, HOLGarrison::KindRangedInfantry, true, false) + 0.5) - 100;
+	}
 }

@@ -40,6 +40,8 @@ foreach ($d in $dirs) {
         $state = "$state(IN_USE il y a ${age} min)"
     } else { $state = 'sans IN_USE' }
     $foreign = if ($d -ne $main) { Get-ForeignSessionNote $d $JourFile } else { $null }
+    $decl = if ($d -ne $main) { Get-ForeignWorktreeEntry (Join-Path $main 'Docs\ForeignWorktrees.txt') $d } else { $null }
+    if ($decl) { Write-Output ("{0} | {1} | ETRANGER (declare, Docs\ForeignWorktrees.txt : {2}) : aucun agent dessus, ne pas y toucher" -f $name, $branch, $decl.Reason); continue }
     Write-Output (("{0} | {1} | {2} | modifies {3} | +{4}/-{5} vs main | {6}" -f $name, $branch, $state, $dirty, $ahead, $behind, $last) + $(if ($foreign) { " | AUTRE SESSION ? ($foreign)" } else { '' }))
 }
 # L91 : builds marques BUILD LENT par Tools\build.ps1 (colonne load de Docs\BuildQueue.csv) dans les 2 dernieres heures.

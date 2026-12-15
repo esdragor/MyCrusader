@@ -1,0 +1,8 @@
+﻿  check_placeholders : PASS (67 provisional types, 67 map entries, 205 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 2860/2863 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: Angelscript.UnitTests.Factions.HOLCrusadeOutcome_Test.Test_ClassifyEndTellsSuccessFromFailure, Angelscript.UnitTests.Factions.HOLCrusadeOutcome_Test.Test_FailureGivesDisillusionAndLongCooldown, Angelscript.UnitTests.Factions.HOLCrusadeOutcome_Test.Test_SuccessGivesHeroXpAndNormalCooldown)
+quick_check : FAIL in 192 s (game launch done at 1 s)
+red summary : 1 regression(s) : tests 2860/2863 ; 0 rouge(s) connu(s)
+

@@ -2668,8 +2668,9 @@ if ($Parts -contains "camera") {
             # (The report a few frames after the spawn: one in the same step does not have C yet.)
             Step "mark orders queue seek", "hol.Units.SpawnSeed 130", "hol.Units.Spawn 1 $($QueueC -join ' ') 1 Peasant 10", "wait 0.3", "hol.Combat.Report"
             for ($i = 0; $i -lt 8; $i++) { Step "wait 1", "hol.Combat.Report" }
-            # The bodies gone (J7c, bodies kept 30 s): ~40 s after the fall's body was laid, it has sunk and gone at 31 s.
-            Step "mark combat corpse expiry", "hol.Units.CorpseReport", "mark orders queue end", "hol.Select.Click 0.03 0.05"
+            # The bodies gone (J7c, bodies kept 75 s since D1007, HOLCorpse::HoldSeconds): ~80 s after the fall's body was laid
+            # (~45 s of the steps above, 33 s more here), it has sunk and gone at 76 s.
+            Step "mark combat corpse expiry", "wait 33", "hol.Units.CorpseReport","mark orders queue end", "hol.Select.Click 0.03 0.05"
             # The shot (J7c.2a): 4 Archers of slot 0, 3 Spearmen and 2 Peasants of slot 1 14 m and 10 m off (within the Archers'
             # 16 m aggression): they shoot by themselves; each arrow lands after its flight (distance at release / 37.5 m/s),
             # lost when its target died meanwhile; a Peasant killed by an arrow dies as in melee (it falls, Dying).
@@ -3432,8 +3433,10 @@ if ($Parts -contains "sides") {
     $Clicked = @($Right | Select-String -Pattern "Right click on unit #\d+").Count
     $Attacks = @($Right | Select-String -Pattern "Order: \d+ units attack").Count
     $Moves = @($Right | Select-String -Pattern "Order: \d+ units to \(").Count
-    $Checks["fight rightclick. a right click on the ally's unit: a move as on mine, no attack (clicks $Clicked, attack orders $Attacks, moves $Moves)"] =
-        $Clicked -eq 1 -and $Attacks -eq 0 -and $Moves -eq 1
+    # FollowBridge (clic-droit-1255, in main): a right click on an allied unit starts a follow, as on mine, not a move.
+    $Follows = @($Right | Select-String -Pattern "Order: \d+ units follow #\d+").Count
+    $Checks["fight rightclick. a right click on the ally's unit: a follow as on mine, no attack (clicks $Clicked, attack orders $Attacks, follows $Follows, moves $Moves)"] =
+        $Clicked -eq 1 -and $Attacks -eq 0 -and $Follows -eq 1 -and $Moves -eq 0
     $F = SidesFight "enemy"
     $Checks["fight enemy. an enemy comes: mine and the ally's fight it (damage by slot 0 $($F.Dealt0), by slot 2 $($F.Dealt2), targets in the camp $($F.SameCamp))"] =
         $F.Dealt0 -gt 0 -and $F.Dealt2 -gt 0 -and $F.SameCamp -eq 0
@@ -6036,7 +6039,7 @@ if (($Parts -contains "combat") -and ($Parts -contains "camera")) {
     # The bodies (J7c, bodies kept 30 s), from hol.Units.CorpseReport: 5 s after the fall, the Peasant's body still on the
     # ground, its fall ended, laid ~4 s before (once its 1 s of Dying is over: HOLCombat::DyingSteps; no older body to count
     # on: the Peasants the orders' Spearman killed later are now helped by the idle Men-at-arms, MV.4 coming to aid);
-    # ~40 s later, the bodies gone at 31 s (held 30 s, sunk in 1 s), none older left.
+    # ~80 s later, the bodies gone at 76 s (held 75 s since D1007, sunk in 1 s), none older left.
     $Checks = [ordered]@{}
     $CorpsePattern = "Corpse report: (\d+) corpses \((.*)\), (\d+) sinking, (\d+) fall ended, oldest ([\d.]+) s; (\d+) removed, longest kept ([\d.]+) s"
     $ReadCorpseReport = {
@@ -6049,8 +6052,8 @@ if (($Parts -contains "combat") -and ($Parts -contains "camera")) {
     $Checks["bodies kept: 5 s after the fall ($(if ($Kept) { "$($Kept.Corpses) ($($Kept.Types)), $($Kept.FallEnded) fall ended, oldest $($Kept.Oldest) s" } else { 'no report' }))"] =
         $Kept -and $Kept.Corpses -ge 1 -and $Kept.Oldest -ge 3.9 -and $Kept.FallEnded -ge 1
     $Gone = & $ReadCorpseReport @(Get-Section "combat corpse expiry")
-    $Checks["bodies gone at 31 s ($(if ($Gone) { "$($Gone.Removed) removed, longest kept $($Gone.LongestKept) s, oldest left $($Gone.Oldest) s" } else { 'no report' }))"] =
-        $Gone -and $Gone.Removed -ge 1 -and $Gone.LongestKept -ge 31.0 -and $Gone.LongestKept -le 31.5 -and $Gone.Oldest -lt 31.1
+    $Checks["bodies gone at 76 s ($(if ($Gone) { "$($Gone.Removed) removed, longest kept $($Gone.LongestKept) s, oldest left $($Gone.Oldest) s" } else { 'no report' }))"] =
+        $Gone -and $Gone.Removed -ge 1 -and $Gone.LongestKept -ge 76.0 -and $Gone.LongestKept -le 76.5 -and $Gone.Oldest -lt 76.1
     $Checks["capture combat_corpse"] = Test-Path (Join-Path $Shots "combat_corpse.png")
     $AllOk = (Report "combat bodies" $Checks) -and $AllOk
 }

@@ -27,7 +27,8 @@ param(
   [string]$Now = '',
   [int]$Minutes = 30,
   [switch]$NoGate,
-  [string]$FeuVert = ''
+  [string]$FeuVert = '',
+  [string]$ForeignFile = ''
 )
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -37,6 +38,12 @@ if (-not $GateScript) { $GateScript = Join-Path $Here 'session_gate.ps1' }
 if (-not $DomainsFile) { $DomainsFile = Join-Path $MainRoot 'Docs\Domaines_pris.md' }
 function Stop-Launch([string]$Message, [int]$Code) { Write-Output ('FAIL ' + $Message); exit $Code }
 if (-not (Test-Path $Root)) { Stop-Launch "ERREUR : worktree introuvable : $Root" 2 }
+
+# TOOLS-1100 : un worktree declare etranger (Docs\ForeignWorktrees.txt : cree par une autre session) n'est la base d'aucun agent, meme avec -NoGate, meme sur -Integration.
+. (Join-Path $Here 'ForeignSession.ps1')
+if (-not $ForeignFile) { $ForeignFile = Join-Path $MainRoot 'Docs\ForeignWorktrees.txt' }
+$foreignHit = Get-ForeignWorktreeEntry $ForeignFile $Root
+if ($foreignHit) { Stop-Launch "-Root $Root est un worktree ETRANGER declare ($($foreignHit.Reason)) : aucun agent dessus, ni remove / checkout / commit (Docs\ForeignWorktrees.txt)" 1 }
 
 # 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent
 #    (ARWEN-1415 / CELEBORN-1415 : rejeux -Root Haldir non comptes). Refus sans feu vert ecrit : -FeuVert <fichier existant, non vide>.

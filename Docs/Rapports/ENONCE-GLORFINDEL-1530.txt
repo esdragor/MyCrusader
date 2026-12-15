@@ -1,0 +1,9 @@
+Tu es GLORFINDEL-1530 (prio:61 Spectre Assassin : ligne de table et regles script (sans l intangible C++)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 15:57 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (branche juge-ledger-1445) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:61 Spectre Assassin : ligne de table et regles script (sans l intangible C++) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: GLORFINDEL-1530", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\GLORFINDEL-1530.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Branche NEUVE spectre-1530 depuis ton tip juge-ledger-1445 (442c4c7bc entre dans integ-194 : ne commite plus dessus). Sans build. prio:61 wt:libre (Legions, D394-D396, D680) : ligne de table (Legions, palier 1, Caserne) + regles script (Dematerialisation ~3 s, ce que le script peut faire) ; l intangible cote Mass = C++ : TYPES_A_EXPOSER, pas de C++. Mesh absent : ligne Placeholders.txt (copie principale). Test script rouge d abord (commit seul), correctif ; regen_tables ; quick_check -Parts tests autorise. Ne touche pas palier 3 des Legions (GALADRIEL-1530).

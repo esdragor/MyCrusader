@@ -1,0 +1,9 @@
+Tu es ELROND-1600 (rejeu legions_necro_raise_altar (Autel pose avant la mort) : le corps tient-il plus de 76 s). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 16:32 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Elrond (branche autel-corps-1530) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : rejeu legions_necro_raise_altar (Autel pose avant la mort) : le corps tient-il plus de 76 s ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: ELROND-1600", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\ELROND-1600.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Branche autel-corps-1530 (tip affc55936), DLL de corps-necro-1445, sans build. Suis Docs\Rapports\ELROND-1530.md (Reste) : play.ps1 legions_necro_raise_altar -Hidden -Root ton worktree, PNG ouverts et vus, ligne de journal du depart du corps. Corps garde au-dela de 76 s avec l Autel = prio:60 prouvee (journal du sujet). Corps parti a 76 s = bug : chaine d appel jusqu au premier .cpp, CAUSE en une ligne et ligne de file (pas de C++ dans cet agent). Arret dur 16:32.

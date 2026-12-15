@@ -20,6 +20,12 @@ namespace HOLCombat
 		}
 	}
 
+	float GetHeightRange(const float AttackRange, const int32 HeightRangePercent)
+	{
+		// Shooters only (a melee reach is not lengthened); exact at a percent of 0 or less.
+		return IsRangedAttack(AttackRange) && HeightRangePercent > 0 ? AttackRange * (1.f + 0.01f * static_cast<float>(HeightRangePercent)) : AttackRange;
+	}
+
 	float GetDamage(const FHOLUnitTypeConstants& Attacker, const FHOLUnitTypeConstants& Defender, const int32 AttackerLevel, const int32 DefenderArmorBonus, const int32 AttackerAttackPercent, const int32 DefenderArmorPercent, const int32 AttackerHeightPercent)
 	{
 		int32 Damage = 0;

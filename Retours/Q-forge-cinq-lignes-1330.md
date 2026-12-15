@@ -12,4 +12,4 @@ Options :
 
 Recommandation : A (aucun changement de grille, cohérent avec le thème armes à poudre / tir).
 
-Valeur par défaut codée : aucune (données inchangées : la ligne reste à la Forge sans prérequis, `Test_CGSWResearchRowFits` reste rouge, rien n'est appliqué sans réponse). Un changement de A tient en une cellule de `Tools/Data/Technologies.csv` (colonne Requires de `RefinedPowder`) + `regen_tables.ps1` + `Test_CGForgeLines` (« Forge researches 13 »).
+Valeur par défaut codée (GALADRIEL-1445, 2026-12-13) : **A est codée comme valeur PROVISOIRE et réversible** (`Requires=RangedAttackIII` sur `RefinedPowder` dans `Tools/Data/Technologies.csv`, commit 33370e184 sur volcan-ia-1400 ; `Test_CGForgeLines` suit la ligne à distance jusqu'à la poudre) ; **la question reste OUVERTE**. Pour revenir en arrière : vider cette cellule (colonne Requires), `regen_tables.ps1`, retirer les 5 lignes ajoutées à `Test_CGForgeLines` (ce qui rend `Test_CGSWResearchRowFits` rouge de nouveau).

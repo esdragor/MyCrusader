@@ -56,7 +56,7 @@ GoldVeinSmall,,Sources,/Game/Art/Sources/GoldVeinSmall/DA_Art_GoldVeinSmall,,Pro
 GoldVeinMedium,,Sources,/Game/Art/Sources/GoldVeinMedium/DA_Art_GoldVeinMedium,,Provisoire
 GoldVeinBig,,Sources,/Game/Art/Sources/GoldVeinBig/DA_Art_GoldVeinBig,,Provisoire
 FarmField,,Sources,/Game/Art/Sources/FarmField/DA_Art_FarmField,,Provisoire
-Abomination,,Units,/Game/Art/Units/Abomination/DA_Art_Abomination,,Provisoire
+Abomination,,Units,/Game/Art/Units/Abomination/DA_Art_Abomination,Mesh,Provisoire
 DamnedPit,,Buildings,/Game/Art/Buildings/DamnedPit/DA_Art_DamnedPit,,Provisoire
 BloodAltar,,Buildings,/Game/Art/Buildings/BloodAltar/DA_Art_BloodAltar,,Provisoire
 Citadel,,Buildings,/Game/Art/Buildings/Citadel/DA_Art_Citadel,,Provisoire
@@ -67,3 +67,5 @@ SpectreAssassin,,Units,/Game/Art/Units/SpectreAssassin/DA_Art_SpectreAssassin,,P
 StoneGate,,Buildings,/Game/Art/Buildings/StoneGate/DA_Art_StoneGate,,Provisoire
 StoneTower,,Buildings,/Game/Art/Buildings/StoneTower/DA_Art_StoneTower,,Provisoire
 ReinforcedTower,,Buildings,/Game/Art/Buildings/ReinforcedTower/DA_Art_ReinforcedTower,,Provisoire
+Trebuchet,,Units,/Game/Art/Units/Trebuchet/DA_Art_Trebuchet,Mesh;MeshYawOffset;MeshScale;IdleSequence;WalkSequence;WalkPlayRate;GatherPlayRate;CarryWalkPlayRate;BuildSequence;BuildPlayRate;AttackSequence;FallSequence;GatherSequences;CarryWalkSequences;CarryIdleSequences;GatherProps;CarryProps;BuildProp;AttackProp,Provisoire
+Cannon,,Units,/Game/Art/Units/Cannon/DA_Art_Cannon,Mesh;MeshYawOffset;MeshScale;IdleSequence;WalkSequence;WalkPlayRate;GatherPlayRate;CarryWalkPlayRate;BuildSequence;BuildPlayRate;AttackSequence;FallSequence;GatherSequences;CarryWalkSequences;CarryIdleSequences;GatherProps;CarryProps;BuildProp;AttackProp,Provisoire

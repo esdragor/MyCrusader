@@ -24,6 +24,8 @@ namespace
 	constexpr double ReleaseHeight = 150.0;
 	constexpr double ReleaseForward = 30.0;
 	constexpr double ImpactHeight = 120.0;
+	/** SAURON-1355: the gap (cm) between two arrows of one volley, sideways to their flight. */
+	constexpr double VolleySpacing = 45.0;
 	/** The light arc (Q4): its top over the middle of the flight, as a share of the ground distance. */
 	constexpr double ArcShare = 0.06;
 	/** The arrow drawn larger than life to be seen from the RTS camera (J7c.2b, trial): at its true 1.2 cm shaft it was
@@ -192,11 +194,29 @@ void UHOLArrowSubsystem::Launch(const FHOLArrowLaunch& Launch)
 	FVector Ahead = Launch.To - Launch.From;
 	Ahead.Z = 0.0;
 	Ahead = Ahead.GetSafeNormal();
+	const FVector Origin = Launch.From + Ahead * ReleaseForward + FVector(0.0, 0.0, ReleaseHeight);
+	const FVector Goal = Launch.To + FVector(0.0, 0.0, ImpactHeight);
+	const double Now = World->GetTimeSeconds();
+	// SAURON-1355: the arrows of one volley (a garrisoned building looses 1 + one per occupant at once) have the same origin, goal and start: drawn as they were, they flew
+	// on one line and 4 arrows looked like one. The n-th twin flies on its own lane beside the others (alternately right and left of the line, VolleySpacing apart).
+	int32 Twins = 0;
+	for (const FArrow& Other : Arrows)
+	{
+		if (Other.Start == Now && Other.Origin.Equals(Origin, 0.01) && Other.Goal.Equals(Goal, 0.01))
+		{
+			++Twins;
+		}
+	}
+	const FVector Side(-Ahead.Y, Ahead.X, 0.0);
+	const FVector Lateral = Side * (((Twins + 1) / 2) * (Twins % 2 == 1 ? 1.0 : -1.0) * VolleySpacing);
 	FArrow& Arrow = Arrows.AddDefaulted_GetRef();
-	Arrow.From = Launch.From + Ahead * ReleaseForward + FVector(0.0, 0.0, ReleaseHeight);
-	Arrow.LastTarget = Launch.To + FVector(0.0, 0.0, ImpactHeight);
+	Arrow.Origin = Origin;
+	Arrow.Goal = Goal;
+	Arrow.Lateral = Lateral;
+	Arrow.From = Origin + Lateral;
+	Arrow.LastTarget = Goal + Lateral;
 	Arrow.Target = Launch.Target;
-	Arrow.Start = World->GetTimeSeconds();
+	Arrow.Start = Now;
 	Arrow.Duration = GetFlightDurationSeconds(Launch.FlightMs);
 	// AR0-a3: the shooter's faction (its owner slot's), whose art asset variant is drawn first; no slot: the common asset.
 	const FName ShooterFaction = Launch.ShooterSlot != INDEX_NONE ? HOLFactionRules::GetSlotFactionKey(World, Launch.ShooterSlot) : FName();
@@ -287,7 +307,7 @@ void UHOLArrowSubsystem::Tick(float DeltaTime)
 		{
 			if (const FTransformFragment* Transform = EntityManager->GetFragmentDataPtr<FTransformFragment>(Arrow.Target))
 			{
-				Arrow.LastTarget = Transform->GetTransform().GetLocation() + FVector(0.0, 0.0, ImpactHeight);
+				Arrow.LastTarget = Transform->GetTransform().GetLocation() + FVector(0.0, 0.0, ImpactHeight) + Arrow.Lateral;
 			}
 		}
 		const double Alpha = (Now - Arrow.Start) / Arrow.Duration;

@@ -943,10 +943,13 @@ void Test_CGResearch(FUnitTest& T)
 	FarmExpected.Add(n"PloughII");
 	FarmExpected.Add(n"WheelbarrowI");
 	FarmExpected.Add(n"WheelbarrowII");
-	T.AssertTrue(CGNamesEqual(FarmTechs, FarmExpected), "the Farm researches the Plough and the Wheelbarrow, I then II");
+	FarmExpected.Add(n"PloughIII");
+	FarmExpected.Add(n"WheelbarrowIII");
+	T.AssertTrue(CGNamesEqual(FarmTechs, FarmExpected), "the Farm researches the Plough and the Wheelbarrow, I and II then (palier 3) III, in the order of the table");
 	TArray<FName> CentreExpected;
 	CentreExpected.Add(n"ImprovedAlarmBell");
-	T.AssertTrue(CGNamesEqual(HOLCommandGridRead::GetBuildingResearches(n"MainCentre"), CentreExpected), "the main centre researches the alarm bell only (the militia is dropped, D600)");
+	CentreExpected.Add(n"GarrisonLevy");
+	T.AssertTrue(CGNamesEqual(HOLCommandGridRead::GetBuildingResearches(n"MainCentre"), CentreExpected), "the main centre researches the alarm bell, then (palier 3, D715) the garrison levy (the militia is dropped, D600)");
 	TArray<FName> BarracksExpected;
 	BarracksExpected.Add(n"TemperedHalberds");
 	T.AssertTrue(CGNamesEqual(HOLCommandGridRead::GetBuildingResearches(n"Barracks"), BarracksExpected), "the Barracks research the halberds");
@@ -984,7 +987,7 @@ void Test_CGResearch(FUnitTest& T)
 	Centre.Produces.Add(n"Peasant");
 	Centre.Researches = HOLCommandGridRead::GetBuildingResearches(n"MainCentre");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Centre, 0).Command == EHOLGridCommandKind::Produce, "centre: A still produces a Peasant");
-	T.AssertTrue(HOLCommandGridRules::GetCommand(Centre, 8).TypeName == n"ImprovedAlarmBell" && HOLCommandGridRules::GetCommand(Centre, 9).Command == EHOLGridCommandKind::None, "centre: W the alarm bell, X empty");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Centre, 8).TypeName == n"ImprovedAlarmBell" && HOLCommandGridRules::GetCommand(Centre, 9).TypeName == n"GarrisonLevy" && HOLCommandGridRules::GetCommand(Centre, 10).Command == EHOLGridCommandKind::None, "centre: W the alarm bell, X the garrison levy, C empty");
 	FHOLGridContextView Site = Farm;
 	Site.bBuildingFinished = false;
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Site, 8).Command == EHOLGridCommandKind::None, "a site researches nothing");

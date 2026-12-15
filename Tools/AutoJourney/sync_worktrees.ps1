@@ -164,6 +164,9 @@ foreach ($d in $dirs) {
     try {
     $branch = (git -C $d rev-parse --abbrev-ref HEAD 2>$null)
     if (-not $branch) { Write-Output "$name | ? | pas un worktree git"; continue }
+    # TOOLS-1100 : worktree declare etranger (Docs\ForeignWorktrees.txt) : ni fusion ni build, jamais touche
+    $decl = Get-ForeignWorktreeEntry (Join-Path $main 'Docs\ForeignWorktrees.txt') $d
+    if ($decl) { Write-Output ("{0} | {1} | SAUTE (ETRANGER declare : {2}) : ni fusion ni build" -f $name, $branch, $decl.Reason); continue }
     $dirty = @(git -C $d status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -notmatch 'IN_USE\.txt' -and $_ -notmatch 'HeroesOfLiberty\.uproject' })
     if ($dirty.Count -gt 0) { Write-Output ("{0} | {1} | SAUTE : {2} fichier(s) suivi(s) modifie(s) non commite(s)" -f $name, $branch, $dirty.Count); continue }
     $taken = Get-InUseTakenNote $d ($SkipReadyBranches.Trim() -notmatch '^(?i:\$?false|0|no|non)$')

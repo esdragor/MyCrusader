@@ -1,0 +1,3 @@
+﻿build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn (2026-12-13T15:35:19) is older than its C++ source Source\HeroesOfLiberty\Tests\HOLBindingsLotTests.cpp (2026-12-13T16:04:24): Tools\build.ps1 in that copy first
+build : HOL_BuildSource.txt = source=51a12bdc6b68cf6f76cf1470b9f0f07df8339c25 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Celeborn, 82 s)

@@ -20,6 +20,12 @@ int32 UHOLRampartBoard::HeightDamagePercentNow(const UWorld* World)
 	return Board ? FMath::Max(Board->RampartHeightDamagePercent(), 0) : 0;
 }
 
+int32 UHOLRampartBoard::HeightRangePercentNow(const UWorld* World)
+{
+	UHOLRampartBoard* Board = Find(World);
+	return Board ? FMath::Max(Board->RampartHeightRangePercent(), 0) : 0;
+}
+
 bool UHOLRampartBoard::ShouldCreateSubsystem(UObject* Outer) const
 {
 	// Never the abstract C++ class, nor a script class replaced by a reload (as UHOLGarrisonBoard).
@@ -36,6 +42,12 @@ bool UHOLRampartBoard::DoesSupportWorldType(const EWorldType::Type WorldType) co
 }
 
 int32 UHOLRampartBoard::RampartHeightDamagePercent_Implementation()
+{
+	// No script board subclass: no bonus. The rule is the script's alone (HOLRampartBoardScript.as overrides this).
+	return 0;
+}
+
+int32 UHOLRampartBoard::RampartHeightRangePercent_Implementation()
 {
 	// No script board subclass: no bonus. The rule is the script's alone (HOLRampartBoardScript.as overrides this).
 	return 0;
