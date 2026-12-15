@@ -7,6 +7,12 @@ struct FHOLAIVolcanoData
 {
 	// Easy leaves late (D427): it asks for the evacuation only when this many seconds or fewer are left in the alert.
 	float EasyLateSeconds = 20.f;
+
+	// Settling on the slopes (D427): a deposit within this distance (cm) of a flow's line is "on the slope".
+	float SlopeReach = 4000.f;
+
+	// The weight a slope deposit gets in the AI's choice of a source while the next eruption window is far (PROVISIONAL, to tune).
+	float SlopeBonus = 1.f;
 }
 
 namespace HOLAIVolcano
@@ -34,6 +40,13 @@ namespace HOLAIVolcano
 			}
 		}
 		return false;
+	}
+
+	// STUB (red): the weight of a deposit at Point for the slope rule; the rule comes in the next commit.
+	// Sites and Layouts go by index (FHOLVolcanoSiteLayout: the flows of a site as the map gives them).
+	float SlopeBonus(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const FVector& Point, const FHOLAIVolcanoData& Data)
+	{
+		return 0.f;
 	}
 
 	// The slot's sites as the world gives them now (empty without the Catastrophe option, on a client or in a map without site).
