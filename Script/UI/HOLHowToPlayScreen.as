@@ -166,7 +166,7 @@ namespace HOLHowToPlayOpen
 			Screen.AddToViewport(50);
 			Entry.Screen = Screen;
 		}
-		Log(n"LogHOLMatch", "HowToPlay: " + Entry.Screen.Describe());
+		Log(n"LogHOLMatch", f"HowToPlay: howtoplay: page {Entry.Screen.State.Page + 1} {HOLHowToPlayRules::PageId(Entry.Screen.State.Page)}");
 	}
 
 	void Forget(UHOLHowToPlayScreen Screen)
