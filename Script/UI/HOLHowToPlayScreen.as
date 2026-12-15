@@ -18,8 +18,14 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 		State = HOLHowToPlayRules::Open();
 		UCanvasPanel Canvas = Cast<UCanvasPanel>(ConstructWidget(UCanvasPanel, n"HowToPlayRoot"));
 		SetRootWidget(Canvas);
+		// A dark backdrop over the whole screen: the title menu under it no longer shows through the panel (CHECK2-CELEBORN-1200 capture).
+		UBorder Backdrop = Cast<UBorder>(ConstructWidget(UBorder, n"HowToPlayBackdrop"));
+		Backdrop.SetBrushColor(FLinearColor(0.02, 0.02, 0.03, 0.92));
+		UCanvasPanelSlot BackdropSlot = Canvas.AddChildToCanvas(Backdrop);
+		BackdropSlot.SetAnchors(FAnchors(0.0, 0.0, 1.0, 1.0));
+		BackdropSlot.SetOffsets(FMargin(0.0, 0.0, 0.0, 0.0));
 		UBorder Panel = Cast<UBorder>(ConstructWidget(UBorder, n"HowToPlayPanel"));
-		Panel.SetBrushColor(FLinearColor(0.05, 0.05, 0.08, 0.95));
+		Panel.SetBrushColor(FLinearColor(0.05, 0.05, 0.08, 1.0));
 		Panel.SetPadding(FMargin(24.0, 16.0, 24.0, 16.0));
 		UCanvasPanelSlot PanelSlot = Canvas.AddChildToCanvas(Panel);
 		PanelSlot.SetAutoSize(true);
@@ -41,7 +47,10 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 		Column.AddChildToVerticalBox(ImageFrame);
 		PageBody = Label(FText::FromString(""));
 		Cast<UTextLayoutWidget>(PageBody).SetAutoWrapText(true);
-		Column.AddChildToVerticalBox(Sized(PageBody, 560.0)).SetPadding(FMargin(0.0, 8.0, 0.0, 8.0));
+		// A fixed height for the text (5 lines): the panel keeps its size and the buttons stay in place from one page to the next.
+		USizeBox BodyBox = Sized(PageBody, 560.0);
+		BodyBox.SetHeightOverride(110.0);
+		Column.AddChildToVerticalBox(BodyBox).SetPadding(FMargin(0.0, 8.0, 0.0, 8.0));
 		UCommonTextBlock FactionsNote = Label(HOLHowToPlayRules::Text("Factions"));
 		Cast<UTextLayoutWidget>(FactionsNote).SetAutoWrapText(true);
 		Column.AddChildToVerticalBox(Sized(FactionsNote, 560.0));
@@ -102,6 +111,7 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 			return;
 		}
 		Show();
+		Log(n"LogHOLMatch", f"HowToPlay: howtoplay: page {State.Page + 1} {HOLHowToPlayRules::PageId(State.Page)}");
 	}
 
 	UFUNCTION()
@@ -124,6 +134,12 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 
 	UFUNCTION(BlueprintOverride)
 	bool ClickWidget(FName Name)
+	{
+		return Press(Name);
+	}
+
+	// The button named Name pressed (a greyed or unknown one: false, nothing changes); ClickWidget and hol.UI.HowToPlay <Button> come here.
+	bool Press(FName Name)
 	{
 		UButton Button = nullptr;
 		if (Name == n"HowToPlayPrevious") Button = PreviousButton;
@@ -177,9 +193,18 @@ namespace HOLHowToPlayOpen
 	}
 }
 
+// hol.UI.HowToPlay [Next|Previous|Back]: opens the screen; with an argument, presses that button of the open screen (Press, the
+// mouse click's path: a greyed button does nothing). Used by Tools/Scenarios/ecran_comment_jouer.txt for the English and Japanese pages.
 void HOLUIHowToPlayCommand(const TArray<FString>& Args)
 {
 	HOLHowToPlayOpen::Open();
+	UHOLHowToPlayEntry Entry = UHOLHowToPlayEntry::Get();
+	if (Args.Num() > 0 && Entry != nullptr && Entry.Screen != nullptr)
+	{
+		const bool bDone = Entry.Screen.Press(FName("HowToPlay" + Args[0]));
+		if (!bDone)
+			Log(n"LogHOLMatch", "HowToPlay: " + Args[0] + " refused (greyed or unknown)");
+	}
 }
 
 const FConsoleCommand HOLUIHowToPlayConsole("hol.UI.HowToPlay", n"HOLUIHowToPlayCommand");

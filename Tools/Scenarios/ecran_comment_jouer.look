@@ -1,0 +1,10 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+ecran_comment_jouer_1_economie | fond sombre sur tout l'ecran (le titre ne se voit plus a travers), panneau centre : Comment jouer, Economie, cadre d'image vide, texte des paysans, renvoi a la page Factions, Precedent grise, 1 / 6, Suivant, Retour
+ecran_comment_jouer_2_construction | page 2 / 6 Construction et base, boutons au meme endroit qu'en page 1
+ecran_comment_jouer_3_unites | page 3 / 6 Unites et controle : Maj et un chiffre creent un groupe
+ecran_comment_jouer_4_heros | page 4 / 6 Heros : niveaux 3, 6 et 9, retour au Forum
+ecran_comment_jouer_5_duel | page 5 / 6 Duel de heros : defi loin de tout Forum, refus, vaincu
+ecran_comment_jouer_6_victoire | page 6 / 6 Victoire : vies du Forum ; Suivant grise
+ecran_comment_jouer_en_5_duel | the same screen in English, page 5 / 6 Hero duel, no text cut
+ecran_comment_jouer_ja_1_economie | en japonais, page 1 / 6 : caracteres japonais lisibles (aucun carre), rien de coupe
+ecran_comment_jouer_ja_6_victoire | en japonais, page 6 / 6 : texte des vies du Forum lisible, Suivant grise
