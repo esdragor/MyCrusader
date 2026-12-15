@@ -17,7 +17,9 @@ hol.Units.SpawnHere 1 Spearman 1 300
 waitlog SpawnHere: 1 Spearman of slot 1
 hol.Camera.FocusNear 4000 0
 hol.Camera.Zoom 3
-wait 12
+# GALADRIEL-1357: replay 14:08 (log 13.09-13.11): "wait 12" ran only ~3.6 s of simulation on the loaded machine, so the Remove below took the 3 Legions Spearmen away BEFORE they killed the slot 1 one; that one then killed the Necromancer ("#9 Necromancer of slot 0 killed by #13 Spearman of slot 1"), 0 corpses in 4 reports, "Select type Necromancer: 0 units", timeout at step 37. Wait for the kill itself (slomo 4 so it comes in clock seconds), not for a duration.
+console slomo 4
+waitlog Spearman of slot 1 killed by
 # GALADRIEL-1145: the Spearmen have killed the Dawn one (~8 s) and walked to the enemy Altar 18 m away (radius 3000 reaches them; with 800 the Remove found 0 units, run of 12:04): they leave before it falls.
 hol.Units.Remove -12400 0 3000 0 Spearman
 hol.Units.CorpseReport
@@ -27,6 +29,9 @@ capture legions_necro_raise_altar_before
 console slomo 4
 wait 10
 hol.Units.CorpseReport
+wait 10
+hol.Units.CorpseReport
+# GALADRIEL-1357: replay 14:20 with the kill awaited: 2 waits gave a body of 62.7 s at V (< 75 s, proves nothing); a 3rd wait of 10 s (~40 s of body) puts V at ~103 s (76 to 112 s expected).
 wait 10
 hol.Units.CorpseReport
 console slomo 1
