@@ -18,9 +18,12 @@ waitlog SpawnHere: 1 Spearman of slot 1
 hol.Camera.FocusNear 4000 0
 hol.Camera.Zoom 3
 wait 12
+# GALADRIEL-1145: the Spearmen have killed the Dawn one (~8 s) and walked to the enemy Altar 18 m away (radius 3000 reaches them; with 800 the Remove found 0 units, run of 12:04): they leave before it falls.
+hol.Units.Remove -12400 0 3000 0 Spearman
 hol.Units.CorpseReport
 mark ALTAR_body_laid_with_altar_near
 capture legions_necro_raise_altar_before
+wait 22
 wait 22
 wait 22
 wait 22
