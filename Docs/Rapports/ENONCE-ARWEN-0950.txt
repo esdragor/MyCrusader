@@ -1,0 +1,9 @@
+Tu es ARWEN-0950 (prio:129 furtivite : essai a deux clients avec un VRAI clic droit d'Alice (sous-ligne prio:129, Auto_Journey_File.md)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 10:09 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Arwen (branche furtif-vue-1530) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : prio:129 furtivite : essai a deux clients avec un VRAI clic droit d'Alice (sous-ligne prio:129, Auto_Journey_File.md) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: ARWEN-0950", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\ARWEN-0950.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Ligne File prio:129 wt:Arwen (et sa sous-ligne). stealth_two_clients_run.ps1 a fait l'essai par geste interne (ARWEN-1400) ; rejouer avec un vrai clic droit d'Alice (entree reelle), captures, verdict ecrit. Puis la tache suivante de la file d'Arwen si le temps reste. Ne jamais envoyer de message a d'autres sessions Claude. Ne pas fusionner dans main.

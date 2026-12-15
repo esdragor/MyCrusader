@@ -1,0 +1,10 @@
+﻿  check_placeholders : PASS (69 provisional types, 69 map entries, 206 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+editeur occupe, 2 en file (quick_check; 2 editors au plus sur la machine)
+editeur libre apres 39 s (quick_check)
+tests 2920/2921 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: Angelscript.UnitTests.Tests.HOLAIVolcano_Test.Test_AIVolcanoSlopeDepositWeighsWhileTheWindowIsFar)
+quick_check : FAIL in 528 s (game launch done at 40 s)
+red summary : 1 regression(s) : tests 2920/2921 ; 0 rouge(s) connu(s)
+
