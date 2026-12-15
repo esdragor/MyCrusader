@@ -2,7 +2,7 @@
 
 > **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI (ou dans un sous-document lié) ; les autres documents n'ont qu'un lien.
 
-> **Sous-documents** : [Barre du bas et grille de commandes](15_Interface/GrilleDeCommandes.md) ; [Bloc du héros](15_Interface/BlocDuHeros.md) ; [Alertes](15_Interface/Alertes.md) ; [Discussion et panneau Diplomatie](15_Interface/DiscussionEtPanneauDiplomatie.md) ; [Signaux sur la carte](15_Interface/Signaux.md) ; [Menus, réglages et salon](15_Interface/MenusReglagesEtSalon.md).
+> **Sous-documents** : [Barre du bas et grille de commandes](15_Interface/GrilleDeCommandes.md) ; [Bloc du héros](15_Interface/BlocDuHeros.md) ; [Alertes](15_Interface/Alertes.md) ; [Discussion et panneau Diplomatie](15_Interface/DiscussionEtPanneauDiplomatie.md) ; [Signaux sur la carte](15_Interface/Signaux.md) ; [Menus, réglages et salon](15_Interface/MenusReglagesEtSalon.md) ; [Tutoriel et aide au nouveau joueur](15_Interface/Tutoriel.md).
 
 ## 15. Interface
 
@@ -35,6 +35,8 @@ Le joueur doit comprendre immédiatement :
 5. ce que fait l'ennemi.
 
 **[Menus, réglages et salon](15_Interface/MenusReglagesEtSalon.md)** : écran titre, « Nouvelle partie », réglages et raccourcis, écran Multijoueur, salon, fin de partie, statistiques et pause
+
+**[Tutoriel et aide au nouveau joueur](15_Interface/Tutoriel.md)** : tutoriel scénarisé, escarmouche guidée et fiches « Comment jouer », derrière le bouton « Apprendre » (D1063, D1064)
 
 ## Décisions
 
