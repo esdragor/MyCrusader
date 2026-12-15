@@ -26,7 +26,7 @@ $E = [string][char]0xE9   # e acute
 $SelfLines = @(Get-Content (Join-Path $Here 'gate_test.ps1'))
 $LaunchNoRepo = @($SelfLines | Where-Object { $_ -match '-Phase Launch' -and $_ -notmatch '^\s*#' -and $_ -notmatch '-WorktreeRepo' -and $_ -notmatch 'LaunchNoRepo' })
 Check ($LaunchNoRepo.Count -eq 0) "L32-4 : tout appel -Phase Launch du test passe -WorktreeRepo (sans lui, compte les worktrees du depot reel) : $($LaunchNoRepo.Count) appel(s) sans" (($LaunchNoRepo | Select-Object -First 3 | ForEach-Object { $_.Trim().Substring(0, [Math]::Min(90, $_.Trim().Length)) }) -join ' | ')
-$RealWtAdd = @($SelfLines | Where-Object { $_ -match "worktree'?,? ?'?add" -and $_ -notmatch '^\s*#' -and $_ -notmatch '-C \$(CR|S8Repo|S9Repo)|Git-C|RealWtAdd' })
+$RealWtAdd = @($SelfLines | Where-Object { $_ -match "worktree'?,? ?'?add" -and $_ -notmatch '^\s*#' -and $_ -notmatch '-C \$(CR|S8Repo|S9Repo|F8Repo)|Git-C|RealWtAdd' })
 Check ($RealWtAdd.Count -eq 0) 'L32-4 : aucun git worktree add hors des depots jetables' ($RealWtAdd -join ' | ')
 
 # --- L7-4 : stray_processes.ps1
