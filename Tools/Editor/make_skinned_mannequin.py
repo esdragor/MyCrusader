@@ -13,6 +13,7 @@ Run (the editor quits when done):
   UnrealEditor.exe <project> -ExecutePythonScript="<this file> --material-only"    (the material alone)
   UnrealEditor.exe <project> -ExecutePythonScript="<this file> --providers-only"   (the providers alone, meshes kept)
 """
+import os
 import sys
 
 import unreal
@@ -35,6 +36,11 @@ SEQUENCES = [
     PEASANT_ANIMATIONS + "A_Peasant_CarryWood",     # 6 carrying wood
     PEASANT_ANIMATIONS + "A_Peasant_CarryStone",    # 7 carrying stone and gold
 ]
+
+TOOLS_DIR = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Tools", "Editor")
+sys.dont_write_bytecode = True  # no __pycache__ in Tools/Editor
+sys.path.insert(0, TOOLS_DIR)
+import stealth_dither  # noqa: E402  (D887 A: the player colour material stays Masked with the stealth dither)
 
 MESH_FOLDER = "/Game/Units/Mannequin"
 MATERIAL_FOLDER = "/Game/Units/Materials"
@@ -84,6 +90,7 @@ def make_material():
     roughness = lib.create_material_expression(material, unreal.MaterialExpressionConstant, -400, 300)
     roughness.set_editor_property("r", 1.0)
     lib.connect_material_property(roughness, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    stealth_dither.make_masked(material)
     lib.recompile_material(material)
     assets.save_loaded_asset(material)
     return material
