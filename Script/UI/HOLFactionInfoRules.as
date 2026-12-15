@@ -66,7 +66,7 @@ namespace HOLFactionInfoRules
 		return Names.IsValidIndex(Index) ? Names[Index] : FText::FromString(Key.ToString());
 	}
 
-	// The difficulty note, 1 (easy) to 3 (hard); 0: none. PROVISIONAL values (D1062, to be confirmed by the user): the Dawn 1, the Legions 2.
+	// The difficulty note, 1 (easy) to 3 (hard); 0: none. Values confirmed by the user on 2026-12-15 (D1062): the Dawn 1, the Legions 2.
 	int Difficulty(FName Key)
 	{
 		if (Key == n"Dawn")
