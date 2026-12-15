@@ -67,14 +67,21 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 
 	UHOLButton AddFactionInfoButton(UHorizontalBox Row, int SlotIndex)
 	{
-		UHOLButton Button = Cast<UHOLButton>(ConstructWidget(UHOLButton, SlotWidgetName("SlotFactionInfo", SlotIndex)));
-		UHOLGameMenuScreen::SetButtonLabel(Button, FText::FromString("i"));
-		USizeBox Box = Cast<USizeBox>(ConstructWidget(USizeBox, SlotWidgetName("SlotFactionInfoBox", SlotIndex)));
-		Box.SetWidthOverride(FactionInfoWidth);
-		Box.AddChild(Button);
-		UHorizontalBoxSlot BoxSlot = Row.AddChildToHorizontalBox(Box);
-		BoxSlot.SetPadding(FMargin(4.0, 0.0));
-		BoxSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Center);
+		// Made by the base (AddNewGameButton), not by ConstructWidget: a UHOLButton built from script gets no label (its
+		// NativeOnInitialized does not run; the capture of 2026-12-15 showed an empty box). The base's box is then narrowed.
+		UHOLButton Button = AddNewGameButton(Row, SlotWidgetName("SlotFactionInfo", SlotIndex), FText::FromString("i"));
+		USizeBox Box = Cast<USizeBox>(Button.GetParent());
+		if (Box != nullptr)
+		{
+			Box.SetMinDesiredWidth(0.0);
+			Box.SetWidthOverride(FactionInfoWidth);
+			UHorizontalBoxSlot BoxSlot = Cast<UHorizontalBoxSlot>(Box.Slot);
+			if (BoxSlot != nullptr)
+			{
+				BoxSlot.SetPadding(FMargin(4.0, 0.0));
+				BoxSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Center);
+			}
+		}
 		Button.OnButtonBaseClicked.AddUFunction(this, n"OnSlotFactionInfoClicked");
 		return Button;
 	}

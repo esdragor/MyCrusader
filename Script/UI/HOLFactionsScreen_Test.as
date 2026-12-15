@@ -179,6 +179,14 @@ void Test_FactionsNewGameInfoButton(FUnitTest& T)
 	}
 	T.AssertNotNull(HOLScreenTest::FindWidgetByName(Screen, n"SlotFactionInfo0"), "an « i » beside the player's faction");
 	T.AssertNotNull(HOLScreenTest::FindWidgetByName(Screen, n"SlotFactionInfo7"), "an « i » beside the last slot's faction");
+	// The capture of 2026-12-15 showed an empty box: the button's own label must read « i ».
+	UUserWidget Info = Cast<UUserWidget>(HOLScreenTest::FindWidgetByName(Screen, n"SlotFactionInfo0"));
+	UTextBlock Label = Info != nullptr ? Cast<UTextBlock>(HOLScreenTest::FindWidgetByName(Info, n"Label")) : nullptr;
+	T.AssertNotNull(Label, "the « i » button has a label");
+	if (Label != nullptr)
+	{
+		T.AssertEquals(Label.GetText().ToString(), "i", "the « i » button reads « i »");
+	}
 	HOLScreenTest::EndScreenTest();
 }
 
