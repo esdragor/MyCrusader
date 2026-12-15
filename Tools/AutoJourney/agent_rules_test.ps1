@@ -38,5 +38,11 @@ Check ($rep -match 'RETRAIT_CAPACITE:[^\r\n]*aucune') 'agent_rules.md : RETRAIT_
 Check ($r -match '(?s)3h.*RETRAIT_CAPACITE|RETRAIT_CAPACITE.*3h|L29-4') 'agent_rules.md : le champ renvoie a la regle L29-4 (3h de brief_commun.md)'
 Check (($rep -split '\r?\n' | Where-Object { $_ -match '^[\p{Lu}_/ ]+:' }).Count -eq 13) 'agent_rules.md : le rapport final garde 13 champs'
 
+# ELROND-1357 (lecons outils du 2026-11-30) : la regle 9b dit de ne pas couper la sortie d'un gate par Select-Object -First et de comparer Tools\AutoJourney avant d'attendre un gate_test ; gate_test.ps1 le rappelle en tete de sortie.
+Check ($r -match '(?s)9b\..*Select-Object -First') 'agent_rules.md : regle 9b (ne pas couper la sortie d un gate par Select-Object -First)'
+Check ($r -match '(?s)9b\..*Tools.AutoJourney.*gate_test') 'agent_rules.md : regle 9b (comparer Tools\AutoJourney avant d attendre un gate_test)'
+$gt = [IO.File]::ReadAllText((Join-Path $Here 'gate_test.ps1'), [Text.Encoding]::UTF8)
+Check ($gt -match 'Write-Output .NOTE gate_test.*Select-Object -First') 'gate_test.ps1 : rappel en tete de sortie (Select-Object -First)'
+
 Write-Output ("agent_rules_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 if ($Fails -gt 0) { exit 1 } else { exit 0 }
