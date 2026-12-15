@@ -153,6 +153,25 @@ void Test_SpectreDematerializeRow(FUnitTest& T)
 	T.AssertTrue(Row.CooldownMs > LongestOther, "a long cool-down: longer than every other unit ability");
 }
 
+// The text the player reads (GLORFINDEL-1605): the Dematerialize row's name and description are the table's own French text, not UTF-8 read twice ("DÃ©matÃ©rialisation"),
+// and the name is the GDD word (17 letters). Every row of the generated table is checked for the doubled-encoding mark, so a later row cannot repeat it.
+void Test_SpectreDematerializeTextIsReadableFrench(FUnitTest& T)
+{
+	const int Id = HOLSpectreRules::DematerializeRowId();
+	T.AssertTrue(Id >= 0, "the Dematerialize row is there");
+	if (Id < 0)
+	{
+		return;
+	}
+	T.AssertEquals(17, HOLUnitAbilityTable::Name(Id).ToString().Len(), "the name is the 17 letters of the GDD word, not 19 with a doubled encoding");
+	for (int Other = 0; Other < HOLUnitAbilityTable::Count; Other++)
+	{
+		const FString EachKey = HOLUnitAbilityTable::Row(Other).Key;
+		T.AssertFalse(HOLUnitAbilityTable::Name(Other).ToString().Contains("Ã"), "no doubled encoding in the name of " + EachKey);
+		T.AssertFalse(HOLUnitAbilityTable::Description(Other).ToString().Contains("Ã"), "no doubled encoding in the description of " + EachKey);
+	}
+}
+
 // The cast decision over the table's row: accepted when alive and ready (cool-down written, intangible window opened for the table's duration), refused while it runs or when dead.
 void Test_SpectreDecideCooldownAndWindow(FUnitTest& T)
 {
