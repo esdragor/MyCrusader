@@ -260,6 +260,11 @@ void UHOLCrusadeSubsystem::NoteDuelWon(const int32 Slot)
 	NoteDuelVictory(Slot, Slots.FindOrAdd(Slot).Contingents);
 }
 
+int32 UHOLCrusadeSubsystem::GetDuelsWonForSlot(const int32 Slot) const
+{
+	return 0; // RED stub (FARAMIR-1400): the count comes in the fix commit
+}
+
 UHOLCrusadeSubsystem::FRally UHOLCrusadeSubsystem::ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre)
 {
 	// The main centre unless a citadel stands (D88); else the nearest one to the target in the plane (D96). Strict < : the first of two equal wins.

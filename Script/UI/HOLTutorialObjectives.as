@@ -155,13 +155,32 @@ namespace HOLTutorialStateRead
 		for (int Index = 0; Index < Summary.Peasants.Num(); Index++)
 			AddOne(State.Units, Summary.Peasants[Index].Type);
 		State.Age = Summary.Tier;
-		// TODO(prio:309, missing binding): "enemy defeated" has no script read of the match result; the caller hands it in until a
-		// read of the defeated slots (AHOLGameState) is exposed to the script. The guided skirmish (prio:310) passes false meanwhile.
+		// "Enemy defeated" and "duels won" are handed in: FromWorld reads them (defeated slots of AHOLGameState, duels won counted by
+		// UHOLCrusadeSubsystem::NoteDuelWon); the pure tests pass them by hand.
 		State.bEnemyDefeated = bEnemyDefeated;
-		// TODO(prio:309, missing binding): "duels won" has no script count: HOLDuelLedger.as hands its winners to the C++ crusade bridge
-		// (TakeDuelVictories -> UHOLCrusadeSubsystem::NoteDuelVictory) and keeps none; a per-slot count of won duels is to expose.
 		State.DuelsWon = DuelsWon;
 		return State;
+	}
+
+	// FARAMIR-1400 (D1064): the enemy is defeated when another slot than PlayerIndex is defeated (HOLVictoryRead::GetDefeatedMaskIn, AHOLGameState)
+	// and PlayerIndex is not; the duels won are the slot's count (UHOLCrusadeSubsystem::GetDuelsWonForSlot, each won duel the ledger hands to
+	// NoteDuelWon). One opponent in the guided skirmish: "another slot defeated" is that enemy.
+	bool EnemyDefeatedIn(UObject WorldObject, int PlayerIndex)
+	{
+		const int Mask = HOLVictoryRead::GetDefeatedMaskIn(WorldObject);
+		const int Own = 1 << PlayerIndex;
+		return (Mask & Own) == 0 && (Mask & ~Own) != 0;
+	}
+
+	int DuelsWonBy(int PlayerIndex)
+	{
+		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+		return Crusade != nullptr ? Crusade.GetDuelsWonForSlot(PlayerIndex) : 0;
+	}
+
+	FHOLTutorialState FromWorld(UObject WorldObject, const FHOLAISummary& Summary, int PlayerIndex)
+	{
+		return FromSummary(Summary, EnemyDefeatedIn(WorldObject, PlayerIndex), DuelsWonBy(PlayerIndex));
 	}
 
 	void AddOne(TMap<FName, int>& Counts, FName Type)

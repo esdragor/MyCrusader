@@ -42,3 +42,13 @@ bool UHOLVictoryReadLibrary::AreHostile(const TArray<int32>& States, const TArra
 {
 	return HOLVictoryRules::AreHostile(MakeVictoryReadConfig(States, Teams), SlotA, SlotB);
 }
+
+int32 UHOLVictoryReadLibrary::GetDefeatedMaskIn(const UObject* WorldObject)
+{
+	return 0; // RED stub (FARAMIR-1400): the read of the game state comes in the fix commit
+}
+
+bool UHOLVictoryReadLibrary::IsSlotDefeatedIn(const UObject* WorldObject, const int32 Slot)
+{
+	return Slot >= 0 && Slot < 8 && (GetDefeatedMaskIn(WorldObject) & (1 << Slot)) != 0;
+}

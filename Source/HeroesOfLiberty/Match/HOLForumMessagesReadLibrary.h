@@ -97,6 +97,10 @@ class HEROESOFLIBERTY_API UHOLForumMessagesReadLibrary : public UBlueprintFuncti
 	GENERATED_BODY()
 
 public:
+	/** FARAMIR-1400 (D1064): HOLForumMessages::GetDifficultyName of the level Level (EHOLAIDifficulty as a number: 0 Easy, 1 Normal, 2 Hard, 3 Evolving, 4 Initiation; out of range = Normal). */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|ForumMessages")
+	static FText GetDifficultyName(int32 Level);
+
 	/** HOLForumMessages::GetMessage for Event, the camps and names of Scenario, as ViewerSlot sees it (INDEX_NONE: a spectator). */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ForumMessages")
 	static FHOLForumMessageValue GetMessage(const FHOLForumEventValue& Event, const FHOLForumScenario& Scenario, int32 ViewerSlot, bool bSeesForum);

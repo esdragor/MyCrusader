@@ -104,3 +104,62 @@ void Test_TutorialObjectiveReadsSummary(FUnitTest& T)
 	T.AssertEquals(Moved, 4, "food, two peasants, a finished house, tier 1: four validated");
 	T.AssertEquals(Progress.Current, 4, "stopped on the barracks still under construction");
 }
+
+// FARAMIR-1400 (D1064, prio:310): the two reads of the match through the real C++ chain. EFFECT: slot 1 defeated by the game state
+// (AHOLGameState::DefeatSlot) makes "enemy defeated" true for slot 0, and two won duels handed to the crusade bridge
+// (UHOLCrusadeSubsystem::NoteDuelWon) make slot 0's objective "2 duels won" met.
+void Test_TutorialStateReadsDefeatAndDuelsFromTheWorld(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "the test world");
+	if (TestWorld == nullptr)
+		return;
+	{
+		UObject WorldObject = HOLTestWorld::GetWorldObject(TestWorld);
+		FAngelscriptGameThreadScopeWorldContext Scope(WorldObject);
+		AHOLGameState GameState = HOLTestWorld::SpawnGameState(TestWorld, 1, 1);
+		T.AssertTrue(GameState != nullptr, "the game state (1 human, 1 AI)");
+		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+		T.AssertTrue(Crusade != nullptr, "the crusade subsystem of the test world");
+		if (GameState != nullptr && Crusade != nullptr)
+		{
+			FHOLAISummary Summary;
+			FHOLTutorialState Before = HOLTutorialStateRead::FromWorld(WorldObject, Summary, 0);
+			T.AssertFalse(Before.bEnemyDefeated, "nobody defeated yet: the enemy stands");
+			T.AssertEquals(Before.DuelsWon, 0, "no duel won yet");
+
+			bool bDefeated = HOLGameStateTest::DefeatSlot(GameState, 1, 1);
+			T.AssertTrue(bDefeated, "the AI's slot 1 surrenders");
+			Crusade.NoteDuelWon(0);
+			Crusade.NoteDuelWon(0);
+
+			FHOLTutorialState After = HOLTutorialStateRead::FromWorld(WorldObject, Summary, 0);
+			T.AssertTrue(After.bEnemyDefeated, "slot 1 defeated: the enemy of slot 0 is defeated");
+			T.AssertEquals(After.DuelsWon, 2, "two duels handed to the crusade bridge: two won");
+			FHOLTutorialState Loser = HOLTutorialStateRead::FromWorld(WorldObject, Summary, 1);
+			T.AssertFalse(Loser.bEnemyDefeated, "for the defeated slot itself, no enemy is defeated");
+			T.AssertEquals(Loser.DuelsWon, 0, "slot 1 won no duel");
+
+			TArray<FHOLTutorialObjective> List;
+			List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindDuelWon(), NAME_None, 2, FText()));
+			List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindEnemyDefeated(), NAME_None, 1, FText()));
+			FHOLTutorialProgress Progress;
+			int Moved = HOLTutorialObjectives::Advance(List, Progress, After);
+			T.AssertEquals(Moved, 2, "two duels won then the enemy defeated: both objectives validated");
+		}
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// FARAMIR-1400 (D1063): the Initiation level exists after the four saved ones (numbers 0-3 unchanged) and has its own name.
+void Test_AIDifficultyInitiationIsNamed(FUnitTest& T)
+{
+	T.AssertEquals(int(EHOLAIDifficulty::Evolving), 3, "Evolving keeps its saved number");
+	T.AssertEquals(int(EHOLAIDifficulty::Initiation), 4, "Initiation comes last");
+	FString Name = HOLForumMessagesRead::GetDifficultyName(int(EHOLAIDifficulty::Initiation)).ToString();
+	T.AssertEquals(Name, "Initiation", "the level's name (IA Initiation)");
+	FString Hard = HOLForumMessagesRead::GetDifficultyName(int(EHOLAIDifficulty::Hard)).ToString();
+	T.AssertEquals(Hard, "Difficile", "the other names unchanged");
+	FString Line = HOLAILives::LevelNameFr(EHOLAIDifficulty::Initiation);
+	T.AssertEquals(Line, "Initiation", "the HUD line names it too");
+}
