@@ -34,6 +34,7 @@ FText HOLForumMessages::GetDifficultyName(const EHOLAIDifficulty Difficulty)
 	case EHOLAIDifficulty::Easy: return LOCTEXT("AIEasy", "Facile");
 	case EHOLAIDifficulty::Hard: return LOCTEXT("AIHard", "Difficile");
 	case EHOLAIDifficulty::Evolving: return LOCTEXT("AIEvolving", "Évolutive");
+	case EHOLAIDifficulty::Initiation: return LOCTEXT("AIInitiation", "Initiation");
 	default: return LOCTEXT("AINormal", "Normal");
 	}
 }

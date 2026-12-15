@@ -2,6 +2,9 @@
 
 #include "Match/HOLVictoryReadLibrary.h"
 
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "Match/HOLGameState.h"
 #include "Match/HOLMatchConfig.h"
 #include "Match/HOLVictoryRules.h"
 
@@ -45,7 +48,9 @@ bool UHOLVictoryReadLibrary::AreHostile(const TArray<int32>& States, const TArra
 
 int32 UHOLVictoryReadLibrary::GetDefeatedMaskIn(const UObject* WorldObject)
 {
-	return 0; // RED stub (FARAMIR-1400): the read of the game state comes in the fix commit
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	const AHOLGameState* GameState = World ? World->GetGameState<AHOLGameState>() : nullptr;
+	return GameState ? static_cast<int32>(GameState->GetDefeatedMask()) : 0;
 }
 
 bool UHOLVictoryReadLibrary::IsSlotDefeatedIn(const UObject* WorldObject, const int32 Slot)

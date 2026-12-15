@@ -2687,6 +2687,13 @@ msgctxt "HOLGameScreen,AIEvolving"
 msgid "Évolutive"
 msgstr "Évolutive"
 
+#. Key:	AIInitiation
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
+msgctxt "HOLGameScreen,AIInitiation"
+msgid "Initiation"
+msgstr "Initiation"
+
 #. Key:	AINormal
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
 #: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)

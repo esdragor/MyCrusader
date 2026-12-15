@@ -29,7 +29,7 @@ namespace
 
 	EHOLAIDifficulty NewGameToDifficulty(const int32 Value)
 	{
-		return Value >= static_cast<int32>(EHOLAIDifficulty::Easy) && Value <= static_cast<int32>(EHOLAIDifficulty::Evolving) ? static_cast<EHOLAIDifficulty>(Value) : EHOLAIDifficulty::Normal;
+		return Value >= static_cast<int32>(EHOLAIDifficulty::Easy) && Value <= static_cast<int32>(EHOLAIDifficulty::Initiation) ? static_cast<EHOLAIDifficulty>(Value) : EHOLAIDifficulty::Normal;
 	}
 }
 
