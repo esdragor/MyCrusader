@@ -123,7 +123,7 @@ namespace HOLUnitAbilityTable
 		if (Id == 1) return NSLOCTEXT("HOLUnitAbilityTable", "NameLightSeal", "Sceau de lumière");
 		if (Id == 2) return NSLOCTEXT("HOLUnitAbilityTable", "NameKnightChallenge", "Défi du Chevalier");
 		if (Id == 3) return NSLOCTEXT("HOLUnitAbilityTable", "NameNecroticCurse", "Malédiction nécrotique");
-		if (Id == 4) return NSLOCTEXT("HOLUnitAbilityTable", "NameDematerialize", "DÃ©matÃ©rialisation");
+		if (Id == 4) return NSLOCTEXT("HOLUnitAbilityTable", "NameDematerialize", "Dématérialisation");
 		return FText();
 	}
 
@@ -133,7 +133,7 @@ namespace HOLUnitAbilityTable
 		if (Id == 1) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionLightSeal", "Le Moine pose un sceau de lumière sur le sol, à 8 m au plus de lui : une zone de 6 m de rayon qui dure 10 s ; recharge de 40 s. Les ennemis dans la zone sont ralentis : la règle de simulation est lue par le combat.");
 		if (Id == 2) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionKnightChallenge", "Le Chevalier vertueux lance un défi : pendant 8 s, les soldats ennemis à 8 m ou moins de lui le prennent pour cible, même si un autre est plus proche (les héros ennemis ne sont pas provoqués) ; recharge de 45 s.");
 		if (Id == 3) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionNecroticCurse", "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée) et 30 % de marche en moins pendant 8 s ; recharge de 40 s.");
-		if (Id == 4) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionDematerialize", "Le Spectre Assassin se dÃ©matÃ©rialise pendant 3 s : les tirs ne lui font aucun dÃ©gÃ¢t et il traverse les unitÃ©s (pas les bÃ¢timents) ; recharge de 60 s.");
+		if (Id == 4) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionDematerialize", "Le Spectre Assassin se dématérialise pendant 3 s : les tirs ne lui font aucun dégât et il traverse les unités (pas les bâtiments) ; recharge de 60 s.");
 		return FText();
 	}
 
