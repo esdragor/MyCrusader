@@ -22,6 +22,8 @@ enum EHOLGameMenuAction
 	ReturnToLobby,
 	// « Résultat »: the end banner again (AHOLGameHUD::ReopenEndBanner).
 	ShowResult,
+	// « Factions » (D1062): the Factions page over the match, on the player's own faction (UHOLFactionsScreen::OpenFactions).
+	Factions,
 }
 
 struct FHOLGameMenuView
