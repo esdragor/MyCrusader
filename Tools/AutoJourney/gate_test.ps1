@@ -1,8 +1,9 @@
 # gate_test.ps1 : test d'effet des outils de processus (L7-1, L7-4, L7-6, L7-8, L7-2). Aucun C++, aucun editeur.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier>   (sortie : PASS/FAIL par cas, code 1 s'il y a un FAIL)
 # Les cas travaillent sur de FAUX worktrees dans %TEMP% (processus factices, DLL factice, Retours factice).
+param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch)
 $ErrorActionPreference = 'Continue'
-$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Here =Split-Path -Parent $MyInvocation.MyCommand.Path
 $Gate = Join-Path $Here 'session_gate.ps1'
 $Stray = Join-Path $Here 'stray_processes.ps1'
 $Rules = Join-Path $Here 'agent_rules.md'
@@ -20,6 +21,34 @@ $GwRepo = Join-Path $Tmp 'GwRepo'
 & git.exe init -q $GwRepo 2>&1 | Out-Null
 $A = [string][char]0xC0   # A grave
 $E = [string][char]0xE9   # e acute
+
+# --- TOOLS-1505 (2026-12-15) : le plafond EDITEURS du gate Launch ne compte que les UnrealEditor.exe dont la ligne de commande cite un .uproject HeroesOfLiberty ;
+# un editeur d'un autre projet (ShivaProject, 13:36 : 3 lancements refuses a tort) = WARN nomme, non compte. Teste sur le chemin ordinaire ET -Integration, -AgentName transmis (3n).
+# Lancer ce seul bloc : powershell -File gate_test.ps1 -Only editeurs   (le fichier complet dure ~90 min)
+$ed5Root = Join-Path $Tmp 'HeroesOfLiberty-Ed5'
+New-Item -ItemType Directory -Path $ed5Root -Force | Out-Null
+$ed5Hol = 'C:\UE\Engine\Binaries\Win64\UnrealEditor.exe C:\Users\x\HeroesOfLiberty-ARWEN\HeroesOfLiberty.uproject -game'
+$ed5Shiva = 'C:\UE\UE_5.8_AS_3\Engine\Binaries\Win64\UnrealEditor.exe C:\ShivaProject\Project\Playable-sigma\ProjectShiva\ProjectShiva.uproject -game'
+foreach ($ed5mode in @('', '-Integration')) {
+  $ed5lbl = if ($ed5mode) { 'chemin -Integration, AgentName INTEG-ED5' } else { 'chemin ordinaire, AgentName NEW-ED5' }
+  $ed5base = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Launch', '-WorktreeRepo', $GwRepo, '-End', '23:59', '-Root', $ed5Root, '-NoCpp', '-AgentName', $(if ($ed5mode) { 'INTEG-ED5' } else { 'NEW-ED5' }))
+  if ($ed5mode) { $ed5base += $ed5mode }
+  # 5 editeurs etrangers + 2 HOL : PASS (2 comptes), un WARN nomme avec les 5 PID et le projet
+  $ed5a = @(& powershell.exe @ed5base '-EditorCmdLines' (($ed5Shiva, $ed5Shiva, $ed5Shiva, $ed5Shiva, $ed5Shiva, $ed5Hol, $ed5Hol) -join '|||') 2>&1 | Where-Object { $_ -match 'EDITEURS' })
+  Check (@($ed5a | Where-Object { $_ -match '^PASS .*: 2 UnrealEditor' }).Count -eq 1 -and @($ed5a | Where-Object { $_ -match '^FAIL' }).Count -eq 0) "TOOLS-1505 ($ed5lbl) : 5 editeurs ShivaProject + 2 HOL -> PASS, 2 comptes, aucun FAIL" ($ed5a -join ' | ')
+  Check (@($ed5a | Where-Object { $_ -match '^WARN .*5 UnrealEditor.*autre projet.*ProjectShiva' }).Count -eq 1) "TOOLS-1505 ($ed5lbl) : les 5 editeurs etrangers donnent un WARN qui cite le projet (non compte)" ($ed5a -join ' | ')
+  # 4 editeurs HOL (+ 1 etranger) : FAIL, 4 comptes
+  $ed5b = @(& powershell.exe @ed5base '-EditorCmdLines' (($ed5Hol, $ed5Hol, $ed5Hol, $ed5Hol, $ed5Shiva) -join '|||') 2>&1 | Where-Object { $_ -match 'EDITEURS' })
+  Check (@($ed5b | Where-Object { $_ -match '^FAIL .*: 4 UnrealEditor' }).Count -eq 1) "TOOLS-1505 ($ed5lbl) : 4 editeurs HOL (+1 etranger) -> FAIL, 4 comptes (editeur HOL compte)" ($ed5b -join ' | ')
+  # 3 HOL : PASS (plafond inchange)
+  $ed5c = @(& powershell.exe @ed5base '-EditorCmdLines' (($ed5Hol, $ed5Hol, $ed5Hol) -join '|||') 2>&1 | Where-Object { $_ -match 'EDITEURS' })
+  Check (@($ed5c | Where-Object { $_ -match '^PASS .*: 3 UnrealEditor' }).Count -eq 1 -and @($ed5c | Where-Object { $_ -match '^(FAIL|WARN)' }).Count -eq 0) "TOOLS-1505 ($ed5lbl) : 3 editeurs HOL -> PASS sans WARN" ($ed5c -join ' | ')
+}
+if ($Only -eq 'editeurs') {
+  Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+  Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc TOOLS-1505 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
+  if ($Fails -gt 0) { exit 1 } else { exit 0 }
+}
 
 # --- L32-4 (2026-11-29, integ-123 : HALDIR_gw123 = 9e worktree du depot REEL -> FAIL L28-8 du gate Launch et 3 FAIL du gate_test) : un gate_test ne depend jamais
 # des worktrees du depot reel et n'en cree pas : chaque appel `-Phase Launch` du test passe -WorktreeRepo (depot jetable), et aucun `git worktree add` ne vise le depot reel.
