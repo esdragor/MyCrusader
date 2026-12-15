@@ -61,7 +61,7 @@ void Test_HowToPlayFrenchTexts(FUnitTest& T)
 bool HTP_PoTranslates(const FString& Po, const FString& Key)
 {
 	TArray<FString> Lines;
-	Po.ParseIntoArrayLines(Lines);
+	Po.ParseIntoArray(Lines, "\n", true);
 	const FString Context = "msgctxt \"HOLHowToPlay," + Key + "\"";
 	for (int Index = 0; Index < Lines.Num(); Index++)
 	{
