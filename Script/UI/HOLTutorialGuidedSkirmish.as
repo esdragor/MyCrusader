@@ -8,15 +8,26 @@ namespace HOLTutorialGuidedSkirmish
 	// The type labels shown in the objectives (fr source, en / ja in Content/Localization/Game).
 	FText PeasantLabel() { return NSLOCTEXT("HOLTutorialGuidedSkirmish", "Peasants", "paysans"); }
 	FText FoodLabel() { return NSLOCTEXT("HOLTutorialGuidedSkirmish", "Food", "nourriture"); }
-	FText WoodLabel() { return NSLOCTEXT("HOLTutorialGuidedSkirmish", "Wood", "bois"); }
 	FText HouseLabel() { return NSLOCTEXT("HOLTutorialGuidedSkirmish", "House", "maison"); }
-	FText SoldierLabel() { return NSLOCTEXT("HOLTutorialGuidedSkirmish", "Spearmen", "lanciers"); }
+	FText SoldierLabel() { return NSLOCTEXT("HOLTutorialGuidedSkirmish", "Halberdiers", "hallebardiers"); }
 
 	// The list of a typical game (the numbers are small: the first steps of a new player).
 	TArray<FHOLTutorialObjective> Objectives()
 	{
-		// RED STUB (FARAMIR-1710): no objective yet.
 		TArray<FHOLTutorialObjective> List;
+		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindUnit(), n"Peasant", 8,
+			HOLTutorialObjectives::UnitText(8, PeasantLabel())));
+		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindResource(), n"Food", 200,
+			HOLTutorialObjectives::ResourceText(200, FoodLabel())));
+		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindBuilding(), n"House", 1,
+			HOLTutorialObjectives::BuildingText(1, HouseLabel())));
+		// The age is the slot's tier (HOLTutorialStateRead: FHOLAISummary::Tier): the first passage reaches tier 1.
+		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindAge(), NAME_None, 1,
+			HOLTutorialObjectives::AgeText(1)));
+		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindUnit(), n"Halberdier", 5,
+			HOLTutorialObjectives::UnitText(5, SoldierLabel())));
+		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindEnemyDefeated(), NAME_None, 1,
+			HOLTutorialObjectives::EnemyDefeatedText()));
 		return List;
 	}
 }

@@ -38,7 +38,18 @@ namespace HOLAIInitiation
 	// The data the slot thinks with at this level: the Initiation numbers for Initiation, the data unchanged otherwise.
 	FHOLAIOpeningData Adjust(EHOLAIDifficulty Level, const FHOLAIOpeningData& Data, const FHOLAIInitiationSettings& S)
 	{
-		// RED STUB (FARAMIR-1710): the level changes nothing yet.
-		return Data;
+		if (Level != EHOLAIDifficulty::Initiation)
+		{
+			return Data;
+		}
+		FHOLAIOpeningData Slow = Data;
+		Slow.PeasantTarget = Math::Min(Data.PeasantTarget, S.PeasantTarget);
+		Slow.QueueLength = Math::Min(Data.QueueLength, S.QueueLength);
+		Slow.MaxPopulation = Math::Min(Data.MaxPopulation, S.MaxPopulation);
+		Slow.ArmyShareMax = Math::Min(Data.ArmyShareMax, S.ArmyShareMax);
+		Slow.ArmyShareBase = Math::Min(Data.ArmyShareBase, Slow.ArmyShareMax);
+		Slow.Army.AttackMinSeconds = Math::Max(Data.Army.AttackMinSeconds, S.AttackDelaySeconds);
+		Slow.Army.AttackMinSecondsUnseen = Math::Max(Data.Army.AttackMinSecondsUnseen, S.AttackDelaySeconds);
+		return Slow;
 	}
 }

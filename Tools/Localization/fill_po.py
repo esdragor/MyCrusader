@@ -908,6 +908,10 @@ TRANSLATIONS = {
     "HOLTutorialObjectives,Age": ("Reach age {0}", "時代{0}に到達する"),
     "HOLTutorialObjectives,EnemyDefeated": ("Defeat the enemy", "敵を倒す"),
     "HOLTutorialObjectives,DuelWon": ("Win {0} duel(s)", "決闘に{0}回勝つ"),
+    "HOLTutorialGuidedSkirmish,Peasants": ("peasants", "農民"),
+    "HOLTutorialGuidedSkirmish,Food": ("food", "食料"),
+    "HOLTutorialGuidedSkirmish,House": ("house", "家"),
+    "HOLTutorialGuidedSkirmish,Halberdiers": ("halberdiers", "戟兵"),
 }
 
 CULTURES = {"en": 0, "ja": 1}
