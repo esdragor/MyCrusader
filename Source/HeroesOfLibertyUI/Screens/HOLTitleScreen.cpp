@@ -9,6 +9,7 @@
 #include "HOLVersion.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Screens/HOLConfirmDialogScreen.h"
+#include "Screens/HOLFactionsScreen.h"
 #include "Screens/HOLMultiplayerScreen.h"
 #include "Screens/HOLNewGameScreen.h"
 #include "Screens/HOLSettingsScreen.h"
@@ -46,6 +47,10 @@ FText UHOLTitleScreen::ButtonLabel(const FName ButtonName)
 	if (ButtonName == TEXT("MultiplayerButton"))
 	{
 		return LOCTEXT("Multiplayer", "Multijoueur");
+	}
+	if (ButtonName == TEXT("FactionsButton"))
+	{
+		return LOCTEXT("Factions", "Factions");
 	}
 	if (ButtonName == TEXT("SettingsButton"))
 	{
@@ -144,6 +149,11 @@ void UHOLTitleScreen::OpenNewGame()
 void UHOLTitleScreen::OpenMultiplayer()
 {
 	UHOLMultiplayerScreen::Open(GetOwningPlayer());
+}
+
+void UHOLTitleScreen::OpenFactions()
+{
+	UHOLFactionsScreen::Open(GetOwningPlayer(), NAME_None);
 }
 
 void UHOLTitleScreen::OpenSettings()

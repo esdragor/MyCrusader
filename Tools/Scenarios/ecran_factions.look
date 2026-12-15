@@ -1,0 +1,13 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+ecran_factions_menu_partie | menu d'Echap en partie : Reprendre, Pause, Factions, Abandonner
+ecran_factions_partie | page Factions ouverte en partie sur TA faction (Legions Noires selectionnee a gauche), onglet Presentation
+ecran_factions_titre | ecran titre : 5 boutons dans l'ordre Jouer, Multijoueur, Factions, Reglages, Quitter
+ecran_factions_aube_presentation | page Factions : a gauche Ordre de l'Aube (choisi) et Legions Noires seulement ; a droite le nom, la difficulte 1 sur 3, la presentation et 5 mecaniques, rien de coupe
+ecran_factions_aube_unites | onglet Unites de l'Aube : Paysan, Moine Lumineux, Arquebusier, Hallebardier, Chevalier Vertueux, chacun avec icone (ou carre a lettres) et la ligne cout / vie / attaque / armure
+ecran_factions_aube_batiments | onglet Batiments de l'Aube : Sanctuaire, Chapelle, Chapelle de campagne, avec leurs chiffres
+ecran_factions_aube_technologies | onglet Technologies de l'Aube : 4 technologies, palier et cout, effet, Bientot sur celles a venir
+ecran_factions_legions_presentation | Legions Noires choisies : difficulte 2 sur 3, presentation et 5 mecaniques
+ecran_factions_legions_unites | onglet Unites des Legions : Zombie, Lancier squelette, Guerrier damne, Necromancien, Abomination
+ecran_factions_legions_batiments | onglet Batiments des Legions : Fosse des damnes, Autel de sang, Necropole, Cimetiere maudit
+ecran_factions_nouvelle_partie | Nouvelle partie : un bouton i a droite de chaque liste de faction des lignes occupees, colonnes alignees
+ecran_factions_depuis_nouvelle_partie | page Factions ouverte par le i de ta ligne, sur la faction choisie dans la liste
