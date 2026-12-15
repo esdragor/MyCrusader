@@ -20,8 +20,10 @@ wait 12
 hol.Units.CorpseReport
 mark ALTAR_body_laid_with_altar_near
 capture legions_necro_raise_altar_before
-wait 40
-wait 40
+wait 22
+wait 22
+wait 22
+wait 22
 hol.Units.CorpseReport
 hol.Select.Type Necromancer last
 waitlog Selection: Necromancer
