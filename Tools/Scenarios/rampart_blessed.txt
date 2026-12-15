@@ -1,5 +1,5 @@
 # Rempart beni de l'Aube (FARAMIR-1345, D85 / D686, aube-1520) : la case du Rempart (hol.Dawn.BlessedRampart 1, ligne 1 du livre) puis un clic sol a cote d'un mur couvre les murs finis du joueur pendant 8 s. Aube (slot 0, humain) contre une IA gelee (slot 1). 3 minutes au plus.
-# Geste : vrai clic sur FactionBox1 (hol.Mouse.Click, comme faction_click_cast) puis vrai clic sol (hol.Select.LeftClickGround). Les palissades naissent finies (hol.Cheat.SpawnBuilding). Le halo du sort n'existe pas encore : la preuve visible est le journal et la jauge.
+# Geste : vrai clic sur FactionBox1 (hol.Mouse.Click, comme faction_click_cast) puis vrai clic sol (hol.Select.LeftClickGround). Les palissades naissent finies (hol.Cheat.SpawnBuilding). Le halo (3 anneaux dores, DrawBlessedRampartPlaceholder) et l'effet (barre de vie absente sur le segment protege, presente sur le temoin) sont captures.
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Sanity.Watch 1
@@ -41,14 +41,21 @@ note 3. Le clic a pose le Rempart beni sur les palissades : l'Honneur a baisse, 
 # (le siege touche le bois a plein : D692). 1. le sort annonce 3 segments proteges ; 2. un coup sur le segment protege : "Cheat:" est ecrit, "Building damaged:" NON
 # (DamageBuilding rend 0 avant son journal) ; 3. un coup sur la palissade temoin : "Building damaged ... health 360/400" ; 4. la fenetre de 8 s finie, un coup sur le
 # meme segment : "health 360/400" (360 et non 320 : le premier coup n'a rien retire).
+hol.Camera.Focus -17550 1700
 hol.Cheat.DamageNear 40 -1200 800 own siege
 waitlog Cheat: 40
+frames 6
+capture rampart_blessed_hit_protected
 hol.Cheat.DamageNear 40 -1200 2600 own siege
 waitlog Building damaged: Palisade of slot 0 took 40
+frames 6
+capture rampart_blessed_hit_witness
 note 4. Le segment protege n'a perdu aucun PV (aucune ligne Building damaged) ; la palissade hors de l'etendue a perdu 40 PV (360 / 400).
 wait 10
 hol.Cheat.DamageNear 40 -1200 800 own siege
 waitlog ), health 360/400
+frames 6
+capture rampart_blessed_hit_after8s
 note 5. Les 8 s sont finies : le meme segment perd 40 PV, 360 / 400 (et non 320 / 400 : le coup protege n'a rien retire).
 hol.Test.Sanity
 quit

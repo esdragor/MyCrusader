@@ -1,6 +1,6 @@
 rampart_blessed_before | OBJET : trois palissades (poteaux de bois alignes) au sol pres du centre principal de l'Aube ; panneau de faction bas gauche avec deux cases et la jauge d'Honneur pleine
 rampart_blessed_aim | Les memes palissades ; la case du Rempart beni (2e case du panneau de faction) est en visee (surbrillance) avant le clic sol
 rampart_blessed_after | Les memes palissades ; la jauge d'Honneur a baisse et la case du Rempart beni est en recharge (trois anneaux dores, 8 s : le halo de remplacement)
-rampart_blessed_hit_protected | Un coup de siege sur le segment protege : le segment garde sa forme et sa barre de vie pleine (aucun degat), les anneaux dores sont toujours la
-rampart_blessed_hit_witness | Un coup de siege sur la palissade temoin hors de l'etendue : elle perd 40 PV (360 / 400), contrairement au segment protege
-rampart_blessed_hit_after8s | Les 8 s sont finies, les anneaux dores ont disparu : le meme segment perd maintenant 40 PV (360 / 400)
+rampart_blessed_hit_protected | Un coup de siege de 40 sur la palissade du milieu : les trois anneaux dores sont toujours la et AUCUNE barre de vie n'apparait au-dessus des trois segments (aucun degat) ; la palissade temoin a droite est intacte
+rampart_blessed_hit_witness | Le meme coup sur la palissade temoin (a droite, hors des anneaux, 12 m ou plus) : une petite barre de vie verte apparait au-dessus d'elle (360 / 400) ; les trois segments proteges restent sans barre
+rampart_blessed_hit_after8s | Les 8 s sont finies (recharge 49 s) : les anneaux dores ont disparu et le meme coup a fait apparaitre une barre de vie au-dessus de la palissade du milieu (360 / 400, et non 320)
