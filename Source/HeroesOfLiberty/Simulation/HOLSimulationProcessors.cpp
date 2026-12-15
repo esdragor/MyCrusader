@@ -239,6 +239,9 @@ namespace UE::HeroesOfLiberty::Simulation
 	int32 RearSlideGoalCommit = 0;
 	FAutoConsoleVariableRef CVarRearSlideGoalCommit(TEXT("hol.Combat.RearSlideGoalCommit"), RearSlideGoalCommit,
 		TEXT("0 (default): a turn by the goal rule of a rear slide is not held (the hand may turn again 0.4 s later: the orbit round three friends, melee_stuck_8 #11); 1: it holds hol.Combat.RearSlideTurnCommit like a shut-side turn (81371c2f: degraded melee_stuck_8, CELEBORN-1229); logs GoalHeld"));
+	float RearSlideRetargetHold = 0.6f;
+	FAutoConsoleVariableRef CVarRearSlideRetargetHold(TEXT("hol.Combat.RearSlideRetargetHold"), RearSlideRetargetHold,
+		TEXT("s (default 0.6, CELEBORN-1010): after the target of a rear slide changes (retarget, search, aid), the goal rule does not turn its kept side for this long (the goal moved to the other hand at once and the walk reversed: melee_stuck residue #2); 0: as before"));
 	int32 RearSlideGroupHand = 0;
 	FAutoConsoleVariableRef CVarRearSlideGroupHand(TEXT("hol.Combat.RearSlideGroupHand"), RearSlideGroupHand,
 		TEXT("0 (default): the goal side of a rear slide is read against the current blocker; 1: against the friends' group at contact in front (HOLCombat::SlideGroupNormal), so it no longer changes sign with each new blocker (melee_stuck_8, CELEBORN-1304)"));
@@ -1011,6 +1014,13 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 	}
 	// The bodies around: an enemy at contact makes it of the front (left as before); the friend barring the way, the
 	// nearest at contact in the cone ahead (60 degrees each side) not walking away as fast; the friends on each side.
+	// CELEBORN-1010: a change of target puts the goal rule by for RearSlideRetargetHold seconds (the goal moves to the other hand at once; the walk must not reverse with it).
+	HOLCombat::FSlideRetargetState RetargetState;
+	RetargetState.Target = Combat.SlideTargetIndex;
+	RetargetState.HoldSeconds = Combat.SlideRetargetSeconds;
+	const bool bGoalRuleOpen = HOLCombat::AdvanceSlideRetarget(RetargetState, Combat.Target.IsSet() ? Combat.Target.Index : INDEX_NONE, DeltaTime, RearSlideRetargetHold);
+	Combat.SlideTargetIndex = RetargetState.Target;
+	Combat.SlideRetargetSeconds = RetargetState.HoldSeconds;
 	const double Reach = RearSlideSideReach + MaxRadius;
 	const FIntPoint MinCell(FMath::FloorToInt32((Position.X - Reach) / LookAheadCellSize), FMath::FloorToInt32((Position.Y - Reach) / LookAheadCellSize));
 	const FIntPoint MaxCell(FMath::FloorToInt32((Position.X + Reach) / LookAheadCellSize), FMath::FloorToInt32((Position.Y + Reach) / LookAheadCellSize));
@@ -1190,7 +1200,7 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 				HOLCombat::FSlideSideState Side;
 			Side.Hand = Hand;
 			Side.ShutSeconds = Combat.SlideShutSeconds;
-			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept, GoalSide, bShutL1455, bShutR1455, DeltaTime,
+			const HOLCombat::FSlideSideResult Step = HOLCombat::AdvanceSlideSide(Side, bHandKept && bGoalRuleOpen, GoalSide, bShutL1455, bShutR1455, DeltaTime,
 				RearSlideShutTime, RearSlideTurnGoalSide, RearSlideTurnCommit, RearSlideGoalCommit != 0);
 				if (Entity.Index <= 16 && Step.Hand != Hand) // CELEBORN-1229 instrumentation (rule 3g): every turn of the hand, by the goal rule or by a shut side, with what the goal reads
 				{

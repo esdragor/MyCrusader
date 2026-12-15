@@ -579,8 +579,20 @@ namespace HOLCombat
 	 */
 	inline bool AdvanceSlideRetarget(FSlideRetargetState& State, const int32 Target, const float Dt, const float HoldTime)
 	{
-		// First commit: a stub that compiles (the hold is never started), so the test of the next lines is red at run time.
-		State.Target = Target != INDEX_NONE ? Target : State.Target;
+		// A change from one target to another starts the hold; the hold counts down by step and puts the goal rule by while it lasts.
+		if (Target != INDEX_NONE)
+		{
+			if (State.Target != INDEX_NONE && State.Target != Target && HoldTime > 0.f)
+			{
+				State.HoldSeconds = HoldTime;
+			}
+			State.Target = Target;
+		}
+		if (State.HoldSeconds > 0.f)
+		{
+			State.HoldSeconds -= Dt;
+			return false;
+		}
 		return true;
 	}
 
