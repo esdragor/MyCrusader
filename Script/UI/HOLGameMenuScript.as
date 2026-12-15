@@ -96,6 +96,9 @@ namespace HOLGameMenuScript
 			return EHOLGameMenuAction::ReturnToLobby;
 		if (Name == n"ResultButton" && View.bResult)
 			return EHOLGameMenuAction::ShowResult;
+		// D1062: the factions' sheets, the player's own and the opponents', at any moment.
+		if (Name == n"FactionsButton")
+			return EHOLGameMenuAction::Factions;
 		return EHOLGameMenuAction::None;
 	}
 
@@ -118,6 +121,8 @@ namespace HOLGameMenuScript
 				: NSLOCTEXT("HOLEndBanner", "QuitToMenu", "Quitter vers le menu").ToString();
 		if (Name == n"ResultButton")
 			return NSLOCTEXT("HOLGameMenu", "Result", "Résultat").ToString();
+		if (Name == n"FactionsButton")
+			return NSLOCTEXT("HOLGameMenu", "Factions", "Factions").ToString();
 		return "";
 	}
 }
