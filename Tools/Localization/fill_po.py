@@ -724,6 +724,10 @@ TRANSLATIONS = {
     "HOLGameNames,TechWheelbarrowI": ("Wheelbarrow", "手押し車"),
     "HOLGameNames,TechWheelbarrowII": ("Wheelbarrow II", "手押し車 II"),
     "HOLGameNames,TechImprovedAlarmBell": ("Improved Alarm Bell", "改良警鐘"),
+    # Alarm bell box of the command grid (HOLCommandGridFace.as), in the code untranslated until LEGOLAS's gather of 2026-12-15.
+    "HOLCommandGridFace,AlarmBellShort": ("Bell", "警鐘"),
+    "HOLCommandGridFace,AlarmBellName": ("Alarm Bell", "警鐘"),
+    "HOLCommandGridFace,AlarmBellEffect": ("Nearby Peasants garrison in this Secondary Center (up to its capacity).", "近くの農民がこの第二の本拠地に駐留する（収容数まで）。"),
     "HOLGameNames,TechMasonry": ("Masonry", "石工術"),
     "HOLGameNames,TechVeterans": ("Veterans", "古参兵"),
     "HOLGameNames,TechLogistics": ("Logistics", "兵站"),
