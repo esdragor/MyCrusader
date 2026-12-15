@@ -1,0 +1,64 @@
+# CELEBORN-0950 (prio:45, D679 (2), Q-necro-drain-1445 = B) : le DRAIN DE VIE du Necromancien des Legions, au geste REEL (touche X), en monde reel : jamais joue jusque-la (tests seuls : HOLNecroDrain_Test.as, HeroesOfLiberty.Script.UnitDrainHealth).
+# Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1). Le Necromancien (70 PV) est BLESSE (hol.Cheat.Wound 40 : 28/70) puis 2 Lanciers de l'Aube (80 PV chacun) viennent le frapper. La touche X lance la malediction : le drain vole des PV a chaque maudit (5 cibles au plus, 8 s, un tick par seconde) et en soigne le Necromancien. hol.Necro.DrainHpPerSec 12 (le defaut est 2) : au defaut, 2 Lanciers qui frappent tuent le Necromancien (1er jet de CELEBORN-0950 : cadence 1 s et PV -2/s vus, mais le Necromancien meurt malgre le +4/s) ; a 12, le gain se voit et les Lanciers (80 PV) meurent au 7e tick. On lit les PV chaque seconde (hol.Units.Where, "hp N/M").
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 1 Necromancer 0 50
+waitlog SpawnHere: 1 Necromancer of slot 0
+hol.Camera.FocusNear 4000 0
+hol.Camera.Zoom 3
+frames 20
+hol.Select.Type Necromancer last
+waitlog Selection: Necromancer
+frames 20
+hol.Cheat.Wound 40
+waitlog wound to 40
+hol.Units.SpawnHere 2 Spearman 1 500
+waitlog SpawnHere: 2 Spearman of slot 1
+frames 5
+hol.Units.Where 0
+hol.Units.Where 1
+hol.HUD.Report
+capture necro_drain_before
+note 1. Necromancien blesse (28/70) selectionne, 2 Lanciers de l'Aube a 5 m (80/80).
+hol.Necro.DrainHpPerSec 12
+hol.UI.Key X 0 0.1
+waitlog Key pressed: X
+waitlog Necro drain:
+hol.Units.Where 0
+hol.Units.Where 1
+hol.HUD.Report
+capture necro_drain_cast
+note 2. Touche X : malediction, premiere seconde du drain.
+wait 1
+hol.Units.Where 0
+hol.Units.Where 1
+wait 1
+hol.Units.Where 0
+hol.Units.Where 1
+hol.HUD.Report
+capture necro_drain_mid
+note 3. +3 s : PV des Lanciers plus bas, PV du Necromancien plus hauts.
+wait 1
+hol.Units.Where 0
+hol.Units.Where 1
+wait 1
+hol.Units.Where 0
+hol.Units.Where 1
+wait 1
+hol.Units.Where 0
+hol.Units.Where 1
+wait 1
+hol.Units.Where 0
+hol.Units.Where 1
+wait 2
+hol.Units.Where 0
+hol.Units.Where 1
+hol.Units.CorpseReport
+hol.HUD.Report
+capture necro_drain_dead
+note 4. +9 s : les 2 Lanciers sont morts du drain (7e tick, 84 PV pris pour 80) et laissent leurs cadavres ; le Necromancien est soigne.
+hol.Test.Sanity
+quit

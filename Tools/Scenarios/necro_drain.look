@@ -1,0 +1,4 @@
+necro_drain_before | OBJET : le Necromancien selectionne (silhouette bleue d'environ 60 px, anneau blanc, au centre) ; le bloc du bas dit Necromancien avec sa barre de PV a moins de la moitie ; 2 Lanciers de l'Aube (silhouettes rouges d'environ 50 px) a quelques metres de lui
+necro_drain_cast | OBJET : juste apres la touche X : le Necromancien bleu entoure de l'anneau violet de la malediction, la case X grisee ; les 2 Lanciers rouges avec la marque de malediction (double cercle violet)
+necro_drain_mid | OBJET : 3 s apres le lancer : le Necromancien bleu toujours selectionne, sa barre de PV du bloc du bas plus remplie qu'a la premiere capture ; les 2 Lanciers rouges encore debout
+necro_drain_dead | OBJET : 9 s apres le lancer : les 2 Lanciers de l'Aube ne sont plus debout, leurs cadavres couches au sol (silhouettes rouges couchees) pres du Necromancien bleu, dont la barre de PV est pleine ou presque
