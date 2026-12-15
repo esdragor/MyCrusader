@@ -43,7 +43,8 @@ param(
   [string]$FeuVert = '',                  # Launch (SAURON-1105) : fichier existant non vide portant l'accord ecrit de l'utilisateur ; sans lui, -Root d'un worktree integ-N = FAIL (meme regle que launch_agent.ps1)
   [string]$AgentName = '',                # Launch (L19-1) : nom de l'agent a lancer ; NETTOYAGE-* et ETAPE0-* (lances avant la lecture de la check-list) = WARN au lieu de FAIL
   [int]$MaxEditors = 3,                  # Launch (CELEBORN-1320, prio:11) : UnrealEditor.exe ouverts au-dela desquels FAIL (une 4e est refusee)
-  [int]$EditorCount = -1,                # Launch (CELEBORN-1320) : nombre d'editeurs a la place du compte reel (tests) ; -1 = compter les processus
+  [string]$EditorCmdLines = '',          # Launch (TOOLS-1505) : lignes de commande d'editeurs factices separees par '|||' a la place des vrais processus (tests)
+  [int]$EditorCount = -1,              # Launch (CELEBORN-1320) : nombre d'editeurs a la place du compte reel (tests) ; -1 = compter les processus
   [string]$EnonceDir = '',                # Launch (CELEBORN-1255, prio:12) : dossier des ENONCE-<AGENT>.txt (defaut <copie principale>\Docs\Rapports) ; sert aux tests
   [int]$StartWaitMin = 2,                 # Launch (CELEBORN-1255) : minutes apres l'ENONCE au-dela desquelles une ligne du Jour sans agent demarre = FAIL VAGUE-DEMARRAGE
   [Parameter(ValueFromRemainingArguments=$true)][string[]]$ScenarioNames = @(),   # noms de scenarios apres -Scenarios : acceptes et ignores (jamais pris pour une heure)
@@ -262,9 +263,26 @@ if ($Phase -eq 'Launch') {
   else { Say 'PASS' "L28-1 : $l281Msg (plafond $MaxBuilds builds / $MaxBuildMinutes min)" }
   # CELEBORN-1320 (prio:11, axe 1 du 2026-12-11) : plus de $MaxEditors UnrealEditor.exe ouverts (une 4e fenetre de moteur) = FAIL, sur le chemin ordinaire ET sur -Integration
   # (2026-12-11 : 4 editeurs, memoire virtuelle 22,9 Go, BUILD LENT 2295 s au lieu de 148 s). -EditorCount remplace le compte reel (tests).
-  $l1320N = if ($EditorCount -ge 0) { $EditorCount } else { @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq 'UnrealEditor.exe' }).Count }
+  # TOOLS-1505 (2026-12-15 13:36 : 5 editeurs de C:\ShivaProject, autre projet, ont refuse 3 lancements) : seuls les editeurs dont la ligne de commande cite un
+  # .uproject HeroesOfLiberty comptent ; ceux d'un autre projet ne font qu'un WARN nomme (PID + projet), jamais un FAIL. Ligne illisible (acces refuse) = comptee (prudence).
+  # -EditorCmdLines (tests) : lignes de commande factices separees par '|||' a la place des vrais processus.
+  $l1320Foreign = @()
+  if ($EditorCount -ge 0) { $l1320N = $EditorCount }
+  else {
+    $l1320Procs = if ($EditorCmdLines) { @($EditorCmdLines -split '\|\|\|' | ForEach-Object -Begin { $i1505 = 0 } -Process { $i1505++; [pscustomobject]@{ ProcessId = "fake$i1505"; CommandLine = $_ } }) }
+                  else { @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.Name -ieq 'UnrealEditor.exe' }) }
+    $l1320N = 0
+    foreach ($l1320p in $l1320Procs) {
+      if ((-not $l1320p.CommandLine) -or ($l1320p.CommandLine -match 'HeroesOfLiberty[^\s"]*\.uproject')) { $l1320N++ }
+      else {
+        $l1320pj = if ($l1320p.CommandLine -match '([^\\/"\s]+)\.uproject') { $Matches[1] } else { 'projet inconnu' }
+        $l1320Foreign += "PID $($l1320p.ProcessId) ($l1320pj)"
+      }
+    }
+  }
   if ($l1320N -gt $MaxEditors) { Say 'FAIL' "EDITEURS (CELEBORN-1320) : $l1320N UnrealEditor.exe ouverts pour un plafond de $MaxEditors : une 4e fenetre de moteur sature la memoire et allonge les builds ; attendre la fin d'un editeur (quick_check, jeu, tests) avant ce lancement" }
-  else { Say 'PASS' "EDITEURS (CELEBORN-1320) : $l1320N UnrealEditor.exe ouverts (plafond $MaxEditors)" }
+  else { Say 'PASS' "EDITEURS (CELEBORN-1320) : $l1320N UnrealEditor.exe HeroesOfLiberty ouverts (plafond $MaxEditors)" }
+  if ($l1320Foreign.Count -gt 0) { Say 'WARN' "EDITEURS (TOOLS-1505) : $($l1320Foreign.Count) UnrealEditor.exe d'un autre projet, non comptes dans le plafond (ils pesent quand meme sur la memoire de la machine) : $($l1320Foreign -join ', ')" }
   # Plafond de 3 agents C++ (regle 10) : worktrees DISTINCTS qui ont un ticket vivant dans la file de build.ps1 (proprietaire en vie ; un -Wait peut en poser deux)
   # + worktrees dont IN_USE.txt est OCCUPE (1re ligne non vide contient 'OCCUPE') ET porte la ligne 'CPP: oui' (L13-2, 2026-11-13 : le TEXTE libre
   # citant 'C++' faisait compter Haldir et Sauron, sans C++, faux FAIL vu 3 fois). FAIL pour un agent C++, WARN avec -NoCpp (L11-7).
