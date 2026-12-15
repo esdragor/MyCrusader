@@ -28,6 +28,8 @@ wait 22
 wait 22
 wait 22
 wait 22
+wait 22
+wait 22
 hol.Units.CorpseReport
 hol.Select.Type Necromancer last
 waitlog Selection: Necromancer
