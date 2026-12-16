@@ -633,6 +633,9 @@ struct HEROESOFLIBERTY_API FHOLCombatFragment : public FMassFragment
 	FVector2f SlideWay = FVector2f::ZeroVector;
 	float SlideShutSeconds = 0.f;
 	float SlideFreeSeconds = 0.f;
+	/** CELEBORN-1010 (hol.Combat.RearSlideRetargetHold): the index of the target the slide last read its goal side for, and the seconds left of the hold after it changed (HOLCombat::AdvanceSlideRetarget). */
+	int32 SlideTargetIndex = INDEX_NONE;
+	float SlideRetargetSeconds = 0.f;
 
 	/**
 	 * D641 (hol.Combat.LoopPatience): the heading (unit length, of the velocity the processor asked) it walked at last, the turning it has piled up
