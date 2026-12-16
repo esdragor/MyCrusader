@@ -10,15 +10,31 @@ import unreal
 OPACITY_INDEX = 4  # FInstanceCustomData float 4 (HOLUnitOpacity.h)
 
 # 1 when the pixel stays, 0 when it is dropped; the noise is in [0, 1), so an opacity of 1 keeps every pixel.
-DITHER_CODE = """float2 Pixel = floor(Parameters.SVPosition.xy);
+# SvPosition, not SVPosition: the member of FMaterialPixelParameters is case-sensitive (ELROND-1125, SVPosition failed to compile).
+DITHER_CODE = """float2 Pixel = floor(Parameters.SvPosition.xy);
 float Noise = frac(52.9829189 * frac(dot(Pixel, float2(0.06711056, 0.00583715))));
 return Opacity > Noise ? 1.0 : 0.0;"""
+
+
+def remove_dither(material):
+    """Delete any previous StealthDither node and the nodes feeding it, so a rerun leaves one dither (no stale code kept)."""
+    lib = unreal.MaterialEditingLibrary
+    for expression in list(lib.get_material_expressions(material)):
+        if expression is None or expression.get_class().get_name() != "MaterialExpressionCustom":
+            continue
+        if expression.get_editor_property("description") != "StealthDither":
+            continue
+        for source in lib.get_inputs_for_material_expression(material, expression):
+            if source is not None:
+                lib.delete_material_expression(material, source)
+        lib.delete_material_expression(material, expression)
 
 
 def make_masked(material):
     """Blend mode Masked and an opacity mask = interleaved-gradient noise against the stealth opacity. The caller recompiles."""
     lib = unreal.MaterialEditingLibrary
     material.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    remove_dither(material)
 
     opacity = lib.create_material_expression(material, unreal.MaterialExpressionPerInstanceCustomData, -1400, 900)
     opacity.set_editor_property("data_index", OPACITY_INDEX)
