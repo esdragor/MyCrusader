@@ -1,0 +1,79 @@
+# Ecran Comment jouer en script (Tutoriel prio:308, D1063 forme 4) : hol.UI.HowToPlay sur la carte du menu, les 6 pages en francais au vrai clic sur Suivant, puis une page en anglais et deux en japonais. 2 minutes.
+# GESTE : l'ecran est pose sur le viewport, hors du menu et du HUD : hol.Mouse.Click <nom> ne le trouve pas (HOLUIMouse.cpp FindNamed), on clique donc aux pixels de la fenetre 1920x1080 (Suivant 896,764 ; Retour 989,764 ; hauteur du texte fixe, les boutons ne bougent pas). En anglais et en japonais : hol.UI.HowToPlay Next (meme chemin Press que le clic).
+# play.ps1 lance la partie du .json (copie d'ecran_titre.json) pour le pre-vol ; le scenario revient aussitot au menu.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+hol.UI.HowToPlay
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 30
+capture ecran_comment_jouer_1_economie
+hol.Mouse.Click 896 764
+waitlog HowToPlay: howtoplay: page 2 Base
+frames 20
+capture ecran_comment_jouer_2_construction
+hol.Mouse.Click 896 764
+waitlog HowToPlay: howtoplay: page 3 Units
+frames 20
+capture ecran_comment_jouer_3_unites
+hol.Mouse.Click 896 764
+waitlog HowToPlay: howtoplay: page 4 Hero
+frames 20
+capture ecran_comment_jouer_4_heros
+hol.Mouse.Click 896 764
+waitlog HowToPlay: howtoplay: page 5 Duel
+frames 20
+capture ecran_comment_jouer_5_duel
+hol.Mouse.Click 896 764
+waitlog HowToPlay: howtoplay: page 6 Victory
+frames 20
+capture ecran_comment_jouer_6_victoire
+note 1. Six pages (Economie, Construction et base, Unites et controle, Heros, Duel de heros, Victoire) : titre, cadre d'image vide (provisoire), texte, renvoi a la page Factions, Precedent / n / 6 / Suivant / Retour.
+note 2. Suivant grise a la page 6, Precedent grise a la page 1 ; le menu du titre ne se voit plus a travers ; les boutons ne bougent pas d'une page a l'autre.
+note 3. Retour ferme l'ecran ; en anglais et en japonais, aucun texte coupe ni carre a la place des caracteres.
+hol.Mouse.Click 989 764
+frames 20
+hol.UI.Language en
+frames 30
+hol.UI.HowToPlay
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 10
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 2 Base
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 3 Units
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 4 Hero
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 5 Duel
+frames 30
+capture ecran_comment_jouer_en_5_duel
+hol.UI.HowToPlay Back
+frames 10
+hol.UI.Language ja
+frames 30
+hol.UI.HowToPlay
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 30
+capture ecran_comment_jouer_ja_1_economie
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 2 Base
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 3 Units
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 4 Hero
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 5 Duel
+hol.UI.HowToPlay Next
+waitlog HowToPlay: howtoplay: page 6 Victory
+frames 30
+capture ecran_comment_jouer_ja_6_victoire
+hol.UI.HowToPlay Back
+hol.UI.Language fr
+frames 10
+# The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.
+quit

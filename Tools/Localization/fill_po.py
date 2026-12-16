@@ -14,6 +14,24 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Con
 
 # "Namespace,Key": (English, Japanese)
 TRANSLATIONS = {
+    # Tutoriel prio:308 (CELEBORN-1200): the How to play screen (Script/UI/HOLHowToPlayRules.as).
+    "HOLHowToPlay,Heading": ("How to play", "遊び方"),
+    "HOLHowToPlay,Previous": ("Previous", "前へ"),
+    "HOLHowToPlay,Next": ("Next", "次へ"),
+    "HOLHowToPlay,Back": ("Back", "戻る"),
+    "HOLHowToPlay,Factions": ("Each faction has its own units and powers: see the Factions page of the title screen.", "勢力ごとにユニットと力が異なります。タイトル画面の「勢力」ページをご覧ください。"),
+    "HOLHowToPlay,Title_Economy": ("Economy", "経済"),
+    "HOLHowToPlay,Body_Economy": ("Your peasants gather food, wood, stone and gold and bring them back to the Forum or a drop-off. Keep training peasants early in the match.", "農民は食料・木材・石・金を集め、町の中心や集積所に運びます。序盤は農民を絶えず生産しましょう。"),
+    "HOLHowToPlay,Title_Base": ("Building and base", "建設と拠点"),
+    "HOLHowToPlay,Body_Base": ("Select peasants, pick a building in the grid at the bottom of the screen and place it on the ground. Houses hold your population; other buildings train units or research technologies.", "農民を選び、画面下のグリッドから建物を選んで地面に置きます。家は人口を収容し、他の建物はユニットの生産や技術の研究に使います。"),
+    "HOLHowToPlay,Title_Units": ("Units and control", "ユニットと操作"),
+    "HOLHowToPlay,Body_Units": ("Left click or drag a box to select, right click to move or attack. Shift and a number make a group; the number alone recalls it.", "左クリックまたは範囲選択で選び、右クリックで移動・攻撃します。Shift＋数字でグループを登録し、数字だけで呼び出します。"),
+    "HOLHowToPlay,Title_Hero": ("Hero", "英雄"),
+    "HOLHowToPlay,Body_Hero": ("Your hero gains experience by fighting and exploring; each level gives a talent point, and levels 3, 6 and 9 open a new tier. When he dies, he returns to the Forum after a delay; gold brings him back sooner.", "英雄は戦闘や探索で経験を得ます。レベルごとにタレントポイントを得て、レベル3・6・9で新しいティアが開きます。倒れると一定時間後に町の中心へ戻り、金を払えば早く戻せます。"),
+    "HOLHowToPlay,Title_Duel": ("Hero duel", "英雄の決闘"),
+    "HOLHowToPlay,Body_Duel": ("Your hero can challenge a nearby enemy hero, away from any Forum. The opponent accepts or refuses; refusing slightly lowers his troops' morale. No one can help the duellists: the loser dies and the winner's troops take heart.", "英雄は、どの町の中心からも離れた場所で、近くの敵英雄に挑戦できます。相手は受けるか断るかを選び、断ると部隊の士気が少し下がります。決闘には誰も手出しできず、敗者は倒れ、勝者の部隊は士気が上がります。"),
+    "HOLHowToPlay,Title_Victory": ("Victory", "勝利"),
+    "HOLHowToPlay,Body_Victory": ("Each player's Forum has lives: 2 at the start, one more per tier. Brought down, it loses a life, then rebuilds; hold its ruins to take another. A player whose Forum has no life left has lost.", "各プレイヤーの町の中心にはライフがあり、開始時は2つ、ティアごとに1つ増えます。破壊されるとライフを1つ失い、やがて再建されます。廃墟を占拠し続ければさらに1つ奪えます。ライフがなくなったプレイヤーの負けです。"),
     "HOLGameScreen,AttackMove": ("Attack", "攻撃"),
     "HOLGameScreen,AttackMoveName": ("Attack-move", "攻撃移動"),
     "HOLGameScreen,AttackMoveEffect": ("Then click the ground: attacks the enemies on the way", "続けて地面をクリック：途中の敵を攻撃"),
@@ -538,6 +556,9 @@ TRANSLATIONS = {
     "HOLMoraleTable,NameNecroticRage": ("Necrotic Rage", "死霊の怒り"),
     "HOLMoraleTable,DescriptionNecroticRage": ("The Damned Warrior strikes 40% harder and 25% faster for 10 s (rage cast on demand, see UnitAbilities.csv).", "呪われた戦士は10秒間、40%強く、25%速く攻撃する（任意で発動する怒り。UnitAbilities.csv を参照）。"),
     # Sauron 1120d (D859 step 1c): the Monk's Light Seal. EN and JA are proposals, to be read again by the user (JA: 光の封印).
+    # Spectre Assassin ability Dematerialize (Script/Units/HOLUnitAbilityTable.as, integrated from main; INTEG-COMMENTJOUER-1650).
+    "HOLUnitAbilityTable,NameDematerialize": ("Dematerialization", "非物質化"),
+    "HOLUnitAbilityTable,DescriptionDematerialize": ("The Spectre Assassin dematerializes for 3 s: shots deal it no damage and it walks through units (not buildings); 60 s cooldown.", "スペクター・アサシンは3秒間非物質化する：射撃によるダメージを受けず、ユニットをすり抜ける（建物は不可）。再使用まで60秒。"),
     "HOLUnitAbilityTable,NameLightSeal": ("Seal of Light", "光の封印"),
     "HOLUnitAbilityTable,DescriptionLightSeal": ("The Monk lays a seal of light on the ground, at most 8 m from him: a zone of 6 m radius that lasts 10 s; 40 s cooldown. (Slowing the enemies in the zone is a simulation rule, not wired yet.)", "修道士は自身から8m以内の地面に光の封印を刻む：半径6mの領域が10秒間持続する。再使用まで40秒。（領域内の敵を減速させる効果はシミュレーション規則であり、まだ接続されていない。）"),
     "HOLUnitAbilityTable,NameNecroticRage": ("Necrotic Rage", "死霊の怒り"),
