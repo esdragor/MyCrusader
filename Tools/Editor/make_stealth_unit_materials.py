@@ -5,7 +5,8 @@ zone), but M_UnitPlayerColor, M_UnitPlayerColorProps and M_UnitPlayerColorWeapon
 This script turns each one into BLEND_Masked and wires an opacity mask: interleaved-gradient noise on the screen pixel against the
 opacity (a 0.5 unit loses about half of its pixels, a 1.0 unit none). Masked, not translucent: the units stay in the opaque
 instanced pass (no sorting, no extra overdraw of 2000 units). Since ARWEN-1428 make_skinned_mannequin.py / make_peasant_mesh.py call the same stealth_dither.make_masked, so this script is only needed
-for assets that were rebuilt before; run twice, it leaves one unused node pair per material.
+for assets that were rebuilt before; make_masked removes the previous StealthDither pair first (ELROND-1125), so a rerun leaves
+one dither per material (it was rerun to replace the SVPosition code, which did not compile, by SvPosition).
 
   UnrealEditor-Cmd.exe <project> -run=pythonscript -script="<this file>" -unattended -nullrhi -nosplash -nosound
 
