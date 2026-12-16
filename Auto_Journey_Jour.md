@@ -204,3 +204,7 @@ Les puces Impact joueur, Main, integ-198 (PRÊTE, NON FUSIONNÉE), Vagues, Token
 ### Lecons appliquees 2026-12-15 (séance 09:26, CLOTURE-1700 ; une ligne par règle de la check-list qui concernait la séance, les autres = sans objet ou non relevées)
 
 Lignes de la séance du 2026-12-15 copiées telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-16_0954_archive.md` (J4) ; copie complète avant : `Docs\Archive\Auto_Journey_Jour_avant_0954_2026-12-16.md`. Restées NON appliquées ou en partie (reprises par la séance suivante) : L14-5 / Q11 / L28-9 (essais au geste réel : aucun essai joué par l'utilisateur sur le build de main) et L15-1 (worktrees pas à main : Sauron, Arwen, Celeborn) ; en partie : T2-2 (un agent par worktree, vagues en série), L28-1 / L25-5 (builds sous le zombie 40852), L9-6 / L11-8 (7 branches prêtes non fusionnées), L11-12 (Retours purgé) ; L39 proposées au bilan ci-dessus.
+
+## Agents du 2026-12-16
+
+- fin et mode demandés à 09:56 ; réponse : autonome, fin = dès que les tâches en cours des worktrees sont finies et fusionnées, au plus tard 13:54 (SessionEnd.txt). Périmètre de la séance (phrase de lancement) : finir UNIQUEMENT les tâches en cours dans les worktrees, pas d'étape 6 ni de tâche neuve. 0a fait : 917dcef01, 73b2e45a9, 37c4a1a33, 25c8c4fcf.
