@@ -1,0 +1,16 @@
+# Escarmouche guidee (Tutoriel prio:310, D1064) : hol.Tutorial.GuidedSkirmish depuis le menu du titre lance la partie fixe (1 contre 1, petite carte, Ordre de l'Aube contre une IA Initiation) et le panneau Objectifs apparait a droite. 2 minutes.
+# play.ps1 lance la partie du .json (copie d'ecran_comment_jouer.json) pour le pre-vol ; le scenario revient aussitot au menu, puis lance la commande.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+hol.Tutorial.GuidedSkirmish
+waitlog Tutorial objectives: 1/6
+frames 60
+capture escarmouche_guidee_1_objectif
+note 1. La partie se lance sans passer par l'ecran Nouvelle partie : 2 joueurs, petite carte, vous jouez l'Ordre de l'Aube.
+note 2. Le panneau Objectifs (a droite) montre le premier objectif : former des paysans, avec le compteur 0/6.
+note 3. L'IA ne vous attaque pas avant 10 minutes ; les objectifs se cochent dans l'ordre jusqu'a la victoire.
