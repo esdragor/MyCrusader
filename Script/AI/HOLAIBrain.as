@@ -346,7 +346,18 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		// The volcano (V11, D427): last, so that no order of the thought sends a unit back under the lava. The units caught in the corridor of a flow
 		// in its alert or its eruption (half width LavaHalfWidth plus the body's radius, read by the world) are ordered out of it; the C++ side
 		// writes its own line to the journal. Nothing without the Catastrophe option.
-		HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
+		// When a slot asks is the level's (HOLAIVolcano::ShouldEvacuate: Easy leaves late, D427); without a site (no Catastrophe) nothing is read.
+		const TArray<FHOLVolcanoSiteView> VolcanoSites = HOLAIVolcano::ReadSites();
+		if (VolcanoSites.Num() > 0)
+		{
+			const FHOLAISummary VolcanoSummary = HOLAISummary::ReadAISummary(PlayerIndex);
+			const EHOLAIDifficulty VolcanoLevel = HOLAILives::Played(VolcanoSummary.Level, float(GetStepIndex()) / 20.f, HOLAIArmy::DefaultData().Lives);
+			const FHOLAIVolcanoData VolcanoData;
+			if (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData))
+			{
+				HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
+			}
+		}
 		return bThought;
 	}
 

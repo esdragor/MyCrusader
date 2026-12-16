@@ -292,6 +292,8 @@ protected:
 	float MaxRadius = 1.f;
 	/** FORTIFICATIONS prio:249: the percent a shooter on the wall walk adds to its blow, asked of the script board once a step (UHOLRampartBoard). */
 	int32 RampartHeightDamagePercent = 0;
+	/** FORTIFICATIONS prio:249: the percent a shooter on the wall walk adds to its reach, asked of the script board once a step (UHOLRampartBoard). */
+	int32 RampartHeightRangePercent = 0;
 	/**
 	 * The fast paths' search grid (J7c.4, S3), rebuilt each step over the units' box, in the very cells of the hashed one
 	 * (CellSize): the units sorted by (side, cell, identifier) by a counting sort, so a searcher walks each enemy side's

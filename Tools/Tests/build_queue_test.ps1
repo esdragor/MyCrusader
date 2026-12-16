@@ -7,7 +7,7 @@
 # captured the output (`$o = & build_queue_test.ps1`, `| Out-String`) got an EMPTY result; an unknown -Only ran nothing and printed PASS.
 param([string] $Only = "", [string] $BuildScript = "")
 $ErrorActionPreference = "Stop"
-$Parts = @('b', 'c', 'd', 'e', 'm', 't', 's')
+$Parts = @('b', 'c', 'd', 'e', 'm', 't', 's', 'p')
 if ($Only -and $Parts -notcontains $Only) { Write-Output ("build_queue_test : unknown part -Only '{0}' (parts: {1})" -f $Only, ($Parts -join ' ')); exit 2 }
 $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 $Build = if ($BuildScript) { $BuildScript } else { Join-Path $Repo "Tools\build.ps1" }
@@ -155,6 +155,44 @@ if (-not $Only -or $Only -eq 'd') {
     Check (@(Rows $S2 | Where-Object { $_.priority -eq 'merge' }).Count -eq 1) "HOL_BUILD_PRIORITY=merge gives priority merge"
 }
 
+if (-not $Only -or $Only -eq 'p') {
+    Write-Output "[p] -Priority agent (CELEBORN-1320, prio:11): an agent C++ build goes before the integration (merge) builds, never before the build already compiling"
+    $S = New-Scenario p
+    $Stamp = (Get-Date).AddMinutes(-5).ToString("yyyy-MM-dd HH:mm:ss")
+    Set-Content $S.Csv ("worktree,requested,compile_start,end,wait_s,duration_s,result,waited_behind,priority`r`nwt_X,$Stamp,$Stamp,$Stamp,0,1,PASS,`"`",normal`r`nwt_Y,$Stamp,$Stamp,$Stamp,0,1,PASS,`"`",normal") -Encoding ascii
+    $Gate = Join-Path $Tmp "gate_p"
+    $env:HOL_FAKE_GATE = $Gate
+    Launch $S 'A' 1
+    Remove-Item Env:HOL_FAKE_GATE
+    Check (Wait-Until { @(Tickets $S | Where-Object { $_.state -eq 'compiling' }).Count -eq 1 }) "A holds the slot"
+    foreach ($N in 'X', 'Y', 'W') {
+        Launch $S $N 2
+        Check (Wait-Until { @(Tickets $S | Where-Object { $_.worktree -eq "wt_$N" }).Count -eq 1 }) "wt_$N queued"
+    }
+    Launch $S 'Z' 2 @('-Priority', 'merge')
+    Check (Wait-Until { @(Tickets $S | Where-Object { $_.worktree -eq "wt_Z" }).Count -eq 1 }) "wt_Z (merge, integration) queued"
+    Launch $S 'G' 2 @('-Priority', 'agent')
+    Check (Wait-Until { @(Tickets $S | Where-Object { $_.worktree -eq "wt_G" }).Count -eq 1 }) "wt_G (agent) queued LAST"
+    Set-Content $Gate "go"
+    foreach ($K in 'A', 'X', 'Y', 'W', 'Z', 'G') { Wait-Exit $S $K | Out-Null }
+    $Order = @(Rows $S | Where-Object { $_.duration_s -ne '1' -or $_.worktree -eq 'wt_A' } | Sort-Object compile_start | ForEach-Object { $_.worktree }) -join ','
+    Check ($Order -eq 'wt_A,wt_G,wt_Z,wt_W,wt_X,wt_Y') "start order A (compiling, never overtaken), G (agent), Z (merge), W (starved), X, Y (FIFO); got: $Order"
+    $G = Rows $S | Where-Object { $_.worktree -eq 'wt_G' }
+    Check ($G.priority -eq 'agent') "CSV records priority agent for wt_G"
+    # a newer build of the same copy keeps the better of the two priorities (agent beats merge and normal)
+    $S2 = New-Scenario p2
+    $Gate2 = Join-Path $Tmp "gate_p2"
+    $env:HOL_FAKE_GATE = $Gate2
+    Launch $S2 'A' 1
+    Remove-Item Env:HOL_FAKE_GATE
+    Check (Wait-Until { @(Tickets $S2 | Where-Object { $_.state -eq 'compiling' }).Count -eq 1 }) "p2: A holds the slot"
+    Launch $S2 'B' 2 @('-Priority', 'merge') 'B1'
+    Check (Wait-Until { @(Tickets $S2 | Where-Object { $_.worktree -eq 'wt_B' }).Count -eq 1 }) "p2: B1 (merge) queued"
+    Launch $S2 'B' 2 @('-Priority', 'agent') 'B2'
+    Check (Wait-Until { @(Tickets $S2 | Where-Object { $_.worktree -eq 'wt_B' -and $_.priority -eq 'agent' }).Count -eq 1 }) "p2: B2 (agent) replaces B1 and keeps the agent priority"
+    Set-Content $Gate2 "go"
+    foreach ($K in 'A', 'B1', 'B2') { Wait-Exit $S2 $K | Out-Null }
+}
 if (-not $Only -or $Only -eq 'e') {
     Write-Output "[e] -Wait : a waiting build asked with -Wait is never replaced (no exit 3), the newer build queues behind it"
     $S = New-Scenario e

@@ -19,6 +19,7 @@
 #include "Player/HOLCommandGrid.h"
 #include "Commands/HOLPlayerOrders.h"
 #include "Map/HOLStartSlot.h"
+#include "Match/HOLStartRules.h"
 #include "Resources/HOLSourceSubsystem.h"
 #include "Resources/HOLSourceTypes.h"
 #include "Simulation/HOLUnitView.h"
@@ -585,6 +586,34 @@ bool UHOLControllerCommandLibrary::RequestGarrisonUnitsIn(AHOLPlayerController* 
 {
 	if (Controller && Building) { Controller->RequestGarrisonUnits(ControllerToUnitIds(Ids), Building); }
 	return Controller && Building;
+}
+
+int32 UHOLControllerCommandLibrary::RequestAlarmBellSelected(AHOLPlayerController* Controller, const double RadiusCm)
+{
+	AHOLBuilding* Building = Controller ? Controller->GetOwnSelection() : nullptr;
+	const AHOLPlayerState* PlayerState = Controller ? Controller->GetHOLPlayerState() : nullptr;
+	if (!Building || !PlayerState || !Building->IsFinished())
+	{
+		return 0;
+	}
+	TArray<FHOLUnitView> Views;
+	HOLUnitView::Gather(*Controller->GetWorld(), Views);
+	TArray<uint32> Peasants;
+	const FVector Centre = Building->GetActorLocation();
+	for (const FHOLUnitView& View : Views)
+	{
+		if (View.OwnerPlayer == PlayerState->GetPlayerIndex() && View.TypeName == FHOLStartRules::PeasantTypeName
+			&& FVector::DistSquared2D(View.Location, Centre) <= RadiusCm * RadiusCm)
+		{
+			Peasants.Add(View.UnitId);
+		}
+	}
+	if (Peasants.Num() > 0)
+	{
+		Peasants.Sort();
+		Controller->RequestGarrisonUnits(Peasants, Building);
+	}
+	return Peasants.Num();
 }
 
 bool UHOLControllerCommandLibrary::RequestUngarrisonAllOf(AHOLPlayerController* Controller, AHOLBuilding* Building)

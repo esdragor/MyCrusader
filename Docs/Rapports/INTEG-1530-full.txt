@@ -1,0 +1,4 @@
+﻿    [KO] UnitTypes/Trebuchet: provisional (no Final DA_Art with fields in ArtVisuals.csv) but no entry in placeholders_map.csv and no line in Placeholders.txt
+    [KO] UnitTypes/Cannon: provisional (no Final DA_Art with fields in ArtVisuals.csv) but no entry in placeholders_map.csv and no line in Placeholders.txt
+  check_placeholders : FAIL (2 problem(s))
+quick_check : FAIL (check_placeholders: a provisional type has no line in Placeholders.txt, see above)

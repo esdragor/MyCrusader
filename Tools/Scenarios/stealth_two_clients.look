@@ -1,0 +1,4 @@
+# stealth_two_clients (stealth_two_clients_run.ps1, geste REEL d'Alice, ARWEN-0950) : deux captures du client d'Alice (Saved_St2Alice\Screenshots\WindowsEditor\HOL\), le verdict reste la liste NetSample.
+# st2_alice_near.png : le Paysan d'Alice (selectionne, anneau blanc, panneau "Paysan / Vous") est a 600 cm de l'ennemi B1 apres son clic droit ; OBJET attendu : l'unite de Bob B1 (silhouette grise, au-dessus du Paysan, dans le bosquet de cones verts) est VISIBLE ; le temoin B2 de Bob (a gauche, a decouvert) l'est aussi.
+# st2_alice_far.png : apres le 2e clic droit le Paysan est revenu a 1000 cm ; OBJET attendu : B1 a DISPARU de l'ecran (plus de silhouette au-dessus du Paysan), B2 reste visible a gauche.
+# Vu le 2026-12-15 09:55 (ARWEN-0950) : les deux points sont observes.

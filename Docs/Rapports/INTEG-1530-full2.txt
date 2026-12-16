@@ -1,0 +1,175 @@
+﻿  check_placeholders : PASS (69 provisional types, 69 map entries, 205 lines)
+parts: tests, menu, camera, production, move, sources, gather, build, anims, formation, combat, victory, sides, fogclick, sizes, net, aiserver, netai, netsig3
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+editeur occupe, 4 en file (quick_check; 2 editors au plus sur la machine)
+editeur occupe, 3 en file (quick_check; 2 editors au plus sur la machine)
+editeur occupe, 2 en file (quick_check; 2 editors au plus sur la machine)
+editeur libre apres 448 s (quick_check)
+sequence : PASS
+victory : PASS
+victory forum : PASS
+victory regicide : PASS
+sides : PASS
+fogclick : PASS
+sizes Small : PASS
+sizes Medium : PASS
+sizes Normal : PASS
+sizes Large : PASS
+sizes Huge : PASS
+sizes refused : PASS
+menu fr : PASS
+menu en : PASS
+menu ja : PASS
+menu ailaunch : PASS
+camera 2p : PASS
+camera 8p : PASS
+production : PASS
+  fifo: P1, P2, P3 reached at reports 2, 5, 7
+  rock: Nav units: 6 units, 0 off the navmesh | Nav path: a point is off the navmesh (V(X=-12000.00), V(X=-10300.00, Y=-1500.00))
+move : PASS
+sources : PASS
+gather : PASS
+footprints : PASS
+build : PASS
+build site : PASS
+build trial : PASS
+build hud : PASS
+build camp : PASS
+build cut : PASS
+build gap : PASS
+build barracks : PASS
+build barracks ghost : PASS
+build farm : PASS
+build hero : PASS
+build hero return : PASS
+build hero texts : PASS
+build hero xp : PASS
+build hero aura : PASS
+build hero hold : PASS
+build hero dawn : PASS
+build hero grid : PASS
+build dropoff : PASS
+build dropoffshift : PASS
+  dropoffmove A (#121): Gathering Wood 2 to-A 2347 D 5444 | Moving Wood 2 to-A 2232 D 5586 | Moving Wood 2 to-A 2081 D 5659 | Moving Wood 2 to-A 1873 D 5629 | Moving Wood 2 to-A 1665 D 5607 | Moving Wood 2 to-A 1457 D 5591 | Moving Wood 2 to-A 1249 D 5584 | Moving Wood 2 to-A 1041 D 5584 | Moving Wood 2 to-A 833 D 5592 | Moving Wood 2 to-A 625 D 5608 | Moving Wood 2 to-A 417 D 5631 | Moving Wood 2 to-A 210 D 5662 | Moving Wood 2 to-A 18 D 5700 | GatherTrip Wood 2 to-A 72 D 5611 | GatherTrip Wood 2 to-A 280 D 5403 | GatherTrip Wood 2 to-A 487 D 5195 | GatherTrip Wood 2 to-A 695 D 4988 | GatherTrip Wood 2 to-A 903 D 4779 | GatherTrip Wood 2 to-A 1111 D 4572 | GatherTrip Wood 2 to-A 1319 D 4363 | GatherTrip Wood 2 to-A 1527 D 4156 | GatherTrip Wood 2 to-A 1736 D 3947 | GatherTrip Wood 2 to-A 1943 D 3739 | GatherTrip Wood 2 to-A 2152 D 3531 | GatherTrip Wood 2 to-A 2359 D 3323 | unload 2 Wood at LumberCamp (-18400, -6000) | Idle   to-A 5168 D 517 | Idle   to-A 5168 D 517
+  dropoffmove B (#121): Gathering Wood 6 to-B 6514 D 5224 | GatherTrip Wood 6 to-B 6000 D 4663 | GatherTrip Wood 6 to-B 5192 D 3864 | GatherTrip Wood 6 to-B 4384 D 3069 | GatherTrip Wood 6 to-B 3576 D 2284 | GatherTrip Wood 6 to-B 2782 D 1508 | GatherTrip Wood 6 to-B 2095 D 706 | unload 6 Wood at LumberCamp (-18400, -6000) | Moving   to-B 1555 D 399 | Moving   to-B 764 D 827 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500 | Idle   to-B 24 D 1500
+  dropoffmove C (#121): Gathering Wood 7 to-C 6514 D 5224 | Moving Wood 7 to-C 6666 D 5397 | Moving Wood 7 to-C 6777 D 5531 | Moving Wood 7 to-C 6897 D 5672 | Moving Wood 7 to-C 6840 D 5643 | Moving Wood 7 to-C 6783 D 5617 | Moving Wood 7 to-C 6732 D 5598 | Moving Wood 7 to-C 6686 D 5586 | Moving Wood 7 to-C 6647 D 5582 | Moving Wood 7 to-C 6614 D 5586 | Moving Wood 7 to-C 6588 D 5598 | Moving Wood 7 to-C 6568 D 5617 | Moving Wood 7 to-C 6555 D 5644 | Moving Wood 7 to-C 6549 D 5679 | GatherTrip Wood 7 to-C 6548 D 5704 | GatherTrip Wood 7 to-C 6365 D 5515 | GatherTrip Wood 7 to-C 6161 D 5307 | GatherTrip Wood 7 to-C 5960 D 5099 | GatherTrip Wood 7 to-C 5757 D 4891 | GatherTrip Wood 7 to-C 5556 D 4683 | GatherTrip Wood 7 to-C 5355 D 4475 | GatherTrip Wood 7 to-C 5154 D 4267 | GatherTrip Wood 7 to-C 4955 D 4060 | GatherTrip Wood 7 to-C 4755 D 3851 | GatherTrip Wood 7 to-C 4557 D 3644 | GatherTrip Wood 7 to-C 4360 D 3435 | GatherTrip Wood 7 to-C 4164 D 3228 | GatherTrip Wood 7 to-C 3968 D 3019 | GatherTrip Wood 7 to-C 3774 D 2811 | GatherTrip Wood 7 to-C 3582 D 2603 | GatherTrip Wood 7 to-C 3392 D 2396 | GatherTrip Wood 7 to-C 3204 D 2188 | GatherTrip Wood 7 to-C 3018 D 1980 | GatherTrip Wood 7 to-C 2333 D 1173 | unload 7 Wood at LumberCamp (-18400, -6000) | Moving   to-C 1817 D 505 | Moving   to-C 1026 D 638 | Moving   to-C 219 D 1304 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500 | Idle   to-C 24 D 1500
+build dropoffmove : PASS
+  shiftwork a (#122): Idle   Pa 1991 | Moving   Pa 1559 | Moving   Pa 1151 | Moving   Pa 743 | Moving   Pa 336 | GatherTrip   Pa 24 | GatherTrip   Pa 357 | GatherTrip   Pa 765 | GatherTrip   Pa 1173 | GatherTrip   Pa 1581 | GatherTrip   Pa 1989 | GatherTrip   Pa 2396 | GatherTrip   Pa 2805 | GatherTrip   Pa 3212 | GatherTrip   Pa 3621 | GatherTrip   Pa 4029 | GatherTrip   Pa 4436 | GatherTrip   Pa 4845 | GatherTrip   Pa 5253 | GatherTrip   Pa 5658 | GatherTrip   Pa 6058 | GatherTrip   Pa 6431 | Gathering   Pa 6364 | Gathering   Pa 6364 | Gathering   Pa 6364 | Gathering Wood 1 Pa 6364 | Gathering Wood 1 Pa 6364 | Gathering Wood 1 Pa 6364 | Gathering Wood 2 Pa 6364 | Gathering Wood 2 Pa 6364 | Gathering Wood 2 Pa 6364 | Gathering Wood 3 Pa 6364 | Gathering Wood 3 Pa 6364 | Gathering Wood 3 Pa 6364 | Gathering Wood 4 Pa 6364 | Gathering Wood 4 Pa 6364 | Gathering Wood 5 Pa 6364 | Gathering Wood 5 Pa 6364 | Gathering Wood 5 Pa 6364 | Gathering Wood 6 Pa 6364 | Gathering Wood 6 Pa 6364 | Gathering Wood 6 Pa 6364 | Gathering Wood 7 Pa 6364 | Gathering Wood 7 Pa 6364 | Gathering Wood 7 Pa 6364 | Gathering Wood 8 Pa 6364 | Gathering Wood 8 Pa 6364 | Gathering Wood 8 Pa 6364 | Gathering Wood 9 Pa 6364
+  shiftwork b (#124): Idle Pb 2393 H 2396 | Moving Pb 1985 H 2433 | Moving Pb 1577 H 2535 | Moving Pb 1169 H 2696 | Moving Pb 761 H 2905 | Moving Pb 353 H 3154 | Idle Pb 24 H 3411 | Moving Pb 321 H 3075 | Moving Pb 728 H 2667 | Moving Pb 1136 H 2260 | Moving Pb 1544 H 1852 | Moving Pb 1952 H 1445 | Moving Pb 2359 H 1039 | Moving Pb 2768 H 634 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Building Pb 2936 H 469 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503 | Idle Pb 2908 H 503
+  shiftwork b log: Construction: slot 0 placed House foundation at (-15600, -9600), paid F 0 W 50 S 0 G 0 (F 4038 W 4416 S 900 G 360) / queued / build House of slot 0 (own), foundation, queued / Build order of slot 0 queued (Shift) for 1 units on House (-15600, -9600) / Queued build started for 1 units on House / Build order of slot 0: 1 units to House at (-15600, -9600), queued / QueuedPackages, 0 AsyncPackages / Construction: slot 0 first work on House at (-15600, -9600), 1 builders / Construction: slot 0 finished House at (-15600, -9600) after 200 steps of work (by builders: 1 x200), speed 1 / QueuedPackages, 0 AsyncPackages
+  shiftwork c, seen only (#125, every 1 s): Idle H 2529 Q 4002 | Moving H 1744 Q 3766 | Moving H 1011 Q 3706 | Moving H 710 Q 3959 | Idle H 394 Q 3682 | Moving H 463 Q 3184 | Moving H 989 Q 2378 | Moving H 1753 Q 1570 | Moving H 2545 Q 762 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24 | Idle H 3275 Q 24
+  shiftwork c log: queued / queued / Move order of slot 0 queued (Shift) for 1 units to (-18776, -10400) / Queued move started for 1 units to (-18776, -10400)
+build shiftwork : PASS
+  shiftplace (#126): Idle P 1998 H 2822 Q 2427 | Moving P 1370 H 2420 Q 2607 | Moving P 962 H 2216 Q 2794 | Moving P 554 H 2073 Q 3026 | Moving P 146 H 2004 Q 3292 | Moving P 142 H 1860 Q 3312 | Moving P 548 H 1452 Q 3044 | Moving P 956 H 1044 Q 2809 | Moving P 1364 H 636 Q 2618 | FIRST WORK | FINISHED | Idle P 1597 H 403 Q 2531 | Moving P 1663 H 537 Q 2168 | Moving P 1919 H 796 Q 1760 | Moving P 2226 H 1142 Q 1352 | Moving P 2561 H 1520 Q 944 | Moving P 2915 H 1910 Q 536 | Moving P 3281 H 2306 Q 128 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24 | Idle P 3377 H 2409 Q 24
+  shiftplace log: queued / Placement: House (cost F 0 W 50 S 0 G 0) / Placement ghost: House at (-15200, -14000) valid / Placement: House at (-15200, -14000), Shift: next one / Placement: 1 units sent to build it, queued / Construction: slot 0 placed House foundation at (-15200, -14000), paid F 0 W 50 S 0 G 0 (F 4038 W 4396 S 900 G 360) / Build order of slot 0 queued (Shift) for 1 units on House (-15200, -14000) / Placement ghost: House at (-16000, -14000) valid, moved beside the building (ring 0) / Placement: ended / queued / Move order of slot 0 queued (Shift) for 1 units to (-17576, -14400) / Queued build started for 1 units on House / Build order of slot 0 applied for 1 units (-15200, -14000), its turn come / Build order of slot 0: 1 units to House at (-15200, -14000), queued / Build: FindSpot for HOLBuilding_29, body (-15485, -14285)-(-14915, -13715), 20 spots, first (-15200, -13610), offset 105, 26 footprints / Build: a builder of slot 0 stops (its queue done, moves queued after it), idle / Queued move started for 1 units to (-17576, -14400) / QueuedPackages, 0 AsyncPackages
+build shiftplace : PASS
+  shiftsite a (#128): Idle S 1448 Q2 2529 Berries 2257 | Moving S 1041 Q2 2302 Berries 2371 | Moving S 633 Q2 2130 Berries 2546 | FIRST WORK | FINISHED | Moving S 510 Q2 2045 Berries 2650 | Moving S 605 Q2 1652 Berries 3026 | Moving S 865 Q2 1245 Berries 3428 | Moving S 1212 Q2 836 Berries 3833 | Moving S 1587 Q2 428 Berries 4237 | Moving S 1970 Q2 32 Berries 4636 | GatherTrip S 1729 Q2 285 Berries 4377 | GatherTrip S 1363 Q2 693 Berries 3968 | GatherTrip S 1031 Q2 1101 Berries 3561 | GatherTrip S 775 Q2 1509 Berries 3153 | GatherTrip S 687 Q2 1917 Berries 2746 | GatherTrip S 822 Q2 2325 Berries 2338 | GatherTrip S 1101 Q2 2733 Berries 1932 | GatherTrip S 1443 Q2 3141 Berries 1526 | GatherTrip S 1812 Q2 3549 Berries 1121 | GatherTrip S 2195 Q2 3956 Berries 720 | GatherTrip S 2586 Q2 4365 Berries 336 | Gathering S 2787 Q2 4573 Berries 185 | Gathering S 2787 Q2 4573 Berries 185 | Gathering S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | Gathering Food S 2787 Q2 4573 Berries 185 | GatherTrip Food S 2909 Q2 4709 Berries 217 | GatherTrip Food S 3266 Q2 5077 Berries 475 | GatherTrip Food S 3599 Q2 5353 Berries 695 | GatherTrip Food S 3949 Q2 5649 Berries 1039 | GatherTrip Food S 4310 Q2 5958 Berries 1417 | GatherTrip Food S 4678 Q2 6278 Berries 1808 | GatherTrip Food S 5054 Q2 6609 Berries 2206 | GatherTrip Food S 5425 Q2 6935 Berries 2602 | GatherTrip Food S 5798 Q2 7266 Berries 3000 | GatherTrip Food S 6177 Q2 7606 Berries 3402 | GatherTrip Food S 6560 Q2 7952 Berries 3804 | GatherTrip Food S 6944 Q2 8303 Berries 4207 | GatherTrip Food S 7332 Q2 8659 Berries 4612
+  shiftsite a log: build House of slot 0 (own), foundation, queued / Build order of slot 0 applied for 1 units (-12800, -12000) / Build order of slot 0: 1 units to House at (-12800, -12000), queued / Build: FindSpot for HOLBuilding_30, body (-13085, -12285)-(-12515, -11715), 20 spots, first (-13060, -11610), offset 105, 28 footprints / queued / gather source 345 (BerryBush) at (-12021, -9192), queued / Move order of slot 0 queued (Shift) for 1 units to (-14376, -13200) / Gather order of slot 0 queued (Shift) for 1 units on source 345 (-12021, -9192) / Build: a builder of slot 0 stops (its queue done, moves queued after it), idle / Queued move started for 1 units to (-14376, -13200) / Queued gather started for 1 units on source 345 / Gather order of slot 0 applied for 1 units (-12021, -9192), its turn come / Build order of slot 0: 1 units to gather source 345 (Food) at (-12021, -9192), queued / Build: a builder of slot 0 goes on to gather source 345 (Food) at (-12021, -9192)
+  shiftsite b (#129): Idle S2 1784 Q3 3220 | Moving S2 1429 Q3 2921 | Moving S2 997 Q3 2579 | Moving S2 591 Q3 2283 | FIRST WORK | FINISHED | Moving S2 538 Q3 2144 | Moving S2 559 Q3 1741 | Moving S2 787 Q3 1334 | Moving S2 1131 Q3 926 | Moving S2 1507 Q3 518 | Moving S2 1896 Q3 110 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24 | Idle S2 1981 Q3 24
+  shiftsite b log: build House of slot 0 (own), foundation, queued / Build order of slot 0 applied for 1 units (-12800, -14800) / Build order of slot 0: 1 units to House at (-12800, -14800), queued / Build: FindSpot for HOLBuilding_31, body (-13085, -15085)-(-12515, -14515), 20 spots, first (-12410, -15060), offset 105, 28 footprints / queued / Move order of slot 0 queued (Shift) for 1 units to (-14376, -16000) / Build: a builder of slot 0 stops (its queue done, moves queued after it), idle / Queued move started for 1 units to (-14376, -16000) / QueuedPackages, 0 AsyncPackages / QueuedPackages, 0 AsyncPackages
+build shiftsite : PASS
+  rallysteps a: Moving R1 3154 R2 5453 | Moving R1 2499 R2 4858 | Moving R1 2091 R2 4496 | Moving R1 1683 R2 4143 | Moving R1 1275 R2 3801 | Moving R1 867 R2 3473 | Moving R1 459 R2 3164 | Moving R1 56 R2 2879 | Moving R1 280 R2 2549 | Moving R1 688 R2 2141 | Moving R1 1095 R2 1733 | Moving R1 1503 R2 1325 | Moving R1 1911 R2 917 | Moving R1 2319 R2 509 | Moving R1 2727 R2 102 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24 | Idle R1 2812 R2 24
+  rallysteps a log: QueuedPackages, 0 AsyncPackages / Rally: slot 0 set the rally point of MainCentre at (-13576, 3600) / Rally: slot 0 added step 2 to the rally point of MainCentre at (-15576, 5600) / queued Peasant (1 in the queue, F 4998 W 4346 S 900 G 360) / Rally: 1 units of slot 0 born with a rally point in 2 steps / Move order of slot -1 queued (Shift) for 1 units to (-15576, 5600) / Order chains (received) of slot 0: 2 / Order chain (received) 1: units #122; steps Gather at (-15093, -1810) / Order chain (received) 2: units #130; steps Rally at (-13576, 3600) -> Rally at (-15576, 5600) / Order chains of slot -1: 2 / Order chain 1: units #122; steps Gather source 4 at (-15093, -1810) / Order chain 2: units #130; steps Rally at (-13576, 3600) -> Rally at (-15576, 5600) / Queued move started for 1 units to (-15576, 5600)
+  rallysteps b: Moving R1 2682 Gold 4876 | Moving R1 2274 Gold 4509 | Moving R1 1865 Gold 4148 | Moving R1 1458 Gold 3798 | Moving R1 1050 Gold 3461 | Moving R1 642 Gold 3140 | Moving R1 234 Gold 2842 | GatherTrip R1 66 Gold 2636 | GatherTrip R1 474 Gold 2228 | GatherTrip R1 882 Gold 1820 | GatherTrip R1 1289 Gold 1412 | GatherTrip R1 1698 Gold 1004 | GatherTrip R1 2106 Gold 596 | Gathering R1 2327 Gold 375 | Gathering R1 2327 Gold 375 | Gathering R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | Gathering Gold R1 2327 Gold 375 | GatherTrip Gold R1 2220 Gold 484 | GatherTrip Gold R1 1852 Gold 882 | GatherTrip Gold R1 1504 Gold 1285 | GatherTrip Gold R1 1196 Gold 1692 | GatherTrip Gold R1 964 Gold 2098 | GatherTrip Gold R1 873 Gold 2506 | GatherTrip Gold R1 999 Gold 2906 | GatherTrip Gold R1 1324 Gold 3280 | GatherTrip Gold R1 1683 Gold 3665 | GatherTrip Gold R1 2060 Gold 4054 | GatherTrip Gold R1 2446 Gold 4447 | GatherTrip Gold R1 2838 Gold 4841 | GatherTrip R1 2575 Gold 4577 | GatherTrip R1 2186 Gold 4184 | GatherTrip R1 1805 Gold 3793 | GatherTrip R1 1439 Gold 3406 | GatherTrip R1 1108 Gold 3023 | GatherTrip R1 882 Gold 2639 | GatherTrip R1 937 Gold 2231 | GatherTrip R1 1140 Gold 1823
+  rallysteps b log: Rally: slot 0 set the rally point of MainCentre at (-13576, 3600) / Rally: slot 0 added step 2 to the rally point of MainCentre at (-11087, 4592), on source 371 / queued Peasant (1 in the queue, F 4948 W 4366 S 900 G 360) / Rally: 1 units of slot 0 born with a rally point in 2 steps / Gather order of slot -1 queued (Shift) for 1 units on source 371 (-11087, 4592) / Queued gather started for 1 units on source 371 / Gather order of slot -1 applied for 1 units (-11087, 4592), its turn come / gather source 371 (Gold) at (-11087, 4592), queued
+build rallysteps : PASS
+build corner : PASS
+build barwidth : PASS
+build tiers : PASS
+build relay : PASS
+build market : PASS
+build minimap : PASS
+build minalert : PASS
+anims : PASS
+  working: ManAtArms Idle: A_ManAtArms_Idle prop 0 x4; Peasant Building: A_Peasant_Build prop 7 x2; Peasant Gathering Food carrying Food: A_Peasant_GatherBerries prop 0 x3; Peasant Gathering Gold carrying Gold: A_Peasant_MinePick prop 2 x3; Peasant Gathering Stone carrying Stone: A_Peasant_MinePick prop 2 x3; Peasant Gathering Wood carrying Wood: A_Peasant_ChopWood prop 1 x3; Peasant Idle: A_SW_Idle prop 0 x3; Spearman Idle: A_Spearman_Idle prop 0 x3
+  walking: ManAtArms Idle: A_ManAtArms_Idle prop 0 x1; ManAtArms Moving: A_ManAtArms_Walk prop 0 x3; Peasant Idle: A_SW_Idle prop 0 x5; Peasant Moving carrying Food: A_Peasant_CarryFood prop 3 x3; Peasant Moving carrying Gold: A_Peasant_CarryStone prop 6 x3; Peasant Moving carrying Stone: A_Peasant_CarryStone prop 5 x3; Peasant Moving carrying Wood: A_Peasant_CarryWood prop 4 x3; Spearman Moving: A_Spearman_Walk prop 0 x3
+  standing: ManAtArms Idle: A_ManAtArms_Idle prop 0 x4; Peasant Idle: A_SW_Idle prop 0 x5; Peasant Idle carrying Food: A_Peasant_IdleCarryFood prop 3 x3; Peasant Idle carrying Gold: A_Peasant_IdleCarryStone prop 6 x3; Peasant Idle carrying Stone: A_Peasant_IdleCarryStone prop 5 x3; Peasant Idle carrying Wood: A_Peasant_IdleCarryWood prop 4 x3; Spearman Idle: A_Spearman_Idle prop 0 x3
+  regroup (ManAtArms): 16 units (6 sent), all set within 60 cm at 1 s, 0 still off at 6 s (#228 1 s (None 3), #229 1 s (None 5), #230 0.5 s (None 3), #231 0.5 s (None 8), #232 1 s (None 6), #233 0.5 s (None 5)); the others moved up to 112 cm (14 27 112 0 103 17 91 101 8 42)
+  regroup spear (Spearman): 16 units (6 sent), all set within 60 cm at 1 s, 0 still off at 6 s (#244 1 s (None 4), #245 1 s (None 3), #246 0.5 s (None 5), #247 0.5 s (None 8), #248 1 s (None 4), #249 1 s (None 5)); the others moved up to 102 cm (12 26 99 0 102 16 91 101 8 42)
+  regroup formed (ManAtArms): 16 units (6 sent), all set within 60 cm at 2 s, 0 still off at 6 s (#260 1 s (None 0), #261 0.5 s (None 0), #262 1 s (None 3), #263 1 s (None 6), #264 2 s (None 0), #265 1 s (None 0)); the others moved up to 167 cm (71 0 104 0 165 167 0 23 0 0)
+  regroup formed spear (Spearman): 16 units (6 sent), all set within 60 cm at 1.5 s, 0 still off at 6 s (#276 1 s (None 31), #277 1.5 s (None 4), #278 0.5 s (None 4), #279 0.5 s (None 0), #280 0.5 s (None 15), #281 1 s (None 0)); the others moved up to 161 cm (3 161 75 0 77 0 0 1 0 6)
+  regroup formed centre (ManAtArms): 16 units (6 sent), all set within 60 cm at 1.5 s, 0 still off at 6 s (#292 0.5 s (None 4), #293 1 s (None 4), #294 0.5 s (None 5), #295 0.5 s (None 0), #296 1.5 s (None 0), #297 0.5 s (None 0)); the others moved up to 107 cm (52 0 39 7 107 73 0 0 10 0)
+formation regroup : PASS
+formation reinforce : PASS
+  formation: place returns on arrival 1103 -> 1103 (no longer checked: the block arrives without pushing)
+formation : PASS
+groups : PASS
+  straggler: Block report: units 6 formup 0 march 110 held 0 left 0 pace 697 gap 45 speed 697 arrived 1 settle 28 crossings 0 pushes 0 arrivaloff 3 stragglers 1 joined 0
+  straggler: Block march: 1 stragglers, 0 joined it on the way, 0 queued behind it, 0 units of other blocks merged into it
+  straggler archer: Block report: units 6 formup 0 march 105 held 0 left 0 pace 697 gap 38 speed 697 arrived 1 settle 7 crossings 0 pushes 0 arrivaloff 1 stragglers 1 joined 0
+  straggler archer: Block march: 1 stragglers, 0 joined it on the way, 0 queued behind it, 0 units of other blocks merged into it
+straggler : PASS
+  scattered: Block march: block 2 of 2: files on the move, start -0 cm behind the path's, 3 units, path of 2 points, 3833 cm, pace 697 cm/s
+  scattered: Block march: block 2 of 2: corridor of 39 samples (files -150 to 150 cm across), shift 0 cm at most, squeeze 1.00 at least
+  scattered: Block march: block 2 of 2: re-forming, 0 crossings of one kind, 0 in all
+  scattered: Block march: block 2 of 2: arrived after 0 steps of form-up and 116 of march (0 held), file gap 36 cm at most, speed 697 cm/s at most, 0 units left it, files formed after 7 steps (244 cm marched, -1 never), 0 still forming at the re-forming
+  scattered: Block march: block 2 of 2: 0 stragglers, 0 joined it on the way, 0 queued behind it, 0 units of other blocks merged into it
+  scattered: Block march: block 2 of 2: 0 backsteps on the march
+  scattered: Block march: block 2 of 2: 0 slowed steps on the march
+  scattered: Block march: block 2 of 2: 0 arrival backsteps, 0 cm walked back
+  scattered: Block march: block 2 of 2: closest two units 149 cm apart on the way
+  scattered: Block march: block 2 of 2: settled after 3 steps, 0 crossings, 0 pushes, 3 cm from its place at most at the end
+  scattered: Block report: units 3 formup 0 march 110 held 0 left 0 pace 697 gap 39 speed 697 arrived 1 settle 3 crossings 0 pushes 0 arrivaloff 4 stragglers 0 joined 0 queued 0 spacing 169
+  scattered: Block march: files on the move, start -0 cm behind the path's
+scattered : PASS
+  straggler near: Block report: units 6 formup 0 march 121 held 0 left 0 pace 697 gap 36 speed 697 arrived 1 settle 3 crossings 0 pushes 0 arrivaloff 33 stragglers 0 joined 0 queued 0 spacing 149
+  straggler near: Block march: files on the move, start 0 cm behind the path's
+straggler near : PASS
+  blocks meet: Block march: files on the move, start -4 cm behind the path's
+  blocks meet: Block march: block 2 of 2: files on the move, start -4 cm behind the path's, 3 units, path of 2 points, 2662 cm, pace 697 cm/s
+  blocks meet: Block march: block 2 of 2: corridor of 27 samples (files -0 to 150 cm across), shift 0 cm at most, squeeze 1.00 at least
+  blocks meet: Block march: block 2 of 2 merged into the main block after 48 steps (129 cm apart), 3 units, 0 backsteps before
+  blocks meet: Block march: 0 stragglers, 0 joined it on the way, 0 queued behind it, 3 units of other blocks merged into it
+  blocks meet: Block report: units 6 formup 0 march 84 held 0 left 0 pace 697 gap 38 speed 697 arrived 1 settle 3 crossings 0 pushes 0 arrivaloff 1 stragglers 0 joined 0 queued 0 spacing 155
+blocks meet : PASS
+  slowed steps per block march: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+  march, held, file gap, files formed after (steps) per block march: 102/0/58/7, 109/0/39/7, 64/0/37/12, 79/0/31/1, 94/0/35/4, 103/0/40/44, 110/0/45/5, 105/0/38/6, 110/0/39/7, 116/0/36/7, 121/0/36/9, 84/0/38/3
+  arrival backsteps (steps/cm) per block march: 0/0, 0/0, 1/1, 0/0, 1/0, 3/13, 0/0, 0/0, 0/0, 0/0, 2/9, 1/2
+backsteps : PASS
+  combat away: hits 5 at the order, 5 4 s later; x -6041 -> -8181 -> -8096
+  combat: first hit 0.8 s after the spawn, kills at 7.4, 11.6, 14.3 s, MaA HP 155, 127, 143, total hits 140
+  combat bars: 3 then 5 bars (3 selected), unhurt unselected 30 / 28
+combat : PASS
+  combat anims: ManAtArms Attacking x3, Peasant Attacking x4, Peasant Dying x1, Spearman Attacking x4
+combat anims : PASS
+combat bodies : PASS
+combat arrows : PASS
+combat arrows flee : PASS
+combat forget : PASS
+combat reinforce : PASS
+combat aid : PASS
+  orders: Peasant hits 3 before the stop, 3 2 s after
+  attack-move: engaged in 5 reports, Spearman dead at report 8 of 24, 7 hits, end -3488,-1350 -3487,-1500 -3486,-1650
+  hold: moved 0 cm before the Spearman, 0 cm after, 5 hits
+  queue: A #346, B #347 targeted in 5 reports, C #348
+  orders: the Spearman moved 0 cm once struck (reports 3 to 4)
+  push: the 12 standing Peasants moved 0 cm at most, Men-at-arms hits 11
+orders : PASS
+  net combat (client 1): health #11 slot 0: full>151>147>143>139>135 (server: full>151>147>143>139>135); #12 slot 0: full>151>147>143>139>135 (server: full>151>147>143>139>135); #13 slot 1: full>68>56>44>32>20>8>0 (server: full>68>56>44>32>20>8>0); #14 slot 1: full>68>56>44>32>20>8>0 (server: full>68>56>44>32>20>8>0); first Dying at report 15, both Spearmen gone at 18 (0.5 s apart); MaA gap 4 cm
+  manager calls: POST /matches/QC1/listening {"port":7840} | POST /matches/QC1/started {} | POST /matches/QC1/finished {"winners":[0]} | POST /matches/QC1/left {"playerName":"Alice"} | POST /matches/QC1/left {"playerName":"Bob"} | POST /matches/QC1/empty {}
+  net arrows (client 1): server released 16, launched 18, in flight 0; arrow landing -> health drop: gaps 14 mean 20 min -59 max 94 ms
+  net arrows (client 2): server released 16, launched 17, in flight 0; arrow landing -> health drop: gaps 14 mean 15 min -68 max 105 ms
+net diplomacy : PASS
+net 2 clients : PASS
+net hero sheets : PASS
+net hero return : PASS
+net hero block : PASS
+net hero xp : PASS
+net hero abilities : PASS
+net technologies : PASS
+net signals : PASS
+net specialization : PASS
+net market : PASS
+net duel : PASS
+net volcano : PASS
+net monk : PASS
+net monk hero : PASS
+net monk order : PASS
+net monk vow : PASS
+net siege : PASS
+tests 2907/2907 : PASS
+aiserver : PASS
+netai : PASS
+netsig3 : 47 s (started at 1055 s of the run)
+net signals 3 clients : PASS
+quick_check : PASS in 1102 s (game launch done at 974 s)

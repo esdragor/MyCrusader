@@ -1,0 +1,10 @@
+﻿  check_placeholders : PASS (69 provisional types, 69 map entries, 205 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+editeur occupe, 3 en file (quick_check; 2 editors au plus sur la machine)
+editeur occupe, 2 en file (quick_check; 2 editors au plus sur la machine)
+editeur libre apres 130 s (quick_check)
+tests 2863/2866 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: Angelscript.UnitTests.Tests.HOLCursedCemeteryRises_Test.Test_CemeteryPickRisesOnlyNewEnemiesInTheZone, Angelscript.UnitTests.Tests.HOLCursedCemeteryRises_Test.Test_CemeteryPickServesTheSeatWhoseZoneHoldsTheDeath, Angelscript.UnitTests.Tests.HOLCursedCemeteryRises_Test.Test_CemeteryPickStopsAtTheCapOfLiveSkeletons)
+quick_check : FAIL in 392 s (game launch done at 131 s)
+red summary : 1 regression(s) : tests 2863/2866 ; 0 rouge(s) connu(s)

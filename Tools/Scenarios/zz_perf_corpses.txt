@@ -1,0 +1,57 @@
+# Measure only (ELROND-1530, prio:60 Autel de sang, D1007): what does it cost to DRAW the bodies that are now kept 75 s (112,5 s under an Altar) instead of 30 s ?
+# The bodies are Mass entities (HOLCorpse, FHOLCorpseTag) drawn by the interpolated-instances processor, so the cost is a function of how many
+# are alive at once. No cheat kills units (DamageNear hits buildings only), so two slots of Spearmen fight in the open (slot 1 is a frozen AI: it does not
+# flee). Phases: 0 bodies, then three battles in a row (100+100, 300+300, 500+500 Spearmen); after each, hol.Units.CorpseReport (the journal
+# line gives the bodies kept now) and a CSV profile of 240 frames (Saved\Profiling\CSV, the FrameTime column in ms).
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 5000
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Camera.Zoom 3
+panel hide
+frames 120
+hol.Units.CorpseReport
+mark C0_0_bodies
+csvprofile start
+frames 240
+csvprofile stop
+frames 10
+hol.Units.SpawnHere 100 Spearman 0 1200
+waitlog SpawnHere: 100 Spearman of slot 0
+hol.Units.SpawnHere 100 Spearman 1 1200
+waitlog SpawnHere: 100 Spearman of slot 1
+wait 40
+hol.Units.CorpseReport
+mark C1_after_100_vs_100
+csvprofile start
+frames 240
+csvprofile stop
+capture zz_perf_corpses_1
+frames 10
+hol.Units.SpawnHere 300 Spearman 0 1500
+waitlog SpawnHere: 300 Spearman of slot 0
+hol.Units.SpawnHere 300 Spearman 1 1500
+waitlog SpawnHere: 300 Spearman of slot 1
+wait 40
+hol.Units.CorpseReport
+mark C2_after_300_vs_300
+csvprofile start
+frames 240
+csvprofile stop
+capture zz_perf_corpses_2
+frames 10
+hol.Units.SpawnHere 500 Spearman 0 1800
+waitlog SpawnHere: 500 Spearman of slot 0
+hol.Units.SpawnHere 500 Spearman 1 1800
+waitlog SpawnHere: 500 Spearman of slot 1
+wait 40
+hol.Units.CorpseReport
+mark C3_after_500_vs_500
+csvprofile start
+frames 240
+csvprofile stop
+capture zz_perf_corpses_3
+frames 10
+hol.Units.CorpseReport
+quit

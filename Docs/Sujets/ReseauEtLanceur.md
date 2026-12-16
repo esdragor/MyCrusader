@@ -45,13 +45,13 @@
 ### Réseau et lanceur *(`NetPlaytestInProgress.md`, `LauncherInProgress.md`)*
 
 - M6 : R1-R8c, spectateur de salon (SP1, D642), éliminé = spectateur, équipe entière tombée = toute la carte (D646), `MaxServers` 4 (D502), outillage de journaux frais (`Get-FreshLog`) : dans `main` ; reste `quick_check -Parts net,lobby` avec serveur de test recuit, `aitech` et `netspec` non rejoués, `Game.po` à recompiler, bâtiment « ruine » de l'éliminé
-- **Essai E5 avec un ami (R8d), à faire plus tard** : r9 publiée, kit `HOLLauncher-kit.zip` prêt (copie sur le bureau) ; lancer `Gestionnaire HOL.bat`, envoyer le kit, jouer un salon ; seul inconnu : ports UDP 7777-7799 par la box ; ensuite R9.2
+- **Essai E5 avec un ami (R8d), à faire bientôt** (essai le 2026-12-20 ; kit refait et ports UDP 7777-7799 vérifiés le 2026-12-19) : r9 publiée, kit `HOLLauncher-kit.zip` prêt (copie sur le bureau) ; lancer `Gestionnaire HOL.bat`, envoyer le kit, jouer un salon ; seul inconnu : ports UDP 7777-7799 par la box ; ensuite R9.2
 - Lanceur : lanceur 7 publié, D912 à D914 ; reste « En cours » avec un vrai jeu, un essai avec un ami et l'accueil à remplir (`home.ps1`) ; L22 et L23 à vérifier
 - Publication : version 0.4.6 publiée (notes en / fr / ja, PUBLISH-1345) ; archive `Saved\Packages\0.4.6` de 2 Go à retirer à la main
 
 ## Tâches
 
-- [?] {prio:227 wt:Glorfindel} (attend l'utilisateur) Réseau : essai E5 avec un ami ; ensuite seulement remesure MaxServers (D502), r9, R8d ; `NetPlaytestInProgress.md` ; fiche `Retours\Q-essai-reseau-e5.md`.
+- [ ] {prio:227 wt:Glorfindel} (date donnée par l'utilisateur le 2026-12-13, Q-essai-reseau-e5 = A) Réseau : essai E5 avec un ami LE 2026-12-20 ; kit Saved\Kit\HOLLauncher-kit.zip refait et ports UDP 7777-7799 vérifiés le 2026-12-19 (veille) ; ensuite seulement remesure MaxServers (D502), r9, R8d ; `NetPlaytestInProgress.md` ; fiche archivée `Docs\Archive\Retours_2026-12-13\Q-essai-reseau-e5.md`.
 
 ## Journal
 
@@ -60,3 +60,5 @@ Ancien journal (archivé tel quel) : [LauncherInProgress.md](../../Docs/Archive/
 Ancien journal (archivé tel quel) : [NetPlaytestInProgress.md](../../Docs/Archive/Journaux/NetPlaytestInProgress.md).
 - 2026-12-09 : bug corrigé, le C# Dev Kit de VS Code refusait de charger Manager/HOLManager.sln (« SDK 8.0.314 plus ancien que le minimum 10.0.400 »). `Manager/global.json` passe de 8.0.314 à 10.0.400 (`latestFeature`, résout 10.0.405) ; projets toujours en net8.0. Build Release 0 erreur 0 avertissement, 1046 tests verts (HOLUpdate 47, HOLLauncher 543, HOLManager 378, HOLPublish 78). Les machines qui compilent Manager doivent avoir un SDK 10.0.4xx.
 - 2026-12-12 14:1x ARWEN-1410 (suivi de PUBLISH-1345, copie principale, docs seulement) : version 0.4.6 publiée par `publish.ps1` (PASS, 13:29 à 14:01) ; `release.json` passe à 0.4.7, `latest.txt` = 0.4.6, versions gardées 0.4.3 à 0.4.6, serveur `Saved\Manager\Servers\0.4.6` ; HOLPublish : 648 fichiers, 389 Mo compressés, 276 correctifs. Notes : `Docs\Rapports\NOTES-PUBLISH-1345.txt` (fr), `.en.txt`, `.ja.txt` (noms repris de `Game.po` en / ja) ; le brouillon FR de NOTES-FR-1325 a été retouché : BROUILLON retiré, demi-ligne « pierre à 0 dégât des tirs » retirée (50a95a432 / bc9368d5b pas dans main), ligne « rempart béni » retirée, Forum gardé sans les flèches. Reste : l archive `Saved\Packages\0.4.6` (environ 2 Go) est gardée, à retirer à la main ; package fait depuis l arbre de travail de la copie principale (main + docs non commitées, aucun code non commité signalé). Questions ouvertes : aucune (QUESTIONS: aucune dans PUBLISH-1345, aucun `Retours\Q-*.md` de publication). Rapport : `Docs\Rapports\PUBLISH-1345.md`.
+- 2026-12-13 12:04 REPONSES-1158 (copie principale, docs seules) : réponse de l'utilisateur (session principale) à Retours\Q-essai-reseau-e5.md = A (le faire bientôt ; kit HOLLauncher-kit.zip refait juste avant, ports UDP 7777-7799 vérifiés la veille) ; la date n'est pas donnée : prio:227 reste [?] en attente de la date, fiche gardée dans Retours\ (titre réduit à la date).
+- 2026-12-13 12:07 REPONSES-1158 (docs seules, suite) : date de l'essai E5 donnée par l'utilisateur (session principale) : 2026-12-20 ; kit refait et ports UDP 7777-7799 vérifiés le 2026-12-19 ; prio:227 passe de [?] à [ ] ; fiche archivée dans Docs\Archive\Retours_2026-12-13\.

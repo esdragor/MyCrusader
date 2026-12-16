@@ -23,6 +23,10 @@ New-Item -ItemType Directory -Force (Split-Path -Parent $ResultFile) | Out-Null
 Remove-Item -LiteralPath $ResultFile -Force -ErrorAction SilentlyContinue
 if (-not $BuildScript) { $BuildScript = Join-Path (Split-Path -Parent $PSScriptRoot) "build.ps1" }
 
+# CELEBORN-1320 (prio:11) : a build asked through this tool is an AGENT build : -Priority agent puts it before the integration
+# builds (integrate.ps1 passes -Priority merge) ; an explicit -Priority, or HOL_BUILD_PRIORITY, decides instead.
+if (-not $env:HOL_BUILD_PRIORITY -and -not @($BuildArgs | Where-Object { $_ -match '^-Priority' }).Count) { $BuildArgs = @($BuildArgs | Where-Object { $_ }) + @('-Priority', 'agent') }
+
 $Clock = [Diagnostics.Stopwatch]::StartNew()
 $Lines = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $BuildScript -Root $Root -Wait @BuildArgs 2>&1 | ForEach-Object { "$_" })
 $Code = $LASTEXITCODE

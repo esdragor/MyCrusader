@@ -882,6 +882,12 @@ namespace HOLCombat
 		return AttackRange > RangedReach;
 	}
 
+	/**
+	 * FORTIFICATIONS prio:249 (D23, D693): the reach of a shooter on the wall walk. HeightRangePercent (the script rule's HOLRampart::HeightRange as a
+	 * percent, asked once a step) lengthens a SHOOTER's AttackRange; a melee reach (not IsRangedAttack) and a percent of 0 or less leave it as is.
+	 */
+	HEROESOFLIBERTY_API float GetHeightRange(float AttackRange, int32 HeightRangePercent);
+
 	/** Radius (cm, edge to edge) within which an idle soldier comes to a fighting friend's aid by default (hol.Combat.AidRadius). */
 	inline constexpr float DefaultAidRadius = 2000.f;
 

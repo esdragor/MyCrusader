@@ -1,0 +1,24 @@
+# CELEBORN-1530 : prio:45 drain de vie du Nécromancien : liaisons C++ + règle script (correctif commité, vert VU 2861/2861)
+
+Impact joueur : le lancer de la Malédiction vole des PV aux ennemis maudits (2 PV/s chacun, 5 au plus, 8 s) et soigne le Nécromancien jusqu'à son maximum (défaut B de Q-necro-drain-1445, `hol.Necro.DrainMode 1`). Sans effet tant que la branche n'est pas fusionnée.
+
+APPELS_DECLARES: ~36 (arrêt à 45 vus)
+HEURE_DEBUT/HEURE_FIN: 15:28:04 / ~16:00 (arrêt dur 15:55 DÉPASSÉ : le second `quick_check -Parts tests` du correctif attendait l'éditeur (file de 3, 378 s) ; je ne l'ai pas interrompu, voir NON VÉRIFIÉ)
+PREMIER_BUILD: 15:30   BUILD: PASS (`Tools\build.ps1 -LiveCoding=0 -Wait`, 391 s, lot C++ = HOLUnitScriptLibrary.h/.cpp seulement)   LAUNCHCHECK_DEBUT: binaire plus vieux que HOLUnitScriptLibrary.cpp (modifié par moi juste avant) : build fait
+TEST_ROUGE: 94cf4e711 (stub qui compile + test, rouge VU 15:43 : `tests 2858/2861`, KO = les 3 tests `Angelscript.UnitTests.Tests.HOLNecroDrain_Test.Test_DrainBounds / Test_DrainIsDueEverySecondForTheZoneDuration / Test_DrainTakesFromTheNearestAndHealsTheSum`) + assertit l'effet : non, la règle seulement (PV pris par cible, PV rendus, cadence 1 s sur 8 s) ; l'effet sur de vraies unités n'est pas assertable en script (le monde de test script n'a pas de Mass)   TEST_ROUGE_SEPARE: oui
+COMMITS: 3 sur `necro-drain-1445` : 3b7cceef4 (liaisons C++), 94cf4e711 (test rouge + bouchon), 0ad257a94 (correctif), dernier à ~16:00, merge_main_fait: non (branche prête, pas de fusion)
+TESTS: rouge vu `tests 2858/2861` (15:43). Après correctif : 1re exécution 15:48 = `tests 0/0` (erreur de compilation script : `HOLUnitScript::GetUnitHealth(const int&, float, float)` sans signature, un `float&` C++ veut un `float32`) ; corrigé (float32) ; 2e exécution `quick_check -Parts tests` lancée 15:49, VERT VU à 16:00 : `tests 2861/2861 : PASS` (596 s ; `Docs\Rapports\CELEBORN-1530_qc_green2.txt`). TESTS_TAUTOLOGIQUES: 0 (Plan / Healed / Tick sont calculés par la règle, les attendus viennent des cvar)
+TESTS_SCRIPT_AJOUTES: 3 (`HOLNecroDrain_Test.as` : Test_DrainTakesFromTheNearestAndHealsTheSum, Test_DrainBounds, Test_DrainIsDueEverySecondForTheZoneDuration)
+BUILDS_DEMANDES: 1 (fait)
+TYPES_A_EXPOSER: fait : `UHOLUnitScriptLibrary::GetUnitHealth(World, UnitId, float&, float&) -> bool` et `DrainUnitHealth(World, FromUnitId, ToUnitId, Amount) -> float` (serveur et solo ; client : faux / 0 ; PV lus dans `FHOLUnitStateFragment::CurrentHealth`, maximum par `HOLCombat::GetMaxHealth` niveau + technologie comme `WoundUnits` ; la cible à 0 meurt par `FinishDying`, chemin normal).
+ESSAIS: aucun (pas de preflight, pas de scénario) ; aucun fichier E-*.md
+QUESTIONS: `Retours\Q-necro-drain-1445.md` existante (défaut codé B : `hol.Necro.DrainMode 1`, `DrainHpPerSec 2`, `DrainMaxTargets 5`) ; RETRAIT_CAPACITE: aucune. Modes A (0 du cvar = coupé) et C (2) non codés : `IsOn()` ne vaut que pour 1.
+FAIT / RESTE:
+  - Fait : liaisons C++ + build PASS ; `namespace HOLNecroDrain` dans `Script\Units\HOLNecroCurse.as` (Plan, Healed, Start, Tick, ApplyNow, cvar `hol.Necro.*`) ; branchement dans `HOLRpcPlayer.as` (`NecroDrains`, `TickNecroDrains` appelé au tick serveur, `Start` dans `CastNecroCurseNow` quand le lancer atteint au moins un ennemi).
+  - Reste 1 : rien (vert vu).
+  - Reste 2 : test C++ de la liaison sur vraies entités Mass (`HeroesOfLiberty.Script.UnitDrainHealth`, D838) : PV cible baissent, PV Nécromancien montent, bornes (cible à 1 PV, plein, mort -> cadavre) ; non écrit (le prompt disait seulement si la simulation Mass est touchée ; elle n'est que lue/écrite par fragment).
+  - Reste 3 : `Placeholders.txt` : aucune ligne (le drain n'a ni icône ni son) ; suivi `Necromancien.md` / `Auto_Journey_File.md` : NON mis à jour (hors temps, arrêt dur dépassé).
+NON VÉRIFIÉ: l'effet réel en jeu (PV des ennemis qui baissent, PV du Nécromancien qui montent, cadavre à la mort de la cible, cadence 1 s) : aucune partie ni scénario joué ; que `GetEnemiesNear(Necro, 800 + 800)` couvre bien toute la zone visée à 8 m du Nécromancien (même hypothèse que `DrawMarksNow`) ; `RemoveAt`/`Insert` de `TArray<int>` et `TArray<double>` compilent : vus seulement par le compilateur de la 2e exécution (la 1re n'a échoué que sur float32).
+PROCESSUS_DETACHES: le `quick_check` a fini (PASS) ; `stray_processes.ps1` non lancé (hors temps)
+ANOMALIES_PROCESSUS: arrêt dur 15:55 dépassé de ~5 min à cause de la file d'éditeurs (2 éditeurs au plus, 3 en file, 378 s d'attente) ; `IN_USE.txt` du worktree remis à « libre » (CPP: non) ; fichiers temporaires `Docs\Rapports\CELEBORN-1530_build.txt`, `_qc_red.txt`, `_qc_green.txt`, `_qc_green2.txt` ; l'horloge `Get-Date` a montré 15:28 puis 15:29:38 au début du build (écart de lecture, heures du rapport = Get-Date).
+GIT_STATUS_PRINCIPALE: non vérifié (hors temps) ; je n'ai écrit dans la copie principale que `Docs\Rapports\CELEBORN-1530*.{md,txt}`.

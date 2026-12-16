@@ -50,9 +50,18 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"CavalryArmorII");
 	Expected.Add(n"ReinforcedRam");
 	Expected.Add(n"HeavyMunitions");
+	// Palier 3 (D715): the eight level III lines reuse coded stats, so they are playable (the five own technologies stay Soon).
+	Expected.Add(n"MeleeAttackIII");
+	Expected.Add(n"RangedAttackIII");
+	Expected.Add(n"InfantryArmorIII");
+	Expected.Add(n"CavalryArmorIII");
+	Expected.Add(n"DoubleAxesIII");
+	Expected.Add(n"MinerPicksIII");
+	Expected.Add(n"PloughIII");
+	Expected.Add(n"WheelbarrowIII");
 
 	TArray<FName> Playable = HOLTechnologyCheck::GetPlayableTechnologies();
-	T.AssertEquals(20, Playable.Num(), "20 technologies are playable");
+	T.AssertEquals(28, Playable.Num(), "28 technologies are playable");
 
 	TArray<FHOLAITechnology> Table;
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");

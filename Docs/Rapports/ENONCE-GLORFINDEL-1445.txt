@@ -1,0 +1,9 @@
+Tu es GLORFINDEL-1445 (suite prio:66 kit du Juge branche a HOLDuelLedger et IA (script)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 15:16 (Get-Date PowerShell lu juste avant ; 30 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (branche paladin-juge-1400) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : suite prio:66 kit du Juge branche a HOLDuelLedger et IA (script) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: GLORFINDEL-1445", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\GLORFINDEL-1445.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Suite de prio:66 (kit du Juge, Docs\GDD\Systemes\10_DuelDeHeros.md ; GLORFINDEL-1400.md) : le kit (Riposte, Coup de bouclier, Sentence, Fautes) n est branche ni a HOLDuelLedger ni a l IA de duel : brancher les deux (script). Test script rouge d abord (commit seul), correctif ensuite. Branche NEUVE juge-ledger-1445 depuis ton tip paladin-juge-1400 (ne commite plus sur paladin-juge-1400 : elle entre dans integ-193). Chaine d appel (3f) : liaison C++ manquante = TYPES_A_EXPOSER. Sans build ; quick_check -Parts tests autorise. Ta file : prio:219 curseur 104 et prio:230 = C++, prio:227 = date du 2026-12-20 : ne pas les prendre.

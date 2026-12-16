@@ -60,6 +60,45 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 	UHOLDropdown SacredSitesList;
 	TArray<UHOLDropdown> SlotStateLists;
 	TArray<UHOLDropdown> SlotFactionLists;
+	// D1062: the « i » beside each faction list (SlotFactionInfo<n>): that faction's sheet on the Factions page. Shown and hidden with the list (the base's Refresh).
+	TArray<UHOLButton> SlotFactionInfoButtons;
+	// 64: the menu button style pads 24 px on each side (UHOLButtonStyle), so a narrower box squeezes the « i » away.
+	const float FactionInfoWidth = 64.0;
+
+	UHOLButton AddFactionInfoButton(UHorizontalBox Row, int SlotIndex)
+	{
+		// Made by the base (AddNewGameButton), not by ConstructWidget: a UHOLButton built from script gets no label (its
+		// NativeOnInitialized does not run; the capture of 2026-12-15 showed an empty box). The base's box is then narrowed.
+		UHOLButton Button = AddNewGameButton(Row, SlotWidgetName("SlotFactionInfo", SlotIndex), FText::FromString("i"));
+		USizeBox Box = Cast<USizeBox>(Button.GetParent());
+		if (Box != nullptr)
+		{
+			Box.SetMinDesiredWidth(0.0);
+			Box.SetWidthOverride(FactionInfoWidth);
+			UHorizontalBoxSlot BoxSlot = Cast<UHorizontalBoxSlot>(Box.Slot);
+			if (BoxSlot != nullptr)
+			{
+				BoxSlot.SetPadding(FMargin(4.0, 0.0));
+				BoxSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Center);
+			}
+		}
+		Button.OnButtonBaseClicked.AddUFunction(this, n"OnSlotFactionInfoClicked");
+		return Button;
+	}
+
+	UFUNCTION()
+	void OnSlotFactionInfoClicked(UCommonButtonBase Button)
+	{
+		for (int SlotIndex = 0; SlotIndex < SlotFactionInfoButtons.Num(); SlotIndex++)
+		{
+			if (Button != SlotFactionInfoButtons[SlotIndex] || !SlotFactionLists.IsValidIndex(SlotIndex) || SlotFactionLists[SlotIndex] == nullptr)
+				continue;
+			const FName Key = FName(HOLFactionRulesRead::GetFactionKey(SlotFactionLists[SlotIndex].GetSelectedIndex()));
+			LogNewGame(f"New game: faction sheet of slot {SlotIndex} ({Key})");
+			UHOLFactionsScreen::OpenFactions(GetOwningPlayer(), Key);
+			return;
+		}
+	}
 	TArray<UHOLDropdown> SlotColorLists;
 	TArray<UHOLDropdown> SlotTeamLists;
 
@@ -175,6 +214,7 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 		// A screen built once per object; the arrays start empty (slot n at index n).
 		SlotStateLists.Empty();
 		SlotFactionLists.Empty();
+		SlotFactionInfoButtons.Empty();
 		SlotColorLists.Empty();
 		SlotTeamLists.Empty();
 		LobbySlotNames.Empty();
@@ -203,6 +243,8 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 		AddNewGameCellText(Headings, n"HeadSlot", UHOLNewGameScreen::GetNewGameText(n"Player"), 1, StateWidth);
 		AddNewGameCellText(Headings, n"HeadLevel", UHOLNewGameScreen::GetNewGameText(n"Level"), 1, LevelWidth);
 		AddNewGameCellText(Headings, NAME_None, UHOLNewGameScreen::GetNewGameText(n"Faction"), 1, FactionWidth);
+		// D1062: the « i » column (no heading).
+		AddNewGameCellText(Headings, NAME_None, FText(), 1, FactionInfoWidth);
 		AddNewGameCellText(Headings, NAME_None, UHOLNewGameScreen::GetNewGameText(n"Colour"), 1, SwatchSize + 8.0 + ColorWidth);
 		AddNewGameCellText(Headings, NAME_None, UHOLNewGameScreen::GetNewGameText(n"Team"), 1, TeamWidth);
 
@@ -226,6 +268,7 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 			SlotStateLists.Add(StateList);
 			AddNewGameDropdown(Row, SlotWidgetName("SlotLevel", SlotIndex), LevelNames, int(EHOLAIDifficulty::Normal), LevelWidth);
 			SlotFactionLists.Add(AddNewGameDropdown(Row, SlotWidgetName("SlotFaction", SlotIndex), FactionNames, 0, FactionWidth));
+			SlotFactionInfoButtons.Add(AddFactionInfoButton(Row, SlotIndex));
 			AddNewGameSwatch(Row, SlotWidgetName("SlotSwatch", SlotIndex));
 			UHOLDropdown ColorList = AddNewGameDropdown(Row, SlotWidgetName("SlotColor", SlotIndex), ColorNames, 0, ColorWidth);
 			if (ColorList != nullptr)

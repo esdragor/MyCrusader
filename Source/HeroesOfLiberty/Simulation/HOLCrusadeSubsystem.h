@@ -135,6 +135,17 @@ public:
 
 	/** The main call leaves: false (and nothing started) while its cooldown runs, else its cooldown of Seconds starts. */
 	bool LaunchMain(int32 Slot, int32 Seconds);
+	/**
+	 * prio:21 (GDD 13.7, D88 / D138): the failure's LONG cooldown for the SCRIPT. The slot's main cooldown is SET to Seconds (it may run already or be over:
+	 * the gate of CallMainForSlot then holds for Seconds). False on a client or with no script board. Authority only.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	bool StartMainCooldownForSlot(int32 Slot, int32 Seconds);
+
+	/** prio:21: the seconds left of the slot's main cooldown (0 = a call may leave); readable by the script. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	int32 GetMainCooldownSecondsForSlot(int32 Slot) const;
+
 	/** The mini-crusade leaves: as LaunchMain, for the mini cooldown. */
 	bool LaunchMini(int32 Slot, int32 Seconds);
 

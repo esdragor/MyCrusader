@@ -412,3 +412,45 @@ void Test_CGFCrusadeCellFreeForEveryFaction(FUnitTest& T)
 		T.AssertEquals(Forum.bCrusadeSeat ? 1 : 0, CallCells, f"faction {Faction}: number of Crusade call cells on its Forum");
 	}
 }
+
+// GLORFINDEL-1320 (D883, answer 2026-12-11): the alarm bell on the W cell of a FINISHED secondary centre (instant order, the Peasants near enter its garrison), through the real chain:
+// the command from HOLCommandGridRules::GetCommand (never written by hand), the face from GetCellFace, the action from HOLCommandGridAction::Decide.
+// RED before the rule: the stub GetAlarmBellCell exists, the cell gives no command. To SEE RED again: make the bSecondaryCentre test in the rule never match.
+FHOLGridContextView MakeSecondaryCentre(bool bFinished)
+{
+	FHOLGridContextView Centre;
+	Centre.bOwnBuilding = true;
+	Centre.bBuildingFinished = bFinished;
+	Centre.bSecondaryCentre = true;
+	Centre.Produces.Add(n"Peasant");
+	return Centre;
+}
+
+// HeroesOfLiberty.CommandGridFace.AlarmBellButton
+void Test_CGFAlarmBellButton(FUnitTest& T)
+{
+	int BellCell = HOLCommandGridRules::GetAlarmBellCell();
+	FHOLGridCommandView Command = HOLCommandGridRules::GetCommand(MakeSecondaryCentre(true), BellCell);
+	T.AssertTrue(Command.Command == EHOLGridCommandKind::AlarmBell, "a finished secondary centre shows the alarm bell on its W cell");
+
+	FHOLGridCommandView Peasant = HOLCommandGridRules::GetCommand(MakeSecondaryCentre(true), 0);
+	T.AssertTrue(Peasant.Command == EHOLGridCommandKind::Produce, "the Peasant keeps cell 0 (D883: the bell comes in addition)");
+
+	FHOLGridCommandView Site = HOLCommandGridRules::GetCommand(MakeSecondaryCentre(false), BellCell);
+	T.AssertTrue(Site.Command != EHOLGridCommandKind::AlarmBell, "no alarm bell on a site");
+
+	FHOLGridContextView Main = MakeSecondaryCentre(true);
+	Main.bSecondaryCentre = false;
+	Main.bPrimaryForum = true;
+	FHOLGridCommandView OnMain = HOLCommandGridRules::GetCommand(Main, BellCell);
+	T.AssertTrue(OnMain.Command != EHOLGridCommandKind::AlarmBell, "no alarm bell on the main centre (it keeps its research line)");
+
+	FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, FHOLGridFaceFacts());
+	T.AssertEquals("Cloche", Face.Label.ToString(), "the label of the alarm bell cell");
+	T.AssertEquals(FName("AlarmBell"), Face.ReportName, "the report name of the cell");
+	T.AssertTrue(Face.State == EHOLGridFaceState::Ready, "the alarm bell is ready");
+
+	FHOLGridActionView Answer = HOLCommandGridAction::Decide(FHOLGridActionContext(), Command);
+	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Send, "the alarm bell is sent at once, no aim");
+	T.AssertEquals(FName("AlarmBell"), Answer.Report, "the report word of the bell");
+}

@@ -1111,6 +1111,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::KnightChallenge ? FName(TEXT("KnightChallenge"))
 			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
 			: Command.Command == EHOLGridCommand::CrusadeCall ? FName(TEXT("CrusadeCall"))
+			: Command.Command == EHOLGridCommand::AlarmBell ? FName(TEXT("AlarmBell"))
 			: Command.Command == EHOLGridCommand::RaiseCorpse ? FName(TEXT("RaiseCorpse"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
 : Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : TEXT("CloseRanks"))
@@ -1314,6 +1315,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::KnightChallenge:
 			case EHOLGridCommand::NecroticCurse:
 			case EHOLGridCommand::CrusadeCall:
+			case EHOLGridCommand::AlarmBell:
 			case EHOLGridCommand::RaiseCorpse:
 			case EHOLGridCommand::NecroticRage:
 			{

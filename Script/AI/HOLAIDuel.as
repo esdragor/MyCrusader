@@ -51,6 +51,29 @@ struct FHOLAIDuelSettings
 	// To challenge: the odds needed in a battle, and the lowest odds a protective challenge is worth (the hero in danger).
 	int ChallengeAcceptPercent = 0;
 	int ProtectionFloorPercent = 0;
+
+	// The Judge's own moves: the Faults it waits for before Sentence (the damage grows with them), and the opponent's health (percent)
+	// under which one Fault is enough to finish him.
+	int SentenceMinFaults = 0;
+	int FinisherHealthPercent = 0;
+}
+
+// What the AI sees of its own Judge kit during a duel (the Paladin "Le Juge", HOLDuelJudge.as): the Faults piled on the opponent,
+// whether the shield blow is off its recovery, and whether the opponent prepares a strong attack it could interrupt.
+struct FHOLAIJudgeView
+{
+	int Faults = 0;
+	bool bShieldBashReady = false;
+	bool bEnemyStrongInPreparation = false;
+	bool bEnemyCanBeInterrupted = false;
+	int EnemyHealthPercent = 100;
+}
+
+enum EHOLAIJudgeMove
+{
+	Nothing,
+	ShieldBash,
+	Sentence
 }
 
 // An answer or a challenge decided, with the numbers it rests on.
@@ -78,6 +101,8 @@ namespace HOLAIDuel
 		S.TroopPressureMax = 8;
 		S.ChallengeAcceptPercent = 65;
 		S.ProtectionFloorPercent = 30;
+		S.SentenceMinFaults = 3;
+		S.FinisherHealthPercent = 30;
 		S.EstimateErrorPercent = 12;
 		S.ReactionMs = 2000;
 		if (Level == EHOLAIDifficulty::Easy)
@@ -180,6 +205,19 @@ namespace HOLAIDuel
 		D.bYes = D.EstimatedOdds >= D.Threshold;
 		D.Reason = D.bYes ? "a fight is near and the odds are good" : "the odds are not good enough to seek the duel";
 		return D;
+	}
+
+	// The Judge's move now: the shield blow first when the opponent prepares a strong attack that can be interrupted and the blow is
+	// ready; else Sentence when the Faults reach the bar, or one Fault is enough to finish a nearly down opponent; else it waits.
+	EHOLAIJudgeMove JudgeMove(const FHOLAIDuelSettings& S, const FHOLAIJudgeView& View)
+	{
+		if (View.bShieldBashReady && View.bEnemyStrongInPreparation && View.bEnemyCanBeInterrupted)
+			return EHOLAIJudgeMove::ShieldBash;
+		if (View.Faults >= S.SentenceMinFaults)
+			return EHOLAIJudgeMove::Sentence;
+		if (View.Faults >= 1 && View.EnemyHealthPercent <= S.FinisherHealthPercent)
+			return EHOLAIJudgeMove::Sentence;
+		return EHOLAIJudgeMove::Nothing;
 	}
 
 	// The journal line of a decision.

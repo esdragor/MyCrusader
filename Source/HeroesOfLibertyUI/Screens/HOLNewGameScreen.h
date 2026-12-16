@@ -323,6 +323,10 @@ protected:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UHOLDropdown>> SlotFactions;
 
+	/** D1062: the « i » beside each faction list (SlotFactionInfo0..7, the script's), shown and hidden with the list. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UWidget>> SlotFactionInfos;
+
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UHOLDropdown>> SlotColors;
 

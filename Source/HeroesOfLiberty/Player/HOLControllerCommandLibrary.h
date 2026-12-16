@@ -198,6 +198,11 @@ public:
 	static bool RequestBuildSiteUnits(AHOLPlayerController* Controller, const TArray<int32>& Ids, AHOLBuilding* Site, bool bShift);
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ControllerCommand")
 	static bool RequestGarrisonUnitsIn(AHOLPlayerController* Controller, const TArray<int32>& Ids, AHOLBuilding* Building);
+	/** GLORFINDEL-1320 (D883): how far from the secondary centre (cm) a Peasant answers its alarm bell. */
+	static constexpr double AlarmBellRadiusCm = 3000.0;
+	/** GLORFINDEL-1320 (D883): the alarm bell. The own Peasants within RadiusCm of the own finished building selected alone (Controller->GetOwnSelection()) are sent into its garrison (Controller->RequestGarrisonUnits; the server keeps the places, the CVar and the owner). Returns the number of Peasants sent; 0 without a controller, a finished own selected building or a Peasant in reach. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ControllerCommand")
+	static int32 RequestAlarmBellSelected(AHOLPlayerController* Controller, double RadiusCm);
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|ControllerCommand")
 	static bool RequestUngarrisonAllOf(AHOLPlayerController* Controller, AHOLBuilding* Building);
 	/** D813 garrison frame: one occupant out (Controller->RequestUngarrisonUnit). False without a controller or with UnitId <= 0. */

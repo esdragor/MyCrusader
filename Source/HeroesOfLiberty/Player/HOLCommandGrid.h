@@ -61,6 +61,8 @@ enum class EHOLGridCommand : uint8
 	RaiseCorpse,
 	/** GLORFINDEL-1044 (p219, D818 Q-patrol-follow): the patrol, case F of the units' orders panel (soldiers, no king alone); arms the ground click (aim mode 104, script HOLPatrolBridge); same number as EHOLGridCommandKind::Patrol. */
 	Patrol,
+	/** GLORFINDEL-1320 (D883, answer 2026-12-11): the alarm bell of the finished secondary centre (Context.bSecondaryCentre); cell HOLCommandGridRules::GetAlarmBellCell (key W); instant order, no aim: the executor garrisons the owner's Peasants near the building in it (UHOLControllerCommandLibrary::RequestAlarmBellSelected); same number as EHOLGridCommandKind::AlarmBell. */
+	AlarmBell,
 };
 
 /** A cell's command and the type it names (the unit produced, the building placed). */
@@ -188,6 +190,8 @@ struct FHOLGridContext
 	bool bNecromancerUnit = false;
 	/** ELROND-1415 (D948): the selected building is the main Forum of a Templar seat (the crusade call cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */
 	bool bCrusadeSeat = false;
+	/** GLORFINDEL-1320 (D883): the selected building is a secondary centre (the alarm bell cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */
+	bool bSecondaryCentre = false;
 	int32 HeroLevel = 0;
 	int32 HeroCooldownSeconds[3] = {};
 	/** The types builders build, their cell and their age (BuildGridSlot, Age of the building type table). */

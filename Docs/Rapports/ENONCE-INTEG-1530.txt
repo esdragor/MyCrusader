@@ -1,0 +1,13 @@
+Tu es INTEG-1530 (INTEG-194 : integ-193 + volcan-ia, corps-necro, croisade-fin, juge-ledger, bastion-aube ; build ; quick_check -Full ; gate Merge). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 16:27 (Get-Date PowerShell lu juste avant ; 62 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint). Intégration : deux passes d'intégration $a2 enchaîner d'une traite (fusion, puis la passe suivante), au lieu de deux tâches (brief_commun.md 3l).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Haldir (branche integ-193) ; C++ : raison dite dans la tache.
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : INTEG-194 : integ-193 + volcan-ia, corps-necro, croisade-fin, juge-ledger, bastion-aube ; build ; quick_check -Full ; gate Merge ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: INTEG-1530", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\INTEG-1530.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Point de depart : Docs\Rapports\INTEG-1445.md. NE FUSIONNE PAS dans main. NE TOUCHE PAS la branche integ-193 (35cf85591, declaree prete).
+(1) git switch -c integ-194 35cf85591 ; merge --no-ff une par une : volcan-ia-1400 (7c5c4342e, contient palier3-1330 ; conflit probable HOLArtMigrationFrozen.inl avec 35cf85591 : garder les deux lignes Abomination et Trebuchet/Cannon), corps-necro-1445 (3ae2f4cc7, C++), croisade-fin-1445 (16f23a52c), juge-ledger-1445 (442c4c7bc), bastion-aube-1445 (2d0f1f230, vert jamais vu : 2869/2869 attendu), puis git merge main. regen_tables si un CSV a change.
+(2) UN build Tools\build.ps1 -LiveCoding=0 -Wait -Priority merge, puis quick_check -Full sur le tip EXACT. Un rouge : cause, correctif sur integ-194, rebuild si C++, -Full a nouveau. Une branche dont le rouge ne se corrige pas en 10 min : sors-la (revert du merge) et dis-le.
+(3) session_gate.ps1 -Phase Merge -Branches integ-194 sans FAIL ; FAIL seulement sur des docs ou ENONCE de la copie principale : note les noms, ne commite rien dans la copie principale.
+Arret dur 16:32 : si le -Full n est pas fini, rapport INTEG-194 NON PRETE + etat. Rapport Docs\Rapports\INTEG-1530.md, premiere ligne INTEG-194 PRETE <tip> ou NON PRETE <tip> + raison.

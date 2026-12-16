@@ -1,0 +1,12 @@
+Tu es GLORFINDEL-1400 (Kit de duel du Paladin Le Juge (prio:66, script, Duel / Aube)). Lis C:\Users\baudo\Documents\MyCrusader\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.
+ARRÊT DUR à 14:42 (Get-Date PowerShell lu juste avant ; 40 min ou 45 appels, deux tâches de ta file à enchaîner ; le premier seuil atteint).
+Worktree C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel (branche patrol-scenario-1330) ; sans C++ (prouve par la chaine d'appel jusqu'au premier .cpp, brief_commun.md 3f, L29-2).
+Lis ta ligne de C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md, puis dans C:\Users\baudo\Documents\MyCrusader le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s'y ecrivent (edit_line.ps1).
+TÂCHE : Kit de duel du Paladin Le Juge (prio:66, script, Duel / Aube) ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.
+Fichiers déjà pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).
+Commits en anglais, derniere ligne "Agent: GLORFINDEL-1400", jamais de push ni de fusion dans main.
+Rapport : C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\GLORFINDEL-1400.md (13 champs d'agent_rules.md), reponse finale de 3 lignes.
+Sans C++. Cree la branche paladin-juge-1400 depuis ton HEAD (patrol-scenario-1330, binaire a jour ; elle contiendra patrol, a dire au rapport) : git switch -c paladin-juge-1400.
+Ligne prio:66 wt:libre (kit de duel propre du Paladin Le Juge, prototype sans l'ultime, D121 / D43 / D119) de Auto_Journey_File.md, document de sujet en fin de ligne.
+Chaine d'appel prouvee (script seulement), test rouge d'abord (quick_check -Parts tests pour le VOIR), puis correctif, deux commits.
+Fichiers pris : HOLKnightChallenge et Lices / Monastere (SAURON), HOLDawnPowers.as (FARAMIR). Si la ligne s'avere C++ : dis-le et arrete-toi au plan. Aucune fusion.

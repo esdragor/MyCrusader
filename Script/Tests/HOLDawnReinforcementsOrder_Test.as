@@ -23,7 +23,7 @@ namespace ReinforcementsOrderTest
 // The row is coded when it exists (the cvar keeps it out of the player's book by default).
 void Test_ReinforcementsRowIsCodedBehindTheSwitch(FUnitTest& T)
 {
-	T.AssertEquals(1, HOLDawnPowers::Rows().Num(), "default 0: the book is the Sacred Light alone");
+	T.AssertEquals(2, HOLDawnPowers::Rows().Num(), "default Reinforcements 0: the book is the Sacred Light and the Blessed Rampart, no Reinforcements");
 	const FHOLPowerRow Row = ReinforcementsOrderTest::ReinforcementsRow();
 	T.AssertEquals("DawnReinforcements", Row.Key, "row 1 is the Reinforcements");
 	T.AssertTrue(Row.bEffectCoded, "the effect is coded (HOLZoneEffect::StartReinforcements): the book no longer says Soon");

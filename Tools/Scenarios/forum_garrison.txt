@@ -16,9 +16,10 @@ waitlog Select army: 3 soldiers
 frames 5
 note 1. AVANT : le Forum du joueur et ses 3 Lanciers selectionnes a cote, encore dehors.
 capture forum_garrison_before
-# Un VRAI clic droit sur le Forum est un ordre de DEPOT (HOLPlayerController.cpp:1579-1588, les depots passent avant la garnison, Q-garrison-ui Q2 A) : "Order: 3 units drop off at MainCentre", aucune entree (rouge 6221d6c4d).
-# L'ordre de garnison passe donc par hol.Units.Garrison MainCentre (meme RequestGarrisonUnits que le clic droit d'une tour) : GESTE: interne.
-hol.Units.Garrison MainCentre
+# VRAI clic droit sur le Forum (geste reel, modele neutrals_qground) : des soldats qui ne portent rien garnissent le Forum (D813 Q2 B, HOLPlayerOrders::GarrisonInsteadOfDeposit, clic-droit-1255) ; un porteur d une ressource acceptee deposerait.
+# GESTE: reel (hol.Select.RightClickGround : HandleOrder puis HandleOrderCompleted, comme la souris).
+hol.Select.RightClickGround -16400 0
+waitlog Scripted right click at
 waitlog Garrison: slot 0 puts
 frames 20
 note 2. APRES : les Lanciers sont entres dans le Forum : ils ont disparu de l'ecran.

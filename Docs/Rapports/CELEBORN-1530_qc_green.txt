@@ -1,0 +1,14 @@
+﻿  check_placeholders : PASS (67 provisional types, 67 map entries, 205 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+editeur occupe, 3 en file (quick_check; 2 editors au plus sur la machine)
+editeur occupe, 2 en file (quick_check; 2 editors au plus sur la machine)
+editeur libre apres 183 s (quick_check)
+tests 0/0 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] tests ran (0)
+  [KO] scripts compiled (C:/Users/baudo/Documents/HeroesOfLiberty-Celeborn/Script/Units/HOLNecroCurse.as: (318:19): No 
+matching signatures to 'HOLUnitScript::GetUnitHealth(const int&, float, float)' 
+C:/Users/baudo/Documents/HeroesOfLiberty-Celeborn/Script/Units/HOLNecroCurse.as:)
+  [KO] script tests ran (0)
+quick_check : FAIL in 213 s (game launch done at 184 s)
+red summary : 1 regression(s) : tests 0/0 ; 0 rouge(s) connu(s)

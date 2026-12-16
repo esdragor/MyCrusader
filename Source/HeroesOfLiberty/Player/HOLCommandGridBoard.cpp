@@ -76,6 +76,7 @@ FHOLGridContextView UHOLCommandGridBoard::MakeContextView(const FHOLGridContext&
 	Out.bKnightUnit = Context.bKnightUnit;
 	Out.bNecromancerUnit = Context.bNecromancerUnit;
 	Out.bCrusadeSeat = Context.bCrusadeSeat;
+	Out.bSecondaryCentre = Context.bSecondaryCentre;
 	Out.HeroLevel = Context.HeroLevel;
 	Out.ReachedAge = Context.ReachedAge;
 	Out.FirstTierOption = Context.FirstTierOption;

@@ -278,6 +278,7 @@ void UHOLNewGameScreen::NativeOnInitialized()
 	{
 		SlotStates.Add(Cast<UHOLDropdown>(WidgetTree->FindWidget(SlotWidgetName(TEXT("SlotState"), SlotIndex))));
 		SlotFactions.Add(Cast<UHOLDropdown>(WidgetTree->FindWidget(SlotWidgetName(TEXT("SlotFaction"), SlotIndex))));
+		SlotFactionInfos.Add(WidgetTree->FindWidget(SlotWidgetName(TEXT("SlotFactionInfo"), SlotIndex)));
 		SlotColors.Add(Cast<UHOLDropdown>(WidgetTree->FindWidget(SlotWidgetName(TEXT("SlotColor"), SlotIndex))));
 		SlotSwatches.Add(Cast<UImage>(WidgetTree->FindWidget(SlotWidgetName(TEXT("SlotSwatch"), SlotIndex))));
 		SlotTeams.Add(Cast<UHOLDropdown>(WidgetTree->FindWidget(SlotWidgetName(TEXT("SlotTeam"), SlotIndex))));
@@ -682,7 +683,8 @@ void UHOLNewGameScreen::Refresh()
 		// columns in place and takes the fields out of the keyboard's way. Their values stay, shown again once taken.
 		const ESlateVisibility Fields = bOccupied ? ESlateVisibility::Visible : ESlateVisibility::Hidden;
 		for (UWidget* Field : { static_cast<UWidget*>(SlotFactions[SlotIndex].Get()), static_cast<UWidget*>(SlotSwatches[SlotIndex].Get()),
-			static_cast<UWidget*>(SlotColors[SlotIndex].Get()), static_cast<UWidget*>(SlotTeams[SlotIndex].Get()) })
+			static_cast<UWidget*>(SlotColors[SlotIndex].Get()), static_cast<UWidget*>(SlotTeams[SlotIndex].Get()),
+			SlotFactionInfos.IsValidIndex(SlotIndex) ? SlotFactionInfos[SlotIndex].Get() : nullptr })
 		{
 			if (Field)
 			{

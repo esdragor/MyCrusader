@@ -24,6 +24,9 @@ public:
 	/** The percent a shooter on the wall walk adds to its blow now: the board's answer, 0 without a board. Asked once a step. */
 	static int32 HeightDamagePercentNow(const UWorld* World);
 
+	/** The percent a shooter on the wall walk adds to its reach now (HOLRampart::HeightRange): the board's answer, 0 without a board. Asked once a step. */
+	static int32 HeightRangePercentNow(const UWorld* World);
+
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 
 protected:
@@ -33,4 +36,9 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Rampart")
 	int32 RampartHeightDamagePercent();
 	virtual int32 RampartHeightDamagePercent_Implementation();
+
+	/** Overridden by the script board: HOLRampart::HeightRange of a ranged unit on the wall, as a percent. The default is 0 (no C++ rule). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Rampart")
+	int32 RampartHeightRangePercent();
+	virtual int32 RampartHeightRangePercent_Implementation();
 };
