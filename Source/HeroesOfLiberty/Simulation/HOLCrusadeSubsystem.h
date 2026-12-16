@@ -77,7 +77,13 @@ public:
 	FHOLCrusadeBoardGain NoteDuelVictory(int32 Slot, int32 Contingents);
 
 	/** A won duel handed over by the duel bridge (UHOLDuelSubsystem::TickNow): NoteDuelVictory with the contingents the slot's last call counted (1 before any call: provisional). */
+	/** FARAMIR-1400 (D1064): also counts the won duel for GetDuelsWonForSlot (even without the script board). Callable by the script (test of the count). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
 	void NoteDuelWon(int32 Slot);
+
+	/** FARAMIR-1400 (D1064): how many duels the slot has won in this match (NoteDuelWon calls), 0 for a slot that won none; readable by the script (tutorial objective). */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Crusade")
+	int32 GetDuelsWonForSlot(int32 Slot) const;
 
 	/** Where a call gathers (D96): the standing citadel nearest to the target, else the main centre (D88). */
 	struct FRally
@@ -174,6 +180,8 @@ private:
 		int32 GloryRanks = 0;
 		/** The contingents (commanderies) of the slot's last call, set by ComposeCall / NoteMainCallSuccess. */
 		int32 Contingents = 1;
+		/** FARAMIR-1400 (D1064): the duels the slot won (NoteDuelWon), read by GetDuelsWonForSlot. */
+		int32 DuelsWon = 0;
 		double PreacherSeconds = 0.0;
 		FVector CallTarget = FVector::ZeroVector;
 		bool bHasCallTarget = false;

@@ -189,6 +189,7 @@ TRANSLATIONS = {
     "HOLGameScreen,AINormal": ("Normal", "ふつう"),
     "HOLGameScreen,AIHard": ("Hard", "むずかしい"),
     "HOLGameScreen,AIEvolving": ("Evolving", "成長型"),
+    "HOLGameScreen,AIInitiation": ("Initiation", "入門"),
     "HOLGameScreen,PopulationFull": ("Population full", "人口上限"),
     "HOLGameScreen,CancelHint": ("Click: cancel", "クリック：キャンセル"),
     "HOLGameScreen,UnitCount": ("{0} × {1}", "{0} × {1}"),
@@ -903,6 +904,14 @@ TRANSLATIONS = {
     # D934 (ARWEN-1128e): the tooltip of a Produce cell whose lane the seat did not choose, {0} = the lane name (Script/Player/HOLCommandGridFace.as).
     "HOLCommandGridFace,ProduceLaneLocked": ("Path {0} required: choose it at tier {1} of the Specialization", "ルート{0}が必要：専門化の段階{1}で選択"),
     "HOLFactionSlot,PowerRefusedHonor": ("Not enough Honor", "名誉が足りません"),
+    "HOLTutorialObjectives,Title": ("Objectives", "目標"),
+    "HOLTutorialObjectives,AllDone": ("All objectives complete", "すべての目標を達成しました"),
+    "HOLTutorialObjectives,Resource": ("Gather {0} {1}", "{1}を{0}集める"),
+    "HOLTutorialObjectives,Building": ("Build: {1} ({0})", "建設：{1}（{0}）"),
+    "HOLTutorialObjectives,Unit": ("Train: {1} ({0})", "訓練：{1}（{0}）"),
+    "HOLTutorialObjectives,Age": ("Reach age {0}", "時代{0}に到達する"),
+    "HOLTutorialObjectives,EnemyDefeated": ("Defeat the enemy", "敵を倒す"),
+    "HOLTutorialObjectives,DuelWon": ("Win {0} duel(s)", "決闘に{0}回勝つ"),
     # D1062, the Factions page (Script/UI/HOLFactionInfoRules.as, HOLFactionsScreen.as; title, in-game menu).
     "HOLTitleScreen,Factions": ("Factions", "勢力"),
     "HOLGameMenu,Factions": ("Factions", "勢力"),

@@ -3009,6 +3009,13 @@ msgctxt "HOLGameScreen,AIEvolving"
 msgid "Évolutive"
 msgstr "成長型"
 
+#. Key:	AIInitiation
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
+msgctxt "HOLGameScreen,AIInitiation"
+msgid "Initiation"
+msgstr "入門"
+
 #. Key:	AINormal
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
 #: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
@@ -5851,3 +5858,59 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "終了"
 
+
+#. Key:	Title
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Title"
+msgid "Objectifs"
+msgstr "目標"
+
+#. Key:	AllDone
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,AllDone"
+msgid "Tous les objectifs sont atteints"
+msgstr "すべての目標を達成しました"
+
+#. Key:	Resource
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Resource"
+msgid "Amassez {0} {1}"
+msgstr "{1}を{0}集める"
+
+#. Key:	Building
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Building"
+msgid "Construisez : {1} ({0})"
+msgstr "建設：{1}（{0}）"
+
+#. Key:	Unit
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Unit"
+msgid "Formez : {1} ({0})"
+msgstr "訓練：{1}（{0}）"
+
+#. Key:	Age
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,Age"
+msgid "Atteignez l'âge {0}"
+msgstr "時代{0}に到達する"
+
+#. Key:	EnemyDefeated
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,EnemyDefeated"
+msgid "Vainquez l'ennemi"
+msgstr "敵を倒す"
+
+#. Key:	DuelWon
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
+#: Script/UI/HOLTutorialObjectives.as
+msgctxt "HOLTutorialObjectives,DuelWon"
+msgid "Gagnez {0} duel(s)"
+msgstr "決闘に{0}回勝つ"

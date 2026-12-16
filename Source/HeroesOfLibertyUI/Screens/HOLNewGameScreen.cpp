@@ -1194,7 +1194,7 @@ FText UHOLNewGameScreen::GetNewGamePlayerName(const int32 SlotIndex)
 
 FText UHOLNewGameScreen::GetNewGameAIName(const int32 SlotIndex, const int32 Level)
 {
-	return HOLForumMessages::GetAIName(SlotIndex, static_cast<EHOLAIDifficulty>(FMath::Clamp(Level, 0, 3)));
+	return HOLForumMessages::GetAIName(SlotIndex, static_cast<EHOLAIDifficulty>(FMath::Clamp(Level, 0, static_cast<int32>(EHOLAIDifficulty::Initiation))));
 }
 
 FText UHOLNewGameScreen::GetNewGameLeaderName(const FString& Name)

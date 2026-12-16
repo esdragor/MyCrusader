@@ -1,0 +1,261 @@
+// Tutorial, the player's objectives engine (D1063 forms 1 and 3, prio:309 of Docs/GDD/Systemes/15_Interface/Tutoriel.md), script only.
+// RULES (pure, tested without a match, HOLTutorialObjectives_Test.as): an ordered list of objectives, each with a localised text and a
+// condition read on a game state handed in (FHOLTutorialState); a met objective moves to the next one; finished when all are met.
+// The READING of the match (UHOLTutorialStateReader) fills FHOLTutorialState; the panel (UHOLTutorialObjectivesPanel) draws the list.
+// Not hooked into a match yet: the guided skirmish (prio:310) will build the panel and call Tick.
+
+namespace HOLTutorialObjectives
+{
+	// Condition kinds as ints (a constant of a file is not visible from another one).
+	int KindResource() { return 0; }      // resource Type at least Amount in stock
+	int KindBuilding() { return 1; }      // at least Amount finished buildings of Type
+	int KindUnit() { return 2; }          // at least Amount trained units of Type
+	int KindAge() { return 3; }           // age Amount reached (1 = first age)
+	int KindEnemyDefeated() { return 4; } // the enemy is defeated
+	int KindDuelWon() { return 5; }       // at least Amount duels won
+}
+
+// One objective: its text and its condition.
+struct FHOLTutorialObjective
+{
+	int Kind = 0;
+	FName Type;
+	int Amount = 1;
+	FText Text;
+}
+
+// The game state the conditions read (filled by UHOLTutorialStateReader in a match, by hand in the tests).
+struct FHOLTutorialState
+{
+	TMap<FName, int> Resources;
+	TMap<FName, int> Buildings;
+	TMap<FName, int> Units;
+	int Age = 1;
+	bool bEnemyDefeated = false;
+	int DuelsWon = 0;
+}
+
+// Where the player is in the list: the index of the current objective (= Num when finished).
+struct FHOLTutorialProgress
+{
+	int Current = 0;
+}
+
+namespace HOLTutorialObjectives
+{
+	FHOLTutorialObjective Make(int Kind, FName Type, int Amount, FText Text)
+	{
+		FHOLTutorialObjective Objective;
+		Objective.Kind = Kind;
+		Objective.Type = Type;
+		Objective.Amount = Amount;
+		Objective.Text = Text;
+		return Objective;
+	}
+
+	int CountOf(const TMap<FName, int>& Counts, FName Type)
+	{
+		int Value = 0;
+		if (Counts.Find(Type, Value))
+			return Value;
+		return 0;
+	}
+
+	// The condition of one objective on the state handed in.
+	bool IsMet(const FHOLTutorialObjective& Objective, const FHOLTutorialState& State)
+	{
+		if (Objective.Kind == KindResource())
+			return CountOf(State.Resources, Objective.Type) >= Objective.Amount;
+		if (Objective.Kind == KindBuilding())
+			return CountOf(State.Buildings, Objective.Type) >= Objective.Amount;
+		if (Objective.Kind == KindUnit())
+			return CountOf(State.Units, Objective.Type) >= Objective.Amount;
+		if (Objective.Kind == KindAge())
+			return State.Age >= Objective.Amount;
+		if (Objective.Kind == KindEnemyDefeated())
+			return State.bEnemyDefeated;
+		if (Objective.Kind == KindDuelWon())
+			return State.DuelsWon >= Objective.Amount;
+		return false;
+	}
+
+	// The current objective is validated when met, then the next one is checked the same frame (in order, never skipped);
+	// a validated objective stays validated. Returns how many were validated by this call.
+	int Advance(const TArray<FHOLTutorialObjective>& Objectives, FHOLTutorialProgress& Progress, const FHOLTutorialState& State)
+	{
+		int Validated = 0;
+		while (Progress.Current < Objectives.Num() && IsMet(Objectives[Progress.Current], State))
+		{
+			Progress.Current++;
+			Validated++;
+		}
+		return Validated;
+	}
+
+	bool IsFinished(const TArray<FHOLTutorialObjective>& Objectives, const FHOLTutorialProgress& Progress)
+	{
+		return Progress.Current >= Objectives.Num();
+	}
+
+	// The texts (fr source, en / ja in Content/Localization/Game and Tools/Localization/fill_po.py). The type's label comes from the caller
+	// (the name already shown by the HUD for that resource, building or unit).
+	FText PanelTitle() { return NSLOCTEXT("HOLTutorialObjectives", "Title", "Objectifs"); }
+	FText AllDoneText() { return NSLOCTEXT("HOLTutorialObjectives", "AllDone", "Tous les objectifs sont atteints"); }
+	FText ResourceText(int Amount, FText Label)
+	{
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Resource", "Amassez {0} {1}"), FText::FromString(f"{Amount}"), Label);
+	}
+	FText BuildingText(int Amount, FText Label)
+	{
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Building", "Construisez : {1} ({0})"), FText::FromString(f"{Amount}"), Label);
+	}
+	FText UnitText(int Amount, FText Label)
+	{
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Unit", "Formez : {1} ({0})"), FText::FromString(f"{Amount}"), Label);
+	}
+	FText AgeText(int Age)
+	{
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "Age", "Atteignez l'âge {0}"), FText::FromString(f"{Age}"));
+	}
+	FText EnemyDefeatedText() { return NSLOCTEXT("HOLTutorialObjectives", "EnemyDefeated", "Vainquez l'ennemi"); }
+	FText DuelWonText(int Count)
+	{
+		return FText::Format(NSLOCTEXT("HOLTutorialObjectives", "DuelWon", "Gagnez {0} duel(s)"), FText::FromString(f"{Count}"));
+	}
+
+	// "Objective 2/5: <text>" for the journal and hol.HUD.Report.
+	FString Describe(const TArray<FHOLTutorialObjective>& Objectives, const FHOLTutorialProgress& Progress)
+	{
+		if (IsFinished(Objectives, Progress))
+			return f"Tutorial objectives: all {Objectives.Num()} done";
+		return f"Tutorial objectives: {Progress.Current + 1}/{Objectives.Num()} " + Objectives[Progress.Current].Text.ToString();
+	}
+}
+
+// READING of the match: the state the conditions read, from what the script already reads (no C++).
+namespace HOLTutorialStateRead
+{
+	// From the slot's FHOLAISummary (HOLAISummary::ReadAISummary(PlayerIndex), the read used by HOLAIBrain.as): stock, finished buildings,
+	// living units (army and peasants) by type, the tier as the age (FHOLAISummary::Tier, AHOLGameState::GetTier).
+	// Resource keys: n"Food", n"Wood", n"Stone", n"Gold".
+	FHOLTutorialState FromSummary(const FHOLAISummary& Summary, bool bEnemyDefeated, int DuelsWon)
+	{
+		FHOLTutorialState State;
+		State.Resources.Add(n"Food", Summary.Food.Stock);
+		State.Resources.Add(n"Wood", Summary.Wood.Stock);
+		State.Resources.Add(n"Stone", Summary.Stone.Stock);
+		State.Resources.Add(n"Gold", Summary.Gold.Stock);
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			if (Summary.Buildings[Index].State == EHOLConstructionState::Finished)
+				AddOne(State.Buildings, Summary.Buildings[Index].TypeName);
+		}
+		for (int Index = 0; Index < Summary.Army.Num(); Index++)
+			AddOne(State.Units, Summary.Army[Index].Type);
+		for (int Index = 0; Index < Summary.Peasants.Num(); Index++)
+			AddOne(State.Units, Summary.Peasants[Index].Type);
+		State.Age = Summary.Tier;
+		// "Enemy defeated" and "duels won" are handed in: FromWorld reads them (defeated slots of AHOLGameState, duels won counted by
+		// UHOLCrusadeSubsystem::NoteDuelWon); the pure tests pass them by hand.
+		State.bEnemyDefeated = bEnemyDefeated;
+		State.DuelsWon = DuelsWon;
+		return State;
+	}
+
+	// FARAMIR-1400 (D1064): the enemy is defeated when another slot than PlayerIndex is defeated (HOLVictoryRead::GetDefeatedMaskIn, AHOLGameState)
+	// and PlayerIndex is not; the duels won are the slot's count (UHOLCrusadeSubsystem::GetDuelsWonForSlot, each won duel the ledger hands to
+	// NoteDuelWon). One opponent in the guided skirmish: "another slot defeated" is that enemy.
+	bool EnemyDefeatedIn(UObject WorldObject, int PlayerIndex)
+	{
+		const int Mask = HOLVictoryRead::GetDefeatedMaskIn(WorldObject);
+		const int Own = 1 << PlayerIndex;
+		return (Mask & Own) == 0 && (Mask & ~Own) != 0;
+	}
+
+	int DuelsWonBy(int PlayerIndex)
+	{
+		UHOLCrusadeSubsystem Crusade = UHOLCrusadeSubsystem::Get();
+		return Crusade != nullptr ? Crusade.GetDuelsWonForSlot(PlayerIndex) : 0;
+	}
+
+	FHOLTutorialState FromWorld(UObject WorldObject, const FHOLAISummary& Summary, int PlayerIndex)
+	{
+		return FromSummary(Summary, EnemyDefeatedIn(WorldObject, PlayerIndex), DuelsWonBy(PlayerIndex));
+	}
+
+	void AddOne(TMap<FName, int>& Counts, FName Type)
+	{
+		int Value = 0;
+		Counts.Find(Type, Value);
+		Counts.Add(Type, Value + 1);
+	}
+}
+
+// The on-screen panel, HUD style (model HOLScenarioPanelScript.as): the title, the current objective, a counter; "all done" at the end.
+// Not hooked yet: the guided skirmish (prio:310) calls Build on its screen's overlay, then Tick(State) each frame.
+class UHOLTutorialObjectivesPanel : UObject
+{
+	UHOLScriptScreen Screen;
+	UBorder Panel;
+	UCommonTextBlock Title;
+	UCommonTextBlock Current;
+	UCommonTextBlock Counter;
+
+	TArray<FHOLTutorialObjective> Objectives;
+	FHOLTutorialProgress Progress;
+	// What is drawn, for the report and the tests (a script test cannot read a widget).
+	FString LastLine = "";
+
+	void Build(UHOLScriptScreen InScreen, UOverlay Frame, TArray<FHOLTutorialObjective> InObjectives)
+	{
+		Screen = InScreen;
+		Objectives = InObjectives;
+		Progress.Current = 0;
+		USizeBox WidthBox = Cast<USizeBox>(Screen.ConstructWidget(USizeBox, n"TutorialObjectivesWidth"));
+		WidthBox.SetMaxDesiredWidth(420.0);
+		WidthBox.SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+		UOverlaySlot WidthSlot = Frame.AddChildToOverlay(WidthBox);
+		WidthSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Right);
+		WidthSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Center);
+		WidthSlot.SetPadding(FMargin(16.0));
+
+		Panel = Screen.MakePanel(n"TutorialObjectivesPanel");
+		Panel.SetPadding(FMargin(14.0, 8.0, 14.0, 12.0));
+		WidthBox.SetContent(Panel);
+
+		UVerticalBox Column = Cast<UVerticalBox>(Screen.ConstructWidget(UVerticalBox, n"TutorialObjectivesColumn"));
+		Column.SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+		Panel.SetContent(Column);
+
+		Title = Screen.MakeText(n"TutorialObjectivesTitle", UHOLTextStyleHUDHeading);
+		Title.SetText(HOLTutorialObjectives::PanelTitle());
+		Column.AddChildToVerticalBox(Title);
+
+		Current = Cast<UCommonTextBlock>(Screen.ConstructWidget(UCommonTextBlock, n"TutorialObjectivesCurrent"));
+		Current.SetStyle(UHOLTextStyleBody);
+		Cast<UTextLayoutWidget>(Current).SetAutoWrapText(true);
+		Column.AddChildToVerticalBox(Current).SetPadding(FMargin(0.0, 6.0, 0.0, 0.0));
+
+		Counter = Screen.MakeText(n"TutorialObjectivesCounter", UHOLTextStyleHUDHeading);
+		Counter.SetColorAndOpacity(UHOLScriptScreen::GetMutedColor());
+		Column.AddChildToVerticalBox(Counter).SetPadding(FMargin(0.0, 6.0, 0.0, 0.0));
+		Draw();
+	}
+
+	// Each frame: the rules move on with the state read, the panel is redrawn when an objective is validated.
+	void Tick(const FHOLTutorialState& State)
+	{
+		if (HOLTutorialObjectives::Advance(Objectives, Progress, State) > 0)
+			Draw();
+	}
+
+	void Draw()
+	{
+		const bool bDone = HOLTutorialObjectives::IsFinished(Objectives, Progress);
+		Current.SetText(bDone ? HOLTutorialObjectives::AllDoneText() : Objectives[Progress.Current].Text);
+		Current.SetColorAndOpacity(bDone ? UHOLScriptScreen::GetAccentColor() : FLinearColor::White);
+		Counter.SetText(FText::FromString(f"{Progress.Current}/{Objectives.Num()}"));
+		LastLine = HOLTutorialObjectives::Describe(Objectives, Progress);
+		UHOLGameMenuScreen::MenuLog(LastLine);
+	}
+}
