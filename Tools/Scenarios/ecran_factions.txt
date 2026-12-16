@@ -40,6 +40,9 @@ capture ecran_factions_legions_unites
 hol.Mouse.Click BuildingsTab
 wait 1
 capture ecran_factions_legions_batiments
+hol.Mouse.Click TechnologiesTab
+wait 1
+capture ecran_factions_legions_technologies
 note 2. Ecran titre : Factions entre Multijoueur et Reglages ; a gauche les deux factions jouables seulement ; les 4 onglets ; textes lisibles, rien de coupe, icones ou carres a lettres.
 hol.Mouse.Click BackButton
 waitui
