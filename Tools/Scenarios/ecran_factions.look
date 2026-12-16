@@ -6,8 +6,9 @@ ecran_factions_aube_presentation | page Factions : a gauche Ordre de l'Aube (cho
 ecran_factions_aube_unites | onglet Unites de l'Aube : Paysan, Moine Lumineux, Arquebusier, Hallebardier, Chevalier Vertueux, chacun avec icone (ou carre a lettres) et la ligne cout / vie / attaque / armure
 ecran_factions_aube_batiments | onglet Batiments de l'Aube : Sanctuaire, Chapelle, Chapelle de campagne, avec leurs chiffres
 ecran_factions_aube_technologies | onglet Technologies de l'Aube : 4 technologies, palier et cout, effet, Bientot sur celles a venir
-ecran_factions_legions_presentation | Legions Noires choisies : difficulte 2 sur 3, presentation et 5 mecaniques
-ecran_factions_legions_unites | onglet Unites des Legions : Zombie, Lancier squelette, Guerrier damne, Necromancien, Abomination
-ecran_factions_legions_batiments | onglet Batiments des Legions : Fosse des damnes, Autel de sang, Necropole, Cimetiere maudit
+ecran_factions_legions_presentation | Legions Noires choisies d'un clic : a gauche Legions Noires en surbrillance (pas l'Aube), onglet Presentation en surbrillance, difficulte 2 sur 3, presentation et 5 mecaniques
+ecran_factions_legions_unites | onglet Unites des Legions (Legions Noires toujours en surbrillance a gauche) : Zombie, Lancier squelette, Guerrier damne, Necromancien, Abomination
+ecran_factions_legions_batiments | onglet Batiments des Legions (Legions Noires toujours en surbrillance a gauche) : Fosse des damnes, Autel de sang, Necropole, Cimetiere maudit
+ecran_factions_legions_technologies | onglet Technologies des Legions : Tour des necromanciens et les autres, palier et cout, effet ; a gauche Legions Noires (cliquee) en surbrillance, l'onglet Technologies en surbrillance
 ecran_factions_nouvelle_partie | Nouvelle partie : un bouton i a droite de chaque liste de faction des lignes occupees, colonnes alignees
 ecran_factions_depuis_nouvelle_partie | page Factions ouverte par le i de ta ligne, sur la faction choisie dans la liste
