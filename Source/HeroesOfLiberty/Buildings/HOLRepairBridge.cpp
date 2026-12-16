@@ -29,14 +29,14 @@ bool UHOLRepairBridge::NativeCanRepair(const bool bOwnBuilding, const bool bFini
 	return Bridge && Bridge->BP_CanRepair(bOwnBuilding, bFinished, DamageTaken, Workers);
 }
 
-float UHOLRepairBridge::NativePointsRepaired(const int32 MaxHealth, const int32 DamageTaken, const int32 Workers, const float DeltaSeconds)
+float UHOLRepairBridge::NativePointsRepaired(const int32 MaxHealth, const int32 DamageTaken, const int32 Workers, const float DeltaSeconds, const bool bMasonry)
 {
 	UHOLRepairBridge* Bridge = Get();
-	return Bridge ? Bridge->BP_PointsRepaired(MaxHealth, DamageTaken, Workers, DeltaSeconds) : 0.f;
+	return Bridge ? Bridge->BP_PointsRepaired(MaxHealth, DamageTaken, Workers, DeltaSeconds, bMasonry) : 0.f;
 }
 
-int32 UHOLRepairBridge::NativeResourceCost(const int32 BuildingCost, const int32 MaxHealth, const int32 Points)
+int32 UHOLRepairBridge::NativeResourceCost(const int32 BuildingCost, const int32 MaxHealth, const int32 Points, const bool bMasonry)
 {
 	UHOLRepairBridge* Bridge = Get();
-	return Bridge ? Bridge->BP_ResourceCost(BuildingCost, MaxHealth, Points) : 0;
+	return Bridge ? Bridge->BP_ResourceCost(BuildingCost, MaxHealth, Points, bMasonry) : 0;
 }
