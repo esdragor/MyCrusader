@@ -52,9 +52,7 @@ class UHOLFactionsScreenScript : UHOLFactionsScreen
 		for (int Index = 0; Index < Keys.Num(); Index++)
 		{
 			UHOLButton Button = MakeFactionsButton(FName("FactionButton_" + Keys[Index].ToString()), HOLFactionInfoRules::FactionName(Keys[Index]));
-			Button.SetIsSelectable(true);
-			Button.SetIsToggleable(true);
-			Button.OnButtonBaseClicked.AddUFunction(this, n"HandleClicked");
+			MakeChoiceButton(Button);
 			List.AddChildToVerticalBox(Button).SetPadding(FMargin(0.0, 4.0));
 			FactionButtons.Add(Button);
 		}
@@ -80,9 +78,7 @@ class UHOLFactionsScreenScript : UHOLFactionsScreen
 		for (int Tab = 0; Tab < TabNames.Num(); Tab++)
 		{
 			UHOLButton Button = MakeFactionsButton(TabNames[Tab], HOLFactionInfoRules::TabLabel(Tab));
-			Button.SetIsSelectable(true);
-			Button.SetIsToggleable(true);
-			Button.OnButtonBaseClicked.AddUFunction(this, n"HandleClicked");
+			MakeChoiceButton(Button);
 			USizeBox TabBox = Cast<USizeBox>(ConstructWidget(USizeBox, FName(TabNames[Tab].ToString() + "Box")));
 			TabBox.SetMinDesiredWidth(220.0);
 			TabBox.AddChild(Button);
@@ -112,6 +108,31 @@ class UHOLFactionsScreenScript : UHOLFactionsScreen
 
 		SelectFactionIndex(0);
 		UHOLFactionsScreen::FactionsLog(f"Factions screen: built, {Keys.Num()} factions");
+	}
+
+	// A faction of the list or a tab: selectable but NOT toggleable (D1062). On a click CommonUI's UCommonButtonBase::HandleButtonClicked
+	// first runs OnButtonBaseClicked (HandleClicked, which selects the clicked button), then toggles the selection itself
+	// (SetIsSelected(!bSelected)): a toggleable button was deselected again and nothing stayed highlighted. Not toggleable, that
+	// second step never deselects; interactable when selected, so the shown one still takes the hover, the focus and a click.
+	void MakeChoiceButton(UHOLButton Button)
+	{
+		Button.SetIsSelectable(true);
+		Button.SetIsToggleable(false);
+		Button.SetIsInteractableWhenSelected(true);
+		Button.OnButtonBaseClicked.AddUFunction(this, n"HandleClicked");
+	}
+
+	// Buttons[Shown] highlighted, the others not. ClearSelection, not SetIsSelected(false): a button that is not toggleable
+	// ignores SetIsSelected(false) (UCommonButtonBase::SetIsSelected).
+	void HighlightOnly(const TArray<UHOLButton>& Buttons, int Shown)
+	{
+		for (int Each = 0; Each < Buttons.Num(); Each++)
+		{
+			if (Each == Shown)
+				Buttons[Each].SetIsSelected(true, false);
+			else if (Buttons[Each].GetSelected())
+				Buttons[Each].ClearSelection();
+		}
 	}
 
 	// A faction's four pages (Présentation, Unités, Bâtiments, Technologies), each in its scroll box.
@@ -217,8 +238,7 @@ class UHOLFactionsScreenScript : UHOLFactionsScreen
 		if (Keys.Num() == 0)
 			return;
 		ShownFaction = Math::Clamp(Index, 0, Keys.Num() - 1);
-		for (int Each = 0; Each < FactionButtons.Num(); Each++)
-			FactionButtons[Each].SetIsSelected(Each == ShownFaction, false);
+		HighlightOnly(FactionButtons, ShownFaction);
 		if (Sheets != nullptr)
 			Sheets.SetActiveWidgetIndex(ShownFaction);
 		const FName Key = Keys[ShownFaction];
@@ -234,8 +254,7 @@ class UHOLFactionsScreenScript : UHOLFactionsScreen
 	void SelectTab(int Tab)
 	{
 		ShownTab = Math::Clamp(Tab, 0, 3);
-		for (int Each = 0; Each < Tabs.Num(); Each++)
-			Tabs[Each].SetIsSelected(Each == ShownTab, false);
+		HighlightOnly(Tabs, ShownTab);
 		if (SheetPages.IsValidIndex(ShownFaction) && SheetPages[ShownFaction] != nullptr)
 			SheetPages[ShownFaction].SetActiveWidgetIndex(ShownTab);
 		UHOLFactionsScreen::FactionsLog(f"Factions screen: tab {ShownTab}");
