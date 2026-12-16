@@ -8,7 +8,7 @@
 - E-art_icon.md, E-art_lab.md, E-art_editor_menus.md, E-art_gallery.md : outils d artiste, LOGIQUE SEULEMENT.
 - E-wall_fine_block.md, E-wall_fine_hand.md, E-wall_diag_smooth_cross.md : LOGIQUE SEULEMENT (geste interne hol.Wall.PlaceLine).
 - E-crusade_call.md, E-gather_follow.md, E-playtest_hero_army.md : LOGIQUE SEULEMENT (scenarios de mesure / audit Sanity).
-- E-necropolis_build.md : PREPAREE, NON PRETE ; E-stealth_two_clients.md : PLAN, NON LANCE.
+- E-necropolis_build.md : PREPAREE, NON PRETE ; E-stealth_two_clients.md : LANCE PASS 9/9, geste reel (ARWEN-0950, 2026-12-15), fiche archivee dans Docs\Archive\Retours_2026-12-16\ (0a-RETOURSDIR-0954).
 
 ## Fiches Q-* ouvertes (valeurs par defaut codees)
 Q-bois-tirs-zero, Q-bonus-hauteur-tireurs, Q-essai-reseau-e5, Q-forum-final, Q-forum-garnison, Q-porte-pierre, Q-reparation-maconnerie (etat : Auto_Journey_Retours.md, section 2).
