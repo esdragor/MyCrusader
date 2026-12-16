@@ -7,9 +7,16 @@ mannequin or the peasant left the units opaque to the stealth zones again (ARWEN
 This test runs the real make_material of each script (--material-only, and the soldiers' fold=False variant) against a fake
 `unreal` module that records the blend mode and the node graph, in two cases: the asset already exists (as in main: Masked, mask
 wired) and the asset is new (Opaque). The effect asserted per material: blend mode Masked, and the opacity mask reached through
-a Custom node from the PerInstanceCustomData node of data index 4. Runs WITHOUT the editor:
+a Custom node from the PerInstanceCustomData node of data index 4.
+Since ELROND-1125 (bug D887 A, found by INTEG-200 on 2026-12-16): the Custom code must read Parameters.SvPosition (the HLSL member
+of FMaterialPixelParameters); SVPosition does not compile (MaterialTemplate.ush "no member named 'SVPosition'"), the game froze
+53 to 95 s compiling the shaders and the net clients timed out. Checked three ways: the DITHER_CODE constant of stealth_dither.py,
+the code really stored in the three .uasset of Content/Units/Materials (bytes of the package), and make_stealth_unit_materials.py
+run on the assets of main, which must leave ONE dither per material (the stale SVPosition node removed, not left beside the new one).
+Runs WITHOUT the editor:
   python -I Tools/Tests/stealth_materials_regen_test.py      (exit 0 = PASS)
 """
+import ast
 import os
 import runpy
 import sys
@@ -46,6 +53,9 @@ class FakeExpression:
     def get_editor_property(self, name):
         return self.props.get(name)
 
+    def get_class(self):
+        return types.SimpleNamespace(get_name=lambda: self.kind)
+
 
 class FakeMaterial:
     def __init__(self, blend_mode):
@@ -70,7 +80,7 @@ class FakeUnreal(types.ModuleType):
         self.Paths = types.SimpleNamespace(project_dir=lambda: PROJECT + os.sep, convert_relative_path_to_full=lambda p: p)
         self.log = lambda text: None
         self.log_warning = lambda text: None
-        self.load_asset = lambda path: self.store.get(path)
+        self.load_asset = self._load
         self.AssetToolsHelpers = types.SimpleNamespace(get_asset_tools=lambda: types.SimpleNamespace(create_asset=self._create))
         self.EditorAssetLibrary = types.SimpleNamespace(
             does_asset_exist=lambda path: path in self.store, save_loaded_asset=lambda asset, only_dirty=True: True)
@@ -78,7 +88,10 @@ class FakeUnreal(types.ModuleType):
             delete_all_material_expressions=self._delete_all, create_material_expression=self._expression,
             connect_material_expressions=self._connect, connect_material_property=self._connect_property,
             recompile_material=lambda material: None, set_base_material_usage=lambda material, usage, flag: True,
-            get_num_material_expressions=lambda material: len(material.expressions))
+            get_num_material_expressions=lambda material: len(material.expressions),
+            get_material_expressions=lambda material: list(material.expressions),
+            delete_material_expression=self._delete_one,
+            get_inputs_for_material_expression=lambda material, expression: [s for s, o in expression.inputs.values()])
         self.BlendMode = Enum()
         self.MaterialProperty = Enum()
         self.current = None
@@ -94,6 +107,17 @@ class FakeUnreal(types.ModuleType):
         self.current = material
         material.expressions = []
         material.properties = {}
+
+    def _load(self, path):
+        # make_stealth_unit_materials.py loads the asset then wires it: the loaded one is the current one.
+        material = self.store.get(path)
+        if material is not None:
+            self.current = material
+        return material
+
+    def _delete_one(self, material, expression):
+        material.expressions = [e for e in material.expressions if e is not expression]
+        material.properties = {p: e for p, e in material.properties.items() if e is not expression}
 
     def _expression(self, material, kind, x, y):
         expression = FakeExpression(kind.__name__ if isinstance(kind, type) else str(kind))
@@ -128,6 +152,8 @@ def prefilled_store():
         data = FakeExpression("MaterialExpressionPerInstanceCustomData")
         data.props["data_index"] = OPACITY_INDEX
         dither = FakeExpression("MaterialExpressionCustom")
+        dither.props["description"] = "StealthDither"
+        dither.props["code"] = "float2 Pixel = floor(Parameters.SVPosition.xy);"  # the code of main before ELROND-1125
         dither.inputs["Opacity"] = (data, "")
         material.expressions = [data, dither]
         material.properties[MASK_PROPERTY] = dither
@@ -170,8 +196,76 @@ def run_script(name, store, soldiers):
 
 
 
+NAMES = ("M_UnitPlayerColor", "M_UnitPlayerColorProps", "M_UnitPlayerColorWeapons")
+BAD, GOOD = "SVPosition", "Parameters.SvPosition"
+
+
+def code_problem(code, where):
+    """None when the dither code reads Parameters.SvPosition and never SVPosition (MaterialTemplate.ush rejects it)."""
+    if BAD in code:
+        return "%s: the dither code reads %s (no such member of FMaterialPixelParameters, shader compile error)" % (where, BAD)
+    if GOOD not in code:
+        return "%s: the dither code does not read %s" % (where, GOOD)
+    return None
+
+
+def dither_constant_problem():
+    """The DITHER_CODE of stealth_dither.py, read without importing it (it imports unreal)."""
+    with open(os.path.join(EDITOR, "stealth_dither.py"), encoding="utf-8") as source:
+        tree = ast.parse(source.read())
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "DITHER_CODE" for t in node.targets):
+            return code_problem(ast.literal_eval(node.value), "stealth_dither.py DITHER_CODE")
+    return "stealth_dither.py: no DITHER_CODE"
+
+
+def uasset_problems():
+    """The code really stored in the three packages (the Custom node's FString, ANSI or UTF-16 in the .uasset)."""
+    problems = []
+    for name in NAMES:
+        path = os.path.join(PROJECT, "Content", "Units", "Materials", name + ".uasset")
+        with open(path, "rb") as package:
+            data = package.read()
+
+        def has(text):
+            return text.encode("ascii") in data or text.encode("utf-16-le") in data
+
+        if has(BAD):
+            problems.append("%s.uasset: stores a Custom code reading %s (shader compile error, 53-95 s freeze)" % (name, BAD))
+        if not has("StealthDither") or not has(GOOD):
+            problems.append("%s.uasset: no StealthDither node reading %s" % (name, GOOD))
+    return problems
+
+
+def regen_problems():
+    """make_stealth_unit_materials.py on the assets of main: one dither per material, reading SvPosition."""
+    problems = []
+    store = prefilled_store()
+    run_script("make_stealth_unit_materials.py", store, False)
+    for name in NAMES:
+        material = store[FOLDER + name]
+        dithers = [e for e in material.expressions
+                   if e.kind == "MaterialExpressionCustom" and e.props.get("description") == "StealthDither"]
+        if len(dithers) != 1:
+            problems.append("make_stealth_unit_materials.py: %s has %d StealthDither nodes, expected 1 (the stale one stays "
+                            "in the package)" % (name, len(dithers)))
+        for dither in dithers:
+            problem = code_problem(dither.props.get("code") or "", "make_stealth_unit_materials.py " + name)
+            if problem:
+                problems.append(problem)
+        problem = stealth_problem(material)
+        if problem:
+            problems.append("make_stealth_unit_materials.py: %s %s" % (name, problem))
+    return problems
+
+
 def main():
     problems = []
+    problem = dither_constant_problem()
+    if problem:
+        problems.append(problem)
+    problems += uasset_problems()
+    problems += regen_problems()
     cases = [
         ("make_skinned_mannequin.py", False, ["M_UnitPlayerColor"]),
         ("make_peasant_mesh.py", True, ["M_UnitPlayerColorProps", "M_UnitPlayerColorWeapons"]),

@@ -610,7 +610,8 @@ void Test_CGTables(FUnitTest& T)
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Barracks, 3).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Barracks, 3).TypeName == n"DamnedWarrior", "Barracks, R: produce a Damned Warrior (L4)");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Barracks, 4).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Barracks, 4).TypeName == n"VirtuousKnight", "Barracks, T: produce a Virtuous Knight (D864; the Dawn's grid is then A Halberdier, Z Man-at-arms, E Virtuous Knight through FilterProduces)");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Barracks, 5).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Barracks, 5).TypeName == n"TempleSergeant", "Barracks, cell 5: produce a Temple Sergeant (D902; the lane check is the server seat check)");
-	for (int Cell = 6; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Barracks, 6).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Barracks, 6).TypeName == n"SpectreAssassin", "Barracks, cell 6: produce a Spectre Assassin (GLORFINDEL-1600: appended after the Temple Sergeant so the cells of the D864 and D902 units do not move)");
+	for (int Cell = 7; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
 	{
 		T.AssertTrue(HOLCommandGridRules::GetCommand(Barracks, Cell).Command == EHOLGridCommandKind::None, "Barracks: the other cells are empty");
 	}
