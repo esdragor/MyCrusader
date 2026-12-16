@@ -268,3 +268,4 @@ Image de la page « Comment jouer » Units (HowToPlay_Units, HOLHowToPlayScreen.
 Image de la page « Comment jouer » Hero (HowToPlay_Hero, HOLHowToPlayScreen.as) : cadre vide gris [rien]
 Image de la page « Comment jouer » Duel (HowToPlay_Duel, HOLHowToPlayScreen.as) : cadre vide gris [rien]
 Image de la page « Comment jouer » Victory (HowToPlay_Victory, HOLHowToPlayScreen.as) : cadre vide gris [rien]
+Carte de la partie guidée (hol.Tutorial.GuidedSkirmish, HOLTutorialGuidedSkirmish.as ConfigJson) : Plain en petite taille, la carte d'essai du moteur, en attendant la carte dédiée du tutoriel (prio:311) [rien]

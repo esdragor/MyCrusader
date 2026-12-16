@@ -563,6 +563,40 @@ namespace HOLCombat
 	}
 
 	/**
+	 * CELEBORN-1010 (residue #2 of melee_stuck, prio:142): the target a rear slide's kept side was read for, and the seconds left of the hold after it changed.
+	 * The kept side is turned by the goal rule (AdvanceSlideSide) when the goal is clearly on the other hand; but a CHANGE of target (the retarget, the
+	 * search, the aid) moves the goal to the other hand at once, and the slide reversed its walk the step after, then back at the next change (an orbit).
+	 */
+	struct FSlideRetargetState
+	{
+		int32 Target = INDEX_NONE;
+		float HoldSeconds = 0.f;
+	};
+
+	/**
+	 * Whether the goal rule may turn the kept side this step: false for HoldTime seconds after the target changed from one target to another (INDEX_NONE = none:
+	 * no change is read from or to it). HoldTime 0 = as before (always true). Call once per step of the slide with the current target and Dt.
+	 */
+	inline bool AdvanceSlideRetarget(FSlideRetargetState& State, const int32 Target, const float Dt, const float HoldTime)
+	{
+		// A change from one target to another starts the hold; the hold counts down by step and puts the goal rule by while it lasts.
+		if (Target != INDEX_NONE)
+		{
+			if (State.Target != INDEX_NONE && State.Target != Target && HoldTime > 0.f)
+			{
+				State.HoldSeconds = HoldTime;
+			}
+			State.Target = Target;
+		}
+		if (State.HoldSeconds > 0.f)
+		{
+			State.HoldSeconds -= Dt;
+			return false;
+		}
+		return true;
+	}
+
+	/**
 	 * CELEBORN-0943 (residue #2 of melee_stuck_8, unit #5 of CELEBORN-0918 runs 1/3/4: 634 degrees in 3 s, 1805 cm walked, 431 cm net): a rear slide's
 	 * velocity is smoothed (a turn of at most Speed * RearSlideMaxChange a step), so a soldier that overshoots its goal point at full speed (the SlideTurn
 	 * lines of ent 5: wanted 341,608 then -679,-159 then 211,-664 within 1.8 s, blocker -1) orbits it, its turning circle wider than its distance to the

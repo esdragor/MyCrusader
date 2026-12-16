@@ -10,14 +10,14 @@ class UHOLRepairBridgeScript : UHOLRepairBridge
 	}
 
 	UFUNCTION(BlueprintOverride)
-	float PointsRepaired(int MaxHealth, int DamageTaken, int Workers, float DeltaSeconds)
+	float PointsRepaired(int MaxHealth, int DamageTaken, int Workers, float DeltaSeconds, bool bMasonry)
 	{
-		return HOLRepairRules::PointsRepaired(MaxHealth, DamageTaken, Workers, DeltaSeconds);
+		return HOLRepairRules::PointsRepaired(MaxHealth, DamageTaken, Workers, DeltaSeconds, bMasonry);
 	}
 
 	UFUNCTION(BlueprintOverride)
-	int ResourceCost(int BuildingCost, int MaxHealth, int Points)
+	int ResourceCost(int BuildingCost, int MaxHealth, int Points, bool bMasonry)
 	{
-		return HOLRepairRules::ResourceCost(BuildingCost, MaxHealth, Points);
+		return HOLRepairRules::ResourceCost(BuildingCost, MaxHealth, Points, bMasonry);
 	}
 }

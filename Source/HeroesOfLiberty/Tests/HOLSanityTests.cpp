@@ -530,7 +530,40 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 			TestTrue(*FString::Printf(TEXT("control: the goal rule still turns the soldier (%d turns in 4 s)"), Turns), Turns >= 2);
 			TestTrue(*FString::Printf(TEXT("a goal turn holds the 1 s commitment: no second goal turn within 20 steps (shortest %d)"), ShortestInterval), Turns < 2 || ShortestInterval >= 20);
 		}
-		// CELEBORN-1040 (residue #2 of melee_stuck, SlideShutZero site 2, HOLSimulationProcessors stand path): a soldier that committed a turn (ShutSeconds -1 s)
+		// CELEBORN-1010 (residue #2 of melee_stuck, prio:142): the slide walks its kept side (hand +1) with the goal on that side; the target changes (the retarget, the
+			// search or the aid takes another enemy) and the goal is now clearly on the other hand (-0.8): the goal rule reversed the walk the very next step, and again at the
+			// next change (the orbit of unit #10). The hold after a change of target (0.6 s) keeps the walk; past it, a goal still on the other hand turns it (the rule is kept).
+			{
+				const float RetargetDt = 0.05f;
+				const float RetargetHold = 0.6f;
+				const auto Walk = [&](const bool bChangeTarget, int32& OutTurnStep)
+				{
+					HOLCombat::FSlideSideState Side;
+					Side.Hand = 1.;
+					HOLCombat::FSlideRetargetState Retarget;
+					OutTurnStep = -1;
+					for (int32 Step = 0; Step < 60 && OutTurnStep < 0; ++Step) // 3 s; the target changes at step 10
+					{
+						const bool bAfter = Step >= 10;
+						const int32 Target = (bChangeTarget && bAfter) ? 6 : 5;
+						const double GoalSide = bAfter ? -0.8 : 0.8;
+						const bool bGoalRule = HOLCombat::AdvanceSlideRetarget(Retarget, Target, RetargetDt, RetargetHold);
+						HOLCombat::AdvanceSlideSide(Side, bGoalRule, GoalSide, false, false, RetargetDt, 1.f, 0.5, 1.f, false);
+						if (Side.Hand < 0.)
+						{
+							OutTurnStep = Step;
+						}
+					}
+				};
+				int32 SameTargetTurn = -1;
+				int32 ChangedTargetTurn = -1;
+				Walk(false, SameTargetTurn);
+				Walk(true, ChangedTargetTurn);
+				TestEqual(TEXT("control: the same target, its goal clearly on the other hand: the goal rule turns the walk at once"), SameTargetTurn, 10);
+				TestTrue(*FString::Printf(TEXT("a change of target holds the walk for 0.6 s: no turn within 12 steps of it (turned at step %d, the change at step 10)"), ChangedTargetTurn), ChangedTargetTurn < 0 || ChangedTargetTurn >= 10 + 12);
+				TestTrue(*FString::Printf(TEXT("past the hold, a goal still on the other hand turns the walk (turned at step %d)"), ChangedTargetTurn), ChangedTargetTurn >= 10 + 12 && ChangedTargetTurn <= 10 + 16);
+			}
+			// CELEBORN-1040 (residue #2 of melee_stuck, SlideShutZero site 2, HOLSimulationProcessors stand path): a soldier that committed a turn (ShutSeconds -1 s)
 		// and stands for 0.6 s (12 steps, more than RearSlideForgetTime 0.5 s: a walk re-issued every ~1 s stands it a step at a time) must keep its committed
 		// turn: the stand used to clear the way and the shut time, so the goal rule re-chose the shut side one second later (a spin of ~1 s).
 		{
