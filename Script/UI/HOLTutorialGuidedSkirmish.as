@@ -1,7 +1,7 @@
 // The guided skirmish (D1063 form 3, D1064, prio:310 of Docs/GDD/Systemes/15_Interface/Tutoriel.md), script only.
 // RULES (pure, tested without a match, HOLTutorialGuidedSkirmish_Test.as): the objectives of a typical game, in order, for the
 // objectives engine (HOLTutorialObjectives.as): Peasants, resources, a building, the tier passage, an army, the victory.
-// Not launched yet: the console command and the panel in the match need the launch of a fixed configuration (see the report FARAMIR-1710).
+// RED STUB (INTEG-IAINIT-1800): the launch (hol.Tutorial.GuidedSkirmish) and the "guided game" mark are stubs, the tests below fail.
 
 namespace HOLTutorialGuidedSkirmish
 {
@@ -30,4 +30,15 @@ namespace HOLTutorialGuidedSkirmish
 			HOLTutorialObjectives::EnemyDefeatedText()));
 		return List;
 	}
+
+	// ---- The launch and the mark of a guided game: stubs ----
+	FString ConfigJson() { return ""; }
+	FString ConfigPath() { return ""; }
+	FString LaunchLine(FString Path) { return ""; }
+	bool PrepareConfigFile(FString& OutPath) { return false; }
+	void Start() {}
+	bool IsGuidedLevel(int Code) { return false; }
+	bool IsGuidedMatch(const TArray<int>& SlotLevels, int LocalSlot) { return false; }
+	float ReadIntervalSeconds() { return 0.0; }
+	bool ReadDue(float Now, float LastRead) { return false; }
 }
