@@ -133,6 +133,80 @@ void Test_FactionsScreenWidgets(FUnitTest& T)
 	HOLScreenTest::EndScreenTest();
 }
 
+// A player's click on a button of the page, through the path the mouse takes: the button's inner UButton (CommonUI's
+// InternalRootButtonBase) fires OnClicked, which runs UCommonButtonBase::HandleButtonClicked (its own selection handling, then
+// OnButtonBaseClicked), never the page's handler called directly. False if the button or its inner button is missing.
+bool FS_Click(UHOLFactionsScreen Screen, FName Name)
+{
+	UCommonButtonBase Button = Cast<UCommonButtonBase>(HOLScreenTest::FindWidgetByName(Screen, Name));
+	UButton Root = Button != nullptr ? Cast<UButton>(HOLScreenTest::FindWidgetByName(Button, n"InternalRootButtonBase")) : nullptr;
+	if (Root == nullptr)
+		return false;
+	Root.OnClicked.Broadcast();
+	return true;
+}
+
+// Exactly one of Names shows selected (the gold of a selected button), the one at Wanted.
+void FS_AssertOnlySelected(FUnitTest& T, UHOLFactionsScreen Screen, const TArray<FName>& Names, int Wanted, FString When)
+{
+	for (int Index = 0; Index < Names.Num(); Index++)
+	{
+		UCommonButtonBase Button = Cast<UCommonButtonBase>(HOLScreenTest::FindWidgetByName(Screen, Names[Index]));
+		T.AssertNotNull(Button, f"{Names[Index]} exists ({When})");
+		if (Button == nullptr)
+			continue;
+		if (Index == Wanted)
+			T.AssertTrue(Button.GetSelected(), f"{Names[Index]} is highlighted {When}");
+		else
+			T.AssertFalse(Button.GetSelected(), f"{Names[Index]} is not highlighted {When}");
+	}
+}
+
+// D1062, the capture of 2026-12-16: after a click on a faction of the list no faction was highlighted any more (the click's own
+// selection toggle undid the page's). The clicked faction, and the clicked tab, stay highlighted, alone; a second click on them too.
+void Test_FactionsClickKeepsHighlight(FUnitTest& T)
+{
+	UHOLFactionsScreen Screen = FS_CreateScreen(T);
+	if (Screen == nullptr)
+		return;
+	UHOLFactionsScreenScript Page = Cast<UHOLFactionsScreenScript>(Screen);
+	T.AssertNotNull(Page, "the page is the script's");
+	TArray<FName> Factions;
+	Factions.Add(n"FactionButton_Dawn");
+	Factions.Add(n"FactionButton_Legions");
+	TArray<FName> TabNames;
+	TabNames.Add(n"PresentationTab");
+	TabNames.Add(n"UnitsTab");
+	TabNames.Add(n"BuildingsTab");
+	TabNames.Add(n"TechnologiesTab");
+	FS_AssertOnlySelected(T, Screen, Factions, 0, "on opening");
+	FS_AssertOnlySelected(T, Screen, TabNames, 0, "on opening");
+
+	T.AssertTrue(FS_Click(Screen, n"FactionButton_Legions"), "the Legions' button is clicked");
+	if (Page != nullptr)
+		T.AssertEquals(Page.GetShownFactionKey(), n"Legions", "the click shows the Legions");
+	FS_AssertOnlySelected(T, Screen, Factions, 1, "after a click on the Legions");
+	FS_AssertOnlySelected(T, Screen, TabNames, 0, "after a click on the Legions");
+
+	T.AssertTrue(FS_Click(Screen, n"TechnologiesTab"), "the Technologies tab is clicked");
+	if (Page != nullptr)
+		T.AssertEquals(Page.GetShownTab(), 3, "the click shows the Technologies");
+	FS_AssertOnlySelected(T, Screen, TabNames, 3, "after a click on Technologies");
+	FS_AssertOnlySelected(T, Screen, Factions, 1, "after a click on Technologies");
+
+	// A second click on what is already shown changes nothing.
+	T.AssertTrue(FS_Click(Screen, n"FactionButton_Legions"), "the Legions' button is clicked again");
+	FS_AssertOnlySelected(T, Screen, Factions, 1, "after a second click on the Legions");
+	T.AssertTrue(FS_Click(Screen, n"TechnologiesTab"), "the Technologies tab is clicked again");
+	FS_AssertOnlySelected(T, Screen, TabNames, 3, "after a second click on Technologies");
+
+	T.AssertTrue(FS_Click(Screen, n"FactionButton_Dawn"), "the Dawn's button is clicked");
+	FS_AssertOnlySelected(T, Screen, Factions, 0, "after a click on the Dawn");
+	T.AssertTrue(FS_Click(Screen, n"UnitsTab"), "the Unités tab is clicked");
+	FS_AssertOnlySelected(T, Screen, TabNames, 1, "after a click on Unités");
+	HOLScreenTest::EndScreenTest();
+}
+
 void Test_FactionsTitleButton(FUnitTest& T)
 {
 	T.AssertEquals(UHOLTitleScreen::ButtonLabel(n"FactionsButton").ToString(), "Factions", "the title's Factions button label");
