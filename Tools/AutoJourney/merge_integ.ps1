@@ -34,12 +34,12 @@ $cur = Git-Text $IntegRoot @('branch', '--show-current')
 if ($cur -ne $Branch) { Stop-Fail "-IntegRoot est sur '$cur', pas sur '$Branch' (rien ne bouge)" }
 $mainCur = Git-Text $MainRoot @('branch', '--show-current')
 if ($mainCur -ne 'main') { Stop-Fail "-MainRoot est sur '$mainCur', pas sur main" }
-$dirtyInteg = @((Git-Text $IntegRoot @('status', '--short', '--untracked-files=no')) -split "`n" | Where-Object { $_.Trim() })
+$dirtyInteg = @((Git-Text $IntegRoot @('status', '--short', '--untracked-files=no')) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($dirtyInteg.Count -gt 0) { Stop-Fail ("-IntegRoot a des fichiers suivis modifies : " + ($dirtyInteg -join ' ; ')) }
 $DocRe = '^(Auto_Journey[^/]*\.md|EtapeDefini\.md|GDD\.md|Retours/.+|Placeholders[^/]*\.(txt|md)|[^/]*InProgress\.md|Docs/(GDD|Sujets|Rapports|Archive)/.+|Docs/[^/]+\.(md|txt|log))$'
 $base = Git-Text $MainRoot @('merge-base', $Branch, 'main')
 if (-not $base -or $base -match '\s') { Stop-Fail "pas de base commune entre $Branch et main : $base" }
-$changed = @((Git-Text $MainRoot @('diff', '--name-only', "$base..main")) -split "`n" | Where-Object { $_.Trim() })
+$changed = @((Git-Text $MainRoot @('diff', '--name-only', "$base..main")) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $codeOnMain = @($changed | Where-Object { $_ -notmatch $DocRe })
 if ($codeOnMain.Count -gt 0) { Stop-Fail ("main a du CODE neuf depuis le depart de $Branch (non teste avec elle ; refaire l'integration sur main) : " + (($codeOnMain | Select-Object -First 10) -join ', ')) }
 
@@ -62,7 +62,7 @@ if ($Docs.Count -gt 0) {
 }
 
 # 2. main dans la branche d'integration (la liste des docs de main a pu changer avec l'etape 1 : on refait le controle)
-$changed = @((Git-Text $MainRoot @('diff', '--name-only', "$base..main")) -split "`n" | Where-Object { $_.Trim() })
+$changed = @((Git-Text $MainRoot @('diff', '--name-only', "$base..main")) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $codeOnMain = @($changed | Where-Object { $_ -notmatch $DocRe })
 if ($codeOnMain.Count -gt 0) { Stop-Fail ("apres l'etape 1, main a du CODE : " + ($codeOnMain -join ', ')) }
 $mg = Git-Text $IntegRoot @('merge', '--no-edit', 'main')

@@ -3103,8 +3103,10 @@ if ($NetListening) {
 # 780 s with the camera's parts (-Full): the sequence takes ~285 s since J6b.2b (the build gap part), ~30 s more with the
 # barracks (J7a.2), the start ~20 s; past 480 s with the combat and orders parts (J7b.3: attack-move and hold, ~45 s more);
 # ~660 s with the straggler's groups (J7b trial feedback 1, ~105 s more), when 660 s cut the last parts off.
-# 120 s otherwise: the default's smoke part is done ~40 s after the launch (D327), the menu part ~15 s.
-$GameLimitSeconds = if ($Parts -contains "camera") { 960 } else { 120 }
+# 120 s otherwise: the default's smoke part is done ~40 s after the launch (D327).
+# 240 s with the menu part (LEGOLAS 2026-12-15): it is no longer ~15 s since its "ailaunch" match (IA0.6 S3, c2b8f3f1e):
+# ~45 s of menu (ailaunch ~27 s) after a ~50 s start on a loaded machine, PASS at 114 s and cut at 120 s the same hour.
+$GameLimitSeconds = if ($Parts -contains "camera") { 960 } elseif ($Parts -contains "menu") { 240 } else { 120 }
 $GameTimedOut = if ($GameNeeded) { -not $GameProcess.WaitForExit($GameLimitSeconds * 1000) } else { $false }
 if ($GameTimedOut -and $GameProcess) { $GameProcess.Kill() }
 $GameSeconds = [Math]::Round($Clock.Elapsed.TotalSeconds)

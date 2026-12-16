@@ -1,0 +1,56 @@
+# Page Factions (D1062) : les trois acces (menu d'Echap en partie, ecran titre, bouton i de Nouvelle partie), les deux factions jouables et leurs 4 onglets.
+# GESTE: reel (hol.Mouse.Click = vrai clic souris sur le bouton nomme ; hol.UI.Open GameMenu = Echap en partie, raccourci du scenario).
+# play.ps1 lance la partie du .json (Plain, toi = Legions Noires, une IA de l'Aube sans cerveau) : le scenario commence en partie, puis va au menu.
+r.SetRes 1920x1080w
+frames 30
+hol.UI.Open GameMenu
+waitui
+capture ecran_factions_menu_partie
+hol.Mouse.Click FactionsButton
+waitui
+capture ecran_factions_partie
+note 1. En partie, Echap puis Factions : la page s'ouvre sur ta faction (Legions Noires) ; tu peux lire celle de l'adversaire (Ordre de l'Aube) ; Retour revient au menu.
+hol.Mouse.Click BackButton
+waitui
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+frames 20
+capture ecran_factions_titre
+hol.Mouse.Click FactionsButton
+waitui
+capture ecran_factions_aube_presentation
+hol.Mouse.Click UnitsTab
+wait 1
+capture ecran_factions_aube_unites
+hol.Mouse.Click BuildingsTab
+wait 1
+capture ecran_factions_aube_batiments
+hol.Mouse.Click TechnologiesTab
+wait 1
+capture ecran_factions_aube_technologies
+hol.Mouse.Click FactionButton_Legions
+wait 1
+hol.Mouse.Click PresentationTab
+wait 1
+capture ecran_factions_legions_presentation
+hol.Mouse.Click UnitsTab
+wait 1
+capture ecran_factions_legions_unites
+hol.Mouse.Click BuildingsTab
+wait 1
+capture ecran_factions_legions_batiments
+note 2. Ecran titre : Factions entre Multijoueur et Reglages ; a gauche les deux factions jouables seulement ; les 4 onglets ; textes lisibles, rien de coupe, icones ou carres a lettres.
+hol.Mouse.Click BackButton
+waitui
+hol.Mouse.Click PlayButton
+waitui
+capture ecran_factions_nouvelle_partie
+hol.Mouse.Click SlotFactionInfo0
+waitui
+capture ecran_factions_depuis_nouvelle_partie
+note 3. Nouvelle partie : le i a cote de chaque faction ouvre la fiche de la faction choisie sur sa ligne ; Retour revient a Nouvelle partie.
+waitkey Entree : j'ai essaye (Retour ramene a Nouvelle partie)
+hol.Mouse.Click BackButton
+waitui
+quit

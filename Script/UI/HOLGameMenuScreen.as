@@ -11,6 +11,7 @@ class UHOLGameMenuScreenScript : UHOLGameMenuScreen
 	UHOLButton ReturnButton;
 	UHOLButton QuitButton;
 	UHOLButton ResultButton;
+	UHOLButton FactionsButton;
 	// The view shown (HOLGameMenuScript::Make), what the clicks are judged on.
 	FHOLGameMenuView View;
 	FString PauseLabel = "";
@@ -22,6 +23,8 @@ class UHOLGameMenuScreenScript : UHOLGameMenuScreen
 		AddMenuTitle(Column, n"Title", FText::FromString(HOLGameMenuScript::Label(View, n"Title")));
 		ResumeButton = AddMenuButtonNamed(Column, n"ResumeButton");
 		PauseButton = AddMenuButtonNamed(Column, n"PauseButton");
+		// D1062: the Factions page over the match.
+		FactionsButton = AddMenuButtonNamed(Column, n"FactionsButton");
 		SurrenderButton = AddMenuButtonNamed(Column, n"SurrenderButton");
 		// The end banner's texts (same keys, already translated).
 		ReturnButton = AddMenuButtonNamed(Column, n"ReturnButton");
@@ -106,5 +109,19 @@ class UHOLGameMenuScreenScript : UHOLGameMenuScreen
 			ReturnToLobby();
 		else if (Action == EHOLGameMenuAction::ShowResult)
 			ShowResult();
+		else if (Action == EHOLGameMenuAction::Factions)
+			OpenOwnFactionSheet();
+	}
+
+	// The Factions page on the player's own faction (a spectator: the first listed).
+	void OpenOwnFactionSheet()
+	{
+		const FHOLGameMenuFacts Facts = UHOLGameMenuScreen::ReadFacts(GetOwningPlayer());
+		FName Key = NAME_None;
+		AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
+		if (State != nullptr && Facts.bKnown && Facts.MySlot >= 0)
+			Key = FName(HOLFactionRulesRead::GetFactionKey(State.GetSlotFaction(Facts.MySlot)));
+		UHOLGameMenuScreen::MenuLog(f"Game menu: factions page on {Key}");
+		UHOLFactionsScreen::OpenFactions(GetOwningPlayer(), Key);
 	}
 }

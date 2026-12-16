@@ -58,6 +58,7 @@ sys.path.insert(0, TOOLS_DIR)
 import anim_rig  # noqa: E402
 import peasant_props  # noqa: E402
 import soldier_props  # noqa: E402
+import stealth_dither  # noqa: E402  (D887 A: the three unit materials stay Masked with the stealth dither)
 import art_visual_io  # noqa: E402  (AR0-d2 3b, D925: the mesh and provider go into the types' DA_Art)
 
 SOURCE_MESH = "/Game/Units/Mannequin/SKM_Mannequin_Classic"
@@ -212,6 +213,7 @@ def make_material(name=MATERIAL_NAME, fold=True):
     roughness = lib.create_material_expression(material, unreal.MaterialExpressionConstant, -300, 300)
     roughness.set_editor_property("r", 1.0)
     lib.connect_material_property(roughness, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    stealth_dither.make_masked(material)
     lib.recompile_material(material)
     assets.save_loaded_asset(material)
     log("materiau %s : %d noeuds%s" % (path, lib.get_num_material_expressions(material),

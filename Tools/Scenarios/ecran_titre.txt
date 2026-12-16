@@ -7,8 +7,8 @@ waitmap MainMenu
 waitui
 frames 20
 capture ecran_titre_menu
-note 1. Titre : "Heroes of Liberty" en grand, puis 4 boutons dans l'ordre Jouer / Multijoueur / Reglages / Quitter, la version en bas a droite, rien de decale ni de coupe (comme avant le passage en script).
-note 2. Essaie chaque bouton (Jouer, Multijoueur, Reglages) : il ouvre le bon ecran, Retour (Echap) revient au titre ; Echap sur le titre ne fait rien. Option : triple clic sur le nom = triche des factions (Nouvelle partie propose alors les Templiers).
+note 1. Titre : "Heroes of Liberty" en grand, puis 5 boutons dans l'ordre Jouer / Multijoueur / Factions / Reglages / Quitter, la version en bas a droite, rien de decale ni de coupe (comme avant le passage en script).
+note 2. Essaie chaque bouton (Jouer, Multijoueur, Factions, Reglages) : il ouvre le bon ecran, Retour (Echap) revient au titre ; Echap sur le titre ne fait rien. Option : triple clic sur le nom = triche des factions (Nouvelle partie propose alors les Templiers).
 waitkey Entree : reviens sur le titre (Echap depuis un autre ecran) puis Entree : je pose "Quitter le jeu ?" et je valide Non
 hol.UI.Open Quit
 waitui
