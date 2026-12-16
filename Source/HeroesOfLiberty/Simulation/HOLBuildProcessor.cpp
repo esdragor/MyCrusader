@@ -1095,8 +1095,10 @@ void UHOLBuildProcessor::ApplyRepair(UWorld* World, const TWeakObjectPtr<AHOLBui
 	}
 	const UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
 	const float Seconds = Simulation && Simulation->GetStepSeconds() > 0.f ? Simulation->GetStepSeconds() : 0.05f;
+	// The owner's Masonry (prio:83, D1057): faster and cheaper repair, the figures being the script's (HOLRepairRules.as).
+	const bool bMasonry = Owner->GetTechnologies().Has(FName(TEXT("Masonry")));
 	FRepairState& State = RepairStates.FindOrAdd(Key);
-	State.Remainder = FMath::Min(State.Remainder + UHOLRepairBridge::NativePointsRepaired(MaxHealth, Damage, Workers, Seconds), static_cast<float>(Damage));
+	State.Remainder = FMath::Min(State.Remainder + UHOLRepairBridge::NativePointsRepaired(MaxHealth, Damage, Workers, Seconds, bMasonry), static_cast<float>(Damage));
 	const int32 Whole = FMath::Min(FMath::FloorToInt(State.Remainder), Damage);
 	if (Whole <= 0)
 	{
@@ -1109,7 +1111,7 @@ void UHOLBuildProcessor::ApplyRepair(UWorld* World, const TWeakObjectPtr<AHOLBui
 	FHOLResources Delta;
 	for (const EHOLResource Resource : { EHOLResource::Food, EHOLResource::Wood, EHOLResource::Stone, EHOLResource::Gold })
 	{
-		NewPaid[Resource] = UHOLRepairBridge::NativeResourceCost(BuildCost[Resource], MaxHealth, NewPoints);
+		NewPaid[Resource] = UHOLRepairBridge::NativeResourceCost(BuildCost[Resource], MaxHealth, NewPoints, bMasonry);
 		Delta[Resource] = FMath::Max(0, NewPaid[Resource] - State.Paid[Resource]);
 	}
 	FHOLResources Stock = Owner->GetResources();
