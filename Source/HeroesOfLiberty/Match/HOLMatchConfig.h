@@ -38,6 +38,7 @@ enum class EHOLAIDifficulty : uint8
 	Normal,
 	Hard,		// Difficile
 	Evolving,	// Évolutive (D329)
+	Initiation,	// Initiation: the tutorial's guided-skirmish level (D1063-D1065); last so the saved numbers 0-3 keep their meaning
 };
 
 /** Game modes (§ 14.3): Standard, and Diplomacy (D357, D366 to D376; provisional name) between humans, D5 of DiplomacyInProgress.md. */
