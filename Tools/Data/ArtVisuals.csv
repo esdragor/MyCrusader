@@ -63,5 +63,9 @@ Citadel,,Buildings,/Game/Art/Buildings/Citadel/DA_Art_Citadel,,Provisoire
 FieldChapel,,Buildings,/Game/Art/Buildings/FieldChapel/DA_Art_FieldChapel,,Provisoire
 Necropolis,,Buildings,/Game/Art/Buildings/Necropolis/DA_Art_Necropolis,,Provisoire
 CursedCemetery,,Buildings,/Game/Art/Buildings/CursedCemetery/DA_Art_CursedCemetery,,Provisoire
+SpectreAssassin,,Units,/Game/Art/Units/SpectreAssassin/DA_Art_SpectreAssassin,,Provisoire
+StoneGate,,Buildings,/Game/Art/Buildings/StoneGate/DA_Art_StoneGate,,Provisoire
+StoneTower,,Buildings,/Game/Art/Buildings/StoneTower/DA_Art_StoneTower,,Provisoire
+ReinforcedTower,,Buildings,/Game/Art/Buildings/ReinforcedTower/DA_Art_ReinforcedTower,,Provisoire
 Trebuchet,,Units,/Game/Art/Units/Trebuchet/DA_Art_Trebuchet,Mesh;MeshYawOffset;MeshScale;IdleSequence;WalkSequence;WalkPlayRate;GatherPlayRate;CarryWalkPlayRate;BuildSequence;BuildPlayRate;AttackSequence;FallSequence;GatherSequences;CarryWalkSequences;CarryIdleSequences;GatherProps;CarryProps;BuildProp;AttackProp,Provisoire
 Cannon,,Units,/Game/Art/Units/Cannon/DA_Art_Cannon,Mesh;MeshYawOffset;MeshScale;IdleSequence;WalkSequence;WalkPlayRate;GatherPlayRate;CarryWalkPlayRate;BuildSequence;BuildPlayRate;AttackSequence;FallSequence;GatherSequences;CarryWalkSequences;CarryIdleSequences;GatherProps;CarryProps;BuildProp;AttackProp,Provisoire
