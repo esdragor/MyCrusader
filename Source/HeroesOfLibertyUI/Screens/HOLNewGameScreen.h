@@ -162,7 +162,7 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|NewGame")
 	void BP_ShowLobby();
 
-	/** HOLForumMessages::GetAIName: "IA Difficile 3" (Slot 0-based, Level = EHOLAIDifficulty 0 Easy, 1 Normal, 2 Hard, 3 Evolving; clamped). */
+	/** HOLForumMessages::GetAIName: "IA Difficile 3" (Slot 0-based, Level = EHOLAIDifficulty 0 Easy, 1 Normal, 2 Hard, 3 Evolving, 4 Initiation; clamped). */
 	UFUNCTION(BlueprintPure, Category = "HOL|NewGame")
 	static FText GetNewGameAIName(int32 SlotIndex, int32 Level);
 	/** "Crown Name" (the leader's crown). */
@@ -322,6 +322,10 @@ protected:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UHOLDropdown>> SlotFactions;
+
+	/** D1062: the « i » beside each faction list (SlotFactionInfo0..7, the script's), shown and hidden with the list. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UWidget>> SlotFactionInfos;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UHOLDropdown>> SlotColors;

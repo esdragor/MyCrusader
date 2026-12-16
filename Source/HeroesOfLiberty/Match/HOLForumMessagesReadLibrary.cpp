@@ -232,3 +232,9 @@ int32 UHOLForumAlertHolder::GetWaitingCount() const
 {
 	return Alert.Waiting.Num();
 }
+
+FText UHOLForumMessagesReadLibrary::GetDifficultyName(const int32 Level)
+{
+	const int32 Last = static_cast<int32>(EHOLAIDifficulty::Initiation);
+	return HOLForumMessages::GetDifficultyName(Level >= 0 && Level <= Last ? static_cast<EHOLAIDifficulty>(Level) : EHOLAIDifficulty::Normal);
+}

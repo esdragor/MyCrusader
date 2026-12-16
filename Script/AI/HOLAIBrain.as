@@ -373,6 +373,8 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		{
 			Data.Army.Faction = Summary.Faction;
 		}
+		// The Initiation level (D1064, HOLAIInitiation.as): slow economy, small army, no wave before hol.AI.InitiationAttackDelay; other levels unchanged.
+		Data = HOLAIInitiation::Adjust(Summary.Level, Data, HOLAIInitiation::Settings());
 		const int64 Step = GetStepIndex();
 		Data.GameSeconds = float(Step) / 20.f;
 		LogStatus(PlayerIndex, Step, Summary);

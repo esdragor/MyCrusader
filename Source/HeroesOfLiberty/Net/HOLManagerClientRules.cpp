@@ -334,6 +334,7 @@ namespace
 		if (Text == TEXT("Easy")) { return EHOLAIDifficulty::Easy; }
 		if (Text == TEXT("Hard")) { return EHOLAIDifficulty::Hard; }
 		if (Text == TEXT("Evolving")) { return EHOLAIDifficulty::Evolving; }
+		if (Text == TEXT("Initiation")) { return EHOLAIDifficulty::Initiation; }
 		return EHOLAIDifficulty::Normal;
 	}
 

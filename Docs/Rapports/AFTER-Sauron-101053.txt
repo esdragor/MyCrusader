@@ -1,0 +1,16 @@
+=== build.ps1 -LiveCoding=0 -Wait (exit 0, 364 s) ===
+build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\HeroesOfLiberty-Sauron (2026-12-09T16:54:22) is older than its C++ source Source\HeroesOfLiberty\Tests\HOLFrontEndTests.cpp (2026-12-09T20:53:26): Tools\build.ps1 in that copy first ; the binary UnrealEditor-HeroesOfLibertyUI.dll of C:\Users\baudo\Documents\HeroesOfLiberty-Sauron (2026-12-09T16:54:22) is older than its C++ source Source\HeroesOfLibertyUI\HUD\HOLGameScreen.cpp (2026-12-09T20:53:26): Tools\build.ps1 in that copy first
+build : BUILD LENT (7 actions, 353 s > 3 x median 53 s of 423 earlier normal PASS builds of 4-14 actions); load: vm 43.6 GB; actions 7 (machine saturee ? diagnostic de charge)
+build : HOL_BuildSource.txt = source=c2819050a96c2e153ece21539f4359b862ebf690 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Sauron, 353 s)
+=== quick_check.ps1 -Parts tests (exit 0) ===
+  check_placeholders : PASS (62 provisional types, 62 map entries, 199 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+editeur occupe, 3 en file (quick_check; 2 editors au plus sur la machine)
+editeur occupe, 2 en file (quick_check; 2 editors au plus sur la machine)
+editeur libre apres 83 s (quick_check)
+tests 2795/2795 : PASS
+quick_check : PASS in 326 s (game launch done at 85 s)
+=== resume ===
+PASS build 364 s, tests 2795/2795

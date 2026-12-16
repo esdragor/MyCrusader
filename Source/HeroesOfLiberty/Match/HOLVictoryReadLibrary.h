@@ -33,4 +33,12 @@ public:
 	/** HOLVictoryRules::AreHostile on the configuration made of States and Teams. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Victory")
 	static bool AreHostile(const TArray<int32>& States, const TArray<int32>& Teams, int32 SlotA, int32 SlotB);
+
+	/** FARAMIR-1400 (D1064): AHOLGameState::GetDefeatedMask of WorldObject's world (bit Slot set: that slot is defeated); 0 without a game state. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Victory")
+	static int32 GetDefeatedMaskIn(const UObject* WorldObject);
+
+	/** FARAMIR-1400 (D1064): AHOLGameState::IsSlotDefeated in WorldObject's world; false without a game state. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Victory")
+	static bool IsSlotDefeatedIn(const UObject* WorldObject, int32 Slot);
 };

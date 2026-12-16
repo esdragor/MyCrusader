@@ -29,4 +29,12 @@ public:
 	/** HOLGameNames::GetBuildingName(TypeName, nullptr). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|GameNames")
 	static FText GetBuildingName(FName TypeName);
+
+	/** D1062: HOLGameNames::GetTechnologyName(TypeName, its row): a technology's localized name; a technology unknown to the rule shows its table's name, else its key. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|GameNames")
+	static FText GetTechnologyName(FName TypeName);
+
+	/** D1062: HOLGameNames::GetTechnologyEffect of its row (one line by statistic, "Attaque de mêlée +10 %"); empty for a technology the table does not hold. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|GameNames")
+	static FText GetTechnologyEffect(FName TypeName);
 };

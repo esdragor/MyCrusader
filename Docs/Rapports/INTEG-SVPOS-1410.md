@@ -1,0 +1,12 @@
+﻿# INTEG-SVPOS-1410 : PASS, main avancee a 0359a8bd5 (fast-forward local, pas de push)
+
+HEURE_DEBUT/HEURE_FIN: 14:21 / ~14:45
+Demande : integrer furtif-svpos-1134 puis integ-201 (spectre-1530) dans main.
+
+- Etat de depart : main c7c29577b (inchangee). furtif-svpos-1134 = 344a7736b (rouge b6649d726 + correctif 9ea9ae2ac + merge de main) ; integ-201 = 97837c403 (main a653fec85 + spectre-1530).
+- Machine : seul un UnrealEditor du projet Shiva (pid 32292, autre projet, pas touche) ; aucun build ; les builds de synchro de 14:00 etaient finis. gate_test detache NON lance (-NoGateTest) pour garder la machine calme pendant le net.
+- integrate.ps1 -Root Glorfindel -Branch integ-202 -Greens furtif-svpos-1134,integ-201 -Parts net,build : DryRun PASS, puis reel PASS en 756 s. Merge des 2 verts sans conflit (5 s). Build PASS 68 s (DLL perimee du C++ de main : build lance). Regen tables : inutile. Tests 2937/2937 (251 s). quick_check -Parts net,build PASS en 422 s : les 16 net rouges de INTEG-SPECTRE-1155/1306 sont tous PASS (aucun rejeu necessaire).
+- session_gate -Phase Merge -Branches integ-202 : aucun FAIL (l'arret dur 13:54 n'a pas bloque : extend_session non necessaire). WARN : Auto_Journey_Jour.md non commite (ligne de synthese ecrite par integrate) -> commit_docs -Only (0bf95715b) ; main a donc avance d'un commit docs, integ-202 a recu main (merge docs seul 0359a8bd5, 1 ligne d'Auto_Journey_Jour.md, aucun code) puis git merge --ff-only integ-202 dans main : main = 0359a8bd5.
+- Suivi : tache prio:1 SvPosition supprimee et ligne d'Avancement retiree (Docs/GDD/Systemes/07_UnitesCombatEtControle.md, + ligne de Journal) ; tache prio:61 Spectre reecrite (reste le lot C++ : intangibilite Mass, marque, RPC, nom HOLGameNames.cpp + Game.po), Avancement et Journal de Docs/GDD/Factions/LegionsNoires.md mis a jour. Placeholders.txt relu : la ligne Spectre (mannequin) reste vraie, rien a changer.
+- RESTE : worktrees a resynchroniser sur main 0359a8bd5 (Arwen, Celeborn, Faramir, Galadriel, Haldir, Legolas, Sauron, Elrond (furtif-svpos-1134 fusionnee), Glorfindel (integ-202 = main)) ; branches fusionnees a nettoyer : furtif-svpos-1134, integ-201, spectre-1530, integ-202 ; DLL des worktrees perimee (build de remise a niveau) ; Glorfindel contient des fichiers Docs/ non suivis (Integrate_*.log, integ202_stdout/stderr.txt) ; lot C++ du Spectre.
+- Processus detaches lances par moi : integrate.ps1 (pid 18632), termine.

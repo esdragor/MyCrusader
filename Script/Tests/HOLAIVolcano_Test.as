@@ -61,3 +61,42 @@ void Test_AIVolcanoQuietSitesAskNothing(FUnitTest& T)
 	const bool bEasyLonger = HOLAIVolcano::ShouldEvacuate(EHOLAIDifficulty::Easy, OneSite(2, 40), Longer);
 	T.AssertTrue(bEasyLonger, "Easy leaves at 40 s when its late threshold is 50 s");
 }
+
+// One site's layout: a straight flow along X from the crater (0, 0) to (20000, 0).
+TArray<FHOLVolcanoSiteLayout> OneLayout()
+{
+	FHOLVolcanoFlowLine Line;
+	Line.Points.Add(FVector(0.f, 0.f, 0.f));
+	Line.Points.Add(FVector(20000.f, 0.f, 0.f));
+	FHOLVolcanoSiteLayout Layout;
+	Layout.Flows.Add(Line);
+	TArray<FHOLVolcanoSiteLayout> Layouts;
+	Layouts.Add(Layout);
+	return Layouts;
+}
+
+// While the next eruption window is far (the flow cooling or the site at rest), a deposit on the slope (near the flow's line) weighs more; one far from it does not.
+void Test_AIVolcanoSlopeDepositWeighsWhileTheWindowIsFar(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	const float NearRest = HOLAIVolcano::SlopeBonus(OneSite(5, -1), OneLayout(), FVector(10000.f, 2500.f, 0.f), Data);
+	const float NearCooling = HOLAIVolcano::SlopeBonus(OneSite(4, -1), OneLayout(), FVector(10000.f, 2500.f, 0.f), Data);
+	const float FarRest = HOLAIVolcano::SlopeBonus(OneSite(5, -1), OneLayout(), FVector(10000.f, 9000.f, 0.f), Data);
+	T.AssertEquals(Data.SlopeBonus, NearRest, "a slope deposit weighs at rest");
+	T.AssertEquals(Data.SlopeBonus, NearCooling, "a slope deposit weighs while the flow cools");
+	T.AssertEquals(0.f, FarRest, "a deposit 90 m from the flow is not on the slope");
+}
+
+// The AI leaves the slopes at the alert and does not settle there while the window is near: no weight in the alert, the eruption, or the armed wait.
+void Test_AIVolcanoSlopeDepositIgnoredWhileTheWindowIsNear(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	const float Warning = HOLAIVolcano::SlopeBonus(OneSite(2, 80), OneLayout(), FVector(10000.f, 2500.f, 0.f), Data);
+	const float Erupting = HOLAIVolcano::SlopeBonus(OneSite(3, -1), OneLayout(), FVector(10000.f, 2500.f, 0.f), Data);
+	const float Armed = HOLAIVolcano::SlopeBonus(OneSite(1, -1), OneLayout(), FVector(10000.f, 2500.f, 0.f), Data);
+	const float NoSite = HOLAIVolcano::SlopeBonus(TArray<FHOLVolcanoSiteView>(), TArray<FHOLVolcanoSiteLayout>(), FVector(10000.f, 2500.f, 0.f), Data);
+	T.AssertEquals(0.f, Warning, "no slope weight in the alert");
+	T.AssertEquals(0.f, Erupting, "no slope weight in the eruption");
+	T.AssertEquals(0.f, Armed, "no slope weight while the alert can start");
+	T.AssertEquals(0.f, NoSite, "no slope weight without a site");
+}

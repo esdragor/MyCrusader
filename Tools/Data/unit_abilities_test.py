@@ -60,7 +60,10 @@ def main():
         # empty (and then its three hit-point columns are 0); if it names an effect, that effect must be a real Temporary row of its own time.
         # An aura (D875, the Knight's challenge) is a Self row with a radius: a zone centred on the caster, no morale effect and no hit-point cost yet.
         aura = row["Target"] == "Self" and number(row["RadiusCm"]) > 0
-        if row["Target"] == "Self" and not aura:
+        # A rule-only self ability (GLORFINDEL-1605, the Spectre's Dematerialize: no morale effect, no hit-point cost, no zone) is also the non-rage branch:
+        # its window is read by HOLSpectreRules from DurationMs, not from an Effects.csv row.
+        ruleonly = row["Target"] == "Self" and not row.get("Effect") and number(row["HpCostPerHit"]) == 0 and number(row["RadiusCm"]) == 0
+        if row["Target"] == "Self" and not aura and not ruleonly:
             effect = effects.get(row.get("Effect"))
             check(effect is not None, "%s: Effect %s is a row of Effects.csv" % (name, row.get("Effect")))
             if effect is not None:

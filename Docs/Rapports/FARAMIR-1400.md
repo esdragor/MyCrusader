@@ -1,20 +1,25 @@
-# FARAMIR-1400 (Rempart beni : tests et rejeu rampart_blessed, puis prio:81)
+# FARAMIR-1400 : lot C++ de prio:310 (niveau d'IA Initiation, lectures script ennemi vaincu / duels gagnés)
 
-APPELS_DECLARES: 38 (arret a 45 vus)
-HEURE_DEBUT/HEURE_FIN: 14:02:41 / 14:31:16
-PREMIER_BUILD: sans C++   BUILD: PASS (compile par le chef a 13:55, non relance)   LAUNCHCHECK_DEBUT: vide (Get-StaleBinaryProblem vide a 14:03)
-TEST_ROUGE: c0a709829 + assertit l'effet : oui (le vrai HOLDawnPowers::Rows() contient le Rempart beni en ligne 1)   TEST_ROUGE_SEPARE: oui (c0a709829 test seul, eb8086b57 correctif, ba2d15016 correctif de tests)
-COMMITS: 3 nouveaux sur la branche (ba2d15016, 7e364f737, merge d5e255f87), dernier a 14:3x, merge_main_fait: oui (aucun .as / .cpp / .h change par le merge)
-TESTS: quick_check -Parts tests : c0a709829 = 2855/2859 (rouge VU 14:06 : Test_BlessedRampartIsInTheDefaultBook, Test_BlessedRampartRowBehindSwitch, Test_DawnReinforcementsRowBehindSwitch, Test_ReinforcementsRowIsCodedBehindTheSwitch) ; eb8086b57 = 2855/2859 a 14:15 (4 AUTRES rouges : Test_AIBrainCastsSacredLightWhenHonorAllows, Test_AIBrainCastsWithoutAPlantedBanner, Test_AISacredLightCastsOnAWoundedUnitAt1000cm, Test_SacredLightFromFullBar) ; ba2d15016 = 2859/2859 PASS (610 s dont 422 s de file d'editeur) ; TESTS_TAUTOLOGIQUES: 0
-ESSAIS: rampart_blessed : preflight FAIL (1) = 8 lignes d'erreur du journal hors scenario (LogMassRepresentation x6, unite Abomination sans mesh) ; 3 PNG ouverts (before / aim / after) ; LOGIQUE SEULEMENT, pas de fiche E-*.md ; commande : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\Scenarios\play.ps1 rampart_blessed -Hidden -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir
-  Vu : before = panneau de faction a deux cases (Lumiere sacree 25 pret, Rempart beni 40 pret), Honneur 100/100, trois palissades bleues au sol pres du centre ; aim = case du Rempart en surbrillance, cercle de portee orange, rond blanc de visee ; after = trois anneaux dores sur les trois palissades, Honneur 60/100, case du Rempart "recharge 60 s". Journal : "Blessed Rampart protects 3 wall segments for 8 s". L'EFFET (segment protege sans degat, temoin touche, segment touche apres 8 s) n'est pas dans ce scenario : il est sur fort-aube-1700 @ d544bcacc.
+**NON COMPILÉ** (brief_commun.md, 1er paragraphe et règle 3 : l'énoncé ne dit pas que l'agent compile ; le build et les tests reviennent à la session principale).
+
+APPELS_DECLARES: 26
+HEURE_DEBUT/HEURE_FIN: 14:09:50 / 14:19
+PREMIER_BUILD: aucun   BUILD: NON COMPILÉ   LAUNCHCHECK_DEBUT: non lancé (pas de build dans l'agent)
+TEST_ROUGE: b35f4c4a1 (bouchons qui compilent + 2 tests), assertit l'effet : oui (slot vaincu par AHOLGameState::DefeatSlot réel, deux duels remis par UHOLCrusadeSubsystem::NoteDuelWon, nom lu par la liaison) ; rouge NON VU (pas de quick_check dans l'agent)   TEST_ROUGE_SEPARE: oui
+COMMITS: 3 (b35f4c4a1 rouge, fab24e19d correctif, e4ce8adf8 fill_po.py), dernier à 14:16, merge_main_fait: non (DLL pas construite pour ces changements : la session principale synchronise)
+TESTS: aucun lancé. TESTS_SCRIPT_AJOUTES: 2 (Test_TutorialStateReadsDefeatAndDuelsFromTheWorld, Test_AIDifficultyInitiationIsNamed, dans Script/UI/HOLTutorialObjectives_Test.as) ; TESTS_TAUTOLOGIQUES: 0
+ESSAIS: aucun
 QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
 FAIT / RESTE:
-- FAIT : rouge c0a709829 VU ; vert obtenu apres correctif de tests ba2d15016 (le tableau de recharge des tests de l'IA avait UNE entree pour un livre a DEUX lignes, Test_SacredLightFromFullBar comptait une ligne ; le code de l'IA fait une entree par ligne : HOLAIBrain.as:232+) ; .look de rampart_blessed corrige (7e364f737, ne disait plus vrai : "aucun halo : non code").
-- FAIT : ligne prio:60, Avancement et Journal de Docs/GDD/Factions/OrdreDeLAube.md mis a jour (edit_line.ps1).
-- RESTE prio:60 : fusion de rampart-blessed-1330 @ d5e255f87 dans main (agent de fusion) ; vue de l'effet sur fort-aube-1700 (non compile, hors branche) ; preflight du scenario FAIL a cause du bruit de journal Mass / Abomination (a corriger ou a lister dans le filtre du preflight).
-- prio:81 NON ENCHAINEE : son RESTE est le lot C++ (Paysan qui repart recolter apres une reparation, bloc du batiment sans les reparateurs) ; la Maconnerie est la tache prio:82 (D1057), pas la mienne ; aucune partie sans C++.
-NON VERIFIE: l'effet de protection a l'ecran (aucun tir dans ce scenario) ; le tests 2859/2859 date d'avant le merge de main (merge sans code script ni C++, mais non rejoue) ; un play.ps1 et un preflight ont tourne en meme temps (un seul compte pour les PNG, tous deux ecrits a 14:29:53).
+- EHOLAIDifficulty::Initiation en FIN d'énumération (Source/HeroesOfLiberty/Match/HOLMatchConfig.h), 0-3 inchangés ; JSON et HOLManagerClientReadLibrary passent par StaticEnum (rien à changer).
+- Nom : HOLForumMessages::GetDifficultyName (LOCTEXT AIInitiation « Initiation »), .po fr/en/ja (Initiation / Initiation / 入門) + Tools/Localization/fill_po.py ; HOLAILives::LevelNameFr (script).
+- Choisissable par le code : NewGameToDifficulty (borne 0..4), HOLManagerClientRules ReadAILevel(« Initiation »), borne du nom d'IA de HOLNewGameScreen.cpp:1195. La LISTE de l'écran Nouvelle partie reste à 4 choix (comportement pas encore codé).
+- Liaisons : UHOLForumMessagesReadLibrary::GetDifficultyName(int32), UHOLVictoryReadLibrary::GetDefeatedMaskIn / IsSlotDefeatedIn(WorldObject[, Slot]), UHOLCrusadeSubsystem::GetDuelsWonForSlot (compte FSlotState::DuelsWon incrémenté par NoteDuelWon, même sans plateau script ; NoteDuelWon devient UFUNCTION).
+- Script : HOLTutorialStateRead::FromWorld(WorldObject, Summary, PlayerIndex) + EnemyDefeatedIn / DuelsWonBy remplacent les deux TODO (ennemi vaincu = un autre emplacement vaincu et pas soi ; partie guidée 1 contre 1).
+- À LANCER (principale) : `C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\build.ps1 -LiveCoding=0 -Wait`, puis `quick_check.ps1 -Parts tests` du worktree sur b35f4c4a1 (rouge attendu : exactement les 2 tests ci-dessus) puis sur e4ce8adf8 (vert attendu 2926/2926).
+- Reste : .locres à régénérer ; comportement Initiation dans HOLAIBrain.as (tâche suivante), entrée de menu, panneau branché.
+TYPES_A_EXPOSER: aucun de plus (les trois liaisons sont livrées). BUILDS_DEMANDES: 1
+NON VÉRIFIÉ: compilation C++ et script ; que SpawnGameState(TestWorld, 1, 1) + HOLGameStateTest::DefeatSlot(…, 1, 1) renvoie true dans le monde de test (modèle HOLDisconnectDisplay_Test.as:145) ; que UHOLCrusadeSubsystem::Get() existe dans le monde de test (modèle HOLCrusadeOutcome_Test.as:119) ; le nom en jeu en en/ja tant que les .locres ne sont pas régénérés. DIAGNOSTICS_AS: non lus (pas d'éditeur lancé).
 PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Faramir
-ANOMALIES_PROCESSUS: file d'editeur de 422 s pour quick_check ; preflight et play.ps1 lances en parallele par moi (2 editeurs au plus, respecte).
-GIT_STATUS_PRINCIPALE: M Auto_Journey_File.md, Auto_Journey_Jour.md, Docs/GDD/... (OrdreDeLAube.md = mes lignes, les autres sont d'autres agents) : inchange hors docs voulus : oui
+ANOMALIES_PROCESSUS: aucune ; énoncé « C++ autorisé, un seul build » mais brief = pas de build dans l'agent : le brief a été suivi. IN_USE.txt remis libre, CPP: non.
+GIT_STATUS_PRINCIPALE: modifs préexistantes + Tutoriel.md, Auto_Journey_File.md, EtapeDefini.md (edit_line / make_tracking) ; aucun fichier de code touché dans la copie principale : oui

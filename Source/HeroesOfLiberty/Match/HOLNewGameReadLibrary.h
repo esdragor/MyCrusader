@@ -10,7 +10,7 @@ struct FHOLLobby;
 
 /**
  * One row of the lobby as the New game screen shows it (FHOLLobbySlot of Net/HOLManagerClientRules.h, a plain C++ struct there, flattened).
- * Numbers: State 0 Open, 1 Closed, 2 Player, 3 AI (EHOLLobbySlotState); Level is EHOLAIDifficulty (0 Easy, 1 Normal, 2 Hard, 3 Evolving);
+ * Numbers: State 0 Open, 1 Closed, 2 Player, 3 AI (EHOLLobbySlotState); Level is EHOLAIDifficulty (0 Easy, 1 Normal, 2 Hard, 3 Evolving, 4 Initiation);
  * Faction is EHOLFaction (0 DawnOrder .. 5 Templars) or -1 when the manager's name is unknown. The three bCan* are the FHOLLobby rules of
  * the same names, already computed for this slot (the script applies them, it does not re-derive them).
  */

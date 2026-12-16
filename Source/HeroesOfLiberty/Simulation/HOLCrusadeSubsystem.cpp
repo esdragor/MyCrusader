@@ -257,7 +257,15 @@ FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteDuelVictory(const int32 Slot, con
 
 void UHOLCrusadeSubsystem::NoteDuelWon(const int32 Slot)
 {
-	NoteDuelVictory(Slot, Slots.FindOrAdd(Slot).Contingents);
+	FSlotState& State = Slots.FindOrAdd(Slot);
+	++State.DuelsWon;
+	NoteDuelVictory(Slot, State.Contingents);
+}
+
+int32 UHOLCrusadeSubsystem::GetDuelsWonForSlot(const int32 Slot) const
+{
+	const FSlotState* State = Slots.Find(Slot);
+	return State ? State->DuelsWon : 0;
 }
 
 UHOLCrusadeSubsystem::FRally UHOLCrusadeSubsystem::ChooseRally(const FVector& Target, TConstArrayView<FVector> Citadels, const FVector& MainCentre)

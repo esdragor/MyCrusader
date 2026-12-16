@@ -135,6 +135,10 @@ namespace HOLAILives
 		{
 			return "Évolutive";
 		}
+		if (Level == EHOLAIDifficulty::Initiation)
+		{
+			return "Initiation";
+		}
 		return "Normal";
 	}
 
