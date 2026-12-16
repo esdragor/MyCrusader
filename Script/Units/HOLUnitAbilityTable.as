@@ -2,11 +2,12 @@
 // The table of the unit abilities, one row per ability; HOLUnitAbilityRules_Test.as checks its coherence. Ids are the CSV's row order.
 namespace HOLUnitAbilityTable
 {
-	const int Count = 4;
+	const int Count = 5;
 	const int NecroticRage = 0;
 	const int LightSeal = 1;
 	const int KnightChallenge = 2;
 	const int NecroticCurse = 3;
+	const int Dematerialize = 4;
 
 	// What an ability is aimed at (the Target column): the caster itself, or a point on the ground (zone of RadiusCm, thrown from at most RangeCm).
 	const int TargetSelf = 0;
@@ -97,6 +98,22 @@ namespace HOLUnitAbilityTable
 			R.RangeCm = 0;
 			return R;
 		}
+		if (Id == 4)
+		{
+			R.Key = "Dematerialize";
+			R.UnitType = "SpectreAssassin";
+			R.Faction = "Legions";
+			R.Effect = "";
+			R.CooldownMs = 60000;
+			R.DurationMs = 3000;
+			R.HpCostPerHit = 0;
+			R.MinHp = 0;
+			R.StopHp = 0;
+			R.Target = 0;
+			R.RadiusCm = 0;
+			R.RangeCm = 0;
+			return R;
+		}
 		return R;
 	}
 
@@ -106,6 +123,7 @@ namespace HOLUnitAbilityTable
 		if (Id == 1) return NSLOCTEXT("HOLUnitAbilityTable", "NameLightSeal", "Sceau de lumière");
 		if (Id == 2) return NSLOCTEXT("HOLUnitAbilityTable", "NameKnightChallenge", "Défi du Chevalier");
 		if (Id == 3) return NSLOCTEXT("HOLUnitAbilityTable", "NameNecroticCurse", "Malédiction nécrotique");
+		if (Id == 4) return NSLOCTEXT("HOLUnitAbilityTable", "NameDematerialize", "Dématérialisation");
 		return FText();
 	}
 
@@ -115,6 +133,7 @@ namespace HOLUnitAbilityTable
 		if (Id == 1) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionLightSeal", "Le Moine pose un sceau de lumière sur le sol, à 8 m au plus de lui : une zone de 6 m de rayon qui dure 10 s ; recharge de 40 s. Les ennemis dans la zone sont ralentis : la règle de simulation est lue par le combat.");
 		if (Id == 2) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionKnightChallenge", "Le Chevalier vertueux lance un défi : pendant 8 s, les soldats ennemis à 8 m ou moins de lui le prennent pour cible, même si un autre est plus proche (les héros ennemis ne sont pas provoqués) ; recharge de 45 s.");
 		if (Id == 3) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionNecroticCurse", "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée) et 30 % de marche en moins pendant 8 s ; recharge de 40 s.");
+		if (Id == 4) return NSLOCTEXT("HOLUnitAbilityTable", "DescriptionDematerialize", "Le Spectre Assassin se dématérialise pendant 3 s : les tirs ne lui font aucun dégât et il traverse les unités (pas les bâtiments) ; recharge de 60 s.");
 		return FText();
 	}
 
