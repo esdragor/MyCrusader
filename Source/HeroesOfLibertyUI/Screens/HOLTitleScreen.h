@@ -31,7 +31,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HOL|TitleScreen")
 	static TSubclassOf<UHOLTitleScreen> FindScriptClass();
 
-	/** The label of a button by its widget name (PlayButton, MultiplayerButton, SettingsButton, QuitButton), localised in this C++ namespace HOLTitleScreen; empty for another name. */
+	/** The label of a button by its widget name (PlayButton, MultiplayerButton, FactionsButton, SettingsButton, QuitButton), localised in this C++ namespace HOLTitleScreen; empty for another name. */
 	UFUNCTION(BlueprintPure, Category = "HOL|TitleScreen")
 	static FText ButtonLabel(FName ButtonName);
 
@@ -51,17 +51,19 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	UCommonTextBlock* AddVersionText();
 
-	/** The clicks' actions: Play (the New game screen), Multiplayer, Settings, Quit (the confirmation). */
+	/** The clicks' actions: Play (the New game screen), Multiplayer, Factions (D1062), Settings, Quit (the confirmation). */
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	void OpenNewGame();
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	void OpenMultiplayer();
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
+	void OpenFactions();
+	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	void OpenSettings();
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	void AskQuit();
 
-	/** Set by the script (BuildTitle): the name, the version and the four buttons. */
+	/** Set by the script (BuildTitle): the name, the version and the five buttons. */
 	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
 	TObjectPtr<class UCommonTextBlock> Title;
 
@@ -74,6 +76,10 @@ public:
 
 	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
 	TObjectPtr<class UHOLButton> MultiplayerButton;
+
+	/** D1062: the Factions page, between Multiplayer and Settings. */
+	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
+	TObjectPtr<class UHOLButton> FactionsButton;
 
 	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
 	TObjectPtr<class UHOLButton> SettingsButton;
