@@ -181,6 +181,12 @@ UHOLAlertBannerPanel AlertBanner;
 // H-11b: the test scenario's panel (HOLScenarioPanelScript.as), under the top bar; the state is C++ (HOLTestHooks::GetScenarioDisplay).
 UHOLScenarioPanelScript ScenarioPanel;
 
+	// Tutorial, guided skirmish (prio:310, HOLTutorialGuidedSkirmish.as): the objectives panel, built the first time the match is a guided one
+	// (an AI slot of the Initiation level, started by hol.Tutorial.GuidedSkirmish), then read twice a second.
+	UOverlay ScriptFrame;
+	UHOLTutorialObjectivesPanel TutorialObjectives;
+	float TutorialLastRead = -100.0;
+
 	// H-2 (D313, D829): the short message and the held production note (HOLShortMessage.as).
 	FHOLShortMessageParts MessageParts;
 	FHOLShortMessageState MessageState;
@@ -342,6 +348,7 @@ UHOLScenarioPanelScript ScenarioPanel;
 		}
 		UOverlay Frame = Cast<UOverlay>(ConstructWidget(UOverlay, n"ScriptFrame"));
 		SetRootWidget(Frame);
+		ScriptFrame = Frame;
 		BuildHeroBlock(Frame);
 		BuildFactionSlot(Frame);
 		BuildDiplomacyPanel(Frame);
@@ -1155,6 +1162,27 @@ UHOLScenarioPanelScript ScenarioPanel;
 
 	// One line per AI slot: its level, and for an Evolving one the stage it plays now (HOLAILives::Played, the brain's own rule, from the match's
 	// clock). Hidden unless the trial tool set the times, and when the match has no AI.
+	// The guided skirmish's objectives (HOLTutorialGuidedSkirmish.as, HOLTutorialObjectives.as): nothing in an ordinary match. In a guided one
+	// the panel is built once, then the state of my slot is read twice a second and the engine moves on.
+	void RefreshTutorialObjectives()
+	{
+		const float Now = Gameplay::GetTimeSeconds();
+		if (!HOLTutorialGuidedSkirmish::ReadDue(Now, TutorialLastRead))
+			return;
+		TutorialLastRead = Now;
+		const int Slot = GetLocalSlot();
+		if (Slot < 0 || ScriptFrame == nullptr)
+			return;
+		if (TutorialObjectives == nullptr)
+		{
+			if (!HOLTutorialGuidedSkirmish::IsGuidedMatch(HOLTutorialGuidedSkirmish::ReadSlotLevels(), Slot))
+				return;
+			TutorialObjectives = Cast<UHOLTutorialObjectivesPanel>(NewObject(this, UHOLTutorialObjectivesPanel));
+			TutorialObjectives.Build(this, ScriptFrame, HOLTutorialGuidedSkirmish::Objectives());
+		}
+		TutorialObjectives.Tick(HOLTutorialStateRead::FromWorld(this, HOLAISummary::ReadAISummary(Slot), Slot));
+	}
+
 	void RefreshAILevel()
 	{
 		FString Text = "";
@@ -1564,6 +1592,7 @@ UHOLScenarioPanelScript ScenarioPanel;
 			TopBar.Refresh();
 		if (ScenarioPanel != nullptr)
 			ScenarioPanel.Refresh();
+		RefreshTutorialObjectives();
 		// RECETTE-1121sd: the top bar drops its income tooltips under the "Scenario" banner (no banner shown = empty rectangle).
 		if (TopBar != nullptr)
 		{

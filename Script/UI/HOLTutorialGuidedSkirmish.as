@@ -1,7 +1,8 @@
 // The guided skirmish (D1063 form 3, D1064, prio:310 of Docs/GDD/Systemes/15_Interface/Tutoriel.md), script only.
 // RULES (pure, tested without a match, HOLTutorialGuidedSkirmish_Test.as): the objectives of a typical game, in order, for the
 // objectives engine (HOLTutorialObjectives.as): Peasants, resources, a building, the tier passage, an army, the victory.
-// RED STUB (INTEG-IAINIT-1800): the launch (hol.Tutorial.GuidedSkirmish) and the "guided game" mark are stubs, the tests below fail.
+// LAUNCH (INTEG-IAINIT-1800, script only): the console command hol.Tutorial.GuidedSkirmish starts the fixed configuration; the mark of a guided
+// game (an AI slot of the Initiation level) shows the objectives panel in the match (HOLGameScreenScript.as).
 
 namespace HOLTutorialGuidedSkirmish
 {
@@ -31,14 +32,85 @@ namespace HOLTutorialGuidedSkirmish
 		return List;
 	}
 
-	// ---- The launch and the mark of a guided game: stubs ----
-	FString ConfigJson() { return ""; }
-	FString ConfigPath() { return ""; }
-	FString LaunchLine(FString Path) { return ""; }
-	bool PrepareConfigFile(FString& OutPath) { return false; }
-	void Start() {}
-	bool IsGuidedLevel(int Code) { return false; }
-	bool IsGuidedMatch(const TArray<int>& SlotLevels, int LocalSlot) { return false; }
-	float ReadIntervalSeconds() { return 0.0; }
-	bool ReadDue(float Now, float LastRead) { return false; }
+	// ---- The launch (hol.Tutorial.GuidedSkirmish) and the mark of a guided game ----
+	// One launch path: the command writes the fixed configuration to a file and gives it to the existing hol.UI.NewGame.Launch <file> (the New game
+	// screen's own Launch, Dev/HOLUIOpen.cpp); no C++ here, no second way to start a match. It starts from the menu, as the New game screen does.
+
+	// 1 against 1 on the small map (two places), the Dawn Order against an AI of the Initiation level (HOLAIInitiation.as). The Initiation level
+	// is never offered by the New game screen: it only comes from here, which is what marks a guided game (IsGuidedMatch). The seed, the
+	// starting peasants and the options are the game's own (the places are the map's, slot i at place i).
+	FString ConfigJson()
+	{
+		return "{ \"map\": \"/Game/Maps/Plain.Plain\", \"mapSize\": \"Small\", \"slots\": [ "
+			+ "{ \"state\": \"Human\", \"faction\": \"DawnOrder\", \"colorIndex\": 0 }, "
+			+ "{ \"state\": \"AI\", \"faction\": \"DawnOrder\", \"colorIndex\": 1, \"difficulty\": \"Initiation\" } ] }";
+	}
+
+	FString ConfigPath()
+	{
+		return FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() + "Tutorial/GuidedSkirmish.json");
+	}
+
+	// The path in quotes: a project folder may hold spaces (the console command reads quoted words as one).
+	FString LaunchLine(FString Path)
+	{
+		return "hol.UI.NewGame.Launch \"" + Path + "\"";
+	}
+
+	bool PrepareConfigFile(FString& OutPath)
+	{
+		OutPath = ConfigPath();
+		return FFileHelper::SaveStringToFile(ConfigJson(), OutPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
+	void Start()
+	{
+		FString Path;
+		if (!PrepareConfigFile(Path))
+		{
+			Log(n"LogHOLUI", "hol.Tutorial.GuidedSkirmish: cannot write the configuration file");
+			return;
+		}
+		Log(n"LogHOLUI", f"hol.Tutorial.GuidedSkirmish: launching {Path}");
+		System::ExecuteConsoleCommand(LaunchLine(Path));
+	}
+
+	// The mark of a guided game: a slot other than mine plays the Initiation level (GetSlotLevel: -1 for a slot that is no AI).
+	bool IsGuidedLevel(int Code)
+	{
+		return Code == int(EHOLAIDifficulty::Initiation);
+	}
+
+	bool IsGuidedMatch(const TArray<int>& SlotLevels, int LocalSlot)
+	{
+		for (int Slot = 0; Slot < SlotLevels.Num(); Slot++)
+		{
+			if (Slot != LocalSlot && IsGuidedLevel(SlotLevels[Slot]))
+				return true;
+		}
+		return false;
+	}
+
+	TArray<int> ReadSlotLevels()
+	{
+		TArray<int> Levels;
+		for (int Slot = 0; Slot < 8; Slot++)
+			Levels.Add(HOLAITools::GetSlotLevel(Slot));
+		return Levels;
+	}
+
+	// The panel reads the match (a summary of the slot) twice a second, not each frame; a clock that went back (a new match) reads at once.
+	float ReadIntervalSeconds() { return 0.5; }
+
+	bool ReadDue(float Now, float LastRead)
+	{
+		return Now < LastRead || Now - LastRead >= ReadIntervalSeconds();
+	}
 }
+
+void HOLTutorialGuidedSkirmishCommand(const TArray<FString>& Args)
+{
+	HOLTutorialGuidedSkirmish::Start();
+}
+
+const FConsoleCommand HOLTutorialGuidedSkirmishConsole("hol.Tutorial.GuidedSkirmish", n"HOLTutorialGuidedSkirmishCommand");
