@@ -1,0 +1,14 @@
+# INTEG-MACONNERIE-1540 : PASS, main avancee a 2334eebff (fast-forward local, pas de push)
+
+HEURE_DEBUT/HEURE_FIN: 15:38 / ~16:45
+Demande : integrer maconnerie-1530 (prio:83, ApplyRepair passe la Maconnerie du proprietaire a la regle de reparation) dans main.
+
+- Depart : main 7b1c6e478 ; maconnerie-1530 = 99adcca2f (merge de main 67bd5a22f + 4 commits : fb1417b93, c0ac12e87, acbfdd4c5, a8ea331cb ; 7 fichiers, dont HOLRepairBridge.h/.cpp, HOLBuildProcessor.cpp, HOLRepairMasonryTests.cpp).
+- integrate.ps1 -Root Glorfindel -Branch integ-203 -Greens maconnerie-1530 -Parts net,build -NoGateTest : DryRun PASS (merge sans conflit), puis reel. Merge 30 s, build PASS 1898 s en tout (dont la file derriere le build d'Elrond et l'attente de memoire virtuelle ; compilation 1016 s selon build.ps1, machine saturee), regen inutile, tests 2940/2940 PASS (363 s ; HOLRepairMasonryTests dans la fusion). Parts : tous les `build *` PASS, camera PASS.
+- Net : 1er passage FAIL (16 rouges, tous les net sauf diplomacy / signals / signals 3 clients ; clients sans aucun rapport, valeurs vides, "game launch done at 251 s" au lieu de ~28 s) : machine saturee (builds de synchro en file puis compilation d'un autre projet), pas une cause de code. Rejeu unique `quick_check.ps1 -Parts net` (machine plus calme : seuls 3 editeurs Shiva ouverts, plus aucun build HOL) : 19/19 PASS, 375 s, lancement 28 s. Le premier echec n'est donc pas reproductible.
+- Note : integrate.ps1 a donc rendu FAIL (parts) sur le 1er net ; il n'a pas ecrit sa ligne de synthese dans Auto_Journey_Jour.md (elle n'est ecrite qu'apres PASS). Le net rejoue a ete lance a la main sur le meme arbre (Glorfindel, integ-203).
+- session_gate -Phase Merge -Branches integ-203 : aucun FAIL (copie principale propre, pre-vol OK ; fin dure 13:54 sans effet : extend_session non necessaire). Aucun commit de docs entre la passe et l'avance : `git merge --ff-only integ-203` dans main : main = 2334eebff.
+- Suivi : Docs/GDD/Systemes/06_ConstructionEtBase/Fortifications.md : tache prio:83 cochee [x] (reecrite), ligne d'Avancement (reste : essai joue), ligne de Journal. Placeholders.txt relu : aucune ligne Maconnerie / reparation, rien a changer (aucun provisoire ajoute ni remplace).
+- Rouge de la tache : NON VU a l'execution (inchange).
+- RESTE : essai joue de la reparation avec Maconnerie ; branches fusionnees a nettoyer : maconnerie-1530, integ-203 ; worktrees a resynchroniser sur main 2334eebff (dont Sauron, Glorfindel = integ-203 = main) ; Glorfindel porte des fichiers Docs/ non suivis (Integrate_integ-203.*, anciens integ-*) ; les 191 fichiers non suivis de Sauron (sauvegarde HeroesOfLiberty-Sauron_untracked_1150) non touches.
+- Processus detaches lances par moi : integrate.ps1 (termine), quick_check net (termine). Aucun processus d'un autre tue.
