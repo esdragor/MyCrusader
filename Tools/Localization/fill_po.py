@@ -556,6 +556,9 @@ TRANSLATIONS = {
     "HOLMoraleTable,NameNecroticRage": ("Necrotic Rage", "死霊の怒り"),
     "HOLMoraleTable,DescriptionNecroticRage": ("The Damned Warrior strikes 40% harder and 25% faster for 10 s (rage cast on demand, see UnitAbilities.csv).", "呪われた戦士は10秒間、40%強く、25%速く攻撃する（任意で発動する怒り。UnitAbilities.csv を参照）。"),
     # Sauron 1120d (D859 step 1c): the Monk's Light Seal. EN and JA are proposals, to be read again by the user (JA: 光の封印).
+    # Spectre Assassin ability Dematerialize (Script/Units/HOLUnitAbilityTable.as, integrated from main; INTEG-COMMENTJOUER-1650).
+    "HOLUnitAbilityTable,NameDematerialize": ("Dematerialization", "非物質化"),
+    "HOLUnitAbilityTable,DescriptionDematerialize": ("The Spectre Assassin dematerializes for 3 s: shots deal it no damage and it walks through units (not buildings); 60 s cooldown.", "スペクター・アサシンは3秒間非物質化する：射撃によるダメージを受けず、ユニットをすり抜ける（建物は不可）。再使用まで60秒。"),
     "HOLUnitAbilityTable,NameLightSeal": ("Seal of Light", "光の封印"),
     "HOLUnitAbilityTable,DescriptionLightSeal": ("The Monk lays a seal of light on the ground, at most 8 m from him: a zone of 6 m radius that lasts 10 s; 40 s cooldown. (Slowing the enemies in the zone is a simulation rule, not wired yet.)", "修道士は自身から8m以内の地面に光の封印を刻む：半径6mの領域が10秒間持続する。再使用まで40秒。（領域内の敵を減速させる効果はシミュレーション規則であり、まだ接続されていない。）"),
     "HOLUnitAbilityTable,NameNecroticRage": ("Necrotic Rage", "死霊の怒り"),

@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-15 15:05\n"
-"PO-Revision-Date: 2026-12-15 15:05\n"
+"POT-Creation-Date: 2026-12-16 15:48\n"
+"PO-Revision-Date: 2026-12-16 15:48\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -2036,6 +2036,125 @@ msgctxt "HOLHeroBlock,AbilityCooldown"
 msgid "Prête dans {0} s"
 msgstr "Ready in {0} s"
 
+#. Key:	Heading
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(100)
+#: Script/UI/HOLHowToPlayRules.as(100)
+msgctxt "HOLHowToPlay,Heading"
+msgid "Comment jouer"
+msgstr "How to play"
+
+#. Key:	Previous
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(101)
+#: Script/UI/HOLHowToPlayRules.as(101)
+msgctxt "HOLHowToPlay,Previous"
+msgid "Précédent"
+msgstr "Previous"
+
+#. Key:	Next
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(102)
+#: Script/UI/HOLHowToPlayRules.as(102)
+msgctxt "HOLHowToPlay,Next"
+msgid "Suivant"
+msgstr "Next"
+
+#. Key:	Back
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(103)
+#: Script/UI/HOLHowToPlayRules.as(103)
+msgctxt "HOLHowToPlay,Back"
+msgid "Retour"
+msgstr "Back"
+
+#. Key:	Factions
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(104)
+#: Script/UI/HOLHowToPlayRules.as(104)
+msgctxt "HOLHowToPlay,Factions"
+msgid "Chaque faction a ses unités et ses pouvoirs : voyez la page Factions de l'écran titre."
+msgstr "Each faction has its own units and powers: see the Factions page of the title screen."
+
+#. Key:	Title_Economy
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(105)
+#: Script/UI/HOLHowToPlayRules.as(105)
+msgctxt "HOLHowToPlay,Title_Economy"
+msgid "Économie"
+msgstr "Economy"
+
+#. Key:	Body_Economy
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(106)
+#: Script/UI/HOLHowToPlayRules.as(106)
+msgctxt "HOLHowToPlay,Body_Economy"
+msgid "Vos paysans récoltent la nourriture, le bois, la pierre et l'or, et les rapportent au Forum ou à un dépôt. Formez des paysans sans arrêt au début de la partie."
+msgstr "Your peasants gather food, wood, stone and gold and bring them back to the Forum or a drop-off. Keep training peasants early in the match."
+
+#. Key:	Title_Base
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(107)
+#: Script/UI/HOLHowToPlayRules.as(107)
+msgctxt "HOLHowToPlay,Title_Base"
+msgid "Construction et base"
+msgstr "Building and base"
+
+#. Key:	Body_Base
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(108)
+#: Script/UI/HOLHowToPlayRules.as(108)
+msgctxt "HOLHowToPlay,Body_Base"
+msgid "Choisissez des paysans, puis un bâtiment dans la grille en bas de l'écran, et posez-le sur le sol. Les maisons logent votre population ; les autres bâtiments forment des unités ou recherchent des technologies."
+msgstr "Select peasants, pick a building in the grid at the bottom of the screen and place it on the ground. Houses hold your population; other buildings train units or research technologies."
+
+#. Key:	Title_Units
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(109)
+#: Script/UI/HOLHowToPlayRules.as(109)
+msgctxt "HOLHowToPlay,Title_Units"
+msgid "Unités et contrôle"
+msgstr "Units and control"
+
+#. Key:	Body_Units
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(110)
+#: Script/UI/HOLHowToPlayRules.as(110)
+msgctxt "HOLHowToPlay,Body_Units"
+msgid "Clic gauche ou rectangle pour choisir, clic droit pour déplacer ou attaquer. Maj et un chiffre créent un groupe ; le chiffre seul le rappelle."
+msgstr "Left click or drag a box to select, right click to move or attack. Shift and a number make a group; the number alone recalls it."
+
+#. Key:	Title_Hero
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(111)
+#: Script/UI/HOLHowToPlayRules.as(111)
+msgctxt "HOLHowToPlay,Title_Hero"
+msgid "Héros"
+msgstr "Hero"
+
+#. Key:	Body_Hero
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(112)
+#: Script/UI/HOLHowToPlayRules.as(112)
+msgctxt "HOLHowToPlay,Body_Hero"
+msgid "Votre héros gagne de l'expérience en combattant et en explorant ; chaque niveau lui donne un point de talent, et les niveaux 3, 6 et 9 ouvrent un nouveau palier. Mort, il revient au Forum après un délai ; de l'or le ramène plus tôt."
+msgstr "Your hero gains experience by fighting and exploring; each level gives a talent point, and levels 3, 6 and 9 open a new tier. When he dies, he returns to the Forum after a delay; gold brings him back sooner."
+
+#. Key:	Title_Duel
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(113)
+#: Script/UI/HOLHowToPlayRules.as(113)
+msgctxt "HOLHowToPlay,Title_Duel"
+msgid "Duel de héros"
+msgstr "Hero duel"
+
+#. Key:	Body_Duel
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(114)
+#: Script/UI/HOLHowToPlayRules.as(114)
+msgctxt "HOLHowToPlay,Body_Duel"
+msgid "Votre héros peut défier un héros ennemi proche, loin de tout Forum. L'adversaire accepte ou refuse ; refuser baisse un peu le moral de ses troupes. Nul ne peut aider les duellistes : le vaincu meurt, les troupes du vainqueur reprennent courage."
+msgstr "Your hero can challenge a nearby enemy hero, away from any Forum. The opponent accepts or refuses; refusing slightly lowers his troops' morale. No one can help the duellists: the loser dies and the winner's troops take heart."
+
+#. Key:	Title_Victory
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(115)
+#: Script/UI/HOLHowToPlayRules.as(115)
+msgctxt "HOLHowToPlay,Title_Victory"
+msgid "Victoire"
+msgstr "Victory"
+
+#. Key:	Body_Victory
+#. SourceLocation:	Script/UI/HOLHowToPlayRules.as(116)
+#: Script/UI/HOLHowToPlayRules.as(116)
+msgctxt "HOLHowToPlay,Body_Victory"
+msgid "Le Forum de chaque joueur a des vies : 2 au départ, une de plus à chaque palier. Abattu, il perd une vie puis se relève ; tenez ses ruines pour lui en prendre une autre. Le joueur dont le Forum n'a plus de vie a perdu."
+msgstr "Each player's Forum has lives: 2 at the start, one more per tier. Brought down, it loses a life, then rebuilds; hold its ruins to take another. A player whose Forum has no life left has lost."
+
 #. Key:	Title
 #. SourceLocation:	Script/UI/HOLPauseScreen.as(51)
 #: Script/UI/HOLPauseScreen.as(51)
@@ -2597,60 +2716,74 @@ msgid "En attente de {Players} ({Time})"
 msgstr "Waiting for {Players} ({Time})"
 
 #. Key:	NameNecroticRage
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(105)
-#: Script/Units/HOLUnitAbilityTable.as(105)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(122)
+#: Script/Units/HOLUnitAbilityTable.as(122)
 msgctxt "HOLUnitAbilityTable,NameNecroticRage"
 msgid "Rage nécrotique"
 msgstr "Necrotic Rage"
 
 #. Key:	NameLightSeal
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(106)
-#: Script/Units/HOLUnitAbilityTable.as(106)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(123)
+#: Script/Units/HOLUnitAbilityTable.as(123)
 msgctxt "HOLUnitAbilityTable,NameLightSeal"
 msgid "Sceau de lumière"
 msgstr "Seal of Light"
 
 #. Key:	NameKnightChallenge
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(107)
-#: Script/Units/HOLUnitAbilityTable.as(107)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(124)
+#: Script/Units/HOLUnitAbilityTable.as(124)
 msgctxt "HOLUnitAbilityTable,NameKnightChallenge"
 msgid "Défi du Chevalier"
 msgstr "Knight's Challenge"
 
 #. Key:	NameNecroticCurse
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(108)
-#: Script/Units/HOLUnitAbilityTable.as(108)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(125)
+#: Script/Units/HOLUnitAbilityTable.as(125)
 msgctxt "HOLUnitAbilityTable,NameNecroticCurse"
 msgid "Malédiction nécrotique"
 msgstr "Necrotic Curse"
 
+#. Key:	NameDematerialize
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(126)
+#: Script/Units/HOLUnitAbilityTable.as(126)
+msgctxt "HOLUnitAbilityTable,NameDematerialize"
+msgid "Dématérialisation"
+msgstr "Dematerialization"
+
 #. Key:	DescriptionNecroticRage
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(114)
-#: Script/Units/HOLUnitAbilityTable.as(114)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(132)
+#: Script/Units/HOLUnitAbilityTable.as(132)
 msgctxt "HOLUnitAbilityTable,DescriptionNecroticRage"
 msgid "Le Guerrier damné se jette dans le combat pendant 10 s : 40 % de dégâts en plus, 25 % de cadence en plus, au prix de 3 PV par coup porté. Refusée sous 30 PV, elle s'arrête à 20 PV ; recharge de 40 s."
 msgstr "The Damned Warrior throws itself into the fight for 10 s: 40% more damage, 25% more attack rate, at the cost of 3 HP per blow dealt. Refused under 30 HP, it stops at 20 HP; 40 s cooldown."
 
 #. Key:	DescriptionLightSeal
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(115)
-#: Script/Units/HOLUnitAbilityTable.as(115)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(133)
+#: Script/Units/HOLUnitAbilityTable.as(133)
 msgctxt "HOLUnitAbilityTable,DescriptionLightSeal"
 msgid "Le Moine pose un sceau de lumière sur le sol, à 8 m au plus de lui : une zone de 6 m de rayon qui dure 10 s ; recharge de 40 s. Les ennemis dans la zone sont ralentis : la règle de simulation est lue par le combat."
 msgstr "The Monk lays a seal of light on the ground, at most 8 m from him: a zone of 6 m radius that lasts 10 s; 40 s cooldown. (Slowing the enemies in the zone is a simulation rule, not wired yet.)"
 
 #. Key:	DescriptionKnightChallenge
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(116)
-#: Script/Units/HOLUnitAbilityTable.as(116)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(134)
+#: Script/Units/HOLUnitAbilityTable.as(134)
 msgctxt "HOLUnitAbilityTable,DescriptionKnightChallenge"
 msgid "Le Chevalier vertueux lance un défi : pendant 8 s, les soldats ennemis à 8 m ou moins de lui le prennent pour cible, même si un autre est plus proche (les héros ennemis ne sont pas provoqués) ; recharge de 45 s."
 msgstr "The Virtuous Knight issues a challenge: for 8 s, enemies within 8 m of the Knight are challenged; 45 s cooldown. (The slowdown and the taunt are simulation rules, not wired yet.)"
 
 #. Key:	DescriptionNecroticCurse
-#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(117)
-#: Script/Units/HOLUnitAbilityTable.as(117)
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(135)
+#: Script/Units/HOLUnitAbilityTable.as(135)
 msgctxt "HOLUnitAbilityTable,DescriptionNecroticCurse"
 msgid "Le Nécromancien maudit les ennemis à 8 m de lui : 20 % de dégâts en moins (25 % une fois la Tour des nécromanciens recherchée) et 30 % de marche en moins pendant 8 s ; recharge de 40 s."
 msgstr "The Necromancer curses the enemies within 8 m of him: 20 % less damage (25 % once the Necromancers' Tower is researched) and a 30 % slower walk for 8 s; 40 s cooldown."
+
+#. Key:	DescriptionDematerialize
+#. SourceLocation:	Script/Units/HOLUnitAbilityTable.as(136)
+#: Script/Units/HOLUnitAbilityTable.as(136)
+msgctxt "HOLUnitAbilityTable,DescriptionDematerialize"
+msgid "Le Spectre Assassin se dématérialise pendant 3 s : les tirs ne lui font aucun dégât et il traverse les unités (pas les bâtiments) ; recharge de 60 s."
+msgstr "The Spectre Assassin dematerializes for 3 s: shots deal it no damage and it walks through units (not buildings); 60 s cooldown."
 
 #. Key:	ReplacedByNewConnection
 #. SourceLocation:	Source/HeroesOfLiberty/HeroesOfLibertyGameModeBase.cpp(342)
