@@ -1,18 +1,29 @@
 # gate_test.ps1 : test d'effet des outils de processus (L7-1, L7-4, L7-6, L7-8, L7-2). Aucun C++, aucun editeur.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier>   (sortie : PASS/FAIL par cas, code 1 s'il y a un FAIL)
 # Les cas travaillent sur de FAUX worktrees dans %TEMP% (processus factices, DLL factice, Retours factice).
+param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch)
 $ErrorActionPreference = 'Continue'
-$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Here =Split-Path -Parent $MyInvocation.MyCommand.Path
 $Gate = Join-Path $Here 'session_gate.ps1'
 $Stray = Join-Path $Here 'stray_processes.ps1'
 $Rules = Join-Path $Here 'agent_rules.md'
 $Fails = 0
 $Passes = 0
 $T0 = Get-Date
-$env:HOL_GATE_SKIP_NW = '1'   # le test complet lance session_gate ~100 fois ; no_window_test (7 s) a son propre test
+Write-Output 'NOTE gate_test : la synthese (=> N PASS, N FAIL) est en FIN de sortie : ne coupe jamais cette sortie par Select-Object -First ; compare Tools/AutoJourney du worktree avec main avant d attendre ce test (environ 12 min).'
+$env:HOL_GATE_SKIP_NW = '1'  # le test complet lance session_gate ~100 fois ; no_window_test (7 s) a son propre test
 function Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
-  if ($Ok) { $script:Passes++; Write-Output ("PASS $Name  (t={0}s)" -f [int]((Get-Date) - $T0).TotalSeconds) } else { $script:Fails++; Write-Output ("FAIL $Name  (t={0}s) $Detail" -f [int]((Get-Date) - $T0).TotalSeconds) }
+  # ELROND-1357 : duree calculee a part, jamais de -f sur une chaine qui interpole $Name / $Detail (des accolades dans le Detail levaient InvalidOperation)
+  $dt = [int]((Get-Date) - $T0).TotalSeconds
+  if ($Ok) { $script:Passes++; Write-Output ('PASS ' + $Name + '  (t=' + $dt + 's)') } else { $script:Fails++; Write-Output ('FAIL ' + $Name + '  (t=' + $dt + 's) ' + $Detail) }
 }
+# ELROND-1357 : Check ne doit jamais lever sur un Name/Detail a accolades (cas L32-4 : '... 2>&1 | Out-Null }' -> InvalidOperation dans -f) : une ligne FAIL propre, Fails +1, aucune exception.
+$cf0 = $Fails; $cp0 = $Passes; $cErr = ''; $cOut = ''
+try { $cOut = (Check $false 'ELROND-1357 cas {0} accolades' 'detail : & git init 2>&1 | Out-Null } {1}' | Out-String) } catch { $cErr = $_.Exception.GetType().Name + ' : ' + $_.Exception.Message }
+$cDelta = $Fails - $cf0
+$script:Fails = $cf0; $script:Passes = $cp0   # le cas d'essai ne compte pas dans le bilan reel
+Check ($cErr -eq '' -and $cDelta -eq 1 -and $cOut -match '(?m)^FAIL ELROND-1357 cas \{0\} accolades .*detail : & git init 2>&1 \| Out-Null \} \{1\}') 'ELROND-1357 : Check $false avec accolades -> ligne FAIL propre, Fails +1, aucune exception' "err=[$cErr] delta=$cDelta out=[$cOut]"
+if ($env:HOL_GATE_ONLY -eq 'check') { Write-Output ("=> {0} PASS, {1} FAIL (HOL_GATE_ONLY=check)" -f $Passes, $Fails); if ($Fails -gt 0) { exit 1 } else { exit 0 } }
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('gatetest-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $Tmp | Out-Null
 # L32-4 : depot jetable vide pour les appels Launch du test (le plafond L28-8 compte SES worktrees, jamais ceux du depot reel)
@@ -21,12 +32,40 @@ $GwRepo = Join-Path $Tmp 'GwRepo'
 $A = [string][char]0xC0   # A grave
 $E = [string][char]0xE9   # e acute
 
+# --- TOOLS-1505 (2026-12-15) : le plafond EDITEURS du gate Launch ne compte que les UnrealEditor.exe dont la ligne de commande cite un .uproject HeroesOfLiberty ;
+# un editeur d'un autre projet (ShivaProject, 13:36 : 3 lancements refuses a tort) = WARN nomme, non compte. Teste sur le chemin ordinaire ET -Integration, -AgentName transmis (3n).
+# Lancer ce seul bloc : powershell -File gate_test.ps1 -Only editeurs   (le fichier complet dure ~90 min)
+$ed5Root = Join-Path $Tmp 'HeroesOfLiberty-Ed5'
+New-Item -ItemType Directory -Path $ed5Root -Force | Out-Null
+$ed5Hol = 'C:\UE\Engine\Binaries\Win64\UnrealEditor.exe C:\Users\x\HeroesOfLiberty-ARWEN\HeroesOfLiberty.uproject -game'
+$ed5Shiva = 'C:\UE\UE_5.8_AS_3\Engine\Binaries\Win64\UnrealEditor.exe C:\ShivaProject\Project\Playable-sigma\ProjectShiva\ProjectShiva.uproject -game'
+foreach ($ed5mode in @('', '-Integration')) {
+  $ed5lbl = if ($ed5mode) { 'chemin -Integration, AgentName INTEG-ED5' } else { 'chemin ordinaire, AgentName NEW-ED5' }
+  $ed5base = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Launch', '-WorktreeRepo', $GwRepo, '-End', '23:59', '-Root', $ed5Root, '-NoCpp', '-AgentName', $(if ($ed5mode) { 'INTEG-ED5' } else { 'NEW-ED5' }))
+  if ($ed5mode) { $ed5base += $ed5mode }
+  # 5 editeurs etrangers + 2 HOL : PASS (2 comptes), un WARN nomme avec les 5 PID et le projet
+  $ed5a = @(& powershell.exe @ed5base '-EditorCmdLines' (($ed5Shiva, $ed5Shiva, $ed5Shiva, $ed5Shiva, $ed5Shiva, $ed5Hol, $ed5Hol) -join '|||') 2>&1 | Where-Object { $_ -match 'EDITEURS' })
+  Check (@($ed5a | Where-Object { $_ -match '^PASS .*: 2 UnrealEditor' }).Count -eq 1 -and @($ed5a | Where-Object { $_ -match '^FAIL' }).Count -eq 0) "TOOLS-1505 ($ed5lbl) : 5 editeurs ShivaProject + 2 HOL -> PASS, 2 comptes, aucun FAIL" ($ed5a -join ' | ')
+  Check (@($ed5a | Where-Object { $_ -match '^WARN .*5 UnrealEditor.*autre projet.*ProjectShiva' }).Count -eq 1) "TOOLS-1505 ($ed5lbl) : les 5 editeurs etrangers donnent un WARN qui cite le projet (non compte)" ($ed5a -join ' | ')
+  # 4 editeurs HOL (+ 1 etranger) : FAIL, 4 comptes
+  $ed5b = @(& powershell.exe @ed5base '-EditorCmdLines' (($ed5Hol, $ed5Hol, $ed5Hol, $ed5Hol, $ed5Shiva) -join '|||') 2>&1 | Where-Object { $_ -match 'EDITEURS' })
+  Check (@($ed5b | Where-Object { $_ -match '^FAIL .*: 4 UnrealEditor' }).Count -eq 1) "TOOLS-1505 ($ed5lbl) : 4 editeurs HOL (+1 etranger) -> FAIL, 4 comptes (editeur HOL compte)" ($ed5b -join ' | ')
+  # 3 HOL : PASS (plafond inchange)
+  $ed5c = @(& powershell.exe @ed5base '-EditorCmdLines' (($ed5Hol, $ed5Hol, $ed5Hol) -join '|||') 2>&1 | Where-Object { $_ -match 'EDITEURS' })
+  Check (@($ed5c | Where-Object { $_ -match '^PASS .*: 3 UnrealEditor' }).Count -eq 1 -and @($ed5c | Where-Object { $_ -match '^(FAIL|WARN)' }).Count -eq 0) "TOOLS-1505 ($ed5lbl) : 3 editeurs HOL -> PASS sans WARN" ($ed5c -join ' | ')
+}
+if ($Only -eq 'editeurs') {
+  Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+  Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc TOOLS-1505 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
+  if ($Fails -gt 0) { exit 1 } else { exit 0 }
+}
+
 # --- L32-4 (2026-11-29, integ-123 : HALDIR_gw123 = 9e worktree du depot REEL -> FAIL L28-8 du gate Launch et 3 FAIL du gate_test) : un gate_test ne depend jamais
 # des worktrees du depot reel et n'en cree pas : chaque appel `-Phase Launch` du test passe -WorktreeRepo (depot jetable), et aucun `git worktree add` ne vise le depot reel.
 $SelfLines = @(Get-Content (Join-Path $Here 'gate_test.ps1'))
 $LaunchNoRepo = @($SelfLines | Where-Object { $_ -match '-Phase Launch' -and $_ -notmatch '^\s*#' -and $_ -notmatch '-WorktreeRepo' -and $_ -notmatch 'LaunchNoRepo' })
 Check ($LaunchNoRepo.Count -eq 0) "L32-4 : tout appel -Phase Launch du test passe -WorktreeRepo (sans lui, compte les worktrees du depot reel) : $($LaunchNoRepo.Count) appel(s) sans" (($LaunchNoRepo | Select-Object -First 3 | ForEach-Object { $_.Trim().Substring(0, [Math]::Min(90, $_.Trim().Length)) }) -join ' | ')
-$RealWtAdd = @($SelfLines | Where-Object { $_ -match "worktree'?,? ?'?add" -and $_ -notmatch '^\s*#' -and $_ -notmatch '-C \$(CR|S8Repo|S9Repo)|Git-C|RealWtAdd' })
+$RealWtAdd = @($SelfLines | Where-Object { $_ -match "worktree'?,? ?'?add" -and $_ -notmatch '^\s*#' -and $_ -notmatch '-C \$(CR|S8Repo|S9Repo|F8Repo)|Git-C|RealWtAdd' })
 Check ($RealWtAdd.Count -eq 0) 'L32-4 : aucun git worktree add hors des depots jetables' ($RealWtAdd -join ' | ')
 
 # --- L7-4 : stray_processes.ps1

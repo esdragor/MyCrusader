@@ -103,6 +103,17 @@ $r = Run-Tool $fx @('-GateScript', "$Base\gate_pass.ps1")
 Check ($r.Code -eq 1) "G code 1 : mauvaise branche dans IntegRoot (code vu : $($r.Code))"
 Check ((Head $fx.Main) -eq $mainBefore) 'G main inchange'
 
+# H (bug CLOTURE-1700 du 2026-12-15) : main a PLUSIEURS docs de la racine depuis le depart d'integ-1 ; Out-String joint
+# les lignes de git par CRLF, un decoupage sur "`n" seul laissait un `r et Auto_Journey_Jour.md`r ne passait plus $DocRe
+$fx = New-Fixture 'H'
+Put $fx.Main 'Auto_Journey_Jour.md' "jour`r`n"
+Put $fx.Main 'EtapeDefini.md' "etapes`r`n"
+G $fx.Main @('add', 'Auto_Journey_Jour.md', 'EtapeDefini.md') | Out-Null; G $fx.Main @('commit', '-q', '-m', 'docs racine') | Out-Null
+$tip = G $fx.Integ @('rev-parse', 'integ-1')
+$r = Run-Tool $fx @('-GateScript', "$Base\gate_pass.ps1")
+Check ($r.Code -eq 0) "H code 0 : 2 docs de la racine sur main ne sont pas du code (sortie : $(($r.Out -replace '\s+', ' ').Trim()))"
+Check (Is-Anc $fx.Main $tip (Head $fx.Main)) 'H main contient le tip d integ-1'
+
 # nettoyage
 try { Remove-Item -Recurse -Force $Base -ErrorAction SilentlyContinue } catch { }
 if ($fail -gt 0) { Write-Output "=> $fail FAIL"; exit 1 } else { Write-Output '=> merge_integ_test : tout vert'; exit 0 }
