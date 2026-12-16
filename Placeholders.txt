@@ -170,6 +170,9 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Emblème de l'Ordre de l'Aube [à venir]
 - Emblème des Légions [à venir]
 - Couleurs des joueurs [style]
+- Page Factions (D1062, LEGOLAS, branche factions-page-1215, HOLFactionsScreen.as) : icônes absentes remplacées par un carré sombre aux 2 premières lettres du nom, pour Abomination, Chapelle de campagne, Nécropole, Autel de sang, Fosse des damnés, Cimetière maudit (aucune texture T_Unit_ / T_Building_ ni icône de fiche DA_Art) [rien]
+- Page Factions : textes de présentation et de mécaniques de l'Aube et des Légions (HOLFactionInfoRules.as, fr/en/ja) écrits par l'assistant, à relire par l'utilisateur (notes de difficulté Aube 1, Légions 2 confirmées le 2026-12-15) [nom]
+- Page Factions : mise en page sans style propre (panneau et boutons de menu génériques, liste à gauche, onglets en boutons) [style]
 
 == MENU ET MARQUE
 - Logo du jeu [rien]
@@ -259,3 +262,9 @@ Furtivite : contour au sol des zones = lignes de debug vert pale (System::DrawDe
 - Abomination Légions (type Abomination, ligne de table provisoire, GALADRIEL-1007 : 600 PV, vitesse 400, 25 de dégâts (60 contre les bâtiments), 250 nourriture + 150 or, 40 s, population 4, palier 3, valeurs PROPOSéES à valider ; mannequin ; Mesh = cylindre du moteur (/Engine/BasicShapes/Cylinder) posé dans DA_Art_Abomination par Tools/Editor/make_art_placeholder_meshes.py, branche art-placeholders-1330 (ARWEN-1330 / ARWEN-1400 : script lancé dans l'éditeur masqué le 2026-12-13 14:04, .uasset commité 0e7268bc7 sur art-placeholders-1330, pré-vol forum_garrison PASS sans « has no mesh ») ; aucune apparition ni mort en cadavres branchées (HOLAbominationRules.as sans appelant, C++)) [forme]
 - Cimetière maudit Légions (type CursedCemetery, ligne de table provisoire, GALADRIEL-1007 : 1 200 PV, 100 bois + 200 pierre + 150 or, 45 s, page III case 10 ; forme du moteur, aucun art ; zone et squelettes temporaires non branchés (HOLCursedCemeteryRules.as sans appelant, C++)) [forme]
 - Technologies Légions Fosse de suture (palier 3), Os taillés, Chair putride, Rites funèbres, Lames empoisonnées (lignes de Technologies.csv, GALADRIEL-0943 / 1007 : coûts et durées PROVISOIRES copiés des lignes voisines, Implemented False, aucun effet branché) [valeurs]
+Image de la page « Comment jouer » Economy (HowToPlay_Economy, HOLHowToPlayScreen.as) : cadre vide gris [rien]
+Image de la page « Comment jouer » Base (HowToPlay_Base, HOLHowToPlayScreen.as) : cadre vide gris [rien]
+Image de la page « Comment jouer » Units (HowToPlay_Units, HOLHowToPlayScreen.as) : cadre vide gris [rien]
+Image de la page « Comment jouer » Hero (HowToPlay_Hero, HOLHowToPlayScreen.as) : cadre vide gris [rien]
+Image de la page « Comment jouer » Duel (HowToPlay_Duel, HOLHowToPlayScreen.as) : cadre vide gris [rien]
+Image de la page « Comment jouer » Victory (HowToPlay_Victory, HOLHowToPlayScreen.as) : cadre vide gris [rien]
