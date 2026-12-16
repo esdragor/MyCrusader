@@ -11,6 +11,7 @@
 #include "Misc/FileHelper.h"
 #include "HUD/HOLGameHUD.h"
 #include "HUD/HOLGameScreen.h"
+#include "Screens/HOLFactionsScreen.h"
 #include "Screens/HOLGameMenuScreen.h"
 #include "Screens/HOLMultiplayerScreen.h"
 #include "Screens/HOLNewGameScreen.h"
@@ -23,7 +24,7 @@
 /**
  * Opens a menu screen or launches a match by the same path as their buttons, for the scripted end-to-end checks
  * (D246).
- *   hol.UI.Open <NewGame|Multiplayer|Settings[:Tab]|Quit|GameMenu|Surrender|Stats> [DelaySeconds=0]   (Tab: 0 Video, 1 Sound, 2 Controls, 3 Language;
+ *   hol.UI.Open <NewGame|Multiplayer|Settings[:Tab]|Factions[:Key]|Quit|GameMenu|Surrender|Stats> [DelaySeconds=0]   (Tab: 0 Video, 1 Sound, 2 Controls, 3 Language;
  *   GameMenu and Surrender in a match, D356: the in-game menu, then its surrender confirmation over it)
  *   hol.UI.NewGame.Launch [ConfigFile|-] [DelaySeconds=0]   (the file, JSON as for -MatchConfig=, is shown on the screen
  *   first; - launches what the screen shows)
@@ -53,7 +54,7 @@ namespace UE::HeroesOfLiberty::UI
 	{
 		if (Args.IsEmpty())
 		{
-			UE_LOG(LogHOLUI, Warning, TEXT("Usage: hol.UI.Open <NewGame|Multiplayer|Settings[:Tab]|Quit|GameMenu|Surrender|Stats> [DelaySeconds=0]"));
+			UE_LOG(LogHOLUI, Warning, TEXT("Usage: hol.UI.Open <NewGame|Multiplayer|Settings[:Tab]|Factions[:Key]|Quit|GameMenu|Surrender|Stats> [DelaySeconds=0]"));
 			return;
 		}
 		const FString Screen = Args[0];
@@ -78,6 +79,17 @@ namespace UE::HeroesOfLiberty::UI
 				if (Settings && Screen.Split(TEXT(":"), nullptr, &Tab))
 				{
 					Settings->SelectTab(FCString::Atoi(*Tab));
+				}
+			}
+			else if (Screen.StartsWith(TEXT("Factions")))
+			{
+				// D1062: the Factions page, on the faction of the key after the colon (Dawn, Legions...), else the first listed; reused when open.
+				FString Key;
+				Screen.Split(TEXT(":"), nullptr, &Key);
+				if (!UHOLFactionsScreen::Open(PlayerController, Key.IsEmpty() ? NAME_None : FName(*Key)))
+				{
+					UE_LOG(LogHOLUI, Warning, TEXT("hol.UI.Open: the Factions page did not open"));
+					return;
 				}
 			}
 			else if (Screen == TEXT("Quit"))
@@ -300,7 +312,7 @@ namespace UE::HeroesOfLiberty::UI
 
 	FAutoConsoleCommandWithWorldAndArgs OpenCommand(
 		TEXT("hol.UI.Open"),
-		TEXT("hol.UI.Open <NewGame|Multiplayer|Settings[:Tab]|Quit|GameMenu|Surrender|Stats> [DelaySeconds=0]: opens a menu screen by the same path as its button"),
+		TEXT("hol.UI.Open <NewGame|Multiplayer|Settings[:Tab]|Factions[:Key]|Quit|GameMenu|Surrender|Stats> [DelaySeconds=0]: opens a menu screen by the same path as its button"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&Open));
 
 	FAutoConsoleCommandWithWorldAndArgs LaunchCommand(

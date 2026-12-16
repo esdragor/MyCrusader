@@ -10,10 +10,20 @@ $Rules = Join-Path $Here 'agent_rules.md'
 $Fails = 0
 $Passes = 0
 $T0 = Get-Date
-$env:HOL_GATE_SKIP_NW = '1'   # le test complet lance session_gate ~100 fois ; no_window_test (7 s) a son propre test
+Write-Output 'NOTE gate_test : la synthese (=> N PASS, N FAIL) est en FIN de sortie : ne coupe jamais cette sortie par Select-Object -First ; compare Tools/AutoJourney du worktree avec main avant d attendre ce test (environ 12 min).'
+$env:HOL_GATE_SKIP_NW = '1'  # le test complet lance session_gate ~100 fois ; no_window_test (7 s) a son propre test
 function Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
-  if ($Ok) { $script:Passes++; Write-Output ("PASS $Name  (t={0}s)" -f [int]((Get-Date) - $T0).TotalSeconds) } else { $script:Fails++; Write-Output ("FAIL $Name  (t={0}s) $Detail" -f [int]((Get-Date) - $T0).TotalSeconds) }
+  # ELROND-1357 : duree calculee a part, jamais de -f sur une chaine qui interpole $Name / $Detail (des accolades dans le Detail levaient InvalidOperation)
+  $dt = [int]((Get-Date) - $T0).TotalSeconds
+  if ($Ok) { $script:Passes++; Write-Output ('PASS ' + $Name + '  (t=' + $dt + 's)') } else { $script:Fails++; Write-Output ('FAIL ' + $Name + '  (t=' + $dt + 's) ' + $Detail) }
 }
+# ELROND-1357 : Check ne doit jamais lever sur un Name/Detail a accolades (cas L32-4 : '... 2>&1 | Out-Null }' -> InvalidOperation dans -f) : une ligne FAIL propre, Fails +1, aucune exception.
+$cf0 = $Fails; $cp0 = $Passes; $cErr = ''; $cOut = ''
+try { $cOut = (Check $false 'ELROND-1357 cas {0} accolades' 'detail : & git init 2>&1 | Out-Null } {1}' | Out-String) } catch { $cErr = $_.Exception.GetType().Name + ' : ' + $_.Exception.Message }
+$cDelta = $Fails - $cf0
+$script:Fails = $cf0; $script:Passes = $cp0   # le cas d'essai ne compte pas dans le bilan reel
+Check ($cErr -eq '' -and $cDelta -eq 1 -and $cOut -match '(?m)^FAIL ELROND-1357 cas \{0\} accolades .*detail : & git init 2>&1 \| Out-Null \} \{1\}') 'ELROND-1357 : Check $false avec accolades -> ligne FAIL propre, Fails +1, aucune exception' "err=[$cErr] delta=$cDelta out=[$cOut]"
+if ($env:HOL_GATE_ONLY -eq 'check') { Write-Output ("=> {0} PASS, {1} FAIL (HOL_GATE_ONLY=check)" -f $Passes, $Fails); if ($Fails -gt 0) { exit 1 } else { exit 0 } }
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('gatetest-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $Tmp | Out-Null
 # L32-4 : depot jetable vide pour les appels Launch du test (le plafond L28-8 compte SES worktrees, jamais ceux du depot reel)
