@@ -14,10 +14,10 @@ frames 20
 capture tutoriel_chapitres_apprendre
 note 1. Ecran Apprendre : Tutoriel n'est plus grise (plus de "bientot") ; un clic le lance.
 hol.Mouse.Click 960 497
-waitlog Tutorial chapter 1/4
+waitlog Tutorial chapter 1/8
 frames 90
 capture tutoriel_chapitres_1
-note 2. La partie se lance : panneau a droite "Camera et selection", la consigne, "Tutoriel : chapitre 1 / 4".
+note 2. La partie se lance : panneau a droite "Camera et selection", la consigne, "Tutoriel : chapitre 1 / 8".
 hol.UI.Key MouseScrollDown 0 0.1
 frames 10
 hol.UI.Key MouseScrollDown 0 0.1
@@ -30,9 +30,9 @@ hol.UI.Key MouseScrollDown 0 0.1
 frames 30
 hol.Mouse.Drag 360 200 1560 880 10
 frames 30
-waitlog Tutorial chapter 2/4
+waitlog Tutorial chapter 2/8
 frames 30
 capture tutoriel_chapitres_2
-note 3. Camera bougee (molette) et paysans choisis (rectangle) : le chapitre 2 "Recolte" s'affiche, "chapitre 2 / 4".
+note 3. Camera bougee (molette) et paysans choisis (rectangle) : le chapitre 2 "Recolte" s'affiche, "chapitre 2 / 8".
 # The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.
 quit

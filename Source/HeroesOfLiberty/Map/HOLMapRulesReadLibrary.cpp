@@ -45,6 +45,11 @@ FString UHOLMapRulesReadLibrary::GetAssetPath(const FString& Key)
 	return FHOLMapRules::GetAssetPath(*Key).ToString();
 }
 
+FString UHOLMapRulesReadLibrary::GetTutorialAssetPath()
+{
+	return FHOLMapRules::GetTutorialAssetPath().ToString();
+}
+
 bool UHOLMapRulesReadLibrary::FindByAsset(const FString& AssetPath, FHOLMapInfoValue& Out)
 {
 	const FHOLMapInfo* Info = FHOLMapRules::FindByAsset(FSoftObjectPath(AssetPath));
