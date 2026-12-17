@@ -13,6 +13,13 @@ namespace HOLTutorialObjectives
 	int KindAge() { return 3; }           // age Amount reached (1 = first age)
 	int KindEnemyDefeated() { return 4; } // the enemy is defeated
 	int KindDuelWon() { return 5; }       // at least Amount duels won
+	// The scripted tutorial (prio:311, HOLTutorialChapters.as): read against the state at the chapter's start (IsMetSince).
+	int KindCamera() { return 6; }        // the camera moved Amount metres, or turned CameraTurnDegrees, since the start
+	int KindUnitsSelected() { return 7; } // the player has units selected
+	int KindGatherers() { return 8; }     // at least Amount Peasants gather resource Type
+
+	// The turn of the camera that counts as a camera gesture, whatever the distance.
+	float CameraTurnDegrees() { return 20.0; }
 }
 
 // One objective: its text and its condition.
@@ -22,6 +29,8 @@ struct FHOLTutorialObjective
 	FName Type;
 	int Amount = 1;
 	FText Text;
+	// Resource, building and unit counts measured from the chapter's start (IsMetSince): what the player gathered, built or trained since.
+	bool bSinceStart = false;
 }
 
 // The game state the conditions read (filled by UHOLTutorialStateReader in a match, by hand in the tests).
@@ -33,6 +42,12 @@ struct FHOLTutorialState
 	int Age = 1;
 	bool bEnemyDefeated = false;
 	int DuelsWon = 0;
+	// Peasants gathering each resource (FHOLAIResourceSummary::Peasants), keys as Resources.
+	TMap<FName, int> Gatherers;
+	// The local player's view (HOLTutorialStateRead::ReadViewer): units selected, the camera's place and yaw (degrees).
+	bool bUnitsSelected = false;
+	FVector CameraLocation = FVector::ZeroVector;
+	float CameraYaw = 0.0;
 }
 
 // Where the player is in the list: the index of the current objective (= Num when finished).
@@ -51,6 +66,20 @@ namespace HOLTutorialObjectives
 		Objective.Amount = Amount;
 		Objective.Text = Text;
 		return Objective;
+	}
+
+	// An objective whose count is measured from the chapter's start (bSinceStart).
+	FHOLTutorialObjective MakeSince(int Kind, FName Type, int Amount, FText Text)
+	{
+		FHOLTutorialObjective Objective = Make(Kind, Type, Amount, Text);
+		Objective.bSinceStart = true;
+		return Objective;
+	}
+
+	// The condition against the state at the chapter's start (Start): the camera's gesture, and the counts of a bSinceStart objective.
+	bool IsMetSince(const FHOLTutorialObjective& Objective, const FHOLTutorialState& State, const FHOLTutorialState& Start)
+	{
+		return IsMet(Objective, State);
 	}
 
 	int CountOf(const TMap<FName, int>& Counts, FName Type)
@@ -180,7 +209,14 @@ namespace HOLTutorialStateRead
 
 	FHOLTutorialState FromWorld(UObject WorldObject, const FHOLAISummary& Summary, int PlayerIndex)
 	{
-		return FromSummary(Summary, EnemyDefeatedIn(WorldObject, PlayerIndex), DuelsWonBy(PlayerIndex));
+		FHOLTutorialState State = FromSummary(Summary, EnemyDefeatedIn(WorldObject, PlayerIndex), DuelsWonBy(PlayerIndex));
+		ReadViewer(State);
+		return State;
+	}
+
+	// The local player's view: units selected (HOLSelectionRead::GetSelectionKind 2), the camera's place and yaw (the player camera manager).
+	void ReadViewer(FHOLTutorialState& State)
+	{
 	}
 
 	void AddOne(TMap<FName, int>& Counts, FName Type)

@@ -1,4 +1,4 @@
-// The "Learn" screen (HOLLearnScreen.as, Tutoriel.md prio:308, D1064): three entries (Tutorial greyed until prio:311, Guided skirmish,
+// The "Learn" screen (HOLLearnScreen.as, Tutoriel.md prio:308, D1064): three entries (Tutorial, the scripted tutorial of prio:311; Guided skirmish,
 // How to play) and Back. The screen is built in a test world (HOLScreenTest) with bDryRun: Guided skirmish runs the guided skirmish's own
 // launch preparation (HOLTutorialGuidedSkirmish::PrepareLaunch: the configuration file written, the hol.UI.NewGame.Launch line) without
 // starting the match; How to play only records its action. Helpers are prefixed LRN_ (a function name twice in the script folder drops
@@ -18,7 +18,7 @@ UHOLLearnScreen LRN_MakeScreen(FUnitTest& T)
 	return Screen;
 }
 
-// Three entries in order, Tutorial greyed (the scripted tutorial is prio:311), every text in French.
+// Three entries in order, all available (the scripted tutorial exists since prio:311 lot 1), every text in French.
 void Test_LearnEntries(FUnitTest& T)
 {
 	TArray<FName> Entries = HOLLearnRules::Entries();
@@ -29,18 +29,18 @@ void Test_LearnEntries(FUnitTest& T)
 		T.AssertTrue(Entries[1] == HOLLearnRules::GuidedSkirmishName(), "Guided skirmish second");
 		T.AssertTrue(Entries[2] == HOLLearnRules::HowToPlayName(), "How to play third");
 	}
-	T.AssertFalse(HOLLearnRules::IsAvailable(HOLLearnRules::TutorialName()), "Tutorial greyed until the scripted tutorial exists");
+	T.AssertTrue(HOLLearnRules::IsAvailable(HOLLearnRules::TutorialName()), "Tutorial available (prio:311)");
 	T.AssertTrue(HOLLearnRules::IsAvailable(HOLLearnRules::GuidedSkirmishName()), "Guided skirmish available");
 	T.AssertTrue(HOLLearnRules::IsAvailable(HOLLearnRules::HowToPlayName()), "How to play available");
 	TArray<FString> Keys = HOLLearnRules::TextKeys();
-	T.AssertEquals(Keys.Num(), 6, "the heading, the three entries, the soon note and Back");
+	T.AssertEquals(Keys.Num(), 5, "the heading, the three entries and Back (no more soon note)");
 	for (const FString& Key : Keys)
 		T.AssertFalse(HOLLearnRules::Text(Key).ToString().IsEmpty(), "French text of " + Key);
 	const FString Heading = HOLLearnRules::Text("Heading").ToString();
 	T.AssertEquals(Heading, "Apprendre", "the screen's heading");
 }
 
-// The built screen: the four buttons by name, Tutorial greyed and a click on it does nothing.
+// The built screen: the four buttons by name, all enabled.
 void Test_LearnScreenButtons(FUnitTest& T)
 {
 	UHOLLearnScreen Screen = LRN_MakeScreen(T);
@@ -55,15 +55,34 @@ void Test_LearnScreenButtons(FUnitTest& T)
 	T.AssertNotNull(HowTo, "the How to play button");
 	T.AssertNotNull(Back, "the Back button");
 	if (Tutorial != nullptr)
-		T.AssertFalse(HOLScreenTest::IsWidgetEnabled(Tutorial), "Tutorial greyed");
+		T.AssertTrue(HOLScreenTest::IsWidgetEnabled(Tutorial), "Tutorial enabled");
 	if (Guided != nullptr)
 		T.AssertTrue(HOLScreenTest::IsWidgetEnabled(Guided), "Guided skirmish enabled");
 	if (HowTo != nullptr)
 		T.AssertTrue(HOLScreenTest::IsWidgetEnabled(HowTo), "How to play enabled");
+	HOLScreenTest::EndScreenTest();
+}
+
+// Tutorial goes through the tutorial's own launch (HOLTutorialChapters::PrepareLaunch, the command hol.Tutorial.Start's path): its configuration
+// file written, the guided skirmish's launch line; the screen closes as the match starts.
+void Test_LearnTutorialLaunches(FUnitTest& T)
+{
+	UHOLLearnScreen Screen = LRN_MakeScreen(T);
+	if (Screen == nullptr)
+		return;
+	const FString Path = HOLTutorialChapters::ConfigPath();
+	T.AssertFalse(Path.IsEmpty(), "the tutorial has a configuration file");
+	// Emptied first: the file another test wrote must not pass for this one.
+	FFileHelper::SaveStringToFile("", Path);
 	const bool bPressed = Screen.Press(n"LearnTutorial");
-	T.AssertFalse(bPressed, "a click on the greyed Tutorial does nothing");
-	T.AssertTrue(Screen.LastAction.IsNone(), "no action taken");
-	T.AssertFalse(Screen.bClosed, "the screen stays open");
+	T.AssertTrue(bPressed, "Tutorial is pressed");
+	T.AssertTrue(Screen.LastAction == n"Tutorial", "the tutorial's action");
+	const FString Expected = HOLTutorialGuidedSkirmish::LaunchLine(Path);
+	T.AssertEquals(Screen.LastLaunchLine, Expected, "the tutorial's launch line (hol.UI.NewGame.Launch <file>)");
+	FString Written;
+	FFileHelper::LoadFileToString(Written, Path);
+	T.AssertTrue(!Written.IsEmpty() && Written == HOLTutorialChapters::ConfigJson(), "the configuration file is written by the press");
+	T.AssertTrue(Screen.bClosed, "the Learn screen closes as the match starts");
 	HOLScreenTest::EndScreenTest();
 }
 
