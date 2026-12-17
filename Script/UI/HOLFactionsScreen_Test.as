@@ -257,14 +257,11 @@ void Test_FactionsTitleButton(FUnitTest& T)
 	}
 	UWidget Factions = HOLScreenTest::FindWidgetByName(Screen, n"FactionsButton");
 	UWidget Multiplayer = HOLScreenTest::FindWidgetByName(Screen, n"MultiplayerButton");
-	UWidget Settings = HOLScreenTest::FindWidgetByName(Screen, n"SettingsButton");
 	T.AssertNotNull(Factions, "the title screen has a Factions button");
 	UVerticalBox Column = Cast<UVerticalBox>(HOLScreenTest::FindWidgetByName(Screen, n"Column"));
-	if (Factions != nullptr && Multiplayer != nullptr && Settings != nullptr && Column != nullptr)
-	{
+	// What follows Factions (Apprendre, then Réglages: D1064) is HOLTitleScreen_Test's Test_TitleScreenLearnButton.
+	if (Factions != nullptr && Multiplayer != nullptr && Column != nullptr)
 		T.AssertEquals(Column.GetChildIndex(Factions), Column.GetChildIndex(Multiplayer) + 1, "Factions right under Multijoueur");
-		T.AssertEquals(Column.GetChildIndex(Settings), Column.GetChildIndex(Factions) + 1, "Réglages right under Factions");
-	}
 	HOLScreenTest::EndScreenTest();
 }
 

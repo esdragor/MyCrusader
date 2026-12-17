@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-17 09:53\n"
-"PO-Revision-Date: 2026-12-17 09:53\n"
+"POT-Creation-Date: 2026-12-17 11:57\n"
+"PO-Revision-Date: 2026-12-17 11:57\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -2154,6 +2154,48 @@ msgstr "勝利"
 msgctxt "HOLHowToPlay,Body_Victory"
 msgid "Le Forum de chaque joueur a des vies : 2 au départ, une de plus à chaque palier. Abattu, il perd une vie puis se relève ; tenez ses ruines pour lui en prendre une autre. Le joueur dont le Forum n'a plus de vie a perdu."
 msgstr "各プレイヤーの町の中心にはライフがあり、開始時は2つ、ティアごとに1つ増えます。破壊されるとライフを1つ失い、やがて再建されます。廃墟を占拠し続ければさらに1つ奪えます。ライフがなくなったプレイヤーの負けです。"
+
+#. Key:	Heading
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(56)
+#: Script/UI/HOLLearnScreen.as(56)
+msgctxt "HOLLearn,Heading"
+msgid "Apprendre"
+msgstr "学ぶ"
+
+#. Key:	Tutorial
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(57)
+#: Script/UI/HOLLearnScreen.as(57)
+msgctxt "HOLLearn,Tutorial"
+msgid "Tutoriel"
+msgstr "チュートリアル"
+
+#. Key:	Soon
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(58)
+#: Script/UI/HOLLearnScreen.as(58)
+msgctxt "HOLLearn,Soon"
+msgid "bientôt"
+msgstr "近日実装"
+
+#. Key:	GuidedSkirmish
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(59)
+#: Script/UI/HOLLearnScreen.as(59)
+msgctxt "HOLLearn,GuidedSkirmish"
+msgid "Escarmouche guidée"
+msgstr "ガイド付き小競り合い"
+
+#. Key:	HowToPlay
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(60)
+#: Script/UI/HOLLearnScreen.as(60)
+msgctxt "HOLLearn,HowToPlay"
+msgid "Comment jouer"
+msgstr "遊び方"
+
+#. Key:	Back
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(61)
+#: Script/UI/HOLLearnScreen.as(61)
+msgctxt "HOLLearn,Back"
+msgid "Retour"
+msgstr "戻る"
 
 #. Key:	Title
 #. SourceLocation:	Script/UI/HOLPauseScreen.as(51)
@@ -6062,15 +6104,15 @@ msgid "Forum de {0} tombé"
 msgstr "{0}の町の中心が陥落"
 
 #. Key:	QuitConfirm
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
 msgctxt "HOLTitleScreen,QuitConfirm"
 msgid "Quitter"
 msgstr "終了"
 
 #. Key:	QuitQuestion
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
 msgctxt "HOLTitleScreen,QuitQuestion"
 msgid "Quitter le jeu ?"
 msgstr "ゲームを終了しますか？"
@@ -6096,16 +6138,23 @@ msgctxt "HOLTitleScreen,Factions"
 msgid "Factions"
 msgstr "勢力"
 
-#. Key:	Settings
+#. Key:	Learn
 #. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(57)
 #: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(57)
+msgctxt "HOLTitleScreen,Learn"
+msgid "Apprendre"
+msgstr "学ぶ"
+
+#. Key:	Settings
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
 msgctxt "HOLTitleScreen,Settings"
 msgid "Réglages"
 msgstr "設定"
 
 #. Key:	Quit
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(65)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(65)
 msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "終了"
