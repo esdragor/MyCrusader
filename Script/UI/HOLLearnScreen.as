@@ -1,6 +1,6 @@
 // The "Learn" screen (Tutoriel.md prio:308, D1063, D1064), on the generic script screen base UHOLScriptScreen: the title screen's
 // "Apprendre" button (LearnButton, Script/UI/HOLTitleScreen.as) opens it over the menu. A heading and three entries:
-// - Tutorial: greyed with a "soon" note until the scripted tutorial exists (prio:311);
+// - Tutorial: the scripted tutorial's own launch (prio:311, HOLTutorialChapters::PrepareLaunch, the command hol.Tutorial.Start's path);
 // - Guided skirmish: the guided skirmish's own launch (HOLTutorialGuidedSkirmish::PrepareLaunch, the command hol.Tutorial.GuidedSkirmish's
 //   path: the configuration file, then hol.UI.NewGame.Launch <file>); the screen closes as the match starts;
 // - How to play: the How to play screen (HOLHowToPlayScreen.as) over this one, whose Back uncovers this screen again;
@@ -24,10 +24,10 @@ namespace HOLLearnRules
 		return List;
 	}
 
-	// The scripted tutorial does not exist yet (prio:311): its entry is greyed.
+	// Every entry is available since the scripted tutorial's lot 1 (prio:311).
 	bool IsAvailable(FName Entry)
 	{
-		return Entry != TutorialName();
+		return Entries().Contains(Entry);
 	}
 
 	// The action of a button's name (NAME_None: not a button of this screen).
@@ -55,7 +55,6 @@ namespace HOLLearnRules
 	{
 		if (Key == "Heading") return NSLOCTEXT("HOLLearn", "Heading", "Apprendre");
 		if (Key == "Tutorial") return NSLOCTEXT("HOLLearn", "Tutorial", "Tutoriel");
-		if (Key == "Soon") return NSLOCTEXT("HOLLearn", "Soon", "bientôt");
 		if (Key == "GuidedSkirmish") return NSLOCTEXT("HOLLearn", "GuidedSkirmish", "Escarmouche guidée");
 		if (Key == "HowToPlay") return NSLOCTEXT("HOLLearn", "HowToPlay", "Comment jouer");
 		if (Key == "Back") return NSLOCTEXT("HOLLearn", "Back", "Retour");
@@ -67,7 +66,6 @@ namespace HOLLearnRules
 		TArray<FString> Keys;
 		Keys.Add("Heading");
 		Keys.Add("Tutorial");
-		Keys.Add("Soon");
 		Keys.Add("GuidedSkirmish");
 		Keys.Add("HowToPlay");
 		Keys.Add("Back");
@@ -127,45 +125,22 @@ class UHOLLearnScreen : UHOLScriptScreen
 		return Shown;
 	}
 
-	// One entry: a button of fixed width (the column stays even), greyed with the "soon" note beside it when not available yet.
+	// One entry: a button of fixed width (the column stays even).
 	UButton MakeEntry(UVerticalBox Column, FName Name, float Top)
 	{
-		const bool bAvailable = Name == HOLLearnRules::BackName() || HOLLearnRules::IsAvailable(Name);
 		UButton Button = Cast<UButton>(ConstructWidget(UButton, Name));
 		Button.SetBackgroundColor(FLinearColor(0.22, 0.24, 0.34, 1.0));
-		// A greyed entry's text in the disabled style (a disabled UButton dims its brush, not its text).
-		TSubclassOf<UCommonTextStyle> Style = bAvailable ? UHOLTextStyleHUDHeading::StaticClass() : UHOLTextStyleDisabled::StaticClass();
-		UCommonTextBlock Text = Label(HOLLearnRules::Text(HOLLearnRules::LabelKey(Name)), Style);
+		UCommonTextBlock Text = Label(HOLLearnRules::Text(HOLLearnRules::LabelKey(Name)), UHOLTextStyleHUDHeading::StaticClass());
 		Button.SetContent(Text);
 		Button.OnClicked.AddUFunction(this, Name == HOLLearnRules::TutorialName() ? n"OnTutorial"
 			: (Name == HOLLearnRules::GuidedSkirmishName() ? n"OnGuidedSkirmish" : (Name == HOLLearnRules::HowToPlayName() ? n"OnHowToPlay" : n"OnBack")));
 		USizeBox Box = Cast<USizeBox>(ConstructWidget(USizeBox));
 		Box.SetWidthOverride(320.0);
 		Box.SetContent(Button);
-		Button.SetIsEnabled(bAvailable);
-		if (bAvailable)
-		{
-			UVerticalBoxSlot BoxSlot = Column.AddChildToVerticalBox(Box);
-			BoxSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Center);
-			BoxSlot.SetPadding(FMargin(0.0, Top, 0.0, 4.0));
-			return Button;
-		}
-		// Greyed: the note "soon" beside the button, the row centred like the others (the note's width balanced by an empty box on the left).
-		UHorizontalBox Row = Cast<UHorizontalBox>(ConstructWidget(UHorizontalBox));
-		UCommonTextBlock Soon = Label(HOLLearnRules::Text("Soon"), UHOLTextStyleHUDLabel::StaticClass());
-		USizeBox SoonBox = Cast<USizeBox>(ConstructWidget(USizeBox));
-		SoonBox.SetWidthOverride(110.0);
-		SoonBox.SetContent(Soon);
-		USizeBox Balance = Cast<USizeBox>(ConstructWidget(USizeBox));
-		Balance.SetWidthOverride(120.0);
-		Row.AddChildToHorizontalBox(Balance);
-		Row.AddChildToHorizontalBox(Box);
-		UHorizontalBoxSlot SoonSlot = Row.AddChildToHorizontalBox(SoonBox);
-		SoonSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Center);
-		SoonSlot.SetPadding(FMargin(10.0, 0.0, 0.0, 0.0));
-		UVerticalBoxSlot RowSlot = Column.AddChildToVerticalBox(Row);
-		RowSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Center);
-		RowSlot.SetPadding(FMargin(0.0, Top, 0.0, 4.0));
+		Button.SetIsEnabled(Name == HOLLearnRules::BackName() || HOLLearnRules::IsAvailable(Name));
+		UVerticalBoxSlot BoxSlot = Column.AddChildToVerticalBox(Box);
+		BoxSlot.SetHorizontalAlignment(EHorizontalAlignment::HAlign_Center);
+		BoxSlot.SetPadding(FMargin(0.0, Top, 0.0, 4.0));
 		return Button;
 	}
 
@@ -181,7 +156,16 @@ class UHOLLearnScreen : UHOLScriptScreen
 	void Act(FName Action)
 	{
 		LastAction = Action;
-		if (Action == n"GuidedSkirmish")
+		if (Action == n"Tutorial")
+		{
+			// The scripted tutorial's own launch (the command hol.Tutorial.Start's path).
+			LastLaunchLine = HOLTutorialChapters::PrepareLaunch();
+			Log(n"LogHOLUI", "Learn: tutorial");
+			Close();
+			if (!bDryRun && !LastLaunchLine.IsEmpty())
+				System::ExecuteConsoleCommand(LastLaunchLine);
+		}
+		else if (Action == n"GuidedSkirmish")
 		{
 			// The guided skirmish's own launch (the command hol.Tutorial.GuidedSkirmish's path), no second way to start it.
 			LastLaunchLine = HOLTutorialGuidedSkirmish::PrepareLaunch();
