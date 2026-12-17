@@ -185,6 +185,8 @@ UHOLScenarioPanelScript ScenarioPanel;
 	// (an AI slot of the Initiation level, started by hol.Tutorial.GuidedSkirmish), then read twice a second.
 	UOverlay ScriptFrame;
 	UHOLTutorialObjectivesPanel TutorialObjectives;
+	// The scripted tutorial (prio:311, HOLTutorialChapters.as): its chapters panel instead, when hol.Tutorial.Start launched the match.
+	UHOLTutorialChaptersPanel TutorialChapters;
 	float TutorialLastRead = -100.0;
 
 	// H-2 (D313, D829): the short message and the held production note (HOLShortMessage.as).
@@ -1173,14 +1175,27 @@ UHOLScenarioPanelScript ScenarioPanel;
 		const int Slot = GetLocalSlot();
 		if (Slot < 0 || ScriptFrame == nullptr)
 			return;
-		if (TutorialObjectives == nullptr)
+		if (TutorialObjectives == nullptr && TutorialChapters == nullptr)
 		{
-			if (!HOLTutorialGuidedSkirmish::IsGuidedMatch(HOLTutorialGuidedSkirmish::ReadSlotLevels(), Slot))
+			const TArray<int> Levels = HOLTutorialGuidedSkirmish::ReadSlotLevels();
+			if (HOLTutorialChapters::IsScriptedMatch(Levels, Slot, HOLTutorialChapters::IsStartedByTheTutorial()))
+			{
+				TutorialChapters = Cast<UHOLTutorialChaptersPanel>(NewObject(this, UHOLTutorialChaptersPanel));
+				TutorialChapters.BuildChapters(this, ScriptFrame, HOLTutorialChapters::Chapters());
+			}
+			else if (HOLTutorialGuidedSkirmish::IsGuidedMatch(Levels, Slot))
+			{
+				TutorialObjectives = Cast<UHOLTutorialObjectivesPanel>(NewObject(this, UHOLTutorialObjectivesPanel));
+				TutorialObjectives.Build(this, ScriptFrame, HOLTutorialGuidedSkirmish::Objectives());
+			}
+			else
 				return;
-			TutorialObjectives = Cast<UHOLTutorialObjectivesPanel>(NewObject(this, UHOLTutorialObjectivesPanel));
-			TutorialObjectives.Build(this, ScriptFrame, HOLTutorialGuidedSkirmish::Objectives());
 		}
-		TutorialObjectives.Tick(HOLTutorialStateRead::FromWorld(this, HOLAISummary::ReadAISummary(Slot), Slot));
+		const FHOLTutorialState State = HOLTutorialStateRead::FromWorld(this, HOLAISummary::ReadAISummary(Slot), Slot);
+		if (TutorialChapters != nullptr)
+			TutorialChapters.TickChapters(State);
+		else
+			TutorialObjectives.Tick(State);
 	}
 
 	void RefreshAILevel()

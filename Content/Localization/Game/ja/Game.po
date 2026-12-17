@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-17 11:57\n"
-"PO-Revision-Date: 2026-12-17 11:57\n"
+"POT-Creation-Date: 2026-12-17 12:40\n"
+"PO-Revision-Date: 2026-12-17 12:40\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -2169,30 +2169,23 @@ msgctxt "HOLLearn,Tutorial"
 msgid "Tutoriel"
 msgstr "チュートリアル"
 
-#. Key:	Soon
+#. Key:	GuidedSkirmish
 #. SourceLocation:	Script/UI/HOLLearnScreen.as(58)
 #: Script/UI/HOLLearnScreen.as(58)
-msgctxt "HOLLearn,Soon"
-msgid "bientôt"
-msgstr "近日実装"
-
-#. Key:	GuidedSkirmish
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(59)
-#: Script/UI/HOLLearnScreen.as(59)
 msgctxt "HOLLearn,GuidedSkirmish"
 msgid "Escarmouche guidée"
 msgstr "ガイド付き小競り合い"
 
 #. Key:	HowToPlay
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(60)
-#: Script/UI/HOLLearnScreen.as(60)
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(59)
+#: Script/UI/HOLLearnScreen.as(59)
 msgctxt "HOLLearn,HowToPlay"
 msgid "Comment jouer"
 msgstr "遊び方"
 
 #. Key:	Back
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(61)
-#: Script/UI/HOLLearnScreen.as(61)
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(60)
+#: Script/UI/HOLLearnScreen.as(60)
 msgctxt "HOLLearn,Back"
 msgid "Retour"
 msgstr "戻る"
@@ -2701,6 +2694,83 @@ msgctxt "HOLGameScreen,TributeGold"
 msgid "or"
 msgstr "金"
 
+#. Key:	Counter
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(131)
+#: Script/UI/HOLTutorialChapters.as(131)
+msgctxt "HOLTutorialChapters,Counter"
+msgid "Tutoriel : chapitre {0} / {1}"
+msgstr "チュートリアル：第{0}章 / {1}"
+
+#. Key:	DoneTitle
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(132)
+#: Script/UI/HOLTutorialChapters.as(132)
+msgctxt "HOLTutorialChapters,DoneTitle"
+msgid "Tutoriel terminé"
+msgstr "チュートリアル完了"
+
+#. Key:	DoneText
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(133)
+#: Script/UI/HOLTutorialChapters.as(133)
+msgctxt "HOLTutorialChapters,DoneText"
+msgid "Vous connaissez les bases : récolter, construire, former. Continuez la partie librement."
+msgstr "基本を覚えました：採集、建設、訓練。このまま自由にプレイを続けましょう。"
+
+#. Key:	Title_CameraAndSelection
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(134)
+#: Script/UI/HOLTutorialChapters.as(134)
+msgctxt "HOLTutorialChapters,Title_CameraAndSelection"
+msgid "Caméra et sélection"
+msgstr "カメラと選択"
+
+#. Key:	Instruction_CameraAndSelection
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(135)
+#: Script/UI/HOLTutorialChapters.as(135)
+msgctxt "HOLTutorialChapters,Instruction_CameraAndSelection"
+msgid "Déplacez la caméra : poussez la souris contre un bord de l'écran ou tournez la molette. Puis choisissez vos paysans d'un clic gauche ou d'un rectangle."
+msgstr "カメラを動かしましょう：マウスを画面の端に寄せるか、ホイールを回します。次に、左クリックか範囲選択で農民を選びます。"
+
+#. Key:	Title_Gathering
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(136)
+#: Script/UI/HOLTutorialChapters.as(136)
+msgctxt "HOLTutorialChapters,Title_Gathering"
+msgid "Récolte"
+msgstr "採集"
+
+#. Key:	Instruction_Gathering
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(137)
+#: Script/UI/HOLTutorialChapters.as(137)
+msgctxt "HOLTutorialChapters,Instruction_Gathering"
+msgid "Paysans choisis, faites un clic droit sur des buissons de baies : envoyez 3 paysans à la nourriture et amassez 100 nourriture."
+msgstr "農民を選んだまま、ベリーの茂みを右クリック：農民3人を食料に向かわせ、食料を100集めましょう。"
+
+#. Key:	Title_Building
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(138)
+#: Script/UI/HOLTutorialChapters.as(138)
+msgctxt "HOLTutorialChapters,Title_Building"
+msgid "Construction"
+msgstr "建設"
+
+#. Key:	Instruction_Building
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(139)
+#: Script/UI/HOLTutorialChapters.as(139)
+msgctxt "HOLTutorialChapters,Instruction_Building"
+msgid "Choisissez un paysan, puis la Maison dans la grille en bas de l'écran, et posez-la sur le sol. Attendez qu'elle soit finie : les maisons logent votre population."
+msgstr "農民を選び、画面下のグリッドから家を選んで地面に置きます。完成するまで待ちましょう：家は人口を養います。"
+
+#. Key:	Title_Training
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(140)
+#: Script/UI/HOLTutorialChapters.as(140)
+msgctxt "HOLTutorialChapters,Title_Training"
+msgid "Formation"
+msgstr "訓練"
+
+#. Key:	Instruction_Training
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(141)
+#: Script/UI/HOLTutorialChapters.as(141)
+msgctxt "HOLTutorialChapters,Instruction_Training"
+msgid "Choisissez le Forum et formez 3 paysans : chacun de plus récoltera pour vous."
+msgstr "町の中心を選び、農民を3人訓練しましょう：増えた農民があなたのために採集します。"
+
 #. Key:	Peasants
 #. SourceLocation:	Script/UI/HOLTutorialGuidedSkirmish.as(10)
 #: Script/UI/HOLTutorialGuidedSkirmish.as(10)
@@ -2730,57 +2800,57 @@ msgid "hallebardiers"
 msgstr "戟兵"
 
 #. Key:	Title
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(102)
-#: Script/UI/HOLTutorialObjectives.as(102)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(162)
+#: Script/UI/HOLTutorialObjectives.as(162)
 msgctxt "HOLTutorialObjectives,Title"
 msgid "Objectifs"
 msgstr "目標"
 
 #. Key:	AllDone
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(103)
-#: Script/UI/HOLTutorialObjectives.as(103)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(163)
+#: Script/UI/HOLTutorialObjectives.as(163)
 msgctxt "HOLTutorialObjectives,AllDone"
 msgid "Tous les objectifs sont atteints"
 msgstr "すべての目標を達成しました"
 
 #. Key:	Resource
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(106)
-#: Script/UI/HOLTutorialObjectives.as(106)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(166)
+#: Script/UI/HOLTutorialObjectives.as(166)
 msgctxt "HOLTutorialObjectives,Resource"
 msgid "Amassez {0} {1}"
 msgstr "{1}を{0}集める"
 
 #. Key:	Building
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(110)
-#: Script/UI/HOLTutorialObjectives.as(110)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(170)
+#: Script/UI/HOLTutorialObjectives.as(170)
 msgctxt "HOLTutorialObjectives,Building"
 msgid "Construisez : {1} ({0})"
 msgstr "建設：{1}（{0}）"
 
 #. Key:	Unit
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(114)
-#: Script/UI/HOLTutorialObjectives.as(114)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(174)
+#: Script/UI/HOLTutorialObjectives.as(174)
 msgctxt "HOLTutorialObjectives,Unit"
 msgid "Formez : {1} ({0})"
 msgstr "訓練：{1}（{0}）"
 
 #. Key:	Age
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(118)
-#: Script/UI/HOLTutorialObjectives.as(118)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(178)
+#: Script/UI/HOLTutorialObjectives.as(178)
 msgctxt "HOLTutorialObjectives,Age"
 msgid "Atteignez l'âge {0}"
 msgstr "時代{0}に到達する"
 
 #. Key:	EnemyDefeated
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(120)
-#: Script/UI/HOLTutorialObjectives.as(120)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(180)
+#: Script/UI/HOLTutorialObjectives.as(180)
 msgctxt "HOLTutorialObjectives,EnemyDefeated"
 msgid "Vainquez l'ennemi"
 msgstr "敵を倒す"
 
 #. Key:	DuelWon
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(123)
-#: Script/UI/HOLTutorialObjectives.as(123)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(183)
+#: Script/UI/HOLTutorialObjectives.as(183)
 msgctxt "HOLTutorialObjectives,DuelWon"
 msgid "Gagnez {0} duel(s)"
 msgstr "決闘に{0}回勝つ"

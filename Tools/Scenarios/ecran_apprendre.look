@@ -1,9 +1,9 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 ecran_apprendre_titre | ecran titre : 6 boutons dans l'ordre Jouer, Multijoueur, Factions, Apprendre, Reglages, Quitter
-ecran_apprendre_ecran | fond sombre sur tout l'ecran, panneau centre : Apprendre en grand, Tutoriel grise avec "bientot" a droite, Escarmouche guidee, Comment jouer, puis Retour un peu a part ; boutons de meme largeur
+ecran_apprendre_ecran | fond sombre sur tout l'ecran, panneau centre : Apprendre en grand, Tutoriel actif (plus de "bientot"), Escarmouche guidee, Comment jouer, puis Retour un peu a part ; boutons de meme largeur
 ecran_apprendre_comment_jouer | Comment jouer par-dessus : "Comment jouer" plus grand que "Economie", "1 / 6" a la hauteur du texte des boutons Precedent / Suivant
 ecran_apprendre_retour | Retour de Comment jouer : l'ecran Apprendre est de nouveau visible
 ecran_apprendre_ferme | Retour d'Apprendre : l'ecran titre seul
-ecran_apprendre_en | the Learn screen in English: Learn, Tutorial (coming soon), Guided skirmish, How to play, Back ; nothing cut
-ecran_apprendre_ja | en japonais : 学ぶ, チュートリアル (近日実装), ガイド付き小競り合い, 遊び方, 戻る ; aucun carre, rien de coupe
+ecran_apprendre_en | the Learn screen in English: Learn, Tutorial, Guided skirmish, How to play, Back ; nothing cut
+ecran_apprendre_ja | en japonais : 学ぶ, チュートリアル, ガイド付き小競り合い, 遊び方, 戻る ; aucun carre, rien de coupe
 ecran_apprendre_escarmouche | la partie guidee lancee depuis l'ecran : panneau Objectifs a droite, premier objectif paysans

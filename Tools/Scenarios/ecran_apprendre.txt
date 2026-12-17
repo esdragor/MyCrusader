@@ -1,4 +1,4 @@
-# Ecran Apprendre (Tutoriel prio:308, D1064) : le bouton Apprendre de l'ecran titre ouvre un petit ecran a trois entrees (Tutoriel grise "bientot", Escarmouche guidee, Comment jouer) et Retour. 3 minutes.
+# Ecran Apprendre (Tutoriel prio:308, D1064) : le bouton Apprendre de l'ecran titre ouvre un petit ecran a trois entrees (Tutoriel, Escarmouche guidee, Comment jouer) et Retour ; Tutoriel lance le tutoriel scenarise (prio:311, scenario tutoriel_chapitres). 3 minutes.
 # GESTE : vrai clic sur Apprendre (hol.Mouse.Click LearnButton, l'ecran titre est dans le menu) ; l'ecran Apprendre est pose sur le viewport, hors du menu et du HUD (comme Comment jouer) : hol.Mouse.Click <nom> ne le trouve pas, ses boutons se pressent par hol.UI.Learn <Bouton> (meme chemin Press que le clic de souris).
 # play.ps1 lance la partie du .json (copie d'ecran_titre.json) pour le pre-vol ; le scenario revient aussitot au menu, et finit par lancer l'escarmouche guidee depuis l'ecran.
 frames 30
@@ -13,9 +13,7 @@ hol.Mouse.Click LearnButton
 waitlog Learn: learn: open
 frames 20
 capture ecran_apprendre_ecran
-note 1. Ecran titre : 6 boutons, Apprendre entre Factions et Reglages ; un clic ouvre l'ecran Apprendre : Tutoriel grise avec "bientot", Escarmouche guidee, Comment jouer, Retour.
-hol.UI.Learn Tutorial
-waitlog Learn: Tutorial refused (greyed or unknown)
+note 1. Ecran titre : 6 boutons, Apprendre entre Factions et Reglages ; un clic ouvre l'ecran Apprendre : Tutoriel (actif depuis prio:311), Escarmouche guidee, Comment jouer, Retour.
 hol.UI.Learn HowToPlay
 waitlog HowToPlay: howtoplay: page 1 Economy
 frames 20
