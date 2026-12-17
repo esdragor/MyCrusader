@@ -800,6 +800,12 @@ TRANSLATIONS = {
     # D933 (GALADRIEL-1600): the Necromancers' Tower statistics (NecromancerRaiseSpeed, CurseStrength); the French source is in HOLGameNames.cpp.
     "HOLGameNames,TechStatNecromancerRaiseSpeed": ("Raise speed", "蘇生の速度"),
     "HOLGameNames,TechStatCurseStrength": ("Curse strength", "呪いの強さ"),
+    # prio:124 (D1062, Legions L10): the Legions' own technologies (Tools/Data/Technologies.csv); unit names as Game.po gives them.
+    "HOLGameNames,TechStatSkeletonArmor": ("Skeleton armour", "スケルトンの防御"),
+    "HOLGameNames,TechStatZombieHealth": ("Zombie health", "ゾンビの体力"),
+    "HOLGameNames,TechStatFuneralHeal": ("Skeleton heal on each raise", "蘇生ごとのスケルトンの回復"),
+    "HOLGameNames,TechStatPoisonDamage": ("Damned Warrior poison damage", "呪われた戦士の毒ダメージ"),
+    "HOLGameNames,TechEffectAbominationUnlock": ("Unlocks the Abomination", "アボミネーションを解放"),
     "HOLGameNames,TechEffectLine": ("{0} +{1}%", "{0} +{1}%"),
     # The scenario's panel and the cheats' panel (development tools, recette 2026-11-13: French in EN/JA).
     "HOLScenarioPanel,Title": ("Scenario {0}", "シナリオ {0}"),

@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-17 09:59\n"
-"PO-Revision-Date: 2026-12-17 09:59\n"
+"POT-Creation-Date: 2026-12-17 09:53\n"
+"PO-Revision-Date: 2026-12-17 09:53\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -2155,48 +2155,6 @@ msgctxt "HOLHowToPlay,Body_Victory"
 msgid "Le Forum de chaque joueur a des vies : 2 au départ, une de plus à chaque palier. Abattu, il perd une vie puis se relève ; tenez ses ruines pour lui en prendre une autre. Le joueur dont le Forum n'a plus de vie a perdu."
 msgstr "Le Forum de chaque joueur a des vies : 2 au départ, une de plus à chaque palier. Abattu, il perd une vie puis se relève ; tenez ses ruines pour lui en prendre une autre. Le joueur dont le Forum n'a plus de vie a perdu."
 
-#. Key:	Heading
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(56)
-#: Script/UI/HOLLearnScreen.as(56)
-msgctxt "HOLLearn,Heading"
-msgid "Apprendre"
-msgstr "Apprendre"
-
-#. Key:	Tutorial
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(57)
-#: Script/UI/HOLLearnScreen.as(57)
-msgctxt "HOLLearn,Tutorial"
-msgid "Tutoriel"
-msgstr "Tutoriel"
-
-#. Key:	Soon
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(58)
-#: Script/UI/HOLLearnScreen.as(58)
-msgctxt "HOLLearn,Soon"
-msgid "bientôt"
-msgstr "bientôt"
-
-#. Key:	GuidedSkirmish
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(59)
-#: Script/UI/HOLLearnScreen.as(59)
-msgctxt "HOLLearn,GuidedSkirmish"
-msgid "Escarmouche guidée"
-msgstr "Escarmouche guidée"
-
-#. Key:	HowToPlay
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(60)
-#: Script/UI/HOLLearnScreen.as(60)
-msgctxt "HOLLearn,HowToPlay"
-msgid "Comment jouer"
-msgstr "Comment jouer"
-
-#. Key:	Back
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(61)
-#: Script/UI/HOLLearnScreen.as(61)
-msgctxt "HOLLearn,Back"
-msgid "Retour"
-msgstr "Retour"
-
 #. Key:	Title
 #. SourceLocation:	Script/UI/HOLPauseScreen.as(51)
 #: Script/UI/HOLPauseScreen.as(51)
@@ -4248,19 +4206,47 @@ msgctxt "HOLGameNames,TechStatCurseStrength"
 msgid "Puissance des malédictions"
 msgstr "Puissance des malédictions"
 
+#. Key:	TechStatSkeletonArmor
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(593)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(593)
+msgctxt "HOLGameNames,TechStatSkeletonArmor"
+msgid "Armure des Squelettes"
+msgstr "Armure des Squelettes"
+
+#. Key:	TechStatZombieHealth
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(597)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(597)
+msgctxt "HOLGameNames,TechStatZombieHealth"
+msgid "Points de vie des Zombies"
+msgstr "Points de vie des Zombies"
+
+#. Key:	TechStatFuneralHeal
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(601)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(601)
+msgctxt "HOLGameNames,TechStatFuneralHeal"
+msgid "Soin des Squelettes à chaque levée"
+msgstr "Soin des Squelettes à chaque levée"
+
+#. Key:	TechStatPoisonDamage
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(605)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(605)
+msgctxt "HOLGameNames,TechStatPoisonDamage"
+msgid "Dégâts du poison des Guerriers damnés"
+msgstr "Dégâts du poison des Guerriers damnés"
+
+#. Key:	TechEffectAbominationUnlock
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(618)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(618)
+msgctxt "HOLGameNames,TechEffectAbominationUnlock"
+msgid "Débloque l'Abomination"
+msgstr "Débloque l'Abomination"
+
 #. Key:	TechEffectLine
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(598)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(598)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(621)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(621)
 msgctxt "HOLGameNames,TechEffectLine"
 msgid "{0} +{1} %"
 msgstr "{0} +{1} %"
-
-#. Key:	SpecializationRunningCell
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(620)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(620)
-msgctxt "HOLGameNames,SpecializationRunningCell"
-msgid "{0} s\nAnnuler"
-msgstr "{0} s\nAnnuler"
 
 #. Key:	Abomination
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(63)
@@ -4268,6 +4254,13 @@ msgstr "{0} s\nAnnuler"
 msgctxt "HOLGameNames,Abomination"
 msgid "Abomination"
 msgstr "Abomination"
+
+#. Key:	SpecializationRunningCell
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(643)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(643)
+msgctxt "HOLGameNames,SpecializationRunningCell"
+msgid "{0} s\nAnnuler"
+msgstr "{0} s\nAnnuler"
 
 #. Key:	Necromancer
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(68)
@@ -6069,15 +6062,15 @@ msgid "Forum de {0} tombé"
 msgstr "Forum de {0} tombé"
 
 #. Key:	QuitConfirm
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
 msgctxt "HOLTitleScreen,QuitConfirm"
 msgid "Quitter"
 msgstr "Quitter"
 
 #. Key:	QuitQuestion
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
 msgctxt "HOLTitleScreen,QuitQuestion"
 msgid "Quitter le jeu ?"
 msgstr "Quitter le jeu ?"
@@ -6103,23 +6096,16 @@ msgctxt "HOLTitleScreen,Factions"
 msgid "Factions"
 msgstr "Factions"
 
-#. Key:	Learn
+#. Key:	Settings
 #. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(57)
 #: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(57)
-msgctxt "HOLTitleScreen,Learn"
-msgid "Apprendre"
-msgstr "Apprendre"
-
-#. Key:	Settings
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
 msgctxt "HOLTitleScreen,Settings"
 msgid "Réglages"
 msgstr "Réglages"
 
 #. Key:	Quit
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(65)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(65)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
 msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quitter"
