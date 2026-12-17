@@ -70,6 +70,13 @@ struct HEROESOFLIBERTY_API FHOLMapRules
 	 */
 	static int32 GetSiteCount(const FSoftObjectPath& Asset);
 
+	/**
+	 * D1066 C (Tutoriel.md, prio:311 lot 2): the scripted tutorial's own map, OUTSIDE the table (never listed by the New game screen, the
+	 * lobbies or the manager): /Game/Maps/Tutorial.Tutorial, one file at the Small size (Tutorial_Small, Tools/make_tutorial_map.ps1).
+	 * UHOLNewGameScreen::SetConfig keeps it where it replaces any other map the table does not know.
+	 */
+	static FSoftObjectPath GetTutorialAssetPath();
+
 	/** S7 test hook: while alive, the table's map of Key lays Count sites (every map of the table lays some: a test needs one without). */
 	struct HEROESOFLIBERTY_API FScopedSiteCount
 	{

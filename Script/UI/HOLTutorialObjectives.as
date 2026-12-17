@@ -18,6 +18,8 @@ namespace HOLTutorialObjectives
 	int KindCamera() { return 6; }        // the camera moved Amount metres, or turned CameraTurnDegrees, since the start
 	int KindUnitsSelected() { return 7; } // the player has units selected
 	int KindGatherers() { return 8; }     // at least Amount Peasants gather resource Type
+	// The scripted tutorial's combat chapter (prio:311 lot 2): the AI's one wave fell back or ended (HOLAITutorial.as, UHOLTutorialSession).
+	int KindWaveRepelled() { return 9; }
 
 	// The turn of the camera that counts as a camera gesture, whatever the distance.
 	float CameraTurnDegrees() { return 20.0; }
@@ -49,6 +51,8 @@ struct FHOLTutorialState
 	bool bUnitsSelected = false;
 	FVector CameraLocation = FVector::ZeroVector;
 	float CameraYaw = 0.0;
+	// The scripted tutorial's wave repelled (UHOLTutorialSession::bWaveRepelled, written by the AI's brain).
+	bool bWaveRepelled = false;
 }
 
 // Where the player is in the list: the index of the current objective (= Num when finished).

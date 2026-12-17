@@ -111,6 +111,22 @@ namespace HOLTutorialChapters
 		return true;
 	}
 
+	// The chapter Key is the current one, or one before it (the AI follows them, HOLAITutorial.as).
+	bool IsAtOrPast(const TArray<FHOLTutorialChapter>& List, const FHOLTutorialChapterProgress& Progress, FName Key)
+	{
+		return false;
+	}
+
+	bool IsAt(const TArray<FHOLTutorialChapter>& List, const FHOLTutorialChapterProgress& Progress, FName Key)
+	{
+		return false;
+	}
+
+	// The development jump (hol.Tutorial.Chapter <n>, 1 = the first chapter): chapter n now, its start taken from State.
+	void JumpTo(const TArray<FHOLTutorialChapter>& List, FHOLTutorialChapterProgress& Progress, int Number, const FHOLTutorialState& State)
+	{
+	}
+
 	bool IsFinished(const TArray<FHOLTutorialChapter>& List, const FHOLTutorialChapterProgress& Progress)
 	{
 		return Progress.Current >= List.Num();

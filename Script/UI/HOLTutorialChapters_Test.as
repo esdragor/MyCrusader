@@ -24,17 +24,29 @@ bool TCH_HasKind(const FHOLTutorialChapter& Chapter, int Kind)
 	return false;
 }
 
-// Lot 1: four chapters in order (camera and selection, gathering, building, training), each with a title, an instruction and a condition.
+// Lot 1: four chapters in order (camera and selection, gathering, building, training); lot 2 (prio:311): army, combat, hero and duel, tier
+// passage; each with a title, an instruction and a condition.
 void Test_TutorialChaptersOfLotOne(FUnitTest& T)
 {
 	const TArray<FHOLTutorialChapter> List = HOLTutorialChapters::Chapters();
-	T.AssertEquals(List.Num(), 4, "four chapters in lot 1");
-	if (List.Num() != 4)
+	T.AssertEquals(List.Num(), 8, "four chapters in lot 1, four in lot 2");
+	if (List.Num() != 8)
 		return;
 	T.AssertTrue(List[0].Key == n"CameraAndSelection", "chapter 1: camera and selection");
 	T.AssertTrue(List[1].Key == n"Gathering", "chapter 2: gathering");
 	T.AssertTrue(List[2].Key == n"Building", "chapter 3: building");
 	T.AssertTrue(List[3].Key == n"Training", "chapter 4: training");
+	T.AssertTrue(List[4].Key == n"Army", "chapter 5: the army (Barracks and Halberdiers)");
+	T.AssertTrue(List[5].Key == n"Combat", "chapter 6: combat, the wave repelled");
+	T.AssertTrue(List[6].Key == n"Duel", "chapter 7: hero and duel");
+	T.AssertTrue(List[7].Key == n"Age", "chapter 8: the tier passage");
+	T.AssertTrue(TCH_HasKind(List[4], HOLTutorialObjectives::KindBuilding()) && TCH_HasKind(List[4], HOLTutorialObjectives::KindUnit()), "chapter 5 counts a building and units");
+	T.AssertTrue(TCH_HasKind(List[5], HOLTutorialObjectives::KindWaveRepelled()), "chapter 6 reads the wave repelled");
+	T.AssertTrue(TCH_HasKind(List[6], HOLTutorialObjectives::KindDuelWon()), "chapter 7 reads a duel won");
+	T.AssertTrue(TCH_HasKind(List[7], HOLTutorialObjectives::KindAge()), "chapter 8 reads the tier");
+	// The Dawn Order's own types (Tools/Data/BuildingTypes.csv Barracks; UnitTypes.csv Halberdier of the faction Dawn, tier 0, D79).
+	T.AssertTrue(List[4].Conditions[0].Type == n"Barracks", "the Barracks");
+	T.AssertTrue(List[4].Conditions[1].Type == n"Halberdier", "the Halberdiers");
 	for (int Index = 0; Index < List.Num(); Index++)
 	{
 		T.AssertFalse(List[Index].Title.IsEmpty(), f"chapter {Index + 1} has a title");
@@ -56,11 +68,13 @@ void Test_TutorialChaptersOfLotOne(FUnitTest& T)
 void Test_TutorialChaptersChainInOrder(FUnitTest& T)
 {
 	const TArray<FHOLTutorialChapter> List = HOLTutorialChapters::Chapters();
-	T.AssertEquals(List.Num(), 4, "the chapters exist");
-	if (List.Num() != 4)
+	T.AssertEquals(List.Num(), 8, "the chapters exist");
+	if (List.Num() != 8)
 		return;
 	FHOLTutorialChapterProgress Progress;
 	FHOLTutorialState State = TCH_StartState();
+	// The tier at the start of a match (FHOLAISummary::Tier: 0 below the hero's level 3).
+	State.Age = 0;
 	T.AssertFalse(HOLTutorialChapters::Advance(List, Progress, State), "the first read takes the start and validates nothing");
 	T.AssertEquals(Progress.Current, 0, "chapter 1 at the start");
 
@@ -104,9 +118,88 @@ void Test_TutorialChaptersChainInOrder(FUnitTest& T)
 	T.AssertFalse(HOLTutorialChapters::IsFinished(List, Progress), "not finished yet");
 	State.Units.Add(n"Peasant", 23);
 	T.AssertTrue(HOLTutorialChapters::Advance(List, Progress, State), "three Peasants trained: chapter 4 done");
+	T.AssertEquals(Progress.Current, 4, "chapter 5 now");
+	T.AssertFalse(HOLTutorialChapters::IsFinished(List, Progress), "lot 2 follows");
+
+	// Lot 2. Chapter 5: one Barracks and three Halberdiers more than at its start; what the later chapters ask does not close it.
+	State.bWaveRepelled = true;
+	State.DuelsWon = 1;
+	State.Age = 1;
+	HOLTutorialChapters::Advance(List, Progress, State);
+	T.AssertEquals(Progress.Current, 4, "wave repelled, duel won and tier 1 before the army: still chapter 5");
+	State.bWaveRepelled = false;
+	State.DuelsWon = 0;
+	State.Age = 0;
+	State.Buildings.Add(n"Barracks", 1);
+	HOLTutorialChapters::Advance(List, Progress, State);
+	T.AssertEquals(Progress.Current, 4, "the Barracks alone does not close chapter 5");
+	State.Units.Add(n"Halberdier", 3);
+	T.AssertTrue(HOLTutorialChapters::Advance(List, Progress, State), "a Barracks and three Halberdiers: chapter 5 done");
+	T.AssertEquals(Progress.Current, 5, "chapter 6 now");
+
+	// Chapter 6: the tutorial's wave repelled (fallen back or over, written by the AI, HOLAITutorial.as).
+	HOLTutorialChapters::Advance(List, Progress, State);
+	T.AssertEquals(Progress.Current, 5, "no wave repelled yet: still chapter 6");
+	State.bWaveRepelled = true;
+	T.AssertTrue(HOLTutorialChapters::Advance(List, Progress, State), "the wave repelled: chapter 6 done");
+	T.AssertEquals(Progress.Current, 6, "chapter 7 now");
+
+	// Chapter 7: a duel won.
+	HOLTutorialChapters::Advance(List, Progress, State);
+	T.AssertEquals(Progress.Current, 6, "no duel won: still chapter 7");
+	State.DuelsWon = 1;
+	T.AssertTrue(HOLTutorialChapters::Advance(List, Progress, State), "a duel won: chapter 7 done");
+	T.AssertEquals(Progress.Current, 7, "chapter 8 now");
+
+	// Chapter 8: tier 1 (the hero's level 3).
+	HOLTutorialChapters::Advance(List, Progress, State);
+	T.AssertEquals(Progress.Current, 7, "tier 0: still chapter 8");
+	State.Age = 1;
+	T.AssertTrue(HOLTutorialChapters::Advance(List, Progress, State), "tier 1: chapter 8 done");
 	T.AssertTrue(HOLTutorialChapters::IsFinished(List, Progress), "the tutorial is finished");
 	T.AssertFalse(HOLTutorialChapters::Advance(List, Progress, State), "nothing after the end");
-	T.AssertEquals(Progress.Current, 4, "it stays finished");
+	T.AssertEquals(Progress.Current, 8, "it stays finished");
+}
+
+// The chapters the AI follows (HOLAITutorial.as through UHOLTutorialSession): the combat chapter reached (and after), the duel chapter now.
+void Test_TutorialChaptersTellTheAI(FUnitTest& T)
+{
+	const TArray<FHOLTutorialChapter> List = HOLTutorialChapters::Chapters();
+	FHOLTutorialChapterProgress Progress;
+	Progress.Current = 4;
+	T.AssertFalse(HOLTutorialChapters::IsAtOrPast(List, Progress, n"Combat"), "chapter 5: not the combat chapter yet");
+	Progress.Current = 5;
+	T.AssertTrue(HOLTutorialChapters::IsAtOrPast(List, Progress, n"Combat"), "chapter 6: the combat chapter");
+	T.AssertFalse(HOLTutorialChapters::IsAt(List, Progress, n"Duel"), "chapter 6: not the duel");
+	Progress.Current = 6;
+	T.AssertTrue(HOLTutorialChapters::IsAtOrPast(List, Progress, n"Combat"), "chapter 7: past the combat chapter");
+	T.AssertTrue(HOLTutorialChapters::IsAt(List, Progress, n"Duel"), "chapter 7: the duel");
+	Progress.Current = 8;
+	T.AssertFalse(HOLTutorialChapters::IsAt(List, Progress, n"Duel"), "finished: no duel any more");
+
+	// The development jump (hol.Tutorial.Chapter <n>, scenarios): straight to chapter n, its start taken from the state handed in.
+	FHOLTutorialChapterProgress Jumped;
+	FHOLTutorialState State = TCH_StartState();
+	HOLTutorialChapters::JumpTo(List, Jumped, 5, State);
+	T.AssertEquals(Jumped.Current, 4, "hol.Tutorial.Chapter 5: chapter 5");
+	T.AssertTrue(Jumped.bStarted, "its start is taken");
+	HOLTutorialChapters::JumpTo(List, Jumped, 99, State);
+	T.AssertEquals(Jumped.Current, List.Num(), "past the last: the end of the tutorial");
+	T.AssertTrue(HOLTutorialChapters::IsFinished(List, Jumped), "finished");
+}
+
+// The end: "Tutoriel terminé", and the way back to the menu is the game menu's own (Échap, « Quitter vers le menu », HOLGameMenuScript).
+void Test_TutorialEndAndWayBack(FUnitTest& T)
+{
+	const TArray<FHOLTutorialChapter> List = HOLTutorialChapters::Chapters();
+	FHOLTutorialChapterProgress Progress;
+	Progress.Current = List.Num();
+	T.AssertEquals(HOLTutorialChapters::Describe(List, Progress), f"Tutorial: all {List.Num()} chapters done", "the end line");
+	T.AssertEquals(HOLTutorialChapters::Text("DoneTitle").ToString(), "Tutoriel terminé", "the title at the end");
+	const FHOLGameMenuView Local = HOLGameMenuScript::Make(true, 0, false, false, false, false, 2, true, EHOLGameMenuBanner::None, EHOLGameMenuOrigin::Local);
+	const FString Quit = HOLGameMenuScript::Label(Local, n"QuitButton");
+	T.AssertTrue(HOLTutorialChapters::Text("DoneText").ToString().Contains(Quit), "the end text names the game menu's quit button: " + Quit);
+	T.AssertEquals(int(HOLGameMenuScript::Click(Local, n"QuitButton")), int(EHOLGameMenuAction::QuitToMenu), "which goes back to the menu");
 }
 
 // Chapter 1's conditions: the camera moved (15 m) or turned (20 degrees, across north too) since the start; units selected; and the
@@ -193,7 +286,8 @@ void Test_TutorialStartConfigIsOneAgainstOneDawn(FUnitTest& T)
 	T.AssertEquals(Factions[0], 0, "the player plays the Dawn Order (D1065)");
 	T.AssertFalse(HOLTutorialChapters::MapPath().IsEmpty(), "the tutorial has a map");
 	T.AssertTrue(Map.Contains(HOLTutorialChapters::MapPath()), "on the tutorial's map");
-	T.AssertEquals(MapSize, HOLMapSizeRead::GetSizeAt(0), "the smallest size");
+	T.AssertEquals(HOLTutorialChapters::MapPath(), HOLMapRulesRead::GetTutorialAssetPath(), "its own map outside the table (D1066 C)");
+	T.AssertEquals(MapSize, HOLMapSizeRead::GetSizeAt(0), "the smallest size (its one file, Tutorial_Small)");
 	T.AssertFalse(bNomad || bRegicide || bCatastrophe, "no option that would change the lesson");
 	int FogMode = 0;
 	bool bTeamsTogether = false;
@@ -235,13 +329,13 @@ void Test_TutorialChaptersReportLine(FUnitTest& T)
 	const TArray<FHOLTutorialChapter> List = HOLTutorialChapters::Chapters();
 	FHOLTutorialChapterProgress Progress;
 	const FString First = HOLTutorialChapters::Describe(List, Progress);
-	T.AssertTrue(First.StartsWith("Tutorial chapter 1/4 "), "chapter 1 of 4: " + First);
-	Progress.Current = 2;
-	const FString Third = HOLTutorialChapters::Describe(List, Progress);
-	T.AssertTrue(Third.StartsWith("Tutorial chapter 3/4 "), "chapter 3 of 4: " + Third);
-	Progress.Current = 4;
+	T.AssertTrue(First.StartsWith("Tutorial chapter 1/8 "), "chapter 1 of 8: " + First);
+	Progress.Current = 5;
+	const FString Sixth = HOLTutorialChapters::Describe(List, Progress);
+	T.AssertEquals(Sixth, "Tutorial chapter 6/8 Combat", "chapter 6 of 8");
+	Progress.Current = 8;
 	const FString Done = HOLTutorialChapters::Describe(List, Progress);
-	T.AssertEquals(Done, "Tutorial: all 4 chapters done", "the end");
+	T.AssertEquals(Done, "Tutorial: all 8 chapters done", "the end");
 }
 
 // The line after the msgctxt "<Context>" whose msgstr is filled: true when the .po translates the key.
@@ -262,6 +356,99 @@ bool TCH_PoTranslates(const FString& Po, const FString& Context)
 		}
 	}
 	return false;
+}
+
+// English and Japanese: the texts of lot 2 (named here, not read from the list: a missing chapter must not hide a missing translation).
+void Test_TutorialLotTwoTranslations(FUnitTest& T)
+{
+	TArray<FString> Contexts;
+	Contexts.Add("HOLTutorialChapters,DoneText");
+	TArray<FString> Keys;
+	Keys.Add("Army");
+	Keys.Add("Combat");
+	Keys.Add("Duel");
+	Keys.Add("Age");
+	for (const FString& Key : Keys)
+	{
+		Contexts.Add("HOLTutorialChapters,Title_" + Key);
+		Contexts.Add("HOLTutorialChapters,Instruction_" + Key);
+		T.AssertFalse(HOLTutorialChapters::Text("Title_" + Key).IsEmpty(), "a French title for " + Key);
+		T.AssertFalse(HOLTutorialChapters::Text("Instruction_" + Key).IsEmpty(), "a French instruction for " + Key);
+	}
+	TArray<FString> Languages;
+	Languages.Add("en");
+	Languages.Add("ja");
+	for (const FString& Language : Languages)
+	{
+		FString Po;
+		FFileHelper::LoadFileToString(Po, FPaths::ProjectContentDir() + "Localization/Game/" + Language + "/Game.po");
+		for (const FString& Context : Contexts)
+			T.AssertTrue(TCH_PoTranslates(Po, Context), Language + " translation of " + Context);
+	}
+}
+
+// The map written in a configuration (the REAL reader).
+FString TCH_MapOf(const FString& Json)
+{
+	int Version = 0;
+	int Seed = 0;
+	FString Map;
+	int MapSize = 0;
+	bool bDrawPlaces = false;
+	int Mode = 0;
+	bool bNomad = false;
+	bool bRegicide = false;
+	bool bCatastrophe = false;
+	bool bSacredSites = false;
+	TArray<int> States;
+	TArray<int> Factions;
+	TArray<int> Colors;
+	TArray<int> Teams;
+	TArray<FString> Names;
+	HOLMatchConfigRead::Describe(Json, Version, Seed, Map, MapSize, bDrawPlaces, Mode, bNomad, bRegicide, bCatastrophe, bSacredSites, States, Factions,
+		Colors, Teams, Names);
+	return Map;
+}
+
+// D1066 C: the tutorial's map is outside the table: not listed by the New game screen (nor the lobbies, which read the same table), kept by
+// UHOLNewGameScreen::SetConfig (the launch path of hol.UI.NewGame.Launch), while any other map the table does not know still becomes the first map.
+void Test_TutorialMapOutsideTheTable(FUnitTest& T)
+{
+	const FString Tutorial = HOLMapRulesRead::GetTutorialAssetPath();
+	T.AssertEquals(Tutorial, "/Game/Maps/Tutorial.Tutorial", "the tutorial's map");
+	FHOLMapInfoValue Found;
+	T.AssertFalse(HOLMapRulesRead::FindByAsset(Tutorial, Found), "not in the table of maps (Tools/Data/Maps.csv)");
+	const TArray<FHOLMapInfoValue> Maps = HOLMapRulesRead::GetMaps();
+	for (int Index = 0; Index < Maps.Num(); Index++)
+		T.AssertTrue(HOLMapRulesRead::GetAssetPath(Maps[Index].Key) != Tutorial, "the table does not list it: " + Maps[Index].Key);
+
+	const TSubclassOf<UHOLNewGameScreen> Found_ = UHOLNewGameScreen::FindScriptClass();
+	if (!Found_.IsValid())
+	{
+		T.AssertTrue(false, "the New game screen has a script class");
+		return;
+	}
+	TSubclassOf<UUserWidget> Wanted = Found_;
+	UHOLNewGameScreen Screen = Cast<UHOLNewGameScreen>(HOLScreenTest::CreateScreenForTest(Wanted));
+	if (Screen == nullptr)
+	{
+		T.AssertTrue(false, "the New game screen is created");
+		return;
+	}
+	const TArray<FText> Names = Screen.GetMapNames();
+	T.AssertEquals(Names.Num(), Maps.Num(), "the New game screen lists the table's maps only");
+	for (int Index = 0; Index < Names.Num(); Index++)
+		T.AssertTrue(Names[Index].ToString() != "Tutorial", "no Tutorial in the list");
+
+	// The tutorial's configuration on its map: kept.
+	const FString Json = HOLTutorialChapters::ConfigJson().Replace(HOLTutorialChapters::MapPath(), Tutorial);
+	T.AssertTrue(Screen.SetConfigJson(Json), "the tutorial's configuration is read");
+	T.AssertEquals(TCH_MapOf(Screen.GetConfigJson()), Tutorial, "SetConfig keeps the tutorial's map");
+	// Another map outside the table: replaced by the first map of the list, as before.
+	const FString Other = HOLTutorialChapters::ConfigJson().Replace(HOLTutorialChapters::MapPath(), "/Game/Maps/StressTest.StressTest");
+	T.AssertTrue(Screen.SetConfigJson(Other), "another configuration is read");
+	T.AssertEquals(TCH_MapOf(Screen.GetConfigJson()), HOLMapRulesRead::GetAssetPath(Maps[0].Key), "any other map outside the table becomes the first map");
+	HOLScreenTest::EndScreenTest();
 }
 
 // English and Japanese: every title, instruction and panel text of the tutorial is translated in Game.po.

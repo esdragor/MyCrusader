@@ -62,6 +62,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Map")
 	static FString GetAssetPath(const FString& Key);
 
+	/** FHOLMapRules::GetTutorialAssetPath: the scripted tutorial's map, outside the table (D1066 C), as text (/Game/Maps/Tutorial.Tutorial). */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Map")
+	static FString GetTutorialAssetPath();
+
 	/** FHOLMapRules::FindByAsset: the map of a file path (/Game/Maps/Plain.Plain); false (Out untouched) for an unknown, sized or test map. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Map")
 	static bool FindByAsset(const FString& AssetPath, FHOLMapInfoValue& Out);
