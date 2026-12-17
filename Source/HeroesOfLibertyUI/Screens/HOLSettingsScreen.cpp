@@ -221,7 +221,8 @@ void UHOLSettingsScreen::SelectTab(const int32 Index)
 	{
 		if (Tabs[Tab])
 		{
-			Tabs[Tab]->SetIsSelected(Tab == Index, /*bGiveClickFeedback*/ false);
+			// prio:125: the shown tab highlighted, the others cleared (choice buttons, not toggleable: UHOLButton::SetChoiceShown).
+			Tabs[Tab]->SetChoiceShown(Tab == Index);
 		}
 	}
 }
@@ -271,9 +272,9 @@ UHOLButton* UHOLSettingsScreen::AddSettingsTab(UHorizontalBox* Row, const FName 
 	UHOLButton* Button = Row ? AddButton(Row, Name, Label) : nullptr;
 	if (Button)
 	{
-		// Toggleable, or a selected button could never be deselected (the click selects it again, by SelectTab).
-		Button->SetIsSelectable(true);
-		Button->SetIsToggleable(true);
+		// prio:125: a choice button, selectable but NOT toggleable (toggleable, CommonUI's click toggled the selection SelectTab had
+		// just given back off and no tab stayed highlighted); SelectTab clears the others by ClearSelection (UHOLButton::SetChoiceShown).
+		Button->MakeChoiceButton();
 	}
 	return Button;
 }

@@ -38,3 +38,22 @@ void UHOLButton::SetLabel(const FText& InLabel)
 		Label->SetText(InLabel);
 	}
 }
+
+void UHOLButton::MakeChoiceButton()
+{
+	SetIsSelectable(true);
+	SetIsToggleable(false);
+	SetIsInteractableWhenSelected(true);
+}
+
+void UHOLButton::SetChoiceShown(const bool bShown)
+{
+	if (bShown)
+	{
+		SetIsSelected(true, /*bGiveClickFeedback*/ false);
+	}
+	else if (GetSelected())
+	{
+		ClearSelection();
+	}
+}
