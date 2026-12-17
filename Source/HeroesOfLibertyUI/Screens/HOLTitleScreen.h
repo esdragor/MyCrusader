@@ -10,7 +10,7 @@ class UHOLButton;
 class UVerticalBox;
 
 /**
- * Title screen (D240): the game's name and the way into the rest of the menu (Play, Multiplayer, Settings, Quit). Root of the
+ * Title screen (D240): the game's name and the way into the rest of the menu (Play, Multiplayer, Factions, Learn, Settings, Quit). Root of the
  * menu layer: Back does nothing here, Quit asks for a confirmation in the modal layer. Its column, texts, buttons and their
  * clicks are written in script (a class deriving from this one, FindScriptClass: Script/UI/HOLTitleScreen.as; ECR-1, D840/D839);
  * this base keeps what the script cannot reach: the triple click of the faction cheat (FReply overrides), the focus, the
@@ -31,7 +31,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HOL|TitleScreen")
 	static TSubclassOf<UHOLTitleScreen> FindScriptClass();
 
-	/** The label of a button by its widget name (PlayButton, MultiplayerButton, FactionsButton, SettingsButton, QuitButton), localised in this C++ namespace HOLTitleScreen; empty for another name. */
+	/** The label of a button by its widget name (PlayButton, MultiplayerButton, FactionsButton, LearnButton, SettingsButton, QuitButton), localised in this C++ namespace HOLTitleScreen; empty for another name. */
 	UFUNCTION(BlueprintPure, Category = "HOL|TitleScreen")
 	static FText ButtonLabel(FName ButtonName);
 
@@ -63,7 +63,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	void AskQuit();
 
-	/** Set by the script (BuildTitle): the name, the version and the five buttons. */
+	/** Set by the script (BuildTitle): the name, the version and the six buttons. */
 	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
 	TObjectPtr<class UCommonTextBlock> Title;
 
@@ -80,6 +80,10 @@ public:
 	/** D1062: the Factions page, between Multiplayer and Settings. */
 	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
 	TObjectPtr<class UHOLButton> FactionsButton;
+
+	/** D1064: the Learn screen (Script/UI/HOLLearnScreen.as: Tutorial, Guided skirmish, How to play), between Factions and Settings. */
+	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
+	TObjectPtr<class UHOLButton> LearnButton;
 
 	UPROPERTY(BlueprintReadWrite, Category = "HOL|TitleScreen")
 	TObjectPtr<class UHOLButton> SettingsButton;
