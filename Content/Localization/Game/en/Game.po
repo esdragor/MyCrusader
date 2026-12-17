@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-17 11:57\n"
-"PO-Revision-Date: 2026-12-17 11:57\n"
+"POT-Creation-Date: 2026-12-17 12:40\n"
+"PO-Revision-Date: 2026-12-17 12:40\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -2169,30 +2169,23 @@ msgctxt "HOLLearn,Tutorial"
 msgid "Tutoriel"
 msgstr "Tutorial"
 
-#. Key:	Soon
+#. Key:	GuidedSkirmish
 #. SourceLocation:	Script/UI/HOLLearnScreen.as(58)
 #: Script/UI/HOLLearnScreen.as(58)
-msgctxt "HOLLearn,Soon"
-msgid "bientôt"
-msgstr "coming soon"
-
-#. Key:	GuidedSkirmish
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(59)
-#: Script/UI/HOLLearnScreen.as(59)
 msgctxt "HOLLearn,GuidedSkirmish"
 msgid "Escarmouche guidée"
 msgstr "Guided skirmish"
 
 #. Key:	HowToPlay
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(60)
-#: Script/UI/HOLLearnScreen.as(60)
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(59)
+#: Script/UI/HOLLearnScreen.as(59)
 msgctxt "HOLLearn,HowToPlay"
 msgid "Comment jouer"
 msgstr "How to play"
 
 #. Key:	Back
-#. SourceLocation:	Script/UI/HOLLearnScreen.as(61)
-#: Script/UI/HOLLearnScreen.as(61)
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(60)
+#: Script/UI/HOLLearnScreen.as(60)
 msgctxt "HOLLearn,Back"
 msgid "Retour"
 msgstr "Back"
@@ -2701,6 +2694,83 @@ msgctxt "HOLGameScreen,TributeGold"
 msgid "or"
 msgstr "gold"
 
+#. Key:	Counter
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(131)
+#: Script/UI/HOLTutorialChapters.as(131)
+msgctxt "HOLTutorialChapters,Counter"
+msgid "Tutoriel : chapitre {0} / {1}"
+msgstr "Tutorial: chapter {0} / {1}"
+
+#. Key:	DoneTitle
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(132)
+#: Script/UI/HOLTutorialChapters.as(132)
+msgctxt "HOLTutorialChapters,DoneTitle"
+msgid "Tutoriel terminé"
+msgstr "Tutorial complete"
+
+#. Key:	DoneText
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(133)
+#: Script/UI/HOLTutorialChapters.as(133)
+msgctxt "HOLTutorialChapters,DoneText"
+msgid "Vous connaissez les bases : récolter, construire, former. Continuez la partie librement."
+msgstr "You know the basics: gather, build, train. Play on as you like."
+
+#. Key:	Title_CameraAndSelection
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(134)
+#: Script/UI/HOLTutorialChapters.as(134)
+msgctxt "HOLTutorialChapters,Title_CameraAndSelection"
+msgid "Caméra et sélection"
+msgstr "Camera and selection"
+
+#. Key:	Instruction_CameraAndSelection
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(135)
+#: Script/UI/HOLTutorialChapters.as(135)
+msgctxt "HOLTutorialChapters,Instruction_CameraAndSelection"
+msgid "Déplacez la caméra : poussez la souris contre un bord de l'écran ou tournez la molette. Puis choisissez vos paysans d'un clic gauche ou d'un rectangle."
+msgstr "Move the camera: push the mouse against an edge of the screen or turn the wheel. Then select your peasants with a left click or a box."
+
+#. Key:	Title_Gathering
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(136)
+#: Script/UI/HOLTutorialChapters.as(136)
+msgctxt "HOLTutorialChapters,Title_Gathering"
+msgid "Récolte"
+msgstr "Gathering"
+
+#. Key:	Instruction_Gathering
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(137)
+#: Script/UI/HOLTutorialChapters.as(137)
+msgctxt "HOLTutorialChapters,Instruction_Gathering"
+msgid "Paysans choisis, faites un clic droit sur des buissons de baies : envoyez 3 paysans à la nourriture et amassez 100 nourriture."
+msgstr "With peasants selected, right-click berry bushes: send 3 peasants to food and gather 100 food."
+
+#. Key:	Title_Building
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(138)
+#: Script/UI/HOLTutorialChapters.as(138)
+msgctxt "HOLTutorialChapters,Title_Building"
+msgid "Construction"
+msgstr "Building"
+
+#. Key:	Instruction_Building
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(139)
+#: Script/UI/HOLTutorialChapters.as(139)
+msgctxt "HOLTutorialChapters,Instruction_Building"
+msgid "Choisissez un paysan, puis la Maison dans la grille en bas de l'écran, et posez-la sur le sol. Attendez qu'elle soit finie : les maisons logent votre population."
+msgstr "Select a peasant, then the House in the grid at the bottom of the screen, and place it on the ground. Wait until it is finished: houses hold your population."
+
+#. Key:	Title_Training
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(140)
+#: Script/UI/HOLTutorialChapters.as(140)
+msgctxt "HOLTutorialChapters,Title_Training"
+msgid "Formation"
+msgstr "Training"
+
+#. Key:	Instruction_Training
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(141)
+#: Script/UI/HOLTutorialChapters.as(141)
+msgctxt "HOLTutorialChapters,Instruction_Training"
+msgid "Choisissez le Forum et formez 3 paysans : chacun de plus récoltera pour vous."
+msgstr "Select the Forum and train 3 peasants: each new one will gather for you."
+
 #. Key:	Peasants
 #. SourceLocation:	Script/UI/HOLTutorialGuidedSkirmish.as(10)
 #: Script/UI/HOLTutorialGuidedSkirmish.as(10)
@@ -2730,57 +2800,57 @@ msgid "hallebardiers"
 msgstr "halberdiers"
 
 #. Key:	Title
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(102)
-#: Script/UI/HOLTutorialObjectives.as(102)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(162)
+#: Script/UI/HOLTutorialObjectives.as(162)
 msgctxt "HOLTutorialObjectives,Title"
 msgid "Objectifs"
 msgstr "Objectives"
 
 #. Key:	AllDone
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(103)
-#: Script/UI/HOLTutorialObjectives.as(103)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(163)
+#: Script/UI/HOLTutorialObjectives.as(163)
 msgctxt "HOLTutorialObjectives,AllDone"
 msgid "Tous les objectifs sont atteints"
 msgstr "All objectives complete"
 
 #. Key:	Resource
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(106)
-#: Script/UI/HOLTutorialObjectives.as(106)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(166)
+#: Script/UI/HOLTutorialObjectives.as(166)
 msgctxt "HOLTutorialObjectives,Resource"
 msgid "Amassez {0} {1}"
 msgstr "Gather {0} {1}"
 
 #. Key:	Building
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(110)
-#: Script/UI/HOLTutorialObjectives.as(110)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(170)
+#: Script/UI/HOLTutorialObjectives.as(170)
 msgctxt "HOLTutorialObjectives,Building"
 msgid "Construisez : {1} ({0})"
 msgstr "Build: {1} ({0})"
 
 #. Key:	Unit
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(114)
-#: Script/UI/HOLTutorialObjectives.as(114)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(174)
+#: Script/UI/HOLTutorialObjectives.as(174)
 msgctxt "HOLTutorialObjectives,Unit"
 msgid "Formez : {1} ({0})"
 msgstr "Train: {1} ({0})"
 
 #. Key:	Age
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(118)
-#: Script/UI/HOLTutorialObjectives.as(118)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(178)
+#: Script/UI/HOLTutorialObjectives.as(178)
 msgctxt "HOLTutorialObjectives,Age"
 msgid "Atteignez l'âge {0}"
 msgstr "Reach age {0}"
 
 #. Key:	EnemyDefeated
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(120)
-#: Script/UI/HOLTutorialObjectives.as(120)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(180)
+#: Script/UI/HOLTutorialObjectives.as(180)
 msgctxt "HOLTutorialObjectives,EnemyDefeated"
 msgid "Vainquez l'ennemi"
 msgstr "Defeat the enemy"
 
 #. Key:	DuelWon
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(123)
-#: Script/UI/HOLTutorialObjectives.as(123)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(183)
+#: Script/UI/HOLTutorialObjectives.as(183)
 msgctxt "HOLTutorialObjectives,DuelWon"
 msgid "Gagnez {0} duel(s)"
 msgstr "Win {0} duel(s)"
