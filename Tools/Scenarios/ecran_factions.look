@@ -1,7 +1,7 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 ecran_factions_menu_partie | menu d'Echap en partie : Reprendre, Pause, Factions, Abandonner
 ecran_factions_partie | page Factions ouverte en partie sur TA faction (Legions Noires selectionnee a gauche), onglet Presentation
-ecran_factions_titre | ecran titre : 5 boutons dans l'ordre Jouer, Multijoueur, Factions, Reglages, Quitter
+ecran_factions_titre | ecran titre : 6 boutons dans l'ordre Jouer, Multijoueur, Factions, Apprendre, Reglages, Quitter
 ecran_factions_aube_presentation | page Factions : a gauche Ordre de l'Aube (choisi) et Legions Noires seulement ; a droite le nom, la difficulte 1 sur 3, la presentation et 5 mecaniques, rien de coupe
 ecran_factions_aube_unites | onglet Unites de l'Aube : Paysan, Moine Lumineux, Arquebusier, Hallebardier, Chevalier Vertueux, chacun avec icone (ou carre a lettres) et la ligne cout / vie / attaque / armure
 ecran_factions_aube_batiments | onglet Batiments de l'Aube : Sanctuaire, Chapelle, Chapelle de campagne, avec leurs chiffres
