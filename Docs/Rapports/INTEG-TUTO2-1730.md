@@ -1,0 +1,20 @@
+# INTEG-TUTO2-1730 : PASS, main avancee a cc98095d2 (fast-forward local, pas de push)
+
+HEURE_DEBUT/HEURE_FIN: 17:32 / ~18:05
+Demande : integrer tuto-lot2-1453 (prio:311 lot 2 : chapitres armee, combat, heros et duel, passage d'age ; IA du tutoriel ; carte Tutorial_Small hors table avec exception C++ dans UHOLNewGameScreen::SetConfig et FHOLMapRules::GetTutorialAssetPath ; rouge a0589122a, vert c03ced0b3, scenario c417166db ; C++) dans main.
+
+- Depart : main cdacdc417 ; tuto-lot2-1453 = c417166db (base cdacdc417, avance rapide). Machine : 6 editeurs Shiva (UE_5.8_AS_3, autre projet, dont un serveur + client de test reseau), aucun build ni quick_check HOL en cours.
+- Glorfindel (tuto-lot2-1453, propre hors fichiers non suivis) pris par IN_USE.txt (CPP: oui). integ-210 libre.
+- DryRun integ-210 : PASS (rouge sans conflit, vert sans conflit, pas de conflit de localisation : branche posee sur main). Pas de fusion de main dans la branche, pas de GatherText, Celeborn non utilise. Build prevu (DLL du worktree != C++ de main).
+- Passe integ-210 : `integrate.ps1 -Root C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel -Branch integ-210 -Reds a0589122a -Greens tuto-lot2-1453 -Parts net,build -NoGateTest` : 1688 s, code 0 = PASS :
+  - branche + rouge PASS 3 s ; build rouges PASS 327 s ; tests rouges FAIL attendu 2970/2981 (332 s), exactement les 11 attendus (HOLAITutorial_Test x3 : DuelSteps, GetsItsWaveOnce, WavesOnlyAtTheCombatChapter ; HOLTutorialChapters_Test x8 : ChainInOrder, OfLotOne, ReportLine, TellTheAI, EndAndWayBack, LotTwoTranslations, MapOutsideTheTable, StartConfigIsOneAgainstOneDawn) ;
+  - remise a main PASS ; merge vert PASS 4 s ; regen inutile ; build verts PASS 382 s ; tests verts PASS 2981/2981 (224 s) ;
+  - parts net,build : PASS 411 s (du premier coup, pas de rejeu : la course du waitlog « Building arrived » ne s'est pas montree).
+  - Resume : C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel\Docs\Integrate_integ-210.txt (log complet a cote).
+- session_gate -Phase Merge -Branches integ-210 : code 0, aucun FAIL. WARN : SessionEnd.txt d'hier ; 7 docs non commites dans la copie principale, aucun touche par integ-210 (verifie : 0 fichier commun avec les 31 fichiers du diff).
+- `git -C C:\Users\baudo\Documents\MyCrusader merge --ff-only integ-210` : main cdacdc417 -> cc98095d2 (31 fichiers, dont le C++ HOLMapRules.cpp/.h, HOLMapRulesReadLibrary.cpp/.h, HOLNewGameScreen.cpp ; HOLAITutorial.as et son test ; HOLTutorialChapters.as et son test ; Content/Maps/Tutorial_Small ; Tools/make_tutorial_map.ps1 et Tools/Editor/make_tutorial_map.py ; scenario tutoriel_lot2 ; localisation ; Config/DefaultGame.ini +MapsToCook). Aucun commit de main pendant la passe.
+- Suivi (edit_line.ps1) : Tutoriel.md : prio:311 cochee [x] (les deux lots DANS main cc98095d2), ligne d'Avancement Tutoriel (tutoriel scenarise complet, restes), ligne de Journal. Placeholders.txt : la ligne de GLORFINDEL-1453 (carte Tutorial_Small provisoire) commitee avec les docs (code maintenant dans main). Auto_Journey_Jour.md : ligne de synthese ecrite par integrate.ps1 commitee.
+- Non commites (autres sessions) : 10_DuelDeHeros.md, MenusReglagesEtSalon.md, et les generes EtapeDefini.md / Auto_Journey_File.md (ils portent aussi des lignes de ces documents : page Factions, prio:125, prio:313).
+- RESTE : essais joues par l'utilisateur (`Tools\Scenarios\play.ps1 tutoriel_chapitres`, `tutoriel_lot2`, puis une vraie partie Tutoriel) ; carte Tutorial a dessiner (provisoire : recette Plaine) ; cuisson de la carte a verifier dans un vrai paquet ; D1067 C quand le bouton « Defier » sera decide ; prio:312 (Echap et manette) ; prio:313 (boutons du duel en francais) ; branches a nettoyer : tuto-lot2-1453, integ-210 (et celles du lot 1) ; Glorfindel reste sur integ-210 avec des Docs/Integrate_integ-2xx.* non suivis.
+- DUREES : DryRun < 1 min ; integ-210 1688 s ; session_gate < 1 min.
+- Processus lances par moi : integrate.ps1 (+ DryRun), session_gate, edit_line x3, stray_processes : tous termines. Aucun processus d'un autre tue. Aucun message a d'autres sessions.
