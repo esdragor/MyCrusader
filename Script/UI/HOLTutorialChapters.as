@@ -31,9 +31,36 @@ struct FHOLTutorialChapterProgress
 }
 
 // The flag of a launch by the tutorial, kept by the game instance across the travel to the match.
+// Lot 2: also what the tutorial's AI follows (HOLAITutorial.as, read and written by HOLAIBrain.as on the same game instance: the tutorial is
+// played alone): the chapters panel writes the chapter, the brain writes its wave and its duel's clock; all cleared by each launch (Reset).
 class UHOLTutorialSession : UScriptGameInstanceSubsystem
 {
 	bool bStartedByTheTutorial = false;
+	// Written by the chapters panel: the combat chapter reached (or passed), the duel chapter now.
+	bool bCombatChapter = false;
+	bool bDuelChapter = false;
+	// Written by the AI's brain: the soldiers given once, the one wave launched, then repelled (fell back or ended).
+	bool bWaveGiven = false;
+	bool bWaveLaunched = false;
+	bool bWaveRepelled = false;
+	// The duel chapter's clock (game seconds): the last challenge and the last walk of the AI's hero.
+	float DuelAskedAt = -1000.0;
+	float HeroWalkedAt = -1000.0;
+	// hol.Tutorial.Chapter <n> (development): the chapter to jump to at the panel's next read; 0 = none.
+	int JumpTo = 0;
+
+	void Reset(bool bStarted)
+	{
+		bStartedByTheTutorial = bStarted;
+		bCombatChapter = false;
+		bDuelChapter = false;
+		bWaveGiven = false;
+		bWaveLaunched = false;
+		bWaveRepelled = false;
+		DuelAskedAt = -1000.0;
+		HeroWalkedAt = -1000.0;
+		JumpTo = 0;
+	}
 }
 
 namespace HOLTutorialChapters
@@ -77,6 +104,29 @@ namespace HOLTutorialChapters
 		TArray<FHOLTutorialObjective> Training;
 		Training.Add(HOLTutorialObjectives::MakeSince(HOLTutorialObjectives::KindUnit(), n"Peasant", 3, FText()));
 		List.Add(MakeChapter(n"Training", Training));
+
+		// Lot 2 (prio:311). One Barracks more and three Halberdiers more (Tools/Data/BuildingTypes.csv Barracks, 150 wood; UnitTypes.csv
+		// Halberdier, faction Dawn, tier 0, trained at the Barracks: the Dawn Order's base infantry, D79).
+		TArray<FHOLTutorialObjective> Army;
+		Army.Add(HOLTutorialObjectives::MakeSince(HOLTutorialObjectives::KindBuilding(), n"Barracks", 1, FText()));
+		Army.Add(HOLTutorialObjectives::MakeSince(HOLTutorialObjectives::KindUnit(), n"Halberdier", 3, FText()));
+		List.Add(MakeChapter(n"Army", Army));
+
+		// The AI's one small wave (HOLAITutorial.as: sent when this chapter begins) fell back or ended.
+		TArray<FHOLTutorialObjective> Combat;
+		Combat.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindWaveRepelled(), NAME_None, 1, FText()));
+		List.Add(MakeChapter(n"Combat", Combat));
+
+		// A duel won (the AI's hero comes to challenge at the middle of the map, Q-tutoriel-duel default A).
+		TArray<FHOLTutorialObjective> Duel;
+		Duel.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindDuelWon(), NAME_None, 1, FText()));
+		List.Add(MakeChapter(n"Duel", Duel));
+
+		// Tier 1 (FHOLAISummary::Tier, from the hero's level 3, D04: 600 XP). Last: the XP of the combat (troops near the hero) and of the
+		// duel (150) brings it near; earlier it would ask for some 1 100 resources of buildings (development XP is half their cost).
+		TArray<FHOLTutorialObjective> Age;
+		Age.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindAge(), NAME_None, 1, FText()));
+		List.Add(MakeChapter(n"Age", Age));
 		return List;
 	}
 
@@ -112,19 +162,44 @@ namespace HOLTutorialChapters
 	}
 
 	// The chapter Key is the current one, or one before it (the AI follows them, HOLAITutorial.as).
+	int IndexOf(const TArray<FHOLTutorialChapter>& List, FName Key)
+	{
+		for (int Index = 0; Index < List.Num(); Index++)
+		{
+			if (List[Index].Key == Key)
+				return Index;
+		}
+		return -1;
+	}
+
 	bool IsAtOrPast(const TArray<FHOLTutorialChapter>& List, const FHOLTutorialChapterProgress& Progress, FName Key)
 	{
-		return false;
+		const int Index = IndexOf(List, Key);
+		return Index >= 0 && Progress.Current >= Index;
 	}
 
 	bool IsAt(const TArray<FHOLTutorialChapter>& List, const FHOLTutorialChapterProgress& Progress, FName Key)
 	{
-		return false;
+		const int Index = IndexOf(List, Key);
+		return Index >= 0 && Progress.Current == Index;
 	}
 
-	// The development jump (hol.Tutorial.Chapter <n>, 1 = the first chapter): chapter n now, its start taken from State.
+	// The development jump (hol.Tutorial.Chapter <n>, 1 = the first chapter): chapter n now, its start taken from State; past the last = the end.
 	void JumpTo(const TArray<FHOLTutorialChapter>& List, FHOLTutorialChapterProgress& Progress, int Number, const FHOLTutorialState& State)
 	{
+		Progress.Current = Math::Clamp(Number - 1, 0, List.Num());
+		Progress.Start = State;
+		Progress.bStarted = true;
+	}
+
+	// The chapter the AI follows, written in the session (HOLAITutorial.as).
+	void TellTheSession(const TArray<FHOLTutorialChapter>& List, const FHOLTutorialChapterProgress& Progress)
+	{
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		if (Session == nullptr)
+			return;
+		Session.bCombatChapter = IsAtOrPast(List, Progress, n"Combat");
+		Session.bDuelChapter = IsAt(List, Progress, n"Duel");
 	}
 
 	bool IsFinished(const TArray<FHOLTutorialChapter>& List, const FHOLTutorialChapterProgress& Progress)
@@ -147,7 +222,7 @@ namespace HOLTutorialChapters
 	{
 		if (Key == "Counter") return NSLOCTEXT("HOLTutorialChapters", "Counter", "Tutoriel : chapitre {0} / {1}");
 		if (Key == "DoneTitle") return NSLOCTEXT("HOLTutorialChapters", "DoneTitle", "Tutoriel terminé");
-		if (Key == "DoneText") return NSLOCTEXT("HOLTutorialChapters", "DoneText", "Vous connaissez les bases : récolter, construire, former. Continuez la partie librement.");
+		if (Key == "DoneText") return NSLOCTEXT("HOLTutorialChapters", "DoneText", "Vous connaissez les bases de l'Ordre de l'Aube. Continuez la partie librement, ou revenez au menu : Échap, « Abandonner », puis « Quitter vers le menu ».");
 		if (Key == "Title_CameraAndSelection") return NSLOCTEXT("HOLTutorialChapters", "Title_CameraAndSelection", "Caméra et sélection");
 		if (Key == "Instruction_CameraAndSelection") return NSLOCTEXT("HOLTutorialChapters", "Instruction_CameraAndSelection", "Déplacez la caméra : poussez la souris contre un bord de l'écran ou tournez la molette. Puis choisissez vos paysans d'un clic gauche ou d'un rectangle.");
 		if (Key == "Title_Gathering") return NSLOCTEXT("HOLTutorialChapters", "Title_Gathering", "Récolte");
@@ -156,6 +231,14 @@ namespace HOLTutorialChapters
 		if (Key == "Instruction_Building") return NSLOCTEXT("HOLTutorialChapters", "Instruction_Building", "Choisissez un paysan, puis la Maison dans la grille en bas de l'écran, et posez-la sur le sol. Attendez qu'elle soit finie : les maisons logent votre population.");
 		if (Key == "Title_Training") return NSLOCTEXT("HOLTutorialChapters", "Title_Training", "Formation");
 		if (Key == "Instruction_Training") return NSLOCTEXT("HOLTutorialChapters", "Instruction_Training", "Choisissez le Forum et formez 3 paysans : chacun de plus récoltera pour vous.");
+		if (Key == "Title_Army") return NSLOCTEXT("HOLTutorialChapters", "Title_Army", "Armée");
+		if (Key == "Instruction_Army") return NSLOCTEXT("HOLTutorialChapters", "Instruction_Army", "Choisissez un paysan et construisez une Caserne (grille en bas de l'écran). Une fois finie, choisissez-la et formez 3 hallebardiers, l'infanterie de base de l'Ordre de l'Aube.");
+		if (Key == "Title_Combat") return NSLOCTEXT("HOLTutorialChapters", "Title_Combat", "Combat");
+		if (Key == "Instruction_Combat") return NSLOCTEXT("HOLTutorialChapters", "Instruction_Combat", "Une petite troupe ennemie marche sur votre base ! Choisissez vos hallebardiers et votre héros, puis faites un clic droit sur les ennemis pour les attaquer. Repoussez la vague.");
+		if (Key == "Title_Duel") return NSLOCTEXT("HOLTutorialChapters", "Title_Duel", "Héros et duel");
+		if (Key == "Instruction_Duel") return NSLOCTEXT("HOLTutorialChapters", "Instruction_Duel", "Conduisez votre héros au centre de la carte, loin des Forums : le héros adverse vient vous y défier. Cliquez vite sur « Accepter », puis gagnez le duel : le vaincu meurt et revient plus tard à son Forum.");
+		if (Key == "Title_Age") return NSLOCTEXT("HOLTutorialChapters", "Title_Age", "Passage d'âge");
+		if (Key == "Instruction_Age") return NSLOCTEXT("HOLTutorialChapters", "Instruction_Age", "Votre héros gagne de l'expérience en combattant et quand vos bâtiments sont achevés. Au niveau 3, vous passez au palier 1 : construisez ou combattez encore jusque-là.");
 		return FText::FromString("");
 	}
 
@@ -182,8 +265,9 @@ namespace HOLTutorialChapters
 
 	// ---- The launch (hol.Tutorial.Start, the Learn screen's Tutorial entry) and the mark of a scripted tutorial ----
 
-	// Plain, small size (D1066, lot 1): the one line to change for the dedicated map of lot 2.
-	FString MapPath() { return "/Game/Maps/Plain.Plain"; }
+	// D1066 C (lot 2): the tutorial's own map outside the table, /Game/Maps/Tutorial.Tutorial (its one file at the Small size, Tutorial_Small,
+	// made by Tools/make_tutorial_map.ps1; kept by UHOLNewGameScreen::SetConfig, FHOLMapRules::GetTutorialAssetPath).
+	FString MapPath() { return HOLMapRulesRead::GetTutorialAssetPath(); }
 
 	// 1 against 1 on the small map, the Dawn Order (D1065) against the Dawn Order at the Initiation level (HOLAIInitiation.as).
 	FString ConfigJson()
@@ -202,7 +286,7 @@ namespace HOLTutorialChapters
 	{
 		UHOLTutorialSession Session = UHOLTutorialSession::Get();
 		if (Session != nullptr)
-			Session.bStartedByTheTutorial = bStarted;
+			Session.Reset(bStarted);
 	}
 
 	bool IsStartedByTheTutorial()
@@ -257,8 +341,16 @@ class UHOLTutorialChaptersPanel : UHOLTutorialObjectivesPanel
 
 	void TickChapters(const FHOLTutorialState& State)
 	{
-		if (HOLTutorialChapters::Advance(Chapters, ChapterProgress, State))
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		if (Session != nullptr && Session.JumpTo > 0)
+		{
+			HOLTutorialChapters::JumpTo(Chapters, ChapterProgress, Session.JumpTo, State);
+			Session.JumpTo = 0;
 			DrawChapter();
+		}
+		else if (HOLTutorialChapters::Advance(Chapters, ChapterProgress, State))
+			DrawChapter();
+		HOLTutorialChapters::TellTheSession(Chapters, ChapterProgress);
 	}
 
 	void DrawChapter()
@@ -280,3 +372,19 @@ void HOLTutorialStartCommand(const TArray<FString>& Args)
 }
 
 const FConsoleCommand HOLTutorialStartConsole("hol.Tutorial.Start", n"HOLTutorialStartCommand");
+
+// Development (scenarios): hol.Tutorial.Chapter <n> jumps the running tutorial to chapter n (1 = the first; past the last = the end) at the
+// panel's next read. Outside Script/Dev so that it runs in a -game process too.
+void HOLTutorialChapterCommand(const TArray<FString>& Args)
+{
+	UHOLTutorialSession Session = UHOLTutorialSession::Get();
+	if (Session == nullptr || Args.Num() < 1)
+	{
+		Log(n"LogHOLUI", "hol.Tutorial.Chapter <n>: no session or no chapter");
+		return;
+	}
+	Session.JumpTo = Math::Max(1, String::Conv_StringToInt(Args[0]));
+	Log(n"LogHOLUI", f"hol.Tutorial.Chapter: jump to chapter {Session.JumpTo}");
+}
+
+const FConsoleCommand HOLTutorialChapterConsole("hol.Tutorial.Chapter", n"HOLTutorialChapterCommand");

@@ -546,7 +546,9 @@ void UHOLNewGameScreen::SetConfig(const FHOLMatchConfig& InConfig)
 {
 	Config = InConfig;
 	Config.Normalize();
-	if (!Maps.IsEmpty() && !Maps.Contains(Config.Map))
+	// D1066 C (Tutoriel.md, prio:311 lot 2): the scripted tutorial's map is outside the table (never listed) and kept; any other map the table
+	// does not know becomes the first map, as before.
+	if (!Maps.IsEmpty() && !Maps.Contains(Config.Map) && Config.Map != FHOLMapRules::GetTutorialAssetPath())
 	{
 		Config.Map = Maps[0];
 		// F8 (D522): the game's fog, Normal, offered by default (a test configuration has none).

@@ -139,6 +139,8 @@ namespace HOLTutorialObjectives
 			return State.bUnitsSelected;
 		if (Objective.Kind == KindGatherers())
 			return CountOf(State.Gatherers, Objective.Type) >= Objective.Amount;
+		if (Objective.Kind == KindWaveRepelled())
+			return State.bWaveRepelled;
 		// KindCamera needs the state at the start: IsMetSince.
 		return false;
 	}
@@ -250,6 +252,9 @@ namespace HOLTutorialStateRead
 	{
 		FHOLTutorialState State = FromSummary(Summary, EnemyDefeatedIn(WorldObject, PlayerIndex), DuelsWonBy(PlayerIndex));
 		ReadViewer(State);
+		// The scripted tutorial's wave (prio:311 lot 2): written by the AI's brain in the game instance's session (HOLAITutorial.as).
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		State.bWaveRepelled = Session != nullptr && Session.bWaveRepelled;
 		return State;
 	}
 

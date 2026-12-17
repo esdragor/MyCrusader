@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-17 12:40\n"
-"PO-Revision-Date: 2026-12-17 12:40\n"
+"POT-Creation-Date: 2026-12-17 15:39\n"
+"PO-Revision-Date: 2026-12-17 15:39\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -2695,81 +2695,137 @@ msgid "or"
 msgstr "金"
 
 #. Key:	Counter
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(131)
-#: Script/UI/HOLTutorialChapters.as(131)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(223)
+#: Script/UI/HOLTutorialChapters.as(223)
 msgctxt "HOLTutorialChapters,Counter"
 msgid "Tutoriel : chapitre {0} / {1}"
 msgstr "チュートリアル：第{0}章 / {1}"
 
 #. Key:	DoneTitle
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(132)
-#: Script/UI/HOLTutorialChapters.as(132)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(224)
+#: Script/UI/HOLTutorialChapters.as(224)
 msgctxt "HOLTutorialChapters,DoneTitle"
 msgid "Tutoriel terminé"
 msgstr "チュートリアル完了"
 
 #. Key:	DoneText
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(133)
-#: Script/UI/HOLTutorialChapters.as(133)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(225)
+#: Script/UI/HOLTutorialChapters.as(225)
 msgctxt "HOLTutorialChapters,DoneText"
-msgid "Vous connaissez les bases : récolter, construire, former. Continuez la partie librement."
-msgstr "基本を覚えました：採集、建設、訓練。このまま自由にプレイを続けましょう。"
+msgid "Vous connaissez les bases de l'Ordre de l'Aube. Continuez la partie librement, ou revenez au menu : Échap, « Abandonner », puis « Quitter vers le menu »."
+msgstr "暁の騎士団の基本を覚えました。このまま自由にプレイを続けるか、メニューに戻りましょう：Esc、「降伏」、そして「メニューに戻る」。"
 
 #. Key:	Title_CameraAndSelection
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(134)
-#: Script/UI/HOLTutorialChapters.as(134)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(226)
+#: Script/UI/HOLTutorialChapters.as(226)
 msgctxt "HOLTutorialChapters,Title_CameraAndSelection"
 msgid "Caméra et sélection"
 msgstr "カメラと選択"
 
 #. Key:	Instruction_CameraAndSelection
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(135)
-#: Script/UI/HOLTutorialChapters.as(135)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(227)
+#: Script/UI/HOLTutorialChapters.as(227)
 msgctxt "HOLTutorialChapters,Instruction_CameraAndSelection"
 msgid "Déplacez la caméra : poussez la souris contre un bord de l'écran ou tournez la molette. Puis choisissez vos paysans d'un clic gauche ou d'un rectangle."
 msgstr "カメラを動かしましょう：マウスを画面の端に寄せるか、ホイールを回します。次に、左クリックか範囲選択で農民を選びます。"
 
 #. Key:	Title_Gathering
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(136)
-#: Script/UI/HOLTutorialChapters.as(136)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(228)
+#: Script/UI/HOLTutorialChapters.as(228)
 msgctxt "HOLTutorialChapters,Title_Gathering"
 msgid "Récolte"
 msgstr "採集"
 
 #. Key:	Instruction_Gathering
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(137)
-#: Script/UI/HOLTutorialChapters.as(137)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(229)
+#: Script/UI/HOLTutorialChapters.as(229)
 msgctxt "HOLTutorialChapters,Instruction_Gathering"
 msgid "Paysans choisis, faites un clic droit sur des buissons de baies : envoyez 3 paysans à la nourriture et amassez 100 nourriture."
 msgstr "農民を選んだまま、ベリーの茂みを右クリック：農民3人を食料に向かわせ、食料を100集めましょう。"
 
 #. Key:	Title_Building
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(138)
-#: Script/UI/HOLTutorialChapters.as(138)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(230)
+#: Script/UI/HOLTutorialChapters.as(230)
 msgctxt "HOLTutorialChapters,Title_Building"
 msgid "Construction"
 msgstr "建設"
 
 #. Key:	Instruction_Building
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(139)
-#: Script/UI/HOLTutorialChapters.as(139)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(231)
+#: Script/UI/HOLTutorialChapters.as(231)
 msgctxt "HOLTutorialChapters,Instruction_Building"
 msgid "Choisissez un paysan, puis la Maison dans la grille en bas de l'écran, et posez-la sur le sol. Attendez qu'elle soit finie : les maisons logent votre population."
 msgstr "農民を選び、画面下のグリッドから家を選んで地面に置きます。完成するまで待ちましょう：家は人口を養います。"
 
 #. Key:	Title_Training
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(140)
-#: Script/UI/HOLTutorialChapters.as(140)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(232)
+#: Script/UI/HOLTutorialChapters.as(232)
 msgctxt "HOLTutorialChapters,Title_Training"
 msgid "Formation"
 msgstr "訓練"
 
 #. Key:	Instruction_Training
-#. SourceLocation:	Script/UI/HOLTutorialChapters.as(141)
-#: Script/UI/HOLTutorialChapters.as(141)
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(233)
+#: Script/UI/HOLTutorialChapters.as(233)
 msgctxt "HOLTutorialChapters,Instruction_Training"
 msgid "Choisissez le Forum et formez 3 paysans : chacun de plus récoltera pour vous."
 msgstr "町の中心を選び、農民を3人訓練しましょう：増えた農民があなたのために採集します。"
+
+#. Key:	Title_Army
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(234)
+#: Script/UI/HOLTutorialChapters.as(234)
+msgctxt "HOLTutorialChapters,Title_Army"
+msgid "Armée"
+msgstr "軍隊"
+
+#. Key:	Instruction_Army
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(235)
+#: Script/UI/HOLTutorialChapters.as(235)
+msgctxt "HOLTutorialChapters,Instruction_Army"
+msgid "Choisissez un paysan et construisez une Caserne (grille en bas de l'écran). Une fois finie, choisissez-la et formez 3 hallebardiers, l'infanterie de base de l'Ordre de l'Aube."
+msgstr "農民を選び、兵舎を建てましょう（画面下のグリッド）。完成したら兵舎を選び、暁の騎士団の基本歩兵である戟兵を3人訓練します。"
+
+#. Key:	Title_Combat
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(236)
+#: Script/UI/HOLTutorialChapters.as(236)
+msgctxt "HOLTutorialChapters,Title_Combat"
+msgid "Combat"
+msgstr "戦闘"
+
+#. Key:	Instruction_Combat
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(237)
+#: Script/UI/HOLTutorialChapters.as(237)
+msgctxt "HOLTutorialChapters,Instruction_Combat"
+msgid "Une petite troupe ennemie marche sur votre base ! Choisissez vos hallebardiers et votre héros, puis faites un clic droit sur les ennemis pour les attaquer. Repoussez la vague."
+msgstr "小さな敵部隊があなたの拠点に向かっています！戟兵と英雄を選び、敵を右クリックして攻撃しましょう。敵の波を撃退してください。"
+
+#. Key:	Title_Duel
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(238)
+#: Script/UI/HOLTutorialChapters.as(238)
+msgctxt "HOLTutorialChapters,Title_Duel"
+msgid "Héros et duel"
+msgstr "英雄と決闘"
+
+#. Key:	Instruction_Duel
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(239)
+#: Script/UI/HOLTutorialChapters.as(239)
+msgctxt "HOLTutorialChapters,Instruction_Duel"
+msgid "Conduisez votre héros au centre de la carte, loin des Forums : le héros adverse vient vous y défier. Cliquez vite sur « Accepter », puis gagnez le duel : le vaincu meurt et revient plus tard à son Forum."
+msgstr "英雄をマップの中央、町の中心から離れた場所へ連れて行きましょう：敵の英雄がそこで決闘を挑んできます。すぐに「Accepter」をクリックし、決闘に勝ちましょう：敗者は倒れ、しばらくして町の中心に戻ります。"
+
+#. Key:	Title_Age
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(240)
+#: Script/UI/HOLTutorialChapters.as(240)
+msgctxt "HOLTutorialChapters,Title_Age"
+msgid "Passage d'âge"
+msgstr "段階の上昇"
+
+#. Key:	Instruction_Age
+#. SourceLocation:	Script/UI/HOLTutorialChapters.as(241)
+#: Script/UI/HOLTutorialChapters.as(241)
+msgctxt "HOLTutorialChapters,Instruction_Age"
+msgid "Votre héros gagne de l'expérience en combattant et quand vos bâtiments sont achevés. Au niveau 3, vous passez au palier 1 : construisez ou combattez encore jusque-là."
+msgstr "英雄は戦闘や建物の完成で経験を得ます。レベル3で段階1に上がります：それまで建設や戦闘を続けましょう。"
 
 #. Key:	Peasants
 #. SourceLocation:	Script/UI/HOLTutorialGuidedSkirmish.as(10)
@@ -2800,57 +2856,57 @@ msgid "hallebardiers"
 msgstr "戟兵"
 
 #. Key:	Title
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(162)
-#: Script/UI/HOLTutorialObjectives.as(162)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(168)
+#: Script/UI/HOLTutorialObjectives.as(168)
 msgctxt "HOLTutorialObjectives,Title"
 msgid "Objectifs"
 msgstr "目標"
 
 #. Key:	AllDone
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(163)
-#: Script/UI/HOLTutorialObjectives.as(163)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(169)
+#: Script/UI/HOLTutorialObjectives.as(169)
 msgctxt "HOLTutorialObjectives,AllDone"
 msgid "Tous les objectifs sont atteints"
 msgstr "すべての目標を達成しました"
 
 #. Key:	Resource
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(166)
-#: Script/UI/HOLTutorialObjectives.as(166)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(172)
+#: Script/UI/HOLTutorialObjectives.as(172)
 msgctxt "HOLTutorialObjectives,Resource"
 msgid "Amassez {0} {1}"
 msgstr "{1}を{0}集める"
 
 #. Key:	Building
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(170)
-#: Script/UI/HOLTutorialObjectives.as(170)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(176)
+#: Script/UI/HOLTutorialObjectives.as(176)
 msgctxt "HOLTutorialObjectives,Building"
 msgid "Construisez : {1} ({0})"
 msgstr "建設：{1}（{0}）"
 
 #. Key:	Unit
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(174)
-#: Script/UI/HOLTutorialObjectives.as(174)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(180)
+#: Script/UI/HOLTutorialObjectives.as(180)
 msgctxt "HOLTutorialObjectives,Unit"
 msgid "Formez : {1} ({0})"
 msgstr "訓練：{1}（{0}）"
 
 #. Key:	Age
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(178)
-#: Script/UI/HOLTutorialObjectives.as(178)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(184)
+#: Script/UI/HOLTutorialObjectives.as(184)
 msgctxt "HOLTutorialObjectives,Age"
 msgid "Atteignez l'âge {0}"
 msgstr "時代{0}に到達する"
 
 #. Key:	EnemyDefeated
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(180)
-#: Script/UI/HOLTutorialObjectives.as(180)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(186)
+#: Script/UI/HOLTutorialObjectives.as(186)
 msgctxt "HOLTutorialObjectives,EnemyDefeated"
 msgid "Vainquez l'ennemi"
 msgstr "敵を倒す"
 
 #. Key:	DuelWon
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(183)
-#: Script/UI/HOLTutorialObjectives.as(183)
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(189)
+#: Script/UI/HOLTutorialObjectives.as(189)
 msgctxt "HOLTutorialObjectives,DuelWon"
 msgid "Gagnez {0} duel(s)"
 msgstr "決闘に{0}回勝つ"
@@ -5222,15 +5278,15 @@ msgid "Retour"
 msgstr "戻る"
 
 #. Key:	ModeDiplomacy
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1036)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1036)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1038)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1038)
 msgctxt "HOLNewGameScreen,ModeDiplomacy"
 msgid "Diplomatie"
 msgstr "外交"
 
 #. Key:	Standard
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1036)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1036)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1038)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1038)
 msgctxt "HOLNewGameScreen,Standard"
 msgid "Standard"
 msgstr "スタンダード"
@@ -5243,169 +5299,169 @@ msgid "Aléatoire"
 msgstr "ランダム"
 
 #. Key:	Heading
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1158)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1158)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1160)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1160)
 msgctxt "HOLNewGameScreen,Heading"
 msgid "Nouvelle partie"
 msgstr "新しいゲーム"
 
 #. Key:	Map
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1159)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1159)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1161)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1161)
 msgctxt "HOLNewGameScreen,Map"
 msgid "Carte"
 msgstr "マップ"
 
 #. Key:	Fog
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1160)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1160)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1162)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1162)
 msgctxt "HOLNewGameScreen,Fog"
 msgid "Brouillard"
 msgstr "戦場の霧"
 
 #. Key:	Size
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1161)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1161)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1163)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1163)
 msgctxt "HOLNewGameScreen,Size"
 msgid "Taille"
 msgstr "サイズ"
 
 #. Key:	TeamsTogether
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1162)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1162)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1164)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1164)
 msgctxt "HOLNewGameScreen,TeamsTogether"
 msgid "Équipes ensemble"
 msgstr "チームを隣接"
 
 #. Key:	Level
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1165)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1165)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1167)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1167)
 msgctxt "HOLNewGameScreen,Level"
 msgid "Niveau"
 msgstr "レベル"
 
 #. Key:	Faction
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1166)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1166)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1168)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1168)
 msgctxt "HOLNewGameScreen,Faction"
 msgid "Faction"
 msgstr "勢力"
 
 #. Key:	Colour
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1167)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1167)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1169)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1169)
 msgctxt "HOLNewGameScreen,Colour"
 msgid "Couleur"
 msgstr "色"
 
 #. Key:	Team
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1168)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1168)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1170)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1170)
 msgctxt "HOLNewGameScreen,Team"
 msgid "Équipe"
 msgstr "チーム"
 
 #. Key:	You
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1169)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1169)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1171)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1171)
 msgctxt "HOLNewGameScreen,You"
 msgid "Vous"
 msgstr "あなた"
 
 #. Key:	Mode
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1170)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1170)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1172)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1172)
 msgctxt "HOLNewGameScreen,Mode"
 msgid "Mode"
 msgstr "モード"
 
 #. Key:	Nomad
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1171)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1171)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1173)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1173)
 msgctxt "HOLNewGameScreen,Nomad"
 msgid "Nomade"
 msgstr "ノマド"
 
 #. Key:	Regicide
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1172)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1172)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1174)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1174)
 msgctxt "HOLNewGameScreen,Regicide"
 msgid "Régicide"
 msgstr "レジサイド"
 
 #. Key:	Catastrophe
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1173)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1173)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1175)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1175)
 msgctxt "HOLNewGameScreen,Catastrophe"
 msgid "Catastrophe"
 msgstr "カタストロフィ"
 
 #. Key:	SacredSites
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1174)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1174)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1176)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1176)
 msgctxt "HOLNewGameScreen,SacredSites"
 msgid "Sites sacrés"
 msgstr "聖地"
 
 #. Key:	GreyedTeamsOpen
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1175)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1175)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1177)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1177)
 msgctxt "HOLNewGameScreen,GreyedTeamsOpen"
 msgid "Grisé : pas encore dans le jeu (factions, mode et options)."
 msgstr "グレー表示：まだゲームにありません（勢力、モード、オプション）。"
 
 #. Key:	Back
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1177)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1177)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1179)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1179)
 msgctxt "HOLNewGameScreen,Back"
 msgid "Retour"
 msgstr "戻る"
 
 #. Key:	ReadyAction
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1179)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1179)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1181)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1181)
 msgctxt "HOLNewGameScreen,ReadyAction"
 msgid "Prêt"
 msgstr "準備完了"
 
 #. Key:	NotReadyAction
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1180)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1180)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1182)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1182)
 msgctxt "HOLNewGameScreen,NotReadyAction"
 msgid "Plus prêt"
 msgstr "準備解除"
 
 #. Key:	BecomeSpectator
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1181)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1181)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1183)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1183)
 msgctxt "HOLNewGameScreen,BecomeSpectator"
 msgid "Spectateur"
 msgstr "観戦者になる"
 
 #. Key:	BecomePlayer
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1182)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1182)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1184)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1184)
 msgctxt "HOLNewGameScreen,BecomePlayer"
 msgid "Jouer"
 msgstr "プレイヤーになる"
 
 #. Key:	Launch
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1183)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1183)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1185)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1185)
 msgctxt "HOLNewGameScreen,Launch"
 msgid "Lancer"
 msgstr "開始"
 
 #. Key:	Leader
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1202)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1202)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1204)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1204)
 msgctxt "HOLNewGameScreen,Leader"
 msgid "♛ {0}"
 msgstr "♛ {0}"
 
 #. Key:	Spectators
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1212)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1212)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1214)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(1214)
 msgctxt "HOLNewGameScreen,Spectators"
 msgid "Spectateurs : {0}"
 msgstr "観戦者：{0}"
@@ -5558,29 +5614,29 @@ msgid "Humain"
 msgstr "人間"
 
 #. Key:	Player
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(617)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(617)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(619)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(619)
 msgctxt "HOLNewGameScreen,Player"
 msgid "Joueur"
 msgstr "プレイヤー"
 
 #. Key:	Slot
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(617)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(617)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(619)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(619)
 msgctxt "HOLNewGameScreen,Slot"
 msgid "Emplacement"
 msgstr "スロット"
 
 #. Key:	PlayerN
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(638)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(638)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(640)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(640)
 msgctxt "HOLNewGameScreen,PlayerN"
 msgid "Joueur {0}"
 msgstr "プレイヤー{0}"
 
 #. Key:	NoMatchAddress
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(835)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(835)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(837)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(837)
 msgctxt "HOLNewGameScreen,NoMatchAddress"
 msgid "Adresse du serveur de partie introuvable."
 msgstr "対戦サーバーのアドレスが見つかりません。"
@@ -5593,8 +5649,8 @@ msgid "Aucune"
 msgstr "なし"
 
 #. Key:	TooManyPlayers
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(949)
-#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(949)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(951)
+#: Source/HeroesOfLibertyUI/Screens/HOLNewGameScreen.cpp(951)
 msgctxt "HOLNewGameScreen,TooManyPlayers"
 msgid "Trop de joueurs pour cette taille de carte."
 msgstr "このマップサイズにはプレイヤーが多すぎます。"
@@ -5607,183 +5663,183 @@ msgid "LB / RB : changer de colonne"
 msgstr "LB / RB：列を切り替え"
 
 #. Key:	Heading
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(371)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(371)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(372)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(372)
 msgctxt "HOLSettingsScreen,Heading"
 msgid "Réglages"
 msgstr "設定"
 
 #. Key:	Video
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(372)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(372)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(373)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(373)
 msgctxt "HOLSettingsScreen,Video"
 msgid "Vidéo"
 msgstr "グラフィック"
 
 #. Key:	Sound
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(373)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(373)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(374)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(374)
 msgctxt "HOLSettingsScreen,Sound"
 msgid "Son"
 msgstr "サウンド"
 
 #. Key:	Controls
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(374)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(374)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(375)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(375)
 msgctxt "HOLSettingsScreen,Controls"
 msgid "Commandes"
 msgstr "操作"
 
 #. Key:	Language
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(375)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(375)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(376)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(376)
 msgctxt "HOLSettingsScreen,Language"
 msgid "Langue"
 msgstr "言語"
 
 #. Key:	LanguageLabel
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(376)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(376)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(377)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(377)
 msgctxt "HOLSettingsScreen,LanguageLabel"
 msgid "Langue"
 msgstr "言語"
 
 #. Key:	Back
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(377)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(377)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(378)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(378)
 msgctxt "HOLSettingsScreen,Back"
 msgid "Retour"
 msgstr "戻る"
 
 #. Key:	Resolution
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(378)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(378)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(379)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(379)
 msgctxt "HOLSettingsScreen,Resolution"
 msgid "Résolution"
 msgstr "解像度"
 
 #. Key:	WindowMode
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(379)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(379)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(380)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(380)
 msgctxt "HOLSettingsScreen,WindowMode"
 msgid "Affichage"
 msgstr "表示モード"
 
 #. Key:	VSync
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(380)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(380)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(381)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(381)
 msgctxt "HOLSettingsScreen,VSync"
 msgid "Synchronisation verticale"
 msgstr "垂直同期"
 
 #. Key:	FrameRate
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(381)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(381)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(382)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(382)
 msgctxt "HOLSettingsScreen,FrameRate"
 msgid "Images par seconde"
 msgstr "フレームレート上限"
 
 #. Key:	RenderScale
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(382)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(382)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(383)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(383)
 msgctxt "HOLSettingsScreen,RenderScale"
 msgid "Échelle de rendu"
 msgstr "レンダースケール"
 
 #. Key:	Quality
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(383)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(383)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(384)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(384)
 msgctxt "HOLSettingsScreen,Quality"
 msgid "Qualité"
 msgstr "品質"
 
 #. Key:	SoundNote
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(384)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(384)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(385)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(385)
 msgctxt "HOLSettingsScreen,SoundNote"
 msgid "Musique, effets et voix agiront dès que le jeu aura des sons."
 msgstr "音楽・効果音・ボイスは、ゲームにサウンドが入ってから反映されます。"
 
 #. Key:	Remap
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(385)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(385)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(386)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(386)
 msgctxt "HOLSettingsScreen,Remap"
 msgid "Changer les touches"
 msgstr "キー割り当て"
 
 #. Key:	RemapNote
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(386)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(386)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(387)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(387)
 msgctxt "HOLSettingsScreen,RemapNote"
 msgid "Changer les touches : pas encore dans le jeu."
 msgstr "キー割り当て：まだゲームにありません。"
 
 #. Key:	CameraSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(387)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(387)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(388)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(388)
 msgctxt "HOLSettingsScreen,CameraSpeed"
 msgid "Vitesse de la caméra"
 msgstr "カメラ速度"
 
 #. Key:	EdgeScroll
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(388)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(388)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(389)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(389)
 msgctxt "HOLSettingsScreen,EdgeScroll"
 msgid "Défilement au bord de l'écran"
 msgstr "画面端スクロール"
 
 #. Key:	Fullscreen
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(420)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(420)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(421)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(421)
 msgctxt "HOLSettingsScreen,Fullscreen"
 msgid "Plein écran"
 msgstr "フルスクリーン"
 
 #. Key:	Windowed
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(420)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(420)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(421)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(421)
 msgctxt "HOLSettingsScreen,Windowed"
 msgid "Fenêtre"
 msgstr "ウィンドウ"
 
 #. Key:	WindowedFullscreen
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(420)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(420)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(421)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(421)
 msgctxt "HOLSettingsScreen,WindowedFullscreen"
 msgid "Fenêtre sans bordure"
 msgstr "ボーダーレス"
 
 #. Key:	Unlimited
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(431)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(431)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(432)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(432)
 msgctxt "HOLSettingsScreen,Unlimited"
 msgid "Illimitée"
 msgstr "無制限"
 
 #. Key:	Custom
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(451)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(451)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(452)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(452)
 msgctxt "HOLSettingsScreen,Custom"
 msgid "Personnalisée"
 msgstr "カスタム"
 
 #. Key:	Fast
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(465)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(465)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(466)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(466)
 msgctxt "HOLSettingsScreen,Fast"
 msgid "Rapide"
 msgstr "速い"
 
 #. Key:	Normal
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(465)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(465)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(466)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(466)
 msgctxt "HOLSettingsScreen,Normal"
 msgid "Normale"
 msgstr "普通"
 
 #. Key:	Slow
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(465)
-#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(465)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(466)
+#: Source/HeroesOfLibertyUI/Screens/HOLSettingsScreen.cpp(466)
 msgctxt "HOLSettingsScreen,Slow"
 msgid "Lente"
 msgstr "遅い"
@@ -5922,253 +5978,253 @@ msgid "Oui"
 msgstr "オン"
 
 #. Key:	Player
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(365)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(365)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
 msgctxt "HOLStatsScreen,Player"
 msgid "Joueur"
 msgstr "プレイヤー"
 
 #. Key:	Result
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(365)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(365)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
 msgctxt "HOLStatsScreen,Result"
 msgid "Résultat"
 msgstr "結果"
 
 #. Key:	Team
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(365)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(365)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
 msgctxt "HOLStatsScreen,Team"
 msgid "Équipe"
 msgstr "チーム"
 
 #. Key:	EconomyScore
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(367)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(367)
 msgctxt "HOLStatsScreen,EconomyScore"
 msgid "Score économique"
 msgstr "経済スコア"
 
 #. Key:	MilitaryScore
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(367)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(367)
 msgctxt "HOLStatsScreen,MilitaryScore"
 msgid "Score militaire"
 msgstr "軍事スコア"
 
 #. Key:	Total
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(366)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(367)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(367)
 msgctxt "HOLStatsScreen,Total"
 msgid "Total"
 msgstr "合計"
 
 #. Key:	BuildingsLost
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(368)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(368)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
 msgctxt "HOLStatsScreen,BuildingsLost"
 msgid "Bâtiments perdus"
 msgstr "損失建物"
 
 #. Key:	Killed
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(368)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(368)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
 msgctxt "HOLStatsScreen,Killed"
 msgid "Tués"
 msgstr "撃破ユニット"
 
 #. Key:	Lost
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(368)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(368)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
 msgctxt "HOLStatsScreen,Lost"
 msgid "Perdus"
 msgstr "損失ユニット"
 
 #. Key:	MaxMilitary
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(369)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(370)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(370)
 msgctxt "HOLStatsScreen,MaxMilitary"
 msgid "Armée max"
 msgstr "最大軍事規模"
 
 #. Key:	Food
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
 msgctxt "HOLStatsScreen,Food"
 msgid "Nourriture"
 msgstr "食料"
 
 #. Key:	Gold
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
 msgctxt "HOLStatsScreen,Gold"
 msgid "Or"
 msgstr "金"
 
 #. Key:	Stone
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
 msgctxt "HOLStatsScreen,Stone"
 msgid "Pierre"
 msgstr "石材"
 
 #. Key:	Wood
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(371)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
 msgctxt "HOLStatsScreen,Wood"
 msgid "Bois"
 msgstr "木材"
 
 #. Key:	MaxPopulation
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(373)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(373)
 msgctxt "HOLStatsScreen,MaxPopulation"
 msgid "Population max"
 msgstr "最大人口"
 
 #. Key:	MaxWorkers
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(373)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(373)
 msgctxt "HOLStatsScreen,MaxWorkers"
 msgid "Péons max"
 msgstr "最大農民数"
 
 #. Key:	Trained
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(372)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(373)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(373)
 msgctxt "HOLStatsScreen,Trained"
 msgid "Produits"
 msgstr "生産ユニット"
 
 #. Key:	Heading
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(381)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(381)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(382)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(382)
 msgctxt "HOLStatsScreen,Heading"
 msgid "Statistiques"
 msgstr "統計"
 
 #. Key:	Summary
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(382)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(382)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(383)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(383)
 msgctxt "HOLStatsScreen,Summary"
 msgid "Résumé"
 msgstr "概要"
 
 #. Key:	Military
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(383)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(383)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(384)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(384)
 msgctxt "HOLStatsScreen,Military"
 msgid "Militaire"
 msgstr "軍事"
 
 #. Key:	Economy
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(384)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(384)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(385)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(385)
 msgctxt "HOLStatsScreen,Economy"
 msgid "Économie"
 msgstr "経済"
 
 #. Key:	Timeline
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(385)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(385)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(386)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(386)
 msgctxt "HOLStatsScreen,Timeline"
 msgid "Chronologie"
 msgstr "タイムライン"
 
 #. Key:	SeriesWorkers
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(386)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(386)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(387)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(387)
 msgctxt "HOLStatsScreen,SeriesWorkers"
 msgid "Péons"
 msgstr "農民"
 
 #. Key:	SeriesMilitary
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(387)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(387)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(388)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(388)
 msgctxt "HOLStatsScreen,SeriesMilitary"
 msgid "Armée"
 msgstr "軍隊"
 
 #. Key:	SeriesPopulation
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(388)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(388)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(389)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(389)
 msgctxt "HOLStatsScreen,SeriesPopulation"
 msgid "Population"
 msgstr "人口"
 
 #. Key:	SeriesBuildings
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(389)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(389)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(390)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(390)
 msgctxt "HOLStatsScreen,SeriesBuildings"
 msgid "Bâtiments"
 msgstr "建物"
 
 #. Key:	SeriesGathered
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(390)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(390)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(391)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(391)
 msgctxt "HOLStatsScreen,SeriesGathered"
 msgid "Ressources récoltées"
 msgstr "収集した資源"
 
 #. Key:	SeriesStock
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(391)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(391)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(392)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(392)
 msgctxt "HOLStatsScreen,SeriesStock"
 msgid "Stock"
 msgstr "備蓄"
 
 #. Key:	Back
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(392)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(392)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(393)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(393)
 msgctxt "HOLStatsScreen,Back"
 msgid "Retour"
 msgstr "戻る"
 
 #. Key:	Refused
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(393)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(393)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(394)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(394)
 msgctxt "HOLStatsScreen,Refused"
 msgid "Les statistiques seront disponibles à la fin de la partie."
 msgstr "統計は対戦終了後に表示されます。"
 
 #. Key:	Waiting
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(394)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(394)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(395)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(395)
 msgctxt "HOLStatsScreen,Waiting"
 msgid "Statistiques en attente du serveur…"
 msgstr "統計：サーバーを待機中…"
 
 #. Key:	Winner
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(395)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(395)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(396)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(396)
 msgctxt "HOLStatsScreen,Winner"
 msgid "Vainqueur"
 msgstr "勝利"
 
 #. Key:	Defeated
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(396)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(396)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(397)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(397)
 msgctxt "HOLStatsScreen,Defeated"
 msgid "Vaincu"
 msgstr "敗北"
 
 #. Key:	Playing
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(397)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(397)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(398)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(398)
 msgctxt "HOLStatsScreen,Playing"
 msgid "En jeu"
 msgstr "対戦中"
 
 #. Key:	MarkDefeated
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(409)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(409)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(410)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(410)
 msgctxt "HOLStatsScreen,MarkDefeated"
 msgid "{0} vaincu"
 msgstr "{0}敗北"
 
 #. Key:	MarkForumFell
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(410)
-#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(410)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(411)
+#: Source/HeroesOfLibertyUI/Screens/HOLStatsScreen.cpp(411)
 msgctxt "HOLStatsScreen,MarkForumFell"
 msgid "Forum de {0} tombé"
 msgstr "{0}の町の中心が陥落"

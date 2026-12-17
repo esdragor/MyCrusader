@@ -188,7 +188,8 @@ void Test_TutorialChaptersTellTheAI(FUnitTest& T)
 	T.AssertTrue(HOLTutorialChapters::IsFinished(List, Jumped), "finished");
 }
 
-// The end: "Tutoriel terminé", and the way back to the menu is the game menu's own (Échap, « Quitter vers le menu », HOLGameMenuScript).
+// The end: "Tutoriel terminé", and the way back to the menu is the game menu's own (HOLGameMenuScript): in a match still going, Échap offers
+// « Abandonner » (no quit button before the match is over), then « Quitter vers le menu ».
 void Test_TutorialEndAndWayBack(FUnitTest& T)
 {
 	const TArray<FHOLTutorialChapter> List = HOLTutorialChapters::Chapters();
@@ -196,10 +197,15 @@ void Test_TutorialEndAndWayBack(FUnitTest& T)
 	Progress.Current = List.Num();
 	T.AssertEquals(HOLTutorialChapters::Describe(List, Progress), f"Tutorial: all {List.Num()} chapters done", "the end line");
 	T.AssertEquals(HOLTutorialChapters::Text("DoneTitle").ToString(), "Tutoriel terminé", "the title at the end");
-	const FHOLGameMenuView Local = HOLGameMenuScript::Make(true, 0, false, false, false, false, 2, true, EHOLGameMenuBanner::None, EHOLGameMenuOrigin::Local);
-	const FString Quit = HOLGameMenuScript::Label(Local, n"QuitButton");
-	T.AssertTrue(HOLTutorialChapters::Text("DoneText").ToString().Contains(Quit), "the end text names the game menu's quit button: " + Quit);
-	T.AssertEquals(int(HOLGameMenuScript::Click(Local, n"QuitButton")), int(EHOLGameMenuAction::QuitToMenu), "which goes back to the menu");
+	const FString Done = HOLTutorialChapters::Text("DoneText").ToString();
+	const FHOLGameMenuView Standing = HOLGameMenuScript::Make(true, 0, false, false, false, false, 2, true, EHOLGameMenuBanner::None, EHOLGameMenuOrigin::Local);
+	const FString Surrender = HOLGameMenuScript::Label(Standing, n"SurrenderButton");
+	T.AssertTrue(Done.Contains(Surrender), "the end text names the game menu's surrender button: " + Surrender);
+	T.AssertEquals(int(HOLGameMenuScript::Click(Standing, n"SurrenderButton")), int(EHOLGameMenuAction::Surrender), "offered in the tutorial still going");
+	const FHOLGameMenuView Defeated = HOLGameMenuScript::Make(true, 0, true, false, false, false, 2, false, EHOLGameMenuBanner::Defeat, EHOLGameMenuOrigin::Local);
+	const FString Quit = HOLGameMenuScript::Label(Defeated, n"QuitButton");
+	T.AssertTrue(Done.Contains(Quit), "the end text names the game menu's quit button: " + Quit);
+	T.AssertEquals(int(HOLGameMenuScript::Click(Defeated, n"QuitButton")), int(EHOLGameMenuAction::QuitToMenu), "which goes back to the menu");
 }
 
 // Chapter 1's conditions: the camera moved (15 m) or turned (20 degrees, across north too) since the start; units selected; and the

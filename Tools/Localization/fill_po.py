@@ -953,7 +953,7 @@ TRANSLATIONS = {
     # Tutoriel prio:311 lot 1 (CELEBORN-1322): the scripted tutorial's chapters and panel (Script/UI/HOLTutorialChapters.as).
     "HOLTutorialChapters,Counter": ("Tutorial: chapter {0} / {1}", "チュートリアル：第{0}章 / {1}"),
     "HOLTutorialChapters,DoneTitle": ("Tutorial complete", "チュートリアル完了"),
-    "HOLTutorialChapters,DoneText": ("You know the basics: gather, build, train. Play on as you like.", "基本を覚えました：採集、建設、訓練。このまま自由にプレイを続けましょう。"),
+    "HOLTutorialChapters,DoneText": ("You know the basics of the Order of the Dawn. Play on as you like, or go back to the menu: Esc, « Surrender », then « Quit to menu ».", "暁の騎士団の基本を覚えました。このまま自由にプレイを続けるか、メニューに戻りましょう：Esc、「降伏」、そして「メニューに戻る」。"),
     "HOLTutorialChapters,Title_CameraAndSelection": ("Camera and selection", "カメラと選択"),
     "HOLTutorialChapters,Instruction_CameraAndSelection": ("Move the camera: push the mouse against an edge of the screen or turn the wheel. Then select your peasants with a left click or a box.", "カメラを動かしましょう：マウスを画面の端に寄せるか、ホイールを回します。次に、左クリックか範囲選択で農民を選びます。"),
     "HOLTutorialChapters,Title_Gathering": ("Gathering", "採集"),
@@ -962,6 +962,15 @@ TRANSLATIONS = {
     "HOLTutorialChapters,Instruction_Building": ("Select a peasant, then the House in the grid at the bottom of the screen, and place it on the ground. Wait until it is finished: houses hold your population.", "農民を選び、画面下のグリッドから家を選んで地面に置きます。完成するまで待ちましょう：家は人口を養います。"),
     "HOLTutorialChapters,Title_Training": ("Training", "訓練"),
     "HOLTutorialChapters,Instruction_Training": ("Select the Forum and train 3 peasants: each new one will gather for you.", "町の中心を選び、農民を3人訓練しましょう：増えた農民があなたのために採集します。"),
+    # Tutoriel prio:311 lot 2 (GLORFINDEL-1453): army, combat, hero and duel, tier passage (Script/UI/HOLTutorialChapters.as).
+    "HOLTutorialChapters,Title_Army": ("Army", "軍隊"),
+    "HOLTutorialChapters,Instruction_Army": ("Select a peasant and build a Barracks (grid at the bottom of the screen). Once it is finished, select it and train 3 halberdiers, the basic infantry of the Order of the Dawn.", "農民を選び、兵舎を建てましょう（画面下のグリッド）。完成したら兵舎を選び、暁の騎士団の基本歩兵である戟兵を3人訓練します。"),
+    "HOLTutorialChapters,Title_Combat": ("Combat", "戦闘"),
+    "HOLTutorialChapters,Instruction_Combat": ("A small enemy troop is marching on your base! Select your halberdiers and your hero, then right-click the enemies to attack them. Drive the wave back.", "小さな敵部隊があなたの拠点に向かっています！戟兵と英雄を選び、敵を右クリックして攻撃しましょう。敵の波を撃退してください。"),
+    "HOLTutorialChapters,Title_Duel": ("Hero and duel", "英雄と決闘"),
+    "HOLTutorialChapters,Instruction_Duel": ("Lead your hero to the centre of the map, away from the Forums: the enemy hero comes there to challenge you. Click « Accepter » quickly, then win the duel: the loser dies and returns to his Forum after a while.", "英雄をマップの中央、町の中心から離れた場所へ連れて行きましょう：敵の英雄がそこで決闘を挑んできます。すぐに「Accepter」をクリックし、決闘に勝ちましょう：敗者は倒れ、しばらくして町の中心に戻ります。"),
+    "HOLTutorialChapters,Title_Age": ("Tier passage", "段階の上昇"),
+    "HOLTutorialChapters,Instruction_Age": ("Your hero gains experience by fighting and when your buildings are finished. At level 3 you reach tier 1: build or fight some more until then.", "英雄は戦闘や建物の完成で経験を得ます。レベル3で段階1に上がります：それまで建設や戦闘を続けましょう。"),
     # D1062, the Factions page (Script/UI/HOLFactionInfoRules.as, HOLFactionsScreen.as; title, in-game menu).
     "HOLTitleScreen,Factions": ("Factions", "勢力"),
     "HOLGameMenu,Factions": ("Factions", "勢力"),

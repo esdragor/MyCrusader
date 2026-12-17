@@ -40,19 +40,39 @@ namespace HOLAITutorial
 	// The slot's phase: launched by the tutorial and an Initiation AI, then where the player's chapters are.
 	int Phase(bool bStartedByTheTutorial, EHOLAIDifficulty Level, bool bCombatChapter, bool bWaveLaunched)
 	{
-		return PhaseNone();
+		if (!bStartedByTheTutorial || Level != EHOLAIDifficulty::Initiation)
+			return PhaseNone();
+		if (!bCombatChapter)
+			return PhaseBeforeCombat();
+		return bWaveLaunched ? PhaseWaveSent() : PhaseCombat();
 	}
 
 	// The data the slot thinks with: the wave of the phase (CanLaunch reads these numbers); unchanged outside the tutorial.
 	FHOLAIOpeningData Adjust(const FHOLAIOpeningData& Data, int Phase, int Soldiers)
 	{
-		return Data;
+		if (Phase == PhaseNone())
+			return Data;
+		FHOLAIOpeningData Scripted = Data;
+		if (Phase == PhaseCombat())
+		{
+			// The one wave: as soon as it has its soldiers, whatever the time (enemies seen or not) and the ratio.
+			Scripted.Army.AttackMinSoldiers = Math::Max(1, Soldiers);
+			Scripted.Army.AttackMinSeconds = 0.f;
+			Scripted.Army.AttackMinSecondsUnseen = 0.f;
+			Scripted.Army.AttackLaunchRatio = 0.f;
+			return Scripted;
+		}
+		// Before the combat chapter and after the wave: never enough soldiers (a fallen forum opens the time window, not the size).
+		Scripted.Army.AttackMinSoldiers = NoWaveSoldiers();
+		return Scripted;
 	}
 
 	// The soldiers the AI is given once when the combat chapter begins, so that its wave has Soldiers of them.
 	int MissingSoldiers(int Phase, int SoldiersNow, int Soldiers, bool bAlreadyGiven)
 	{
-		return 0;
+		if (Phase != PhaseCombat() || bAlreadyGiven)
+			return 0;
+		return Math::Max(0, Soldiers - SoldiersNow);
 	}
 
 	// The duel's step: 0 nothing, 1 walk the hero to the meeting point, 2 challenge the enemy hero.
@@ -63,13 +83,19 @@ namespace HOLAITutorial
 	int DuelStep(bool bDuelChapter, bool bHeroAlive, int DuelCode, bool bEnemyHeroSeen, FVector MyHero, FVector EnemyHero, FVector Meeting,
 		float Now, float LastAsk, float LastWalk)
 	{
+		if (!bDuelChapter || !bHeroAlive || DuelCode != 0)
+			return StepNone();
+		if (bEnemyHeroSeen && Flat(MyHero, EnemyHero) <= ChallengeReach())
+			return Now - LastAsk >= AskEvery() ? StepChallenge() : StepNone();
+		if (Flat(MyHero, Meeting) > WalkArrived() && Now - LastWalk >= WalkEvery())
+			return StepWalk();
 		return StepNone();
 	}
 
 	// The middle of the map for a 1 against 1: halfway between the two Forums.
 	FVector MeetingPoint(FVector OwnCentre, FVector EnemyCentre)
 	{
-		return OwnCentre;
+		return (OwnCentre + EnemyCentre) * 0.5;
 	}
 
 	float Flat(FVector A, FVector B)
