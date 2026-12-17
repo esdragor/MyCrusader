@@ -95,6 +95,38 @@ void Test_FactionsOwnBuildingsAndTechnologies(FUnitTest& T)
 	T.AssertTrue(FS_Has(HOLFactionInfoRules::Technologies(n"Legions"), n"NecroTower"), "the Legions research the Necromancers' tower");
 }
 
+// prio:124 (capture ecran_factions_legions_technologies, 2026-12-16): the Legions' technologies showed their raw statistic ids
+// (« SkeletonArmor +10 % ») where the Dawn's read a title. Each effect reads a title (HOLGameNames::GetTechnologyStatName), and the Suture
+// Pit, which unlocks the Abomination, reads no percentage.
+void Test_FactionsLegionsTechnologyEffects(FUnitTest& T)
+{
+	TArray<FHOLFactionSheetEntry> Legions = HOLFactionInfoRules::Technologies(n"Legions");
+	T.AssertEquals(FS_Find(Legions, n"CarvedBones").Effect.ToString(), "Armure des Squelettes +10 %", "Carved Bones: the Skeletons' armour");
+	T.AssertEquals(FS_Find(Legions, n"PutridFlesh").Effect.ToString(), "Points de vie des Zombies +10 %", "Putrid Flesh: the Zombies' health");
+	T.AssertEquals(FS_Find(Legions, n"FuneralRites").Effect.ToString(), "Soin des Squelettes à chaque levée +10 %", "Funeral Rites: the heal at each raise");
+	T.AssertEquals(FS_Find(Legions, n"PoisonedBlades").Effect.ToString(), "Dégâts du poison des Guerriers damnés +20 %", "Poisoned Blades: the poison");
+	T.AssertEquals(FS_Find(Legions, n"SuturePit").Effect.ToString(), "Débloque l'Abomination", "Suture Pit: an unlock, no percentage");
+
+	// Every own technology of both playable factions: no effect line is a bare id (one word without a space before « + »).
+	TArray<FName> Keys = HOLFactionInfoRules::PlayableFactionKeys();
+	for (int KeyIndex = 0; KeyIndex < Keys.Num(); KeyIndex++)
+	{
+		TArray<FHOLFactionSheetEntry> Entries = HOLFactionInfoRules::Technologies(Keys[KeyIndex]);
+		for (int Index = 0; Index < Entries.Num(); Index++)
+		{
+			TArray<FString> Lines;
+			Entries[Index].Effect.ToString().ParseIntoArray(Lines, "\n");
+			T.AssertTrue(Lines.Num() > 0, f"{Entries[Index].Type}: an effect is shown");
+			for (int Line = 0; Line < Lines.Num(); Line++)
+			{
+				const int Plus = Lines[Line].Find(" +");
+				const FString Title = Plus >= 0 ? Lines[Line].Left(Plus) : Lines[Line];
+				T.AssertTrue(Title.Contains(" "), f"{Entries[Index].Type}: « {Lines[Line]} » reads a title, not a raw id");
+			}
+		}
+	}
+}
+
 // The page's widgets: created through the test library (a world, a player, the screen as the game makes it); a test never passes without having looked.
 UHOLFactionsScreen FS_CreateScreen(FUnitTest& T)
 {
