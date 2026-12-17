@@ -29,7 +29,8 @@ waitlog Tutorial: AI slot 1 sends its wave
 frames 30
 capture tutoriel_lot2_combat
 note 3. Chapitre 6 "Combat" : la consigne, l'IA recoit sa vague et l'envoie (journal).
-wait 30
+# La vague met environ 100 s a marcher 288 m et a se battre (GLORFINDEL-1453, 1er essai : repoussee 98 s apres son depart) ; un waitlog attend 60 s au plus.
+wait 60
 hol.Camera.Focus -12000 0
 frames 30
 capture tutoriel_lot2_vague
@@ -39,7 +40,11 @@ waitlog Tutorial chapter 7/8 Duel
 frames 30
 capture tutoriel_lot2_duel
 note 5. Vague repoussee : chapitre 7 "Heros et duel".
+# La fenetre du defi est en haut au centre (y 140), sous le panneau des notes du scenario : on vide les notes pour la voir et la cliquer
+# (3e essai : le clic nomme DuelAcceptButton tombait sur le panneau des notes, "on SBorder").
+notereset
 hol.Units.Move 0 0 0
+# Pas d'attente fixe ici : le defi n'attend la reponse que 6,5 s (2e essai : un wait 30 l'a laisse expirer, "Duel ended ... end 2" et Hesitation).
 waitlog Tutorial: AI slot 1 challenges slot 0
 hol.Camera.Focus 0 0
 frames 10
