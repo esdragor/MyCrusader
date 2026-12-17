@@ -9,8 +9,9 @@
 // the guided skirmish's launch line (hol.UI.NewGame.Launch <file>): one launch path. MARK: the launch sets a flag of the game instance
 // (UHOLTutorialSession, kept across the travel); the guided skirmish's launch clears it; a match with an Initiation AI and the flag is the
 // scripted tutorial (HOLGameScreenScript.as RefreshTutorialObjectives then shows the chapters panel instead of the objectives panel).
-// MAP: Plain at the small size, as the guided skirmish, until a dedicated map is decided (Retours/Q-tutoriel-carte.md: a map of the table
-// is listed by the New game screen and the lobbies, and needs its five sizes; MapPath is the one line to change).
+// MAP (D1066): Plain at the small size, as the guided skirmish, in lot 1; lot 2 draws a dedicated map OUTSIDE the table (a map of the table
+// is listed by the New game screen and the lobbies and needs its five sizes; UHOLNewGameScreen::SetConfig keeps only the table's maps, so lot 2
+// needs a small C++ exception there); MapPath is the one line to change.
 
 // One chapter: a title, a short instruction, the conditions that close it (all of them).
 struct FHOLTutorialChapter
@@ -165,7 +166,7 @@ namespace HOLTutorialChapters
 
 	// ---- The launch (hol.Tutorial.Start, the Learn screen's Tutorial entry) and the mark of a scripted tutorial ----
 
-	// Plain, small size (Retours/Q-tutoriel-carte.md, default until the user's answer): the one line to change for a dedicated map.
+	// Plain, small size (D1066, lot 1): the one line to change for the dedicated map of lot 2.
 	FString MapPath() { return "/Game/Maps/Plain.Plain"; }
 
 	// 1 against 1 on the small map, the Dawn Order (D1065) against the Dawn Order at the Initiation level (HOLAIInitiation.as).
