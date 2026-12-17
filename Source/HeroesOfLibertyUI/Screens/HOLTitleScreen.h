@@ -51,7 +51,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	UCommonTextBlock* AddVersionText();
 
-	/** The clicks' actions: Play (the New game screen), Multiplayer, Factions (D1062), Settings, Quit (the confirmation). */
+	/** The clicks' actions: Play (the New game screen), Multiplayer, Factions (D1062), Settings, Quit (the confirmation). Learn (D1064) is
+	 *  opened by the script itself (HOLLearnOpen::Open, Script/UI/HOLLearnScreen.as): a viewport screen, no C++ needed. */
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")
 	void OpenNewGame();
 	UFUNCTION(BlueprintCallable, Category = "HOL|TitleScreen")

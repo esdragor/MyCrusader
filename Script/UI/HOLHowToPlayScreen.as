@@ -1,7 +1,7 @@
 // The "How to play" screen (Tutoriel.md prio:308, D1063 form 4, D1064), on the generic script screen base UHOLScriptScreen: a heading,
 // the page's title, an image frame (empty: Placeholders.txt), a short text, the Factions note, and three buttons Previous / Next / Back.
 // What it shows and where the buttons lead is HOLHowToPlayRules (HOLHowToPlayRules.as). Opened by hol.UI.HowToPlay (declared here, no
-// C++); the title screen's "Apprendre" button that will open it is a later task (prio:308 wt:libre). A mouse click and ClickWidget
+// C++) and by the Learn screen's "Comment jouer" entry (HOLLearnScreen.as, over which it opens: its Back uncovers the Learn screen). A mouse click and ClickWidget
 // (hol.HUD.Click's path) go through the same Act; Describe reports "howtoplay: page <n> <id>" for the tests' reports.
 class UHOLHowToPlayScreen : UHOLScriptScreen
 {
@@ -34,8 +34,9 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 		UVerticalBox Column = Cast<UVerticalBox>(ConstructWidget(UVerticalBox, n"HowToPlayColumn"));
 		Panel.SetContent(Column);
 
-		Column.AddChildToVerticalBox(Label(HOLHowToPlayRules::Text("Heading")));
-		PageTitle = Label(FText::FromString(""));
+		Column.AddChildToVerticalBox(StyledLabel(HOLHowToPlayRules::Text("Heading"), UHOLTextStyleHeading::StaticClass()));
+		// The page's title under the screen's heading, a step smaller than it and above the body (2026-12-15: both were the body's style).
+		PageTitle = StyledLabel(FText::FromString(""), UHOLTextStyleHUDHeading::StaticClass());
 		Column.AddChildToVerticalBox(PageTitle).SetPadding(FMargin(0.0, 8.0, 0.0, 4.0));
 		// The page's image: an empty frame until the images exist (Placeholders.txt, HOLHowToPlayRules::ImageKey).
 		USizeBox ImageFrame = Cast<USizeBox>(ConstructWidget(USizeBox, n"HowToPlayImage"));
@@ -59,7 +60,10 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 		Column.AddChildToVerticalBox(Buttons).SetPadding(FMargin(0.0, 10.0, 0.0, 0.0));
 		PreviousButton = MakeButton(Buttons, n"HowToPlayPrevious", HOLHowToPlayRules::Text("Previous"), n"OnPrevious");
 		PageNumber = Label(FText::FromString(""));
-		Buttons.AddChildToHorizontalBox(PageNumber).SetPadding(FMargin(8.0, 0.0, 8.0, 0.0));
+		// Centred on the buttons' height: at the top of the row it stood about 3 px above the buttons' text (2026-12-15).
+		UHorizontalBoxSlot NumberSlot = Buttons.AddChildToHorizontalBox(PageNumber);
+		NumberSlot.SetPadding(FMargin(8.0, 0.0, 8.0, 0.0));
+		NumberSlot.SetVerticalAlignment(EVerticalAlignment::VAlign_Center);
 		NextButton = MakeButton(Buttons, n"HowToPlayNext", HOLHowToPlayRules::Text("Next"), n"OnNext");
 		BackButton = MakeButton(Buttons, n"HowToPlayBack", HOLHowToPlayRules::Text("Back"), n"OnBack");
 		Show();
@@ -67,8 +71,13 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 
 	UCommonTextBlock Label(FText Text)
 	{
+		return StyledLabel(Text, UHOLTextStyleHUDLabel::StaticClass());
+	}
+
+	UCommonTextBlock StyledLabel(FText Text, TSubclassOf<UCommonTextStyle> Style)
+	{
 		UCommonTextBlock Shown = Cast<UCommonTextBlock>(ConstructWidget(UCommonTextBlock));
-		Shown.SetStyle(UHOLTextStyleHUDLabel);
+		Shown.SetStyle(Style);
 		Shown.SetText(Text);
 		return Shown;
 	}

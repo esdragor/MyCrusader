@@ -52,6 +52,10 @@ FText UHOLTitleScreen::ButtonLabel(const FName ButtonName)
 	{
 		return LOCTEXT("Factions", "Factions");
 	}
+	if (ButtonName == TEXT("LearnButton"))
+	{
+		return LOCTEXT("Learn", "Apprendre");
+	}
 	if (ButtonName == TEXT("SettingsButton"))
 	{
 		return LOCTEXT("Settings", "Réglages");

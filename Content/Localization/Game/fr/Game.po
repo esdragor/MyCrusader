@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-16 15:48\n"
-"PO-Revision-Date: 2026-12-16 15:48\n"
+"POT-Creation-Date: 2026-12-17 09:59\n"
+"PO-Revision-Date: 2026-12-17 09:59\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -2155,6 +2155,48 @@ msgctxt "HOLHowToPlay,Body_Victory"
 msgid "Le Forum de chaque joueur a des vies : 2 au départ, une de plus à chaque palier. Abattu, il perd une vie puis se relève ; tenez ses ruines pour lui en prendre une autre. Le joueur dont le Forum n'a plus de vie a perdu."
 msgstr "Le Forum de chaque joueur a des vies : 2 au départ, une de plus à chaque palier. Abattu, il perd une vie puis se relève ; tenez ses ruines pour lui en prendre une autre. Le joueur dont le Forum n'a plus de vie a perdu."
 
+#. Key:	Heading
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(56)
+#: Script/UI/HOLLearnScreen.as(56)
+msgctxt "HOLLearn,Heading"
+msgid "Apprendre"
+msgstr "Apprendre"
+
+#. Key:	Tutorial
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(57)
+#: Script/UI/HOLLearnScreen.as(57)
+msgctxt "HOLLearn,Tutorial"
+msgid "Tutoriel"
+msgstr "Tutoriel"
+
+#. Key:	Soon
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(58)
+#: Script/UI/HOLLearnScreen.as(58)
+msgctxt "HOLLearn,Soon"
+msgid "bientôt"
+msgstr "bientôt"
+
+#. Key:	GuidedSkirmish
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(59)
+#: Script/UI/HOLLearnScreen.as(59)
+msgctxt "HOLLearn,GuidedSkirmish"
+msgid "Escarmouche guidée"
+msgstr "Escarmouche guidée"
+
+#. Key:	HowToPlay
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(60)
+#: Script/UI/HOLLearnScreen.as(60)
+msgctxt "HOLLearn,HowToPlay"
+msgid "Comment jouer"
+msgstr "Comment jouer"
+
+#. Key:	Back
+#. SourceLocation:	Script/UI/HOLLearnScreen.as(61)
+#: Script/UI/HOLLearnScreen.as(61)
+msgctxt "HOLLearn,Back"
+msgid "Retour"
+msgstr "Retour"
+
 #. Key:	Title
 #. SourceLocation:	Script/UI/HOLPauseScreen.as(51)
 #: Script/UI/HOLPauseScreen.as(51)
@@ -2659,6 +2701,90 @@ msgctxt "HOLGameScreen,TributeGold"
 msgid "or"
 msgstr "or"
 
+#. Key:	Peasants
+#. SourceLocation:	Script/UI/HOLTutorialGuidedSkirmish.as(10)
+#: Script/UI/HOLTutorialGuidedSkirmish.as(10)
+msgctxt "HOLTutorialGuidedSkirmish,Peasants"
+msgid "paysans"
+msgstr "paysans"
+
+#. Key:	Food
+#. SourceLocation:	Script/UI/HOLTutorialGuidedSkirmish.as(11)
+#: Script/UI/HOLTutorialGuidedSkirmish.as(11)
+msgctxt "HOLTutorialGuidedSkirmish,Food"
+msgid "nourriture"
+msgstr "nourriture"
+
+#. Key:	House
+#. SourceLocation:	Script/UI/HOLTutorialGuidedSkirmish.as(12)
+#: Script/UI/HOLTutorialGuidedSkirmish.as(12)
+msgctxt "HOLTutorialGuidedSkirmish,House"
+msgid "maison"
+msgstr "maison"
+
+#. Key:	Halberdiers
+#. SourceLocation:	Script/UI/HOLTutorialGuidedSkirmish.as(13)
+#: Script/UI/HOLTutorialGuidedSkirmish.as(13)
+msgctxt "HOLTutorialGuidedSkirmish,Halberdiers"
+msgid "hallebardiers"
+msgstr "hallebardiers"
+
+#. Key:	Title
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(102)
+#: Script/UI/HOLTutorialObjectives.as(102)
+msgctxt "HOLTutorialObjectives,Title"
+msgid "Objectifs"
+msgstr "Objectifs"
+
+#. Key:	AllDone
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(103)
+#: Script/UI/HOLTutorialObjectives.as(103)
+msgctxt "HOLTutorialObjectives,AllDone"
+msgid "Tous les objectifs sont atteints"
+msgstr "Tous les objectifs sont atteints"
+
+#. Key:	Resource
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(106)
+#: Script/UI/HOLTutorialObjectives.as(106)
+msgctxt "HOLTutorialObjectives,Resource"
+msgid "Amassez {0} {1}"
+msgstr "Amassez {0} {1}"
+
+#. Key:	Building
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(110)
+#: Script/UI/HOLTutorialObjectives.as(110)
+msgctxt "HOLTutorialObjectives,Building"
+msgid "Construisez : {1} ({0})"
+msgstr "Construisez : {1} ({0})"
+
+#. Key:	Unit
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(114)
+#: Script/UI/HOLTutorialObjectives.as(114)
+msgctxt "HOLTutorialObjectives,Unit"
+msgid "Formez : {1} ({0})"
+msgstr "Formez : {1} ({0})"
+
+#. Key:	Age
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(118)
+#: Script/UI/HOLTutorialObjectives.as(118)
+msgctxt "HOLTutorialObjectives,Age"
+msgid "Atteignez l'âge {0}"
+msgstr "Atteignez l'âge {0}"
+
+#. Key:	EnemyDefeated
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(120)
+#: Script/UI/HOLTutorialObjectives.as(120)
+msgctxt "HOLTutorialObjectives,EnemyDefeated"
+msgid "Vainquez l'ennemi"
+msgstr "Vainquez l'ennemi"
+
+#. Key:	DuelWon
+#. SourceLocation:	Script/UI/HOLTutorialObjectives.as(123)
+#: Script/UI/HOLTutorialObjectives.as(123)
+msgctxt "HOLTutorialObjectives,DuelWon"
+msgid "Gagnez {0} duel(s)"
+msgstr "Gagnez {0} duel(s)"
+
 #. Key:	Alert
 #. SourceLocation:	Script/UI/HOLVolcanoBanner.as(37)
 #: Script/UI/HOLVolcanoBanner.as(37)
@@ -2905,113 +3031,113 @@ msgid "{Name} : connexion perdue — {Time}"
 msgstr "{Name} : connexion perdue — {Time}"
 
 #. Key:	TableLife
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(137)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(137)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
 msgctxt "HOLGameScreen,TableLife"
 msgid "{0} vie"
 msgstr "{0} vie"
 
 #. Key:	TableLives
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(137)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(137)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
 msgctxt "HOLGameScreen,TableLives"
 msgid "{0} vies"
 msgstr "{0} vies"
 
 #. Key:	MessageOwnFell
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(158)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(158)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(159)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(159)
 msgctxt "HOLGameScreen,MessageOwnFell"
 msgid "Votre forum est tombé — {0}"
 msgstr "Votre forum est tombé — {0}"
 
 #. Key:	MessageFell
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(162)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(162)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(163)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(163)
 msgctxt "HOLGameScreen,MessageFell"
 msgid "Le forum de {0} est tombé — {1}"
 msgstr "Le forum de {0} est tombé — {1}"
 
 #. Key:	MessageOwnHeld
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(173)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(173)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(174)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(174)
 msgctxt "HOLGameScreen,MessageOwnHeld"
 msgid "{0} tient votre ruine"
 msgstr "{0} tient votre ruine"
 
 #. Key:	MessageYouHold
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(178)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(178)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(179)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(179)
 msgctxt "HOLGameScreen,MessageYouHold"
 msgid "Vous tenez la ruine de {0}"
 msgstr "Vous tenez la ruine de {0}"
 
 #. Key:	MessageHeld
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(183)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(183)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(184)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(184)
 msgctxt "HOLGameScreen,MessageHeld"
 msgid "{0} tient la ruine de {1}"
 msgstr "{0} tient la ruine de {1}"
 
 #. Key:	MessageOwnRazed
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(192)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(192)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(193)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(193)
 msgctxt "HOLGameScreen,MessageOwnRazed"
 msgid "Vos fondations sont rasées — {0}"
 msgstr "Vos fondations sont rasées — {0}"
 
 #. Key:	MessageRazed
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(196)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(196)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(197)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(197)
 msgctxt "HOLGameScreen,MessageRazed"
 msgid "Fondations de {0} rasées — {1}"
 msgstr "Fondations de {0} rasées — {1}"
 
 #. Key:	MessageOwnKingDied
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(203)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(203)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(204)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(204)
 msgctxt "HOLGameScreen,MessageOwnKingDied"
 msgid "Votre Roi est mort"
 msgstr "Votre Roi est mort"
 
 #. Key:	MessageKingDied
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(207)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(207)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(208)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(208)
 msgctxt "HOLGameScreen,MessageKingDied"
 msgid "Le Roi de {0} est mort"
 msgstr "Le Roi de {0} est mort"
 
 #. Key:	MessageOwnLeft
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(218)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(218)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(219)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(219)
 msgctxt "HOLGameScreen,MessageOwnLeft"
 msgid "Vous avez quitté la partie"
 msgstr "Vous avez quitté la partie"
 
 #. Key:	MessageLeft
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(222)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(222)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(223)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(223)
 msgctxt "HOLGameScreen,MessageLeft"
 msgid "{0} a quitté la partie"
 msgstr "{0} a quitté la partie"
 
 #. Key:	MessageOwnDefeated
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(228)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(228)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(229)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(229)
 msgctxt "HOLGameScreen,MessageOwnDefeated"
 msgid "Vous êtes vaincu"
 msgstr "Vous êtes vaincu"
 
 #. Key:	MessageDefeated
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(232)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(232)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(233)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(233)
 msgctxt "HOLGameScreen,MessageDefeated"
 msgid "{0} est vaincu"
 msgstr "{0} est vaincu"
 
 #. Key:	MessageTribute
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(260)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(260)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(261)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(261)
 msgctxt "HOLGameScreen,MessageTribute"
 msgid "{0} vous a offert {1} {2} (taxe {3})"
 msgstr "{0} vous a offert {1} {2} (taxe {3})"
@@ -3031,92 +3157,92 @@ msgid "Vous"
 msgstr "Vous"
 
 #. Key:	SignalAttack
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(272)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(272)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(273)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(273)
 msgctxt "HOLGameScreen,SignalAttack"
 msgid "Attaque ici"
 msgstr "Attaque ici"
 
 #. Key:	SignalDefend
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(275)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(275)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(276)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(276)
 msgctxt "HOLGameScreen,SignalDefend"
 msgid "Défends ici"
 msgstr "Défends ici"
 
 #. Key:	SignalNeedHelp
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(278)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(278)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(279)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(279)
 msgctxt "HOLGameScreen,SignalNeedHelp"
 msgid "Besoin d'aide"
 msgstr "Besoin d'aide"
 
 #. Key:	SignalRally
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(281)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(281)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(282)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(282)
 msgctxt "HOLGameScreen,SignalRally"
 msgid "Regroupement"
 msgstr "Regroupement"
 
 #. Key:	SignalScout
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(284)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(284)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(285)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(285)
 msgctxt "HOLGameScreen,SignalScout"
 msgid "Éclaire ici"
 msgstr "Éclaire ici"
 
 #. Key:	SignalNeutral
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(287)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(287)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(288)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(288)
 msgctxt "HOLGameScreen,SignalNeutral"
 msgid "Signal"
 msgstr "Signal"
 
 #. Key:	MessageSignal
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(291)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(291)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(292)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(292)
 msgctxt "HOLGameScreen,MessageSignal"
 msgid "{0} : {1}"
 msgstr "{0} : {1}"
 
 #. Key:	ChatAllies
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(302)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(302)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(303)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(303)
 msgctxt "HOLGameScreen,ChatAllies"
 msgid "(Alliés) "
 msgstr "(Alliés) "
 
 #. Key:	ChatPrivate
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(306)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(306)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(307)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(307)
 msgctxt "HOLGameScreen,ChatPrivate"
 msgid "(Privé) "
 msgstr "(Privé) "
 
 #. Key:	MessageChat
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(309)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(309)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(310)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(310)
 msgctxt "HOLGameScreen,MessageChat"
 msgid "{0} : {1}{2}"
 msgstr "{0} : {1}{2}"
 
 #. Key:	MessageHeroReady
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(318)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(318)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(319)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(319)
 msgctxt "HOLGameScreen,MessageHeroReady"
 msgid "Votre héros est prêt à revenir"
 msgstr "Votre héros est prêt à revenir"
 
 #. Key:	MessageHeroLevel
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(331)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(331)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(332)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(332)
 msgctxt "HOLGameScreen,MessageHeroLevel"
 msgid "Paladin-Commandant : niveau {0}"
 msgstr "Paladin-Commandant : niveau {0}"
 
 #. Key:	MessageHeroTier
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(338)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(338)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(339)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(339)
 msgctxt "HOLGameScreen,MessageHeroTier"
 msgid "Palier {0} atteint"
 msgstr "Palier {0} atteint"
@@ -3150,15 +3276,15 @@ msgid "Initiation"
 msgstr "Initiation"
 
 #. Key:	AINormal
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(38)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(38)
 msgctxt "HOLGameScreen,AINormal"
 msgid "Normal"
 msgstr "Normal"
 
 #. Key:	AIName
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(43)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(43)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(44)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(44)
 msgctxt "HOLGameScreen,AIName"
 msgid "IA {0} {1}"
 msgstr "IA {0} {1}"
@@ -3304,8 +3430,8 @@ msgid "Rose"
 msgstr "Rose"
 
 #. Key:	ReconnectLine
-#. SourceLocation:	Source/HeroesOfLiberty/Net/HOLManagerClientRules.cpp(595)
-#: Source/HeroesOfLiberty/Net/HOLManagerClientRules.cpp(595)
+#. SourceLocation:	Source/HeroesOfLiberty/Net/HOLManagerClientRules.cpp(596)
+#: Source/HeroesOfLiberty/Net/HOLManagerClientRules.cpp(596)
 msgctxt "HOLNet,ReconnectLine"
 msgid "Connexion perdue — nouvelle tentative, {0}:{1}"
 msgstr "Connexion perdue — nouvelle tentative, {0}:{1}"
@@ -5943,15 +6069,15 @@ msgid "Forum de {0} tombé"
 msgstr "Forum de {0} tombé"
 
 #. Key:	QuitConfirm
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
 msgctxt "HOLTitleScreen,QuitConfirm"
 msgid "Quitter"
 msgstr "Quitter"
 
 #. Key:	QuitQuestion
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(172)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(176)
 msgctxt "HOLTitleScreen,QuitQuestion"
 msgid "Quitter le jeu ?"
 msgstr "Quitter le jeu ?"
@@ -5977,73 +6103,24 @@ msgctxt "HOLTitleScreen,Factions"
 msgid "Factions"
 msgstr "Factions"
 
-#. Key:	Settings
+#. Key:	Learn
 #. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(57)
 #: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(57)
+msgctxt "HOLTitleScreen,Learn"
+msgid "Apprendre"
+msgstr "Apprendre"
+
+#. Key:	Settings
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
 msgctxt "HOLTitleScreen,Settings"
 msgid "Réglages"
 msgstr "Réglages"
 
 #. Key:	Quit
-#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
-#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(61)
+#. SourceLocation:	Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(65)
+#: Source/HeroesOfLibertyUI/Screens/HOLTitleScreen.cpp(65)
 msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quitter"
 
-
-#. Key:	Title
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,Title"
-msgid "Objectifs"
-msgstr "Objectifs"
-
-#. Key:	AllDone
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,AllDone"
-msgid "Tous les objectifs sont atteints"
-msgstr "Tous les objectifs sont atteints"
-
-#. Key:	Resource
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,Resource"
-msgid "Amassez {0} {1}"
-msgstr "Amassez {0} {1}"
-
-#. Key:	Building
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,Building"
-msgid "Construisez : {1} ({0})"
-msgstr "Construisez : {1} ({0})"
-
-#. Key:	Unit
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,Unit"
-msgid "Formez : {1} ({0})"
-msgstr "Formez : {1} ({0})"
-
-#. Key:	Age
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,Age"
-msgid "Atteignez l'âge {0}"
-msgstr "Atteignez l'âge {0}"
-
-#. Key:	EnemyDefeated
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,EnemyDefeated"
-msgid "Vainquez l'ennemi"
-msgstr "Vainquez l'ennemi"
-
-#. Key:	DuelWon
-#. SourceLocation:	Script/UI/HOLTutorialObjectives.as
-#: Script/UI/HOLTutorialObjectives.as
-msgctxt "HOLTutorialObjectives,DuelWon"
-msgid "Gagnez {0} duel(s)"
-msgstr "Gagnez {0} duel(s)"

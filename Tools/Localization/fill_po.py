@@ -14,6 +14,14 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Con
 
 # "Namespace,Key": (English, Japanese)
 TRANSLATIONS = {
+    # Tutoriel prio:308 (CELEBORN-1033): the title screen's Learn button (HOLTitleScreen.cpp) and the Learn screen (Script/UI/HOLLearnScreen.as).
+    "HOLTitleScreen,Learn": ("Learn", "学ぶ"),
+    "HOLLearn,Heading": ("Learn", "学ぶ"),
+    "HOLLearn,Tutorial": ("Tutorial", "チュートリアル"),
+    "HOLLearn,Soon": ("coming soon", "近日実装"),
+    "HOLLearn,GuidedSkirmish": ("Guided skirmish", "ガイド付き小競り合い"),
+    "HOLLearn,HowToPlay": ("How to play", "遊び方"),
+    "HOLLearn,Back": ("Back", "戻る"),
     # Tutoriel prio:308 (CELEBORN-1200): the How to play screen (Script/UI/HOLHowToPlayRules.as).
     "HOLHowToPlay,Heading": ("How to play", "遊び方"),
     "HOLHowToPlay,Previous": ("Previous", "前へ"),

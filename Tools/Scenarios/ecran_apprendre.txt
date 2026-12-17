@@ -1,0 +1,54 @@
+# Ecran Apprendre (Tutoriel prio:308, D1064) : le bouton Apprendre de l'ecran titre ouvre un petit ecran a trois entrees (Tutoriel grise "bientot", Escarmouche guidee, Comment jouer) et Retour. 3 minutes.
+# GESTE : vrai clic sur Apprendre (hol.Mouse.Click LearnButton, l'ecran titre est dans le menu) ; l'ecran Apprendre est pose sur le viewport, hors du menu et du HUD (comme Comment jouer) : hol.Mouse.Click <nom> ne le trouve pas, ses boutons se pressent par hol.UI.Learn <Bouton> (meme chemin Press que le clic de souris).
+# play.ps1 lance la partie du .json (copie d'ecran_titre.json) pour le pre-vol ; le scenario revient aussitot au menu, et finit par lancer l'escarmouche guidee depuis l'ecran.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+capture ecran_apprendre_titre
+hol.Mouse.Click LearnButton
+waitlog Learn: learn: open
+frames 20
+capture ecran_apprendre_ecran
+note 1. Ecran titre : 6 boutons, Apprendre entre Factions et Reglages ; un clic ouvre l'ecran Apprendre : Tutoriel grise avec "bientot", Escarmouche guidee, Comment jouer, Retour.
+hol.UI.Learn Tutorial
+waitlog Learn: Tutorial refused (greyed or unknown)
+hol.UI.Learn HowToPlay
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 20
+capture ecran_apprendre_comment_jouer
+note 2. Comment jouer s'ouvre par-dessus ; son titre "Comment jouer" plus grand que le titre de page, "1 / 6" a la hauteur du texte des boutons ; son Retour ramene a l'ecran Apprendre.
+hol.UI.HowToPlay Back
+frames 20
+capture ecran_apprendre_retour
+hol.UI.Learn Back
+waitlog Learn: learn: closed
+frames 20
+capture ecran_apprendre_ferme
+note 3. Retour ferme l'ecran Apprendre : le titre revient.
+hol.UI.Language en
+frames 30
+hol.UI.Learn
+frames 20
+capture ecran_apprendre_en
+hol.UI.Learn Back
+hol.UI.Language ja
+frames 30
+hol.UI.Learn
+frames 20
+capture ecran_apprendre_ja
+hol.UI.Learn Back
+hol.UI.Language fr
+frames 20
+hol.UI.Learn
+frames 10
+hol.UI.Learn GuidedSkirmish
+waitlog Tutorial objectives: 1/6
+frames 60
+capture ecran_apprendre_escarmouche
+note 4. Escarmouche guidee lance la partie guidee (2 joueurs, petite carte, Ordre de l'Aube, panneau Objectifs a droite).
+# The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.
+quit

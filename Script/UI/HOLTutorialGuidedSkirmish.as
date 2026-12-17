@@ -63,16 +63,25 @@ namespace HOLTutorialGuidedSkirmish
 		return FFileHelper::SaveStringToFile(ConfigJson(), OutPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	}
 
-	void Start()
+	// The configuration file written, the launch line to run (empty: the file could not be written). Start and the Learn screen's
+	// "Escarmouche guidée" entry (HOLLearnScreen.as) both go through it: one launch path.
+	FString PrepareLaunch()
 	{
 		FString Path;
 		if (!PrepareConfigFile(Path))
 		{
 			Log(n"LogHOLUI", "hol.Tutorial.GuidedSkirmish: cannot write the configuration file");
-			return;
+			return "";
 		}
 		Log(n"LogHOLUI", f"hol.Tutorial.GuidedSkirmish: launching {Path}");
-		System::ExecuteConsoleCommand(LaunchLine(Path));
+		return LaunchLine(Path);
+	}
+
+	void Start()
+	{
+		const FString Line = PrepareLaunch();
+		if (!Line.IsEmpty())
+			System::ExecuteConsoleCommand(Line);
 	}
 
 	// The mark of a guided game: a slot other than mine plays the Initiation level (GetSlotLevel: -1 for a slot that is no AI).
