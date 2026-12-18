@@ -27,13 +27,15 @@
 ## Avancement
 
 ### Signaux sur la carte D386 *(`SignalsInProgress.md`, dans main 4851635 (2026-11-12))*
+### SAURON-1315 (2026-12-18) : son par type de signal recu, branche sauron-libre-1805 c35ef2864 (test) + ca8fd0fd5 (correctif), a compiler et tester par la principale
 
 
 ## Tâches
-- [ ] {prio:206 wt:libre} (script, Signaux, D386 (SG4) ; relevé du 2026-12-10, aucune ligne avant) Chaque signal reçu (neutre, Attaque ici, Défends ici, Besoin d'aide, Regroupement, Éclaire ici) doit jouer un son court propre à son type quand sa ligne entre dans le fil. Sons provisoires du moteur, avec leur ligne dans Placeholders.txt. Aujourd'hui le signal reçu est muet. Test rouge d'abord.
+- [x] {prio:206 wt:Sauron} (script, Signaux, D386 (SG4)) Son court par type de signal recu : c35ef2864 test (rouge non vu, stub) puis ca8fd0fd5 correctif, branche sauron-libre-1805, SAURON-1315. Sons du moteur provisoires, ligne dans Placeholders.txt.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - ARWEN-1345 (2026-12-10 13:49, essais-1520 HEAD, docs seulement, sans C++) : Signaux H2 et H3 VERIFIES A LA LECTURE, ligne Avancement retiree. H3 (Alt + clic sur la mini-carte) : 79a6c27e5 test rouge, 851188e69 correctif, DANS main (ancetre verifie), Script/UI/HOLGameScreenScript.as:2010-2016 (HOLMinimap::ClickAction avec bAlt -> ServerPostSignal). H2 (mini-carte animee) : Script/UI/HOLSignalMarks.as (Mark : taille = BaseSize x HOLSignalInputRead::PulseScale, meme regle C++ que la marque au sol HOLSelectionMarkers.cpp:970) + HOLSignalMarks_Test.as + HOLSignalPulse_Test.as. D870 : taille / 3 validee par l utilisateur sans nouvel essai. Rien a coder ; geste reel Alt + clic mini-carte non rejoue par cet agent.
 - 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:206).
+- SAURON-1315 (2026-12-18 13:2x, sauron-libre-1805, sans C++ : chaine ClientReceiveSignal (HOLRpcPlayer.as) -> HOLRpcBridge::ReceiveSignal -> AHOLPlayerController::ReceiveSignal ne joue rien et le son se pose apres, en script). Script/Signals/HOLSignalSound.as : PlanFor(Kind) (onde 1kSineTonePing, hauteur % et volume % par type : Neutre 100/60, Attaque 160/90, Defends 70/80, Besoin d'aide 140/100, Regroupement 115/80, Eclaire 200/50), Play(Kind) appele par ClientReceiveSignal apres le pont ; ligne de journal 'Signal sound: <Nom> (kind N) pitch P % volume V % (<chemin>)'. Test HOLSignalSound_Test.as (4 tests), rouge NON VU (pas de build ni quick_check dans l'agent) : la principale lance quick_check -Parts tests sur le commit c35ef2864 puis ca8fd0fd5. Reste : essai a l'oreille (hauteurs a regler), vrai son par type plus tard.

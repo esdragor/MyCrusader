@@ -44,16 +44,18 @@ Les créatures neutres peuvent protéger des ressources, occuper des ruines, blo
 
 - N1-N5 et table `Camps.csv` dans `main` ; NQ1 / NQ2 tranchés (D611-D612) ; reste N2 (placement dans les cartes), N7 (affichage)
 - Camps neutres, N7 (indicateur) : `GetCampState` exposé au script (ELROND-1007, templiers-1520, rouge 9e40309c5, correctif 642842304, `EHOLCampBoardState`, sans jumeau) ; reste à vérifier : build + tests (after_commit) et pose des camps (N2)
+- N2 recettes : `common.camp_sites` pose un camp de Brigands entre deux places voisines (40 tailles de cartes, symétrique, hors bases / relais / sites, sans ressource dessus) ; HALDIR-1415, haldir-libre-1920 ca4578eb8 (rouge 603b2b10c) ; reste : création au chargement (C++, lot) puis régénération des cartes
 
 ### Retours d'essai
 
 - Neutres : `melee_loops` partiel, allers-retours #7 / #9 et rotations du siège 0 (2026-11-06) ; état plus récent dans les tâches de mêlée
 
 ## Tâches
-- [ ] {prio:257 wt:libre} (recettes de cartes + données, C++ seulement si une liaison manque, Camps neutres, D32, D613 ; relevé du 2026-12-10, aucune ligne avant) N2 : poser quelques camps de Brigands (Camps.csv) dans les recettes de cartes, placés symétriquement et gardant un gisement riche ou un passage, puis les créer au chargement. Effet en jeu : des camps neutres existent en vraie partie, et leurs points rouges ou gris s'affichent sur la minicarte ; aujourd'hui ils ne viennent que de la commande de test hol.Camp.Add. Test rouge d abord.
+- [ ] {prio:257 wt:libre} (C++ lot, raison : liaison à exposer au script / chargement ; recettes faites, Camps neutres, D32, D613) N2 reste : créer au chargement les camps que les recettes posent (common.camp_sites, HALDIR-1415, haldir-libre-1920 ca4578eb8, rouge 603b2b10c) : acteur de carte HOLCampLayout (liste {type, x, y}) lu par UHOLCampSubsystem au chargement, qui appelle AddCamp ; make_map l'écrit alors (spawn_camps) ; régénérer les cartes (éditeur, seul) ; vérifier en vraie partie les points rouges / gris de la minicarte. Un camp ne garde pas encore un gisement riche (passage entre deux places seulement). Test rouge d abord.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-10 10:1x ELROND-1007 (templiers-1520, C++ liaison) : `UHOLCampSubsystem::GetCampState` devient UFUNCTION(BlueprintPure) rendant `EHOLCampBoardState` (l'ancien accesseur C++ = `GetCampStateRaw`, static_assert sur l'ordre des deux énumérations) ; test `HeroesOfLiberty.Neutrals.CampStateDoorState` (porte trouvée par nom, rouge 9e40309c5 par construction : porte absente), correctif 642842304, `HOLCampStateDoors_Test.as` lit la porte. Build/tests : voir `Docs\Rapports\ELROND-1007.md`.
 - 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:257).
+- 2026-12-18 14:3x HALDIR-1415 (haldir-libre-1920, sans C++) : N2 côté recettes. `Tools/Editor/maps/common.py` : `camp_sites(recipe, avoid)` (un camp `Brigands` sur l'angle médian de chaque paire de places voisines, premier cercle de `CAMP_FRACTIONS` libre de bases / relais / sites / bornes), `camp_avoid`, `reserved_discs` écarte les ressources des camps, `make_map` vérifie et compte. Test `Tools/Tests/camp_sites_test.py` (types de Camps.csv, rotation d une place, écart d équité calculé, distances, 40 tailles) : rouge 603b2b10c (40/40 FAIL, 0 camp), correctif ca4578eb8 (PASS). Reste : acteur HOLCampLayout + lecture au chargement par UHOLCampSubsystem (C++, lot de la séance, TYPES_A_EXPOSER), régénération des cartes (éditeur, seul), gisement riche gardé (non fait). Rapport : Docs\Rapports\HALDIR-1415.md.
