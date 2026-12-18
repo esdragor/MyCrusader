@@ -694,8 +694,8 @@ static const FFrozenVisual FrozenVisuals[] =
 	{ TEXT("Abomination"), TEXT("FallSequence"), TEXT("") },
 	{ TEXT("Abomination"), TEXT("Projectile"), TEXT("") },
 	{ TEXT("Abomination"), TEXT("MuzzleSmoke"), TEXT("") },
-	// SpectreAssassin (GLORFINDEL-1600, same case as Abomination): a unit added to the unit table after the CSV visual columns were removed; its art asset is empty, so every field is the default (empty value).
-	{ TEXT("SpectreAssassin"), TEXT("Mesh"), TEXT("") },
+	// SpectreAssassin (GLORFINDEL-1600, same case as Abomination): a unit added to the unit table after the CSV visual columns were removed; its art asset holds only the engine's Cylinder as a provisional mesh (INTEG-1440, ArtVisuals.csv "Provisoire", DA_Art_SpectreAssassin.Mesh), every other field is the default (empty value).
+	{ TEXT("SpectreAssassin"), TEXT("Mesh"), TEXT("/Engine/BasicShapes/Cylinder.Cylinder") },
 	{ TEXT("SpectreAssassin"), TEXT("MeshYawOffset"), TEXT("") },
 	{ TEXT("SpectreAssassin"), TEXT("MeshScale"), TEXT("") },
 	{ TEXT("SpectreAssassin"), TEXT("SkinnedMesh"), TEXT("") },
