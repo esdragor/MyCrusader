@@ -99,6 +99,13 @@ namespace HOLAIVolcano
 		return Order;
 	}
 
+	// The sources of one resource in the order the brain visits them: while the window is far the ones on a slope come first (SlopeFirstOrder of their
+	// SlopeBonus), the others keeping their order. Sites and Layouts as SlopeBonus reads them; STUB (ELROND-1940, red first): the order is left alone.
+	TArray<FHOLAISourceNear> OrderSources(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAISourceNear>& Sources, const FHOLAIVolcanoData& Data)
+	{
+		return Sources;
+	}
+
 	// The slot's sites as the world gives them now (empty without the Catastrophe option, on a client or in a map without site).
 	TArray<FHOLVolcanoSiteView> ReadSites()
 	{

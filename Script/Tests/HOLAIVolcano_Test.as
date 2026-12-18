@@ -101,6 +101,38 @@ void Test_AIVolcanoSlopeDepositIgnoredWhileTheWindowIsNear(FUnitTest& T)
 	T.AssertEquals(0.f, NoSite, "no slope weight without a site");
 }
 
+FHOLAISourceNear SourceAt(int Index, float X, float Y)
+{
+	FHOLAISourceNear Source;
+	Source.SourceIndex = Index;
+	Source.Location = FVector(X, Y, 0.f);
+	return Source;
+}
+
+// The real chain of the choice (ELROND-1940): the sources of a resource, read with the site views and the layouts, come back with the slope ones first while the
+// window is far, the others keeping their order; in the alert (or with no site) the order is left alone.
+void Test_AIVolcanoOrderSourcesPutsTheSlopeFirstWhileTheWindowIsFar(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAISourceNear> Sources;
+	Sources.Add(SourceAt(10, 10000.f, 9000.f));
+	Sources.Add(SourceAt(11, 10000.f, 2500.f));
+	Sources.Add(SourceAt(12, 3000.f, 9000.f));
+	Sources.Add(SourceAt(13, 15000.f, -1500.f));
+
+	const TArray<FHOLAISourceNear> AtRest = HOLAIVolcano::OrderSources(OneSite(5, -1), OneLayout(), Sources, Data);
+	T.AssertEquals(4, AtRest.Num(), "no source is lost");
+	T.AssertEquals(11, AtRest[0].SourceIndex, "the first slope source leads at rest");
+	T.AssertEquals(13, AtRest[1].SourceIndex, "the second slope source follows");
+	T.AssertEquals(10, AtRest[2].SourceIndex, "the first off-slope source keeps its place after them");
+	T.AssertEquals(12, AtRest[3].SourceIndex, "the second off-slope source closes");
+
+	const TArray<FHOLAISourceNear> InAlert = HOLAIVolcano::OrderSources(OneSite(2, 60), OneLayout(), Sources, Data);
+	T.AssertEquals(10, InAlert[0].SourceIndex, "in the alert the order is left alone");
+	const TArray<FHOLAISourceNear> NoSite = HOLAIVolcano::OrderSources(TArray<FHOLVolcanoSiteView>(), TArray<FHOLVolcanoSiteLayout>(), Sources, Data);
+	T.AssertEquals(10, NoSite[0].SourceIndex, "without a site the order is left alone");
+}
+
 // The sources are visited slope first: the order of the source indexes by weight, the heaviest first, the ones of equal weight keeping their order.
 void Test_AIVolcanoSlopeSourcesComeFirst(FUnitTest& T)
 {
