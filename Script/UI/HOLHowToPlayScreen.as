@@ -120,6 +120,8 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 			return;
 		}
 		Show();
+		// The last page greys Next, which held the focus: hand it on (no-op outside the viewport).
+		FocusFirst();
 		Log(n"LogHOLMatch", f"HowToPlay: howtoplay: page {State.Page + 1} {HOLHowToPlayRules::PageId(State.Page)}");
 	}
 
@@ -160,6 +162,41 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 	{
 		if (KeyName == n"Escape" || KeyName == n"GamepadBack" || KeyName == n"ScreenBack")
 			Act(n"Back");
+	}
+
+	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): Next while there is a next page, else Back (a greyed button
+	// loses the focus, so on the last page the pad would have nothing to move). Slate's default navigation then moves between the buttons.
+	UButton FocusTarget()
+	{
+		if (NextButton != nullptr && NextButton.GetIsEnabled()) return NextButton;
+		return BackButton;
+	}
+
+	// Gives the focus to FocusTarget: only on the viewport (a test world or a closed screen has no Slate focus to give).
+	void FocusFirst()
+	{
+		UButton Target = FocusTarget();
+		APlayerController Pad = GetOwningPlayer();
+		if (Target != nullptr && Pad != nullptr && IsInViewport())
+			Target.SetUserFocus(Pad);
+	}
+
+	// The focus style (CELEBORN-2215, same gold as the Learn screen): the button holding the user focus is drawn apart; Focused null: all plain.
+	void ShowFocus(UButton Focused)
+	{
+		PreviousButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == PreviousButton));
+		NextButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == NextButton));
+		BackButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == BackButton));
+	}
+
+	UFUNCTION(BlueprintOverride)
+	void Tick(FGeometry MyGeometry, float DeltaTime)
+	{
+		UButton Focused = nullptr;
+		if (PreviousButton.HasAnyUserFocus()) Focused = PreviousButton;
+		else if (NextButton.HasAnyUserFocus()) Focused = NextButton;
+		else if (BackButton.HasAnyUserFocus()) Focused = BackButton;
+		ShowFocus(Focused);
 	}
 
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); ClickWidget and hol.UI.HowToPlay <Button> come here.
@@ -204,6 +241,7 @@ namespace HOLHowToPlayOpen
 			UHOLHowToPlayScreen Screen = Cast<UHOLHowToPlayScreen>(WidgetBlueprint::CreateWidget(UHOLHowToPlayScreen, Controller));
 			Screen.Build();
 			Screen.AddToViewport(50);
+			Screen.FocusFirst();
 			Entry.Screen = Screen;
 		}
 		Log(n"LogHOLMatch", f"HowToPlay: howtoplay: page {Entry.Screen.State.Page + 1} {HOLHowToPlayRules::PageId(Entry.Screen.State.Page)}");

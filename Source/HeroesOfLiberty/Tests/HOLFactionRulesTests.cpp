@@ -258,7 +258,7 @@ bool FHOLFactionRealChainTest::RunTest(const FString& Parameters)
 			}
 		}
 		TestEqual(TEXT("slot 1 (Legions) has the Zombie as Worker, by the game state's configuration"), HOLFactionRules::GetRoleTypeName(Test.World, 1, HOLFactionRules::Roles::Worker), FName(TEXT("Zombie")));
-		TestEqual(TEXT("slot 1 (Legions, provisional Hero until L8a) has the Dawn's"), HOLFactionRules::GetRoleTypeName(Test.World, 1, HOLFactionRules::Roles::Hero), FName(TEXT("Hero")));
+		TestEqual(TEXT("slot 1 (Legions) has the Damned Lord as Hero (L8a, D681 (1))"), HOLFactionRules::GetRoleTypeName(Test.World, 1, HOLFactionRules::Roles::Hero), FName(TEXT("DamnedLord")));
 	}
 
 	// (2) The grid: the Chapel's Monk is the Dawn's; the Chapel and the Sanctuary are built by the Dawn.

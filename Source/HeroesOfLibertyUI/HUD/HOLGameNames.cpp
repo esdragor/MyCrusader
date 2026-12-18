@@ -140,6 +140,11 @@ namespace HOLGameNames
 			// J8a.2: the hero (J8a-Q1), translated by Tools/Localization/fill_po.py.
 			return LOCTEXT("Hero", "Paladin-Commandant");
 		}
+		if (TypeName == FName(TEXT("DamnedLord")))
+		{
+			// L8a, D681 (1): the Legions' hero (Factions.csv Legions_Hero), translated in Tools/Localization/fill_po.py (GALADRIEL-1940). Not compiled.
+			return LOCTEXT("DamnedLord", "Seigneur damné");
+		}
 		if (Row && !Row->DisplayName.IsEmpty())
 		{
 			return FText::AsCultureInvariant(Row->DisplayName);

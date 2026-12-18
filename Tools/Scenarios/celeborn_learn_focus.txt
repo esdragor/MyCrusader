@@ -1,0 +1,16 @@
+# Apprendre / Comment jouer : le focus manette se voit a l'ecran (CELEBORN-2140, Tutoriel.md prio:312)
+# hol.UI.Learn ouvre l'ecran Apprendre (le chemin du bouton du titre) ; le premier bouton ACTIF prend le focus clavier / manette,
+# puis Comment jouer, puis Retour : le focus doit revenir sur un bouton de l'ecran Apprendre.
+waitlog AI brain HOLAIBrain awake
+hol.UI.Learn
+frames 25
+capture learn_open
+note Apprendre ouvert : le bouton du focus (Tutoriel ou premier actif) doit se distinguer des autres.
+hol.UI.Learn HowToPlay
+frames 25
+capture howtoplay_open
+note Comment jouer ouvert : un bouton (Retour) porte le focus.
+hol.UI.Learn Back
+frames 25
+capture learn_back
+note Retour : Apprendre reaffiche, le focus est de nouveau sur un bouton.

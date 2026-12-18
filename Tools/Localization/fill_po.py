@@ -614,6 +614,7 @@ TRANSLATIONS = {
     "HOLGameNames,Arquebusier": ("Arquebusier", "火縄銃兵"),
     "HOLGameNames,King": ("King", "王"),
     "HOLGameNames,Hero": ("Paladin-Commander", "聖騎士団長"),
+"HOLGameNames,DamnedLord": ("Damned Lord", "呪われた領主"),
     "HOLGameNames,Tree": ("Tree", "木"),
     "HOLGameNames,BerryBush": ("Berry Bush", "ベリーの茂み"),
     "HOLGameNames,StoneVein": ("Stone Vein", "石の鉱脈"),
@@ -989,7 +990,7 @@ TRANSLATIONS = {
     "HOLTutorialChapters,Title_Combat": ("Combat", "戦闘"),
     "HOLTutorialChapters,Instruction_Combat": ("A small enemy troop is marching on your base! Select your halberdiers and your hero, then right-click the enemies to attack them. Drive the wave back.", "小さな敵部隊があなたの拠点に向かっています！戟兵と英雄を選び、敵を右クリックして攻撃しましょう。敵の波を撃退してください。"),
     "HOLTutorialChapters,Title_Duel": ("Hero and duel", "英雄と決闘"),
-    "HOLTutorialChapters,Instruction_Duel": ("Lead your hero to the centre of the map, away from the Forums: the enemy hero comes there to challenge you. Click « Accepter » quickly, then win the duel: the loser dies and returns to his Forum after a while.", "英雄をマップの中央、町の中心から離れた場所へ連れて行きましょう：敵の英雄がそこで決闘を挑んできます。すぐに「Accepter」をクリックし、決闘に勝ちましょう：敗者は倒れ、しばらくして町の中心に戻ります。"),
+    "HOLTutorialChapters,Instruction_Duel": ("Lead your hero to the centre of the map, away from the Forums: the enemy hero comes there to challenge you. Click « Accept » quickly, then win the duel: the loser dies and returns to his Forum after a while.", "英雄をマップの中央、町の中心から離れた場所へ連れて行きましょう：敵の英雄がそこで決闘を挑んできます。すぐに「受ける」をクリックし、決闘に勝ちましょう：敗者は倒れ、しばらくして町の中心に戻ります。"),
     "HOLTutorialChapters,Title_Age": ("Tier passage", "段階の上昇"),
     "HOLTutorialChapters,Instruction_Age": ("Your hero gains experience by fighting and when your buildings are finished. At level 3 you reach tier 1: build or fight some more until then.", "英雄は戦闘や建物の完成で経験を得ます。レベル3で段階1に上がります：それまで建設や戦闘を続けましょう。"),
     # D1062, the Factions page (Script/UI/HOLFactionInfoRules.as, HOLFactionsScreen.as; title, in-game menu).

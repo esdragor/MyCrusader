@@ -76,7 +76,9 @@ def main():
         abomination = "/Game/Art/Units/Abomination/DA_Art_Abomination"
         spectre = "/Game/Art/Units/SpectreAssassin/DA_Art_SpectreAssassin"
         rows = [["Abomination", "", "Units", abomination, "", "Provisoire"], ["SpectreAssassin", "", "Units", spectre, "", "Provisoire"]]
-        assets = {abomination: FakeArt(), spectre: FakeArt()}
+        damned_lord = "/Game/Art/Units/DamnedLord/DA_Art_DamnedLord"  # the Legions' hero (UNITS of the script since GALADRIEL-2006)
+        rows.append(["DamnedLord", "", "Units", damned_lord, "", "Provisoire"])
+        assets = {abomination: FakeArt(), spectre: FakeArt(), damned_lord: FakeArt()}
         for core in ("TempleKnight", "StandardBearer"):
             core_path = "/Game/Art/Units/%s/DA_Art_%s" % (core, core)
             rows.append([core, "", "Units", core_path, "", "Provisoire"])
@@ -102,6 +104,12 @@ def main():
                             % (getattr(spectre_mesh, "path", spectre_mesh), CYLINDER))
         if assets[spectre].saved < 1:
             problems.append("SpectreAssassin: its DA_Art was not saved")
+        damned_mesh = assets[damned_lord].props["mesh"]
+        if damned_mesh is None or getattr(damned_mesh, "path", None) != CYLINDER:
+            problems.append("DamnedLord: its DA_Art Mesh is %r, expected the engine Cylinder %s"
+                            % (getattr(damned_mesh, "path", damned_mesh), CYLINDER))
+        if assets[damned_lord].saved < 1:
+            problems.append("DamnedLord: its DA_Art was not saved")
         for core in ("TempleKnight", "StandardBearer"):
             core_asset = assets["/Game/Art/Units/%s/DA_Art_%s" % (core, core)]
             core_mesh = core_asset.props["mesh"]
@@ -119,14 +127,16 @@ def main():
             problems.append("Abomination: manifest Fields %r, expected Mesh" % by_type.get("Abomination", {}).get("Fields"))
         if by_type.get("SpectreAssassin", {}).get("Fields") != "Mesh":
             problems.append("SpectreAssassin: manifest Fields %r, expected Mesh" % by_type.get("SpectreAssassin", {}).get("Fields"))
+        if by_type.get("DamnedLord", {}).get("Fields") != "Mesh":
+            problems.append("DamnedLord: manifest Fields %r, expected Mesh" % by_type.get("DamnedLord", {}).get("Fields"))
         for core in ("TempleKnight", "StandardBearer"):
             if by_type.get(core, {}).get("Fields") != "Mesh":
                 problems.append("%s: manifest Fields %r, expected Mesh" % (core, by_type.get(core, {}).get("Fields")))
         for name in BUILDINGS:
             if by_type.get(name, {}).get("Fields") != "":
                 problems.append("%s: manifest Fields %r, expected empty (no mesh set)" % (name, by_type.get(name, {}).get("Fields")))
-        if len(by_type) != 10:
-            problems.append("manifest has %d lines, expected 10 (none lost)" % len(by_type))
+        if len(by_type) != 11:
+            problems.append("manifest has %d lines, expected 11 (none lost)" % len(by_type))
     for problem in problems:
         print("FAIL " + problem)
     print("make_art_placeholder_meshes_test : %s (%d problems)" % ("PASS" if not problems else "FAIL", len(problems)))

@@ -78,6 +78,20 @@ FName UHOLSiegeCheckLibrary::GetHealthStat(const FName TypeName)
 	return HOLSiege::GetHealthStat(TypeName);
 }
 
+FName UHOLSiegeCheckLibrary::GetHealthStatOfType(const FName TypeName)
+{
+	const UDataTable* Table = GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous();
+	const FHOLUnitTypeRow* Row = (Table && !TypeName.IsNone()) ? Table->FindRow<FHOLUnitTypeRow>(TypeName, TEXT("Siege script"), false) : nullptr;
+	const bool bCore = Row && HOLSiege::IsCoreUnit(TypeName, Row->HasArmorCategory(EHOLArmorCategory::Hero) || Row->HasArmorCategory(EHOLArmorCategory::King),
+		Row->CarryCapacity > 0);
+	return HOLSiege::GetHealthStat(TypeName, bCore);
+}
+
+int32 UHOLSiegeCheckLibrary::GetBuildingMaxHealth(const int32 BaseHealth, const int32 HealthPercent)
+{
+	return HOLSiege::GetBuildingMaxHealth(BaseHealth, HealthPercent);
+}
+
 FName UHOLSiegeCheckLibrary::GetDamageStat(const FName TypeName)
 {
 	return HOLSiege::GetDamageStat(TypeName);

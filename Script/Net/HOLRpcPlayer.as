@@ -1569,6 +1569,8 @@ for (FString Command : Commands)
 			if (Units == nullptr || !HOLKnightChallenge::CastChallenge(Units, UnitId, Slot))
 			{
 				Log(n"LogHOLMatch", f"RpcUnitAbility: Knight challenge refused for unit {UnitId}, slot {Slot}");
+				// SAURON-1940 (D1079): the player is told (the same notice list as the power refusals; Tick sends it to the owner's client).
+				HOLFactionPowerServer::NoteChallengeRefused(Slot);
 				return;
 			}
 			// FARAMIR-1800: the client read (cell seconds, ground ring), the slot's replicated mirror.

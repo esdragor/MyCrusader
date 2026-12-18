@@ -19,8 +19,8 @@ import art_visual_io
 
 DATA_DIR = os.path.join(unreal.Paths.project_dir(), "Tools", "Data")
 MANIFEST_PATH = os.path.join(DATA_DIR, "ArtVisuals.csv")
-UNIT_MESH = "/Engine/BasicShapes/Cylinder.Cylinder"  # the 4 units (Abomination, SpectreAssassin, TempleKnight, StandardBearer): a mannequin-height column
-UNITS = ["Abomination", "SpectreAssassin", "TempleKnight", "StandardBearer"]
+UNIT_MESH = "/Engine/BasicShapes/Cylinder.Cylinder"  # the 5 units (Abomination, SpectreAssassin, DamnedLord, TempleKnight, StandardBearer): a mannequin-height column
+UNITS = ["Abomination", "SpectreAssassin", "DamnedLord", "TempleKnight", "StandardBearer"]  # DamnedLord: the Legions' hero (Factions.csv Legions_Hero); TempleKnight, StandardBearer: the Templars core
 # The 6 buildings (BloodAltar, Citadel, CursedCemetery, DamnedPit, FieldChapel, Necropolis) keep the block-and-tower shape of
 # their BuildingTypes row while BUILDING_MESH is None: AHOLBuilding::BuildFinalMesh does not scale a DA_Art mesh to the
 # footprint, so an engine cube (100 cm) would replace a 800-1600 cm building by a small box. One line to change once decided

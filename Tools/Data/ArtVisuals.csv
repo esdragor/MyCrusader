@@ -69,5 +69,6 @@ StoneTower,,Buildings,/Game/Art/Buildings/StoneTower/DA_Art_StoneTower,,Provisoi
 ReinforcedTower,,Buildings,/Game/Art/Buildings/ReinforcedTower/DA_Art_ReinforcedTower,,Provisoire
 Trebuchet,,Units,/Game/Art/Units/Trebuchet/DA_Art_Trebuchet,Mesh;MeshYawOffset;MeshScale;IdleSequence;WalkSequence;WalkPlayRate;GatherPlayRate;CarryWalkPlayRate;BuildSequence;BuildPlayRate;AttackSequence;FallSequence;GatherSequences;CarryWalkSequences;CarryIdleSequences;GatherProps;CarryProps;BuildProp;AttackProp,Provisoire
 Cannon,,Units,/Game/Art/Units/Cannon/DA_Art_Cannon,Mesh;MeshYawOffset;MeshScale;IdleSequence;WalkSequence;WalkPlayRate;GatherPlayRate;CarryWalkPlayRate;BuildSequence;BuildPlayRate;AttackSequence;FallSequence;GatherSequences;CarryWalkSequences;CarryIdleSequences;GatherProps;CarryProps;BuildProp;AttackProp,Provisoire
+DamnedLord,,Units,/Game/Art/Units/DamnedLord/DA_Art_DamnedLord,Mesh,Provisoire
 TempleKnight,,Units,/Game/Art/Units/TempleKnight/DA_Art_TempleKnight,Mesh,Provisoire
 StandardBearer,,Units,/Game/Art/Units/StandardBearer/DA_Art_StandardBearer,Mesh,Provisoire

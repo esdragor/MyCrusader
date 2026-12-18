@@ -73,6 +73,15 @@ namespace HOLLearnRules
 	}
 }
 
+// The colour of a menu button (Learn, How to play): the plain blue-grey, or the gold of the one holding the pad / keyboard focus (CELEBORN-2215).
+namespace HOLFocusStyle
+{
+	FLinearColor ColorOf(bool bFocused)
+	{
+		return bFocused ? FLinearColor(0.95, 0.72, 0.2, 1.0) : FLinearColor(0.22, 0.24, 0.34, 1.0);
+	}
+}
+
 class UHOLLearnScreen : UHOLScriptScreen
 {
 	// Tests: the actions are recorded, the match is not started and How to play is not opened (no viewport in a test world).
@@ -236,6 +245,47 @@ class UHOLLearnScreen : UHOLScriptScreen
 		Press(HOLLearnRules::BackName());
 	}
 
+	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): the first ENABLED one of the column, Back last. A UButton keeps
+	// Slate's default focus navigation, so once one holds the focus the D-pad / arrows move between the others and A / Enter presses it.
+	UButton FocusTarget()
+	{
+		if (TutorialButton != nullptr && TutorialButton.GetIsEnabled()) return TutorialButton;
+		if (GuidedSkirmishButton != nullptr && GuidedSkirmishButton.GetIsEnabled()) return GuidedSkirmishButton;
+		if (HowToPlayButton != nullptr && HowToPlayButton.GetIsEnabled()) return HowToPlayButton;
+		return BackButton;
+	}
+
+	// Gives the focus to FocusTarget: only on the viewport (a test world or a closed screen has no Slate focus to give).
+	void FocusFirst()
+	{
+		UButton Target = FocusTarget();
+		APlayerController Pad = GetOwningPlayer();
+		if (Target != nullptr && Pad != nullptr && IsInViewport())
+			Target.SetUserFocus(Pad);
+	}
+
+	// The focus style (CELEBORN-2215): the button holding the pad / keyboard focus shows apart from the others (a UButton draws no focus
+	// by itself); Focused null: every button plain.
+	void ShowFocus(UButton Focused)
+	{
+		TutorialButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == TutorialButton));
+		GuidedSkirmishButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == GuidedSkirmishButton));
+		HowToPlayButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == HowToPlayButton));
+		BackButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == BackButton));
+	}
+
+	// Each frame: the button that holds the user focus (Slate moves it with the D-pad / arrows) is the one drawn apart.
+	UFUNCTION(BlueprintOverride)
+	void Tick(FGeometry MyGeometry, float DeltaTime)
+	{
+		UButton Focused = nullptr;
+		if (TutorialButton.HasAnyUserFocus()) Focused = TutorialButton;
+		else if (GuidedSkirmishButton.HasAnyUserFocus()) Focused = GuidedSkirmishButton;
+		else if (HowToPlayButton.HasAnyUserFocus()) Focused = HowToPlayButton;
+		else if (BackButton.HasAnyUserFocus()) Focused = BackButton;
+		ShowFocus(Focused);
+	}
+
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
 	bool Press(FName Name)
 	{
@@ -285,9 +335,20 @@ namespace HOLLearnOpen
 			UHOLLearnScreen Screen = Cast<UHOLLearnScreen>(WidgetBlueprint::CreateWidget(UHOLLearnScreen, Controller));
 			Screen.Build();
 			Screen.AddToViewport(40);
+			Screen.FocusFirst();
 			Entry.Screen = Screen;
 		}
 		Log(n"LogHOLUI", "Learn: learn: open");
+	}
+
+	// Back (hol.UI.Learn Back, CELEBORN-2215): while How to play is open over Learn, Back is How to play's (it closes and uncovers Learn, as its own
+	// Back button does); otherwise Learn's own Back.
+	bool PressBack(UHOLLearnScreen Screen)
+	{
+		UHOLHowToPlayEntry HowTo = UHOLHowToPlayEntry::Get();
+		if (HowTo != nullptr && HowTo.Screen != nullptr)
+			return HowTo.Screen.Press(n"HowToPlayBack");
+		return Screen.Press(HOLLearnRules::BackName());
 	}
 
 	void Forget(UHOLLearnScreen Screen)
@@ -306,7 +367,8 @@ void HOLUILearnCommand(const TArray<FString>& Args)
 	UHOLLearnEntry Entry = UHOLLearnEntry::Get();
 	if (Args.Num() > 0 && Entry != nullptr && Entry.Screen != nullptr)
 	{
-		const bool bDone = Entry.Screen.Press(FName("Learn" + Args[0]));
+		const FName Wanted = FName("Learn" + Args[0]);
+		const bool bDone = Wanted == HOLLearnRules::BackName() ? HOLLearnOpen::PressBack(Entry.Screen) : Entry.Screen.Press(Wanted);
 		if (!bDone)
 			Log(n"LogHOLUI", "Learn: " + Args[0] + " refused (greyed or unknown)");
 	}
