@@ -13,6 +13,9 @@ hol.Units.Where
 capture patrol_gesture_start
 hol.Select.Grid 7
 waitlog Grid: armed mode 104
+# SCEN-1520 : camera replacee juste avant le clic (preflight pan exposure : max 10 images apres la camera)
+hol.Camera.FocusNear 1590 3500
+frames 2
 hol.Select.LeftClickGround -14800 4500
 waitlog Scripted left click at
 waitlog PatrolBridge: patrol started
