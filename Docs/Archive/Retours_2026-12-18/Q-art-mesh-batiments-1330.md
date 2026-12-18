@@ -13,3 +13,5 @@ Conséquences visibles : A = rien ne change à l'écran ; B sans C++ = bâtiment
 Recommandation : A maintenant, puis C quand un bâtiment reçoit son vrai modèle (les 6 DA_Art vides ne causent que l'avertissement « no mesh » côté unités, pas d'erreur côté bâtiments).
 
 Valeur par défaut codée : A (`BUILDING_MESH = None`, une ligne à changer).
+
+Reponse (utilisateur, 2026-12-18 11:5x) : A = les 6 bâtiments gardent la forme bloc et tour (BUILDING_MESH = None). Décision D1074 (Docs/Sujets/VisuelEtAnimations.md).

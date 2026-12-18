@@ -20,3 +20,5 @@ Recommandation : A. Valeur par défaut codée : A.
 ## Portes C++ manquantes (TYPES_A_EXPOSER, lot C++ de la séance)
 - `UHOLHeroSubsystem::AddXP(Slot, XP, Source)` n'est pas une UFUNCTION (seul `AwardDuelXP`, 150 fixes, l'est) : l'XP du succès n'est que calculée et journalisée.
 - `UHOLCrusadeSubsystem::LaunchMain` (ou un `StartMainCooldownForSlot`) n'est pas une UFUNCTION : la longue recharge s'écrit côté client (`PowerCooldownEndMs`, index 7) mais la porte C++ de `CallMainForSlot` reste à 300 s.
+
+Reponse (utilisateur, 2026-12-18 11:5x) : Q1 = A (échec : recharge 600 s, Désillusion 120 s) ; Q2 = « 225 XP » (réponse libre, ni 150 ni 300). Décision D1070 (Docs/GDD/Factions/Templiers/AppelDeCroisade.md).
