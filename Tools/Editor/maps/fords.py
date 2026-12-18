@@ -197,6 +197,11 @@ def obstacles(recipe):
     return count
 
 
+def zones(recipe):
+    """[(kind, x, y, radius)] for common.spawn_zones: the Ford zones (kind 4) of every ford. STUB (prio:209 red): none yet."""
+    return []
+
+
 def relays(recipe):
     """R2 (provisional level design): the ring's relays between the places and the 4 round the middle, all kept away from the water (axis_points as
     the rocks to avoid: a zone's edge touches no water). A river map (2 places) has its relays on each place's own axis, the ring's usual circle being the river."""
