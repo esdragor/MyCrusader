@@ -273,9 +273,13 @@ class UHOLLearnScreen : UHOLScriptScreen
 	}
 
 	// How to play was closed over this screen (CELEBORN-2240, prio:312): its Back button held the focus and is gone, so the pad would have
-	// nothing to move. STUB (red first): no focus is given back yet.
+	// nothing to move. The focus goes back to the button the player pressed to open it (How to play), else to the first enabled one.
 	void ReturnFocus()
 	{
+		if (HowToPlayButton != nullptr && HowToPlayButton.GetIsEnabled())
+			FocusButton(HowToPlayButton);
+		else
+			FocusFirst();
 	}
 
 	// The focus style (CELEBORN-2215): the button holding the pad / keyboard focus shows apart from the others (a UButton draws no focus

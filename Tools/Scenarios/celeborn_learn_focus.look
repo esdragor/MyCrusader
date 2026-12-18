@@ -4,4 +4,4 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 learn_open | l'ecran Apprendre avec ses boutons ; l'un d'eux (le premier actif) se distingue comme focalise
 howtoplay_open | l'ecran Comment jouer ; le bouton Retour est focalise
-learn_back | l'ecran Apprendre de nouveau, un bouton focalise
+learn_back | l'ecran Apprendre de nouveau ; le bouton Comment jouer (celui qui avait ouvert l'ecran) est focalise, contour or
