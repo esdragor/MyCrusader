@@ -48,8 +48,21 @@ namespace HOLSiege
 	/** The engine a unit type is, by the name of its row (Ram, Mangonel, Trebuchet, Cannon); false for any other type (S3). */
 	HEROESOFLIBERTY_API bool FindEngine(FName TypeName, EEngine& OutEngine);
 
-	/** S5: the technology statistic that raises this type's health (Ram: RamHealth), NAME_None for any other type. */
-	HEROESOFLIBERTY_API FName GetHealthStat(FName TypeName);
+	/**
+	 * S5: the technology statistic that raises this type's health, NAME_None for any other type. The Ram reads RamHealth; a wall, gate or
+	 * tower (a building: Palisade, PalisadeGate, StoneWall, StoneGate, TowerWood, StoneTower, ReinforcedTower) reads WallTowerHealth
+	 * (Masonry, Fortifications, D715); a unit of the base (bCoreUnit, see IsCoreUnit) reads CoreUnitHealth (Veterans, D695).
+	 */
+	HEROESOFLIBERTY_API FName GetHealthStat(FName TypeName, bool bCoreUnit = false);
+
+	/**
+	 * D695: true for a unit of the base ("socle"): neither an engine (FindEngine), nor a hero or king, nor a worker (it carries). Integers
+	 * and booleans only: the unit table's row and the Mass constants both give them.
+	 */
+	HEROESOFLIBERTY_API bool IsCoreUnit(FName TypeName, bool bHeroOrKing, bool bWorker);
+
+	/** The maximum health of a building with HealthPercent from technologies (WallTowerHealth): Base + Percent %, rounded once; a negative percent is no loss. */
+	HEROESOFLIBERTY_API int32 GetBuildingMaxHealth(int32 BaseHealth, int32 HealthPercent);
 
 	/** S5: the technology statistic that raises this type's damage (Mangonel: MangonelDamage), NAME_None for any other type. */
 	HEROESOFLIBERTY_API FName GetDamageStat(FName TypeName);
