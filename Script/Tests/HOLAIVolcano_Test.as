@@ -120,16 +120,16 @@ void Test_AIVolcanoOrderSourcesPutsTheSlopeFirstWhileTheWindowIsFar(FUnitTest& T
 	Sources.Add(SourceAt(12, 3000.f, 9000.f));
 	Sources.Add(SourceAt(13, 15000.f, -1500.f));
 
-	const TArray<FHOLAISourceNear> AtRest = HOLAIVolcano::OrderSources(OneSite(5, -1), OneLayout(), Sources, Data);
+	const TArray<FHOLAISourceNear> AtRest = HOLAIVolcano::OrderSources(OneSite(5, -1), OneLayout(), TArray<FHOLVolcanoFreshView>(), Sources, Data);
 	T.AssertEquals(4, AtRest.Num(), "no source is lost");
 	T.AssertEquals(11, AtRest[0].SourceIndex, "the first slope source leads at rest");
 	T.AssertEquals(13, AtRest[1].SourceIndex, "the second slope source follows");
 	T.AssertEquals(10, AtRest[2].SourceIndex, "the first off-slope source keeps its place after them");
 	T.AssertEquals(12, AtRest[3].SourceIndex, "the second off-slope source closes");
 
-	const TArray<FHOLAISourceNear> InAlert = HOLAIVolcano::OrderSources(OneSite(2, 60), OneLayout(), Sources, Data);
+	const TArray<FHOLAISourceNear> InAlert = HOLAIVolcano::OrderSources(OneSite(2, 60), OneLayout(), TArray<FHOLVolcanoFreshView>(), Sources, Data);
 	T.AssertEquals(10, InAlert[0].SourceIndex, "in the alert the order is left alone");
-	const TArray<FHOLAISourceNear> NoSite = HOLAIVolcano::OrderSources(TArray<FHOLVolcanoSiteView>(), TArray<FHOLVolcanoSiteLayout>(), Sources, Data);
+	const TArray<FHOLAISourceNear> NoSite = HOLAIVolcano::OrderSources(TArray<FHOLVolcanoSiteView>(), TArray<FHOLVolcanoSiteLayout>(), TArray<FHOLVolcanoFreshView>(), Sources, Data);
 	T.AssertEquals(10, NoSite[0].SourceIndex, "without a site the order is left alone");
 }
 
@@ -156,4 +156,56 @@ void Test_AIVolcanoSlopeSourcesComeFirst(FUnitTest& T)
 	const TArray<int> Same = HOLAIVolcano::SlopeFirstOrder(Flat);
 	T.AssertEquals(0, Same[0], "with no slope weight the order is left alone (first)");
 	T.AssertEquals(2, Same[2], "with no slope weight the order is left alone (last)");
+}
+
+// One site's fresh deposit as the registry gives it (GetFreshDeposit): present, at Where.
+TArray<FHOLVolcanoFreshView> OneFresh(bool bPresent, float X, float Y)
+{
+	FHOLVolcanoFreshView View;
+	View.bPresent = bPresent;
+	View.Location = FVector(X, Y, 0.f);
+	TArray<FHOLVolcanoFreshView> List;
+	List.Add(View);
+	return List;
+}
+
+// Once the lava has cooled (or the site is at rest) the fresh deposit weighs more than a plain slope deposit; one elsewhere, or none yet, does not (ELROND-2140, D427).
+void Test_AIVolcanoFreshDepositWeighsOnceTheLavaCooled(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	const FVector Where(15000.f, -1500.f, 0.f);
+	const float Cooling = HOLAIVolcano::FreshBonus(OneSite(4, -1), OneFresh(true, 15000.f, -1500.f), Where, Data);
+	const float Rest = HOLAIVolcano::FreshBonus(OneSite(5, -1), OneFresh(true, 15100.f, -1500.f), Where, Data);
+	const float Elsewhere = HOLAIVolcano::FreshBonus(OneSite(5, -1), OneFresh(true, 15000.f, -1500.f), FVector(10000.f, 2500.f, 0.f), Data);
+	const float NoneYet = HOLAIVolcano::FreshBonus(OneSite(4, -1), OneFresh(false, 15000.f, -1500.f), Where, Data);
+	const float InAlert = HOLAIVolcano::FreshBonus(OneSite(2, 60), OneFresh(true, 15000.f, -1500.f), Where, Data);
+	T.AssertEquals(Data.FreshBonus, Cooling, "the fresh deposit weighs while the flow cools");
+	T.AssertEquals(Data.FreshBonus, Rest, "a source 1 m from the registry's location is the fresh deposit, at rest");
+	T.AssertEquals(0.f, Elsewhere, "a deposit 50 m away is not the fresh one");
+	T.AssertEquals(0.f, NoneYet, "no weight before the flow has left its deposit");
+	T.AssertEquals(0.f, InAlert, "no run to the fresh deposit in the alert: the AI leaves the slopes");
+	T.AssertTrue(Data.FreshBonus > Data.SlopeBonus, "the fresh deposit outweighs a plain slope deposit");
+}
+
+// The real chain of the choice: the fresh deposit leads the order (above the plain slope sources) once the lava has cooled; before it exists, or in the alert, it does not.
+void Test_AIVolcanoOrderSourcesRunsToTheFreshDeposit(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAISourceNear> Sources;
+	Sources.Add(SourceAt(10, 10000.f, 9000.f));
+	Sources.Add(SourceAt(11, 10000.f, 2500.f));
+	Sources.Add(SourceAt(13, 15000.f, -1500.f));
+
+	const TArray<FHOLAISourceNear> Cooled = HOLAIVolcano::OrderSources(OneSite(4, -1), OneLayout(), OneFresh(true, 15000.f, -1500.f), Sources, Data);
+	T.AssertEquals(3, Cooled.Num(), "no source is lost");
+	T.AssertEquals(13, Cooled[0].SourceIndex, "the fresh deposit leads once the lava has cooled");
+	T.AssertEquals(11, Cooled[1].SourceIndex, "the plain slope source follows");
+	T.AssertEquals(10, Cooled[2].SourceIndex, "the off-slope source closes");
+
+	const TArray<FHOLAISourceNear> NoFresh = HOLAIVolcano::OrderSources(OneSite(4, -1), OneLayout(), OneFresh(false, 15000.f, -1500.f), Sources, Data);
+	T.AssertEquals(11, NoFresh[0].SourceIndex, "with no fresh deposit the slope order stands (first slope source)");
+	T.AssertEquals(13, NoFresh[1].SourceIndex, "with no fresh deposit the slope order stands (second slope source)");
+
+	const TArray<FHOLAISourceNear> InAlert = HOLAIVolcano::OrderSources(OneSite(2, 60), OneLayout(), OneFresh(true, 15000.f, -1500.f), Sources, Data);
+	T.AssertEquals(10, InAlert[0].SourceIndex, "in the alert the order is left alone");
 }

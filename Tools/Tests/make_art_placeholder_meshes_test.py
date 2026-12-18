@@ -4,7 +4,7 @@ D1052 option B: a type whose DA_Art has no Mesh logs "Unit type 'X' has no mesh"
 Meshes" (the pre-flights of forum_garrison / secondary_garrison fail on it). The script writes the mesh THROUGH
 art_visual_io.set_art_field (the real chain: load the DA_Art, load the shape, set the property, save) and records the field
 in the manifest Tools/Data/ArtVisuals.csv. Runs WITHOUT the editor: a fake `unreal` module stands in for the asset library.
-  - Abomination and SpectreAssassin (the 2 units of the 8): their DA_Art gets the engine Cylinder as Mesh, manifest Fields = Mesh.
+  - Abomination, SpectreAssassin, TempleKnight and StandardBearer (the 4 units of the 10): their DA_Art gets the engine Cylinder as Mesh, manifest Fields = Mesh.
   - The 6 buildings keep their block-and-tower shape by default (BUILDING_MESH = None): AHOLBuilding::BuildFinalMesh does not
     scale a DA_Art mesh to the footprint, so an engine cube (100 cm) would replace a 800-1600 cm building by a small box.
     The setting is one line of the script (Retours/Q-art-mesh-batiments-1330.md).
@@ -79,6 +79,10 @@ def main():
         damned_lord = "/Game/Art/Units/DamnedLord/DA_Art_DamnedLord"  # the Legions' hero (UNITS of the script since GALADRIEL-2006)
         rows.append(["DamnedLord", "", "Units", damned_lord, "", "Provisoire"])
         assets = {abomination: FakeArt(), spectre: FakeArt(), damned_lord: FakeArt()}
+        for core in ("TempleKnight", "StandardBearer"):
+            core_path = "/Game/Art/Units/%s/DA_Art_%s" % (core, core)
+            rows.append([core, "", "Units", core_path, "", "Provisoire"])
+            assets[core_path] = FakeArt()
         for name in BUILDINGS:
             path = "/Game/Art/Buildings/%s/DA_Art_%s" % (name, name)
             rows.append([name, "", "Buildings", path, "", "Provisoire"])
@@ -106,6 +110,13 @@ def main():
                             % (getattr(damned_mesh, "path", damned_mesh), CYLINDER))
         if assets[damned_lord].saved < 1:
             problems.append("DamnedLord: its DA_Art was not saved")
+        for core in ("TempleKnight", "StandardBearer"):
+            core_asset = assets["/Game/Art/Units/%s/DA_Art_%s" % (core, core)]
+            core_mesh = core_asset.props["mesh"]
+            if core_mesh is None or getattr(core_mesh, "path", None) != CYLINDER:
+                problems.append("%s: its DA_Art Mesh is %r, expected the engine Cylinder %s" % (core, getattr(core_mesh, "path", core_mesh), CYLINDER))
+            if core_asset.saved < 1:
+                problems.append("%s: its DA_Art was not saved" % core)
         for name in BUILDINGS:
             path = "/Game/Art/Buildings/%s/DA_Art_%s" % (name, name)
             if assets[path].props["mesh"] is not None:
@@ -118,11 +129,14 @@ def main():
             problems.append("SpectreAssassin: manifest Fields %r, expected Mesh" % by_type.get("SpectreAssassin", {}).get("Fields"))
         if by_type.get("DamnedLord", {}).get("Fields") != "Mesh":
             problems.append("DamnedLord: manifest Fields %r, expected Mesh" % by_type.get("DamnedLord", {}).get("Fields"))
+        for core in ("TempleKnight", "StandardBearer"):
+            if by_type.get(core, {}).get("Fields") != "Mesh":
+                problems.append("%s: manifest Fields %r, expected Mesh" % (core, by_type.get(core, {}).get("Fields")))
         for name in BUILDINGS:
             if by_type.get(name, {}).get("Fields") != "":
                 problems.append("%s: manifest Fields %r, expected empty (no mesh set)" % (name, by_type.get(name, {}).get("Fields")))
-        if len(by_type) != 9:
-            problems.append("manifest has %d lines, expected 9 (none lost)" % len(by_type))
+        if len(by_type) != 11:
+            problems.append("manifest has %d lines, expected 11 (none lost)" % len(by_type))
     for problem in problems:
         print("FAIL " + problem)
     print("make_art_placeholder_meshes_test : %s (%d problems)" % ("PASS" if not problems else "FAIL", len(problems)))

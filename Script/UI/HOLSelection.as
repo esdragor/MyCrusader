@@ -144,6 +144,13 @@ namespace HOLSelectionRules
 			Detail.Text = BuildersText(Builders);
 			Detail.bVisible = true;
 		}
+		else if (bFinished && bOwn && Builders > 0 && !Detail.bVisible)
+		{
+			// FARAMIR-2140: the Peasants repairing a finished building are counted at work (SetBuildersAtWork in ApplyRepair): same line as a site's builders, never over a forum's own line.
+			Detail.Shown = BuildersShown(Builders);
+			Detail.Text = BuildersText(Builders);
+			Detail.bVisible = true;
+		}
 		return Detail;
 	}
 

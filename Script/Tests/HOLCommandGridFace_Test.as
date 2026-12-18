@@ -454,3 +454,44 @@ void Test_CGFAlarmBellButton(FUnitTest& T)
 	T.AssertTrue(Answer.Kind == EHOLGridActionKind::Send, "the alarm bell is sent at once, no aim");
 	T.AssertEquals(FName("AlarmBell"), Answer.Report, "the report word of the bell");
 }
+
+// GLORFINDEL-2140 (D883, D1076): the finished secondary centre HOLDING units of every faction shows the alarm bell (W, cell 8), Sortir tous (F, cell 7) and the Peasant
+// (cell 0) at once, each on its own single cell, through the real chain GetCommandForFaction -> GetCellFace -> Decide.
+// HeroesOfLiberty.CommandGridFace.AlarmBellBesideUngarrison
+void Test_CGFAlarmBellBesideUngarrison(FUnitTest& T)
+{
+	for (int Faction = 0; Faction <= int(EHOLFaction::Templars); Faction++)
+	{
+		FHOLGridContextView Centre = MakeSecondaryCentre(true);
+		Centre.bGarrisonOccupied = true;
+		int BellCells = 0;
+		int UngarrisonCells = 0;
+		int ProduceCells = 0;
+		for (int Cell = 0; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+		{
+			FHOLGridCommandView Command = HOLCommandGridRules::GetCommandForFaction(Centre, Cell, Faction);
+			if (Command.Command == EHOLGridCommandKind::AlarmBell)
+			{
+				BellCells++;
+				T.AssertEquals(HOLCommandGridRules::GetAlarmBellCell(), Cell, f"faction {Faction}: the bell sits on its own cell");
+				FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, FHOLGridFaceFacts());
+				T.AssertEquals("Cloche", Face.Label.ToString(), f"faction {Faction}: the bell label while the garrison holds units");
+				FHOLGridActionView Answer = HOLCommandGridAction::Decide(FHOLGridActionContext(), Command);
+				T.AssertTrue(Answer.Kind == EHOLGridActionKind::Send, f"faction {Faction}: the bell is sent at once");
+			}
+			else if (Command.Command == EHOLGridCommandKind::UngarrisonAll)
+			{
+				UngarrisonCells++;
+				T.AssertEquals(HOLCommandGridRules::GetUngarrisonAllCellFor(false), Cell, f"faction {Faction}: Sortir tous sits on its own cell");
+			}
+			else if (Command.Command == EHOLGridCommandKind::Produce)
+			{
+				ProduceCells++;
+			}
+		}
+		T.AssertEquals(1, BellCells, f"faction {Faction}: one alarm bell cell on an occupied secondary centre");
+		T.AssertEquals(1, UngarrisonCells, f"faction {Faction}: one Sortir tous cell on an occupied secondary centre");
+		T.AssertEquals(1, ProduceCells, f"faction {Faction}: the Peasant is still produced from the secondary centre");
+		T.AssertTrue(HOLCommandGridRules::GetAlarmBellCell() != HOLCommandGridRules::GetUngarrisonAllCellFor(false), f"faction {Faction}: the bell and Sortir tous are two cells");
+	}
+}
