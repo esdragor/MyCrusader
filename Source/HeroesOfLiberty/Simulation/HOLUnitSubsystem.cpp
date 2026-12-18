@@ -1576,26 +1576,40 @@ FName UHOLUnitSubsystem::GetUnitTypeName(const uint32 UnitId) const
 	return Unit ? Unit->TypeName : NAME_None;
 }
 
-int32 UHOLUnitSubsystem::GetTechnologyHealthPercent(const FHOLUnitTypeConstants& Constants, const int32 Slot) const
+namespace
 {
-	if (!TechnologyHealthPercent.IsValidIndex(Slot) || HOLSiege::GetHealthStat(Constants.TypeName).IsNone())
+	/** The health statistic a unit of these constants reads (the Ram: RamHealth; a unit of the base: CoreUnitHealth; else NAME_None). */
+	FName GetUnitHealthStat(const FHOLUnitTypeConstants& Constants)
 	{
-		return 0;
+		const bool bCore = HOLSiege::IsCoreUnit(Constants.TypeName, HOLIsHero(Constants.ArmorCategoryMask) || HOLIsKing(Constants.ArmorCategoryMask),
+			Constants.CarryCapacity > 0);
+		return HOLSiege::GetHealthStat(Constants.TypeName, bCore);
 	}
-	return TechnologyHealthPercent[Slot];
 }
 
-int32 UHOLUnitSubsystem::ApplyTechnologyHealth(const int32 Slot, const int32 Before, const int32 After)
+int32 UHOLUnitSubsystem::GetTechnologyHealthPercent(const FHOLUnitTypeConstants& Constants, const int32 Slot) const
 {
-	if (Slot < 0 || Slot >= 64)
+	if (TechnologyHealthPercent.IsEmpty())
 	{
 		return 0;
 	}
-	if (TechnologyHealthPercent.Num() <= Slot)
+	const FName Stat = GetUnitHealthStat(Constants);
+	const TArray<int32>* Percents = Stat.IsNone() ? nullptr : TechnologyHealthPercent.Find(Stat);
+	return Percents && Percents->IsValidIndex(Slot) ? (*Percents)[Slot] : 0;
+}
+
+int32 UHOLUnitSubsystem::ApplyTechnologyHealth(const int32 Slot, const FName Stat, const int32 Before, const int32 After)
+{
+	if (Slot < 0 || Slot >= 64 || Stat.IsNone())
 	{
-		TechnologyHealthPercent.SetNumZeroed(Slot + 1);
+		return 0;
 	}
-	TechnologyHealthPercent[Slot] = After;
+	TArray<int32>& Percents = TechnologyHealthPercent.FindOrAdd(Stat);
+	if (Percents.Num() <= Slot)
+	{
+		Percents.SetNumZeroed(Slot + 1);
+	}
+	Percents[Slot] = After;
 	UMassEntitySubsystem* EntitySubsystem = GetWorld() ? GetWorld()->GetSubsystem<UMassEntitySubsystem>() : nullptr;
 	if (!EntitySubsystem || After == Before)
 	{
@@ -1606,13 +1620,13 @@ int32 UHOLUnitSubsystem::ApplyTechnologyHealth(const int32 Slot, const int32 Bef
 	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
 	{
 		const FHOLUnitRecord& Record = Unit.Value;
-		if (Record.bDying || !EntityManager.IsEntityValid(Record.Entity) || HOLSiege::GetHealthStat(Record.TypeName).IsNone())
+		if (Record.bDying || !EntityManager.IsEntityValid(Record.Entity))
 		{
 			continue;
 		}
 		FHOLUnitStateFragment* State = EntityManager.GetFragmentDataPtr<FHOLUnitStateFragment>(Record.Entity);
 		const FHOLUnitTypeConstants* Constants = EntityManager.GetConstSharedFragmentDataPtr<FHOLUnitTypeConstants>(Record.Entity);
-		if (!State || !Constants || State->OwnerPlayer != Slot || State->CurrentHealth <= 0.f)
+		if (!State || !Constants || State->OwnerPlayer != Slot || State->CurrentHealth <= 0.f || GetUnitHealthStat(*Constants) != Stat)
 		{
 			continue;
 		}

@@ -956,6 +956,8 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 		// A finished damaged building (prio:81): its Peasants at work repair it instead of building.
 		if (Site && Builders > 0 && Site->NeedsRepair())
 		{
+			// Its block shows the repairers as it shows the builders (prio:81, SetBuildersAtWork was never called during a repair).
+			Site->SetBuildersAtWork(Builders);
 			ApplyRepair(World, Pair.Key, *Site, Builders);
 			continue;
 		}
@@ -1047,6 +1049,11 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 	{
 		if (!It.Key().IsValid() || !It.Key()->NeedsRepair() || !WorkersBySite.Contains(It.Key()))
 		{
+			// The Peasants left or the building is whole: its block shows no repairer any more.
+			if (It.Key().IsValid() && It.Key()->IsFinished())
+			{
+				It.Key()->SetBuildersAtWork(0);
+			}
 			It.RemoveCurrent();
 		}
 	}

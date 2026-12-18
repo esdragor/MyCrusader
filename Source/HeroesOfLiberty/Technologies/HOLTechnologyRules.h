@@ -101,6 +101,9 @@ namespace HOLTechnology
 	inline const FName WorkerCarryStat(TEXT("WorkerCarry"));
 	inline const FName WorkerSpeedStat(TEXT("WorkerSpeed"));
 
+	/** D695 (Logistics): the percent the army (every unit that does not carry: no worker) gains on its walk outside combat. */
+	inline const FName ArmyMarchSpeedStat(TEXT("ArmyMarchSpeed"));
+
 	/** T6: the statistics the Forge's attack technologies change (MeleeAttack, RangedAttack of the table): a hit's base attack, by the attack's type. */
 	inline const FName MeleeAttackStat(TEXT("MeleeAttack"));
 	inline const FName RangedAttackStat(TEXT("RangedAttack"));
