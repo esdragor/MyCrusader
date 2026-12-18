@@ -711,6 +711,16 @@ bool FHOLVolcanoFreshDepositWorldTest::RunTest(const FString& Parameters)
 	const int32 Before = Sources->GetSources().Num();
 	W.RunTo(RestAt - 2.f);
 	TestEqual(TEXT("before the rest: no new source"), Sources->GetSources().Num(), Before);
+	// ELROND-1940 (prio:62), the doors the AI reads through UHOLVolcanoLibrary: the site's layout as the volcano holds it, and no fresh deposit before the rest.
+	const FHOLVolcanoSiteLayout Layout = UHOLVolcanoLibrary::GetSiteLayout(W.World, 0);
+	if (TestEqual(TEXT("the layout door gives the site's flow"), Layout.Flows.Num(), 1))
+	{
+		TestEqual(TEXT("... with its three points"), Layout.Flows[0].Points.Num(), 3);
+		TestTrue(TEXT("... the same points"), Layout.Flows[0].Points.Num() == 3 && Layout.Flows[0].Points[1].Equals(Flow.Points[1], 0.01) && Layout.Flows[0].Points[2].Equals(Flow.Points[2], 0.01));
+	}
+	TestFalse(TEXT("the layout door of this site: no altar"), Layout.bAltarPresent);
+	TestEqual(TEXT("the layout door of an unknown site: no flow"), UHOLVolcanoLibrary::GetSiteLayout(W.World, 7).Flows.Num(), 0);
+	TestFalse(TEXT("the fresh deposit door: nothing before the rest"), UHOLVolcanoLibrary::GetFreshDeposit(W.World, 0).bPresent);
 	W.RunTo(RestAt + 2.f);
 	if (TestEqual(TEXT("the basalt is passable: exactly one new source"), Sources->GetSources().Num(), Before + 1))
 	{
@@ -727,6 +737,11 @@ bool FHOLVolcanoFreshDepositWorldTest::RunTest(const FString& Parameters)
 		const FHOLSourceTypeRow* Row = Sources->GetType(Fresh.TypeIndex);
 		TestTrue(TEXT("... holding what its type holds"), Row && Fresh.Remaining == Row->Amount && Fresh.Remaining > 0);
 		TestEqual(TEXT("... the volcano's own list of the site's fresh deposits has it"), W.Volcano->GetFreshSourceIndices(0).Num(), 1);
+		const FHOLVolcanoFreshView FreshView = UHOLVolcanoLibrary::GetFreshDeposit(W.World, 0);
+		TestTrue(TEXT("... the fresh deposit door reads it"), FreshView.bPresent);
+		TestTrue(TEXT("... at its place"), FreshView.Location.Equals(Fresh.Location, 0.01));
+		TestEqual(TEXT("... of its kind (0 gold, 1 stone)"), FreshView.Kind, Fresh.Resource == EHOLResource::Gold ? 0 : 1);
+		TestTrue(TEXT("... of its type"), FreshView.TypeName == Expected.TypeName);
 	}
 	W.RunTo(RestAt + 30.f);
 	TestEqual(TEXT("30 s on: still one (placed once per cycle, not at every step)"), Sources->GetSources().Num(), Before + 1);
