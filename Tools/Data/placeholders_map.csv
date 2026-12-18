@@ -9,6 +9,7 @@ Spearman,UnitTypes,^- Lancier L.gion
 ManAtArms,UnitTypes,^- Garde \(Homme d.armes\) Aube
 King,UnitTypes,^- Roi
 Hero,UnitTypes,^- H.ros Paladin-Commandant
+DamnedLord,UnitTypes,^- H.ros L.gions
 Crossbowman,UnitTypes,^- Arbal.trier Aube
 Monk,UnitTypes,^- Moine \(commun\)
 LuminousMonk,UnitTypes,^- Moine Lumineux

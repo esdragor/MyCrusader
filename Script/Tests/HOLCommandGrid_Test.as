@@ -1097,9 +1097,25 @@ void Test_GridUngarrisonAllCellOfAGarrisonedBuilding(FUnitTest& T)
 	Units.bGarrisonOccupied = true;
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Units, Cell).Command != EHOLGridCommandKind::UngarrisonAll, "units selected, no building: no Sortir tous cell");
 }
-// SAURON-2240 (D1005, Q-ecarts-docs-1201 question 15): "Sortir tous" sits on the case 3 (R) of the main Forum ONLY, case 7 (F) on every other garrison.
-// Red until the rule moves the Forum's cell: on the Forum, case 7 is the third lane of the Templars (Specialize), so the old cell hid it.
-void Test_GridUngarrisonAllCellIsRThreeOnTheForumOnly(FUnitTest& T)
+// GLORFINDEL-1940 (D1076, answer 2026-12-18 17:4x): "Sortir tous" sits on the SAME case 7 (F) on EVERY garrison, the main Forum included (the old Forum exception, case 3, is gone).
+// Red before the rule: the Forum answered case 3 and kept the case 7 for its third lane. The Forum's lane that sat on the case 7 leaves it for the free case 3 (R) while the
+// garrison holds somebody (Sortir tous takes the case 7), and stays where it was (5 6 7) when nobody is inside. Every cell below is ASKED to the rule, nothing typed by hand.
+int GSTCountOnGrid(const FHOLGridContextView& Context, int Faction, EHOLGridCommandKind Kind, int Option, int& FoundCell)
+{
+	int Count = 0;
+	FoundCell = -1;
+	for (int Cell = 0; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	{
+		FHOLGridCommandView View = HOLCommandGridRules::GetCommandForFaction(Context, Cell, Faction);
+		if (View.Command == Kind && (Option < 0 || View.Option == Option))
+		{
+			Count++;
+			FoundCell = Cell;
+		}
+	}
+	return Count;
+}
+void Test_GridUngarrisonAllCellIsFSevenOnEveryGarrison(FUnitTest& T)
 {
 	FHOLGridContextView Forum;
 	Forum.bOwnBuilding = true;
@@ -1109,22 +1125,44 @@ void Test_GridUngarrisonAllCellIsRThreeOnTheForumOnly(FUnitTest& T)
 	Forum.SpecializationTier = 1;
 	Forum.SpecializationPendingOption = -1;
 	Forum.Produces = HOLCommandGridRead::GetProducesOf(n"MainCentre");
+	int OtherCell = HOLCommandGridRules::GetUngarrisonAllCellFor(false);
 	int ForumCell = HOLCommandGridRules::GetUngarrisonAllCellFor(true);
-	T.AssertEquals(3, ForumCell, "the Forum's Sortir tous is the case 3 (R)");
-	T.AssertTrue(HOLCommandGridRules::GetCommand(Forum, ForumCell).Command == EHOLGridCommandKind::UngarrisonAll, "Forum with occupants: its case 3 sends everyone out");
-	T.AssertTrue(HOLCommandGridRules::GetCommand(Forum, 7).Command != EHOLGridCommandKind::UngarrisonAll, "Forum: the case 7 (F) is no longer Sortir tous (the third lane keeps it)");
-
+	T.AssertEquals(7, OtherCell, "the other garrisons: Sortir tous on the case 7 (F)");
+	T.AssertEquals(OtherCell, ForumCell, "the Forum: the SAME case as every other garrison");
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Forum, OtherCell).Command == EHOLGridCommandKind::UngarrisonAll, "Forum with occupants: its case 7 sends everyone out");
 	FHOLGridContextView Chapel;
 	Chapel.bOwnBuilding = true;
 	Chapel.bBuildingFinished = true;
 	Chapel.bGarrisonOccupied = true;
 	Chapel.Produces = HOLCommandGridRead::GetProducesOf(n"Chapel");
-	int OtherCell = HOLCommandGridRules::GetUngarrisonAllCellFor(false);
-	T.AssertEquals(7, OtherCell, "the other garrisons keep the case 7 (F)");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, OtherCell).Command == EHOLGridCommandKind::UngarrisonAll, "Chapel with occupants: its case 7 sends everyone out");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, 3).Command != EHOLGridCommandKind::UngarrisonAll, "Chapel: the case 3 (R) is not Sortir tous");
+
+	// A Templar seat (3 lanes) and a Dawn seat (2 lanes): ONE Sortir tous, on the case 7, and every lane still reachable on a case other than 7.
+	for (int Pass = 0; Pass < 2; Pass++)
+	{
+		int Faction = Pass == 0 ? int(EHOLFaction::Templars) : int(EHOLFaction::DawnOrder);
+		int Lanes = HOLSpecialization::OptionCountOf(EHOLFaction(Faction));
+		int SortirCell = -1;
+		T.AssertEquals(1, GSTCountOnGrid(Forum, Faction, EHOLGridCommandKind::UngarrisonAll, -1, SortirCell), f"faction {Faction}: one Sortir tous on the Forum's grid");
+		T.AssertEquals(OtherCell, SortirCell, f"faction {Faction}: that Sortir tous is the case 7");
+		for (int Lane = 0; Lane < Lanes; Lane++)
+		{
+			int LaneCell = -1;
+			T.AssertEquals(1, GSTCountOnGrid(Forum, Faction, EHOLGridCommandKind::Specialize, Lane, LaneCell), f"faction {Faction}: lane {Lane} is offered exactly once while the garrison is occupied");
+			T.AssertTrue(LaneCell != OtherCell, f"faction {Faction}: lane {Lane} is not on the case 7 (Sortir tous)");
+		}
+		int MovedCell = -1;
+		T.AssertEquals(1, GSTCountOnGrid(Forum, Faction, EHOLGridCommandKind::Specialize, Lanes - 1, MovedCell), f"faction {Faction}: the last lane is offered once");
+		T.AssertEquals(3, MovedCell, f"faction {Faction}: the lane that sat on the case 7 now sits on the free case 3 (R)");
+	}
+
+	// Nobody inside: the lanes stay where the players know them (Templars 5 6 7), no Sortir tous.
 	Forum.bGarrisonOccupied = false;
-	T.AssertTrue(HOLCommandGridRules::GetCommand(Forum, ForumCell).Command != EHOLGridCommandKind::UngarrisonAll, "Forum with nobody inside: no Sortir tous");
+	int EmptyCell = -1;
+	T.AssertEquals(0, GSTCountOnGrid(Forum, int(EHOLFaction::Templars), EHOLGridCommandKind::UngarrisonAll, -1, EmptyCell), "Forum with nobody inside: no Sortir tous");
+	FHOLGridCommandView LaneSeven = HOLCommandGridRules::GetCommandForFaction(Forum, 7, int(EHOLFaction::Templars));
+	T.AssertTrue(LaneSeven.Command == EHOLGridCommandKind::Specialize && LaneSeven.Option == 2, "Forum with nobody inside: the third lane stays on the case 7");
 }
 // D893 (ARWEN-1125f, A3): the three units of tier 1 of the Templars (Sergent du Temple, Frere infirmier, Arbaletrier a pavois) need NO technology.
 // Every value is READ from the compiled tables: the producers through HOLCommandGridRead::GetProducesOf (the list the command grid shows), the tier

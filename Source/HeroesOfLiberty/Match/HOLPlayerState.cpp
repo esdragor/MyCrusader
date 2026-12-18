@@ -235,21 +235,29 @@ void AHOLPlayerState::OnRep_HeroPrivate()
 
 bool AHOLPlayerState::AddTechnology(const FName Technology, const FVector2D& Place)
 {
-	static const FName RamHealthStat(TEXT("RamHealth"));
-	const int32 HealthBefore = GetTechnologyBonusPercent(RamHealthStat);
+	// The statistics that raise the health of units: the Rams (RamHealth) and the units of the base (CoreUnitHealth, Veterans, D695).
+	static const FName UnitHealthStats[] = { FName(TEXT("RamHealth")), FName(TEXT("CoreUnitHealth")) };
+	int32 HealthBefore[UE_ARRAY_COUNT(UnitHealthStats)];
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(UnitHealthStats); ++Index)
+	{
+		HealthBefore[Index] = GetTechnologyBonusPercent(UnitHealthStats[Index]);
+	}
 	if (!Technologies.Add(Technology, Place))
 	{
 		return false;
 	}
 	TechnologyBonus.Reset();
-	// S5 (Reinforced Ram): the Rams alive gain the new health at once, those born later are born with it (UHOLUnitSubsystem).
-	const int32 HealthAfter = GetTechnologyBonusPercent(RamHealthStat);
-	if (HealthAfter != HealthBefore && GetWorld() != nullptr)
+	// S5 (Reinforced Ram, Veterans): the units alive gain the new health at once, those born later are born with it (UHOLUnitSubsystem).
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(UnitHealthStats); ++Index)
 	{
-		if (UHOLUnitSubsystem* Units = GetWorld()->GetSubsystem<UHOLUnitSubsystem>())
+		const int32 HealthAfter = GetTechnologyBonusPercent(UnitHealthStats[Index]);
+		if (HealthAfter != HealthBefore[Index] && GetWorld() != nullptr)
 		{
-			const int32 Raised = Units->ApplyTechnologyHealth(PlayerIndex, HealthBefore, HealthAfter);
-			UE_LOG(LogTemp, Display, TEXT("Technology: slot %d RamHealth +%d %%: %d units raised"), PlayerIndex, HealthAfter, Raised);
+			if (UHOLUnitSubsystem* Units = GetWorld()->GetSubsystem<UHOLUnitSubsystem>())
+			{
+				const int32 Raised = Units->ApplyTechnologyHealth(PlayerIndex, UnitHealthStats[Index], HealthBefore[Index], HealthAfter);
+				UE_LOG(LogTemp, Display, TEXT("Technology: slot %d %s +%d %%: %d units raised"), PlayerIndex, *UnitHealthStats[Index].ToString(), HealthAfter, Raised);
+			}
 		}
 	}
 	OnTechnologiesChanged.Broadcast();

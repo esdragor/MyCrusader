@@ -319,7 +319,10 @@ bool FHOLSiteHolyColumnTest::RunTest(const FString& Parameters)
 		const int32 LegionsHeroSite = Fixture.Sites->AddSite(FVector2D(8000., 0.), 1500.f);
 		TestTrue(TEXT("a Monk of slot 0 (Dawn)"), Fixture.Place(TEXT("LuminousMonk"), 0, FVector(0., 0., 0.)) != 0);
 		TestTrue(TEXT("a Monk of slot 1 (Legions)"), Fixture.Place(TEXT("Monk"), 1, FVector(4000., 0., 0.)) != 0);
-		TestTrue(TEXT("a hero of slot 1 (Legions)"), Fixture.Place(TEXT("Hero"), 1, FVector(8000., 0., 0.)) != 0);
+		// The Legions' hero is the Damned Lord (Factions.csv Legions_Hero, galadriel-libre-1915): the hero role is read from the table, not the "Hero" type name.
+		const FName LegionsHero = HOLFactionRules::GetTable().FindRoleType(Legions, HOLFactionRules::Roles::Hero);
+		TestEqual(TEXT("the Legions' hero role is the Damned Lord"), LegionsHero, FName(TEXT("DamnedLord")));
+		TestTrue(TEXT("a hero of slot 1 (Legions)"), Fixture.Place(*LegionsHero.ToString(), 1, FVector(8000., 0., 0.)) != 0);
 		Fixture.Tick(3 * HoldSteps());
 		TestEqual(TEXT("game table: the Dawn Monk takes"), Fixture.State(DawnMonkSite).Owner, 0);
 		TestEqual(TEXT("game table: a Legions Monk takes nothing"), Fixture.State(LegionsMonkSite).Owner, static_cast<int32>(INDEX_NONE));
