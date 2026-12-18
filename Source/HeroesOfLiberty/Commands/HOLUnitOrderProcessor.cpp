@@ -126,10 +126,14 @@ namespace UE::HeroesOfLiberty::Orders
 	/** T5 (WorkerSpeed, the Wheelbarrow): the percent each slot's technologies add to its workers' walk, read once a step from the players' states. */
 	int32 WorkerSpeedPercent[FHOLMatchConfig::MaxSlots] = {};
 
-	/** The speed of a unit of this type owned by this slot, before hol.Units.SpeedScale: its type's, a worker's (CarryCapacity > 0) plus its owner's WorkerSpeed percent. */
+	/** D695 (ArmyMarchSpeed, Logistics): the percent each slot's technologies add to its army's march (every unit that does not carry), read with WorkerSpeedPercent. */
+	int32 ArmyMarchSpeedPercent[FHOLMatchConfig::MaxSlots] = {};
+
+	/** The speed of a unit of this type owned by this slot, before hol.Units.SpeedScale: its type's, a worker's (CarryCapacity > 0) plus its owner's WorkerSpeed percent, any other unit's plus its owner's ArmyMarchSpeed percent. */
 	float GetTypeSpeed(const FHOLUnitTypeConstants& Constants, const int32 Owner)
 	{
-		const int32 Percent = Constants.CarryCapacity > 0 && Owner >= 0 && Owner < FHOLMatchConfig::MaxSlots ? WorkerSpeedPercent[Owner] : 0;
+		const bool bSlot = Owner >= 0 && Owner < FHOLMatchConfig::MaxSlots;
+		const int32 Percent = !bSlot ? 0 : (Constants.CarryCapacity > 0 ? WorkerSpeedPercent[Owner] : ArmyMarchSpeedPercent[Owner]);
 		return Constants.Speed * (1.f + 0.01f * static_cast<float>(Percent));
 	}
 
@@ -729,6 +733,10 @@ void UHOLUnitOrderProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 	{
 		Percent = 0;
 	}
+	for (int32& Percent : ArmyMarchSpeedPercent)
+	{
+		Percent = 0;
+	}
 	if (const AGameStateBase* GameState = World ? World->GetGameState() : nullptr)
 	{
 		for (const APlayerState* PlayerState : GameState->PlayerArray)
@@ -738,6 +746,7 @@ void UHOLUnitOrderProcessor::Execute(FMassEntityManager& EntityManager, FMassExe
 			if (Slot >= 0 && Slot < FHOLMatchConfig::MaxSlots)
 			{
 				WorkerSpeedPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::WorkerSpeedStat);
+				ArmyMarchSpeedPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::ArmyMarchSpeedStat);
 			}
 		}
 	}

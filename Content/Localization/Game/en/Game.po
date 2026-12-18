@@ -489,6 +489,20 @@ msgctxt "HOLFactionSlot,PowerRefusedTier"
 msgid "Palier insuffisant"
 msgstr "Tier too low"
 
+#. Key:	PowerRefusedCooldown
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(381)
+#: Script/Factions/HOLFactionPowerServer.as(381)
+msgctxt "HOLFactionSlot,PowerRefusedCooldown"
+msgid "Pouvoir en recharge"
+msgstr "Power on cooldown"
+
+#. Key:	PowerRefusedChallenge
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(385)
+#: Script/Factions/HOLFactionPowerServer.as(385)
+msgctxt "HOLFactionSlot,PowerRefusedChallenge"
+msgid "Défi du Chevalier impossible"
+msgstr "Knight's Challenge unavailable"
+
 #. Key:	PowerReady
 #. SourceLocation:	Script/Factions/HOLPowerDisplay.as(55)
 #: Script/Factions/HOLPowerDisplay.as(55)
@@ -2916,7 +2930,7 @@ msgstr "Hero and duel"
 #: Script/UI/HOLTutorialChapters.as(239)
 msgctxt "HOLTutorialChapters,Instruction_Duel"
 msgid "Conduisez votre héros au centre de la carte, loin des Forums : le héros adverse vient vous y défier. Cliquez vite sur « Accepter », puis gagnez le duel : le vaincu meurt et revient plus tard à son Forum."
-msgstr "Lead your hero to the centre of the map, away from the Forums: the enemy hero comes there to challenge you. Click « Accepter » quickly, then win the duel: the loser dies and returns to his Forum after a while."
+msgstr "Lead your hero to the centre of the map, away from the Forums: the enemy hero comes there to challenge you. Click « Accept » quickly, then win the duel: the loser dies and returns to his Forum after a while."
 
 #. Key:	Title_Age
 #. SourceLocation:	Script/UI/HOLTutorialChapters.as(240)

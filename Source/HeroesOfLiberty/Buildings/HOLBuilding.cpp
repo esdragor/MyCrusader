@@ -19,6 +19,9 @@
 #include "HeroesOfLibertyLog.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerColors.h"
+#include "Match/HOLPlayerState.h"
+#include "Siege/HOLSiegeRules.h"
+#include "GameFramework/GameStateBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Buildings/HOLGateNav.h"
 #include "NavAreas/NavArea_Null.h"
@@ -31,7 +34,7 @@
 #include "Iris/ReplicationSystem/Filtering/NetObjectFilter.h"
 #include "Iris/ReplicationSystem/ReplicationSystem.h"
 #include "Net/Iris/ReplicationSystem/EngineReplicationBridge.h"
-#include "Net/Iris/ReplicationSystem/ReplicationSystemUtil.h"
+#include "Net/Iris/ReplicationSystem/ReplicationSystemUtil.h"
 #include "Presentation/HOLCombatSoundSubsystem.h"
 #endif
 
@@ -342,7 +345,26 @@ void AHOLBuilding::OnRep_BuildersAtWork()
 int32 AHOLBuilding::GetMaxHealth() const
 {
 	const FHOLBuildingTypeRow* Type = GetType();
-	return Type ? Type->MaxHealth : 0;
+	if (!Type)
+	{
+		return 0;
+	}
+	// D715 (Masonry, Fortifications): a wall, gate or tower (HOLSiege::GetHealthStat = WallTowerHealth) has its owner's percent more health; the
+	// damage taken stays in points, so a finished technology raises what is left by the same amount.
+	static const FName WallTowerHealthStat(TEXT("WallTowerHealth"));
+	const UWorld* World = GetWorld();
+	if (OwnerPlayer < FHOLMatchConfig::MaxSlots && World && World->GetGameState() && HOLSiege::GetHealthStat(GetTypeName()) == WallTowerHealthStat)
+	{
+		for (const APlayerState* PlayerState : World->GetGameState()->PlayerArray)
+		{
+			const AHOLPlayerState* HOLPlayerState = Cast<AHOLPlayerState>(PlayerState);
+			if (HOLPlayerState && HOLPlayerState->GetPlayerIndex() == static_cast<int32>(OwnerPlayer))
+			{
+				return HOLSiege::GetBuildingMaxHealth(Type->MaxHealth, HOLPlayerState->GetTechnologyBonusPercent(WallTowerHealthStat));
+			}
+		}
+	}
+	return Type->MaxHealth;
 }
 
 int32 AHOLBuilding::GetHealth() const

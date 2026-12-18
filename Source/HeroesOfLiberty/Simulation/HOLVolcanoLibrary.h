@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "Simulation/HOLVolcanoRulesLibrary.h"
 #include "HOLVolcanoLibrary.generated.h"
 
 /**
@@ -93,6 +94,20 @@ public:
 	/** The site's view now. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Volcano", meta = (WorldContext = "WorldContextObject"))
 	static FHOLVolcanoSiteView GetSiteView(const UObject* WorldContextObject, int32 SiteIndex);
+
+	/**
+	 * The site's flows and altar as the map lays them (prio:62, ELROND-1940: the AI settles on the slopes, HOLAIVolcano::OrderSources). Server and solo only: a client
+	 * has no site, so the layout it gets is empty (no flow).
+	 */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Volcano", meta = (WorldContext = "WorldContextObject"))
+	static FHOLVolcanoSiteLayout GetSiteLayout(const UObject* WorldContextObject, int32 SiteIndex);
+
+	/**
+	 * The latest fresh deposit the site's cooled flow left (D379), read from the source registry: bPresent false when none yet (or on a client). Kind 0 Gold, 1 Stone;
+	 * Location and TypeName are the source's. Along and bBig are not kept by the registry (left at 0 / false).
+	 */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Volcano", meta = (WorldContext = "WorldContextObject"))
+	static FHOLVolcanoFreshView GetFreshDeposit(const UObject* WorldContextObject, int32 SiteIndex);
 
 	/**
 	 * V11: the lit altars of the match as slot PlayerIndex measures them (server and solo; empty on a client, without site, without Catastrophe,

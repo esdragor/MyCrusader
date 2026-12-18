@@ -63,3 +63,44 @@ void Test_DuelWindowScreenUsesTexts(FUnitTest& T)
 	T.AssertFalse(Source.Contains("FText::FromString(\"Refuser\")"), "the refuse label is not a French literal");
 	T.AssertTrue(Source.Contains("HOLDuelWindowTexts::"), "the duel window reads HOLDuelWindowTexts");
 }
+
+// The msgstr (one line) after the msgctxt "<Context>" of a Game.po; empty when the key is missing.
+FString DWT_PoValue(const FString& Po, const FString& Context)
+{
+	TArray<FString> Lines;
+	Po.ParseIntoArray(Lines, "\n", true);
+	const FString Wanted = "msgctxt \"" + Context + "\"";
+	for (int Index = 0; Index < Lines.Num(); Index++)
+	{
+		if (Lines[Index].TrimStartAndEnd() != Wanted)
+			continue;
+		for (int Next = Index + 1; Next < Lines.Num() && Next <= Index + 3; Next++)
+		{
+			const FString Line = Lines[Next].TrimStartAndEnd();
+			if (Line.StartsWith("msgstr \"") && Line.EndsWith("\""))
+				return Line.Mid(8, Line.Len() - 9);
+		}
+	}
+	return "";
+}
+
+// The tutorial's duel chapter tells the player which button to click: in English and Japanese it must name the button the window really
+// shows (the translated "Accept"), not the French source "Accepter" (the window's button was localised by CELEBORN-1155, the sentence was not).
+void Test_TutorialDuelInstructionNamesRealButton(FUnitTest& T)
+{
+	TArray<FString> Languages;
+	Languages.Add("en");
+	Languages.Add("ja");
+	for (const FString& Language : Languages)
+	{
+		FString Po;
+		const bool bRead = FFileHelper::LoadFileToString(Po, FPaths::ProjectContentDir() + "Localization/Game/" + Language + "/Game.po");
+		T.AssertTrue(bRead, "Game.po read for " + Language);
+		const FString Button = DWT_PoValue(Po, "HOLDuelWindow,Accept");
+		const FString Instruction = DWT_PoValue(Po, "HOLTutorialChapters,Instruction_Duel");
+		T.AssertFalse(Button.IsEmpty(), Language + " accept button translated");
+		T.AssertFalse(Instruction.IsEmpty(), Language + " duel instruction translated");
+		T.AssertFalse(Instruction.Contains("Accepter"), Language + " duel instruction does not name the French button");
+		T.AssertTrue(Instruction.Contains(Button), Language + " duel instruction names the real button: " + Button);
+	}
+}

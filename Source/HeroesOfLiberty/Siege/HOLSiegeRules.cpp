@@ -56,12 +56,39 @@ namespace HOLSiege
 		return false;
 	}
 
-	FName GetHealthStat(const FName TypeName)
+	FName GetHealthStat(const FName TypeName, const bool bCoreUnit)
 	{
-		// The names of the technology table's statistics (Tools/Data/Technologies.csv, ReinforcedRam and HeavyMunitions).
+		// The names of the technology table's statistics (Tools/Data/Technologies.csv: ReinforcedRam, Masonry, Fortifications, Veterans).
 		static const FName Ram(TEXT("Ram"));
 		static const FName RamHealth(TEXT("RamHealth"));
-		return TypeName == Ram ? RamHealth : FName(NAME_None);
+		static const FName CoreUnitHealth(TEXT("CoreUnitHealth"));
+		static const FName WallTowerHealth(TEXT("WallTowerHealth"));
+		static const FName WallsAndTowers[] = {
+			FName(TEXT("Palisade")), FName(TEXT("PalisadeGate")), FName(TEXT("StoneWall")), FName(TEXT("StoneGate")),
+			FName(TEXT("TowerWood")), FName(TEXT("StoneTower")), FName(TEXT("ReinforcedTower")) };
+		if (TypeName == Ram)
+		{
+			return RamHealth;
+		}
+		for (const FName& Building : WallsAndTowers)
+		{
+			if (TypeName == Building)
+			{
+				return WallTowerHealth;
+			}
+		}
+		return bCoreUnit ? CoreUnitHealth : FName(NAME_None);
+	}
+
+	bool IsCoreUnit(const FName TypeName, const bool bHeroOrKing, const bool bWorker)
+	{
+		EEngine Engine = EEngine::Ram;
+		return !TypeName.IsNone() && !bHeroOrKing && !bWorker && !FindEngine(TypeName, Engine);
+	}
+
+	int32 GetBuildingMaxHealth(const int32 BaseHealth, const int32 HealthPercent)
+	{
+		return FMath::RoundToInt(static_cast<float>(BaseHealth) * (1.f + 0.01f * static_cast<float>(FMath::Max(HealthPercent, 0))));
 	}
 
 	FName GetDamageStat(const FName TypeName)

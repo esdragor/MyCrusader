@@ -143,10 +143,16 @@ bool FHOLRepairMasonryTest::RunTest(const FString& Parameters)
 			};
 			// Until the Masonry's house is whole (capped), the plain one must still be hurt: the Masonry rebuilds faster.
 			int32 Steps = 0;
+			int32 MostAtWork = 0;
 			while (Houses[1]->NeedsRepair() && Steps++ < 4000)
 			{
 				RunStep();
+				MostAtWork = FMath::Max(MostAtWork, static_cast<int32>(Houses[1]->GetBuildersAtWork()));
 			}
+			// ELROND-2006 (prio:81, item 5 of the C++ lot): the house's block shows its Peasants at work while they repair it (SetBuildersAtWork in ApplyRepair), then none.
+			TestEqual(TEXT("the two Peasants repairing are shown at work on the house"), MostAtWork, 2);
+			RunStep();
+			TestEqual(TEXT("the repaired house shows no builder at work"), static_cast<int32>(Houses[1]->GetBuildersAtWork()), 0);
 			TestFalse(TEXT("the Masonry's house is whole again"), Houses[1]->NeedsRepair());
 			TestTrue(TEXT("the plain house is still hurt when the Masonry's is whole (the Masonry repairs faster)"), Houses[0]->NeedsRepair());
 			// Then the plain one too: the same repair took less of the Masonry owner's stock.

@@ -26,8 +26,9 @@ namespace HOLCommandGridRules
 	const int PatrolCell = 7;
 	// D813 (Q-garrison-ui Q1 C, Q-garrison-cell): the Sortir tous cell of a finished building with occupants; one line to move it (F on the AZERTY grid, second row, last column).
 	const int UngarrisonAllCell = 7;
-	// D1005: the main Forum's Sortir tous cell (R, cell 3: free there, the Forum's units are cells 0 1, the Crusade call 4, the lanes 5 6 7).
-	const int ForumUngarrisonAllCell = 3;
+	// D1076 (answer 2026-12-18 17:4x, GLORFINDEL-1940): the Forum has NO Sortir tous exception any more (the old D1005 case 3 is gone). The lane that sat on the case 7
+	// leaves it for this free case (R, cell 3: the Forum's units are cells 0 1, the Crusade call 4) while the garrison is occupied.
+	const int ForumLaneMovedCell = 3;
 	const int HeroAbilityCloseRanks = 1;
 	const int HeroAbilityBanner = 2;
 	const float LockedAgePanelOpacity = 0.55f;
@@ -36,9 +37,9 @@ namespace HOLCommandGridRules
 	int GetGridColumns() { return GridColumns; }
 	int GetCancelCell() { return CancelCell; }
 	int GetUngarrisonAllCell() { return UngarrisonAllCell; }
-	// SAURON-2240 (D1005, Q-ecarts-docs-1201 question 15): the Sortir tous cell of a garrison: case 3 (R) on the main Forum ONLY (its case 7 is the third lane), case 7 (F)
-	// elsewhere. The ONLY place of this choice (the rule below reads it).
-	int GetUngarrisonAllCellFor(bool bPrimaryForum) { return bPrimaryForum ? ForumUngarrisonAllCell : UngarrisonAllCell; }
+	// D1076 (GLORFINDEL-1940): the Sortir tous cell of a garrison: case 7 (F) on EVERY garrison, the main Forum included (bPrimaryForum kept for the callers). The ONLY
+	// place of this choice (the rule below reads it).
+	int GetUngarrisonAllCellFor(bool bPrimaryForum) { return UngarrisonAllCell; }
 	int GetResearchFirstCell() { return ResearchFirstCell; }
 	int GetNumAges() { return NumAges; }
 	int GetTradableGoods() { return TradableGoods; }
@@ -169,6 +170,23 @@ namespace HOLCommandGridRules
 		return Result;
 	}
 
+	// D1076 (GLORFINDEL-1940): the specialization option shown on this cell of the Forum's grid (-1 = none). The options sit on FirstOption .. FirstOption + OptionCount - 1;
+	// while the garrison is occupied the option that would sit on the Sortir tous cell is shown on ForumLaneMovedCell instead (the case 7 is Sortir tous then).
+	int GetSpecializationOptionAt(const FHOLGridContextView& Context, int Cell, int FirstOption, int OptionCount)
+	{
+		int Collides = Context.bGarrisonOccupied ? GetUngarrisonAllCell() - FirstOption : -1;
+		bool bCollides = Collides >= 0 && Collides < OptionCount;
+		if (bCollides && Cell == ForumLaneMovedCell)
+		{
+			return Collides;
+		}
+		if (Cell >= FirstOption && Cell < FirstOption + OptionCount && !(bCollides && Cell - FirstOption == Collides))
+		{
+			return Cell - FirstOption;
+		}
+		return -1;
+	}
+
 	// GetCommand (cpp 55-134): what the cell of the grid on the right shows for this selection.
 	FHOLGridCommandView GetCommand(const FHOLGridContextView& Context, int Cell)
 	{
@@ -245,11 +263,11 @@ namespace HOLCommandGridRules
 				Result.Command = EHOLGridCommandKind::UngarrisonAll;
 			}
 			else if (Context.bPrimaryForum && !Context.bBuildingGroup && Context.SpecializationTier > 0
-				&& Cell >= FirstOption && Cell < FirstOption + OptionCount)
+				&& GetSpecializationOptionAt(Context, Cell, FirstOption, OptionCount) >= 0)
 			{
 				// SP3 (D332, D684, D785): the open tier's options (two, three for the Templars); the running one cancels at no cost (its time left on the cell), the
 				// other still starts (it replaces).
-				Result.Option = Cell - FirstOption;
+				Result.Option = GetSpecializationOptionAt(Context, Cell, FirstOption, OptionCount);
 				Result.Tier = Context.SpecializationTier;
 				bool bRunning = Result.Option == Context.SpecializationPendingOption;
 				Result.Command = bRunning ? EHOLGridCommandKind::CancelSpecialization : EHOLGridCommandKind::Specialize;

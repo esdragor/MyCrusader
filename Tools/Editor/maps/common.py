@@ -1607,6 +1607,21 @@ def spawn_relays(relays):
     layout.set_editor_property("relays", placed)
 
 
+def spawn_camps(camps):
+    """N2: the camps camp_sites posts as an AHOLCampLayout actor ([{"type", "x", "y"}], cm), read by UHOLCampSubsystem::LoadLayout as the match begins (it adds each with AddMixedCamp)."""
+    layout_class = unreal.load_class(None, "/Script/HeroesOfLiberty.HOLCampLayout")
+    if layout_class is None:
+        raise RuntimeError("Missing HOLCampLayout (is the HeroesOfLiberty module compiled?)")
+    layout = spawn(layout_class, label="CampLayout")
+    placed = []
+    for camp in camps:
+        placed_camp = unreal.HOLPlacedCamp()
+        placed_camp.set_editor_property("type", camp["type"])
+        placed_camp.set_editor_property("location", unreal.Vector(camp["x"], camp["y"], 0))
+        placed.append(placed_camp)
+    layout.set_editor_property("camps", placed)
+
+
 def spawn_sites(sites):
     """The map's sacred sites (S4, D697) as an AHOLSiteLayout actor, the same way as the relays: [(x, y, radius)] in cm, read by the server (Map.Table checks them)."""
     layout_class = unreal.load_class(None, "/Script/HeroesOfLiberty.HOLSiteLayout")
@@ -1660,8 +1675,8 @@ def min_trees_per_territory(recipe, sources):
 # camps on one another and every player has the same distances to them). PROVISIONAL LEVEL DESIGN: the circle's radius is the first of CAMP_FRACTIONS (a
 # fraction of the places' circle) where every camp is CAMP_BASE_CLEAR beyond a base's reach, CAMP_ZONE_CLEAR from every relay and site zone and inside the
 # bounds; the relays sit on the same middle angles nearer the middle, so the camps stand outside them. The rich veins of the far layer are not guarded yet.
-# No resource stands on a camp (reserved_discs). make_map only checks and counts them: laying them in the level (an HOLCampLayout read at load that calls
-# UHOLCampSubsystem::AddCamp) is the C++ lot of the session (TYPES_A_EXPOSER, HALDIR-1415).
+# No resource stands on a camp (reserved_discs). make_map checks them, counts them and lays them in the level (spawn_camps: an HOLCampLayout that
+# UHOLCampSubsystem::LoadLayout reads at load and turns into camps; the C++ lot of ELROND-1940, compiled with it).
 CAMP_TYPE = "Brigands"
 CAMP_BASE_CLEAR = 3000.0  # cm kept between a camp and the reach of a base
 CAMP_ZONE_CLEAR = 1500.0  # cm kept between a camp and a relay or a site zone (also the radius cleared of sources round a camp)
@@ -2171,8 +2186,10 @@ def make_map(recipe, module, on_saved):
     if sites:
         spawn_sites(sites)
 
-    camps = camp_sites(recipe, camp_avoid(recipe, relays, module))  # N2: the Brigands camps the map posts (checked here; laid by the C++ lot, see CAMP_TYPE)
+    camps = camp_sites(recipe, camp_avoid(recipe, relays, module))  # N2: the Brigands camps the map posts (checked, then laid as an HOLCampLayout the server reads at load)
     print("[maps] %s: %d neutral camps of %s posted" % (recipe.map_path, len(camps), CAMP_TYPE))
+    if camps:
+        spawn_camps(camps)
 
     # Volcano sites (V4b, D607): data read by the server, symmetric by construction; the module gives them (volcano(recipe)), the check refuses an unfair one.
     volcanoes = list(module.volcano(recipe)) if hasattr(module, "volcano") else []
