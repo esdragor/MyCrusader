@@ -36,6 +36,17 @@ namespace HOLGameNames
 			// D1011: the Dawn's Luminous Monk (Seal of Light); translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("LuminousMonk", "Moine Lumineux");
 		}
+		if (TypeName == FName(TEXT("TempleKnight")))
+		{
+			// FARAMIR-2250 (D1076, the Templars' fixed core, Stable): a key of its own so that the grid and tooltips show a name, not the
+			// raw type id; translated in Game.po fr / en / ja (Tools/Localization/fill_po.py).
+			return LOCTEXT("TempleKnight", "Chevalier du Temple");
+		}
+		if (TypeName == FName(TEXT("StandardBearer")))
+		{
+			// FARAMIR-2250 (D1076 A, the Templars' fixed core, produced by the Chapel); translated in Game.po fr / en / ja.
+			return LOCTEXT("StandardBearer", "Porte-gonfanon");
+		}
 		if (TypeName == FName(TEXT("Trapper")))
 		{
 			// SAURON-0953a (GDD 13.5, D159): the Shadow Circle Trapper; en / ja to add to Game.po by fill_po.py (journal).
