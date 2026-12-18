@@ -40,8 +40,10 @@ def parse_cost(text):
 
 
 def allows(faction_cell, faction):
-    """HOLFactionRules::Allows: empty or Common = everybody; else the faction is in the ';' list."""
+    """HOLFactionRules::Allows: empty or Common = everybody; a leading ! = everybody but the listed (D1068); else the faction is in the ';' list."""
     cell = (faction_cell or "").strip()
+    if cell.startswith("!"):
+        return faction not in [part.strip() for part in cell[1:].split(";")]
     return cell == "" or cell == "Common" or faction in [part.strip() for part in cell.split(";")]
 
 
@@ -115,6 +117,14 @@ def main():
     check("Zombie" in units and allows(units["Zombie"]["Faction"], "Legions") and not allows(units["Zombie"]["Faction"], "Dawn"),
           "the Zombie is the Legions' and not the Dawn's")
     check(any(r["Faction"] == "Legions" and r["Role"] == "Worker" and r["Type"] == "Zombie" for r in roles), "the Legions' Worker is the Zombie")
+
+    # D1068: the Cannon is every faction's but the Legions' (column "!Legions", read by FTable::Allows); the Trebuchet is everybody's.
+    if "Cannon" in units:
+        check(units["Cannon"]["Faction"] == "!Legions", "the Cannon's Faction column is the exclusion !Legions (D1068)")
+        check(allows(units["Cannon"]["Faction"], "Dawn") and allows(units["Cannon"]["Faction"], "Templars"), "the Cannon is open to the Dawn and to the other factions (D1068)")
+        check(not allows(units["Cannon"]["Faction"], "Legions"), "the Cannon is not open to the Legions (D1068)")
+    if "Trebuchet" in units:
+        check(allows(units["Trebuchet"]["Faction"], "Legions") and allows(units["Trebuchet"]["Faction"], "Dawn"), "the Trebuchet is everybody's (D1068)")
 
     # 3. The grids of the military buildings, as the Legions see them: the roster's units, never a Dawn-only one.
     for house, expected in LEGIONS_HOUSES.items():

@@ -15,7 +15,7 @@ void Test_SiegeCheckLibraryVectors(FUnitTest& T)
 	T.AssertEquals(3, HOLSiegeCheck::GetTier(Trebuchet), "the Trebuchet at tier 3");
 	T.AssertEquals(3, HOLSiegeCheck::GetTier(Cannon), "the Cannon at tier 3 (D180)");
 	T.AssertTrue(HOLSiegeCheck::InPrototype(Ram) && HOLSiegeCheck::InPrototype(Mangonel), "Ram and Mangonel in the prototype (D77)");
-	T.AssertFalse(HOLSiegeCheck::InPrototype(Trebuchet) || HOLSiegeCheck::InPrototype(Cannon), "the other two wait (D77)");
+	T.AssertTrue(HOLSiegeCheck::InPrototype(Trebuchet) && HOLSiegeCheck::InPrototype(Cannon), "the other two join at palier 3 (D1068, were out in D77)");
 
 	T.AssertEquals(int(EHOLSiegeBlock::Available), HOLSiegeCheck::Check(Ram, 1, true, true), "tier 1, workshop, paid: the Ram");
 	T.AssertEquals(int(EHOLSiegeBlock::TierTooLow), HOLSiegeCheck::Check(Ram, 0, true, true), "the Ram needs tier 1");
@@ -23,8 +23,8 @@ void Test_SiegeCheckLibraryVectors(FUnitTest& T)
 	T.AssertEquals(int(EHOLSiegeBlock::Available), HOLSiegeCheck::Check(Mangonel, 2, true, true), "tier 2 opens the Mangonel");
 	T.AssertEquals(int(EHOLSiegeBlock::NoWorkshop), HOLSiegeCheck::Check(Ram, 1, false, true), "no finished workshop");
 	T.AssertEquals(int(EHOLSiegeBlock::CannotPay), HOLSiegeCheck::Check(Ram, 1, true, false), "cannot pay");
-	T.AssertEquals(int(EHOLSiegeBlock::NotInPrototype), HOLSiegeCheck::Check(Trebuchet, 3, true, true), "the Trebuchet is refused even at tier 3");
-	T.AssertEquals(int(EHOLSiegeBlock::NotInPrototype), HOLSiegeCheck::Check(Cannon, 0, false, false), "outside the prototype comes first");
+	T.AssertEquals(int(EHOLSiegeBlock::Available), HOLSiegeCheck::Check(Trebuchet, 3, true, true), "the Trebuchet is available at tier 3 (D1068)");
+	T.AssertEquals(int(EHOLSiegeBlock::TierTooLow), HOLSiegeCheck::Check(Cannon, 0, false, false), "the tier comes first for the Cannon (D1068)");
 	T.AssertEquals(int(EHOLSiegeBlock::TierTooLow), HOLSiegeCheck::Check(Mangonel, 0, false, false), "then the tier");
 	T.AssertEquals(int(EHOLSiegeBlock::NoWorkshop), HOLSiegeCheck::Check(Mangonel, 2, false, false), "then the workshop");
 	T.AssertEquals(int(EHOLSiegeBlock::CannotPay), HOLSiegeCheck::Check(Mangonel, 2, true, false), "then the cost");
