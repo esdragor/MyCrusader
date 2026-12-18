@@ -9,5 +9,5 @@ Option A (defaut) : la regle reste telle quelle. Tant que plus de 3 editeurs son
 Option B : seuls les editeurs dont la ligne de commande contient `HeroesOfLiberty` ou `MyCrusader` comptent. Les editeurs d'un autre projet ne font qu'un WARN. Le changement se fait dans une tache d'outils, avec un test dans gate_test.
 Option C : comme B, mais les UnrealEditor-Cmd.exe de HeroesOfLiberty (quick_check, scenarios) entrent aussi dans le compte.
 
-Reponse:
+Reponse (utilisateur, 2026-12-18 17:4x, par l'interface de choix) : « B : HeroesOfLiberty seul » : option B CONFIRMEE (deja appliquee par TOOLS-1505, 263b331ff). Decision D1078 (Docs/Sujets/OutilsEtProcessus.md).
 Note : applique par defaut, TOOLS-1505, 263b331ff (option B : seuls les editeurs HeroesOfLiberty comptent, les autres en WARN nomme ; la valeur par defaut ecrite etait A, B appliquee sur ordre du lancement : a confirmer)
