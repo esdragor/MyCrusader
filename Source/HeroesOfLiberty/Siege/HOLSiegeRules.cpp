@@ -18,7 +18,8 @@ namespace HOLSiege
 
 	bool InPrototype(const EEngine Engine)
 	{
-		return Engine == EEngine::Ram || Engine == EEngine::Mangonel;
+		// D1068: the four engines of GDD 6.1 are in play (the Trebuchet and the Cannon open at palier 3, D180).
+		return Engine == EEngine::Ram || Engine == EEngine::Mangonel || Engine == EEngine::Trebuchet || Engine == EEngine::Cannon;
 	}
 
 	EBlock Check(const EEngine Engine, const int32 HeroTier, const bool bWorkshopFinished, const bool bCanPay)

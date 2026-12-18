@@ -24,17 +24,23 @@ def color(r, g, b):
 # M-Q10 (the user, 2026-10-30): no patches of sand or mud, a uniform grass: BFrom / CFrom 2.0, out of the noise's reach (0 to 1).
 # The Steppe: yellow-green grass, orange sand, dark mud.
 GROUNDS = {
-    "MI_Ground_Steppe": (color(0.115, 0.145, 0.055), color(0.300, 0.200, 0.085), color(0.060, 0.045, 0.030), 2200.0, 2.0, 0.04, 2.0, 0.04),
-    # The Hinterland (C2): a dark moss green, ochre sand and stony earth, grey-brown mud; smaller patches than the Steppe.
-    "MI_Ground_Hinterland": (color(0.080, 0.115, 0.050), color(0.260, 0.170, 0.080), color(0.070, 0.062, 0.055), 2000.0, 2.0, 0.04, 2.0, 0.04),
-    # 2026-11-04 (the user: "the ground of the Plain is grey; every map but the Steppe gets a real ground"): one textured ground per map, a uniform
-    # colour with no patches (BFrom / CFrom out of the noise's reach), each its own tone so that the maps tell apart.
-    "MI_Ground_Plain": (color(0.090, 0.165, 0.050), color(0.220, 0.200, 0.080), color(0.070, 0.060, 0.040), 2400.0, 2.0, 0.04, 2.0, 0.04),
-    "MI_Ground_Forest": (color(0.045, 0.090, 0.035), color(0.150, 0.110, 0.050), color(0.040, 0.035, 0.030), 2400.0, 2.0, 0.04, 2.0, 0.04),
-    "MI_Ground_Cols": (color(0.130, 0.120, 0.060), color(0.260, 0.200, 0.100), color(0.080, 0.070, 0.050), 2400.0, 2.0, 0.04, 2.0, 0.04),
-    "MI_Ground_Fords": (color(0.100, 0.160, 0.070), color(0.220, 0.200, 0.090), color(0.070, 0.060, 0.040), 2400.0, 2.0, 0.04, 2.0, 0.04),
-    "MI_Ground_ElDorado": (color(0.070, 0.130, 0.060), color(0.200, 0.170, 0.070), color(0.050, 0.050, 0.035), 2400.0, 2.0, 0.04, 2.0, 0.04),
-    "MI_Ground_Crown": (color(0.110, 0.130, 0.090), color(0.230, 0.200, 0.110), color(0.070, 0.065, 0.055), 2400.0, 2.0, 0.04, 2.0, 0.04),
+    # The Steppe: golden straw (sRGB hue 52).
+    "MI_Ground_Steppe": (color(0.163, 0.135, 0.024), color(0.423, 0.363, 0.097), color(0.040, 0.034, 0.008), 2200.0, 2.0, 0.04, 2.0, 0.04),
+    # The Hinterland (C2): dark moss green (hue 130); smaller patches than the Steppe.
+    "MI_Ground_Hinterland": (color(0.016, 0.073, 0.023), color(0.055, 0.183, 0.071), color(0.006, 0.020, 0.007), 2000.0, 2.0, 0.04, 2.0, 0.04),
+    # D675 (prio:258, 2026-12-18): each map its own hue family, 20+ degrees apart on the hue circle (Tools/Tests/ground_hues_test.py),
+    # so that a map is told by its ground. The Plain: vivid green (hue 105).
+    "MI_Ground_Plain": (color(0.027, 0.147, 0.010), color(0.103, 0.381, 0.053), color(0.009, 0.036, 0.004), 2400.0, 2.0, 0.04, 2.0, 0.04),
+    # The Forest: deep dark green (hue 155).
+    "MI_Ground_Forest": (color(0.007, 0.047, 0.026), color(0.026, 0.114, 0.068), color(0.003, 0.013, 0.008), 2400.0, 2.0, 0.04, 2.0, 0.04),
+    # The Cols: olive khaki (hue 76).
+    "MI_Ground_Cols": (color(0.091, 0.119, 0.036), color(0.245, 0.306, 0.117), color(0.024, 0.030, 0.011), 2400.0, 2.0, 0.04, 2.0, 0.04),
+    # The Fords: green-blue (hue 180).
+    "MI_Ground_Fords": (color(0.026, 0.133, 0.133), color(0.096, 0.342, 0.342), color(0.008, 0.033, 0.033), 2400.0, 2.0, 0.04, 2.0, 0.04),
+    # El Dorado: ochre sand (hue 30).
+    "MI_Ground_ElDorado": (color(0.196, 0.104, 0.043), color(0.513, 0.306, 0.158), color(0.047, 0.027, 0.013), 2400.0, 2.0, 0.04, 2.0, 0.04),
+    # The Crown: red-brown earth (hue 8).
+    "MI_Ground_Crown": (color(0.107, 0.029, 0.022), color(0.272, 0.095, 0.077), color(0.027, 0.009, 0.007), 2400.0, 2.0, 0.04, 2.0, 0.04),
 }
 
 

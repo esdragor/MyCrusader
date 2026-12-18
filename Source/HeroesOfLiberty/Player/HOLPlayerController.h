@@ -470,7 +470,11 @@ public:
 	 */
 	static constexpr int32 GridAttackMoveMode = 100;
 	static constexpr int32 GridBannerMode = 101;
-	/** The cursor this controller wants (PlayerTick applies it): the red attack cross while the attack-move waits for its point, else the arrow (A.2). */
+	/** The patrol's armed mode (HOLCommandGridAction::GetAimPatrol, F on the grid, prio:219): its legs are attack-moves, so it waits for its point with the attack cross too. */
+	static constexpr int32 GridPatrolMode = 104;
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|GridAction")
+	bool IsPatrolArmed() const { return FactionAimIndex == GridPatrolMode; }
+	/** The cursor this controller wants (PlayerTick applies it): the red attack cross while the attack-move or the patrol waits for its point, else the arrow (A.2). */
 	EMouseCursor::Type GetWantedMouseCursor() const;
 	/** GetWantedMouseCursor as EMouseCursor's number, for the script's tests (compare with HOLCommandGridRead::GetCursorCrosshairs / GetCursorDefault). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|GridAction")

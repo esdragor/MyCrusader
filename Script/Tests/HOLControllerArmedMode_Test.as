@@ -78,3 +78,34 @@ void Test_ControllerArmedModeCursor(FUnitTest& T)
 	}
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
+
+// HeroesOfLiberty.ControllerArmedMode.PatrolCursor
+// EFFECT: F armed the patrol (mode 104, GLORFINDEL-1225 prio:219): the cursor PlayerTick applies is the red attack cross while the patrol waits for its point
+// (a patrol is attack-move legs), and the arrow comes back once the mode is left; the banner (101) keeps the arrow.
+void Test_ControllerPatrolModeCursor(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "the test world");
+	if (TestWorld == nullptr)
+		return;
+	AHOLPlayerController Controller = HOLTestWorld::SpawnPlayerController(TestWorld);
+	T.AssertTrue(Controller != nullptr, "the controller");
+	if (Controller != nullptr)
+	{
+		const int Arrow = HOLCommandGridRead::GetCursorDefault();
+		const int Cross = HOLCommandGridRead::GetCursorCrosshairs();
+
+		Controller.SetArmedMode(HOLCommandGridAction::GetAimPatrol(), 0.0, 0);
+		T.AssertEquals(HOLCommandGridAction::GetAimPatrol(), Controller.GetArmedMode(), "F armed the patrol mode");
+		T.AssertEquals(Cross, Controller.GetWantedMouseCursorIndex(), "the patrol waits for its point: the red attack cross");
+
+		Controller.SetArmedMode(HOLCommandGridAction::GetAimBanner(), 1600.0, 0);
+		T.AssertEquals(Arrow, Controller.GetWantedMouseCursorIndex(), "arming the banner takes the patrol's cross away");
+
+		Controller.SetArmedMode(HOLCommandGridAction::GetAimPatrol(), 0.0, 0);
+		Controller.ScriptEscape();
+		T.AssertEquals(-1, Controller.GetArmedMode(), "Escape leaves the patrol");
+		T.AssertEquals(Arrow, Controller.GetWantedMouseCursorIndex(), "and the arrow comes back");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}

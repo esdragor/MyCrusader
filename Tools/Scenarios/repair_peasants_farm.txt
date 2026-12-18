@@ -1,0 +1,25 @@
+# FARAMIR-1225 diagnostic (prio:81 reste, D694 (4)) : apres une reparation, le Paysan repart-il recolter (ferme) ?
+# Une ferme batie en instantane, abimee, puis reparee par les quatre Paysans ; le journal dit s ils repartent sur le champ ou un champ libre.
+hol.Cheat.Resources 5000
+hol.Cheat.Population 165
+hol.Camera.FocusNear -600 0
+frames 2
+hol.Units.SpawnHere 4 Peasant 0 150
+waitunits 4
+hol.Build.PlaceNear Farm -1400 1200
+waitlog Construction: slot 0 placed Farm
+hol.Build.Instant 1
+hol.Select.Own
+waitlog Selection: 4 units (own)
+hol.Select.OrderNear -1400 1200
+waitlog Construction: slot 0 finished Farm
+hol.Build.Instant 0
+wait 6
+hol.Cheat.DamageNear 100 -1400 1200
+wait 1
+hol.Select.Own
+hol.Select.OrderNear -1400 1200
+waitlog Order: 4 units repair
+waitlog Repair: slot 0 repaired Farm
+wait 8
+quit

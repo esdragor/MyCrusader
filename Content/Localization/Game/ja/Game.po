@@ -6292,3 +6292,38 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "終了"
 
+#. Key:	Accept
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(22)
+#: Script/UI/HOLDuelWindowTexts.as(22)
+msgctxt "HOLDuelWindow,Accept"
+msgid "Accepter"
+msgstr "受ける"
+
+#. Key:	Refuse
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(23)
+#: Script/UI/HOLDuelWindowTexts.as(23)
+msgctxt "HOLDuelWindow,Refuse"
+msgid "Refuser"
+msgstr "断る"
+
+#. Key:	TitleIncoming
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(24)
+#: Script/UI/HOLDuelWindowTexts.as(24)
+msgctxt "HOLDuelWindow,TitleIncoming"
+msgid "Le héros du joueur {0} te défie en duel"
+msgstr "プレイヤー{0}の英雄があなたに決闘を挑んでいます"
+
+#. Key:	TitleSent
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(25)
+#: Script/UI/HOLDuelWindowTexts.as(25)
+msgctxt "HOLDuelWindow,TitleSent"
+msgid "Défi envoyé au héros du joueur {0}"
+msgstr "プレイヤー{0}の英雄に決闘を申し込みました"
+
+#. Key:	Timer
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(26)
+#: Script/UI/HOLDuelWindowTexts.as(26)
+msgctxt "HOLDuelWindow,Timer"
+msgid "{0} s"
+msgstr "{0}秒"
+

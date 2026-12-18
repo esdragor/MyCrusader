@@ -109,7 +109,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Siege")
 	static int32 GetTier(int32 Engine);
 
-	/** HOLSiege::InPrototype: the Ram and the Mangonel (D77); false for an engine out of range. */
+	/** HOLSiege::InPrototype: the four engines are in play (D1068, the Ram and the Mangonel alone in D77); false for an engine out of range. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Siege")
 	static bool InPrototype(int32 Engine);
 

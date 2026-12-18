@@ -1,0 +1,27 @@
+# FARAMIR-1225 diagnostic (prio:81 reste, D694 (4)) : apres une reparation, le Paysan repart-il recolter (camp) ?
+# Un moulin (camp de la nourriture) pres des baies, bati en instantane, abime, puis repare par les quatre Paysans ; le journal dit s ils repartent.
+hol.Cheat.Resources 5000
+hol.Cheat.Population 165
+hol.Camera.FocusNear -200 1400
+frames 2
+hol.Units.SpawnHere 4 Peasant 0 150
+waitunits 4
+hol.Build.PlaceNear Mill -200 3200
+waitlog Construction: slot 0 placed Mill
+hol.Build.Instant 1
+hol.Select.Own
+waitlog Selection: 4 units (own)
+hol.Select.OrderNear -200 3200
+waitlog Construction: slot 0 finished Mill
+hol.Build.Instant 0
+waitlog finished: 4 builders sent to gather
+waitlog Gather
+wait 3
+hol.Cheat.DamageNear 100 -200 3200
+wait 1
+hol.Select.Own
+hol.Select.OrderNear -200 3200
+waitlog Order: 4 units repair
+waitlog Repair: slot 0 repaired Mill
+wait 8
+quit

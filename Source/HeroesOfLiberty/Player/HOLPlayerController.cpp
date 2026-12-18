@@ -753,7 +753,7 @@ void AHOLPlayerController::BeginPlay()
 	{
 		SetChosenAge(HOLCommandGrid::GetChosenAgeAfter(ChosenAge, EHOLAgeEvent::SelectionChanged));
 		// No soldier left to give the attack-move to (A.2): its mode ends, and its red cursor with it.
-		if (IsAttackMoveArmed() && GetOwnSelectedSoldiers().IsEmpty())
+		if ((IsAttackMoveArmed() || IsPatrolArmed()) && GetOwnSelectedSoldiers().IsEmpty())
 		{
 			SetArmedMode(-1, 0.0, 0);
 		}
@@ -3432,7 +3432,8 @@ int32 AHOLPlayerController::GetArmedMode() const
 
 EMouseCursor::Type AHOLPlayerController::GetWantedMouseCursor() const
 {
-	return HOLCommandGrid::GetMouseCursor(IsAttackMoveArmed(), IsPlacing());
+	// The patrol (mode 104) waits for its point with the same red cross as the attack-move: its legs are attack-moves.
+	return HOLCommandGrid::GetMouseCursor(IsAttackMoveArmed() || IsPatrolArmed(), IsPlacing());
 }
 
 int32 AHOLPlayerController::GetArmedUnitId() const

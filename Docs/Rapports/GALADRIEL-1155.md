@@ -1,15 +1,31 @@
-# GALADRIEL-1155 (prio:60, Tour des necromanciens, D1008) : regle de couloir faite, branchement = lot C++
+# GALADRIEL-1155 (worktree HeroesOfLiberty-Galadriel, branche galadriel-libre-1915)
 
-1. TACHE : prio:60 Tour des necromanciers : le choix gratuit au Forum (palier 2 option 1) ferme la Fosse (option 0) et ouvre la recherche payante a la Necropole. PARTIEL : regle pure + test faits ; branchement grille / serveur = C++.
-2. BRANCHE / WORKTREE : legions-int-2206, C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel ; `git merge main` fait (735a7932).
-3. COMMITS : test rouge 01ff617d (bouchon CanResearch / IsGridResearchOpen qui renvoient true + Script\Tests\HOLSpecResearchLane_Test.as) ; correctif 3626783c (Script\Specialization\HOLSpecBuildingUnlock.as : NecroTowerOption, IsLaneTechnology, IsGridResearchOpen, CanResearch). MinTier 2 / Implemented True deja en donnees (d515170a, 4e68b260).
-4. TEST_ROUGE: NON VU par l'agent (pas de quick_check dans un agent, brief_commun) ; rouge attendu a la session principale sur 01ff617d : Test_SpecResearchLaneTowerNeedsTheChoice, Test_SpecResearchLaneTowerAndPitExcludeEachOther, Test_SpecResearchLaneOnlyTheLegionsTower (3 FAIL attendus). TEST_ROUGE_SEPARE: oui.
-5. TESTS_SCRIPT_AJOUTES: 3 (les trois ci-dessus) ; TESTS_TAUTOLOGIQUES: 0 (CanBuild(DamnedPit) reel et CanResearch lisent la meme Chosen[2]).
-6. COMMANDE : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel\Tools\Tests\quick_check.ps1 -Parts tests` (script seul : pas de build). Pas de C++ dans ces commits : BUILDS_DEMANDES: 0.
-7. CHAINE D'APPEL (3f) : la regle est script (HOLSpecBuildingUnlock.as). Le BRANCHEMENT est C++ : (a) HOLPlayerController.cpp:2340-2358 (contexte de grille d'un batiment seul) ne remplit pas FHOLGridContext::SecondTierOption (rempli seulement dans GetUnitsContext :2451, non appele pour un batiment) ; (b) le clic de recherche est execute en C++ (HOLPlayerController.cpp:2843, faits :3010 GatherResearchFacts) : le refus serveur doit appeler CanResearch.
-8. TYPES_A_EXPOSER: aucun ; lot C++ propose : (a) GetSpecialization().GetChosen(2) dans la branche batiment ; (b) HOLCommandGridRules.as:245 : `Result.bGreyed = !HOLSpecBuildingUnlock::IsGridResearchOpen(Result.TypeName, Context.SecondTierOption)` + test de grille ; (c) refus serveur (CanResearch). Ne PAS faire (b) sans (a) : la Tour serait grisee en permanence.
-9. DIAGNOSTICS_AS: non relus (pas d'editeur) ; le code suit la forme de CanBuild.
-10. EDITS_REFUSES: 0. PROCESSUS_DETACHES: aucun lance.
-11. NON VERIFIE : compilation des scripts, rouge et vert a l'execution ; que l'option 1 du palier 2 des Legions soit bien appliquee a 45 s (HOLSpecEffects.as non lu).
-12. SUIVI : Necropole.md (Journal 2026-12-08 12:00, ligne sous la tache prio:60) ; IN_USE.txt libere.
-13. 2e TACHE : non faite (la tache restante est du C++).
+NON COMPILE (C++ : un lot, aucun build lance dans l'agent). Branche prete sous reserve du build et de la regeneration des uasset.
+
+APPELS_DECLARES: ~42 (arret a 45 vus ; arret dur 12:20 non atteint)
+HEURE_DEBUT/HEURE_FIN: 11:52 / 12:01
+PREMIER_BUILD: sans build (NON COMPILE)   BUILD: NON COMPILÉ   LAUNCHCHECK_DEBUT: non lance (pas de build dans l'agent)
+TEST_ROUGE: 1682e75c6 (tests seuls ; le bouchon C++ n'est pas necessaire : les tests script appellent le C++ existant) + « assertit l'effet : oui » (Allows('!Legions') par la vraie chaine C++, Check() des 4 moteurs, grille Produces des Legions lue sur les CSV)   TEST_ROUGE_SEPARE: oui
+  Rouge VU a 11:57 sur la partie Python : `python Tools/Tests/legions_roster_test.py` FAIL « the Cannon's Faction column is the exclusion !Legions », « the Cannon is not open to the Legions », « SiegeWorkshop grid for the Legions ... got [..., 'Cannon'] » ; apres le correctif (CSV) ces trois passent (reste un FAIL anterieur, Barracks des Legions avec SpectreAssassin, sans rapport). Rouge des tests script (.as) : PAS vu a l'execution (demande build C++ puis quick_check -Parts tests par la session principale).
+COMMITS: 4, dernier 12:00, merge_main_fait: non (DLL non verifiee ; la branche palier3-1410-siegeworkshop est fusionnee, main du jour deja dans la base du worktree dd8cf0763 non, base b314a2045)
+TESTS: legions_roster_test.py seul lance (voir ci-dessus) ; TESTS_TAUTOLOGIQUES: 0
+  TESTS_SCRIPT_AJOUTES: 4 assertions dans Test_FactionTablesFixture (HOLFactionRules_Test.as : !Legions exclut les Legions, garde l'Aube, garde Templiers, liste d'exclusion) ; HOLSiegeRules_Test.as et HOLSocleLibraries_Test.as retournes (InPrototype vrai pour les 4, Check Trebuchet 3 = Available, Cannon tier 0 = TierTooLow, OpenedEngineCount(3) = 4) ; legions_roster_test.py (Cannon !Legions, Trebuchet commun, miroir Python de Allows).
+ESSAIS: aucun (logique seulement, rien d'ecran)
+QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
+TYPES_A_EXPOSER: aucun
+
+FAIT :
+- d8f32c13b merge palier3-1410-siegeworkshop : conflits UnitTypes.csv et technology_table_test.py pris cote main (le test de Produces epingle de la branche est deja couvert par HOLSiegeRemaining_Test.as, fusionne sans conflit : Produces = Ram, Mangonel, Trebuchet, Cannon) ; Trebuchet garde le BuildTime 5000 de main.
+- 1682e75c6 tests (rouge) ; 854791b3a correctif : `FTable::Allows` (HOLFactionRules.cpp:231) lit un `!` en tete comme exclusion (`!Legions` = toutes sauf Legions ; une faction sans ligne se lit comme l'Aube), UnitTypes.csv Cannon Faction `!Legions` (au lieu de Dawn de c28a4ecb8 / Common de main), `HOLSiege::InPrototype` (HOLSiegeRules.cpp:19) vrai pour Ram, Mangonel, Trebuchet, Canon. Commentaires d'en-tete mis a jour. RELECTURE_CPP : aucun include ajoute (.generated.h non touche), 3 fichiers .cpp / .h modifies, un seul build a lancer.
+- 1bf5fb782 Poudre raffinee : mots provisoire / reversible retires du commentaire de Test_CGForgeLines (seule occurrence dans HOLCommandGridSweeps_Test.as) ; Technologies.csv n'en avait pas ; GDD Palier3.md (copie principale) : ligne d'Avancement nettoyee, taches prio:3 cochee et prio:2 mise a jour, journal ajoute. Les entrees datees du Journal (L70, L80) gardent « provisoire » (historique, non reecrit).
+- Pas de ligne de table neuve : le Canon a deja sa ligne (placeholders_map.csv:69, Placeholders.txt:40), HOLCommandGrid_Test sans changement.
+
+RESTE (session principale / integrateur) :
+1. Un build C++ : `<worktree>\Tools\build.ps1 -LiveCoding=0 -Wait`, puis `quick_check -Parts tests` (rouge .as a voir sur 1682e75c6 si on veut, correctif 854791b3a).
+2. CONFLIT / GESTE DE L'INTEGRATEUR : `Content/Units/UnitTypes.uasset` et `Content/Buildings/BuildingTypes.uasset` etaient en conflit (binaires) : gardes cote main, donc PERIMES par rapport aux CSV (Produces de SiegeWorkshop, Faction du Canon). A regenerer par `Tools\AutoJourney\regen_tables.ps1` depuis les CSV fusionnes, jamais « theirs ».
+3. Hors perimetre non verifie : l'IA de siege (HOLAIBrain.as, HOLAIArmy.as candidats) peut desormais produire Trebuchet / Canon puisque InPrototype est vrai ; non relue. Test existant HOLArtMigrationFrozen / HOLUnitTierBridgeTests inchanges.
+
+NON VÉRIFIÉ: compilation C++, tests script (.as) jamais lances, regen des uasset, comportement en jeu (Canon dans la grille de l'Atelier pour l'Aube et une autre faction, absent des Legions), HOLAIBrain.
+PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel
+ANOMALIES_PROCESSUS: premiers edits au 20e appel environ (consigne « avant le 6e appel » non tenue : lecture des regles, conflits de merge et chaine d'appel du filtre de faction avant d'ecrire) ; un script d'edition a rejoue une insertion deja faite (corrige) ; edit_line.ps1 a renomme sans mal les lignes de tache.
+GIT_STATUS_PRINCIPALE: docs seulement (Auto_Journey_File.md, Auto_Journey_Jour.md, Palier3.md, ENONCE, rapports) : oui pour mes fichiers (Palier3.md et Auto_Journey_File.md via edit_line.ps1)
