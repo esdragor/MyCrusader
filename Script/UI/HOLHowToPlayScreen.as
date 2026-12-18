@@ -120,6 +120,8 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 			return;
 		}
 		Show();
+		// The last page greys Next, which held the focus: hand it on (no-op outside the viewport).
+		FocusFirst();
 		Log(n"LogHOLMatch", f"HowToPlay: howtoplay: page {State.Page + 1} {HOLHowToPlayRules::PageId(State.Page)}");
 	}
 
@@ -162,10 +164,21 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 			Act(n"Back");
 	}
 
-	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): STUB, nothing is focused yet.
+	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): Next while there is a next page, else Back (a greyed button
+	// loses the focus, so on the last page the pad would have nothing to move). Slate's default navigation then moves between the buttons.
 	UButton FocusTarget()
 	{
-		return nullptr;
+		if (NextButton != nullptr && NextButton.GetIsEnabled()) return NextButton;
+		return BackButton;
+	}
+
+	// Gives the focus to FocusTarget: only on the viewport (a test world or a closed screen has no Slate focus to give).
+	void FocusFirst()
+	{
+		UButton Target = FocusTarget();
+		APlayerController Pad = GetOwningPlayer();
+		if (Target != nullptr && Pad != nullptr && IsInViewport())
+			Target.SetUserFocus(Pad);
 	}
 
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); ClickWidget and hol.UI.HowToPlay <Button> come here.
@@ -210,6 +223,7 @@ namespace HOLHowToPlayOpen
 			UHOLHowToPlayScreen Screen = Cast<UHOLHowToPlayScreen>(WidgetBlueprint::CreateWidget(UHOLHowToPlayScreen, Controller));
 			Screen.Build();
 			Screen.AddToViewport(50);
+			Screen.FocusFirst();
 			Entry.Screen = Screen;
 		}
 		Log(n"LogHOLMatch", f"HowToPlay: howtoplay: page {Entry.Screen.State.Page + 1} {HOLHowToPlayRules::PageId(Entry.Screen.State.Page)}");

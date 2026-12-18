@@ -236,10 +236,23 @@ class UHOLLearnScreen : UHOLScriptScreen
 		Press(HOLLearnRules::BackName());
 	}
 
-	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): STUB, nothing is focused yet.
+	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): the first ENABLED one of the column, Back last. A UButton keeps
+	// Slate's default focus navigation, so once one holds the focus the D-pad / arrows move between the others and A / Enter presses it.
 	UButton FocusTarget()
 	{
-		return nullptr;
+		if (TutorialButton != nullptr && TutorialButton.GetIsEnabled()) return TutorialButton;
+		if (GuidedSkirmishButton != nullptr && GuidedSkirmishButton.GetIsEnabled()) return GuidedSkirmishButton;
+		if (HowToPlayButton != nullptr && HowToPlayButton.GetIsEnabled()) return HowToPlayButton;
+		return BackButton;
+	}
+
+	// Gives the focus to FocusTarget: only on the viewport (a test world or a closed screen has no Slate focus to give).
+	void FocusFirst()
+	{
+		UButton Target = FocusTarget();
+		APlayerController Pad = GetOwningPlayer();
+		if (Target != nullptr && Pad != nullptr && IsInViewport())
+			Target.SetUserFocus(Pad);
 	}
 
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
@@ -291,6 +304,7 @@ namespace HOLLearnOpen
 			UHOLLearnScreen Screen = Cast<UHOLLearnScreen>(WidgetBlueprint::CreateWidget(UHOLLearnScreen, Controller));
 			Screen.Build();
 			Screen.AddToViewport(40);
+			Screen.FocusFirst();
 			Entry.Screen = Screen;
 		}
 		Log(n"LogHOLUI", "Learn: learn: open");
