@@ -236,6 +236,12 @@ class UHOLLearnScreen : UHOLScriptScreen
 		Press(HOLLearnRules::BackName());
 	}
 
+	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): STUB, nothing is focused yet.
+	UButton FocusTarget()
+	{
+		return nullptr;
+	}
+
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
 	bool Press(FName Name)
 	{

@@ -162,6 +162,12 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 			Act(n"Back");
 	}
 
+	// The button the gamepad / keyboard focus starts on (CELEBORN-2005, prio:312): STUB, nothing is focused yet.
+	UButton FocusTarget()
+	{
+		return nullptr;
+	}
+
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); ClickWidget and hol.UI.HowToPlay <Button> come here.
 	bool Press(FName Name)
 	{
