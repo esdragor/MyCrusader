@@ -19,10 +19,37 @@ struct FHOLAIVolcanoData
 
 	// A source within this distance (cm) of the fresh deposit's location is that deposit (the registry gives its location, not its index).
 	float FreshReach = 300.f;
+
+	// The bait (ELROND-2240, Q-volcan-ia-appat-2215, answers Q1 = A, Q2 = B; PROVISIONAL, a line to change): Hard only, this many fast soldiers (1).
+	int BaitUnits = 1;
+
+	// The bait leaves the track this many seconds before the lava (15): from then on the ordinary evacuation recalls it.
+	float BaitLeaveSeconds = 15.f;
+
+	// The bait is sent after the evacuation, this many seconds before BaitLeaveSeconds (5): its window is (BaitLeaveSeconds, BaitLeaveSeconds + BaitLeadSeconds] of the alert.
+	float BaitLeadSeconds = 5.f;
+
+	// Where it stands: this far (cm) along the first flow's line from its first point, the start of the track (PROVISIONAL).
+	float BaitStartDistance = 5000.f;
+}
+
+// What the brain sends as a bait now: bSend false = nothing; else UnitIds (the unit identifiers, int as the summary gives them) walk to Target (cm).
+struct FHOLAIBaitPlan
+{
+	bool bSend = false;
+	TArray<int> UnitIds;
+	FVector Target = FVector::ZeroVector;
 }
 
 namespace HOLAIVolcano
 {
+	// STUB (the red of ELROND-2240): the plan is always empty until the fix.
+	FHOLAIBaitPlan PlanBait(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAIUnit>& Army, const FHOLAIVolcanoData& Data)
+	{
+		FHOLAIBaitPlan Plan;
+		return Plan;
+	}
+
 	// EHOLVolcanoPhase as the site view gives it: 2 Warning (the alert), 3 Erupting.
 	const int PhaseWarning = 2;
 	const int PhaseErupting = 3;
