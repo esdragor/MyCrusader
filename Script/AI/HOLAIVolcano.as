@@ -43,10 +43,70 @@ struct FHOLAIBaitPlan
 
 namespace HOLAIVolcano
 {
-	// STUB (the red of ELROND-2240): the plan is always empty until the fix.
+	// The point of a polyline at Distance (cm) along it from its first point (the last point when the line is shorter; false for a line of no point).
+	bool PointAlong(const TArray<FVector>& Points, float Distance, FVector& Out)
+	{
+		if (Points.Num() == 0)
+		{
+			return false;
+		}
+		Out = Points[0];
+		float Left = Distance;
+		for (int Index = 1; Index < Points.Num(); Index++)
+		{
+			const float Length = float((Points[Index] - Points[Index - 1]).Size());
+			if (Length >= Left && Length > 0.f)
+			{
+				Out = Points[Index - 1] + (Points[Index] - Points[Index - 1]) * (Left / Length);
+				return true;
+			}
+			Left -= Length;
+			Out = Points[Index];
+		}
+		return true;
+	}
+
+	// The bait of the Hard AI (ELROND-2240, D427 "it draws the enemy army onto a track just before the eruption"; Q1 = A, Q2 = B): the ordinary evacuation stays as it is and the bait
+	// goes AFTER it, in the last seconds of the alert, from BaitLeaveSeconds + BaitLeadSeconds to BaitLeaveSeconds before the lava (the window is (Leave, Leave + Lead]; the evacuation,
+	// which the brain resumes at Leave, recalls it). BaitUnits soldiers of the army, the light cavalry first (type LightCavalry or garrison kind 2), then the others in the army's order,
+	// walk to the start of the first flow's line of the site in its window (BaitStartDistance along it). Nothing for another level, outside the window, without a flow or an army.
 	FHOLAIBaitPlan PlanBait(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAIUnit>& Army, const FHOLAIVolcanoData& Data)
 	{
 		FHOLAIBaitPlan Plan;
+		if (Level != EHOLAIDifficulty::Hard || Data.BaitUnits <= 0)
+		{
+			return Plan;
+		}
+		for (int Site = 0; Site < Sites.Num() && Site < Layouts.Num(); Site++)
+		{
+			const float Seconds = float(Sites[Site].SecondsToErupt);
+			if (Sites[Site].Phase != PhaseWarning || Seconds <= Data.BaitLeaveSeconds || Seconds > Data.BaitLeaveSeconds + Data.BaitLeadSeconds || Layouts[Site].Flows.Num() == 0)
+			{
+				continue;
+			}
+			FVector Target;
+			if (!PointAlong(Layouts[Site].Flows[0].Points, Data.BaitStartDistance, Target))
+			{
+				continue;
+			}
+			for (int Pass = 0; Pass < 2; Pass++)
+			{
+				for (int Index = 0; Index < Army.Num() && Plan.UnitIds.Num() < Data.BaitUnits; Index++)
+				{
+					const bool bFast = Army[Index].Type == n"LightCavalry" || Army[Index].GarrisonKind == 2;
+					if (bFast == (Pass == 0))
+					{
+						Plan.UnitIds.Add(Army[Index].Id);
+					}
+				}
+			}
+			if (Plan.UnitIds.Num() > 0)
+			{
+				Plan.bSend = true;
+				Plan.Target = Target;
+			}
+			return Plan;
+		}
 		return Plan;
 	}
 
