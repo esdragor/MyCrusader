@@ -1367,6 +1367,7 @@ namespace UE::HeroesOfLiberty::Units
 			OutView.bCarrying = Gather->Load.Amount > 0;
 			OutView.LoadResource = Gather->Load.Resource;
 			OutView.LoadAmount = Gather->Load.Amount;
+			OutView.GatherSourceIndex = Gather->SourceIndex;
 		}
 		OutView.bLoadAmountKnown = true;
 		// A2 (S2-c step 9) R2: the morale effects of a local unit (solo, server), as UHOLUnitReplicationSubsystem sends them to a client; none for a unit without morale.
