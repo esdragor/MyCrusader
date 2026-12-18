@@ -147,6 +147,7 @@ Les puces du bilan de CLOTURE-1740 (impact joueur, integrations, reponses de l'u
 
 Lignes integ-187 a integ-210 (10 lignes, hors integ-199) archivees le 2026-12-18 par 0a-JOUR-1925 : chaque sha de fusion verifie dans main (git merge-base --is-ancestor) ; copiees telles quelles dans `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-18_1925_archive.md` (J1) ; copie complete avant : `Docs\Archive\Auto_Journey_Jour_avant_1925_2026-12-18.md`. Gardee ci-dessous : integ-199 (ba0f486 n'est PAS dans main : doute, fiche `Retours\Q-0a-jour-1925.md`).
 integ-199 : FARAMIR-1400, CHECK-FARAMIR-1245, FARAMIR-1245 -> ba0f486, tests 2926/2926
+integ-2105 : SAURON-2037, GLORFINDEL-2037, ELROND-2006, GALADRIEL-2006, CELEBORN-2005, HALDIR-2005, GALADRIEL-1940, SAURON-1940, ELROND-1940, GLORFINDEL-1940, GALADRIEL-1550 -> d9794ce, tests 3012/3012
 
 ## Agents du 2026-12-12
 
@@ -272,3 +273,15 @@ Ligne des règles appliquées copiée telle quelle dans `Docs\Archive\Auto_Journ
 | FARAMIR-2037 | HeroesOfLiberty-Faramir | templiers-noyau-1940 | - | templiers-noyau-1940 : quick_check -Parts tests puis prio:81 Fortifications reste | sans C++ |
 | SAURON-2037 | HeroesOfLiberty-Sauron | aube-refus-1940 | - | Aube : defi renforce (prio:41) puis prio:58 | sans C++ |
 | CELEBORN-2037 | HeroesOfLiberty-Celeborn | tuto-duel-1940 | - | tuto-duel-1940 : quick_check -Parts tests, rouge/vert vus, gather de localisation | sans C++ |
+| INTEG-2101 | HeroesOfLiberty-Haldir | haldir-libre-1920 | - | Integration des branches pretes de CHEF-VAGUE1-1934 (lire C:\Users\baudo\Documents\MyCrusader\Docs\Rapports\CHEF-VAGUE1-1934.md) : dans C:\Users\baudo\Documents\HeroesOfLiberty-Haldir, Tools\AutoJourney\integrate.ps1 -Root <Haldir> -Branch integ-2105 -Greens elrond-lot-cpp-1940,arwen-lot-cpp-1940,galadriel-libre-1915,sortir-tous-1940,aube-defi-2037,tuto-duel-1940,haldir-libre-1920 (DryRun d'abord ; une branche qui conflite ou rougit est retiree et nommee au rapport, les autres continuent ; conflit UnitTypes.csv / BuildingTypes.uasset = regen_tables apres le build, L31-5 ; templiers-noyau-1940 et faramir-libre-1915 NON incluses). Si build PASS + quick_check -Parts tests tout vert : session_gate -Phase Merge -Branches integ-2105, puis git -C C:\Users\baudo\Documents\MyCrusader merge --ff-only integ-2105 (D888, jamais de push ; si un fichier non commite de la copie principale bloque, ne l'ecrase pas, rapporte). Ne lance jamais stray_processes.ps1 -Stop sur la copie principale. Ne messager aucune autre session Claude. | C++ : raison dite dans la tache |
+| FARAMIR-2110 | HeroesOfLiberty-Faramir | templiers-noyau-1940 | - | templiers-noyau-1940 : build + quick_check -Parts tests, corriger le rouge, branche prete | C++ : raison dite dans la tache |
+| GALADRIEL-2140 | HeroesOfLiberty-Galadriel | galadriel-libre-1915 | - | Seigneur Damne : tests mort/retour/XP + rejeu des 4 rouges HOLAIHero_Test (branche neuve depuis galadriel-libre-1915) | sans C++ |
+| ELROND-2140 | HeroesOfLiberty-Elrond | elrond-lot-cpp-1940 | - | IA et volcan prio:62 (pentes, gisement neuf) sur branche neuve depuis elrond-lot-cpp-1940 | sans C++ |
+| ARWEN-2140 | HeroesOfLiberty-Arwen | arwen-lot-cpp-1940 | - | Technologies : suite de la file de Docs/GDD/Systemes/11_Technologies.md (branche neuve depuis arwen-lot-cpp-1940) | sans C++ |
+| GLORFINDEL-2140 | HeroesOfLiberty-Glorfindel | sortir-tous-1940 | - | Cloche d'alarme (W) du Centre secondaire dans HOLCommandGridRules.as (branche neuve depuis sortir-tous-1940) | sans C++ |
+| FARAMIR-2140 | HeroesOfLiberty-Faramir | templiers-noyau-1940 | - | Fortifications prio:81 reste (branche neuve depuis templiers-noyau-1940 prete 65ca0049f) | sans C++ |
+| SAURON-2140 | HeroesOfLiberty-Sauron | aube-defi-2037 | - | Aube : Defi renforce (prio:41) puis prio:58, branche neuve depuis aube-defi-2037 | sans C++ |
+| CELEBORN-2140 | HeroesOfLiberty-Celeborn | tuto-duel-1940 | - | Tutoriel / duel : gather de localisation et focus manette vus a l'ecran (branche neuve depuis tuto-duel-1940) | sans C++ |
+| HALDIR-2215 | HeroesOfLiberty-Haldir | haldir-libre-2150 | - | Haldir : premiere [ ] de sa file (cartes / DA_Art vides), branche haldir-libre-2150 = main 368767419 | sans C++ |
+| CELEBORN-2215 | HeroesOfLiberty-Celeborn | celeborn-tuto-2140 | - | Tutoriel : style de focus des boutons + retour Comment jouer > Apprendre (suite CELEBORN-2140) | sans C++ |
+| ELROND-2215 | HeroesOfLiberty-Elrond | elrond-volcan-ia-2140 | - | IA volcan : Difficile (attirer l'armee sur un tracé) / paysans deja au travail (suite ELROND-2140) | sans C++ |
