@@ -152,6 +152,12 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 	UFUNCTION(BlueprintOverride)
 	void KeyPressed(FName KeyName)
 	{
+		HandleScreenKey(KeyName);
+	}
+
+	// The key rule of KeyPressed, public so a script test can call it (the BlueprintImplementableEvent KeyPressed is not callable from script).
+	void HandleScreenKey(FName KeyName)
+	{
 		if (KeyName == n"Escape" || KeyName == n"GamepadBack" || KeyName == n"ScreenBack")
 			Act(n"Back");
 	}
