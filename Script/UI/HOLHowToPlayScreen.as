@@ -152,7 +152,7 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 	UFUNCTION(BlueprintOverride)
 	void KeyPressed(FName KeyName)
 	{
-		if (KeyName == n"Escape" || KeyName == n"GamepadBack")
+		if (KeyName == n"Escape" || KeyName == n"GamepadBack" || KeyName == n"ScreenBack")
 			Act(n"Back");
 	}
 

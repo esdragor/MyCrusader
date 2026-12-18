@@ -222,7 +222,7 @@ class UHOLLearnScreen : UHOLScriptScreen
 	UFUNCTION(BlueprintOverride)
 	void KeyPressed(FName KeyName)
 	{
-		if (KeyName != n"Escape" && KeyName != n"GamepadBack")
+		if (KeyName != n"Escape" && KeyName != n"GamepadBack" && KeyName != n"ScreenBack")
 			return;
 		UHOLHowToPlayEntry Entry = UHOLHowToPlayEntry::Get();
 		if (!bDryRun && Entry != nullptr && Entry.Screen != nullptr)
