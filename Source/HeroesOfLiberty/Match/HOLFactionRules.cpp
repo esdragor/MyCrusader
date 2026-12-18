@@ -234,10 +234,14 @@ namespace HOLFactionRules
 		{
 			return true;
 		}
+		// D1068: a leading '!' turns the list into an exclusion (`!Legions` = every faction but the Legions).
+		const FString Text = ColumnValue.ToString();
+		const bool bExclusion = Text.StartsWith(TEXT("!"));
 		TArray<FString> Keys;
-		ColumnValue.ToString().ParseIntoArray(Keys, TEXT(";"), /*bCullEmpty*/ true);
+		Text.Mid(bExclusion ? 1 : 0).ParseIntoArray(Keys, TEXT(";"), /*bCullEmpty*/ true);
 		const FName Resolved = ResolveKey(Key);
-		return Keys.ContainsByPredicate([Resolved](const FString& Each) { return FName(*Each.TrimStartAndEnd()) == Resolved; });
+		const bool bListed = Keys.ContainsByPredicate([Resolved](const FString& Each) { return FName(*Each.TrimStartAndEnd()) == Resolved; });
+		return bExclusion ? !bListed : bListed;
 	}
 
 	bool FTable::HasOverride(const FName Key, const FName Type) const

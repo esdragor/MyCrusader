@@ -80,7 +80,7 @@ namespace HOLFactionRules
 		 */
 		TArray<FName> FindHolyTypes(FName Key) const;
 
-		/** Whether a `Faction` column value (`Common`, or keys joined by ';') includes the faction. */
+		/** Whether a `Faction` column value (`Common`, keys joined by ';', or `!` then keys = every faction but those, D1068) includes the faction. */
 		bool Allows(FName ColumnValue, FName Key) const;
 
 		/** Whether the faction overrides at least one field of the type. */

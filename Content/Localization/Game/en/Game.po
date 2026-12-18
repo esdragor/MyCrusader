@@ -6292,3 +6292,38 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quit"
 
+#. Key:	Accept
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(22)
+#: Script/UI/HOLDuelWindowTexts.as(22)
+msgctxt "HOLDuelWindow,Accept"
+msgid "Accepter"
+msgstr "Accept"
+
+#. Key:	Refuse
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(23)
+#: Script/UI/HOLDuelWindowTexts.as(23)
+msgctxt "HOLDuelWindow,Refuse"
+msgid "Refuser"
+msgstr "Refuse"
+
+#. Key:	TitleIncoming
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(24)
+#: Script/UI/HOLDuelWindowTexts.as(24)
+msgctxt "HOLDuelWindow,TitleIncoming"
+msgid "Le héros du joueur {0} te défie en duel"
+msgstr "The hero of player {0} challenges you to a duel"
+
+#. Key:	TitleSent
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(25)
+#: Script/UI/HOLDuelWindowTexts.as(25)
+msgctxt "HOLDuelWindow,TitleSent"
+msgid "Défi envoyé au héros du joueur {0}"
+msgstr "Challenge sent to the hero of player {0}"
+
+#. Key:	Timer
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(26)
+#: Script/UI/HOLDuelWindowTexts.as(26)
+msgctxt "HOLDuelWindow,Timer"
+msgid "{0} s"
+msgstr "{0} s"
+

@@ -1,5 +1,6 @@
 # <nom de capture> | ce que l'utilisateur doit voir
-patrol_gesture_start | 4 Hommes d'armes groupes (selectionnes) dans le bas de l'image, immobiles : aucun ordre donne
-patrol_gesture_out | Quelques secondes apres F puis le clic sur le sol : les Hommes d'armes ont quitte leur point de depart et marchent vers le point cible plus haut (patrouille, premier trajet)
-patrol_gesture_back | Apres l'arrivee au point cible : les Hommes d'armes reviennent vers leur point de depart (trajet retour de la patrouille)
+patrol_gesture_start | 4 Hommes d'armes groupes (selectionnes, barres vertes) au centre de l'image, immobiles : aucun ordre donne ; la case Patrouille (F) est dans la grille
+patrol_gesture_out | Quelques secondes apres F puis le clic sur le sol : les 4 Hommes d'armes ont quitte leur point de depart (a gauche, repere rouge) et marchent vers la droite vers le point cible ; lignes rouges de patrouille entre le point de depart et les hommes
+patrol_gesture_back | Apres l'arrivee au point cible : les Hommes d'armes reviennent vers leur point de depart (a gauche, repere rouge), en file etiree (trajet retour de la patrouille)
 # GESTE: reel : hol.Select.Grid 7 (la touche F) puis hol.Select.LeftClickGround (vrai clic gauche par les gestionnaires d'entree). Noms verifies : les 3 captures du .txt = les 3 lignes du .look.
+# Vu le 2026-12-18 15:3x (SCEN-1520, preflight PASS, 3 PNG ouverts) : les trois points sont observes ; la ligne rouge relie les hommes a leur point de depart. Le panneau 'Scenario ... en preparation' reste affiche en haut (normal).
