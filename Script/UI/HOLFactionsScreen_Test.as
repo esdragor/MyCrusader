@@ -74,6 +74,40 @@ void Test_FactionsOwnUnits(FUnitTest& T)
 	T.AssertTrue(Halberdier.IconPath.Contains("Halberdier"), "the icon path names the type");
 }
 
+// prio:126 (pre-flight capture ecran_factions_legions_unites, 2026-12-18): the Legions' Units tab showed « SpectreAssassin », the raw
+// type id, as the Spectre Assassin had no name in HOLGameNames::GetUnitName. Every own unit of both playable factions reads a name, not
+// a CamelCase id (a one-word name such as Zombie or Abomination may equal its type: it has a single capital).
+int FS_CapitalCount(const FString& Text)
+{
+	int Count = 0;
+	for (int Index = 0; Index < Text.Len(); Index++)
+	{
+		const FString Letter = Text.Mid(Index, 1);
+		if (Letter != Letter.ToLower())
+			Count++;
+	}
+	return Count;
+}
+
+void Test_FactionsUnitNamesAreNotRawIds(FUnitTest& T)
+{
+	TArray<FHOLFactionSheetEntry> Legions = HOLFactionInfoRules::Units(n"Legions");
+	T.AssertTrue(FS_Has(Legions, n"SpectreAssassin"), "the Legions' sheet has the Spectre Assassin (Barracks, tier 1)");
+	T.AssertEquals(FS_Find(Legions, n"SpectreAssassin").Name.ToString(), "Spectre Assassin", "the Spectre Assassin reads its name");
+
+	TArray<FName> Keys = HOLFactionInfoRules::PlayableFactionKeys();
+	for (int KeyIndex = 0; KeyIndex < Keys.Num(); KeyIndex++)
+	{
+		TArray<FHOLFactionSheetEntry> Entries = HOLFactionInfoRules::Units(Keys[KeyIndex]);
+		for (int Index = 0; Index < Entries.Num(); Index++)
+		{
+			const FString Name = Entries[Index].Name.ToString();
+			const bool bRawId = Name == Entries[Index].Type.ToString() && FS_CapitalCount(Name) > 1;
+			T.AssertFalse(bRawId, f"{Keys[KeyIndex]} / {Entries[Index].Type}: « {Name} » is a name, not the raw type id");
+		}
+	}
+}
+
 void Test_FactionsOwnBuildingsAndTechnologies(FUnitTest& T)
 {
 	TArray<FHOLFactionSheetEntry> Dawn = HOLFactionInfoRules::Buildings(n"Dawn");
