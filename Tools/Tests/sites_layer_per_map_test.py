@@ -83,6 +83,20 @@ def main(keys):
     maps = common.read_maps()
     wanted = [key.split(":") for key in keys] or [[name] for name in maps]
     failed = 0
+    # make_map saves the grove picks it throws (common.save_grove_picks, a cache next to common.py): a test must leave the tree as it found it.
+    with open(common.GROVE_PICKS_FILE, "rb") as handle:
+        picks_before = handle.read()
+    try:
+        failed = run(wanted, sizes)
+    finally:
+        with open(common.GROVE_PICKS_FILE, "wb") as handle:
+            handle.write(picks_before)
+    print("sites_layer_per_map_test : %s" % ("PASS" if not failed else "FAIL (%d)" % failed))
+    return 1 if failed else 0
+
+
+def run(wanted, sizes):
+    failed = 0
     with tempfile.TemporaryDirectory() as saved:
         rec.install_recorder(saved)
         rec.unreal.get_editor_subsystem = lambda cls: LevelActors() if str(cls) == "EditorActorSubsystem" else rec.Subsystem()
@@ -96,8 +110,7 @@ def main(keys):
                     continue
                 print("%s %s: %s%s" % (name, key, "OK" if not problem else problem, "" if not problem else "  <-- FAIL"))
                 failed += 1 if problem else 0
-    print("sites_layer_per_map_test : %s" % ("PASS" if not failed else "FAIL (%d)" % failed))
-    return 1 if failed else 0
+    return failed
 
 
 if __name__ == "__main__":
