@@ -24,7 +24,7 @@ Candidates a jouer en premier (a donner dans cet ordre quand le pre-vol repasse 
 Ne se donnent pas (LOGIQUE SEULEMENT, jamais comptes prets) :
 - E-ai_knight_defi.md : geste interne (l acteur est l IA).
 - E-art_icon.md, E-art_lab.md, E-art_editor_menus.md, E-art_gallery.md : outils d artiste.
-- E-wall_fine_block.md, E-wall_fine_hand.md, E-wall_diag_smooth_cross.md : geste interne hol.Wall.PlaceLine.
+- E-wall_fine_block.md, E-wall_diag_smooth_cross.md : geste interne hol.Wall.PlaceLine (E-wall_fine_hand.md archivee dans Docs\Archive\Retours_2026-12-18\ par 0a-RETOURSDIR-1925, scenario repondu OK le 2026-11-28).
 - E-crusade_call.md, E-gather_follow.md, E-playtest_hero_army.md : scenarios de mesure / audit Sanity.
 - E-necropolis_build.md : PREPAREE, NON PRETE.
 (E-stealth_two_clients archivee le 2026-12-16 dans Docs\Archive\Retours_2026-12-16\.)
