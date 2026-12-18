@@ -1,9 +1,9 @@
-Name,DisplayName,Recipe,Budget
-Plain,Plaine,plain,standard
-Steppe,La Steppe,steppe,standard
-Hinterland,L'Arrière-pays,hinterland,standard
-ElDorado,El Dorado,eldorado,centre
-Cols,Les Cols,cols,standard
-Forest,La Forêt profonde,forest,dense
-Fords,Les Gués,fords,standard
-Crown,La Couronne,crown,centre
+Name,DisplayName,Recipe,Budget,Biome
+Plain,Plaine,plain,standard,fresh_grass
+Steppe,La Steppe,steppe,standard,dry_steppe
+Hinterland,L'Arrière-pays,hinterland,standard,fresh_grass
+ElDorado,El Dorado,eldorado,centre,dry_steppe
+Cols,Les Cols,cols,standard,snow
+Forest,La Forêt profonde,forest,dense,dark_forest
+Fords,Les Gués,fords,standard,fresh_grass
+Crown,La Couronne,crown,centre,autumn

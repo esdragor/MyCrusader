@@ -23,7 +23,7 @@ public class LobbyMapsTests
     public void MapsCsvNamesInOrderAreTheMapsServed()
     {
         var lines = File.ReadAllLines(MapsCsv()).Where(l => l.Trim() != "").ToList();
-        Assert.Equal("Name,DisplayName,Recipe,Budget", lines[0].Trim());
+        Assert.Equal("Name,DisplayName,Recipe,Budget,Biome", lines[0].Trim());
         var names = lines.Skip(1).Select(l => l.Split(',')[0].Trim()).ToList();
         Assert.NotEmpty(names);
         Assert.Equal(names, LobbyRules.Maps.Select(m => m.Name));
