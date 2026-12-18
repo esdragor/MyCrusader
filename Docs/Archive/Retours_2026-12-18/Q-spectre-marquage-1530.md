@@ -15,3 +15,5 @@ Question 2 : recharge de la Dématérialisation (durée 3 s).
 - C : 90 s (un seul passage par escarmouche).
 - Autre.
 Recommandation : A (la plus longue recharge des capacités d'unité, 45 s au plus ailleurs).
+
+Reponse (utilisateur, 2026-12-18 11:5x) : Q1 = A (+25 % pendant 5 s) ; Q2 = A (recharge 60 s) : les valeurs codées sont confirmées. Décision D1072 (Docs/GDD/Factions/LegionsNoires.md).

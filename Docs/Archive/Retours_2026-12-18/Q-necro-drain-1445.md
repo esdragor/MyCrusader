@@ -14,3 +14,5 @@ Conséquences en jeu : A = le Nécromancien se soigne tout seul au contact des e
 Recommandation : B (un lancer, une recharge, comme D964 Q2 = A ; aucune case neuve, les valeurs tiennent en trois cvar).
 
 Valeur par défaut codée : B (`hol.Necro.DrainMode 1`, `hol.Necro.DrainHpPerSec 2`, `hol.Necro.DrainMaxTargets 5`, une ligne chacune à changer) ; le défaut est posé avec la liaison C++, rien n'est codé en script tant que celle-ci manque.
+
+Reponse (utilisateur, 2026-12-18 11:5x) : B = effet du lancer X de la Malédiction : 2 PV/s par ennemi maudit, 5 ennemis au plus, recharge 40 s (valeurs déjà codées et vues en jeu). Décision D1071 (Docs/GDD/Factions/LegionsNoires/Necromancien.md).

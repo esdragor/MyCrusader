@@ -13,3 +13,5 @@ Options :
 Recommandation : A (cohérent avec l'Arquebusier, aucun filtre neuf, un seul changement de donnée).
 
 Valeur par défaut codée : A, dans `c28a4ecb8` (ligne `Cannon` Faction Dawn ; non fusionnée tant que `HOLSiegeRules.cpp:19` `InPrototype` n'accepte pas Trébuchet / Canon, lot C++).
+
+Reponse (utilisateur, 2026-12-18 11:5x) : B = « Toutes sauf Légions » (Canon Common + filtre de faction par exclusion des Légions, lot C++). PAS le défaut A. Décision D1068 (Docs/GDD/Systemes/11_Technologies/Palier3.md).

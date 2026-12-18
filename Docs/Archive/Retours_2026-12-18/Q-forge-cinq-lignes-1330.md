@@ -13,3 +13,5 @@ Options :
 Recommandation : A (aucun changement de grille, cohérent avec le thème armes à poudre / tir).
 
 Valeur par défaut codée (GALADRIEL-1445, 2026-12-13) : **A est codée comme valeur PROVISOIRE et réversible** (`Requires=RangedAttackIII` sur `RefinedPowder` dans `Tools/Data/Technologies.csv`, commit 33370e184 sur volcan-ia-1400 ; `Test_CGForgeLines` suit la ligne à distance jusqu'à la poudre) ; **la question reste OUVERTE**. Pour revenir en arrière : vider cette cellule (colonne Requires), `regen_tables.ps1`, retirer les 5 lignes ajoutées à `Test_CGForgeLines` (ce qui rend `Test_CGSWResearchRowFits` rouge de nouveau).
+
+Reponse (utilisateur, 2026-12-18 11:5x) : A = Poudre raffinée après Attaque à distance III (Requires=RangedAttackIII) ; le provisoire codé (33370e184) devient définitif. Décision D1069 (Docs/GDD/Systemes/11_Technologies/Palier3.md).
