@@ -100,3 +100,28 @@ void Test_AIVolcanoSlopeDepositIgnoredWhileTheWindowIsNear(FUnitTest& T)
 	T.AssertEquals(0.f, Armed, "no slope weight while the alert can start");
 	T.AssertEquals(0.f, NoSite, "no slope weight without a site");
 }
+
+// The sources are visited slope first: the order of the source indexes by weight, the heaviest first, the ones of equal weight keeping their order.
+void Test_AIVolcanoSlopeSourcesComeFirst(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<float> Weights;
+	Weights.Add(0.f);
+	Weights.Add(Data.SlopeBonus);
+	Weights.Add(0.f);
+	Weights.Add(Data.SlopeBonus);
+	const TArray<int> Order = HOLAIVolcano::SlopeFirstOrder(Weights);
+	T.AssertEquals(4, Order.Num(), "every source is in the order");
+	T.AssertEquals(1, Order[0], "the first slope source leads");
+	T.AssertEquals(3, Order[1], "the second slope source follows");
+	T.AssertEquals(0, Order[2], "the first off-slope source comes next");
+	T.AssertEquals(2, Order[3], "the second off-slope source closes");
+
+	TArray<float> Flat;
+	Flat.Add(0.f);
+	Flat.Add(0.f);
+	Flat.Add(0.f);
+	const TArray<int> Same = HOLAIVolcano::SlopeFirstOrder(Flat);
+	T.AssertEquals(0, Same[0], "with no slope weight the order is left alone (first)");
+	T.AssertEquals(2, Same[2], "with no slope weight the order is left alone (last)");
+}

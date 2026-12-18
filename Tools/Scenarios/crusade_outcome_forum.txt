@@ -1,0 +1,33 @@
+# BUG-CROISADE-1520 : la croisade qui vise le FORUM principal ennemi est payee quand ce forum tombe. Le forum tombe en ruine puis en reconstruction : son acteur reste dans le monde, "Finished" (D351), et ne doit plus tenir la cible (HOLCrusadeOutcome::StandingBuildings). Siege Templier (slot 0), une Citadelle posee (rassemblement) ; appel sur le Forum ennemi (slot 1) ; le Forum ennemi tombe (hol.Cheat.DamageNear ... enemy : point relatif au Forum ennemi) ; le tick doit dire "Crusade: slot 0 crusade succeeded: target taken" et le heros recoit 225 XP. Sans C++. 3 minutes au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+frames 2
+hol.Camera.FocusNear 3500 -6500
+hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
+hol.Camera.Zoom -10
+hol.Camera.Zoom 11
+hol.Camera.Zoom -3
+frames 40
+notereset 1/2 : siege Templier, une Citadelle Templiere (rassemblement) ; le Forum ennemi (slot 1) est la cible, tres loin.
+hol.Crusade.Request 16400 0
+waitlog RpcCrusade: slot 0 call made
+waitlog crusaders born
+wait 2
+frames 10
+hol.HUD.Report
+hol.Cheat.DamageNear 100000 0 0 enemy
+waitlog Victory: forum of slot 1 fell
+waitlog crusade succeeded: target taken
+waitlog Hero XP: slot 0 +225
+wait 1
+frames 10
+hol.HUD.Report
+hol.Test.Sanity
+capture crusade_outcome_forum_fallen
+notereset 2/2 : le Forum ennemi est tombe en ruine (son acteur reste) ; le tick serveur a vu la cible detruite et paye la croisade : "Crusade: slot 0 crusade succeeded: target taken" puis +225 XP au heros.
+quit

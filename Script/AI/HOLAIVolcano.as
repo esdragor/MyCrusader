@@ -82,6 +82,23 @@ namespace HOLAIVolcano
 		return 0.f;
 	}
 
+	// The order in which to visit the sources: their indexes by weight (SlopeBonus of each), the heaviest first, equal weights keeping their order.
+	TArray<int> SlopeFirstOrder(const TArray<float>& Weights)
+	{
+		TArray<int> Order;
+		for (int Index = 0; Index < Weights.Num(); Index++)
+		{
+			// Insertion after the last index whose weight is at least this one: a heavier source goes ahead, an equal one stays behind.
+			int At = Order.Num();
+			while (At > 0 && Weights[Order[At - 1]] < Weights[Index])
+			{
+				At--;
+			}
+			Order.Insert(Index, At);
+		}
+		return Order;
+	}
+
 	// The slot's sites as the world gives them now (empty without the Catastrophe option, on a client or in a map without site).
 	TArray<FHOLVolcanoSiteView> ReadSites()
 	{

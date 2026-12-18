@@ -120,6 +120,30 @@ namespace HOLCrusadeOutcome
 		return Math::Abs(DeltaX) <= Footprint.X * 0.5 && Math::Abs(DeltaY) <= Footprint.Y * 0.5;
 	}
 
+	// The buildings that still STAND: a fallen main forum (in ruin or rising again, D351: inert and unbreakable) stays in the world as an
+	// actor owned by its slot, "Finished", but it holds nothing any more — the crusade that brought it down has taken its target (BUG-CROISADE-1520).
+	// Without this the target stays "held" for the whole ruin and rebuilding, and TickOutcomes never pays the crusade.
+	// A building is the fallen forum's when its owner's forum is down and the building stands at that forum's centre (within 100 cm, as
+	// HOLAIOrders.cpp names a building by its ground point).
+	TArray<FHOLAIBuilding> StandingBuildings(const TArray<FHOLAIBuilding>& Buildings, const TArray<FHOLAIForum>& Forums)
+	{
+		TArray<FHOLAIBuilding> Standing;
+		for (int Index = 0; Index < Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding& Building = Buildings[Index];
+			bool bFallen = false;
+			for (int ForumIndex = 0; ForumIndex < Forums.Num() && !bFallen; ForumIndex++)
+			{
+				const FHOLAIForum& Forum = Forums[ForumIndex];
+				bFallen = Forum.bDown && Forum.bHasLocation && Forum.Slot == Building.OwnerPlayer
+					&& Math::Abs(Forum.Location.X - Building.Location.X) <= 100.0 && Math::Abs(Forum.Location.Y - Building.Location.Y) <= 100.0;
+			}
+			if (!bFallen)
+				Standing.Add(Building);
+		}
+		return Standing;
+	}
+
 	// True when the crusade target of Slot is taken or destroyed: no building of another slot stands at the target any longer (destroyed),
 	// or a building of Slot itself now stands there (taken). False while another slot's building still holds the target point.
 	bool TargetTaken(int Slot, const FVector& Target, const TArray<FHOLAIBuilding>& Buildings)
@@ -150,12 +174,16 @@ namespace HOLCrusadeOutcome
 		Holder.LastCheckSecond = Whole;
 
 		TArray<FHOLAIBuilding> Buildings;
+		TArray<FHOLAIForum> Forums;
 		for (int Slot = 0; Slot < MaxSlots; Slot++)
 		{
 			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
 			for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
 				Buildings.Add(Summary.Buildings[Index]);
+			if (Summary.bHasOwnForum)
+				Forums.Add(Summary.OwnForum);
 		}
+		Buildings = StandingBuildings(Buildings, Forums);
 		for (int Slot = 0; Slot < MaxSlots; Slot++)
 		{
 			const int Bit = 1 << Slot;
