@@ -1,0 +1,13 @@
+# branches: celeborn-focus-2240
+# STATUT : CELEBORN-2250, touches REELLES au pad (hol.UI.Key : croix, A, B, vrais evenements Slate), mais pas de pad physique : LOGIQUE SEULEMENT pour le materiel.
+# OBJET attendu : l'ecran Apprendre puis Comment jouer, le bouton en or se deplace a chaque pression de la croix.
+# <nom de capture> | ce que l'utilisateur doit voir
+nav_learn_open | Apprendre : Tutoriel en or
+nav_learn_down1 | croix bas : Escarmouche guidee en or
+nav_learn_down3 | trois fois bas au total : Retour en or
+nav_learn_up | croix haut : Comment jouer en or
+nav_howto_open | A sur Comment jouer : l'ecran Comment jouer, Suivant en or
+nav_howto_right | croix droite : Retour en or
+nav_howto_down | croix bas sur Comment jouer : Retour reste en or (le focus ne part pas sur Apprendre dessous)
+nav_back_to_learn | B : Apprendre reaffiche, Comment jouer en or
+nav_learn_closed | B sur Apprendre : l'ecran se ferme

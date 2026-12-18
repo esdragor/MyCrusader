@@ -213,6 +213,12 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 	// moved-to button is only hovered; the focus follows the hovered button when no button holds it.
 	void KeepFocus(UButton Focused, UButton Hovered)
 	{
+		if (Focused != nullptr || Hovered == nullptr || !Hovered.GetIsEnabled())
+			return;
+		FocusAsked = Hovered;
+		APlayerController Pad = GetOwningPlayer();
+		if (Pad != nullptr && IsInViewport())
+			Hovered.SetUserFocus(Pad);
 	}
 
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); ClickWidget and hol.UI.HowToPlay <Button> come here.

@@ -319,6 +319,12 @@ class UHOLLearnScreen : UHOLScriptScreen
 	// pointer: the focus follows it. Left alone while How to play is open over this screen (its buttons hold the focus then).
 	void KeepFocus(UButton Focused, UButton Hovered)
 	{
+		if (Focused != nullptr || Hovered == nullptr || bClosed || !Hovered.GetIsEnabled())
+			return;
+		UHOLHowToPlayEntry HowTo = UHOLHowToPlayEntry::Get();
+		if (HowTo != nullptr && HowTo.Screen != nullptr)
+			return;
+		FocusButton(Hovered);
 	}
 
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
