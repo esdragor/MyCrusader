@@ -67,3 +67,23 @@ void Test_StoneMasonRepairsBuildings(FUnitTest& T)
 {
 	T.AssertEquals(60.f, HOLSpecEffects::MasonRepair(1000.f, 3.f), "2 percent of 1000 per second over 3 s");
 }
+
+// EFFECT (FARAMIR-2250): the ONE rule the combat asks (LaneDamage) carries the Stone inputs: a ranged blow from the front on the pavise crossbowman is cut
+// by 30 % (200 -> 140); from behind, melee, or on another target it is the plain blow.
+void Test_StoneLaneDamageRoutesThePavise(FUnitTest& T)
+{
+	FHOLSpecDamageInputs Inputs;
+	Inputs.Base = 200;
+	Inputs.TargetType = n"PaviseCrossbowman";
+	Inputs.bRanged = true;
+	Inputs.bFromFront = true;
+	T.AssertEquals(140, HOLSpecEffects::LaneDamage(Inputs), "ranged from the front on the pavise: -30 percent");
+	Inputs.bFromFront = false;
+	T.AssertEquals(200, HOLSpecEffects::LaneDamage(Inputs), "ranged from behind: full damage");
+	Inputs.bFromFront = true;
+	Inputs.bRanged = false;
+	T.AssertEquals(200, HOLSpecEffects::LaneDamage(Inputs), "melee from the front: full damage");
+	Inputs.bRanged = true;
+	Inputs.TargetType = n"ManAtArms";
+	T.AssertEquals(200, HOLSpecEffects::LaneDamage(Inputs), "another target: full damage");
+}

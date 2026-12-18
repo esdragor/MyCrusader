@@ -471,6 +471,9 @@ TRANSLATIONS = {
     "HOLGameNames,FieldChapel": ("Field Chapel", "野戦礼拝堂"),
     "HOLGameNames,Monk": ("Monk", "修道士"),
     "HOLGameNames,LuminousMonk": ("Luminous Monk", "光の修道士"),
+    # FARAMIR-2250 (D1076): the Templars' fixed core, Temple Knight (Stable) and Standard Bearer (Chapel); LOCTEXT in HOLGameNames.cpp.
+    "HOLGameNames,TempleKnight": ("Temple Knight", "神殿騎士"),
+    "HOLGameNames,StandardBearer": ("Standard Bearer", "旗手"),
     # SAURON-1128e (D95, D135): the Templars' Citadel and Crusade Preacher. The keys exist in the .po files; the LOCTEXT in HOLGameNames.cpp
     # (GetBuildingName / GetUnitName) is the C++ lot of the Templars, until then the display name is the CSV's French one.
     "HOLGameNames,Citadel": ("Citadel", "城塞"),

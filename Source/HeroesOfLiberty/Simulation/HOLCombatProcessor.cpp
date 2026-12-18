@@ -3496,6 +3496,16 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				Inputs.TargetType = Enemy.Constants->TypeName;
 				Inputs.bTargetIsCavalry = Enemy.Constants->HasArmorCategory(EHOLArmorCategory::Cavalry);
 				Inputs.bFirstBlow = Combat.Hits == 0;
+				// FARAMIR-2250 (Stone lane): ranged = the blow is a shot; from the front = the striker stands in the front half-plane of the victim's facing
+				// (its formation's FrontYaw, degrees; no order fragment = no facing = never from the front); a unit-versus-unit blow never hits a wall
+				// (bTargetIsWall stays false here, the building blow fills it).
+				Inputs.bRanged = bShot;
+				if (Enemy.Order)
+				{
+					const double FacingRadians = FMath::DegreesToRadians(static_cast<double>(Enemy.Order->FrontYaw));
+					const FVector2D Facing(FMath::Cos(FacingRadians), FMath::Sin(FacingRadians));
+					Inputs.bFromFront = FVector2D::DotProduct(Facing, Position - EnemyPosition) > 0.0;
+				}
 				Damage = static_cast<float>(UHOLSpecEffectsLibrary::ApplyDamageRule(Inputs)) / 100.f;
 			}
 		if (bShot)

@@ -6418,3 +6418,17 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quit"
 
+#. Key:	TempleKnight
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(43)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(43)
+msgctxt "HOLGameNames,TempleKnight"
+msgid "Chevalier du Temple"
+msgstr "Temple Knight"
+
+#. Key:	StandardBearer
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(48)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(48)
+msgctxt "HOLGameNames,StandardBearer"
+msgid "Porte-gonfanon"
+msgstr "Standard Bearer"
+
