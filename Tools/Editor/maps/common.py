@@ -1655,16 +1655,45 @@ def min_trees_per_territory(recipe, sources):
     return min(counts)
 
 
-# ---- Neutral camps (N2, D32, D613, CampsNeutres.md): the Brigands camps (Tools/Data/Camps.csv) a map posts. STUB (red first): no camp yet.
+# ---- Neutral camps (N2, D32, D613, CampsNeutres.md): the Brigands camps (Tools/Data/Camps.csv) a map posts, "a few per map, placed symmetrically, that
+# keep something precious": here the passage between every two neighbouring places (one camp on the middle angle of each pair, so a turn of one place maps the
+# camps on one another and every player has the same distances to them). PROVISIONAL LEVEL DESIGN: the circle's radius is the first of CAMP_FRACTIONS (a
+# fraction of the places' circle) where every camp is CAMP_BASE_CLEAR beyond a base's reach, CAMP_ZONE_CLEAR from every relay and site zone and inside the
+# bounds; the relays sit on the same middle angles nearer the middle, so the camps stand outside them. The rich veins of the far layer are not guarded yet.
+# No resource stands on a camp (reserved_discs). make_map only checks and counts them: laying them in the level (an HOLCampLayout read at load that calls
+# UHOLCampSubsystem::AddCamp) is the C++ lot of the session (TYPES_A_EXPOSER, HALDIR-1415).
 CAMP_TYPE = "Brigands"
 CAMP_BASE_CLEAR = 3000.0  # cm kept between a camp and the reach of a base
 CAMP_ZONE_CLEAR = 1500.0  # cm kept between a camp and a relay or a site zone (also the radius cleared of sources round a camp)
 CAMP_APART = 6000.0  # cm between two camps at least
+CAMP_EDGE = 800.0  # cm kept between a camp and the bounds
+CAMP_FRACTIONS = (1.0, 0.95, 1.05, 0.9, 1.1, 0.85, 1.15, 0.8, 0.75, 0.7, 1.2, 1.25)
 
 
 def camp_sites(recipe, avoid=()):
-    """[{"type": camp name of Camps.csv, "x": cm, "y": cm}] of a map: none yet."""
-    return []
+    """[{"type": camp name of Camps.csv, "x": cm, "y": cm}] of a map: one camp on the middle angle of every two neighbouring places, on the first circle of
+    CAMP_FRACTIONS that keeps every camp clear. avoid: [(x, y, radius)] of the relay and site zones. Raises RuntimeError when no circle is clear."""
+    places = len(recipe.angles)
+    slots = [recipe.slot(index)[0] for index in range(places)]
+    for fraction in CAMP_FRACTIONS:
+        posts = []
+        for index in range(places):
+            angle = math.radians(recipe.angles[index] + 180.0 / places)
+            posts.append((recipe.slot_radius * fraction * math.cos(angle), recipe.slot_radius * fraction * math.sin(angle)))
+        clear = all(abs(x) <= recipe.bounds_half - CAMP_EDGE and abs(y) <= recipe.bounds_half - CAMP_EDGE for x, y in posts)
+        clear = clear and all(math.dist(post, slot) >= BASE_REACH + CAMP_BASE_CLEAR for post in posts for slot in slots)
+        clear = clear and all(math.dist(post, (ax, ay)) >= radius + CAMP_ZONE_CLEAR for post in posts for ax, ay, radius in avoid)
+        clear = clear and all(math.dist(a, b) >= CAMP_APART for number, a in enumerate(posts) for b in posts[number + 1:])
+        if clear:
+            return [{"type": CAMP_TYPE, "x": x, "y": y} for x, y in posts]
+    raise RuntimeError("%s: no circle keeps the neutral camps clear of the bases, the relays and the bounds" % recipe.map_path)
+
+
+def camp_avoid(recipe, relays, module):
+    """The zones (x, y, radius) the camps keep away from: the relays' and the module's sacred sites'."""
+    zones = [(relay[0], relay[1], relay[2] if len(relay) > 2 else RELAY_RADIUS) for relay in relays]
+    zones += [(site[0], site[1], site[2] if len(site) > 2 else RELAY_RADIUS) for site in (module.sites(recipe) if hasattr(module, "sites") else ())]
+    return zones
 
 
 # ---- Volcano sites (V4b, D607, D573, VolcanoInProgress.md): the crater and the lava flows of a volcano, written here like the trees and the ores, SYMMETRIC BY
@@ -1887,6 +1916,7 @@ def reserved_discs(recipe, relays, module):
     discs += [(relay[0], relay[1], (relay[2] if len(relay) > 2 else RELAY_RADIUS) + 300.0) for relay in relays]
     for site in (module.volcano(recipe) if hasattr(module, "volcano") else ()):
         discs.append((site["altar"][0], site["altar"][1], site["altar"][2] + 300.0))
+    discs += [(camp["x"], camp["y"], CAMP_ZONE_CLEAR) for camp in camp_sites(recipe, camp_avoid(recipe, relays, module))]  # N2: no source on a camp
     return discs
 
 
@@ -2140,6 +2170,9 @@ def make_map(recipe, module, on_saved):
         spawn_relays(relays)
     if sites:
         spawn_sites(sites)
+
+    camps = camp_sites(recipe, camp_avoid(recipe, relays, module))  # N2: the Brigands camps the map posts (checked here; laid by the C++ lot, see CAMP_TYPE)
+    print("[maps] %s: %d neutral camps of %s posted" % (recipe.map_path, len(camps), CAMP_TYPE))
 
     # Volcano sites (V4b, D607): data read by the server, symmetric by construction; the module gives them (volcano(recipe)), the check refuses an unfair one.
     volcanoes = list(module.volcano(recipe)) if hasattr(module, "volcano") else []
