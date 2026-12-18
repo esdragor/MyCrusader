@@ -368,6 +368,9 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FHOLAISummary Summary = HOLAISummary::ReadAISummary(PlayerIndex);
 		FHOLAIOpeningData Data = HOLAIOpening::DefaultData();
 		ReadFigures(Data, Summary.Faction);
+		// D427 (prio:62): while the next eruption window is far, the sources on a slope are visited first (HOLAIVolcano::OrderSources, read through HOLVolcano::GetSiteLayout).
+		const FHOLAIVolcanoData VolcanoSlope;
+		HOLAIVolcano::OrderSummarySources(Summary, VolcanoSlope);
 		// Palier 3 G14: the army plans only what the slot's faction makes (a summary without a faction keeps the data's default, the Dawn).
 		if (Summary.Faction != NAME_None)
 		{

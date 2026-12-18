@@ -117,6 +117,26 @@ namespace HOLAIVolcano
 		return Ordered;
 	}
 
+	// The brain's use of it (ELROND-1940, prio:62): the standing sources of each of the summary's four resources are put slope first while the window is far, so that
+	// the choices that take Sources[0] settle on the slopes (D427). The layouts are read from the world (HOLVolcano::GetSiteLayout, server and solo); no site: nothing changes.
+	void OrderSummarySources(FHOLAISummary& Summary, const FHOLAIVolcanoData& Data)
+	{
+		const TArray<FHOLVolcanoSiteView> Sites = ReadSites();
+		if (!IsWindowFar(Sites))
+		{
+			return;
+		}
+		TArray<FHOLVolcanoSiteLayout> Layouts;
+		for (int Index = 0; Index < Sites.Num(); Index++)
+		{
+			Layouts.Add(HOLVolcano::GetSiteLayout(Index));
+		}
+		Summary.Food.Sources = OrderSources(Sites, Layouts, Summary.Food.Sources, Data);
+		Summary.Wood.Sources = OrderSources(Sites, Layouts, Summary.Wood.Sources, Data);
+		Summary.Stone.Sources = OrderSources(Sites, Layouts, Summary.Stone.Sources, Data);
+		Summary.Gold.Sources = OrderSources(Sites, Layouts, Summary.Gold.Sources, Data);
+	}
+
 	// The slot's sites as the world gives them now (empty without the Catastrophe option, on a client or in a map without site).
 	TArray<FHOLVolcanoSiteView> ReadSites()
 	{
