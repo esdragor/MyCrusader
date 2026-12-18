@@ -35,7 +35,7 @@ waitunits 3
 hol.Camera.FocusNear 4600 0
 hol.Camera.Zoom 1
 waitshaders 60
-note 3. Trois Lanciers ennemis a ~15 m du Centre secondaire garni : il lache une fleche.
+note 3. Trois Lanciers ennemis a ~15 m du Centre secondaire garni : il tire 4 fleches (1 + une par Lancier garni), chacune sur sa ligne.
 waitlog Combat: building shot
 hol.Combat.ArrowReport
 capture secondary_garrison_during

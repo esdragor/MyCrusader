@@ -33,7 +33,7 @@ waitunits 3
 hol.Camera.FocusNear 900 0
 hol.Camera.Zoom 1
 waitshaders 60
-note 3. Trois Lanciers ennemis a ~15 m du Forum garni : il lache une fleche.
+note 3. Trois Lanciers ennemis a ~15 m du Forum garni : il tire 4 fleches (1 + une par Lancier garni), chacune sur sa ligne.
 waitlog Combat: building shot
 hol.Combat.ArrowReport
 capture forum_garrison_during
