@@ -6418,3 +6418,44 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "Quitter"
 
+#. Key:	Biome_fresh_grass
+#. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(12)
+#: Script/Biomes/HOLBiomeLabels.as(12)
+msgctxt "HOLBiomes,Biome_fresh_grass"
+msgid "Herbe fraîche"
+msgstr "Herbe fraîche"
+
+#. Key:	Biome_dry_steppe
+#. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(8)
+#: Script/Biomes/HOLBiomeLabels.as(8)
+msgctxt "HOLBiomes,Biome_dry_steppe"
+msgid "Steppe sèche"
+msgstr "Steppe sèche"
+
+#. Key:	Biome_autumn
+#. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(9)
+#: Script/Biomes/HOLBiomeLabels.as(9)
+msgctxt "HOLBiomes,Biome_autumn"
+msgid "Automne"
+msgstr "Automne"
+
+#. Key:	Biome_dark_forest
+#. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(10)
+#: Script/Biomes/HOLBiomeLabels.as(10)
+msgctxt "HOLBiomes,Biome_dark_forest"
+msgid "Forêt sombre"
+msgstr "Forêt sombre"
+
+#. Key:	Biome_snow
+#. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(11)
+#: Script/Biomes/HOLBiomeLabels.as(11)
+msgctxt "HOLBiomes,Biome_snow"
+msgid "Neige"
+msgstr "Neige"
+
+#. Key:	Biome_MapDefault
+#. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(19)
+#: Script/Biomes/HOLBiomeLabels.as(19)
+msgctxt "HOLBiomes,Biome_MapDefault"
+msgid "Défaut : {0}"
+msgstr "Défaut : {0}"
