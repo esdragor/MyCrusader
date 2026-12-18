@@ -100,6 +100,15 @@ namespace HOLSpecEffects
 		{
 			return SergeantAntiCavalryDamage(Inputs.Base, Inputs.bTargetIsCavalry);
 		}
+		// Stone (voie Pierre, FARAMIR-2250): the planted pavise cuts a ranged blow from the front; the Belfry hits walls and gates harder.
+		if (Inputs.TargetType == n"PaviseCrossbowman")
+		{
+			return PaviseDamageTaken(Inputs.Base, Inputs.bRanged, Inputs.bFromFront);
+		}
+		if (Inputs.AttackerType == n"Belfry")
+		{
+			return BelfryWallDamage(Inputs.Base, Inputs.bTargetIsWall);
+		}
 		return Inputs.Base;
 	}
 }

@@ -24,7 +24,18 @@ void UHOLSpecEffectsLibrary::BindDamageRule(const FHOLSpecDamageRule& Rule)
 
 void UHOLSpecEffectsLibrary::BindDamageRuleByName(UObject* Owner, FName FunctionName)
 {
-	// STUB (red commit): compiles and binds nothing; the next commit binds the UFUNCTION.
+	// The script cannot build a const& delegate itself (FHOLSpecDamageRule takes const FHOLSpecDamageInputs&): it hands over the owner and the name of
+	// its UFUNCTION int32 Rule(const FHOLSpecDamageInputs&) and the delegate is made here. An invalid owner or an unknown name leaves nothing bound.
+	if (!IsValid(Owner) || FunctionName.IsNone() || !Owner->FindFunction(FunctionName))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BindDamageRuleByName: owner %s has no function %s, no rule bound"), *GetNameSafe(Owner), *FunctionName.ToString());
+		UnbindDamageRule();
+		return;
+	}
+	FHOLSpecDamageRule Rule;
+	Rule.BindUFunction(Owner, FunctionName);
+	ScriptRule = Rule;
+	NativeRule = nullptr;
 }
 
 void UHOLSpecEffectsLibrary::UnbindDamageRule()
