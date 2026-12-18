@@ -57,6 +57,12 @@ namespace HOLGameNames
 			// Barracks tooltip (no table row there) and the grid show a name, not the raw type id.
 			return LOCTEXT("DamnedWarrior", "Guerrier damné");
 		}
+		if (TypeName == FName(TEXT("SpectreAssassin")))
+		{
+			// prio:126 (D396, the Legions' tier 1): a key of its own so that the Factions page and the grid show a name, not the raw type id;
+			// translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("SpectreAssassin", "Spectre Assassin");
+		}
 		if (TypeName == FName(TEXT("Abomination")))
 		{
 			// GALADRIEL-1007 (GDD 13.3, D184, L11 tier 3): the Legions' Abomination, living siege, translated in Tools/Localization/fill_po.py.
