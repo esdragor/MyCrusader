@@ -2,4 +2,4 @@
 sz_out_before | Homme d'armes #11 hors zone de furtivite (point (3000,4200), centre de l'ecran) : doit etre OPAQUE (couleur pleine du joueur)
 sz_in | Meme unite dans la zone 0 de Forest_Small (point (4800,6200), centre de l'ecran, journal StealthOwn opacity unit 11 = 0.5) : doit etre A DEMI TRANSPARENTE (le sol se voit a travers, motif trame)
 sz_out_after | Meme unite ressortie de la zone (point (3000,4200)) : doit etre de nouveau OPAQUE (journal StealthOwn opacity unit 11 = 1)
-# Vu le 2026-12-18 12:36 (ARWEN-1225, play.ps1 stealth_zones -Hidden -Root Arwen) : les trois points sont observes (hors zone : bleu plein ; dans la zone : meme unite tramee, motif de points, le sol et les cones se voient a travers ; ressortie : bleu plein). Geste interne (hol.Units.Move) : VU A L ECRAN, pas un geste reel.
+# Vu le 2026-12-18 12:36 (ARWEN-1225, play.ps1 stealth_zones -Hidden -Root Arwen) : les trois points sont observes (hors zone : bleu plein ; dans la zone : meme unite tramee, motif de points, le sol et les cones se voient a travers ; ressortie : bleu plein). GESTE: reel (SCEN-1520) : hol.Select.ClickUnit 0 puis hol.Select.RightClickGround.
