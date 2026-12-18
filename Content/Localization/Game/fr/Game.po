@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-18 09:59\n"
-"PO-Revision-Date: 2026-12-18 09:59\n"
+"POT-Creation-Date: 2026-12-18 15:17\n"
+"PO-Revision-Date: 2026-12-18 15:17\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -1469,6 +1469,41 @@ msgctxt "HOLCheatPanel,SpeedLabel"
 msgid "{0} : x{1}"
 msgstr "{0} : x{1}"
 
+#. Key:	Accept
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(22)
+#: Script/UI/HOLDuelWindowTexts.as(22)
+msgctxt "HOLDuelWindow,Accept"
+msgid "Accepter"
+msgstr "Accepter"
+
+#. Key:	Refuse
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(23)
+#: Script/UI/HOLDuelWindowTexts.as(23)
+msgctxt "HOLDuelWindow,Refuse"
+msgid "Refuser"
+msgstr "Refuser"
+
+#. Key:	TitleIncoming
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(24)
+#: Script/UI/HOLDuelWindowTexts.as(24)
+msgctxt "HOLDuelWindow,TitleIncoming"
+msgid "Le héros du joueur {0} te défie en duel"
+msgstr "Le héros du joueur {0} te défie en duel"
+
+#. Key:	TitleSent
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(25)
+#: Script/UI/HOLDuelWindowTexts.as(25)
+msgctxt "HOLDuelWindow,TitleSent"
+msgid "Défi envoyé au héros du joueur {0}"
+msgstr "Défi envoyé au héros du joueur {0}"
+
+#. Key:	Timer
+#. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(26)
+#: Script/UI/HOLDuelWindowTexts.as(26)
+msgctxt "HOLDuelWindow,Timer"
+msgid "{0} s"
+msgstr "{0} s"
+
 #. Key:	Victory
 #. SourceLocation:	Script/UI/HOLEndBannerScript.as(87)
 #: Script/UI/HOLEndBannerScript.as(87)
@@ -2428,93 +2463,163 @@ msgctxt "HOLGameScreen,StatSpeed"
 msgid "Vitesse {0} m/s"
 msgstr "Vitesse {0} m/s"
 
+#. Key:	StatHeroLevel
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(60)
+#: Script/UI/HOLSelectionUnit.as(60)
+msgctxt "HOLGameScreen,StatHeroLevel"
+msgid "Niveau {0}"
+msgstr "Niveau {0}"
+
+#. Key:	TipHeroLevel
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(61)
+#: Script/UI/HOLSelectionUnit.as(61)
+msgctxt "HOLGameScreen,TipHeroLevel"
+msgid "Niveau du héros : {0}"
+msgstr "Niveau du héros : {0}"
+
+#. Key:	HeroAlive
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(62)
+#: Script/UI/HOLSelectionUnit.as(62)
+msgctxt "HOLGameScreen,HeroAlive"
+msgid "Vivant"
+msgstr "Vivant"
+
+#. Key:	HeroFallen
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(63)
+#: Script/UI/HOLSelectionUnit.as(63)
+msgctxt "HOLGameScreen,HeroFallen"
+msgid "Tombé"
+msgstr "Tombé"
+
+#. Key:	TipHeroState
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(64)
+#: Script/UI/HOLSelectionUnit.as(64)
+msgctxt "HOLGameScreen,TipHeroState"
+msgid "État du héros : {0}"
+msgstr "État du héros : {0}"
+
+#. Key:	StatHeroSeals
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(65)
+#: Script/UI/HOLSelectionUnit.as(65)
+msgctxt "HOLGameScreen,StatHeroSeals"
+msgid "Sceaux : {0}"
+msgstr "Sceaux : {0}"
+
+#. Key:	TipHeroSeals
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(66)
+#: Script/UI/HOLSelectionUnit.as(66)
+msgctxt "HOLGameScreen,TipHeroSeals"
+msgid "Familles de talents au sceau (3 talents) : {0}"
+msgstr "Familles de talents au sceau (3 talents) : {0}"
+
+#. Key:	StatHeroKeys
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(67)
+#: Script/UI/HOLSelectionUnit.as(67)
+msgctxt "HOLGameScreen,StatHeroKeys"
+msgid "Clés : {0}"
+msgstr "Clés : {0}"
+
+#. Key:	TipHeroKeys
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(68)
+#: Script/UI/HOLSelectionUnit.as(68)
+msgctxt "HOLGameScreen,TipHeroKeys"
+msgid "Familles de talents clés (5 talents) : {0}"
+msgstr "Familles de talents clés (5 talents) : {0}"
+
+#. Key:	HeroNone
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(69)
+#: Script/UI/HOLSelectionUnit.as(69)
+msgctxt "HOLGameScreen,HeroNone"
+msgid "aucun"
+msgstr "aucun"
+
 #. Key:	TipSpeed
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(58)
-#: Script/UI/HOLSelectionUnit.as(58)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(70)
+#: Script/UI/HOLSelectionUnit.as(70)
 msgctxt "HOLGameScreen,TipSpeed"
 msgid "Vitesse : {0} m/s"
 msgstr "Vitesse : {0} m/s"
 
 #. Key:	ActivityGathering
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(60)
-#: Script/UI/HOLSelectionUnit.as(60)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(72)
+#: Script/UI/HOLSelectionUnit.as(72)
 msgctxt "HOLGameScreen,ActivityGathering"
 msgid "Récolte"
 msgstr "Récolte"
 
 #. Key:	ActivityBuilding
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(61)
-#: Script/UI/HOLSelectionUnit.as(61)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(73)
+#: Script/UI/HOLSelectionUnit.as(73)
 msgctxt "HOLGameScreen,ActivityBuilding"
 msgid "Construction"
 msgstr "Construction"
 
 #. Key:	ActivityAttacking
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(62)
-#: Script/UI/HOLSelectionUnit.as(62)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(74)
+#: Script/UI/HOLSelectionUnit.as(74)
 msgctxt "HOLGameScreen,ActivityAttacking"
 msgid "Attaque"
 msgstr "Attaque"
 
 #. Key:	ActivityMoving
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(63)
-#: Script/UI/HOLSelectionUnit.as(63)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(75)
+#: Script/UI/HOLSelectionUnit.as(75)
 msgctxt "HOLGameScreen,ActivityMoving"
 msgid "En marche"
 msgstr "En marche"
 
 #. Key:	ActivityIdle
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(64)
-#: Script/UI/HOLSelectionUnit.as(64)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(76)
+#: Script/UI/HOLSelectionUnit.as(76)
 msgctxt "HOLGameScreen,ActivityIdle"
 msgid "Inactif"
 msgstr "Inactif"
 
 #. Key:	ActivityWithLoad
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(65)
-#: Script/UI/HOLSelectionUnit.as(65)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(77)
+#: Script/UI/HOLSelectionUnit.as(77)
 msgctxt "HOLGameScreen,ActivityWithLoad"
 msgid "{0} — {1} {2}/{3}"
 msgstr "{0} — {1} {2}/{3}"
 
 #. Key:	GroupGathering
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(66)
-#: Script/UI/HOLSelectionUnit.as(66)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(78)
+#: Script/UI/HOLSelectionUnit.as(78)
 msgctxt "HOLGameScreen,GroupGathering"
 msgid "{0} en récolte"
 msgstr "{0} en récolte"
 
 #. Key:	GroupBuilding
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(67)
-#: Script/UI/HOLSelectionUnit.as(67)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(79)
+#: Script/UI/HOLSelectionUnit.as(79)
 msgctxt "HOLGameScreen,GroupBuilding"
 msgid "{0} en construction"
 msgstr "{0} en construction"
 
 #. Key:	GroupFighting
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(68)
-#: Script/UI/HOLSelectionUnit.as(68)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(80)
+#: Script/UI/HOLSelectionUnit.as(80)
 msgctxt "HOLGameScreen,GroupFighting"
 msgid "{0} au combat"
 msgstr "{0} au combat"
 
 #. Key:	GroupMoving
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(69)
-#: Script/UI/HOLSelectionUnit.as(69)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(81)
+#: Script/UI/HOLSelectionUnit.as(81)
 msgctxt "HOLGameScreen,GroupMoving"
 msgid "{0} en marche"
 msgstr "{0} en marche"
 
 #. Key:	GroupIdleOne
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(71)
-#: Script/UI/HOLSelectionUnit.as(71)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(83)
+#: Script/UI/HOLSelectionUnit.as(83)
 msgctxt "HOLGameScreen,GroupIdleOne"
 msgid "{0} inactif"
 msgstr "{0} inactif"
 
 #. Key:	GroupIdleOther
-#. SourceLocation:	Script/UI/HOLSelectionUnit.as(72)
-#: Script/UI/HOLSelectionUnit.as(72)
+#. SourceLocation:	Script/UI/HOLSelectionUnit.as(84)
+#: Script/UI/HOLSelectionUnit.as(84)
 msgctxt "HOLGameScreen,GroupIdleOther"
 msgid "{0} inactifs"
 msgstr "{0} inactifs"
