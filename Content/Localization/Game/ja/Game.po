@@ -2916,7 +2916,7 @@ msgstr "英雄と決闘"
 #: Script/UI/HOLTutorialChapters.as(239)
 msgctxt "HOLTutorialChapters,Instruction_Duel"
 msgid "Conduisez votre héros au centre de la carte, loin des Forums : le héros adverse vient vous y défier. Cliquez vite sur « Accepter », puis gagnez le duel : le vaincu meurt et revient plus tard à son Forum."
-msgstr "英雄をマップの中央、町の中心から離れた場所へ連れて行きましょう：敵の英雄がそこで決闘を挑んできます。すぐに「Accepter」をクリックし、決闘に勝ちましょう：敗者は倒れ、しばらくして町の中心に戻ります。"
+msgstr "英雄をマップの中央、町の中心から離れた場所へ連れて行きましょう：敵の英雄がそこで決闘を挑んできます。すぐに「受ける」をクリックし、決闘に勝ちましょう：敗者は倒れ、しばらくして町の中心に戻ります。"
 
 #. Key:	Title_Age
 #. SourceLocation:	Script/UI/HOLTutorialChapters.as(240)
