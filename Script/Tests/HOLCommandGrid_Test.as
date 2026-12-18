@@ -635,16 +635,23 @@ void Test_CGTables(FUnitTest& T)
 	}
 	T.AssertFalse(HOLCommandGridRead::GetProducesOf(n"Barracks").Contains(n"Archer"), "no Archer at the Barracks any more (AR-Q2)");
 
-	// Siege workshop (S2): A Ram, Z Mangonel once finished; nothing else.
+	// Siege workshop (S2): A Ram, Z Mangonel once finished, then the engines the table adds (palier 3); nothing else.
 	FHOLGridContextView Workshop;
 	Workshop.bOwnBuilding = true;
 	Workshop.bBuildingFinished = true;
 	Workshop.Produces = HOLCommandGridRead::GetProducesOf(n"SiegeWorkshop");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Workshop, 0).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Workshop, 0).TypeName == n"Ram", "Siege workshop, A: produce a Ram");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Workshop, 1).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Workshop, 1).TypeName == n"Mangonel", "Siege workshop, Z: produce a Mangonel");
-	for (int Cell = 2; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	// Palier 3 (D180): the table lists the Trebuchet and the Cannon after the Ram and the Mangonel (the Cannon is every faction's but the Legions', D181, a column of UnitTypes.csv); the produced cells follow the table's order, the count is read from it.
+	TArray<FName> WorkshopProduces = HOLCommandGridRead::GetProducesOf(n"SiegeWorkshop");
+	T.AssertEquals(4, WorkshopProduces.Num(), "Siege workshop: four engines in the table (Ram, Mangonel, Trebuchet, Cannon)");
+	for (int Cell = 2; Cell < WorkshopProduces.Num(); Cell++)
 	{
-		T.AssertTrue(HOLCommandGridRules::GetCommand(Workshop, Cell).Command == EHOLGridCommandKind::None,"Siege workshop: the other cells are empty");
+		T.AssertTrue(HOLCommandGridRules::GetCommand(Workshop, Cell).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Workshop, Cell).TypeName == WorkshopProduces[Cell], "Siege workshop: the table's next engine on its own cell");
+	}
+	for (int Cell = WorkshopProduces.Num(); Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	{
+		T.AssertTrue(HOLCommandGridRules::GetCommand(Workshop, Cell).Command == EHOLGridCommandKind::None, "Siege workshop: the other cells are empty");
 	}
 
 	// Chapel (Q-chapelle-moine = A): A Monk once finished; nothing else.
