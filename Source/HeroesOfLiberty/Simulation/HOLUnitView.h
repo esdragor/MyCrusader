@@ -28,6 +28,8 @@ struct FHOLUnitView
 	EHOLUnitActivity Activity = EHOLUnitActivity::Idle;
 	/** What it gathers, while Activity is Gathering (J5c.1: on a client, received with the activity). */
 	EHOLResource GatherResource = EHOLResource::Food;
+	/** The source it works on (UHOLSourceSubsystem index, FHOLGatherFragment::SourceIndex); INDEX_NONE: none, and always on a client (solo and server only: the AI reads it). */
+	int32 GatherSourceIndex = INDEX_NONE;
 	bool bCarrying = false;
 	EHOLResource LoadResource = EHOLResource::Food;
 	/**

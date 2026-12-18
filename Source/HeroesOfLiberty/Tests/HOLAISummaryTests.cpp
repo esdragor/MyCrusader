@@ -19,6 +19,42 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+// ELROND-2250 (prio:62, D427): the summary tells which source each of the slot's Peasants works on (FHOLAIUnit::GatherSourceIndex, read from
+// FHOLUnitView::GatherSourceIndex), so that the volcano rule can send the ones already at work to a fresh deposit.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLAISummaryPeasantSourceTest, "HeroesOfLiberty.AI.Summary.PeasantSource", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLAISummaryPeasantSourceTest::RunTest(const FString& Parameters)
+{
+	FHOLUnitView Gatherer;
+	Gatherer.UnitId = 4;
+	Gatherer.OwnerPlayer = 0;
+	Gatherer.TypeName = FName(TEXT("Peasant"));
+	Gatherer.CarryCapacity = 10;
+	Gatherer.Activity = EHOLUnitActivity::Gathering;
+	Gatherer.GatherSourceIndex = 37;
+	FHOLUnitView Walker = Gatherer;
+	Walker.UnitId = 5;
+	Walker.Activity = EHOLUnitActivity::Moving;
+	Walker.GatherSourceIndex = INDEX_NONE;
+	FHOLUnitView TripGatherer = Gatherer;
+	TripGatherer.UnitId = 6;
+	TripGatherer.Activity = EHOLUnitActivity::GatherTrip;
+	TripGatherer.GatherSourceIndex = 12;
+	FHOLUnitView Other = Gatherer;
+	Other.UnitId = 9;
+	Other.OwnerPlayer = 1;
+	Other.GatherSourceIndex = 99;
+	const TArray<FHOLUnitView> Units = { Gatherer, Walker, TripGatherer, Other };
+	const FHOLAISummary Slot0 = HOLAISummary::Make(0, Units, {}, {}, {});
+	TestEqual(TEXT("slot 0: its three Peasants as units"), Slot0.Peasants.Num(), 3);
+	const FHOLAIUnit* AtWork = Slot0.Peasants.FindByPredicate([](const FHOLAIUnit& Unit) { return Unit.Id == 4; });
+	const FHOLAIUnit* Walking = Slot0.Peasants.FindByPredicate([](const FHOLAIUnit& Unit) { return Unit.Id == 5; });
+	const FHOLAIUnit* OnTrip = Slot0.Peasants.FindByPredicate([](const FHOLAIUnit& Unit) { return Unit.Id == 6; });
+	TestTrue(TEXT("the gatherer says its source"), AtWork && AtWork->GatherSourceIndex == 37);
+	TestTrue(TEXT("the walker has none"), Walking && Walking->GatherSourceIndex == INDEX_NONE);
+	TestTrue(TEXT("the gatherer on its round trip keeps its source"), OnTrip && OnTrip->GatherSourceIndex == 12);
+	return true;
+}
+
 // IA0.3 checks (IA-Q2, IA-Q3): the world summary of an AI slot, the rule alone (idle Peasants, sources near the slot's
 // deposits, stock), then read from a test world's subsystems.
 namespace UE::HeroesOfLiberty::Tests::AISummary
