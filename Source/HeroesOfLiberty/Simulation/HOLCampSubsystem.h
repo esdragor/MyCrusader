@@ -16,6 +16,13 @@ namespace HOLCamps
 
 	/** A hit on a neutral unit, noted by the combat processor (melee and arrows) for the camp it belongs to; Damage in health points. */
 	HEROESOFLIBERTY_API void NoteHit(uint32 VictimId, int32 AttackerOwner, float Damage);
+
+	/**
+	 * The unit types of a camp type, one unit each (N2): `Brigands` = Spearman, ManAtArms, Archer, Crossbowman, as Tools/Data/Camps.csv says (the C++ side has no
+	 * table of it yet, so this list is its twin until Camps.csv becomes a data table; Tools/Tests/camp_table_test.py checks the CSV against UnitTypes.csv).
+	 * Empty for a type it does not know.
+	 */
+	HEROESOFLIBERTY_API TArray<FName> MembersOfType(FName CampType);
 }
 
 // The script door GetCampState casts EState to the bridge's enumeration: the two stay in the same order.
@@ -46,6 +53,16 @@ public:
 
 	/** A camp of Count units of TypeName around Post (cm); its id. The units are born at the next step and adopted then. */
 	int32 AddCamp(const FVector& Post, FName TypeName, int32 Count);
+
+	/** A camp of one unit of each of TypeNames around Post (a camp type of Camps.csv, HOLCamps::MembersOfType); its id, INDEX_NONE without a unit subsystem or a type. */
+	int32 AddMixedCamp(const FVector& Post, const TArray<FName>& TypeNames);
+
+	/**
+	 * N2 (prio:257): the camps the map lays (AHOLCampLayout, data of the map) are added, one AddMixedCamp each (the members of its type). Done as the match begins,
+	 * server or solo only; no layout in the world = nothing added; a layout read twice adds its camps once (the camps of an earlier read are not added again).
+	 * Returns how many camps it added.
+	 */
+	int32 LoadLayout();
 
 	/** The camp's state (guarding, fighting, returning, cleared) for the script door below; an unknown id reads as cleared. */
 	HOLCampRules::EState GetCampStateRaw(int32 CampId) const { return Camps.IsValidIndex(CampId) ? Camps[CampId].State : HOLCampRules::EState::Cleared; }
@@ -105,6 +122,8 @@ private:
 	};
 
 	TArray<FCamp> Camps;
+	/** N2: the map's layout was read (LoadLayout reads it once). */
+	bool bLayoutLoaded = false;
 	/** N7: per slot, per camp. */
 	TArray<TArray<FKnownCamp>> Known;
 	FDelegateHandle StepEndedHandle;

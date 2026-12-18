@@ -215,7 +215,12 @@ void Test_CGAKnightChallenge(FUnitTest& T)
 	FHOLGridCommandView Grey = Command;
 	Grey.bGreyed = true;
 	FHOLGridActionView GreyVerdict = HOLCommandGridAction::Decide(WithKnight, Grey);
-	T.AssertTrue(GreyVerdict.Kind == EHOLGridActionKind::None, "a Defi cooling down does nothing");
+	// SAURON-2037 (D1079): a Defi cooling down is still SENT, so the server can tell the player why it does not start (the refusal notice); it is no longer silent.
+	T.AssertTrue(GreyVerdict.Kind == EHOLGridActionKind::Send, "a Defi cooling down is sent: the server refuses it and says why");
+	T.AssertEquals(HOLUnitAbilityTable::KnightChallenge, GreyVerdict.AbilityId, "the refused Defi still carries the table's ability id");
+	T.AssertEquals(9, GreyVerdict.UnitId, "the refused Defi still carries the selected Knight");
+	FHOLGridActionView GreyNoKnight = HOLCommandGridAction::Decide(NoKnight, Grey);
+	T.AssertTrue(GreyNoKnight.Kind == EHOLGridActionKind::None, "a Defi cooling down with no Knight selected still does nothing");
 }
 
 // D997 (Q-ecarts-docs-1201 question 7, option A): the Knight's Defi is on W (cell 8, first of the third row), and Q stays the attack-move for ANY selection, a Knight included.

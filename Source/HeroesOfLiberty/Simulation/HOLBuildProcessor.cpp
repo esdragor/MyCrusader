@@ -956,6 +956,8 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 		// A finished damaged building (prio:81): its Peasants at work repair it instead of building.
 		if (Site && Builders > 0 && Site->NeedsRepair())
 		{
+			// ELROND-2006 (prio:81): the site's block shows the Peasants at their repair like those of a build (none again once the repair state is dropped below).
+			Site->SetBuildersAtWork(Builders);
 			ApplyRepair(World, Pair.Key, *Site, Builders);
 			continue;
 		}
@@ -1047,6 +1049,10 @@ void UHOLBuildProcessor::ApplyWork(const FStepContext& Step)
 	{
 		if (!It.Key().IsValid() || !It.Key()->NeedsRepair() || !WorkersBySite.Contains(It.Key()))
 		{
+			if (It.Key().IsValid() && !It.Key()->NeedsBuilders())
+			{
+				It.Key()->SetBuildersAtWork(0);
+			}
 			It.RemoveCurrent();
 		}
 	}

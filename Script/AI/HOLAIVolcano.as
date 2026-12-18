@@ -99,6 +99,44 @@ namespace HOLAIVolcano
 		return Order;
 	}
 
+	// The sources of one resource in the order the brain visits them: while the window is far the ones on a slope come first (SlopeFirstOrder of their
+	// SlopeBonus), the others keeping their order. Sites and Layouts as SlopeBonus reads them (no site, or no window far: every weight is 0 and the order is left alone).
+	TArray<FHOLAISourceNear> OrderSources(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAISourceNear>& Sources, const FHOLAIVolcanoData& Data)
+	{
+		TArray<float> Weights;
+		for (int Index = 0; Index < Sources.Num(); Index++)
+		{
+			Weights.Add(SlopeBonus(Sites, Layouts, Sources[Index].Location, Data));
+		}
+		const TArray<int> Order = SlopeFirstOrder(Weights);
+		TArray<FHOLAISourceNear> Ordered;
+		for (int Place = 0; Place < Order.Num(); Place++)
+		{
+			Ordered.Add(Sources[Order[Place]]);
+		}
+		return Ordered;
+	}
+
+	// The brain's use of it (ELROND-1940, prio:62): the standing sources of each of the summary's four resources are put slope first while the window is far, so that
+	// the choices that take Sources[0] settle on the slopes (D427). The layouts are read from the world (HOLVolcano::GetSiteLayout, server and solo); no site: nothing changes.
+	void OrderSummarySources(FHOLAISummary& Summary, const FHOLAIVolcanoData& Data)
+	{
+		const TArray<FHOLVolcanoSiteView> Sites = ReadSites();
+		if (!IsWindowFar(Sites))
+		{
+			return;
+		}
+		TArray<FHOLVolcanoSiteLayout> Layouts;
+		for (int Index = 0; Index < Sites.Num(); Index++)
+		{
+			Layouts.Add(HOLVolcano::GetSiteLayout(Index));
+		}
+		Summary.Food.Sources = OrderSources(Sites, Layouts, Summary.Food.Sources, Data);
+		Summary.Wood.Sources = OrderSources(Sites, Layouts, Summary.Wood.Sources, Data);
+		Summary.Stone.Sources = OrderSources(Sites, Layouts, Summary.Stone.Sources, Data);
+		Summary.Gold.Sources = OrderSources(Sites, Layouts, Summary.Gold.Sources, Data);
+	}
+
 	// The slot's sites as the world gives them now (empty without the Catastrophe option, on a client or in a map without site).
 	TArray<FHOLVolcanoSiteView> ReadSites()
 	{

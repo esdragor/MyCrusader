@@ -165,7 +165,9 @@ namespace HOLCommandGridAction
 	FHOLGridActionView Decide(const FHOLGridActionContext& Context, const FHOLGridCommandView& Command)
 	{
 		FHOLGridActionView Result;
-		if (Command.bGreyed)
+		// SAURON-2037 (D1079): a Defi cooling down is greyed but still SENT with its Knight (the branch below): the server refuses it and raises the refusal notice, so the click is not silent.
+		const bool bGreyedDefiSent = Command.bGreyed && Command.Command == EHOLGridCommandKind::KnightChallenge && Context.bKnightUnit && Context.KnightUnitId >= 0;
+		if (Command.bGreyed && !bGreyedDefiSent)
 		{
 			// A greyed cell (age not reached) does nothing. A greyed HERO ABILITY (not unlocked, cooling down) is REFUSED, not ignored (HALDIR-1125md: G-5a made it None,
 			// so the player's notice of refusal was lost): the Report is the old journal word (banner / cry), the bridge writes the old line.
@@ -200,7 +202,7 @@ namespace HOLCommandGridAction
 		}
 		else if (Kind == EHOLGridCommandKind::KnightChallenge)
 		{
-			// D923: the Knight's Defi is cast at once, without aim: Send, the table's ability id and the first selected Knight as caster (a cooling down Defi is greyed: nothing, above).
+			// D923: the Knight's Defi is cast at once, without aim: Send, the table's ability id and the first selected Knight as caster (a cooling down Defi is greyed but sent too, so the server says why: SAURON-2037).
 			if (!Context.bKnightUnit || Context.KnightUnitId < 0)
 			{
 				return Result;
