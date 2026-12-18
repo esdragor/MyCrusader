@@ -1784,6 +1784,8 @@ for (FString Command : Commands)
 			return;
 		}
 		HOLRpcBridge::ReceiveSignal(this, Sender, Kind, Location.X, Location.Y, Location.Z);
+		// SG4 (D386, SAURON-1315): the short sound of its kind, once the signal is kept (minimap, ground mark, thread line); engine sound, provisional.
+		HOLSignalSound::Play(Kind);
 	}
 
 	UFUNCTION(Server)
