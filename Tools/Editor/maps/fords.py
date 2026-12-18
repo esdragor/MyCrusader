@@ -42,6 +42,9 @@ VEIN_DRAWS = 20000  # steppe.VEIN_DRAWS for this map
 WATER_COLOR = (0.035, 0.13, 0.30)
 FORD_COLOR = (0.30, 0.52, 0.60)
 BRIDGE_COLOR = (0.36, 0.26, 0.14)
+FORD_KIND = 4  # the terrain zone kind of a ford (HOLTerrain::Ford, D810: 120 % of the damage a unit takes standing on it)
+FORD_ZONE_STEP = 300.0  # cm between two Ford discs along a crossing (discs of FORD_WIDTH / 2: no gap in the file, 4 m wide at the narrowest)
+ZONE_COLORS = {FORD_KIND: FORD_COLOR}  # a Ford disc is drawn as the ford's bed (common.spawn_zones, module.ZONE_COLORS)
 WATER_Z = 1.0  # the pieces' centre; the engine's cube is 1 m, scaled to 4 cm thick: the band spans -1 to 3 cm (as the zones' discs)
 NULL_BOTTOM = -100.0  # cm: the bottom of a water piece's NavArea_Null volume
 SAMPLE = 500.0  # cm between two points of the water's axis given to the relays (common.ring_relays avoid)
@@ -195,6 +198,23 @@ def obstacles(recipe):
             fords += 1
         count += 2
     return count
+
+
+def zones(recipe):
+    """[(kind, x, y, radius)] for common.spawn_zones: the Ford zones (kind 4, HOLTerrain::Ford, D810: a unit on a ford takes 120 % of a hit) of every ford.
+    A zone is a disc, a ford a file across the water: discs of half the ford's width, FORD_ZONE_STEP apart along the crossing, from edge to edge of the
+    water band. A bridge has none (a unit on a bridge takes the plain hit)."""
+    _, gaps = plan(recipe)
+    out = []
+    count = int(math.ceil(WATER_WIDTH / FORD_ZONE_STEP))
+    for is_bridge, x, y, yaw, width in gaps:
+        if is_bridge:
+            continue
+        ux, uy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        for step in range(count + 1):
+            along = -WATER_WIDTH / 2.0 + WATER_WIDTH * step / count
+            out.append((FORD_KIND, x + ux * along, y + uy * along, width / 2.0))
+    return out
 
 
 def relays(recipe):
