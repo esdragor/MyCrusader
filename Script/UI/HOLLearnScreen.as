@@ -258,10 +258,28 @@ class UHOLLearnScreen : UHOLScriptScreen
 	// Gives the focus to FocusTarget: only on the viewport (a test world or a closed screen has no Slate focus to give).
 	void FocusFirst()
 	{
-		UButton Target = FocusTarget();
+		FocusButton(FocusTarget());
+	}
+
+	// The button the screen last asked the focus for (CELEBORN-2240): a headless test world has no Slate focus to read back, so the request is kept.
+	UButton FocusAsked;
+
+	void FocusButton(UButton Target)
+	{
+		FocusAsked = Target;
 		APlayerController Pad = GetOwningPlayer();
 		if (Target != nullptr && Pad != nullptr && IsInViewport())
 			Target.SetUserFocus(Pad);
+	}
+
+	// How to play was closed over this screen (CELEBORN-2240, prio:312): its Back button held the focus and is gone, so the pad would have
+	// nothing to move. The focus goes back to the button the player pressed to open it (How to play), else to the first enabled one.
+	void ReturnFocus()
+	{
+		if (HowToPlayButton != nullptr && HowToPlayButton.GetIsEnabled())
+			FocusButton(HowToPlayButton);
+		else
+			FocusFirst();
 	}
 
 	// The focus style (CELEBORN-2215): the button holding the pad / keyboard focus shows apart from the others (a UButton draws no focus
@@ -284,6 +302,29 @@ class UHOLLearnScreen : UHOLScriptScreen
 		else if (HowToPlayButton.HasAnyUserFocus()) Focused = HowToPlayButton;
 		else if (BackButton.HasAnyUserFocus()) Focused = BackButton;
 		ShowFocus(Focused);
+		KeepFocus(Focused, HoveredButton());
+	}
+
+	UButton HoveredButton()
+	{
+		if (TutorialButton.IsHovered()) return TutorialButton;
+		if (GuidedSkirmishButton.IsHovered()) return GuidedSkirmishButton;
+		if (HowToPlayButton.IsHovered()) return HowToPlayButton;
+		if (BackButton.IsHovered()) return BackButton;
+		return nullptr;
+	}
+
+	// Pad navigation (CELEBORN-2250, prio:312): Common UI's gamepad cursor drops the user focus as soon as the D-pad moves it (log: "focus none /
+	// hover G" one frame after the first Down), so the pad moved ONE step and then nothing. No button holds the focus while one is under the
+	// pointer: the focus follows it. Left alone while How to play is open over this screen (its buttons hold the focus then).
+	void KeepFocus(UButton Focused, UButton Hovered)
+	{
+		if (Focused != nullptr || Hovered == nullptr || bClosed || !Hovered.GetIsEnabled())
+			return;
+		UHOLHowToPlayEntry HowTo = UHOLHowToPlayEntry::Get();
+		if (HowTo != nullptr && HowTo.Screen != nullptr)
+			return;
+		FocusButton(Hovered);
 	}
 
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
@@ -349,6 +390,14 @@ namespace HOLLearnOpen
 		if (HowTo != nullptr && HowTo.Screen != nullptr)
 			return HowTo.Screen.Press(n"HowToPlayBack");
 		return Screen.Press(HOLLearnRules::BackName());
+	}
+
+	// How to play just closed (its Act calls this): the Learn screen under it, if it is open, takes the focus back.
+	void Uncovered()
+	{
+		UHOLLearnEntry Entry = UHOLLearnEntry::Get();
+		if (Entry != nullptr && Entry.Screen != nullptr && !Entry.Screen.bClosed)
+			Entry.Screen.ReturnFocus();
 	}
 
 	void Forget(UHOLLearnScreen Screen)
