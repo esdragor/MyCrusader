@@ -93,6 +93,10 @@ void Test_FactionTablesFixture(FUnitTest& T)
 	T.AssertFalse(HOLFactionRulesRead::Allows(FixtureRolesText, "Dawn", "Legions"), "a Dawn-only type is not the Legions'");
 	T.AssertTrue(HOLFactionRulesRead::Allows(FixtureRolesText, "Dawn", "Dawn"), "a Dawn-only type is the Dawn's");
 	T.AssertTrue(HOLFactionRulesRead::Allows(FixtureRolesText, "Legions;Dawn", "Legions"), "a list names several");
+	T.AssertFalse(HOLFactionRulesRead::Allows(FixtureRolesText, "!Legions", "Legions"), "an exclusion (!Legions) leaves the Legions out (D1068)");
+	T.AssertTrue(HOLFactionRulesRead::Allows(FixtureRolesText, "!Legions", "Dawn"), "an exclusion (!Legions) keeps the Dawn (D1068)");
+	T.AssertTrue(HOLFactionRulesRead::Allows(FixtureRolesText, "!Legions", "Templars"), "an exclusion (!Legions) keeps a faction with no rows (it reads as the Dawn)");
+	T.AssertFalse(HOLFactionRulesRead::Allows(FixtureRolesText, "!Legions;Dawn", "Dawn"), "an exclusion list names several");
 	T.AssertTrue(HOLFactionRulesRead::Allows(FixtureRolesText, "Dawn", "Templars"), "a faction with no rows reads as the Dawn: it has the Dawn-only type");
 	T.AssertTrue(HOLFactionRulesRead::HasOverride(FixtureRolesText, FixtureOverridesText, "Legions", "Spearman"), "the Legions override the Spearman");
 	T.AssertFalse(HOLFactionRulesRead::HasOverride(FixtureRolesText, FixtureOverridesText, "Dawn", "Spearman"), "the Dawn does not");

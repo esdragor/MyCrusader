@@ -39,7 +39,7 @@ namespace HOLSiege
 	/** The tier an engine opens at: Ram 1, Mangonel 2, Trebuchet 3, Cannon 3 (GDD 6.1; the workshop is itself a tier 1 building). */
 	HEROESOFLIBERTY_API int32 GetTier(EEngine Engine);
 
-	/** True for the prototype's siege: the Ram and the Mangonel (D77). */
+	/** True for an engine in play: the Ram, the Mangonel, and since D1068 the Trebuchet and the Cannon (the prototype's siege was the Ram and the Mangonel, D77). */
 	HEROESOFLIBERTY_API bool InPrototype(EEngine Engine);
 
 	/** Why an engine cannot be queued now, or None. HeroTier: the tier the hero's level has opened (HOLHeroXP::GetTier). */

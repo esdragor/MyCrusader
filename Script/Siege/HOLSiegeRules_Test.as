@@ -11,20 +11,20 @@ void Test_SiegeEngineTiers(FUnitTest& T)
 	T.AssertEquals(3, HOLSiegeCheck::GetTier(int(EHOLSiegeEngine::Cannon)), "the Cannon opens at tier 3 with the powder (D180)");
 }
 
-// D77: Ram and Mangonel are the prototype's siege; the other two wait.
+// D77 then D1068: the Ram and the Mangonel were the prototype's siege; the Trebuchet and the Cannon join them at palier 3, all four are in play.
 void Test_SiegePrototypeSet(FUnitTest& T)
 {
 	T.AssertTrue(HOLSiegeCheck::InPrototype(int(EHOLSiegeEngine::Ram)), "the Ram is in the prototype");
 	T.AssertTrue(HOLSiegeCheck::InPrototype(int(EHOLSiegeEngine::Mangonel)), "the Mangonel is in the prototype");
-	T.AssertFalse(HOLSiegeCheck::InPrototype(int(EHOLSiegeEngine::Trebuchet)), "the Trebuchet is not (D77)");
-	T.AssertFalse(HOLSiegeCheck::InPrototype(int(EHOLSiegeEngine::Cannon)), "the Cannon is not (D77)");
+	T.AssertTrue(HOLSiegeCheck::InPrototype(int(EHOLSiegeEngine::Trebuchet)), "the Trebuchet is in play from palier 3 (D1068, was out in D77)");
+	T.AssertTrue(HOLSiegeCheck::InPrototype(int(EHOLSiegeEngine::Cannon)), "the Cannon is in play from palier 3 (D1068, was out in D77)");
 	int InPrototypeCount = 0;
 	for (int Index = 0; Index < HOLSiegeCheck::GetEngineCount(); Index++)
 	{
 		if (HOLSiegeCheck::InPrototype(Index))
 			InPrototypeCount++;
 	}
-	T.AssertEquals(2, InPrototypeCount, "two engines in the prototype");
+	T.AssertEquals(4, InPrototypeCount, "all four engines are in play (D1068)");
 }
 
 // The tier of the engines never goes down along the list, and a prototype engine opens before tier 3.
@@ -37,7 +37,7 @@ void Test_SiegeTierOrder(FUnitTest& T)
 		int Tier = HOLSiegeCheck::GetTier(int(Engine));
 		T.AssertTrue(Tier >= Last, f"engine {Index}: tier {Tier} does not go below {Last}");
 		T.AssertTrue(Tier >= 1, f"engine {Index}: the workshop is a tier 1 building, no engine opens at tier 0");
-		if (HOLSiegeCheck::InPrototype(int(Engine)))
+		if (Index <= int(EHOLSiegeEngine::Mangonel))
 			T.AssertTrue(Tier <= 2, f"engine {Index}: a prototype engine opens before tier 3");
 		Last = Tier;
 	}
@@ -62,7 +62,7 @@ void Test_SiegeOpenedByTier(FUnitTest& T)
 	T.AssertEquals(1, OpenedEngineCount(1), "tier 1: one engine");
 	T.AssertEquals(int(EHOLSiegeBlock::Available), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Ram), 1, true, true), "tier 1: the Ram");
 	T.AssertEquals(2, OpenedEngineCount(2), "tier 2: the Ram and the Mangonel");
-	T.AssertEquals(2, OpenedEngineCount(3), "tier 3: still the prototype's two");
+	T.AssertEquals(4, OpenedEngineCount(3), "tier 3: the Trebuchet and the Cannon join the Ram and the Mangonel (D1068)");
 }
 
 // The reasons, one at a time: a tier too low, no finished workshop, an empty purse.
@@ -76,11 +76,11 @@ void Test_SiegeCheckOneReason(FUnitTest& T)
 	T.AssertEquals(int(EHOLSiegeBlock::CannotPay), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Ram), 1, true, false), "the stock does not cover the cost");
 }
 
-// Outside the prototype first, then the order tier, workshop, cost: the first reason is the one told.
+// The order tier, workshop, cost: the first reason is the one told (D1068: every engine is in play, no "outside the prototype" reason comes first any more).
 void Test_SiegeCheckReasonOrder(FUnitTest& T)
 {
-	T.AssertEquals(int(EHOLSiegeBlock::NotInPrototype), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Trebuchet), 3, true, true), "the Trebuchet is refused even at tier 3 (D77)");
-	T.AssertEquals(int(EHOLSiegeBlock::NotInPrototype), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Cannon), 0, false, false), "outside the prototype comes first");
+	T.AssertEquals(int(EHOLSiegeBlock::Available), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Trebuchet), 3, true, true), "the Trebuchet is available at tier 3 (D1068)");
+	T.AssertEquals(int(EHOLSiegeBlock::TierTooLow), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Cannon), 0, false, false), "the tier comes first for the Cannon (D1068)");
 	T.AssertEquals(int(EHOLSiegeBlock::TierTooLow), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Mangonel), 0, false, false), "then the tier");
 	T.AssertEquals(int(EHOLSiegeBlock::NoWorkshop), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Mangonel), 2, false, false), "then the workshop");
 	T.AssertEquals(int(EHOLSiegeBlock::CannotPay), HOLSiegeCheck::Check(int(EHOLSiegeEngine::Mangonel), 2, true, false), "then the cost");

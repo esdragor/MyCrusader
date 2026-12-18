@@ -591,7 +591,7 @@ void Test_CGForgeLines(FUnitTest& T)
 	CGForgeCellsAre(T, Forge, n"MeleeAttackIII", n"RangedAttackI", n"InfantryArmorI", n"CavalryArmorI", "all three melee levels researched: W stays on the last level");
 	Forge.Researched.Add(n"InfantryArmorI");
 	CGForgeCellsAre(T, Forge, n"MeleeAttackIII", n"RangedAttackI", n"InfantryArmorII", n"CavalryArmorI", "InfantryArmorI researched: C moves to its level II");
-	// Q-forge-cinq-lignes-1330, option A coded as a PROVISIONAL default (the question stays open): RefinedPowder Requires RangedAttackIII, so it is the next level
+	// D1069 (Q-forge-cinq-lignes-1330, option A, final): RefinedPowder Requires RangedAttackIII, so it is the next level
 	// of the ranged line (X) after level III, not a fifth line.
 	Forge.Researched.Add(n"RangedAttackI");
 	CGForgeCellsAre(T, Forge, n"MeleeAttackIII", n"RangedAttackII", n"InfantryArmorII", n"CavalryArmorI", "RangedAttackI researched: X moves to its level II");
