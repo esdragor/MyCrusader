@@ -167,3 +167,44 @@ void Test_TargetTakenOnlyInsideTheFootprint(FUnitTest& T)
 	const FVector Inside = FVector(Centre.X + Row.Footprint.X * 0.25, Centre.Y, 0.0);
 	T.AssertFalse(HOLCrusadeOutcome::TargetTaken(0, Inside, Buildings), "a point inside the footprint is held by the enemy building");
 }
+
+FHOLAIForum MakeOutcomeForum(int Slot, bool bDown, FVector Where)
+{
+	FHOLAIForum Forum;
+	Forum.Slot = Slot;
+	Forum.Lives = 1;
+	Forum.bDown = bDown;
+	Forum.bRuin = bDown;
+	Forum.bHasLocation = true;
+	Forum.Location = Where;
+	return Forum;
+}
+
+// BUG-CROISADE-1520 (RECETTE-1500, crusade_outcome): the fallen forum stays in the world as a "Finished" building of its owner (ruin, then
+// rebuilding), so it must not hold the target: the crusade that destroyed it is paid. EFFECT: TargetTaken over the standing buildings.
+void Test_FallenForumDoesNotHoldTheTarget(FUnitTest& T)
+{
+	const FVector Target = FVector(5000.0, 3000.0, 0.0);
+	TArray<FHOLAIBuilding> Buildings;
+	Buildings.Add(MakeOutcomeBuilding(1, n"MainCentre", Target));
+	TArray<FHOLAIForum> Forums;
+	Forums.Add(MakeOutcomeForum(1, true, Target));
+	T.AssertTrue(HOLCrusadeOutcome::TargetTaken(0, Target, HOLCrusadeOutcome::StandingBuildings(Buildings, Forums)),
+		"the forum of slot 1 is down (ruin): it no longer holds the target, the crusade is taken");
+}
+
+// EFFECT: a STANDING forum still holds its target, and a fallen forum elsewhere changes nothing for it.
+void Test_StandingForumStillHoldsTheTarget(FUnitTest& T)
+{
+	const FVector Target = FVector(5000.0, 3000.0, 0.0);
+	const FVector Elsewhere = FVector(-9000.0, 0.0, 0.0);
+	TArray<FHOLAIBuilding> Buildings;
+	Buildings.Add(MakeOutcomeBuilding(1, n"MainCentre", Target));
+	Buildings.Add(MakeOutcomeBuilding(2, n"MainCentre", Elsewhere));
+	TArray<FHOLAIForum> Forums;
+	Forums.Add(MakeOutcomeForum(1, false, Target));
+	Forums.Add(MakeOutcomeForum(2, true, Elsewhere));
+	const TArray<FHOLAIBuilding> Standing = HOLCrusadeOutcome::StandingBuildings(Buildings, Forums);
+	T.AssertEquals(1, Standing.Num(),"only the fallen forum of slot 2 is dropped");
+	T.AssertFalse(HOLCrusadeOutcome::TargetTaken(0, Target, Standing), "the standing forum of slot 1 still holds the target");
+}

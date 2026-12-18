@@ -120,6 +120,14 @@ namespace HOLCrusadeOutcome
 		return Math::Abs(DeltaX) <= Footprint.X * 0.5 && Math::Abs(DeltaY) <= Footprint.Y * 0.5;
 	}
 
+	// The buildings that still STAND: a fallen main forum (in ruin or rising again, D351: inert and unbreakable) stays in the world as an
+	// actor owned by its slot, "Finished", but it holds nothing any more — the crusade that brought it down has taken its target (BUG-CROISADE-1520).
+	// STUB (red first): returns every building.
+	TArray<FHOLAIBuilding> StandingBuildings(const TArray<FHOLAIBuilding>& Buildings, const TArray<FHOLAIForum>& Forums)
+	{
+		return Buildings;
+	}
+
 	// True when the crusade target of Slot is taken or destroyed: no building of another slot stands at the target any longer (destroyed),
 	// or a building of Slot itself now stands there (taken). False while another slot's building still holds the target point.
 	bool TargetTaken(int Slot, const FVector& Target, const TArray<FHOLAIBuilding>& Buildings)
@@ -150,12 +158,16 @@ namespace HOLCrusadeOutcome
 		Holder.LastCheckSecond = Whole;
 
 		TArray<FHOLAIBuilding> Buildings;
+		TArray<FHOLAIForum> Forums;
 		for (int Slot = 0; Slot < MaxSlots; Slot++)
 		{
 			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
 			for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
 				Buildings.Add(Summary.Buildings[Index]);
+			if (Summary.bHasOwnForum)
+				Forums.Add(Summary.OwnForum);
 		}
+		Buildings = StandingBuildings(Buildings, Forums);
 		for (int Slot = 0; Slot < MaxSlots; Slot++)
 		{
 			const int Bit = 1 << Slot;
