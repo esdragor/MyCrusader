@@ -10,7 +10,7 @@ hol.Units.Spawn 1 3000 4200 0 ManAtArms 1
 wait 2
 hol.Units.Where 0
 hol.Camera.Focus 3900 5200
-frames 2
+frames 10
 hol.Select.ClickUnit 0
 hol.Camera.Focus 3000 4200
 hol.Camera.Zoom 8
@@ -19,7 +19,7 @@ hol.HUD.Report 1
 capture sz_out_before
 hol.Camera.Zoom -8
 hol.Camera.Focus 3900 5200
-frames 2
+frames 10
 hol.Select.RightClickGround 4800 6200
 waitlog StealthOwn opacity unit 11 = 0.5
 wait 8
@@ -30,7 +30,7 @@ frames 45
 capture sz_in
 hol.Camera.Zoom -8
 hol.Camera.Focus 3900 5200
-frames 2
+frames 10
 hol.Select.RightClickGround 3000 4200
 waitlog StealthOwn opacity unit 11 = 1
 wait 10
