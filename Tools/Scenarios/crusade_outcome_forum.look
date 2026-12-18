@@ -1,0 +1,2 @@
+# <nom de capture> | ce que l utilisateur doit voir
+crusade_outcome_forum_fallen | OBJET (BUG-CROISADE-1520) : le Forum ennemi (slot 1) est tombe en ruine (tableau des vies : IA "1 vie, En ruine") ; le heros a 225 XP (barre non vide) ; Or 5000 -> 5500 (+500 paye) ; le journal dit "Crusade: slot 0 crusade succeeded: target taken at (16400, 0)"

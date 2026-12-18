@@ -1,4 +1,4 @@
-# ELROND-0950 : la FIN de croisade en monde (HOLCrusadeOutcome.as:70-75 TickOutcomes, une fois par seconde sur le serveur : IsCrusadingSlot + GetCallTarget + TargetTaken -> NoteMainCallSuccessForSlot -> EndCrusadeForSlot). Siege Templier (slot 0), une Citadelle posee (rassemblement), une Citadelle ennemie (slot 1) au sud ; appel dessus ; la Citadelle ennemie est detruite (hol.Cheat.DamageNear ... enemy) : le tick doit dire "Crusade: slot 0 crusade succeeded: target taken" puis "crusade succeeded: glory rank" (C++). Sans C++. 3 minutes au plus.
+# BUG-CROISADE-1520 (corrige) : la FIN de croisade en monde (HOLCrusadeOutcome.as TickOutcomes, 1 fois par seconde sur le serveur : IsCrusadingSlot + GetCallTarget + TargetTaken -> NoteMainCallSuccessForSlot -> EndCrusadeForSlot). Siege Templier (slot 0), une Citadelle posee (rassemblement), une Citadelle ennemie (slot 1) au sud ; appel dessus ; la Citadelle ennemie est detruite par hol.Cheat.DamageNear SANS "enemy" (le point est relatif au Forum de l appelant, comme SpawnBuilding ; avec "enemy" il l est au Forum ennemi et le coup tombait sur le Forum, pas sur la cible) : le tick doit dire "Crusade: slot 0 crusade succeeded: target taken" puis "crusade succeeded: glory rank" (C++), +225 XP au heros. Sans C++. 3 minutes au plus.
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Sanity.Watch 1
@@ -24,7 +24,7 @@ frames 10
 hol.HUD.Report
 capture crusade_outcome_standing
 notereset 2/3 : appel fait, les croises sont nes : la Citadelle ennemie (cible) est encore debout, la croisade court (aucune ligne "crusade succeeded" au journal).
-hol.Cheat.DamageNear 100000 3500 -7600 enemy
+hol.Cheat.DamageNear 100000 3500 -7600
 waitlog crusade succeeded: target taken
 wait 1
 frames 10
