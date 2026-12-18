@@ -162,6 +162,12 @@ namespace HOLFactionPowerServer
 		return true;
 	}
 
+	// SAURON-1940 (D1079): a refused Knight's Defi (bCast false) is queued as a notice for its player. STUB (red).
+	bool RaiseChallengeRefusal(TArray<FHOLPendingNotice>& Notices, int Slot, bool bCast)
+	{
+		return false;
+	}
+
 	// GLORFINDEL-1124sc (D911): the refusal of the first notice waiting for Slot in Notices, removed from it (0 = none waiting). TakeNotice reads the holder's list through it.
 	int TakeNoticeFrom(TArray<FHOLPendingNotice>& Notices, int Slot)
 	{
