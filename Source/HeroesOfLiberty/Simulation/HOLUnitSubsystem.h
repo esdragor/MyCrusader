@@ -231,16 +231,17 @@ public:
 	uint32 RegisterBodylessUnit(FName TypeName, uint8 OwnerPlayer);
 
 	/**
-	 * S5 (Reinforced Ram, GDD 11.1): the percent a slot's technologies add to the health of units of this type (0 for a type that no
-	 * technology changes, HOLSiege::GetHealthStat). Server and solo only: the clients do not know the other players' technologies.
+	 * S5 (Reinforced Ram, GDD 11.1; Veterans, D695): the percent a slot's technologies add to the health of units of this type (0 for a type
+	 * that no technology changes, HOLSiege::GetHealthStat: the Ram reads RamHealth, a unit of the base CoreUnitHealth). Server and solo only:
+	 * the clients do not know the other players' technologies.
 	 */
 	int32 GetTechnologyHealthPercent(const FHOLUnitTypeConstants& Constants, int32 Slot) const;
 	/**
-	 * S5: a slot's technologies changed the health percent from Before to After (AHOLPlayerState::AddTechnology): kept for the
-	 * births and views, and the living units it changes (the Rams of the slot) gain the difference of their maximum, as a hero
-	 * levelling up (HOLHeroXP::GetHealthAfterLevelUp), the damage they took staying. Returns how many it raised.
+	 * S5: a slot's technologies changed the percent of the health statistic Stat (RamHealth, CoreUnitHealth) from Before to After
+	 * (AHOLPlayerState::AddTechnology): kept for the births and views, and the living units that read Stat (HOLSiege::GetHealthStat) gain the
+	 * difference of their maximum, as a hero levelling up (HOLHeroXP::GetHealthAfterLevelUp), the damage they took staying. Returns how many it raised.
 	 */
-	int32 ApplyTechnologyHealth(int32 Slot, int32 Before, int32 After);
+	int32 ApplyTechnologyHealth(int32 Slot, FName Stat, int32 Before, int32 After);
 	/**
 	 * Development (hol.Cheat.Wound, scenarios of the heal): every living unit of Slot, but the King, goes to Percent (1-100) of its maximum
 	 * health. Returns how many it wounded.
@@ -316,8 +317,8 @@ private:
 	/** J8a.3: each slot's hero (FindHeroUnit), by OwnerPlayer. */
 	TMap<uint8, uint32> HeroUnitBySlot;
 	uint32 NextUnitId = 1;
-	/** S5: each slot's percent on the health of the types a technology changes (the Ram's RamHealth); empty = none. */
-	TArray<int32> TechnologyHealthPercent;
+	/** S5: each slot's percent on the health of the types a technology changes, by statistic (the Ram's RamHealth, the base's CoreUnitHealth); empty = none. */
+	TMap<FName, TArray<int32>> TechnologyHealthPercent;
 
 	/** Births waiting for their share of the per-step budget, and units to destroy at the end of the step (D224). */
 	TArray<FHOLUnitSpawnRequest> BirthQueue;

@@ -489,6 +489,20 @@ msgctxt "HOLFactionSlot,PowerRefusedTier"
 msgid "Palier insuffisant"
 msgstr "ティアが足りません"
 
+#. Key:	PowerRefusedCooldown
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(381)
+#: Script/Factions/HOLFactionPowerServer.as(381)
+msgctxt "HOLFactionSlot,PowerRefusedCooldown"
+msgid "Pouvoir en recharge"
+msgstr "クールダウン中です"
+
+#. Key:	PowerRefusedChallenge
+#. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(385)
+#: Script/Factions/HOLFactionPowerServer.as(385)
+msgctxt "HOLFactionSlot,PowerRefusedChallenge"
+msgid "Défi du Chevalier impossible"
+msgstr "騎士の挑戦は使えません"
+
 #. Key:	PowerReady
 #. SourceLocation:	Script/Factions/HOLPowerDisplay.as(55)
 #: Script/Factions/HOLPowerDisplay.as(55)
@@ -3736,6 +3750,13 @@ msgstr "王"
 msgctxt "HOLGameNames,Hero"
 msgid "Paladin-Commandant"
 msgstr "聖騎士団長"
+
+#. Key:	DamnedLord
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(135)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(135)
+msgctxt "HOLGameNames,DamnedLord"
+msgid "Seigneur damné"
+msgstr "呪われた領主"
 
 #. Key:	Legions_Spearman
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(146)

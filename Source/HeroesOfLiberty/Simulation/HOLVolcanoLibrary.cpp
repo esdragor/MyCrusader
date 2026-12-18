@@ -8,6 +8,7 @@
 #include "Buildings/HOLBuilding.h"
 #include "HeroesOfLibertyLog.h"
 #include "Match/HOLGameState.h"
+#include "Resources/HOLSourceSubsystem.h"
 #include "Simulation/HOLSimulationSubsystem.h"
 #include "Simulation/HOLVolcanoSubsystem.h"
 
@@ -210,6 +211,53 @@ FHOLVolcanoSiteView UHOLVolcanoLibrary::GetSiteView(const UObject* WorldContextO
 	View.AltarSecondsLeft = FMath::Max(0, FMath::CeilToInt(HoldSeconds - Held));
 	View.AltarHold = static_cast<int32>(Volcano->GetAltarHold(SiteIndex));
 	return View;
+}
+
+FHOLVolcanoSiteLayout UHOLVolcanoLibrary::GetSiteLayout(const UObject* WorldContextObject, const int32 SiteIndex)
+{
+	FHOLVolcanoSiteLayout Layout;
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	const UHOLVolcanoSubsystem* Volcano = World && World->GetNetMode() != NM_Client ? UHOLVolcanoSubsystem::Find(World) : nullptr;
+	if (!Volcano || !Volcano->GetSites().IsValidIndex(SiteIndex))
+	{
+		return Layout;
+	}
+	const HOLVolcano::FSite& Site = Volcano->GetSites()[SiteIndex];
+	for (const HOLVolcano::FFlow& Flow : Site.Flows)
+	{
+		Layout.Flows.AddDefaulted_GetRef().Points = Flow.Points;
+	}
+	Layout.bAltarPresent = Site.Altar.bPresent;
+	Layout.AltarLocation = Site.Altar.Location;
+	return Layout;
+}
+
+FHOLVolcanoFreshView UHOLVolcanoLibrary::GetFreshDeposit(const UObject* WorldContextObject, const int32 SiteIndex)
+{
+	FHOLVolcanoFreshView Fresh;
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	const UHOLVolcanoSubsystem* Volcano = World && World->GetNetMode() != NM_Client ? UHOLVolcanoSubsystem::Find(World) : nullptr;
+	const UHOLSourceSubsystem* Sources = World ? World->GetSubsystem<UHOLSourceSubsystem>() : nullptr;
+	if (!Volcano || !Sources || !Volcano->GetSites().IsValidIndex(SiteIndex))
+	{
+		return Fresh;
+	}
+	// The latest vein of the site that still stands (a used-up one left the map: the one before it, if any, is read).
+	const TArray<int32>& Placed = Volcano->GetFreshSourceIndices(SiteIndex);
+	for (int32 Index = Placed.Num() - 1; Index >= 0; --Index)
+	{
+		if (!Sources->GetSources().IsValidIndex(Placed[Index]) || !Sources->GetSources()[Placed[Index]].IsStanding())
+		{
+			continue;
+		}
+		const FHOLSource& Source = Sources->GetSources()[Placed[Index]];
+		Fresh.bPresent = true;
+		Fresh.Kind = Source.Resource == EHOLResource::Gold ? 0 : 1;
+		Fresh.Location = Source.Location;
+		Fresh.TypeName = Sources->GetTypeNames().IsValidIndex(Source.TypeIndex) ? Sources->GetTypeNames()[Source.TypeIndex] : FName();
+		return Fresh;
+	}
+	return Fresh;
 }
 
 namespace

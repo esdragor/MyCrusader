@@ -117,6 +117,17 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Siege")
 	static FName GetHealthStat(FName TypeName);
 
+	/**
+	 * HOLSiege::GetHealthStat with the REAL unit table deciding whether the type is a unit of the base (HOLSiege::IsCoreUnit: not an engine, hero, king
+	 * or worker): CoreUnitHealth for such a unit, RamHealth for the Ram, WallTowerHealth for a wall or tower, NAME_None otherwise.
+	 */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Siege")
+	static FName GetHealthStatOfType(FName TypeName);
+
+	/** HOLSiege::GetBuildingMaxHealth: a building's maximum health with WallTowerHealth percent (rounded once). */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Siege")
+	static int32 GetBuildingMaxHealth(int32 BaseHealth, int32 HealthPercent);
+
 	/** HOLSiege::GetDamageStat: the technology statistic that raises this type's damage, NAME_None for any other type. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Siege")
 	static FName GetDamageStat(FName TypeName);

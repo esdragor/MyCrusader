@@ -4,6 +4,7 @@
 #include "Buildings/HOLBuildingTypes.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Map/HOLCampLayout.h"
 #include "Map/HOLFogMode.h"
 #include "Map/HOLVisionSubsystem.h"
 #include "HAL/IConsoleManager.h"
@@ -354,6 +355,49 @@ bool FHOLCampStateDoorStateTest::RunTest(const FString& Parameters)
 	W.RunStepsTo(32);
 	TestEqual(TEXT("Its members fallen: cleared (3)"), CallState(Camps, CampId), 3);
 	TestEqual(TEXT("An unknown id reads cleared (3)"), CallState(Camps, 99), 3);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCampLayoutLoadTest, "HeroesOfLiberty.Neutrals.CampLayoutLoad", UE::HeroesOfLiberty::Tests::CampState::Flags)
+
+// N2 (prio:257), the real chain: the camps a map's AHOLCampLayout lists are added by the camp subsystem as the match begins (LoadLayout): one camp per
+// listed Brigands post, four members each (Camps.csv), born and adopted at the next steps; an unknown type is left out; read twice, added once.
+bool FHOLCampLayoutLoadTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::CampState;
+	FWorld W;
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	UHOLCampSubsystem& Camps = *W.Camps;
+	TestEqual(TEXT("no layout: nothing added"), Camps.LoadLayout(), 0);
+	TestEqual(TEXT("no layout: no camp"), CallNumCamps(Camps), 0);
+
+	AHOLCampLayout* Layout = W.World->SpawnActor<AHOLCampLayout>();
+	if (!TestNotNull(TEXT("the layout actor"), Layout))
+	{
+		return false;
+	}
+	FHOLPlacedCamp East;
+	East.Location = FVector(20000.0, 0.0, 0.0);
+	FHOLPlacedCamp West;
+	West.Location = FVector(-20000.0, 3000.0, 0.0);
+	FHOLPlacedCamp Unknown;
+	Unknown.Type = FName(TEXT("NoSuchCamp"));
+	Unknown.Location = FVector(0.0, 9000.0, 0.0);
+	Layout->SetCamps({ East, West, Unknown });
+
+	TestEqual(TEXT("two camps added, the unknown type left out"), Camps.LoadLayout(), 2);
+	TestEqual(TEXT("two camps in the subsystem"), CallNumCamps(Camps), 2);
+	TestEqual(TEXT("the first camp's post is the map's"), CallPost(Camps, 0), East.Location);
+	TestEqual(TEXT("the second camp's post is the map's"), CallPost(Camps, 1), West.Location);
+	TestEqual(TEXT("read twice: nothing added again"), Camps.LoadLayout(), 0);
+	TestEqual(TEXT("read twice: still two camps"), CallNumCamps(Camps), 2);
+
+	W.RunStepsTo(16);
+	TestEqual(TEXT("born and adopted: four Brigands at the first post"), CallLivingMembers(Camps, 0), 4);
+	TestEqual(TEXT("born and adopted: four Brigands at the second post"), CallLivingMembers(Camps, 1), 4);
 	return true;
 }
 #endif // WITH_DEV_AUTOMATION_TESTS
