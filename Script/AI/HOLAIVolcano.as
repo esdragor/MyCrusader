@@ -13,6 +13,12 @@ struct FHOLAIVolcanoData
 
 	// The weight a slope deposit gets in the AI's choice of a source while the next eruption window is far (PROVISIONAL, to tune).
 	float SlopeBonus = 1.f;
+
+	// The fresh deposit a cooled flow left (D379): once the lava has cooled the AI runs to it, so its weight is above a plain slope's (PROVISIONAL, to tune).
+	float FreshBonus = 2.f;
+
+	// A source within this distance (cm) of the fresh deposit's location is that deposit (the registry gives its location, not its index).
+	float FreshReach = 300.f;
 }
 
 namespace HOLAIVolcano
@@ -82,6 +88,25 @@ namespace HOLAIVolcano
 		return 0.f;
 	}
 
+	// The weight of the fresh deposit a cooled flow left (D379, D427: the AI runs to it once the lava has cooled): Data.FreshBonus when the window is far (the flow
+	// cooling, the site at rest), a fresh deposit is present and Point lies within Data.FreshReach of its location (flat distance), else 0. Fresh goes by site, as the registry gives it
+	// (HOLVolcano::GetFreshDeposit).
+	float FreshBonus(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoFreshView>& Fresh, const FVector& Point, const FHOLAIVolcanoData& Data)
+	{
+		if (!IsWindowFar(Sites))
+		{
+			return 0.f;
+		}
+		for (int Index = 0; Index < Fresh.Num(); Index++)
+		{
+			if (Fresh[Index].bPresent && Math::Sqrt(Math::Square(Fresh[Index].Location.X - Point.X) + Math::Square(Fresh[Index].Location.Y - Point.Y)) <= Data.FreshReach)
+			{
+				return Data.FreshBonus;
+			}
+		}
+		return 0.f;
+	}
+
 	// The order in which to visit the sources: their indexes by weight (SlopeBonus of each), the heaviest first, equal weights keeping their order.
 	TArray<int> SlopeFirstOrder(const TArray<float>& Weights)
 	{
@@ -100,13 +125,13 @@ namespace HOLAIVolcano
 	}
 
 	// The sources of one resource in the order the brain visits them: while the window is far the ones on a slope come first (SlopeFirstOrder of their
-	// SlopeBonus), the others keeping their order. Sites and Layouts as SlopeBonus reads them (no site, or no window far: every weight is 0 and the order is left alone).
-	TArray<FHOLAISourceNear> OrderSources(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAISourceNear>& Sources, const FHOLAIVolcanoData& Data)
+	// SlopeBonus plus FreshBonus), the others keeping their order. Sites and Layouts as SlopeBonus reads them (no site, or no window far: every weight is 0 and the order is left alone).
+	TArray<FHOLAISourceNear> OrderSources(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLVolcanoFreshView>& Fresh, const TArray<FHOLAISourceNear>& Sources, const FHOLAIVolcanoData& Data)
 	{
 		TArray<float> Weights;
 		for (int Index = 0; Index < Sources.Num(); Index++)
 		{
-			Weights.Add(SlopeBonus(Sites, Layouts, Sources[Index].Location, Data));
+			Weights.Add(SlopeBonus(Sites, Layouts, Sources[Index].Location, Data) + FreshBonus(Sites, Fresh, Sources[Index].Location, Data));
 		}
 		const TArray<int> Order = SlopeFirstOrder(Weights);
 		TArray<FHOLAISourceNear> Ordered;
@@ -131,10 +156,15 @@ namespace HOLAIVolcano
 		{
 			Layouts.Add(HOLVolcano::GetSiteLayout(Index));
 		}
-		Summary.Food.Sources = OrderSources(Sites, Layouts, Summary.Food.Sources, Data);
-		Summary.Wood.Sources = OrderSources(Sites, Layouts, Summary.Wood.Sources, Data);
-		Summary.Stone.Sources = OrderSources(Sites, Layouts, Summary.Stone.Sources, Data);
-		Summary.Gold.Sources = OrderSources(Sites, Layouts, Summary.Gold.Sources, Data);
+		TArray<FHOLVolcanoFreshView> Fresh;
+		for (int Index = 0; Index < Sites.Num(); Index++)
+		{
+			Fresh.Add(HOLVolcano::GetFreshDeposit(Index));
+		}
+		Summary.Food.Sources = OrderSources(Sites, Layouts, Fresh, Summary.Food.Sources, Data);
+		Summary.Wood.Sources = OrderSources(Sites, Layouts, Fresh, Summary.Wood.Sources, Data);
+		Summary.Stone.Sources = OrderSources(Sites, Layouts, Fresh, Summary.Stone.Sources, Data);
+		Summary.Gold.Sources = OrderSources(Sites, Layouts, Fresh, Summary.Gold.Sources, Data);
 	}
 
 	// The slot's sites as the world gives them now (empty without the Catastrophe option, on a client or in a map without site).
