@@ -44,6 +44,18 @@ struct HEROESOFLIBERTY_API FHOLSpecDamageInputs
 	UPROPERTY(BlueprintReadWrite, Category = "Spec")
 	bool bEngagedByKnight = false;
 
+	/** FARAMIR-2250 (Stone lane): the blow is an arrow / bolt / stone (HOLCombat::IsRangedAttack of the attacker's range). */
+	UPROPERTY(BlueprintReadWrite, Category = "Spec")
+	bool bRanged = false;
+
+	/** FARAMIR-2250 (Stone lane): the attacker stands in the front half-plane of the target's facing (its formation's FrontYaw); false when the target has no facing. */
+	UPROPERTY(BlueprintReadWrite, Category = "Spec")
+	bool bFromFront = false;
+
+	/** FARAMIR-2250 (Stone lane): the target is a wall or a gate (the unit-versus-unit blow is never one: false; the building blow fills it). */
+	UPROPERTY(BlueprintReadWrite, Category = "Spec")
+	bool bTargetIsWall = false;
+
 	UPROPERTY(BlueprintReadWrite, Category = "Spec")
 	int32 SinceEngagedSeconds = 0;
 
@@ -68,6 +80,13 @@ public:
 	/** Script side: binds the rule the combat calls (one rule; binding again replaces it). */
 	UFUNCTION(BlueprintCallable, Category = "HOL|Spec")
 	static void BindDamageRule(const FHOLSpecDamageRule& Rule);
+
+	/**
+	 * Script side (FARAMIR-2250, plan ELROND-1418): binds the rule as the UFUNCTION FunctionName of Owner (int32 Rule(const FHOLSpecDamageInputs&)).
+	 * The script cannot build a const& delegate itself, hence this name-based bind. An invalid Owner or an unknown name binds nothing (a warning, no crash).
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HOL|Spec")
+	static void BindDamageRuleByName(UObject* Owner, FName FunctionName);
 
 	/** Script side: forgets the rule. */
 	UFUNCTION(BlueprintCallable, Category = "HOL|Spec")

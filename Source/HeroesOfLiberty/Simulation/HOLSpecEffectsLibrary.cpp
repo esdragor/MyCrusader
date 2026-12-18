@@ -22,6 +22,11 @@ void UHOLSpecEffectsLibrary::BindDamageRule(const FHOLSpecDamageRule& Rule)
 	NativeRule = nullptr;
 }
 
+void UHOLSpecEffectsLibrary::BindDamageRuleByName(UObject* Owner, FName FunctionName)
+{
+	// STUB (red commit): compiles and binds nothing; the next commit binds the UFUNCTION.
+}
+
 void UHOLSpecEffectsLibrary::UnbindDamageRule()
 {
 	ScriptRule.Unbind();
