@@ -52,6 +52,21 @@ void Test_SelectionBuildingDetailForumAndBuilders(FUnitTest& T)
 	T.AssertFalse(Foreign.bVisible, "another player's site: builders are not received, no line");
 }
 
+// FARAMIR-2140 (prio:81 rest): the Peasants repairing a FINISHED own building are counted at work (SetBuildersAtWork in ApplyRepair): its block shows them like a site's builders.
+void Test_SelectionBuildingDetailShowsRepairers(FUnitTest& T)
+{
+	const FHOLSelectionDetail Repair = HOLSelectionRules::BuildingDetail(true, true, 3, false, "", "");
+	T.AssertTrue(Repair.bVisible, "a finished own building under repair: the row is shown");
+	T.AssertEquals(Repair.Shown, ", builders 3", "the report keeps the repairers count");
+	T.AssertEquals(Repair.Text, "Bâtisseurs : 3", "the same line as a site's builders");
+	const FHOLSelectionDetail Foreign = HOLSelectionRules::BuildingDetail(true, false, 3, false, "", "");
+	T.AssertFalse(Foreign.bVisible, "another player's building: builders are not received, no line");
+	const FHOLSelectionDetail Rebuilding = HOLSelectionRules::BuildingDetail(true, true, 2, true, ", in ruin 25 s, lives 1", "En ruine");
+	T.AssertEquals(Rebuilding.Text, "En ruine", "a forum's own line (ruin) keeps winning over the repairers");
+	const FHOLSelectionDetail Idle = HOLSelectionRules::BuildingDetail(true, true, 0, false, "", "");
+	T.AssertFalse(Idle.bVisible, "no repairer: no line");
+}
+
 void Test_SelectionSourceDetailAndForumReport(FUnitTest& T)
 {
 	const FHOLSelectionDetail Detail = HOLSelectionRules::SourceDetail(1840);

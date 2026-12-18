@@ -1,0 +1,7 @@
+# branches: celeborn-tuto-2140
+# STATUT : CELEBORN-2140, geste interne (hol.UI.Learn), LOGIQUE SEULEMENT.
+# OBJET attendu : l'ecran Apprendre (puis Comment jouer, puis Apprendre de nouveau) avec un bouton qui porte le focus manette.
+# <nom de capture> | ce que l'utilisateur doit voir
+learn_open | l'ecran Apprendre avec ses boutons ; l'un d'eux (le premier actif) se distingue comme focalise
+howtoplay_open | l'ecran Comment jouer ; le bouton Retour est focalise
+learn_back | l'ecran Apprendre de nouveau, un bouton focalise
