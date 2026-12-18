@@ -282,3 +282,74 @@ void Test_AIVolcanoBaitOnlyHardAndOnlyInItsWindow(FUnitTest& T)
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), TArray<FHOLVolcanoSiteLayout>(), MixedArmy(), Data).bSend, "no layout, no track");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), TArray<FHOLAIUnit>(), Data).bSend, "no army, no bait");
 }
+// ELROND-2250 (prio:62, D427): the Peasants already at work on the same resource go and work the fresh deposit (the idle ones and the new choices already do, OrderSources).
+FHOLAIUnit WorkerOn(int Id, int SourceIndex, float X)
+{
+	FHOLAIUnit Unit;
+	Unit.Id = Id;
+	Unit.Type = n"Peasant";
+	Unit.Location = FVector(X, 0.f, 0.f);
+	Unit.GatherSourceIndex = SourceIndex;
+	return Unit;
+}
+
+FHOLAISourceNear PlacesAt(int Index, float X, float Y, int Places, int Occupants)
+{
+	FHOLAISourceNear Source = SourceAt(Index, X, Y);
+	Source.Places = Places;
+	Source.Occupants = Occupants;
+	return Source;
+}
+
+FHOLAISummary WoodSummary()
+{
+	FHOLAISummary Summary;
+	Summary.Wood.Sources.Add(PlacesAt(11, 10000.f, 2500.f, 0, 0));
+	Summary.Wood.Sources.Add(PlacesAt(20, 15000.f, -1500.f, 4, 1));
+	Summary.Food.Sources.Add(PlacesAt(30, 9000.f, 0.f, 0, 0));
+	Summary.Peasants.Add(WorkerOn(5, 11, 12000.f));
+	Summary.Peasants.Add(WorkerOn(6, 11, 11000.f));
+	Summary.Peasants.Add(WorkerOn(7, -1, 0.f));
+	Summary.Peasants.Add(WorkerOn(8, 20, 15000.f));
+	Summary.Peasants.Add(WorkerOn(9, 30, 9000.f));
+	return Summary;
+}
+
+// The cooled flow's fresh deposit (source 20, wood, 3 free places of 4): the two Peasants on the other wood source go, nearest the deposit first; not the idle one, not the one
+// already on the deposit, not the one on food.
+void Test_AIVolcanoWorkingPeasantsGoToTheFreshDeposit(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	const FHOLAIFreshPlan Plan = HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(true, 15000.f, -1500.f), WoodSummary(), Data);
+	T.AssertTrue(Plan.bSend, "the fresh deposit calls its workers");
+	T.AssertEquals(20, Plan.SourceIndex, "to the fresh deposit's source");
+	T.AssertEquals(2, Plan.UnitIds.Num(), "the two wood workers of the other source");
+	if (Plan.UnitIds.Num() == 2)
+	{
+		T.AssertEquals(5, Plan.UnitIds[0], "the nearest to the deposit first");
+		T.AssertEquals(6, Plan.UnitIds[1], "then the next");
+	}
+}
+
+// Only while the window is far with a fresh deposit; capped by its free places (and FreshMaxWorkers); not into a full source.
+void Test_AIVolcanoFreshWorkersOnlyWhenTheWindowIsFarAndThereIsRoom(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(2, 60), OneFresh(true, 15000.f, -1500.f), WoodSummary(), Data).bSend, "no relocation in the alert");
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(false, 15000.f, -1500.f), WoodSummary(), Data).bSend, "no fresh deposit, no relocation");
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), TArray<FHOLVolcanoFreshView>(), WoodSummary(), Data).bSend, "no registry, no relocation");
+
+	FHOLAISummary Tight = WoodSummary();
+	Tight.Wood.Sources[1].Places = 2;
+	Tight.Wood.Sources[1].Occupants = 1;
+	const FHOLAIFreshPlan One = HOLAIVolcano::PlanFreshWorkers(OneSite(5, -1), OneFresh(true, 15000.f, -1500.f), Tight, Data);
+	T.AssertEquals(1, One.UnitIds.Num(), "one free place: one worker");
+
+	FHOLAISummary Full = WoodSummary();
+	Full.Wood.Sources[1].bFull = true;
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(true, 15000.f, -1500.f), Full, Data).bSend, "a full source takes nobody");
+
+	FHOLAIVolcanoData Few;
+	Few.FreshMaxWorkers = 1;
+	T.AssertEquals(1, HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(true, 15000.f, -1500.f), WoodSummary(), Few).UnitIds.Num(), "FreshMaxWorkers 1: one worker");
+}

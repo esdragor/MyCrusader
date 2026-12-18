@@ -31,6 +31,17 @@ struct FHOLAIVolcanoData
 
 	// Where it stands: this far (cm) along the first flow's line from its first point, the start of the track (PROVISIONAL).
 	float BaitStartDistance = 5000.f;
+
+	// The Peasants already at work sent to the fresh deposit (ELROND-2250, prio:62; PROVISIONAL): at most this many per thought, and never more than the deposit's free places.
+	int FreshMaxWorkers = 4;
+}
+
+// What the brain sends to the fresh deposit now: bSend false = nothing; else UnitIds (Peasants already at work on another source of the same resource) gather the source SourceIndex.
+struct FHOLAIFreshPlan
+{
+	bool bSend = false;
+	TArray<int> UnitIds;
+	int SourceIndex = -1;
 }
 
 // What the brain sends as a bait now: bSend false = nothing; else UnitIds (the unit identifiers, int as the summary gives them) walk to Target (cm).
@@ -227,6 +238,14 @@ namespace HOLAIVolcano
 			Ordered.Add(Sources[Order[Place]]);
 		}
 		return Ordered;
+	}
+
+	// The Peasants already at work go to the fresh deposit (ELROND-2250, D427 "the AI runs to it once the lava has cooled"): OrderSources only steers the idle ones and the new choices.
+	// STUB (red first): sends nothing yet.
+	FHOLAIFreshPlan PlanFreshWorkers(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoFreshView>& Fresh, const FHOLAISummary& Summary, const FHOLAIVolcanoData& Data)
+	{
+		FHOLAIFreshPlan Plan;
+		return Plan;
 	}
 
 	// The brain's use of it (ELROND-1940, prio:62): the standing sources of each of the summary's four resources are put slope first while the window is far, so that
