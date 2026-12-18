@@ -38,7 +38,7 @@ namespace HOLCrusadeOutcome
 	const FConsoleVariable CVar_FailCooldownSeconds("hol.Crusade.FailCooldownSeconds", 600); // the LONG cooldown after a failure (normal: HOLRpc::CrusadeMainCooldownSeconds)
 	const FConsoleVariable CVar_DisillusionSeconds("hol.Crusade.DisillusionSeconds", 120); // the morale malus after a failure
 	const FConsoleVariable CVar_DisillusionRadiusCm("hol.Crusade.DisillusionRadiusCm", 6000); // around the slot's main centre
-	const FConsoleVariable CVar_SuccessHeroXP("hol.Crusade.SuccessHeroXP", 150); // the moderate XP of a success (one duel won = 150)
+	const FConsoleVariable CVar_SuccessHeroXP("hol.Crusade.SuccessHeroXP", 225); // the XP of a success (D1070, 2026-12-18: 225; one duel won = 150)
 
 	// How the crusade of a slot ended, from what the server tick saw: it was on at the last tick (WasCrusading), it is on now (IsCrusading),
 	// and the success door paid it this tick (bPaidThisTick). Ended and paid = success; ended unpaid = failure (the delay of 300 s, or the

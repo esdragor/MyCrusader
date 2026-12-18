@@ -107,6 +107,27 @@ void Test_SuccessDoorGivesTheHeroXp(FUnitTest& T)
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
 
+// EFFECT (D1070, 2026-12-18): a crusade success gives the hero 225 XP, read back from his true sheet through the door (no value recopied from the cvar).
+void Test_SuccessDoorGivesTwoHundredTwentyFiveXp(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "the test world");
+	if (TestWorld == nullptr)
+		return;
+	{
+		FAngelscriptGameThreadScopeWorldContext Scope(HOLTestWorld::GetWorldObject(TestWorld));
+		HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+		const int HeroUnit = HOLTestWorld::SpawnTestHero(TestWorld, 0, FVector(1000.0, 1000.0, 0.0));
+		T.AssertTrue(HeroUnit > 0, "the living hero of slot 0");
+		const int Before = HOLHero::GetHeroXP(0);
+		const FHOLCrusadeEnd Won = HOLCrusadeOutcome::ResolveEnd(true, HOLRpc::CrusadeMainCooldownSeconds());
+		HOLCrusadeOutcome::ApplyDoors(0, Won);
+		const int After = HOLHero::GetHeroXP(0);
+		T.AssertEquals(225, After - Before, "a crusade success gives the hero 225 XP (D1070)");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
 // EFFECT: a failure writes the LONG cooldown into the C++ gate of the main call (UHOLCrusadeSubsystem::StartMainCooldownForSlot), longer than the normal 300 s.
 void Test_FailureDoorWritesTheLongCooldownInC(FUnitTest& T)
 {
