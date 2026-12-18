@@ -827,13 +827,12 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		const bool bKnown = HOLFactionPowerServer::HeroPlaceOf(PlayerIndex, MyHero);
 		int EnemySlot = -1;
 		FVector EnemyHero = FVector::ZeroVector;
-		for (int Index = 0; Index < Summary.Enemies.Num(); Index++)
+		// The enemy hero is read by ROLE (HOLAIHero.as: the Hero-role type of each faction), not by the name `Hero` (L8a, the Legions' DamnedLord).
+		const int EnemyHeroIndex = HOLAIHero::FindEnemyHeroIndex(Summary, -1, HOLAIHero::HeroTypes());
+		if (EnemyHeroIndex >= 0)
 		{
-			if (Summary.Enemies[Index].Type == n"Hero")
-			{
-				EnemySlot = Summary.Enemies[Index].OwnerSlot;
-				EnemyHero = Summary.Enemies[Index].Location;
-			}
+			EnemySlot = Summary.Enemies[EnemyHeroIndex].OwnerSlot;
+			EnemyHero = Summary.Enemies[EnemyHeroIndex].Location;
 		}
 		const FVector Meeting = HOLAITutorial::MeetingPoint(Summary.CentreLocation, Summary.EnemyCentreLocation);
 		const bool bAlive = bKnown && HOLHero::GetHeroState(PlayerIndex) == EHOLHeroState::Alive;
@@ -911,11 +910,9 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 				return;
 			const int Other = HOLHero::GetHeroDuelOpponent(PlayerIndex);
 			FVector Where = FVector::ZeroVector;
-			for (int Index = 0; Index < Summary.Enemies.Num(); Index++)
-			{
-				if (Summary.Enemies[Index].OwnerSlot == Other && Summary.Enemies[Index].Type == n"Hero")
-					Where = Summary.Enemies[Index].Location;
-			}
+			const int OtherHeroIndex = HOLAIHero::FindEnemyHeroIndex(Summary, Other, HOLAIHero::HeroTypes());
+			if (OtherHeroIndex >= 0)
+				Where = Summary.Enemies[OtherHeroIndex].Location;
 			const FHOLAIDuelDecision Decision = HOLAIHold::Answer(IsHeld(PlayerIndex), Settings, DuelViewOf(PlayerIndex, Other, Where, Summary), Noise);
 			if (HOLAIOrder::IssueAIDuelAnswer(PlayerIndex, Decision.bYes))
 			{
@@ -929,10 +926,11 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		DuelAsked.Find(PlayerIndex, Asked);
 		if (Code != 0 || HOLHero::GetHeroState(PlayerIndex) != EHOLHeroState::Alive || Data.GameSeconds - Asked < 20.f)
 			return;
+		const TArray<FName> HeroTypes = HOLAIHero::HeroTypes();
 		for (int Index = 0; Index < Summary.Enemies.Num(); Index++)
 		{
 			const FHOLAIUnit Enemy = Summary.Enemies[Index];
-			if (Enemy.Type != n"Hero" || HOLHero::GetHeroState(Enemy.OwnerSlot) != EHOLHeroState::Alive)
+			if (!HOLAIHero::IsHeroType(Enemy.Type, HeroTypes) || HOLHero::GetHeroState(Enemy.OwnerSlot) != EHOLHeroState::Alive)
 				continue;
 			// Within the arena's reach of some soldier of its own (its hero marches with them).
 			bool bNear = false;

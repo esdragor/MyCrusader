@@ -40,7 +40,28 @@ void Test_FactionTablesRealFiles(FUnitTest& T)
 	T.AssertEquals("MainCentre", HOLFactionRulesRead::FindRoleType(RolesText, "Dawn", "MainCentre"), "Dawn MainCentre");
 	T.AssertTrue(HOLFactionRulesRead::HasFaction(RolesText, "Legions"), "the Legions have rows of their own");
 	T.AssertEquals("Zombie", HOLFactionRulesRead::FindRoleType(RolesText, "Legions", "Worker"), "Legions Worker: the Zombie (L1)");
-	T.AssertEquals("Hero", HOLFactionRulesRead::FindRoleType(RolesText, "Legions", "Hero"), "Legions Hero, provisional until L8a");
+	T.AssertEquals("DamnedLord", HOLFactionRulesRead::FindRoleType(RolesText, "Legions", "Hero"), "Legions Hero: the Damned Lord (L8a, D681 (1))");
+	T.AssertEquals("DamnedLord", HOLFactionRulesRead::FindBuiltInRoleType("Legions", "Hero"), "Legions Hero, built in: the Damned Lord (the copy of HOLFactionRules.cpp)");
+}
+
+// L8a (D681 (1)): through the real chain (FHOLStartRules::GetHeroTypeName on the real Factions.csv text), a Legions seat starts with the Damned Lord and
+// a Dawn seat keeps the Hero; the Legions' type is a hero by role, whatever its name.
+void Test_FactionTablesRealHeroRoles(FUnitTest& T)
+{
+	FString RolesText;
+	FString OverridesText;
+	bool bRoles = HOLMatchConfigRead::LoadProjectFileText("Tools/Data/Factions.csv", RolesText);
+	bool bOverrides = HOLMatchConfigRead::LoadProjectFileText("Tools/Data/FactionOverrides.csv", OverridesText);
+	T.AssertTrue(bRoles && bOverrides, "the real files are there");
+	if (!bRoles || !bOverrides)
+	{
+		return;
+	}
+	const FString LegionsHero = HOLFactionRulesRead::GetSlotStartType(RolesText, OverridesText, 1, "Hero");
+	const FString DawnHero = HOLFactionRulesRead::GetSlotStartType(RolesText, OverridesText, 0, "Hero");
+	T.AssertEquals("DamnedLord", LegionsHero, "slot 1 (Legions) starts with the Damned Lord");
+	T.AssertEquals("Hero", DawnHero, "slot 0 (Dawn) keeps its Hero (the Paladin-Commandant)");
+	T.AssertTrue(LegionsHero != DawnHero, "the two seats' heroes are two types");
 }
 
 // Section 2: the figures built in (a packaged game) are the files'.
