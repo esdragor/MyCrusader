@@ -125,6 +125,51 @@ void Test_LearnHowToPlayAndBack(FUnitTest& T)
 	HOLScreenTest::EndScreenTest();
 }
 
+bool LRN_SameColor(const FLinearColor& A, const FLinearColor& B)
+{
+	return Math::IsNearlyEqual(A.R, B.R) && Math::IsNearlyEqual(A.G, B.G) && Math::IsNearlyEqual(A.B, B.B);
+}
+
+// CELEBORN-2215: the focused button shows apart from the others (the pad's focus was invisible: the four buttons had the same colour).
+void Test_LearnFocusStyleShowsTheFocusedButton(FUnitTest& T)
+{
+	UHOLLearnScreen Screen = LRN_MakeScreen(T);
+	if (Screen == nullptr)
+		return;
+	Screen.ShowFocus(Screen.TutorialButton);
+	T.AssertFalse(LRN_SameColor(Screen.TutorialButton.BackgroundColor, Screen.BackButton.BackgroundColor), "the focused Tutorial differs from Back");
+	T.AssertFalse(LRN_SameColor(Screen.TutorialButton.BackgroundColor, Screen.HowToPlayButton.BackgroundColor), "the focused Tutorial differs from How to play");
+	T.AssertTrue(LRN_SameColor(Screen.BackButton.BackgroundColor, Screen.HowToPlayButton.BackgroundColor), "the others keep the same colour");
+	Screen.ShowFocus(Screen.BackButton);
+	T.AssertFalse(LRN_SameColor(Screen.BackButton.BackgroundColor, Screen.TutorialButton.BackgroundColor), "the focus moved: Back differs now");
+	T.AssertTrue(LRN_SameColor(Screen.TutorialButton.BackgroundColor, Screen.HowToPlayButton.BackgroundColor), "Tutorial is back to the plain colour");
+	HOLScreenTest::EndScreenTest();
+}
+
+// CELEBORN-2215: hol.UI.Learn Back (and the Back key) while How to play is open over Learn closes How to play and leaves Learn on screen.
+void Test_LearnBackFromHowToPlayReturnsToLearn(FUnitTest& T)
+{
+	UHOLLearnScreen Screen = LRN_MakeScreen(T);
+	if (Screen == nullptr)
+		return;
+	UHOLHowToPlayScreen HowTo = Cast<UHOLHowToPlayScreen>(HOLScreenTest::CreateScreenForTest(UHOLHowToPlayScreen::StaticClass()));
+	UHOLHowToPlayEntry Entry = UHOLHowToPlayEntry::Get();
+	if (HowTo == nullptr || Entry == nullptr)
+	{
+		T.AssertTrue(false, "the How to play screen and its entry exist in the test world");
+		HOLScreenTest::EndScreenTest();
+		return;
+	}
+	HowTo.Build();
+	Entry.Screen = HowTo;
+	const bool bDone = HOLLearnOpen::PressBack(Screen);
+	T.AssertTrue(bDone, "Back is handled");
+	T.AssertFalse(HowTo.State.bOpen, "How to play is closed by Back");
+	T.AssertFalse(Screen.bClosed, "the Learn screen stays open under it");
+	Entry.Screen = nullptr;
+	HOLScreenTest::EndScreenTest();
+}
+
 // The line after the msgctxt "<Context>" whose msgstr is filled: true when the .po translates the key.
 bool LRN_PoTranslates(const FString& Po, const FString& Context)
 {

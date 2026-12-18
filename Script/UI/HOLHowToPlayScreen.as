@@ -181,6 +181,24 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 			Target.SetUserFocus(Pad);
 	}
 
+	// The focus style (CELEBORN-2215, same gold as the Learn screen): the button holding the user focus is drawn apart; Focused null: all plain.
+	void ShowFocus(UButton Focused)
+	{
+		PreviousButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == PreviousButton));
+		NextButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == NextButton));
+		BackButton.SetBackgroundColor(HOLFocusStyle::ColorOf(Focused == BackButton));
+	}
+
+	UFUNCTION(BlueprintOverride)
+	void Tick(FGeometry MyGeometry, float DeltaTime)
+	{
+		UButton Focused = nullptr;
+		if (PreviousButton.HasAnyUserFocus()) Focused = PreviousButton;
+		else if (NextButton.HasAnyUserFocus()) Focused = NextButton;
+		else if (BackButton.HasAnyUserFocus()) Focused = BackButton;
+		ShowFocus(Focused);
+	}
+
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); ClickWidget and hol.UI.HowToPlay <Button> come here.
 	bool Press(FName Name)
 	{
