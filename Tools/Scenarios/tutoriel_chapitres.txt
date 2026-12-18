@@ -1,0 +1,38 @@
+# Tutoriel scenarise, lot 1 (Tutoriel prio:311, D1063, D1064, D1065) : depuis l'ecran titre, Apprendre puis Tutoriel au vrai clic lancent la partie de tutoriel (1 contre 1, petite carte, Ordre de l'Aube contre une IA Initiation) ; le panneau des chapitres montre le chapitre 1 (camera et selection) ; un vrai geste de camera (molette) et une vraie selection au rectangle font passer au chapitre 2 (recolte). 3 minutes.
+# GESTE : vrai clic sur Apprendre (hol.Mouse.Click LearnButton) puis sur Tutoriel (hol.Mouse.Click 960 497 : l'ecran Apprendre est pose sur le viewport, son bouton Tutoriel est a cet endroit en 1920x1080) ; molette (hol.UI.Key MouseScrollDown) et rectangle de selection (hol.Mouse.Drag) reels.
+# play.ps1 lance la partie du .json (copie d'ecran_apprendre.json) pour le pre-vol ; le scenario revient aussitot au menu.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+hol.Mouse.Click LearnButton
+waitlog Learn: learn: open
+frames 20
+capture tutoriel_chapitres_apprendre
+note 1. Ecran Apprendre : Tutoriel n'est plus grise (plus de "bientot") ; un clic le lance.
+hol.Mouse.Click 960 497
+waitlog Tutorial chapter 1/8
+frames 90
+capture tutoriel_chapitres_1
+note 2. La partie se lance : panneau a droite "Camera et selection", la consigne, "Tutoriel : chapitre 1 / 8".
+hol.UI.Key MouseScrollDown 0 0.1
+frames 10
+hol.UI.Key MouseScrollDown 0 0.1
+frames 10
+hol.UI.Key MouseScrollDown 0 0.1
+frames 10
+hol.UI.Key MouseScrollDown 0 0.1
+frames 10
+hol.UI.Key MouseScrollDown 0 0.1
+frames 30
+hol.Mouse.Drag 360 200 1560 880 10
+frames 30
+waitlog Tutorial chapter 2/8
+frames 30
+capture tutoriel_chapitres_2
+note 3. Camera bougee (molette) et paysans choisis (rectangle) : le chapitre 2 "Recolte" s'affiche, "chapitre 2 / 8".
+# The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.
+quit

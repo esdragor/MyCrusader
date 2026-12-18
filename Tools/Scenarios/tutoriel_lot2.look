@@ -1,0 +1,9 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+tutoriel_lot2_carte | la partie de tutoriel sur la carte Tutorial (petite, deux bases face a face), panneau "Camera et selection", "Tutoriel : chapitre 1 / 8"
+tutoriel_lot2_armee | panneau "Armee", consigne Caserne + 3 hallebardiers, "chapitre 5 / 8"
+tutoriel_lot2_combat | panneau "Combat", consigne de la vague, "chapitre 6 / 8"
+tutoriel_lot2_vague | les soldats de l'IA (vague de 3) arrivent sur la base du joueur
+tutoriel_lot2_duel | panneau "Heros et duel", "chapitre 7 / 8"
+tutoriel_lot2_defi | au centre de la carte, les deux heros face a face, la fenetre "Le heros du joueur 2 te defie en duel" avec Accepter / Refuser
+tutoriel_lot2_fin_duel | le duel fini (un heros tombe)
+tutoriel_lot2_termine | panneau "Tutoriel termine", texte qui nomme Echap et "Quitter vers le menu"

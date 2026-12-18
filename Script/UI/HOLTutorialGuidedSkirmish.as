@@ -57,22 +57,39 @@ namespace HOLTutorialGuidedSkirmish
 		return "hol.UI.NewGame.Launch \"" + Path + "\"";
 	}
 
+	// A configuration written to its file (the guided skirmish's and the scripted tutorial's, HOLTutorialChapters::PrepareLaunch).
+	bool WriteConfig(FString Json, FString Path)
+	{
+		return FFileHelper::SaveStringToFile(Json, Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
 	bool PrepareConfigFile(FString& OutPath)
 	{
 		OutPath = ConfigPath();
-		return FFileHelper::SaveStringToFile(ConfigJson(), OutPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+		return WriteConfig(ConfigJson(), OutPath);
 	}
 
-	void Start()
+	// The configuration file written, the launch line to run (empty: the file could not be written). Start and the Learn screen's
+	// "Escarmouche guidée" entry (HOLLearnScreen.as) both go through it: one launch path.
+	FString PrepareLaunch()
 	{
 		FString Path;
 		if (!PrepareConfigFile(Path))
 		{
 			Log(n"LogHOLUI", "hol.Tutorial.GuidedSkirmish: cannot write the configuration file");
-			return;
+			return "";
 		}
+		// Not the scripted tutorial: its flag cleared (the same Initiation AI plays both, HOLTutorialChapters::IsScriptedMatch).
+		HOLTutorialChapters::SetStartedByTheTutorial(false);
 		Log(n"LogHOLUI", f"hol.Tutorial.GuidedSkirmish: launching {Path}");
-		System::ExecuteConsoleCommand(LaunchLine(Path));
+		return LaunchLine(Path);
+	}
+
+	void Start()
+	{
+		const FString Line = PrepareLaunch();
+		if (!Line.IsEmpty())
+			System::ExecuteConsoleCommand(Line);
 	}
 
 	// The mark of a guided game: a slot other than mine plays the Initiation level (GetSlotLevel: -1 for a slot that is no AI).

@@ -2,7 +2,8 @@
 // RULES (pure, tested without a match, HOLTutorialObjectives_Test.as): an ordered list of objectives, each with a localised text and a
 // condition read on a game state handed in (FHOLTutorialState); a met objective moves to the next one; finished when all are met.
 // The READING of the match (UHOLTutorialStateReader) fills FHOLTutorialState; the panel (UHOLTutorialObjectivesPanel) draws the list.
-// Not hooked into a match yet: the guided skirmish (prio:310) will build the panel and call Tick.
+// Used by the guided skirmish (prio:310, the objectives panel) and the scripted tutorial (prio:311, HOLTutorialChapters.as: conditions read against
+// the state at a chapter's start, IsMetSince: the camera's gesture, the units selected, the gatherers, counts since the start).
 
 namespace HOLTutorialObjectives
 {
@@ -13,6 +14,15 @@ namespace HOLTutorialObjectives
 	int KindAge() { return 3; }           // age Amount reached (1 = first age)
 	int KindEnemyDefeated() { return 4; } // the enemy is defeated
 	int KindDuelWon() { return 5; }       // at least Amount duels won
+	// The scripted tutorial (prio:311, HOLTutorialChapters.as): read against the state at the chapter's start (IsMetSince).
+	int KindCamera() { return 6; }        // the camera moved Amount metres, or turned CameraTurnDegrees, since the start
+	int KindUnitsSelected() { return 7; } // the player has units selected
+	int KindGatherers() { return 8; }     // at least Amount Peasants gather resource Type
+	// The scripted tutorial's combat chapter (prio:311 lot 2): the AI's one wave fell back or ended (HOLAITutorial.as, UHOLTutorialSession).
+	int KindWaveRepelled() { return 9; }
+
+	// The turn of the camera that counts as a camera gesture, whatever the distance.
+	float CameraTurnDegrees() { return 20.0; }
 }
 
 // One objective: its text and its condition.
@@ -22,6 +32,8 @@ struct FHOLTutorialObjective
 	FName Type;
 	int Amount = 1;
 	FText Text;
+	// Resource, building and unit counts measured from the chapter's start (IsMetSince): what the player gathered, built or trained since.
+	bool bSinceStart = false;
 }
 
 // The game state the conditions read (filled by UHOLTutorialStateReader in a match, by hand in the tests).
@@ -33,6 +45,14 @@ struct FHOLTutorialState
 	int Age = 1;
 	bool bEnemyDefeated = false;
 	int DuelsWon = 0;
+	// Peasants gathering each resource (FHOLAIResourceSummary::Peasants), keys as Resources.
+	TMap<FName, int> Gatherers;
+	// The local player's view (HOLTutorialStateRead::ReadViewer): units selected, the camera's place and yaw (degrees).
+	bool bUnitsSelected = false;
+	FVector CameraLocation = FVector::ZeroVector;
+	float CameraYaw = 0.0;
+	// The scripted tutorial's wave repelled (UHOLTutorialSession::bWaveRepelled, written by the AI's brain).
+	bool bWaveRepelled = false;
 }
 
 // Where the player is in the list: the index of the current objective (= Num when finished).
@@ -51,6 +71,45 @@ namespace HOLTutorialObjectives
 		Objective.Amount = Amount;
 		Objective.Text = Text;
 		return Objective;
+	}
+
+	// An objective whose count is measured from the chapter's start (bSinceStart).
+	FHOLTutorialObjective MakeSince(int Kind, FName Type, int Amount, FText Text)
+	{
+		FHOLTutorialObjective Objective = Make(Kind, Type, Amount, Text);
+		Objective.bSinceStart = true;
+		return Objective;
+	}
+
+	// The condition against the state at the chapter's start (Start): the camera's gesture, and the counts of a bSinceStart objective.
+	bool IsMetSince(const FHOLTutorialObjective& Objective, const FHOLTutorialState& State, const FHOLTutorialState& Start)
+	{
+		if (Objective.Kind == KindCamera())
+		{
+			const float Metres = (State.CameraLocation - Start.CameraLocation).Size() / 100.0;
+			return Metres >= float(Objective.Amount) || TurnDegrees(Start.CameraYaw, State.CameraYaw) >= CameraTurnDegrees();
+		}
+		if (Objective.bSinceStart)
+		{
+			if (Objective.Kind == KindResource())
+				return CountOf(State.Resources, Objective.Type) - CountOf(Start.Resources, Objective.Type) >= Objective.Amount;
+			if (Objective.Kind == KindBuilding())
+				return CountOf(State.Buildings, Objective.Type) - CountOf(Start.Buildings, Objective.Type) >= Objective.Amount;
+			if (Objective.Kind == KindUnit())
+				return CountOf(State.Units, Objective.Type) - CountOf(Start.Units, Objective.Type) >= Objective.Amount;
+		}
+		return IsMet(Objective, State);
+	}
+
+	// The turn between two yaws (degrees), across north too: 350 to 20 is 30.
+	float TurnDegrees(float From, float To)
+	{
+		float Delta = To - From;
+		while (Delta > 180.0)
+			Delta -= 360.0;
+		while (Delta < -180.0)
+			Delta += 360.0;
+		return Math::Abs(Delta);
 	}
 
 	int CountOf(const TMap<FName, int>& Counts, FName Type)
@@ -76,6 +135,13 @@ namespace HOLTutorialObjectives
 			return State.bEnemyDefeated;
 		if (Objective.Kind == KindDuelWon())
 			return State.DuelsWon >= Objective.Amount;
+		if (Objective.Kind == KindUnitsSelected())
+			return State.bUnitsSelected;
+		if (Objective.Kind == KindGatherers())
+			return CountOf(State.Gatherers, Objective.Type) >= Objective.Amount;
+		if (Objective.Kind == KindWaveRepelled())
+			return State.bWaveRepelled;
+		// KindCamera needs the state at the start: IsMetSince.
 		return false;
 	}
 
@@ -145,6 +211,10 @@ namespace HOLTutorialStateRead
 		State.Resources.Add(n"Wood", Summary.Wood.Stock);
 		State.Resources.Add(n"Stone", Summary.Stone.Stock);
 		State.Resources.Add(n"Gold", Summary.Gold.Stock);
+		State.Gatherers.Add(n"Food", Summary.Food.Peasants);
+		State.Gatherers.Add(n"Wood", Summary.Wood.Peasants);
+		State.Gatherers.Add(n"Stone", Summary.Stone.Peasants);
+		State.Gatherers.Add(n"Gold", Summary.Gold.Peasants);
 		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
 		{
 			if (Summary.Buildings[Index].State == EHOLConstructionState::Finished)
@@ -180,7 +250,23 @@ namespace HOLTutorialStateRead
 
 	FHOLTutorialState FromWorld(UObject WorldObject, const FHOLAISummary& Summary, int PlayerIndex)
 	{
-		return FromSummary(Summary, EnemyDefeatedIn(WorldObject, PlayerIndex), DuelsWonBy(PlayerIndex));
+		FHOLTutorialState State = FromSummary(Summary, EnemyDefeatedIn(WorldObject, PlayerIndex), DuelsWonBy(PlayerIndex));
+		ReadViewer(State);
+		// The scripted tutorial's wave (prio:311 lot 2): written by the AI's brain in the game instance's session (HOLAITutorial.as).
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		State.bWaveRepelled = Session != nullptr && Session.bWaveRepelled;
+		return State;
+	}
+
+	// The local player's view: units selected (HOLSelectionRead::GetSelectionKind 2), the camera's place and yaw (the player camera manager).
+	void ReadViewer(FHOLTutorialState& State)
+	{
+		State.bUnitsSelected = HOLSelectionRead::GetSelectionKind() == 2;
+		APlayerCameraManager Camera = Gameplay::GetPlayerCameraManager(0);
+		if (Camera == nullptr)
+			return;
+		State.CameraLocation = Camera.GetCameraLocation();
+		State.CameraYaw = Camera.GetCameraRotation().Yaw;
 	}
 
 	void AddOne(TMap<FName, int>& Counts, FName Type)
@@ -208,9 +294,18 @@ class UHOLTutorialObjectivesPanel : UObject
 
 	void Build(UHOLScriptScreen InScreen, UOverlay Frame, TArray<FHOLTutorialObjective> InObjectives)
 	{
-		Screen = InScreen;
 		Objectives = InObjectives;
 		Progress.Current = 0;
+		BuildFrame(InScreen, Frame);
+		Title.SetText(HOLTutorialObjectives::PanelTitle());
+		Draw();
+	}
+
+	// The frame on the right of the screen: a title, the current line, a counter (the scripted tutorial's chapters panel uses it too,
+	// UHOLTutorialChaptersPanel in HOLTutorialChapters.as).
+	void BuildFrame(UHOLScriptScreen InScreen, UOverlay Frame)
+	{
+		Screen = InScreen;
 		USizeBox WidthBox = Cast<USizeBox>(Screen.ConstructWidget(USizeBox, n"TutorialObjectivesWidth"));
 		WidthBox.SetMaxDesiredWidth(420.0);
 		WidthBox.SetVisibility(ESlateVisibility::SelfHitTestInvisible);
@@ -228,7 +323,6 @@ class UHOLTutorialObjectivesPanel : UObject
 		Panel.SetContent(Column);
 
 		Title = Screen.MakeText(n"TutorialObjectivesTitle", UHOLTextStyleHUDHeading);
-		Title.SetText(HOLTutorialObjectives::PanelTitle());
 		Column.AddChildToVerticalBox(Title);
 
 		Current = Cast<UCommonTextBlock>(Screen.ConstructWidget(UCommonTextBlock, n"TutorialObjectivesCurrent"));
@@ -239,7 +333,6 @@ class UHOLTutorialObjectivesPanel : UObject
 		Counter = Screen.MakeText(n"TutorialObjectivesCounter", UHOLTextStyleHUDHeading);
 		Counter.SetColorAndOpacity(UHOLScriptScreen::GetMutedColor());
 		Column.AddChildToVerticalBox(Counter).SetPadding(FMargin(0.0, 6.0, 0.0, 0.0));
-		Draw();
 	}
 
 	// Each frame: the rules move on with the state read, the panel is redrawn when an objective is validated.

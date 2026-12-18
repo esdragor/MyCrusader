@@ -44,6 +44,11 @@ FSoftObjectPath FHOLMapRules::GetAssetPath(const TCHAR* Key)
 	return FSoftObjectPath(FString::Printf(TEXT("/Game/Maps/%s.%s"), Key, Key));
 }
 
+FSoftObjectPath FHOLMapRules::GetTutorialAssetPath()
+{
+	return GetAssetPath(TEXT("Tutorial"));
+}
+
 const FHOLMapInfo* FHOLMapRules::FindByAsset(const FSoftObjectPath& Asset)
 {
 	return Asset.IsNull() ? nullptr : FindByKey(Asset.GetAssetName());

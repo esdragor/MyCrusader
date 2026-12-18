@@ -14,6 +14,13 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Con
 
 # "Namespace,Key": (English, Japanese)
 TRANSLATIONS = {
+    # Tutoriel prio:308 (CELEBORN-1033): the title screen's Learn button (HOLTitleScreen.cpp) and the Learn screen (Script/UI/HOLLearnScreen.as).
+    "HOLTitleScreen,Learn": ("Learn", "学ぶ"),
+    "HOLLearn,Heading": ("Learn", "学ぶ"),
+    "HOLLearn,Tutorial": ("Tutorial", "チュートリアル"),
+    "HOLLearn,GuidedSkirmish": ("Guided skirmish", "ガイド付き小競り合い"),
+    "HOLLearn,HowToPlay": ("How to play", "遊び方"),
+    "HOLLearn,Back": ("Back", "戻る"),
     # Tutoriel prio:308 (CELEBORN-1200): the How to play screen (Script/UI/HOLHowToPlayRules.as).
     "HOLHowToPlay,Heading": ("How to play", "遊び方"),
     "HOLHowToPlay,Previous": ("Previous", "前へ"),
@@ -760,6 +767,8 @@ TRANSLATIONS = {
     "HOLGameNames,TechNecroTower": ("Necromancers' Tower", "死霊術師の塔"),
     "HOLGameNames,CursedCemetery": ("Cursed Cemetery", "呪われた墓地"),
     "HOLGameNames,Abomination": ("Abomination", "アボミネーション"),
+    # prio:126 (D1062, D396): the Legions' Spectre Assassin, tier 1 (LOCTEXT in HOLGameNames.cpp); same Japanese as its Dematerialise text.
+    "HOLGameNames,SpectreAssassin": ("Spectre Assassin", "スペクター・アサシン"),
     "HOLGameNames,TechSuturePit": ("Suture Pit", "縫合の穴"),
     "HOLGameNames,TechCarvedBones": ("Carved Bones", "彫られた骨"),
     "HOLGameNames,TechPutridFlesh": ("Putrid Flesh", "腐った肉"),
@@ -792,6 +801,12 @@ TRANSLATIONS = {
     # D933 (GALADRIEL-1600): the Necromancers' Tower statistics (NecromancerRaiseSpeed, CurseStrength); the French source is in HOLGameNames.cpp.
     "HOLGameNames,TechStatNecromancerRaiseSpeed": ("Raise speed", "蘇生の速度"),
     "HOLGameNames,TechStatCurseStrength": ("Curse strength", "呪いの強さ"),
+    # prio:124 (D1062, Legions L10): the Legions' own technologies (Tools/Data/Technologies.csv); unit names as Game.po gives them.
+    "HOLGameNames,TechStatSkeletonArmor": ("Skeleton armour", "スケルトンの防御"),
+    "HOLGameNames,TechStatZombieHealth": ("Zombie health", "ゾンビの体力"),
+    "HOLGameNames,TechStatFuneralHeal": ("Skeleton heal on each raise", "蘇生ごとのスケルトンの回復"),
+    "HOLGameNames,TechStatPoisonDamage": ("Damned Warrior poison damage", "呪われた戦士の毒ダメージ"),
+    "HOLGameNames,TechEffectAbominationUnlock": ("Unlocks the Abomination", "アボミネーションを解放"),
     "HOLGameNames,TechEffectLine": ("{0} +{1}%", "{0} +{1}%"),
     # The scenario's panel and the cheats' panel (development tools, recette 2026-11-13: French in EN/JA).
     "HOLScenarioPanel,Title": ("Scenario {0}", "シナリオ {0}"),
@@ -937,6 +952,27 @@ TRANSLATIONS = {
     "HOLTutorialGuidedSkirmish,Food": ("food", "食料"),
     "HOLTutorialGuidedSkirmish,House": ("house", "家"),
     "HOLTutorialGuidedSkirmish,Halberdiers": ("halberdiers", "戟兵"),
+    # Tutoriel prio:311 lot 1 (CELEBORN-1322): the scripted tutorial's chapters and panel (Script/UI/HOLTutorialChapters.as).
+    "HOLTutorialChapters,Counter": ("Tutorial: chapter {0} / {1}", "チュートリアル：第{0}章 / {1}"),
+    "HOLTutorialChapters,DoneTitle": ("Tutorial complete", "チュートリアル完了"),
+    "HOLTutorialChapters,DoneText": ("You know the basics of the Order of the Dawn. Play on as you like, or go back to the menu: Esc, « Surrender », then « Quit to menu ».", "暁の騎士団の基本を覚えました。このまま自由にプレイを続けるか、メニューに戻りましょう：Esc、「降伏」、そして「メニューに戻る」。"),
+    "HOLTutorialChapters,Title_CameraAndSelection": ("Camera and selection", "カメラと選択"),
+    "HOLTutorialChapters,Instruction_CameraAndSelection": ("Move the camera: push the mouse against an edge of the screen or turn the wheel. Then select your peasants with a left click or a box.", "カメラを動かしましょう：マウスを画面の端に寄せるか、ホイールを回します。次に、左クリックか範囲選択で農民を選びます。"),
+    "HOLTutorialChapters,Title_Gathering": ("Gathering", "採集"),
+    "HOLTutorialChapters,Instruction_Gathering": ("With peasants selected, right-click berry bushes: send 3 peasants to food and gather 100 food.", "農民を選んだまま、ベリーの茂みを右クリック：農民3人を食料に向かわせ、食料を100集めましょう。"),
+    "HOLTutorialChapters,Title_Building": ("Building", "建設"),
+    "HOLTutorialChapters,Instruction_Building": ("Select a peasant, then the House in the grid at the bottom of the screen, and place it on the ground. Wait until it is finished: houses hold your population.", "農民を選び、画面下のグリッドから家を選んで地面に置きます。完成するまで待ちましょう：家は人口を養います。"),
+    "HOLTutorialChapters,Title_Training": ("Training", "訓練"),
+    "HOLTutorialChapters,Instruction_Training": ("Select the Forum and train 3 peasants: each new one will gather for you.", "町の中心を選び、農民を3人訓練しましょう：増えた農民があなたのために採集します。"),
+    # Tutoriel prio:311 lot 2 (GLORFINDEL-1453): army, combat, hero and duel, tier passage (Script/UI/HOLTutorialChapters.as).
+    "HOLTutorialChapters,Title_Army": ("Army", "軍隊"),
+    "HOLTutorialChapters,Instruction_Army": ("Select a peasant and build a Barracks (grid at the bottom of the screen). Once it is finished, select it and train 3 halberdiers, the basic infantry of the Order of the Dawn.", "農民を選び、兵舎を建てましょう（画面下のグリッド）。完成したら兵舎を選び、暁の騎士団の基本歩兵である戟兵を3人訓練します。"),
+    "HOLTutorialChapters,Title_Combat": ("Combat", "戦闘"),
+    "HOLTutorialChapters,Instruction_Combat": ("A small enemy troop is marching on your base! Select your halberdiers and your hero, then right-click the enemies to attack them. Drive the wave back.", "小さな敵部隊があなたの拠点に向かっています！戟兵と英雄を選び、敵を右クリックして攻撃しましょう。敵の波を撃退してください。"),
+    "HOLTutorialChapters,Title_Duel": ("Hero and duel", "英雄と決闘"),
+    "HOLTutorialChapters,Instruction_Duel": ("Lead your hero to the centre of the map, away from the Forums: the enemy hero comes there to challenge you. Click « Accepter » quickly, then win the duel: the loser dies and returns to his Forum after a while.", "英雄をマップの中央、町の中心から離れた場所へ連れて行きましょう：敵の英雄がそこで決闘を挑んできます。すぐに「Accepter」をクリックし、決闘に勝ちましょう：敗者は倒れ、しばらくして町の中心に戻ります。"),
+    "HOLTutorialChapters,Title_Age": ("Tier passage", "段階の上昇"),
+    "HOLTutorialChapters,Instruction_Age": ("Your hero gains experience by fighting and when your buildings are finished. At level 3 you reach tier 1: build or fight some more until then.", "英雄は戦闘や建物の完成で経験を得ます。レベル3で段階1に上がります：それまで建設や戦闘を続けましょう。"),
     # D1062, the Factions page (Script/UI/HOLFactionInfoRules.as, HOLFactionsScreen.as; title, in-game menu).
     "HOLTitleScreen,Factions": ("Factions", "勢力"),
     "HOLGameMenu,Factions": ("Factions", "勢力"),

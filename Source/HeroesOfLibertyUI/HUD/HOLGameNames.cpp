@@ -57,6 +57,12 @@ namespace HOLGameNames
 			// Barracks tooltip (no table row there) and the grid show a name, not the raw type id.
 			return LOCTEXT("DamnedWarrior", "Guerrier damné");
 		}
+		if (TypeName == FName(TEXT("SpectreAssassin")))
+		{
+			// prio:126 (D396, the Legions' tier 1): a key of its own so that the Factions page and the grid show a name, not the raw type id;
+			// translated in Tools/Localization/fill_po.py.
+			return LOCTEXT("SpectreAssassin", "Spectre Assassin");
+		}
 		if (TypeName == FName(TEXT("Abomination")))
 		{
 			// GALADRIEL-1007 (GDD 13.3, D184, L11 tier 3): the Legions' Abomination, living siege, translated in Tools/Localization/fill_po.py.
@@ -587,6 +593,23 @@ namespace HOLGameNames
 			// D933 (the Necromancers' Tower): the curses are stronger; translated in Tools/Localization/fill_po.py.
 			return LOCTEXT("TechStatCurseStrength", "Puissance des malédictions");
 		}
+		// prio:124 (D1062, Legions L10): the Legions' own technologies (Tools/Data/Technologies.csv); translated in Tools/Localization/fill_po.py.
+		if (Stat == FName(TEXT("SkeletonArmor")))
+		{
+			return LOCTEXT("TechStatSkeletonArmor", "Armure des Squelettes");
+		}
+		if (Stat == FName(TEXT("ZombieHealth")))
+		{
+			return LOCTEXT("TechStatZombieHealth", "Points de vie des Zombies");
+		}
+		if (Stat == FName(TEXT("FuneralHeal")))
+		{
+			return LOCTEXT("TechStatFuneralHeal", "Soin des Squelettes à chaque levée");
+		}
+		if (Stat == FName(TEXT("PoisonDamage")))
+		{
+			return LOCTEXT("TechStatPoisonDamage", "Dégâts du poison des Guerriers damnés");
+		}
 		return FText::FromName(Stat);
 	}
 
@@ -595,6 +618,12 @@ namespace HOLGameNames
 		TArray<FText> Lines;
 		for (const FName Stat : Row.Stats)
 		{
+			if (Stat == FName(TEXT("AbominationUnlock")))
+			{
+				// prio:124 (D1062, Legions L10): the Suture Pit unlocks the Abomination, not a percentage; translated in Tools/Localization/fill_po.py.
+				Lines.Add(LOCTEXT("TechEffectAbominationUnlock", "Débloque l'Abomination"));
+				continue;
+			}
 			Lines.Add(FText::Format(LOCTEXT("TechEffectLine", "{0} +{1} %"), GetTechnologyStatName(Stat), FText::AsNumber(Row.Percent)));
 		}
 		return FText::Join(FText::FromString(TEXT("\n")), Lines);

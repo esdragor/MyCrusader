@@ -375,6 +375,9 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		}
 		// The Initiation level (D1064, HOLAIInitiation.as): slow economy, small army, no wave before hol.AI.InitiationAttackDelay; other levels unchanged.
 		Data = HOLAIInitiation::Adjust(Summary.Level, Data, HOLAIInitiation::Settings());
+		// The scripted tutorial (prio:311 lot 2, HOLAITutorial.as): no wave before the player's combat chapter, then one small wave; other matches unchanged.
+		const int TutorialPhase = TutorialPhaseOf(Summary.Level);
+		Data = HOLAITutorial::Adjust(Data, TutorialPhase, HOLAITutorial::WaveSoldiers());
 		const int64 Step = GetStepIndex();
 		Data.GameSeconds = float(Step) / 20.f;
 		LogStatus(PlayerIndex, Step, Summary);
@@ -523,6 +526,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		ThinkMilitary(PlayerIndex, Step, Summary, Data, Produce.bProduce ? 1 : 0);
 
 		// 3b. The army (IA2.5): the base defence when enemy soldiers come near, otherwise the regrouping at the assembly point.
+		GiveTutorialWave(PlayerIndex, Step, Summary, Data, TutorialPhase);
 		ThinkArmy(PlayerIndex, Step, Summary, Data);
 
 		// 3b2. The Market (M6, MK-Q3 provisional): with a finished one, a surplus buys what is missing (HOLAIMarket::Choose).
@@ -611,6 +615,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 
 		// 3e. The duel (D4, D9): the answer to a challenge received, or a challenge when a fight is near.
 		ThinkDuel(PlayerIndex, Step, Summary, Data);
+		ThinkTutorialDuel(PlayerIndex, Step, Summary, Data.GameSeconds);
 
 		// 3f. FARAMIR-1447 (prio:253): free Peasants repair the most damaged own building (HOLAIRepair.as), never during an assault; they leave the gather list.
 		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Economy))
@@ -757,6 +762,96 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		{
 			TalentAnswered.Add(PlayerIndex, Choice.AnsweredMask);
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: talent of family {Family} in row {HOLTalent::FirstRow + Count}");
+		}
+	}
+
+	// ---- The scripted tutorial's AI (prio:311 lot 2, HOLAITutorial.as): the player's chapters read in the game instance's UHOLTutorialSession
+	// (written by the chapters panel, HOLTutorialChapters.as); nothing outside a match launched by hol.Tutorial.Start with an Initiation AI. ----
+
+	int TutorialPhaseOf(EHOLAIDifficulty Level)
+	{
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		if (Session == nullptr)
+			return HOLAITutorial::PhaseNone();
+		return HOLAITutorial::Phase(Session.bStartedByTheTutorial, Level, Session.bCombatChapter, Session.bWaveLaunched);
+	}
+
+	// The combat chapter begins: the AI is given, once, the soldiers its wave lacks, at its assembly point (the scripted part of D1063 form 1).
+	void GiveTutorialWave(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data, int Phase)
+	{
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		if (Session == nullptr || Phase != HOLAITutorial::PhaseCombat() || Session.bWaveGiven)
+			return;
+		const int Soldiers = HOLAIArmy::SoldierIds(Summary).Num();
+		const int Missing = HOLAITutorial::MissingSoldiers(Phase, Soldiers, HOLAITutorial::WaveSoldiers(), Session.bWaveGiven);
+		Session.bWaveGiven = true;
+		bool bMade = Missing == 0;
+		if (Missing > 0)
+		{
+			AHOLPlayerController Controller = Cast<AHOLPlayerController>(Gameplay::GetPlayerController(0));
+			bMade = Controller != nullptr && HOLControllerRead::SpawnUnitsAround(Controller, Missing, HOLAITutorial::WaveType(), PlayerIndex, 400.0,
+				HOLAIOpening::RallyPointOf(Summary, Data));
+		}
+		Log(n"LogHOLMatch", f"Tutorial: AI slot {PlayerIndex} step {Step}: wave of {HOLAITutorial::WaveSoldiers()}, {Soldiers} soldiers, {Missing} given " + (bMade ? "made" : "refused"));
+	}
+
+	// The wave launched in the combat chapter is the tutorial's one; when it falls back or ends, it is repelled (the chapter's condition).
+	void NoteTutorialWave(int PlayerIndex, int64 Step, EHOLAIDifficulty Level, const FHOLAIWaveStep& WaveStep)
+	{
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		const int Phase = TutorialPhaseOf(Level);
+		if (Session == nullptr || Phase == HOLAITutorial::PhaseNone())
+			return;
+		if (WaveStep.bLaunched && Phase == HOLAITutorial::PhaseCombat())
+		{
+			Session.bWaveLaunched = true;
+			Log(n"LogHOLMatch", f"Tutorial: AI slot {PlayerIndex} sends its wave of {WaveStep.Left} soldiers at step {Step}");
+		}
+		else if (Session.bWaveLaunched && !Session.bWaveRepelled && (WaveStep.bRetreat || WaveStep.bHome || WaveStep.bOver))
+		{
+			Session.bWaveRepelled = true;
+			Log(n"LogHOLMatch", f"Tutorial: the wave of AI slot {PlayerIndex} is repelled at step {Step} ({WaveStep.Left} left)");
+		}
+	}
+
+	// The duel chapter: the hero walks to the middle of the map and challenges the player's hero within reach (Q-tutoriel-duel, default A).
+	void ThinkTutorialDuel(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, float Now)
+	{
+		UHOLTutorialSession Session = UHOLTutorialSession::Get();
+		if (Session == nullptr || TutorialPhaseOf(Summary.Level) == HOLAITutorial::PhaseNone() || !Session.bDuelChapter || !Summary.bHasEnemyCentre)
+			return;
+		FVector MyHero = FVector::ZeroVector;
+		const bool bKnown = HOLFactionPowerServer::HeroPlaceOf(PlayerIndex, MyHero);
+		int EnemySlot = -1;
+		FVector EnemyHero = FVector::ZeroVector;
+		for (int Index = 0; Index < Summary.Enemies.Num(); Index++)
+		{
+			if (Summary.Enemies[Index].Type == n"Hero")
+			{
+				EnemySlot = Summary.Enemies[Index].OwnerSlot;
+				EnemyHero = Summary.Enemies[Index].Location;
+			}
+		}
+		const FVector Meeting = HOLAITutorial::MeetingPoint(Summary.CentreLocation, Summary.EnemyCentreLocation);
+		const bool bAlive = bKnown && HOLHero::GetHeroState(PlayerIndex) == EHOLHeroState::Alive;
+		const int Next = HOLAITutorial::DuelStep(true, bAlive, HOLHero::GetHeroDuelCode(PlayerIndex), EnemySlot >= 0, MyHero, EnemyHero, Meeting,
+			Now, Session.DuelAskedAt, Session.HeroWalkedAt);
+		if (Next == HOLAITutorial::StepWalk())
+		{
+			TArray<int> Ids;
+			Ids.Add(HOLHero::GetHeroUnitId(PlayerIndex));
+			if (Ids[0] >= 0 && HOLAIOrder::IssueAIMoveOrder(PlayerIndex, Ids, Meeting))
+			{
+				if (Session.HeroWalkedAt < 0.0)
+					Log(n"LogHOLMatch", f"Tutorial: AI slot {PlayerIndex} hero walks to the meeting point ({int(Meeting.X)}, {int(Meeting.Y)}) at step {Step}");
+				Session.HeroWalkedAt = Now;
+			}
+		}
+		else if (Next == HOLAITutorial::StepChallenge())
+		{
+			Session.DuelAskedAt = Now;
+			const bool bSent = HOLAIOrder::IssueAIDuelChallenge(PlayerIndex, EnemySlot);
+			Log(n"LogHOLMatch", f"Tutorial: AI slot {PlayerIndex} challenges slot {EnemySlot} at step {Step} " + (bSent ? "sent" : "refused"));
 		}
 	}
 
@@ -1420,6 +1515,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		{
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave over, home");
 		}
+		NoteTutorialWave(PlayerIndex, Step, Summary.Level, Wave_);
 		if (Wave_.AttackIds.Num() > 0 && !HOLAIOrder::IssueAIAttackMoveOrder(PlayerIndex, Wave_.AttackIds, Wave_.AttackTarget))
 		{
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave order refused");

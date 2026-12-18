@@ -156,3 +156,93 @@ void Test_StatsTimelineSeries(FUnitTest& T)
 		T.AssertEquals(Math::RoundToInt(MarkRed), 1, "the mark takes the colour of the player's row");
 	}
 }
+
+// prio:125 (as the Factions page's prio:123, Script/UI/HOLFactionsScreen_Test.as FS_Click): a player's click on a button of the screen through
+// the path the mouse takes, the button's inner UButton (CommonUI's InternalRootButtonBase) firing OnClicked, which runs
+// UCommonButtonBase::HandleButtonClicked (OnClicked, then its own selection toggle), never SelectTab / SelectSeries called directly.
+// False if the button or its inner button is missing.
+bool STS_Click(UUserWidget Screen, FName Name)
+{
+	UCommonButtonBase Button = Cast<UCommonButtonBase>(HOLScreenTest::FindWidgetByName(Screen, Name));
+	UButton Root = Button != nullptr ? Cast<UButton>(HOLScreenTest::FindWidgetByName(Button, n"InternalRootButtonBase")) : nullptr;
+	if (Root == nullptr)
+		return false;
+	Root.OnClicked.Broadcast();
+	return true;
+}
+
+// Exactly one of Names shows selected (the gold of a selected button), the one at Wanted.
+void STS_AssertOnlySelected(FUnitTest& T, UUserWidget Screen, const TArray<FName>& Names, int Wanted, FString When)
+{
+	for (int Index = 0; Index < Names.Num(); Index++)
+	{
+		UCommonButtonBase Button = Cast<UCommonButtonBase>(HOLScreenTest::FindWidgetByName(Screen, Names[Index]));
+		T.AssertNotNull(Button, f"{Names[Index]} exists ({When})");
+		if (Button == nullptr)
+			continue;
+		if (Index == Wanted)
+			T.AssertTrue(Button.GetSelected(), f"{Names[Index]} is highlighted {When}");
+		else
+			T.AssertFalse(Button.GetSelected(), f"{Names[Index]} is not highlighted {When}");
+	}
+}
+
+// prio:125: a click on a tab or on a series of the timeline left nothing highlighted in its row (the click's own selection toggle
+// undid SelectTab's / SelectSeries's, as on the Factions page). Each tab and each series clicked is shown and stays highlighted,
+// alone in its row; a second click on it too; a click in one row leaves the other row's highlight.
+void Test_StatsClickKeepsHighlight(FUnitTest& T)
+{
+	const TSubclassOf<UHOLStatsScreen> Found = UHOLStatsScreen::FindScriptClass();
+	if (!Found.IsValid())
+	{
+		T.AssertTrue(false, "the statistics screen has a script class to create");
+		return;
+	}
+	TSubclassOf<UUserWidget> Wanted = Found;
+	UHOLStatsScreen Screen = Cast<UHOLStatsScreen>(HOLScreenTest::CreateScreenForTest(Wanted));
+	if (Screen == nullptr)
+	{
+		T.AssertTrue(false, "the statistics screen is created");
+		return;
+	}
+	TArray<FName> TabNames;
+	TabNames.Add(n"SummaryTab");
+	TabNames.Add(n"MilitaryTab");
+	TabNames.Add(n"EconomyTab");
+	TabNames.Add(n"TimelineTab");
+	TArray<FName> SeriesNames;
+	for (int Series = 0; Series < HOLStatsRules::SeriesCount(); Series++)
+		SeriesNames.Add(FName("Series" + HOLStatsRules::SeriesName(Series)));
+	STS_AssertOnlySelected(T, Screen, TabNames, 0, "on opening");
+	STS_AssertOnlySelected(T, Screen, SeriesNames, 0, "on opening");
+
+	// Military, Economy, Timeline, then Summary again.
+	TArray<int> Order;
+	Order.Add(1);
+	Order.Add(2);
+	Order.Add(3);
+	Order.Add(0);
+	for (int Step = 0; Step < Order.Num(); Step++)
+	{
+		const int Tab = Order[Step];
+		T.AssertTrue(STS_Click(Screen, TabNames[Tab]), f"{TabNames[Tab]} is clicked");
+		T.AssertEquals(Screen.GetActiveTab(), Tab, f"the click on {TabNames[Tab]} shows its page");
+		STS_AssertOnlySelected(T, Screen, TabNames, Tab, f"after a click on {TabNames[Tab]}");
+	}
+	T.AssertTrue(STS_Click(Screen, n"SummaryTab"), "SummaryTab is clicked again");
+	STS_AssertOnlySelected(T, Screen, TabNames, 0, "after a second click on SummaryTab");
+
+	// The timeline's series, from the second to the last, then the first again.
+	T.AssertTrue(STS_Click(Screen, n"TimelineTab"), "TimelineTab is clicked before the series");
+	for (int Step = 1; Step <= SeriesNames.Num(); Step++)
+	{
+		const int Series = Step % SeriesNames.Num();
+		T.AssertTrue(STS_Click(Screen, SeriesNames[Series]), f"{SeriesNames[Series]} is clicked");
+		T.AssertEquals(Screen.GetActiveSeries(), Series, f"the click on {SeriesNames[Series]} draws its series");
+		STS_AssertOnlySelected(T, Screen, SeriesNames, Series, f"after a click on {SeriesNames[Series]}");
+		STS_AssertOnlySelected(T, Screen, TabNames, 3, f"after a click on {SeriesNames[Series]}");
+	}
+	T.AssertTrue(STS_Click(Screen, SeriesNames[0]), f"{SeriesNames[0]} is clicked again");
+	STS_AssertOnlySelected(T, Screen, SeriesNames, 0, f"after a second click on {SeriesNames[0]}");
+	HOLScreenTest::EndScreenTest();
+}

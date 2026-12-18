@@ -77,7 +77,7 @@ public:
 	/** The centred row of the series' buttons, on top of the Timeline page. */
 	UFUNCTION(BlueprintCallable, Category = "HOL|Stats")
 	UHorizontalBox* AddStatsSeriesRow(UVerticalBox* TimelinePage);
-	/** A series' button (selectable, toggleable and wired to SelectSeries by NativeOnInitialized), appended to SeriesButtons in EHOLMatchStatsSeries's order. */
+	/** A series' button (a choice button, selectable and not toggleable (UHOLButton::MakeChoiceButton, prio:125), wired to SelectSeries by NativeOnInitialized), appended to SeriesButtons in EHOLMatchStatsSeries's order. */
 	UFUNCTION(BlueprintCallable, Category = "HOL|Stats")
 	UHOLButton* AddStatsSeriesButton(UHorizontalBox* Row, FName Name, const FText& Label);
 	/** The graph in its SizeBox (1100 x 440) under the series' buttons; sets Graph. */

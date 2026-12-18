@@ -1,0 +1,21 @@
+# INTEG-APPRENDRE-1300 : PASS, main avancee a 649bf5465 (fast-forward local, pas de push)
+
+HEURE_DEBUT/HEURE_FIN: 12:53 / ~13:30
+Demande : integrer apprendre-1033 (prio:308, bouton « Apprendre » de l'ecran titre et ecran Apprendre ; rouge aab7bc3a1, vert f5a96b8f4 ; C++ HOLTitleScreen.h/.cpp) dans main.
+
+- Depart : main ead2848a4 ; apprendre-1033 = f5a96b8f4 (base main 9c472ad49). Machine : seulement 3 editeurs Shiva (autre projet), aucun build HOL en file (BuildQueue.csv : dernier build MyCrusader PASS 12:40).
+- Glorfindel (glorfindel-libre-1915, propre) pris par IN_USE.txt. integ-207 libre.
+- 1er DryRun : FAIL, vert en conflit avec main sur Content/Localization/Game (manifest, archive / locres / po en, fr, ja) : main avait recu ead2848a4 (titres des statistiques de technologie des Legions, D1062) apres la base de la branche.
+- Celeborn (libre, sur apprendre-1033) : `git merge main` = conflits sur ces 10 fichiers seuls (fill_po.py, HOLFactionsScreen_Test.as et HOLGameNames.cpp fusionnes seuls). Fichiers de main pris (`checkout --theirs`), merge commite 3644e8c3f. Build `Tools\build.ps1 -Root C:\...\HeroesOfLiberty-Celeborn -Wait` PASS 94 s (C++ de main : HOLGameNames.cpp). GatherText (UE_5.8_HOL UnrealEditor-Cmd, chemins absolus, -config cite, slot d'editeur EditorSlot.ps1) 117 s exit 0 ; fill_po.py exit 1 (les 13 cles inconnues deja connues de main, pas les miennes) ; 2e GatherText 28 s exit 0 ; 0 msgstr vide en / ja ; diff .po : les 7 cles Learn ajoutees, cles des Legions de main gardees. Commit 690fe93c9.
+- 2e DryRun : PASS (rouge applique sans conflit, vert sans conflit) ; DLL de Glorfindel != C++ de main : build prevu.
+- Integration : `integrate.ps1 -Root C:\...\HeroesOfLiberty-Glorfindel -Branch integ-207 -Reds aab7bc3a1 -Greens apprendre-1033 -Parts net,build -NoGateTest` : 857 s, code 1 = FAIL (parts) :
+  - branche + rouge PASS 2 s ; build rouges PASS 84 s ; tests rouges FAIL attendu 2957/2963 (232 s), exactement les 6 tests neufs (HOLLearnScreen_Test x5, HOLTitleScreen_Test.Test_TitleScreenLearnButton) ;
+  - remise a main PASS ; merge vert PASS 2 s ; regen inutile ; build verts PASS 68 s ; tests verts PASS 2963/2963 (227 s) ;
+  - parts net,build : FAIL 240 s, seulement « net 2 clients » (REGRESSION hors known_reds : les deux clients KO des « sequence done », captures absentes, « no match, network or sequence error ») ; sequence, camera 2p/8p, les 35 « build ... », net diplomacy PASS.
+- Rejeu (consigne : une fois) : `quick_check -Parts net` dans Glorfindel : PASS 378 s, net 2 clients PASS et tous les net PASS (dont net signals 3 clients). Echec du 1er passage = sequence non terminee sous charge (3 editeurs d'un autre projet), non reproductible.
+- session_gate -Phase Merge -Branches integ-207 : code 0, aucun FAIL. WARN : SessionEnd.txt d'hier (13:54 du 2026-12-16), 4 docs non commites dans la copie principale (pas touches par integ-207 : l'avance rapide passe).
+- `git -C C:\Users\baudo\Documents\MyCrusader merge --ff-only integ-207` : main ead2848a4 -> 649bf5465 (26 fichiers, dont HOLTitleScreen.h/.cpp, HOLLearnScreen.as et son test, scenarios ecran_apprendre, localisation). Aucun commit de main entre la passe et l'avance.
+- Suivi (edit_line.ps1) : Tutoriel.md : prio:308 wt:Celeborn (DANS main 649bf5465), prio:310 wt:libre (« pas encore dans main » -> DANS main), ligne d'Avancement Tutoriel, ligne de Journal. Placeholders.txt : rien a changer (aucun provisoire ajoute ni retire par l'integration).
+- RESTE : essai joue par l'utilisateur (`Tools\Scenarios\play.ps1 ecran_apprendre`) ; Echap et manette sur Apprendre / Comment jouer (prio:312) ; prio:311 (tutoriel scenarise) ; branches a nettoyer : apprendre-1033, integ-207 (et comment-jouer-1200, integ-204 d'hier) ; Celeborn porte 690fe93c9 (= main 649bf5465 moins le merge) et des fichiers INTEG-APPRENDRE_*.txt non suivis ; Glorfindel reste sur integ-207 avec des Docs/Integrate_integ-20x.* non suivis.
+- DUREES : build Celeborn 94 s ; GatherText x2 + fill_po 150 s ; integrate 857 s ; rejeu net 385 s ; session_gate < 1 min.
+- Processus lances par moi : build.ps1 Celeborn, UnrealEditor-Cmd x2 (GatherText), integrate.ps1, quick_check -Parts net, session_gate : tous termines. Aucun processus d'un autre tue. Aucun message a d'autres sessions.

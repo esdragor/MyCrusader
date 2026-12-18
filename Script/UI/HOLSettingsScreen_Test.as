@@ -42,3 +42,78 @@ void Test_SettingsQualityChoice(FUnitTest& T)
 	const int Chosen = UHOLSettingsScreen::ResolveQualityChoice(5);
 	T.AssertTrue(Chosen >= 0 && Chosen < 5, "Custom cannot be chosen: the rotator passes over it");
 }
+
+// prio:125 (as the Factions page's prio:123, Script/UI/HOLFactionsScreen_Test.as FS_Click): a player's click on a button of the screen through
+// the path the mouse takes, the button's inner UButton (CommonUI's InternalRootButtonBase) firing OnClicked, which runs
+// UCommonButtonBase::HandleButtonClicked (OnButtonBaseClicked, then its own selection toggle), never the screen's handler called
+// directly. False if the button or its inner button is missing.
+bool SET_Click(UUserWidget Screen, FName Name)
+{
+	UCommonButtonBase Button = Cast<UCommonButtonBase>(HOLScreenTest::FindWidgetByName(Screen, Name));
+	UButton Root = Button != nullptr ? Cast<UButton>(HOLScreenTest::FindWidgetByName(Button, n"InternalRootButtonBase")) : nullptr;
+	if (Root == nullptr)
+		return false;
+	Root.OnClicked.Broadcast();
+	return true;
+}
+
+// Exactly one of Names shows selected (the gold of a selected button), the one at Wanted.
+void SET_AssertOnlySelected(FUnitTest& T, UUserWidget Screen, const TArray<FName>& Names, int Wanted, FString When)
+{
+	for (int Index = 0; Index < Names.Num(); Index++)
+	{
+		UCommonButtonBase Button = Cast<UCommonButtonBase>(HOLScreenTest::FindWidgetByName(Screen, Names[Index]));
+		T.AssertNotNull(Button, f"{Names[Index]} exists ({When})");
+		if (Button == nullptr)
+			continue;
+		if (Index == Wanted)
+			T.AssertTrue(Button.GetSelected(), f"{Names[Index]} is highlighted {When}");
+		else
+			T.AssertFalse(Button.GetSelected(), f"{Names[Index]} is not highlighted {When}");
+	}
+}
+
+// prio:125: a click on a tab of the settings left no tab highlighted (the click's own selection toggle undid SelectTab's, as on the
+// Factions page). Each of the 4 tabs clicked shows its page and stays highlighted, alone; a second click on it too.
+void Test_SettingsTabClickKeepsHighlight(FUnitTest& T)
+{
+	const TSubclassOf<UHOLSettingsScreen> Found = UHOLSettingsScreen::FindScriptClass();
+	if (!Found.IsValid())
+	{
+		T.AssertTrue(false, "the settings screen has a script class to create");
+		return;
+	}
+	TSubclassOf<UUserWidget> Wanted = Found;
+	UHOLSettingsScreen Screen = Cast<UHOLSettingsScreen>(HOLScreenTest::CreateScreenForTest(Wanted));
+	if (Screen == nullptr)
+	{
+		T.AssertTrue(false, "the settings screen is created");
+		return;
+	}
+	TArray<FName> TabNames;
+	TabNames.Add(n"VideoTab");
+	TabNames.Add(n"SoundTab");
+	TabNames.Add(n"ControlsTab");
+	TabNames.Add(n"LanguageTab");
+	SET_AssertOnlySelected(T, Screen, TabNames, 0, "on opening");
+
+	// Sound, Controls, Language, then Video again: each one alone highlighted, its page shown.
+	TArray<int> Order;
+	Order.Add(1);
+	Order.Add(2);
+	Order.Add(3);
+	Order.Add(0);
+	for (int Step = 0; Step < Order.Num(); Step++)
+	{
+		const int Tab = Order[Step];
+		T.AssertTrue(SET_Click(Screen, TabNames[Tab]), f"{TabNames[Tab]} is clicked");
+		T.AssertEquals(Screen.GetActiveTab(), Tab, f"the click on {TabNames[Tab]} shows its page");
+		SET_AssertOnlySelected(T, Screen, TabNames, Tab, f"after a click on {TabNames[Tab]}");
+	}
+
+	// A second click on the tab already shown changes nothing.
+	T.AssertTrue(SET_Click(Screen, n"VideoTab"), "VideoTab is clicked again");
+	T.AssertEquals(Screen.GetActiveTab(), 0, "the second click keeps the Video page");
+	SET_AssertOnlySelected(T, Screen, TabNames, 0, "after a second click on VideoTab");
+	HOLScreenTest::EndScreenTest();
+}

@@ -74,6 +74,40 @@ void Test_FactionsOwnUnits(FUnitTest& T)
 	T.AssertTrue(Halberdier.IconPath.Contains("Halberdier"), "the icon path names the type");
 }
 
+// prio:126 (pre-flight capture ecran_factions_legions_unites, 2026-12-18): the Legions' Units tab showed « SpectreAssassin », the raw
+// type id, as the Spectre Assassin had no name in HOLGameNames::GetUnitName. Every own unit of both playable factions reads a name, not
+// a CamelCase id (a one-word name such as Zombie or Abomination may equal its type: it has a single capital).
+int FS_CapitalCount(const FString& Text)
+{
+	int Count = 0;
+	for (int Index = 0; Index < Text.Len(); Index++)
+	{
+		const FString Letter = Text.Mid(Index, 1);
+		if (Letter != Letter.ToLower())
+			Count++;
+	}
+	return Count;
+}
+
+void Test_FactionsUnitNamesAreNotRawIds(FUnitTest& T)
+{
+	TArray<FHOLFactionSheetEntry> Legions = HOLFactionInfoRules::Units(n"Legions");
+	T.AssertTrue(FS_Has(Legions, n"SpectreAssassin"), "the Legions' sheet has the Spectre Assassin (Barracks, tier 1)");
+	T.AssertEquals(FS_Find(Legions, n"SpectreAssassin").Name.ToString(), "Spectre Assassin", "the Spectre Assassin reads its name");
+
+	TArray<FName> Keys = HOLFactionInfoRules::PlayableFactionKeys();
+	for (int KeyIndex = 0; KeyIndex < Keys.Num(); KeyIndex++)
+	{
+		TArray<FHOLFactionSheetEntry> Entries = HOLFactionInfoRules::Units(Keys[KeyIndex]);
+		for (int Index = 0; Index < Entries.Num(); Index++)
+		{
+			const FString Name = Entries[Index].Name.ToString();
+			const bool bRawId = Name == Entries[Index].Type.ToString() && FS_CapitalCount(Name) > 1;
+			T.AssertFalse(bRawId, f"{Keys[KeyIndex]} / {Entries[Index].Type}: « {Name} » is a name, not the raw type id");
+		}
+	}
+}
+
 void Test_FactionsOwnBuildingsAndTechnologies(FUnitTest& T)
 {
 	TArray<FHOLFactionSheetEntry> Dawn = HOLFactionInfoRules::Buildings(n"Dawn");
@@ -93,6 +127,38 @@ void Test_FactionsOwnBuildingsAndTechnologies(FUnitTest& T)
 	T.AssertFalse(FS_Find(DawnTech, n"VowOfPoverty").bSoon, "the Vow of Poverty works");
 	T.AssertTrue(FS_Find(DawnTech, n"Liturgy").bSoon, "the Liturgy is still to come (Bientôt)");
 	T.AssertTrue(FS_Has(HOLFactionInfoRules::Technologies(n"Legions"), n"NecroTower"), "the Legions research the Necromancers' tower");
+}
+
+// prio:124 (capture ecran_factions_legions_technologies, 2026-12-16): the Legions' technologies showed their raw statistic ids
+// (« SkeletonArmor +10 % ») where the Dawn's read a title. Each effect reads a title (HOLGameNames::GetTechnologyStatName), and the Suture
+// Pit, which unlocks the Abomination, reads no percentage.
+void Test_FactionsLegionsTechnologyEffects(FUnitTest& T)
+{
+	TArray<FHOLFactionSheetEntry> Legions = HOLFactionInfoRules::Technologies(n"Legions");
+	T.AssertEquals(FS_Find(Legions, n"CarvedBones").Effect.ToString(), "Armure des Squelettes +10 %", "Carved Bones: the Skeletons' armour");
+	T.AssertEquals(FS_Find(Legions, n"PutridFlesh").Effect.ToString(), "Points de vie des Zombies +10 %", "Putrid Flesh: the Zombies' health");
+	T.AssertEquals(FS_Find(Legions, n"FuneralRites").Effect.ToString(), "Soin des Squelettes à chaque levée +10 %", "Funeral Rites: the heal at each raise");
+	T.AssertEquals(FS_Find(Legions, n"PoisonedBlades").Effect.ToString(), "Dégâts du poison des Guerriers damnés +20 %", "Poisoned Blades: the poison");
+	T.AssertEquals(FS_Find(Legions, n"SuturePit").Effect.ToString(), "Débloque l'Abomination", "Suture Pit: an unlock, no percentage");
+
+	// Every own technology of both playable factions: no effect line is a bare id (one word without a space before « + »).
+	TArray<FName> Keys = HOLFactionInfoRules::PlayableFactionKeys();
+	for (int KeyIndex = 0; KeyIndex < Keys.Num(); KeyIndex++)
+	{
+		TArray<FHOLFactionSheetEntry> Entries = HOLFactionInfoRules::Technologies(Keys[KeyIndex]);
+		for (int Index = 0; Index < Entries.Num(); Index++)
+		{
+			TArray<FString> Lines;
+			Entries[Index].Effect.ToString().ParseIntoArray(Lines, "\n");
+			T.AssertTrue(Lines.Num() > 0, f"{Entries[Index].Type}: an effect is shown");
+			for (int Line = 0; Line < Lines.Num(); Line++)
+			{
+				const int Plus = Lines[Line].Find(" +");
+				const FString Title = Plus >= 0 ? Lines[Line].Left(Plus) : Lines[Line];
+				T.AssertTrue(Title.Contains(" "), f"{Entries[Index].Type}: « {Lines[Line]} » reads a title, not a raw id");
+			}
+		}
+	}
 }
 
 // The page's widgets: created through the test library (a world, a player, the screen as the game makes it); a test never passes without having looked.
@@ -225,14 +291,11 @@ void Test_FactionsTitleButton(FUnitTest& T)
 	}
 	UWidget Factions = HOLScreenTest::FindWidgetByName(Screen, n"FactionsButton");
 	UWidget Multiplayer = HOLScreenTest::FindWidgetByName(Screen, n"MultiplayerButton");
-	UWidget Settings = HOLScreenTest::FindWidgetByName(Screen, n"SettingsButton");
 	T.AssertNotNull(Factions, "the title screen has a Factions button");
 	UVerticalBox Column = Cast<UVerticalBox>(HOLScreenTest::FindWidgetByName(Screen, n"Column"));
-	if (Factions != nullptr && Multiplayer != nullptr && Settings != nullptr && Column != nullptr)
-	{
+	// What follows Factions (Apprendre, then Réglages: D1064) is HOLTitleScreen_Test's Test_TitleScreenLearnButton.
+	if (Factions != nullptr && Multiplayer != nullptr && Column != nullptr)
 		T.AssertEquals(Column.GetChildIndex(Factions), Column.GetChildIndex(Multiplayer) + 1, "Factions right under Multijoueur");
-		T.AssertEquals(Column.GetChildIndex(Settings), Column.GetChildIndex(Factions) + 1, "Réglages right under Factions");
-	}
 	HOLScreenTest::EndScreenTest();
 }
 

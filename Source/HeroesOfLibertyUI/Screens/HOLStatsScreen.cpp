@@ -81,9 +81,9 @@ void UHOLStatsScreen::NativeOnInitialized()
 	{
 		if (UHOLButton* Button = Tabs[Tab])
 		{
-			// Toggleable, or a selected button could never be deselected (as the Settings screen's tabs).
-			Button->SetIsSelectable(true);
-			Button->SetIsToggleable(true);
+			// prio:125: a choice button, selectable but NOT toggleable (toggleable, CommonUI's click toggled the selection SelectTab had
+			// just given back off and no tab stayed highlighted); SelectTab clears the others by ClearSelection (UHOLButton::SetChoiceShown).
+			Button->MakeChoiceButton();
 			Button->OnClicked().AddWeakLambda(this, [this, Tab]() { SelectTab(Tab); });
 		}
 	}
@@ -91,8 +91,8 @@ void UHOLStatsScreen::NativeOnInitialized()
 	{
 		if (UHOLButton* Button = SeriesButtons[Series])
 		{
-			Button->SetIsSelectable(true);
-			Button->SetIsToggleable(true);
+			// prio:125: the same for the timeline's series (SelectSeries).
+			Button->MakeChoiceButton();
 			Button->OnClicked().AddWeakLambda(this, [this, Series]() { SelectSeries(Series); });
 		}
 	}
@@ -184,7 +184,8 @@ void UHOLStatsScreen::SelectTab(const int32 Index)
 	{
 		if (Tabs[Tab])
 		{
-			Tabs[Tab]->SetIsSelected(Tab == Index, /*bGiveClickFeedback*/ false);
+			// prio:125: the shown tab highlighted, the others cleared (choice buttons, not toggleable: UHOLButton::SetChoiceShown).
+			Tabs[Tab]->SetChoiceShown(Tab == Index);
 		}
 	}
 	UE_LOG(LogHOLUI, Display, TEXT("Stats screen: tab %d"), Index);
@@ -197,7 +198,7 @@ void UHOLStatsScreen::SelectSeries(const int32 Index)
 	{
 		if (SeriesButtons[Series])
 		{
-			SeriesButtons[Series]->SetIsSelected(Series == SeriesIndex, /*bGiveClickFeedback*/ false);
+			SeriesButtons[Series]->SetChoiceShown(Series == SeriesIndex);
 		}
 	}
 	RefreshTimeline();

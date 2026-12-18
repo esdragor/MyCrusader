@@ -60,7 +60,7 @@ public:
 	/** A button straight in a page's column (the Remap button of Controls: UHOLScreen::AddButton over a vertical box). */
 	UFUNCTION(BlueprintCallable, Category = "HOL|Settings")
 	UHOLButton* AddSettingsPageButton(UVerticalBox* Page, FName Name, const FText& Label);
-	/** A tab button of the row: selectable and toggleable (or a selected one could never be deselected; a click selects it again by SelectTab). */
+	/** A tab button of the row: a choice button (UHOLButton::MakeChoiceButton, selectable, not toggleable; prio:125), highlighted by SelectTab. */
 	UFUNCTION(BlueprintCallable, Category = "HOL|Settings")
 	UHOLButton* AddSettingsTab(UHorizontalBox* Row, FName Name, const FText& Label);
 	/** The switcher of the pages (TabPages), added under the tabs; a page: AddSettingsPage. */
