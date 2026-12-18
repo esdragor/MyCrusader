@@ -28,7 +28,6 @@ note 2. APRES : les Lanciers sont entres dans le Centre secondaire : ils ont dis
 capture secondary_garrison_after
 hol.Combat.LogBuildingShots 1
 hol.Arrow.Scale 3
-hol.Arrow.SlowMotion 4
 hol.Camera.FocusNear 5500 0
 hol.Units.SpawnHere 3 Spearman 1 250
 waitunits 3
