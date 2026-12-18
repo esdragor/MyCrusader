@@ -17,13 +17,13 @@ class UHOLSpecRuleInstaller : UScriptWorldSubsystem
 	{
 		if (bBound)
 			return;
-		UHOLSpecEffectsLibrary::BindDamageRuleByName(this, n"LaneDamageRule");
+		HOLSpecEffects::BindDamageRuleByName(this, n"LaneDamageRule");
 		bBound = true;
 	}
 
 	UFUNCTION(BlueprintOverride)
 	void Deinitialize()
 	{
-		UHOLSpecEffectsLibrary::UnbindDamageRule();
+		HOLSpecEffects::UnbindDamageRule();
 	}
 }
