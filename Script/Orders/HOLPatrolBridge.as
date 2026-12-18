@@ -161,6 +161,7 @@ namespace HOLPatrolBridge
 			TArray<int> One;
 			One.Add(LegUnits[Leg]);
 			HOLControllerCommand::RequestAttackMoveUnits(Controller, One, LegTargets[Leg].X, LegTargets[Leg].Y, false);
+			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"PatrolBridge: leg sent by RPC, unit #{LegUnits[Leg]} toward ({LegTargets[Leg].X}, {LegTargets[Leg].Y})");
 			const int After = HOLPatrolOrders::IndexOf(Holder.Book, LegUnits[Leg]);
 			if (After >= 0)
 				Holder.Book.States[After] = Saved;
