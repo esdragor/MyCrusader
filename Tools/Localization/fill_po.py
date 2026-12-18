@@ -21,6 +21,12 @@ TRANSLATIONS = {
     "HOLLearn,GuidedSkirmish": ("Guided skirmish", "ガイド付き小競り合い"),
     "HOLLearn,HowToPlay": ("How to play", "遊び方"),
     "HOLLearn,Back": ("Back", "戻る"),
+    # Tutoriel prio:313 (CELEBORN-1155): the duel's challenge window (Script/UI/HOLDuelWindowTexts.as, built in HOLGameScreenScript.as).
+    "HOLDuelWindow,Accept": ("Accept", "受ける"),
+    "HOLDuelWindow,Refuse": ("Refuse", "断る"),
+    "HOLDuelWindow,TitleIncoming": ("The hero of player {0} challenges you to a duel", "プレイヤー{0}の英雄があなたに決闘を挑んでいます"),
+    "HOLDuelWindow,TitleSent": ("Challenge sent to the hero of player {0}", "プレイヤー{0}の英雄に決闘を申し込みました"),
+    "HOLDuelWindow,Timer": ("{0} s", "{0}秒"),
     # Tutoriel prio:308 (CELEBORN-1200): the How to play screen (Script/UI/HOLHowToPlayRules.as).
     "HOLHowToPlay,Heading": ("How to play", "遊び方"),
     "HOLHowToPlay,Previous": ("Previous", "前へ"),

@@ -1223,6 +1223,13 @@ void UHOLScriptScreen::NativeTick(const FGeometry& MyGeometry, const float InDel
 		{
 			KeyPressed(TEXT("CtrlD"));
 		}
+		// Back (CELEBORN-1155, Tutoriel prio:312): Escape or the gamepad's B, for the script screens opened by AddToViewport outside the menu's screen
+		// stack (Learn, How to play), which Common UI's Back never reaches. One name for both keys ("ScreenBack", not "Escape": the chat's field already
+		// reads KeyPressed("Escape") for its own commit); the screens that do not listen to it ignore it.
+		if (Controller->IsLocalController() && (Controller->WasInputKeyJustPressed(EKeys::Escape) || Controller->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)))
+		{
+			KeyPressed(TEXT("ScreenBack"));
+		}
 	}
 	RefreshLeft -= InDeltaTime;
 	if (RefreshLeft <= 0.f)

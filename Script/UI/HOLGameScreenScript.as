@@ -425,13 +425,13 @@ UHOLScenarioPanelScript ScenarioPanel;
 		DuelAcceptButton.OnClicked.AddUFunction(this, n"HandleDuelAcceptClicked");
 		DuelButtons.AddChildToHorizontalBox(DuelAcceptButton).SetPadding(FMargin(0.0, 0.0, 8.0, 0.0));
 		UCommonTextBlock AcceptLabel = MakeText(n"DuelAcceptLabel", UHOLTextStyleHUDLabel);
-		AcceptLabel.SetText(FText::FromString("Accepter"));
+		AcceptLabel.SetText(HOLDuelWindowTexts::Text("Accept"));
 		DuelAcceptButton.AddChild(AcceptLabel);
 		DuelRefuseButton = MakeButton(n"DuelRefuseButton");
 		DuelRefuseButton.OnClicked.AddUFunction(this, n"HandleDuelRefuseClicked");
 		DuelButtons.AddChildToHorizontalBox(DuelRefuseButton);
 		UCommonTextBlock RefuseLabel = MakeText(n"DuelRefuseLabel", UHOLTextStyleHUDLabel);
-		RefuseLabel.SetText(FText::FromString("Refuser"));
+		RefuseLabel.SetText(HOLDuelWindowTexts::Text("Refuse"));
 		DuelRefuseButton.AddChild(RefuseLabel);
 	}
 
@@ -458,14 +458,16 @@ UHOLScenarioPanelScript ScenarioPanel;
 		DuelPanel.SetVisibility(bShown ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 		if (!bShown)
 			return;
-		const FString Who = f"joueur {View.OpponentSlot + 1}";
-		const FString Title = View.Kind == EHOLDuelWindowKind::Incoming ? f"Le héros du {Who} te défie en duel" : f"Défi envoyé au héros du {Who}";
-		const FString Timer = f"{View.SecondsLeft} s";
-		DuelTitleText.SetText(FText::FromString(Title));
+		// Localised (CELEBORN-1155): the texts come from HOLDuelWindowTexts (NSLOCTEXT HOLDuelWindow, fr / en / ja).
+		const FText TitleText = HOLDuelWindowTexts::Title(View.Kind == EHOLDuelWindowKind::Incoming, View.OpponentSlot);
+		const FText TimerText = HOLDuelWindowTexts::Timer(View.SecondsLeft);
+		const FString Title = TitleText.ToString();
+		const FString Timer = TimerText.ToString();
+		DuelTitleText.SetText(TitleText);
 		// D117: the last instants flash, so that the window cannot be missed.
 		const bool bFlashOff = View.bUrgent && ((LeftMs / 250) % 2) == 1;
 		DuelTitleText.SetColorAndOpacity(bFlashOff ? FLinearColor(0.9, 0.2, 0.15, 1.0) : UHOLScriptScreen::GetTextColor());
-		DuelTimerText.SetText(FText::FromString(Timer));
+		DuelTimerText.SetText(TimerText);
 		DuelBar.SetPercent(float(View.FillPermille) / 1000.0);
 		DuelButtons.SetVisibility(View.bCanAnswer ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 		DuelTexts = Title + " | " + Timer + " | " + (View.bCanAnswer ? "Accepter / Refuser" : "sans bouton");
