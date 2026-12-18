@@ -16,4 +16,4 @@ Valeur par défaut codée : aucune (la branche n'est pas dans main ; le Porte-go
 
 Fichiers : `Docs\Rapports\INTEG-1500.md` (rouge détaillé), `Docs\GDD\Factions\Templiers.md` (prio:180), `Docs\GDD\Factions\Templiers\Commanderies.md` (D1005).
 
-Reponse:
+Reponse (utilisateur, 2026-12-18 16:4x) : « il faut que sortir tous soit sur la meme touche partout qu'importe le batiment, quand il existe une chose identique dans plusieurs batiment, il faut que ce soit toujours la meme touche sinon porte-gonfanon a la chapelle ». Lecture : (1) REGLE GENERALE : une commande identique presente dans plusieurs batiments a toujours la meme touche / case ; « Sortir tous » sur la meme case partout, Forum compris (remplace l'exception Forum de D1005) ; (2) le Porte-gonfanon est produit par la Chapelle (option A), la Caserne garde 7 types. Decision D1076 (Docs/GDD/Factions/Templiers/Commanderies.md).
