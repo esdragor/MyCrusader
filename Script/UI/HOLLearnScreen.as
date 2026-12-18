@@ -216,6 +216,20 @@ class UHOLLearnScreen : UHOLScriptScreen
 		return Press(Name);
 	}
 
+	// Escape / the gamepad's B (CELEBORN-1155, prio:312): outside the menu's screen stack (AddToViewport), so Common UI's Back never reaches this
+	// screen; UHOLScriptScreen's tick hands the polled key here. How to play opens over this screen and gets the same key: while it is open,
+	// it alone goes Back (the key would otherwise close both).
+	UFUNCTION(BlueprintOverride)
+	void KeyPressed(FName KeyName)
+	{
+		if (KeyName != n"Escape" && KeyName != n"GamepadBack")
+			return;
+		UHOLHowToPlayEntry Entry = UHOLHowToPlayEntry::Get();
+		if (!bDryRun && Entry != nullptr && Entry.Screen != nullptr)
+			return;
+		Press(HOLLearnRules::BackName());
+	}
+
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
 	bool Press(FName Name)
 	{
