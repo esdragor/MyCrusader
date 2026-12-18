@@ -122,10 +122,26 @@ namespace HOLCrusadeOutcome
 
 	// The buildings that still STAND: a fallen main forum (in ruin or rising again, D351: inert and unbreakable) stays in the world as an
 	// actor owned by its slot, "Finished", but it holds nothing any more — the crusade that brought it down has taken its target (BUG-CROISADE-1520).
-	// STUB (red first): returns every building.
+	// Without this the target stays "held" for the whole ruin and rebuilding, and TickOutcomes never pays the crusade.
+	// A building is the fallen forum's when its owner's forum is down and the building stands at that forum's centre (within 100 cm, as
+	// HOLAIOrders.cpp names a building by its ground point).
 	TArray<FHOLAIBuilding> StandingBuildings(const TArray<FHOLAIBuilding>& Buildings, const TArray<FHOLAIForum>& Forums)
 	{
-		return Buildings;
+		TArray<FHOLAIBuilding> Standing;
+		for (int Index = 0; Index < Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding& Building = Buildings[Index];
+			bool bFallen = false;
+			for (int ForumIndex = 0; ForumIndex < Forums.Num() && !bFallen; ForumIndex++)
+			{
+				const FHOLAIForum& Forum = Forums[ForumIndex];
+				bFallen = Forum.bDown && Forum.bHasLocation && Forum.Slot == Building.OwnerPlayer
+					&& Math::Abs(Forum.Location.X - Building.Location.X) <= 100.0 && Math::Abs(Forum.Location.Y - Building.Location.Y) <= 100.0;
+			}
+			if (!bFallen)
+				Standing.Add(Building);
+		}
+		return Standing;
 	}
 
 	// True when the crusade target of Slot is taken or destroyed: no building of another slot stands at the target any longer (destroyed),
