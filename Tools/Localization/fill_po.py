@@ -611,6 +611,7 @@ TRANSLATIONS = {
     "HOLGameNames,Arquebusier": ("Arquebusier", "火縄銃兵"),
     "HOLGameNames,King": ("King", "王"),
     "HOLGameNames,Hero": ("Paladin-Commander", "聖騎士団長"),
+"HOLGameNames,DamnedLord": ("Damned Lord", "呪われた領主"),
     "HOLGameNames,Tree": ("Tree", "木"),
     "HOLGameNames,BerryBush": ("Berry Bush", "ベリーの茂み"),
     "HOLGameNames,StoneVein": ("Stone Vein", "石の鉱脈"),

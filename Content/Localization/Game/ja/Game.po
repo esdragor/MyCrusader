@@ -3737,6 +3737,13 @@ msgctxt "HOLGameNames,Hero"
 msgid "Paladin-Commandant"
 msgstr "聖騎士団長"
 
+#. Key:	DamnedLord
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(135)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(135)
+msgctxt "HOLGameNames,DamnedLord"
+msgid "Seigneur damné"
+msgstr "呪われた領主"
+
 #. Key:	Legions_Spearman
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(146)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(146)
