@@ -49,6 +49,12 @@ if (-not (Test-Path (Join-Path $Scenarios "$Name.txt"))) {
 . (Join-Path $PSScriptRoot "LaunchCheck.ps1")
 if (-not $PlayerName) { $PlayerName = Get-ScenarioPlayerName $Root $Name }
 
+# ELROND-1155: a trial on a stale binary shows the user a game that is not the code (legions_roster_gesture, 2026-11-11). Refuse (exit 1); -DryRun only prints, so it stays allowed.
+if (-not $DryRun) {
+    $StaleProblem = Get-StaleBinaryProblem $Root
+    if ($StaleProblem) { Write-Host ("play: refused, stale binary: " + $StaleProblem); exit 1 }
+}
+
 $UProject = Join-Path $Root "HeroesOfLiberty.uproject"
 if (-not $EngineDir) {
     # An installed build registered under its name (HKCU\Software\Epic Games\Unreal Engine\Builds), as quick_check.ps1.
