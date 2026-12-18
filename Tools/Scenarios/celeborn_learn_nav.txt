@@ -1,0 +1,42 @@
+# Apprendre / Comment jouer : navigation REELLE au pad entre les boutons (CELEBORN-2250, Tutoriel.md prio:312)
+# hol.UI.Key envoie de vrais evenements Slate (croix directionnelle, A, B) ; le journal imprime "Key pressed: <touche> (focus: <chemin>)".
+waitlog AI brain HOLAIBrain awake
+hol.UI.Learn
+frames 25
+capture nav_learn_open
+note Apprendre : Tutoriel en or (premier bouton actif).
+hol.UI.Key Gamepad_DPad_Down 0 0.1
+frames 20
+capture nav_learn_down1
+note Croix bas : le focus passe a Escarmouche guidee (en or).
+hol.UI.Key Gamepad_DPad_Down 0 0.1
+frames 20
+hol.UI.Key Gamepad_DPad_Down 0 0.1
+frames 20
+capture nav_learn_down3
+note Trois fois bas : Retour en or (Comment jouer passe, puis Retour).
+hol.UI.Key Gamepad_DPad_Up 0 0.1
+frames 20
+capture nav_learn_up
+note Croix haut : Comment jouer en or.
+hol.UI.Key Gamepad_FaceButton_Bottom 0 0.1
+frames 25
+capture nav_howto_open
+note A sur Comment jouer : l'ecran Comment jouer s'ouvre, Suivant en or.
+hol.UI.Key Gamepad_DPad_Right 0 0.1
+frames 20
+capture nav_howto_right
+note Croix droite : Retour en or.
+hol.UI.Key Gamepad_DPad_Down 0 0.1
+frames 20
+capture nav_howto_down
+note Croix bas depuis Comment jouer : le focus ne doit PAS partir sur les boutons d'Apprendre cachees dessous.
+hol.UI.Key Gamepad_FaceButton_Right 0 0.1
+frames 25
+capture nav_back_to_learn
+note B : Comment jouer se ferme, Apprendre reaffiche avec Comment jouer en or.
+hol.UI.Key Gamepad_FaceButton_Right 0 0.1
+frames 25
+capture nav_learn_closed
+note B sur Apprendre : l'ecran se ferme, le menu du titre reste.
+quit

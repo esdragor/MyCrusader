@@ -200,6 +200,64 @@ void Test_LearnTakesFocusBackWhenHowToPlayCloses(FUnitTest& T)
 	HOLScreenTest::EndScreenTest();
 }
 
+// CELEBORN-2250: Common UI's gamepad cursor dropped the user focus after ONE D-pad step (log: "focus none / hover G"), the pad then moved nothing.
+// A frame where no button holds the focus but one is under the pointer: the focus follows that button; a held focus is left alone.
+void Test_LearnFocusFollowsTheHoveredButtonWhenNoneHoldsIt(FUnitTest& T)
+{
+	UHOLLearnScreen Screen = LRN_MakeScreen(T);
+	if (Screen == nullptr)
+		return;
+	Screen.FocusAsked = nullptr;
+	Screen.KeepFocus(Screen.TutorialButton, Screen.GuidedSkirmishButton);
+	T.AssertTrue(Screen.FocusAsked == nullptr, "a button holds the focus: nothing is asked");
+	Screen.KeepFocus(nullptr, Screen.GuidedSkirmishButton);
+	T.AssertTrue(Screen.FocusAsked == Screen.GuidedSkirmishButton, "no focus, Guided skirmish hovered: the focus goes to it");
+	Screen.KeepFocus(nullptr, Screen.HowToPlayButton);
+	T.AssertTrue(Screen.FocusAsked == Screen.HowToPlayButton, "the D-pad moved on to How to play: the focus follows");
+	HOLScreenTest::EndScreenTest();
+}
+
+// CELEBORN-2250: with How to play open over Learn, its buttons hold the focus: Learn (no focus of its own then) must not take it back.
+void Test_LearnLeavesTheFocusToHowToPlayOverIt(FUnitTest& T)
+{
+	UHOLLearnScreen Screen = LRN_MakeScreen(T);
+	if (Screen == nullptr)
+		return;
+	UHOLHowToPlayEntry HowToEntry = UHOLHowToPlayEntry::Get();
+	UHOLHowToPlayScreen HowTo = Cast<UHOLHowToPlayScreen>(HOLScreenTest::CreateScreenForTest(UHOLHowToPlayScreen::StaticClass()));
+	if (HowToEntry == nullptr || HowTo == nullptr)
+	{
+		T.AssertTrue(false, "the How to play entry exists in the test world");
+		HOLScreenTest::EndScreenTest();
+		return;
+	}
+	HowTo.Build();
+	HowToEntry.Screen = HowTo;
+	Screen.FocusAsked = nullptr;
+	Screen.KeepFocus(nullptr, Screen.GuidedSkirmishButton);
+	T.AssertTrue(Screen.FocusAsked == nullptr, "How to play is open over Learn: Learn asks for no focus");
+	HowToEntry.Screen = nullptr;
+	HOLScreenTest::EndScreenTest();
+}
+
+// CELEBORN-2250: the same rule on How to play (Previous / Next / Back).
+void Test_HowToPlayFocusFollowsTheHoveredButtonWhenNoneHoldsIt(FUnitTest& T)
+{
+	UHOLHowToPlayScreen HowTo = Cast<UHOLHowToPlayScreen>(HOLScreenTest::CreateScreenForTest(UHOLHowToPlayScreen::StaticClass()));
+	if (HowTo == nullptr)
+	{
+		T.AssertTrue(false, "the How to play screen is created");
+		return;
+	}
+	HowTo.Build();
+	HowTo.FocusAsked = nullptr;
+	HowTo.KeepFocus(HowTo.NextButton, HowTo.BackButton);
+	T.AssertTrue(HowTo.FocusAsked == nullptr, "a button holds the focus: nothing is asked");
+	HowTo.KeepFocus(nullptr, HowTo.BackButton);
+	T.AssertTrue(HowTo.FocusAsked == HowTo.BackButton, "no focus, Back hovered: the focus goes to Back");
+	HOLScreenTest::EndScreenTest();
+}
+
 // The line after the msgctxt "<Context>" whose msgstr is filled: true when the .po translates the key.
 bool LRN_PoTranslates(const FString& Po, const FString& Context)
 {

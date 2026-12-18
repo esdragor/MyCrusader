@@ -302,6 +302,23 @@ class UHOLLearnScreen : UHOLScriptScreen
 		else if (HowToPlayButton.HasAnyUserFocus()) Focused = HowToPlayButton;
 		else if (BackButton.HasAnyUserFocus()) Focused = BackButton;
 		ShowFocus(Focused);
+		KeepFocus(Focused, HoveredButton());
+	}
+
+	UButton HoveredButton()
+	{
+		if (TutorialButton.IsHovered()) return TutorialButton;
+		if (GuidedSkirmishButton.IsHovered()) return GuidedSkirmishButton;
+		if (HowToPlayButton.IsHovered()) return HowToPlayButton;
+		if (BackButton.IsHovered()) return BackButton;
+		return nullptr;
+	}
+
+	// Pad navigation (CELEBORN-2250, prio:312): Common UI's gamepad cursor drops the user focus as soon as the D-pad moves it (log: "focus none /
+	// hover G" one frame after the first Down), so the pad moved ONE step and then nothing. No button holds the focus while one is under the
+	// pointer: the focus follows it. Left alone while How to play is open over this screen (its buttons hold the focus then).
+	void KeepFocus(UButton Focused, UButton Hovered)
+	{
 	}
 
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
