@@ -10,9 +10,13 @@ namespace HOLAIHero
 	// table names for the Dawn, the Legions and the Templars (HeroTypes() reads them from the built-in table, a test passes the real Factions.csv text's).
 	TArray<FName> HeroTypesFrom(const FString& DawnType, const FString& LegionsType, const FString& TemplarsType)
 	{
-		// STUB (red first): the hero is still "Hero" whatever the roles say.
 		TArray<FName> Types;
-		Types.AddUnique(n"Hero");
+		if (!DawnType.IsEmpty())
+			Types.AddUnique(FName(DawnType));
+		if (!LegionsType.IsEmpty())
+			Types.AddUnique(FName(LegionsType));
+		if (!TemplarsType.IsEmpty())
+			Types.AddUnique(FName(TemplarsType));
 		return Types;
 	}
 
@@ -26,7 +30,7 @@ namespace HOLAIHero
 	// Whether the type is a hero's.
 	bool IsHeroType(FName Type, const TArray<FName>& Types)
 	{
-		return Type == n"Hero";
+		return Types.Contains(Type);
 	}
 
 	// The index in Summary.Enemies of the LAST enemy hero of the given owner slot (any slot when OwnerSlot is negative); -1 when none is seen.
@@ -35,7 +39,7 @@ namespace HOLAIHero
 		int Found = -1;
 		for (int Index = 0; Index < Summary.Enemies.Num(); Index++)
 		{
-			if (Summary.Enemies[Index].Type == n"Hero" && (OwnerSlot < 0 || Summary.Enemies[Index].OwnerSlot == OwnerSlot))
+			if (IsHeroType(Summary.Enemies[Index].Type, Types) && (OwnerSlot < 0 || Summary.Enemies[Index].OwnerSlot == OwnerSlot))
 				Found = Index;
 		}
 		return Found;
