@@ -663,7 +663,8 @@ void Test_CGTables(FUnitTest& T)
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, 1).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Chapel, 1).TypeName == n"InfirmaryBrother", "Chapel, cell 1: produce an Infirmary Brother (D902; the lane check is the server seat check)");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, 2).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Chapel, 2).TypeName == n"CrusadePreacher", "Chapel, cell 2: produce a Crusade Preacher (D683, SAURON-1128f; Templars only, the faction filter hides it from the Dawn)");
 	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, 3).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Chapel, 3).TypeName == n"LuminousMonk", "Chapel, cell 3: produce a Luminous Monk (D1011; the Dawn's Monk, the faction filter hides it from the Templars)");
-	for (int Cell = 4; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, 4).Command == EHOLGridCommandKind::Produce && HOLCommandGridRules::GetCommand(Chapel, 4).TypeName == n"StandardBearer", "Chapel, cell 4: produce a Standard-bearer (D1076 A; Templars only, the faction filter hides it from the Dawn; the Barracks keeps its 7 types)");
+	for (int Cell = 5; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
 	{
 		T.AssertTrue(HOLCommandGridRules::GetCommand(Chapel, Cell).Command == EHOLGridCommandKind::None, "Chapel: the other cells are empty");
 	}
