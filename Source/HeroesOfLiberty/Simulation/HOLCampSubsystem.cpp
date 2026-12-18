@@ -5,8 +5,10 @@
 
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "HeroesOfLibertyLog.h"
+#include "Map/HOLCampLayout.h"
 #include "Map/HOLVisionSubsystem.h"
 #include "Match/HOLMatchConfig.h"
 #include "Match/HOLGameState.h"
@@ -94,6 +96,46 @@ void UHOLCampSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		StepEndedHandle = Simulation->GetOnStepEnded().AddUObject(this, &UHOLCampSubsystem::OnStepEnded);
 	}
+	LoadLayout();
+}
+
+TArray<FName> HOLCamps::MembersOfType(const FName CampType)
+{
+	// Twin of Tools/Data/Camps.csv (Name,DisplayName,Members): Brigands,Brigands,Spearman;ManAtArms;Archer;Crossbowman.
+	if (CampType == FName(TEXT("Brigands")))
+	{
+		return { FName(TEXT("Spearman")), FName(TEXT("ManAtArms")), FName(TEXT("Archer")), FName(TEXT("Crossbowman")) };
+	}
+	return {};
+}
+
+int32 UHOLCampSubsystem::LoadLayout()
+{
+	UWorld* World = GetWorld();
+	if (!World || World->GetNetMode() == NM_Client || bLayoutLoaded)
+	{
+		return 0;
+	}
+	int32 Added = 0;
+	for (TActorIterator<AHOLCampLayout> It(World); It; ++It)
+	{
+		bLayoutLoaded = true;
+		for (const FHOLPlacedCamp& Placed : It->GetCamps())
+		{
+			const TArray<FName> Members = HOLCamps::MembersOfType(Placed.Type);
+			if (Members.IsEmpty())
+			{
+				UE_LOG(LogHOLMatch, Warning, TEXT("Camp layout: unknown camp type %s at (%.0f, %.0f), not added"), *Placed.Type.ToString(), Placed.Location.X, Placed.Location.Y);
+				continue;
+			}
+			Added += AddMixedCamp(Placed.Location, Members) != INDEX_NONE ? 1 : 0;
+		}
+	}
+	if (bLayoutLoaded)
+	{
+		UE_LOG(LogHOLMatch, Log, TEXT("%d camp(s) placed by the map"), Added);
+	}
+	return Added;
 }
 
 void UHOLCampSubsystem::Deinitialize()
@@ -130,6 +172,31 @@ int32 UHOLCampSubsystem::AddCamp(const FVector& Post, const FName TypeName, cons
 	Camp.Size = Count;
 	const int32 Id = Camps.Num() - 1;
 	UE_LOG(LogHOLMatch, Display, TEXT("Camp %d: %d %s at (%.0f, %.0f), guarding"), Id, Count, *TypeName.ToString(), Post.X, Post.Y);
+	return Id;
+}
+
+int32 UHOLCampSubsystem::AddMixedCamp(const FVector& Post, const TArray<FName>& TypeNames)
+{
+	UHOLUnitSubsystem* Units = GetWorld() ? GetWorld()->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	if (!Units || TypeNames.IsEmpty())
+	{
+		return INDEX_NONE;
+	}
+	for (const FName& TypeName : TypeNames)
+	{
+		FHOLUnitSpawnRequest Request;
+		Request.TypeName = TypeName;
+		Request.Count = 1;
+		Request.Center = Post;
+		Request.Radius = 300.f;
+		Request.OwnerPlayer = static_cast<uint8>(FHOLMatchConfig::NeutralOwner);
+		Units->RequestUnits(Request);
+	}
+	FCamp& Camp = Camps.AddDefaulted_GetRef();
+	Camp.Post = Post;
+	Camp.Size = TypeNames.Num();
+	const int32 Id = Camps.Num() - 1;
+	UE_LOG(LogHOLMatch, Display, TEXT("Camp %d: %d mixed units at (%.0f, %.0f), guarding"), Id, TypeNames.Num(), Post.X, Post.Y);
 	return Id;
 }
 
