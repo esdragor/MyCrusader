@@ -255,6 +255,11 @@ class UHOLLearnScreen : UHOLScriptScreen
 			Target.SetUserFocus(Pad);
 	}
 
+	// The focus style (CELEBORN-2215): the button holding the pad / keyboard focus shows apart from the others. STUB (red): does nothing yet.
+	void ShowFocus(UButton Focused)
+	{
+	}
+
 	// The button named Name pressed (a greyed or unknown one: false, nothing changes); the mouse click, ClickWidget and hol.UI.Learn <Button> come here.
 	bool Press(FName Name)
 	{
@@ -310,6 +315,12 @@ namespace HOLLearnOpen
 		Log(n"LogHOLUI", "Learn: learn: open");
 	}
 
+	// Back as the command / the key press it (CELEBORN-2215): STUB (red), the Learn screen's own Back whatever is open over it.
+	bool PressBack(UHOLLearnScreen Screen)
+	{
+		return Screen.Press(HOLLearnRules::BackName());
+	}
+
 	void Forget(UHOLLearnScreen Screen)
 	{
 		UHOLLearnEntry Entry = UHOLLearnEntry::Get();
@@ -326,7 +337,8 @@ void HOLUILearnCommand(const TArray<FString>& Args)
 	UHOLLearnEntry Entry = UHOLLearnEntry::Get();
 	if (Args.Num() > 0 && Entry != nullptr && Entry.Screen != nullptr)
 	{
-		const bool bDone = Entry.Screen.Press(FName("Learn" + Args[0]));
+		const FName Wanted = FName("Learn" + Args[0]);
+		const bool bDone = Wanted == HOLLearnRules::BackName() ? HOLLearnOpen::PressBack(Entry.Screen) : Entry.Screen.Press(Wanted);
 		if (!bDone)
 			Log(n"LogHOLUI", "Learn: " + Args[0] + " refused (greyed or unknown)");
 	}
