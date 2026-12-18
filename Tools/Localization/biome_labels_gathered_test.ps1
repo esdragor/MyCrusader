@@ -51,6 +51,35 @@ foreach ($lang in 'fr', 'en', 'ja') {
     }
 }
 
+# 4. The gather (SAURON-2330): Game.manifest and each language's Game.archive know each key, and each Game.locres holds the .po text
+# (an editor run, Config\Localization\Game.ini: GatherText). Until it runs, en and ja show the French source.
+function Test-Contains([byte[]]$Haystack, [string]$Needle) {
+    # locres stores a string as UTF-16LE when it has non-ASCII characters, as single bytes otherwise: try both.
+    foreach ($enc in [Text.Encoding]::Unicode, [Text.Encoding]::ASCII) {
+        $n = $enc.GetBytes($Needle)
+        if ($enc -eq [Text.Encoding]::ASCII -and $Needle -match '[^\x00-\x7F]') { continue }
+        for ($i = 0; $i -le $Haystack.Length - $n.Length; $i++) {
+            if ($Haystack[$i] -ne $n[0]) { continue }
+            $same = $true
+            for ($j = 1; $j -lt $n.Length; $j++) { if ($Haystack[$i + $j] -ne $n[$j]) { $same = $false; break } }
+            if ($same) { return $true }
+        }
+    }
+    return $false
+}
+$manifest = [IO.File]::ReadAllText((Join-Path $dir 'Game.manifest'), [Text.Encoding]::UTF8)
+foreach ($key in $keys) { Test-Case "manifest knows $ns,$key" ($manifest.Contains("`"Key`": `"$key`"")) }
+foreach ($lang in 'fr', 'en', 'ja') {
+    $archive = [IO.File]::ReadAllText((Join-Path $dir "$lang\Game.archive"), [Text.Encoding]::UTF8)
+    $locres = [IO.File]::ReadAllBytes((Join-Path $dir "$lang\Game.locres"))
+    foreach ($key in $keys) {
+        Test-Case "$lang archive knows $ns,$key" ($archive.Contains("`"Key`": `"$key`""))
+        $pair = Read-PoPair (Join-Path $dir "$lang\Game.po") "$ns,$key"
+        $text = if ($null -eq $pair) { $null } elseif ($pair[1] -ne '') { $pair[1] } else { $pair[0] }
+        Test-Case "$lang locres holds the .po text of $ns,$key" ($null -ne $text -and (Test-Contains $locres $text))
+    }
+}
+
 if ($fail -gt 0) { "biome_labels_gathered_test: $fail FAIL"; exit 1 }
 "biome_labels_gathered_test: all PASS"
 exit 0
