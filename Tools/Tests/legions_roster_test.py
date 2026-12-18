@@ -24,7 +24,7 @@ DAWN_ONLY_UNITS = ["Peasant", "Monk", "Halberdier", "Arquebusier", "VirtuousKnig
 LEGIONS_ONLY_ROSTER = ["Spearman"]
 DAWN_ONLY_BUILDINGS = ["Chapel", "Sanctuary"]
 LEGIONS_HOUSES = {"Barracks": ["Spearman", "ManAtArms", "DamnedWarrior"], "ArcheryRange": ["Archer", "Crossbowman"], "Stable": ["LightCavalry"],
-                  "SiegeWorkshop": ["Ram", "Mangonel"]}
+                  "SiegeWorkshop": ["Ram", "Mangonel", "Trebuchet"]}  # G9 (D180, D59): the Legions get the Trebuchet, no powder so no Cannon
 RESOURCES = ["Food", "Wood", "Stone", "Gold"]
 
 
