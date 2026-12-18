@@ -12,3 +12,4 @@ Ce que tu regardes (1 min, le scénario joue seul) :
 Limite : la caméra est posée 45 images avant chaque clic droit (la règle de pré-vol ne contrôle que les clics gauche/ClickUnit).
 Pré-vol SCEN-1520 (2026-12-18 15:39, worktree Glorfindel, branche scen-essais-1520 a8487c22e, build PASS) : preflight stealth_zones PASS ; sz_out_before / sz_in / sz_out_after ouverts et vus.
 Réponse : OK / BUG: ... / REGLAGE: ...
+Reponse (utilisateur, 2026-12-18 17:2x) : « OK ». Fiche close, archivee dans Docs\Archive\Retours_2026-12-18\ (REPONSES-1720).

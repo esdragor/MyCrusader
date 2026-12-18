@@ -11,3 +11,4 @@ Ce que tu regardes (1 min, le scénario joue seul) :
 3. APRÈS : ils reviennent vers leur point de départ (à gauche, repère rouge) sans nouvel ordre.
 Pré-vol SCEN-1520 (2026-12-18 15:3x, worktree Glorfindel, branche scen-essais-1520, build PASS) : preflight patrol_gesture PASS ; PNG patrol_gesture_start / _out / _back ouverts et vus. Rapport Docs\Rapports\SCEN-1520.md.
 Réponse : OK / BUG: ... / REGLAGE: ...
+Reponse (utilisateur, 2026-12-18 17:2x) : « OK ». Fiche close, archivee dans Docs\Archive\Retours_2026-12-18\ (REPONSES-1720).

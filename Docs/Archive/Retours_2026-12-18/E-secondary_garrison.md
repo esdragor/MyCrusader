@@ -23,3 +23,4 @@ NON VÉRIFIÉ : son ; passage de l'avertissement « Abomination sans mesh » (pr
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle, jamais « même commande avec… ».
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\Scenarios\play.ps1 secondary_garrison -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`.
+Reponse (utilisateur, 2026-12-18 17:2x) : « works mais les fleches sont super lentes » -> OK + REGLAGE (vitesse de dessin des fleches) ; meme cause probable que forum_garrison : le scenario force hol.Arrow.SlowMotion 4 (secondary_garrison.txt:31). Fiche close, archivee dans Docs\Archive\Retours_2026-12-18\ (REPONSES-1720).

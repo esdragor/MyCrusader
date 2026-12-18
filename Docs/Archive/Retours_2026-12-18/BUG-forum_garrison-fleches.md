@@ -1,7 +1,8 @@
-﻿# [BUG OUVERT] BUG-forum_garrison-fleches : le Forum garni de 3 hommes ne tire qu une fleche (attendu 4)
+﻿# [BUG FERME : confirme corrige par l utilisateur, 2026-12-18 17:2x] BUG-forum_garrison-fleches : le Forum garni de 3 hommes ne tirait qu une fleche (attendu 4)
 
 Constate par l utilisateur le 2026-12-12, en jouant E-forum_garrison (scenario forum_garrison). Mots de l utilisateur : "ne tire qu'une fleche alors qu'il y a 3 hommes dedans (ca devrait etre 4 du coup)".
 Attendu (regle de l utilisateur) : 1 fleche de base + 1 par occupant ; 3 occupants = 4 fleches par salve. Constate : 1 fleche.
 Tache : Docs\GDD\Systemes\06_ConstructionEtBase\GarnisonEtTirDesTours.md, [ ] {prio:1} (bug).
 Piste (NON PROUVEE, REPONSES-1322 n a pas lu le code) : HOLCombatProcessor::ReleaseBuildingArrows (HOLCombatProcessor.cpp, volee de fleches des batiments, lit BuildingAttack / GarrisonSlots) ; si le correctif vit dans ce .cpp, c est du C++ (lot C++, brief_commun.md 3f). A prouver par la chaine d appel avant tout code ; test rouge d abord, sur la vraie chaine (effet : nombre de projectiles par salve avec 0, 1 et 3 occupants).
 Reponse: (a venir, aucune question de design : la regle est donnee par l utilisateur)
+Reponse (utilisateur, 2026-12-18 17:2x, rejeu de forum_garrison) : « works mais les fleches sont super lentes » -> les 4 fleches s affichent, BUG CORRIGE (correctif 8caeef041, chaque fleche tracee sur sa ligne ; D1075 : fiche gardee jusqu au rejeu, maintenant fait). La lenteur est un REGLAGE separe (vitesse de dessin), pas ce bug. Fiche close, archivee dans Docs\Archive\Retours_2026-12-18\ (REPONSES-1720).
