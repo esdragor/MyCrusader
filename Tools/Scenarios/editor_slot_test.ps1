@@ -107,6 +107,51 @@ foreach ($Script in "crossings", "hinterland_paths", "cols_paths", "crown_paths"
     $Enter = $Text.IndexOf("Enter-EditorSlot"); $Start = $Text.IndexOf("Start-Process"); $Exit = $Text.LastIndexOf("Exit-EditorSlot"); $Wait = $Text.IndexOf("WaitForExit")
     Check ($Text -match 'EditorSlot\.ps1' -and $Enter -ge 0 -and $Enter -lt $Start -and $Exit -gt $Wait) "$Script.ps1 takes an editor slot before its editor and frees it after the wait"
 }
+# ELROND-1155: play.ps1 -Hidden (an agent's replay, the script waits for the game) takes a slot around its editor; the user's visible game and -NoWait
+# (the script returns at once, a ticket would die with it) take none. Real play.ps1 on a fake engine (a copy of powershell.exe running a script that returns).
+$PlayDir = Join-Path $env:TEMP ("hol_play_slots_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$PlayEngine = Join-Path $PlayDir "engine"; $PlayRoot = Join-Path $PlayDir "root"
+New-Item -ItemType Directory -Force $PlayEngine, (Join-Path $PlayRoot "Tools\Scenarios") | Out-Null
+Copy-Item (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') (Join-Path $PlayEngine 'UnrealEditor.exe')
+Set-Content (Join-Path $PlayRoot "Tools\Scenarios\slotplay.txt") "quit"
+Set-Content (Join-Path $PlayDir "fake_editor.ps1") "exit 0"
+$env:HOL_EDITOR_SLOT_DIR = Join-Path $PlayDir "slots"
+New-Item -ItemType Directory -Force $env:HOL_EDITOR_SLOT_DIR | Out-Null
+$PlayHolder = Join-Path $PlayDir "holder.ps1"
+@'
+param([string]$Lib, [int]$Hold)
+. $Lib
+Enter-EditorSlot -Name "holder" -Root "test" -Max 2 -WaitSeconds 30 | Out-Null
+Start-Sleep -Seconds $Hold
+Exit-EditorSlot
+'@ | Set-Content $PlayHolder -Encoding UTF8
+$PlayHolders = foreach ($I in 1, 2) { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PlayHolder`" -Lib `"$Lib`" -Hold 14" -PassThru -WindowStyle Hidden }
+for ($I = 0; $I -lt 40; $I++) {
+    if (@(Get-ChildItem $env:HOL_EDITOR_SLOT_DIR -Filter *.json -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -Raw) -match '"running"' }).Count -ge 2) { break }
+    Start-Sleep -Milliseconds 500
+}
+$env:HOL_PLAY_PREARGS = "-NoProfile -WindowStyle Hidden -File `"$(Join-Path $PlayDir 'fake_editor.ps1')`""
+$PlayScript = Join-Path $PSScriptRoot "play.ps1"
+$Visible = (& powershell -NoProfile -ExecutionPolicy Bypass -File $PlayScript slotplay -Root $PlayRoot -EngineDir $PlayEngine 2>&1 | Out-String)
+Check ($Visible -notmatch 'editeur occupe') "play.ps1 (visible, the user's game) does not wait for an editor slot while the 2 slots are held"
+$NoWaitOut = (& powershell -NoProfile -ExecutionPolicy Bypass -File $PlayScript slotplay -Root $PlayRoot -EngineDir $PlayEngine -Hidden -NoWait 2>&1 | Out-String)
+Check ($NoWaitOut -notmatch 'editeur occupe') "play.ps1 -Hidden -NoWait does not wait for an editor slot while the 2 slots are held"
+$PlayOut = Join-Path $PlayDir "play_out.txt"
+$Play = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PlayScript`" slotplay -Root `"$PlayRoot`" -EngineDir `"$PlayEngine`" -Hidden -TimeoutSec 60" -PassThru -WindowStyle Hidden -RedirectStandardOutput $PlayOut -RedirectStandardError (Join-Path $PlayDir "play_err.txt")
+function Read-PlayOut { if (Test-Path $PlayOut) { return [string](Get-Content $PlayOut -Raw) } else { return "" } }
+for ($I = 0; $I -lt 50 -and (Read-PlayOut) -notmatch 'editeur occupe'; $I++) { Start-Sleep -Milliseconds 500 }
+Check ((Read-PlayOut) -match 'editeur occupe, 2 en file \(play slotplay;') "play.ps1 -Hidden waits for an editor slot while the 2 slots are held (output: $(((Read-PlayOut) -replace '\s+', ' ').Trim()))"
+for ($I = 0; $I -lt 80 -and (Read-PlayOut) -notmatch 'hidden game ended'; $I++) { Start-Sleep -Milliseconds 500 }
+Check ((Read-PlayOut) -match 'editeur libre apres \d+ s \(play slotplay\)' -and (Read-PlayOut) -match 'hidden game ended') "play.ps1 -Hidden goes on once a slot is freed"
+$Play.WaitForExit(10000) | Out-Null
+$Left = @(Get-ChildItem $env:HOL_EDITOR_SLOT_DIR -Filter *.json -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -Raw) -match 'play slotplay' })
+Check ($Left.Count -eq 0) "play.ps1 -Hidden frees its slot when it ends ($($Left.Count) ticket left)"
+if (-not $Play.HasExited) { Stop-Process -Id $Play.Id -Force -ErrorAction SilentlyContinue }
+$PlayHolders | Where-Object { -not $_.HasExited } | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
+$env:HOL_PLAY_PREARGS = $null
+Remove-Item $PlayDir -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item Env:\HOL_EDITOR_SLOT_DIR
+
 if ($Fails -eq 0) { Write-Host "editor_slot_test: PASS"; exit 0 }
 Write-Host "editor_slot_test: FAIL ($Fails)"
 exit 1

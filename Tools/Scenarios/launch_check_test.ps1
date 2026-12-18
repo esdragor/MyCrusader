@@ -52,7 +52,34 @@ Expect (-not (Get-StaleBinaryProblem $Tmp)) "binary: built before the commit of 
 Set-Content "$Tmp\Source\HeroesOfLiberty\A.cpp" "int A = 2;"   # a merge / fast-forward writes the file now
 git -C $Tmp commit -q -am "C++ after the build" 2>$null
 Expect ([bool](Get-StaleBinaryProblem $Tmp)) "binary: a source file newer than the dll is a stale binary ($(Get-StaleBinaryProblem $Tmp))"
+# 4b. ELROND-1155: play.ps1 loaded LaunchCheck.ps1 and never called Get-StaleBinaryProblem: the trial started on a stale binary. Real play.ps1 on this
+#     stale copy, with a fake UnrealEditor.exe (a copy of powershell.exe; HOL_PLAY_PREARGS makes it write a marker file): a refused launch writes no marker.
+$FakeEng = Join-Path $Tmp "FakeEngine"; New-Item -ItemType Directory -Force $FakeEng | Out-Null
+Copy-Item (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') (Join-Path $FakeEng 'UnrealEditor.exe')
+Set-Content "$Tmp\Tools\Scenarios\stale_play.txt" "wait 1"
+$Marker = Join-Path $Tmp "editor_started.txt"
+$FakeScript = Join-Path $FakeEng "fake_editor.ps1"
+Set-Content $FakeScript "Set-Content -LiteralPath '$Marker' 'started'"
+function Invoke-FakePlay([string[]]$PlayArgs) {
+    Remove-Item $Marker -ErrorAction SilentlyContinue
+    $env:HOL_PLAY_PREARGS = "-NoProfile -WindowStyle Hidden -File `"$FakeScript`""
+    $Out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "play.ps1") stale_play -Root $Tmp -EngineDir $FakeEng @PlayArgs 2>&1 | Out-String
+    $Code = $LASTEXITCODE
+    $env:HOL_PLAY_PREARGS = $null
+    for ($i = 0; $i -lt 40 -and -not (Test-Path $Marker) -and $PlayArgs -notcontains "-DryRun"; $i++) { Start-Sleep -Milliseconds 250 }   # the fake editor is detached: give it time to write
+    return [pscustomobject]@{ Out = $Out; Code = $Code; Started = (Test-Path $Marker) }
+}
+$Stale = Get-StaleBinaryProblem $Tmp
+$R = Invoke-FakePlay @()
+Expect ($R.Code -eq 1 -and -not $R.Started -and $R.Out -match 'older than its C\+\+ source') "play.ps1 on a stale binary refuses to launch: exit 1, no editor started, message names the source (code $($R.Code), started $($R.Started): $($R.Out.Trim()))"
+$R = Invoke-FakePlay @("-Hidden", "-NoWait")
+Expect ($R.Code -eq 1 -and -not $R.Started) "play.ps1 -Hidden on a stale binary refuses too (code $($R.Code), started $($R.Started))"
+$R = Invoke-FakePlay @("-DryRun")
+Expect ($R.Code -eq 0 -and -not $R.Started -and $R.Out -match 'play: ') "play.ps1 -DryRun on a stale binary still prints the command line (code $($R.Code))"
 (Get-Item $Dll).LastWriteTime = Get-Date
+$R = Invoke-FakePlay @()
+Expect ($R.Code -eq 0 -and $R.Started) "play.ps1 on a fresh binary launches the editor (code $($R.Code), started $($R.Started))"
+Remove-Item "$Tmp\Tools\Scenarios\stale_play.txt", $Marker -ErrorAction SilentlyContinue
 Expect (-not (Get-StaleBinaryProblem $Tmp)) "binary: rebuilt after the change is fresh"
 # 6. One dll per module (2026-11-12 recette): Source\HeroesOfLibertyUI has its own UnrealEditor-HeroesOfLibertyUI.dll. Each module's dll is
 #    compared to the sources of ITS folder: a UI source newer than the UI dll is stale even when the main dll is newer still, and the reverse.

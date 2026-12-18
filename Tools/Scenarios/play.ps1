@@ -49,6 +49,12 @@ if (-not (Test-Path (Join-Path $Scenarios "$Name.txt"))) {
 . (Join-Path $PSScriptRoot "LaunchCheck.ps1")
 if (-not $PlayerName) { $PlayerName = Get-ScenarioPlayerName $Root $Name }
 
+# ELROND-1155: a trial on a stale binary shows the user a game that is not the code (legions_roster_gesture, 2026-11-11). Refuse (exit 1); -DryRun only prints, so it stays allowed.
+if (-not $DryRun) {
+    $StaleProblem = Get-StaleBinaryProblem $Root
+    if ($StaleProblem) { Write-Host ("play: refused, stale binary: " + $StaleProblem); exit 1 }
+}
+
 $UProject = Join-Path $Root "HeroesOfLiberty.uproject"
 if (-not $EngineDir) {
     # An installed build registered under its name (HKCU\Software\Epic Games\Unreal Engine\Builds), as quick_check.ps1.
@@ -90,9 +96,17 @@ if (-not $Hidden) {
     Start-Process -FilePath $Editor -ArgumentList $GameArgs
     exit 0
 }
+if ($NoWait) {   # returns at once: a ticket owned by this script would die with it, so no slot (the stray_processes.ps1 -Stop of the caller closes the editor)
+    Start-Process -FilePath $Editor -ArgumentList $GameArgs -WindowStyle Hidden | Out-Null
+    exit 0
+}
+# ELROND-1155 (L7-3): an agent's hidden game takes one of the shared editor slots (at most 2 editors on the machine) for the whole wait, freed in the
+# finally below. The user's visible game takes none (it must start at once, and the script returns right after Start-Process).
+. (Join-Path $PSScriptRoot "EditorSlot.ps1")
+if (-not (Enter-EditorSlot -Name "play $Name" -Root $Root)) { Write-Host "play: no editor slot, nothing started"; exit 1 }
 $Started = Get-Date
-$Proc = Start-Process -FilePath $Editor -ArgumentList $GameArgs -WindowStyle Hidden -PassThru
-if ($NoWait) { exit 0 }
+$Proc = $null
+try { $Proc = Start-Process -FilePath $Editor -ArgumentList $GameArgs -WindowStyle Hidden -PassThru } catch { Exit-EditorSlot; throw }
 
 # Wait for the game and every process it started (even one whose parent already left: the set of seen PIDs only grows),
 # at most -TimeoutSec, then close them all, deepest first. Never touches a process this launch did not start.
@@ -134,6 +148,7 @@ try {
         # Stop-Process, not taskkill.exe: taskkill took 2-3 s per call here
         foreach ($P in ($Left | Sort-Object Id -Descending)) { Stop-Process -Id $P.Id -Force -ErrorAction SilentlyContinue }
     }
+    Exit-EditorSlot   # the editor and its children are gone: free the slot
 }
 if (-not $QuitAt -and $Proc.HasExited -and -not $TimedOut) { $QuitAt = Get-Date }
 if ($QuitAt) {

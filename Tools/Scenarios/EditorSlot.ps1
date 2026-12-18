@@ -8,7 +8,7 @@
 # without freeing it (killed, crashed), the next one to look drops it, so a slot is never lost. Tickets: one JSON per editor under
 # C:\Users\baudo\Documents\MyCrusader\Docs\BuildQueue.state\editors (a sub-folder: build.ps1 reads the *.json of the folder above) or
 # $env:HOL_EDITOR_SLOT_DIR (tests). All reads and writes happen under an exclusive lock file (queue.lock), as build.ps1 does.
-# Tested end to end by Tools\Scenarios\editor_slot_test.ps1. Not covered: play.ps1 (the user's own game) and a hand launch of the editor.
+# Tested end to end by Tools\Scenarios\editor_slot_test.ps1. play.ps1 -Hidden takes one too (ELROND-1155). Not covered: the user's visible play.ps1 game, -NoWait and a hand launch of the editor.
 
 $script:EditorSlotTicket = $null
 $script:EditorSlotAhead = 0
