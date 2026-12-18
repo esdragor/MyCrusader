@@ -1,29 +1,22 @@
-# GALADRIEL-1445 (palier3 : correction des 3 rouges anterieurs)
+# GALADRIEL-1445 : Test_CGTables rouge apres le Canon toutes sauf Legions
 
-Impact joueur : aucun en partie aujourd'hui (palier 3 inatteignable) ; Trebuchet et Canon ont maintenant un visuel provisoire (mannequin x4,5 comme la Mangonel) et la Poudre raffinee suit la ligne d'attaque a distance (case X de la Forge) au lieu d'une 5e ligne sans case.
+Worktree HeroesOfLiberty-Galadriel, branche galadriel-libre-1915. Cause : ni le Canon ni le compte 27, mais la grille de l'Atelier de siege (la table donne 4 moteurs depuis le merge d8f32c13b, le test exigeait les cellules 2+ vides).
 
-APPELS_DECLARES: ~38 (arret a 45 vus ; premier Edit au 7e appel, seuil du 6e manque d'un appel : lecture de l'etat du worktree)
-HEURE_DEBUT/HEURE_FIN: 14:47 / 15:01 (Get-Date)
-PREMIER_BUILD: 14:49 (file d'attente derriere Haldir et Elrond, PASS en 32 s)   BUILD: PASS   LAUNCHCHECK_DEBUT: binaire plus ancien que HOLArtMigrationFrozen.inl (relu apres mon propre commit ; build lance ensuite)
-TEST_ROUGE: rouges ANTERIEURS deja VUS par GALADRIEL-1330 (13:31, 2846/2859) et 1400 ; pas de test neuf, correctifs seuls + assertit l'effet : oui (tables reelles, vrai ChooseResearch / grille)   TEST_ROUGE_SEPARE: non applicable (rouges existants avant ma branche ; un commit par correctif comme demande)
-COMMITS: 5 sur volcan-ia-1400, dernier a 14:53, merge_main_fait: non
-  - 3ac15d463 (a) HOLUnitTierBridgeTests.cpp : Trebuchet et Cannon {2,2,2,0}, commentaire mis a jour
-  - 945da4bea (b) HOLArtMigrationFrozen.inl : 2 x 23 lignes gelees (valeurs de la Mangonel)
-  - c5f42f0b1 (b) DA_Art_Trebuchet.uasset, DA_Art_Cannon.uasset (editeur python, duplicate de DA_Art_Mangonel + type_name), 2 lignes ArtVisuals.csv (Fields de la Mangonel)
-  - 33370e184 (c) Technologies.csv : RefinedPowder Requires=RangedAttackIII (A, PROVISOIRE) + Test_CGForgeLines (RangedAttackI..III puis RefinedPowder sur la case X)
-  - 7c5c4342e (c) Technologies.uasset regenere (regen_tables.ps1, exit 0, seul .uasset modifie)
-TESTS: quick_check -Parts tests : 2863/2863 PASS a 15:00 (428 s, log GALADRIEL1445_qc.txt dans le worktree) ; TESTS_TAUTOLOGIQUES: 0 ; TESTS_SCRIPT_AJOUTES: 0 (5 assertions de plus dans Test_CGForgeLines)
-ESSAIS: aucun (logique seulement)
-QUESTIONS: Retours\Q-forge-cinq-lignes-1330.md reste [À RÉPONDRE] ; la fiche dit maintenant que A est codee par defaut PROVISOIRE et reversible (cellule Requires de RefinedPowder + regen_tables + retrait des 5 lignes de Test_CGForgeLines) ; RETRAIT_CAPACITE: aucune
-BUILDS_DEMANDES: 1 (fait par moi, demande par l'enonce)   TYPES_A_EXPOSER: aucun
-
-FAIT:
-- (a) ServerBoard, (b) MigrationKeepsEveryType, (c) CGSWResearchRowFits corriges ; plus aucun rouge sur le tip : volcan-ia-1400 (contient palier3-1330) est prete, 2863/2863.
-- Placeholders.txt (copie principale) : lignes Trebuchet et Canon (deja la, [mannequin]) completees avec « DA_Art_<Type> = copie de DA_Art_Mangonel, mannequin x4,5, GALADRIEL-1445 ». Aucune ligne nouvelle.
-- Palier3.md : Avancement (ligne GALADRIEL-1330 remplacee) et Journal a jour.
-RESTE: Produces de SiegeWorkshop (Trebuchet / Canon) et question Canon de l'Aube (Q-canon-aube-1330) inchanges ; le « has no mesh » du preflight pour Cannon / Trebuchet n'a pas ete rejoue (non lance : aucun preflight dans ma file) mais les deux DA_Art ont un Mesh (SM_Mannequin) ; merge main non fait ; la session principale decide de la fusion (la DLL du worktree est a jour avec son Source\ apres mon build, mais main n'a pas ete examine).
-
-NON VERIFIE: preflight scenario (has no mesh) ; rendu en jeu des deux visuels ; DIAGNOSTICS_AS non relus dans l'editeur VS Code (compilation script OK, 2863 tests charges) ; le build a aussi fait apparaitre 3 DA_Art de batiments manquants (StoneGate, StoneTower, ReinforcedTower) crees par make_art_visuals.py : je les ai SUPPRIMES et retire leurs lignes du manifeste (hors de ma tache) ; ils restent absents.
+APPELS_DECLARES: 24 vus (arret a 45)
+HEURE_DEBUT/HEURE_FIN: 14:42:27 / 14:52 (Get-Date)
+PREMIER_BUILD: sans C++   BUILD: PASS (BUILDFIX-1310, build deja fait, aucun C++ touche par cette tache ; chaine d'appel : le correctif est dans Script/Tests/HOLCommandGrid_Test.as seul)   LAUNCHCHECK_DEBUT: sans C++
+TEST_ROUGE: rouge VU par BUILDFIX-1310 (tests 2981/2982, Test_CGTables) sur le tip 1bf5fb782, antecedent au correctif ; assertit l'effet : oui (cellules de la grille de l'Atelier de siege)   TEST_ROUGE_SEPARE: non (le rouge existait deja, vu par BUILDFIX-1310 ; le test lui-meme est le correctif : un seul commit a2cde3b42)
+COMMITS: 2 (a2cde3b42 correctif, e3fe99ac0 deux .uasset), dernier a 14:46 (seuil 30 min), merge_main_fait: non (main a bouge de 69 fichiers depuis 1bf5fb782 ; un merge invaliderait le vert 2982/2982 : a faire par l'integrateur)
+TESTS: quick_check.ps1 -Parts tests (du worktree, Tools\Tests\quick_check.ps1) : 2982/2982 PASS en 272 s, 14:51 ; TESTS_TAUTOLOGIQUES: 0 (les cellules attendues viennent de GetProducesOf lu dans la table, comparees a GetCommand calcule par la regle de grille)
+ESSAIS: aucun
+QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
+FAIT / RESTE:
+- Lecture : le test pose 27 types constructibles = BuildingTypes.csv (27 lignes avec BuildGridSlot >= 0), juste ; les assertions Barracks/Archery/Chapel ne changent pas ; le Canon (UnitTypes.csv) n'entre pas dans cette grille.
+- Cause : SiegeWorkshop.Produces = Ram, Mangonel, Trebuchet, Cannon (merge palier3-1410 d8f32c13b), test : cellules 2+ vides.
+- a2cde3b42 : cellules 2.. = moteurs de GetProducesOf(SiegeWorkshop) dans l'ordre de la table, compte 4 lu de la table, reste vide.
+- e3fe99ac0 : UnitTypes.uasset et BuildingTypes.uasset regeneres (git add par nom).
+- Reste : fusion par l'integrateur (merge main + retest), jamais de push.
+NON VERIFIE: le message exact de l'assertion rouge (le log de BUILDFIX-1310 ne donne que le nom du test) : la cause est deduite par lecture ; confirmee par le vert 2982/2982 apres correctif. Cannon absent de la grille Legions non teste ici (hors tache).
 PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel
-ANOMALIES_PROCESSUS: file de build (2 builds devant moi, ~2 min) ; make_art_visuals.py cree aussi les DA_Art manquants des autres types : lancer en copie ciblee ; fichiers non suivis GALADRIEL1445_*.txt dans le worktree (non commites).
-GIT_STATUS_PRINCIPALE: hors docs voulus : oui pour mon fait (Palier3.md, Placeholders.txt, Retours\Q-forge-cinq-lignes-1330.md, Auto_Journey_File.md / EtapeDefini.md generes) ; autres modifications deja la (Necromancien.md, AppelDeCroisade.md, Q-*-1445.md, Auto_Journey_Jour.md).
+ANOMALIES_PROCESSUS: aucune. Note : l'enonce cite Tools\AutoJourney\quick_check.ps1 qui n'existe pas ; le script est Tools\Tests\quick_check.ps1.
+GIT_STATUS_PRINCIPALE: non inchangee hors docs voulus : modifies Palier3.md (mon sujet, via edit_line.ps1), Auto_Journey_File.md / EtapeDefini.md (regeneres) ; les autres (Auto_Journey_Jour.md, Signaux.md, Tutoriel.md, CELEBORN-1445.md, ENONCE-*) viennent d'autres agents.
