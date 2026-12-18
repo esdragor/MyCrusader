@@ -7,4 +7,4 @@ Doute NOUVEAU (1 ligne) : `Retours\BUG-forum_garrison-fleches.md` (et la tache `
 Option A (defaut) : la fiche BUG, E-forum_garrison et la tache prio:1 restent en place jusqu'a ton rejeu de `forum_garrison`.
 Option B : tu reponds ici « corrige » (ou « encore 1 fleche ») ; le prochain 0a archive BUG-forum_garrison-fleches.md et E-forum_garrison.md dans Docs\Archive\Retours_<date>\ si corrige, et la tache prio:1 est cochee par la session qui l'a reprise.
 
-Reponse:
+Reponse (utilisateur, 2026-12-18 11:5x) : A = BUG-forum_garrison-fleches reste ouvert jusqu au rejeu de forum_garrison par l utilisateur ; E-forum_garrison et la tache prio:1 restent en place. Decision D1075 (Docs/GDD/Systemes/06_ConstructionEtBase/GarnisonEtTirDesTours.md).

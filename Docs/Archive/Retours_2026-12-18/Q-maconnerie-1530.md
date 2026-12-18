@@ -21,3 +21,5 @@ Valeurs par défaut codées (cvar, Script/Buildings/HOLRepairRules.as, une ligne
 - `hol.Repair.MasonryCostPercent` = 25 (réduction du coût de réparation)
 
 Branchement : la règle est en script ; la lire pour le joueur propriétaire demande de passer son état au pont C++ (voir le rapport SAURON-1530, TYPES_A_EXPOSER) : tant que ce lot C++ n'est pas fait, le jeu répare comme avant.
+
+Reponse (utilisateur, 2026-12-18 11:5x) : Q1 = B (+50 %, 3 % par Paysan et par seconde) ; Q2 = B (-25 %, 37,5 % du coût du bâtiment) : les valeurs codées sont confirmées. Décision D1073 (Docs/GDD/Systemes/06_ConstructionEtBase/Fortifications.md).
