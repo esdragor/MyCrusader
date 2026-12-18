@@ -19,7 +19,8 @@ import art_visual_io
 
 DATA_DIR = os.path.join(unreal.Paths.project_dir(), "Tools", "Data")
 MANIFEST_PATH = os.path.join(DATA_DIR, "ArtVisuals.csv")
-UNIT_MESH = "/Engine/BasicShapes/Cylinder.Cylinder"  # the Abomination, the only unit of the 7: a mannequin-height column
+UNIT_MESH = "/Engine/BasicShapes/Cylinder.Cylinder"  # the 2 units (Abomination, SpectreAssassin): a mannequin-height column
+UNITS = ["Abomination", "SpectreAssassin"]
 # The 6 buildings (BloodAltar, Citadel, CursedCemetery, DamnedPit, FieldChapel, Necropolis) keep the block-and-tower shape of
 # their BuildingTypes row while BUILDING_MESH is None: AHOLBuilding::BuildFinalMesh does not scale a DA_Art mesh to the
 # footprint, so an engine cube (100 cm) would replace a 800-1600 cm building by a small box. One line to change once decided
@@ -30,7 +31,7 @@ BUILDINGS = ["BloodAltar", "Citadel", "CursedCemetery", "DamnedPit", "FieldChape
 
 def targets():
     """(family, type, mesh path) of every DA_Art that gets a provisional mesh."""
-    out = [("Units", "Abomination", UNIT_MESH)]
+    out = [("Units", name, UNIT_MESH) for name in UNITS]
     if BUILDING_MESH:
         out += [("Buildings", name, BUILDING_MESH) for name in BUILDINGS]
     return out
