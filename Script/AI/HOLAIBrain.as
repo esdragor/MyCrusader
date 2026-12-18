@@ -369,6 +369,17 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			{
 				HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
 			}
+			// ELROND-2250 (prio:62, D427): once the lava has cooled, the Peasants already at work on the same resource go to the fresh deposit (the idle ones already do, OrderSources).
+			TArray<FHOLVolcanoFreshView> VolcanoFresh;
+			for (int Site = 0; Site < VolcanoSites.Num(); Site++)
+			{
+				VolcanoFresh.Add(HOLVolcano::GetFreshDeposit(Site));
+			}
+			const FHOLAIFreshPlan FreshPlan = HOLAIVolcano::PlanFreshWorkers(VolcanoSites, VolcanoFresh, VolcanoSummary, VolcanoData);
+			if (FreshPlan.bSend)
+			{
+				HOLAIOrder::IssueAIGatherOrder(PlayerIndex, FreshPlan.UnitIds, FreshPlan.SourceIndex);
+			}
 		}
 		return bThought;
 	}

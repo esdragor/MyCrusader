@@ -241,10 +241,88 @@ namespace HOLAIVolcano
 	}
 
 	// The Peasants already at work go to the fresh deposit (ELROND-2250, D427 "the AI runs to it once the lava has cooled"): OrderSources only steers the idle ones and the new choices.
-	// STUB (red first): sends nothing yet.
+	// While the window is far and a fresh deposit is present, the standing source of the summary within FreshReach of it (not full) is its source; the Peasants working another source
+	// of the SAME resource (its list of the summary holds their source) go to it, the nearest to it first, at most FreshMaxWorkers and its free places (Places 0: places all around).
+	// The idle ones and the new choices already settle there through OrderSources; a Peasant on another resource, or on a source the summary does not list, is left alone.
+	TArray<FHOLAISourceNear> ListOfResource(const FHOLAISummary& Summary, int Resource)
+	{
+		if (Resource == 0)
+		{
+			return Summary.Food.Sources;
+		}
+		if (Resource == 1)
+		{
+			return Summary.Wood.Sources;
+		}
+		if (Resource == 2)
+		{
+			return Summary.Stone.Sources;
+		}
+		return Summary.Gold.Sources;
+	}
+
 	FHOLAIFreshPlan PlanFreshWorkers(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoFreshView>& Fresh, const FHOLAISummary& Summary, const FHOLAIVolcanoData& Data)
 	{
 		FHOLAIFreshPlan Plan;
+		if (!IsWindowFar(Sites))
+		{
+			return Plan;
+		}
+		for (int Resource = 0; Resource < 4; Resource++)
+		{
+			const TArray<FHOLAISourceNear> List = ListOfResource(Summary, Resource);
+			for (int Each = 0; Each < List.Num(); Each++)
+			{
+				if (List[Each].bFull || FreshBonus(Sites, Fresh, List[Each].Location, Data) <= 0.f)
+				{
+					continue;
+				}
+				const FHOLAISourceNear Target = List[Each];
+				int Room = Data.FreshMaxWorkers;
+				if (Target.Places > 0)
+				{
+					Room = Math::Min(Room, Target.Places - Target.Occupants);
+				}
+				// The workers: on another source of this list, with their distance to the deposit.
+				TArray<int> Ids;
+				TArray<float> Distances;
+				for (int Peasant = 0; Peasant < Summary.Peasants.Num(); Peasant++)
+				{
+					const FHOLAIUnit Unit = Summary.Peasants[Peasant];
+					bool bOnList = false;
+					for (int Other = 0; Other < List.Num(); Other++)
+					{
+						if (List[Other].SourceIndex == Unit.GatherSourceIndex && Unit.GatherSourceIndex != Target.SourceIndex)
+						{
+							bOnList = true;
+						}
+					}
+					if (!bOnList)
+					{
+						continue;
+					}
+					const float Distance = float(Math::Sqrt(Math::Square(Unit.Location.X - Target.Location.X) + Math::Square(Unit.Location.Y - Target.Location.Y)));
+					// By distance, then by identifier (the Peasants come by identifier): the same plan on every run.
+					int At = Ids.Num();
+					while (At > 0 && Distances[At - 1] > Distance)
+					{
+						At--;
+					}
+					Ids.Insert(Unit.Id, At);
+					Distances.Insert(Distance, At);
+				}
+				for (int Index = 0; Index < Ids.Num() && Index < Room; Index++)
+				{
+					Plan.UnitIds.Add(Ids[Index]);
+				}
+				if (Plan.UnitIds.Num() > 0)
+				{
+					Plan.bSend = true;
+					Plan.SourceIndex = Target.SourceIndex;
+					return Plan;
+				}
+			}
+		}
 		return Plan;
 	}
 
