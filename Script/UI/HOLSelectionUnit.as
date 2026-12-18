@@ -253,6 +253,14 @@ namespace HOLSelectionUnitRules
 		return Out;
 	}
 
+	// D203 (reading the adversary): the sheet of a selected hero, as chips: level, state, the families holding a seal, the families holding a key talent
+	// (D103; Seals and Keys one bit per family, HOLHero::GetHeroTalentSeals / GetHeroTalentKeys, public). STUB (red first): no chip yet.
+	FHOLSelectionStatLines HeroSheetLines(int Level, bool bAlive, int Seals, int Keys)
+	{
+		FHOLSelectionStatLines Out;
+		return Out;
+	}
+
 	// A chip's text: the separator after every chip but the last, none in mode 2 (one line per statistic).
 	FString ChipText(FString Line, int Index, int Count, int Mode)
 	{

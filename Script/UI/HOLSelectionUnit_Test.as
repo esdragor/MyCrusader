@@ -190,6 +190,56 @@ void Test_SelectionUnitStatTextsHaveEnglishAndJapaneseInTheLocres(FUnitTest& T)
 	T.AssertEquals(HOLScreenTest::GetLocalizedTextIn("ja", HOLSelectionUnitText::ActivityIdle()), "待機中", "ja: the idle activity");
 }
 
+// The bit mask of the families holding a seal (Threshold = HOLTalent::SealThreshold) or a key (KeyThreshold) among Picks, as the public sheet carries them (D103), CALCULATED by the talent rules.
+int HeroSheetMask(const TArray<int>& Picks, bool bKey)
+{
+	int Mask = 0;
+	for (int Family = 0; Family < HOLTalent::FamilyCount; Family++)
+	{
+		if (bKey ? HOLTalent::HasKey(Picks, Family) : HOLTalent::HasSeal(Picks, Family))
+			Mask |= (1 << Family);
+	}
+	return Mask;
+}
+
+// D203 EFFECT: a click on an adverse hero shows his sheet: level, state, the families holding a seal and a key talent (D103), from what the public sheet carries.
+void Test_SelectionUnitHeroSheetShowsLevelStateSealsAndKeys(FUnitTest& T)
+{
+	TArray<int> Picks;
+	for (int Index = 0; Index < HOLTalent::KeyThreshold; Index++)
+		Picks.Add(0);
+	for (int Index = 0; Index < HOLTalent::SealThreshold; Index++)
+		Picks.Add(1);
+	const int Seals = HeroSheetMask(Picks, false);
+	const int Keys = HeroSheetMask(Picks, true);
+	T.AssertEquals(Seals, 3, "the Guardian and the Captain hold a seal (the rules' own count)");
+	T.AssertEquals(Keys, 1, "only the Guardian holds a key talent");
+	FHOLSelectionStatLines Sheet = HOLSelectionUnitRules::HeroSheetLines(7, true, Seals, Keys);
+	T.AssertEquals(Sheet.Plain.Num(), 4, "four chips: level, state, seals, keys");
+	if (Sheet.Plain.Num() != 4)
+		return;
+	T.AssertEquals(Sheet.Plain[0], "level 7", "the level");
+	T.AssertEquals(Sheet.Plain[1], "alive", "the state");
+	T.AssertEquals(Sheet.Plain[2], "seals guardian captain", "the seals, by family");
+	T.AssertEquals(Sheet.Plain[3], "keys guardian", "the keys, by family");
+	T.AssertTrue(Sheet.Lines[2].Contains(HOLTalentText::FamilyName(0)) && Sheet.Lines[2].Contains(HOLTalentText::FamilyName(1)), "the seals chip names both families");
+	T.AssertTrue(!Sheet.Lines[2].Contains(HOLTalentText::FamilyName(2)), "not the Champion's");
+	T.AssertTrue(Sheet.Lines[3].Contains(HOLTalentText::FamilyName(0)), "the keys chip names the Guardian");
+	T.AssertEquals(Sheet.Tips.Num(), 4, "every chip has its tooltip");
+}
+
+void Test_SelectionUnitHeroSheetOfAFreshOrFallenHero(FUnitTest& T)
+{
+	FHOLSelectionStatLines Sheet = HOLSelectionUnitRules::HeroSheetLines(1, false, 0, 0);
+	T.AssertEquals(Sheet.Plain.Num(), 4, "a hero with no talent still shows four chips");
+	if (Sheet.Plain.Num() != 4)
+		return;
+	T.AssertEquals(Sheet.Plain[0], "level 1", "level 1");
+	T.AssertEquals(Sheet.Plain[1], "fallen", "a hero not alive is fallen");
+	T.AssertEquals(Sheet.Plain[2], "seals none", "no seal");
+	T.AssertEquals(Sheet.Plain[3], "keys none", "no key talent");
+}
+
 // EFFECT: the same unit, the same selection, only the language changed: the stats key (and the activity key) must differ, or nothing is redrawn.
 void Test_SelectionUnitStatsAndActivityAreRedrawnAfterALanguageSwitch(FUnitTest& T)
 {
