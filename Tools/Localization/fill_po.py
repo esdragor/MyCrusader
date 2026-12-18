@@ -767,6 +767,8 @@ TRANSLATIONS = {
     "HOLGameNames,TechNecroTower": ("Necromancers' Tower", "死霊術師の塔"),
     "HOLGameNames,CursedCemetery": ("Cursed Cemetery", "呪われた墓地"),
     "HOLGameNames,Abomination": ("Abomination", "アボミネーション"),
+    # prio:126 (D1062, D396): the Legions' Spectre Assassin, tier 1 (LOCTEXT in HOLGameNames.cpp); same Japanese as its Dematerialise text.
+    "HOLGameNames,SpectreAssassin": ("Spectre Assassin", "スペクター・アサシン"),
     "HOLGameNames,TechSuturePit": ("Suture Pit", "縫合の穴"),
     "HOLGameNames,TechCarvedBones": ("Carved Bones", "彫られた骨"),
     "HOLGameNames,TechPutridFlesh": ("Putrid Flesh", "腐った肉"),
