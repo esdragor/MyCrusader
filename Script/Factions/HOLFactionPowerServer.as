@@ -162,6 +162,37 @@ namespace HOLFactionPowerServer
 		return true;
 	}
 
+	// SAURON-1940 (D1079): a refused Knight's Defi (bCast false) is queued as a notice for its player, through the same list as the power refusals; a cast Defi raises none.
+	bool RaiseChallengeRefusal(TArray<FHOLPendingNotice>& Notices, int Slot, bool bCast)
+	{
+		if (bCast)
+		{
+			return false;
+		}
+		return RaiseRefusalNotice(Notices, Slot, HOLFactionPowerCast::RefusalChallenge());
+	}
+
+	// SAURON-1940 (D1079): the server's own notice list (the holder TakeNotice reads), for the Defi's refusal in HOLRpcPlayer. No holder (a detached test) = nothing queued.
+	void NoteChallengeRefused(int Slot)
+	{
+		UHOLFactionPendingHolder Holder = UHOLFactionPendingHolder::Get();
+		if (Holder != nullptr)
+		{
+			RaiseChallengeRefusal(Holder.Notices, Slot, false);
+		}
+	}
+
+	// SAURON-1940 (D1079): a refusal of the PLAYER's direct (in range) cast says why too, as the approached cast and the Reinforcements do. Only the player's path calls it
+	// (the AI's casts raise nothing: nobody takes an AI slot's notices).
+	void NoteRefusedCast(int Slot, int Refusal)
+	{
+		UHOLFactionPendingHolder Holder = UHOLFactionPendingHolder::Get();
+		if (Holder != nullptr)
+		{
+			RaiseRefusalNotice(Holder.Notices, Slot, Refusal);
+		}
+	}
+
 	// GLORFINDEL-1124sc (D911): the refusal of the first notice waiting for Slot in Notices, removed from it (0 = none waiting). TakeNotice reads the holder's list through it.
 	int TakeNoticeFrom(TArray<FHOLPendingNotice>& Notices, int Slot)
 	{
@@ -318,6 +349,15 @@ namespace HOLFactionPowerServer
 		{
 			return "PowerRefusedTier";
 		}
+		// SAURON-1940 (D1079): a power cast while its cool-down runs, and a refused Knight's Defi, speak too.
+		if (Refusal == HOLFactionPowerCast::RefusalCooldown())
+		{
+			return "PowerRefusedCooldown";
+		}
+		if (Refusal == HOLFactionPowerCast::RefusalChallenge())
+		{
+			return "PowerRefusedChallenge";
+		}
 		return "";
 	}
 
@@ -335,6 +375,14 @@ namespace HOLFactionPowerServer
 		if (RefusalNoticeKeyOf(Refusal) == "PowerRefusedTier")
 		{
 			return NSLOCTEXT("HOLFactionSlot", "PowerRefusedTier", "Palier insuffisant");
+		}
+		if (RefusalNoticeKeyOf(Refusal) == "PowerRefusedCooldown")
+		{
+			return NSLOCTEXT("HOLFactionSlot", "PowerRefusedCooldown", "Pouvoir en recharge");
+		}
+		if (RefusalNoticeKeyOf(Refusal) == "PowerRefusedChallenge")
+		{
+			return NSLOCTEXT("HOLFactionSlot", "PowerRefusedChallenge", "Défi du Chevalier impossible");
 		}
 		return FText::FromString("");
 	}
@@ -532,6 +580,11 @@ namespace HOLFactionPowerServer
 			{
 				return true;
 			}
+		}
+		if (!Aimed.bAccepted)
+		{
+			// SAURON-1940 (D1079): the player is told why (cool-down, short Honor...); RefusalNoticeKeyOf decides which refusals have a text.
+			NoteRefusedCast(Slot, Aimed.Refusal);
 		}
 		FHOLFactionPowerDecision Decision;
 		Decision.bAccepted = Aimed.bAccepted;

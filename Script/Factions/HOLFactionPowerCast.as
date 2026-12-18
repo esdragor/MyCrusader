@@ -77,6 +77,12 @@ namespace HOLFactionPowerCast
 		return 8;
 	}
 
+	// SAURON-1940 (D1079): the Knight's Defi was refused (another type, a dead Knight, another owner, a running cool-down): not a book row, so it has its own reason.
+	int RefusalChallenge()
+	{
+		return 9;
+	}
+
 	// Faction: the EHOLFaction index of the slot (AHOLGameState::GetSlotFaction). Gauge: the slot's gauge. CooldownEndMs: the slot's
 	// PowerCooldownEndMs for this power (0 = ready). NowMs: the clock the cool-down end is written in.
 	FHOLFactionPowerDecision Decide(int Faction, int PowerIndex, const FHOLFactionResource& Gauge, int CooldownEndMs, int NowMs,
