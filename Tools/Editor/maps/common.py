@@ -1655,6 +1655,18 @@ def min_trees_per_territory(recipe, sources):
     return min(counts)
 
 
+# ---- Neutral camps (N2, D32, D613, CampsNeutres.md): the Brigands camps (Tools/Data/Camps.csv) a map posts. STUB (red first): no camp yet.
+CAMP_TYPE = "Brigands"
+CAMP_BASE_CLEAR = 3000.0  # cm kept between a camp and the reach of a base
+CAMP_ZONE_CLEAR = 1500.0  # cm kept between a camp and a relay or a site zone (also the radius cleared of sources round a camp)
+CAMP_APART = 6000.0  # cm between two camps at least
+
+
+def camp_sites(recipe, avoid=()):
+    """[{"type": camp name of Camps.csv, "x": cm, "y": cm}] of a map: none yet."""
+    return []
+
+
 # ---- Volcano sites (V4b, D607, D573, VolcanoInProgress.md): the crater and the lava flows of a volcano, written here like the trees and the ores, SYMMETRIC BY
 # CONSTRUCTION (one flow towards each place, the same length, so that the free draw of the direction (D573) favours no camp). A module's volcano(recipe)
 # gives [site]; a site is {"flows": [[(x, y), ...], ...], "altar": (x, y, radius) or None}, the crater being the first point of each flow. make_map lays
