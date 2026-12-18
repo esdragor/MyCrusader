@@ -55,6 +55,18 @@ namespace HOLSelectionUnitText
 	FText StatHeroArmor() { return NSLOCTEXT("HOLGameScreen", "StatHeroArmor", "Armure héros {0}"); }
 	FText TipHeroArmor() { return NSLOCTEXT("HOLGameScreen", "TipHeroArmor", "Armure héros : -{0} par coup de héros reçu\nArmure siège : -{1} par coup de siège"); }
 	FText StatSpeed() { return NSLOCTEXT("HOLGameScreen", "StatSpeed", "Vitesse {0} m/s"); }
+
+	// D203: the sheet of a selected hero (his level, his state, the families holding a seal / a key talent, D103).
+	FText StatHeroLevel() { return NSLOCTEXT("HOLGameScreen", "StatHeroLevel", "Niveau {0}"); }
+	FText TipHeroLevel() { return NSLOCTEXT("HOLGameScreen", "TipHeroLevel", "Niveau du héros : {0}"); }
+	FText HeroAlive() { return NSLOCTEXT("HOLGameScreen", "HeroAlive", "Vivant"); }
+	FText HeroFallen() { return NSLOCTEXT("HOLGameScreen", "HeroFallen", "Tombé"); }
+	FText TipHeroState() { return NSLOCTEXT("HOLGameScreen", "TipHeroState", "État du héros : {0}"); }
+	FText StatHeroSeals() { return NSLOCTEXT("HOLGameScreen", "StatHeroSeals", "Sceaux : {0}"); }
+	FText TipHeroSeals() { return NSLOCTEXT("HOLGameScreen", "TipHeroSeals", "Familles de talents au sceau (3 talents) : {0}"); }
+	FText StatHeroKeys() { return NSLOCTEXT("HOLGameScreen", "StatHeroKeys", "Clés : {0}"); }
+	FText TipHeroKeys() { return NSLOCTEXT("HOLGameScreen", "TipHeroKeys", "Familles de talents clés (5 talents) : {0}"); }
+	FText HeroNone() { return NSLOCTEXT("HOLGameScreen", "HeroNone", "aucun"); }
 	FText TipSpeed() { return NSLOCTEXT("HOLGameScreen", "TipSpeed", "Vitesse : {0} m/s"); }
 
 	FText ActivityGathering() { return NSLOCTEXT("HOLGameScreen", "ActivityGathering", "Récolte"); }
@@ -254,11 +266,51 @@ namespace HOLSelectionUnitRules
 	}
 
 	// D203 (reading the adversary): the sheet of a selected hero, as chips: level, state, the families holding a seal, the families holding a key talent
-	// (D103; Seals and Keys one bit per family, HOLHero::GetHeroTalentSeals / GetHeroTalentKeys, public). STUB (red first): no chip yet.
+	// (D103; Seals and Keys one bit per family, HOLHero::GetHeroTalentSeals / GetHeroTalentKeys, public).
 	FHOLSelectionStatLines HeroSheetLines(int Level, bool bAlive, int Seals, int Keys)
 	{
 		FHOLSelectionStatLines Out;
+		const FString State = (bAlive ? HOLSelectionUnitText::HeroAlive() : HOLSelectionUnitText::HeroFallen()).ToString();
+		AddStat(Out, HOLSelectionUnitText::Replace1(HOLSelectionUnitText::StatHeroLevel(), f"{Level}"), f"level {Level}",
+			HOLSelectionUnitText::Replace1(HOLSelectionUnitText::TipHeroLevel(), f"{Level}"), f"hero level: {Level}");
+		AddStat(Out, State, bAlive ? "alive" : "fallen", HOLSelectionUnitText::Replace1(HOLSelectionUnitText::TipHeroState(), State), bAlive ? "hero state: alive" : "hero state: fallen");
+		const FString SealNames = FamilyNames(Seals);
+		const FString KeyNames = FamilyNames(Keys);
+		AddStat(Out, HOLSelectionUnitText::Replace1(HOLSelectionUnitText::StatHeroSeals(), SealNames), "seals " + FamilyWords(Seals),
+			HOLSelectionUnitText::Replace1(HOLSelectionUnitText::TipHeroSeals(), SealNames), "seals: " + FamilyWords(Seals));
+		AddStat(Out, HOLSelectionUnitText::Replace1(HOLSelectionUnitText::StatHeroKeys(), KeyNames), "keys " + FamilyWords(Keys),
+			HOLSelectionUnitText::Replace1(HOLSelectionUnitText::TipHeroKeys(), KeyNames), "keys: " + FamilyWords(Keys));
 		return Out;
+	}
+
+	// The families of a bit mask (bit F = family F: 0 Guardian, 1 Captain, 2 Champion) as the talent window names them, "Gardien, Capitaine"; "aucun" for none.
+	FString FamilyNames(int Mask)
+	{
+		TArray<FString> Names;
+		for (int Family = 0; Family < HOLTalent::FamilyCount; Family++)
+		{
+			if ((Mask & (1 << Family)) != 0)
+				Names.Add(HOLTalentText::FamilyName(Family));
+		}
+		return Names.Num() > 0 ? JoinWith(Names, ", ") : HOLSelectionUnitText::HeroNone().ToString();
+	}
+
+	// The same for the report: "guardian captain", "none".
+	FString FamilyWords(int Mask)
+	{
+		TArray<FString> Words;
+		for (int Family = 0; Family < HOLTalent::FamilyCount; Family++)
+		{
+			if ((Mask & (1 << Family)) != 0)
+				Words.Add(Family == 0 ? "guardian" : Family == 1 ? "captain" : "champion");
+		}
+		return Words.Num() > 0 ? JoinWith(Words, " ") : "none";
+	}
+
+	// The key of the hero's sheet drawn: rebuilt only when his level, his state, his seals, his keys or the mode change.
+	FString HeroSheetKey(int OwnerSlot, int Level, bool bAlive, int Seals, int Keys, int Mode)
+	{
+		return f"hero|{OwnerSlot}|{Level}|{bAlive}|{Seals}|{Keys}|{Mode}";
 	}
 
 	// A chip's text: the separator after every chip but the last, none in mode 2 (one line per statistic).
@@ -529,6 +581,11 @@ class UHOLSelectionUnitPanel : UObject
 		const int BuildingMode = HOLSelectionUnitRead::GetUnitStatsBuildingMode();
 		FHOLUnitStatsRow Row;
 		const FName Type = View.TypeNames[0];
+		if (Mode > 0 && View.bHero)
+		{
+			RefreshHeroSheet(View, Mode);
+			return;
+		}
 		if (!HOLSelectionUnitRules::StatsShown(Mode, View.bHero) || !HOLSelectionUnitRead::GetUnitStatsRow(Type, View.OwnerSlot, Screen.GetShownSlot(), Row))
 		{
 			HideStats();
@@ -544,6 +601,32 @@ class UHOLSelectionUnitPanel : UObject
 		ShownStatTipList = Plain.TipPlain;
 		ShownStatsTip = HOLSelectionUnitRules::JoinWith(Plain.TipPlain, " | ");
 		bStatsReportChanged = true;
+		DrawChips(Lines, Mode);
+	}
+
+	// D203 (reading the adversary): a selected hero shows his sheet in the chips instead of the unit statistics: level, state, seals, keys (public sheet of his
+	// owner's slot, visible to the one who sees him). Rebuilt only when one of them changes.
+	void RefreshHeroSheet(FHOLUnitSelView View, int Mode)
+	{
+		const int Level = HOLHero::GetHeroLevel(View.OwnerSlot);
+		const bool bAlive = HOLHero::GetHeroState(View.OwnerSlot) == EHOLHeroState::Alive;
+		const int Seals = HOLHero::GetHeroTalentSeals(View.OwnerSlot);
+		const int Keys = HOLHero::GetHeroTalentKeys(View.OwnerSlot);
+		const FString Key = HOLSelectionUnitRules::ShownKey(HOLSelectionUnitRules::HeroSheetKey(View.OwnerSlot, Level, bAlive, Seals, Keys, Mode), LanguageProbe());
+		if (Key == StatsKey)
+			return;
+		StatsKey = Key;
+		FHOLSelectionStatLines Sheet = HOLSelectionUnitRules::HeroSheetLines(Level, bAlive, Seals, Keys);
+		ShownStats = HOLSelectionUnitRules::JoinWith(Sheet.Plain, ", ");
+		ShownStatTipList = Sheet.TipPlain;
+		ShownStatsTip = HOLSelectionUnitRules::JoinWith(Sheet.TipPlain, " | ");
+		bStatsReportChanged = true;
+		DrawChips(Sheet, Mode);
+	}
+
+	// The chips from Lines: each one's text and tooltip, the ones past the last collapsed.
+	void DrawChips(FHOLSelectionStatLines Lines, int Mode)
+	{
 		for (int Index = 0; Index < Chips.Num(); Index++)
 		{
 			if (Index >= Lines.Lines.Num())
