@@ -19,10 +19,108 @@ struct FHOLAIVolcanoData
 
 	// A source within this distance (cm) of the fresh deposit's location is that deposit (the registry gives its location, not its index).
 	float FreshReach = 300.f;
+
+	// The bait (ELROND-2240, Q-volcan-ia-appat-2215, answers Q1 = A, Q2 = B; PROVISIONAL, a line to change): Hard only, this many fast soldiers (1).
+	int BaitUnits = 1;
+
+	// The bait leaves the track this many seconds before the lava (15): from then on the ordinary evacuation recalls it.
+	float BaitLeaveSeconds = 15.f;
+
+	// The bait is sent after the evacuation, this many seconds before BaitLeaveSeconds (5): its window is (BaitLeaveSeconds, BaitLeaveSeconds + BaitLeadSeconds] of the alert.
+	float BaitLeadSeconds = 5.f;
+
+	// Where it stands: this far (cm) along the first flow's line from its first point, the start of the track (PROVISIONAL).
+	float BaitStartDistance = 5000.f;
+
+	// The Peasants already at work sent to the fresh deposit (ELROND-2250, prio:62; PROVISIONAL): at most this many per thought, and never more than the deposit's free places.
+	int FreshMaxWorkers = 4;
+}
+
+// What the brain sends to the fresh deposit now: bSend false = nothing; else UnitIds (Peasants already at work on another source of the same resource) gather the source SourceIndex.
+struct FHOLAIFreshPlan
+{
+	bool bSend = false;
+	TArray<int> UnitIds;
+	int SourceIndex = -1;
+}
+
+// What the brain sends as a bait now: bSend false = nothing; else UnitIds (the unit identifiers, int as the summary gives them) walk to Target (cm).
+struct FHOLAIBaitPlan
+{
+	bool bSend = false;
+	TArray<int> UnitIds;
+	FVector Target = FVector::ZeroVector;
 }
 
 namespace HOLAIVolcano
 {
+	// The point of a polyline at Distance (cm) along it from its first point (the last point when the line is shorter; false for a line of no point).
+	bool PointAlong(const TArray<FVector>& Points, float Distance, FVector& Out)
+	{
+		if (Points.Num() == 0)
+		{
+			return false;
+		}
+		Out = Points[0];
+		float Left = Distance;
+		for (int Index = 1; Index < Points.Num(); Index++)
+		{
+			const float Length = float((Points[Index] - Points[Index - 1]).Size());
+			if (Length >= Left && Length > 0.f)
+			{
+				Out = Points[Index - 1] + (Points[Index] - Points[Index - 1]) * (Left / Length);
+				return true;
+			}
+			Left -= Length;
+			Out = Points[Index];
+		}
+		return true;
+	}
+
+	// The bait of the Hard AI (ELROND-2240, D427 "it draws the enemy army onto a track just before the eruption"; Q1 = A, Q2 = B): the ordinary evacuation stays as it is and the bait
+	// goes AFTER it, in the last seconds of the alert, from BaitLeaveSeconds + BaitLeadSeconds to BaitLeaveSeconds before the lava (the window is (Leave, Leave + Lead]; the evacuation,
+	// which the brain resumes at Leave, recalls it). BaitUnits soldiers of the army, the light cavalry first (type LightCavalry or garrison kind 2), then the others in the army's order,
+	// walk to the start of the first flow's line of the site in its window (BaitStartDistance along it). Nothing for another level, outside the window, without a flow or an army.
+	FHOLAIBaitPlan PlanBait(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAIUnit>& Army, const FHOLAIVolcanoData& Data)
+	{
+		FHOLAIBaitPlan Plan;
+		if (Level != EHOLAIDifficulty::Hard || Data.BaitUnits <= 0)
+		{
+			return Plan;
+		}
+		for (int Site = 0; Site < Sites.Num() && Site < Layouts.Num(); Site++)
+		{
+			const float Seconds = float(Sites[Site].SecondsToErupt);
+			if (Sites[Site].Phase != PhaseWarning || Seconds <= Data.BaitLeaveSeconds || Seconds > Data.BaitLeaveSeconds + Data.BaitLeadSeconds || Layouts[Site].Flows.Num() == 0)
+			{
+				continue;
+			}
+			FVector Target;
+			if (!PointAlong(Layouts[Site].Flows[0].Points, Data.BaitStartDistance, Target))
+			{
+				continue;
+			}
+			for (int Pass = 0; Pass < 2; Pass++)
+			{
+				for (int Index = 0; Index < Army.Num() && Plan.UnitIds.Num() < Data.BaitUnits; Index++)
+				{
+					const bool bFast = Army[Index].Type == n"LightCavalry" || Army[Index].GarrisonKind == 2;
+					if (bFast == (Pass == 0))
+					{
+						Plan.UnitIds.Add(Army[Index].Id);
+					}
+				}
+			}
+			if (Plan.UnitIds.Num() > 0)
+			{
+				Plan.bSend = true;
+				Plan.Target = Target;
+			}
+			return Plan;
+		}
+		return Plan;
+	}
+
 	// EHOLVolcanoPhase as the site view gives it: 2 Warning (the alert), 3 Erupting.
 	const int PhaseWarning = 2;
 	const int PhaseErupting = 3;
@@ -140,6 +238,92 @@ namespace HOLAIVolcano
 			Ordered.Add(Sources[Order[Place]]);
 		}
 		return Ordered;
+	}
+
+	// The Peasants already at work go to the fresh deposit (ELROND-2250, D427 "the AI runs to it once the lava has cooled"): OrderSources only steers the idle ones and the new choices.
+	// While the window is far and a fresh deposit is present, the standing source of the summary within FreshReach of it (not full) is its source; the Peasants working another source
+	// of the SAME resource (its list of the summary holds their source) go to it, the nearest to it first, at most FreshMaxWorkers and its free places (Places 0: places all around).
+	// The idle ones and the new choices already settle there through OrderSources; a Peasant on another resource, or on a source the summary does not list, is left alone.
+	TArray<FHOLAISourceNear> ListOfResource(const FHOLAISummary& Summary, int Resource)
+	{
+		if (Resource == 0)
+		{
+			return Summary.Food.Sources;
+		}
+		if (Resource == 1)
+		{
+			return Summary.Wood.Sources;
+		}
+		if (Resource == 2)
+		{
+			return Summary.Stone.Sources;
+		}
+		return Summary.Gold.Sources;
+	}
+
+	FHOLAIFreshPlan PlanFreshWorkers(const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoFreshView>& Fresh, const FHOLAISummary& Summary, const FHOLAIVolcanoData& Data)
+	{
+		FHOLAIFreshPlan Plan;
+		if (!IsWindowFar(Sites))
+		{
+			return Plan;
+		}
+		for (int Resource = 0; Resource < 4; Resource++)
+		{
+			const TArray<FHOLAISourceNear> List = ListOfResource(Summary, Resource);
+			for (int Each = 0; Each < List.Num(); Each++)
+			{
+				if (List[Each].bFull || FreshBonus(Sites, Fresh, List[Each].Location, Data) <= 0.f)
+				{
+					continue;
+				}
+				const FHOLAISourceNear Target = List[Each];
+				int Room = Data.FreshMaxWorkers;
+				if (Target.Places > 0)
+				{
+					Room = Math::Min(Room, Target.Places - Target.Occupants);
+				}
+				// The workers: on another source of this list, with their distance to the deposit.
+				TArray<int> Ids;
+				TArray<float> Distances;
+				for (int Peasant = 0; Peasant < Summary.Peasants.Num(); Peasant++)
+				{
+					const FHOLAIUnit Unit = Summary.Peasants[Peasant];
+					bool bOnList = false;
+					for (int Other = 0; Other < List.Num(); Other++)
+					{
+						if (List[Other].SourceIndex == Unit.GatherSourceIndex && Unit.GatherSourceIndex != Target.SourceIndex)
+						{
+							bOnList = true;
+						}
+					}
+					if (!bOnList)
+					{
+						continue;
+					}
+					const float Distance = float(Math::Sqrt(Math::Square(Unit.Location.X - Target.Location.X) + Math::Square(Unit.Location.Y - Target.Location.Y)));
+					// By distance, then by identifier (the Peasants come by identifier): the same plan on every run.
+					int At = Ids.Num();
+					while (At > 0 && Distances[At - 1] > Distance)
+					{
+						At--;
+					}
+					Ids.Insert(Unit.Id, At);
+					Distances.Insert(Distance, At);
+				}
+				for (int Index = 0; Index < Ids.Num() && Index < Room; Index++)
+				{
+					Plan.UnitIds.Add(Ids[Index]);
+				}
+				if (Plan.UnitIds.Num() > 0)
+				{
+					Plan.bSend = true;
+					Plan.SourceIndex = Target.SourceIndex;
+					return Plan;
+				}
+			}
+		}
+		return Plan;
 	}
 
 	// The brain's use of it (ELROND-1940, prio:62): the standing sources of each of the summary's four resources are put slope first while the window is far, so that

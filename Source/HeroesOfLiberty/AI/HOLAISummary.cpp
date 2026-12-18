@@ -60,6 +60,7 @@ namespace
 		Out.bIdle = Unit.Activity == EHOLUnitActivity::Idle;
 		Out.GarrisonKind = static_cast<int32>(HOLGarrison::KindOf(Unit.bSiege, Unit.bHero, Unit.bCavalry, Unit.bRanged));
 		Out.TargetId = Unit.Activity == EHOLUnitActivity::Attacking && Unit.TargetUnitId != 0 ? static_cast<int32>(Unit.TargetUnitId) : INDEX_NONE;
+		Out.GatherSourceIndex = Unit.GatherSourceIndex;
 		return Out;
 	}
 

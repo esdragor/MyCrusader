@@ -209,3 +209,147 @@ void Test_AIVolcanoOrderSourcesRunsToTheFreshDeposit(FUnitTest& T)
 	const TArray<FHOLAISourceNear> InAlert = HOLAIVolcano::OrderSources(OneSite(2, 60), OneLayout(), OneFresh(true, 15000.f, -1500.f), Sources, Data);
 	T.AssertEquals(10, InAlert[0].SourceIndex, "in the alert the order is left alone");
 }
+
+FHOLAIUnit ArmyUnit(int Id, FName Type, int GarrisonKind)
+{
+	FHOLAIUnit Unit;
+	Unit.Id = Id;
+	Unit.Type = Type;
+	Unit.GarrisonKind = GarrisonKind;
+	return Unit;
+}
+
+TArray<FHOLAIUnit> MixedArmy()
+{
+	TArray<FHOLAIUnit> Army;
+	Army.Add(ArmyUnit(31, n"Spearman", 0));
+	Army.Add(ArmyUnit(32, n"LightCavalry", 2));
+	Army.Add(ArmyUnit(33, n"Archer", 1));
+	Army.Add(ArmyUnit(34, n"LightCavalry", 2));
+	return Army;
+}
+
+// The bait (ELROND-2240, Q-volcan-ia-appat-2215: Q1 = A, Q2 = B). Hard, 20 s before the lava (BaitLeaveSeconds 15 + BaitLeadSeconds 5): one light cavalryman walks to the start
+// of the track, 50 m along the flow's line from the crater; the order carries the unit and the point.
+void Test_AIVolcanoBaitIsOneLightCavalryOnTheTrackStart(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), MixedArmy(), Data);
+	T.AssertTrue(Plan.bSend, "Hard sends a bait 20 s before the lava");
+	T.AssertEquals(1, Plan.UnitIds.Num(), "one bait unit");
+	if (Plan.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(32, Plan.UnitIds[0], "the first light cavalryman, not the spearman before him");
+	}
+	T.AssertEquals(5000.f, Plan.Target.X, "50 m along the flow from the crater");
+	T.AssertEquals(0.f, Plan.Target.Y, "on the line");
+}
+
+// With no cavalry the first soldier of the army serves; two bait units take the cavalry first, then the others.
+void Test_AIVolcanoBaitFallsBackToTheFirstSoldier(FUnitTest& T)
+{
+	TArray<FHOLAIUnit> Foot;
+	Foot.Add(ArmyUnit(41, n"Spearman", 0));
+	Foot.Add(ArmyUnit(42, n"Archer", 1));
+	const FHOLAIVolcanoData Data;
+	const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 18), OneLayout(), Foot, Data);
+	T.AssertTrue(Plan.bSend, "a bait is sent without cavalry");
+	if (Plan.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(41, Plan.UnitIds[0], "the first soldier serves");
+	}
+	FHOLAIVolcanoData Two;
+	Two.BaitUnits = 2;
+	const FHOLAIBaitPlan TwoPlan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), MixedArmy(), Two);
+	T.AssertEquals(2, TwoPlan.UnitIds.Num(), "BaitUnits 2: two units");
+	if (TwoPlan.UnitIds.Num() == 2)
+	{
+		T.AssertEquals(32, TwoPlan.UnitIds[0], "the cavalry first");
+		T.AssertEquals(34, TwoPlan.UnitIds[1], "the second cavalryman");
+	}
+}
+
+// Hard only, and only in the window: not Easy or Normal, not in the long alert (21 s and more), not once the bait has to leave (15 s and less), not in the eruption,
+// not without a flow or without an army.
+void Test_AIVolcanoBaitOnlyHardAndOnlyInItsWindow(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Normal, OneSite(2, 20), OneLayout(), MixedArmy(), Data).bSend, "Normal sends no bait");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Easy, OneSite(2, 20), OneLayout(), MixedArmy(), Data).bSend, "Easy sends no bait");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 21), OneLayout(), MixedArmy(), Data).bSend, "21 s: too early");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 15), OneLayout(), MixedArmy(), Data).bSend, "15 s: the bait leaves");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(3, -1), OneLayout(), MixedArmy(), Data).bSend, "no bait in the eruption");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), TArray<FHOLVolcanoSiteLayout>(), MixedArmy(), Data).bSend, "no layout, no track");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), TArray<FHOLAIUnit>(), Data).bSend, "no army, no bait");
+}
+// ELROND-2250 (prio:62, D427): the Peasants already at work on the same resource go and work the fresh deposit (the idle ones and the new choices already do, OrderSources).
+FHOLAIUnit WorkerOn(int Id, int SourceIndex, float X)
+{
+	FHOLAIUnit Unit;
+	Unit.Id = Id;
+	Unit.Type = n"Peasant";
+	Unit.Location = FVector(X, 0.f, 0.f);
+	Unit.GatherSourceIndex = SourceIndex;
+	return Unit;
+}
+
+FHOLAISourceNear PlacesAt(int Index, float X, float Y, int Places, int Occupants)
+{
+	FHOLAISourceNear Source = SourceAt(Index, X, Y);
+	Source.Places = Places;
+	Source.Occupants = Occupants;
+	return Source;
+}
+
+FHOLAISummary WoodSummary()
+{
+	FHOLAISummary Summary;
+	Summary.Wood.Sources.Add(PlacesAt(11, 10000.f, 2500.f, 0, 0));
+	Summary.Wood.Sources.Add(PlacesAt(20, 15000.f, -1500.f, 4, 1));
+	Summary.Food.Sources.Add(PlacesAt(30, 9000.f, 0.f, 0, 0));
+	Summary.Peasants.Add(WorkerOn(5, 11, 12000.f));
+	Summary.Peasants.Add(WorkerOn(6, 11, 11000.f));
+	Summary.Peasants.Add(WorkerOn(7, -1, 0.f));
+	Summary.Peasants.Add(WorkerOn(8, 20, 15000.f));
+	Summary.Peasants.Add(WorkerOn(9, 30, 9000.f));
+	return Summary;
+}
+
+// The cooled flow's fresh deposit (source 20, wood, 3 free places of 4): the two Peasants on the other wood source go, nearest the deposit first; not the idle one, not the one
+// already on the deposit, not the one on food.
+void Test_AIVolcanoWorkingPeasantsGoToTheFreshDeposit(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	const FHOLAIFreshPlan Plan = HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(true, 15000.f, -1500.f), WoodSummary(), Data);
+	T.AssertTrue(Plan.bSend, "the fresh deposit calls its workers");
+	T.AssertEquals(20, Plan.SourceIndex, "to the fresh deposit's source");
+	T.AssertEquals(2, Plan.UnitIds.Num(), "the two wood workers of the other source");
+	if (Plan.UnitIds.Num() == 2)
+	{
+		T.AssertEquals(5, Plan.UnitIds[0], "the nearest to the deposit first");
+		T.AssertEquals(6, Plan.UnitIds[1], "then the next");
+	}
+}
+
+// Only while the window is far with a fresh deposit; capped by its free places (and FreshMaxWorkers); not into a full source.
+void Test_AIVolcanoFreshWorkersOnlyWhenTheWindowIsFarAndThereIsRoom(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(2, 60), OneFresh(true, 15000.f, -1500.f), WoodSummary(), Data).bSend, "no relocation in the alert");
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(false, 15000.f, -1500.f), WoodSummary(), Data).bSend, "no fresh deposit, no relocation");
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), TArray<FHOLVolcanoFreshView>(), WoodSummary(), Data).bSend, "no registry, no relocation");
+
+	FHOLAISummary Tight = WoodSummary();
+	Tight.Wood.Sources[1].Places = 2;
+	Tight.Wood.Sources[1].Occupants = 1;
+	const FHOLAIFreshPlan One = HOLAIVolcano::PlanFreshWorkers(OneSite(5, -1), OneFresh(true, 15000.f, -1500.f), Tight, Data);
+	T.AssertEquals(1, One.UnitIds.Num(), "one free place: one worker");
+
+	FHOLAISummary Full = WoodSummary();
+	Full.Wood.Sources[1].bFull = true;
+	T.AssertFalse(HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(true, 15000.f, -1500.f), Full, Data).bSend, "a full source takes nobody");
+
+	FHOLAIVolcanoData Few;
+	Few.FreshMaxWorkers = 1;
+	T.AssertEquals(1, HOLAIVolcano::PlanFreshWorkers(OneSite(4, -1), OneFresh(true, 15000.f, -1500.f), WoodSummary(), Few).UnitIds.Num(), "FreshMaxWorkers 1: one worker");
+}

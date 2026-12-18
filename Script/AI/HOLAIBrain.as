@@ -353,9 +353,32 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			const FHOLAISummary VolcanoSummary = HOLAISummary::ReadAISummary(PlayerIndex);
 			const EHOLAIDifficulty VolcanoLevel = HOLAILives::Played(VolcanoSummary.Level, float(GetStepIndex()) / 20.f, HOLAIArmy::DefaultData().Lives);
 			const FHOLAIVolcanoData VolcanoData;
-			if (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData))
+			// The Hard bait (ELROND-2240, Q-volcan-ia-appat-2215): in its window (20 to 16 s before the lava) it is sent AFTER the evacuation of the alert's first seconds;
+				// the window's own thoughts do not evacuate again (they would recall it at once), and the evacuation resumes at 15 s, which brings the bait home.
+				TArray<FHOLVolcanoSiteLayout> VolcanoLayouts;
+				for (int Site = 0; Site < VolcanoSites.Num(); Site++)
+				{
+					VolcanoLayouts.Add(HOLVolcano::GetSiteLayout(Site));
+				}
+				const FHOLAIBaitPlan Bait = HOLAIVolcano::PlanBait(VolcanoLevel, VolcanoSites, VolcanoLayouts, VolcanoSummary.Army, VolcanoData);
+				if (Bait.bSend)
+				{
+					HOLAIOrder::IssueAIMoveOrder(PlayerIndex, Bait.UnitIds, Bait.Target);
+				}
+				else if (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData))
 			{
 				HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
+			}
+			// ELROND-2250 (prio:62, D427): once the lava has cooled, the Peasants already at work on the same resource go to the fresh deposit (the idle ones already do, OrderSources).
+			TArray<FHOLVolcanoFreshView> VolcanoFresh;
+			for (int Site = 0; Site < VolcanoSites.Num(); Site++)
+			{
+				VolcanoFresh.Add(HOLVolcano::GetFreshDeposit(Site));
+			}
+			const FHOLAIFreshPlan FreshPlan = HOLAIVolcano::PlanFreshWorkers(VolcanoSites, VolcanoFresh, VolcanoSummary, VolcanoData);
+			if (FreshPlan.bSend)
+			{
+				HOLAIOrder::IssueAIGatherOrder(PlayerIndex, FreshPlan.UnitIds, FreshPlan.SourceIndex);
 			}
 		}
 		return bThought;

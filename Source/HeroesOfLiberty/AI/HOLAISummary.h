@@ -234,6 +234,10 @@ struct HEROESOFLIBERTY_API FHOLAIUnit
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	int32 TargetId = INDEX_NONE;
 
+	/** ELROND-2250 (prio:62, D427): the source it works on now (FHOLAISourceNear::SourceIndex, the simulation's FHOLGatherFragment::SourceIndex); INDEX_NONE for a unit with none (an idle Peasant, a soldier). */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	int32 GatherSourceIndex = INDEX_NONE;
+
 	/** S4-b: its garrison kind, the value of HOLGarrison::EKind (0 melee, 1 ranged, 2 cavalry, 3 siege, 4 hero); INDEX_NONE until read. The rule that admits a kind stays HOLGarrisonRules.as. */
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	int32 GarrisonKind = INDEX_NONE;
