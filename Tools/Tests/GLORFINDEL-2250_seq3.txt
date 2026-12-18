@@ -1,0 +1,23 @@
+# GLORFINDEL-2250 (prio:219 / prio:231) : suite reelle pour net_match.ps1 -Clients 1 -ClientSequenceFile (client reseau pur) : la PATROUILLE. Le joueur du slot 0 a son armee de depart (4 Cavaliers legers, hol.Select.Type LightCavalry, apres 14 s de replication) : F (hol.Select.Grid 7) arme le mode 104, un vrai clic gauche sur le sol lance la patrouille. Le client PUR n a pas de sous-systeme de commandes : chaque trajet part par RequestAttackMoveUnits (RPC). Attendu : "PatrolBridge: patrol started", puis le trajet de retour envoye par le client ("PatrolBridge: leg sent by RPC", GLORFINDEL-2250 : red until that line exists), positions (Units.Where) vers B puis de retour vers A.
+# SANS -Headless : un client -nullrhi a une fenetre de taille 0 (clic sur le sol : "the point is not on the screen").
+waitmap Plain
+waitlog Camera above the start
+frames 30
+wait 14
+hol.Units.Where
+hol.Select.Type LightCavalry
+waitlog Select type LightCavalry: 4 units
+hol.Select.Grid 7
+waitlog Grid: armed mode 104
+hol.Select.LeftClickGround -15000 1500
+waitlog Scripted left click at
+waitlog PatrolBridge: patrol started
+wait 4
+hol.Units.Where
+# retour : le trajet de retour est envoye par le client (RPC), les hommes reviennent vers le point de depart
+waitlog PatrolBridge: leg sent by RPC
+wait 6
+hol.Units.Where
+wait 6
+hol.Units.Where
+quit
