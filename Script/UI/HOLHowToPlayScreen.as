@@ -117,6 +117,8 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 		{
 			RemoveFromParent();
 			HOLHowToPlayOpen::Forget(this);
+			// Opened over the Learn screen, whose button opened this one: it takes the focus back (CELEBORN-2240).
+			HOLLearnOpen::Uncovered();
 			return;
 		}
 		Show();

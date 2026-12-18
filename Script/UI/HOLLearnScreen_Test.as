@@ -170,6 +170,36 @@ void Test_LearnBackFromHowToPlayReturnsToLearn(FUnitTest& T)
 	HOLScreenTest::EndScreenTest();
 }
 
+// CELEBORN-2240: Back from How to play (opened over Learn) hands the focus back to Learn, on the button that opened How to play; before, the
+// focus died with the closed screen and Learn showed no focused button. The real chain: How to play's Back press -> Act -> Learn's entry.
+void Test_LearnTakesFocusBackWhenHowToPlayCloses(FUnitTest& T)
+{
+	UHOLLearnScreen Screen = LRN_MakeScreen(T);
+	if (Screen == nullptr)
+		return;
+	UHOLLearnEntry LearnEntry = UHOLLearnEntry::Get();
+	UHOLHowToPlayEntry HowToEntry = UHOLHowToPlayEntry::Get();
+	UHOLHowToPlayScreen HowTo = Cast<UHOLHowToPlayScreen>(HOLScreenTest::CreateScreenForTest(UHOLHowToPlayScreen::StaticClass()));
+	if (LearnEntry == nullptr || HowToEntry == nullptr || HowTo == nullptr)
+	{
+		T.AssertTrue(false, "the Learn and How to play entries exist in the test world");
+		HOLScreenTest::EndScreenTest();
+		return;
+	}
+	HowTo.Build();
+	LearnEntry.Screen = Screen;
+	HowToEntry.Screen = HowTo;
+	Screen.FocusAsked = nullptr;
+	const bool bDone = HowTo.Press(n"HowToPlayBack");
+	T.AssertTrue(bDone, "the How to play Back button is pressed");
+	T.AssertFalse(HowTo.State.bOpen, "How to play is closed");
+	T.AssertTrue(Screen.FocusAsked != nullptr, "Learn asked for the focus when How to play closed");
+	T.AssertTrue(Screen.FocusAsked == Screen.HowToPlayButton, "the focus returns to the button that opened How to play");
+	LearnEntry.Screen = nullptr;
+	HowToEntry.Screen = nullptr;
+	HOLScreenTest::EndScreenTest();
+}
+
 // The line after the msgctxt "<Context>" whose msgstr is filled: true when the .po translates the key.
 bool LRN_PoTranslates(const FString& Po, const FString& Context)
 {

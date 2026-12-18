@@ -258,10 +258,24 @@ class UHOLLearnScreen : UHOLScriptScreen
 	// Gives the focus to FocusTarget: only on the viewport (a test world or a closed screen has no Slate focus to give).
 	void FocusFirst()
 	{
-		UButton Target = FocusTarget();
+		FocusButton(FocusTarget());
+	}
+
+	// The button the screen last asked the focus for (CELEBORN-2240): a headless test world has no Slate focus to read back, so the request is kept.
+	UButton FocusAsked;
+
+	void FocusButton(UButton Target)
+	{
+		FocusAsked = Target;
 		APlayerController Pad = GetOwningPlayer();
 		if (Target != nullptr && Pad != nullptr && IsInViewport())
 			Target.SetUserFocus(Pad);
+	}
+
+	// How to play was closed over this screen (CELEBORN-2240, prio:312): its Back button held the focus and is gone, so the pad would have
+	// nothing to move. STUB (red first): no focus is given back yet.
+	void ReturnFocus()
+	{
 	}
 
 	// The focus style (CELEBORN-2215): the button holding the pad / keyboard focus shows apart from the others (a UButton draws no focus
@@ -349,6 +363,14 @@ namespace HOLLearnOpen
 		if (HowTo != nullptr && HowTo.Screen != nullptr)
 			return HowTo.Screen.Press(n"HowToPlayBack");
 		return Screen.Press(HOLLearnRules::BackName());
+	}
+
+	// How to play just closed (its Act calls this): the Learn screen under it, if it is open, takes the focus back.
+	void Uncovered()
+	{
+		UHOLLearnEntry Entry = UHOLLearnEntry::Get();
+		if (Entry != nullptr && Entry.Screen != nullptr && !Entry.Screen.bClosed)
+			Entry.Screen.ReturnFocus();
 	}
 
 	void Forget(UHOLLearnScreen Screen)
