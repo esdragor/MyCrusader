@@ -293,7 +293,7 @@ on modifie une ligne dans le document nommé à sa fin. Une ligne disparaît dè
 - HALDIR-1315 (haldir-libre-1920, d2280743e, sans C++) : mesh provisoire du SpectreAssassin fait, preflight forum_garrison PASS ; reste Cannon et Trebuchet -> Docs/Sujets/VisuelEtAnimations.md
 - Variantes de chutes par type (2 ou 3, choisies par unité) *(après le prototype)* -> Docs/Sujets/VisuelEtAnimations.md
 - Biomes : B0 à B3 avancés dans main ; coût S1 / S2 et B4 en tâches ; B5 et lecture des couleurs soleil / ciel / brume du monde (C++) à vérifier -> Docs/Sujets/VisuelEtAnimations.md
-- Forum, revue K à T (2026-11-08) : avis de l'utilisateur à vérifier -> Docs/Sujets/VisuelEtAnimations.md
+- Forum : K retenu comme modèle final, définitif (D1080, 2026-12-18) ; revue K à T / U à AD sans objet -> Docs/Sujets/VisuelEtAnimations.md
 - Visuel des bâtiments : Forum « K » retenu ; autres bâtiments, coût S1 et question ouverte sur les limites du kit pour la variété des factions : à vérifier -> Docs/Sujets/VisuelEtAnimations.md
 - Placeholders, mesh provisoire des 7 DA_Art vides : ARWEN-1330 / ARWEN-1400, branche art-placeholders-1330 (tip 0e7268bc7) : Abomination FAIT (cylindre du moteur, script lancé 2026-12-13 14:04, .uasset commité, pré-vol forum_garrison PASS sans « has no mesh ») ; 6 bâtiments : D1074 = A (2026-12-18), ils gardent la forme bloc et tour -> Docs/Sujets/VisuelEtAnimations.md
 - D1025 : textes D928 et D929 corrigés (atelier = dossier ou zip, bâtiments et ressources seulement ; décor et accessoires ajoutés par l'équipe) — SAURON-1600 -> Docs/Sujets/VisuelEtAnimations/Artistes.md
