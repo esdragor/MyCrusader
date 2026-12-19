@@ -12,6 +12,7 @@ param(
   [string]$Settings = (Join-Path $env:USERPROFILE '.claude\settings.json'),
   [string]$Plugin = 'clangd-shiva@shiva-lsp',
   [string]$Keep = 'unreal-angelscript-shiva@shiva-lsp',
+  [string]$LocalSettings = 'C:\Users\baudo\Documents\MyCrusader\.claude\settings.local.json',
   [int]$ClangdCount = -1,
   [ValidateSet('', 'Off', 'On')][string]$Expect = ''
 )
