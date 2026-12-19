@@ -1,0 +1,58 @@
+# CELEBORN-0950 : la fenetre de duel recue (titre, secondes, boutons Accepter / Refuser) en langue 'en' : le tutoriel (chapitre 7) de tutoriel_lot2, l'IA defie, vrai clic sur le bouton ; la langue se change au menu (hol.UI.Language en) avant le Tutoriel.
+# Tutoriel scenarise, lot 2 (Tutoriel prio:311, D1063, D1065, D1066 C) : la partie de tutoriel lancee par le vrai clic (Apprendre puis Tutoriel) sur sa carte
+# Tutorial hors table ; hol.Tutorial.Chapter (developpement) saute au chapitre 5 (armee), puis 6 (combat : l'IA recoit sa petite vague et l'envoie, elle
+# arrive sur la base), puis 7 (heros et duel : le heros de l'IA marche au centre, celui du joueur y est conduit, l'IA defie, vrai clic sur Accepter), puis la fin.
+# GESTE : clics reels (Apprendre, Tutoriel, Accepter) ; les sauts de chapitre et la marche du heros du joueur sont des commandes de developpement.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language en
+frames 20
+hol.Mouse.Click LearnButton
+waitlog Learn: learn: open
+frames 20
+hol.Mouse.Click 960 497
+waitlog Tutorial chapter 1/8
+waitlog Starting hero of slot 1 spawned at
+frames 60
+capture celeborn_duel_en_carte
+note 1. La partie de tutoriel sur sa carte a elle (Tutorial, hors de la table) : panneau "Camera et selection", "chapitre 1 / 8".
+hol.Tutorial.Chapter 5
+waitlog Tutorial chapter 5/8 Army
+frames 30
+capture celeborn_duel_en_armee
+note 2. Chapitre 5 "Armee" : Caserne et 3 hallebardiers, "chapitre 5 / 8".
+hol.Tutorial.Chapter 6
+waitlog Tutorial chapter 6/8 Combat
+waitlog Tutorial: AI slot 1 sends its wave
+frames 30
+capture celeborn_duel_en_combat
+note 3. Chapitre 6 "Combat" : la consigne, l'IA recoit sa vague et l'envoie (journal).
+# La vague met environ 100 s a marcher 288 m et a se battre (GLORFINDEL-1453, 1er essai : repoussee 98 s apres son depart) ; un waitlog attend 60 s au plus.
+wait 60
+hol.Camera.Focus -12000 0
+frames 30
+capture celeborn_duel_en_vague
+note 4. La vague arrive sur la base du joueur.
+waitlog Tutorial: the wave of AI slot 1 is repelled
+waitlog Tutorial chapter 7/8 Duel
+frames 30
+capture celeborn_duel_en_duel
+note 5. Vague repoussee : chapitre 7 "Heros et duel".
+# La fenetre du defi est en haut au centre (y 140), sous le panneau des notes du scenario : on vide les notes pour la voir et la cliquer
+# (3e essai : le clic nomme DuelAcceptButton tombait sur le panneau des notes, "on SBorder").
+notereset
+hol.Units.Move 0 0 0
+# Pas d'attente fixe ici : le defi n'attend la reponse que 6,5 s (2e essai : un wait 30 l'a laisse expirer, "Duel ended ... end 2" et Hesitation).
+waitlog Tutorial: AI slot 1 challenges slot 0
+hol.Camera.Focus 0 0
+frames 10
+capture celeborn_duel_en_defi
+hol.Mouse.Click DuelAcceptButton
+waitlog accepts at step
+note 6. Le heros de l'IA a defie celui du joueur au centre ; vrai clic sur Accepter.
+frames 20
+capture celeborn_duel_en_started
+quit
