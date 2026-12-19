@@ -1,21 +1,19 @@
-# GALADRIEL-0950 (prio:60 Autel de sang, D1007) - rapport
+# GALADRIEL-0950 (prio:61 D1081, capacites de heros generiques reservees au Paladin)
 
-APPELS_DECLARES: ~28 (arret a 10:02, 30 min atteintes : 2 rejeux de 7 et 8 min)
-HEURE_DEBUT/HEURE_FIN: 09:41 / 10:02
-PREMIER_BUILD: sans C++   BUILD: NON COMPILE (aucun build, script seulement)   LAUNCHCHECK_DEBUT: sans C++
-TEST_ROUGE: aucun (CAUSE non vue, 3g : instrumentation seule) ; assertit l'effet : non   TEST_ROUGE_SEPARE: non (pas de test livre, cause inconnue)
-COMMITS: 1 (d817e8b50, instrumentation + scenario), dernier a ~10:01, merge_main_fait: non (branche palier3-legions-1530 au niveau de main 65e1d801b, DLL non verifiee)
-TESTS: aucun quick_check lance ; TESTS_TAUTOLOGIQUES: 0
-ESSAIS: legions_necro_raise_altar rejoue 2 fois (play.ps1 legions_necro_raise_altar -Hidden -Root C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel) : LOGIQUE SEULEMENT, aucun PNG ouvert, preflight non lance. Run 1 : timeout au pas 29 (wait 40, machine lente). Run 2 (waits 4 x 22 s) : arrive a la levee, REFUSEE, puis timeout au pas 39 (waitlog channels a raise).
-QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
+APPELS_DECLARES: 42 (arret a 45 vus ; seuil 80 juge sur tool_uses de la principale)
+HEURE_DEBUT/HEURE_FIN: 09:55 / 10:21 (arret dur 11:08 non atteint ; 1 seule tache : une 2e ne tenait pas dans les 45 appels)
+PREMIER_BUILD: 09:58 (bouchon, PASS 334 s)   BUILD: PASS (2e build 10:16, 93 s)   LAUNCHCHECK_DEBUT: binaire plus vieux que HOLFactionRulesReadLibrary.cpp (DLL 00:36 contre source 09:57) : build lance, resolu
+TEST_ROUGE: ad516092c + assertit l'effet : oui (les cellules A et Z de la vraie grille, par HOLCommandGridRules::GetCommand sur un contexte dont bHero vient de FTable::CarriesHeroAbilities sur le vrai Factions.csv)   TEST_ROUGE_SEPARE: oui (ad516092c bouchon + test, a40cef94b correctif)
+COMMITS: 2, dernier a 10:20 (galadriel-heros-0950), merge_main_fait: non (branche creee depuis main 33a7998c8, DLL a jour avec elle)
+TESTS: quick_check -Parts tests rouge 10:13 = 3044/3046 FAIL (Test_DamnedLordGridHasNoGenericHeroAbilities, Test_GenericHeroAbilitiesFollowTheFactionsRow) ; vert 10:20 = 3046/3046 PASS (Match.Factions.Tables et Sweeps inclus) ; TESTS_TAUTOLOGIQUES: 0 ; TESTS_SCRIPT_AJOUTES: 2 (Test_DamnedLordGridHasNoGenericHeroAbilities, Test_GenericHeroAbilitiesFollowTheFactionsRow, dans HOLDamnedLordAbilities_Test.as) ; BUILDS_DEMANDES: 0 (deja compile et teste ici) ; TYPES_A_EXPOSER: aucun (UHOLFactionRulesReadLibrary::CarriesHeroAbilities ajoute et utilise)
+ESSAIS: aucun (rien joue, pas de scenario : le branchement AHOLPlayerController::GetCommandHero n'est couvert par aucun test, la regle qu'il appelle l'est)
+QUESTIONS: aucune neuve (Retours\Q-seigneur-damne-capacites-heros-2240.md deja repondue C = Paladin seul) ; RETRAIT_CAPACITE: Serrez les rangs (A) et Etendard (Z) du Seigneur Damne (Legions), derriere la donnee par faction (ligne HeroAbilities de Tools/Data/Factions.csv + copie BuiltInRoles de HOLFactionRules.cpp) ; branche galadriel-heros-0950, reponse utilisateur D1081.
 FAIT / RESTE:
-- Cout d'affichage des corps : deja MESURE par ELROND-1530 (~3,5 us GPU par corps, 1441 corps +5 ms, pas de plafond) ; non refait.
-- Chaine d'appel (3f) : PickRaiseSequence (HOLRpcPlayer.as:1303) -> HOLConstructionRead::GetStandingBuildingCells -> UHOLConstructionReadLibrary::GetStandingBuildingCells (HOLConstructionReadLibrary.cpp:581) -> FHOLBuildingIterator / AHOLBuilding::Registry (HOLBuilding.cpp:699-740) : le correctif, s'il est dans la bibliotheque, est C++.
-- CAUSE PARTIELLE (journal du run 2, 08:54:55 UTC) : "library list 2 buildings, world actors 2" ; les 2 acteurs sont HOLBuilding_0 (-16400,0) et HOLBuilding_1 (16400,0), les MainCentre, tous deux dans la liste de la bibliotheque. L'Autel n'est PAS dans le monde (GetAllActorsOfClass) a 92 s : le registre n'est donc PAS en cause, ce qui CORRIGE l'hypothese d'ELROND-1600. Le corps etait encore la a 90,7 s ("Corpse report ... oldest 90.7 s, 0 removed").
-- Cheat de pose : HOLControllerCommands.as:227 -> ServerCheatSpawnBuilding (HOLRpcPlayer.as:1686) -> HOLRpcBridge::CheatSpawnBuilding -> AHOLPlayerController::DoCheatSpawnBuilding (HOLPlayerController.cpp:4263, journal "Cheat: spawned BloodAltar of slot 1 at (-12400, 400)" vu au run 2).
-- RESTE (prochain agent) : trouver quand l'Autel quitte le monde (detruit ? PV a 0 ? ; les 3 Lanciers du siege 0 sont a 1,5 m du lieu, ils peuvent le frapper) : journal a l'ajout et a la mort (script : lire la vie, ou test avec les Lanciers du siege 0 poses loin) ; puis le test rouge (HOLRaiseOrder avec Autel du siege du corps) et le correctif.
-- Instrumentation temporaire : 15 lignes Log "GALADRIEL-0950" dans PickRaiseSequence (a retirer au correctif).
-NON VERIFIE : la raison de la disparition de l'Autel ; que le scenario passe avec 4 x 22 s ; la levee avec un Autel CONSTRUIT (non cheat) ; DIAGNOSTICS_AS non relus (le script a compile, vu par le journal du run 2).
+- Role HeroAbilities ajoute a Factions.csv (Dawn et Templars = Hero ; Legions aucune ligne = aucun porteur), copie integree, parseur (role connu), HOLFactionRules::Roles::HeroAbilities.
+- FTable::CarriesHeroAbilities(Key, UnitType) (ligne de la faction resolue, pas de repli sur l'Aube) + wrapper script ; GetCommandHero (HOLPlayerController.cpp:2582) exige categorie Hero ET porteur.
+- Ligne prio:3 Galadriel de SeigneurDamne.md cochee (7387631f0 et 0cbf04b4c sont ancetres de HEAD, donc dans main). Avancement et Journal ecrits (edit_line.ps1).
+- RESTE : fusion de galadriel-heros-0950 par l'integrateur ; la tache prio:61 reste [ ] jusqu'a la fusion ; un Seigneur Damne n'aura ses capacites qu'avec son kit (D681 (2)) ; un rejeu a l'ecran (selectionner le Seigneur Damne, A et Z vides) n'a pas ete fait.
+NON VERIFIE: rendu a l'ecran ; HOLGameScreen (bHeroCellsShown) lit les commandes de la grille donc suit, non rejoue ; Templiers : seulement par le test de donnees (leur heros du role Hero = Hero). Fichiers non suivis GALADRIEL0950_build1/build2/qc_red/qc_green.txt laisses dans le worktree. Une attente par boucle (Start-Sleep 15, un seul appel) a servi a attendre le quick_check lance en arriere-plan (contraire a 3d).
 PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel
-ANOMALIES_PROCESSUS: 1er run fait par un play.ps1 de 7 min (shaders, ShaderCompileWorker fermes par play.ps1) ; premier Edit au 19e appel (regle "avant le 6e" non tenue : lecture de la chaine d'appel demandee par 3f d'abord).
-GIT_STATUS_PRINCIPALE: hors docs voulus : modifications docs d'autres sessions (Auto_Journey_File.md, LegionsNoires.md, etc.) ; mon seul ajout = ligne GALADRIEL-0950 dans Docs/GDD/Factions/LegionsNoires.md : oui
+ANOMALIES_PROCESSUS: editeur occupe par un autre agent au premier quick_check (file de 2, attente 15 s), sans suite.
+GIT_STATUS_PRINCIPALE: docs seuls modifies par moi (SeigneurDamne.md, EtapeDefini.md et Auto_Journey_File.md regeneres) ; le reste du status etait deja la : oui
