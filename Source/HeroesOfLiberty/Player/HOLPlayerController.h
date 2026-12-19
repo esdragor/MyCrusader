@@ -582,6 +582,8 @@ public:
 	void RequestCheatGatherSpeed(float Scale);
 	/** Q-chapelle-moine, scenarios: every living unit of the local player, but the King, is wounded to Percent of its maximum health (hol.Cheat.Wound). */
 	void RequestCheatWound(int32 Percent);
+	/** GLORFINDEL-V4B, scenarios (hol.Cheat.KillSelected): every unit of the current selection, any owner, dies at once. Solo and listen host only (the simulation lives there). */
+	void DoCheatKillSelected();
 	/**
 	 * D345.2a, until the units attack buildings: Amount of damage of AttackType (EHOLAttackType as a byte) on the building
 	 * nearest Point on the server (any player's), its armour taken off; destroyed at 0 (hol.Cheat.DamageNear, DamageSelected).

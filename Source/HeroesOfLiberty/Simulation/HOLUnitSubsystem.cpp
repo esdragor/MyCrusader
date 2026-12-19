@@ -1061,6 +1061,12 @@ int32 UHOLUnitSubsystem::KillUnitsWhere(const TFunctionRef<bool(uint32 UnitId, F
 	return Killed;
 }
 
+int32 UHOLUnitSubsystem::KillUnitIds(const TConstArrayView<uint32> UnitIds)
+{
+	// The one path of the other kills (KillUnitsWhere: 0 health, Dying, the death noted in the match statistics), restricted to the named ids.
+	return KillUnitsWhere([&UnitIds](const uint32 UnitId, FName, const uint8, const FVector&, const float) { return UnitIds.Contains(UnitId); });
+}
+
 int32 UHOLUnitSubsystem::ForEachLivingUnit(const TFunctionRef<void(uint8 Owner, const FVector& Location)> Visit) const
 {
 	return ForEachLivingUnitWithType([&Visit](uint32, FName, const uint8 Owner, const FVector& Location) { Visit(Owner, Location); });

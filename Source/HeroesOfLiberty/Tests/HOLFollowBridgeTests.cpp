@@ -459,4 +459,33 @@ bool FHOLFollowNoScriptClassSearchesOnceTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// GLORFINDEL-V4B (hol.Cheat.KillSelected, scenario follow_dead): the cheat kills exactly the ids it is given. On the real chain (Place -> KillUnitIds -> the script's
+// IsUnitAlive read, the one the Follow bridge's Step uses to see a lost target): the two named units are gone, the third lives, a second call kills nothing.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCheatKillUnitIdsTest, "HeroesOfLiberty.Cheat.KillUnitIds", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLCheatKillUnitIdsTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 A = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 B = Test.Place(FName(TEXT("Spearman")), FVector(1000.0, 0.0, 0.0));
+	const uint32 C = Test.Place(FName(TEXT("Spearman")), FVector(2000.0, 0.0, 0.0));
+	if (TestTrue(TEXT("Three units born"), A != 0 && B != 0 && C != 0))
+	{
+		TestTrue(TEXT("They are alive before the cheat"), UHOLUnitScriptLibrary::IsUnitAlive(Test.World, static_cast<int32>(A)) && UHOLUnitScriptLibrary::IsUnitAlive(Test.World, static_cast<int32>(B)));
+		const TArray<uint32> Doomed{ A, B, 0xFFFFFFu };
+		TestEqual(TEXT("Two living units named (one id unknown): two killed"), Test.Units->KillUnitIds(Doomed), 2);
+		TestFalse(TEXT("The first named unit is gone"), UHOLUnitScriptLibrary::IsUnitAlive(Test.World, static_cast<int32>(A)));
+		TestFalse(TEXT("The second named unit is gone"), UHOLUnitScriptLibrary::IsUnitAlive(Test.World, static_cast<int32>(B)));
+		TestTrue(TEXT("The unit not named lives"), UHOLUnitScriptLibrary::IsUnitAlive(Test.World, static_cast<int32>(C)));
+		TestEqual(TEXT("A second call on the same ids kills nothing"), Test.Units->KillUnitIds(Doomed), 0);
+	}
+	Test.Destroy();
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

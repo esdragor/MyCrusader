@@ -375,6 +375,18 @@ namespace UE::HeroesOfLiberty::Player
 			}
 		}));
 
+	/** GLORFINDEL-V4B (scenario follow_dead): the selected units die at once, a unit being followed included. Development only (cheats must be on). */
+	FAutoConsoleCommand KillSelectedCommand(
+		TEXT("hol.Cheat.KillSelected"),
+		TEXT("hol.Cheat.KillSelected: every selected unit dies at once (scenarios; solo or host, cheats on)"),
+		FConsoleCommandDelegate::CreateLambda([]()
+		{
+			for (AHOLPlayerController* Controller : GetLocalControllers())
+			{
+				Controller->DoCheatKillSelected();
+			}
+		}));
+
 	/** The F1, F2, F3 keys (D30, the user's trial of J6a.5), without the keyboard. */
 	FAutoConsoleCommand CategoryCommand(
 		TEXT("hol.Select.Category"),
@@ -4077,6 +4089,25 @@ void AHOLPlayerController::DoCheatWound(const int32 Percent)
 		const int32 Wounded = Units->WoundUnits(HOLPlayerState->GetPlayerIndex(), Percent);
 		UE_LOG(LogHOLMatch, Display, TEXT("Cheat: slot %d wound to %d %%, %d units wounded"), HOLPlayerState->GetPlayerIndex(), FMath::Clamp(Percent, 1, 100), Wounded);
 	}
+#endif
+}
+
+void AHOLPlayerController::DoCheatKillSelected()
+{
+#if !UE_BUILD_SHIPPING
+	if (IsCheatRefused(TEXT("killselected")))
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	if (!Units || World->GetNetMode() == NM_Client)
+	{
+		UE_LOG(LogHOLMatch, Display, TEXT("Cheat: killselected needs the simulation (solo or the host), not a client"));
+		return;
+	}
+	const int32 Killed = Units->KillUnitIds(GetSelectedUnits());
+	UE_LOG(LogHOLMatch, Display, TEXT("Cheat: %d selected units killed"), Killed);
 #endif
 }
 
