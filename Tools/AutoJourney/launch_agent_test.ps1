@@ -350,6 +350,23 @@ $pf = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST
 Check ($pf -match '^PASS ' -and $pf -match 'WARN enonce sans test rouge' -and $pf -notmatch 'sans fichier:ligne') 'ELROND-1824 : fichier:ligne donne, test rouge absent -> seul le WARN test rouge' $pf
 $pr = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1824pr' -Root $Here -FeuVert $FvHere -Task 'ajoute un test rouge puis le correctif' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate 2>&1) -join '|'
 Check ($pr -match '^PASS ' -and $pr -match 'WARN enonce sans fichier:ligne' -and $pr -notmatch 'sans test rouge') 'ELROND-1824 : test rouge donne, fichier:ligne absent -> seul le WARN fichier:ligne' $pr
+# GALADRIEL-1950 (prio:286) : -Cpp ecrit dans l'enonce la ligne machine_free.ps1 (HALDIR-1915) : FREE = build avant le rapport ; sur le chemin ordinaire ET -Integration ; rien sans -Cpp (brief_commun 3n)
+foreach ($gi in @($false, $true)) {
+  $gl = if ($gi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $ga = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', 'TEST-G1950', '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tG', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate')
+  $gb = $ga + @('-Cpp')
+  if ($gi) { $ga += '-Integration'; $gb += '-Integration' }
+  $null = @(& powershell @ga 2>&1)
+  $gePlain = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-G1950.txt'))
+  $null = @(& powershell @gb 2>&1)
+  $geCpp = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-G1950.txt'))
+  Check ($geCpp -match 'Tools.AutoJourney.machine_free\.ps1' -and $geCpp -match 'FREE' -and $geCpp -match 'avant le rapport' -and $geCpp -match 'HALDIR-1915') "GALADRIEL-1950 ($gl) : -Cpp -> l'enonce dit de lancer machine_free.ps1 et de builder avant le rapport si FREE" $geCpp
+  Check ($geCpp -match 'BUSY' -and $geCpp -match 'brief_commun\.md 3o') "GALADRIEL-1950 ($gl) : -Cpp -> BUSY : pas de build, la commande va dans le rapport (3o)" $geCpp
+  # prio:278 : un agent C++ ne livre qu'UN lot par build reserve ; un second lot = l'agent suivant, apres que la principale a compile le premier
+  Check ($geCpp -match 'un seul lot' -and $geCpp -match 'build r.serv.' -and $geCpp -match 'agent suivant') "GALADRIEL-1950 prio:278 ($gl) : -Cpp -> un seul lot C++ par build reserve, le second lot a l'agent suivant" $geCpp
+  Check ($gePlain -notmatch 'un seul lot' -and $gePlain -notmatch 'machine_free') "GALADRIEL-1950 ($gl) : sans -Cpp, ni machine_free ni regle du lot" $gePlain
+  Check (@($geCpp -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) "GALADRIEL-1950 ($gl) : -Cpp : l'enonce reste a 8 lignes" $geCpp
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
