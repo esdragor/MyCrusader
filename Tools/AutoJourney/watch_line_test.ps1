@@ -132,6 +132,20 @@ Check ($Code -eq 2 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR ERREUR ' -an
 Check ([IO.File]::ReadAllText($State5) -eq $before) 'state held by an overlapping run : the state file is left untouched' ''
 $o = Run ($K + @('-Now', '15:12'))
 Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match 'Kappa') 'after the overlap : the change that was not consumed is still reported (exit 3)' "code=$Code out=$($o -join '|')"
+# FARAMIR-2045 (prio:311, second pass) : the contract also holds when the state file cannot exist at all (missing folder, a folder in place of the file) : ONE line ERREUR, exit 2,
+# never raw .NET exception text with code 0 (a missing folder used to answer exit 0 + 9 lines and never persist anything : every run then looked like a first run).
+$o = Run @('-Main', $Main, '-Docs', $Wts5, '-ReportDir', $Rap5, '-StateFile', (Join-Path $Tmp 'nodir\watch6.state'))
+Check ($Code -eq 2 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR ERREUR ' -and $o[0] -notmatch 'Exception') 'state file in a missing folder : ONE line ERREUR, exit 2 (not exit 0 + exception text)' "code=$Code lines=$($o.Count) out=$($o[0])"
+$o = Run @('-Main', $Main, '-Docs', $Wts5, '-ReportDir', $Rap5, '-StateFile', $Rap5)
+Check ($Code -eq 2 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR ERREUR ' -and $o[0] -notmatch 'Exception') 'state path is a folder : ONE line ERREUR, exit 2' "code=$Code lines=$($o.Count) out=$($o[0])"
+# forced clock crossing the idle limit (45 min after the last activity) : the idle segment appears at the crossing, the code stays 0 (nothing changed) and the output ONE line
+$State7 = Join-Path $Tmp 'watch7.state'; $I = @('-Main', $Main, '-Docs', $Wts5, '-ReportDir', $Rap5, '-StateFile', $State7)
+$t0 = Get-Date
+$null = Run ($I + @('-Now', $t0.AddMinutes(1).ToString('s')))
+$o = Run ($I + @('-Now', $t0.AddMinutes(44).ToString('s')))
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR RIEN ' -and $o[0] -notmatch 'sans activite') 'forced clock 44 min after the last commit : RIEN without idle segment, exit 0' "code=$Code out=$($o -join '|')"
+$o = Run ($I + @('-Now', $t0.AddMinutes(47).ToString('s')))
+Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR RIEN .*sans activite 45 min : .*Kappa') 'forced clock crossing the idle limit : ONE line RIEN with the idle segment, exit 0' "code=$Code out=$($o -join '|')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 if ($Fails -gt 0) { Write-Output "watch_line_test : $Fails FAIL"; exit 1 }
 Write-Output 'watch_line_test : all PASS'
