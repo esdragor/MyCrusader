@@ -105,3 +105,43 @@ void Test_TitleForwardsBackToTheOpenLearnScreen(FUnitTest& T)
 	HowToEntry.Screen = nullptr;
 	HOLScreenTest::EndScreenTest();
 }
+
+// CELEBORN-V5-1515 (prio:312): after B closes Learn the title drew Factions hovered (gold) under Common UI's stale analog cursor although the
+// pad focus was on Play (seen: celeborn_learn_pad_b_hover). The fix: while Common UI is on Gamepad the six title buttons take no part in the hit
+// test (HitTestInvisible), the mouse gives them back (Visible). The scenario covers the live Common UI switch; this checks the rule the Tick applies.
+void Test_TitleButtonsLeaveTheHitTestOnGamepad(FUnitTest& T)
+{
+	const TSubclassOf<UHOLTitleScreen> Found = UHOLTitleScreen::FindScriptClass();
+	if (!Found.IsValid())
+	{
+		T.AssertTrue(false, "the title screen has a script class");
+		return;
+	}
+	TSubclassOf<UUserWidget> Wanted = Found;
+	UHOLTitleScreenScript Title = Cast<UHOLTitleScreenScript>(HOLScreenTest::CreateScreenForTest(Wanted));
+	if (Title == nullptr)
+	{
+		T.AssertTrue(false, "the title screen is created");
+		return;
+	}
+	TArray<UHOLButton> Buttons;
+	Buttons.Add(Title.PlayButton); Buttons.Add(Title.MultiplayerButton); Buttons.Add(Title.FactionsButton);
+	Buttons.Add(Title.LearnButton); Buttons.Add(Title.SettingsButton); Buttons.Add(Title.QuitButton);
+	Title.SetTitleHitTest(true);
+	int PadInvisible = 0;
+	for (UHOLButton Button : Buttons)
+	{
+		if (Button != nullptr && Button.GetVisibility() == ESlateVisibility::HitTestInvisible)
+			PadInvisible++;
+	}
+	T.AssertEquals(PadInvisible, 6, "on the pad all six title buttons are out of the hit test (no stale hover)");
+	Title.SetTitleHitTest(false);
+	int MouseVisible = 0;
+	for (UHOLButton Button : Buttons)
+	{
+		if (Button != nullptr && Button.GetVisibility() == ESlateVisibility::Visible)
+			MouseVisible++;
+	}
+	T.AssertEquals(MouseVisible, 6, "with the mouse all six title buttons take the hit test again");
+	HOLScreenTest::EndScreenTest();
+}
