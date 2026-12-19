@@ -36,8 +36,8 @@ param(
   [switch] $NoGateTest,        # AXE 5 : sans lui, le gate_test complet est lance DETACHE apres la fusion des verts (Docs\GATETEST-<Branch>.txt)
   [string] $GateTestScript = '',   # RESERVE AU TEST : faux gate_test ; sans lui, -SkipBuildTests ne lance pas de gate_test
   [string] $RegenScript = '',   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
-  [string] $EssayGateScript = '',   # RESERVE AU TEST : faux session_gate (STUB rouge GALADRIEL-1915 : pas encore lu)
-  [string] $RetoursDir = ''   # RESERVE AU TEST : dossier Retours\ des fiches E-*.md (STUB rouge GALADRIEL-1915 : pas encore lu)
+  [string] $EssayGateScript = '',   # RESERVE AU TEST : faux session_gate pour l'etape "gate essay" (sans lui, -SkipBuildTests saute cette etape)
+  [string] $RetoursDir = ''   # RESERVE AU TEST : dossier Retours\ des fiches E-*.md (defaut : Retours\ de la copie principale)
 )
 $ErrorActionPreference = 'Continue'
 if (-not $Root) { $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path }
@@ -340,6 +340,7 @@ function Write-Summary([string] $Verdict) {
     if (($Key -eq 'merge verts') -and $RegenNote) { $Value += " ; regen: $RegenNote" }
     $Lines += "  $Key : $Value"
   }
+  if ($Rows.Contains('gate essay')) { $Lines += "  gate essay : $($Rows['gate essay'])" }
   if ($Rows.Contains('merge main docs')) { $Lines += "  merge main docs : $($Rows['merge main docs'])" }
   if ($Rows.Contains('jour synthese')) { $Lines += "  jour synthese : $($Rows['jour synthese'])" }
   $Lines += "  rouges vus : $(if ($RedsSeen.Count) { $RedsSeen -join ', ' } else { if ($RedsNote) { $RedsNote } else { 'aucun' } }) ; sortie complete : Docs\Integrate_$Branch.log"
@@ -573,6 +574,39 @@ $Result = Qc-Result $Run
 $PartsKey = "parts $PartsText"
 if (-not $Result.Ok) { $Rows[$PartsKey] = "FAIL ($(Stage-Time $Since))"; Write-Summary 'FAIL (parts)'; exit 1 }
 $Rows[$PartsKey] = "PASS ($(Stage-Time $Since))"
+# 7a. GALADRIEL-1915 (prio:325, axe 25 de AXES-2026-12-19.md): the essays played on a worktree are to be revalidated after each integration that changes the binary.
+#     When the greens made a build run (a green with C++, or a DLL that is not main's), replay `session_gate.ps1 -Phase Essay -Root <integration worktree> -Essay <scenario>`
+#     for EACH DONNABLE fiche of Retours\ (essay_donnable.ps1 : "# [A ESSAYER]", no answer, STATUT VU, a play.ps1 command) ; one FAIL blocks the pass (exit 1, before the
+#     merge of main docs and the Jour synthesis). No donnable fiche / no binary change / -SkipBuildTests without -EssayGateScript = SKIP, never a FAIL.
+$EssayGateRun = (-not $GreenBuild.Skip) -and ((-not $SkipBuildTests) -or $EssayGateScript)
+if (-not $EssayGateRun) {
+  $Rows['gate essay'] = $(if ($SkipBuildTests -and -not $EssayGateScript) { 'SKIP (-SkipBuildTests)' } else { "SKIP (binaire inchange : $($GreenBuild.Skip))" })
+} else {
+  $EssayRetours = $RetoursDir
+  if (-not $EssayRetours) { $EssayCommon = (@(Git-Out rev-parse --path-format=absolute --git-common-dir) | Select-Object -First 1); if ($EssayCommon) { $EssayRetours = Join-Path (Split-Path ($EssayCommon -replace '/', '\') -Parent) 'Retours' } }
+  $EssayList = Join-Path $PSScriptRoot 'essay_donnable.ps1'
+  $EssayGate = $(if ($EssayGateScript) { $EssayGateScript } else { Join-Path $PSScriptRoot 'session_gate.ps1' })
+  if (-not $EssayRetours -or -not (Test-Path -LiteralPath $EssayRetours -PathType Container) -or -not (Test-Path -LiteralPath $EssayList)) { $Rows['gate essay'] = "SKIP (pas de dossier Retours : $EssayRetours)" }
+  else {
+    $EssayNames = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $EssayList -Retours $EssayRetours 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '^DONNABLE ' } | ForEach-Object { ($_ -split '\s+')[1] })
+    if (-not $EssayNames.Count) { $Rows['gate essay'] = 'SKIP (aucune fiche E-*.md DONNABLE)' }
+    else {
+      $Since = Get-Date
+      $EssayFails = @()
+      foreach ($EssayName in $EssayNames) {
+        Log "integrate : gate essay $EssayName ..."
+        $EssayOut = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $EssayGate -Phase Essay -Root $Root -Essay $EssayName -RetoursDir $EssayRetours 2>&1 | ForEach-Object { "$_" })
+        $EssayCode = $LASTEXITCODE
+        Add-Content -Path $LogPath -Value ($EssayOut -join "`n") -Encoding ASCII
+        $EssayFirst = @($EssayOut | Where-Object { $_ -match '^FAIL' } | Select-Object -First 1)
+        if ($EssayCode -ne 0 -or $EssayFirst.Count) { $EssayFails += "$EssayName : $(if ($EssayFirst.Count) { ($EssayFirst[0] -replace '\s+', ' ').Trim() } else { "code $EssayCode" })" }
+      }
+      if ($EssayFails.Count) { $Rows['gate essay'] = "FAIL $($EssayFails.Count)/$($EssayNames.Count) ($(Stage-Time $Since)) : $($EssayFails -join ' ; ')"; Write-Summary 'FAIL (gate essay)'; exit 1 }
+      $Rows['gate essay'] = "PASS $($EssayNames.Count)/$($EssayNames.Count) ($(Stage-Time $Since)) : $($EssayNames -join ', ')"
+    }
+  }
+}
+Log "integrate : gate essay : $($Rows['gate essay'])"
 # 7b. AXE 9 (GALADRIEL-1801, INTEG-1230): main moves (docs commits of the main copy) while the integration runs, and the gate Merge (preflight_merge.ps1 (1))
 #     then refuses the branch ("n'a pas les N dernier(s) commit(s) de main"). JUST BEFORE the end (after the parts), merge main into the integration branch
 #     when ALL its new commits are docs (Docs/ Retours/ or a root *.md / *.txt) : no rebuild, no retest (nothing the tests read changed). A commit with code
