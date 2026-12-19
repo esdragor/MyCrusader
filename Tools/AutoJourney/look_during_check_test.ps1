@@ -54,7 +54,7 @@ if (Test-Path $Tool) {
   $R = Run 'soon' $GoodLook ($GoodTxt -replace 'wait 0.6\r\n', '')
   Check ($R.Code -eq 1 -and $R.Out -match 'TOO_SOON') 'no wait at all before the during capture: FAIL TOO_SOON' "code $($R.Code) : $($R.Out)"
 
-  $R = Run 'unsaid' ($GoodLook -replace 'DURING', 'at') $GoodTxt
+  $R = Run 'unsaid' ($GoodLook -creplace 'DURING', 'at') $GoodTxt
   Check ($R.Code -eq 1 -and $R.Out -match 'NOT_SAID') '.look line of the during capture never says it is during: FAIL NOT_SAID' "code $($R.Code) : $($R.Out)"
 
   # The shipped model must pass its own check, and be named like the rule says.

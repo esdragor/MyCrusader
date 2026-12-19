@@ -1,0 +1,19 @@
+# MODELE de scenario pour look_template.look (L19-5) : une action qui dure, trois captures (avant / pendant / apres). Pas un vrai scenario : il montre l'ordre des lignes.
+# DUREE: 1.5 s montage de l'engin (la touche D lance un montage de 1,5 s ; remplace par la duree lue dans le code ou la CSV)
+# Mise en place : selection de l'objet, camera cadree, shaders prets (waitshaders), puis la capture AVANT.
+hol.Camera.FocusNear 0 0
+waitshaders 60
+note 1. AVANT : l'objet est a l'etat de depart.
+capture example_before
+# Le geste (idealement REEL : touche ou clic, pas une commande interne), puis un `wait` EXACT strictement plus court que la duree.
+hol.UI.Key D
+# 0,6 s : plus que le retard du HUD (~0,25 s, ARWEN-1720), moins que la duree de 1,5 s.
+wait 0.6
+note 2. PENDANT : l'action est en cours (barre partielle).
+capture example_during
+# La fin de l'action : laisse-lui sa duree entiere (1,5 s) plus une marge avant la capture APRES.
+wait 2
+note 3. APRES : l'action est finie.
+capture example_after
+hol.Test.Sanity
+quit
