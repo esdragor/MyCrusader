@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-18 23:18\n"
-"PO-Revision-Date: 2026-12-18 23:18\n"
+"POT-Creation-Date: 2026-12-19 12:42\n"
+"PO-Revision-Date: 2026-12-19 12:42\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -2764,13 +2764,6 @@ msgctxt "HOLSpecializationSlot,OptionNamed"
 msgid "Voie {0} du palier {1}"
 msgstr "Voie {0} du palier {1}"
 
-#. Key:	CancelHint
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
-#: Script/UI/HOLSpecializationSlot.as(232)
-msgctxt "HOLSpecializationSlot,CancelHint"
-msgid "(annuler)"
-msgstr "(annuler)"
-
 #. Key:	SpecializationOptionA
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(174)
 #: Script/UI/HOLSpecializationSlot.as(174)
@@ -2791,6 +2784,13 @@ msgstr "Voie B du palier {0}"
 msgctxt "HOLGameNames,SpecializationOptionC"
 msgid "Voie C du palier {0}"
 msgstr "Voie C du palier {0}"
+
+#. Key:	CancelHint
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
+#: Script/UI/HOLSpecializationSlot.as(232)
+msgctxt "HOLSpecializationSlot,CancelHint"
+msgid "(annuler)"
+msgstr "(annuler)"
 
 #. Key:	Population
 #. SourceLocation:	Script/UI/HOLTopBar.as(24)
