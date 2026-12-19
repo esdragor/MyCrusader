@@ -70,7 +70,7 @@ try {
     Write-Output '--- 1c. the main copy itself: stale binary is built by the sync (DryRun/-NoBuild only report), fresh binary is left alone'
     $MainDll = Join-Path $Main 'Binaries\Win64\x.dll'
     $fakeBase = Get-Content $Fake -Raw
-    Set-Content $Fake ($fakeBase + "`r`nSet-Content '" + $MainDll + "' (Get-Date -Format o)")
+    Set-Content $Fake ("Set-Content '" + $MainDll + "' (Get-Date -Format o)`r`n" + $fakeBase)   # before the base's final exit 0
     New-Item -ItemType Directory -Force (Split-Path $MainDll) | Out-Null
     Set-Content $MainDll 'old'
     (Get-Item $MainDll).LastWriteTime = (Get-Date).AddHours(-2)

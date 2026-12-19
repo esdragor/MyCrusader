@@ -13,6 +13,8 @@
 #  - detache par defaut (HOL_BUILD_NO_ORPHAN_CHECK=1 : le build survit a ce script) ; sortie dans <worktree>\Saved\Logs\sync_build.out ;
 #  - -WaitBuilds : attend la fin de tous les builds et imprime leur ligne PASS / FAIL (code 0 PASS, 1 FAIL, 2 occupe, 3 remplace, 4 orphelin) ;
 #  - -NoBuild : ne lance aucun build ; -DryRun : ne fusionne ni ne compile, dit seulement ce qui serait fait.
+# GLORFINDEL-1813 (prio:6) : la copie principale (MyCrusader, branche main) est jugee et construite de la meme facon quand sa DLL est plus ancienne
+# que son dernier commit de code (ligne "MyCrusader | main | ...", fin de la sortie) ; jamais fusionnee, aucun fichier suivi modifie.
 # Sortie : une ligne par worktree : nom | branche | resultat. Code de sortie 0 meme avec des sauts (lire la sortie).
 # SAURON-1155 (prio:26) : CLOTURE = commit_docs.ps1 AVANT sync_worktrees.ps1. Avec -Close, des docs de la copie principale modifies et non commites
 # (meme liste que commit_docs.ps1) = REFUS (ligne REFUS, code 4, aucun worktree touche) : un commit de docs apres la sync laissait chaque worktree
@@ -255,8 +257,25 @@ foreach ($d in $dirs) {
 }
 $script:WtDeadline = $null
 
-# GLORFINDEL-1813 (prio:6, axe 6) : la copie principale (hors de HeroesOfLiberty-*) n'etait jamais construite. Stub : le correctif suit.
-function Sync-MainCopy { }
+# GLORFINDEL-1813 (prio:6, axe 6) : la copie principale (hors de HeroesOfLiberty-*) n'etait jamais construite : a la cloture du 2026-12-19 16:01
+# sa DLL avait 44 commits Source de retard et le gate refusait tout agent enracine dans elle. Meme jugement que pour un worktree (Test-StaleBinary :
+# DLL plus ancienne que le dernier commit de code) ; elle n'est jamais fusionnee (c'est main) et seul son binaire change, aucun fichier suivi
+# (les builds de sync sont deja en priorite basse, derriere les builds de fusion). -DryRun / -NoBuild : dit seulement ce qui serait fait.
+function Sync-MainCopy {
+    if (-not (Test-Path (Join-Path $main '.git'))) { return }
+    $mname = Split-Path $main -Leaf
+    $mbranch = (git -C $main rev-parse --abbrev-ref HEAD 2>$null)
+    if (-not $mbranch) { $mbranch = '?' }
+    $stale = Test-StaleBinary $main
+    if ($stale -ne $true) {
+        Write-Output ("$mname | $mbranch | " + $(if ($null -eq $stale) { 'pas de binaire a comparer' } else { 'binaire a jour' }))
+        return
+    }
+    $why = 'binaire plus ancien que le dernier code'
+    if ($NoBuild) { Write-Output "$mname | $mbranch | $why, MAIS -NoBuild : pas de build, lancer Tools\build.ps1" }
+    elseif ($DryRun) { Write-Output "$mname | $mbranch | $why, build a lancer" }
+    else { Write-Output "$mname | $mbranch | $why : $(Start-LowPriorityBuild $main $mname)" }
+}
 Sync-MainCopy
 
 if ($WaitBuilds -and $Builds.Count -gt 0) {
