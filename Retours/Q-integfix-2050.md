@@ -1,0 +1,13 @@
+# [À RÉPONDRE] integfix-2050 (1022 commits de retard) : l'archiver ou refaire son contenu depuis main ? (prio:319 (1), HALDIR-1813)
+
+Contexte : la branche `integfix-2050` (tête 4bfe51d09, 2026-12-11) n'a que 4 commits propres (tous absents de main, `git cherry` = « + » partout) : 9686df5ea (test rouge `Tools/Tests/crown_small_budget_test.py`), 668e74647 (`crown.py` : budget d'arbres de Crown Small à 95 %, 8 lignes), 8e2268f32 et 7f91b2f69 (régénération de `Crown_Small`, `ElDorado_Small`, `Fords_Small` : relais du milieu hors des coulées de lave, D1016) ; les 4 autres commits sont des fusions de main. Ses travaux d'outils (SAURON-0918, a9485fa24) sont déjà dans main. Elle est à 1022 commits derrière main (le « 870 » du suivi a vieilli) ; la fusion produit 3 conflits réels : `MI_Ground_Crown.uasset`, `MI_Ground_ElDorado.uasset` (binaires, régénérés par le générateur dans main le 2026-12-18, a69833a99) et `grove_picks.json` (les deux côtés ajoutent des clés différentes, union simple). Les trois `Small.umap` n'ont pas bougé dans main depuis le 2026-11-06 : sur ces trois cartes les relais du milieu sont encore sur la lave (D1016 n'est fait que sur Normal).
+
+Options :
+- A. Refaire depuis main (recommandé) : sur une branche neuve depuis main, `git cherry-pick 9686df5ea 668e74647` (sans conflit : `crown.py`, le test, rien d'autre ne bouge dans main), puis régénérer les trois Small avec l'éditeur (`make_maps` Crown, ElDorado, Fords Small, un éditeur seul, file de build vide) ; archiver `integfix-2050` (tag `archive/integfix-2050`, branche supprimée). Effet en jeu : les cartes Crown, ElDorado et Fords en taille Small ont leur relais du milieu hors de la lave et Crown Small redevient générable ; coût : une régénération de cartes (3 umap, ~12 Mo), aucun C++.
+- B. Fusionner `integfix-2050` dans main : résoudre les 3 conflits (garder main pour les deux `MI_Ground`, puis les régénérer ; union des clés de `grove_picks.json`) et relancer un build + tests d'intégration. Même effet en jeu que A mais ramène 4 fusions de main et des cartes générées sur un main vieux de 8 jours ; plus long et plus risqué que A.
+- C. Archiver sans rien reprendre : Crown Small reste non générable (1175 arbres sur 1200 refusés) et les trois Small gardent leur relais sur la lave ; aucun coût, aucun changement pour le joueur.
+- Autre : à préciser.
+
+Recommandation : A (le contenu utile tient en 2 commits de source + une régénération des cartes ; la fusion de 1022 commits n'apporte rien de plus).
+
+Valeur par défaut codée : C (rien n'est fusionné ni repris ; `integfix-2050` reste en place, intacte, tant que cette question n'a pas de réponse ; aucun code n'a été écrit).
