@@ -222,6 +222,12 @@ namespace HOLSpecializationSlot
 		return Result;
 	}
 
+	// The label of option Option in the panel (CELEBORN-1300). STUB: the running option's hint is not added yet.
+	FString OptionLabelOf(FHOLSpecializationSlotView View, int Option)
+	{
+		return View.OptionTexts.IsValidIndex(Option) ? View.OptionTexts[Option] : "";
+	}
+
 	// A click on option Option of the panel: starts it, cancels it when it is the running one, nothing otherwise (dark, or another option runs).
 	FHOLSpecializationClick ClickOption(FHOLSpecializationSlotView View, int Option)
 	{
