@@ -1,0 +1,43 @@
+# Volcan, appat de l'IA Difficile (D1083, ELROND-0950) : 20 a 16 s avant la lave, 1 cavalier leger de l'IA part sur le debut du trace, puis l'evacuation le rappelle a 15 s
+# Plain, toi (slot 0) contre une IA Difficile (slot 1) avec cerveau, Catastrophe, graine 4242. Site pose par hol.Volcano.Site a 60 m devant ton centre : 4 coulees de 35 m ; la 1re (est) a son debut a 50 m du cratere. L'alerte est avancee (hol.Volcano.Window 3).
+# L'IA recoit 6 Hommes d'armes et 1 Cavalier leger a l'est du cratere (hors des coulees) ; le cavalier est l'appat, le reste ne doit pas bouger vers le trace.
+waitlog AI brain HOLAIBrain awake
+hol.Sanity.Watch 1
+frames 2
+hol.Volcano.Site 22000 0 1800 1800 6000
+waitlog Volcano site posed
+hol.Volcano.Window 3
+hol.Camera.FocusNear 28500 0
+frames 2
+hol.Units.SpawnHere 6 ManAtArms 1 400
+hol.Units.SpawnHere 1 LightCavalry 1 400
+waitunits 17
+hol.Camera.FocusNear 28500 0
+frames 2
+hol.Volcano.Report
+hol.Camera.Report
+hol.HUD.Report 1
+waitlog HUD overlap:
+capture volcano_bait_before
+note 1. Avant l'appat : les 6 Hommes d'armes et le Cavalier leger de l'IA (rouges) sont chez l'IA, a 30 m du bout de la coulee est, l'alerte du volcan est lancee.
+# L'alerte dure 60 a 90 s : la ligne du journal « volcano bait » dit que l'IA a envoye l'appat (fenetre 20 a 16 s avant la lave).
+wait 35
+hol.Volcano.Report
+waitlog volcano bait:
+hol.Volcano.Report
+hol.Camera.FocusNear 28500 0
+frames 2
+capture volcano_bait_sent
+note 2. L'appat part : le Cavalier leger rouge se dirige vers le debut de la coulee est (le bout du trace a 50 m du cratere), les autres restent.
+wait 2
+hol.Camera.FocusNear 28000 0
+frames 2
+hol.Volcano.Report
+capture volcano_bait_walk
+wait 4
+hol.Camera.FocusNear 28500 0
+frames 2
+hol.Volcano.Report
+capture volcano_bait_recalled
+note 3. A 15 s de la lave l'evacuation reprend : l'appat est rappele hors du trace (ordre de repli), les soldats restent a l'ecart.
+hol.Test.Sanity
