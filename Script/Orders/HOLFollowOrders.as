@@ -270,7 +270,8 @@ namespace HOLFollowOrders
 	// or unknown: the entry is still active), false when a manual order ended it (State.bActive false) or the unit follows nobody. Lets the bridge write one line per lost follow.
 	bool EndedByLostUnit(const FHOLFollowBook& Book, int UnitId)
 	{
-		return false;
+		const int Index = IndexOf(Book, UnitId);
+		return Index >= 0 && Book.States[Index].bActive;
 	}
 
 	// The meaning of a right click with units selected (D818 Q1 C). Ground, or a unit of the selection itself = Move; an enemy unit = Attack (focus);
