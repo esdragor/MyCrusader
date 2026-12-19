@@ -18,12 +18,20 @@ namespace HOLAIForge
 	// How many Forges the slot has, finished or under way.
 	int CountForges(const FHOLAISummary& Summary)
 	{
-		return 0;
+		int Forges = 0;
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			if (Summary.Buildings[Index].TypeName == n"Forge")
+			{
+				Forges++;
+			}
+		}
+		return Forges;
 	}
 
 	// Whether the slot places its Forge now: fewer than Max (finished or under way), the tier open, a centre to build around, the wood to pay.
 	bool WantsForge(const FHOLAIForgeSettings& Rule, const FHOLAISummary& Summary, int WoodCost)
 	{
-		return false;
+		return Summary.bHasCentre && Summary.Tier >= Rule.BuildTier && CountForges(Summary) < Rule.Max && Summary.Wood.Stock >= WoodCost;
 	}
 }

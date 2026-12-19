@@ -605,6 +605,16 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		{
 			Free.Remove(TowerBuilder);
 		}
+		// 3b5b. The Forge (prio:253 (2), D696, HOLAIForge::WantsForge): every level builds one, which opens the Forge technologies. Gated like the tower (a held slot builds nothing new).
+		int ForgeBuilder = -1;
+		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Siege))
+		{
+			ForgeBuilder = ThinkForgeBuild(PlayerIndex, Step, Summary, Data);
+		}
+		if (ForgeBuilder >= 0)
+		{
+			Free.Remove(ForgeBuilder);
+		}
 		// 3b6. The Dawn's Field Chapel (Priorite_Socle point 6, ELROND-1455, HOLAIChapel::WantsChapel): only for the seat whose tier 1 lane is the Chapelle de campagne.
 		int ChapelBuilder = -1;
 		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Siege))
@@ -1304,6 +1314,41 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			return -1;
 		}
 		Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: build TowerWood at ({Spot.X}, {Spot.Y}) by #{Builder} (level {Level}, {Towers} already, an army of {Summary.Army.Num()})");
+		Sent.Ids.Add(Builder);
+		SentBuilders.Add(PlayerIndex, Sent);
+		return Builder;
+	}
+
+	// The Forge's construction (prio:253 (2), D696, HOLAIForge::WantsForge): every level builds one Forge from tier 1, which opens the Forge technologies of HOLAITech.as;
+	// behind the centre like the Market; one Peasant sent, not one already sent to a site. Returns that Peasant (-1: none).
+	int ThinkForgeBuild(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		FHOLAITypeFigures Figures;
+		if (!Summary.bHasCentre || !HOLAIOrder::ReadAIBuildingFigures(n"Forge", Figures) || !HOLAIForge::WantsForge(FHOLAIForgeSettings(), Summary, Figures.CostWood))
+		{
+			return -1;
+		}
+		FHOLAIBuilders Sent;
+		SentBuilders.Find(PlayerIndex, Sent);
+		const int Builder = HOLAIOpening::PickBuilder(Summary, Sent.Ids);
+		if (Builder < 0 || Summary.PeasantIds.Num() < Data.MinPeasantsToBuild || HOLAIOpening::SitesUnderWay(Summary) >= Data.MaxSites)
+		{
+			return -1;
+		}
+		FVector Spot;
+		if (!HOLAIOrder::FindAIPlacement(PlayerIndex, n"Forge", Summary.CentreLocation - HOLAIOpening::TowardEnemy(Summary) * Data.AwayDistance, Data.Rings, Spot))
+		{
+			LogBuildOnce(PlayerIndex, Step, "no spot for Forge");
+			return -1;
+		}
+		TArray<int> Builders;
+		Builders.Add(Builder);
+		if (!HOLAIOrder::IssueAIPlaceOrder(PlayerIndex, n"Forge", Spot, Builders))
+		{
+			LogBuildOnce(PlayerIndex, Step, "build Forge refused");
+			return -1;
+		}
+		Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: build Forge at ({Spot.X}, {Spot.Y}) by #{Builder} (level {int(Summary.Level)}, wood {Summary.Wood.Stock})");
 		Sent.Ids.Add(Builder);
 		SentBuilders.Add(PlayerIndex, Sent);
 		return Builder;
