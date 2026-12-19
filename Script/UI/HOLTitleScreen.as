@@ -83,10 +83,31 @@ class UHOLTitleScreenScript : UHOLTitleScreen
 		return Input != nullptr && Input.GetCurrentInputType() == ECommonInputType::Gamepad;
 	}
 
+	bool bPadHitTest = false;
+
+	void SetTitleHitTest(bool bPad)
+	{
+		if (bPad == bPadHitTest)
+			return;
+		bPadHitTest = bPad;
+		ESlateVisibility Mode = ESlateVisibility::Visible;
+		if (bPad) Mode = ESlateVisibility::HitTestInvisible;
+		TArray<UHOLButton> Buttons;
+		Buttons.Add(PlayButton); Buttons.Add(MultiplayerButton); Buttons.Add(FactionsButton);
+		Buttons.Add(LearnButton); Buttons.Add(SettingsButton); Buttons.Add(QuitButton);
+		for (UHOLButton Button : Buttons)
+		{
+			if (Button != nullptr)
+				Button.SetVisibility(Mode);
+		}
+	}
+
 	// Once a frame: one journal line per change of (input type, Learn open, hovered buttons), for the scenarios.
 	UFUNCTION(BlueprintOverride)
 	void Tick(FGeometry MyGeometry, float DeltaTime)
 	{
+		// The fix: on the pad the cursor is not the player's, so no title button takes part in the hit test (no stale hover); the mouse gives it back.
+		SetTitleHitTest(IsGamepadInput());
 		UHOLLearnEntry Entry = UHOLLearnEntry::Get();
 		bool bLearnOpen = Entry != nullptr && Entry.Screen != nullptr && !Entry.Screen.bClosed;
 		FString InputName = "Mouse";
