@@ -5,6 +5,7 @@ frames 10
 hol.Select.Hero
 frames 10
 hol.Select.Hero
+waitlog Key pressed: F4
 frames 10
 hol.HUD.Report
 waitlog HUD selection name: Paladin-Commandant$
