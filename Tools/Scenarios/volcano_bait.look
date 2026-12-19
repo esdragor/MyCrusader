@@ -1,0 +1,5 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+volcano_bait_before | des Hommes d'armes et un Cavalier leger rouges (IA) groupes a l'est du cratere, hors des coulees, avant que l'appat parte
+volcano_bait_sent | le Cavalier leger rouge isole des autres et en route vers le debut de la coulee tiree par le cycle, au sud (appat envoye), les Hommes d'armes restent
+volcano_bait_walk | le Cavalier leger rouge sur ou tout pres du trace de la coulee tiree (au sud), loin du groupe
+volcano_bait_recalled | le Cavalier leger rouge, au bord du trace au sud, en train d etre rappele par l'evacuation (~13 s avant la lave) : il fait demi-tour ou s ecarte du couloir

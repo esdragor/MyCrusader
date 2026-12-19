@@ -193,6 +193,7 @@ FHOLVolcanoSiteView UHOLVolcanoLibrary::GetSiteView(const UObject* WorldContextO
 		View.AltarPercent = Net.AltarPercent;
 		View.AltarSecondsLeft = Net.AltarSecondsLeft;
 		View.AltarHold = Net.AltarHold;
+		View.FlowIndex = Net.FlowIndex;
 		return View;
 	}
 	if (!Volcano || !Volcano->GetSites().IsValidIndex(SiteIndex))
@@ -210,6 +211,7 @@ FHOLVolcanoSiteView UHOLVolcanoLibrary::GetSiteView(const UObject* WorldContextO
 	View.AltarPercent = FMath::Clamp(FMath::FloorToInt(100.f * Held / HoldSeconds), 0, 100);
 	View.AltarSecondsLeft = FMath::Max(0, FMath::CeilToInt(HoldSeconds - Held));
 	View.AltarHold = static_cast<int32>(Volcano->GetAltarHold(SiteIndex));
+	View.FlowIndex = State.FlowIndex;
 	return View;
 }
 
