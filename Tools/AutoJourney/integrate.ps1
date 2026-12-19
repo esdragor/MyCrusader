@@ -35,7 +35,9 @@ param(
   [switch] $SkipBuildTests,  # RESERVE AU TEST (integrate_test.ps1) : saute build.ps1 et quick_check (etapes build / tests / parts), garde toute la partie git
   [switch] $NoGateTest,        # AXE 5 : sans lui, le gate_test complet est lance DETACHE apres la fusion des verts (Docs\GATETEST-<Branch>.txt)
   [string] $GateTestScript = '',   # RESERVE AU TEST : faux gate_test ; sans lui, -SkipBuildTests ne lance pas de gate_test
-  [string] $RegenScript = ''   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
+  [string] $RegenScript = '',   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
+  [string] $EssayGateScript = '',   # RESERVE AU TEST : faux session_gate (STUB rouge GALADRIEL-1915 : pas encore lu)
+  [string] $RetoursDir = ''   # RESERVE AU TEST : dossier Retours\ des fiches E-*.md (STUB rouge GALADRIEL-1915 : pas encore lu)
 )
 $ErrorActionPreference = 'Continue'
 if (-not $Root) { $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path }

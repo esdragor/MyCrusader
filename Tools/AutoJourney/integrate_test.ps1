@@ -733,5 +733,49 @@ $R = Run-RealMain 'integ-m2' 'basebr'
 Check (($R.Code -eq 0) -and (-not $R.MainIn) -and ($R.Summary -match 'merge main docs : SKIP .*Script/z\.as')) 'AXE 9: main moved by a commit with code : NOT merged, the row names the code file, exit 0' "code=$($R.Code) main-in=$($R.MainIn) summary=$($R.Summary)"
 Git $Repo2 checkout -q -f main | Out-Null
 
+# 22. GALADRIEL-1915 (prio:325, axe 25 de AXES-2026-12-19.md): after a binary change, integrate.ps1 replays session_gate -Phase Essay for each DONNABLE essay
+#     fiche (essay_donnable.ps1 lists them from Retours\) ; a FAIL blocks the pass (exit 1, no merge main docs / jour synthese row) ; no donnable fiche or no
+#     binary change = SKIP. -EssayGateScript / -RetoursDir are the test's fake gate and fixture folder (-SkipBuildTests alone never runs the gate).
+$Repo3 = Join-Path $Tmp 'wt3'
+New-Item -ItemType Directory -Path $Repo3 -Force | Out-Null
+Git $Repo3 init -q -b main | Out-Null
+Git $Repo3 config user.name 'Test' | Out-Null
+Git $Repo3 config user.email 'test@example.com' | Out-Null
+Git $Repo3 config core.autocrlf false | Out-Null
+Put $Repo3 'Source/a.cpp' 'int a;'
+Put $Repo3 '.gitignore' "Binaries/`n"
+Git $Repo3 add -A | Out-Null
+Git $Repo3 commit -q -m init | Out-Null
+Git $Repo3 branch ge1 main | Out-Null
+CommitOn $Repo3 'ge1' 'Source/b.cpp' 'int b;' | Out-Null
+$Ret3 = Join-Path $Tmp 'Retours3'
+$FakeGate = Join-Path $Tmp 'fake_gate.ps1'
+$FakeCalls = Join-Path $Tmp 'fake_gate_calls.txt'
+Put $Tmp 'fake_gate.ps1' "param([string]`$Phase, [string]`$Root, [string]`$Essay, [string]`$RetoursDir)`r`nAdd-Content -Path '$FakeCalls' -Value `"`$Phase|`$Essay|`$Root`"`r`nif (`$Essay -eq 'bad_scn') { 'PASS worktree propre'; 'FAIL E-bad_one.md : commande illisible'; exit 1 }`r`n'PASS tout va bien'; exit 0`r`n"
+function Put-Fiche([string]$Name, [string]$Scn) {
+  Put $Ret3 "E-$Name.md" "# [A ESSAYER] E-$Name : a donner`r`n`r`nSTATUT : VU A L ECRAN`r`nLancer UNE commande : ``powershell -ExecutionPolicy Bypass -File C:\wt\Tools\Scenarios\play.ps1 $Scn -Root C:\wt```r`n"
+}
+Put-Fiche 'good_one' 'good_scn'
+Put $Ret3 'E-logic.md' "# [LOGIQUE SEULEMENT] E-logic : rien`r`n`r`nSTATUT : LOGIQUE SEULEMENT`r`nLancer UNE commande : ``powershell -ExecutionPolicy Bypass -File C:\wt\Tools\Scenarios\play.ps1 logic_scn -Root C:\wt```r`n"
+function Run-Essay([string]$Br, [string[]]$Extra) {
+  Git $Repo3 checkout -q -f main | Out-Null
+  $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo3 -Branch $Br -Greens ge1 -SkipBuildTests -NoGateTest -Jour (Join-Path $Tmp 'absent_Jour3.md') @Extra 2>&1 | ForEach-Object { "$_" })
+  $Rc = $LASTEXITCODE
+  $Sum = Join-Path $Repo3 "Docs\Integrate_$Br.txt"
+  return @{ Code = $Rc; Text = ($Out -join "`n"); Summary = $(if (Test-Path $Sum) { Get-Content $Sum -Raw } else { '' }) }
+}
+$R = Run-Essay 'integ-e1' @('-EssayGateScript', $FakeGate, '-RetoursDir', $Ret3)
+$Calls = @(if (Test-Path $FakeCalls) { Get-Content $FakeCalls })
+Check (($R.Code -eq 0) -and ($R.Summary -match 'gate essay : PASS.*good_scn')) 'prio:325: one donnable fiche, gate PASS : row "gate essay : PASS" names the scenario, exit 0' "code=$($R.Code) summary=$($R.Summary) out=$($R.Text)"
+Check (($Calls.Count -eq 1) -and ($Calls[0] -match '^Essay\|good_scn\|')) 'prio:325: the gate is called once, -Phase Essay, for the donnable fiche only (not the LOGIQUE SEULEMENT one)' ($Calls -join ' ; ')
+Check (($Calls.Count -eq 1) -and ($Calls[0] -like "*|$Repo3")) 'prio:325: the gate gets -Root = the integration worktree (the one that holds the new binary)' ($Calls -join ' ; ')
+Put-Fiche 'bad_one' 'bad_scn'
+$R = Run-Essay 'integ-e2' @('-EssayGateScript', $FakeGate, '-RetoursDir', $Ret3)
+Check (($R.Code -eq 1) -and ($R.Summary -match 'INTEGRATE integ-e2 : FAIL') -and ($R.Summary -match 'gate essay : FAIL.*bad_scn')) 'prio:325: a FAIL of the gate on one donnable fiche blocks the pass (exit 1, summary FAIL naming the scenario)' "code=$($R.Code) summary=$($R.Summary)"
+Check (($R.Summary -notmatch 'merge main docs :') -and ($R.Summary -notmatch 'jour synthese :')) 'prio:325: a blocked pass writes no merge main docs / jour synthese row' $R.Summary
+$R = Run-Essay 'integ-e3' @()
+Check (($R.Code -eq 0) -and ($R.Summary -match 'gate essay : SKIP')) 'prio:325: -SkipBuildTests without a fake gate never runs the real gate : row "gate essay : SKIP"' "code=$($R.Code) summary=$($R.Summary)"
+Git $Repo3 checkout -q -f main | Out-Null
+
 Write-Output "integrate_test :$(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }
