@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-19 09:36\n"
-"PO-Revision-Date: 2026-12-19 09:36\n"
+"POT-Creation-Date: 2026-12-19 14:03\n"
+"PO-Revision-Date: 2026-12-19 14:03\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -2030,106 +2030,106 @@ msgid "{0} × {1}"
 msgstr "{0} × {1}"
 
 #. Key:	Level
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(243)
-#: Script/UI/HOLHeroBlock.as(243)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(257)
+#: Script/UI/HOLHeroBlock.as(257)
 msgctxt "HOLHeroBlock,Level"
 msgid "Niveau {0}"
 msgstr "レベル {0}"
 
 #. Key:	Health
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(244)
-#: Script/UI/HOLHeroBlock.as(244)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(258)
+#: Script/UI/HOLHeroBlock.as(258)
 msgctxt "HOLHeroBlock,Health"
 msgid "PV {0} / {1}"
 msgstr "HP {0} / {1}"
 
 #. Key:	ReadyIn
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(245)
-#: Script/UI/HOLHeroBlock.as(245)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(259)
+#: Script/UI/HOLHeroBlock.as(259)
 msgctxt "HOLHeroBlock,ReadyIn"
 msgid "Prêt dans {0}"
 msgstr "帰還まで {0}"
 
 #. Key:	Unknown
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(246)
-#: Script/UI/HOLHeroBlock.as(246)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(260)
+#: Script/UI/HOLHeroBlock.as(260)
 msgctxt "HOLHeroBlock,Unknown"
 msgid "…"
 msgstr "…"
 
 #. Key:	Return
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(247)
-#: Script/UI/HOLHeroBlock.as(247)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(261)
+#: Script/UI/HOLHeroBlock.as(261)
 msgctxt "HOLHeroBlock,Return"
 msgid "Ramener le héros — {0} or"
 msgstr "英雄を呼び戻す — {0} 金"
 
 #. Key:	NoGold
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(248)
-#: Script/UI/HOLHeroBlock.as(248)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(262)
+#: Script/UI/HOLHeroBlock.as(262)
 msgctxt "HOLHeroBlock,NoGold"
 msgid "Pas assez d'or"
 msgstr "金が足りません"
 
 #. Key:	NoPlace
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(249)
-#: Script/UI/HOLHeroBlock.as(249)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(263)
+#: Script/UI/HOLHeroBlock.as(263)
 msgctxt "HOLHeroBlock,NoPlace"
 msgid "Aucun forum pour revenir"
 msgstr "帰還できる町の中心がありません"
 
 #. Key:	AuraName
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(250)
-#: Script/UI/HOLHeroBlock.as(250)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(264)
+#: Script/UI/HOLHeroBlock.as(264)
 msgctxt "HOLHeroBlock,AuraName"
 msgid "Aura de l'Aube"
 msgstr "暁のオーラ"
 
 #. Key:	AuraEffect
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(251)
-#: Script/UI/HOLHeroBlock.as(251)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(265)
+#: Script/UI/HOLHeroBlock.as(265)
 msgctxt "HOLHeroBlock,AuraEffect"
 msgid "Passive : −15 % de dégâts reçus pour vos unités à 12 m du héros"
 msgstr "常時：英雄から12 m以内の味方ユニットの被ダメージ −15 %"
 
 #. Key:	CloseRanksName
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(252)
-#: Script/UI/HOLHeroBlock.as(252)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(266)
+#: Script/UI/HOLHeroBlock.as(266)
 msgctxt "HOLHeroBlock,CloseRanksName"
 msgid "Serrez les rangs (A)"
 msgstr "隊列を固めよ (A)"
 
 #. Key:	CloseRanksEffect
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(253)
-#: Script/UI/HOLHeroBlock.as(253)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(267)
+#: Script/UI/HOLHeroBlock.as(267)
 msgctxt "HOLHeroBlock,CloseRanksEffect"
 msgid "Immobilise 15 s les unités à 12 m du héros (formation défensive) : elles restent sur place et reçoivent −25 % de dégâts ; recharge 60 s"
 msgstr "英雄から12 m以内の味方ユニットを15秒間動けなくする（防御陣形）：その場に留まり、被ダメージ −25 %；再使用 60秒"
 
 #. Key:	BannerName
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(254)
-#: Script/UI/HOLHeroBlock.as(254)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(268)
+#: Script/UI/HOLHeroBlock.as(268)
 msgctxt "HOLHeroBlock,BannerName"
 msgid "Bannière de l'Aube (Z)"
 msgstr "暁の旗 (Z)"
 
 #. Key:	BannerEffect
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(255)
-#: Script/UI/HOLHeroBlock.as(255)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(269)
+#: Script/UI/HOLHeroBlock.as(269)
 msgctxt "HOLHeroBlock,BannerEffect"
 msgid "Plantée à 16 m du héros au plus : son aura pendant 45 s ; recharge 120 s"
 msgstr "英雄から16 m以内に立てる：その場に45秒間オーラ；再使用 120秒"
 
 #. Key:	AbilityLocked
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(256)
-#: Script/UI/HOLHeroBlock.as(256)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(270)
+#: Script/UI/HOLHeroBlock.as(270)
 msgctxt "HOLHeroBlock,AbilityLocked"
 msgid "Niveau {0} requis"
 msgstr "レベル {0} が必要"
 
 #. Key:	AbilityCooldown
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(257)
-#: Script/UI/HOLHeroBlock.as(257)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(271)
+#: Script/UI/HOLHeroBlock.as(271)
 msgctxt "HOLHeroBlock,AbilityCooldown"
 msgid "Prête dans {0} s"
 msgstr "あと {0} 秒"
@@ -2771,13 +2771,6 @@ msgctxt "HOLSpecializationSlot,OptionNamed"
 msgid "Voie {0} du palier {1}"
 msgstr "段階{1}のルート{0}"
 
-#. Key:	CancelHint
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
-#: Script/UI/HOLSpecializationSlot.as(232)
-msgctxt "HOLSpecializationSlot,CancelHint"
-msgid "(annuler)"
-msgstr "（キャンセル）"
-
 #. Key:	SpecializationOptionA
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(174)
 #: Script/UI/HOLSpecializationSlot.as(174)
@@ -2798,6 +2791,13 @@ msgstr "段階{0}のルートB"
 msgctxt "HOLGameNames,SpecializationOptionC"
 msgid "Voie C du palier {0}"
 msgstr "段階{0}のルートC"
+
+#. Key:	CancelHint
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
+#: Script/UI/HOLSpecializationSlot.as(232)
+msgctxt "HOLSpecializationSlot,CancelHint"
+msgid "(annuler)"
+msgstr "（キャンセル）"
 
 #. Key:	Population
 #. SourceLocation:	Script/UI/HOLTopBar.as(24)

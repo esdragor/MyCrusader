@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-19 09:36\n"
-"PO-Revision-Date: 2026-12-19 09:36\n"
+"POT-Creation-Date: 2026-12-19 14:03\n"
+"PO-Revision-Date: 2026-12-19 14:03\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -2030,106 +2030,106 @@ msgid "{0} × {1}"
 msgstr "{0} × {1}"
 
 #. Key:	Level
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(243)
-#: Script/UI/HOLHeroBlock.as(243)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(257)
+#: Script/UI/HOLHeroBlock.as(257)
 msgctxt "HOLHeroBlock,Level"
 msgid "Niveau {0}"
 msgstr "Level {0}"
 
 #. Key:	Health
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(244)
-#: Script/UI/HOLHeroBlock.as(244)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(258)
+#: Script/UI/HOLHeroBlock.as(258)
 msgctxt "HOLHeroBlock,Health"
 msgid "PV {0} / {1}"
 msgstr "HP {0} / {1}"
 
 #. Key:	ReadyIn
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(245)
-#: Script/UI/HOLHeroBlock.as(245)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(259)
+#: Script/UI/HOLHeroBlock.as(259)
 msgctxt "HOLHeroBlock,ReadyIn"
 msgid "Prêt dans {0}"
 msgstr "Ready in {0}"
 
 #. Key:	Unknown
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(246)
-#: Script/UI/HOLHeroBlock.as(246)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(260)
+#: Script/UI/HOLHeroBlock.as(260)
 msgctxt "HOLHeroBlock,Unknown"
 msgid "…"
 msgstr "…"
 
 #. Key:	Return
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(247)
-#: Script/UI/HOLHeroBlock.as(247)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(261)
+#: Script/UI/HOLHeroBlock.as(261)
 msgctxt "HOLHeroBlock,Return"
 msgid "Ramener le héros — {0} or"
 msgstr "Bring the hero back — {0} gold"
 
 #. Key:	NoGold
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(248)
-#: Script/UI/HOLHeroBlock.as(248)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(262)
+#: Script/UI/HOLHeroBlock.as(262)
 msgctxt "HOLHeroBlock,NoGold"
 msgid "Pas assez d'or"
 msgstr "Not enough gold"
 
 #. Key:	NoPlace
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(249)
-#: Script/UI/HOLHeroBlock.as(249)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(263)
+#: Script/UI/HOLHeroBlock.as(263)
 msgctxt "HOLHeroBlock,NoPlace"
 msgid "Aucun forum pour revenir"
 msgstr "No Forum to return to"
 
 #. Key:	AuraName
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(250)
-#: Script/UI/HOLHeroBlock.as(250)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(264)
+#: Script/UI/HOLHeroBlock.as(264)
 msgctxt "HOLHeroBlock,AuraName"
 msgid "Aura de l'Aube"
 msgstr "Aura of the Dawn"
 
 #. Key:	AuraEffect
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(251)
-#: Script/UI/HOLHeroBlock.as(251)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(265)
+#: Script/UI/HOLHeroBlock.as(265)
 msgctxt "HOLHeroBlock,AuraEffect"
 msgid "Passive : −15 % de dégâts reçus pour vos unités à 12 m du héros"
 msgstr "Passive: −15 % damage taken for your units within 12 m of the hero"
 
 #. Key:	CloseRanksName
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(252)
-#: Script/UI/HOLHeroBlock.as(252)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(266)
+#: Script/UI/HOLHeroBlock.as(266)
 msgctxt "HOLHeroBlock,CloseRanksName"
 msgid "Serrez les rangs (A)"
 msgstr "Close Ranks (A)"
 
 #. Key:	CloseRanksEffect
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(253)
-#: Script/UI/HOLHeroBlock.as(253)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(267)
+#: Script/UI/HOLHeroBlock.as(267)
 msgctxt "HOLHeroBlock,CloseRanksEffect"
 msgid "Immobilise 15 s les unités à 12 m du héros (formation défensive) : elles restent sur place et reçoivent −25 % de dégâts ; recharge 60 s"
 msgstr "Immobilizes your units within 12 m of the hero for 15 s (defensive formation): they hold their ground and take −25 % damage; cooldown 60 s"
 
 #. Key:	BannerName
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(254)
-#: Script/UI/HOLHeroBlock.as(254)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(268)
+#: Script/UI/HOLHeroBlock.as(268)
 msgctxt "HOLHeroBlock,BannerName"
 msgid "Bannière de l'Aube (Z)"
 msgstr "Banner of the Dawn (Z)"
 
 #. Key:	BannerEffect
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(255)
-#: Script/UI/HOLHeroBlock.as(255)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(269)
+#: Script/UI/HOLHeroBlock.as(269)
 msgctxt "HOLHeroBlock,BannerEffect"
 msgid "Plantée à 16 m du héros au plus : son aura pendant 45 s ; recharge 120 s"
 msgstr "Planted up to 16 m from the hero: his aura there for 45 s; cooldown 120 s"
 
 #. Key:	AbilityLocked
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(256)
-#: Script/UI/HOLHeroBlock.as(256)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(270)
+#: Script/UI/HOLHeroBlock.as(270)
 msgctxt "HOLHeroBlock,AbilityLocked"
 msgid "Niveau {0} requis"
 msgstr "Requires level {0}"
 
 #. Key:	AbilityCooldown
-#. SourceLocation:	Script/UI/HOLHeroBlock.as(257)
-#: Script/UI/HOLHeroBlock.as(257)
+#. SourceLocation:	Script/UI/HOLHeroBlock.as(271)
+#: Script/UI/HOLHeroBlock.as(271)
 msgctxt "HOLHeroBlock,AbilityCooldown"
 msgid "Prête dans {0} s"
 msgstr "Ready in {0} s"
@@ -2771,13 +2771,6 @@ msgctxt "HOLSpecializationSlot,OptionNamed"
 msgid "Voie {0} du palier {1}"
 msgstr "Path {0} of tier {1}"
 
-#. Key:	CancelHint
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
-#: Script/UI/HOLSpecializationSlot.as(232)
-msgctxt "HOLSpecializationSlot,CancelHint"
-msgid "(annuler)"
-msgstr "(cancel)"
-
 #. Key:	SpecializationOptionA
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(174)
 #: Script/UI/HOLSpecializationSlot.as(174)
@@ -2798,6 +2791,13 @@ msgstr "Path B of tier {0}"
 msgctxt "HOLGameNames,SpecializationOptionC"
 msgid "Voie C du palier {0}"
 msgstr "Path C of tier {0}"
+
+#. Key:	CancelHint
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
+#: Script/UI/HOLSpecializationSlot.as(232)
+msgctxt "HOLSpecializationSlot,CancelHint"
+msgid "(annuler)"
+msgstr "(cancel)"
 
 #. Key:	Population
 #. SourceLocation:	Script/UI/HOLTopBar.as(24)
