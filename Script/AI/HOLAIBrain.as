@@ -123,6 +123,10 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		const int Sent = HOLAIRamparts::Issue(PlayerIndex, Summary, Units);
 		if (Sent > 0)
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Sent} shooter(s) on the rampart");
+		// prio:253 (3): its engines near an enemy wall or gate attack it (HOLAIRamparts::IssueSiege).
+		const int Aimed = HOLAIRamparts::IssueSiege(PlayerIndex, Summary);
+		if (Aimed > 0)
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Aimed} engine(s) sent against an enemy wall or gate");
 	}
 	// The Damned Warriors of the slot in a melee cast their rage (HOLAIRage.as); the server refuses what the rule got wrong (cooldown, health).
 	void ThinkRage(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
