@@ -283,6 +283,33 @@ void Test_AIVolcanoBaitOnlyHardAndOnlyInItsWindow(FUnitTest& T)
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), TArray<FHOLVolcanoSiteLayout>(), MixedArmy(), Data).bSend, "no layout, no track");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), TArray<FHOLAIUnit>(), Data).bSend, "no army, no bait");
 }
+// HALDIR-2045 (prio:323, cause proved by the "volcano bait trace" lines of the scenario volcano_bait): the bait window was a fixed 5 s, but the light cavalryman starts 72 m from
+// the track and walks 8.8 m/s: sent at 20 s it was still 29 m away at 15 s, entered the lava corridor's margin at 13 s and was recalled there, never on the orange band.
+// The first thought that sends the bait must leave it time to ARRIVE: it stands on the target at least BaitLeadSeconds - 1 s before it has to leave (thoughts one second apart).
+void Test_AIVolcanoBaitArrivesOnTheTrackBeforeItLeaves(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army = MixedArmy();
+	for (int Index = 0; Index < Army.Num(); Index++)
+	{
+		Army[Index].Location = FVector(12000.f, 0.f, 0.f);
+	}
+	float FirstSent = -1.f;
+	for (int Seconds = 45; Seconds > 15 && FirstSent < 0.f; Seconds--)
+	{
+		if (HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Seconds), OneLayout(), Army, Data).bSend)
+		{
+			FirstSent = float(Seconds);
+		}
+	}
+	T.AssertTrue(FirstSent > 0.f, "a bait is sent in the alert");
+	const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, int(FirstSent)), OneLayout(), Army, Data);
+	const float Travel = (Army[1].Location - Plan.Target).Size() / Data.BaitSpeed;
+	const float OnTheTrackAt = FirstSent - Travel;
+	T.AssertTrue(OnTheTrackAt - Data.BaitLeaveSeconds >= Data.BaitLeadSeconds - 1.f, f"the bait stands on the track {Data.BaitLeadSeconds} s before it leaves (first sent at {FirstSent} s, there at {OnTheTrackAt} s)");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, int(Data.BaitLeaveSeconds + Data.BaitMaxLeadSeconds) + 1), OneLayout(), Army, Data).bSend, "never earlier than the longest lead");
+}
+
 // ELROND-1115 (prio:62, D427, cause proved by ELROND-1025): the bait aims at the flow the cycle DREW (the site view's FlowIndex), not at Flows[0]. Two flows: flow 0 along X from the
 // crater, flow 1 along Y; a site whose FlowIndex is 1 sends the bait to the point of flow 1, 50 m along it; a site with no flow drawn (-1) sends none.
 TArray<FHOLVolcanoSiteLayout> TwoFlowLayout()

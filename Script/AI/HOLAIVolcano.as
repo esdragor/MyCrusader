@@ -32,6 +32,12 @@ struct FHOLAIVolcanoData
 	// Where it stands: this far (cm) along the first flow's line from its first point, the start of the track (PROVISIONAL).
 	float BaitStartDistance = 5000.f;
 
+	// HALDIR-2045 (prio:323; PROVISIONAL): the bait's walking speed in cm/s as the volcano_bait trace measured it (light cavalry, 8.8 m/s); the summary gives no speed.
+	float BaitSpeed = 880.f;
+
+	// HALDIR-2045 (prio:323; PROVISIONAL): the longest a bait is sent before it must leave, in seconds (a unit farther than this arrives late).
+	float BaitMaxLeadSeconds = 30.f;
+
 	// The Peasants already at work sent to the fresh deposit (ELROND-2250, prio:62; PROVISIONAL): at most this many per thought, and never more than the deposit's free places.
 	int FreshMaxWorkers = 4;
 }
