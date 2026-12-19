@@ -16,7 +16,7 @@ namespace HOLBiomeLabel
 	FText MapDefault(const FString& MapBiomeKey)
 	{
 		int Resolved = HOLBiome::Resolve(HOLBiome::MapDefault, HOLBiome::IndexOfKey(MapBiomeKey));
-		return FText::Format(NSLOCTEXT("HOLBiomes", "Biome_MapDefault", "Défaut : {0}"), FText::FromString(Name(Resolved).ToString()));
+		return FText::Format(NSLOCTEXT("HOLBiomes", "Biome_MapDefault", "Défaut : {0}"), Name(Resolved));
 	}
 
 	// The label of the lobby's list ("Biome", beside "Carte", "Brouillard"...).

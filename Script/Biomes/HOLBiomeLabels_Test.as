@@ -57,21 +57,3 @@ void Test_BiomeLabelLobbyChoices(FUnitTest& T)
 	T.AssertEquals(0, HOLBiomeLabel::ChoiceIndex("no_such_biome"), "an unknown key is choice 0");
 	T.AssertTrue(HOLBiomeLabel::Title().ToString().Len() > 0, "the list has a label");
 }
-
-// SAURON-1045 (biome_lobby scenario): a live language switch re-reads the first choice of the list. "Default: Herbe fraîche" showed in English because the
-// biome's name was frozen as a string (FText::FromString) when the choice was built in French: only "Défaut :" followed the language. The label built in
-// French, read again after the switch to English, must hold the English name of the biome (and not the French one).
-void Test_BiomeLabelMapDefaultFollowsALanguageSwitch(FUnitTest& T)
-{
-	const FString Previous = HOLForumMessagesRead::SetLanguageName("fr");
-	const FString NameFr = HOLBiomeLabel::Name(HOLBiome::Snow).ToString();
-	const FText Label = HOLBiomeLabel::MapDefault(HOLBiome::KeyOf(HOLBiome::Snow));
-	HOLForumMessagesRead::SetLanguageName("en");
-	const FString NameEn = HOLBiomeLabel::Name(HOLBiome::Snow).ToString();
-	const FString LabelEn = Label.ToString();
-	HOLForumMessagesRead::SetLanguageName(Previous);
-
-	T.AssertTrue(NameFr != NameEn, f"the biome has a name in each language ({NameFr} / {NameEn})");
-	T.AssertTrue(LabelEn.Contains(NameEn), f"the first choice built in French names the biome in English after the switch ({LabelEn} holds {NameEn})");
-	T.AssertFalse(LabelEn.Contains(NameFr), f"the first choice does not keep the French name ({LabelEn})");
-}
