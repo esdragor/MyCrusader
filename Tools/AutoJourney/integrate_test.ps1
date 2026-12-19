@@ -577,6 +577,37 @@ Check (($R.Code -eq 1) -and ([IO.File]::ReadAllText($JourFile) -eq $JourBefore))
 $R = Run-RealJour 'integ-js3' 'jsbr' (Join-Path $Tmp 'absent_Jour.md')
 Check (($R.Code -eq 0) -and ($R.Summary -match 'jour synthese : SKIP') -and -not (Test-Path (Join-Path $Tmp 'absent_Jour.md'))) 'D1049: no Jour file : exit 0, summary "jour synthese : SKIP", nothing created' "code=$($R.Code) summary=$($R.Summary)"
 Git $Repo checkout -q -f main | Out-Null
+# 20. L27-2 (integ-41 stayed frozen on aa1bbfe): a green whose TIP is a "test seul" / stub commit (subject "Test..." naming red / rouge / stub / bouchon)
+# is a red, not a green: the fix never landed on that branch. Refused with exit 3 (also in -DryRun) ; a real fix at the tip, or a plain
+# "Test: more coverage" tip with no red marker, is accepted.
+function CommitSubject([string]$Repo, [string]$Branch, [string]$Rel, [string]$Text, [string]$Subject) {
+  Git $Repo checkout -q $Branch | Out-Null
+  Put $Repo $Rel $Text
+  Git $Repo add $Rel | Out-Null
+  Git $Repo commit -q -m $Subject | Out-Null
+  return (Git $Repo rev-parse HEAD | Out-String).Trim()
+}
+foreach ($B in 'tip-red', 'tip-stub', 'tip-fixed', 'tip-cover') { Git $Repo branch $B main | Out-Null }
+CommitSubject $Repo 'tip-red' 'Script/Tests/tip_test.as' 't' 'Test (red): the Damned Lord has no generic hero ability' | Out-Null
+CommitSubject $Repo 'tip-stub' 'Script/tipstub.as' 'STUB' 'Test: lobby label follows the language (stub returns an empty key, red)' | Out-Null
+CommitSubject $Repo 'tip-fixed' 'Script/Tests/tipf_test.as' 't' 'Test (red): the label follows the language' | Out-Null
+CommitSubject $Repo 'tip-fixed' 'Script/tipf.as' 'REAL' 'Label follows the language (green)' | Out-Null
+CommitSubject $Repo 'tip-cover' 'Script/Tests/tipc_test.as' 't' 'Test: more coverage of the label table' | Out-Null
+Git $Repo checkout -q -f main | Out-Null
+$TipRed = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipred', '-Greens', 'tip-red', '-DryRun')
+Check ($TipRed.Code -eq 3) 'L27-2: a green whose tip is "Test (red): ..." is refused (exit 3)' "code=$($TipRed.Code) out=$($TipRed.Out -join ' | ')"
+Check (($TipRed.Out -join ' ') -match 'test seul' -and ($TipRed.Out -join ' ') -match 'tip-red') 'L27-2: the refusal names the branch and says "test seul"' ($TipRed.Out -join ' | ')
+$TipStub = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipstub', '-Greens', 'tip-stub', '-DryRun')
+Check ($TipStub.Code -eq 3) 'L27-2: a green whose tip is a stub commit ("Test: ... stub ... red") is refused too' "code=$($TipStub.Code)"
+$TipFixed = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipfixed', '-Greens', 'tip-fixed', '-DryRun')
+Check ($TipFixed.Code -eq 0) 'L27-2: a red then its fix: the tip is the fix, accepted' "code=$($TipFixed.Code) out=$($TipFixed.Out -join ' | ')"
+$TipCover = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipcover', '-Greens', 'tip-cover', '-DryRun')
+Check ($TipCover.Code -eq 0) 'L27-2: a plain "Test: more coverage" tip (no red marker) is accepted' "code=$($TipCover.Code) out=$($TipCover.Out -join ' | ')"
+Git $Repo branch 'tip-seen' main | Out-Null
+CommitSubject $Repo 'tip-seen' 'Script/Tests/tips_test.as' 't' 'Test: gallery marks read footprints (red seen on integ-118 11:38)' | Out-Null
+Git $Repo checkout -q -f main | Out-Null
+$TipSeen = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipseen', '-Greens', 'tip-seen', '-DryRun')
+Check ($TipSeen.Code -eq 0) 'L27-2: a "Test: ... (red seen on ...)" tip (red already seen, fix in the branch history) is accepted' "code=$($TipSeen.Code) out=$($TipSeen.Out -join ' | ')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 # 11. A known red does not block (FARAMIR-1055): Qc-Result of integrate.ps1, fed with the lines quick_check prints, read from the tool itself.
 #     Bug seen (VAGUE1-0941): "red summary : aucune regression" matched 'REGRESSION' (-match is case-insensitive), so a known red was never Known:
