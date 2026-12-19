@@ -37,6 +37,7 @@ param(
   [int]$MaxBuildMinutes = 5,
   [string]$ForeignFile = '',              # Launch (L28-8, TOOLS-1100) : worktrees declares etrangers a la seance (defaut <copie principale>\Docs\ForeignWorktrees.txt) : non comptes par L28-8 (WARN nomme) ; -Root etranger = FAIL
   [int]$MaxWorktrees = 8,                # Launch (L28-8) : worktrees hors copie principale connus ; au-dela = FAIL (SAURON-1124sf en avait cree un neuf)
+  [string]$FakePublishFile = '',          # Launch (CELEBORN-1801) : test seulement, une ligne de commande par ligne a la place des vrais processus (PublishCheck.ps1)
   [switch]$Isolated,                      # Launch (L32-1, FARAMIR-0932c) : ce lancement est ISOLE (pas dans un lot de relance) ; voir -At
   [string]$At = '',                       # Launch (L32-1) : heure 'HH:mm' a la place de l'horloge (sert aux tests)
   [switch]$Integration,                  # Launch (SAURON-1240) : agent d'integration (INTEG-*) : exempte du refus integ-N, le feu vert de la seance est Docs\Rapports\FEUVERT-integ-2026-12-07.txt
@@ -140,6 +141,11 @@ if ($Phase -eq 'Launch') {
 if ($Phase -eq 'Launch') {
   if ($left -lt $MinMinutes) { Say 'FAIL' ("il reste {0} min (< {1}) : AUCUN lancement d'agent" -f $left, $MinMinutes) }
   else { Say 'PASS' ("temps restant {0} min ; arret dur des agents = {1} (jusqu'a +15 min toleres, jamais 15 min trop tot)" -f $left, $endAt.ToString('HH:mm')) }
+  # CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / RunUAT BuildCookRun, PublishCheck.ps1) = WARN (rien n'est arrete) : attendre sa fin avant sync_worktrees.ps1 ou un lancement ; meme sur le chemin -Integration et pour tout -AgentName
+  . (Join-Path $PSScriptRoot 'PublishCheck.ps1')
+  $pubRun = @(Get-PublishInProgress $FakePublishFile)
+  if ($pubRun.Count -gt 0) { Say 'WARN' ("publication en cours ({0}) : ne rien arreter ; sync_worktrees.ps1 l'attend, attendre sa fin avant de lancer un agent qui compile" -f ($pubRun -join ' ; ')) }
+  else { Say 'PASS' 'aucune publication (publish.ps1 / BuildCookRun) en cours' }
   # SAURON-1304 (prio:29, axe 9) : les essais [A ESSAYER] de Retours\ non rejoues depuis la derniere integration (essay_pending.ps1) : WARN, jamais FAIL (aucun design tranche), meme sur le chemin -Integration et pour tout -AgentName
   $epTool = Join-Path $PSScriptRoot 'essay_pending.ps1'
   if ((Test-Path $epTool) -and (Test-Path -LiteralPath $RetoursDir -PathType Container)) {

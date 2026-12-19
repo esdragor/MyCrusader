@@ -1,0 +1,4 @@
+# sleep_loop_allow.txt : scripts of Tools\AutoJourney allowed to keep a Start-Sleep wait loop (read by sleep_loop_check.ps1, prio:314).
+# Format : <file name or relative path> : <reason>. Do NOT add a script to wait for a build, an integrate.ps1 run or a test : use build_wait.ps1 or run_in_background.
+sync_worktrees.ps1 : bounded polls inside the tool itself (HoldUntilFile test hook, 180 s cap ; publish-in-progress poll, PublishWaitSec cap)
+integrate_test.ps1 : test polls the result file of a fake gate it started itself (500 ms steps, Deadline cap)
