@@ -120,3 +120,28 @@ void Test_AIRepairSkipsWhatIsNotToRepair(FUnitTest& T)
 	TArray<int> NoDamage;
 	T.AssertEquals(-1, HOLAIRepair::Plan(1, Summary, Free, NoDamage, NoDamage, false).BuildingIndex, "health not given (empty arrays): nothing to repair");
 }
+
+// FARAMIR-1300 EFFECT: the health the summary carries (FHOLAIBuilding.DamageTaken / MaxHealth, filled by HOLAISummary::GatherBuildings) is what the brain hands to
+// Plan (HOLAIRepair::HealthArrays): a house at 40 % in the summary + a free Peasant = a repair order for that house, the 2 nearest Peasants.
+void Test_AIRepairReadsTheHealthOfTheSummary(FUnitTest& T)
+{
+	FHOLAISummary Summary;
+	TArray<int> Free;
+	TArray<int> Unused;
+	TArray<int> UnusedMax;
+	AirScene(Summary, Free, Unused, UnusedMax);
+	Summary.Buildings[0].MaxHealth = 1000;
+	Summary.Buildings[0].DamageTaken = 100;
+	Summary.Buildings[1].MaxHealth = 1000;
+	Summary.Buildings[1].DamageTaken = 600;
+	Summary.Buildings[2].MaxHealth = 1000;
+	Summary.Buildings[2].DamageTaken = 300;
+	TArray<int> Damages;
+	TArray<int> MaxHealths;
+	HOLAIRepair::HealthArrays(Summary, Damages, MaxHealths);
+	T.AssertEquals(3, Damages.Num(), "one damage per building of the summary");
+	T.AssertEquals(3, MaxHealths.Num(), "one maximum per building of the summary");
+	const FHOLAIRepairCall Call = HOLAIRepair::Plan(1, Summary, Free, Damages, MaxHealths, false);
+	T.AssertEquals(1, Call.BuildingIndex, "the house at 40 percent of the summary is repaired");
+	T.AssertEquals(2, Call.PeasantIds.Num(), "the crew is sent");
+}

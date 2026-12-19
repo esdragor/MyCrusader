@@ -78,6 +78,40 @@ float UHOLSpecializationSubsystem::CorpseHoldExtraOf(const UWorld* World, const 
 	return static_cast<float>(Board->ScriptCorpseLifetimeMs(Slot, Position, BaseMs) - BaseMs) / 1000.f;
 }
 
+int32 UHOLSpecializationSubsystem::AbominationCorpsesOf(const UWorld* World, const int32 Burst, const int32 CorpsesOnMap)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	return Board ? Board->ScriptAbominationCorpses(Burst, CorpsesOnMap) : 0;
+}
+
+void UHOLSpecializationSubsystem::RiseCemeteriesOf(UWorld* World, UHOLUnitSubsystem& Units)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || !World)
+	{
+		return;
+	}
+	// Nothing newer than the last asked death: no script call (FlushDestructions runs at every step that destroys a unit).
+	TArray<FHOLUnitDeathRecord> Deaths;
+	Units.GetDeathLog(Deaths);
+	if (Deaths.Num() == 0 || Deaths.Last().Sequence <= Board->CemeteryLastSequence)
+	{
+		return;
+	}
+	Board->CemeteryLastSequence = Deaths.Last().Sequence;
+	// The Cemeteries that stand now (finished, alive), handed to the script's list; the script decides who rises, where and for how long.
+	Board->ResetCemeteries();
+	for (TActorIterator<AHOLBuilding> It(World); It; ++It)
+	{
+		if (It->GetTypeName() == FName(TEXT("CursedCemetery")) && It->IsFinished() && It->GetHealth() > 0)
+		{
+			const FVector Place = It->GetActorLocation();
+			Board->CemeteryStanding(It->GetOwnerPlayer(), FVector2D(Place.X, Place.Y));
+		}
+	}
+	Board->ScriptRiseCemeteries();
+}
+
 int32 UHOLSpecializationSubsystem::CurseStrengthOf(const UWorld* World, const int32 Slot, const int32 BaseStrength, const bool bTowerResearched)
 {
 	UHOLSpecializationSubsystem* Board = Find(World);

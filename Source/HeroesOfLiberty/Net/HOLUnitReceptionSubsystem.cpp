@@ -328,13 +328,16 @@ void UHOLUnitReceptionSubsystem::ReadSlots(const double Now)
 		// before they go, laid once gone.
 		TArray<FHOLCorpseSeed> CorpseSeeds;
 		HOLCorpse::CollectSeeds(EntityManager, Departures, GetWorld()->GetTimeSeconds(), CorpseSeeds);
-		EntityManager.BatchDestroyEntities(Departures);
-		if (CorpseSeeds.Num() > 0)
+		UHOLUnitSubsystem* BodyUnits = GetWorld()->GetSubsystem<UHOLUnitSubsystem>();
+		if (BodyUnits)
 		{
-			if (UHOLUnitSubsystem* Units = GetWorld()->GetSubsystem<UHOLUnitSubsystem>())
-			{
-				HOLCorpse::Lay(EntityManager, *Units, CorpseSeeds);
-			}
+			// GALADRIEL-1235 (D184): a dying Abomination bursts into bodies on this machine too (the script rule says how many).
+			HOLCorpse::CollectBurst(EntityManager, *BodyUnits, Departures, GetWorld()->GetTimeSeconds(), CorpseSeeds);
+		}
+		EntityManager.BatchDestroyEntities(Departures);
+		if (CorpseSeeds.Num() > 0 && BodyUnits)
+		{
+			HOLCorpse::Lay(EntityManager, *BodyUnits, CorpseSeeds);
 		}
 		NumDisplayed -= Departures.Num();
 		Stats.NumDepartures += Departures.Num();

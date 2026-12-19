@@ -202,6 +202,36 @@ namespace HOLDuelRewards
 		}
 		return Slots.Num();
 	}
+	// SAURON-V4B (D35, GDD 10.5): the Dawn's Order of the Dawn also gives "recharge immediate de la Banniere de l'Aube" to the winner of a
+	// duel (the Honor above is the other half). The slots whose banner cool-down ends: the winner of each duel that ended, when its effects
+	// carry the faction effect and the slot has the Dawn's gauge (bHasGauge, as for the Honor). In the order of the list, each slot once.
+	TArray<int> BannerResetSlotsOfEnded(const FHOLDuelSettings& S, const TArray<FHOLDuelEnded>& Ended, const TArray<bool>& HasGauge)
+	{
+		TArray<int> Result;
+		for (int Index = 0; Index < Ended.Num(); Index++)
+		{
+			FHOLDuelEffects E = HOLDuel::Effects(S, Ended[Index].Duel);
+			if (E.bFactionEffect && E.TriumphSlot >= 0 && SlotHas(HasGauge, E.TriumphSlot) && !Result.Contains(E.TriumphSlot))
+				Result.Add(E.TriumphSlot);
+		}
+		return Result;
+	}
+
+	// Ends the banner cool-down of each slot (authority; the C++ is UHOLHeroSubsystem::ResetBannerCooldown). Returns how many were reset.
+	int ApplyBannerResets(const TArray<int>& Slots)
+	{
+		UHOLHeroSubsystem Heroes = UHOLHeroSubsystem::Get();
+		if (Heroes == nullptr)
+			return 0;
+		int Done = 0;
+		for (int Index = 0; Index < Slots.Num(); Index++)
+		{
+			if (Heroes.ResetBannerCooldown(Slots[Index]))
+				Done++;
+		}
+		return Done;
+	}
+
 	// The orders of every duel that ended in one step (what HOLDuel::Tick hands back), in the order of the list: the ledger keeps
 	// them in PendingMorale until the bridge to the simulation's morale applies them (MoraleInProgress.md M7).
 	TArray<FHOLDuelMoraleOrder> OrdersOfEnded(const FHOLDuelSettings& S, const TArray<FHOLDuelEnded>& Ended)

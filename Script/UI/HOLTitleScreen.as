@@ -35,6 +35,93 @@ class UHOLTitleScreenScript : UHOLTitleScreen
 		return Button;
 	}
 
+	// Back (Escape / the gamepad's B) while the Learn screen is open over the title (CELEBORN-1115, prio:312): returns true when the key was taken
+	// and sent to the Learn screen's Back (How to play first when it is open over Learn, as hol.UI.Learn Back does). The first B puts Common UI on
+	// the Gamepad input type, whose router gives the focus to the title's PlayButton, under Learn and out of its focus path: Learn's and How to
+	// play's own OnPreviewKeyDown never see the next B, this one (the title is on the focus path) does.
+	bool ForwardBackToLearn(FKey Key, bool bRepeat)
+	{
+		if (bRepeat || (Key != EKeys::Escape && Key != EKeys::Gamepad_FaceButton_Right))
+			return false;
+		UHOLLearnEntry Entry = UHOLLearnEntry::Get();
+		if (Entry == nullptr || Entry.Screen == nullptr || Entry.Screen.bClosed)
+			return false;
+		return HOLLearnOpen::PressBack(Entry.Screen);
+	}
+
+	// Slate's preview key, once per press: the title is on the focus path of the PlayButton the router focuses (see ForwardBackToLearn).
+	UFUNCTION(BlueprintOverride)
+	FEventReply OnPreviewKeyDown(FGeometry MyGeometry, FKeyEvent InKeyEvent)
+	{
+		if (ForwardBackToLearn(InKeyEvent.GetKey(), InKeyEvent.IsRepeat()))
+			return FEventReply::Handled();
+		return FEventReply::Unhandled();
+	}
+	// CELEBORN-V4C: the title button drawn gold (Slate hover) while a pad plays. Seen at the journal (celeborn_learn_pad_b): the first B
+	// switches Common UI to Gamepad, whose analog cursor moves the (script) cursor to the centre of the focused Learn button
+	// (960,638 -> 960,583); when Learn closes, the title button under that stale cursor (Factions) is drawn hovered although the pad focus is on Play.
+	// With the Escape key the cursor stays on Learn (real mouse position) and Learn is the hovered one: that is a true hover.
+	FString LastTitleState = "";
+
+	FString HoveredTitleButtons()
+	{
+		FString Out = "";
+		if (PlayButton != nullptr && PlayButton.IsHovered()) Out += " Play";
+		if (MultiplayerButton != nullptr && MultiplayerButton.IsHovered()) Out += " Multiplayer";
+		if (FactionsButton != nullptr && FactionsButton.IsHovered()) Out += " Factions";
+		if (LearnButton != nullptr && LearnButton.IsHovered()) Out += " Learn";
+		if (SettingsButton != nullptr && SettingsButton.IsHovered()) Out += " Settings";
+		if (QuitButton != nullptr && QuitButton.IsHovered()) Out += " Quit";
+		if (Out == "")
+			return " none";
+		return Out;
+	}
+
+	bool IsGamepadInput()
+	{
+		UCommonInputSubsystem Input = UCommonInputSubsystem::Get(GetOwningLocalPlayer());
+		return Input != nullptr && Input.GetCurrentInputType() == ECommonInputType::Gamepad;
+	}
+
+	bool bPadHitTest = false;
+
+	void SetTitleHitTest(bool bPad)
+	{
+		if (bPad == bPadHitTest)
+			return;
+		bPadHitTest = bPad;
+		ESlateVisibility Mode = ESlateVisibility::Visible;
+		if (bPad) Mode = ESlateVisibility::HitTestInvisible;
+		TArray<UHOLButton> Buttons;
+		Buttons.Add(PlayButton); Buttons.Add(MultiplayerButton); Buttons.Add(FactionsButton);
+		Buttons.Add(LearnButton); Buttons.Add(SettingsButton); Buttons.Add(QuitButton);
+		for (UHOLButton Button : Buttons)
+		{
+			if (Button != nullptr)
+				Button.SetVisibility(Mode);
+		}
+	}
+
+	// Once a frame: one journal line per change of (input type, Learn open, hovered buttons), for the scenarios.
+	UFUNCTION(BlueprintOverride)
+	void Tick(FGeometry MyGeometry, float DeltaTime)
+	{
+		// The fix: on the pad the cursor is not the player's, so no title button takes part in the hit test (no stale hover); the mouse gives it back.
+		SetTitleHitTest(IsGamepadInput());
+		UHOLLearnEntry Entry = UHOLLearnEntry::Get();
+		bool bLearnOpen = Entry != nullptr && Entry.Screen != nullptr && !Entry.Screen.bClosed;
+		FString InputName = "Mouse";
+		if (IsGamepadInput()) InputName = "Gamepad";
+		FString LearnName = "closed";
+		if (bLearnOpen) LearnName = "open";
+		FString Now = f"input={InputName} learn={LearnName} hover={HoveredTitleButtons()}";
+		if (Now != LastTitleState)
+		{
+			LastTitleState = Now;
+			Log(n"LogHOLMatch", f"Title: {Now}");
+		}
+	}
+
 	UFUNCTION()
 	void HandleButtonClicked(UCommonButtonBase Button)
 	{

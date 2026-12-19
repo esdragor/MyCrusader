@@ -1,0 +1,12 @@
+# MODELE de .look (L19-5) : copie ce fichier en Tools\Scenarios\<nom>.look et remplace tout ce qui est entre < >.
+# Une ligne par capture : <nom de capture> | ce que l'utilisateur doit voir. Chaque capture du .look est prise par le .txt (`capture <nom>`).
+# REGLE : une action qui DURE (montage, marche, construction, incantation, tir) a TROIS captures, pas deux :
+#   <nom>_before  l'etat avant le geste ;
+#   <nom>_during  PENDANT l'action, a un instant donne en secondes DANS la duree (jamais apres la fin) ; la ligne dit "PENDANT" et ce qu'on voit de partiel (barre a moitie, unite a mi-chemin) ;
+#   <nom>_after   l'etat une fois l'action finie.
+# Le .txt declare la duree (`# DUREE: <s> s <ce qui dure>`) et prend `wait <x>` avec 0 < x < duree entre le geste et `_during` ; `wait` est du temps de jeu exact, `frames N` suit le debit d'images.
+# Verifier : powershell -ExecutionPolicy Bypass -File <worktree>\Tools\AutoJourney\look_during_check.ps1 -Look <nom>.look -Scenario <nom>.txt
+# Une action instantanee : `# DUREE: aucune` dans le .txt, deux captures suffisent.
+example_before | <l'objet attendu, son etat de depart, ce qui est selectionne, ce que dit le panneau>
+example_during | <x> s apres <le geste>, PENDANT <l'action> : <ce qui est partiel et visible : barre [##------], unite a mi-chemin, texte du bouton ("Montage...")> ; <l'objet reste visible>
+example_after | apres <l'action> et <y> s : <l'etat final : le bouton dit autre chose, l'unite est arrivee, les PV ont change>

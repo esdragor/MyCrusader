@@ -328,6 +328,71 @@ namespace UE::HeroesOfLiberty::SelectionMarkers
 	}
 }
 
+namespace UE::HeroesOfLiberty::SelectionMarkers
+{
+	/** A player's colour from the match's launch config, Fallback for a slot nobody holds (nobody owns the zone). */
+	FLinearColor GetSlotColor(const FHOLMatchConfig& Config, const int32 Slot, const FLinearColor& Fallback)
+	{
+		if (!Config.Slots.IsValidIndex(Slot))
+		{
+			return Fallback;
+		}
+		const FVector3f& Linear = HOLPlayerColors::GetLinearColor(Config.Slots[Slot].ColorIndex);
+		return FLinearColor(Linear.X, Linear.Y, Linear.Z);
+	}
+
+	/**
+	 * A capture ring on the ground (the relays', R5, and the sacred sites', S5): the zone's whole outline thin in RestColor, then the
+	 * capture's arc (Fill 0 to 1) thick from the top, clockwise, in FillColor; each end of a piece at the ground's height (hills).
+	 */
+	void AddCaptureRing(const UWorld& World, TArray<FTransform>& Transforms, TArray<float>& CustomData, const FVector2D& Centre, const double Radius,
+		const double Fill, const FLinearColor& RestColor, const FLinearColor& FillColor)
+	{
+		// The lowest static surface under a point (a tree's crown is no ground), as the aura rings'.
+		const auto GroundAt = [&World](const FVector2D& Point)
+		{
+			TArray<FHitResult> Hits;
+			const FCollisionQueryParams Params(SCENE_QUERY_STAT(HOLCaptureRing), false);
+			World.LineTraceMultiByObjectType(Hits, FVector(Point.X, Point.Y, RelayRingTraceHalfHeight), FVector(Point.X, Point.Y, -RelayRingTraceHalfHeight),
+				FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+			double Height = TNumericLimits<double>::Max();
+			for (const FHitResult& Hit : Hits)
+			{
+				Height = FMath::Min(Height, Hit.ImpactPoint.Z);
+			}
+			return Hits.Num() > 0 ? Height : 0.0;
+		};
+		// Point at Share of the circle, from the top (+X), clockwise seen from above (+Y to the right of the top: as the forum's ring).
+		const auto PointAt = [&](const double Share)
+		{
+			const double Angle = UE_DOUBLE_TWO_PI * Share;
+			const FVector2D Point = Centre + Radius * FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
+			return FVector(Point.X, Point.Y, GroundAt(Point) + RelayRingOffset);
+		};
+		const auto AddArc = [&](const double From, const double To, const double Width, const FLinearColor& Color)
+		{
+			const int32 Pieces = FMath::CeilToInt((To - From) * RelayRingPieces);
+			for (int32 Piece = 0; Piece < Pieces; ++Piece)
+			{
+				const FVector Start = PointAt(FMath::Lerp(From, To, static_cast<double>(Piece) / Pieces));
+				const FVector End = PointAt(FMath::Lerp(From, To, static_cast<double>(Piece + 1) / Pieces));
+				const FVector Span = End - Start;
+				const double Length = Span.Size();
+				if (Length > UE_KINDA_SMALL_NUMBER)
+				{
+					Transforms.Add(FTransform(FRotationMatrix::MakeFromX(Span / Length).ToQuat(), (Start + End) * 0.5, FVector(Length / ShapeSize, Width / ShapeSize, 1.0)));
+					CustomData.Append({ Color.R, Color.G, Color.B, BarFullStroke });
+				}
+			}
+		};
+		AddArc(0.0, 1.0, RelayRingRestWidth, RestColor);
+		if (Fill > 0.0)
+		{
+			AddArc(0.0, Fill, RelayRingFillWidth, FillColor);
+		}
+	}
+}
+
 AHOLSelectionMarkers::AHOLSelectionMarkers()
 {
 	using namespace UE::HeroesOfLiberty::SelectionMarkers;
@@ -353,6 +418,7 @@ AHOLSelectionMarkers::AHOLSelectionMarkers()
 	}
 	ForumRings = MakeMarkerComponent(*this, TEXT("ForumRings"));
 	RelayRings = MakeMarkerComponent(*this, TEXT("RelayRings"));
+	SiteRings = MakeMarkerComponent(*this, TEXT("SiteRings"));
 	AuraRings = MakeMarkerComponent(*this, TEXT("AuraRings"));
 	DuelRings = MakeMarkerComponent(*this, TEXT("DuelRings"));
 	SignalMarks = MakeMarkerComponent(*this, TEXT("SignalMarks"));
@@ -398,6 +464,8 @@ void AHOLSelectionMarkers::Init(AHOLPlayerController* InController)
 	ForumRings->SetMaterial(0, Frames->GetMaterial(0));
 	RelayRings->SetStaticMesh(Plane);
 	RelayRings->SetMaterial(0, Frames->GetMaterial(0));
+	SiteRings->SetStaticMesh(Plane);
+	SiteRings->SetMaterial(0, Frames->GetMaterial(0));
 	AuraRings->SetStaticMesh(Plane);
 	AuraRings->SetMaterial(0, Frames->GetMaterial(0));
 	DuelRings->SetStaticMesh(Plane);
@@ -502,6 +570,7 @@ void AHOLSelectionMarkers::Tick(const float DeltaSeconds)
 	UpdateForumRings();
 	UpdateRelayRings();
 	UpdateVolcanoFlows();
+	UpdateSiteRings();
 	UpdateAuraRings();
 	UpdateDuelRings();
 	UpdateSignalMarks();
@@ -1184,64 +1253,13 @@ void AHOLSelectionMarkers::UpdateRelayRings()
 	{
 		const FHOLMatchConfig& Config = GameState->GetLaunchConfig();
 		const TArray<FHOLRelayView>& RelayViews = GameState->GetRelayViews();
-		const auto SlotColor = [&Config](const int32 Slot, const FLinearColor& Fallback)
-		{
-			if (!Config.Slots.IsValidIndex(Slot))
-			{
-				return Fallback;
-			}
-			const FVector3f& Linear = HOLPlayerColors::GetLinearColor(Config.Slots[Slot].ColorIndex);
-			return FLinearColor(Linear.X, Linear.Y, Linear.Z);
-		};
-		// The lowest static surface under a point (a tree's crown is no ground), as the aura rings'.
-		const auto GroundAt = [World](const FVector2D& Point)
-		{
-			TArray<FHitResult> Hits;
-			const FCollisionQueryParams Params(SCENE_QUERY_STAT(HOLRelayRing), false);
-			World->LineTraceMultiByObjectType(Hits, FVector(Point.X, Point.Y, RelayRingTraceHalfHeight), FVector(Point.X, Point.Y, -RelayRingTraceHalfHeight),
-				FCollisionObjectQueryParams(ECC_WorldStatic), Params);
-			double Height = TNumericLimits<double>::Max();
-			for (const FHitResult& Hit : Hits)
-			{
-				Height = FMath::Min(Height, Hit.ImpactPoint.Z);
-			}
-			return Hits.Num() > 0 ? Height : 0.0;
-		};
 		Line = FString::Printf(TEXT("%d |"), RelayViews.Num());
 		for (int32 Index = 0; Index < RelayViews.Num(); ++Index)
 		{
 			const FHOLRelayView& View = RelayViews[Index];
 			Line += FString::Printf(TEXT(" #%d %s "), Index, *View.Describe());
-			const FVector2D Centre(View.X, View.Y);
-			// Point at Share of the circle, from the top (+X), clockwise seen from above (+Y to the right of the top: as the forum's ring).
-			const auto PointAt = [&Centre, &View, &GroundAt](const double Share)
-			{
-				const double Angle = UE_DOUBLE_TWO_PI * Share;
-				const FVector2D Point = Centre + View.Radius * FVector2D(FMath::Cos(Angle), FMath::Sin(Angle));
-				return FVector(Point.X, Point.Y, GroundAt(Point) + RelayRingOffset);
-			};
-			const auto AddArc = [&](const double From, const double To, const double Width, const FLinearColor& Color)
-			{
-				const int32 Pieces = FMath::CeilToInt((To - From) * RelayRingPieces);
-				for (int32 Piece = 0; Piece < Pieces; ++Piece)
-				{
-					const FVector Start = PointAt(FMath::Lerp(From, To, static_cast<double>(Piece) / Pieces));
-					const FVector End = PointAt(FMath::Lerp(From, To, static_cast<double>(Piece + 1) / Pieces));
-					const FVector Span = End - Start;
-					const double Length = Span.Size();
-					if (Length > UE_KINDA_SMALL_NUMBER)
-					{
-						Transforms.Add(FTransform(FRotationMatrix::MakeFromX(Span / Length).ToQuat(), (Start + End) * 0.5, FVector(Length / ShapeSize, Width / ShapeSize, 1.0)));
-						CustomData.Append({ Color.R, Color.G, Color.B, BarFullStroke });
-					}
-				}
-			};
-			const double Fill = View.FillPercent / 100.0;
-			AddArc(0.0, 1.0, RelayRingRestWidth, SlotColor(View.Owner, ForumRingRestColor));
-			if (Fill > 0.0)
-			{
-				AddArc(0.0, Fill, RelayRingFillWidth, SlotColor(View.Taker, ForumRingRestColor));
-			}
+			AddCaptureRing(*World, Transforms, CustomData, FVector2D(View.X, View.Y), View.Radius, View.FillPercent / 100.0,
+				GetSlotColor(Config, View.Owner, ForumRingRestColor), GetSlotColor(Config, View.Taker, ForumRingRestColor));
 		}
 	}
 	RelayRingsDescription = Line.IsEmpty() ? FString(TEXT("0")) : Line;
@@ -1321,6 +1339,35 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 	}
 	VolcanoFlowsDescription = Line.IsEmpty() ? FString(TEXT("none")) : Line;
 	SetInstances(*VolcanoFlows, Transforms, CustomData);
+}
+
+void AHOLSelectionMarkers::UpdateSiteRings()
+{
+	using namespace UE::HeroesOfLiberty::SelectionMarkers;
+
+	TArray<FTransform> Transforms;
+	TArray<float> CustomData;
+	FString Line;
+	const UWorld* World = GetWorld();
+	const AHOLGameState* GameState = World ? World->GetGameState<AHOLGameState>() : nullptr;
+	const AHOLPlayerController* PlayerController = Controller.Get();
+	// What this player knows of the sites (S5, D701): the server's replicated and frozen view of his own player state, nothing else.
+	const AHOLPlayerState* PlayerState = PlayerController ? PlayerController->GetHOLPlayerState() : nullptr;
+	if (World && PlayerState && !PlayerState->GetSiteViews().IsEmpty())
+	{
+		static const FHOLMatchConfig NoConfig;
+		const FHOLMatchConfig& Config = GameState ? GameState->GetLaunchConfig() : NoConfig;
+		const TArray<FHOLSiteView>& SiteViews = PlayerState->GetSiteViews();
+		Line = FString::Printf(TEXT("%d |"), SiteViews.Num());
+		for (const FHOLSiteView& View : SiteViews)
+		{
+			Line += FString::Printf(TEXT(" %s |"), *View.Describe());
+			AddCaptureRing(*World, Transforms, CustomData, FVector2D(View.X, View.Y), View.Radius, View.FillPercent / 100.0,
+				GetSlotColor(Config, View.Owner, ForumRingRestColor), GetSlotColor(Config, View.Taker, ForumRingRestColor));
+		}
+	}
+	SiteRingsDescription = Line.IsEmpty() ? FString(TEXT("0")) : Line;
+	SetInstances(*SiteRings, Transforms, CustomData);
 }
 
 void AHOLSelectionMarkers::UpdateOrderLines()

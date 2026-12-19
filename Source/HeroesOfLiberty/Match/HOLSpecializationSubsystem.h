@@ -69,6 +69,20 @@ public:
 	static float CorpseHoldExtraOf(const UWorld* World, int32 Slot, FVector2D Position);
 
 	/**
+	 * GALADRIEL-1235 (D184): how many bodies a dying Abomination bursts into: Burst, never more than the room left under the owner's cap given CorpsesOnMap
+	 * (the script rule HOLAbomination::CorpsesOnDeath); 0 without the board. Called by HOLCorpse::CollectBurst.
+	 */
+	static int32 AbominationCorpsesOf(const UWorld* World, int32 Burst, int32 CorpsesOnMap);
+
+	/**
+	 * GALADRIEL-1300 (D184, Cursed Cemetery): the enemies that died since the last call inside the zone of a standing Cursed Cemetery rise as TEMPORARY Skeletons of
+	 * its owner (the script rule HOLCursedCemetery::DeathsThatRise, run by the board's ScriptRiseCemeteries over the Cemeteries handed by CemeteryStanding; the Skeleton
+	 * is born with a lifetime, UHOLUnitSubsystem::ExpireTemporaryUnits removes it, and its body leaves the field). Server and solo; nothing without the board.
+	 * Called by UHOLUnitSubsystem::FlushDestructions.
+	 */
+	static void RiseCemeteriesOf(UWorld* World, class UHOLUnitSubsystem& Units);
+
+	/**
 	 * D937 (GALADRIEL-0932f): the strength of a Legions curse (attack weakening, slow, ...) cast by seat Slot, BaseStrength after the script's rule
 	 * (HOLNecroTower::CurseStrength: +25 % once the seat researched the Necromancers' Tower, bTowerResearched, never stacked); BaseStrength without the board,
 	 * with a negative slot or a null strength. The caller says whether the Tower is researched (as HealHpPerHonorOf takes the Monastere option). No curse is cast yet.
@@ -190,10 +204,31 @@ protected:
 	int32 ScriptCorpseLifetimeMs(int32 Slot, FVector2D Corpse, int32 BaseMs);
 	virtual int32 ScriptCorpseLifetimeMs_Implementation(int32 Slot, FVector2D Corpse, int32 BaseMs) { return BaseMs; }
 
+	/** Script side of AbominationCorpsesOf (D184, HOLAbomination::CorpsesOnDeath under the owner's corpse cap HOLCorpseRules::DefaultCapPerOwner); 0 without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptAbominationCorpses(int32 Burst, int32 CorpsesOnMap);
+	virtual int32 ScriptAbominationCorpses_Implementation(int32 Burst, int32 CorpsesOnMap) { return 0; }
+
 	/** Script side of CurseStrengthOf (D937, HOLNecroTower::CurseStrength with HOLLegionsValues::TowerCursePercentMore); BaseStrength without script. */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 ScriptCurseStrength(int32 Slot, int32 BaseStrength, bool bTowerResearched);
 	virtual int32 ScriptCurseStrength_Implementation(int32 Slot, int32 BaseStrength, bool bTowerResearched) { return BaseStrength; }
+
+	/** GALADRIEL-1300 (D184): the standing Cursed Cemeteries handed to the script before it runs (forget them all, then one CemeteryStanding per finished living Cemetery), then ScriptRiseCemeteries reads the death log and spawns (HOLCursedCemetery::DeathsThatRise). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void ResetCemeteries();
+	virtual void ResetCemeteries_Implementation() {}
+
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void CemeteryStanding(int32 Slot, FVector2D Position);
+	virtual void CemeteryStanding_Implementation(int32 Slot, FVector2D Position) {}
+
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void ScriptRiseCemeteries();
+	virtual void ScriptRiseCemeteries_Implementation() {}
+
+	/** The newest death sequence ScriptRiseCemeteries has been asked about (the script's cursor does the rest): no script call while the log holds nothing newer. */
+	int32 CemeteryLastSequence = 0;
 
 	/** The standing Blood Altars handed to the script before a body's lifetime is asked: forget them all, then one AltarStanding per finished living Altar. */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")

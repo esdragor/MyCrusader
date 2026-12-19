@@ -48,14 +48,17 @@ Chaque règle est mécanique : un nombre à compter, une commande à lancer, un 
 - ForeignSession (`status.ps1` imprime `AUTRE SESSION ?`, `sync_worktrees.ps1` saute le worktree) : commit de moins de 2 h hors de `main` dans un worktree absent de `## Agents du <date>` = worktree d'une autre session : n'y fusionne rien, n'y conclus rien.
 - `Tools\AutoJourney\commit_docs.ps1 -Only "<f1>,<f2>"` : commite seulement ces docs de la copie principale (code 3 si un fichier n'est pas un doc).
 - `Tools\AutoJourney\extend_session.ps1 <HH:MM | 'yyyy-MM-dd HH:mm'>` : repousse la fin de séance (`Docs\SessionEnd.txt` ; heure passée = lendemain) ; ne repousse jamais l'ARRÊT DUR d'un énoncé d'agent.
+- `Tools\AutoJourney\replace_text.ps1 -File <chemin ABSOLU> -Old "<texte>" -New "<texte>"` (L15-3) : remplace UN texte LITTERAL et UNIQUE (0 ou plusieurs occurrences = refus, fichier intact ; BOM et fins de ligne gardes, relecture apres ecriture) quand `Edit` refuse « not read » apres un build, commit ou merge ; codes 0 remplace, 1 refus, 2 chemin relatif, 3 relecture differente. Syntaxe copiee de son en-tete : la relire la-bas avant de la changer ici.
+- `Tools\AutoJourney\agents_table.ps1 -Add <agent> -Id <id> -Worktree <worktree> -Task "<tache>" -Cpp oui|non [-Jour <fichier>]` et `Tools\AutoJourney\agents_table.ps1 -Update <agent> -Summary "<texte>" [-Jour <fichier>]` (L15-4) : ajoute ou met a jour UNE ligne du tableau « Agents du <date> » d'`Auto_Journey_Jour.md` (l'heure vient de Get-Date, jamais d'un parametre ; pas d'Edit sur ces lignes longues).
+- `Tools\AutoJourney\build_wait.ps1 <worktree> [-ResultFile <file>]` (L15-6) : UN appel qui attend son tour dans la file de `Tools\build.ps1` et rend 3 lignes (PASS | FAIL | BUSY | SUPERSEDED | ORPHAN | TIMEOUT, la duree, la derniere erreur ; code de sortie = celui de `build.ps1`) ; jamais de boucle `Wait-Process` / `Start-Sleep` autour d'un build. **Binaire perime (`Get-StaleBinaryProblem` non vide) = `build_wait.ps1` en premier**, avant tout code.
 - FrameWaits (`check.ps1` et `no_window_test.ps1 -FrameWaits Warn|Fail`, ou `HOL_CHECK_FRAMES=fail`) : `frames N` > 30 hors prise de caméra = attente d'événement par images (4 s sans fenêtre) ; défaut `Warn` (ligne WARN frames, code inchangé), `Fail` refuse (question `Retours\Q-frames-refus.md`) ; écris `waitlog <texte>` à la place.
 
-## Rapport final : 13 champs, dans cet ordre (la session principale les vérifie)
+## Rapport final : 13 champs, dans cet ordre (la session principale les vérifie), puis DIAGNOSTICS_AS (L19-2, FARAMIR-1115) et EDITS_REFUSES (L15-3, FARAMIR-1145) : 14e et 15e lignes, hors des 13 que `batch_report.ps1` compte, pour ne pas rendre « incomplets » les agents déjà lancés (obligatoires ou non : `Retours\Q-champs-rapport-obligatoires.md`, défaut facultatifs)
 ```
 APPELS_DECLARES: <n> (arrêt à 45 vus par toi ; le seuil de 80 se juge sur `tool_uses` relevé par la session principale, pas sur ce champ)
 HEURE_DEBUT/HEURE_FIN: <Get-Date> / <Get-Date>
 PREMIER_BUILD: <HH:MM ou « sans C++ »>   BUILD: PASS / FAIL / NON COMPILÉ   LAUNCHCHECK_DEBUT: <HH:MM vide / sortie de Get-StaleBinaryProblem, ou « sans C++ »>
-TEST_ROUGE: <SHA du commit du test, antérieur au correctif> + « assertit l'effet : oui/non »   TEST_ROUGE_SEPARE: oui/non (+ raison si non)
+TEST_ROUGE: <SHA du commit du test, antérieur au correctif> + « assertit l'effet : oui/non » + « vu a <HH:MM> : <compte quick_check N-1/N ou ligne du journal> » (rouge VU à l'exécution, règle 7)   TEST_ROUGE_SEPARE: oui/non (+ raison si non)
 COMMITS: <n>, dernier à <HH:MM> (seuil 30 min), merge_main_fait: oui/non
 TESTS: <parties lancées + chiffres> ; TESTS_TAUTOLOGIQUES: <n> (doit être 0 ; recompté par la recette)
 ESSAIS: <nom : preflight PASS, PNG ouverts, VU À L'ÉCRAN / LOGIQUE SEULEMENT, commande play.ps1 avec -Root>
@@ -65,4 +68,6 @@ NON VÉRIFIÉ: <obligatoire>
 PROCESSUS_DETACHES: <sortie de `Tools\AutoJourney\stray_processes.ps1 -Root <ton worktree>` lancé en dernier geste, ou « aucun »>
 ANOMALIES_PROCESSUS: <obligatoire>
 GIT_STATUS_PRINCIPALE: <sortie de `git -C C:\Users\baudo\Documents\MyCrusader status --short`, inchangée hors docs voulus : oui/non>
+DIAGNOSTICS_AS: <« 0 erreur » après relecture des diagnostics Angelscript (serveur de langage VS Code) de tes fichiers `Script\`, sinon les erreurs ; « sans Angelscript » si tu n'en as pas touché (brief_commun.md, avant le rapport L19-2)>
+EDITS_REFUSES: <n, nombre d'`Edit` refusés « not read » (0 si aucun) ; chaque refus après un build, commit ou merge se remplace par `replace_text.ps1` (brief_commun.md règle 5, L15-3)>
 ```

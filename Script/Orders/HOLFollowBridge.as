@@ -64,6 +64,9 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 			const bool bPlayerOrderActive = !HOLUnitScript::IsUnitIdle(UnitId);
 			if (HOLFollowOrders::StepUnit(Controller, Commands, PlayerIndex, Holder.Book, UnitId, bPlayerOrderActive))
 				continue;
+			// GLORFINDEL-V4A (prio:219, dead target): one line per LOST follow (the unit or its target is dead, garrisoned or gone), never for a manual end (that one has its own line); a literal text for waitlog.
+			if (HOLFollowOrders::EndedByLostUnit(Holder.Book, UnitId))
+				HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowBridge: follow lost, unit #{UnitId} or its target #{Holder.Book.TargetIds[Index]} is gone");
 			Holder.Book.UnitIds.RemoveAt(Index);
 			Holder.Book.TargetIds.RemoveAt(Index);
 			Holder.Book.States.RemoveAt(Index);

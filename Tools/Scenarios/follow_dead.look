@@ -1,0 +1,5 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+follow_dead_start | 4 Hommes d'armes groupes (selectionnes, cercles) dans le bas de l'image, un Paysan seul plus haut : le suivi n'a pas encore ete ordonne
+follow_dead_walk | Quelques secondes apres le clic droit sur le Paysan : le Paysan marche vers la droite, les Hommes d'armes se sont rapproches de lui (plus pres que sur follow_dead_start)
+follow_dead_lost | Le Paysan est mort (corps couche ou disparu, plus de cercle de selection) : les 4 Hommes d'armes sont immobiles pres de l'endroit ou il est tombe, aucun ne marche plus derriere lui
+# GESTE: reel (clics = hol.Select.RightClickGround) sauf la mort du Paysan : GESTE interne (commande de triche hol.Cheat.KillSelected, aucune touche reelle ne tue une unite). Noms verifies : les 3 captures du .txt = les 3 lignes du .look.
