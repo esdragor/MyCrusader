@@ -108,6 +108,35 @@ class UHOLHowToPlayScreen : UHOLScriptScreen
 		PageNumber.SetText(FText::FromString(f"{State.Page + 1} / {HOLHowToPlayRules::PageCount()}"));
 		PreviousButton.SetIsEnabled(!HOLHowToPlayRules::IsFirst(State.Page));
 		NextButton.SetIsEnabled(!HOLHowToPlayRules::IsLast(State.Page));
+		ChainNavigation();
+	}
+
+	// Arrow keys / D-pad stay inside the row (CELEBORN-1235, prio:312): this screen sits over the title in the same window and Slate's spatial
+	// navigation left it as soon as a neighbour behind was closer (seen: Up from Next went to the title's Settings button, then Enter opened it).
+	// Up / Down stop; Left / Right walk the ENABLED buttons in row order (a greyed one cannot hold the focus), the ends stop.
+	void ChainNavigation()
+	{
+		TArray<UButton> Row;
+		Row.Add(PreviousButton);
+		Row.Add(NextButton);
+		Row.Add(BackButton);
+		TArray<UButton> Enabled;
+		for (int I = 0; I < Row.Num(); I++)
+		{
+			Row[I].SetNavigationRuleBase(EUINavigation::Up, EUINavigationRule::Stop);
+			Row[I].SetNavigationRuleBase(EUINavigation::Down, EUINavigationRule::Stop);
+			Row[I].SetNavigationRuleBase(EUINavigation::Left, EUINavigationRule::Stop);
+			Row[I].SetNavigationRuleBase(EUINavigation::Right, EUINavigationRule::Stop);
+			if (Row[I].GetIsEnabled())
+				Enabled.Add(Row[I]);
+		}
+		for (int I = 0; I < Enabled.Num(); I++)
+		{
+			if (I > 0)
+				Enabled[I].SetNavigationRuleExplicit(EUINavigation::Left, Enabled[I - 1]);
+			if (I < Enabled.Num() - 1)
+				Enabled[I].SetNavigationRuleExplicit(EUINavigation::Right, Enabled[I + 1]);
+		}
 	}
 
 	void Act(FName Action)

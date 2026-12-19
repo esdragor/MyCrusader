@@ -2771,6 +2771,13 @@ msgctxt "HOLSpecializationSlot,OptionNamed"
 msgid "Voie {0} du palier {1}"
 msgstr "Voie {0} du palier {1}"
 
+#. Key:	CancelHint
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
+#: Script/UI/HOLSpecializationSlot.as(232)
+msgctxt "HOLSpecializationSlot,CancelHint"
+msgid "(annuler)"
+msgstr "(annuler)"
+
 #. Key:	SpecializationOptionA
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(174)
 #: Script/UI/HOLSpecializationSlot.as(174)
