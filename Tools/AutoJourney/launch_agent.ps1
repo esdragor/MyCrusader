@@ -5,7 +5,7 @@
 # Sortie : UNE ligne. `PASS <AGENT> arret HH:mm enonce <chemin>` (code 0) ou `FAIL <premiere ligne FAIL du gate / de l'erreur>` (code 1 gate, 2 erreur).
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agent <ID> -Root <worktree> -Task <texte> [-Tache <texte multi-ligne>] [-Cpp] [-Bug : bug de cause inconnue, L29-3 ; agent de diagnostic dedie de 60 min, -Minutes explicite gagne] [-Recette : agent de recette de 45 min, deux agents = deux lancements, -Minutes explicite gagne] [-After : l'agent lance after_commit.ps1, brief_commun 3i] [-Diag : diagnostic delegue, brief_commun 3j] [-Integration : agent d'integration, 75 min, fusion puis passe suivante, brief_commun 3l ; -Minutes explicite gagne] [-Domain "<mots ou chemins>" : avertit si Docs\Domaines_pris.md les donne a un autre agent, brief_commun 3k ; -DomainsFile <chemin> pour les tests]
 # SAURON-1010 : -Root d'un worktree d'integration (branche integ-N) = FAIL (code 1) sauf -FeuVert <fichier existant non vide portant l'accord ecrit de l'utilisateur>.
-# Options de test : -JourFile <chemin> (defaut <copie principale>\Auto_Journey_Jour.md), -EnonceDir <dossier> (defaut <copie principale>\Docs\Rapports),
+# Options de test : -JourFile <chemin> (defaut <copie principale>\Auto_Journey_Jour.md), -EnonceDir <dossier> (defaut <copie principale>\Docs\Rapports), -RapportDir <dossier> (defaut = -EnonceDir ; un <AGENT>.md qui y existe = FAIL nom pris, ELROND-1801),
 #                   -Now 'HH:mm' (heure du lancement), -NoGate (saute session_gate), -GateScript <ps1> (remplace session_gate), -Minutes N (defaut 30).
 param(
   [Parameter(Mandatory = $true)][string]$Agent,
@@ -23,6 +23,7 @@ param(
   [string]$MainRoot = 'C:\Users\baudo\Documents\MyCrusader',
   [string]$JourFile = '',
   [string]$EnonceDir = '',
+  [string]$RapportDir = '',
   [string]$GateScript = '',
   [string]$Now = '',
   [int]$Minutes = 30,
@@ -47,6 +48,12 @@ if ($foreignHit) { Stop-Launch "-Root $Root est un worktree ETRANGER declare ($(
 
 # 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent
 #    (ARWEN-1415 / CELEBORN-1415 : rejeux -Root Haldir non comptes). Refus sans feu vert ecrit : -FeuVert <fichier existant, non vide>.
+# ELROND-1801 (prio:3, axe 3) : un nom d'agent dont Docs\Rapports\<AGENT>.md existe est refuse (GALADRIEL-1145 et ETAPE0-0945 avaient ecrase un rapport ancien) ;
+#    avant le gate et meme avec -NoGate / -Integration : prends un autre nom (suffixe) ou archive l'ancien rapport.
+if (-not $RapportDir) { $RapportDir = $EnonceDir }
+$oldReport = Join-Path $RapportDir ($Agent + '.md')
+if (Test-Path -LiteralPath $oldReport -PathType Leaf) { Stop-Launch "nom d'agent deja pris : $oldReport existe (rapport a ne pas ecraser) ; choisis un autre nom (suffixe, ex. $Agent-b) ou archive l'ancien rapport dans Docs\Rapports\_<date>" 1 }
+
 $rootBranch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
 if ($rootBranch -match '^integ-' -and -not $Integration) {
   $greenOk = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
@@ -124,12 +131,27 @@ $e = New-Object System.Collections.Generic.List[string]
 $e.Add(('Tu es {0} ({1}). Lis {2}\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.' -f $Agent, $Task, $MainRoot))
 $e.Add("$ar $a2 $stop (Get-Date PowerShell lu juste avant ; $Minutes min ou 45 appels, deux t" + [char]0xE2 + "ches de ta file $a2 encha" + [char]0xEE + "ner ; le premier seuil atteint).$intText")
 $e.Add(('Worktree {0} (branche {1}) ; {2}.' -f $Root, $branch, $sc))
-$e.Add(('Lis ta ligne de {0}\Auto_Journey_File.md, puis dans {0} le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s''y ecrivent (edit_line.ps1).' -f $MainRoot))
+# ELROND-1801 (prio:10, axe 10) : 0a-JOUR-0935 et RECETTE-1355 n'avaient pas de ligne de file donc aucun document de sujet : ces agents recoivent Docs/Sujets/OutilsEtProcessus.md par defaut
+$defaultDocText = if ($Agent -imatch '^(0a|ETAPE0|RECETTE|ESSAIS|INTEG|CLOTURE)-') { ' Si la file n''a aucune ligne de file a ton nom, ton document de sujet par defaut est Docs/Sujets/OutilsEtProcessus.md : ton avancement et ton journal s''y ecrivent.' } else { '' }
+# ELROND-1813 (prio:313, axe 13) : la regle "premier Edit avant le 6e appel" ne va pas aux agents de lecture (0a, ETAPE0, recette, cloture, integration, essais : 9e a ~24e appel
+#    avant le premier Edit) : par le nom, ou par -Recette / -Integration ; leur enonce garde 8 lignes, la clause de la ligne 5 est remplacee par une phrase
+$isReader = ($Agent -imatch '^(0a|ETAPE0|RECETTE|ESSAIS|INTEG|CLOTURE)-') -or $Recette -or $Integration
+$e.Add(('Lis ta ligne de {0}\Auto_Journey_File.md, puis dans {0} le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s''y ecrivent (edit_line.ps1).{1}' -f $MainRoot, $defaultDocText))
 $bugText = if ($Bug) { ' Agent de diagnostic d' + [char]0xE9 + 'di' + [char]0xE9 + ' (' + $Minutes + ' min) : tu reprends le journal du bug (fin de "## Journal" du document de sujet), une seule t' + [char]0xE2 + 'che, le bug. Bug de cause inconnue : run instrumente (journaux, compteurs) d''abord, aucun correctif avant une cause vue au journal (brief_commun.md 3g, L29-3).' } else { '' }
 $recText = if ($Recette) { ' Recette (' + $Minutes + ' min) : joue les sc' + [char]0xE9 + 'narios de ta part, ouvre chaque PNG avec Read et dis ce que tu y vois (un sc' + [char]0xE9 + 'nario sans PNG regard' + [char]0xE9 + ' = non recett' + [char]0xE9 + ').' } else { '' }
 $afterText = if ($After) { (' Apres ton dernier commit vert : lance powershell -ExecutionPolicy Bypass -File {0}\Tools\AutoJourney\after_commit.ps1 {0} (un appel bloquant, une ligne PASS/FAIL) et colle cette ligne dans le champ AFTER_COMMIT de ton rapport (brief_commun.md 3i).' -f $Root) } else { '' }
 $diagText = if ($Diag) { ' Diagnostic d' + [char]0xE9 + 'l' + [char]0xE9 + 'gu' + [char]0xE9 + ' : tu lis toi-meme la sortie de gate_test / status.ps1 ; la principale ne la lit jamais, ton rapport donne la cause en une ligne (brief_commun.md 3j).' } else { '' }
-$e.Add(('{0} : {1} ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText))
+$firstEditText = if ($isReader) { 'Agent de lecture (0a, ETAPE0, RECETTE, ESSAIS, INTEG, CLOTURE) : la regle du premier Edit ne t''est pas imposee, lis ce que ta tache demande puis ecris ton journal et ton rapport' } else { 'premier Edit avant le 6e appel' }
+# ELROND-1824 (prio:281, AX-1) : le budget de 45 appels est depasse presque a chaque fois ; ligne 5 de TOUT enonce : etape VERIFIER avant la 2e tache (un seul appel de test apres le dernier commit) et ce qui n'a pas ete verifie va dans NON VERIFIE du rapport
+$verifText = ' Etape VERIFIER avant toute 2e tache : relis ton diff et lance le test UNE fois apres ton dernier commit (45 appels presque toujours depasses : pas un appel de test par fichier) ; ce que tu n''as PAS verifie faute d''appels s''ecrit dans NON VERIFIE du rapport, jamais en silence.'
+$e.Add(('{0} : {1} ; {6} ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}{7}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText, $firstEditText, $verifText))
+# ELROND-1824 (prio:277, L15-9) : un agent de CODE (ni lecture ni -Bug) dont la tache ne donne ni fichier:ligne ni test rouge (modele ELROND-1123pd : l'enonce donne fichiers, lignes et le test rouge exact) = WARN en queue de la ligne PASS
+$briefWarn = ''
+if (-not $isReader -and -not $Bug) {
+  $briefText = $Task + "`n" + $Tache
+  if ($briefText -notmatch '(?i)\.(ps1|as|cpp|h|md|csv|ini|json|txt|py)\b\s*(:|\bL|\blignes?\b)\s*\d+') { $briefWarn += ' WARN enonce sans fichier:ligne (prio:277, modele ELROND-1123pd)' }
+  if ($briefText -notmatch '(?i)rouge') { $briefWarn += ' WARN enonce sans test rouge (prio:277, modele ELROND-1123pd)' }
+}
 $taken = @()
 if ($Domain.Trim() -and (Test-Path -LiteralPath $DomainsFile)) { . (Join-Path $Here 'domaines_pris.ps1'); $taken = @(Get-DomainConflict -TableLines (Get-Content -LiteralPath $DomainsFile -Encoding UTF8) -Domain $Domain -Agent $Agent) }
 $takenText = if ($taken.Count) { ' ATTENTION, domaine deja pris (Domaines_pris.md) : ' + ($taken -join ', ') + ' ; ne touche pas leurs fichiers.' } else { '' }
@@ -144,5 +166,5 @@ try {
 }
 catch { Stop-Launch "ERREUR : enonce non ecrit : $($_.Exception.Message)" 2 }
 $warn = if ($taken.Count) { ' WARN domaine pris par ' + ($taken -join ', ') } else { '' }
-Write-Output ('PASS {0} arret {1} enonce {2}{3}' -f $Agent, $stop, $enonce, $warn)
+Write-Output ('PASS {0} arret {1} enonce {2}{3}{4}' -f $Agent, $stop, $enonce, $warn, $briefWarn)
 exit 0
