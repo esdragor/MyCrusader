@@ -1,0 +1,40 @@
+# Reparation par les Paysans, BLOC DU BATIMENT (Fortifications prio:81, FARAMIR-1025) : meme mise en place que repair_peasants_click, mais pendant la reparation le joueur CLIQUE LA MAISON (vrai clic gauche, hol.Select.LeftClickGround) : le bloc du bas doit montrer la ligne "Batisseurs : 4" (HOLSelection.as BuildingDetail, SetBuildersAtWork de ApplyRepair), puis plus rien une fois la maison reparee.
+# Configuration par defaut (un joueur, Plain), la maison est posee a (-16000, 1200) en point absolu.
+hol.Cheat.Resources 5000
+hol.Cheat.Population 165
+hol.Camera.FocusNear -600 0
+frames 2
+hol.Units.SpawnHere 4 Peasant 0 150
+waitunits 4
+hol.Build.PlaceNear House -1400 1200
+waitlog Construction: slot 0 placed House foundation
+hol.Build.Instant 1
+hol.Select.Own
+waitlog Selection: 4 units (own)
+hol.Select.OrderNear -1400 1200
+waitlog Construction: slot 0 finished House
+hol.Build.Instant 0
+hol.Camera.FocusNear -1400 700
+frames 5
+note 1. Maison finie, 600 PV : 500 de degats, il ne lui reste que 100 PV, la reparation va durer.
+hol.Cheat.DamageNear 500 -1400 1200
+wait 1
+hol.Select.RightClickGround -16000 1200
+waitlog Order: 4 units repair
+note 2. Clic droit des Paysans sur la maison : ils reparent.
+wait 2
+hol.Camera.FocusNear -1400 700
+frames 3
+hol.Select.LeftClickGround -16000 1200
+waitlog Selection: House of slot 0 (own)
+frames 20
+hol.HUD.Report
+hol.Select.Report
+note 3. Tu cliques la maison pendant la reparation : le bloc du bas montre le nom de la maison et la ligne Batisseurs : 4.
+capture rpb_during
+waitlog Repair: slot 0 repaired House
+wait 1
+hol.Select.Report
+note 4. Maison reparee, toujours selectionnee : la ligne Batisseurs a disparu.
+capture rpb_done
+hol.Test.Sanity
