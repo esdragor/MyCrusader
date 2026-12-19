@@ -158,6 +158,7 @@ Le gain principal doit être **temporaire** (« j'ai gagné un avantage maintena
 **D592** (Duel — Rayon de la zone anti-duel, 2026-11-01, § 10.1) : **DU-Q3 = A** (réponse de l'utilisateur, conforme à la recommandation) : le « rayon de défense » du forum principal où l'on ne peut pas dueller (D403) est de **25 m (2 500 cm)** autour du forum principal de n'importe quel joueur, même en ruine (`FHOLDuelSettings.ForumZoneRadiusCm`) : on ne défie qu'à plus de 25 m de tout forum principal. Les héros du prototype partent à ~16 m de leur forum, donc dans la zone au début. Écartés : B (15 m) ; C (la portée de tir réelle du forum, le forum ne tirant pas encore). Précise D403. Journal : `DuelInProgress.md`.
 
 ## Avancement
+- ESSAIS-1515 (2026-12-19 15:0x) : essai celeborn_duel_en PAS DONNABLE (RECETTE-1355, main b70eeebe5) : fenetre de defi en anglais vue (7 s, Accept / Refuse, aucun mot francais, duel lance apres clic) mais chapitres du tutoriel sautes par hol.Tutorial.Chapter et deplacement par hol.Units.Move (GESTE interne), 144 s : LOGIQUE SEULEMENT ; ja non rejoue.
 
 ### Duel de héros *(GDD § 10, `DuelInProgress.md`)*
 

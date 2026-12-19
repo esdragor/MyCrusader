@@ -67,6 +67,7 @@
 **D1083** (Volcan, IA en Difficile, précise D427 et D639 ; 2026-12-19 09:3x, REPONSES-0933, réponse à `Retours\Q-volcan-ia-appat-2215.md`, par l'interface de choix) : réponses de l'utilisateur : Q1 = « A : un soldat rapide (Recommandé) », Q2 = « B : appât après l'évacuation (Recommandé) ». En Difficile seulement, l'IA envoie UN soldat rapide (cavalerie légère si elle en a, sinon un fantassin ; `BaitUnits` = 1) sur le début du tracé, au bord de la vue ennemie, puis il repart à `BaitLeaveSeconds` = 15 s de la lave. L'évacuation d'alerte reste la même (elle rappelle toutes les unités du couloir) ; l'appât est envoyé APRÈS elle, à `BaitLeaveSeconds` + 5 s avant la lave : tout en script, aucun paramètre de plus à `EvacuateOwner`. Déjà codé par ELROND-2240 (`HOLAIVolcano::PlanBait`, branche elrond-appat-2240) : la réponse le confirme, elle n'enclenche aucun travail.
 
 ## Avancement
+- ESSAIS-1515 (2026-12-19 15:0x) : essai volcano_bait PAS DONNABLE (RECETTE-1355, main b70eeebe5) : pre-vol PASS, appat et trace orange vus, rappel journalise, mais le Cavalier leger (gris, mannequin Placeholders.txt l.35) n est jamais sur ni au bord de la bande dans volcano_bait_walk / _recalled / _trace : le .look (sur ou tout pres du trace, rouge) n est pas prouve a l oeil ; a corriger : cadrage ou .look, puis rejouer.
 
 ### Volcan et option Catastrophe *(D205, D208, D377-D380, D398-D400, D427, D649, `VolcanoInProgress.md`)*
 

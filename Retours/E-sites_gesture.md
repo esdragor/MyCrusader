@@ -14,5 +14,5 @@ Même anneau vu sur sites_win (preflight PASS 112 s, 5 PNG ouverts et vus : site
 NON VÉRIFIÉ : l'anneau sous le brouillard (les sites vus sont figés), sur un terrain en pente (hauteur lue par trace, comme les relais), la couleur d'un site tenu par un autre joueur en réseau, l'épaisseur et le gris « à l'œil » (anneau fin, pas de ligne Placeholders.txt) ; le son ; aucun humain n'a joué le geste.
 
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle.
-Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel\Tools\Scenarios\play.ps1 sites_gesture -Root C:\Users\baudo\Documents\HeroesOfLiberty-Glorfindel`
+Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Arwen\Tools\Scenarios\play.ps1 sites_gesture -Root C:\Users\baudo\Documents\HeroesOfLiberty-Arwen`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...` (par exemple l'épaisseur ou le gris de l'anneau).
