@@ -1058,8 +1058,8 @@ int32 UHOLUnitSubsystem::KillUnitsWhere(const TFunctionRef<bool(uint32 UnitId, F
 
 int32 UHOLUnitSubsystem::KillUnitIds(const TConstArrayView<uint32> UnitIds)
 {
-	// GLORFINDEL-V4B red stub: kills nothing yet (HeroesOfLiberty.Cheat.KillUnitIds is red until the real body).
-	return 0;
+	// The one path of the other kills (KillUnitsWhere: 0 health, Dying, the death noted in the match statistics), restricted to the named ids.
+	return KillUnitsWhere([&UnitIds](const uint32 UnitId, FName, const uint8, const FVector&, const float) { return UnitIds.Contains(UnitId); });
 }
 
 int32 UHOLUnitSubsystem::ForEachLivingUnit(const TFunctionRef<void(uint8 Owner, const FVector& Location)> Visit) const

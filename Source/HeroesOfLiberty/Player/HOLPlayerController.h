@@ -897,6 +897,9 @@ private:
 
 	void DoCheatWound(int32 Percent);
 
+	/** GLORFINDEL-V4B, scenarios (hol.Cheat.KillSelected): every unit of the current selection, any owner, dies at once. Solo and listen host only (the simulation lives there). */
+	void DoCheatKillSelected();
+
 	void DoCheatDamageBuilding(FVector_NetQuantize Point, int32 Amount, uint8 AttackType);
 
 	void DoCheatSpawnBuilding(FName TypeName, int32 Slot, FVector_NetQuantize Point);
