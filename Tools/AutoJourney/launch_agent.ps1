@@ -142,7 +142,16 @@ $recText = if ($Recette) { ' Recette (' + $Minutes + ' min) : joue les sc' + [ch
 $afterText = if ($After) { (' Apres ton dernier commit vert : lance powershell -ExecutionPolicy Bypass -File {0}\Tools\AutoJourney\after_commit.ps1 {0} (un appel bloquant, une ligne PASS/FAIL) et colle cette ligne dans le champ AFTER_COMMIT de ton rapport (brief_commun.md 3i).' -f $Root) } else { '' }
 $diagText = if ($Diag) { ' Diagnostic d' + [char]0xE9 + 'l' + [char]0xE9 + 'gu' + [char]0xE9 + ' : tu lis toi-meme la sortie de gate_test / status.ps1 ; la principale ne la lit jamais, ton rapport donne la cause en une ligne (brief_commun.md 3j).' } else { '' }
 $firstEditText = if ($isReader) { 'Agent de lecture (0a, ETAPE0, RECETTE, ESSAIS, INTEG, CLOTURE) : la regle du premier Edit ne t''est pas imposee, lis ce que ta tache demande puis ecris ton journal et ton rapport' } else { 'premier Edit avant le 6e appel' }
-$e.Add(('{0} : {1} ; {6} ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText, $firstEditText))
+# ELROND-1824 (prio:281, AX-1) : le budget de 45 appels est depasse presque a chaque fois ; ligne 5 de TOUT enonce : etape VERIFIER avant la 2e tache (un seul appel de test apres le dernier commit) et ce qui n'a pas ete verifie va dans NON VERIFIE du rapport
+$verifText = ' Etape VERIFIER avant toute 2e tache : relis ton diff et lance le test UNE fois apres ton dernier commit (45 appels presque toujours depasses : pas un appel de test par fichier) ; ce que tu n''as PAS verifie faute d''appels s''ecrit dans NON VERIFIE du rapport, jamais en silence.'
+$e.Add(('{0} : {1} ; {6} ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}{7}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText, $firstEditText, $verifText))
+# ELROND-1824 (prio:277, L15-9) : un agent de CODE (ni lecture ni -Bug) dont la tache ne donne ni fichier:ligne ni test rouge (modele ELROND-1123pd : l'enonce donne fichiers, lignes et le test rouge exact) = WARN en queue de la ligne PASS
+$briefWarn = ''
+if (-not $isReader -and -not $Bug) {
+  $briefText = $Task + "`n" + $Tache
+  if ($briefText -notmatch '(?i)\.(ps1|as|cpp|h|md|csv|ini|json|txt|py)\b\s*(:|\bL|\blignes?\b)\s*\d+') { $briefWarn += ' WARN enonce sans fichier:ligne (prio:277, modele ELROND-1123pd)' }
+  if ($briefText -notmatch '(?i)rouge') { $briefWarn += ' WARN enonce sans test rouge (prio:277, modele ELROND-1123pd)' }
+}
 $taken = @()
 if ($Domain.Trim() -and (Test-Path -LiteralPath $DomainsFile)) { . (Join-Path $Here 'domaines_pris.ps1'); $taken = @(Get-DomainConflict -TableLines (Get-Content -LiteralPath $DomainsFile -Encoding UTF8) -Domain $Domain -Agent $Agent) }
 $takenText = if ($taken.Count) { ' ATTENTION, domaine deja pris (Domaines_pris.md) : ' + ($taken -join ', ') + ' ; ne touche pas leurs fichiers.' } else { '' }
@@ -157,5 +166,5 @@ try {
 }
 catch { Stop-Launch "ERREUR : enonce non ecrit : $($_.Exception.Message)" 2 }
 $warn = if ($taken.Count) { ' WARN domaine pris par ' + ($taken -join ', ') } else { '' }
-Write-Output ('PASS {0} arret {1} enonce {2}{3}' -f $Agent, $stop, $enonce, $warn)
+Write-Output ('PASS {0} arret {1} enonce {2}{3}{4}' -f $Agent, $stop, $enonce, $warn, $briefWarn)
 exit 0
