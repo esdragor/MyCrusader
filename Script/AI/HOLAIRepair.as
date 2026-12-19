@@ -38,6 +38,12 @@ namespace HOLAIRepair
 		return Math::Clamp((MaxHealth - DamageTaken) * 100 / MaxHealth, 0, 100);
 	}
 
+	// FARAMIR-1300: the health of the summary's buildings as the two arrays Plan reads, aligned to Summary.Buildings (FHOLAIBuilding.DamageTaken / MaxHealth).
+	// STUB (red commit): fills nothing yet, so Plan sees no health and orders no repair.
+	void HealthArrays(const FHOLAISummary& Summary, TArray<int>& Damages, TArray<int>& MaxHealths)
+	{
+	}
+
 	// The repair to order now. Damages / MaxHealths are aligned to Summary.Buildings (empty or short = no health known = nothing to repair),
 	// FreePeasants are the ids of the Peasants with no work, bThreatened is HOLAIArmy::Threat(...).bThreatened.
 	FHOLAIRepairCall Plan(int PlayerIndex, const FHOLAISummary& Summary, const TArray<int>& FreePeasants, const TArray<int>& Damages, const TArray<int>& MaxHealths, bool bThreatened)
