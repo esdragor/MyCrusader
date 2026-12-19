@@ -12,7 +12,9 @@ hol.Units.Spawn 2 6000 -3000 0 Monk 200
 waitunits 4
 hol.Camera.Zoom -12
 hol.Camera.Focus 6000 0
-wait 14
+# The EFFECT first (GLORFINDEL-0950): the Monks really take a site (hol.Site log line "Site <n>: slot 0 takes it from slot -1"), before the banner is looked for.
+waitlog slot 0 takes it from slot -1
+wait 4
 frames 2
 hol.HUD.Report 1
 waitlog sacred leader 0 left
