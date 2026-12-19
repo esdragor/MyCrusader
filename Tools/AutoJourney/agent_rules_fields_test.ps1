@@ -18,11 +18,22 @@ Check ($blockLines.Count -ge 13) 'agent_rules: le bloc Rapport final se lit (13 
 Check (@($blockLines | Where-Object { $_ -match '^DIAGNOSTICS_AS:' }).Count -eq 1) 'agent_rules: le bloc Rapport final porte UNE ligne DIAGNOSTICS_AS:' "bloc=$($blockLines.Count) lignes"
 $brief = Get-Content -LiteralPath $Brief -Raw -Encoding UTF8
 Check ($brief -match 'DIAGNOSTICS_AS: 0 erreur') 'brief_commun: la consigne DIAGNOSTICS_AS: 0 erreur existe (le champ de agent_rules.md la reprend)'
-# Garde : un rapport fait des lignes du bloc SAUF DIAGNOSTICS_AS reste fini (13/13) pour batch_report.ps1.
+# FARAMIR-1145 (prio:287, L15-3 a L15-6) : champ EDITS_REFUSES, TEST_ROUGE « vu a l'execution », syntaxe des outils copiee de leur en-tete d'usage.
+Check (@($blockLines | Where-Object { $_ -match '^EDITS_REFUSES:' }).Count -eq 1) 'agent_rules: le bloc Rapport final porte UNE ligne EDITS_REFUSES: (brief_commun.md regle 5 le demande)' "bloc=$($blockLines.Count) lignes"
+Check ($brief -match 'EDITS_REFUSES: N') 'brief_commun: la consigne EDITS_REFUSES: N existe (le champ de agent_rules.md la reprend)'
+$trLine = @($blockLines | Where-Object { $_ -match '^TEST_ROUGE:' })
+Check ($trLine.Count -eq 1 -and $trLine[0] -match 'vu a <HH:MM>') 'agent_rules: la ligne TEST_ROUGE du bloc demande l''heure du rouge VU a l''execution (vu a <HH:MM> : compte ou ligne)' ($trLine -join '|')
+foreach ($tn in @('replace_text', 'agents_table', 'build_wait')) {
+  $hdr = @(Get-Content -LiteralPath (Join-Path $Here ($tn + '.ps1')) -Encoding UTF8 -TotalCount 15)
+  $usage = @($hdr | Where-Object { $_ -match ('Tools\\AutoJourney\\' + $tn + '\.ps1 ') } | ForEach-Object { ($_ -replace '^.*?(Tools\\AutoJourney\\)', '$1').Trim() })
+  Check ($usage.Count -ge 1) ("en-tete de $tn.ps1 : une ligne d'usage se lit") "lignes=$($usage.Count)"
+  foreach ($u in $usage) { Check ($rules.Contains($u)) ("agent_rules.md copie la syntaxe de $tn.ps1 depuis son en-tete : " + $u.Substring(0, [Math]::Min(70, $u.Length))) }
+}
+# Garde : un rapport fait des lignes du bloc SAUF DIAGNOSTICS_AS et EDITS_REFUSES reste fini (13/13) pour batch_report.ps1.
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('agentrulesfields-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $Tmp -Force | Out-Null
 $enc = New-Object Text.UTF8Encoding $false
-$old = @($blockLines | Where-Object { $_ -notmatch '^DIAGNOSTICS_AS:' })
+$old = @($blockLines | Where-Object { $_ -notmatch '^(DIAGNOSTICS_AS|EDITS_REFUSES):' })
 [IO.File]::WriteAllText((Join-Path $Tmp 'AGX-1.md'), (($old -join "`r`n") + "`r`n"), $enc)
 $out = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGX-1' -ReportDir $Tmp) -join "`n")
 Check ($out -match 'AGX-1 13/13' -and $out -match '^BILAN LOT 1/1 finis') 'batch_report: un rapport sans DIAGNOSTICS_AS reste fini (13/13)' $out
