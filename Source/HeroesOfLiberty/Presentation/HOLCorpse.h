@@ -81,6 +81,15 @@ namespace HOLCorpse
 	 */
 	HEROESOFLIBERTY_API bool TakeNearest(FMassEntityManager& EntityManager, const FVector& Where, uint8 OwnerPlayer, float RadiusCm);
 
+	/**
+	 * GALADRIEL-1235 (D184): the burst of the Abomination. For each of Entities that is an Abomination dying (or at 0 health for a simulated unit), as CollectSeeds reads
+	 * them, before they are destroyed: appends to InOut the bodies it bursts into, AbominationBurst at most (UHOLSpecializationSubsystem::AbominationCorpsesOf, the script
+	 * rule, under the room its owner's cap leaves counting the bodies lying and those already in InOut), lying on a ring of BurstRadiusCm around it; the body of a
+	 * "Spearman" (its fall), as the Abomination's placeholder has none. Laid by HOLCorpse::Lay with the other seeds.
+	 */
+	HEROESOFLIBERTY_API void CollectBurst(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, TConstArrayView<FMassEntityHandle> Entities, double Now,
+		TArray<FHOLCorpseSeed>& InOut);
+
 	/** GALADRIEL-1235: the bodies (FHOLCorpseTag) of OwnerPlayer that lie now (what the Abomination's burst counts against the owner's cap). */
 	HEROESOFLIBERTY_API int32 CountBodiesOf(FMassEntityManager& EntityManager, uint8 OwnerPlayer);
 

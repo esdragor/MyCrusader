@@ -149,6 +149,13 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLBloodAltar::CorpseLifetimeMs(OfTheSeat, Corpse, BaseMs, HOLLegionsValues::AltarCorpsePercentMore(), HOLLegionsValues::AltarRadiusCm());
 	}
 
+	// GALADRIEL-1235 (D184): the corpses a dying Abomination bursts into (UHOLSpecializationSubsystem::AbominationCorpsesOf): Burst, under the room the owner's cap leaves.
+	UFUNCTION(BlueprintOverride)
+	int ScriptAbominationCorpses(int Burst, int CorpsesOnMap)
+	{
+		return HOLAbomination::CorpsesOnDeath(Burst, CorpsesOnMap, HOLCorpseRules::DefaultCapPerOwner());
+	}
+
 	// D937 (GALADRIEL-0932f): the strength of a Legions curse cast by the seat (UHOLSpecializationSubsystem::CurseStrengthOf), BaseStrength raised once by
 	// HOLLegionsValues::TowerCursePercentMore when the seat researched the Necromancers' Tower (HOLNecroTower::CurseStrength; the caller says whether it did).
 	UFUNCTION(BlueprintOverride)

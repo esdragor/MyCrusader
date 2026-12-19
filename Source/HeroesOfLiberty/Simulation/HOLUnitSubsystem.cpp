@@ -1131,6 +1131,8 @@ int32 UHOLUnitSubsystem::FlushDestructions()
 			}
 		}
 		HOLCorpse::CollectSeeds(EntityManager, Dying, World->GetTimeSeconds(), CorpseSeeds);
+		// GALADRIEL-1235 (D184): a dying Abomination bursts into bodies (the script rule says how many), read before it goes.
+		HOLCorpse::CollectBurst(EntityManager, *this, Dying, World->GetTimeSeconds(), CorpseSeeds);
 	}
 
 	FMassCommandBuffer& CommandBuffer = EntityManager.Defer();
