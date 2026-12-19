@@ -1,0 +1,43 @@
+# Apprendre / Comment jouer : navigation REELLE au CLAVIER (fleches, Entree, Echap) entre les boutons, depuis le titre (CELEBORN-1145, Tutoriel.md prio:312)
+# hol.UI.Key envoie de vrais evenements Slate de la touche ; le journal imprime "Key pressed: <touche> (focus: <chemin>)". Meme parcours que celeborn_learn_nav, au clavier.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+hol.UI.Learn
+waitlog Learn: learn: open
+frames 20
+capture keys_learn_open
+note Apprendre ouvert depuis le titre : Tutoriel en or (premier bouton actif).
+hol.UI.Key Down 0 0.1
+frames 10
+capture keys_down1
+note Fleche bas : le focus passe a Escarmouche guidee (en or).
+hol.UI.Key Down 0 0.1
+frames 10
+hol.UI.Key Down 0 0.1
+frames 10
+capture keys_down3
+note Trois fois bas : Retour en or.
+hol.UI.Key Up 0 0.1
+frames 10
+capture keys_up
+note Fleche haut : Comment jouer en or.
+hol.UI.Key Enter 0 0.1
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 20
+capture keys_howto_open
+note Entree sur Comment jouer : l'ecran Comment jouer s'ouvre, un bouton en or.
+hol.UI.Key Escape 0 0.1
+frames 25
+capture keys_back_to_learn
+note Echap : Comment jouer se ferme, Apprendre reaffiche.
+hol.UI.Key Escape 0 0.1
+waitlog Learn: learn: closed
+frames 25
+capture keys_learn_closed
+note Echap sur Apprendre : l'ecran se ferme, le menu du titre reste.
+quit

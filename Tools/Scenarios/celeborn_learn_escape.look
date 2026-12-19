@@ -1,0 +1,8 @@
+# branches: celeborn-duel-0950
+# STATUT : CELEBORN-1025, touche Echap REELLE du clavier (hol.UI.Key Escape : vrai evenement Slate, meme chemin que la touche physique) ; pas de clavier physique : LOGIQUE SEULEMENT pour le materiel.
+# OBJET attendu : l'ecran Comment jouer se ferme a Echap et Apprendre reaffiche ; un second Echap ferme Apprendre et le menu du titre reste.
+# <nom de capture> | ce que l'utilisateur doit voir
+esc_learn_open | Apprendre ouvert depuis le titre : Tutoriel en or
+esc_howto_open | Comment jouer ouvert (page 1, Economie), Suivant en or
+esc_back_to_learn | Echap (clavier) : Comment jouer se ferme, Apprendre reaffiche avec Comment jouer en or, sur l'ecran titre
+esc_learn_closed | Echap sur Apprendre : l'ecran se ferme, le menu du titre reste
