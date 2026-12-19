@@ -90,7 +90,16 @@ class UHOLTitleScreenScript : UHOLTitleScreen
 		if (bPad == bPadHitTest)
 			return;
 		bPadHitTest = bPad;
-		// STUB (CELEBORN-V5-1515 red commit): the buttons' visibility is not touched yet.
+		ESlateVisibility Mode = ESlateVisibility::Visible;
+		if (bPad) Mode = ESlateVisibility::HitTestInvisible;
+		TArray<UHOLButton> Buttons;
+		Buttons.Add(PlayButton); Buttons.Add(MultiplayerButton); Buttons.Add(FactionsButton);
+		Buttons.Add(LearnButton); Buttons.Add(SettingsButton); Buttons.Add(QuitButton);
+		for (UHOLButton Button : Buttons)
+		{
+			if (Button != nullptr)
+				Button.SetVisibility(Mode);
+		}
 	}
 
 	// Once a frame: one journal line per change of (input type, Learn open, hovered buttons), for the scenarios.
