@@ -22,8 +22,11 @@ foreach ($Name in $Names) {
         $Text = $Line.Trim()
         if ($Text -match '^#') { continue }
         if ($Text -match '^hol\.UI\.Language\s+(\S+)') { if ($Language -ne $Matches[1]) { $Switches++ }; $Language = $Matches[1]; continue }
-        # HOLTestSequence.cpp:483-500: notereset forgets the panel, and shows the text after it only when there is one.
-        if ($Text -match '^notereset(\s+(.*))?$') { $Panel.Clear(); if ($Matches[2] -and $Matches[2].Trim()) { [void]$Panel.Add("$Language|$Number") }; continue }
+        # These scenarios run on the main menu, which has no scenario panel (OnScenarioChanged is set by HOLGameHUD.cpp:90 only): HOLTestHooks::NotifyScenarioChanged
+        # (HOLTestSequence.cpp:113-125) then draws every note as a yellow on-screen debug message for 30 s, and `notereset` cannot take one back
+        # (it only resets Display.Notes). Measured 2026-12-19 20:45 on biome_lobby: a notereset before biome_lobby_en_ferme left both French notes on the PNG.
+        # So on the menu a note never leaves the screen: `notereset <text>` adds like `note`, an empty `notereset` does nothing.
+        if ($Text -match '^notereset(\s+(.*))?$') { if ($Matches[2] -and $Matches[2].Trim()) { [void]$Panel.Add("$Language|$Number") }; continue }
         if ($Text -match '^note(\s|$)') { [void]$Panel.Add("$Language|$Number"); continue }
         if ($Text -match '^capture\s+(\S+)') {
             $Captures++
@@ -31,7 +34,7 @@ foreach ($Name in $Names) {
             foreach ($Entry in $Panel) {
                 $Parts = $Entry.Split('|')
                 if ($Parts[0] -ne $Language) {
-                    Write-Host "  FAIL $Name.txt:$Number capture '$Capture' ($Language) still shows the note of line $($Parts[1]) written under '$($Parts[0])' (use notereset after a hol.UI.Language change)"
+                    Write-Host "  FAIL $Name.txt:$Number capture '$Capture' ($Language) still shows the note of line $($Parts[1]) written under '$($Parts[0])' (on the menu a note stays on screen for 30 s: write the notes after the last capture)"
                     $Fails++
                 }
             }
