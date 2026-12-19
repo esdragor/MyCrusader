@@ -1,0 +1,7 @@
+# branches: celeborn-v3-1235
+# STATUT : CELEBORN-1235, touches REELLES au clavier (hol.UI.Key, vrais evenements Slate), pas de pad physique : LOGIQUE SEULEMENT pour le materiel.
+# OBJET attendu : l'ecran Comment jouer (ouvert depuis Apprendre), le bouton en or reste dans l'ecran quand on appuie sur bas / haut / gauche.
+howto_keys_open | Comment jouer ouvert : Suivant en or
+howto_keys_down | fleche bas : Suivant reste en or dans Comment jouer (le focus ne part pas vers le titre derriere)
+howto_keys_page2 | page 2 affichee apres Entree (Suivant en or)
+howto_keys_page1 | fleche gauche puis Entree : retour a la page 1
