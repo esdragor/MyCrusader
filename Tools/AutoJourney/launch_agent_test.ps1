@@ -199,6 +199,26 @@ foreach ($fi in @($false, $true)) {
 }
 $fok = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-F1100b' -Root $Here -FeuVert $FvHere -Task 'tF' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -ForeignFile $ForeignDecl 2>&1) -join "`n"
 Check ($fok -match '^PASS TEST-F1100b') 'TOOLS-1100 : -Root non declare etranger -> le lancement passe' $fok
+# ELROND-1801 (prio:3, axe 3) : un nom d'agent dont Docs\Rapports\<AGENT>.md existe est refuse (GALADRIEL-1145 avait ecrase le rapport du 2026-12-15) ; sur le chemin ordinaire ET -Integration, avec le vrai chemin du gate (-AgentName), rien d'ecrit
+$RapDir = Join-Path $Tmp 'RapportsPris'
+New-Item -ItemType Directory -Path $RapDir -Force | Out-Null
+$RapOld = Join-Path $RapDir 'DUP-1801.md'
+[IO.File]::WriteAllText($RapOld, "ancien rapport a ne pas ecraser`r`n")
+foreach ($ri in @($false, $true)) {
+  $rlbl = if ($ri) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $jourBeforeR = [IO.File]::ReadAllText($Jour)
+  $ra = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', 'DUP-1801', '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tDup', '-JourFile', $Jour, '-EnonceDir', $RapDir, '-Now', '10:00', '-GateScript', $ArgGate)
+  if ($ri) { $ra += '-Integration' }
+  Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
+  $ro = @(& powershell @ra 2>&1)
+  $rcode = $LASTEXITCODE
+  Check ($rcode -eq 1 -and $ro.Count -eq 1 -and $ro[0] -match '^FAIL ' -and $ro[0] -match 'DUP-1801' -and $ro[0] -match 'Rapports') "ELROND-1801 ($rlbl) : rapport <AGENT>.md existant -> code 1 et UNE ligne FAIL qui nomme l'agent et Rapports" "code=$rcode out=$($ro -join '|')"
+  Check (-not (Test-Path (Join-Path $RapDir 'ENONCE-DUP-1801.txt')) -and [IO.File]::ReadAllText($Jour) -eq $jourBeforeR -and [IO.File]::ReadAllText($RapOld) -eq "ancien rapport a ne pas ecraser`r`n") "ELROND-1801 ($rlbl) : refus sans enonce, sans ligne de tableau, ancien rapport intact"
+}
+$rNew = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'DUP-1801-b' -Root $Here -FeuVert $FvHere -Task 'tDup2' -JourFile $Jour -EnonceDir $RapDir -Now '10:00' -NoGate)
+Check ($LASTEXITCODE -eq 0 -and $rNew.Count -eq 1 -and $rNew[0] -match '^PASS DUP-1801-b ') 'ELROND-1801 : un nom sans rapport existant part (suffixe -b)' "code=$LASTEXITCODE out=$($rNew -join '|')"
+$rEx = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'dup-1801' -Root $Here -FeuVert $FvHere -Task 'tDup3' -JourFile $Jour -EnonceDir $RapDir -Now '10:00' -NoGate)
+Check ($LASTEXITCODE -eq 1 -and $rEx.Count -eq 1 -and $rEx[0] -match '^FAIL ') 'ELROND-1801 : refus aussi avec -NoGate et une casse differente (Windows : meme fichier)' "code=$LASTEXITCODE out=$($rEx -join '|')"
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })

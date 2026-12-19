@@ -23,6 +23,7 @@ param(
   [string]$MainRoot = 'C:\Users\baudo\Documents\MyCrusader',
   [string]$JourFile = '',
   [string]$EnonceDir = '',
+  [string]$RapportDir = '',
   [string]$GateScript = '',
   [string]$Now = '',
   [int]$Minutes = 30,
