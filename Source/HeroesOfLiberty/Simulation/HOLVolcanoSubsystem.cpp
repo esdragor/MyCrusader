@@ -237,10 +237,7 @@ FHOLVolcanoSiteNet UHOLVolcanoSubsystem::BuildNetView(const int32 SiteIndex, con
 	// V9b: the drawn flow's line for the clients' trace on the ground, during the alert and the eruption only (Warning, Erupting).
 	if (Site.Flows.IsValidIndex(State.FlowIndex) && (State.Phase == EHOLVolcanoPhase::Warning || State.Phase == EHOLVolcanoPhase::Erupting))
 	{
-		for (const auto& Point : Site.Flows[State.FlowIndex].Points)
-		{
-			View.FlowPoints.Add(FVector2D(Point.X, Point.Y));
-		}
+		// STUB (red test HeroesOfLiberty.Volcano.NetViewFlowPoints): the fill is not written yet.
 	}
 	View.bAltarPresent = Site.Altar.bPresent;
 	View.bAltarLit = State.bAltarLit;
