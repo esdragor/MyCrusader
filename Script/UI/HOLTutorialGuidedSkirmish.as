@@ -1,6 +1,6 @@
 // The guided skirmish (D1063 form 3, D1064, prio:310 of Docs/GDD/Systemes/15_Interface/Tutoriel.md), script only.
 // RULES (pure, tested without a match, HOLTutorialGuidedSkirmish_Test.as): the objectives of a typical game, in order, for the
-// objectives engine (HOLTutorialObjectives.as): Peasants, resources, a building, the tier passage, an army, the victory.
+// objectives engine (HOLTutorialObjectives.as): Peasants, resources, a building, an army, the tier passage, the victory.
 // LAUNCH (INTEG-IAINIT-1800, script only): the console command hol.Tutorial.GuidedSkirmish starts the fixed configuration; the mark of a guided
 // game (an AI slot of the Initiation level) shows the objectives panel in the match (HOLGameScreenScript.as).
 
@@ -22,11 +22,13 @@ namespace HOLTutorialGuidedSkirmish
 			HOLTutorialObjectives::ResourceText(200, FoodLabel())));
 		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindBuilding(), n"House", 1,
 			HOLTutorialObjectives::BuildingText(1, HouseLabel())));
-		// The age is the slot's tier (HOLTutorialStateRead: FHOLAISummary::Tier): the first passage reaches tier 1.
-		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindAge(), NAME_None, 1,
-			HOLTutorialObjectives::AgeText(1)));
 		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindUnit(), n"Halberdier", 5,
 			HOLTutorialObjectives::UnitText(5, SoldierLabel())));
+		// The age is the slot's tier (HOLTutorialStateRead: FHOLAISummary::Tier): the first passage reaches tier 1. It is the hero's level 3
+		// (600 XP, AHOLGameState::GetTier), brought by buildings and fights, so it comes after the army: the list is sequential and the panel
+		// shows the current objective only (before the army, the XP would hide it), like the last chapter of the scripted tutorial.
+		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindAge(), NAME_None, 1,
+			HOLTutorialObjectives::AgeText(1)));
 		List.Add(HOLTutorialObjectives::Make(HOLTutorialObjectives::KindEnemyDefeated(), NAME_None, 1,
 			HOLTutorialObjectives::EnemyDefeatedText()));
 		return List;
