@@ -176,7 +176,8 @@ namespace HOLHeroBlock
 	}
 
 	// The three boxes of the view (aura, cry, banner), ReadySteps indexed by EHOLHeroAbility.
-	void SetAbilities(FHOLHeroBlockView& View, bool bAlive, int Level, TArray<int> ReadySteps, int ServerStep, int RateHz)
+	// bGeneric: the seat's hero carries the generic hero abilities (D1081): STUB, not read yet.
+	void SetAbilities(FHOLHeroBlockView& View, bool bAlive, int Level, TArray<int> ReadySteps, int ServerStep, int RateHz, bool bGeneric)
 	{
 		View.Abilities.Reset();
 		for (int Index = 0; Index < 3; ++Index)
@@ -185,6 +186,13 @@ namespace HOLHeroBlock
 			const int ReadyStep = ReadySteps.IsValidIndex(Index) ? ReadySteps[Index] : 0;
 			View.Abilities.Add(MakeAbility(Ability, bAlive, Level, ReadyStep, ServerStep, RateHz, HOLHero::GetHeroAbilityCooldownSeconds(Ability)));
 		}
+	}
+
+	// D1081: whether the hero of the faction (FactionKey: Dawn, Legions...) carries the generic hero abilities, cry and banner (the built-in
+	// Factions table: the faction's HeroAbilities row names its Hero-role type). STUB.
+	bool CarriesGenericAbilities(const FString& FactionKey)
+	{
+		return true;
 	}
 
 	// The ability of the box at Index: aura, cry, banner (EHOLHeroAbility's order).
