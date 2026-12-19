@@ -234,6 +234,14 @@ FHOLVolcanoSiteNet UHOLVolcanoSubsystem::BuildNetView(const int32 SiteIndex, con
 		View.CraterY = Site.Flows[0].Points[0].Y;
 	}
 	View.FlowLength = Site.Flows.IsValidIndex(State.FlowIndex) ? FMath::RoundToInt(Site.Flows[State.FlowIndex].Length()) : 0;
+	// V9b: the drawn flow's line for the clients' trace on the ground, during the alert and the eruption only (Warning, Erupting).
+	if (Site.Flows.IsValidIndex(State.FlowIndex) && (State.Phase == EHOLVolcanoPhase::Warning || State.Phase == EHOLVolcanoPhase::Erupting))
+	{
+		for (const auto& Point : Site.Flows[State.FlowIndex].Points)
+		{
+			View.FlowPoints.Add(FVector2D(Point.X, Point.Y));
+		}
+	}
 	View.bAltarPresent = Site.Altar.bPresent;
 	View.bAltarLit = State.bAltarLit;
 	View.bWoken = State.bWoken;

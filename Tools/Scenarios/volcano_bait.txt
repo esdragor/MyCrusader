@@ -41,4 +41,9 @@ frames 2
 hol.Volcano.Report
 capture volcano_bait_recalled
 note 3. A 15 s de la lave l'evacuation reprend : l'appat est rappele hors du trace (ordre de repli), les soldats restent a l'ecart.
+hol.Camera.FocusNear 26500 -4800
+frames 2
+hol.Volcano.Report
+capture volcano_bait_trace
+note 4. La trace de la coulee tiree au sud (V9b) : une bande orange continue au sol, dessinee des l alerte ; le cavalier gris (rappele) s en ecarte.
 hol.Test.Sanity
