@@ -110,6 +110,13 @@ if ($Phase -eq 'Launch' -and -not $Integration -and $Root -and (Test-Path -Liter
   $s1105Branch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
   if ($s1105Branch -match '^integ-') {
     $s1105Ok = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
+    # AXE 5 (GALADRIEL-1801) : une branche integ-N DEJA DANS main (ff faite) dont l'integration a fini (Docs\Integrate_<branche>.txt dit PASS) n'est plus une integration en cours
+    & git.exe -C $Root merge-base --is-ancestor $s1105Branch main 2>$null
+    if ($LASTEXITCODE -eq 0) {
+      $s1105Sum = Join-Path $Root "Docs\Integrate_$s1105Branch.txt"
+      $s1105Head = if (Test-Path -LiteralPath $s1105Sum) { "$(Get-Content -LiteralPath $s1105Sum -TotalCount 1)" } else { '' }
+      if ($s1105Head -match ('^INTEGRATE ' + [regex]::Escape($s1105Branch) + ' : PASS\b')) { $s1105Ok = $true }
+    }
     if (-not $s1105Ok) { Say 'FAIL' "-Root $Root est un worktree d'integration (branche $s1105Branch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur> ; INTEG-* : -Integration, feu vert de la seance Docs\Rapports\FEUVERT-integ-2026-12-07.txt)" }
   }
 }
