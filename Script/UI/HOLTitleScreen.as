@@ -35,6 +35,12 @@ class UHOLTitleScreenScript : UHOLTitleScreen
 		return Button;
 	}
 
+	// Back (Escape / the gamepad's B) while the Learn screen is open over the title (CELEBORN-1115, prio:312): returns true when the key was taken
+	// and sent to the Learn screen's Back. STUB (red): not written yet.
+	bool ForwardBackToLearn(FKey Key, bool bRepeat)
+	{
+		return false;
+	}
 	UFUNCTION()
 	void HandleButtonClicked(UCommonButtonBase Button)
 	{
