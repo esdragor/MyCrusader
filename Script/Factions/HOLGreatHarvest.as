@@ -3,6 +3,8 @@
 // passes the health of the enemies of the zone and applies the executions. Nothing here reads the world. Tested in Script/Tests/HOLGreatHarvest_Test.as.
 // Not written here, still to decide (Retours/Q-grande-moisson-valeurs-V4A.md): the health the Lord regains per execution, the Moisson stacks set to the maximum, the elite units.
 const FConsoleVariable CVar_GreatHarvestPercent("hol.DamnedLord.GreatHarvestPercent", 25);
+const FConsoleVariable CVar_GreatHarvestHealPercent("hol.DamnedLord.GreatHarvestHealPercent", 10);
+const FConsoleVariable CVar_GreatHarvestHealCapPercent("hol.DamnedLord.GreatHarvestHealCapPercent", 50);
 
 namespace HOLGreatHarvest
 {
@@ -42,5 +44,30 @@ namespace HOLGreatHarvest
 				Count++;
 		}
 		return Count;
+	}
+
+	// GALADRIEL-V4B (Retours/Q-grande-moisson-valeurs-V4A.md Q1, default A): the share of the Lord's maximum health he regains per execution, and the cap per cast.
+	int HealPercent()
+	{
+		return Math::Min(100, Math::Max(0, CVar_GreatHarvestHealPercent.GetInt()));
+	}
+
+	int HealCapPercent()
+	{
+		return Math::Min(100, Math::Max(0, CVar_GreatHarvestHealCapPercent.GetInt()));
+	}
+
+	// The health the Lord regains for a number of executions: per-execution share of his maximum, never above the per-cast cap share.
+	float HealOf(int Executions, float LordMaxHealth)
+	{
+		return 0.f;
+	}
+
+	// What the Lord actually gains: the heal, but never above what he lacks; a dead Lord gains nothing.
+	float HealApplied(float LordHealth, float LordMaxHealth, int Executions)
+	{
+		if (LordHealth <= 0.f || LordMaxHealth <= 0.f)
+			return 0.f;
+		return Math::Min(HealOf(Executions, LordMaxHealth), Math::Max(0.f, LordMaxHealth - LordHealth));
 	}
 }

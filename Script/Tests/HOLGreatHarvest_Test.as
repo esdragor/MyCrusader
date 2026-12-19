@@ -99,6 +99,52 @@ void Test_GreatHarvestLeavesAnUnknownTargetAlone(FUnitTest& T)
 	T.AssertFalse(Executed[1], "the target without them is left alone");
 }
 
+// GALADRIEL-V4B (Q-grande-moisson-valeurs-V4A.md Q1 default A): the Lord's heal follows the executions the plan finds, through the real chain Plan -> CountOf -> HealOf.
+// RED on the first commit (HealOf is a stub that heals nothing).
+void Test_GreatHarvestHealFollowsTheExecutionsOfThePlan(FUnitTest& T)
+{
+	const float Share = float(HOLGreatHarvest::ThresholdPercent());
+	TArray<float> Percents;
+	Percents.Add(Share - 1.f);
+	Percents.Add(Share - 2.f);
+	Percents.Add(Share + 10.f);
+	TArray<float> Health;
+	TArray<float> MaxHealth;
+	TArray<bool> IsHero;
+	GreatHarvestZone(Percents, Health, MaxHealth, IsHero);
+	const int Executions = HOLGreatHarvest::CountOf(HOLGreatHarvest::Plan(Health, MaxHealth, IsHero));
+	T.AssertEquals(2, Executions, "two ordinary enemies are executed in the zone");
+	const float OneHeal = HOLGreatHarvest::HealOf(1, 1000.f);
+	const float Heal = HOLGreatHarvest::HealOf(Executions, 1000.f);
+	T.AssertTrue(OneHeal > 0.f, "one execution heals the Lord");
+	T.AssertTrue(Heal > OneHeal, "two executions heal more than one");
+	T.AssertEquals(2.f * OneHeal, Heal, "under the cap the heal is proportional to the executions");
+	T.AssertEquals(0.f, HOLGreatHarvest::HealOf(0, 1000.f), "no execution, no heal");
+	T.AssertEquals(0.f, HOLGreatHarvest::HealOf(3, 0.f), "a Lord without a maximum gains nothing");
+}
+
+// The heal is capped per cast: a huge zone cannot heal more than the cap share of the Lord's maximum.
+void Test_GreatHarvestHealIsCappedPerCast(FUnitTest& T)
+{
+	const float Max = 1000.f;
+	const float Cap = Max * float(HOLGreatHarvest::HealCapPercent()) / 100.f;
+	T.AssertTrue(Cap > 0.f && Cap < Max, "the cap is a real share of the maximum");
+	T.AssertEquals(Cap, HOLGreatHarvest::HealOf(1000, Max), "a thousand executions heal exactly the cap");
+	T.AssertTrue(HOLGreatHarvest::HealOf(1, Max) < Cap, "one execution is under the cap");
+}
+
+// The Lord never gains more than he lacks, and a dead Lord gains nothing.
+void Test_GreatHarvestHealNeverOverhealsNorRaisesTheDead(FUnitTest& T)
+{
+	const float Max = 1000.f;
+	const float OneHeal = HOLGreatHarvest::HealOf(1, Max);
+	T.AssertTrue(OneHeal > 0.f, "one execution heals the Lord");
+	T.AssertEquals(OneHeal, HOLGreatHarvest::HealApplied(Max - OneHeal - 100.f, Max, 1), "a wounded Lord gets the whole heal");
+	T.AssertEquals(5.f, HOLGreatHarvest::HealApplied(Max - 5.f, Max, 1), "a nearly full Lord gets only what he lacks");
+	T.AssertEquals(0.f, HOLGreatHarvest::HealApplied(Max, Max, 4), "a full Lord gets nothing");
+	T.AssertEquals(0.f, HOLGreatHarvest::HealApplied(0.f, Max, 4), "a dead Lord is not raised by the heal");
+}
+
 // The fiche's figure (~25 %, SeigneurDamne.md, D36) is the default of the cvar.
 void Test_GreatHarvestDefaultThresholdIsTheFiches(FUnitTest& T)
 {
