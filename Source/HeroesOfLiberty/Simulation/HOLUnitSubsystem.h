@@ -129,6 +129,11 @@ public:
 	 */
 	int32 KillUnitsWhere(TFunctionRef<bool(uint32 UnitId, FName TypeName, uint8 Owner, const FVector& Location, float Radius)> Doomed);
 	/**
+	 * GLORFINDEL-V4B (hol.Cheat.KillSelected): the living units among UnitIds go to 0 health and Dying as KillUnitsWhere does (a kill for nobody); an id that is
+	 * unknown, already dying or already dead is skipped. Returns how many were killed.
+	 */
+	int32 KillUnitIds(TConstArrayView<uint32> UnitIds);
+	/**
 	 * V3.2: calls Visit(Owner, Location) for every living unit (not dying, health above 0), in one walk of the units; the
 	 * births waiting are not there yet. Returns how many units were walked (the dying included).
 	 */

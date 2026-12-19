@@ -1056,6 +1056,12 @@ int32 UHOLUnitSubsystem::KillUnitsWhere(const TFunctionRef<bool(uint32 UnitId, F
 	return Killed;
 }
 
+int32 UHOLUnitSubsystem::KillUnitIds(const TConstArrayView<uint32> UnitIds)
+{
+	// GLORFINDEL-V4B red stub: kills nothing yet (HeroesOfLiberty.Cheat.KillUnitIds is red until the real body).
+	return 0;
+}
+
 int32 UHOLUnitSubsystem::ForEachLivingUnit(const TFunctionRef<void(uint8 Owner, const FVector& Location)> Visit) const
 {
 	return ForEachLivingUnitWithType([&Visit](uint32, FName, const uint8 Owner, const FVector& Location) { Visit(Owner, Location); });
