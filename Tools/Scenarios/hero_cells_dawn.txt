@@ -1,0 +1,16 @@
+# GALADRIEL-1025 (D1081): the Paladin, selected for real (F4 = hol.Select.Hero), shows the generic hero abilities: cells A (Serrez les rangs) and Z (Etendard) are present in his grid. Twin of hero_cells_legions (the Damned Lord, A and Z absent).
+waitlog Starting hero of slot 0 spawned at
+hol.Cheat.Resources 1000
+frames 10
+hol.Select.Hero
+frames 10
+hol.Select.Hero
+frames 10
+hol.HUD.Report
+waitlog HUD selection name: Paladin-Commandant$
+# Positive control of hero_cells_legions: the Paladin's hero cells A and Z are on the grid (the whole line is pinned).
+hol.HUD.Report
+waitlog HUD cells: A: Rangs; Z: Bannière$
+capture hero_cells_dawn
+note Selected hero (F4): the Paladin. His grid on the right has A (Serrez les rangs) and Z (Etendard, greyed until level 4), as before D1081.
+quit
