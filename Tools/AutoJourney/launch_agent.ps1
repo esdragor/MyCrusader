@@ -50,6 +50,14 @@ if ($foreignHit) { Stop-Launch "-Root $Root est un worktree ETRANGER declare ($(
 $rootBranch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
 if ($rootBranch -match '^integ-' -and -not $Integration) {
   $greenOk = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
+  # AXE 5 (GALADRIEL-1801, RECETTE-1355 / CLOTURE-1612) : une branche integ-N DEJA DANS main (ff faite) dont l'integration a fini (Docs\Integrate_<branche>.txt dit PASS ;
+  # une branche tout juste creee depuis main est aussi "dans main" et reste refusee) n'est plus une integration en cours : acceptee sans feu vert (meme regle dans session_gate.ps1)
+  & git.exe -C $Root merge-base --is-ancestor $rootBranch main 2>$null
+  if ($LASTEXITCODE -eq 0) {
+    $integSum = Join-Path $Root "Docs\Integrate_$rootBranch.txt"
+    $integHead = if (Test-Path -LiteralPath $integSum) { "$(Get-Content -LiteralPath $integSum -TotalCount 1)" } else { '' }
+    if ($integHead -match ('^INTEGRATE ' + [regex]::Escape($rootBranch) + ' : PASS\b')) { $greenOk = $true }
+  }
   if (-not $greenOk) { Stop-Launch "-Root $Root est un worktree d'integration (branche $rootBranch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur> ; INTEG-* : -Integration, feu vert de la seance Docs\Rapports\FEUVERT-integ-2026-12-07.txt)" 1 }
 }
 
