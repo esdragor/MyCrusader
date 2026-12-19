@@ -36,12 +36,14 @@
 
 - Diplomatie : « Q + clic sur un neutre ne fait rien » (2026-11-05) jamais reproduit ; à rouvrir si l'utilisateur le revoit
 - Diplomatie : « Sa posture » est dans main ; validation de l'utilisateur à confirmer
-- Diplomatie : auras entre alliés non faites (choix à poser)
+- Diplomatie : auras entre alliés faites sur la branche celeborn-v4-1910 (CELEBORN-1915, 67bb8c8f3, Morale ; CELEBORN-1950, b490ac48a, armure Boucliers levés ; Dernier Rempart reste, introuvable) ; à fusionner
 
 ## Tâches
-- [ ] {prio:53 wt:libre} (C++, raison : code appelé par entité et par pas, Diplomatie et équipes, D371 ; relevé du 2026-12-10, aucune ligne avant) Les auras et effets « alliés » (Bannière, Dernier Rempart, aura du héros sur les Moines) doivent toucher aussi les unités des coéquipiers et des alliés mutuels, pas seulement celles du propriétaire : remplacer le test d'égalité de propriétaire par le camp ou l'alliance, comme le fait déjà le soin (HOLHeal::IsAllyOf). Effet en jeu : la Bannière d'un héros protège aussi les soldats de son allié. Test rouge d abord.
+- [x] {prio:53 wt:Celeborn} (C++, raison : code appelé par entité et par pas, Diplomatie et équipes, D371 ; relevé du 2026-12-10, aucune ligne avant) Les auras et effets « alliés » (Bannière, Dernier Rempart, aura du héros sur les Moines) doivent toucher aussi les unités des coéquipiers et des alliés mutuels, pas seulement celles du propriétaire : remplacer le test d'égalité de propriétaire par le camp ou l'alliance, comme le fait déjà le soin (HOLHeal::IsAllyOf). Effet en jeu : la Bannière d'un héros protège aussi les soldats de son allié. Test rouge d abord. Fait sur la branche celeborn-v4-1910 (rouge b6fe12af9, correctif 67bb8c8f3) : aura du héros, cri et bannière (HOLMoraleProcessor) touchent les unités du même camp et des alliés mutuels ; armure du talent Boucliers levés aussi faite (CELEBORN-1950 : rouge 213bca431 HeroTalent.ShieldsUpReachesAllies, correctif b490ac48a, HOLCombatProcessor::IsInAura / GetTalentArmorBonus) ; reste : Dernier Rempart non trouvé dans le code.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:53).
+- 2026-12-19 19:22 CELEBORN-1915 : test rouge HeroesOfLiberty.Morale.BannerReachesAllies (b6fe12af9, vu rouge 19:15 : alliée 0 au lieu de 15), correctif 67bb8c8f3 (HOLMoraleProcessor : bReachesAllies, FHOLCampTable, IsFriend) ; Morale+Diplomacy 40/40, after_commit PASS 3083/3083. Branche celeborn-v4-1910, non fusionnée.
+- 2026-12-19 20:18 CELEBORN-1950 : test rouge HeroesOfLiberty.HeroTalent.ShieldsUpReachesAllies (213bca431, vu rouge 19:59 : allié mutuel prend 10.2 au lieu de 9.35, contrôles propriétaire / guerre / hors aura verts), correctif b490ac48a (IsInAura prend le masque des propriétaires de source, camp ou alliance mutuelle via StepCamps ; GetTalentArmorBonus lit le talent du héros dont l aura couvre l unité). Branche celeborn-v4-1910, non fusionnée.
