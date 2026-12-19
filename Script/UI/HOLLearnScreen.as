@@ -132,11 +132,21 @@ class UHOLLearnScreen : UHOLScriptScreen
 	// Enter opened the Factions page). Up / Down go to the next enabled-or-not entry in the column's order, the ends and Left / Right stop.
 	void ChainNavigation()
 	{
+		// Only the ENABLED entries are in the chain (CELEBORN-1235): an explicit rule onto a greyed button would hand it the focus, and a greyed
+		// button cannot press nor give the focus back (Tutorial or Guided skirmish greyed = "soon").
+		TArray<UButton> Candidates;
+		Candidates.Add(TutorialButton);
+		Candidates.Add(GuidedSkirmishButton);
+		Candidates.Add(HowToPlayButton);
+		Candidates.Add(BackButton);
 		TArray<UButton> Chain;
-		Chain.Add(TutorialButton);
-		Chain.Add(GuidedSkirmishButton);
-		Chain.Add(HowToPlayButton);
-		Chain.Add(BackButton);
+		for (int I = 0; I < Candidates.Num(); I++)
+		{
+			Candidates[I].SetNavigationRuleBase(EUINavigation::Up, EUINavigationRule::Stop);
+			Candidates[I].SetNavigationRuleBase(EUINavigation::Down, EUINavigationRule::Stop);
+			if (Candidates[I].GetIsEnabled())
+				Chain.Add(Candidates[I]);
+		}
 		for (int I = 0; I < Chain.Num(); I++)
 		{
 			Chain[I].SetNavigationRuleBase(EUINavigation::Left, EUINavigationRule::Stop);
