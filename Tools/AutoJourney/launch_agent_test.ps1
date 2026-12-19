@@ -44,6 +44,8 @@ $out2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TE
 $e2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-2.txt'))
 Check ($out2 -match '^PASS TEST-2 arret 00:25 enonce ' -and $e2 -match 'C\+\+ : raison') '-Cpp : mention C++ et arret apres minuit (00:25)' "$out2 / $e2"
 Check ($e2 -notmatch 'cha.ne d.appel') '-Cpp : pas de mention de la chaine d''appel (raison C++ dite)' $e2
+Check ($e2 -match 'build_wait\.ps1' -and $e2 -match 'binaire p.rim.' -and (Test-Path -LiteralPath (Join-Path $Here 'build_wait.ps1'))) '-Cpp : l''enonce dit binaire perime = build_wait.ps1 en premier (L15-6, FARAMIR-1145)' $e2
+Check ($e -notmatch 'build_wait') 'sans -Cpp : pas de consigne de build dans l''enonce (FARAMIR-1145)' $e
 Check ($e2 -notmatch 'Ligne un') 'sans -Tache : rien en plus'
 $out3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-3' -Root $Here -FeuVert $FvHere -Task 't3' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -Minutes 15 -NoGate) -join "`n"
 Check ($out3 -match '^PASS TEST-3 arret 10:15 ' -and ([IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt')) -match '15 min ou 45 appels')) '-Minutes 15 reste possible' $out3
