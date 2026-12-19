@@ -40,7 +40,7 @@ namespace HOLFollowCost
 		if (Meter.Steps == 0)
 			return FString();
 		const int Steps = Meter.Steps;
-		const int MeanFollowers = Meter.FollowerSteps / Steps;
+		const int MeanFollowers = Math::IntegerDivisionTrunc(Meter.FollowerSteps, Steps);
 		const int MeanMicros = int(Meter.TotalSeconds * 1000000.0 / double(Steps) + 0.5);
 		const int MaxMicros = int(Meter.MaxSeconds * 1000000.0 + 0.5);
 		const int TotalMicros = int(Meter.TotalSeconds * 1000000.0 + 0.5);
