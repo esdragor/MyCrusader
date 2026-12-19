@@ -28,6 +28,10 @@ Check ((Test-Path (Join-Path $Ren 'ENONCE-W-1.txt')) -and (Test-Path (Join-Path 
 Check ($o -match '(?m)^PASS W-1 arret 10:30 ' -and $o -match '(?m)^PASS W-2 arret 10:20 ') 'wave : launch_agent line per agent (flags -Minutes honoured)' $o
 Check ($o -match '(?m)^LANCER W-1 : .*ENONCE-W-1\.txt' -and $o -match '(?m)^LANCER W-2 : .*ENONCE-W-2\.txt' -and $o -match 'aucune autre session Claude') 'wave : list of prompts the chief sends in ONE message of Agent calls' $o
 Check ($o -match '(?m)^VAGUE 2/2 ') 'wave : last line VAGUE 2/2' $o
+# FARAMIR-1813 (prio:4 a) : ~20 chief reports (CHEF-V1-1205 ... CHEF-VAGUE2-2102) show the chief's Agent call blocks until the LAST agent of the message ends (run_in_background has no effect) ;
+# the chief reads this output right before sending the Agent calls, so it must carry the rule (one message, same stop for all, relaunch by round only), between the LANCER lines and the VAGUE line.
+Check ($o -match '(?m)^NOTE-CHEF : .*BLOQUE' -and $o -match '(?m)^NOTE-CHEF : .*UN message' -and $o -match '(?s)LANCER W-2 : .*NOTE-CHEF : .*VAGUE 2/2') 'wave : NOTE-CHEF line (Agent call blocks, one message, same stop) between the LANCER lines and VAGUE' $o
+Check ($o -notmatch '(?m)^LANCER [^\r\n]*NOTE-CHEF') 'wave : NOTE-CHEF is not part of a LANCER prompt' $o
 Check (@(Get-ChildItem -LiteralPath $Ren -Filter 'WAVE-*.txt' -File -ErrorAction SilentlyContinue | Where-Object { $m = [IO.File]::ReadAllText($_.FullName); $m -match '(?m)^W-1\s*$' -and $m -match '(?m)^W-2\s*$' }).Count -ge 1) 'wave : WAVE-<HHmmss>.txt lists the agents of the wave (W-1, W-2)' (@(Get-ChildItem -LiteralPath $Ren -File | ForEach-Object Name) -join ',')
 $jt = [IO.File]::ReadAllText($Jour)
 Check ($jt -match '\| W-1 \|' -and $jt -match '\| W-2 \|') 'wave : both rows added to the Jour table' $jt
