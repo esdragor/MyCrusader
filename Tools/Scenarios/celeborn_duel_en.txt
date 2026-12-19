@@ -2,7 +2,7 @@
 # Tutoriel scenarise, lot 2 (Tutoriel prio:311, D1063, D1065, D1066 C) : la partie de tutoriel lancee par le vrai clic (Apprendre puis Tutoriel) sur sa carte
 # Tutorial hors table ; hol.Tutorial.Chapter (developpement) saute au chapitre 5 (armee), puis 6 (combat : l'IA recoit sa petite vague et l'envoie, elle
 # arrive sur la base), puis 7 (heros et duel : le heros de l'IA marche au centre, celui du joueur y est conduit, l'IA defie, vrai clic sur Accepter), puis la fin.
-# GESTE : clics reels (Apprendre, Tutoriel, Accepter) ; les sauts de chapitre et la marche du heros du joueur sont des commandes de developpement.
+# GESTE : clics reels (Apprendre, Tutoriel, Accepter) ; les sauts de chapitre 5 et 6 (hol.Tutorial.Chapter) restent des commandes de developpement ; la marche du heros du joueur est la vraie touche F4 puis le vrai clic droit.
 frames 30
 open /Game/Maps/MainMenu
 waitmap MainMenu
@@ -44,7 +44,13 @@ note 5. Vague repoussee : chapitre 7 "Heros et duel".
 # La fenetre du defi est en haut au centre (y 140), sous le panneau des notes du scenario : on vide les notes pour la voir et la cliquer
 # (3e essai : le clic nomme DuelAcceptButton tombait sur le panneau des notes, "on SBorder").
 notereset
-hol.Units.Move 0 0 0
+# Real gesture (GLORFINDEL-1915): the F4 key selects the hero alone, then a real right click on the ground at the middle of the map walks him there.
+hol.UI.Key F4 0 0.1
+waitlog Key pressed: F4
+hol.Camera.Focus 0 0
+frames 10
+hol.Select.RightClickGround 0 0
+waitlog Scripted right click at
 # Pas d'attente fixe ici : le defi n'attend la reponse que 6,5 s (2e essai : un wait 30 l'a laisse expirer, "Duel ended ... end 2" et Hesitation).
 waitlog Tutorial: AI slot 1 challenges slot 0
 hol.Camera.Focus 0 0
