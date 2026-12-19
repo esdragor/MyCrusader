@@ -19,7 +19,7 @@ hol.Camera.Report
 hol.HUD.Report 1
 waitlog HUD overlap:
 capture volcano_bait_before
-note 1. Avant l'appat : les 6 Hommes d'armes et le Cavalier leger de l'IA (rouges) sont chez l'IA, a 30 m du bout de la coulee est, l'alerte du volcan est lancee.
+note 1. Avant l'appat : les 6 Hommes d'armes (rouges) et le Cavalier leger (mannequin gris) de l'IA sont chez l'IA, a 30 m du bout de la coulee est, l'alerte du volcan est lancee.
 # L'alerte dure 60 a 90 s : la ligne du journal « volcano bait » dit que l'IA a envoye l'appat (fenetre 20 a 16 s avant la lave).
 wait 35
 hol.Volcano.Report
@@ -28,19 +28,18 @@ hol.Volcano.Report
 hol.Camera.FocusNear 30500 0
 frames 2
 capture volcano_bait_sent
-note 2. L'appat part : le Cavalier leger rouge se dirige vers le debut de la coulee tiree par le cycle, au sud (le bout du trace a 50 m du cratere), les autres restent.
-wait 2
-hol.Camera.FocusNear 28500 -1500
+note 2. L'appat part : le Cavalier leger (mannequin gris) se dirige vers le debut de la coulee tiree par le cycle, au sud (le bout du trace a 50 m du cratere), les autres restent.
+wait 3
+hol.Camera.FocusNear 28500 -2150
 frames 2
 hol.Volcano.Report
 capture volcano_bait_walk
 waitlog Volcano evacuation:
-wait 1
-hol.Camera.FocusNear 27000 -3500
+hol.Camera.FocusNear 25700 -4400
 frames 2
 hol.Volcano.Report
 capture volcano_bait_recalled
-note 3. A 15 s de la lave l'evacuation reprend : l'appat est rappele hors du trace (ordre de repli), les soldats restent a l'ecart.
+note 3. A 13 s de la lave l'evacuation reprend : l'appat, arrive a quelques metres du bord du trace (le plus pres qu'il va, il ne marche pas dessus), est rappele hors du couloir ; les soldats restent a l'ecart.
 hol.Camera.FocusNear 26500 -4800
 frames 2
 hol.Volcano.Report
