@@ -16,6 +16,8 @@ frames 5
 hol.Camera.Report 1
 hol.Site.Report
 waitlog taker -1
+hol.Select.Report
+waitlog Site rings:
 capture sites_gesture_avant
 hol.Select.Army
 frames 2
@@ -28,6 +30,8 @@ frames 2
 hol.HUD.Report 1
 hol.Site.Report
 waitlog HUD overlap:
+hol.Select.Report
+waitlog Site rings:
 capture sites_gesture_apres
 note 1. Tes 2 Moines (a gauche, hors des zones) : Ctrl+A puis clic droit sur le site du haut ; ils marchent dans la zone et le prennent (anneau a ta couleur). Un seul site tenu : pas de compte de victoire (il faut les deux).
 quit
