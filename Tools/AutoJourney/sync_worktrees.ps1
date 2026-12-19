@@ -255,6 +255,10 @@ foreach ($d in $dirs) {
 }
 $script:WtDeadline = $null
 
+# GLORFINDEL-1813 (prio:6, axe 6) : la copie principale (hors de HeroesOfLiberty-*) n'etait jamais construite. Stub : le correctif suit.
+function Sync-MainCopy { }
+Sync-MainCopy
+
 if ($WaitBuilds -and $Builds.Count -gt 0) {
     foreach ($b in $Builds) {
         $b.Process.WaitForExit()
