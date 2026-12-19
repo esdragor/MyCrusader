@@ -110,6 +110,13 @@ if ($Phase -eq 'Launch' -and -not $Integration -and $Root -and (Test-Path -Liter
   $s1105Branch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
   if ($s1105Branch -match '^integ-') {
     $s1105Ok = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
+    # AXE 5 (GALADRIEL-1801) : une branche integ-N DEJA DANS main (ff faite) dont l'integration a fini (Docs\Integrate_<branche>.txt dit PASS) n'est plus une integration en cours
+    & git.exe -C $Root merge-base --is-ancestor $s1105Branch main 2>$null
+    if ($LASTEXITCODE -eq 0) {
+      $s1105Sum = Join-Path $Root "Docs\Integrate_$s1105Branch.txt"
+      $s1105Head = if (Test-Path -LiteralPath $s1105Sum) { "$(Get-Content -LiteralPath $s1105Sum -TotalCount 1)" } else { '' }
+      if ($s1105Head -match ('^INTEGRATE ' + [regex]::Escape($s1105Branch) + ' : PASS\b')) { $s1105Ok = $true }
+    }
     if (-not $s1105Ok) { Say 'FAIL' "-Root $Root est un worktree d'integration (branche $s1105Branch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur> ; INTEG-* : -Integration, feu vert de la seance Docs\Rapports\FEUVERT-integ-2026-12-07.txt)" }
   }
 }
@@ -347,7 +354,13 @@ if ($Phase -eq 'Launch') {
         if (Test-Path -LiteralPath $viu) { $vi1 = [string](Get-Content -LiteralPath $viu -TotalCount 1 -ErrorAction SilentlyContinue); if ($vi1 -match ('(OCCUPE par|libre :)\s+' + [regex]::Escape($va) + '\b')) { $vStarted = $true } }
         if (-not $vStarted -and (Test-Path -LiteralPath (Join-Path $vw '.git'))) { if (@(git -C $vw log -1 --fixed-strings "--grep=Agent: $va" --format=%h 2>$null).Count -gt 0) { $vStarted = $true } }
       }
-      if (-not $vStarted) { Say $vgLevel ("VAGUE-DEMARRAGE : {0} : ENONCE du {1} (il y a {2} min, seuil {3}) mais l'agent n'a pas demarre (ni IN_USE.txt OCCUPE, ni commit 'Agent: {0}', ni rapport {0}.md) : lance TOUS les Agent d'une vague dans UN message apres launch_wave.ps1, ou retire la ligne du Jour" -f $va, $vt.ToString('HH:mm'), [int]($now - $vt).TotalMinutes, $StartWaitMin) }
+      # FARAMIR-1801 (prio:4) : a row listed in a WAVE-*.txt (written by launch_wave.ps1) only blocks a launcher of THAT wave ; a launcher outside it (main session : integration, essay, close) gets a WARN.
+      $vgRowLevel = $vgLevel
+      if ($vgRowLevel -eq 'FAIL') {
+        $vgWaves = @(Get-ChildItem -LiteralPath $EnonceDir -Filter 'WAVE-*.txt' -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime.Date -eq $now.Date } | ForEach-Object { , @([IO.File]::ReadAllLines($_.FullName) | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } | Where-Object { $_ -contains $va })
+        if ($vgWaves.Count -gt 0 -and -not ($AgentName -and @($vgWaves | Where-Object { $_ -contains $AgentName }).Count -gt 0)) { $vgRowLevel = 'WARN' }
+      }
+      if (-not $vStarted) { Say $vgRowLevel ("VAGUE-DEMARRAGE : {0} : ENONCE du {1} (il y a {2} min, seuil {3}) mais l'agent n'a pas demarre (ni IN_USE.txt OCCUPE, ni commit 'Agent: {0}', ni rapport {0}.md) : lance TOUS les Agent d'une vague dans UN message apres launch_wave.ps1, ou retire la ligne du Jour" -f $va, $vt.ToString('HH:mm'), [int]($now - $vt).TotalMinutes, $StartWaitMin) }
     }
   }
 
@@ -390,7 +403,7 @@ if ($Phase -eq 'Launch') {
 
 if ($Phase -eq 'Report') {
   Test-Tracking $Main
-  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|Docs/(GDD|Sujets)/.+\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt)$'   # + Placeholders / SessionEnd comme $mdocOk de Merge (regle CLAUDE.md)
+  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|Docs/(GDD|Sujets)/.+\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt|Docs/Rapports/[^/.][^/]*\.(md|txt))$'   # + Placeholders / SessionEnd / rapports d'agents nommes comme $mdocOk de Merge (regle CLAUDE.md, SAURON-1824)
   $bad = @(git -C $Main status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') } | Where-Object { $_ -notmatch $docOk })
   if ($bad.Count -gt 0) { Say 'FAIL' ("la copie principale porte des fichiers modifies hors docs voulus (ecriture au mauvais endroit ?) : " + ($bad -join ', ')) } else { Say 'PASS' 'copie principale : seulement des docs voulus' }
   if (-not $Root -or -not (Test-Path $Root)) { Say 'FAIL' 'donner -Root <worktree de l agent>' }
@@ -451,7 +464,7 @@ if ($Phase -eq 'Merge') {
   # L9-5 : des docs non commites de la copie principale ont bloque l'avance rapide deux fois ; du CODE modifie dans la copie principale ne doit jamais s'y trouver
   $mr = if ($MainRoot) { $MainRoot } else { $Main }
   Test-Tracking $mr
-  $mdocOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|Docs/(GDD|Sujets)/.+\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|[A-Za-z0-9_]+InProgress\.md|Docs/SessionEnd\.txt|Docs/Priorite_[A-Za-z0-9_]+\.md)$'   # = Specs de commit_docs.ps1
+  $mdocOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|Docs/(GDD|Sujets)/.+\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|[A-Za-z0-9_]+InProgress\.md|Docs/SessionEnd\.txt|Docs/Priorite_[A-Za-z0-9_]+\.md|Docs/Rapports/[^/.][^/]*\.(md|txt))$'   # = Specs de commit_docs.ps1 (+ rapports d'agents nommes, SAURON-1801)
   $mst = @(git -C $mr -c core.quotepath=false status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') })
   $mcode = @($mst | Where-Object { $_ -notmatch $mdocOk })
   $mdocs = @($mst | Where-Object { $_ -match $mdocOk })

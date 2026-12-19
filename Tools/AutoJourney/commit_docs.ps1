@@ -15,8 +15,9 @@
 # sans document de sujet, file ni EtapeDefini), make_tracking.ps1 regenere les blocs ; s'il echoue : code 6, aucun commit. Avec -Only, les fichiers
 # generes non nommes restent modifies (le prochain commit_docs les prend). Test : tracking_tools_test.ps1.
 # Octet NUL (2026-12-02, GALADRIEL-1750) : un doc qui contient un octet NUL (fichier corrompu) est refuse : code 7, aucun commit, le fichier est nomme.
+# Rapports d'agents (2026-12-19, SAURON-1801, axe 8) : -Only accepte Docs\Rapports\<nom>.md|.txt (a plat, nomme ; ni sous-dossier ni .log ni code) : INTEG-1230 etait bloquee par ENONCE-GALADRIEL-1145.txt et GALADRIEL-1145.md (refus code 3). Jamais balayes sans -Only.
 param(
-  [string]$Root = 'C:\Users\baudo\Documents\MyCrusader',
+  [string]$Root ='C:\Users\baudo\Documents\MyCrusader',
   [string]$Message = '',
   [string[]]$Only = @(),
   [Alias('Lines')][string[]]$LineTexts = @(),
@@ -32,7 +33,7 @@ $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().
 $LineTexts = @($LineTexts | ForEach-Object { $_ -split '\|\|' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if ($LineTexts.Count -gt 0 -and $Only.Count -ne 1) { Write-Output 'ERREUR : -Lines demande -Only avec UN SEUL fichier'; exit 4 }
 if ($Only.Count -gt 0) {
-  $DocRe = '^(Auto_Journey[^/]*\.md|EtapeDefini\.md|Retours/.+|Placeholders[^/]*\.(txt|md)|[^/]*InProgress\.md|Docs/SessionEnd\.txt|Docs/Archive/([^/.][^/]*/)*[^/]+\.(md|txt)|Docs/Priorite_[^/]+\.md|Docs/(GDD|Sujets)/.+\.md)$'   # = $Specs + Docs/Priorite_*.md (survey des priorites, nomme seulement ; SAURON-1124si)
+  $DocRe = '^(Auto_Journey[^/]*\.md|EtapeDefini\.md|Retours/.+|Placeholders[^/]*\.(txt|md)|[^/]*InProgress\.md|Docs/SessionEnd\.txt|Docs/Archive/([^/.][^/]*/)*[^/]+\.(md|txt)|Docs/Priorite_[^/]+\.md|Docs/Rapports/[^/.][^/]*\.(md|txt)|Docs/(GDD|Sujets)/.+\.md)$'   # = $Specs + Docs/Priorite_*.md (survey des priorites, nomme seulement ; SAURON-1124si) + Docs/Rapports/<nom>.md|.txt (rapports et enonces d'agents, nommes, a plat ; SAURON-1801, INTEG-1230)
   $bad = @($Only | Where-Object { $_ -notmatch $DocRe })
   if ($bad.Count -gt 0) { Write-Output ("ERREUR : -Only hors des docs (jamais du code ni un autre fichier) : " + ($bad -join ', ')); exit 3 }
   $Specs = @($Only | ForEach-Object { ':(literal)' + $_ })

@@ -3,12 +3,20 @@
 # Tir visible (recette 2, 21:25) : le coup de siege du Mangonneau sur un batiment n'a PAS de projectile dessine (BuildingAttackType Siege : coup immediat, hol.Combat.ArrowReport 'launched 0') ; on montre donc l'effet : clic sur la Maison, ses PV a deux coups d'intervalle. notereset garde le panneau des notes court (il cachait la Maison).
 # branches: integ-37
 waitlog Starting hero of slot 0 spawned at
+# ELROND-V5-1515 (E-deploy) : camera = VRAI geste (defilement de bord : hol.Camera.TestCursor au bord de l ecran puis wait, ~4080 cm/s a la hauteur 3500, un axe a la fois ; haut = X+, bas = X-, droite = Y+, gauche = Y-), plus hol.Camera.FocusNear. deploy_timing_test.ps1 rejoue ces defilements et exige la vue (X Y) du repere du centre principal a chaque geste de souris. Reste interne : la mise en place par triche (hol.Units.Spawn, hol.Cheat.SpawnBuilding). Le curseur de script est remis a off apres chaque defilement : hol.Mouse.Click et hol.Mouse.Drag lisent le curseur reel (TestCursor fixe la lisait au centre : glisser de boite de taille nulle, timeout 2026-12-19 15:25 et 15:37).
+hol.Camera.TestCursor off
 hol.AI.ThinkSteps 100000
 hol.Cheat.Resources 5000
 hol.Cheat.Population 40
 hol.Combat.LogHits 1
 hol.Siege.Deployable 1
-hol.Camera.FocusNear 3000 1500
+hol.Camera.TestCursor 0.5 0.01
+wait 0.74
+hol.Camera.TestCursor off
+hol.Camera.TestCursor 0.99 0.5
+wait 0.37
+hol.Camera.TestCursor off
+# camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
 hol.Cheat.SpawnBuilding House 1 5300 0
 waitlog Cheat: spawned House of slot 1
@@ -16,7 +24,6 @@ waitlog Cheat: spawned House of slot 1
 hol.Units.Spawn 1 -13400 1500 0 Mangonel 0
 waitunits 7
 frames 20
-hol.Camera.FocusNear 3000 1500
 frames 2
 hol.Mouse.Click 0.5 0.5
 waitlog Selection: Mangonel
@@ -37,7 +44,13 @@ waitlog D=Pack
 notereset
 capture deploy_deployed
 note 3. Monte : la case D dit Demonter. Sans ordre, il tire seul sur la Maison (coups de 45).
-hol.Camera.FocusNear 4200 0
+hol.Camera.TestCursor 0.5 0.01
+wait 0.29
+hol.Camera.TestCursor off
+hol.Camera.TestCursor 0.01 0.5
+wait 0.37
+hol.Camera.TestCursor off
+# camera: vue (4200 0) du repere du centre principal (defilement de bord)
 frames 2
 waitlog Mangonel hits a building for 45
 hol.Mouse.Click 0.5 0.32
@@ -51,7 +64,13 @@ frames 20
 hol.HUD.Report
 capture deploy_fire_hit
 notereset
-hol.Camera.FocusNear 3000 1500
+hol.Camera.TestCursor 0.5 0.99
+wait 0.29
+hol.Camera.TestCursor off
+hol.Camera.TestCursor 0.99 0.5
+wait 0.37
+hol.Camera.TestCursor off
+# camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
 hol.Mouse.Click 0.5 0.5
 waitlog Selection: Mangonel
@@ -70,7 +89,13 @@ capture deploy_packed_again
 # D861 (ELROND-1120a/b, UNCOMPILED fix): (b) engin MONTE + clic droit au sol : il se demonte (1 s) puis PART sans second clic (avant : ordre ouvert mais vitesse restee a 0, il ne bougeait plus) ; (a) engin DEMONTE + clic droit sur la Maison ennemie a portee : il se monte (1,5 s) puis tire.
 # Geste reel (ELROND-1122i) : hol.Select.RightClickGround X Y = le VRAI clic droit (curseur pose sous le point, HandleOrder puis HandleOrderCompleted, journal 'Scripted right click at'), meme point absolu que l'ancien hol.Select.OrderGround (ELROND-1122c : meme fonction Controller->OrderAt) (ELROND-1122c : meme fonction Controller->OrderAt que le clic de souris ; point absolu en cm = point FocusNear - 16400 en X, soit 3000 -1000 -> -13400 -1000 ; remplace OrderNear, qui appelait la meme fonction) ; la Maison est au point 5300 0 (hol.Cheat.SpawnBuilding House 1 5300 0, meme repere que hol.Camera.FocusNear). Le Mangonneau est a ~3000 1500 (hors de la crete de 3 rochers qui est a 3000 0 +-1050 : il ne nait plus SUR un rocher), hors de la zone minimale (1200) : la Maison est a ~2750 cm, dans sa portee (3000).
 # Etape 6 : remonter l'engin (D), pour avoir un engin monte a deplacer.
-hol.Camera.FocusNear 4200 0
+hol.Camera.TestCursor 0.5 0.01
+wait 0.29
+hol.Camera.TestCursor off
+hol.Camera.TestCursor 0.01 0.5
+wait 0.37
+hol.Camera.TestCursor off
+# camera: vue (4200 0) du repere du centre principal (defilement de bord)
 frames 2
 hol.UI.Key D 0 0.1
 waitlog Order: 1 units deploy
@@ -82,7 +107,13 @@ waitlog D=Pack
 capture deploy_move_start
 note 6. D861 (b) : le Mangonneau est de nouveau monte (la case D dit Demonter). Tu fais un clic droit sur le sol, a gauche de l'engin.
 # Etape 7 : clic droit au sol (a ~1000 cm au sud, toujours a ~2500 cm de la Maison). Un SEUL ordre ; aucun second clic.
-hol.Camera.FocusNear 3000 1500
+hol.Camera.TestCursor 0.5 0.99
+wait 0.29
+hol.Camera.TestCursor off
+hol.Camera.TestCursor 0.99 0.5
+wait 0.37
+hol.Camera.TestCursor off
+# camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
 hol.Select.RightClickGround -13400 -1000
 waitlog Scripted right click at
@@ -106,7 +137,13 @@ capture deploy_move_walked
 note 8. Sans second clic, l'engin demonte part vers le point : il est visiblement plus a gauche qu'a deploy_move_start.
 # ELROND-1122b (D877 moitie B) : le deplacement n est pas fini (order lines 1 a deploy_move_walked) ; on attend son ARRIVEE sans nouvel ordre : l engin demonte, a portee de la Maison (2500 cm < 3000), doit se monter TOUT SEUL (texte exact du journal : Deploy: #N phase 0 -> 1 (order ...), HOLDeployProcessor.cpp:139). Expire (60 s) tant que ce n est pas le cas : ROUGE.
 notereset
-hol.Camera.FocusNear 4200 -500
+hol.Camera.TestCursor 0.5 0.01
+wait 0.29
+hol.Camera.TestCursor off
+hol.Camera.TestCursor 0.01 0.5
+wait 0.49
+hol.Camera.TestCursor off
+# camera: vue (4200 -500) du repere du centre principal (defilement de bord)
 frames 2
 waitlog phase 0 -> 1 (order 3
 wait 0.6
@@ -127,7 +164,10 @@ wait 1
 hol.HUD.Report
 waitlog D=Deploy
 # Etape 9 : engin DEMONTE, clic droit sur la Maison ennemie (cible a portee) : il se monte (1,5 s) puis tire.
-hol.Camera.FocusNear 4200 0
+hol.Camera.TestCursor 0.99 0.5
+wait 0.12
+hol.Camera.TestCursor off
+# camera: vue (4200 0) du repere du centre principal (defilement de bord)
 frames 2
 hol.Select.RightClickGround -11100 0
 waitlog Scripted right click at
@@ -151,7 +191,13 @@ note 10. Monte, l'engin tire seul sur la Maison designee (PV entames, coups de 4
 # Etape 11 (ELROND-1121sd, D877) : engin DEMONTE LOIN de la cible, clic droit sur la Maison : il doit marcher jusqu a portee, se monter, tirer.
 # ELROND-1122b : notereset pour que le panneau des notes (5 lignes) ne cache plus le champ entre l engin (a droite) et la 2e Maison (a gauche) ; FocusNear 3000 -3700 (ELROND-1122d, recale pour une Maison a -6500) les garde tous deux a l ecran (X vertical, Y horizontal, ~6,6 cm par pixel).
 notereset
-hol.Camera.FocusNear 3000 -3700
+hol.Camera.TestCursor 0.5 0.99
+wait 0.29
+hol.Camera.TestCursor off
+hol.Camera.TestCursor 0.01 0.5
+wait 0.91
+hol.Camera.TestCursor off
+# camera: vue (3000 -3700) du repere du centre principal (defilement de bord)
 hol.Cheat.SpawnBuilding House 1 3000 -6500
 waitlog Cheat: spawned House of slot 1
 # ARWEN-1329a (geste reel) : 3e selection = un vrai glisser de boite (hol.Mouse.Drag, fractions du viewport) autour de la zone ou l'engin se trouve apres l'ordre d'attaque (il est reste a ~3000 -1000, le point du clic droit du pas 7 : fraction ~0.80 0.5 avec FocusNear 3000 -3700) ; la boite couvre 0.6..0.95 en largeur, 0.3..0.7 en hauteur, et ne prend que ses propres unites.
@@ -164,7 +210,6 @@ wait 2
 hol.Select.Report
 capture deploy_far_start
 note 11. Engin demonte loin de la 2e Maison (hors portee 3000).
-hol.Camera.FocusNear 3000 -3700
 frames 2
 hol.Select.RightClickGround -13400 -6500
 waitlog Scripted right click at
@@ -185,7 +230,6 @@ capture deploy_far_end
 note 12. Attendu : a portee, monte, tire sur la Maison (pas de marche jusqu au mur).
 # Etape 13 (ARWEN-0932a, D939, ROUGE ATTENDU tant que ELROND-0932a n est pas fusionne) : engin MONTE avec une cible (la 2e Maison, ordre d attaque du pas 11) ; la vraie touche D le demonte : l ordre doit etre EFFACE, l engin reste sur place et sans activite (comme Stop, D882). Avant le correctif il marche vers la cible puis se remonte : hol.Units.Orders 0 dit alors #13 EHOLMovePhase::Path (vu 09:49 : slot -13215 -5840, 2882 puis 2167 cm de la Maison) au lieu de None, le waitlog expire (60 s) = rouge (le Mangonneau est l unite #13, id stable dans ce scenario).
 notereset
-hol.Camera.FocusNear 3000 -3700
 frames 2
 hol.HUD.Report
 waitlog D=Pack
@@ -208,7 +252,6 @@ waitlog #13 EHOLMovePhase::None slot
 capture deploy_target_unmounted
 note 14. D939 : tu demontes (D) avec une cible : l'ordre est efface, l'engin reste sur place (il ne marche pas vers la Maison, la case redit Monter).
 # FARAMIR-1229 (SAURON-1146 NON VERIFIE : PV de la 2e Maison non selectionnee) : vrai clic gauche sur la 2e Maison (3000,-6500, fraction 0.184 0.45 de l'ecran avec FocusNear 3000 -3700, lue sur le PNG du 1er rejeu qui ratait a 0.10 0.5) ; ses PV entames par le Mangonneau sont lus dans le bloc du bas.
-hol.Camera.FocusNear 3000 -3700
 frames 2
 hol.Mouse.Click 0.184 0.45
 frames 10
@@ -217,4 +260,5 @@ capture deploy_house2_hp
 hol.Test.Sanity
 note 5. A toi : D monte ou demonte l'engin selectionne ; un ordre de marche le demonte, un ordre d'attaque le monte s'il est a portee (delais et portees proposes, Palier3InProgress.md G5).
 # The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.
+hol.Camera.TestCursor off
 quit

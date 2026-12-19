@@ -5,11 +5,15 @@ HOLSiteLayout actor holding the map's own sites(recipe) (2 to 3), say it in its 
 two, is what the regeneration of the 7 maps would bake into the .umap files and what the C++ table test would then refuse.
   python Tools/Tests/sites_layer_per_map_test.py [Map[:Size] ...]     one line per map and size, PASS / FAIL; exit code 0 / 1
 """
+import concurrent.futures
 import importlib
 import json
 import os
 import sys
 import tempfile
+import time
+
+TIME_BUDGET = 180  # seconds for the whole table (HALDIR-1824: the 40 make_map ran one after the other, about 13 min; a gate cannot wait for that)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spawn_sites_test as rec  # noqa: E402  (installs maps_stub, the recording stand-in)
@@ -78,39 +82,62 @@ def problems_of(layouts, summary, exported, wanted):
     return out
 
 
+SAVED = None  # this process's own Saved folder (the painter's files of the maps it lays), set by start_worker
+
+
+def start_worker(picks_bytes):
+    """Once per process: the recording stand-in, a Saved folder of its own, and a PRIVATE copy of the grove picks file.
+    make_map saves the picks it throws (common.save_grove_picks, a cache next to common.py): with the copy, no process touches the tree's file
+    (nothing to restore after the run) and the processes do not race on it; the copy starts as the committed picks, as the serial run did."""
+    global SAVED
+    SAVED = tempfile.mkdtemp(prefix="sites_layer_")
+    mine = os.path.join(SAVED, "grove_picks.json")
+    with open(mine, "wb") as handle:
+        handle.write(picks_bytes)
+    common.GROVE_PICKS_FILE = mine
+    rec.install_recorder(SAVED)
+    rec.unreal.get_editor_subsystem = lambda cls: LevelActors() if str(cls) == "EditorActorSubsystem" else rec.Subsystem()
+
+
+def check(case):
+    """One map and size: (the line to print, 1 when it fails else 0)."""
+    name, key = case
+    began = time.time()
+    try:
+        problem = "; ".join(problems_of(*lay(name, key, SAVED)))
+    except Exception as error:  # a recipe that needs the editor itself (painted trees, relay variants...): said and not counted, as sites_test does
+        return "%s %s: make_map not read here (%s: %s)" % (name, key, type(error).__name__, str(error)[:160]), 0
+    return "%s %s: %s%s  (%.0f s)" % (name, key, "OK" if not problem else problem, "" if not problem else "  <-- FAIL", time.time() - began), 1 if problem else 0
+
+
 def main(keys):
     sizes = common.read_sizes()
     maps = common.read_maps()
     wanted = [key.split(":") for key in keys] or [[name] for name in maps]
-    failed = 0
-    # make_map saves the grove picks it throws (common.save_grove_picks, a cache next to common.py): a test must leave the tree as it found it.
+    cases = [(want[0], key) for want in wanted for key in (want[1:] or list(sizes))]
+    order = list(sizes)
+    cases.sort(key=lambda case: -order.index(case[1]))  # the biggest maps first (stable): the slowest ones start at once, none is left alone at the end
     with open(common.GROVE_PICKS_FILE, "rb") as handle:
         picks_before = handle.read()
-    try:
-        failed = run(wanted, sizes)
-    finally:
-        with open(common.GROVE_PICKS_FILE, "wb") as handle:
-            handle.write(picks_before)
-    print("sites_layer_per_map_test : %s" % ("PASS" if not failed else "FAIL (%d)" % failed))
-    return 1 if failed else 0
-
-
-def run(wanted, sizes):
+    started = time.time()
     failed = 0
-    with tempfile.TemporaryDirectory() as saved:
-        rec.install_recorder(saved)
-        rec.unreal.get_editor_subsystem = lambda cls: LevelActors() if str(cls) == "EditorActorSubsystem" else rec.Subsystem()
-        for want in wanted:
-            name = want[0]
-            for key in want[1:] or list(sizes):
-                try:
-                    problem = "; ".join(problems_of(*lay(name, key, saved)))
-                except Exception as error:  # a recipe that needs the editor itself (painted trees, relay variants...): said and not counted, as sites_test does
-                    print("%s %s: make_map not read here (%s: %s)" % (name, key, type(error).__name__, str(error)[:160]))
-                    continue
-                print("%s %s: %s%s" % (name, key, "OK" if not problem else problem, "" if not problem else "  <-- FAIL"))
-                failed += 1 if problem else 0
-    return failed
+    # Every map and size is independent (its own make_map on a recording stand-in): one process each, as many as there are cores
+    # (HALDIR-1824: 40 make_map one after the other took about 13 min; the lines still come in the order of the table).
+    workers = max(1, min(len(cases), os.cpu_count() or 1))
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers, initializer=start_worker, initargs=(picks_before,)) as pool:
+        for line, bad in pool.map(check, cases):
+            print(line, flush=True)
+            failed += bad
+    elapsed = time.time() - started
+    with open(common.GROVE_PICKS_FILE, "rb") as handle:
+        if handle.read() != picks_before:  # the workers write their own copy: the tree's file must be as it was
+            print("the grove picks file of the tree was changed by the run  <-- FAIL")
+            failed += 1
+    if elapsed > TIME_BUDGET:
+        print("the test took %.0f s, over its %d s budget (the whole table must run in that time)  <-- FAIL" % (elapsed, TIME_BUDGET))
+        failed += 1
+    print("sites_layer_per_map_test : %s in %.0f s" % ("PASS" if not failed else "FAIL (%d)" % failed, elapsed))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

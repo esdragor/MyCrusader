@@ -108,6 +108,34 @@ try {
   Check '-PythonOnly : pythonw tue' (-not (Alive $pyW2.Id))
   Check '-PythonOnly : faux editeur epargne' (Alive $editor2.Id)
   Check '-PythonOnly : code 0 une fois les python arretes' ($code2 -eq 0)
+
+  # ARWEN-1801 (2026-12-19, prio:1, suite de D1084) : AutomationTool.exe (le vrai nom du processus RunUAT) lance hors de l agent n est jamais arrete.
+  $fakeUat = Join-Path $tmp 'AutomationTool.exe'
+  Copy-Item $cmdExe $fakeUat
+  $uatExe = Start-Fake $fakeUat "/c `"set MARK=$root\Engine\Binaries\DotNET\AutomationTool\AutomationTool.exe -project=$root\Game.uproject & $sleep`""
+  $uatOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Root $root -Stop 2>&1 | Out-String
+  Start-Sleep -Milliseconds 500
+  Check 'ARWEN-1801 AutomationTool.exe d une autre session epargne' (Alive $uatExe.Id)
+
+  # ARWEN-1801 : -Stop est REFUSE (code 2, rien d arrete) quand le Root est la copie principale (dossier .git, un worktree n a qu un fichier .git) :
+  # 0a-JOUR-0935 / 0a-PROC-1925 ont arrete des processus d autres sessions avec le Root de la copie principale.
+  $mainRoot = Join-Path $tmp 'FakeMain'
+  New-Item -ItemType Directory -Path (Join-Path $mainRoot '.git') -Force | Out-Null
+  $mainEditor = Start-Fake $fakeEditor "/c `"set MARK=$mainRoot\Game.uproject & $sleep`""
+  Start-Sleep -Milliseconds 1200
+  $outMain = & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Root $mainRoot -Stop 2>&1 | Out-String
+  $codeMain = $LASTEXITCODE
+  Write-Output $outMain
+  Start-Sleep -Milliseconds 500
+  Check 'ARWEN-1801 -Stop sur la copie principale : code 2' ($codeMain -eq 2)
+  Check 'ARWEN-1801 -Stop sur la copie principale : processus d une autre session epargne' (Alive $mainEditor.Id)
+  $outMainList = & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Root $mainRoot 2>&1 | Out-String
+  Check 'ARWEN-1801 sans -Stop la copie principale est listee' ($outMainList -match "PID\s+$($mainEditor.Id)\s")
+
+  # ARWEN-1801 : la regle est ecrite dans brief_commun.md et agent_rules.md (les agents 0a et de travail les lisent).
+  $ruleRx = '(?i)jamais[^\r\n]{0,60}stray_processes\.ps1[^\r\n]{0,20}-Stop[^\r\n]{0,80}copie principale'
+  Check 'ARWEN-1801 brief_commun.md interdit -Stop sur la copie principale' ([IO.File]::ReadAllText((Join-Path $here 'brief_commun.md')) -match $ruleRx)
+  Check 'ARWEN-1801 agent_rules.md interdit -Stop sur la copie principale' ([IO.File]::ReadAllText((Join-Path $here 'agent_rules.md')) -match $ruleRx)
 } finally {
   # Nettoyage : tout ce qui porte le Root factice, puis les copies.
   $ErrorActionPreference = 'Continue'
