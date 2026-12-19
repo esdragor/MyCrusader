@@ -319,3 +319,24 @@ void Test_DuelXPGoesToTheWinnerOnly(FUnitTest& T)
 	TArray<FHOLDuelEnded> None;
 	T.AssertEquals(0, HOLDuelRewards::XPWinnersOfEnded(S, None).Num(), "no duel ended: no XP");
 }
+// SAURON-V4B (D35, GDD 10.5): of a won duel (slot 1 wins) and a refused one (slot 3 refuses), the Dawn's winner alone has its banner
+// cool-down ended; a Legions winner (no gauge), the Dawn's refuser and a duel not ended give nothing.
+void Test_BannerResetGoesToTheDawnWinnerOnly(FUnitTest& T)
+{
+	FHOLDuelSettings S = HOLDuel::Preset();
+	TArray<bool> HasGauge;
+	HasGauge.Add(false);
+	HasGauge.Add(true);
+	HasGauge.Add(false);
+	HasGauge.Add(true);
+	TArray<int> Slots = HOLDuelRewards::BannerResetSlotsOfEnded(S, HonorTwoEnded(S), HasGauge);
+	T.AssertEquals(1, Slots.Num(), "one banner reset for two ended duels (the refuser of the Dawn gets none)");
+	if (Slots.Num() == 1)
+		T.AssertEquals(1, Slots[0], "the Dawn's winner (slot 1) has its banner ready at once");
+	TArray<bool> Legions;
+	for (int Slot = 0; Slot < 4; Slot++)
+		Legions.Add(false);
+	T.AssertEquals(0, HOLDuelRewards::BannerResetSlotsOfEnded(S, HonorTwoEnded(S), Legions).Num(), "a winner without the Dawn's gauge (the Legions): no reset");
+	TArray<FHOLDuelEnded> None;
+	T.AssertEquals(0, HOLDuelRewards::BannerResetSlotsOfEnded(S, None, HasGauge).Num(), "no duel ended: no reset");
+}
