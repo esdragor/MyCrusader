@@ -46,6 +46,10 @@ struct HEROESOFLIBERTY_API FHOLVolcanoSiteView
 	/** This cycle's alert was begun by the altar held. */
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Volcano")
 	bool bWoken = false;
+
+	/** The flow drawn for this cycle (the index into the site layout's flows), -1 while the site has none (ELROND-1115: the AI's bait aims at it). */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|Volcano")
+	int32 FlowIndex = -1;
 };
 
 /**

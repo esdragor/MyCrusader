@@ -445,6 +445,8 @@ void UHOLNewGameScreen::ShowLobby(const FHOLLobby& InLobby)
 	Config.bTeamsTogether = Lobby.bTeamsTogether;
 	Config.FogMode = Lobby.GetFogMode();
 	Config.Mode = Lobby.GetMatchMode();
+	// Biomes B4: the lobby's biome (the settings' key, "default" = the map's own), read with the rest.
+	Config.Biome = Lobby.GetBiomeKey();
 	Config.bDrawPlaces = true;
 	TArray<FString> Players;
 	for (int32 SlotIndex = 0; SlotIndex < FHOLMatchConfig::MaxSlots; ++SlotIndex)
@@ -713,6 +715,8 @@ void UHOLNewGameScreen::Refresh()
 		// in a lobby, the leader's alone like the other options.
 		SacredSitesDropdown->SetIsEnabled((!bLobby || Lobby.IsYouLeader()) && FHOLMapRules::GetSiteCount(Config.Map) > 0);
 	}
+	// Biomes B4: the script's biome list (its texts depend on the map: "Défaut : <biome de la carte>").
+	BP_RefreshBiome();
 }
 
 UHOLManagerClient* UHOLNewGameScreen::GetClient() const
@@ -734,7 +738,7 @@ void UHOLNewGameScreen::SendSettings()
 		Client->UpdateSettings(Config.Map.GetAssetName(), Config.bNomad, Config.bRegicide, Config.bCatastrophe,
 			FHOLManagerLobbyDone::CreateWeakLambda(this, [this, What](const FHOLLobby& Written, const FHOLManagerError& Error) { HandleWritten(Written, Error, What); }),
 			SizeKey, Config.bTeamsTogether, StaticEnum<EHOLFogMode>()->GetNameStringByValue(static_cast<int64>(Config.FogMode)),
-			StaticEnum<EHOLMatchMode>()->GetNameStringByValue(static_cast<int64>(Config.Mode)), FString(), Config.bSacredSites);
+			StaticEnum<EHOLMatchMode>()->GetNameStringByValue(static_cast<int64>(Config.Mode)), Config.Biome, Config.bSacredSites);
 	}
 }
 
@@ -1347,6 +1351,16 @@ void UHOLNewGameScreen::SetConfigOptions(const bool bNomad, const bool bRegicide
 	Config.bRegicide = bRegicide;
 	Config.bCatastrophe = bCatastrophe;
 	Config.bSacredSites = bSacredSites;
+}
+
+void UHOLNewGameScreen::SetConfigBiome(const FString& BiomeKey)
+{
+	Config.Biome = BiomeKey.IsEmpty() ? FString(TEXT("default")) : BiomeKey;
+}
+
+FString UHOLNewGameScreen::GetConfigBiome() const
+{
+	return Config.Biome;
 }
 
 void UHOLNewGameScreen::SetConfigSlot(const int32 SlotIndex, const int32 State, const int32 Faction, const int32 ColorIndex, const int32 Team)

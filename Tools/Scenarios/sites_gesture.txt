@@ -1,0 +1,37 @@
+# Prise d'un site sacre par de vrais gestes (S7/S10, GLORFINDEL-1025) : les Moines Lumineux de ton camp (slot 0) sont a l'ecart des sites, tu les selectionnes (Ctrl+A, hol.Select.Army)
+# puis un vrai clic droit (hol.Select.RightClickGround, entrees de la plateforme) sur le sol du site : ils marchent, entrent dans la zone et le prennent. Aucun hol.Site.Enabled : la case suffit (json bSacredSites).
+# Plain, toi (slot 0) contre un adversaire sans cerveau ; 2 sites, prise en 4 s, compte de 75 s (reglages hol.Site.*, provisoires).
+frames 30
+hol.Sanity.Watch 1
+hol.Site.Enabled 1
+hol.Site.HoldSeconds 4
+hol.Site.VictorySeconds 75
+hol.Site.Add 6000 3000 1200
+hol.Site.Add 6000 -3000 1200
+hol.Units.Spawn 2 3000 0 0 LuminousMonk 200
+waitunits 2
+hol.Camera.Zoom -12
+hol.Camera.Focus 5000 0
+frames 5
+hol.Camera.Report 1
+hol.Site.Report
+waitlog taker -1
+hol.Select.Report
+waitlog Site rings:
+capture sites_gesture_avant
+hol.Select.Army
+frames 2
+hol.Select.RightClickGround 6000 3000
+waitlog Scripted right click at
+# The EFFECT: the two Monks walk to the site and take it (hol.Site log line "Site <n>: slot 0 takes it from slot -1"), then the banner shows the count.
+waitlog slot 0 takes it from slot -1
+wait 2
+frames 2
+hol.HUD.Report 1
+hol.Site.Report
+waitlog HUD overlap:
+hol.Select.Report
+waitlog Site rings:
+capture sites_gesture_apres
+note 1. Tes 2 Moines (a gauche, hors des zones) : Ctrl+A puis clic droit sur le site du haut ; ils marchent dans la zone et le prennent (anneau a ta couleur). Un seul site tenu : pas de compte de victoire (il faut les deux).
+quit

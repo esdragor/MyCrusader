@@ -1,0 +1,42 @@
+# agent_rules_fields_test.ps1 (FARAMIR-1115, prio:294, L19-2) : le bloc « Rapport final » d'agent_rules.md porte le champ
+# DIAGNOSTICS_AS (consigne de brief_commun.md : relire les diagnostics Angelscript avant le rapport), et ce champ ne bloque pas
+# batch_report.ps1 (un rapport aux 13 champs d'origine reste « fini » : les agents deja lances n'ont pas ce champ).
+# Les valeurs attendues viennent des fichiers lus (bloc d'agent_rules.md, sortie de batch_report.ps1), jamais recopiees ici.
+$ErrorActionPreference = 'Continue'
+$Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Rules = Join-Path $Here 'agent_rules.md'
+$Brief = Join-Path $Here 'brief_commun.md'
+$Tool = Join-Path $Here 'batch_report.ps1'
+$Fails = 0
+function Check([bool]$Ok, [string]$Name, [string]$Detail = '') {
+  if ($Ok) { Write-Output "PASS $Name" } else { $script:Fails++; Write-Output ("FAIL $Name " + $Detail) }
+}
+$rules = Get-Content -LiteralPath $Rules -Raw -Encoding UTF8
+$block = if ($rules -match '(?s)## Rapport final.*?```\r?\n(.*?)```') { $Matches[1] } else { '' }
+$blockLines = @($block -split '\r?\n' | Where-Object { $_.Trim() })
+Check ($blockLines.Count -ge 13) 'agent_rules: le bloc Rapport final se lit (13 lignes de champs au moins)' "lignes=$($blockLines.Count)"
+Check (@($blockLines | Where-Object { $_ -match '^DIAGNOSTICS_AS:' }).Count -eq 1) 'agent_rules: le bloc Rapport final porte UNE ligne DIAGNOSTICS_AS:' "bloc=$($blockLines.Count) lignes"
+$brief = Get-Content -LiteralPath $Brief -Raw -Encoding UTF8
+Check ($brief -match 'DIAGNOSTICS_AS: 0 erreur') 'brief_commun: la consigne DIAGNOSTICS_AS: 0 erreur existe (le champ de agent_rules.md la reprend)'
+# FARAMIR-1145 (prio:287, L15-3 a L15-6) : champ EDITS_REFUSES, TEST_ROUGE « vu a l'execution », syntaxe des outils copiee de leur en-tete d'usage.
+Check (@($blockLines | Where-Object { $_ -match '^EDITS_REFUSES:' }).Count -eq 1) 'agent_rules: le bloc Rapport final porte UNE ligne EDITS_REFUSES: (brief_commun.md regle 5 le demande)' "bloc=$($blockLines.Count) lignes"
+Check ($brief -match 'EDITS_REFUSES: N') 'brief_commun: la consigne EDITS_REFUSES: N existe (le champ de agent_rules.md la reprend)'
+$trLine = @($blockLines | Where-Object { $_ -match '^TEST_ROUGE:' })
+Check ($trLine.Count -eq 1 -and $trLine[0] -match 'vu a <HH:MM>') 'agent_rules: la ligne TEST_ROUGE du bloc demande l''heure du rouge VU a l''execution (vu a <HH:MM> : compte ou ligne)' ($trLine -join '|')
+foreach ($tn in @('replace_text', 'agents_table', 'build_wait')) {
+  $hdr = @(Get-Content -LiteralPath (Join-Path $Here ($tn + '.ps1')) -Encoding UTF8 -TotalCount 15)
+  $usage = @($hdr | Where-Object { $_ -match ('Tools\\AutoJourney\\' + $tn + '\.ps1 ') } | ForEach-Object { ($_ -replace '^.*?(Tools\\AutoJourney\\)', '$1').Trim() })
+  Check ($usage.Count -ge 1) ("en-tete de $tn.ps1 : une ligne d'usage se lit") "lignes=$($usage.Count)"
+  foreach ($u in $usage) { Check ($rules.Contains($u)) ("agent_rules.md copie la syntaxe de $tn.ps1 depuis son en-tete : " + $u.Substring(0, [Math]::Min(70, $u.Length))) }
+}
+# Garde : un rapport fait des lignes du bloc SAUF DIAGNOSTICS_AS et EDITS_REFUSES reste fini (13/13) pour batch_report.ps1.
+$Tmp = Join-Path ([IO.Path]::GetTempPath()) ('agentrulesfields-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $Tmp -Force | Out-Null
+$enc = New-Object Text.UTF8Encoding $false
+$old = @($blockLines | Where-Object { $_ -notmatch '^(DIAGNOSTICS_AS|EDITS_REFUSES):' })
+[IO.File]::WriteAllText((Join-Path $Tmp 'AGX-1.md'), (($old -join "`r`n") + "`r`n"), $enc)
+$out = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGX-1' -ReportDir $Tmp) -join "`n")
+Check ($out -match 'AGX-1 13/13' -and $out -match '^BILAN LOT 1/1 finis') 'batch_report: un rapport sans DIAGNOSTICS_AS reste fini (13/13)' $out
+Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+Write-Output ('agent_rules_fields_test : ' + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
+exit $(if ($Fails -eq 0) { 0 } else { 1 })

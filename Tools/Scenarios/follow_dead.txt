@@ -1,0 +1,36 @@
+# GLORFINDEL-V4B (suite de GLORFINDEL-V4A) : follow_dead = la cible suivie MEURT. 4 Hommes d'armes suivent un Paysan (vrai clic droit, comme follow_short), puis hol.Cheat.KillSelected tue le Paysan (selection du Paysan seul) : le pont de Suivre perd son suivi et ecrit UNE ligne "FollowBridge: follow lost" (HOLFollowBridge.as, HOLFollowOrders::EndedByLostUnit). Les hommes finissent leur dernier Move vers la derniere position de la cible puis s'arretent (comportement non change). Plain, un joueur. Moins de 60 s.
+# positions ABSOLUES (hol.Units.Spawn n x y slot Type rayon) : Forum slot 0 = (-14800, 0).
+hol.Cheat.Resources 5000
+hol.Follow.OwnUnits 1
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Units.Spawn 4 -14800 2500 0 ManAtArms 100
+waitunits 4
+hol.Units.Spawn 1 -14800 4500 0 Peasant 20
+waitunits 5
+frames 30
+hol.Select.Army
+waitlog Selection: 4 units
+capture follow_dead_start
+hol.Select.RightClickGround -14800 4500
+waitlog FollowBridge: follow started
+waitlog Order: 4 units follow
+# le Paysan part (selection du Paysan seul, clic droit au sol), les hommes le suivent
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Select.ClickUnit -1
+hol.Select.RightClickGround -11800 5500
+wait 6
+hol.Units.Where
+capture follow_dead_walk
+# le Paysan est toujours selectionne : il meurt
+hol.Cheat.KillSelected
+waitlog Cheat: 1 selected units killed
+waitlog FollowBridge: follow lost
+hol.Units.Where
+wait 6
+hol.Units.Where
+capture follow_dead_lost
+note 4 Hommes d'armes suivent un Paysan qui marche vers la droite ; le Paysan meurt (commande de triche hol.Cheat.KillSelected) : le journal ecrit "FollowBridge: follow lost", les hommes finissent leur dernier trajet vers l'endroit ou il est tombe puis s'arretent.
+quit

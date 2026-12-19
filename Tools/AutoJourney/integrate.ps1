@@ -74,6 +74,17 @@ foreach ($QFile in $QFiles) {
     if (($QText -join ' ') -match ('(?<![\w/.-])' + [regex]::Escape($GreenItem) + '(?![\w-])')) { $Bad += "vert '$GreenItem' lie a la question ouverte Retours\$QName (B = ne pas fusionner) : reponds-y, ou -AllowOpenQ $QName" }
   }
 }
+# L27-2 (2026-11-24, integ-41 stayed frozen on aa1bbfe) : a green whose TIP is a "test seul" / stub commit (subject starting with "Test" and naming red / rouge /
+# stub / bouchon) is a red, not a green: its fix never landed on the branch. Refused like an invalid reference (exit 3) ; pass such a commit in -Reds instead.
+# A plain "Test: more coverage" tip (no red marker) and a tip that is the fix are accepted.
+foreach ($GreenItem in $GreenList) {
+  if ($Bad -match [regex]::Escape("vert '$GreenItem'")) { continue }
+  $TipSubject = (@(Git-Out log -1 --format=%s "$GreenItem") -join ' ').Trim()
+  # "red seen" / "rouge vu" / "red then green" say the red was SEEN and its fix is in the branch (integ-118, integ-193 tips): not a missing fix.
+  if (($TipSubject -match '^Test') -and ($TipSubject -match '(?i)\b(red|rouge|stub|bouchon|test seul)\b') -and ($TipSubject -notmatch '(?i)(red seen|seen red|red then (green|its)|rouge vu|vu rouge)')) {
+    $Bad += "vert '$GreenItem' : son tip est un commit 'test seul' / bouchon ('$TipSubject') : le correctif n'y est pas (L27-2) ; ajoute le correctif au tip, ou passe ce commit en -Reds"
+  }
+}
 if ($Bad.Count) { Write-Output "integrate : ERROR reference inconnue ou invalide : $($Bad -join ' ; ')"; exit 3 }
 
 # Does the change set touch C++ ?

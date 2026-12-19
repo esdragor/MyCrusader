@@ -117,7 +117,7 @@ else {
 # 4) enonce, ecrit dans <EnonceDir>\ENONCE-<AGENT>.txt (UTF-8 sans BOM, chemin absolu)
 $ar = 'ARR' + [char]0xCA + 'T DUR'
 $tc = 'T' + [char]0xC2 + 'CHE'
-$sc = if ($Cpp) { 'C++ : raison dite dans la tache' } else { 'sans C++ (prouve par la chaine d''appel jusqu''au premier .cpp, brief_commun.md 3f, L29-2)' }
+$sc = if ($Cpp) { 'C++ : raison dite dans la tache ; binaire perime (Get-StaleBinaryProblem non vide) = Tools\AutoJourney\build_wait.ps1 <worktree> en premier (agent_rules.md, L15-6)' } else { 'sans C++ (prouve par la chaine d''appel jusqu''au premier .cpp, brief_commun.md 3f, L29-2)' }
 $a2 = [string][char]0xE0
 $intText = if ($Integration) { ' Int' + [char]0xE9 + 'gration : deux passes d''int' + [char]0xE9 + 'gration $a2 encha' + [char]0xEE + 'ner d''une traite (fusion, puis la passe suivante), au lieu de deux t' + [char]0xE2 + 'ches (brief_commun.md 3l).' } else { '' }
 $e = New-Object System.Collections.Generic.List[string]
@@ -135,7 +135,7 @@ if ($Domain.Trim() -and (Test-Path -LiteralPath $DomainsFile)) { . (Join-Path $H
 $takenText = if ($taken.Count) { ' ATTENTION, domaine deja pris (Domaines_pris.md) : ' + ($taken -join ', ') + ' ; ne touche pas leurs fichiers.' } else { '' }
 $e.Add(('Fichiers d{0}j{1} pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).{2}' -f [char]0xE9, [char]0xE0, $takenText))
 $e.Add(('Commits en anglais, derniere ligne "Agent: {0}", jamais de push ni de fusion dans main.' -f $Agent))
-$e.Add(('Rapport : {0}\Docs\Rapports\{1}.md (13 champs d''agent_rules.md), reponse finale de 3 lignes.' -f $MainRoot, $Agent))
+$e.Add(('Rapport : {0}\Docs\Rapports\{1}.md (13 champs d''agent_rules.md, puis DIAGNOSTICS_AS et EDITS_REFUSES), reponse finale de 3 lignes.' -f $MainRoot, $Agent))
 if ($Tache.Trim()) { foreach ($t in ($Tache.TrimEnd() -split "`r?`n")) { $e.Add($t) } }
 try {
   if (-not (Test-Path -LiteralPath $EnonceDir)) { New-Item -ItemType Directory -Path $EnonceDir -Force | Out-Null }

@@ -405,6 +405,36 @@ bool FHOLVolcanoEvacuateStandardTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// The HUD's and the AI's view carries the flow drawn for the cycle (ELROND-1115, the bait aimed at Flows[0] whatever the cycle drew): a server world, four flows, the site's state
+// says which one erupts, the view says the same; a site without a flow says -1.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoSiteViewFlowIndexTest, "HeroesOfLiberty.Volcano.SiteViewFlowIndex", UE::HeroesOfLiberty::Tests::VolcanoWorld::Flags)
+bool FHOLVolcanoSiteViewFlowIndexTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VolcanoWorld;
+	FWorld W(/*bCatastrophe*/ true, /*Seed*/ 4242, /*bSeparateTeams*/ true);
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	HOLVolcano::FSite WithFlows;
+	for (int32 Flow = 0; Flow < 4; ++Flow)
+	{
+		HOLVolcano::FFlow Line;
+		Line.Points = { FVector(0.0, 0.0, 0.0), FVector(30000.0, 4000.0 * Flow, 0.0) };
+		WithFlows.Flows.Add(Line);
+	}
+	HOLVolcano::FSite NoFlow;
+	W.Volcano->SetSites({ WithFlows, NoFlow });
+	W.RunTo(1.f);
+	const HOLVolcano::FSiteState State = W.Volcano->GetSiteState(0);
+	TestTrue(TEXT("the site drew one of its four flows"), State.FlowIndex >= 0 && State.FlowIndex < 4);
+	const FHOLVolcanoSiteView View = UHOLVolcanoLibrary::GetSiteView(W.World, 0);
+	TestEqual(TEXT("the view carries the flow of the site's state"), View.FlowIndex, State.FlowIndex);
+	const FHOLVolcanoSiteView Empty = UHOLVolcanoLibrary::GetSiteView(W.World, 1);
+	TestEqual(TEXT("a site without a flow: -1"), Empty.FlowIndex, -1);
+	return true;
+}
+
 // The altar held on the real chain (V8, D380, D348's rule): a server world, the game state's configuration, the units, the steps. One camp in the zone
 // counts up; an adversary in it freezes the count; held 60 s starts the alert at once; the site's state and the HUD's view say so.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoAltarWorldTest, "HeroesOfLiberty.Volcano.Altar", UE::HeroesOfLiberty::Tests::VolcanoWorld::Flags)
@@ -774,6 +804,112 @@ bool FHOLVolcanoFreshDepositStandardTest::RunTest(const FString& Parameters)
 	const int32 Before = Sources->GetSources().Num();
 	W.RunTo(1500.f);
 	TestEqual(TEXT("25 minutes of a standard match: no new source"), Sources->GetSources().Num(), Before);
+	return true;
+}
+
+// V9b (Volcan.md): the flow's line the clients draw on the ground (FlowPoints) is what the server's BuildNetView fills, from the flow the cycle
+// drew, during the alert and the eruption only. On the real chain: SiteStateOfMatch (the phase, the flow drawn) -> UHOLVolcanoSubsystem::BuildNetView.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoNetViewFlowPointsTest, "HeroesOfLiberty.Volcano.NetViewFlowPoints", UE::HeroesOfLiberty::Tests::VolcanoWorld::Flags)
+bool FHOLVolcanoNetViewFlowPointsTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VolcanoWorld;
+	FWorld W(/*bCatastrophe*/ true, 4242);
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	// Two flows of different lengths in points, so that a view carrying the wrong flow is told from the right one.
+	HOLVolcano::FSite Site;
+	HOLVolcano::FFlow North;
+	North.Points = { FVector(0.0, 0.0, 0.0), FVector(0.0, 30000.0, 0.0) };
+	HOLVolcano::FFlow East;
+	East.Points = { FVector(0.0, 0.0, 0.0), FVector(10000.0, 0.0, 0.0), FVector(20000.0, 5000.0, 0.0) };
+	Site.Flows.Add(North);
+	Site.Flows.Add(East);
+	W.Volcano->SetSites({ Site });
+	const FHOLUnitTypeRow* ManAtArms = W.Units->FindTypeRow(TEXT("ManAtArms"));
+	if (!TestNotNull(TEXT("the unit table has a Man-at-arms"), ManAtArms))
+	{
+		return false;
+	}
+	const auto StateAt = [&](const float Now)
+	{
+		return HOLVolcano::SiteStateOfMatch(W.GameState->GetLaunchConfig(), 0, Site, Now, W.Volcano->GetSettings(), ManAtArms->Speed);
+	};
+	float WarningAt = -1.f;
+	float EruptAt = -1.f;
+	float CoolAt = -1.f;
+	for (float Now = 0.f; Now < 3000.f; Now += 0.5f)
+	{
+		const EHOLVolcanoPhase Phase = StateAt(Now).Phase;
+		if (WarningAt < 0.f && Phase == EHOLVolcanoPhase::Warning)
+		{
+			WarningAt = Now;
+		}
+		if (WarningAt >= 0.f && EruptAt < 0.f && Phase == EHOLVolcanoPhase::Erupting)
+		{
+			EruptAt = Now;
+		}
+		if (EruptAt >= 0.f && Phase == EHOLVolcanoPhase::Cooling)
+		{
+			CoolAt = Now;
+			break;
+		}
+	}
+	if (!TestTrue(TEXT("the site goes through the alert, the eruption and the cooling in the first 50 minutes"), WarningAt > 1.f && EruptAt > WarningAt && CoolAt > EruptAt))
+	{
+		return false;
+	}
+
+	// Before the alert: no line (the flows are not drawn yet).
+	TestEqual(TEXT("before the alert: no trace points"), W.Volcano->BuildNetView(0, WarningAt - 1.f).FlowPoints.Num(), 0);
+
+	// During the alert and during the eruption: the points of the flow the cycle drew, in order.
+	const float Moments[] = { WarningAt + 1.f, EruptAt + 1.f };
+	const TCHAR* Names[] = { TEXT("during the alert"), TEXT("during the eruption") };
+	for (int32 Moment = 0; Moment < 2; ++Moment)
+	{
+		const HOLVolcano::FSiteState State = StateAt(Moments[Moment]);
+		const FHOLVolcanoSiteNet View = W.Volcano->BuildNetView(0, Moments[Moment]);
+		if (!TestTrue(FString::Printf(TEXT("%s: a flow is drawn"), Names[Moment]), Site.Flows.IsValidIndex(State.FlowIndex)))
+		{
+			return false;
+		}
+		const TArray<FVector>& Expected = Site.Flows[State.FlowIndex].Points;
+		TestEqual(FString::Printf(TEXT("%s: the view names the drawn flow"), Names[Moment]), static_cast<int32>(View.FlowIndex), State.FlowIndex);
+		if (TestEqual(FString::Printf(TEXT("%s: one trace point per point of the drawn flow"), Names[Moment]), View.FlowPoints.Num(), Expected.Num()))
+		{
+			for (int32 Point = 0; Point < Expected.Num(); ++Point)
+			{
+				TestEqual(FString::Printf(TEXT("%s: point %d X"), Names[Moment], Point), View.FlowPoints[Point].X, Expected[Point].X);
+				TestEqual(FString::Printf(TEXT("%s: point %d Y"), Names[Moment], Point), View.FlowPoints[Point].Y, Expected[Point].Y);
+			}
+		}
+	}
+
+	// Once it cools, then at rest, the trace stays (the basalt, D379: visible to the end of the match): the points of the flow that erupted.
+	float RestAt = -1.f;
+	for (float Now = CoolAt; Now < 6000.f && RestAt < 0.f; Now += 0.5f)
+	{
+		if (StateAt(Now).Phase == EHOLVolcanoPhase::Rest)
+		{
+			RestAt = Now;
+		}
+	}
+	if (TestTrue(TEXT("the cooled site comes to rest"), RestAt > CoolAt))
+	{
+		const float After[] = { CoolAt + 1.f, RestAt + 1.f };
+		const TCHAR* AfterNames[] = { TEXT("cooling"), TEXT("rest") };
+		for (int32 Moment = 0; Moment < 2; ++Moment)
+		{
+			const HOLVolcano::FSiteState State = StateAt(After[Moment]);
+			const FHOLVolcanoSiteNet View = W.Volcano->BuildNetView(0, After[Moment]);
+			if (TestTrue(FString::Printf(TEXT("%s: the eruption's flow is still known"), AfterNames[Moment]), Site.Flows.IsValidIndex(State.FlowIndex) && State.CycleIndex == StateAt(EruptAt + 1.f).CycleIndex))
+			{
+				TestEqual(FString::Printf(TEXT("%s: the trace points are the erupted flow's"), AfterNames[Moment]), View.FlowPoints.Num(), Site.Flows[State.FlowIndex].Points.Num());
+			}
+		}
+	}
 	return true;
 }
 

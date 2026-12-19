@@ -229,6 +229,11 @@ private:
 	/** "1 | kind 1 (x, y)" or "none": what UpdateSignalMarks drew last. */
 	FString SignalMarksDescription = TEXT("none");
 
+	/** V9b: the flows' traces on the ground (see UpdateVolcanoFlows). */
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> VolcanoFlows;
+	FString VolcanoFlowsDescription = TEXT("none");
+
 public:
 	/** D825: draws the controller's living signals (GetActiveSignals) on the ground; each Tick, and a test calls it. */
 	void UpdateSignalMarks();
@@ -238,6 +243,17 @@ public:
 	const UInstancedStaticMeshComponent* GetSignalMarks() const { return SignalMarks; }
 	/** The pieces of one signal's mark: the diamond's frame and the cross's two strips. */
 	static constexpr int32 SignalMarkPieces = 3;
+
+	/**
+	 * V9b (GDD 12.2, Volcan.md): the traces of the flows from the alert on, to everyone and through the fog (custom stencil, as the signals' marks): for each
+	 * site whose replicated view (AHOLGameState::GetVolcanoViews) carries a flow line (phases Warning and Eruption), strips on the ground along that line, in
+	 * the lava's orange. Each Tick, and a test calls it.
+	 */
+	void UpdateVolcanoFlows();
+	/** The flows' strips (VolcanoFlowPieces are cut per site and per segment), for the test. */
+	const UInstancedStaticMeshComponent* GetVolcanoFlows() const { return VolcanoFlows; }
+	/** "2 | site 0 flow 1 (3 points)" or "none": what UpdateVolcanoFlows drew last (hol.Select.Report's "Volcano flows:" line). */
+	const FString& DescribeVolcanoFlows() const { return VolcanoFlowsDescription; }
 
 	/** The duel circles drawn (hol.Select.Report's "Duel rings:" line). */
 	const FString& DescribeDuelRings() const { return DuelRingsDescription; }
@@ -254,4 +270,20 @@ public:
 	static void CollectKnightRings(const TArray<FHOLUnitView>& UnitViews, int32 OwnerSlot, const UDataTable* UnitTypes, TArray<FKnightRing>& OutRings);
 	/** The relay rings drawn (hol.Select.Report's "Relay rings:" line). */
 	const FString& DescribeRelayRings() const { return RelayRingsDescription; }
+
+	/**
+	 * Sacred sites (S5, D701; GLORFINDEL-1115): the ring of each site the local player knows (his player state's SiteViews, the
+	 * server's replicated and frozen view): the zone's outline thin in its owner's colour (dark while nobody owns it), the capture's arc
+	 * thick from the top, clockwise, in the taker's colour; as the relays' ring. Each Tick, and a test calls it.
+	 */
+	void UpdateSiteRings();
+	/** The site rings' instances (SiteRingPieces circle pieces a site at least), for the test. */
+	const UInstancedStaticMeshComponent* GetSiteRings() const { return SiteRings; }
+	/** "2 | #0 (x, y) r1200 owner 0 taker -1 fill 0 | #1 ..." or "0": what UpdateSiteRings drew last (hol.Select.Report's "Site rings:" line). */
+	const FString& DescribeSiteRings() const { return SiteRingsDescription; }
+
+private:
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> SiteRings;
+	FString SiteRingsDescription = TEXT("0");
 };

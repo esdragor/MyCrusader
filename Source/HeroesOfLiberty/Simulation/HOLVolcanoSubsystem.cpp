@@ -1,4 +1,4 @@
-﻿// Copyright Epic Games, Inc. All Rights Reserved.
+// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Simulation/HOLVolcanoSubsystem.h"
 
@@ -234,6 +234,16 @@ FHOLVolcanoSiteNet UHOLVolcanoSubsystem::BuildNetView(const int32 SiteIndex, con
 		View.CraterY = Site.Flows[0].Points[0].Y;
 	}
 	View.FlowLength = Site.Flows.IsValidIndex(State.FlowIndex) ? FMath::RoundToInt(Site.Flows[State.FlowIndex].Length()) : 0;
+	// V9b/V9c: the drawn flow's line for the clients' trace on the ground, from the alert on (Warning, Erupting) and, as basalt, once it has cooled and
+	// while the site rests (Cooling, Rest; D379: visible to the end of the match). Armed, before the alert, the cycle's flow is not drawn yet.
+	if (Site.Flows.IsValidIndex(State.FlowIndex) && (State.Phase == EHOLVolcanoPhase::Warning || State.Phase == EHOLVolcanoPhase::Erupting
+		|| State.Phase == EHOLVolcanoPhase::Cooling || State.Phase == EHOLVolcanoPhase::Rest))
+	{
+		for (const auto& Point : Site.Flows[State.FlowIndex].Points)
+		{
+			View.FlowPoints.Add(FVector2D(Point.X, Point.Y));
+		}
+	}
 	View.bAltarPresent = Site.Altar.bPresent;
 	View.bAltarLit = State.bAltarLit;
 	View.bWoken = State.bWoken;

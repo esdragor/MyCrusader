@@ -266,6 +266,14 @@ namespace HOLFollowOrders
 		return StepFollower(Commands, PlayerIndex, Book, UnitId, UnitLocation, TargetLocation, bPlayerOrderActive, EnemyId);
 	}
 
+	// GLORFINDEL-V4A (prio:219, follow_short / follow_crowd, dead target case). After StepUnit returned false: true when the follow was LOST (the unit or its target is dead, garrisoned
+	// or unknown: the entry is still active), false when a manual order ended it (State.bActive false) or the unit follows nobody. Lets the bridge write one line per lost follow.
+	bool EndedByLostUnit(const FHOLFollowBook& Book, int UnitId)
+	{
+		const int Index = IndexOf(Book, UnitId);
+		return Index >= 0 && Book.States[Index].bActive;
+	}
+
 	// The meaning of a right click with units selected (D818 Q1 C). Ground, or a unit of the selection itself = Move; an enemy unit = Attack (focus);
 	// an ally unit outside the selection = Follow. bTargetIsAlly: same camp or allied by Diplomacy, decided by the caller.
 	EHOLRightClickOrder ClassifyRightClick(bool bOnUnit, int TargetId, bool bTargetIsAlly, const TArray<int>& SelectedIds)

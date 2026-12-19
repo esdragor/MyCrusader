@@ -75,9 +75,17 @@ struct FHOLVolcanoSiteNet
 	UPROPERTY()
 	uint8 AltarHold = 0;
 
+	/**
+	 * V9b: the drawn flow's line (x, y of each point, cm), from the crater down the slope, filled from the alert on (phases 2 to 5: the alert, the eruption, then the cooled basalt to the end of the match, D379) and empty
+	 * otherwise. A client has no site, so this is what it draws the trace from (AHOLSelectionMarkers::UpdateVolcanoFlows); it changes at the alert and at the end of
+	 * the eruption only, not at every step.
+	 */
+	UPROPERTY()
+	TArray<FVector2D> FlowPoints;
+
 	bool operator==(const FHOLVolcanoSiteNet& Other) const
 	{
-		return Phase == Other.Phase && Cycle == Other.Cycle && FlowIndex == Other.FlowIndex && SecondsToErupt == Other.SecondsToErupt && FrontDistance == Other.FrontDistance
+		return FlowPoints == Other.FlowPoints && Phase == Other.Phase && Cycle == Other.Cycle && FlowIndex == Other.FlowIndex && SecondsToErupt == Other.SecondsToErupt && FrontDistance == Other.FrontDistance
 			&& CraterX == Other.CraterX && CraterY == Other.CraterY && FlowLength == Other.FlowLength && bAltarPresent == Other.bAltarPresent && bAltarLit == Other.bAltarLit
 			&& bWoken == Other.bWoken && AltarX == Other.AltarX && AltarY == Other.AltarY && AltarRadius == Other.AltarRadius && AltarPercent == Other.AltarPercent
 			&& AltarSecondsLeft == Other.AltarSecondsLeft && AltarHold == Other.AltarHold;
@@ -86,8 +94,8 @@ struct FHOLVolcanoSiteNet
 	/** "phase 2 cycle 0 flow 1 (6000 cm) front 0 to-erupt 57 s crater (1500, -2500) altar lit 1 woken 0 (3000, 100) r1200 held 0% (60 s left) hold 0": the report's line. */
 	FString Describe() const
 	{
-		return FString::Printf(TEXT("phase %d cycle %d flow %d (%d cm) front %d cm to-erupt %d s crater (%.0f, %.0f) altar present %d lit %d woken %d (%.0f, %.0f) r%.0f held %d%% (%d s left) hold %d"),
+		return FString::Printf(TEXT("phase %d cycle %d flow %d (%d cm) front %d cm to-erupt %d s crater (%.0f, %.0f) altar present %d lit %d woken %d (%.0f, %.0f) r%.0f held %d%% (%d s left) hold %d trace %d points"),
 			static_cast<int32>(Phase), Cycle, FlowIndex, FlowLength, FrontDistance, SecondsToErupt, CraterX, CraterY, bAltarPresent ? 1 : 0, bAltarLit ? 1 : 0, bWoken ? 1 : 0,
-			AltarX, AltarY, AltarRadius, static_cast<int32>(AltarPercent), AltarSecondsLeft, static_cast<int32>(AltarHold));
+			AltarX, AltarY, AltarRadius, static_cast<int32>(AltarPercent), AltarSecondsLeft, static_cast<int32>(AltarHold), FlowPoints.Num());
 	}
 };

@@ -80,7 +80,7 @@ namespace HOLAIVolcano
 	// The bait of the Hard AI (ELROND-2240, D427 "it draws the enemy army onto a track just before the eruption"; Q1 = A, Q2 = B): the ordinary evacuation stays as it is and the bait
 	// goes AFTER it, in the last seconds of the alert, from BaitLeaveSeconds + BaitLeadSeconds to BaitLeaveSeconds before the lava (the window is (Leave, Leave + Lead]; the evacuation,
 	// which the brain resumes at Leave, recalls it). BaitUnits soldiers of the army, the light cavalry first (type LightCavalry or garrison kind 2), then the others in the army's order,
-	// walk to the start of the first flow's line of the site in its window (BaitStartDistance along it). Nothing for another level, outside the window, without a flow or an army.
+	// walk to the start of the line of the flow the cycle drew (the view's FlowIndex) in its window (BaitStartDistance along it). Nothing for another level, outside the window, without a flow or an army.
 	FHOLAIBaitPlan PlanBait(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAIUnit>& Army, const FHOLAIVolcanoData& Data)
 	{
 		FHOLAIBaitPlan Plan;
@@ -96,7 +96,9 @@ namespace HOLAIVolcano
 				continue;
 			}
 			FVector Target;
-			if (!PointAlong(Layouts[Site].Flows[0].Points, Data.BaitStartDistance, Target))
+			// The flow the cycle drew (the site view's FlowIndex), not the first: no drawn flow, no bait (ELROND-1115, cause proved by ELROND-1025).
+			const int Drawn = Sites[Site].FlowIndex;
+			if (Drawn < 0 || Drawn >= Layouts[Site].Flows.Num() || !PointAlong(Layouts[Site].Flows[Drawn].Points, Data.BaitStartDistance, Target))
 			{
 				continue;
 			}

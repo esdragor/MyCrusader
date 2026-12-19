@@ -1,0 +1,57 @@
+# La Couronne Normal (6 places, 2 joueurs) : OU PASSENT les coulees de lave par rapport au relais du milieu (D1016). Les coulees ne se dessinent pas (V9b pas faite) :
+# des Paysans de l'adversaire sans cerveau (slot 1) marquent les deux bords (demi-largeur 8 m) des deux couloirs voisins du relais : celui de l'ouest (180 deg, le long de l'axe -x)
+# et celui du sud-ouest (240 deg) ; un Homme d'armes bleu (slot 0) est pose au point OU LE SCRIPT DE CARTE met le relais du milieu (-6149, -3550), pour voir si le niveau l'a la aussi.
+# Geometrie : Tools/Editor/maps/common.py volcano_site (coulee droite du centre vers chaque base). Coup d'oeil de 2 minutes, rien a jouer.
+hol.Camera.Zoom -7
+hol.Camera.TestCursor 0.5 0.5
+panel hide
+frames 5
+hol.Relay.Report
+hol.Units.Spawn 1 -6000 800 1 Peasant 50
+hol.Units.Spawn 1 -6000 -800 1 Peasant 50
+hol.Units.Spawn 1 -5000 800 1 Peasant 50
+hol.Units.Spawn 1 -5000 -800 1 Peasant 50
+hol.Units.Spawn 1 -4000 800 1 Peasant 50
+hol.Units.Spawn 1 -4000 -800 1 Peasant 50
+hol.Units.Spawn 1 -807 -2998 1 Peasant 50
+hol.Units.Spawn 1 -2193 -2198 1 Peasant 50
+hol.Units.Spawn 1 -1307 -3864 1 Peasant 50
+hol.Units.Spawn 1 -2693 -3064 1 Peasant 50
+hol.Units.Spawn 1 -1807 -4730 1 Peasant 50
+hol.Units.Spawn 1 -3193 -3930 1 Peasant 50
+hol.Units.Spawn 1 -2307 -5596 1 Peasant 50
+hol.Units.Spawn 1 -3693 -4796 1 Peasant 50
+hol.Units.Spawn 1 -2807 -6462 1 Peasant 50
+hol.Units.Spawn 1 -4193 -5662 1 Peasant 50
+hol.Units.Spawn 1 -3307 -7328 1 Peasant 50
+hol.Units.Spawn 1 -4693 -6528 1 Peasant 50
+hol.Units.Spawn 1 -3807 -8194 1 Peasant 50
+hol.Units.Spawn 1 -5193 -7394 1 Peasant 50
+hol.Units.Spawn 1 -4307 -9060 1 Peasant 50
+hol.Units.Spawn 1 -5693 -8260 1 Peasant 50
+hol.Units.Spawn 1 -4807 -9926 1 Peasant 50
+hol.Units.Spawn 1 -6193 -9126 1 Peasant 50
+hol.Units.Spawn 1 -5307 -10792 1 Peasant 50
+hol.Units.Spawn 1 -6693 -9992 1 Peasant 50
+hol.Units.Spawn 1 -5807 -11658 1 Peasant 50
+hol.Units.Spawn 1 -7193 -10858 1 Peasant 50
+hol.Units.Spawn 1 -6149 -3550 0 ManAtArms 50
+frames 20
+hol.Camera.Focus -6149 -3550
+frames 40
+hol.HUD.Report 1
+waitlog HUD overlap:
+capture crown_lava_relay
+hol.Camera.Focus -3074 -1775
+frames 40
+capture crown_lava_between
+hol.Camera.Focus 0 0
+frames 40
+capture crown_lava_crater
+hol.Camera.Focus -6149 -3550
+frames 10
+hol.Test.Sanity
+hol.Camera.TestCursor off
+panel show
+note 1. La Couronne Normale : deux rangees de Paysans rouges marquent les bords des deux couloirs de lave (16 m de large) voisins du relais du milieu ; la lave elle-meme n'est pas dessinee (V9b).
+note 2. Le relais du milieu (cercle de 12 m) doit etre entre les deux couloirs, sans toucher aucun ; l'Homme d'armes bleu est au point que le script de carte donne pour ce relais. Question : le relais te parait-il bien a l'ecart des coulees ?

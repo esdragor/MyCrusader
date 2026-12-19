@@ -145,6 +145,14 @@ struct HEROESOFLIBERTY_API FHOLAIBuilding
 	/** S4-b: how many units sit inside now (AHOLBuilding::GetGarrisonOccupants). The seconds since the first and last hit are NOT here: no reader of the hits on AHOLBuilding yet. */
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	int32 Occupants = 0;
+
+	/** FARAMIR-1300 (repair of the AI, prio:253): the points of damage this building took (AHOLBuilding::GetDamageTaken), what HOLAIRepair::Plan reads to pick the building to repair. */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	int32 DamageTaken = 0;
+
+	/** FARAMIR-1300: its maximum health (AHOLBuilding::GetMaxHealth, the owner's technology included), 0 when the type is unknown (a rule-only test). */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	int32 MaxHealth = 0;
 };
 
 /**
@@ -360,6 +368,14 @@ struct HEROESOFLIBERTY_API FHOLAISummary
 
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	FVector EnemyCentreLocation = FVector::ZeroVector;
+
+	/**
+	 * prio:253 (3): the buildings and sites of every hostile slot that is not defeated (an owned building; Actor, Type, State, Location as
+	 * Buildings gives them), by type, then position: what the siege reads to aim at an enemy wall or gate (HOLAIRamparts::PlanSiege).
+	 * Read in HOLAISummary::Make from the same list as Buildings; like Enemies, cut by the fog later.
+	 */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	TArray<FHOLAIBuilding> EnemyBuildings;
 
 	/**
 	 * Its own main forum (IA3.1): its lives and phase; bHasOwnForum false when the slot has none (or no game state).

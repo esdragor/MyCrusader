@@ -166,6 +166,13 @@ public:
 	/** J8c.2 (hol.Hero.ResetAbilities, tests): the slot's cool-downs over, its banner and a pending cry gone. False out of range or on a client. */
 	bool ResetAbilities(int32 Slot);
 
+	/**
+	 * SAURON-V4B (D35, GDD 10.5): the slot's banner cool-down over at once (the Dawn's duel victory: "recharge immediate de la Banniere de l'Aube"); the
+	 * banner standing, if any, and the cry's cool-down are left alone. The script's duel ledger calls it (authority only). False out of range or on a client.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Hero")
+	bool ResetBannerCooldown(int32 Slot);
+
 	/** The slot's AHOLPlayerState in the game state's PlayerArray (as HOLAISummary::ReadStock); nullptr for an AI slot. */
 	static AHOLPlayerState* FindPlayerState(const UWorld& World, int32 Slot);
 

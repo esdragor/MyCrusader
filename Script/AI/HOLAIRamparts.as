@@ -4,8 +4,8 @@
 // any segment any more, they come down. Only the STATE is set here: the two-level navigation (the unit really walking up the tower) is the C++ of
 // prio:251 and is NOT done; until it lands the unit is marked and listed on the segment (so that the combat gives it the height bonus and the siege
 // sees the occupied wall) while it stays where it stands.
-// ATTACK: the segment the AI's siege aims at is the nearest one that carries units, else the nearest one (HOLRampart::PickSiegeTarget). NOT wired:
-// the summary carries no enemy building (fog, FHOLAISummary), so the list of the enemy segments must come from the C++ (reported).
+// ATTACK (prio:253 (3), wired): the wall or gate the AI's engines aim at is the one that carries units, else the nearest (HOLRampart::PickSiegeTarget), among
+// the enemy walls and gates of FHOLAISummary::EnemyBuildings within hol.AI.RampartSiegeReach of the engine (PlanSiege, IssueSiege; HOLAIBrain::ThinkRamparts).
 // Provisional values (AI choices, until the simulations): hol.AI.Ramparts 0 switches the whole thing off.
 
 const FConsoleVariable CVar_AIRamparts("hol.AI.Ramparts", 1);
@@ -15,6 +15,15 @@ const FConsoleVariable CVar_AIRampartAssaultRadius("hol.AI.RampartAssaultRadius"
 const FConsoleVariable CVar_AIRampartReach("hol.AI.RampartReach", 2500);
 // At most this many shooters on one segment.
 const FConsoleVariable CVar_AIRampartPerSegment("hol.AI.RampartPerSegment", 4);
+// prio:253 (3): an engine of the siege within this distance (cm) of an enemy wall or gate is sent against it.
+const FConsoleVariable CVar_AIRampartSiegeReach("hol.AI.RampartSiegeReach", 10000);
+
+// One siege call (prio:253 (3)): the enemy wall or gate (index into the summary's EnemyBuildings) and the ids of the engines sent against it.
+struct FHOLAISiegeCall
+{
+	int TargetIndex = -1;
+	TArray<int> UnitIds;
+}
 
 // One call: the segment (index into the summary's buildings) and the ids of the shooters sent up, nearest first.
 struct FHOLAIRampartCall
@@ -186,5 +195,85 @@ namespace HOLAIRamparts
 		}
 		const int Picked = HOLRampart::PickSiegeTarget(Occupants, Distances);
 		return Picked >= 0 ? Kept[Picked] : nullptr;
+	}
+
+	// An enemy building the siege breaks through: a stone wall segment or a gate (the palisade gate).
+	bool IsSiegeObstacle(FName BuildingType)
+	{
+		return HOLRampart::IsWalkableWall(BuildingType) || HOLWallLine::IsGateType(BuildingType);
+	}
+
+	// prio:253 (3): for each engine of the slot (garrison kind siege) with a finished enemy wall or gate within hol.AI.RampartSiegeReach, the obstacle it aims
+	// at (HOLRampart::PickSiegeTarget: the one that carries units, else the nearest); the engines that aim at the same one are one call. The obstacles are
+	// the summary's EnemyBuildings (HOLAISummary::Make). Nothing with hol.AI.Ramparts at 0.
+	TArray<FHOLAISiegeCall> PlanSiege(int PlayerIndex, const FHOLAISummary& Summary)
+	{
+		TArray<FHOLAISiegeCall> Calls;
+		if (CVar_AIRamparts.GetInt() == 0)
+			return Calls;
+		TArray<int> Obstacles;
+		for (int Index = 0; Index < Summary.EnemyBuildings.Num(); Index++)
+		{
+			const FHOLAIBuilding Building = Summary.EnemyBuildings[Index];
+			if (Building.State == EHOLConstructionState::Finished && IsSiegeObstacle(Building.TypeName))
+				Obstacles.Add(Index);
+		}
+		if (Obstacles.Num() == 0)
+			return Calls;
+		const double Reach = double(Math::Max(0, CVar_AIRampartSiegeReach.GetInt()));
+		for (int Each = 0; Each < Summary.Army.Num(); Each++)
+		{
+			const FHOLAIUnit Engine = Summary.Army[Each];
+			if (Engine.OwnerSlot != PlayerIndex || Engine.Health <= 0 || Engine.GarrisonKind != HOLGarrison::KindSiege)
+				continue;
+			TArray<int> InReach;
+			TArray<int> Occupants;
+			TArray<double> Distances;
+			for (int Pick = 0; Pick < Obstacles.Num(); Pick++)
+			{
+				const FHOLAIBuilding Building = Summary.EnemyBuildings[Obstacles[Pick]];
+				const double Distance = FlatDistance(Engine.Location, Building.Location);
+				if (Distance > Reach)
+					continue;
+				TArray<int> On;
+				if (Building.Actor != nullptr)
+					Building.Actor.GetRampartOccupants(On);
+				InReach.Add(Obstacles[Pick]);
+				Occupants.Add(On.Num());
+				Distances.Add(Distance);
+			}
+			const int Picked = HOLRampart::PickSiegeTarget(Occupants, Distances);
+			if (Picked < 0)
+				continue;
+			int Slot = -1;
+			for (int Seen = 0; Seen < Calls.Num(); Seen++)
+			{
+				if (Calls[Seen].TargetIndex == InReach[Picked])
+					Slot = Seen;
+			}
+			if (Slot < 0)
+			{
+				FHOLAISiegeCall Call;
+				Call.TargetIndex = InReach[Picked];
+				Calls.Add(Call);
+				Slot = Calls.Num() - 1;
+			}
+			Calls[Slot].UnitIds.Add(Engine.Id);
+		}
+		return Calls;
+	}
+
+	// The AI's siege orders of this think: each planned call attacks its wall or gate (HOLAIOrder::IssueAIAttackBuildingOrder, applied at the next step).
+	// Returns how many engines were ordered. Server and solo only.
+	int IssueSiege(int PlayerIndex, const FHOLAISummary& Summary)
+	{
+		int Ordered = 0;
+		const TArray<FHOLAISiegeCall> Calls = PlanSiege(PlayerIndex, Summary);
+		for (int Each = 0; Each < Calls.Num(); Each++)
+		{
+			if (HOLAIOrder::IssueAIAttackBuildingOrder(PlayerIndex, Calls[Each].UnitIds, Summary.EnemyBuildings[Calls[Each].TargetIndex].Location))
+				Ordered += Calls[Each].UnitIds.Num();
+		}
+		return Ordered;
 	}
 }

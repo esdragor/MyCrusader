@@ -38,6 +38,9 @@ namespace HOLCorpse
 	constexpr float SinkSeconds = 1.f;
 	/** How deep it sinks (cm) before it goes. */
 	constexpr float SinkDepth = 100.f;
+	/** GALADRIEL-1235 (D184, values to propose: Q-abomination-eclatement): bodies the Abomination bursts into at its death (the script caps them under the owner's room), laid on a ring of BurstRadiusCm around where it fell. */
+	constexpr int32 AbominationBurst = 4;
+	constexpr float BurstRadiusCm = 150.f;
 
 	/**
 	 * Position (s) of the fall the body resumes at: where its unit was (StartPosition) plus the time since (ElapsedSeconds)
@@ -77,6 +80,18 @@ namespace HOLCorpse
 	 * deaths' places (UHOLUnitSubsystem::TakeDeath).
 	 */
 	HEROESOFLIBERTY_API bool TakeNearest(FMassEntityManager& EntityManager, const FVector& Where, uint8 OwnerPlayer, float RadiusCm);
+
+	/**
+	 * GALADRIEL-1235 (D184): the burst of the Abomination. For each of Entities that is an Abomination dying (or at 0 health for a simulated unit), as CollectSeeds reads
+	 * them, before they are destroyed: appends to InOut the bodies it bursts into, AbominationBurst at most (UHOLSpecializationSubsystem::AbominationCorpsesOf, the script
+	 * rule, under the room its owner's cap leaves counting the bodies lying and those already in InOut), lying on a ring of BurstRadiusCm around it; the body of a
+	 * "Spearman" (its fall), as the Abomination's placeholder has none. Laid by HOLCorpse::Lay with the other seeds.
+	 */
+	HEROESOFLIBERTY_API void CollectBurst(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, TConstArrayView<FMassEntityHandle> Entities, double Now,
+		TArray<FHOLCorpseSeed>& InOut);
+
+	/** GALADRIEL-1235: the bodies (FHOLCorpseTag) of OwnerPlayer that lie now (what the Abomination's burst counts against the owner's cap). */
+	HEROESOFLIBERTY_API int32 CountBodiesOf(FMassEntityManager& EntityManager, uint8 OwnerPlayer);
 
 	/** The bodies of a world that went, since it began (counted when they go, read by hol.Units.CorpseReport). */
 	struct FRemovedStats

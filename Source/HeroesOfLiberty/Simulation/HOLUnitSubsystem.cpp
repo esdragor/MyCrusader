@@ -810,6 +810,11 @@ void UHOLUnitSubsystem::CreateUnitEntities(const FHOLUnitSpawnRequest& Request, 
 
 		FHOLUnitRecord& Record = Units.Add(UnitId, FHOLUnitRecord{Entity, Request.TypeName, Request.OwnerPlayer});
 		Record.bOutsidePopulation = Request.bOutsidePopulation;
+		if (Request.LifetimeSeconds > 0.f)
+		{
+			Record.ExpiresAt = World->GetTimeSeconds() + Request.LifetimeSeconds;
+			bAnyTemporary = true;
+		}
 		EntityToId.Add(Entity, UnitId);
 		if (HOLIsHero(Constants.ArmorCategoryMask))
 		{
@@ -1056,6 +1061,12 @@ int32 UHOLUnitSubsystem::KillUnitsWhere(const TFunctionRef<bool(uint32 UnitId, F
 	return Killed;
 }
 
+int32 UHOLUnitSubsystem::KillUnitIds(const TConstArrayView<uint32> UnitIds)
+{
+	// The one path of the other kills (KillUnitsWhere: 0 health, Dying, the death noted in the match statistics), restricted to the named ids.
+	return KillUnitsWhere([&UnitIds](const uint32 UnitId, FName, const uint8, const FVector&, const float) { return UnitIds.Contains(UnitId); });
+}
+
 int32 UHOLUnitSubsystem::ForEachLivingUnit(const TFunctionRef<void(uint8 Owner, const FVector& Location)> Visit) const
 {
 	return ForEachLivingUnitWithType([&Visit](uint32, FName, const uint8 Owner, const FVector& Location) { Visit(Owner, Location); });
@@ -1095,8 +1106,60 @@ void UHOLUnitSubsystem::RequestDestroyAllUnits()
 	}
 }
 
+int32 UHOLUnitSubsystem::ExpireTemporaryUnits(const double Now)
+{
+	if (!bAnyTemporary)
+	{
+		return 0;
+	}
+	TArray<uint32> Expired;
+	bool bStillAny = false;
+	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
+	{
+		if (Unit.Value.ExpiresAt <= 0.0 || Unit.Value.bDying)
+		{
+			continue;
+		}
+		if (Now >= Unit.Value.ExpiresAt)
+		{
+			Expired.Add(Unit.Key);
+		}
+		else
+		{
+			bStillAny = true;
+		}
+	}
+	bAnyTemporary = bStillAny;
+	if (Expired.Num() > 0)
+	{
+		RequestDestroyUnits(Expired);
+	}
+	return Expired.Num();
+}
+
+void UHOLUnitSubsystem::GetTemporaryOwners(TArray<int32>& OutOwners) const
+{
+	OutOwners.Reset();
+	if (!bAnyTemporary)
+	{
+		return;
+	}
+	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
+	{
+		if (Unit.Value.ExpiresAt > 0.0 && !Unit.Value.bDying)
+		{
+			OutOwners.Add(static_cast<int32>(Unit.Value.OwnerPlayer));
+		}
+	}
+}
+
 int32 UHOLUnitSubsystem::FlushDestructions()
 {
+	// GALADRIEL-1300 (D184): the temporary Skeletons of the Cursed Cemetery whose time is up go first, so this flush applies them.
+	if (const UWorld* ClockWorld = GetWorld())
+	{
+		ExpireTemporaryUnits(ClockWorld->GetTimeSeconds());
+	}
 	if (PendingDestruction.Num() == 0)
 	{
 		return 0;
@@ -1131,6 +1194,8 @@ int32 UHOLUnitSubsystem::FlushDestructions()
 			}
 		}
 		HOLCorpse::CollectSeeds(EntityManager, Dying, World->GetTimeSeconds(), CorpseSeeds);
+		// GALADRIEL-1235 (D184): a dying Abomination bursts into bodies (the script rule says how many), read before it goes.
+		HOLCorpse::CollectBurst(EntityManager, *this, Dying, World->GetTimeSeconds(), CorpseSeeds);
 	}
 
 	FMassCommandBuffer& CommandBuffer = EntityManager.Defer();
@@ -1161,6 +1226,8 @@ int32 UHOLUnitSubsystem::FlushDestructions()
 	{
 		HOLCorpse::Lay(EntityManager, *this, CorpseSeeds);
 	}
+	// GALADRIEL-1300 (D184): the Cursed Cemetery raises the enemies that just died in its zone (after their bodies lie: a raised body leaves the field).
+	UHOLSpecializationSubsystem::RiseCemeteriesOf(World, *this);
 
 	return NumDestroyed;
 }
