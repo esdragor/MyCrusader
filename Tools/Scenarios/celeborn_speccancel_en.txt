@@ -1,0 +1,27 @@
+﻿# CELEBORN-V4A : le libelle (annuler) de l'option de specialisation en cours (HOLSpecializationSlot::OptionLabelOf, cle HOLSpecializationSlot,CancelHint, c1c219a2c) lu a l'ecran en langue 'en' apres GatherText. Base : specialization_slot (Aube contre IA gelee, palier 1 force, vrais clics SpecButton puis SpecOption0). La langue se change par hol.UI.Language en avant le geste.
+waitlog Starting hero of slot 0 spawned at
+hol.UI.Language en
+hol.AI.ThinkSteps 100000
+hol.Cheat.Tier 1
+frames 10
+hol.Camera.FocusSlot 0
+frames 8
+hol.Cheat.Honor 100
+waitlog RpcCheat: honor set to 100 for sender slot 0
+wait 2
+frames 8
+hol.Spec.Report
+waitlog Specialization state slot 0 local: pending tier 0 option
+frames 8
+hol.Mouse.Click SpecButton
+waitlog Mouse click SpecButton x1 at
+frames 8
+hol.Mouse.Click SpecOption0
+waitlog Mouse click SpecOption0 x1 at
+waitlog SpecializationSlot: start 1 0
+waitlog Specialization: slot 0 starts tier 1 option 0, answer 0
+wait 2
+frames 8
+notereset 1/1 : deblocage de la voie A en cours, langue en : la ligne de la voie A du panneau lit « Path A of tier 1 (cancel) » (indice d'annulation traduit, plus de « (annuler) » francais hors fr), la voie B « Path B of tier 1 ».
+capture celeborn_speccancel_en
+hol.Test.Sanity
