@@ -603,6 +603,11 @@ $TipFixed = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipfixed', '-Greens', '
 Check ($TipFixed.Code -eq 0) 'L27-2: a red then its fix: the tip is the fix, accepted' "code=$($TipFixed.Code) out=$($TipFixed.Out -join ' | ')"
 $TipCover = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipcover', '-Greens', 'tip-cover', '-DryRun')
 Check ($TipCover.Code -eq 0) 'L27-2: a plain "Test: more coverage" tip (no red marker) is accepted' "code=$($TipCover.Code) out=$($TipCover.Out -join ' | ')"
+Git $Repo branch 'tip-seen' main | Out-Null
+CommitSubject $Repo 'tip-seen' 'Script/Tests/tips_test.as' 't' 'Test: gallery marks read footprints (red seen on integ-118 11:38)' | Out-Null
+Git $Repo checkout -q -f main | Out-Null
+$TipSeen = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipseen', '-Greens', 'tip-seen', '-DryRun')
+Check ($TipSeen.Code -eq 0) 'L27-2: a "Test: ... (red seen on ...)" tip (red already seen, fix in the branch history) is accepted' "code=$($TipSeen.Code) out=$($TipSeen.Out -join ' | ')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 # 11. A known red does not block (FARAMIR-1055): Qc-Result of integrate.ps1, fed with the lines quick_check prints, read from the tool itself.
 #     Bug seen (VAGUE1-0941): "red summary : aucune regression" matched 'REGRESSION' (-match is case-insensitive), so a known red was never Known:
