@@ -1,7 +1,9 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 patrol_cursor_idle | 4 Hommes d'armes selectionnes, souris au centre : AUCUN viseur rouge (rien n'est arme)
 patrol_cursor_armed | Apres F (Patrouille armee) : un viseur rouge (anneau, 4 traits, point) sous la souris, au centre de l'image
-patrol_cursor_after | Apres le clic gauche (patrouille lancee) : le viseur rouge a disparu
+patrol_cursor_after | Apres le clic gauche (patrouille lancee, mode 104 termine : un 2e clic ne relance rien, Selection: none) : le viseur rouge DEVRAIT avoir disparu (vu 15:19 : il reste, voir la derniere ligne)
 patrol_cursor_moved | Apres le clic, souris deplacee : pas de viseur rouge sous la souris
 patrol_cursor_q | Temoin : Q (attaque en marchant) arme : meme viseur rouge que patrol_cursor_armed
 # OBJET attendu : le viseur rouge Slate (anneau + 4 traits) a la position de la souris ; GESTE: reel (hol.Select.Grid 7 = la touche F, hol.Select.LeftClickGround = vrai clic) ; SON: non entendu.
+patrol_cursor_qafter | Temoin : apres le clic de Q (attaque en marchant lancee), souris deplacee : si le viseur est encore la, l'ecart est commun a Q et F (curseur logiciel jamais retire)
+# Vu le 2026-12-19 15:3x (GLORFINDEL-V5-1515, preflight check PASS, 6 PNG ouverts) : idle = aucun viseur ; armed (F, mode 104) = viseur rouge Slate (anneau, 4 traits) a 960,324 sous la souris ; q = meme viseur pour Q. ECART : apres le clic (F ou Q), le mode est termine (journal) mais le viseur logiciel reste sur l'image et suit la souris (after, moved, qafter) : commun a Q et F, donc pas propre a la patrouille ; peut etre un artefact hors ecran (pas de curseur plateforme) : a regarder en vrai. Le curseur n'est PAS materiel : c'est un widget Slate (HOLAttackCursor), capturable.
