@@ -15,7 +15,9 @@ namespace HOLGreatHarvest
 	// One target: executed when it is alive, is not a hero, and its health is STRICTLY under the threshold share of its maximum.
 	bool IsExecuted(float Health, float MaxHealth, bool bIsHero)
 	{
-		return false;
+		if (bIsHero || MaxHealth <= 0.f || Health <= 0.f)
+			return false;
+		return Health * 100.f < MaxHealth * float(ThresholdPercent());
 	}
 
 	// The whole zone: one answer per target (health, maximum and hero flag are parallel lists); a target without a maximum or a flag is left alone.
