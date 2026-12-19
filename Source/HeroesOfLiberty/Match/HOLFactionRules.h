@@ -33,6 +33,8 @@ namespace HOLFactionRules
 		inline const FName MainCentre(TEXT("MainCentre"));
 		/** S3 of the Sacred Sites (D702): a unit type that takes a sacred site, besides the hero; several rows per faction, none at all = only the hero takes. */
 		inline const FName Holy(TEXT("Holy"));
+		/** D1081: the hero type that carries the generic hero abilities (Serrez les rangs, Etendard) for the faction; one row per faction, none = the faction has no carrier. */
+		inline const FName HeroAbilities(TEXT("HeroAbilities"));
 	}
 
 	/** The key of the `Faction` columns that every faction reads. */
