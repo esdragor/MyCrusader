@@ -11,6 +11,7 @@ namespace
 		FHOLMapInfoValue Value;
 		Value.Key = Info.Key;
 		Value.DisplayName = Info.DisplayName;
+		Value.BiomeKey = Info.BiomeKey;
 		Value.bBudget = Info.bBudget;
 		Value.bGoldAtCentre = Info.bGoldAtCentre;
 		Value.bDenseWood = Info.bDenseWood;
