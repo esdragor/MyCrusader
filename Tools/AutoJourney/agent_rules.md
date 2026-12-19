@@ -50,7 +50,7 @@ Chaque règle est mécanique : un nombre à compter, une commande à lancer, un 
 - `Tools\AutoJourney\extend_session.ps1 <HH:MM | 'yyyy-MM-dd HH:mm'>` : repousse la fin de séance (`Docs\SessionEnd.txt` ; heure passée = lendemain) ; ne repousse jamais l'ARRÊT DUR d'un énoncé d'agent.
 - FrameWaits (`check.ps1` et `no_window_test.ps1 -FrameWaits Warn|Fail`, ou `HOL_CHECK_FRAMES=fail`) : `frames N` > 30 hors prise de caméra = attente d'événement par images (4 s sans fenêtre) ; défaut `Warn` (ligne WARN frames, code inchangé), `Fail` refuse (question `Retours\Q-frames-refus.md`) ; écris `waitlog <texte>` à la place.
 
-## Rapport final : 13 champs, dans cet ordre (la session principale les vérifie)
+## Rapport final : 13 champs, dans cet ordre (la session principale les vérifie), puis DIAGNOSTICS_AS (L19-2, FARAMIR-1115 : 14e ligne, hors des 13 que `batch_report.ps1` compte, pour ne pas rendre « incomplets » les agents déjà lancés)
 ```
 APPELS_DECLARES: <n> (arrêt à 45 vus par toi ; le seuil de 80 se juge sur `tool_uses` relevé par la session principale, pas sur ce champ)
 HEURE_DEBUT/HEURE_FIN: <Get-Date> / <Get-Date>
@@ -65,4 +65,5 @@ NON VÉRIFIÉ: <obligatoire>
 PROCESSUS_DETACHES: <sortie de `Tools\AutoJourney\stray_processes.ps1 -Root <ton worktree>` lancé en dernier geste, ou « aucun »>
 ANOMALIES_PROCESSUS: <obligatoire>
 GIT_STATUS_PRINCIPALE: <sortie de `git -C C:\Users\baudo\Documents\MyCrusader status --short`, inchangée hors docs voulus : oui/non>
+DIAGNOSTICS_AS: <« 0 erreur » après relecture des diagnostics Angelscript (serveur de langage VS Code) de tes fichiers `Script\`, sinon les erreurs ; « sans Angelscript » si tu n'en as pas touché (brief_commun.md, avant le rapport L19-2)>
 ```
