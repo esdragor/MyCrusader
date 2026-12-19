@@ -12,7 +12,9 @@
 param(
     [string]$File = 'C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md',
     [string]$Repo = '',
-    [string]$Main = 'main'
+    [string]$Main = 'main',
+    [Alias('Prio')][int]$OnlyPrio = 0,
+    [switch]$SansCpp
 )
 $ErrorActionPreference = 'Stop'
 

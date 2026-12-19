@@ -78,6 +78,35 @@ Check 'classe : C++ et editeur (prio:8)' ((RowTxt 'CLASSE' 8) -match 'C\+\+ et e
 Check 'classe : sans C++ seul = script seul (prio:1)' ((RowTxt 'CLASSE' 1) -match 'script seul\s*$')
 Check 'classe : une ligne ouverte par tache, aucune pour [x] ni [~]' ((Row 'CLASSE' 4).Count -eq 0 -and (Row 'CLASSE' 12).Count -eq 0 -and @($rows | Where-Object { $_ -match '^CLASSE\b' }).Count -eq 10)
 Check 'synthese : ligne file_vs_main avec les comptes' (($out -match 'file_vs_main : 10 ouverte\(s\), 3 perimee\(s\)') -and ($out -match 'C\+\+=1') -and ($out -match 'editeur=1') -and ($out -match 'C\+\+ et editeur=1') -and ($out -match 'script seul=7'))
+# prio:317 restes (SAURON-1950) : -SansCpp refuse une ligne C++ / editeur pour un agent sans C++ ; -Prio N ne regarde que cette ligne
+function Invoke-Tool([string[]]$ToolArgs) {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    $o = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File $file -Repo $tmp @ToolArgs 2>&1 | Out-String)
+    $c = $LASTEXITCODE
+    $ErrorActionPreference = $prev
+    return [pscustomobject]@{ Out = $o; Code = $c; Rows = @($o -split "`r?`n") }
+}
+function RefusRows($R, [int]$P) { return @($R.Rows | Where-Object { $_ -match '^REFUS\b' -and $_ -match ('\bprio:' + $P + '\b') }) }
+function OtherRows($R, [int]$P) { return @($R.Rows | Where-Object { $_ -match '^(CLASSE|REFUS|PERIMEE)\b' -and $_ -notmatch ('\bprio:' + $P + '\b') }) }
+$r5 = Invoke-Tool @('-SansCpp', '-Prio', '5')
+Check 'sans C++ : ligne C++ (prio:5) refusee, code 3' (($r5.Code -eq 3) -and ((RefusRows $r5 5).Count -eq 1)) "code=$($r5.Code)"
+Check 'sans C++ : REFUS nomme la classe C++ et -Prio 5 ne liste que prio:5' (((RefusRows $r5 5) -join ' ') -match 'C\+\+' -and ((OtherRows $r5 5).Count -eq 0)) ($r5.Out)
+$r6 = Invoke-Tool @('-SansCpp', '-Prio', '6')
+Check 'sans C++ : ligne editeur (prio:6) refusee, code 3' (($r6.Code -eq 3) -and ((RefusRows $r6 6).Count -eq 1) -and (((RefusRows $r6 6) -join ' ') -match 'editeur')) "code=$($r6.Code)"
+$r8 = Invoke-Tool @('-SansCpp', '-Prio', '8')
+Check 'sans C++ : ligne C++ et editeur (prio:8) refusee, code 3' (($r8.Code -eq 3) -and ((RefusRows $r8 8).Count -eq 1)) "code=$($r8.Code)"
+$r7 = Invoke-Tool @('-SansCpp', '-Prio', '7')
+Check 'sans C++ : ligne script seul (prio:7) acceptee, code 0, aucun REFUS' (($r7.Code -eq 0) -and ((RefusRows $r7 7).Count -eq 0) -and (@($r7.Rows | Where-Object { $_ -match '^CLASSE\b.*prio:7\b' }).Count -eq 1)) "code=$($r7.Code)"
+$r1 = Invoke-Tool @('-SansCpp', '-Prio', '1')
+Check 'sans C++ : ligne "sans C++" (prio:1) acceptee, code 0' (($r1.Code -eq 0) -and ((RefusRows $r1 1).Count -eq 0)) "code=$($r1.Code)"
+$r99 = Invoke-Tool @('-SansCpp', '-Prio', '99')
+Check 'sans C++ : prio absente de la file ouverte = code 2 et ERREUR' (($r99.Code -eq 2) -and ($r99.Out -match 'ERREUR')) "code=$($r99.Code)"
+$r4 = Invoke-Tool @('-SansCpp', '-Prio', '4')
+Check 'sans C++ : ligne cochee [x] (prio:4) = introuvable, code 2' ($r4.Code -eq 2) "code=$($r4.Code)"
+$rAll = Invoke-Tool @('-SansCpp')
+Check 'sans C++ sans -Prio : code 3 et un REFUS par ligne C++ / editeur (prio:5, 6, 8)' (($rAll.Code -eq 3) -and (@($rAll.Rows | Where-Object { $_ -match '^REFUS\b' }).Count -eq 3)) "code=$($rAll.Code)"
+$rInfo = Invoke-Tool @('-Prio', '5')
+Check '-Prio seul (sans -SansCpp) : information, code 0, aucun REFUS, une CLASSE pour prio:5' (($rInfo.Code -eq 0) -and (@($rInfo.Rows | Where-Object { $_ -match '^REFUS\b' }).Count -eq 0) -and ((OtherRows $rInfo 5).Count -eq 0) -and (@($rInfo.Rows | Where-Object { $_ -match '^CLASSE\b.*prio:5\b' }).Count -eq 1)) "code=$($rInfo.Code)"
 # erreurs
 $ErrorActionPreference = 'Continue'
 $out2 = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File (Join-Path $tmp 'absent.md') -Repo $tmp 2>&1 | Out-String)
