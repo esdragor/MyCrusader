@@ -877,6 +877,20 @@ int32 UHOLHeroSubsystem::GetCooldownMs(const int32 Slot, const EHOLHeroAbility A
 	}
 }
 
+bool UHOLHeroSubsystem::ResetBannerCooldown(const int32 Slot)
+{
+	if (!Abilities.IsValidIndex(Slot) || !Sheets.IsValidIndex(Slot) || !GetWorld() || GetWorld()->GetNetMode() == NM_Client)
+	{
+		return false;
+	}
+	// Only the cool-down: the banner standing (BannerMs, BannerLocation) is the hero's and stays, his cry's cool-down too.
+	Abilities[Slot].BannerCooldownMs = 0;
+	SetReadyStep(Slot, EHOLHeroAbility::Banner, GetStepsFromNow(0));
+	WriteCopies(Slot);
+	UE_LOG(LogHOLMatch, Display, TEXT("Hero ability: slot %d banner cool-down over (duel victory)"), Slot);
+	return true;
+}
+
 bool UHOLHeroSubsystem::ResetAbilities(const int32 Slot)
 {
 	if (!Abilities.IsValidIndex(Slot) || !GetWorld() || GetWorld()->GetNetMode() == NM_Client)

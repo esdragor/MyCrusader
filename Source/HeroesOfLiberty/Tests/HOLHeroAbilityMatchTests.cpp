@@ -205,6 +205,13 @@ bool FHOLHeroAbilityInMatchTest::RunTest(const FString& Parameters)
 			TestFalse(TEXT("no banner 16.5 m away"), Heroes->PlantBanner(0, FVector(1650.0, 0.0, 0.0)));
 			TestTrue(TEXT("a banner 16 m away"), Heroes->PlantBanner(0, FVector(1600.0, 0.0, 0.0)));
 			TestFalse(TEXT("... not another during its cool-down"), Heroes->PlantBanner(0, FVector(-1600.0, 0.0, 0.0)));
+			// SAURON-V4B (D35): a Dawn duel victory ends the banner's cool-down at once (ResetBannerCooldown): the hero can plant again, the cry is not touched.
+			TestTrue(TEXT("the banner is cooling down before the reset"), Heroes->GetCooldownMs(0, EHOLHeroAbility::Banner) > 0);
+			TestFalse(TEXT("no reset for a slot out of range"), Heroes->ResetBannerCooldown(99));
+			TestTrue(TEXT("the reset is done"), Heroes->ResetBannerCooldown(0));
+			TestEqual(TEXT("... the banner cool-down is over"), Heroes->GetCooldownMs(0, EHOLHeroAbility::Banner), 0);
+			TestTrue(TEXT("... and a banner is planted again at once (same place)"), Heroes->PlantBanner(0, FVector(1600.0, 0.0, 0.0)));
+			TestTrue(TEXT("... which starts its cool-down again"), Heroes->GetCooldownMs(0, EHOLHeroAbility::Banner) > 0);
 			// Its standard drawn for all (J8c.4 loop 4): one instance of SM_Banner, no shadow, at the place planted, from the next frame.
 			UHOLBannerSubsystem* BannerDisplay = World->GetSubsystem<UHOLBannerSubsystem>();
 			if (TestNotNull(TEXT("the banner display in a game world"), BannerDisplay))
