@@ -1,0 +1,8 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+volcano_flow_alert | une bande orange continue et droite au sol (la trace de la coulee sud), avant l eruption
+volcano_flow_start | le debut de la trace (cote cratere) jaune chaud, le reste orange
+volcano_flow_mid | la trace jaune chaud derriere le front, orange devant le front
+volcano_flow_late | la trace jaune chaud sur la plus grande partie, un bout orange devant le front
+volcano_flow_stop | la trace entierement jaune chaud ou la coulee vient de s arreter
+volcano_flow_cooling | la trace juste apres l arret de la coulee (phase 4, refroidissement)
+volcano_flow_cooled | la trace pendant le refroidissement (phase 4)

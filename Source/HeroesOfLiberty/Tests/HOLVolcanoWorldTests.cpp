@@ -887,8 +887,29 @@ bool FHOLVolcanoNetViewFlowPointsTest::RunTest(const FString& Parameters)
 		}
 	}
 
-	// Once it cools, the trace is gone (the cooled flow is the obstacle's business).
-	TestEqual(TEXT("cooling: no trace points"), W.Volcano->BuildNetView(0, CoolAt + 1.f).FlowPoints.Num(), 0);
+	// Once it cools, then at rest, the trace stays (the basalt, D379: visible to the end of the match): the points of the flow that erupted.
+	float RestAt = -1.f;
+	for (float Now = CoolAt; Now < 6000.f && RestAt < 0.f; Now += 0.5f)
+	{
+		if (StateAt(Now).Phase == EHOLVolcanoPhase::Rest)
+		{
+			RestAt = Now;
+		}
+	}
+	if (TestTrue(TEXT("the cooled site comes to rest"), RestAt > CoolAt))
+	{
+		const float After[] = { CoolAt + 1.f, RestAt + 1.f };
+		const TCHAR* AfterNames[] = { TEXT("cooling"), TEXT("rest") };
+		for (int32 Moment = 0; Moment < 2; ++Moment)
+		{
+			const HOLVolcano::FSiteState State = StateAt(After[Moment]);
+			const FHOLVolcanoSiteNet View = W.Volcano->BuildNetView(0, After[Moment]);
+			if (TestTrue(FString::Printf(TEXT("%s: the eruption's flow is still known"), AfterNames[Moment]), Site.Flows.IsValidIndex(State.FlowIndex) && State.CycleIndex == StateAt(EruptAt + 1.f).CycleIndex))
+			{
+				TestEqual(FString::Printf(TEXT("%s: the trace points are the erupted flow's"), AfterNames[Moment]), View.FlowPoints.Num(), Site.Flows[State.FlowIndex].Points.Num());
+			}
+		}
+	}
 	return true;
 }
 
