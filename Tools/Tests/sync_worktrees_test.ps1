@@ -53,6 +53,17 @@ try {
     $o = Sync @('-DryRun'); Check ($o -match 'retard de 1 commit' -and $o -notmatch 'puis build') 'dry run: lagging, no build announced for a docs change'
     $o = Sync @(); Check ($o -match 'mis a jour' -and $o -notmatch 'build lance') 'docs-only merge launches no build'
 
+    # CELEBORN-1801 (prio:7, axe 7 du 2026-12-19) : a la cloture de 16:01 Celeborn a ete fusionne (+15 de main, sans diff de code) mais pas construit,
+    # alors que sa DLL (2026-12-18 23:59) etait plus ancienne que son dernier commit de code : seul le chemin "deja a jour" jugeait le binaire.
+    Write-Output '--- 1b. docs-only merge but the binary was ALREADY stale (older than the last code commit): the build is chained'
+    (Get-Item (Join-Path $Wt 'Binaries\Win64\x.dll')).LastWriteTime = (Get-Date).AddHours(-2)
+    $before = DllTime
+    Commit-OnMain 'Docs\note2.md' 'doc2' 'docs only, binary already stale'
+    $o = Sync @('-WaitBuilds')
+    Check ($o -match 'mis a jour .*build lance') 'docs-only merge with an already stale binary chains the build' $o
+    Check ($o -match 'build HeroesOfLiberty-T \| code 0 \| build : PASS') 'that build ends PASS (1b)' $o
+    Check ((DllTime) -gt $before) 'binary refreshed after the docs-only merge (1b)' "before $before after $(DllTime)"
+
     Write-Output '--- 2. code change on main, -NoBuild: merged, stale binary is flagged and the gate WARNs'
     (Get-Item (Join-Path $Wt 'Binaries\Win64\x.dll')).LastWriteTime = (Get-Date).AddHours(-1)
     Commit-OnMain 'Source\a.cpp' 'v2' 'code change 2'
