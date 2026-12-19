@@ -4,15 +4,15 @@
 waitlog AI brain HOLAIBrain awake
 hol.Sanity.Watch 1
 frames 2
-hol.Volcano.Site 22000 0 1800 1800 6000
+hol.Volcano.Site 25300 0 1800 1800 6000
 waitlog Volcano site posed
 hol.Volcano.Window 3
-hol.Camera.FocusNear 28500 0
+hol.Camera.FocusNear 30500 0
 frames 2
 hol.Units.SpawnHere 6 ManAtArms 1 400
 hol.Units.SpawnHere 1 LightCavalry 1 400
 waitunits 17
-hol.Camera.FocusNear 28500 0
+hol.Camera.FocusNear 30500 0
 frames 2
 hol.Volcano.Report
 hol.Camera.Report
@@ -25,17 +25,17 @@ wait 35
 hol.Volcano.Report
 waitlog volcano bait:
 hol.Volcano.Report
-hol.Camera.FocusNear 28500 0
+hol.Camera.FocusNear 30500 0
 frames 2
 capture volcano_bait_sent
 note 2. L'appat part : le Cavalier leger rouge se dirige vers le debut de la coulee est (le bout du trace a 50 m du cratere), les autres restent.
 wait 2
-hol.Camera.FocusNear 28000 0
+hol.Camera.FocusNear 30000 0
 frames 2
 hol.Volcano.Report
 capture volcano_bait_walk
 wait 4
-hol.Camera.FocusNear 28500 0
+hol.Camera.FocusNear 30500 0
 frames 2
 hol.Volcano.Report
 capture volcano_bait_recalled
