@@ -236,6 +236,36 @@ foreach ($pre in @('0a-JOUR', 'ETAPE0', 'RECETTE', 'ESSAIS', 'INTEG', 'CLOTURE')
 }
 $ordText = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt'))
 Check (-not $ordText.Contains($defDoc)) 'ELROND-1801 : un agent ordinaire (TEST-3) n''a pas de document par defaut (sa ligne de file nomme le sujet)'
+# ELROND-1813 (prio:313, axe 13) : la regle "premier Edit avant le 6e appel" est enfreinte par les agents de lecture (0a, ETAPE0, recette, cloture, integration) ; l'enonce les en exempte (une phrase a la place, ligne 5, toujours 8 lignes) ;
+# les agents de code (ordinaires, -Bug, -Cpp) la gardent ; sur le chemin ordinaire ET -Integration, avec le vrai chemin du gate (-AgentName)
+$ruleRe = 'premier Edit avant le 6e appel'
+foreach ($rpre in @('0a-JOUR', 'ETAPE0', 'RECETTE', 'ESSAIS', 'INTEG', 'CLOTURE')) {
+  foreach ($ri2 in @($false, $true)) {
+    $rn = "$rpre-1813$(if ($ri2) { 'i' } else { 'o' })"
+    $rarg = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $rn, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tRead', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate)
+    if ($ri2) { $rarg += '-Integration' }
+    $rout = @(& powershell @rarg 2>&1) -join "`n"
+    $rf = Join-Path $Ren "ENONCE-$rn.txt"
+    $re1 = if (Test-Path -LiteralPath $rf) { [IO.File]::ReadAllText($rf) } else { '' }
+    $rl = if ($ri2) { 'chemin -Integration' } else { 'chemin ordinaire' }
+    Check ($rout -match '^PASS ' -and $re1 -notmatch $ruleRe -and $re1 -match 'Agent de lecture') "ELROND-1813 ($rl) : agent $rpre-* exempte de '$ruleRe', l'enonce le dit (Agent de lecture)" "out=$rout / $re1"
+    Check (@($re1 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8 -and $re1 -match 'rouge VU puis correctif en deux commits') "ELROND-1813 ($rl) : l'enonce $rpre-* reste a 8 lignes et garde le rouge VU puis correctif en deux commits" $re1
+  }
+}
+foreach ($sw in @('-Recette', '-Integration')) {
+  $sn = "TEST-1813$($sw.Substring(1,1))"
+  $sout = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent $sn -Root $Here -FeuVert $FvHere -Task 'tSw' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate $sw 2>&1) -join "`n"
+  $se = if (Test-Path -LiteralPath (Join-Path $Ren "ENONCE-$sn.txt")) { [IO.File]::ReadAllText((Join-Path $Ren "ENONCE-$sn.txt")) } else { '' }
+  Check ($sout -match '^PASS ' -and $se -notmatch $ruleRe -and $se -match 'Agent de lecture') "ELROND-1813 : un agent au nom ordinaire lance avec $sw est exempte aussi (agent de lecture)" "out=$sout / $se"
+}
+foreach ($cw in @('', '-Bug', '-Cpp')) {
+  $cn = "TEST-1813c$($cw.Replace('-', ''))"
+  $cargs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $cn, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tCode', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate)
+  if ($cw) { $cargs += $cw }
+  $cout = @(& powershell @cargs 2>&1) -join "`n"
+  $ce = if (Test-Path -LiteralPath (Join-Path $Ren "ENONCE-$cn.txt")) { [IO.File]::ReadAllText((Join-Path $Ren "ENONCE-$cn.txt")) } else { '' }
+  Check ($cout -match '^PASS ' -and $ce -match $ruleRe -and $ce -notmatch 'Agent de lecture') "ELROND-1813 : un agent de code ($(if ($cw) { $cw } else { 'ordinaire' })) garde la regle '$ruleRe'" "out=$cout / $ce"
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })

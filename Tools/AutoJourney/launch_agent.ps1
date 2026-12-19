@@ -133,6 +133,8 @@ $e.Add("$ar $a2 $stop (Get-Date PowerShell lu juste avant ; $Minutes min ou 45 a
 $e.Add(('Worktree {0} (branche {1}) ; {2}.' -f $Root, $branch, $sc))
 # ELROND-1801 (prio:10, axe 10) : 0a-JOUR-0935 et RECETTE-1355 n'avaient pas de ligne de file donc aucun document de sujet : ces agents recoivent Docs/Sujets/OutilsEtProcessus.md par defaut
 $defaultDocText = if ($Agent -imatch '^(0a|ETAPE0|RECETTE|ESSAIS|INTEG|CLOTURE)-') { ' Si la file n''a aucune ligne de file a ton nom, ton document de sujet par defaut est Docs/Sujets/OutilsEtProcessus.md : ton avancement et ton journal s''y ecrivent.' } else { '' }
+# ELROND-1813 (prio:313, axe 13) : stub (red commit) : $isReader est calcule mais l'enonce ne s'en sert pas encore
+$isReader = ($Agent -imatch '^(0a|ETAPE0|RECETTE|ESSAIS|INTEG|CLOTURE)-') -or $Recette -or $Integration
 $e.Add(('Lis ta ligne de {0}\Auto_Journey_File.md, puis dans {0} le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s''y ecrivent (edit_line.ps1).{1}' -f $MainRoot, $defaultDocText))
 $bugText = if ($Bug) { ' Agent de diagnostic d' + [char]0xE9 + 'di' + [char]0xE9 + ' (' + $Minutes + ' min) : tu reprends le journal du bug (fin de "## Journal" du document de sujet), une seule t' + [char]0xE2 + 'che, le bug. Bug de cause inconnue : run instrumente (journaux, compteurs) d''abord, aucun correctif avant une cause vue au journal (brief_commun.md 3g, L29-3).' } else { '' }
 $recText = if ($Recette) { ' Recette (' + $Minutes + ' min) : joue les sc' + [char]0xE9 + 'narios de ta part, ouvre chaque PNG avec Read et dis ce que tu y vois (un sc' + [char]0xE9 + 'nario sans PNG regard' + [char]0xE9 + ' = non recett' + [char]0xE9 + ').' } else { '' }
