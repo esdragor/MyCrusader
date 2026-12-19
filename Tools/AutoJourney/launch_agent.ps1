@@ -142,7 +142,7 @@ $taken = @()
 if ($Domain.Trim() -and (Test-Path -LiteralPath $DomainsFile)) { . (Join-Path $Here 'domaines_pris.ps1'); $taken = @(Get-DomainConflict -TableLines (Get-Content -LiteralPath $DomainsFile -Encoding UTF8) -Domain $Domain -Agent $Agent) }
 $takenText = if ($taken.Count) { ' ATTENTION, domaine deja pris (Domaines_pris.md) : ' + ($taken -join ', ') + ' ; ne touche pas leurs fichiers.' } else { '' }
 $e.Add(('Fichiers d{0}j{1} pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).{2}' -f [char]0xE9, [char]0xE0, $takenText))
-$e.Add(('Commits en anglais, derniere ligne "Agent: {0}", jamais de push ni de fusion dans main.' -f $Agent))
+$e.Add(('Commits en anglais, derniere ligne "Agent: {0}", jamais de push ni de fusion dans main. Apres un git merge main, rejoue tes tests (comptes dans le rapport) avant le rapport : integrate.ps1 signale un tip qui est la fusion de main sans rien apres (prio:315).' -f $Agent))
 $e.Add(('Rapport : {0}\Docs\Rapports\{1}.md (13 champs d''agent_rules.md, puis DIAGNOSTICS_AS et EDITS_REFUSES), reponse finale de 3 lignes.' -f $MainRoot, $Agent))
 if ($Tache.Trim()) { foreach ($t in ($Tache.TrimEnd() -split "`r?`n")) { $e.Add($t) } }
 try {

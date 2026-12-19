@@ -86,6 +86,20 @@ foreach ($GreenItem in $GreenList) {
   }
 }
 if ($Bad.Count) { Write-Output "integrate : ERROR reference inconnue ou invalide : $($Bad -join ' ; ')"; exit 3 }
+# prio:315 (GALADRIEL-1813, celeborn-v5-1515: not replayed by its agent after `git merge main`, only this integration checked it): a green whose TIP is the
+# merge of main (a 2nd parent already in $Base) with nothing after it, and no "replay" / "rejou" in that message, shows no replay of the agent's tests after the
+# merge (agent_rules.md 15). WARN only (the integration runs the tests itself) ; a commit after the merge, or a message saying "replayed", silences it.
+foreach ($GreenItem in $GreenList) {
+  $GreenParents = @(Git-Out rev-parse "$GreenItem^@" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[0-9a-f]{40}$' })
+  if ($GreenParents.Count -lt 2) { continue }
+  $MergesMain = $false
+  foreach ($GreenParent in ($GreenParents | Select-Object -Skip 1)) { Git-Out merge-base --is-ancestor $GreenParent $Base | Out-Null; if ($LASTEXITCODE -eq 0) { $MergesMain = $true } }
+  if (-not $MergesMain) { continue }
+  $GreenMsg = (@(Git-Out log -1 --format=%B "$GreenItem") -join ' ')
+  if ($GreenMsg -match '(?i)(replay|rejou)') { continue }
+  $GreenTip = (Git-Out rev-parse --short "$GreenItem^{commit}" | Select-Object -First 1).Trim()
+  Write-Output "integrate : WARN vert '$GreenItem' : son tip $GreenTip est la fusion de main sans commit apres elle ni 'replayed' dans son message : rien ne montre que l'agent a rejoue ses tests apres git merge main (agent_rules.md 15, prio:315)"
+}
 
 # Does the change set touch C++ ?
 $RedsCpp = $false
