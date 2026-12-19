@@ -29,7 +29,8 @@ frames 2
 hol.Camera.Report
 frames 2
 hol.Camera.Report
-hol.Mouse.Click 0.5 0.5
+# ELROND-2045 : clic sur le POINT AU SOL du Mangonneau (vrai clic par les gestionnaires d'entree), pas au centre : le defilement de bord avance par images entieres, sous charge la vue etait (-13119 1729) pour (-13400 1500) et le clic au centre ratait l'engin.
+hol.Select.LeftClickGround -13400 1500
 hol.Camera.Report
 waitlog Selection: Mangonel
 frames 20
@@ -77,7 +78,7 @@ wait 0.37
 hol.Camera.TestCursor ""
 # camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
-hol.Mouse.Click 0.5 0.5
+hol.Select.LeftClickGround -13400 1500
 waitlog Selection: Mangonel
 frames 10
 hol.UI.Key D 0 0.1

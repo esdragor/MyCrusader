@@ -91,12 +91,12 @@ function Test-RealCamera() {
             if ($Cy -le 0.05) { $X += $Speed * $S } elseif ($Cy -ge 0.95) { $X -= $Speed * $S }
             if ($Cx -ge 0.95) { $Y += $Speed * $S } elseif ($Cx -le 0.05) { $Y -= $Speed * $S }
         }
-        elseif ($Line -match '^hol\.Mouse\.(Click|Drag)\s+') { $Views += ,@($X, $Y, $Line) }
+        elseif ($Line -match '^hol\.(Mouse\.(Click|Drag)|Select\.LeftClickGround)\s+') { $Views += ,@($X, $Y, $Line) }
     }
     # Vue attendue a chaque clic de souris (dans l'ordre du scenario) : (X, Y) du repere du centre principal, comme l'ancien FocusNear.
     $Want = @(@(3000,1500), @(4200,0), @(3000,1500), @(4200,0), @(3000,-3700), @(3000,-3700))
     $Names = @("selection du Mangonneau", "PV de la Maison", "re-selection", "PV de la Maison touchee", "glisser de boite", "PV de la 2e Maison")
-    $Wanted = @($Views | Where-Object { $_[2] -match 'hol\.Mouse\.(Click|Drag)' })
+    $Wanted = @($Views | Where-Object { $_[2] -match 'hol\.(Mouse\.(Click|Drag)|Select\.LeftClickGround)' })
     $Seq = @()
     foreach ($V in $Wanted) { $Seq += ,$V }
     if ($Seq.Count -lt 6) { Write-Host ("FAIL camera reelle : {0} geste(s) de souris, 6 attendus" -f $Seq.Count); $Fails++ }
