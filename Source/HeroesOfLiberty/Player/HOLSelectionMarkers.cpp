@@ -344,6 +344,7 @@ AHOLSelectionMarkers::AHOLSelectionMarkers()
 	}
 	ForumRings = MakeMarkerComponent(*this, TEXT("ForumRings"));
 	RelayRings = MakeMarkerComponent(*this, TEXT("RelayRings"));
+	SiteRings = MakeMarkerComponent(*this, TEXT("SiteRings"));
 	AuraRings = MakeMarkerComponent(*this, TEXT("AuraRings"));
 	DuelRings = MakeMarkerComponent(*this, TEXT("DuelRings"));
 	SignalMarks = MakeMarkerComponent(*this, TEXT("SignalMarks"));
@@ -385,6 +386,8 @@ void AHOLSelectionMarkers::Init(AHOLPlayerController* InController)
 	ForumRings->SetMaterial(0, Frames->GetMaterial(0));
 	RelayRings->SetStaticMesh(Plane);
 	RelayRings->SetMaterial(0, Frames->GetMaterial(0));
+	SiteRings->SetStaticMesh(Plane);
+	SiteRings->SetMaterial(0, Frames->GetMaterial(0));
 	AuraRings->SetStaticMesh(Plane);
 	AuraRings->SetMaterial(0, Frames->GetMaterial(0));
 	DuelRings->SetStaticMesh(Plane);
@@ -486,6 +489,7 @@ void AHOLSelectionMarkers::Tick(const float DeltaSeconds)
 	UpdateOrderLines();
 	UpdateForumRings();
 	UpdateRelayRings();
+	UpdateSiteRings();
 	UpdateAuraRings();
 	UpdateDuelRings();
 	UpdateSignalMarks();
@@ -1230,6 +1234,15 @@ void AHOLSelectionMarkers::UpdateRelayRings()
 	}
 	RelayRingsDescription = Line.IsEmpty() ? FString(TEXT("0")) : Line;
 	SetInstances(*RelayRings, Transforms, CustomData);
+}
+
+void AHOLSelectionMarkers::UpdateSiteRings()
+{
+	using namespace UE::HeroesOfLiberty::SelectionMarkers;
+
+	// GLORFINDEL-1115 stub (red first): draws nothing yet.
+	SiteRingsDescription = TEXT("0");
+	SetInstances(*SiteRings, TArray<FTransform>(), TArray<float>());
 }
 
 void AHOLSelectionMarkers::UpdateOrderLines()
