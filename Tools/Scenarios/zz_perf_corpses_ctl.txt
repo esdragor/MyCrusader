@@ -2,7 +2,7 @@
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Cheat.Population 5000
-hol.Camera.FocusNear 4000 0
+hol.Camera.FocusNear 5500 0
 frames 2
 hol.Camera.Zoom 3
 panel hide
