@@ -1,0 +1,7 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+patrol_cursor_idle | 4 Hommes d'armes selectionnes, souris au centre : AUCUN viseur rouge (rien n'est arme)
+patrol_cursor_armed | Apres F (Patrouille armee) : un viseur rouge (anneau, 4 traits, point) sous la souris, au centre de l'image
+patrol_cursor_after | Apres le clic gauche (patrouille lancee) : le viseur rouge a disparu
+patrol_cursor_moved | Apres le clic, souris deplacee : pas de viseur rouge sous la souris
+patrol_cursor_q | Temoin : Q (attaque en marchant) arme : meme viseur rouge que patrol_cursor_armed
+# OBJET attendu : le viseur rouge Slate (anneau + 4 traits) a la position de la souris ; GESTE: reel (hol.Select.Grid 7 = la touche F, hol.Select.LeftClickGround = vrai clic) ; SON: non entendu.
