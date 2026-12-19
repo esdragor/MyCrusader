@@ -608,6 +608,39 @@ CommitSubject $Repo 'tip-seen' 'Script/Tests/tips_test.as' 't' 'Test: gallery ma
 Git $Repo checkout -q -f main | Out-Null
 $TipSeen = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipseen', '-Greens', 'tip-seen', '-DryRun')
 Check ($TipSeen.Code -eq 0) 'L27-2: a "Test: ... (red seen on ...)" tip (red already seen, fix in the branch history) is accepted' "code=$($TipSeen.Code) out=$($TipSeen.Out -join ' | ')"
+# prio:315 (GALADRIEL-1813, celeborn-v5-1515: the branch was not replayed after its `git merge main`, only the integration checked it):
+# a green whose TIP is the merge of main (nothing after it, no "replayed" in its message) is flagged WARN in the plan ; a merge followed by a commit,
+# or a merge that says "replayed", is not ; so is a green that never merged main.
+function Merge-MainInto([string]$Repo, [string]$Branch, [string]$Message) {
+  Git $Repo checkout -q $Branch | Out-Null
+  Git $Repo merge -q --no-ff -m $Message main | Out-Null
+}
+CommitOn $Repo 'main' 'Docs/rp_main.md' 'm' | Out-Null
+foreach ($B in 'gmm', 'gmr', 'gmk') { Git $Repo branch $B main~1 | Out-Null; CommitOn $Repo $B "Script/$B.as" $B | Out-Null }
+Merge-MainInto $Repo 'gmm' 'Merge main into gmm'
+Merge-MainInto $Repo 'gmr' 'Merge main into gmr'
+CommitOn $Repo 'gmr' 'Script/gmr_after.as' 'after' | Out-Null
+Merge-MainInto $Repo 'gmk' 'Merge main into gmk, tests replayed after the merge'
+Git $Repo checkout -q main | Out-Null
+$RpBase = @('-Root', $Repo, '-Branch', 'integ-rp', '-DryRun')
+$RpMm = Run-Plan ($RpBase + @('-Greens', 'gmm'))
+Check (($RpMm.Code -eq 0) -and (@($RpMm.Out | Where-Object { $_ -match "WARN.*vert 'gmm'.*fusion de main.*rejou" }).Count -eq 1)) 'prio:315: green tip = merge of main, no replay proof : one WARN line naming the green, exit 0' "code=$($RpMm.Code) out=$($RpMm.Out -join ' | ')"
+$RpMr = Run-Plan ($RpBase + @('-Greens', 'gmr'))
+Check (($RpMr.Code -eq 0) -and (@($RpMr.Out | Where-Object { $_ -match 'WARN.*fusion de main' }).Count -eq 0)) 'prio:315: merge of main followed by a commit : no WARN' "code=$($RpMr.Code) out=$($RpMr.Out -join ' | ')"
+$RpMk = Run-Plan ($RpBase + @('-Greens', 'gmk'))
+Check (($RpMk.Code -eq 0) -and (@($RpMk.Out | Where-Object { $_ -match 'WARN.*fusion de main' }).Count -eq 0)) 'prio:315: merge of main whose message says "replayed" : no WARN' "code=$($RpMk.Code) out=$($RpMk.Out -join ' | ')"
+$RpG1 = Run-Plan ($RpBase + @('-Greens', 'g1'))
+Check (($RpG1.Code -eq 0) -and (@($RpG1.Out | Where-Object { $_ -match 'WARN.*fusion de main' }).Count -eq 0)) 'prio:315: green that never merged main : no WARN' "code=$($RpG1.Code) out=$($RpG1.Out -join ' | ')"
+# the typical enonce (launch_agent.ps1) carries the reminder: replay the tests after `git merge main`, before the report
+$RpDir = Join-Path $Tmp 'rp_enonce'
+New-Item -ItemType Directory -Path $RpDir -Force | Out-Null
+$RpJour = Join-Path $RpDir 'Auto_Journey_Jour.md'
+[IO.File]::WriteAllText($RpJour, "## Agents du $(Get-Date -Format 'yyyy-MM-dd')`r`n`r`n| Agent | Worktree | Branche | Commits | Tache | C++ |`r`n")
+$RpFv = Join-Path $RpDir 'feuvert.txt'; [IO.File]::WriteAllText($RpFv, 'test accord')
+$RpOut = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Here 'launch_agent.ps1') -Agent 'TEST-RP' -Root $Here -FeuVert $RpFv -Task 'tache' -JourFile $RpJour -EnonceDir $RpDir -Now '21:30' -NoGate)
+$RpEnonce = $(if (Test-Path -LiteralPath (Join-Path $RpDir 'ENONCE-TEST-RP.txt')) { [IO.File]::ReadAllText((Join-Path $RpDir 'ENONCE-TEST-RP.txt')) } else { '' })
+Check (($RpEnonce -match 'git merge main') -and ($RpEnonce -match 'rejoue') -and ($RpEnonce -match 'avant le rapport')) 'prio:315: the launch_agent.ps1 enonce says to replay the tests after git merge main, before the report' "out=$($RpOut -join ' | ') enonce=$RpEnonce"
+
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 # 11. A known red does not block (FARAMIR-1055): Qc-Result of integrate.ps1, fed with the lines quick_check prints, read from the tool itself.
 #     Bug seen (VAGUE1-0941): "red summary : aucune regression" matched 'REGRESSION' (-match is case-insensitive), so a known red was never Known:
