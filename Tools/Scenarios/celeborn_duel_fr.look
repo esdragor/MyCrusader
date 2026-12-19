@@ -1,0 +1,6 @@
+# branches: celeborn-duel-0950
+# STATUT : CELEBORN-0950, vrai clic sur le bouton d'acceptation, texte lu a l'ecran dans la langue du scenario.
+# OBJET attendu : la fenetre de defi en haut au centre, avec ses deux boutons, dans la langue du scenario.
+# <nom de capture> | ce que l'utilisateur doit voir
+celeborn_duel_fr_defi | la fenetre de defi en haut au centre : titre, secondes, boutons ; AUCUN mot anglais
+celeborn_duel_fr_started | le duel commence apres le clic sur le bouton d'acceptation

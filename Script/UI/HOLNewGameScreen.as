@@ -58,6 +58,10 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 	UHOLDropdown RegicideList;
 	UHOLDropdown CatastropheList;
 	UHOLDropdown SacredSitesList;
+	// Biomes B4 (D660, D1082): the lobby's biome list, "Défaut : <biome de la carte>" first, then the five biomes (HOLBiomeLabel); its texts follow the map
+	// (RefreshBiome); BiomeDefaultLabel is the first text it was last given (the texts are only put back when it changes: an open list stays open).
+	UHOLDropdown BiomeList;
+	FString BiomeDefaultLabel;
 	TArray<UHOLDropdown> SlotStateLists;
 	TArray<UHOLDropdown> SlotFactionLists;
 	// D1062: the « i » beside each faction list (SlotFactionInfo<n>): that faction's sheet on the Factions page. Shown and hidden with the list (the base's Refresh).
@@ -290,6 +294,11 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 		AddNewGameCellText(Options, NAME_None, UHOLNewGameScreen::GetNewGameText(n"SacredSites"), 2, OptionLabelWidth);
 		SacredSitesList = AddNewGameDropdown(Options, n"SacredSitesDropdown", OffOn, 0, ToggleWidth);
 
+		// Biomes B4: the biome of the match under the options (the leader's, in a lobby); its texts are put by RefreshBiome.
+		UHorizontalBox BiomeLine = AddNewGameRow(Column, 0.0);
+		AddNewGameCellText(BiomeLine, NAME_None, HOLBiomeLabel::Title(), 2, NameWidth);
+		BiomeList = AddNewGameDropdown(BiomeLine, n"BiomeDropdown", HOLBiomeLabel::Choices(""), 0, MapListWidth);
+
 		// The texts under the grid: the lobby's spectators (hidden), the note, the error (hidden).
 		LobbySpectators = AddNewGameText(Column, n"SpectatorsText", FText(), 1);
 		if (LobbySpectators != nullptr)
@@ -324,6 +333,7 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 		Subscribe(RegicideList, n"OnOptionChosen");
 		Subscribe(CatastropheList, n"OnOptionChosen");
 		Subscribe(SacredSitesList, n"OnOptionChosen");
+		Subscribe(BiomeList, n"OnBiomeChosen");
 		for (int SlotIndex = 0; SlotIndex < SlotCount; SlotIndex++)
 		{
 			Subscribe(SlotStateLists[SlotIndex], n"OnSlotStateChosen");
@@ -443,6 +453,44 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 		if (!ReadConfig())
 			return;
 		SetConfigOptions(bCfgNomad, bCfgRegicide, bCfgCatastrophe, bSacredSites);
+	}
+
+	// Biomes B4: the biome chosen (choice 0 = the map's own, "default"), written to the configuration by its settings key; lobby: SendSettings (the leader's
+	// list alone is enabled); Refresh.
+	UFUNCTION()
+	void OnBiomeChosen(UHOLDropdown Dropdown, int Index)
+	{
+		SetConfigBiome(HOLBiomeLabel::ChoiceKey(Index));
+		if (IsLobby())
+			SendSettings();
+		Refresh();
+	}
+
+	// The end of Refresh (after every read of the lobby too): the first text of the list names the biome of the map shown (HOLMapRulesRead, the Maps.csv column),
+	// the choice is the configuration's. The texts are put back only when the first one changed (the map changed): SetOptions would close an open list.
+	UFUNCTION(BlueprintOverride)
+	void RefreshBiome()
+	{
+		if (BiomeList == nullptr)
+			return;
+		FString MapBiome = "";
+		if (ReadConfig())
+		{
+			FHOLMapInfoValue Info;
+			if (HOLMapRulesRead::FindByAsset(CfgMap, Info))
+				MapBiome = Info.BiomeKey;
+		}
+		const int Choice = HOLBiomeLabel::ChoiceIndex(GetConfigBiome());
+		const FString DefaultLabel = HOLBiomeLabel::MapDefault(MapBiome).ToString();
+		if (DefaultLabel != BiomeDefaultLabel)
+		{
+			BiomeDefaultLabel = DefaultLabel;
+			BiomeList.SetOptions(HOLBiomeLabel::Choices(MapBiome), Choice);
+		}
+		else
+		{
+			BiomeList.SetSelectedIndex(Choice);
+		}
 	}
 
 	// HandleStateChosen: lobby (the leader's list: Open, Closed, Not ready, Ready, AI): HOLNewGameRules::LobbyStateAction says what is sent (1 the AI, 2 the slot
@@ -618,6 +666,7 @@ class UHOLNewGameScreenScript : UHOLNewGameScreen
 		Settings.Add(NomadList);
 		Settings.Add(RegicideList);
 		Settings.Add(CatastropheList);
+		Settings.Add(BiomeList);
 		for (int Setting = 0; Setting < Settings.Num(); Setting++)
 		{
 			if (Settings[Setting] != nullptr)

@@ -449,7 +449,7 @@ try {
             $Join = @("waitmap MainMenu", "waitui", "hol.UI.Open Multiplayer", "waitui", "waitlog Multiplayer: 1 lobbies shown", "frames 3",
                 "hol.UI.Focus JoinButton0", "frames 3", "hol.UI.Key Enter 0 0.1", "wait 0.15")
             if ($Case -eq "Lobby") {
-                $Join + @("waitlog : 2 players (", "waitui", "wait 1", "capture manager_client_lobby", "wait 3", "hol.UI.Focus BackButton", "frames 3",
+                $Join + @("waitlog : 2 players (", "waitui", "wait 1", "hol.UI.Shown SacredSitesDropdown", "frames 2", "capture manager_client_lobby", "wait 3", "hol.UI.Focus BackButton", "frames 3",
                     "hol.UI.Key Enter 0 0.1", "wait 0.15", "waitlog Lobby: left", "wait 3", "quit") | Set-Content -Encoding utf8 $Sequence
                 $DonePattern = "LogHOLUI: Display: Lobby: left"
                 $GameName = "Bob"
@@ -496,11 +496,12 @@ try {
         if ($Case -eq "Lobby") { $BobOut = -not (& $HasBob) }
         if (-not $Game.HasExited) { Stop-Process -Id $Game.Id -Force -ErrorAction SilentlyContinue }
         if ($LobbyCase) {
-            $Lines = if (Test-Path $GameLog) { @(Select-String -Path $GameLog -Encoding utf8 -Pattern "Multiplayer|LogHOLUI: Display: Lobby:|Test capture|Test run|LogHOLNet: Manager:" | ForEach-Object { $_.Line }) } else { @() }
+            $Lines = if (Test-Path $GameLog) { @(Select-String -Path $GameLog -Encoding utf8 -Pattern "Multiplayer|LogHOLUI: Display: Lobby:|Shown SacredSitesDropdown|Test capture|Test run|LogHOLNet: Manager:" | ForEach-Object { $_.Line }) } else { @() }
             $Lines | ForEach-Object { Write-Host "  $_" }
             if ($Case -eq "Lobby") {
                 if (-not ($Lines -match "LogHOLUI: Display: Lobby: $($Created.lobby.id) .*: 2 players \(Alice, Bob\), you Bob, leader Alice")) { $Failure = "no 'Lobby: ... 2 players (Alice, Bob), you Bob, leader Alice'" }
                 elseif (-not ($Lines -match "LogHOLTest: Display: Test capture: manager_client_lobby")) { $Failure = "no capture" }
+                elseif (-not ($Lines -match "Shown SacredSitesDropdown: yes, greyed")) { $Failure = "the sacred sites list is not greyed for Bob, who is not the leader (D822)" }
                 elseif (-not $BobIn) { $Failure = "the manager does not have Bob in the lobby" }
                 elseif (-not ($Lines -match "LogHOLUI: Display: Lobby: left")) { $Failure = "no 'Lobby: left'" }
                 elseif (-not $BobOut) { $Failure = "Bob still in the lobby after Back" }

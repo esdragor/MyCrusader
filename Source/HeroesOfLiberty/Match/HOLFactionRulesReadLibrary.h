@@ -47,6 +47,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|FactionRules")
 	static FString FindRoleType(const FString& RolesText, const FString& Faction, const FString& Role);
 
+	/** FTable::CarriesHeroAbilities on the table read from the text (D1081): whether the unit type carries the faction's generic hero abilities. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|FactionRules")
+	static bool CarriesHeroAbilities(const FString& RolesText, const FString& Faction, const FString& UnitType);
+
 	/** FTable::HasFaction on the table read from the text. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|FactionRules")
 	static bool HasFaction(const FString& RolesText, const FString& Faction);

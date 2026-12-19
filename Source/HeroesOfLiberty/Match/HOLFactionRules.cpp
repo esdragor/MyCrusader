@@ -30,7 +30,9 @@ namespace HOLFactionRules
 			"Templars_Worker,Templars,Worker,LayBrother\n"
 			"Templars_Hero,Templars,Hero,Hero\n"
 			"Templars_MainCentre,Templars,MainCentre,MainCentre\n"
-			"Templars_Holy_Monk,Templars,Holy,Monk\n");
+			"Templars_Holy_Monk,Templars,Holy,Monk\n"
+			"Dawn_HeroAbilities,Dawn,HeroAbilities,Hero\n"
+			"Templars_HeroAbilities,Templars,HeroAbilities,Hero\n");
 		// Generated from Tools/Data/FactionOverrides.csv by Tools/Data/make_builtin_overrides.py (run it after editing the CSV);
 		// the test HeroesOfLiberty.Match.Factions.Tables keeps the two equal, line by line.
 		// BEGIN generated overrides
@@ -156,7 +158,7 @@ namespace HOLFactionRules
 
 		bool IsKnownRole(const FName Role)
 		{
-			return Role == Roles::Worker || Role == Roles::Hero || Role == Roles::MainCentre || Role == Roles::Holy;
+			return Role == Roles::Worker || Role == Roles::Hero || Role == Roles::MainCentre || Role == Roles::Holy || Role == Roles::HeroAbilities;
 		}
 
 		FTable Load()
@@ -211,6 +213,13 @@ namespace HOLFactionRules
 			}
 		}
 		return NAME_None;
+	}
+
+	bool FTable::CarriesHeroAbilities(const FName Key, const FName UnitType) const
+	{
+		// D1081: the faction's own HeroAbilities row names the type (a faction with rows but no such row has no carrier: the Legions, until the Damned Lord's kit).
+		const FName Resolved = ResolveKey(Key);
+		return Roles.ContainsByPredicate([Resolved, UnitType](const FRoleRow& Row) { return Row.Faction == Resolved && Row.Role == Roles::HeroAbilities && Row.Type == UnitType; });
 	}
 
 	TArray<FName> FTable::FindHolyTypes(const FName Key) const
@@ -294,7 +303,7 @@ namespace HOLFactionRules
 			}
 			else if (!IsKnownRole(Row.Role))
 			{
-				OutProblems.Add(FString::Printf(TEXT("Factions.csv: %s has an unknown role %s (Worker, Hero, MainCentre, Holy)"), *Cells[0], *Cells[2]));
+				OutProblems.Add(FString::Printf(TEXT("Factions.csv: %s has an unknown role %s (Worker, Hero, MainCentre, Holy, HeroAbilities)"), *Cells[0], *Cells[2]));
 			}
 			// One row per (faction, role), except Holy: a faction may have several holy types, each once.
 			else if (OutRows.ContainsByPredicate([&Row](const FRoleRow& Other)

@@ -2505,7 +2505,7 @@ UHOLScenarioPanelScript ScenarioPanel;
 			ReadySteps.Add(HOLHero::GetHeroAbilityReadyStep(PlayerSlot, EHOLHeroAbility::Banner));
 			if (View.bVisible)
 				HOLHeroBlock::SetAbilities(View, HOLHero::GetHeroState(PlayerSlot) == EHOLHeroState::Alive, View.Level, ReadySteps,
-					HOLHero::GetServerStep(), HOLHero::GetSimulationRateHz());
+					HOLHero::GetServerStep(), HOLHero::GetSimulationRateHz(), HOLHeroBlock::CarriesGenericAbilities(LocalFactionName().ToString()));
 		}
 		ShowHero(View);
 		ShowTalents(PlayerSlot, View);

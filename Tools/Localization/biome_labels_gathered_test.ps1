@@ -30,7 +30,7 @@ Test-Case 'HOLBiomeRules.as has five biome keys' ($biomeKeys.Count -eq 5)
 $labelsPath = Join-Path $Root 'Script\Biomes\HOLBiomeLabels.as'
 Test-Case 'Script\Biomes\HOLBiomeLabels.as exists' (Test-Path $labelsPath)
 $labels = if (Test-Path $labelsPath) { [IO.File]::ReadAllText($labelsPath, [Text.Encoding]::UTF8) } else { '' }
-$keys = @($biomeKeys | ForEach-Object { "Biome_$_" }) + 'Biome_MapDefault'
+$keys = @($biomeKeys | ForEach-Object { "Biome_$_" }) + @('Biome_MapDefault', 'Biome_Title')
 $sources = @{}
 foreach ($key in $keys) {
     $m = [regex]::Match($labels, 'NSLOCTEXT\(\s*"' + $ns + '"\s*,\s*"' + [regex]::Escape($key) + '"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)')
@@ -47,7 +47,8 @@ foreach ($lang in 'fr', 'en', 'ja') {
         if ($null -eq $pair) { continue }
         if ($sources.ContainsKey($key)) { Test-Case "$lang .po msgid of $key is the script's source text" ($pair[0] -eq $sources[$key]) }
         if ($key -eq 'Biome_MapDefault') { Test-Case "$lang .po text of $key keeps {0}" ($pair[1] -match '\{0\}') }
-        if ($lang -ne 'fr') { Test-Case "$lang .po translates $key (not the French source)" ($pair[1] -ne '' -and $pair[1] -ne $pair[0]) }
+        # Biome_Title is the same word in French and English ("Biome"): only ja must differ.
+        if ($lang -ne 'fr' -and -not ($lang -eq 'en' -and $key -eq 'Biome_Title')) { Test-Case "$lang .po translates $key (not the French source)" ($pair[1] -ne '' -and $pair[1] -ne $pair[0]) }
     }
 }
 

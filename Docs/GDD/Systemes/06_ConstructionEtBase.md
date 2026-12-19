@@ -89,7 +89,7 @@ La base doit être plus qu'un amas de bâtiments : défense, production, économ
 
 ### Unités et héros
 
-- Fortifications F1 à F15 : ordre et état dans le journal archivé ; à vérifier : F1 (LOCTEXT, PlannedBuildings, maillage de la Forge), F7 4a (bouton / liste), 4c (IA qui garnit, `HOLAIGarrison` présent dans main) et 4d (scénario) ; le reste est en tâches
+- Fortifications F1 à F15 : ordre et état dans le journal archivé ; F1, F7 4a et 4c VÉRIFIÉS (SAURON-0943) et F7 4d VU A L'ÉCRAN (FARAMIR-1235, 2026-12-19 12:35 : ai_garrison rejoué -Hidden depuis le worktree Faramir, preflight PASS, 3 PNG ouverts : 4 Archers de l'IA dehors puis 1 seul dehors, journal « Garrison: slot 1 puts 3 of 3 units in TowerWood ») ; à vérifier : affichage en en/ja du bouton Sortir tous (20ff49165) ; le reste est en tâches -> Docs/GDD/Systemes/06_ConstructionEtBase.md
 
 ### Relais neutres et centres secondaires *(`RelaysInProgress.md`)*
 

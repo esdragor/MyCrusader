@@ -1,0 +1,30 @@
+# Apprendre / Comment jouer : Echap au VRAI CLAVIER ferme / revient, depuis l'ecran titre (CELEBORN-1025, Tutoriel.md prio:312)
+# GESTE : vrai clic sur Apprendre (hol.Mouse.Click LearnButton), Comment jouer par hol.UI.Learn HowToPlay (meme chemin Press que le clic), puis hol.UI.Key Escape = vrai evenement Slate du clavier ; le journal imprime "Key pressed: Escape (focus: <chemin>)".
+# play.ps1 lance la partie du .json (copie d'ecran_apprendre.json) pour le pre-vol ; le scenario revient aussitot au menu.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+hol.Mouse.Click LearnButton
+waitlog Learn: learn: open
+frames 20
+capture esc_learn_open
+note Apprendre ouvert depuis le titre : Tutoriel, Escarmouche guidee, Comment jouer, Retour.
+hol.UI.Learn HowToPlay
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 20
+capture esc_howto_open
+note Comment jouer ouvert (page 1, Economie).
+hol.UI.Key Escape 0 0.1
+frames 25
+capture esc_back_to_learn
+note Echap (clavier) sur Comment jouer : l'ecran se ferme, Apprendre reaffiche, pas de menu de partie.
+hol.UI.Key Escape 0 0.1
+waitlog Learn: learn: closed
+frames 25
+capture esc_learn_closed
+note Echap (clavier) sur Apprendre : l'ecran se ferme, le menu du titre reste.
+quit

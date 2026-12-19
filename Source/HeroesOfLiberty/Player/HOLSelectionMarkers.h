@@ -270,4 +270,20 @@ public:
 	static void CollectKnightRings(const TArray<FHOLUnitView>& UnitViews, int32 OwnerSlot, const UDataTable* UnitTypes, TArray<FKnightRing>& OutRings);
 	/** The relay rings drawn (hol.Select.Report's "Relay rings:" line). */
 	const FString& DescribeRelayRings() const { return RelayRingsDescription; }
+
+	/**
+	 * Sacred sites (S5, D701; GLORFINDEL-1115): the ring of each site the local player knows (his player state's SiteViews, the
+	 * server's replicated and frozen view): the zone's outline thin in its owner's colour (dark while nobody owns it), the capture's arc
+	 * thick from the top, clockwise, in the taker's colour; as the relays' ring. Each Tick, and a test calls it.
+	 */
+	void UpdateSiteRings();
+	/** The site rings' instances (SiteRingPieces circle pieces a site at least), for the test. */
+	const UInstancedStaticMeshComponent* GetSiteRings() const { return SiteRings; }
+	/** "2 | #0 (x, y) r1200 owner 0 taker -1 fill 0 | #1 ..." or "0": what UpdateSiteRings drew last (hol.Select.Report's "Site rings:" line). */
+	const FString& DescribeSiteRings() const { return SiteRingsDescription; }
+
+private:
+	UPROPERTY(Transient)
+	TObjectPtr<UInstancedStaticMeshComponent> SiteRings;
+	FString SiteRingsDescription = TEXT("0");
 };

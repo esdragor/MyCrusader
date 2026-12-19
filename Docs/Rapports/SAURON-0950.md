@@ -1,19 +1,33 @@
-# SAURON-0950 (sans C++, voies-cpp-1455, worktree HeroesOfLiberty-Sauron)
+# SAURON-0950 : NON COMPILE (C++ ecrit, aucun build lance par l'agent)
 
-APPELS_DECLARES: ~14 (arret a 45 vus)
-HEURE_DEBUT/HEURE_FIN: 09:45:44 / 09:47:45
-PREMIER_BUILD: sans C++   BUILD: sans objet (scripts PowerShell)   LAUNCHCHECK_DEBUT: sans C++
-TEST_ROUGE: 249c8c18 (launch_agent_test.ps1, 3 cas ajoutes), assertit l'effet : oui (position de la ligne ecrite dans Auto_Journey_Jour.md)   TEST_ROUGE_SEPARE: oui (rouge vu 09:46 : 3 FAIL sur le code d'origine, la ligne partait sous le '### Seance du soir' de 2020-01-01)
-COMMITS: 2 (249c8c18 test, 0256120f correctif), dernier 09:47, merge_main_fait: non (non demande)
-TESTS: launch_agent_test.ps1 PASS (rouge 3 FAIL -> vert 0 FAIL) ; regen_tables_test.ps1 PASS (4 commandes dont make_technologies.py) ; TESTS_TAUTOLOGIQUES: 0
-ESSAIS: aucun
+Branche sauron-biomes-0950 (worktree C:\Users\baudo\Documents\HeroesOfLiberty-Sauron), depuis main 33a7998c8. Tache prio:263 Biomes B4 (D660, D1082), une seule tache (le lecteur + la liste + le scenario tiennent en 3 commits ; reste de la file non commence).
+
+```
+APPELS_DECLARES: ~38 (arret a 45 vus)
+HEURE_DEBUT/HEURE_FIN: 09:55 / 10:02
+PREMIER_BUILD: sans build (l'enonce ne demande pas que l'agent compile : lot C++ 2/3 de la principale)   BUILD: NON COMPILE   LAUNCHCHECK_DEBUT: non lance (pas de build)
+TEST_ROUGE: 8270c1b20 (Tools/Tests/map_table_test.py lit BiomeKey dans HOLMapRules.cpp) ; assertit l'effet : oui (le tableau C++ doit porter la colonne Biome de Maps.csv, carte par carte)   TEST_ROUGE_SEPARE: oui pour le lecteur (8270c1b20 test seul, rouge VU 09:56 : FAIL (8), puis e69361c85 correctif PASS (8 maps)) ; non pour la liste du salon (1d92b4cb2 : test script + code dans le meme commit, rouge non vu : aucun run d'editeur permis a l'agent)
+COMMITS: 3 (8270c1b20, e69361c85, 1d92b4cb2), dernier a 10:00, merge_main_fait: non (non fusionne : DLL non reconstruite, branche depuis main 33a7998c8)
+TESTS: python Tools/Tests/map_table_test.py PASS (8 maps) vu 09:57 ; biome_labels_gathered_test.ps1 5 FAIL attendus (Biome_Title absent de Game.manifest / archives / locres tant que le gather n'est pas lance) ; tests script NON LANCES (Test_MapRulesBiomeKey, Test_BiomeLabelLobbyChoices) ; TESTS_TAUTOLOGIQUES: 0 (les cles et libelles sont calcules par HOLMapRulesRead / HOLBiomeLabel, pas recopies)
+ESSAIS: biome_compare : LOGIQUE SEULEMENT, non joue, pas de preflight, aucun E-*.md liste
 QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
-FAIT / RESTE:
-- TACHE 1 : deja faite avant moi (1a7b76e9 « regen_tables runs make_technologies.py », present dans voies-cpp-1455) ; regen_tables.ps1 liste 4 etapes dont technologies, test regen_tables_test PASS vu 09:46. La note « regen_tables.ps1 ne lance PAS make_technologies.py » (Auto_Journey_File l.165, GALADRIEL-1110) est perimee. Aucun edit.
-- TACHE 2 : launch_agent.ps1:69-76 (ex-70) : cherche d'abord '## Agents du <date>' du jour, puis le '### Seance du soir' seulement entre cette ligne et le '## ' suivant ; repli sur l'ancien comportement (premier '### Seance du soir' du fichier) seulement si le jour n'a pas sa section. Cas testes : ancien jour + jour avec Seance du soir ; ancien jour + jour sans sous-section.
-- Suivi : ligne prio:36 et Journal de Docs/Sujets/OutilsEtProcessus.md mis a jour (edit_line.ps1). Reste de la ligne prio:36 : interdire -Root worktree d'integration, compiler les scripts d'un lot, ne pas couper un gate par Select-Object -First, comparer Tools/AutoJourney avant gate_test.
-- A integrer : branche voies-cpp-1455 (2 commits).
-NON VERIFIE: pas de lancement reel de launch_agent.ps1 sur le vrai Auto_Journey_Jour.md (test sur fichiers temporaires seulement) ; Placeholders.txt non touche (aucun provisoire).
-PROCESSUS_DETACHES: stray_processes a arrete PID 7616 (powershell) et PID 7848 (UnrealEditor.exe -game du worktree Sauron, demarre 09:46:13, pas de mon fait) ; aucun reste
-ANOMALIES_PROCESSUS: un UnrealEditor.exe -game du worktree Sauron tournait depuis 09:46:13 sans que je l'aie lance (autre session ?) ; arrete par la regle 20
-GIT_STATUS_PRINCIPALE: oui, hors docs voulus (OutilsEtProcessus.md, Auto_Journey_File.md et EtapeDefini.md regeneres par edit_line ; Auto_Journey_Jour.md, MeleeEtMarcheEnBloc.md et Docs/Rapports etaient deja modifies avant moi)
+FAIT / RESTE: voir ci-dessous
+NON VERIFIE: compilation C++ (HOLMapRules.h/.cpp, HOLMapRulesReadLibrary, HOLNewGameScreen.h/.cpp) ; compilation et tests des scripts (HOLBiomeLabels.as, HOLNewGameScreen.as, tests) ; nom du override script RefreshBiome pour BP_RefreshBiome (meme regle que ShowLobby / BP_ShowLobby) ; SetOptions de UHOLDropdown ne diffuse pas OnOptionChosen ; le manager accepte la cle "default" envoyee par SendSettings (oui par LobbyRules.Biomes) ; largeur MapList pour « Defaut : Foret sombre » ; la vue du salon (biome_compare ne montre pas la liste, seulement les 5 biomes)
+PROCESSUS_DETACHES: aucun (stray_processes.ps1 sans -Stop : « aucun processus detache pour ...HeroesOfLiberty-Sauron »)
+ANOMALIES_PROCESSUS: aucune ; dotnet BuildCookRun PID 3352 de la copie principale laisse intact
+GIT_STATUS_PRINCIPALE: 15 fichiers suivis modifies (Auto_Journey_*, GDD 11_Technologies, ENONCE-*, rapports des autres agents, + mes docs VisuelEtAnimations / EtapeDefini via edit_line) ; aucun fichier de code de la copie principale touche par moi : oui
+```
+
+## FAIT
+- Lecteur (C++, raison : table de HOLMapRules.cpp) : `FHOLMapInfo::BiomeKey` (const TCHAR*, juste apres DisplayName, initialiseurs positionnels), les huit cartes = colonne Biome de Maps.csv (Plain/Hinterland/Fords fresh_grass, Steppe/ElDorado dry_steppe, Cols snow, Forest dark_forest, Crown autumn) ; `FHOLMapInfoValue.BiomeKey` + `UHOLMapRulesReadLibrary` (script : `HOLMapRulesRead::FindByKey(...).BiomeKey`).
+- map_table_test.py : lit le TEXT() apres le NSLOCTEXT, compare a la colonne Biome.
+- Libelle « Defaut : <biome> » : deja livre (HOLBiomeLabel::MapDefault, SAURON-2250) ; ajoute `Title`, `Choices(MapBiomeKey)`, `ChoiceKey`, `ChoiceIndex` + `Test_BiomeLabelLobbyChoices` ; `Biome_Title` dans Game.po fr/en/ja.
+- Liste au salon : `BiomeDropdown` (HOLNewGameScreen.as, ligne sous les options, grisee pour qui n'est pas chef) ; `RefreshBiome()` (override script du nouvel evenement C++ `BP_RefreshBiome`, appele en fin de `Refresh()`) met le premier texte = biome de la carte affichee et le choix = `Config.Biome` ; `OnBiomeChosen` ecrit `SetConfigBiome` et envoie ; C++ : `SetConfigBiome/GetConfigBiome`, la lecture du salon pose `Config.Biome = Lobby.GetBiomeKey()`, `SendSettings` envoie `Config.Biome` (le champ biome etait vide jusqu'ici).
+- Scenario `biome_compare` (json/txt/look) : les 5 biomes sur la Plaine avec les cartes qui les ont par defaut ; Entree = suivant ; la liste du salon elle-meme n'y est pas montree.
+
+## RESTE (pour la principale)
+1. Lot C++ : `<worktree>\Tools\build.ps1 -LiveCoding=0 -Wait` (un seul build, .cpp/.h : HOLMapRules, HOLMapRulesReadLibrary, HOLNewGameScreen).
+2. `quick_check.ps1 -Parts tests` du worktree : verifier Test_MapRulesBiomeKey et Test_BiomeLabelLobbyChoices (rouge pas vu pour ce second test), et les tests HOLNewGameScreen_Test existants (un dropdown de plus).
+3. Gather Game.po (Biome_Title) puis `Tools\Localization\biome_labels_gathered_test.ps1` (doit passer a 0 FAIL).
+4. Jouer `play.ps1 biome_compare -Hidden -Root <worktree>`, ouvrir les 5 PNG ; verifier a l'ecran la liste du salon (non couverte par le scenario).
+5. Placeholders.txt : rien a ajouter ni retirer.

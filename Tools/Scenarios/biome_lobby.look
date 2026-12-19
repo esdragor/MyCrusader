@@ -1,0 +1,5 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+biome_lobby_fr_ferme | ecran Nouvelle partie en francais ; sous les options (Mode, Nomade, Regicide, Catastrophe, Sites sacres) une ligne « Biome » avec sa liste fermee qui affiche « Defaut : <biome de la carte> »
+biome_lobby_fr_ouvert | la liste Biome ouverte : « Defaut : <biome> » puis Herbe fraiche, Steppe seche, Automne, Foret sombre, Neige
+biome_lobby_en_ferme | meme ecran en anglais, la liste Biome affiche le libelle anglais du defaut (pas « Defaut : » en francais)
+biome_lobby_en_ouvert | la liste Biome ouverte en anglais : premier choix par defaut puis les cinq biomes en anglais

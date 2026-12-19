@@ -225,8 +225,47 @@ void Test_HeroBlockAbilities(FUnitTest& T)
 	ReadySteps.Add(0);
 	ReadySteps.Add(2000);
 	ReadySteps.Add(0);
-	HOLHeroBlock::SetAbilities(View, true, 1, ReadySteps, 1160, 20);
+	HOLHeroBlock::SetAbilities(View, true, 1, ReadySteps, 1160, 20, true);
 	T.AssertEquals(3, View.Abilities.Num(), "three boxes");
 	if (View.Abilities.Num() == 3)
 		T.AssertEquals("aura on, cry 42 s, banner locked 4", View.Abilities[0].Describe + ", " + View.Abilities[1].Describe + ", " + View.Abilities[2].Describe, "in order");
+}
+
+// D1081 (GALADRIEL-1045): the generic hero abilities (Serrez les rangs, Banniere) are the Paladin's alone, in the hero's block too. The chain: the faction key of a
+// seat (GetFactionKey of its EHOLFaction index, as AHOLGameState::GetSlotFaction gives it) -> the built-in Factions table (its HeroAbilities row against its Hero
+// row) -> SetAbilities -> the boxes the block shows (the aura stays, a passive one) and how many of the three are visible.
+FHOLHeroBlockView HeroBlockAbilitiesOfFaction(FUnitTest& T, EHOLFaction Faction, FString& OutKey)
+{
+	OutKey = HOLFactionRulesRead::GetFactionKey(int(Faction));
+	FHOLHeroBlockView View = HOLHeroBlock::Make(false, false, EHOLHeroState::Alive, 4, 450, 450, -1,
+		HOLHeroReturnQuote::Compute(500, EHOLHeroState::Alive, -1, 1, 500, true, false));
+	TArray<int> ReadySteps;
+	ReadySteps.Add(0);
+	ReadySteps.Add(0);
+	ReadySteps.Add(0);
+	HOLHeroBlock::SetAbilities(View, true, 4, ReadySteps, 1160, 20, HOLHeroBlock::CarriesGenericAbilities(OutKey));
+	return View;
+}
+
+void Test_HeroBlockOfTheDamnedLordHasNoCryNoBanner(FUnitTest& T)
+{
+	FString Key;
+	const FHOLHeroBlockView Legions = HeroBlockAbilitiesOfFaction(T, EHOLFaction::BlackLegions, Key);
+	T.AssertEquals("Legions", Key, "the Legions' key");
+	T.AssertEquals("DamnedLord", HOLFactionRulesRead::FindBuiltInRoleType(Key, "Hero"), "the Legions' hero is the Damned Lord");
+	T.AssertEquals(1, Legions.Abilities.Num(), "the Damned Lord's block holds the aura alone: no Serrez les rangs, no Banniere");
+	T.AssertEquals(1, Legions.NumAbilities, "one box shown of the three");
+	if (Legions.Abilities.Num() > 0)
+		T.AssertEquals("aura on", Legions.Abilities[0].Describe, "the aura is the one left");
+
+	FString DawnKey;
+	const FHOLHeroBlockView Dawn = HeroBlockAbilitiesOfFaction(T, EHOLFaction::DawnOrder, DawnKey);
+	T.AssertEquals("Dawn", DawnKey, "the Dawn's key");
+	T.AssertEquals(3, Dawn.Abilities.Num(), "the Paladin's block: aura, cry, banner");
+	T.AssertEquals(3, Dawn.NumAbilities, "three boxes shown");
+
+	FString TemplarKey;
+	const FHOLHeroBlockView Templars = HeroBlockAbilitiesOfFaction(T, EHOLFaction::Templars, TemplarKey);
+	T.AssertEquals(3, Templars.Abilities.Num(), "the Templars' Paladin: aura, cry, banner");
+	T.AssertEquals(3, Templars.NumAbilities, "the Templars: three boxes shown");
 }
