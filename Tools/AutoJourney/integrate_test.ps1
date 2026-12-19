@@ -608,6 +608,39 @@ CommitSubject $Repo 'tip-seen' 'Script/Tests/tips_test.as' 't' 'Test: gallery ma
 Git $Repo checkout -q -f main | Out-Null
 $TipSeen = Run-Plan @('-Root', $Repo, '-Branch', 'integ-tipseen', '-Greens', 'tip-seen', '-DryRun')
 Check ($TipSeen.Code -eq 0) 'L27-2: a "Test: ... (red seen on ...)" tip (red already seen, fix in the branch history) is accepted' "code=$($TipSeen.Code) out=$($TipSeen.Out -join ' | ')"
+# prio:315 (GALADRIEL-1813, celeborn-v5-1515: the branch was not replayed after its `git merge main`, only the integration checked it):
+# a green whose TIP is the merge of main (nothing after it, no "replayed" in its message) is flagged WARN in the plan ; a merge followed by a commit,
+# or a merge that says "replayed", is not ; so is a green that never merged main.
+function Merge-MainInto([string]$Repo, [string]$Branch, [string]$Message) {
+  Git $Repo checkout -q $Branch | Out-Null
+  Git $Repo merge -q --no-ff -m $Message main | Out-Null
+}
+CommitOn $Repo 'main' 'Docs/rp_main.md' 'm' | Out-Null
+foreach ($B in 'gmm', 'gmr', 'gmk') { Git $Repo branch $B main~1 | Out-Null; CommitOn $Repo $B "Script/$B.as" $B | Out-Null }
+Merge-MainInto $Repo 'gmm' 'Merge main into gmm'
+Merge-MainInto $Repo 'gmr' 'Merge main into gmr'
+CommitOn $Repo 'gmr' 'Script/gmr_after.as' 'after' | Out-Null
+Merge-MainInto $Repo 'gmk' 'Merge main into gmk, tests replayed after the merge'
+Git $Repo checkout -q main | Out-Null
+$RpBase = @('-Root', $Repo, '-Branch', 'integ-rp', '-DryRun')
+$RpMm = Run-Plan ($RpBase + @('-Greens', 'gmm'))
+Check (($RpMm.Code -eq 0) -and (@($RpMm.Out | Where-Object { $_ -match "WARN.*vert 'gmm'.*fusion de main.*rejou" }).Count -eq 1)) 'prio:315: green tip = merge of main, no replay proof : one WARN line naming the green, exit 0' "code=$($RpMm.Code) out=$($RpMm.Out -join ' | ')"
+$RpMr = Run-Plan ($RpBase + @('-Greens', 'gmr'))
+Check (($RpMr.Code -eq 0) -and (@($RpMr.Out | Where-Object { $_ -match 'WARN.*fusion de main' }).Count -eq 0)) 'prio:315: merge of main followed by a commit : no WARN' "code=$($RpMr.Code) out=$($RpMr.Out -join ' | ')"
+$RpMk = Run-Plan ($RpBase + @('-Greens', 'gmk'))
+Check (($RpMk.Code -eq 0) -and (@($RpMk.Out | Where-Object { $_ -match 'WARN.*fusion de main' }).Count -eq 0)) 'prio:315: merge of main whose message says "replayed" : no WARN' "code=$($RpMk.Code) out=$($RpMk.Out -join ' | ')"
+$RpG1 = Run-Plan ($RpBase + @('-Greens', 'g1'))
+Check (($RpG1.Code -eq 0) -and (@($RpG1.Out | Where-Object { $_ -match 'WARN.*fusion de main' }).Count -eq 0)) 'prio:315: green that never merged main : no WARN' "code=$($RpG1.Code) out=$($RpG1.Out -join ' | ')"
+# the typical enonce (launch_agent.ps1) carries the reminder: replay the tests after `git merge main`, before the report
+$RpDir = Join-Path $Tmp 'rp_enonce'
+New-Item -ItemType Directory -Path $RpDir -Force | Out-Null
+$RpJour = Join-Path $RpDir 'Auto_Journey_Jour.md'
+[IO.File]::WriteAllText($RpJour, "## Agents du $(Get-Date -Format 'yyyy-MM-dd')`r`n`r`n| Agent | Worktree | Branche | Commits | Tache | C++ |`r`n")
+$RpFv = Join-Path $RpDir 'feuvert.txt'; [IO.File]::WriteAllText($RpFv, 'test accord')
+$RpOut = @(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Here 'launch_agent.ps1') -Agent 'TEST-RP' -Root $Here -FeuVert $RpFv -Task 'tache' -JourFile $RpJour -EnonceDir $RpDir -Now '21:30' -NoGate)
+$RpEnonce = $(if (Test-Path -LiteralPath (Join-Path $RpDir 'ENONCE-TEST-RP.txt')) { [IO.File]::ReadAllText((Join-Path $RpDir 'ENONCE-TEST-RP.txt')) } else { '' })
+Check (($RpEnonce -match 'git merge main') -and ($RpEnonce -match 'rejoue') -and ($RpEnonce -match 'avant le rapport')) 'prio:315: the launch_agent.ps1 enonce says to replay the tests after git merge main, before the report' "out=$($RpOut -join ' | ') enonce=$RpEnonce"
+
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 # 11. A known red does not block (FARAMIR-1055): Qc-Result of integrate.ps1, fed with the lines quick_check prints, read from the tool itself.
 #     Bug seen (VAGUE1-0941): "red summary : aucune regression" matched 'REGRESSION' (-match is case-insensitive), so a known red was never Known:
@@ -654,5 +687,95 @@ if ($QcFn.Success) {
     Check ($RegLabel -match '^FAIL attendu') 'a REGRESSION red: row stays FAIL attendu' $RegLabel
   }
 }
+# 21. AXE 9 (GALADRIEL-1801, INTEG-1230): main moved (docs commits) while the integration ran, so the gate Merge (preflight_merge.ps1 (1)) refused the
+#     branch ("n'a pas les N dernier(s) commit(s) de main"). integrate.ps1 merges main into the integration branch JUST BEFORE the end (after the parts,
+#     no rebuild) when main's new commits are DOCS ONLY ; a commit with code (Source / Script / Content / Tools / Config) is NOT merged (it needs a rebuild)
+#     and the summary row "merge main docs" says why ; main already in the branch = SKIP. Runs on its own throwaway repo (main moves).
+$Repo2 = Join-Path $Tmp 'wt2'
+New-Item -ItemType Directory -Path $Repo2 -Force | Out-Null
+Git $Repo2 init -q -b main | Out-Null
+Git $Repo2 config user.name 'Test' | Out-Null
+Git $Repo2 config user.email 'test@example.com' | Out-Null
+Git $Repo2 config core.autocrlf false | Out-Null
+Put $Repo2 'Script/a.as' 'a'
+Put $Repo2 'Docs/Sujets/s.md' 'doc-v1'
+Put $Repo2 '.gitignore' "Binaries/`n"
+Git $Repo2 add -A | Out-Null
+Git $Repo2 commit -q -m init | Out-Null
+Git $Repo2 branch basebr main | Out-Null
+Git $Repo2 branch gm1 main | Out-Null
+CommitOn $Repo2 'gm1' 'Script/gm1.as' 'gm1' | Out-Null
+function Run-RealMain([string]$Br, [string]$BaseBr) {
+  Git $Repo2 checkout -q -f main | Out-Null
+  $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo2 -Branch $Br -Base $BaseBr -Greens gm1 -SkipBuildTests -NoGateTest -Jour (Join-Path $Tmp 'absent_Jour2.md') 2>&1 | ForEach-Object { "$_" })
+  $Rc = $LASTEXITCODE
+  $Sum = Join-Path $Repo2 "Docs\Integrate_$Br.txt"
+  $Anc = $false
+  Git $Repo2 merge-base --is-ancestor main $Br | Out-Null
+  if ($LASTEXITCODE -eq 0) { $Anc = $true }
+  return @{ Code = $Rc; Text = ($Out -join "`n"); Summary = $(if (Test-Path $Sum) { Get-Content $Sum -Raw } else { '' }); MainIn = $Anc }
+}
+# main already in the branch (nothing new since the base) : SKIP, exit 0
+$R = Run-RealMain 'integ-m0' 'main'
+Check (($R.Code -eq 0) -and $R.MainIn -and ($R.Summary -match 'merge main docs : SKIP')) 'AXE 9: main already in the integration branch : row "merge main docs : SKIP", exit 0' "code=$($R.Code) summary=$($R.Summary) out=$($R.Text)"
+# main gets a DOCS-only commit after the base : merged (no rebuild), the new doc is in the branch, the green is still there
+CommitOn $Repo2 'main' 'Docs/Sujets/s.md' 'doc-v2' | Out-Null
+Git $Repo2 checkout -q -f main | Out-Null
+$R = Run-RealMain 'integ-m1' 'basebr'
+$DocInBranch = (Git $Repo2 show 'integ-m1:Docs/Sujets/s.md' | Out-String).Trim()
+$GreenInBranch = (Git $Repo2 show 'integ-m1:Script/gm1.as' | Out-String).Trim()
+Check (($R.Code -eq 0) -and $R.MainIn -and ($DocInBranch -eq 'doc-v2') -and ($GreenInBranch -eq 'gm1')) 'AXE 9: main moved by a docs-only commit : merged into the branch (preflight (1) no longer refuses), green kept' "code=$($R.Code) main-in=$($R.MainIn) doc=$DocInBranch green=$GreenInBranch out=$($R.Text)"
+Check ($R.Summary -match 'merge main docs : PASS') 'AXE 9: the summary row says "merge main docs : PASS"' $R.Summary
+# main then gets a commit WITH CODE : not merged (needs a rebuild), the row names the file, the integration still passes
+CommitOn $Repo2 'main' 'Script/z.as' 'z' | Out-Null
+Git $Repo2 checkout -q -f main | Out-Null
+$R = Run-RealMain 'integ-m2' 'basebr'
+Check (($R.Code -eq 0) -and (-not $R.MainIn) -and ($R.Summary -match 'merge main docs : SKIP .*Script/z\.as')) 'AXE 9: main moved by a commit with code : NOT merged, the row names the code file, exit 0' "code=$($R.Code) main-in=$($R.MainIn) summary=$($R.Summary)"
+Git $Repo2 checkout -q -f main | Out-Null
+
+# 22. GALADRIEL-1915 (prio:325, axe 25 de AXES-2026-12-19.md): after a binary change, integrate.ps1 replays session_gate -Phase Essay for each DONNABLE essay
+#     fiche (essay_donnable.ps1 lists them from Retours\) ; a FAIL blocks the pass (exit 1, no merge main docs / jour synthese row) ; no donnable fiche or no
+#     binary change = SKIP. -EssayGateScript / -RetoursDir are the test's fake gate and fixture folder (-SkipBuildTests alone never runs the gate).
+$Repo3 = Join-Path $Tmp 'wt3'
+New-Item -ItemType Directory -Path $Repo3 -Force | Out-Null
+Git $Repo3 init -q -b main | Out-Null
+Git $Repo3 config user.name 'Test' | Out-Null
+Git $Repo3 config user.email 'test@example.com' | Out-Null
+Git $Repo3 config core.autocrlf false | Out-Null
+Put $Repo3 'Source/a.cpp' 'int a;'
+Put $Repo3 '.gitignore' "Binaries/`n"
+Git $Repo3 add -A | Out-Null
+Git $Repo3 commit -q -m init | Out-Null
+Git $Repo3 branch ge1 main | Out-Null
+CommitOn $Repo3 'ge1' 'Source/b.cpp' 'int b;' | Out-Null
+$Ret3 = Join-Path $Tmp 'Retours3'
+$FakeGate = Join-Path $Tmp 'fake_gate.ps1'
+$FakeCalls = Join-Path $Tmp 'fake_gate_calls.txt'
+Put $Tmp 'fake_gate.ps1' "param([string]`$Phase, [string]`$Root, [string]`$Essay, [string]`$RetoursDir)`r`nAdd-Content -Path '$FakeCalls' -Value `"`$Phase|`$Essay|`$Root`"`r`nif (`$Essay -eq 'bad_scn') { 'PASS worktree propre'; 'FAIL E-bad_one.md : commande illisible'; exit 1 }`r`n'PASS tout va bien'; exit 0`r`n"
+function Put-Fiche([string]$Name, [string]$Scn) {
+  Put $Ret3 "E-$Name.md" "# [A ESSAYER] E-$Name : a donner`r`n`r`nSTATUT : VU A L ECRAN`r`nLancer UNE commande : ``powershell -ExecutionPolicy Bypass -File C:\wt\Tools\Scenarios\play.ps1 $Scn -Root C:\wt```r`n"
+}
+Put-Fiche 'good_one' 'good_scn'
+Put $Ret3 'E-logic.md' "# [LOGIQUE SEULEMENT] E-logic : rien`r`n`r`nSTATUT : LOGIQUE SEULEMENT`r`nLancer UNE commande : ``powershell -ExecutionPolicy Bypass -File C:\wt\Tools\Scenarios\play.ps1 logic_scn -Root C:\wt```r`n"
+function Run-Essay([string]$Br, [string[]]$Extra) {
+  Git $Repo3 checkout -q -f main | Out-Null
+  $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo3 -Branch $Br -Greens ge1 -SkipBuildTests -NoGateTest -Jour (Join-Path $Tmp 'absent_Jour3.md') @Extra 2>&1 | ForEach-Object { "$_" })
+  $Rc = $LASTEXITCODE
+  $Sum = Join-Path $Repo3 "Docs\Integrate_$Br.txt"
+  return @{ Code = $Rc; Text = ($Out -join "`n"); Summary = $(if (Test-Path $Sum) { Get-Content $Sum -Raw } else { '' }) }
+}
+$R = Run-Essay 'integ-e1' @('-EssayGateScript', $FakeGate, '-RetoursDir', $Ret3)
+$Calls = @(if (Test-Path $FakeCalls) { Get-Content $FakeCalls })
+Check (($R.Code -eq 0) -and ($R.Summary -match 'gate essay : PASS.*good_scn')) 'prio:325: one donnable fiche, gate PASS : row "gate essay : PASS" names the scenario, exit 0' "code=$($R.Code) summary=$($R.Summary) out=$($R.Text)"
+Check (($Calls.Count -eq 1) -and ($Calls[0] -match '^Essay\|good_scn\|')) 'prio:325: the gate is called once, -Phase Essay, for the donnable fiche only (not the LOGIQUE SEULEMENT one)' ($Calls -join ' ; ')
+Check (($Calls.Count -eq 1) -and ($Calls[0] -like "*|$Repo3")) 'prio:325: the gate gets -Root = the integration worktree (the one that holds the new binary)' ($Calls -join ' ; ')
+Put-Fiche 'bad_one' 'bad_scn'
+$R = Run-Essay 'integ-e2' @('-EssayGateScript', $FakeGate, '-RetoursDir', $Ret3)
+Check (($R.Code -eq 1) -and ($R.Summary -match 'INTEGRATE integ-e2 : FAIL') -and ($R.Summary -match 'gate essay : FAIL.*bad_scn')) 'prio:325: a FAIL of the gate on one donnable fiche blocks the pass (exit 1, summary FAIL naming the scenario)' "code=$($R.Code) summary=$($R.Summary)"
+Check (($R.Summary -notmatch 'merge main docs :') -and ($R.Summary -notmatch 'jour synthese :')) 'prio:325: a blocked pass writes no merge main docs / jour synthese row' $R.Summary
+$R = Run-Essay 'integ-e3' @()
+Check (($R.Code -eq 0) -and ($R.Summary -match 'gate essay : SKIP')) 'prio:325: -SkipBuildTests without a fake gate never runs the real gate : row "gate essay : SKIP"' "code=$($R.Code) summary=$($R.Summary)"
+Git $Repo3 checkout -q -f main | Out-Null
+
 Write-Output "integrate_test :$(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }

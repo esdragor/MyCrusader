@@ -35,7 +35,9 @@ param(
   [switch] $SkipBuildTests,  # RESERVE AU TEST (integrate_test.ps1) : saute build.ps1 et quick_check (etapes build / tests / parts), garde toute la partie git
   [switch] $NoGateTest,        # AXE 5 : sans lui, le gate_test complet est lance DETACHE apres la fusion des verts (Docs\GATETEST-<Branch>.txt)
   [string] $GateTestScript = '',   # RESERVE AU TEST : faux gate_test ; sans lui, -SkipBuildTests ne lance pas de gate_test
-  [string] $RegenScript = ''   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
+  [string] $RegenScript = '',   # RESERVE AU TEST : script de regen factice (sans lui, -SkipBuildTests saute aussi la regen : jamais d'editeur dans le test)
+  [string] $EssayGateScript = '',   # RESERVE AU TEST : faux session_gate pour l'etape "gate essay" (sans lui, -SkipBuildTests saute cette etape)
+  [string] $RetoursDir = ''   # RESERVE AU TEST : dossier Retours\ des fiches E-*.md (defaut : Retours\ de la copie principale)
 )
 $ErrorActionPreference = 'Continue'
 if (-not $Root) { $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path }
@@ -86,6 +88,20 @@ foreach ($GreenItem in $GreenList) {
   }
 }
 if ($Bad.Count) { Write-Output "integrate : ERROR reference inconnue ou invalide : $($Bad -join ' ; ')"; exit 3 }
+# prio:315 (GALADRIEL-1813, celeborn-v5-1515: not replayed by its agent after `git merge main`, only this integration checked it): a green whose TIP is the
+# merge of main (a 2nd parent already in $Base) with nothing after it, and no "replay" / "rejou" in that message, shows no replay of the agent's tests after the
+# merge (agent_rules.md 15). WARN only (the integration runs the tests itself) ; a commit after the merge, or a message saying "replayed", silences it.
+foreach ($GreenItem in $GreenList) {
+  $GreenParents = @(Git-Out rev-parse "$GreenItem^@" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^[0-9a-f]{40}$' })
+  if ($GreenParents.Count -lt 2) { continue }
+  $MergesMain = $false
+  foreach ($GreenParent in ($GreenParents | Select-Object -Skip 1)) { Git-Out merge-base --is-ancestor $GreenParent $Base | Out-Null; if ($LASTEXITCODE -eq 0) { $MergesMain = $true } }
+  if (-not $MergesMain) { continue }
+  $GreenMsg = (@(Git-Out log -1 --format=%B "$GreenItem") -join ' ')
+  if ($GreenMsg -match '(?i)(replay|rejou)') { continue }
+  $GreenTip = (Git-Out rev-parse --short "$GreenItem^{commit}" | Select-Object -First 1).Trim()
+  Write-Output "integrate : WARN vert '$GreenItem' : son tip $GreenTip est la fusion de main sans commit apres elle ni 'replayed' dans son message : rien ne montre que l'agent a rejoue ses tests apres git merge main (agent_rules.md 15, prio:315)"
+}
 
 # Does the change set touch C++ ?
 $RedsCpp = $false
@@ -324,6 +340,8 @@ function Write-Summary([string] $Verdict) {
     if (($Key -eq 'merge verts') -and $RegenNote) { $Value += " ; regen: $RegenNote" }
     $Lines += "  $Key : $Value"
   }
+  if ($Rows.Contains('gate essay')) { $Lines += "  gate essay : $($Rows['gate essay'])" }
+  if ($Rows.Contains('merge main docs')) { $Lines += "  merge main docs : $($Rows['merge main docs'])" }
   if ($Rows.Contains('jour synthese')) { $Lines += "  jour synthese : $($Rows['jour synthese'])" }
   $Lines += "  rouges vus : $(if ($RedsSeen.Count) { $RedsSeen -join ', ' } else { if ($RedsNote) { $RedsNote } else { 'aucun' } }) ; sortie complete : Docs\Integrate_$Branch.log"
   Set-Content -Path $SummaryPath -Value $Lines -Encoding ASCII
@@ -556,6 +574,61 @@ $Result = Qc-Result $Run
 $PartsKey = "parts $PartsText"
 if (-not $Result.Ok) { $Rows[$PartsKey] = "FAIL ($(Stage-Time $Since))"; Write-Summary 'FAIL (parts)'; exit 1 }
 $Rows[$PartsKey] = "PASS ($(Stage-Time $Since))"
+# 7a. GALADRIEL-1915 (prio:325, axe 25 de AXES-2026-12-19.md): the essays played on a worktree are to be revalidated after each integration that changes the binary.
+#     When the greens made a build run (a green with C++, or a DLL that is not main's), replay `session_gate.ps1 -Phase Essay -Root <integration worktree> -Essay <scenario>`
+#     for EACH DONNABLE fiche of Retours\ (essay_donnable.ps1 : "# [A ESSAYER]", no answer, STATUT VU, a play.ps1 command) ; one FAIL blocks the pass (exit 1, before the
+#     merge of main docs and the Jour synthesis). No donnable fiche / no binary change / -SkipBuildTests without -EssayGateScript = SKIP, never a FAIL.
+$EssayGateRun = (-not $GreenBuild.Skip) -and ((-not $SkipBuildTests) -or $EssayGateScript)
+if (-not $EssayGateRun) {
+  $Rows['gate essay'] = $(if ($SkipBuildTests -and -not $EssayGateScript) { 'SKIP (-SkipBuildTests)' } else { "SKIP (binaire inchange : $($GreenBuild.Skip))" })
+} else {
+  $EssayRetours = $RetoursDir
+  if (-not $EssayRetours) { $EssayCommon = (@(Git-Out rev-parse --path-format=absolute --git-common-dir) | Select-Object -First 1); if ($EssayCommon) { $EssayRetours = Join-Path (Split-Path ($EssayCommon -replace '/', '\') -Parent) 'Retours' } }
+  $EssayList = Join-Path $PSScriptRoot 'essay_donnable.ps1'
+  $EssayGate = $(if ($EssayGateScript) { $EssayGateScript } else { Join-Path $PSScriptRoot 'session_gate.ps1' })
+  if (-not $EssayRetours -or -not (Test-Path -LiteralPath $EssayRetours -PathType Container) -or -not (Test-Path -LiteralPath $EssayList)) { $Rows['gate essay'] = "SKIP (pas de dossier Retours : $EssayRetours)" }
+  else {
+    $EssayNames = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $EssayList -Retours $EssayRetours 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '^DONNABLE ' } | ForEach-Object { ($_ -split '\s+')[1] })
+    if (-not $EssayNames.Count) { $Rows['gate essay'] = 'SKIP (aucune fiche E-*.md DONNABLE)' }
+    else {
+      $Since = Get-Date
+      $EssayFails = @()
+      foreach ($EssayName in $EssayNames) {
+        Log "integrate : gate essay $EssayName ..."
+        $EssayOut = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $EssayGate -Phase Essay -Root $Root -Essay $EssayName -RetoursDir $EssayRetours 2>&1 | ForEach-Object { "$_" })
+        $EssayCode = $LASTEXITCODE
+        Add-Content -Path $LogPath -Value ($EssayOut -join "`n") -Encoding ASCII
+        $EssayFirst = @($EssayOut | Where-Object { $_ -match '^FAIL' } | Select-Object -First 1)
+        if ($EssayCode -ne 0 -or $EssayFirst.Count) { $EssayFails += "$EssayName : $(if ($EssayFirst.Count) { ($EssayFirst[0] -replace '\s+', ' ').Trim() } else { "code $EssayCode" })" }
+      }
+      if ($EssayFails.Count) { $Rows['gate essay'] = "FAIL $($EssayFails.Count)/$($EssayNames.Count) ($(Stage-Time $Since)) : $($EssayFails -join ' ; ')"; Write-Summary 'FAIL (gate essay)'; exit 1 }
+      $Rows['gate essay'] = "PASS $($EssayNames.Count)/$($EssayNames.Count) ($(Stage-Time $Since)) : $($EssayNames -join ', ')"
+    }
+  }
+}
+Log "integrate : gate essay : $($Rows['gate essay'])"
+# 7b. AXE 9 (GALADRIEL-1801, INTEG-1230): main moves (docs commits of the main copy) while the integration runs, and the gate Merge (preflight_merge.ps1 (1))
+#     then refuses the branch ("n'a pas les N dernier(s) commit(s) de main"). JUST BEFORE the end (after the parts), merge main into the integration branch
+#     when ALL its new commits are docs (Docs/ Retours/ or a root *.md / *.txt) : no rebuild, no retest (nothing the tests read changed). A commit with code
+#     is NOT merged here (it needs a rebuild : the main session decides) ; a conflict is aborted ; the row "merge main docs" says which. Never blocks.
+$JourTip = ((Git-Out rev-parse HEAD) | Select-Object -First 1)   # tip of the integration BEFORE this merge : the Agent trailers of main's docs commits are not integration agents
+$MainDocsPattern = '^(Docs/|Retours/|[^/]+\.(md|txt)$)'
+$NewMainText = "$((Git-Out rev-list --count HEAD..main) | Select-Object -First 1)".Trim()
+if ($NewMainText -notmatch '^\d+$') { $Rows['merge main docs'] = "SKIP (main introuvable : $NewMainText)" }
+elseif ([int]$NewMainText -eq 0) { $Rows['merge main docs'] = 'SKIP (main deja dans la branche)' }
+else {
+  $NewMainFiles = @(Git-Out diff --name-only HEAD...main | Where-Object { $_ })
+  $NewMainCode = @($NewMainFiles | Where-Object { $_ -notmatch $MainDocsPattern })
+  if ($NewMainCode.Count) { $Rows['merge main docs'] = "SKIP ($NewMainText commit(s) de main avec du code, pas fusionnes sans rebuild : $((@($NewMainCode | Select-Object -First 3)) -join ', '))" }
+  else {
+    $MergeOut = Git-Out merge --no-edit main
+    $MergeCode = $LASTEXITCODE
+    Add-Content -Path $LogPath -Value ($MergeOut -join "`n") -Encoding ASCII
+    if ($MergeCode -eq 0) { $Rows['merge main docs'] = "PASS ($NewMainText commit(s) de docs de main fusionnes, sans rebuild)" }
+    else { Git-Out merge --abort | Out-Null; $Rows['merge main docs'] = "SKIP (conflit en fusionnant main, abandonne : $((@($MergeOut | Select-Object -Last 1)) -join ' '))" }
+  }
+}
+Log "integrate : merge main docs : $($Rows['merge main docs'])"
 # 8. D1049 = A (SAURON-0918): ONE synthesis line per PASSING integration in Auto_Journey_Jour.md (jour_synthese.ps1 -Write). Never blocks the integration.
 #    Jour = -Jour, else Auto_Journey_Jour.md of the main copy (parent of the git common dir) ; absent file = SKIP. Agents = the `Agent:` trailers of the commits
 #    brought in since main (else the green names) ; tests = the N/N of the "tests verts" row.
@@ -565,7 +638,7 @@ $JourTool = Join-Path $PSScriptRoot 'jour_synthese.ps1'
 if (-not $JourFile -or -not (Test-Path -LiteralPath $JourFile) -or -not (Test-Path -LiteralPath $JourTool)) {
   $Rows['jour synthese'] = 'SKIP (pas de Jour : ' + $(if ($JourFile) { $JourFile } else { 'chemin inconnu' }) + ')'
 } else {
-  $JourAgents = @(Git-Out log "$MainSha..HEAD" '--format=%(trailers:key=Agent,valueonly,separator=%x2C)' | ForEach-Object { $_ -split '[,;]' } | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | Select-Object -Unique)
+  $JourAgents = @(Git-Out log "$MainSha..$JourTip" '--format=%(trailers:key=Agent,valueonly,separator=%x2C)' | ForEach-Object { $_ -split '[,;]' } | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | Select-Object -Unique)
   if (-not $JourAgents.Count) { $JourAgents = @($GreenList) }
   $JourSha = ((Git-Out rev-parse --short=7 HEAD) | Select-Object -First 1)
   $JourTests = if ("$($Rows['tests verts'])" -match '(\d+/\d+)') { $Matches[1] } else { 'non-lus' }

@@ -13,6 +13,7 @@
 #   Les python/pythonw/py dont la ligne de commande contient le Root sont du type Python (L11-1, 2026-11-10 : 7 glade_budget.py orphelins) et sont arretes
 #   comme les autres restes ; -PythonOnly se limite a eux. Le Root doit apparaitre en chemin COMPLET (suivi de \ / " ' espace ou fin) : jamais un autre
 #   projet (ProjectShiva / AS_3) ni un worktree au prefixe voisin.
+#   ARWEN-1801 (2026-12-19) : -Stop avec le Root de la copie principale (dossier .git) est REFUSE, code 2, rien n'est arrete.
 #   Test : stray_processes_test.ps1 (faux build / faux editeur / faux python, code 0 = vert).
 # Le rapport d'agent a un champ PROCESSUS_DETACHES : colle ici la sortie (ou "aucun").
 param(
@@ -145,6 +146,12 @@ if ($list.Count -eq 0) { Write-Output "aucun processus detache pour $rootFull"; 
 Write-Output ("{0} processus pour {1} ({2} a arreter) :" -f $list.Count, $rootFull, $strays.Count)
 Show $list
 if ($strays.Count -eq 0) { Write-Output 'aucun reste (seulement des builds en cours)'; exit 0 }
+if ($Stop -and (Test-Path -LiteralPath (Join-Path $rootFull '.git') -PathType Container)) {
+  # ARWEN-1801 (2026-12-19, prio:1, suite de D1084) : la copie principale (dossier .git ; un worktree n'a qu'un FICHIER .git) heberge les sessions, les
+  # publications et les builds des AUTRES : 0a-JOUR-0935 (publish.ps1 PID 5724 et 32256) et 0a-PROC-1925 (4 processus) y ont arrete des processus etrangers.
+  Write-Output "REFUSE : -Stop sur la copie principale ($rootFull) ; jamais stray_processes.ps1 -Stop avec ce Root (aucun processus arrete)."
+  exit 2
+}
 if ($Stop) {
   foreach ($s in $strays) {
     Stop-Stray $s.Pid

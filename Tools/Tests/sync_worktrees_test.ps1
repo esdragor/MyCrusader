@@ -53,6 +53,46 @@ try {
     $o = Sync @('-DryRun'); Check ($o -match 'retard de 1 commit' -and $o -notmatch 'puis build') 'dry run: lagging, no build announced for a docs change'
     $o = Sync @(); Check ($o -match 'mis a jour' -and $o -notmatch 'build lance') 'docs-only merge launches no build'
 
+    # CELEBORN-1801 (prio:7, axe 7 du 2026-12-19) : a la cloture de 16:01 Celeborn a ete fusionne (+15 de main, sans diff de code) mais pas construit,
+    # alors que sa DLL (2026-12-18 23:59) etait plus ancienne que son dernier commit de code : seul le chemin "deja a jour" jugeait le binaire.
+    Write-Output '--- 1b. docs-only merge but the binary was ALREADY stale (older than the last code commit): the build is chained'
+    (Get-Item (Join-Path $Wt 'Binaries\Win64\x.dll')).LastWriteTime = (Get-Date).AddHours(-2)
+    $before = DllTime
+    Commit-OnMain 'Docs\note2.md' 'doc2' 'docs only, binary already stale'
+    $o = Sync @('-WaitBuilds')
+    Check ($o -match 'mis a jour .*build lance') 'docs-only merge with an already stale binary chains the build' $o
+    Check ($o -match 'build HeroesOfLiberty-T \| code 0 \| build : PASS') 'that build ends PASS (1b)' $o
+    Check ((DllTime) -gt $before) 'binary refreshed after the docs-only merge (1b)' "before $before after $(DllTime)"
+
+    # GLORFINDEL-1813 (prio:6, axe 6) : a la cloture de 16:01 la copie principale (hors de HeroesOfLiberty-*) n'etait pas construite par la sync :
+    # sa DLL avait 44 commits Source de retard et le gate refusait tout agent enracine dans la copie principale. La sync juge aussi son binaire
+    # (meme Test-StaleBinary) et lui lance Tools\build.ps1 ; elle ne fusionne rien dans main et ne modifie aucun fichier suivi.
+    Write-Output '--- 1c. the main copy itself: stale binary is built by the sync (DryRun/-NoBuild only report), fresh binary is left alone'
+    $MainDll = Join-Path $Main 'Binaries\Win64\x.dll'
+    $fakeBase = Get-Content $Fake -Raw
+    Set-Content $Fake ("Set-Content '" + $MainDll + "' (Get-Date -Format o)`r`n" + $fakeBase)   # before the base's final exit 0
+    New-Item -ItemType Directory -Force (Split-Path $MainDll) | Out-Null
+    Set-Content $MainDll 'old'
+    (Get-Item $MainDll).LastWriteTime = (Get-Date).AddHours(-2)
+    $mainHead = (RunGit $Main @('rev-parse', 'HEAD') | Out-String).Trim()
+    $mainBefore = (Get-Item $MainDll).LastWriteTime
+    $o = Sync @('-DryRun')
+    Check ($o -match 'MyCrusader \| main \|.*build a lancer') '1c dry run: the main copy is named with its build to launch' $o
+    Check ((Get-Item $MainDll).LastWriteTime -eq $mainBefore) '1c dry run: the main binary is untouched'
+    $o = Sync @('-NoBuild')
+    Check ($o -match 'MyCrusader \| main \|.*-NoBuild' -and $o -notmatch 'build lance') '1c -NoBuild: the stale main binary is flagged, no build launched' $o
+    $o = Sync @('-WaitBuilds')
+    Check ($o -match 'MyCrusader \| main \|.*build lance \(priorite basse') '1c: the stale main copy gets a low-priority build' $o
+    Check ($o -match 'build MyCrusader \| code 0 \| build : PASS') '1c: the main build ends PASS' $o
+    Check ((Get-Item $MainDll).LastWriteTime -gt $mainBefore) '1c: the main binary is now newer' "before $mainBefore after $((Get-Item $MainDll).LastWriteTime)"
+    Check (((RunGit $Main @('rev-parse', 'HEAD') | Out-String).Trim() -eq $mainHead) -and -not (RunGit $Main @('status', '--porcelain', '--untracked-files=no') | Out-String).Trim()) '1c: main HEAD unchanged and no tracked file modified (no code written in main)'
+    $csvText = if (Test-Path $Csv) { Get-Content $Csv -Raw } else { '' }
+    Check ($csvText -match 'MyCrusader.*PASS.*normal') '1c: the main build went through the queue with priority normal' $csvText
+    $o = Sync @()
+    Check ($o -match 'MyCrusader \| main \|.*binaire a jour' -and $o -notmatch 'build lance') '1c: the main copy with a fresh binary is left alone' $o
+    Set-Content $Fake $fakeBase
+    Remove-Item -Recurse -Force (Join-Path $Main 'Binaries') -ErrorAction SilentlyContinue   # later sections: main without a binary = nothing to compare
+
     Write-Output '--- 2. code change on main, -NoBuild: merged, stale binary is flagged and the gate WARNs'
     (Get-Item (Join-Path $Wt 'Binaries\Win64\x.dll')).LastWriteTime = (Get-Date).AddHours(-1)
     Commit-OnMain 'Source\a.cpp' 'v2' 'code change 2'

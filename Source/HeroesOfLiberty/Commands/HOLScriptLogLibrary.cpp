@@ -3,6 +3,7 @@
 #include "Commands/HOLScriptLogLibrary.h"
 
 #include "HeroesOfLibertyLog.h"
+#include "HAL/PlatformTime.h"
 
 namespace
 {
@@ -55,4 +56,9 @@ bool UHOLScriptLogLibrary::LogWarning(const FName Category, const FString& Line)
 bool UHOLScriptLogLibrary::LogError(const FName Category, const FString& Line)
 {
 	return Emit(Category, ELogVerbosity::Error, Line);
+}
+
+double UHOLScriptLogLibrary::WallSeconds()
+{
+	return FPlatformTime::Seconds();
 }

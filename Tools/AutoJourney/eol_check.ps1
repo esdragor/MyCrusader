@@ -15,7 +15,21 @@ $BinarySpecs = @('.', ':(exclude)*.uasset', ':(exclude)*.umap', ':(exclude)*.png
 $listed = @(git -C $Root ls-files --eol -- $BinarySpecs 2>$null)
 if ($LASTEXITCODE -ne 0) { Write-Output "ERREUR git ls-files a echoue dans $Root (code $LASTEXITCODE) : fins de ligne NON controlees"; exit 2 }
 $mixed = @($listed | Where-Object { $_ -match '\bw/mixed\b' } | ForEach-Object { ($_ -split "`t", 2)[1] })
-if ($mixed.Count -eq 0) { Write-Output "aucun fichier mixte dans $Root"; exit 0 }
+# ARWEN-1813 (prio:312) : les rapports d'agents (Docs\Rapports) naissent mixtes : Write ecrit en LF, puis Add-Content / une redirection
+# PowerShell ajoute une ligne en CRLF (ARWEN-1115.md L15, ARWEN-1127m1.md L29). Tant qu'ils ne sont pas commites, `git ls-files --eol`
+# ne les voit pas (la cloture les signale apres coup, fichier suivi). On releve donc aussi les fichiers texte NON SUIVIS (non ignores) de
+# Docs\Rapports ; -Fix les remet en CRLF sans jamais les mettre en scene.
+$untracked = @()
+$others = @(git -C $Root ls-files --others --exclude-standard -- 'Docs/Rapports' 2>$null)
+foreach ($u in $others) {
+  if ($u -notmatch '\.(md|txt|log)$') { continue }
+  # un rapport en cours d'ecriture par un autre agent est verrouille : on le saute (releve au prochain passage), jamais une exception
+  try { $ub = [IO.File]::ReadAllBytes((Join-Path $Root $u)) } catch { continue }
+  $hasCrlf = $false; $hasLf = $false
+  for ($i = 0; $i -lt $ub.Length; $i++) { if ($ub[$i] -eq 10) { if ($i -gt 0 -and $ub[$i - 1] -eq 13) { $hasCrlf = $true } else { $hasLf = $true }; if ($hasCrlf -and $hasLf) { $untracked += $u; break } } }
+}
+if ($mixed.Count -eq 0 -and $untracked.Count -eq 0) { Write-Output "aucun fichier mixte dans $Root"; exit 0 }
+$mixed = @($mixed) + @($untracked)
 foreach ($f in $mixed) {
   $path = Join-Path $Root $f
   if (-not $Fix) { Write-Output "MIXTE $f"; continue }
@@ -29,8 +43,10 @@ foreach ($f in $mixed) {
   [IO.File]::WriteAllBytes($path, $out.ToArray())
   # git prend un changement de taille pour une modification (status ' M' alors que diff est vide) : si le contenu converti est celui de l'index,
   # `git add` ne met en scene que le releve (aucun changement de contenu) ; un fichier vraiment modifie par ailleurs n'est jamais mis en scene.
-  git -C $Root diff --quiet -- $f 2>$null
-  if ($LASTEXITCODE -eq 0) { git -C $Root add -- $f 2>$null }
+  if ($untracked -notcontains $f) {   # un rapport non suivi n'est jamais mis en scene (git add) : l'agent ou commit_docs le commite
+    git -C $Root diff --quiet -- $f 2>$null
+    if ($LASTEXITCODE -eq 0) { git -C $Root add -- $f 2>$null }
+  }
   Write-Output "CORRIGE $f"
 }
 if ($Fix) { exit 0 } else { Write-Output "$($mixed.Count) fichier(s) mixte(s) : relancer avec -Fix"; exit 1 }

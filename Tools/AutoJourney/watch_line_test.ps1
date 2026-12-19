@@ -107,6 +107,31 @@ Check ($o[0] -match 'Jade rapport IRIS-1710' -and $o[0] -notmatch 'Iris rapport'
 Check ($o[0] -match 'sans activite 45 min : Iris$' -and $o[0] -notmatch 'sans activite[^;]*(Haldir|Jade)') 'enonce worktree : Haldir and Jade have a fresh report (not idle) ; Iris, with no report of its own, is the only idle one' "out=$($o -join '|')"
 $o = Run $V
 Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR RIEN .*sans activite 45 min : Iris$') 'enonce worktree : nothing changed = ONE line RIEN, still only Iris idle' "code=$Code out=$($o -join '|')"
+# SAURON-1813 (prio:311) : exit code 255 instead of 3 seen at 15:11. Two veilleur runs overlapping (monitor + manual run in the same minute) share ONE state file.
+# (a) forced clock stepping across a line-hour change (15:10 -> 15:11 -> 15:12) : each run with a change = ONE line CHANGE carrying the forced HH:mm, exit 3 (never another code) ;
+# (b) the state file held by another process (the overlapping run) : the contract is still ONE line and a code of the contract (2 = unusable), never raw .NET exception text,
+#     never a false "everything changed" (code 3), and the state left untouched.
+$Wts5 = Join-Path $Tmp 'wts5'; $Rap5 = Join-Path $Tmp 'Rapports5'; $State5 = Join-Path $Tmp 'watch5.state'
+New-Item -ItemType Directory -Path $Rap5 -Force | Out-Null
+NewRepo (Join-Path $Wts5 'HeroesOfLiberty-Kappa')
+$wk = Join-Path $Wts5 'HeroesOfLiberty-Kappa'
+$K = @('-Main', $Main, '-Docs', $Wts5, '-ReportDir', $Rap5, '-StateFile', $State5)
+$null = Run ($K + @('-Now', '15:09'))
+foreach ($hm in '15:10', '15:11', '15:12') {
+  Put (Join-Path $wk 'f.txt') "dirty $hm`n"; git -C $wk commit -q -am "c $hm" 2>&1 | Out-Null
+  $o = Run ($K + @('-Now', $hm))
+  Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match "^VEILLEUR CHANGE $hm : .*Kappa") "forced clock $hm : a change = ONE line CHANGE with that HH:mm, exit 3 (not 255)" "code=$Code out=$($o -join '|')"
+  $o = Run ($K + @('-Now', $hm))
+  Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match "^VEILLEUR RIEN $hm ") "forced clock $hm : same state again = ONE line RIEN, exit 0" "code=$Code out=$($o -join '|')"
+}
+$before = [IO.File]::ReadAllText($State5)
+Put (Join-Path $wk 'f.txt') "dirty overlap`n"; git -C $wk commit -q -am 'c overlap' 2>&1 | Out-Null
+$lock = [IO.File]::Open($State5, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+try { $o = Run ($K + @('-Now', '15:11')) } finally { $lock.Close() }
+Check ($Code -eq 2 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR ERREUR ' -and $o[0] -notmatch 'Exception') 'state held by an overlapping run : ONE line ERREUR (no .NET exception text), exit 2, not a false CHANGE' "code=$Code out=$($o -join '|')"
+Check ([IO.File]::ReadAllText($State5) -eq $before) 'state held by an overlapping run : the state file is left untouched' ''
+$o = Run ($K + @('-Now', '15:12'))
+Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match 'Kappa') 'after the overlap : the change that was not consumed is still reported (exit 3)' "code=$Code out=$($o -join '|')"
 Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 if ($Fails -gt 0) { Write-Output "watch_line_test : $Fails FAIL"; exit 1 }
 Write-Output 'watch_line_test : all PASS'

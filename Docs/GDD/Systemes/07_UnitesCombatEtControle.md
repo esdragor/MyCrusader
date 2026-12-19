@@ -150,7 +150,7 @@ Les contres reposent sur des **bonus de dégâts par catégorie d'armure**, comm
 ### Notes de la file
 
 - (Arwen, 2026-11-22 DOCS-1122c) furtivité : rendu = D887 (A, sinon C) ; zone à peindre ; GetLocalPlayerSlot en réseau vérifié par lecture, correct, rien à corriger (ARWEN-0943, 2026-12-10), pas de test exécuté en client distant
-- (Arwen, ARWEN-0950, 2026-12-15) furtivite, essai a deux clients : FAIT avec un VRAI clic droit d'Alice (stealth_two_clients_run.ps1, branche furtif-vue-1530 ae21fd437 + 4b5cdc18c, pas dans main) : PASS 9/9 deux fois, temoin -Witness rouge ; reste : une unite deja recue puis masquee a l'ecran d'un humain (variante) ; branche prete a fusionner
+- (Arwen, ARWEN-0950, 2026-12-15) furtivite, essai a deux clients : FAIT avec un VRAI clic droit d'Alice (stealth_two_clients_run.ps1, branche furtif-vue-1530 ae21fd437 + 4b5cdc18c, DANS main, ancetres de main vus 2026-12-19 19:2x par GALADRIEL-1915) : PASS 9/9 deux fois, temoin -Witness rouge ; reste : une unite deja recue puis masquee a l'ecran d'un humain (variante)
 
 ### Historique encore ouvert
 
