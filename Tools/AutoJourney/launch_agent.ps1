@@ -5,7 +5,7 @@
 # Sortie : UNE ligne. `PASS <AGENT> arret HH:mm enonce <chemin>` (code 0) ou `FAIL <premiere ligne FAIL du gate / de l'erreur>` (code 1 gate, 2 erreur).
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agent <ID> -Root <worktree> -Task <texte> [-Tache <texte multi-ligne>] [-Cpp] [-Bug : bug de cause inconnue, L29-3 ; agent de diagnostic dedie de 60 min, -Minutes explicite gagne] [-Recette : agent de recette de 45 min, deux agents = deux lancements, -Minutes explicite gagne] [-After : l'agent lance after_commit.ps1, brief_commun 3i] [-Diag : diagnostic delegue, brief_commun 3j] [-Integration : agent d'integration, 75 min, fusion puis passe suivante, brief_commun 3l ; -Minutes explicite gagne] [-Domain "<mots ou chemins>" : avertit si Docs\Domaines_pris.md les donne a un autre agent, brief_commun 3k ; -DomainsFile <chemin> pour les tests]
 # SAURON-1010 : -Root d'un worktree d'integration (branche integ-N) = FAIL (code 1) sauf -FeuVert <fichier existant non vide portant l'accord ecrit de l'utilisateur>.
-# Options de test : -JourFile <chemin> (defaut <copie principale>\Auto_Journey_Jour.md), -EnonceDir <dossier> (defaut <copie principale>\Docs\Rapports),
+# Options de test : -JourFile <chemin> (defaut <copie principale>\Auto_Journey_Jour.md), -EnonceDir <dossier> (defaut <copie principale>\Docs\Rapports), -RapportDir <dossier> (defaut = -EnonceDir ; un <AGENT>.md qui y existe = FAIL nom pris, ELROND-1801),
 #                   -Now 'HH:mm' (heure du lancement), -NoGate (saute session_gate), -GateScript <ps1> (remplace session_gate), -Minutes N (defaut 30).
 param(
   [Parameter(Mandatory = $true)][string]$Agent,
@@ -48,6 +48,12 @@ if ($foreignHit) { Stop-Launch "-Root $Root est un worktree ETRANGER declare ($(
 
 # 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent
 #    (ARWEN-1415 / CELEBORN-1415 : rejeux -Root Haldir non comptes). Refus sans feu vert ecrit : -FeuVert <fichier existant, non vide>.
+# ELROND-1801 (prio:3, axe 3) : un nom d'agent dont Docs\Rapports\<AGENT>.md existe est refuse (GALADRIEL-1145 et ETAPE0-0945 avaient ecrase un rapport ancien) ;
+#    avant le gate et meme avec -NoGate / -Integration : prends un autre nom (suffixe) ou archive l'ancien rapport.
+if (-not $RapportDir) { $RapportDir = $EnonceDir }
+$oldReport = Join-Path $RapportDir ($Agent + '.md')
+if (Test-Path -LiteralPath $oldReport -PathType Leaf) { Stop-Launch "nom d'agent deja pris : $oldReport existe (rapport a ne pas ecraser) ; choisis un autre nom (suffixe, ex. $Agent-b) ou archive l'ancien rapport dans Docs\Rapports\_<date>" 1 }
+
 $rootBranch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
 if ($rootBranch -match '^integ-' -and -not $Integration) {
   $greenOk = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
