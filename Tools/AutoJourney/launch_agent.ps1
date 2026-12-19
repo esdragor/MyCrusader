@@ -133,14 +133,16 @@ $e.Add("$ar $a2 $stop (Get-Date PowerShell lu juste avant ; $Minutes min ou 45 a
 $e.Add(('Worktree {0} (branche {1}) ; {2}.' -f $Root, $branch, $sc))
 # ELROND-1801 (prio:10, axe 10) : 0a-JOUR-0935 et RECETTE-1355 n'avaient pas de ligne de file donc aucun document de sujet : ces agents recoivent Docs/Sujets/OutilsEtProcessus.md par defaut
 $defaultDocText = if ($Agent -imatch '^(0a|ETAPE0|RECETTE|ESSAIS|INTEG|CLOTURE)-') { ' Si la file n''a aucune ligne de file a ton nom, ton document de sujet par defaut est Docs/Sujets/OutilsEtProcessus.md : ton avancement et ton journal s''y ecrivent.' } else { '' }
-# ELROND-1813 (prio:313, axe 13) : stub (red commit) : $isReader est calcule mais l'enonce ne s'en sert pas encore
+# ELROND-1813 (prio:313, axe 13) : la regle "premier Edit avant le 6e appel" ne va pas aux agents de lecture (0a, ETAPE0, recette, cloture, integration, essais : 9e a ~24e appel
+#    avant le premier Edit) : par le nom, ou par -Recette / -Integration ; leur enonce garde 8 lignes, la clause de la ligne 5 est remplacee par une phrase
 $isReader = ($Agent -imatch '^(0a|ETAPE0|RECETTE|ESSAIS|INTEG|CLOTURE)-') -or $Recette -or $Integration
 $e.Add(('Lis ta ligne de {0}\Auto_Journey_File.md, puis dans {0} le document de sujet nomme a la fin (" -> Docs/...") : regles, "## Avancement", fin de "## Journal" ; ta tache, ton avancement et ton journal s''y ecrivent (edit_line.ps1).{1}' -f $MainRoot, $defaultDocText))
 $bugText = if ($Bug) { ' Agent de diagnostic d' + [char]0xE9 + 'di' + [char]0xE9 + ' (' + $Minutes + ' min) : tu reprends le journal du bug (fin de "## Journal" du document de sujet), une seule t' + [char]0xE2 + 'che, le bug. Bug de cause inconnue : run instrumente (journaux, compteurs) d''abord, aucun correctif avant une cause vue au journal (brief_commun.md 3g, L29-3).' } else { '' }
 $recText = if ($Recette) { ' Recette (' + $Minutes + ' min) : joue les sc' + [char]0xE9 + 'narios de ta part, ouvre chaque PNG avec Read et dis ce que tu y vois (un sc' + [char]0xE9 + 'nario sans PNG regard' + [char]0xE9 + ' = non recett' + [char]0xE9 + ').' } else { '' }
 $afterText = if ($After) { (' Apres ton dernier commit vert : lance powershell -ExecutionPolicy Bypass -File {0}\Tools\AutoJourney\after_commit.ps1 {0} (un appel bloquant, une ligne PASS/FAIL) et colle cette ligne dans le champ AFTER_COMMIT de ton rapport (brief_commun.md 3i).' -f $Root) } else { '' }
 $diagText = if ($Diag) { ' Diagnostic d' + [char]0xE9 + 'l' + [char]0xE9 + 'gu' + [char]0xE9 + ' : tu lis toi-meme la sortie de gate_test / status.ps1 ; la principale ne la lit jamais, ton rapport donne la cause en une ligne (brief_commun.md 3j).' } else { '' }
-$e.Add(('{0} : {1} ; premier Edit avant le 6e appel ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText))
+$firstEditText = if ($isReader) { 'Agent de lecture (0a, ETAPE0, RECETTE, ESSAIS, INTEG, CLOTURE) : la regle du premier Edit ne t''est pas imposee, lis ce que ta tache demande puis ecris ton journal et ton rapport' } else { 'premier Edit avant le 6e appel' }
+$e.Add(('{0} : {1} ; {6} ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText, $firstEditText))
 $taken = @()
 if ($Domain.Trim() -and (Test-Path -LiteralPath $DomainsFile)) { . (Join-Path $Here 'domaines_pris.ps1'); $taken = @(Get-DomainConflict -TableLines (Get-Content -LiteralPath $DomainsFile -Encoding UTF8) -Domain $Domain -Agent $Agent) }
 $takenText = if ($taken.Count) { ' ATTENTION, domaine deja pris (Domaines_pris.md) : ' + ($taken -join ', ') + ' ; ne touche pas leurs fichiers.' } else { '' }
