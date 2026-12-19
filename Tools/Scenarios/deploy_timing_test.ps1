@@ -85,7 +85,7 @@ function Test-RealCamera() {
     $Views = @()
     foreach ($Line in $Lines) {
         if ($Line -match '^hol\.Camera\.TestCursor\s+([\d.]+)\s+([\d.]+)\s*$') { $Cx = [double]$Matches[1]; $Cy = [double]$Matches[2] }
-        elseif ($Line -match '^hol\.Camera\.TestCursor\s+off') { $Cx = 0.5; $Cy = 0.5 }
+        elseif ($Line -match '^hol\.Camera\.TestCursor\s+(off|\"\")') { $Cx = 0.5; $Cy = 0.5 }
         elseif ($Line -match '^wait\s+([\d.]+)') {
             $S = [double]$Matches[1]
             if ($Cy -le 0.05) { $X += $Speed * $S } elseif ($Cy -ge 0.95) { $X -= $Speed * $S }
