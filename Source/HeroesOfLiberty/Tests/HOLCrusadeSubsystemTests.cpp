@@ -2,6 +2,7 @@
 
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Match/HOLGameState.h"
 #include "Misc/AutomationTest.h"
 #include "Simulation/HOLCrusadeBoard.h"
 #include "Simulation/HOLCrusadeSubsystem.h"
@@ -381,6 +382,62 @@ bool FHOLCrusadeBirthContingentsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the lane unit of the list is born"), Born[1], 3);
 	Units->GetPopulationByOwner(ByOwner);
 	TestEqual(TEXT("no contingent uses a population place"), ByOwner.IsValidIndex(0) ? ByOwner[0] : 0, PopulationBefore);
+	return true;
+}
+
+// FARAMIR-1915 (AppelDeCroisade.md prio:20 point 3, D358): a defeated slot has nothing born any more, and BirthContingents answers what the unit subsystem
+// ACCEPTED, not what was asked: the call of a defeated slot gives 0 and no unit, a living slot still gets its whole list (asked = born). The count is
+// compared with the units really standing after the births are served (the real chain: RequestUnits refuses, ServeBirthRequests creates).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeBirthContingentsDefeatedTest, "HeroesOfLiberty.Crusade.BirthContingentsDefeated",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeBirthContingentsDefeatedTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	AHOLGameState* State = Fixture.World->SpawnActor<AHOLGameState>();
+	Fixture.World->SetGameState(State);
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	if (!TestNotNull(TEXT("the game state"), State) || !TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units))
+	{
+		return false;
+	}
+	const FName Pilgrim(TEXT("ArmedPilgrim"));
+	const FName Sergeant = UHOLCrusadeSubsystem::GetCrusaderTypeName();
+	const FVector MainCentre(-5000.0, -5000.0, 0.0);
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0) };
+	const TArray<FName> Types = { Pilgrim, Sergeant };
+	const TArray<int32> Counts = { 7, 3 };
+	TestTrue(TEXT("slot 0 is defeated"), State->DefeatSlot(0, EHOLDefeatReason::Surrender));
+
+	const int32 Answer = Crusade->BirthContingents(0, Types, Counts, Citadels, MainCentre);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	int32 Standing = 0;
+	TArray<uint32> Ids;
+	Units->GetAllUnitIds(Ids);
+	for (const uint32 Id : Ids)
+	{
+		FHOLUnitView View;
+		Standing += Units->GetUnitView(Id, View) && View.OwnerPlayer == 0 ? 1 : 0;
+	}
+	TestEqual(TEXT("a defeated slot has no crusader born"), Standing, 0);
+	TestEqual(TEXT("BirthContingents answers what was born, not what was asked"), Answer, Standing);
+
+	const int32 LivingAnswer = Crusade->BirthContingents(1, Types, Counts, Citadels, MainCentre);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	int32 LivingStanding = 0;
+	Units->GetAllUnitIds(Ids);
+	for (const uint32 Id : Ids)
+	{
+		FHOLUnitView View;
+		LivingStanding += Units->GetUnitView(Id, View) && View.OwnerPlayer == 1 ? 1 : 0;
+	}
+	TestEqual(TEXT("a living slot gets its whole list"), LivingStanding, 10);
+	TestEqual(TEXT("and the answer is what was born"), LivingAnswer, LivingStanding);
 	return true;
 }
 
