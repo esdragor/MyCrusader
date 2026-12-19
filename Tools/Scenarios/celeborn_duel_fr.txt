@@ -45,6 +45,7 @@ note 5. Vague repoussee : chapitre 7 "Heros et duel".
 # (3e essai : le clic nomme DuelAcceptButton tombait sur le panneau des notes, "on SBorder").
 notereset
 hol.Units.Move 0 0 0
+waitlog Key pressed: F4
 # Pas d'attente fixe ici : le defi n'attend la reponse que 6,5 s (2e essai : un wait 30 l'a laisse expirer, "Duel ended ... end 2" et Hesitation).
 waitlog Tutorial: AI slot 1 challenges slot 0
 hol.Camera.Focus 0 0
