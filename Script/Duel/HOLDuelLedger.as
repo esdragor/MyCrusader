@@ -460,6 +460,8 @@ class UHOLDuelLedger : UHOLDuelSubsystem
 		TArray<int> Current;
 		SlotGauges(HasGauge, Current);
 		ApplyHonorOrders(HOLDuelRewards::HonorOfEnded(Settings, Ended, HasGauge, Current));
+		// SAURON-V4B (D35): the Dawn's winner has its banner cool-down ended at once (the other half of the faction effect, GDD 10.5).
+		HOLDuelRewards::ApplyBannerResets(HOLDuelRewards::BannerResetSlotsOfEnded(Settings, Ended, HasGauge));
 		// D859 n. 9: 150 XP to the winner of each duel that ended.
 		HOLDuelRewards::ApplyXP(HOLDuelRewards::XPWinnersOfEnded(Settings, Ended));
 		for (int Index = 0; Index < Ended.Num(); Index++)

@@ -208,6 +208,12 @@ namespace HOLDuelRewards
 	TArray<int> BannerResetSlotsOfEnded(const FHOLDuelSettings& S, const TArray<FHOLDuelEnded>& Ended, const TArray<bool>& HasGauge)
 	{
 		TArray<int> Result;
+		for (int Index = 0; Index < Ended.Num(); Index++)
+		{
+			FHOLDuelEffects E = HOLDuel::Effects(S, Ended[Index].Duel);
+			if (E.bFactionEffect && E.TriumphSlot >= 0 && SlotHas(HasGauge, E.TriumphSlot) && !Result.Contains(E.TriumphSlot))
+				Result.Add(E.TriumphSlot);
+		}
 		return Result;
 	}
 
