@@ -18,6 +18,13 @@ struct FHOLMapInfo
 	FText DisplayName;
 
 	/**
+	 * Biomes B4 (D660, D1082): the map's own biome, the Biome column of Tools/Data/Maps.csv (a key of Script/Biomes/HOLBiomeRules.as: fresh_grass,
+	 * dry_steppe, autumn, dark_forest, snow). The lobby's first choice "Defaut : <biome>" (HOLBiome::MapDefault) names it. Right after
+	 * DisplayName: the table's initialisers are positional (map_table_test.py reads the TEXT() after the NSLOCTEXT).
+	 */
+	const TCHAR* BiomeKey = TEXT("fresh_grass");
+
+	/**
 	 * The Budget column: true for `standard` and `centre`, the map holds the resources per player of the Map.Table test (M-Q4 = A: no
 	 * resource problem before 3/4 of a classic 30 min game); false for `none`, a map that says otherwise.
 	 */

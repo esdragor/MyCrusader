@@ -20,6 +20,10 @@ struct HEROESOFLIBERTY_API FHOLMapInfoValue
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HeroesOfLiberty|Map")
 	FText DisplayName;
 
+	/** Biomes B4 (D660, D1082): the map's own biome, the Biome column of Maps.csv (a key of HOLBiomeRules.as); HOLBiomeLabel::MapDefault names it. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HeroesOfLiberty|Map")
+	FString BiomeKey;
+
 	/** The Budget column: standard, centre or dense. */
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HeroesOfLiberty|Map")
 	bool bBudget = false;
