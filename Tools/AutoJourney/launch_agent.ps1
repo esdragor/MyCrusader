@@ -132,7 +132,7 @@ else {
 # 4) enonce, ecrit dans <EnonceDir>\ENONCE-<AGENT>.txt (UTF-8 sans BOM, chemin absolu)
 $ar = 'ARR' + [char]0xCA + 'T DUR'
 $tc = 'T' + [char]0xC2 + 'CHE'
-$sc = if ($Cpp) { 'C++ : raison dite dans la tache ; binaire perime (Get-StaleBinaryProblem non vide) = Tools\AutoJourney\build_wait.ps1 <worktree> en premier (agent_rules.md, L15-6)' } else { 'sans C++ (prouve par la chaine d''appel jusqu''au premier .cpp, brief_commun.md 3f, L29-2)' }
+$sc = if ($Cpp) { 'C++ : raison dite dans la tache ; binaire perime (Get-StaleBinaryProblem non vide) = Tools\AutoJourney\build_wait.ps1 <worktree> en premier (agent_rules.md, L15-6) ; avant le rapport, apres ton dernier commit : lance Tools\AutoJourney\machine_free.ps1 (outil de HALDIR-1915, branche haldir-v4-1910, Docs\Rapports\HALDIR-1915.md) : FREE = build incremental avant le rapport (brief_commun.md 3o), BUSY = pas de build, la commande a lancer va dans ton rapport (NON COMPILE) ; un seul lot C++ par build r' + [char]0xE9 + 'serv' + [char]0xE9 + ' (un lot = un sujet) : un 2e lot sur les m' + [char]0xEA + 'mes fichiers est laiss' + [char]0xE9 + ' ' + [char]0xE0 + ' l''agent suivant, apr' + [char]0xE8 + 's que la principale a compil' + [char]0xE9 + ' le 1er (prio:278)' } else { 'sans C++ (prouve par la chaine d''appel jusqu''au premier .cpp, brief_commun.md 3f, L29-2)' }
 $a2 = [string][char]0xE0
 $intText = if ($Integration) { ' Int' + [char]0xE9 + 'gration : deux passes d''int' + [char]0xE9 + 'gration $a2 encha' + [char]0xEE + 'ner d''une traite (fusion, puis la passe suivante), au lieu de deux t' + [char]0xE2 + 'ches (brief_commun.md 3l).' } else { '' }
 $e = New-Object System.Collections.Generic.List[string]

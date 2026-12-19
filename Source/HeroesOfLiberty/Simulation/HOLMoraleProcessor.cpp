@@ -4,7 +4,9 @@
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/ScopeLock.h"
+#include "Match/HOLDiplomacyRules.h"
 #include "Match/HOLFactionRules.h"
+#include "Match/HOLVictoryRules.h"
 #include "Match/HOLMatchConfig.h"
 #include "MassCommonFragments.h"
 #include "MassCommonTypes.h"
@@ -28,6 +30,8 @@ namespace
 		uint8 Owner = 0;
 		double RadiusSquared = 0.0;
 		HOLMorale::FHOLMoraleEffect Effect;
+		/** CELEBORN-1915 (D371): a hero's aura (Dawn aura, cry, banner) also reaches the units of his owner's camp or mutual allies, as the heal does (HOLHeal::IsAllyOf). */
+		bool bReachesAllies = false;
 	};
 }
 
@@ -289,7 +293,7 @@ void UHOLMoraleProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				&& (States[Index].OwnerPlayer >= FHOLMatchConfig::MaxSlots || bSlotLaysDawnAura[States[Index].OwnerPlayer])) // a slot out of the table reads as the Dawn's, like GetSlotFactionKey
 			{
 				const FVector Location = Transforms[Index].GetTransform().GetLocation();
-				Sources.Add({ FVector2D(Location.X, Location.Y), States[Index].OwnerPlayer, DawnRadiusSquared, Dawn });
+				Sources.Add({ FVector2D(Location.X, Location.Y), States[Index].OwnerPlayer, DawnRadiusSquared, Dawn, true });
 			}
 		}
 	});
@@ -310,7 +314,7 @@ void UHOLMoraleProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				{
 					if (Place.Owner == Slot)
 					{
-						Sources.Add({ Place.Location, static_cast<uint8>(Slot), CryRadiusSquared, Cry });
+						Sources.Add({ Place.Location, static_cast<uint8>(Slot), CryRadiusSquared, Cry, true });
 					}
 				}
 			}
@@ -324,7 +328,7 @@ void UHOLMoraleProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			FVector BannerLocation;
 			if (Heroes->GetBanner(Slot, BannerLocation))
 			{
-				Sources.Add({ FVector2D(BannerLocation.X, BannerLocation.Y), static_cast<uint8>(Slot), BannerRadiusSquared, Banner });
+				Sources.Add({ FVector2D(BannerLocation.X, BannerLocation.Y), static_cast<uint8>(Slot), BannerRadiusSquared, Banner, true });
 			}
 		}
 	}
@@ -382,7 +386,17 @@ if (Sources.IsEmpty() && Clears.IsEmpty())
 	}
 
 	const int32 PeasantBit = HOLArmorCategoryBit(EHOLArmorCategory::Peasant);
-	EntityQuery.ForEachEntityChunk(Context, [&Sources, &Clears, PeasantBit](FMassExecutionContext& Chunk)
+	// CELEBORN-1915 (D371): who an aura reaches besides its owner's own units: the same camp (teams), or in the Diplomacy mode a mutual Ally stance (HOLHeal::IsAllyOf's rule).
+	const FHOLCampTable CampTable = FHOLCampTable::FromWorld(World);
+	const auto IsFriend = [&CampTable](const int32 OwnerA, const int32 OwnerB)
+	{
+		if (OwnerA >= FHOLMatchConfig::MaxSlots || OwnerB >= FHOLMatchConfig::MaxSlots)
+		{
+			return false; // the neutral owner and any owner out of the slots: nobody's friend
+		}
+		return CampTable.IsDiplomacy() ? CampTable.Relation(OwnerA, OwnerB) == HOLDiplomacy::Ally : CampTable.Get(OwnerA) == CampTable.Get(OwnerB);
+	};
+	EntityQuery.ForEachEntityChunk(Context, [&Sources, &Clears, &IsFriend, PeasantBit](FMassExecutionContext& Chunk)
 	{
 		const FHOLUnitTypeConstants& Constants = Chunk.GetConstSharedFragment<FHOLUnitTypeConstants>();
 		if ((Constants.ArmorCategoryMask & PeasantBit) != 0)
@@ -407,7 +421,8 @@ if (Sources.IsEmpty() && Clears.IsEmpty())
 				}
 			for (const FAuraSource& Source : Sources)
 			{
-				if (Source.Owner == States[Index].OwnerPlayer && FVector2D::DistSquared(Source.Location, Where) <= Source.RadiusSquared)
+				if ((Source.Owner == States[Index].OwnerPlayer || (Source.bReachesAllies && IsFriend(Source.Owner, States[Index].OwnerPlayer)))
+						&& FVector2D::DistSquared(Source.Location, Where) <= Source.RadiusSquared)
 				{
 					// The camp's attenuation (a malus only: the rule leaves a bonus alone); the same effect id from several sources is refreshed, never cumulated.
 					const int32 OwnerSlot = States[Index].OwnerPlayer;

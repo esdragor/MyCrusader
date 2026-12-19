@@ -90,6 +90,11 @@ if ($env:HOL_PLAY_PREARGS) { $GameArgs = @($env:HOL_PLAY_PREARGS) + $GameArgs }
 $LastStep = Get-Content -Encoding UTF8 (Join-Path $Scenarios "$Name.txt") | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith("#") } | Select-Object -Last 1
 $EndsWithQuit = ($LastStep -eq "quit")
 if ($Hidden -and -not $NoWait -and -not $EndsWithQuit) { Write-Host "play: scenario $Name does not end with quit: the hidden game runs until -TimeoutSec ($TimeoutSec s)" }
+# ELROND-1950: the real desktop cursor of the machine (seen at x=0.000 y=0.153 under load, IsForegroundWindow 1, bScriptedCursor 0) scrolled the hidden game's camera to the left as soon as a
+# scenario cleared hol.Camera.TestCursor, with the option bEdgeScroll on (deploy, step 29/31). An agent's hidden game gets the option off (Set-TestEdgeScrollOff, as check.ps1 and quick_check.ps1) and
+# the file is put back at the end; the user's visible game (no -Hidden) keeps the user's own option.
+$EdgeOff = $Hidden -and -not $NoWait
+if ($EdgeOff) { Write-Host "play: edge scrolling off for the hidden game (bEdgeScroll=False in Saved\Config, put back at the end)" }
 if ($DryRun) { Write-Host ("play: " + $Editor + " " + ($GameArgs -join " ")); exit 0 }
 
 if (-not $Hidden) {
@@ -106,6 +111,9 @@ if ($NoWait) {   # returns at once: a ticket owned by this script would die with
 if (-not (Enter-EditorSlot -Name "play $Name" -Root $Root)) { Write-Host "play: no editor slot, nothing started"; exit 1 }
 $Started = Get-Date
 $Proc = $null
+$IniFile = Join-Path $Root "Saved\Config\WindowsEditor\GameUserSettings.ini"
+$IniBefore = if (Test-Path -LiteralPath $IniFile) { [IO.File]::ReadAllBytes($IniFile) } else { $null }
+if ($EdgeOff) { . (Join-Path $PSScriptRoot "..\Tests\TestSettings.ps1"); Set-TestEdgeScrollOff (Join-Path $Root "Saved") }
 try { $Proc = Start-Process -FilePath $Editor -ArgumentList $GameArgs -WindowStyle Hidden -PassThru } catch { Exit-EditorSlot; throw }
 
 # Wait for the game and every process it started (even one whose parent already left: the set of seen PIDs only grows),
@@ -149,6 +157,9 @@ try {
         foreach ($P in ($Left | Sort-Object Id -Descending)) { Stop-Process -Id $P.Id -Force -ErrorAction SilentlyContinue }
     }
     Exit-EditorSlot   # the editor and its children are gone: free the slot
+    if ($EdgeOff) {   # the option as it was before this launch
+        if ($null -ne $IniBefore) { [IO.File]::WriteAllBytes($IniFile, $IniBefore) } else { Remove-Item -LiteralPath $IniFile -Force -ErrorAction SilentlyContinue }
+    }
 }
 if (-not $QuitAt -and $Proc.HasExited -and -not $TimedOut) { $QuitAt = Get-Date }
 if ($QuitAt) {

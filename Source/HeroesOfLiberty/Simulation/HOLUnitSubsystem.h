@@ -92,8 +92,8 @@ public:
 	 */
 	void GetTypeNames(TArray<FName>& OutTypeNames) const;
 
-	/** Puts a birth request in the queue (D224); UHOLUnitBirthProcessor serves it at the next steps. */
-	void RequestUnits(const FHOLUnitSpawnRequest& Request);
+	/** Puts a birth request in the queue (D224); UHOLUnitBirthProcessor serves it at the next steps. True when the request was queued, false when it was refused (client, no count, unknown type, defeated slot D358). */
+	bool RequestUnits(const FHOLUnitSpawnRequest& Request);
 
 	/** Creates entities for the queued requests, up to the per-step budget (D224). Returns how many were created. */
 	int32 ServeBirthRequests();

@@ -51,7 +51,7 @@ Les créatures neutres peuvent protéger des ressources, occuper des ruines, blo
 - Neutres : `melee_loops` partiel, allers-retours #7 / #9 et rotations du siège 0 (2026-11-06) ; état plus récent dans les tâches de mêlée
 
 ## Tâches
-- [ ] {prio:257 wt:libre} (C++ lot, raison : liaison à exposer au script / chargement ; recettes faites, Camps neutres, D32, D613) N2 reste : créer au chargement les camps que les recettes posent (common.camp_sites, HALDIR-1415, haldir-libre-1920 ca4578eb8, rouge 603b2b10c) : acteur de carte HOLCampLayout (liste {type, x, y}) lu par UHOLCampSubsystem au chargement, qui appelle AddCamp ; make_map l'écrit alors (spawn_camps) ; régénérer les cartes (éditeur, seul) ; vérifier en vraie partie les points rouges / gris de la minicarte. Un camp ne garde pas encore un gisement riche (passage entre deux places seulement). Test rouge d abord.
+- [ ] {prio:257 wt:libre} (C++ lot, raison : liaison à exposer au script / chargement ; recettes faites, Camps neutres, D32, D613) N2 reste : créer au chargement les camps que les recettes posent (common.camp_sites, HALDIR-1415, haldir-libre-1920 ca4578eb8, rouge 603b2b10c) : [CODE DANS main : cb6564d74 et 434f5149f ancetres de main, vu SAURON-2045 2026-12-19 20:45 ; AHOLCampLayout + UHOLCampSubsystem::LoadLayout + spawn_camps dans make_map ; compile et test C++ non verifies] acteur de carte HOLCampLayout (liste {type, x, y}) lu par UHOLCampSubsystem au chargement, qui appelle AddCamp ; make_map l'écrit alors (spawn_camps) ; régénérer les cartes (éditeur, seul) ; vérifier en vraie partie les points rouges / gris de la minicarte. Un camp ne garde pas encore un gisement riche (passage entre deux places seulement). Test rouge d abord.
 
 ## Journal
 

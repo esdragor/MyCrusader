@@ -383,6 +383,8 @@ int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FNam
 		bool bCitadel = false;
 		ChooseRallyForSlot(Slot, Citadels, MainCentre, Rally, bCitadel);
 	}
+	// D358: the answer is what the unit subsystem ACCEPTED (a defeated slot refuses every request), not what was asked.
+	int32 Accepted = 0;
 	for (int32 Index = 0; Index < Born.Num(); ++Index)
 	{
 		FHOLUnitSpawnRequest Request;
@@ -397,12 +399,17 @@ int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FNam
 			Request.bHasMoveTarget = true;
 			Request.MoveTarget = FVector(Target.X, Target.Y, 0.);
 		}
-		Units->RequestUnits(Request);
+		if (!Units->RequestUnits(Request))
+		{
+			UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d, contingent %s x %d refused by the unit subsystem"), Slot, *Born[Index].ToString(), BornCounts[Index]);
+			continue;
+		}
+		Accepted += BornCounts[Index];
 		UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d, contingent %s x %d"), Slot, *Born[Index].ToString(), BornCounts[Index]);
 	}
-	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d, %d crusaders born at (%.0f, %.0f), %s, outside the population (D96)"), Slot, Troops, Rally.X, Rally.Y,
+	UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d, %d crusaders born at (%.0f, %.0f), %s, outside the population (D96)"), Slot, Accepted, Rally.X, Rally.Y,
 		bHasTarget ? TEXT("marching to the announced target") : TEXT("no target announced, they stand there"));
-	return Troops;
+	return Accepted;
 }
 
 void UHOLCrusadeSubsystem::TickPreacher(const int32 Slot, const bool bPreacherAlive, const float DeltaSeconds)

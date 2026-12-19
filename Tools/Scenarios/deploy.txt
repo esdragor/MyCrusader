@@ -4,7 +4,7 @@
 # branches: integ-37
 waitlog Starting hero of slot 0 spawned at
 # ELROND-V5-1515 (E-deploy) : camera = VRAI geste (defilement de bord : hol.Camera.TestCursor au bord de l ecran puis wait, ~4080 cm/s a la hauteur 3500, un axe a la fois ; haut = X+, bas = X-, droite = Y+, gauche = Y-), plus hol.Camera.FocusNear. deploy_timing_test.ps1 rejoue ces defilements et exige la vue (X Y) du repere du centre principal a chaque geste de souris. Reste interne : la mise en place par triche (hol.Units.Spawn, hol.Cheat.SpawnBuilding). Le curseur de script est remis a off apres chaque defilement : hol.Mouse.Click et hol.Mouse.Drag lisent le curseur reel (TestCursor fixe la lisait au centre : glisser de boite de taille nulle, timeout 2026-12-19 15:25 et 15:37).
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.AI.ThinkSteps 100000
 hol.Cheat.Resources 5000
 hol.Cheat.Population 40
@@ -12,10 +12,10 @@ hol.Combat.LogHits 1
 hol.Siege.Deployable 1
 hol.Camera.TestCursor 0.5 0.01
 wait 0.74
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.Camera.TestCursor 0.99 0.5
 wait 0.37
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
 hol.Cheat.SpawnBuilding House 1 5300 0
@@ -46,10 +46,10 @@ capture deploy_deployed
 note 3. Monte : la case D dit Demonter. Sans ordre, il tire seul sur la Maison (coups de 45).
 hol.Camera.TestCursor 0.5 0.01
 wait 0.29
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.Camera.TestCursor 0.01 0.5
 wait 0.37
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (4200 0) du repere du centre principal (defilement de bord)
 frames 2
 waitlog Mangonel hits a building for 45
@@ -66,10 +66,10 @@ capture deploy_fire_hit
 notereset
 hol.Camera.TestCursor 0.5 0.99
 wait 0.29
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.Camera.TestCursor 0.99 0.5
 wait 0.37
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
 hol.Mouse.Click 0.5 0.5
@@ -91,10 +91,10 @@ capture deploy_packed_again
 # Etape 6 : remonter l'engin (D), pour avoir un engin monte a deplacer.
 hol.Camera.TestCursor 0.5 0.01
 wait 0.29
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.Camera.TestCursor 0.01 0.5
 wait 0.37
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (4200 0) du repere du centre principal (defilement de bord)
 frames 2
 hol.UI.Key D 0 0.1
@@ -109,10 +109,10 @@ note 6. D861 (b) : le Mangonneau est de nouveau monte (la case D dit Demonter). 
 # Etape 7 : clic droit au sol (a ~1000 cm au sud, toujours a ~2500 cm de la Maison). Un SEUL ordre ; aucun second clic.
 hol.Camera.TestCursor 0.5 0.99
 wait 0.29
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.Camera.TestCursor 0.99 0.5
 wait 0.37
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
 hol.Select.RightClickGround -13400 -1000
@@ -139,10 +139,10 @@ note 8. Sans second clic, l'engin demonte part vers le point : il est visiblemen
 notereset
 hol.Camera.TestCursor 0.5 0.01
 wait 0.29
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.Camera.TestCursor 0.01 0.5
 wait 0.49
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (4200 -500) du repere du centre principal (defilement de bord)
 frames 2
 waitlog phase 0 -> 1 (order 3
@@ -166,7 +166,7 @@ waitlog D=Deploy
 # Etape 9 : engin DEMONTE, clic droit sur la Maison ennemie (cible a portee) : il se monte (1,5 s) puis tire.
 hol.Camera.TestCursor 0.99 0.5
 wait 0.12
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (4200 0) du repere du centre principal (defilement de bord)
 frames 2
 hol.Select.RightClickGround -11100 0
@@ -193,10 +193,10 @@ note 10. Monte, l'engin tire seul sur la Maison designee (PV entames, coups de 4
 notereset
 hol.Camera.TestCursor 0.5 0.99
 wait 0.29
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 hol.Camera.TestCursor 0.01 0.5
 wait 0.91
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 # camera: vue (3000 -3700) du repere du centre principal (defilement de bord)
 hol.Cheat.SpawnBuilding House 1 3000 -6500
 waitlog Cheat: spawned House of slot 1
@@ -260,5 +260,5 @@ capture deploy_house2_hp
 hol.Test.Sanity
 note 5. A toi : D monte ou demonte l'engin selectionne ; un ordre de marche le demonte, un ordre d'attaque le monte s'il est a portee (delais et portees proposes, Palier3InProgress.md G5).
 # The scenario's real end: an agent's play.ps1 -Hidden closes here instead of at its -TimeoutSec; the user's own run ignores it and plays on.
-hol.Camera.TestCursor off
+hol.Camera.TestCursor ""
 quit

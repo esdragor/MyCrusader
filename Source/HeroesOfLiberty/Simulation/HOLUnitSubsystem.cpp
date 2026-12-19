@@ -606,31 +606,32 @@ const FMassEntityTemplate* UHOLUnitSubsystem::FindTemplate(const FName TypeName,
 	return &Config->GetOrCreateEntityTemplate(*GetWorld());
 }
 
-void UHOLUnitSubsystem::RequestUnits(const FHOLUnitSpawnRequest& Request)
+bool UHOLUnitSubsystem::RequestUnits(const FHOLUnitSpawnRequest& Request)
 {
 	UWorld* World = GetWorld();
 	if (World == nullptr || World->GetNetMode() == NM_Client)
 	{
 		// The simulation is authoritative (D29): a client never creates a unit, M2.5 replicates them.
 		UE_LOG(LogHOLSimulation, Error, TEXT("Units are created on the server only (D29, D224)"));
-		return;
+		return false;
 	}
 	if (Request.Count <= 0)
 	{
-		return;
+		return false;
 	}
 	if (FindTypeRow(Request.TypeName) == nullptr)
 	{
 		UE_LOG(LogHOLSimulation, Error, TEXT("Birth request for unknown unit type '%s' ignored (D221)"), *Request.TypeName.ToString());
-		return;
+		return false;
 	}
 	// D358: a defeated slot has nothing born any more.
 	if (const AHOLGameState* GameState = World->GetGameState<AHOLGameState>(); GameState && GameState->IsSlotDefeated(Request.OwnerPlayer))
 	{
 		UE_LOG(LogHOLSimulation, Verbose, TEXT("Birth of %d '%s' of defeated slot %d refused (D358)"), Request.Count, *Request.TypeName.ToString(), Request.OwnerPlayer);
-		return;
+		return false;
 	}
 	BirthQueue.Add(Request);
+	return true;
 }
 
 int32 UHOLUnitSubsystem::ServeBirthRequests()
