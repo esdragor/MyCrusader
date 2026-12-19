@@ -222,10 +222,30 @@ bool FHOLVolcanoFlowTraceTest::RunTest(const FString& Parameters)
 	Markers->UpdateVolcanoFlows();
 	TestEqual(TEXT("Two sites in alert or eruption: both traces"), Traces->GetInstanceCount(), 2 * AlertCount);
 
-	// The lava has cooled (phase 4) or the site rests (5): the alert's trace is gone (the basalt is V9c's).
-	GameState->SetVolcanoViews({ MakeSite(4, Line) });
+	// The lava has cooled (phase 4) or the site rests (5): the trace stays on the ground as dark basalt (D379: visible to the end of the match), no longer the warm lava colours.
+	for (const uint8 CooledPhase : { static_cast<uint8>(4), static_cast<uint8>(5) })
+	{
+		GameState->SetVolcanoViews({ MakeSite(CooledPhase, Line, static_cast<int32>(LineLength)) });
+		Markers->UpdateVolcanoFlows();
+		if (TestEqual(FString::Printf(TEXT("Phase %d: the basalt trace stays on the ground, the same strips as the alert's"), CooledPhase), Traces->GetInstanceCount(), AlertCount))
+		{
+			float Brightest = 0.f;
+			for (int32 Index = 0; Index < Traces->GetInstanceCount(); ++Index)
+			{
+				for (int32 Channel = 0; Channel < 3; ++Channel)
+				{
+					Brightest = FMath::Max(Brightest, Traces->PerInstanceSMCustomData[Index * Traces->NumCustomDataFloats + Channel]);
+				}
+			}
+			TestTrue(FString::Printf(TEXT("Phase %d: dark basalt, no channel above 0.3 (the lava's gold and the alert's orange are 1.0 red)"), CooledPhase), Brightest <= 0.3f);
+		}
+		TestTrue(FString::Printf(TEXT("Phase %d: described for the scenario"), CooledPhase), Markers->DescribeVolcanoFlows().StartsWith(TEXT("1 |")));
+	}
+
+	// Asleep again (Armed, phase 1): nothing.
+	GameState->SetVolcanoViews({ MakeSite(1, Line) });
 	Markers->UpdateVolcanoFlows();
-	TestEqual(TEXT("Cooling: the alert's trace is gone"), Traces->GetInstanceCount(), 0);
+	TestEqual(TEXT("Armed again: no trace"), Traces->GetInstanceCount(), 0);
 	TestEqual(TEXT("Described as none"), Markers->DescribeVolcanoFlows(), FString(TEXT("none")));
 
 	GEngine->DestroyWorldContext(World);
