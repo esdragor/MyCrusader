@@ -25,7 +25,12 @@ hol.Units.Spawn 1 -13400 1500 0 Mangonel 0
 waitunits 7
 frames 20
 frames 2
+# ELROND-2045 (prio:320, brief_commun 3g) : instrumentation du step 29 sous charge : vue de la camera juste avant et apres le clic, pour voir si le Mangonneau est au centre (-13400 1500) au moment du clic
+hol.Camera.Report
+frames 2
+hol.Camera.Report
 hol.Mouse.Click 0.5 0.5
+hol.Camera.Report
 waitlog Selection: Mangonel
 frames 20
 hol.HUD.Report

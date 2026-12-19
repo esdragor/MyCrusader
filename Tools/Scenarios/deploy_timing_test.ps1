@@ -115,6 +115,18 @@ function Test-RealCamera() {
     $Ok = ($Off.Count -eq 0)
     Write-Host ("{0} camera reelle : {1} ligne(s) hol.Camera.TestCursor off (0 attendue : le curseur de script se vide par TestCursor et une valeur vide)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Off.Count)
     if (-not $Ok) { $Fails++ }
+    # ELROND-2045 (prio:320, step 29 sous charge) : le defilement de bord dure `wait X` secondes de jeu mais avance par IMAGES entieres (pas = vitesse x DeltaSeconds) : sous charge
+    # (16 boucles, 2026-12-19 19:41) la vue a l'instant du clic etait (-13119, 1729) pour (-13400, 1500) attendu, soit 281 x 229 cm de decalage : le clic au centre manque le Mangonneau
+    # (selection par projection a l'ecran, HOLPlayerController::SelectAt) -> timeout `waitlog Selection: Mangonel`. Le clic de selection du Mangonneau vise donc son POINT AU SOL
+    # (hol.Select.LeftClickGround : vrai clic par les gestionnaires d'entree, la ou ce point est dessine), pas le centre de l'ecran.
+    $Blind = @(); $Prev = ''
+    foreach ($L in $Lines) {
+        if ($L -match '^waitlog\s+Selection: Mangonel' -and $Prev -match '^hol\.Mouse\.Click\s+0\.5\s+0\.5\s*$') { $Blind += $L }
+        if ($L -notmatch '^\s*#' -and $L -notmatch '^hol\.Camera\.Report' -and $L -notmatch '^frames\s') { $Prev = $L }
+    }
+    $Ok = ($Blind.Count -eq 0)
+    Write-Host ("{0} clic de selection du Mangonneau : {1} clic(s) au centre de l'ecran (0 attendu : hol.Select.LeftClickGround sur son point au sol, la vue depend du debit d'images)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Blind.Count)
+    if (-not $Ok) { $Fails++ }
     if ($Fails -eq 0) { return 0 } else { return 1 }
 }
 $Fail += Test-Capture "deploy_deploying" $DeployMs
