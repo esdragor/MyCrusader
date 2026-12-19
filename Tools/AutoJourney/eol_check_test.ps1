@@ -49,6 +49,12 @@ try {
   Check ($staged.Count -eq 0) 'avec -Fix : le rapport non suivi n''est jamais mis en scene (git add)' ($staged -join ',')
   $out3 = @(& $Eol -Root $Tmp 2>&1); $code3 = $LASTEXITCODE
   Check ($code3 -eq 0) 'apres -Fix : eol_check code 0' ($out3 -join ' ')
+  # un rapport verrouille (un autre agent l'ecrit) ne fait pas planter l'outil (GLORFINDEL-1813_red.txt, 18:15) : saute, code 0
+  $locked = Join-Path $Tmp 'Docs\Rapports\AGENT-3.md'
+  [IO.File]::WriteAllText($locked, "a`nb`r`n", $enc)
+  $fs = [IO.File]::Open($locked, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+  try { $out4 = @(& $Eol -Root $Tmp 2>&1); $code4 = $LASTEXITCODE } finally { $fs.Dispose() }
+  Check ($code4 -eq 0 -and -not ($out4 -join ' ' -match 'Exception')) 'un rapport verrouille est saute, pas d''exception, code 0' ("code=$code4 out=" + ($out4 -join ' '))
 } finally {
   Remove-Item -LiteralPath $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
