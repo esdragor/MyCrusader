@@ -231,8 +231,8 @@ protected:
 	int32 GetDamageTakenPercent(const FFighter& Victim) const;
 	/** D810 (F5): the match's terrain zones of the step (set at the top of Execute; null on a map without zones): a victim in a painted ford takes 120 % of a hit. */
 	const class UHOLTerrainSubsystem* StepTerrain = nullptr;
-	/** T4: whether Victim stands within an aura of its owner (AuraSources). */
-	bool IsInAura(const FFighter& Victim) const;
+	/** T4, CELEBORN-1950: whether Victim stands within an aura (AuraSources) laid by one of SourceOwners (a slot mask) that reaches it: the owner's own units and his friends' (camp, or mutual Ally stance in Diplomacy). */
+	bool IsInAura(const FFighter& Victim, uint32 SourceOwners) const;
 	/**
 	 * D864 + D865 (Defi du Chevalier, passive): who takes which part of a blow of Damage on Victim. The Knights are the living units of Victim's camp
 	 * whose type has DamageRedirectPercent > 0 (HOLUnitTypes.h); the rule is HOLDamageRedirect::Redirect (HOLDamageRedirectRules.h, the one source), in

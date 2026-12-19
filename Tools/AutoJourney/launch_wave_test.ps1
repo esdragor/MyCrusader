@@ -28,6 +28,11 @@ Check ((Test-Path (Join-Path $Ren 'ENONCE-W-1.txt')) -and (Test-Path (Join-Path 
 Check ($o -match '(?m)^PASS W-1 arret 10:30 ' -and $o -match '(?m)^PASS W-2 arret 10:20 ') 'wave : launch_agent line per agent (flags -Minutes honoured)' $o
 Check ($o -match '(?m)^LANCER W-1 : .*ENONCE-W-1\.txt' -and $o -match '(?m)^LANCER W-2 : .*ENONCE-W-2\.txt' -and $o -match 'aucune autre session Claude') 'wave : list of prompts the chief sends in ONE message of Agent calls' $o
 Check ($o -match '(?m)^VAGUE 2/2 ') 'wave : last line VAGUE 2/2' $o
+# FARAMIR-1813 (prio:4 a) : ~20 chief reports (CHEF-V1-1205 ... CHEF-VAGUE2-2102) show the chief's Agent call blocks until the LAST agent of the message ends (run_in_background has no effect) ;
+# the chief reads this output right before sending the Agent calls, so it must carry the rule (one message, same stop for all, relaunch by round only), between the LANCER lines and the VAGUE line.
+Check ($o -match '(?m)^NOTE-CHEF : .*BLOQUE' -and $o -match '(?m)^NOTE-CHEF : .*UN message' -and $o -match '(?s)LANCER W-2 : .*NOTE-CHEF : .*VAGUE 2/2') 'wave : NOTE-CHEF line (Agent call blocks, one message, same stop) between the LANCER lines and VAGUE' $o
+Check ($o -notmatch '(?m)^LANCER [^\r\n]*NOTE-CHEF') 'wave : NOTE-CHEF is not part of a LANCER prompt' $o
+Check (@(Get-ChildItem -LiteralPath $Ren -Filter 'WAVE-*.txt' -File -ErrorAction SilentlyContinue | Where-Object { $m = [IO.File]::ReadAllText($_.FullName); $m -match '(?m)^W-1\s*$' -and $m -match '(?m)^W-2\s*$' }).Count -ge 1) 'wave : WAVE-<HHmmss>.txt lists the agents of the wave (W-1, W-2)' (@(Get-ChildItem -LiteralPath $Ren -File | ForEach-Object Name) -join ',')
 $jt = [IO.File]::ReadAllText($Jour)
 Check ($jt -match '\| W-1 \|' -and $jt -match '\| W-2 \|') 'wave : both rows added to the Jour table' $jt
 # one bad line does not stop the others
@@ -75,6 +80,27 @@ foreach ($mode in @('', '-Integration')) {
   $gw = @(& powershell.exe @base 2>&1)
   $env:HOL_WAVE_PREPARING = ''
   Check (@($gw | Where-Object { $_ -match '^FAIL.*VAGUE-DEMARRAGE' }).Count -eq 0 -and @($gw | Where-Object { $_ -match '^WARN.*VAGUE-DEMARRAGE' }).Count -eq 1) "session_gate Launch ($lbl) : pendant la preparation d'une vague (HOL_WAVE_PREPARING) = WARN, pas FAIL" "out=$(($gw | Where-Object { $_ -match 'VAGUE' }) -join '|')"
+}
+# ---- FARAMIR-1801 (prio:4, axe 4 du 2026-12-19) : the gate only blocks the launcher that belongs to the wave of the unstarted agent ----
+# launch_wave.ps1 writes WAVE-<HHmmss>.txt (the agent names of the wave) next to the ENONCE files ; a launcher outside that wave (the main session : integration, essay, close) gets a WARN.
+$WD = Join-Path $Tmp 'wavegate'
+$WRen = Join-Path $WD 'Rapports'
+New-Item -ItemType Directory -Path (Join-Path $WD 'HeroesOfLiberty-WtA') -Force | Out-Null
+New-Item -ItemType Directory -Path $WRen -Force | Out-Null
+$WJour = Join-Path $WD 'Auto_Journey_Jour.md'
+[IO.File]::WriteAllText($WJour, "## Agents du $d`r`n`r`n| Agent | Worktree | Branche | Commits | $tk | C++ |`r`n| WAVE-A1 | HeroesOfLiberty-WtA | b | - | x | sans C++ |`r`n| WAVE-A2 | HeroesOfLiberty-WtA | b | - | x | sans C++ |`r`n| LONE-1 | HeroesOfLiberty-WtA | b | - | x | sans C++ |`r`n")
+[IO.File]::WriteAllText((Join-Path $WD 'Auto_Journey_Checklist.md'), "L9-1 : exemple`r`n")
+foreach ($a in 'WAVE-A1', 'WAVE-A2', 'LONE-1') { [IO.File]::WriteAllText((Join-Path $WRen "ENONCE-$a.txt"), "Tu es $a`r`n"); (Get-Item (Join-Path $WRen "ENONCE-$a.txt")).LastWriteTime = (Get-Date).AddMinutes(-10) }
+[IO.File]::WriteAllText((Join-Path $WRen 'WAVE-101010.txt'), "WAVE-A1`r`nWAVE-A2`r`n")
+foreach ($mode in @('', '-Integration')) {
+  $lbl = if ($mode) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $wb = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $GateTool, '-Phase', 'Launch', '-Root', $Repo, '-NoCpp', '-JourFile', $WJour, '-WorktreesDir', $WD, '-EnonceDir', $WRen, '-FeuVert', $Fv)
+  if ($mode) { $wb += $mode }
+  $env:HOL_WAVE_PREPARING = ''
+  $go = @(& powershell.exe @($wb + @('-AgentName', 'MAIN-INTEG-1')) 2>&1)
+  Check (@($go | Where-Object { $_ -match '^FAIL.*VAGUE-DEMARRAGE' }).Count -eq 1 -and @($go | Where-Object { $_ -match '^FAIL.*VAGUE-DEMARRAGE.*LONE-1' }).Count -eq 1 -and @($go | Where-Object { $_ -match '^WARN.*VAGUE-DEMARRAGE.*WAVE-A1' }).Count -eq 1 -and @($go | Where-Object { $_ -match '^WARN.*VAGUE-DEMARRAGE.*WAVE-A2' }).Count -eq 1) "session_gate Launch ($lbl) : lanceur hors vague (principale) = WARN pour les agents d'une vague, FAIL seulement pour une ligne sans vague" "out=$(($go | Where-Object { $_ -match 'VAGUE' }) -join '|')"
+  $gi = @(& powershell.exe @($wb + @('-AgentName', 'WAVE-A1')) 2>&1)
+  Check (@($gi | Where-Object { $_ -match '^FAIL.*VAGUE-DEMARRAGE.*WAVE-A2' }).Count -eq 1 -and @($gi | Where-Object { $_ -match 'VAGUE-DEMARRAGE.*WAVE-A1 ' }).Count -eq 0) "session_gate Launch ($lbl) : lanceur de la meme vague = FAIL pour l'agent non demarre de SA vague" "out=$(($gi | Where-Object { $_ -match 'VAGUE' }) -join '|')"
 }
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_wave_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))

@@ -13,6 +13,8 @@ function New-Settings([string]$Name, [string]$Json) {
   return $p
 }
 function Run([string[]]$ScriptArgs) {
+  # hermetique : jamais le vrai reglage local de la copie principale (FARAMIR-1813)
+  $ScriptArgs = @('-LocalSettings', (Join-Path $tmp 'nolocal.json')) + $ScriptArgs
   $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $script @ScriptArgs
   return [pscustomobject]@{ Code = $LASTEXITCODE; Line = (@($out) -join ' ') }
 }

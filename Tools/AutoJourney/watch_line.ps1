@@ -27,6 +27,18 @@ if (-not $ReportDir) { $ReportDir = Join-Path $Main 'Docs\Rapports' }
 if (-not $StateFile) { $StateFile = Join-Path ([IO.Path]::GetTempPath()) 'hol_watch_line.state' }
 if (-not (Test-Path -LiteralPath $Main -PathType Container) -or -not (Test-Path -LiteralPath $Docs -PathType Container)) { Write-Output "VEILLEUR ERREUR : dossier introuvable ($Main ou $Docs)"; exit 2 }
 $Utf8 = New-Object Text.UTF8Encoding $false
+# SAURON-1813 (prio:311) : the contract is ONE line and an exit code in {0, 2, 3}. Two runs overlapping on the same state file (monitor + manual run in the same minute) used to
+# print raw .NET exception text (several lines) and a false "everything changed" (code 3) ; a terminating error exited with a code outside the contract. Now : the state is read and
+# written with a short retry, an unusable state = ONE line ERREUR + exit 2 (state untouched), and any other terminating error = ONE line ERREUR + exit 2.
+trap { Write-Output ('VEILLEUR ERREUR : ' + (([string]$_.Exception.Message) -replace '\s+', ' ')); exit 2 }
+function Read-StateLines([string]$Path) {
+  for ($try = 0; $try -lt 5; $try++) { try { return , @([IO.File]::ReadAllLines($Path, $Utf8)) } catch { [Threading.Thread]::Sleep(150) } }
+  return $null
+}
+function Write-StateLines([string]$Path, [string[]]$Lines) {
+  for ($try = 0; $try -lt 5; $try++) { try { [IO.File]::WriteAllLines($Path, $Lines, $Utf8); return $true } catch { [Threading.Thread]::Sleep(150) } }
+  return $false
+}
 $NowDt = Get-Date
 if ($Now -match '^\s*(\d{1,2}):(\d{2})\s*$') { $NowDt = [datetime]::Today.AddHours([int]$Matches[1]).AddMinutes([int]$Matches[2]) }
 elseif ($Now) { try { $NowDt = [datetime]::Parse($Now) } catch { } }
@@ -46,8 +58,12 @@ if ($Jour) {
   $lotKey = "$lotDone/$lotN"
   $lotFull = ($lotN -gt 0 -and $lotDone -eq $lotN)
   $lotOld = ''
-  if (Test-Path -LiteralPath $StateFile) { foreach ($ln in [IO.File]::ReadAllLines($StateFile, $Utf8)) { if ($ln -match '^lot=(.*)$') { $lotOld = $Matches[1] } } }
-  [IO.File]::WriteAllLines($StateFile, @("lot=$lotKey"), $Utf8)
+  if (Test-Path -LiteralPath $StateFile) {
+    $lotLines = Read-StateLines $StateFile
+    if ($null -eq $lotLines) { Write-Output "VEILLEUR ERREUR : etat illisible ($StateFile), autre veilleur en cours ?"; exit 2 }
+    foreach ($ln in $lotLines) { if ($ln -match '^lot=(.*)$') { $lotOld = $Matches[1] } }
+  }
+  if (-not (Write-StateLines $StateFile @("lot=$lotKey"))) { Write-Output "VEILLEUR ERREUR : etat non ecrit ($StateFile), autre veilleur en cours ?"; exit 2 }
   if (-not $lotFull) { Write-Output "VEILLEUR LOT-ATTEND ${Now} : lot $lotKey finis"; exit 0 }
   if ($lotOld -eq $lotKey) { Write-Output "VEILLEUR LOT-DEJA-FINI ${Now} : lot $lotKey finis"; exit 0 }
   Write-Output "VEILLEUR LOT-FINI ${Now} : $bLine"
@@ -99,10 +115,12 @@ $cur['rapport-suivi'] = '1'   # marker : once present in the state, a worktree w
 $idleSeg = if ($idle.Count -gt 0) { " ; sans activite $IdleMin min : " + ($idle -join ', ') } else { '' }
 $old = $null
 if (Test-Path -LiteralPath $StateFile) {
+  $oldLines = Read-StateLines $StateFile
+  if ($null -eq $oldLines) { Write-Output "VEILLEUR ERREUR : etat illisible ($StateFile), autre veilleur en cours ?"; exit 2 }
   $old = @{}
-  foreach ($ln in [IO.File]::ReadAllLines($StateFile, $Utf8)) { if ($ln -match '^([^=]+)=(.*)$') { $old[$Matches[1]] = $Matches[2] } }
+  foreach ($ln in $oldLines) { if ($ln -match '^([^=]+)=(.*)$') { $old[$Matches[1]] = $Matches[2] } }
 }
-[IO.File]::WriteAllLines($StateFile, @($cur.Keys | ForEach-Object { "$_=$($cur[$_])" }), $Utf8)
+if (-not (Write-StateLines $StateFile @($cur.Keys | ForEach-Object { "$_=$($cur[$_])" }))) { Write-Output "VEILLEUR ERREUR : etat non ecrit ($StateFile), autre veilleur en cours ?"; exit 2 }
 $tail = "main $mainSha, $nWt worktrees, $nRap rapports"
 if ($null -eq $old) { Write-Output "VEILLEUR ETAT-INITIAL ${Now} : $tail"; exit 0 }
 $chg = New-Object System.Collections.Generic.List[string]

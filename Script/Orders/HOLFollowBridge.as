@@ -5,6 +5,8 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 {
 	// GLORFINDEL-0937 (diagnostic, prio 215): one line per client session, never per Step.
 	bool bStepNetLogged = false;
+	// FARAMIR-1950 (prio:47): the wall-clock cost of the follower loop, one line per 5 s window (HOLFollowCost.as).
+	FHOLFollowCostMeter CostMeter;
 
 	UFUNCTION(BlueprintOverride)
 	bool RightClickOnUnit(AHOLPlayerController Controller, TArray<int> Selected, int TargetId, bool bTargetIsAlly)
@@ -57,6 +59,9 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 			const FString OrdersRoute = Holder.Book.NetController != nullptr ? FString("RPC to the server") : FString("local queue");
 			HOLScriptLog::LogDisplay(n"LogHOLMatch", f"FollowBridge: Step first run, authority={Controller.HasAuthority()} local={Controller.IsLocalController()} followers={Holder.Book.UnitIds.Num()} orders={OrdersRoute}");
 		}
+		// FARAMIR-1950 (prio:47): the wall seconds of the whole follower loop below, read from the C++ clock (HOLScriptLog::WallSeconds); one "FollowCost: wall window" line per 5 s window.
+		const double CostStart = HOLScriptLog::WallSeconds();
+		const int FollowersThisStep = Holder.Book.UnitIds.Num();
 		// Backwards: a finished follow (unit or target gone, or ended by a manual order; StepUnit true = it lasts, even with no order this step) is removed from the book while iterating.
 		for (int Index = Holder.Book.UnitIds.Num() - 1; Index >= 0; Index--)
 		{
@@ -75,5 +80,9 @@ class UHOLFollowBridgeScript : UHOLFollowBridge
 			Holder.Book.bHasLastMove.RemoveAt(Index);
 			Holder.Book.StepsSinceMove.RemoveAt(Index);
 		}
+		const double CostEnd = HOLScriptLog::WallSeconds();
+		HOLFollowCost::Record(CostMeter, CostEnd, CostEnd - CostStart, FollowersThisStep);
+		if (HOLFollowCost::WindowDue(CostMeter, CostEnd))
+			HOLScriptLog::LogDisplay(n"LogHOLMatch", HOLFollowCost::TakeLine(CostMeter, CostEnd));
 	}
 }

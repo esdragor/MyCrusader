@@ -44,6 +44,11 @@ $iCursor = $d.Out.IndexOf('hol.Camera.TestCursor 0.5 0.5')
 $iScen = $d.Out.IndexOf('hol.Scenario fake')
 Check ($iCursor -ge 0 -and $iScen -gt $iCursor) ("-Hidden -DryRun : curseur virtuel centre avant hol.Scenario (sortie : " + (Flat $d.Out) + ")")
 Check ((Alive).Count -eq 0) '-DryRun ne lance rien'
+# ELROND-1950 : le curseur reel du poste (x=0.000 y=0.153 sous charge, IsForegroundWindow 1, bScriptedCursor 0) faisait defiler la camera vers la gauche des que le scenario vidait hol.Camera.TestCursor ;
+# bEdgeScroll etait vrai : -Hidden doit l'eteindre (Set-TestEdgeScrollOff) pour le jeu cache de l'agent, jamais pour la fenetre de l'utilisateur.
+Check ($d.Out -match 'edge scrolling off') ('-Hidden : defilement de bord eteint pour le jeu cache (sortie : ' + (Flat $d.Out) + ')')
+$vv = Run @('-DryRun') 'stay'
+Check ($vv.Out -notmatch 'edge scrolling off') 'sans -Hidden (fenetre de l utilisateur) : defilement de bord laisse tel quel'
 $v = Run @('-DryRun') 'stay'
 Check ($v.Out -match 'hol\.Scenario fake' -and $v.Out -notmatch 'TestCursor') 'sans -Hidden (fenetre de l utilisateur) : pas de curseur virtuel force'
 

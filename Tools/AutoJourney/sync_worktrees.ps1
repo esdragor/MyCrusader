@@ -13,6 +13,8 @@
 #  - detache par defaut (HOL_BUILD_NO_ORPHAN_CHECK=1 : le build survit a ce script) ; sortie dans <worktree>\Saved\Logs\sync_build.out ;
 #  - -WaitBuilds : attend la fin de tous les builds et imprime leur ligne PASS / FAIL (code 0 PASS, 1 FAIL, 2 occupe, 3 remplace, 4 orphelin) ;
 #  - -NoBuild : ne lance aucun build ; -DryRun : ne fusionne ni ne compile, dit seulement ce qui serait fait.
+# GLORFINDEL-1813 (prio:6) : la copie principale (MyCrusader, branche main) est jugee et construite de la meme facon quand sa DLL est plus ancienne
+# que son dernier commit de code (ligne "MyCrusader | main | ...", fin de la sortie) ; jamais fusionnee, aucun fichier suivi modifie.
 # Sortie : une ligne par worktree : nom | branche | resultat. Code de sortie 0 meme avec des sauts (lire la sortie).
 # SAURON-1155 (prio:26) : CLOTURE = commit_docs.ps1 AVANT sync_worktrees.ps1. Avec -Close, des docs de la copie principale modifies et non commites
 # (meme liste que commit_docs.ps1) = REFUS (ligne REFUS, code 4, aucun worktree touche) : un commit de docs apres la sync laissait chaque worktree
@@ -47,7 +49,12 @@ param(
     [string]$OutFile = '',
     [string]$HoldUntilFile = '',
     [switch]$Child,
-    [int]$FakeHangTimeoutSec = 0
+    [int]$FakeHangTimeoutSec = 0,
+    # CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / BuildCookRun) est signalee puis attendue (PublishCheck.ps1), jamais arretee ;
+    # au-dela de -PublishWaitSec : REFUS (code 5), aucun worktree touche. -FakePublishFile = test seulement (une ligne de commande par ligne).
+    [int]$PublishWaitSec = 900,
+    [int]$PublishPollSec = 10,
+    [string]$FakePublishFile = ''
 )
 
 $main = Join-Path $Docs 'MyCrusader'
@@ -153,6 +160,28 @@ if ($Close -and -not $DryRun) {
         exit 4
     }
 }
+# CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / RunUAT BuildCookRun, PublishCheck.ps1) est SIGNALEE ; la sync l'ATTEND (jusqu'a
+# -PublishWaitSec) sans rien arreter, puis reprend ; toujours en cours = REFUS code 5, aucun worktree touche. -DryRun signale sans attendre.
+. (Join-Path $PSScriptRoot 'PublishCheck.ps1')
+$pubNow = @(Get-PublishInProgress $FakePublishFile)
+if ($pubNow.Count -gt 0) {
+    Write-Output ("PUBLICATION en cours ({0}) : rien n'est arrete" -f ($pubNow -join ' ; '))
+    if ($DryRun) { Write-Output "(-DryRun : la sync n'attend pas la publication)" }
+    else {
+        $pubT0 = Get-Date
+        while ($pubNow.Count -gt 0 -and ((Get-Date) - $pubT0).TotalSeconds -lt $PublishWaitSec) {
+            Start-Sleep -Seconds ([Math]::Max(1, $PublishPollSec))
+            $pubNow = @(Get-PublishInProgress $FakePublishFile)
+        }
+        $pubWaited = [int]((Get-Date) - $pubT0).TotalSeconds
+        if ($pubNow.Count -gt 0) {
+            Write-Output ("REFUS : publication toujours en cours apres {0} s ({1}) ; aucun worktree touche, rien arrete : relancer sync_worktrees.ps1 quand la publication est finie" -f $pubWaited, ($pubNow -join ' ; '))
+            if ($Child) { Write-Output 'FIN sync (code 5)' }
+            exit 5
+        }
+        Write-Output ("publication terminee apres {0} s : sync reprise" -f $pubWaited)
+    }
+}
 Write-Output ("Heure PowerShell : " + (Get-Date -Format 'HH:mm') + "  main = " + (git -C $main rev-parse --short HEAD))
 foreach ($d in $dirs) {
     $name = Split-Path $d -Leaf
@@ -212,6 +241,12 @@ foreach ($d in $dirs) {
     $codeNow = @(git -C $d diff --name-only $before HEAD '--' @CodePaths 2>$null).Count -gt 0
     if ($codeNow -and -not $NoBuild) { $line += " ; code change : $(Start-LowPriorityBuild $d $name)" }
     elseif ($codeNow) { $line += ' ; code change, MAIS -NoBuild : binaire perime, lancer Tools\build.ps1' }
+    # CELEBORN-1801 (prio:7) : pas de code dans CETTE fusion, mais le binaire etait DEJA plus ancien que le dernier commit de code (fusions
+    # precedentes sans build) : a la cloture du 2026-12-19 16:01 Celeborn n'etait pas construit. Meme test que le chemin « deja a jour ».
+    elseif ((Test-StaleBinary $d) -eq $true) {
+        if ($NoBuild) { $line += ' ; binaire deja plus ancien que le dernier code, MAIS -NoBuild : lancer Tools\build.ps1' }
+        else { $line += " ; binaire deja plus ancien que le dernier code : $(Start-LowPriorityBuild $d $name)" }
+    }
     Write-Output $line
     } catch {
         if ($_.Exception.Message -ne 'WORKTREE_TIMEOUT') { throw }
@@ -221,6 +256,27 @@ foreach ($d in $dirs) {
     }
 }
 $script:WtDeadline = $null
+
+# GLORFINDEL-1813 (prio:6, axe 6) : la copie principale (hors de HeroesOfLiberty-*) n'etait jamais construite : a la cloture du 2026-12-19 16:01
+# sa DLL avait 44 commits Source de retard et le gate refusait tout agent enracine dans elle. Meme jugement que pour un worktree (Test-StaleBinary :
+# DLL plus ancienne que le dernier commit de code) ; elle n'est jamais fusionnee (c'est main) et seul son binaire change, aucun fichier suivi
+# (les builds de sync sont deja en priorite basse, derriere les builds de fusion). -DryRun / -NoBuild : dit seulement ce qui serait fait.
+function Sync-MainCopy {
+    if (-not (Test-Path (Join-Path $main '.git'))) { return }
+    $mname = Split-Path $main -Leaf
+    $mbranch = (git -C $main rev-parse --abbrev-ref HEAD 2>$null)
+    if (-not $mbranch) { $mbranch = '?' }
+    $stale = Test-StaleBinary $main
+    if ($stale -ne $true) {
+        Write-Output ("$mname | $mbranch | " + $(if ($null -eq $stale) { 'pas de binaire a comparer' } else { 'binaire a jour' }))
+        return
+    }
+    $why = 'binaire plus ancien que le dernier code'
+    if ($NoBuild) { Write-Output "$mname | $mbranch | $why, MAIS -NoBuild : pas de build, lancer Tools\build.ps1" }
+    elseif ($DryRun) { Write-Output "$mname | $mbranch | $why, build a lancer" }
+    else { Write-Output "$mname | $mbranch | $why : $(Start-LowPriorityBuild $main $mname)" }
+}
+Sync-MainCopy
 
 if ($WaitBuilds -and $Builds.Count -gt 0) {
     foreach ($b in $Builds) {

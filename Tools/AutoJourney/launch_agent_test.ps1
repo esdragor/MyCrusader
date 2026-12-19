@@ -23,7 +23,7 @@ $out = $outLines -join "`n"
 $file = Join-Path $Ren 'ENONCE-TEST-1124x.txt'
 Check ($code -eq 0) 'code 0' "code=$code out=$out"
 Check ($outLines.Count -eq 1) 'sortie : UNE seule ligne' "n=$($outLines.Count) out=$out"
-Check ($out -eq "PASS TEST-1124x arret 22:00 enonce $file") 'sortie : PASS <AGENT> arret HH:mm enonce <chemin> (22:00 = +30 min par defaut)' $out
+Check ($out -match ('^' + [regex]::Escape("PASS TEST-1124x arret 22:00 enonce $file") + '( WARN [^\r\n]*)?$')) 'sortie : PASS <AGENT> arret HH:mm enonce <chemin> (22:00 = +30 min par defaut ; un WARN facultatif en queue, ELROND-1824)' $out
 Check (Test-Path -LiteralPath $file) 'enonce : fichier ENONCE-<AGENT>.txt ecrit' $file
 $e = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file) } else { '' }
 Check ($e -match 'ARR.T DUR . 22:00') 'enonce : ARRET DUR a +30 min (22:00)' $e
@@ -248,6 +248,108 @@ foreach ($fi in @($false, $true)) {
 }
 $fok = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-F1100b' -Root $Here -FeuVert $FvHere -Task 'tF' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -ForeignFile $ForeignDecl 2>&1) -join "`n"
 Check ($fok -match '^PASS TEST-F1100b') 'TOOLS-1100 : -Root non declare etranger -> le lancement passe' $fok
+# ELROND-1801 (prio:3, axe 3) : un nom d'agent dont Docs\Rapports\<AGENT>.md existe est refuse (GALADRIEL-1145 avait ecrase le rapport du 2026-12-15) ; sur le chemin ordinaire ET -Integration, avec le vrai chemin du gate (-AgentName), rien d'ecrit
+$RapDir = Join-Path $Tmp 'RapportsPris'
+New-Item -ItemType Directory -Path $RapDir -Force | Out-Null
+$RapOld = Join-Path $RapDir 'DUP-1801.md'
+[IO.File]::WriteAllText($RapOld, "ancien rapport a ne pas ecraser`r`n")
+foreach ($ri in @($false, $true)) {
+  $rlbl = if ($ri) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $jourBeforeR = [IO.File]::ReadAllText($Jour)
+  $ra = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', 'DUP-1801', '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tDup', '-JourFile', $Jour, '-EnonceDir', $RapDir, '-Now', '10:00', '-GateScript', $ArgGate)
+  if ($ri) { $ra += '-Integration' }
+  Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
+  $ro = @(& powershell @ra 2>&1)
+  $rcode = $LASTEXITCODE
+  Check ($rcode -eq 1 -and $ro.Count -eq 1 -and $ro[0] -match '^FAIL ' -and $ro[0] -match 'DUP-1801' -and $ro[0] -match 'Rapports') "ELROND-1801 ($rlbl) : rapport <AGENT>.md existant -> code 1 et UNE ligne FAIL qui nomme l'agent et Rapports" "code=$rcode out=$($ro -join '|')"
+  Check (-not (Test-Path (Join-Path $RapDir 'ENONCE-DUP-1801.txt')) -and [IO.File]::ReadAllText($Jour) -eq $jourBeforeR -and [IO.File]::ReadAllText($RapOld) -eq "ancien rapport a ne pas ecraser`r`n") "ELROND-1801 ($rlbl) : refus sans enonce, sans ligne de tableau, ancien rapport intact"
+}
+$rNew = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'DUP-1801-b' -Root $Here -FeuVert $FvHere -Task 'tDup2' -JourFile $Jour -EnonceDir $RapDir -Now '10:00' -NoGate)
+Check ($LASTEXITCODE -eq 0 -and $rNew.Count -eq 1 -and $rNew[0] -match '^PASS DUP-1801-b ') 'ELROND-1801 : un nom sans rapport existant part (suffixe -b)' "code=$LASTEXITCODE out=$($rNew -join '|')"
+$rEx = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'dup-1801' -Root $Here -FeuVert $FvHere -Task 'tDup3' -JourFile $Jour -EnonceDir $RapDir -Now '10:00' -NoGate)
+Check ($LASTEXITCODE -eq 1 -and $rEx.Count -eq 1 -and $rEx[0] -match '^FAIL ') 'ELROND-1801 : refus aussi avec -NoGate et une casse differente (Windows : meme fichier)' "code=$LASTEXITCODE out=$($rEx -join '|')"
+# ELROND-1801 (prio:10, axe 10) : les agents sans ligne de file (0a-*, ETAPE0-*, RECETTE-*, ESSAIS-*, INTEG-*, CLOTURE-*) recoivent Docs/Sujets/OutilsEtProcessus.md comme document de sujet par defaut ; les autres noms, rien ; l'enonce reste a 8 lignes ; chemin ordinaire ET -Integration (brief_commun 3n)
+$defDoc = 'Docs/Sujets/OutilsEtProcessus.md'
+foreach ($pre in @('0a-JOUR', 'ETAPE0', 'RECETTE', 'ESSAIS', 'INTEG', 'CLOTURE')) {
+  foreach ($di in @($false, $true)) {
+    $dn = "$pre-1801$(if ($di) { 'i' } else { 'o' })"
+    $da = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $dn, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tDef', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate)
+    if ($di) { $da += '-Integration' }
+    $dout = @(& powershell @da 2>&1) -join "`n"
+    $df = Join-Path $Ren "ENONCE-$dn.txt"
+    $de = if (Test-Path -LiteralPath $df) { [IO.File]::ReadAllText($df) } else { '' }
+    $dl = if ($di) { 'chemin -Integration' } else { 'chemin ordinaire' }
+    Check ($dout -match '^PASS ' -and $de.Contains($defDoc) -and $de -match 'sans ligne de file|pas de ligne de file|aucune ligne de file') "ELROND-1801 ($dl) : agent $pre-* sans ligne de file -> document de sujet par defaut $defDoc dans l'enonce" "out=$dout / $de"
+    Check (@($de -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) "ELROND-1801 ($dl) : l'enonce $pre-* reste a 8 lignes" $de
+  }
+}
+$ordText = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt'))
+Check (-not $ordText.Contains($defDoc)) 'ELROND-1801 : un agent ordinaire (TEST-3) n''a pas de document par defaut (sa ligne de file nomme le sujet)'
+# ELROND-1813 (prio:313, axe 13) : la regle "premier Edit avant le 6e appel" est enfreinte par les agents de lecture (0a, ETAPE0, recette, cloture, integration) ; l'enonce les en exempte (une phrase a la place, ligne 5, toujours 8 lignes) ;
+# les agents de code (ordinaires, -Bug, -Cpp) la gardent ; sur le chemin ordinaire ET -Integration, avec le vrai chemin du gate (-AgentName)
+$ruleRe = 'premier Edit avant le 6e appel'
+foreach ($rpre in @('0a-JOUR', 'ETAPE0', 'RECETTE', 'ESSAIS', 'INTEG', 'CLOTURE')) {
+  foreach ($ri2 in @($false, $true)) {
+    $rn = "$rpre-1813$(if ($ri2) { 'i' } else { 'o' })"
+    $rarg = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $rn, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tRead', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate)
+    if ($ri2) { $rarg += '-Integration' }
+    $rout = @(& powershell @rarg 2>&1) -join "`n"
+    $rf = Join-Path $Ren "ENONCE-$rn.txt"
+    $re1 = if (Test-Path -LiteralPath $rf) { [IO.File]::ReadAllText($rf) } else { '' }
+    $rl = if ($ri2) { 'chemin -Integration' } else { 'chemin ordinaire' }
+    Check ($rout -match '^PASS ' -and $re1 -notmatch $ruleRe -and $re1 -match 'Agent de lecture') "ELROND-1813 ($rl) : agent $rpre-* exempte de '$ruleRe', l'enonce le dit (Agent de lecture)" "out=$rout / $re1"
+    Check (@($re1 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8 -and $re1 -match 'rouge VU puis correctif en deux commits') "ELROND-1813 ($rl) : l'enonce $rpre-* reste a 8 lignes et garde le rouge VU puis correctif en deux commits" $re1
+  }
+}
+foreach ($sw in @('-Recette', '-Integration')) {
+  $sn = "TEST-1813$($sw.Substring(1,1))"
+  $sout = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent $sn -Root $Here -FeuVert $FvHere -Task 'tSw' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate $sw 2>&1) -join "`n"
+  $se = if (Test-Path -LiteralPath (Join-Path $Ren "ENONCE-$sn.txt")) { [IO.File]::ReadAllText((Join-Path $Ren "ENONCE-$sn.txt")) } else { '' }
+  Check ($sout -match '^PASS ' -and $se -notmatch $ruleRe -and $se -match 'Agent de lecture') "ELROND-1813 : un agent au nom ordinaire lance avec $sw est exempte aussi (agent de lecture)" "out=$sout / $se"
+}
+foreach ($cw in @('', '-Bug', '-Cpp')) {
+  $cn = "TEST-1813c$($cw.Replace('-', ''))"
+  $cargs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $cn, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tCode', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate)
+  if ($cw) { $cargs += $cw }
+  $cout = @(& powershell @cargs 2>&1) -join "`n"
+  $ce = if (Test-Path -LiteralPath (Join-Path $Ren "ENONCE-$cn.txt")) { [IO.File]::ReadAllText((Join-Path $Ren "ENONCE-$cn.txt")) } else { '' }
+  Check ($cout -match '^PASS ' -and $ce -match $ruleRe -and $ce -notmatch 'Agent de lecture') "ELROND-1813 : un agent de code ($(if ($cw) { $cw } else { 'ordinaire' })) garde la regle '$ruleRe'" "out=$cout / $ce"
+}
+# ELROND-1824 (prio:277 + prio:281, brief_commun 3n) : (277) un agent de CODE dont la tache ne donne ni fichier:ligne ni test rouge recoit un WARN en queue de la ligne PASS (modele ELROND-1123pd : l'enonce donne fichiers, lignes et le test rouge) ;
+# les agents de lecture (0a, ETAPE0, RECETTE, ESSAIS, INTEG, CLOTURE, -Recette, -Integration) et -Bug (cause inconnue : pas de test rouge avant la cause) n'ont pas ce WARN ;
+# (281) toute ligne 5 porte l'etape VERIFIER avant la 2e tache et l'ordre d'ecrire NON VERIFIE ce que les appels n'ont pas permis de verifier ; chemin ordinaire ET -Integration, avec le vrai chemin du gate (-AgentName), toujours 8 lignes
+$detailTask = 'corrige le garde-fou dans Tools\AutoJourney\launch_agent.ps1:140 ; test rouge : launch_agent_test.ps1 ligne 270'
+$verifRe = 'tape VERIFIER avant toute 2e t.che'
+$cases1824 = @(
+  @{ P = 'TEST-1824ord'; Sw = @(); Warn = $true },
+  @{ P = 'TEST-1824cpp'; Sw = @('-Cpp'); Warn = $true },
+  @{ P = 'TEST-1824bug'; Sw = @('-Bug'); Warn = $false },
+  @{ P = '0a-1824'; Sw = @(); Warn = $false },
+  @{ P = 'INTEG-1824'; Sw = @(); Warn = $false }
+)
+foreach ($c in $cases1824) {
+  foreach ($ci in @($false, $true)) {
+    foreach ($cd in @($false, $true)) {
+      $cn2 = "$($c.P)$(if ($ci) { 'i' } else { 'o' })$(if ($cd) { 'd' } else { 'n' })"
+      $ca = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $cn2, '-Root', $Here, '-FeuVert', $FvHere, '-Task', $(if ($cd) { $detailTask } else { 'tSansDetail' }), '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate) + $c.Sw
+      if ($ci) { $ca += '-Integration' }
+      $cout2 = @(& powershell @ca 2>&1)
+      $cl = "ELROND-1824 ($(if ($ci) { 'chemin -Integration' } else { 'chemin ordinaire' }), $cn2, detail=$cd)"
+      $cef = Join-Path $Ren "ENONCE-$cn2.txt"
+      $cee = if (Test-Path -LiteralPath $cef) { [IO.File]::ReadAllText($cef) } else { '' }
+      $wantWarn = $c.Warn -and -not $ci -and -not $cd
+      Check ($cout2.Count -eq 1 -and $cout2[0] -match '^PASS ') "$cl : une ligne PASS" ($cout2 -join '|')
+      Check (($cout2 -join '|') -match 'WARN enonce sans fichier:ligne' -eq $wantWarn) "$cl : WARN enonce sans fichier:ligne = $wantWarn" ($cout2 -join '|')
+      Check (($cout2 -join '|') -match 'WARN enonce sans test rouge' -eq $wantWarn) "$cl : WARN enonce sans test rouge = $wantWarn" ($cout2 -join '|')
+      Check ($cee -match $verifRe -and $cee -match 'NON V.RIFI.') "$cl : l'enonce porte l'etape VERIFIER et NON VERIFIE (prio:281)" $cee
+      Check (@($cee -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8 -and $cee -match 'rouge VU puis correctif en deux commits') "$cl : l'enonce reste a 8 lignes" $cee
+    }
+  }
+}
+$pf = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1824pf' -Root $Here -FeuVert $FvHere -Task 'corrige Tools\AutoJourney\launch_agent.ps1:140' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate 2>&1) -join '|'
+Check ($pf -match '^PASS ' -and $pf -match 'WARN enonce sans test rouge' -and $pf -notmatch 'sans fichier:ligne') 'ELROND-1824 : fichier:ligne donne, test rouge absent -> seul le WARN test rouge' $pf
+$pr = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1824pr' -Root $Here -FeuVert $FvHere -Task 'ajoute un test rouge puis le correctif' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate 2>&1) -join '|'
+Check ($pr -match '^PASS ' -and $pr -match 'WARN enonce sans fichier:ligne' -and $pr -notmatch 'sans test rouge') 'ELROND-1824 : test rouge donne, fichier:ligne absent -> seul le WARN fichier:ligne' $pr
 # GALADRIEL-1950 (prio:286) : -Cpp ecrit dans l'enonce la ligne machine_free.ps1 (HALDIR-1915) : FREE = build avant le rapport ; sur le chemin ordinaire ET -Integration ; rien sans -Cpp (brief_commun 3n)
 foreach ($gi in @($false, $true)) {
   $gl = if ($gi) { 'chemin -Integration' } else { 'chemin ordinaire' }

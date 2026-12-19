@@ -12,6 +12,7 @@ param(
   [string]$Settings = (Join-Path $env:USERPROFILE '.claude\settings.json'),
   [string]$Plugin = 'clangd-shiva@shiva-lsp',
   [string]$Keep = 'unreal-angelscript-shiva@shiva-lsp',
+  [string]$LocalSettings = 'C:\Users\baudo\Documents\MyCrusader\.claude\settings.local.json',
   [int]$ClangdCount = -1,
   [ValidateSet('', 'Off', 'On')][string]$Expect = ''
 )
@@ -21,7 +22,17 @@ if (-not (Test-Path -LiteralPath $Settings)) {
 }
 $json = [IO.File]::ReadAllText($Settings) | ConvertFrom-Json
 $plugins = $json.enabledPlugins
+# FARAMIR-1813 : le reglage LOCAL du projet (ide_diag_session.ps1 ecrit .claude\settings.local.json) l'emporte sur le global.
+$localPlugins = $null
+if ($LocalSettings -and (Test-Path -LiteralPath $LocalSettings -PathType Leaf)) {
+  $lt = [IO.File]::ReadAllText($LocalSettings)
+  if ($lt.Trim()) { $localPlugins = (ConvertFrom-Json -InputObject $lt).enabledPlugins }
+}
 function Get-Enabled($Name) {
+  if ($null -ne $localPlugins) {
+    $lp = $localPlugins.PSObject.Properties[$Name]
+    if ($null -ne $lp) { return ($lp.Value -eq $true) }
+  }
   if ($null -eq $plugins) { return $false }
   $prop = $plugins.PSObject.Properties[$Name]
   return ($null -ne $prop -and $prop.Value -eq $true)
