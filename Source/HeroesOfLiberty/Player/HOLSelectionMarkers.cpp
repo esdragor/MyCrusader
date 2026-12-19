@@ -229,6 +229,8 @@ namespace UE::HeroesOfLiberty::SelectionMarkers
 	constexpr double VolcanoFlowPieceLength = 300.0;
 	constexpr double VolcanoFlowOffset = 5.0;
 	const FLinearColor VolcanoFlowColor(1.0f, 0.35f, 0.04f);
+	/** V9c: the stretch the lava has already covered (behind FrontDistance) during the eruption, hotter than the alert's colour; provisional (Placeholders.txt). */
+	const FLinearColor VolcanoLavaColor(1.0f, 0.8f, 0.15f);
 
 	/**
 	 * Duel D5 (GDD 10.2): the duel circle's look is the user's to choose (Q-duel-ring): 0 a thin white line, 1 a thick red one, 2 a
@@ -1282,15 +1284,21 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 			}
 			++Drawn;
 			Sites += FString::Printf(TEXT(" | site %d flow %d (%d points)"), Index, View.FlowIndex, View.FlowPoints.Num());
+			// V9c: during the eruption (phase 3) the lava has covered the first FrontDistance cm of the line; a strip whose middle lies behind
+			// that front is drawn hot, the rest keeps the alert's colour (the front is 0 at the alert, so the whole line is the alert's).
+			const double Front = View.Phase == 3 ? static_cast<double>(View.FrontDistance) : 0.0;
+			double ArcBefore = 0.0;
 			for (int32 Point = 0; Point + 1 < View.FlowPoints.Num(); ++Point)
 			{
 				const FVector2D From = View.FlowPoints[Point];
 				const FVector2D To = View.FlowPoints[Point + 1];
-				const int32 Pieces = FMath::Max(1, FMath::CeilToInt(FVector2D::Distance(From, To) / VolcanoFlowPieceLength));
+				const double SegmentLength = FVector2D::Distance(From, To);
+				const int32 Pieces = FMath::Max(1, FMath::CeilToInt(SegmentLength / VolcanoFlowPieceLength));
 				for (int32 Piece = 0; Piece < Pieces; ++Piece)
 				{
 					const FVector2D A = FMath::Lerp(From, To, static_cast<double>(Piece) / Pieces);
 					const FVector2D B = FMath::Lerp(From, To, static_cast<double>(Piece + 1) / Pieces);
+					const FLinearColor& Color = ArcBefore + SegmentLength * (static_cast<double>(Piece) + 0.5) / Pieces < Front ? VolcanoLavaColor : VolcanoFlowColor;
 					const FVector Start(A.X, A.Y, GroundAt(A) + VolcanoFlowOffset);
 					const FVector End(B.X, B.Y, GroundAt(B) + VolcanoFlowOffset);
 					const FVector Span = End - Start;
@@ -1298,9 +1306,11 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 					if (Length > UE_KINDA_SMALL_NUMBER)
 					{
 						Transforms.Add(FTransform(FRotationMatrix::MakeFromX(Span / Length).ToQuat(), (Start + End) * 0.5, FVector(Length / ShapeSize, VolcanoFlowWidth / ShapeSize, 1.0)));
-						CustomData.Append({ VolcanoFlowColor.R, VolcanoFlowColor.G, VolcanoFlowColor.B, BarFullStroke });
+						CustomData.Append({ Color.R, Color.G, Color.B, BarFullStroke });
 					}
 				}
+				ArcBefore += SegmentLength;
+			}
 			}
 		}
 		if (Drawn > 0)
