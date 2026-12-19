@@ -1,0 +1,28 @@
+# Apprendre / Comment jouer : Echap au VRAI CLAVIER ferme / revient (CELEBORN-1025, Tutoriel.md prio:312)
+# hol.UI.Key Escape envoie un vrai evenement Slate (touche du clavier) ; le journal imprime "Key pressed: Escape (focus: <chemin>)".
+waitlog AI brain HOLAIBrain awake
+hol.UI.Learn
+frames 25
+capture esc_learn_open
+note Apprendre ouvert : Tutoriel en or.
+hol.UI.Key Gamepad_DPad_Down 0 0.1
+frames 20
+hol.UI.Key Gamepad_DPad_Down 0 0.1
+frames 20
+hol.UI.Key Gamepad_DPad_Down 0 0.1
+frames 20
+hol.UI.Key Gamepad_DPad_Up 0 0.1
+frames 20
+hol.UI.Key Gamepad_FaceButton_Bottom 0 0.1
+frames 25
+capture esc_howto_open
+note A sur Comment jouer : l'ecran Comment jouer s'ouvre (page 1, Suivant en or).
+hol.UI.Key Escape 0 0.1
+frames 25
+capture esc_back_to_learn
+note Echap (clavier) sur Comment jouer : l'ecran se ferme, Apprendre reaffiche.
+hol.UI.Key Escape 0 0.1
+frames 25
+capture esc_learn_closed
+note Echap (clavier) sur Apprendre : l'ecran se ferme, le menu du titre reste.
+quit
