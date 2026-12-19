@@ -23,6 +23,7 @@ hol.Mouse.Click BiomeDropdown
 frames 10
 hol.UI.Language en
 frames 30
+notereset
 hol.UI.Shown BiomeDropdown
 hol.UI.Text BiomeDropdown
 capture biome_lobby_en_ferme

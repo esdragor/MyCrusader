@@ -22,7 +22,8 @@ foreach ($Name in $Names) {
         $Text = $Line.Trim()
         if ($Text -match '^#') { continue }
         if ($Text -match '^hol\.UI\.Language\s+(\S+)') { if ($Language -ne $Matches[1]) { $Switches++ }; $Language = $Matches[1]; continue }
-        if ($Text -match '^notereset(\s|$)') { $Panel.Clear(); [void]$Panel.Add("$Language|$Number"); continue }
+        # HOLTestSequence.cpp:483-500: notereset forgets the panel, and shows the text after it only when there is one.
+        if ($Text -match '^notereset(\s+(.*))?$') { $Panel.Clear(); if ($Matches[2] -and $Matches[2].Trim()) { [void]$Panel.Add("$Language|$Number") }; continue }
         if ($Text -match '^note(\s|$)') { [void]$Panel.Add("$Language|$Number"); continue }
         if ($Text -match '^capture\s+(\S+)') {
             $Captures++
