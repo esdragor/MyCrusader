@@ -124,6 +124,32 @@ class UHOLLearnScreen : UHOLScriptScreen
 		HowToPlayButton = MakeEntry(Column, HOLLearnRules::HowToPlayName(), 4.0);
 		// Back a little apart from the entries.
 		BackButton = MakeEntry(Column, HOLLearnRules::BackName(), 20.0);
+		ChainNavigation();
+	}
+
+	// Arrow keys / D-pad stay inside the column (CELEBORN-1145, prio:312): the screen sits over the title in the same window, and Slate's
+	// spatial navigation left it as soon as a neighbour behind was closer (seen: Down from Comment jouer went to the title's Learn button, then
+	// Enter opened the Factions page). Up / Down go to the next enabled-or-not entry in the column's order, the ends and Left / Right stop.
+	void ChainNavigation()
+	{
+		TArray<UButton> Chain;
+		Chain.Add(TutorialButton);
+		Chain.Add(GuidedSkirmishButton);
+		Chain.Add(HowToPlayButton);
+		Chain.Add(BackButton);
+		for (int I = 0; I < Chain.Num(); I++)
+		{
+			Chain[I].SetNavigationRuleBase(EUINavigation::Left, EUINavigationRule::Stop);
+			Chain[I].SetNavigationRuleBase(EUINavigation::Right, EUINavigationRule::Stop);
+			if (I > 0)
+				Chain[I].SetNavigationRuleExplicit(EUINavigation::Up, Chain[I - 1]);
+			else
+				Chain[I].SetNavigationRuleBase(EUINavigation::Up, EUINavigationRule::Stop);
+			if (I < Chain.Num() - 1)
+				Chain[I].SetNavigationRuleExplicit(EUINavigation::Down, Chain[I + 1]);
+			else
+				Chain[I].SetNavigationRuleBase(EUINavigation::Down, EUINavigationRule::Stop);
+		}
 	}
 
 	UCommonTextBlock Label(FText Text, TSubclassOf<UCommonTextStyle> Style)
