@@ -1,0 +1,3 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+sites_gesture_avant | 2 Moines Lumineux bleus a gauche des 2 zones de site, hors des zones, aucun site tenu (anneaux neutres)
+sites_gesture_apres | les 2 Moines bleus dans la zone du site du haut (ou du bas selon la camera), l'anneau du site a la couleur bleue (site tenu)

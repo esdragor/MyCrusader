@@ -1,0 +1,19 @@
+# Case "Sites sacres" grisee sur une carte sans site (S7, D699, D822 = A ; HOLNewGameScreen.cpp:714 : FHOLMapRules::GetSiteCount(Config.Map) > 0) - GLORFINDEL-1025.
+# La carte du tutoriel (/Game/Maps/Tutorial, hors table des cartes) ne pose aucun site : l'ecran Nouvelle partie reprend la config du .json (map Tutorial gardee par SetConfig) et la liste doit etre grisee.
+# hol.UI.Shown ecrit "Shown SacredSitesDropdown: yes, greyed" quand le widget est desactive.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+frames 20
+hol.Mouse.Click PlayButton
+waitlog Mouse click PlayButton
+waitui
+frames 20
+hol.UI.Shown SacredSitesDropdown
+waitlog Shown SacredSitesDropdown: yes, greyed
+hol.UI.Text SacredSitesDropdown MapDropdown
+frames 10
+capture sites_grey_tutorial
+note Ecran Nouvelle partie sur une carte sans site (celle du tutoriel) : la liste "Sites sacres" est grisee (comme Nomade, Regicide, Catastrophe) ; sur Plaine elle est active (sites_option).
+quit
