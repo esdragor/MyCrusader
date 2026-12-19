@@ -70,7 +70,7 @@ Check ($LASTEXITCODE -eq 0 -and $RR -match 'PASS') 'Tools\AutoJourney has no un-
 Check (Test-Path (Join-Path $Here 'sleep_loop_allow.txt')) 'sleep_loop_allow.txt exists next to the check'
 
 # 8. the rule is written in brief_commun.md 3d : build_wait.ps1 or a background command with notification
-$Brief = @(Get-Content (Join-Path $Here 'brief_commun.md') -Encoding UTF8) | Where-Object { $_ -match '^3d\.' }
+$Brief = @(@(Get-Content (Join-Path $Here 'brief_commun.md') -Encoding UTF8) | Where-Object { $_ -match '^3d\.' })
 Check ($Brief.Count -eq 1 -and $Brief[0] -match 'build_wait\.ps1' -and $Brief[0] -match 'run_in_background' -and $Brief[0] -match 'notification') 'brief_commun.md 3d names build_wait.ps1 and run_in_background with notification' ($Brief -join ' ')
 
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
