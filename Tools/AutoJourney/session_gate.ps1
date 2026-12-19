@@ -403,7 +403,7 @@ if ($Phase -eq 'Launch') {
 
 if ($Phase -eq 'Report') {
   Test-Tracking $Main
-  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|Docs/(GDD|Sujets)/.+\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt)$'   # + Placeholders / SessionEnd comme $mdocOk de Merge (regle CLAUDE.md)
+  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|Docs/(GDD|Sujets)/.+\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt|Docs/Rapports/[^/.][^/]*\.(md|txt))$'   # + Placeholders / SessionEnd / rapports d'agents nommes comme $mdocOk de Merge (regle CLAUDE.md, SAURON-1824)
   $bad = @(git -C $Main status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') } | Where-Object { $_ -notmatch $docOk })
   if ($bad.Count -gt 0) { Say 'FAIL' ("la copie principale porte des fichiers modifies hors docs voulus (ecriture au mauvais endroit ?) : " + ($bad -join ', ')) } else { Say 'PASS' 'copie principale : seulement des docs voulus' }
   if (-not $Root -or -not (Test-Path $Root)) { Say 'FAIL' 'donner -Root <worktree de l agent>' }
@@ -464,7 +464,7 @@ if ($Phase -eq 'Merge') {
   # L9-5 : des docs non commites de la copie principale ont bloque l'avance rapide deux fois ; du CODE modifie dans la copie principale ne doit jamais s'y trouver
   $mr = if ($MainRoot) { $MainRoot } else { $Main }
   Test-Tracking $mr
-  $mdocOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|Docs/(GDD|Sujets)/.+\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|[A-Za-z0-9_]+InProgress\.md|Docs/SessionEnd\.txt|Docs/Priorite_[A-Za-z0-9_]+\.md)$'   # = Specs de commit_docs.ps1
+  $mdocOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|Docs/(GDD|Sujets)/.+\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|[A-Za-z0-9_]+InProgress\.md|Docs/SessionEnd\.txt|Docs/Priorite_[A-Za-z0-9_]+\.md|Docs/Rapports/[^/.][^/]*\.(md|txt))$'   # = Specs de commit_docs.ps1 (+ rapports d'agents nommes, SAURON-1801)
   $mst = @(git -C $mr -c core.quotepath=false status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') })
   $mcode = @($mst | Where-Object { $_ -notmatch $mdocOk })
   $mdocs = @($mst | Where-Object { $_ -match $mdocOk })

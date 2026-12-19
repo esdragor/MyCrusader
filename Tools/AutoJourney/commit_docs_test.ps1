@@ -141,10 +141,34 @@ $c7 = $LASTEXITCODE
 $f7 = @(Git $Repo show --name-only --no-renames --format= HEAD | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
 Check ($c7 -eq 0 -and (Git $Repo rev-list --count "$HeadM..HEAD" | Out-String).Trim() -eq '1' -and ($f7 -join '|') -eq 'Docs/Archive/Retours_X/Q-mv.md|Retours/Q-mv.md') '-Only: un git mv vers un sous-dossier de Docs/Archive/ est commite (les deux chemins, rien d''autre)' "code=$c7 files=$($f7 -join ', ') out=$o7"
 $HeadM2 = (Git $Repo rev-parse HEAD | Out-String).Trim()
-foreach ($badPath in 'Docs/Archive/Retours_X/x.cpp', 'Docs/Archive/../Autre.md', 'Docs/Rapports/X.md') {
+foreach ($badPath in 'Docs/Archive/Retours_X/x.cpp', 'Docs/Archive/../Autre.md') {
   $o8 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only $badPath | Out-String
   Check ($LASTEXITCODE -eq 3 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -eq $HeadM2) "-Only $badPath : toujours refuse code 3, aucun commit" $o8
 }
+
+# --- 2026-12-19 (SAURON-1801, axe 8) : INTEG-1230 etait bloquee par ENONCE-GALADRIEL-1145.txt et GALADRIEL-1145.md (Docs\Rapports\, non commites) et
+# commit_docs.ps1 les refusait (code 3). -Only accepte maintenant les rapports et enonces des agents de la seance : Docs/Rapports/<nom>.md|.txt, NOMMES
+# (jamais balayes sans -Only), a plat (ni sous-dossier ni '..'), jamais du code ni un journal.
+Put $Repo 'Docs/Rapports/SAURON-1801.md' "rapport`r`n"
+Put $Repo 'Docs/Rapports/ENONCE-SAURON-1801.txt' "enonce`r`n"
+$HeadR = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$o9 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Docs\Rapports\SAURON-1801.md,Docs/Rapports/ENONCE-SAURON-1801.txt' -Message 'Docs: rapports' | Out-String
+$c9 = $LASTEXITCODE
+$f9 = @(Git $Repo show --name-only --no-renames --format= HEAD | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+Check ($c9 -eq 0 -and (Git $Repo rev-list --count "$HeadR..HEAD" | Out-String).Trim() -eq '1' -and ($f9 -join '|') -eq 'Docs/Rapports/ENONCE-SAURON-1801.txt|Docs/Rapports/SAURON-1801.md') '-Only Docs\Rapports\*.md|.txt (neufs, nommes): commites en un commit, rien d''autre' "code=$c9 files=$($f9 -join ', ') out=$o9"
+Put $Repo 'Docs/Rapports/SAURON-1801.md' "rapport v2`r`n"
+Put $Repo 'Docs/Rapports/AUTRE-1801.md' "autre agent`r`n"
+$HeadR2 = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$o10 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Docs/Rapports/SAURON-1801.md' -Message 'Docs: rapport v2' | Out-String
+$c10 = $LASTEXITCODE
+$f10 = @(Git $Repo show --name-only --no-renames --format= HEAD | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+Check ($c10 -eq 0 -and (Git $Repo rev-list --count "$HeadR2..HEAD" | Out-String).Trim() -eq '1' -and ($f10 -join '|') -eq 'Docs/Rapports/SAURON-1801.md' -and (Git $Repo status --short -- Docs/Rapports/AUTRE-1801.md | Out-String) -match '\?\? Docs/Rapports/AUTRE-1801\.md') '-Only Docs\Rapports\ : un rapport modifie est commite seul, le rapport nomme par personne d''autre reste non commite' "code=$c10 files=$($f10 -join ', ') out=$o10"
+$HeadR3 = (Git $Repo rev-parse HEAD | Out-String).Trim()
+foreach ($badRap in 'Docs/Rapports/x.cpp', 'Docs/Rapports/x.ps1', 'Docs/Rapports/.lu/x.md', 'Docs/Rapports/sous/x.md', 'Docs/Rapports/../Autre.md', 'Docs/Rapports/') {
+  $o11 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only $badRap | Out-String
+  Check ($LASTEXITCODE -eq 3 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -eq $HeadR3) "-Only $badRap : refuse code 3, aucun commit" $o11
+}
+Remove-Item -LiteralPath (Join-Path $Repo 'Docs/Rapports/AUTRE-1801.md') -Force -ErrorAction SilentlyContinue
 
 # --- L29-8 (2026-11-26, SAURON-1126m) : des commits de docs emportaient les lignes d'autres sessions (EtapeDefini.md, Auto_Journey_Jour.md) et
 # EtapeDefini.md est reparti avec des fins de ligne melees. -Lines "<texte>||<texte>" (avec -Only d'UN fichier) ne commite que les blocs modifies qui
@@ -224,6 +248,14 @@ Check ($g2 -match '(?m)^FAIL .*copie principale.*x\.cpp') 'Merge: main avec du C
 Git $MainDocs checkout -q -- EtapeDefini.md | Out-Null
 $g3 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -End 23:59 -MainRoot $MainDocs | Out-String
 Check ($g3 -match '(?m)^PASS .*copie principale' -and $g3 -notmatch '(?m)^(FAIL|WARN) .*copie principale') 'Merge: main propre -> PASS' $g3
+# SAURON-1801 : commit_docs accepte Docs/Rapports/<nom>.md|.txt ; le gate Merge doit les compter comme docs (WARN), pas comme CODE (FAIL), quand un rapport SUIVI est modifie
+Put $MainDocs 'Docs/Rapports/SAURON-1801.md' "rapport v3`r`n"
+$g4 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -End 23:59 -MainRoot $MainDocs | Out-String
+Check ($g4 -match '(?m)^WARN .*commit_docs' -and $g4 -notmatch '(?m)^FAIL .*copie principale') 'Merge: un rapport Docs\Rapports\ suivi et modifie -> WARN (doc), pas FAIL (code)' $g4
+Put $MainDocs 'Docs/Rapports/x.log' "log`r`n"
+Git $MainDocs add -f Docs/Rapports/x.log | Out-Null
+$g5 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -End 23:59 -MainRoot $MainDocs | Out-String
+Check ($g5 -match '(?m)^FAIL .*copie principale.*x\.log') 'Merge: un fichier Docs\Rapports\x.log ajoute reste hors docs -> FAIL qui le nomme' $g5
 
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("commit_docs_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))

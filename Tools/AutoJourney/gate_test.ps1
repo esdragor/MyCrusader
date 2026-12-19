@@ -255,6 +255,18 @@ Set-Content -Path (Join-Path $FakeMain 'Placeholders.txt') -Value 'b'
 Set-Content -Path (Join-Path $FakeMain 'Docs\SessionEnd.txt') -Value 'b'
 $rdoc = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Report -Root $Repo -MainDir $FakeMain | Out-String
 Check ($rdoc -match '(?m)^PASS .*copie principale : seulement des docs voulus' -and -not ($rdoc -match '(?m)^FAIL .*copie principale')) 'report: Placeholders.txt + Docs\SessionEnd.txt modifies dans la copie principale -> PASS (comme Merge)' $rdoc
+# --- SAURON-1824 : Report, comme Merge (3b2534969), un Docs\Rapports\<nom>.md|.txt suivi et modifie dans la copie principale est un DOC (rapport d'agent) : pas de FAIL ;
+# un .log du meme dossier reste du hors-docs : FAIL.
+New-Item -ItemType Directory -Path (Join-Path $FakeMain 'Docs\Rapports') -Force | Out-Null
+foreach ($rn in 'AG-1.md', 'AG-2.txt', 'AG-3.log') { Set-Content -Path (Join-Path $FakeMain "Docs\Rapports\$rn") -Value 'a' }
+git -C $FakeMain add . 2>$null | Out-Null
+git -C $FakeMain -c user.name=t -c user.email=t@t commit -q -m rapports 2>$null | Out-Null
+foreach ($rn in 'AG-1.md', 'AG-2.txt') { Set-Content -Path (Join-Path $FakeMain "Docs\Rapports\$rn") -Value 'b' }
+$rrap = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Report -Root $Repo -MainDir $FakeMain | Out-String
+Check ($rrap -match '(?m)^PASS .*copie principale : seulement des docs voulus' -and -not ($rrap -match '(?m)^FAIL .*copie principale')) 'SAURON-1824 report: Docs\Rapports\AG-1.md + AG-2.txt modifies dans la copie principale -> PASS (comme Merge)' $rrap
+Set-Content -Path (Join-Path $FakeMain 'Docs\Rapports\AG-3.log') -Value 'b'
+$rrapl = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Report -Root $Repo -MainDir $FakeMain | Out-String
+Check ($rrapl -match '(?m)^FAIL .*copie principale.*AG-3\.log') 'SAURON-1824 report: Docs\Rapports\AG-3.log modifie reste hors docs -> FAIL' $rrapl
 $RepNeg = Join-Path $Tmp 'rapport-vu-pas-suppose.md'
 Set-Content -Path $RepNeg -Encoding UTF8 -Value "TEST_ROUGE: vu a 10:00 (pas suppose) : 3 FAIL sur 3 (commit abc1234) + assertit l'effet : oui"
 $rneg = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Report -Root $Repo -ReportFile $RepNeg | Out-String
