@@ -224,6 +224,24 @@ namespace HOLAISummary
 			}
 			return A.Location.X != B.Location.X ? A.Location.X < B.Location.X : A.Location.Y < B.Location.Y;
 		});
+		// prio:253 (3): the buildings of the slots hostile to this one (not defeated, owned: a neutral site is no enemy wall), by type, then position:
+		// the siege picks its wall or gate among them (HOLAIRamparts::PlanSiege). Read here, from the same list as the own ones: the place where the fog will cut them.
+		for (const FHOLAIBuilding& Building : Buildings)
+		{
+			if (Building.OwnerPlayer >= 0 && Building.OwnerPlayer != PlayerIndex && !IsSlotDefeated(DefeatedMask, Building.OwnerPlayer)
+				&& Camps.AreHostile(PlayerIndex, Building.OwnerPlayer))
+			{
+				Summary.EnemyBuildings.Add(Building);
+			}
+		}
+		Summary.EnemyBuildings.Sort([](const FHOLAIBuilding& A, const FHOLAIBuilding& B)
+		{
+			if (A.TypeName != B.TypeName)
+			{
+				return A.TypeName.LexicalLess(B.TypeName);
+			}
+			return A.Location.X != B.Location.X ? A.Location.X < B.Location.X : A.Location.Y < B.Location.Y;
+		});
 		for (const FHOLAIBuilding& Building : Summary.Buildings)
 		{
 			if (Building.TypeName == HOLBuildingTypeNames::MainCentre)

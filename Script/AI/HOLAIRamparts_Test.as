@@ -143,3 +143,90 @@ void Test_AISiegeAimsAtGarrisonedRampart(FUnitTest& T)
 	T.AssertTrue(HOLAIRamparts::PickAttackTarget(NoSegments, FVector(0.0, 0.0, 0.0)) == nullptr, "no segment: no target");
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }
+
+// prio:253 (3): the AI's Ram, near an enemy wall, is sent against it; the foot soldier, the enemy barracks and the wall out of reach are not part of the call.
+void Test_AIEnginesAimAtTheEnemyWallInReach(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "a test world is created");
+	if (TestWorld == nullptr)
+		return;
+	AHOLBuilding Near = HOLTestWorld::SpawnBuilding(TestWorld, n"StoneWall", 1, FVector(3000.0, 0.0, 0.0), EHOLConstructionState::Finished);
+	AHOLBuilding Far = HOLTestWorld::SpawnBuilding(TestWorld, n"StoneWall", 1, FVector(60000.0, 0.0, 0.0), EHOLConstructionState::Finished);
+	if (Near == nullptr || Far == nullptr)
+	{
+		T.AssertTrue(false, "the test world has two finished enemy stone wall segments");
+		HOLTestWorld::DestroyTestWorld(TestWorld);
+		return;
+	}
+	int Ram = HOLTestWorld::AddBodylessUnit(TestWorld, n"Ram", 0);
+	int Spearman = HOLTestWorld::AddBodylessUnit(TestWorld, n"Spearman", 0);
+
+	FHOLAISummary Summary;
+	Summary.Army.Add(AirUnit(Ram, 0, n"Ram", HOLGarrison::KindSiege, FVector(0.0, 0.0, 0.0)));
+	Summary.Army.Add(AirUnit(Spearman, 0, n"Spearman", HOLGarrison::KindMeleeInfantry, FVector(0.0, 100.0, 0.0)));
+	Summary.EnemyBuildings.Add(AirBuilding(1, n"Barracks", FVector(500.0, 0.0, 0.0), nullptr));
+	Summary.EnemyBuildings.Add(AirBuilding(1, n"StoneWall", FVector(3000.0, 0.0, 0.0), Near));
+	Summary.EnemyBuildings.Add(AirBuilding(1, n"StoneWall", FVector(60000.0, 0.0, 0.0), Far));
+
+	TArray<FHOLAISiegeCall> Plan = HOLAIRamparts::PlanSiege(0, Summary);
+	T.AssertEquals(Plan.Num(), 1, "one siege call");
+	if (Plan.Num() == 1)
+	{
+		int Target = Plan[0].TargetIndex;
+		T.AssertEquals(Target, 1, "the call aims at the enemy wall in reach (not the barracks, not the far wall)");
+		T.AssertEquals(Plan[0].UnitIds.Num(), 1, "one engine in the call");
+		if (Plan[0].UnitIds.Num() == 1)
+			T.AssertEquals(Plan[0].UnitIds[0], Ram, "the engine is the Ram, not the Spearman");
+	}
+
+	// Without an engine (the Ram is gone) nothing is aimed at.
+	Summary.Army.RemoveAt(0);
+	TArray<FHOLAISiegeCall> NoEngine = HOLAIRamparts::PlanSiege(0, Summary);
+	T.AssertEquals(NoEngine.Num(), 0, "no engine: no siege call");
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
+
+// prio:253 (3): among the enemy walls and gates in reach, the wall that carries units comes first (HOLRampart::PickSiegeTarget); a gate alone is aimed at too.
+void Test_AIEnginesPreferTheCarryingWallThenTheGate(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "a test world is created");
+	if (TestWorld == nullptr)
+		return;
+	UHOLUnitSubsystem Units = Cast<UHOLUnitSubsystem>(HOLTestWorld::GetWorldSubsystem(TestWorld, UHOLUnitSubsystem));
+	AHOLBuilding Manned = HOLTestWorld::SpawnBuilding(TestWorld, n"StoneWall", 1, FVector(7000.0, 0.0, 0.0), EHOLConstructionState::Finished);
+	if (Units == nullptr || Manned == nullptr)
+	{
+		T.AssertTrue(false, "the test world has its unit subsystem and a finished enemy stone wall segment");
+		HOLTestWorld::DestroyTestWorld(TestWorld);
+		return;
+	}
+	int EnemyArcher = HOLTestWorld::AddBodylessUnit(TestWorld, n"Archer", 1);
+	Units.SetOnRampart(EnemyArcher, Manned);
+	int Ram = HOLTestWorld::AddBodylessUnit(TestWorld, n"Ram", 0);
+
+	FHOLAISummary Summary;
+	Summary.Army.Add(AirUnit(Ram, 0, n"Ram", HOLGarrison::KindSiege, FVector(0.0, 0.0, 0.0)));
+	Summary.EnemyBuildings.Add(AirBuilding(1, n"PalisadeGate", FVector(2000.0, 0.0, 0.0), nullptr));
+	Summary.EnemyBuildings.Add(AirBuilding(1, n"StoneWall", FVector(7000.0, 0.0, 0.0), Manned));
+
+	TArray<FHOLAISiegeCall> Carrying = HOLAIRamparts::PlanSiege(0, Summary);
+	T.AssertEquals(Carrying.Num(), 1, "one siege call");
+	if (Carrying.Num() == 1)
+	{
+		int Target = Carrying[0].TargetIndex;
+		T.AssertEquals(Target, 1, "the wall that carries an Archer is aimed at first, though the gate is nearer");
+	}
+
+	// Only the gate left: the gate is the target.
+	Summary.EnemyBuildings.RemoveAt(1);
+	TArray<FHOLAISiegeCall> GateOnly = HOLAIRamparts::PlanSiege(0, Summary);
+	T.AssertEquals(GateOnly.Num(), 1, "one siege call against the gate");
+	if (GateOnly.Num() == 1)
+	{
+		int GateTarget = GateOnly[0].TargetIndex;
+		T.AssertEquals(GateTarget, 0, "the enemy gate is aimed at");
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
