@@ -1,10 +1,10 @@
-# GALADRIEL-1025 (D1081): the Paladin, selected for real (F4 = hol.Select.Hero), shows the generic hero abilities: cells A (Serrez les rangs) and Z (Etendard) are present in his grid. Twin of hero_cells_legions (the Damned Lord, A and Z absent).
+# GALADRIEL-1025 (D1081): the Paladin, selected for real (real F4 key press, hol.UI.Key F4), shows the generic hero abilities: cells A (Serrez les rangs) and Z (Etendard) are present in his grid. Twin of hero_cells_legions (the Damned Lord, A and Z absent).
 waitlog Starting hero of slot 0 spawned at
 hol.Cheat.Resources 1000
 frames 10
-hol.Select.Hero
+hol.UI.Key F4 0 0.1
 frames 10
-hol.Select.Hero
+hol.UI.Key F4 0 0.1
 waitlog Key pressed: F4
 frames 10
 hol.HUD.Report
