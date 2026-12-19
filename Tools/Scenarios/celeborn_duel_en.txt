@@ -48,7 +48,7 @@ hol.Units.Move 0 0 0
 # Pas d'attente fixe ici : le defi n'attend la reponse que 6,5 s (2e essai : un wait 30 l'a laisse expirer, "Duel ended ... end 2" et Hesitation).
 waitlog Tutorial: AI slot 1 challenges slot 0
 hol.Camera.Focus 0 0
-frames 10
+wait 0.5
 capture celeborn_duel_en_defi
 hol.Mouse.Click DuelAcceptButton
 waitlog accepts at step
