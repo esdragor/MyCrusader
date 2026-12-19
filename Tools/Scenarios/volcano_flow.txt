@@ -1,0 +1,53 @@
+# Volcan V9c (ELROND-V4B) : la coulee qui avance sur la trace. Plain, toi (slot 0) contre un adversaire sans cerveau, Catastrophe, graine 4242. Site pose par hol.Volcano.Site a 60 m devant ton centre : 4 coulees de 35 m ; le cycle tire la coulee 3 (la 4e, au sud : de (6000, 0) a (6000, -3500)), le centre de la prise de vue est donc (6000, -1750).
+# Chronologie mesuree (journal du 2026-12-19, graine 4242) : site pose a t=0, alerte a 3 s, eruption a 82 s (phase 3, ~10 s), refroidissement (phase 4) apres ; chaque capture ajoute ~1 s.
+frames 30
+hol.Sanity.Watch 1
+hol.Volcano.Site 6000 0 1800 1800 3500
+waitlog Volcano site posed
+hol.Volcano.Window 3
+hol.Camera.FocusNear 6000 -1750
+frames 2
+wait 23
+wait 23
+wait 23
+wait 10
+hol.Camera.FocusNear 6000 -1750
+frames 2
+hol.Volcano.Report
+capture volcano_flow_alert
+note 1. Avant l eruption (2 s avant) : la trace de la coulee est une bande orange continue au sol.
+wait 2
+hol.Camera.FocusNear 6000 -1750
+frames 2
+hol.Volcano.Report
+capture volcano_flow_start
+note 2. L eruption commence : le debut de la trace (cote cratere) passe au jaune chaud, le reste est encore orange.
+wait 1
+hol.Camera.FocusNear 6000 -1750
+frames 2
+hol.Volcano.Report
+capture volcano_flow_mid
+wait 1
+hol.Camera.FocusNear 6000 -1750
+frames 2
+hol.Volcano.Report
+capture volcano_flow_late
+note 3. Le front avance : jaune chaud derriere le front, orange devant.
+wait 1
+hol.Camera.FocusNear 6000 -1750
+frames 2
+hol.Volcano.Report
+capture volcano_flow_stop
+wait 3
+hol.Camera.FocusNear 6000 -1750
+frames 2
+hol.Volcano.Report
+capture volcano_flow_cooling
+wait 8
+hol.Camera.FocusNear 6000 -1750
+frames 2
+hol.Volcano.Report
+capture volcano_flow_cooled
+note 4. La coulee s est arretee (phase 4, refroidissement) : ce que la trace montre alors.
+hol.Test.Sanity
+quit

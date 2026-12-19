@@ -97,7 +97,7 @@ bool FHOLVolcanoFlowFrontTest::RunTest(const FString& Parameters)
 	struct FStripColors
 	{
 		float MinBehind = TNumericLimits<float>::Max();
-		float MaxBehind = TNumericLimits<float>::Lowest();
+		float MaxBehind = TNumericLimits<float>::Lowest(); float MaxBehindBlue = TNumericLimits<float>::Lowest();
 		float MinAhead = TNumericLimits<float>::Max();
 		float MaxAhead = TNumericLimits<float>::Lowest();
 		int32 Behind = 0;
@@ -117,7 +117,7 @@ bool FHOLVolcanoFlowFrontTest::RunTest(const FString& Parameters)
 			{
 				++Colors.Behind;
 				Colors.MinBehind = FMath::Min(Colors.MinBehind, Green);
-				Colors.MaxBehind = FMath::Max(Colors.MaxBehind, Green);
+				Colors.MaxBehind = FMath::Max(Colors.MaxBehind, Green); Colors.MaxBehindBlue = FMath::Max(Colors.MaxBehindBlue, Traces->PerInstanceSMCustomData[Index * Traces->NumCustomDataFloats + 2]);
 			}
 			else
 			{
@@ -135,7 +135,7 @@ bool FHOLVolcanoFlowFrontTest::RunTest(const FString& Parameters)
 	{
 		TestTrue(TEXT("Behind the front every strip is the same hot colour"), FMath::IsNearlyEqual(Erupting.MinBehind, Erupting.MaxBehind, 0.01f));
 		TestTrue(TEXT("Ahead of the front every strip keeps the alert's colour"), FMath::IsNearlyEqual(Erupting.MinAhead, Erupting.MaxAhead, 0.01f));
-		TestTrue(TEXT("The lava's colour behind the front is hotter than the alert's colour ahead of it (more green)"), Erupting.MinBehind > Erupting.MaxAhead + 0.2f);
+		TestTrue(TEXT("The lava's colour behind the front is hotter than the alert's colour ahead of it (more green)"), Erupting.MinBehind > Erupting.MaxAhead + 0.2f); TestTrue(TEXT("The lava is a saturated gold, not a washed-out cream on the grass (blue at most 0.06; ELROND-V4B saw 0.15 wash out on volcano_flow_mid.png)"), Erupting.MaxBehindBlue <= 0.06f);
 	}
 
 	// The lava at the crater (front 0): nothing is behind it yet, the whole line keeps the alert's colour.
