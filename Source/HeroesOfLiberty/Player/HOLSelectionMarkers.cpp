@@ -1255,7 +1255,7 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 	const AHOLGameState* GameState = World ? World->GetGameState<AHOLGameState>() : nullptr;
 	if (GameState)
 	{
-		const TArray<FHOLVolcanoSiteNet>& Views = GameState->GetVolcanoViews();
+		const TArray<FHOLVolcanoSiteNet>& SiteViews = GameState->GetVolcanoViews();
 		// The lowest static surface under a point (a tree's crown is no ground), as the relay rings'.
 		const auto GroundAt = [World](const FVector2D& Point)
 		{
@@ -1272,9 +1272,9 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 		};
 		int32 Drawn = 0;
 		FString Sites;
-		for (int32 Index = 0; Index < Views.Num(); ++Index)
+		for (int32 Index = 0; Index < SiteViews.Num(); ++Index)
 		{
-			const FHOLVolcanoSiteNet& View = Views[Index];
+			const FHOLVolcanoSiteNet& View = SiteViews[Index];
 			// Only the alert and the eruption (Warning 2, Erupting 3): the cooled flow's basalt is V9c's.
 			if ((View.Phase != 2 && View.Phase != 3) || View.FlowPoints.Num() < 2)
 			{
