@@ -8,6 +8,8 @@ branches: <a, b>      (les branches dont le correctif est joué ; `session_gate.
 Règle (L7-6) : un essai de GESTE ou de SON reste LOGIQUE SEULEMENT tant que la ligne dit `interne` ou `non entendu`.
 `session_gate.ps1 -Phase Close` signale (WARN) tout E-*.md `[À ESSAYER]` sans les lignes `GESTE:` et `SON:`.
 
+(L19-5) La fiche s'écrit DÈS le pré-vol PASS, pas à la fin de la séance. Si l'essai montre une action qui dure (montage, marche, construction, tir), son `.txt` déclare `# DUREE: <s> s ...` et son `.look` a une capture `<nom>_during` : modèle `Tools\AutoJourney\look_template.look` + `look_template.txt`, vérifié par `Tools\AutoJourney\look_during_check.ps1 -Look <nom>.look -Scenario <nom>.txt` (PASS) ; ouvre le PNG `_during` et dis ce qu'on y voit de partiel.
+
 Pré-vol (<date heure>, agent <nom>, worktree <chemin>, main <sha>) : `preflight.ps1 <nom> -Root <worktree>` PASS (<durée>, <n> PNG).
 PNG OUVERTS et vus :
 - <nom_png> : <ce qui est vu>
