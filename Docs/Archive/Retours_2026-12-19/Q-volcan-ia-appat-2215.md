@@ -18,3 +18,5 @@ Recommandation : **A**. Valeur par défaut à coder (un réglage `FHOLAIVolcanoD
 Recommandation : **B** (sans C++). Valeur par défaut codée : **B**.
 
 Par ailleurs, faire repartir les Paysans DÉJÀ au travail vers le gisement neuf demande du C++ : aucun appel ne dit à quelle source un Paysan travaille (`FHOLAISummary` ne porte que `Occupants` par source et `PeasantIds` / `IdlePeasants`). A exposer (lot C++) : la source courante par Paysan (`FHOLAIUnit.GatherSourceIndex`, lu dans `HOLAISummary::Make`).
+
+Reponse (utilisateur, 2026-12-19 09:33, par l'interface de choix) : Q1 = « A : un soldat rapide (Recommande) », Q2 = « B : appat apres l'evacuation (Recommande) ». BaitUnits 1, BaitLeaveSeconds 15, Difficile seulement, tout en script ; deja la valeur codee (ELROND-2240, elrond-appat-2240). Decision D1083 (Docs/GDD/Systemes/12_EvenementsMondiaux/Volcan.md) ; aucun code (REPONSES-0933).

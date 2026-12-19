@@ -17,3 +17,5 @@ A tant que le kit du Seigneur Damné n'existe pas : les deux capacités sont cel
 
 ## Valeur par défaut codée
 A (comportement actuel : rien n'est retiré).
+
+Reponse (utilisateur, 2026-12-19 09:33, par l'interface de choix) : « C : Paladin seul » : option C. Seul le Paladin garde Serrez les rangs et Etendard ; le Seigneur Damne aura les siennes avec son kit. Decision D1081 (Docs/GDD/Factions/LegionsNoires/SeigneurDamne.md) ; tache [ ] prio:61 du lot C++ ecrite (GetCommandHero / bHero + une ligne de donnee par faction) ; aucun code (REPONSES-0933).

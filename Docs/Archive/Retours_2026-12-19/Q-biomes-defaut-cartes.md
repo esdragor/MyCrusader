@@ -24,3 +24,5 @@ Options :
 Recommandation : **A** (le libellé annonce ce que le joueur verra ; Les Cols sont froides et bleues, La Couronne a une lumière chaude et dorée dans `ambience.py`, donc `autumn`).
 
 Conséquence si on change d'avis : une cellule de `Maps.csv` par carte, aucun code.
+
+Reponse (utilisateur, 2026-12-19 09:33, par l'interface de choix) : « A : table proposee (Recommande) » : option A. Table des huit cartes gardee, deja la valeur codee dans Tools/Data/Maps.csv. Decision D1082 (Docs/Sujets/VisuelEtAnimations.md) ; aucun code (REPONSES-0933).
