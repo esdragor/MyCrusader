@@ -37,6 +37,7 @@ param(
   [int]$MaxBuildMinutes = 5,
   [string]$ForeignFile = '',              # Launch (L28-8, TOOLS-1100) : worktrees declares etrangers a la seance (defaut <copie principale>\Docs\ForeignWorktrees.txt) : non comptes par L28-8 (WARN nomme) ; -Root etranger = FAIL
   [int]$MaxWorktrees = 8,                # Launch (L28-8) : worktrees hors copie principale connus ; au-dela = FAIL (SAURON-1124sf en avait cree un neuf)
+  [string]$FakePublishFile = '',          # Launch (CELEBORN-1801) : test seulement, une ligne de commande par ligne a la place des vrais processus (PublishCheck.ps1)
   [switch]$Isolated,                      # Launch (L32-1, FARAMIR-0932c) : ce lancement est ISOLE (pas dans un lot de relance) ; voir -At
   [string]$At = '',                       # Launch (L32-1) : heure 'HH:mm' a la place de l'horloge (sert aux tests)
   [switch]$Integration,                  # Launch (SAURON-1240) : agent d'integration (INTEG-*) : exempte du refus integ-N, le feu vert de la seance est Docs\Rapports\FEUVERT-integ-2026-12-07.txt

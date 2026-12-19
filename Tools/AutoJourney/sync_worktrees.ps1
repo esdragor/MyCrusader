@@ -47,7 +47,12 @@ param(
     [string]$OutFile = '',
     [string]$HoldUntilFile = '',
     [switch]$Child,
-    [int]$FakeHangTimeoutSec = 0
+    [int]$FakeHangTimeoutSec = 0,
+    # CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / BuildCookRun) est signalee puis attendue (PublishCheck.ps1), jamais arretee ;
+    # au-dela de -PublishWaitSec : REFUS (code 5), aucun worktree touche. -FakePublishFile = test seulement (une ligne de commande par ligne).
+    [int]$PublishWaitSec = 900,
+    [int]$PublishPollSec = 10,
+    [string]$FakePublishFile = ''
 )
 
 $main = Join-Path $Docs 'MyCrusader'
