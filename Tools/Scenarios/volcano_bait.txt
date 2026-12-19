@@ -34,7 +34,8 @@ hol.Camera.FocusNear 30000 0
 frames 2
 hol.Volcano.Report
 capture volcano_bait_walk
-wait 4
+waitlog Volcano evacuation:
+wait 1
 hol.Camera.FocusNear 30500 0
 frames 2
 hol.Volcano.Report
