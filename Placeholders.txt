@@ -32,7 +32,7 @@ Un chantier ne se clôt pas sans avoir relu ce fichier.
 - Porte-gonfanon Templiers, noyau fixe, disponible des le debut (ligne de table provisoire, FARAMIR-1940 : corps du Precheur de croisade, 60 nourriture + 40 or, 80 PV, mannequin (cylindre du moteur, DA_Art_StandardBearer) ; ni Beauseant ni Desarroi (D92), aucune attaque ; produit par la CHAPELLE (D1076 A ; la Caserne garde ses 7 types), ouvert aux seuls Templiers ; valeurs derriere UnitTypes.csv) [mannequin]
 - Arquebusier (mannequin de l'Arbalétrier, corps propre non fait ; balle SM_Bullet = ellipsoïde sombre sans modèle d'artiste ; fumée de poudre = une sphère translucide à bord doux qui s'efface (SM_PowderSmoke, M_PowderSmoke), sans texture de fumée ; pas de son propre ; mort = chute de l'Arbalétrier. Arquebuse, bandoulière, baguette et gestes repos / marche / tir / rechargement faits le 2026-11-14 : Retours\Q-arquebusier-modele.md) [mannequin]
 - Arbalétrier squelette Légions [mannequin]
-- Cavalier léger Aube (mannequin fixe, sans animation) [mannequin]
+- Cavalier léger Aube (mannequin fixe, sans animation ; rendu GRIS a l'ecran, vu dans volcano_bait le 2026-12-19, ELROND-0950 : c'est l'appat de l'IA Difficile du volcan, D1083) [mannequin]
 - Cavalier funeste Légions [mannequin]
 - Bélier Aube (mannequin fixe) [mannequin]
 - Bélier d'os Légions [mannequin]
