@@ -1,9 +1,112 @@
-# file_vs_main.ps1 (SAURON-1915, prio:316 + prio:317) : bouchon qui compile (le rouge se voit sur file_vs_main_test.ps1).
-# Usage : powershell -ExecutionPolicy Bypass -File <worktree>\Tools\AutoJourney\file_vs_main.ps1 [-File <Auto_Journey_File.md>] [-Repo <depot>]
+# file_vs_main.ps1 (SAURON-1915, prio:316 + prio:317) : compare la file de travail a main, sans rien ecrire.
+#  1. PERIMEE : chaque ligne ouverte "- [ ]" de Auto_Journey_File.md dont un sha cite est ancetre de main (git merge-base --is-ancestor)
+#     ou dont le texte dit "DANS main" (ligne a cocher par la session principale ; l'outil ne modifie jamais la file).
+#  2. CLASSE : chaque ligne ouverte est classee d'apres ses ETIQUETTES (le premier groupe entre parentheses apres {prio:N wt:X}) :
+#     "C++" (etiquette C++ sans "sans C++"), "editeur" (etiquette editeur), "C++ et editeur", sinon "script seul" ;
+#     un agent sans C++ ne recoit ni une ligne "C++" ni une ligne "editeur" (prio:317 : Haldir improductif des vagues 1 et 3).
+# Usage : powershell -ExecutionPolicy Bypass -File <worktree>\Tools\AutoJourney\file_vs_main.ps1 [-File <Auto_Journey_File.md>] [-Repo <depot>] [-Main main]
+#   Sortie : une ligne "PERIMEE L<n> prio:<N> wt:<W> : ..." par ligne perimee, une ligne "CLASSE L<n> prio:<N> wt:<W> : <classe>" par
+#   ligne ouverte, puis "file_vs_main : N ouverte(s), P perimee(s) ; C++=a editeur=b C++ et editeur=c script seul=d".
+#   Code 0 ; code 2 + une ligne "ERREUR : ..." si le fichier, le depot ou la branche est introuvable.
+# Fichier ASCII seul (les accents de la file se lisent en UTF-8 ; "editeur" accepte aussi la forme accentuee via [char]0xE9).
 param(
     [string]$File = 'C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md',
     [string]$Repo = '',
     [string]$Main = 'main'
 )
-Write-Output 'file_vs_main : pas encore implemente'
+$ErrorActionPreference = 'Stop'
+
+function Stop-Erreur([string]$Message) {
+    Write-Output "ERREUR : $Message"
+    exit 2
+}
+
+if (-not (Test-Path -LiteralPath $File)) { Stop-Erreur "fichier absent : $File" }
+if (-not $Repo) { $Repo = Split-Path -Parent (Resolve-Path -LiteralPath $File).Path }
+if (-not (Test-Path -LiteralPath $Repo)) { Stop-Erreur "depot absent : $Repo" }
+
+function Invoke-RepoGit([string[]]$GitArgs) {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    & git -C $Repo @GitArgs 2>&1 | Out-Null
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $prev
+    return $code
+}
+
+if ((Invoke-RepoGit @('rev-parse', '--verify', '-q', "$Main^{commit}")) -ne 0) { Stop-Erreur "branche $Main introuvable dans $Repo" }
+
+$shaCache = @{}
+function Get-ShaState([string]$Sha) {
+    # 'main' = ancetre de main ; 'hors' = commit connu mais pas dans main ; 'inconnu' = pas un commit de ce depot.
+    if ($shaCache.ContainsKey($Sha)) { return $shaCache[$Sha] }
+    $state = 'inconnu'
+    if ((Invoke-RepoGit @('cat-file', '-e', "$Sha^{commit}")) -eq 0) {
+        if ((Invoke-RepoGit @('merge-base', '--is-ancestor', $Sha, $Main)) -eq 0) { $state = 'main' } else { $state = 'hors' }
+    }
+    $shaCache[$Sha] = $state
+    return $state
+}
+
+function Get-Labels([string]$Line) {
+    # Le premier groupe de parentheses (equilibre) apres l'accolade {prio:N wt:X}.
+    $close = $Line.IndexOf('}')
+    if ($close -lt 0) { return '' }
+    $i = $close + 1
+    while ($i -lt $Line.Length -and $Line[$i] -eq ' ') { $i++ }
+    if ($i -ge $Line.Length -or $Line[$i] -ne '(') { return '' }
+    $depth = 0
+    for ($j = $i; $j -lt $Line.Length; $j++) {
+        if ($Line[$j] -eq '(') { $depth++ }
+        elseif ($Line[$j] -eq ')') { $depth--; if ($depth -eq 0) { return $Line.Substring($i + 1, $j - $i - 1) } }
+    }
+    return $Line.Substring($i + 1)
+}
+
+function Get-Class([string]$Labels) {
+    $eacute = [string][char]0xE9
+    $sansCpp = [regex]::Replace($Labels, '(sans|pas de|aucun)\s+C\+\+', '', 'IgnoreCase')
+    $cpp = $sansCpp -match 'C\+\+'
+    $edit = $Labels -match ('(?i)\b[e' + $eacute + ']diteur')
+    if ($cpp -and $edit) { return 'C++ et editeur' }
+    if ($cpp) { return 'C++' }
+    if ($edit) { return 'editeur' }
+    return 'script seul'
+}
+
+$lines = [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $File).Path, (New-Object Text.UTF8Encoding $false))
+$shaRx = [regex]'(?<![0-9A-Za-z_])[0-9a-f]{7,40}(?![0-9A-Za-z_])'
+$open = 0; $stale = 0
+$count = @{ 'C++' = 0; 'editeur' = 0; 'C++ et editeur' = 0; 'script seul' = 0 }
+for ($n = 0; $n -lt $lines.Length; $n++) {
+    $line = $lines[$n]
+    if ($line -notmatch '^- \[ \]') { continue }
+    $open++
+    $prio = '?'; $wt = '?'
+    if ($line -match '\{prio:(\d+)\s+wt:([^}\s]*)') { $prio = $Matches[1]; $wt = $Matches[2] }
+    $ln = $n + 1
+
+    $inMain = New-Object System.Collections.Generic.List[string]
+    $outMain = New-Object System.Collections.Generic.List[string]
+    foreach ($m in $shaRx.Matches($line)) {
+        $s = $m.Value
+        if (($s -notmatch '[0-9]') -or ($s -notmatch '[a-f]')) { continue }   # une date ou un mot, pas un sha
+        $st = Get-ShaState $s
+        if ($st -eq 'main' -and -not $inMain.Contains($s)) { $inMain.Add($s) }
+        elseif ($st -eq 'hors' -and -not $outMain.Contains($s)) { $outMain.Add($s) }
+    }
+    $texte = $line -cmatch '(?<!PAS )(?<!NON )\bDANS main'
+    if ($inMain.Count -gt 0 -or $texte) {
+        $stale++
+        $why = @()
+        if ($inMain.Count -gt 0) { $why += ('sha dans main : ' + ($inMain -join ' ')) }
+        if ($texte) { $why += 'texte DANS main' }
+        if ($outMain.Count -gt 0) { $why += ('sha hors main : ' + ($outMain -join ' ')) }
+        Write-Output ("PERIMEE L$ln prio:$prio wt:$wt : " + ($why -join ' ; '))
+    }
+
+    $class = Get-Class (Get-Labels $line)
+    $count[$class]++
+    Write-Output "CLASSE L$ln prio:$prio wt:$wt : $class"
+}
+Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'])
 exit 0
