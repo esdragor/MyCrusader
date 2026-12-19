@@ -10,6 +10,9 @@ import json
 import os
 import sys
 import tempfile
+import time
+
+TIME_BUDGET = 180  # seconds for the whole table (HALDIR-1824: the 40 make_map ran one after the other, about 13 min; a gate cannot wait for that)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import spawn_sites_test as rec  # noqa: E402  (installs maps_stub, the recording stand-in)
@@ -97,12 +100,16 @@ def main(keys):
 
 def run(wanted, sizes):
     failed = 0
+    started = time.time()
     with tempfile.TemporaryDirectory() as saved:
         rec.install_recorder(saved)
         rec.unreal.get_editor_subsystem = lambda cls: LevelActors() if str(cls) == "EditorActorSubsystem" else rec.Subsystem()
         for want in wanted:
             name = want[0]
             for key in want[1:] or list(sizes):
+                if time.time() - started > TIME_BUDGET:
+                    print("%s %s: the test is over its %d s budget (the whole table must run in that time)  <-- FAIL" % (name, key, TIME_BUDGET))
+                    return failed + 1
                 try:
                     problem = "; ".join(problems_of(*lay(name, key, saved)))
                 except Exception as error:  # a recipe that needs the editor itself (painted trees, relay variants...): said and not counted, as sites_test does
