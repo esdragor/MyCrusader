@@ -176,11 +176,13 @@ namespace HOLHeroBlock
 	}
 
 	// The three boxes of the view (aura, cry, banner), ReadySteps indexed by EHOLHeroAbility.
-	// bGeneric: the seat's hero carries the generic hero abilities (D1081): STUB, not read yet.
+	// bGeneric: the seat's hero carries the generic hero abilities (D1081, CarriesGenericAbilities); when it does not (the Damned Lord)
+	// only the aura's box is made and shown: no Serrez les rangs, no Banniere (keys A and Z do nothing for him).
 	void SetAbilities(FHOLHeroBlockView& View, bool bAlive, int Level, TArray<int> ReadySteps, int ServerStep, int RateHz, bool bGeneric)
 	{
 		View.Abilities.Reset();
-		for (int Index = 0; Index < 3; ++Index)
+		View.NumAbilities = bGeneric ? 3 : 1;
+		for (int Index = 0; Index < View.NumAbilities; ++Index)
 		{
 			const EHOLHeroAbility Ability = AbilityAt(Index);
 			const int ReadyStep = ReadySteps.IsValidIndex(Index) ? ReadySteps[Index] : 0;
@@ -189,10 +191,14 @@ namespace HOLHeroBlock
 	}
 
 	// D1081: whether the hero of the faction (FactionKey: Dawn, Legions...) carries the generic hero abilities, cry and banner (the built-in
-	// Factions table: the faction's HeroAbilities row names its Hero-role type). STUB.
+	// Factions table: the faction's HeroAbilities row names its Hero-role type; HOLFactionRules.cpp FTable::CarriesHeroAbilities, the rule of the grid's A / Z).
+	// No faction known (no slot yet): true, the block is hidden then.
 	bool CarriesGenericAbilities(const FString& FactionKey)
 	{
-		return true;
+		if (FactionKey.IsEmpty() || FactionKey == "None")
+			return true;
+		const FString Carrier = HOLFactionRulesRead::FindBuiltInRoleType(FactionKey, "HeroAbilities");
+		return Carrier != "None" && Carrier == HOLFactionRulesRead::FindBuiltInRoleType(FactionKey, "Hero");
 	}
 
 	// The ability of the box at Index: aura, cry, banner (EHOLHeroAbility's order).
