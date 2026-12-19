@@ -219,6 +219,23 @@ $rNew = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'DU
 Check ($LASTEXITCODE -eq 0 -and $rNew.Count -eq 1 -and $rNew[0] -match '^PASS DUP-1801-b ') 'ELROND-1801 : un nom sans rapport existant part (suffixe -b)' "code=$LASTEXITCODE out=$($rNew -join '|')"
 $rEx = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'dup-1801' -Root $Here -FeuVert $FvHere -Task 'tDup3' -JourFile $Jour -EnonceDir $RapDir -Now '10:00' -NoGate)
 Check ($LASTEXITCODE -eq 1 -and $rEx.Count -eq 1 -and $rEx[0] -match '^FAIL ') 'ELROND-1801 : refus aussi avec -NoGate et une casse differente (Windows : meme fichier)' "code=$LASTEXITCODE out=$($rEx -join '|')"
+# ELROND-1801 (prio:10, axe 10) : les agents sans ligne de file (0a-*, ETAPE0-*, RECETTE-*, ESSAIS-*, INTEG-*, CLOTURE-*) recoivent Docs/Sujets/OutilsEtProcessus.md comme document de sujet par defaut ; les autres noms, rien ; l'enonce reste a 8 lignes ; chemin ordinaire ET -Integration (brief_commun 3n)
+$defDoc = 'Docs/Sujets/OutilsEtProcessus.md'
+foreach ($pre in @('0a-JOUR', 'ETAPE0', 'RECETTE', 'ESSAIS', 'INTEG', 'CLOTURE')) {
+  foreach ($di in @($false, $true)) {
+    $dn = "$pre-1801$(if ($di) { 'i' } else { 'o' })"
+    $da = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $dn, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tDef', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate)
+    if ($di) { $da += '-Integration' }
+    $dout = @(& powershell @da 2>&1) -join "`n"
+    $df = Join-Path $Ren "ENONCE-$dn.txt"
+    $de = if (Test-Path -LiteralPath $df) { [IO.File]::ReadAllText($df) } else { '' }
+    $dl = if ($di) { 'chemin -Integration' } else { 'chemin ordinaire' }
+    Check ($dout -match '^PASS ' -and $de.Contains($defDoc) -and $de -match 'sans ligne de file|pas de ligne de file|aucune ligne de file') "ELROND-1801 ($dl) : agent $pre-* sans ligne de file -> document de sujet par defaut $defDoc dans l'enonce" "out=$dout / $de"
+    Check (@($de -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) "ELROND-1801 ($dl) : l'enonce $pre-* reste a 8 lignes" $de
+  }
+}
+$ordText = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-3.txt'))
+Check (-not $ordText.Contains($defDoc)) 'ELROND-1801 : un agent ordinaire (TEST-3) n''a pas de document par defaut (sa ligne de file nomme le sujet)'
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
