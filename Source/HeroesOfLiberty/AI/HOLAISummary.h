@@ -370,6 +370,14 @@ struct HEROESOFLIBERTY_API FHOLAISummary
 	FVector EnemyCentreLocation = FVector::ZeroVector;
 
 	/**
+	 * prio:253 (3): the buildings and sites of every hostile slot that is not defeated (an owned building; Actor, Type, State, Location as
+	 * Buildings gives them), by type, then position: what the siege reads to aim at an enemy wall or gate (HOLAIRamparts::PlanSiege).
+	 * Read in HOLAISummary::Make from the same list as Buildings; like Enemies, cut by the fog later.
+	 */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	TArray<FHOLAIBuilding> EnemyBuildings;
+
+	/**
 	 * Its own main forum (IA3.1): its lives and phase; bHasOwnForum false when the slot has none (or no game state).
 	 */
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")

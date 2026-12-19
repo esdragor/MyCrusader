@@ -16,6 +16,13 @@ const FConsoleVariable CVar_AIRampartReach("hol.AI.RampartReach", 2500);
 // At most this many shooters on one segment.
 const FConsoleVariable CVar_AIRampartPerSegment("hol.AI.RampartPerSegment", 4);
 
+// One siege call (prio:253 (3)): the enemy wall or gate (index into the summary's EnemyBuildings) and the ids of the engines sent against it.
+struct FHOLAISiegeCall
+{
+	int TargetIndex = -1;
+	TArray<int> UnitIds;
+}
+
 // One call: the segment (index into the summary's buildings) and the ids of the shooters sent up, nearest first.
 struct FHOLAIRampartCall
 {
@@ -186,5 +193,12 @@ namespace HOLAIRamparts
 		}
 		const int Picked = HOLRampart::PickSiegeTarget(Occupants, Distances);
 		return Picked >= 0 ? Kept[Picked] : nullptr;
+	}
+
+	// prio:253 (3), STUB (red test first): the siege plan is not written yet, nothing is aimed at.
+	TArray<FHOLAISiegeCall> PlanSiege(int PlayerIndex, const FHOLAISummary& Summary)
+	{
+		TArray<FHOLAISiegeCall> None;
+		return None;
 	}
 }
