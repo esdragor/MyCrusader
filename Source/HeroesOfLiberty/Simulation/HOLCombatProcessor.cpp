@@ -762,13 +762,22 @@ uint64 UHOLCombatProcessor::HashArrows() const
 	return Hash;
 }
 
-bool UHOLCombatProcessor::IsInAura(const FFighter& Victim) const
+bool UHOLCombatProcessor::IsInAura(const FFighter& Victim, const uint32 SourceOwners) const
 {
+	// CELEBORN-1950 (D371): an aura reaches the units of its owner AND those of his friends, as the morale processor lays it (CELEBORN-1915): the same camp
+	// (teams), or in the Diplomacy mode a mutual Ally stance (HOLHeal::IsAllyOf's rule); the neutral owner and any owner out of the slots is nobody's friend.
+	const int32 VictimOwner = Victim.State->OwnerPlayer;
 	bool bInAura = false;
 	for (const FAuraSource& Source : AuraSources)
 	{
-		bInAura |= Source.Owner == Victim.State->OwnerPlayer
-			&& HOLHeroAbility::IsWithinAura(static_cast<float>(FVector2D::Distance(Source.Location, FVector2D(Victim.Location))));
+		if (Source.Owner >= FHOLMatchConfig::MaxSlots || (SourceOwners & (1u << Source.Owner)) == 0)
+		{
+			continue;
+		}
+		const bool bFriend = Source.Owner == VictimOwner
+			|| (Source.Owner < FHOLMatchConfig::MaxSlots && VictimOwner < FHOLMatchConfig::MaxSlots
+				&& (StepCamps.IsDiplomacy() ? StepCamps.Relation(Source.Owner, VictimOwner) == HOLDiplomacy::Ally : StepCamps.Get(Source.Owner) == StepCamps.Get(VictimOwner)));
+		bInAura |= bFriend && HOLHeroAbility::IsWithinAura(static_cast<float>(FVector2D::Distance(Source.Location, FVector2D(Victim.Location))));
 	}
 	return bInAura;
 }
@@ -841,8 +850,8 @@ int32 UHOLCombatProcessor::GetDamageTakenPercent(const FFighter& Victim) const
 
 int32 UHOLCombatProcessor::GetTalentArmorBonus(const FFighter& Victim) const
 {
-	const bool bShieldsUp = (ShieldsUpOwners & (1u << Victim.State->OwnerPlayer)) != 0;
-	return bShieldsUp && IsInAura(Victim) ? HOLHeroAbility::ShieldsUpArmorBonus : 0;
+	// CELEBORN-1950: the armour is the talent of the hero whose aura Victim stands in: his own units and his friends' (not the owner's alone).
+	return ShieldsUpOwners != 0 && IsInAura(Victim, ShieldsUpOwners) ? HOLHeroAbility::ShieldsUpArmorBonus : 0;
 }
 
 int32 UHOLCombatProcessor::GetTechnologyAttackPercent(const FFighter& Attacker) const
