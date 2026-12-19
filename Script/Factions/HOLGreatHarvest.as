@@ -60,7 +60,11 @@ namespace HOLGreatHarvest
 	// The health the Lord regains for a number of executions: per-execution share of his maximum, never above the per-cast cap share.
 	float HealOf(int Executions, float LordMaxHealth)
 	{
-		return 0.f;
+		if (Executions <= 0 || LordMaxHealth <= 0.f)
+			return 0.f;
+		const float PerExecution = LordMaxHealth * float(HealPercent()) / 100.f;
+		const float Cap = LordMaxHealth * float(HealCapPercent()) / 100.f;
+		return Math::Min(PerExecution * float(Executions), Cap);
 	}
 
 	// What the Lord actually gains: the heal, but never above what he lacks; a dead Lord gains nothing.
