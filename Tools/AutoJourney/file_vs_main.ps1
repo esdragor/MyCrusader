@@ -8,6 +8,10 @@
 #   Sortie : une ligne "PERIMEE L<n> prio:<N> wt:<W> : ..." par ligne perimee, une ligne "CLASSE L<n> prio:<N> wt:<W> : <classe>" par
 #   ligne ouverte, puis "file_vs_main : N ouverte(s), P perimee(s) ; C++=a editeur=b C++ et editeur=c script seul=d".
 #   Code 0 ; code 2 + une ligne "ERREUR : ..." si le fichier, le depot ou la branche est introuvable.
+#   -Prio N : ne regarde que la ligne ouverte prio:N (code 2 + ERREUR si aucune ligne ouverte n'a cette prio).
+#   -SansCpp (SAURON-1950, prio:317 restes) : pour un agent sans C++, ajoute une ligne "REFUS L<n> prio:<N> wt:<W> : <classe> : ..." par ligne
+#     ouverte classee C++, editeur ou C++ et editeur, et rend le code 3 s'il y en a une (ETAPE0 et le chef lancent "-SansCpp -Prio N" avant de
+#     donner la ligne a un agent sans C++ : code 3 = ne pas la donner). Sans -SansCpp, le classement ne refuse rien (code 0).
 # Fichier ASCII seul (les accents de la file se lisent en UTF-8 ; "editeur" accepte aussi la forme accentuee via [char]0xE9).
 param(
     [string]$File = 'C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md',
@@ -77,14 +81,15 @@ function Get-Class([string]$Labels) {
 
 $lines = [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $File).Path, (New-Object Text.UTF8Encoding $false))
 $shaRx = [regex]'(?<![0-9A-Za-z_])[0-9a-f]{7,40}(?![0-9A-Za-z_])'
-$open = 0; $stale = 0
+$open = 0; $stale = 0; $refus = 0
 $count = @{ 'C++' = 0; 'editeur' = 0; 'C++ et editeur' = 0; 'script seul' = 0 }
 for ($n = 0; $n -lt $lines.Length; $n++) {
     $line = $lines[$n]
     if ($line -notmatch '^- \[ \]') { continue }
-    $open++
     $prio = '?'; $wt = '?'
     if ($line -match '\{prio:(\d+)\s+wt:([^}\s]*)') { $prio = $Matches[1]; $wt = $Matches[2] }
+    if ($OnlyPrio -gt 0 -and $prio -ne [string]$OnlyPrio) { continue }
+    $open++
     $ln = $n + 1
 
     $inMain = New-Object System.Collections.Generic.List[string]
@@ -109,6 +114,12 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
     $class = Get-Class (Get-Labels $line)
     $count[$class]++
     Write-Output "CLASSE L$ln prio:$prio wt:$wt : $class"
+    if ($SansCpp -and $class -ne 'script seul') {
+        $refus++
+        Write-Output "REFUS L$ln prio:$prio wt:$wt : $class : un agent sans C++ ne recoit pas cette ligne (ni C++ ni editeur)"
+    }
 }
+if ($OnlyPrio -gt 0 -and $open -eq 0) { Stop-Erreur "prio:$OnlyPrio absente des lignes ouvertes de $File" }
 Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'])
+if ($SansCpp -and $refus -gt 0) { exit 3 }
 exit 0
