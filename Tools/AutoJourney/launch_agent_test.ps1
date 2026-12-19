@@ -248,6 +248,21 @@ foreach ($fi in @($false, $true)) {
 }
 $fok = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-F1100b' -Root $Here -FeuVert $FvHere -Task 'tF' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -ForeignFile $ForeignDecl 2>&1) -join "`n"
 Check ($fok -match '^PASS TEST-F1100b') 'TOOLS-1100 : -Root non declare etranger -> le lancement passe' $fok
+# GALADRIEL-1950 (prio:286) : -Cpp ecrit dans l'enonce la ligne machine_free.ps1 (HALDIR-1915) : FREE = build avant le rapport ; sur le chemin ordinaire ET -Integration ; rien sans -Cpp (brief_commun 3n)
+foreach ($gi in @($false, $true)) {
+  $gl = if ($gi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $ga = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', 'TEST-G1950', '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tG', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate')
+  $gb = $ga + @('-Cpp')
+  if ($gi) { $ga += '-Integration'; $gb += '-Integration' }
+  $null = @(& powershell @ga 2>&1)
+  $gePlain = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-G1950.txt'))
+  $null = @(& powershell @gb 2>&1)
+  $geCpp = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-G1950.txt'))
+  Check ($geCpp -match 'Tools.AutoJourney.machine_free\.ps1' -and $geCpp -match 'FREE' -and $geCpp -match 'avant le rapport' -and $geCpp -match 'HALDIR-1915') "GALADRIEL-1950 ($gl) : -Cpp -> l'enonce dit de lancer machine_free.ps1 et de builder avant le rapport si FREE" $geCpp
+  Check ($geCpp -match 'BUSY' -and $geCpp -match 'brief_commun\.md 3o') "GALADRIEL-1950 ($gl) : -Cpp -> BUSY : pas de build, la commande va dans le rapport (3o)" $geCpp
+  Check ($gePlain -notmatch 'machine_free') "GALADRIEL-1950 ($gl) : sans -Cpp, pas de ligne machine_free" $gePlain
+  Check (@($geCpp -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) "GALADRIEL-1950 ($gl) : -Cpp : l'enonce reste a 8 lignes" $geCpp
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
