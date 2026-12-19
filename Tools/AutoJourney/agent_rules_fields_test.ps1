@@ -30,6 +30,10 @@ Check ($vuLine.Count -eq 1) 'agent_rules: le bloc Rapport final porte UNE ligne 
 Check ($vuLine.Count -eq 1 -and $vuLine[0] -match 'oui' -and $vuLine[0] -match 'non' -and $vuLine[0] -match 'mutation') 'agent_rules: la ligne TEST_ROUGE_VU dit oui / non et la mutation de controle au tour suivant' ($vuLine -join '|')
 Check ($vuIdx -ge 0 -and $trIdx -ge 0 -and $vuIdx -eq ($trIdx + 1)) 'agent_rules: TEST_ROUGE_VU est la ligne juste apres TEST_ROUGE' ('vu=' + $vuIdx + ' tr=' + $trIdx)
 Check ($rules -match '(?m)^## .*TEST_ROUGE_VU|TEST_ROUGE_VU[^\r\n]*mutation') 'agent_rules: une regle ou un champ relie TEST_ROUGE_VU a la mutation de controle' ''
+# ARWEN-1824 (prio:276) : chaque lot C++ nomme son test rouge VU ou « mutation faite » ; la regle vit dans le texte de TEST_ROUGE_VU ET dans la regle 7 (meme phrase que le champ).
+$cppRule = @($rules -split '\r?\n' | Where-Object { $_ -match 'lot C\+\+' -and $_ -match 'mutation faite' -and $_ -match 'TEST_ROUGE' })
+Check ($cppRule.Count -ge 1) 'agent_rules: une ligne dit que chaque lot C++ nomme son test rouge VU ou mutation faite (champ TEST_ROUGE)' ('lignes=' + $cppRule.Count)
+Check ($vuLine.Count -eq 1 -and $vuLine[0] -match 'lot C\+\+' -and $vuLine[0] -match 'mutation faite') 'agent_rules: le champ TEST_ROUGE_VU nomme le cas du lot C++ (test rouge vu ou mutation faite)' ($vuLine -join '|')
 foreach ($tn in @('replace_text', 'agents_table', 'build_wait')) {
   $hdr = @(Get-Content -LiteralPath (Join-Path $Here ($tn + '.ps1')) -Encoding UTF8 -TotalCount 15)
   $usage = @($hdr | Where-Object { $_ -match ('Tools\\AutoJourney\\' + $tn + '\.ps1 ') } | ForEach-Object { ($_ -replace '^.*?(Tools\\AutoJourney\\)', '$1').Trim() })
