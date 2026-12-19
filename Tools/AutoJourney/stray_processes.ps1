@@ -8,6 +8,8 @@
 #   (une compilation attendue n'est pas un reste) ; TOUTE la chaine est epargnee : le processus de build porteur du chemin ET tous ses
 #   descendants (cmd, dotnet, cl, link... meme sans le chemin dans leur ligne). Un reste qui a lance un build est arrete SANS /T : ses
 #   descendants hors chaine de build sont arretes un par un, ceux de la chaine restent. -IncludeBuild compte la chaine comme restes.
+#   ARWEN-0950 (2026-12-19, D1084) : les scripts de Tools\Package (publish.ps1, package.ps1...) sont de type Build : la publication d'une AUTRE session
+#   n'est JAMAIS arretee (0a-JOUR-0935 avait arrete deux publish.ps1 etrangers avec le Root de la copie principale).
 #   Les python/pythonw/py dont la ligne de commande contient le Root sont du type Python (L11-1, 2026-11-10 : 7 glade_budget.py orphelins) et sont arretes
 #   comme les autres restes ; -PythonOnly se limite a eux. Le Root doit apparaitre en chemin COMPLET (suivi de \ / " ' espace ou fin) : jamais un autre
 #   projet (ProjectShiva / AS_3) ni un worktree au prefixe voisin.
@@ -41,7 +43,9 @@ while ($cur -gt 0 -and -not $skip.Contains($cur)) {
 # Une ligne de commande ou un nom qui releve d'une compilation (Tools\build.ps1 -> Build.bat -> dotnet/UnrealBuildTool -> cl/link...).
 function Test-BuildProc($p) {
   $cmd = [string]$p.CommandLine
-  return ($cmd -match 'build\.ps1|after_commit\.ps1|Build\.bat|RunUAT|UnrealBuildTool|MSBuild|dotnet.*build|AutomationTool') -or
+  # ARWEN-0950 (2026-12-19, D1084) : les scripts de Tools\Package (publish.ps1, package.ps1, make_kit.ps1...) sont la publication d'une AUTRE session
+  # (0a-JOUR-0935 a arrete deux publish.ps1 etrangers, PID 5724 et 32256, en lancant -Stop avec le Root de la copie principale) : jamais arretes.
+  return ($cmd -match 'build\.ps1|after_commit\.ps1|Build\.bat|RunUAT|UnrealBuildTool|MSBuild|dotnet.*build|AutomationTool|Tools[\\/]Package[\\/][\w.-]+\.ps1') -or
          ($p.Name -match '^(dotnet|cl|link|lib|rc|MSBuild|UnrealBuildTool|UnrealHeaderTool|AutomationTool|ShaderCompileWorker)(\.exe)?$')
 }
 
