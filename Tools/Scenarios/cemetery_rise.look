@@ -1,0 +1,4 @@
+cemetery_rise_before | OBJET : le Cimetiere maudit, grand batiment (dalle bleue large surmontee d un bloc bleu plus petit) au centre-droit de l image ; aucune unite ni cadavre sur le terrain autour
+cemetery_rise_risen | OBJET : a gauche du Cimetiere, 4 petites silhouettes bleues (3 Hommes d armes et le Squelette, Lancier du slot 0, environ 40 px) ; aucun cadavre rouge au sol (journal : unit #13 slot 0 ne a (-12526, -71) ; Corpse report 0 corpses)
+cemetery_rise_expired | OBJET : a gauche du Cimetiere, seulement 3 silhouettes bleues (les Hommes d armes) ; le Squelette a disparu (journal : 7 units au lieu de 8)
+cemetery_rise_far | OBJET : au centre, 3 silhouettes bleues d Hommes d armes (environ 50 px) et a leur droite un cadavre rouge couche au sol (le Lancier de l Aube, 100 px) ; aucun Squelette ; en bas un petit bloc jaune-brun (ressource) ; le Cimetiere est hors cadre (journal : Corpse report 1 corpses, 10 units dont 7 d avant)
