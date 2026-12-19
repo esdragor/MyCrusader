@@ -231,6 +231,8 @@ namespace UE::HeroesOfLiberty::SelectionMarkers
 	const FLinearColor VolcanoFlowColor(1.0f, 0.35f, 0.04f);
 	/** V9c: the stretch the lava has already covered (behind FrontDistance) during the eruption, hotter than the alert's colour; provisional (Placeholders.txt). */
 	const FLinearColor VolcanoLavaColor(1.0f, 0.65f, 0.03f);
+	/** V9c: the cooled flow's trace (Cooling, Rest) is dark basalt, to the end of the match (D379); provisional (Placeholders.txt). */
+	const FLinearColor VolcanoBasaltColor(0.12f, 0.11f, 0.1f);
 
 	/**
 	 * Duel D5 (GDD 10.2): the duel circle's look is the user's to choose (Q-duel-ring): 0 a thin white line, 1 a thick red one, 2 a
@@ -1277,8 +1279,8 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 		for (int32 Index = 0; Index < SiteViews.Num(); ++Index)
 		{
 			const FHOLVolcanoSiteNet& View = SiteViews[Index];
-			// Only the alert and the eruption (Warning 2, Erupting 3): the cooled flow's basalt is V9c's.
-			if ((View.Phase != 2 && View.Phase != 3) || View.FlowPoints.Num() < 2)
+			// The alert and the eruption (Warning 2, Erupting 3), then the cooled flow's basalt (Cooling 4, Rest 5): the trace stays to the end of the match (D379).
+			if (View.Phase < 2 || View.Phase > 5 || View.FlowPoints.Num() < 2)
 			{
 				continue;
 			}
@@ -1298,7 +1300,7 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 				{
 					const FVector2D A = FMath::Lerp(From, To, static_cast<double>(Piece) / Pieces);
 					const FVector2D B = FMath::Lerp(From, To, static_cast<double>(Piece + 1) / Pieces);
-					const FLinearColor& Color = ArcBefore + SegmentLength * (static_cast<double>(Piece) + 0.5) / Pieces < Front ? VolcanoLavaColor : VolcanoFlowColor;
+					const FLinearColor& Color = View.Phase >= 4 ? VolcanoBasaltColor : (ArcBefore + SegmentLength * (static_cast<double>(Piece) + 0.5) / Pieces < Front ? VolcanoLavaColor : VolcanoFlowColor);
 					const FVector Start(A.X, A.Y, GroundAt(A) + VolcanoFlowOffset);
 					const FVector End(B.X, B.Y, GroundAt(B) + VolcanoFlowOffset);
 					const FVector Span = End - Start;

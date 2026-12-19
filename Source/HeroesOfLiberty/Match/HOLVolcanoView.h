@@ -76,7 +76,7 @@ struct FHOLVolcanoSiteNet
 	uint8 AltarHold = 0;
 
 	/**
-	 * V9b: the drawn flow's line (x, y of each point, cm), from the crater down the slope, filled while the alert or the eruption lasts (phases 2 and 3) and empty
+	 * V9b: the drawn flow's line (x, y of each point, cm), from the crater down the slope, filled from the alert on (phases 2 to 5: the alert, the eruption, then the cooled basalt to the end of the match, D379) and empty
 	 * otherwise. A client has no site, so this is what it draws the trace from (AHOLSelectionMarkers::UpdateVolcanoFlows); it changes at the alert and at the end of
 	 * the eruption only, not at every step.
 	 */
