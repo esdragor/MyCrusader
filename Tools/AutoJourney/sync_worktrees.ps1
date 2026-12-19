@@ -239,6 +239,12 @@ foreach ($d in $dirs) {
     $codeNow = @(git -C $d diff --name-only $before HEAD '--' @CodePaths 2>$null).Count -gt 0
     if ($codeNow -and -not $NoBuild) { $line += " ; code change : $(Start-LowPriorityBuild $d $name)" }
     elseif ($codeNow) { $line += ' ; code change, MAIS -NoBuild : binaire perime, lancer Tools\build.ps1' }
+    # CELEBORN-1801 (prio:7) : pas de code dans CETTE fusion, mais le binaire etait DEJA plus ancien que le dernier commit de code (fusions
+    # precedentes sans build) : a la cloture du 2026-12-19 16:01 Celeborn n'etait pas construit. Meme test que le chemin « deja a jour ».
+    elseif ((Test-StaleBinary $d) -eq $true) {
+        if ($NoBuild) { $line += ' ; binaire deja plus ancien que le dernier code, MAIS -NoBuild : lancer Tools\build.ps1' }
+        else { $line += " ; binaire deja plus ancien que le dernier code : $(Start-LowPriorityBuild $d $name)" }
+    }
     Write-Output $line
     } catch {
         if ($_.Exception.Message -ne 'WORKTREE_TIMEOUT') { throw }
