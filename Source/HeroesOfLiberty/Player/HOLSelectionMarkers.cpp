@@ -224,6 +224,11 @@ namespace UE::HeroesOfLiberty::SelectionMarkers
 	constexpr int32 RelayRingPieces = 96;
 	constexpr double RelayRingTraceHalfHeight = 20000.0;
 	constexpr double RelayRingOffset = 4.0;
+	/** V9b: the flow's trace on the ground, from the alert on: its width (cm; a forum's ring arc is 120), the length of a strip (the line is cut so as to follow the hills), its height above the ground, the lava's orange. */
+	constexpr double VolcanoFlowWidth = 140.0;
+	constexpr double VolcanoFlowPieceLength = 300.0;
+	constexpr double VolcanoFlowOffset = 5.0;
+	const FLinearColor VolcanoFlowColor(1.0f, 0.35f, 0.04f);
 
 	/**
 	 * Duel D5 (GDD 10.2): the duel circle's look is the user's to choose (Q-duel-ring): 0 a thin white line, 1 a thick red one, 2 a
@@ -1241,9 +1246,70 @@ void AHOLSelectionMarkers::UpdateRelayRings()
 
 void AHOLSelectionMarkers::UpdateVolcanoFlows()
 {
-	// V9b stub (red): nothing is drawn yet.
-	VolcanoFlowsDescription = TEXT("none");
-	SetInstances(*VolcanoFlows, TArray<FTransform>(), TArray<float>());
+	using namespace UE::HeroesOfLiberty::SelectionMarkers;
+
+	TArray<FTransform> Transforms;
+	TArray<float> CustomData;
+	FString Line;
+	UWorld* World = GetWorld();
+	const AHOLGameState* GameState = World ? World->GetGameState<AHOLGameState>() : nullptr;
+	if (GameState)
+	{
+		const TArray<FHOLVolcanoSiteNet>& Views = GameState->GetVolcanoViews();
+		// The lowest static surface under a point (a tree's crown is no ground), as the relay rings'.
+		const auto GroundAt = [World](const FVector2D& Point)
+		{
+			TArray<FHitResult> Hits;
+			const FCollisionQueryParams Params(SCENE_QUERY_STAT(HOLVolcanoFlow), false);
+			World->LineTraceMultiByObjectType(Hits, FVector(Point.X, Point.Y, RelayRingTraceHalfHeight), FVector(Point.X, Point.Y, -RelayRingTraceHalfHeight),
+				FCollisionObjectQueryParams(ECC_WorldStatic), Params);
+			double Height = TNumericLimits<double>::Max();
+			for (const FHitResult& Hit : Hits)
+			{
+				Height = FMath::Min(Height, Hit.ImpactPoint.Z);
+			}
+			return Hits.Num() > 0 ? Height : 0.0;
+		};
+		int32 Drawn = 0;
+		FString Sites;
+		for (int32 Index = 0; Index < Views.Num(); ++Index)
+		{
+			const FHOLVolcanoSiteNet& View = Views[Index];
+			// Only the alert and the eruption (Warning 2, Erupting 3): the cooled flow's basalt is V9c's.
+			if ((View.Phase != 2 && View.Phase != 3) || View.FlowPoints.Num() < 2)
+			{
+				continue;
+			}
+			++Drawn;
+			Sites += FString::Printf(TEXT(" | site %d flow %d (%d points)"), Index, View.FlowIndex, View.FlowPoints.Num());
+			for (int32 Point = 0; Point + 1 < View.FlowPoints.Num(); ++Point)
+			{
+				const FVector2D From = View.FlowPoints[Point];
+				const FVector2D To = View.FlowPoints[Point + 1];
+				const int32 Pieces = FMath::Max(1, FMath::CeilToInt(FVector2D::Distance(From, To) / VolcanoFlowPieceLength));
+				for (int32 Piece = 0; Piece < Pieces; ++Piece)
+				{
+					const FVector2D A = FMath::Lerp(From, To, static_cast<double>(Piece) / Pieces);
+					const FVector2D B = FMath::Lerp(From, To, static_cast<double>(Piece + 1) / Pieces);
+					const FVector Start(A.X, A.Y, GroundAt(A) + VolcanoFlowOffset);
+					const FVector End(B.X, B.Y, GroundAt(B) + VolcanoFlowOffset);
+					const FVector Span = End - Start;
+					const double Length = Span.Size();
+					if (Length > UE_KINDA_SMALL_NUMBER)
+					{
+						Transforms.Add(FTransform(FRotationMatrix::MakeFromX(Span / Length).ToQuat(), (Start + End) * 0.5, FVector(Length / ShapeSize, VolcanoFlowWidth / ShapeSize, 1.0)));
+						CustomData.Append({ VolcanoFlowColor.R, VolcanoFlowColor.G, VolcanoFlowColor.B, BarFullStroke });
+					}
+				}
+			}
+		}
+		if (Drawn > 0)
+		{
+			Line = FString::Printf(TEXT("%d%s"), Drawn, *Sites);
+		}
+	}
+	VolcanoFlowsDescription = Line.IsEmpty() ? FString(TEXT("none")) : Line;
+	SetInstances(*VolcanoFlows, Transforms, CustomData);
 }
 
 void AHOLSelectionMarkers::UpdateOrderLines()
