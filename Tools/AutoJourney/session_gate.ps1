@@ -384,7 +384,7 @@ if ($Phase -eq 'Launch') {
 
 if ($Phase -eq 'Report') {
   Test-Tracking $Main
-  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|Docs/(GDD|Sujets)/.+\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt)$'   # + Placeholders / SessionEnd comme $mdocOk de Merge (regle CLAUDE.md)
+  $docOk = '^(Auto_Journey.*\.md|EtapeDefini\.md|GDD\.md|Docs/(GDD|Sujets)/.+\.md|[A-Za-z0-9_]+InProgress\.md|Retours/.*|Placeholders[^/]*\.(txt|md)|Docs/SessionEnd\.txt|Docs/Rapports/[^/.][^/]*\.(md|txt))$'   # + Placeholders / SessionEnd / rapports d'agents nommes comme $mdocOk de Merge (regle CLAUDE.md, SAURON-1824)
   $bad = @(git -C $Main status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' } | ForEach-Object { $_.Substring(3).Trim('"') } | Where-Object { $_ -notmatch $docOk })
   if ($bad.Count -gt 0) { Say 'FAIL' ("la copie principale porte des fichiers modifies hors docs voulus (ecriture au mauvais endroit ?) : " + ($bad -join ', ')) } else { Say 'PASS' 'copie principale : seulement des docs voulus' }
   if (-not $Root -or -not (Test-Path $Root)) { Say 'FAIL' 'donner -Root <worktree de l agent>' }
