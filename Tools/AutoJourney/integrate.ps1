@@ -324,6 +324,7 @@ function Write-Summary([string] $Verdict) {
     if (($Key -eq 'merge verts') -and $RegenNote) { $Value += " ; regen: $RegenNote" }
     $Lines += "  $Key : $Value"
   }
+  if ($Rows.Contains('merge main docs')) { $Lines += "  merge main docs : $($Rows['merge main docs'])" }
   if ($Rows.Contains('jour synthese')) { $Lines += "  jour synthese : $($Rows['jour synthese'])" }
   $Lines += "  rouges vus : $(if ($RedsSeen.Count) { $RedsSeen -join ', ' } else { if ($RedsNote) { $RedsNote } else { 'aucun' } }) ; sortie complete : Docs\Integrate_$Branch.log"
   Set-Content -Path $SummaryPath -Value $Lines -Encoding ASCII
@@ -556,6 +557,28 @@ $Result = Qc-Result $Run
 $PartsKey = "parts $PartsText"
 if (-not $Result.Ok) { $Rows[$PartsKey] = "FAIL ($(Stage-Time $Since))"; Write-Summary 'FAIL (parts)'; exit 1 }
 $Rows[$PartsKey] = "PASS ($(Stage-Time $Since))"
+# 7b. AXE 9 (GALADRIEL-1801, INTEG-1230): main moves (docs commits of the main copy) while the integration runs, and the gate Merge (preflight_merge.ps1 (1))
+#     then refuses the branch ("n'a pas les N dernier(s) commit(s) de main"). JUST BEFORE the end (after the parts), merge main into the integration branch
+#     when ALL its new commits are docs (Docs/ Retours/ or a root *.md / *.txt) : no rebuild, no retest (nothing the tests read changed). A commit with code
+#     is NOT merged here (it needs a rebuild : the main session decides) ; a conflict is aborted ; the row "merge main docs" says which. Never blocks.
+$JourTip = ((Git-Out rev-parse HEAD) | Select-Object -First 1)   # tip of the integration BEFORE this merge : the Agent trailers of main's docs commits are not integration agents
+$MainDocsPattern = '^(Docs/|Retours/|[^/]+\.(md|txt)$)'
+$NewMainText = "$((Git-Out rev-list --count HEAD..main) | Select-Object -First 1)".Trim()
+if ($NewMainText -notmatch '^\d+$') { $Rows['merge main docs'] = "SKIP (main introuvable : $NewMainText)" }
+elseif ([int]$NewMainText -eq 0) { $Rows['merge main docs'] = 'SKIP (main deja dans la branche)' }
+else {
+  $NewMainFiles = @(Git-Out diff --name-only HEAD...main | Where-Object { $_ })
+  $NewMainCode = @($NewMainFiles | Where-Object { $_ -notmatch $MainDocsPattern })
+  if ($NewMainCode.Count) { $Rows['merge main docs'] = "SKIP ($NewMainText commit(s) de main avec du code, pas fusionnes sans rebuild : $((@($NewMainCode | Select-Object -First 3)) -join ', '))" }
+  else {
+    $MergeOut = Git-Out merge --no-edit main
+    $MergeCode = $LASTEXITCODE
+    Add-Content -Path $LogPath -Value ($MergeOut -join "`n") -Encoding ASCII
+    if ($MergeCode -eq 0) { $Rows['merge main docs'] = "PASS ($NewMainText commit(s) de docs de main fusionnes, sans rebuild)" }
+    else { Git-Out merge --abort | Out-Null; $Rows['merge main docs'] = "SKIP (conflit en fusionnant main, abandonne : $((@($MergeOut | Select-Object -Last 1)) -join ' '))" }
+  }
+}
+Log "integrate : merge main docs : $($Rows['merge main docs'])"
 # 8. D1049 = A (SAURON-0918): ONE synthesis line per PASSING integration in Auto_Journey_Jour.md (jour_synthese.ps1 -Write). Never blocks the integration.
 #    Jour = -Jour, else Auto_Journey_Jour.md of the main copy (parent of the git common dir) ; absent file = SKIP. Agents = the `Agent:` trailers of the commits
 #    brought in since main (else the green names) ; tests = the N/N of the "tests verts" row.
@@ -565,7 +588,7 @@ $JourTool = Join-Path $PSScriptRoot 'jour_synthese.ps1'
 if (-not $JourFile -or -not (Test-Path -LiteralPath $JourFile) -or -not (Test-Path -LiteralPath $JourTool)) {
   $Rows['jour synthese'] = 'SKIP (pas de Jour : ' + $(if ($JourFile) { $JourFile } else { 'chemin inconnu' }) + ')'
 } else {
-  $JourAgents = @(Git-Out log "$MainSha..HEAD" '--format=%(trailers:key=Agent,valueonly,separator=%x2C)' | ForEach-Object { $_ -split '[,;]' } | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | Select-Object -Unique)
+  $JourAgents = @(Git-Out log "$MainSha..$JourTip" '--format=%(trailers:key=Agent,valueonly,separator=%x2C)' | ForEach-Object { $_ -split '[,;]' } | ForEach-Object { "$_".Trim() } | Where-Object { $_ } | Select-Object -Unique)
   if (-not $JourAgents.Count) { $JourAgents = @($GreenList) }
   $JourSha = ((Git-Out rev-parse --short=7 HEAD) | Select-Object -First 1)
   $JourTests = if ("$($Rows['tests verts'])" -match '(\d+/\d+)') { $Matches[1] } else { 'non-lus' }
