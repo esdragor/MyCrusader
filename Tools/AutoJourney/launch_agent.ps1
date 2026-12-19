@@ -57,6 +57,14 @@ if (Test-Path -LiteralPath $oldReport -PathType Leaf) { Stop-Launch "nom d'agent
 $rootBranch = (& git.exe -C $Root branch --show-current 2>$null | Out-String).Trim()
 if ($rootBranch -match '^integ-' -and -not $Integration) {
   $greenOk = $FeuVert -and (Test-Path -LiteralPath $FeuVert -PathType Leaf) -and ((Get-Item -LiteralPath $FeuVert).Length -gt 0)
+  # AXE 5 (GALADRIEL-1801, RECETTE-1355 / CLOTURE-1612) : une branche integ-N DEJA DANS main (ff faite) dont l'integration a fini (Docs\Integrate_<branche>.txt dit PASS ;
+  # une branche tout juste creee depuis main est aussi "dans main" et reste refusee) n'est plus une integration en cours : acceptee sans feu vert (meme regle dans session_gate.ps1)
+  & git.exe -C $Root merge-base --is-ancestor $rootBranch main 2>$null
+  if ($LASTEXITCODE -eq 0) {
+    $integSum = Join-Path $Root "Docs\Integrate_$rootBranch.txt"
+    $integHead = if (Test-Path -LiteralPath $integSum) { "$(Get-Content -LiteralPath $integSum -TotalCount 1)" } else { '' }
+    if ($integHead -match ('^INTEGRATE ' + [regex]::Escape($rootBranch) + ' : PASS\b')) { $greenOk = $true }
+  }
   if (-not $greenOk) { Stop-Launch "-Root $Root est un worktree d'integration (branche $rootBranch) : refuse sans feu vert ecrit (-FeuVert <fichier qui porte l'accord de l'utilisateur> ; INTEG-* : -Integration, feu vert de la seance Docs\Rapports\FEUVERT-integ-2026-12-07.txt)" 1 }
 }
 
@@ -124,7 +132,7 @@ else {
 # 4) enonce, ecrit dans <EnonceDir>\ENONCE-<AGENT>.txt (UTF-8 sans BOM, chemin absolu)
 $ar = 'ARR' + [char]0xCA + 'T DUR'
 $tc = 'T' + [char]0xC2 + 'CHE'
-$sc = if ($Cpp) { 'C++ : raison dite dans la tache ; binaire perime (Get-StaleBinaryProblem non vide) = Tools\AutoJourney\build_wait.ps1 <worktree> en premier (agent_rules.md, L15-6)' } else { 'sans C++ (prouve par la chaine d''appel jusqu''au premier .cpp, brief_commun.md 3f, L29-2)' }
+$sc = if ($Cpp) { 'C++ : raison dite dans la tache ; binaire perime (Get-StaleBinaryProblem non vide) = Tools\AutoJourney\build_wait.ps1 <worktree> en premier (agent_rules.md, L15-6) ; avant le rapport, apres ton dernier commit : lance Tools\AutoJourney\machine_free.ps1 (outil de HALDIR-1915, branche haldir-v4-1910, Docs\Rapports\HALDIR-1915.md) : FREE = build incremental avant le rapport (brief_commun.md 3o), BUSY = pas de build, la commande a lancer va dans ton rapport (NON COMPILE) ; un seul lot C++ par build r' + [char]0xE9 + 'serv' + [char]0xE9 + ' (un lot = un sujet) : un 2e lot sur les m' + [char]0xEA + 'mes fichiers est laiss' + [char]0xE9 + ' ' + [char]0xE0 + ' l''agent suivant, apr' + [char]0xE8 + 's que la principale a compil' + [char]0xE9 + ' le 1er (prio:278)' } else { 'sans C++ (prouve par la chaine d''appel jusqu''au premier .cpp, brief_commun.md 3f, L29-2)' }
 $a2 = [string][char]0xE0
 $intText = if ($Integration) { ' Int' + [char]0xE9 + 'gration : deux passes d''int' + [char]0xE9 + 'gration $a2 encha' + [char]0xEE + 'ner d''une traite (fusion, puis la passe suivante), au lieu de deux t' + [char]0xE2 + 'ches (brief_commun.md 3l).' } else { '' }
 $e = New-Object System.Collections.Generic.List[string]
@@ -156,7 +164,7 @@ $taken = @()
 if ($Domain.Trim() -and (Test-Path -LiteralPath $DomainsFile)) { . (Join-Path $Here 'domaines_pris.ps1'); $taken = @(Get-DomainConflict -TableLines (Get-Content -LiteralPath $DomainsFile -Encoding UTF8) -Domain $Domain -Agent $Agent) }
 $takenText = if ($taken.Count) { ' ATTENTION, domaine deja pris (Domaines_pris.md) : ' + ($taken -join ', ') + ' ; ne touche pas leurs fichiers.' } else { '' }
 $e.Add(('Fichiers d{0}j{1} pris par un autre agent de la vague : voir Auto_Journey_Jour.md (L21-2).{2}' -f [char]0xE9, [char]0xE0, $takenText))
-$e.Add(('Commits en anglais, derniere ligne "Agent: {0}", jamais de push ni de fusion dans main.' -f $Agent))
+$e.Add(('Commits en anglais, derniere ligne "Agent: {0}", jamais de push ni de fusion dans main. Apres un git merge main, rejoue tes tests (comptes dans le rapport) avant le rapport : integrate.ps1 signale un tip qui est la fusion de main sans rien apres (prio:315).' -f $Agent))
 $e.Add(('Rapport : {0}\Docs\Rapports\{1}.md (13 champs d''agent_rules.md, puis DIAGNOSTICS_AS et EDITS_REFUSES), reponse finale de 3 lignes.' -f $MainRoot, $Agent))
 if ($Tache.Trim()) { foreach ($t in ($Tache.TrimEnd() -split "`r?`n")) { $e.Add($t) } }
 try {

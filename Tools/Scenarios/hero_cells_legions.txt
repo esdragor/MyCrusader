@@ -1,10 +1,11 @@
-# GALADRIEL-1025 (D1081): the Damned Lord, selected for real (F4 = hol.Select.Hero), shows NO generic hero abilities: cells A (Serrez les rangs) and Z (Etendard) are absent from his grid (they belong to the Paladin alone). Twin of hero_cells_dawn (the Paladin, same gesture, A and Z present).
+# GALADRIEL-1025 (D1081): the Damned Lord, selected for real (real F4 key press, hol.UI.Key F4), shows NO generic hero abilities: cells A (Serrez les rangs) and Z (Etendard) are absent from his grid (they belong to the Paladin alone). Twin of hero_cells_dawn (the Paladin, same gesture, A and Z present).
 waitlog Starting hero of slot 0 spawned at
 hol.Cheat.Resources 1000
 frames 10
-hol.Select.Hero
+hol.UI.Key F4 0 0.1
 frames 10
-hol.Select.Hero
+hol.UI.Key F4 0 0.1
+waitlog Key pressed: F4
 frames 10
 hol.HUD.Report
 waitlog HUD selection name: Seigneur damné$

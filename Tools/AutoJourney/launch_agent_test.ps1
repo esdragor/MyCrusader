@@ -151,6 +151,55 @@ Check ($LASTEXITCODE -eq 0 -and $outM.Count -eq 1 -and $outM[0] -match '^PASS TE
 Check ($outI[0] -match 'FEUVERT-integ-2026-12-07\.txt') 'le refus integ-N sans feu vert cite Docs\Rapports\FEUVERT-integ-2026-12-07.txt' "out=$($outI -join '|')"
 $outN = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $IntegRoot -Integration)
 Check (@($outN | Where-Object { $_ -match 'Heure PowerShell' }).Count -eq 1 -and @($outN | Where-Object { $_ -match '^FAIL .*feu vert' }).Count -eq 0) 'session_gate Launch -Root integ-N avec -Integration : pas de FAIL feu vert' "out=$(($outN | Select-Object -First 3) -join '|')"
+# AXE 5 (GALADRIEL-1801, RECETTE-1355 / CLOTURE-1612): a worktree left on an integ-N branch ALREADY IN main (ff done) is no longer an integration in progress :
+# launch_agent.ps1 and session_gate -Phase Launch accept it WITHOUT -FeuVert, on the ordinary path AND on -Integration, but only when the integration FINISHED
+# (Docs\Integrate_<branch>.txt says PASS : a branch just created from main is also "in main" and must stay refused) and the branch has nothing main lacks.
+$DoneRoot = Join-Path $Tmp 'HeroesOfLiberty-IntegDone'
+New-Item -ItemType Directory -Path $DoneRoot -Force | Out-Null
+& git.exe -C $DoneRoot init -q -b main 2>&1 | Out-Null
+& git.exe -C $DoneRoot -c user.name=T -c user.email=t@e.x commit -q --allow-empty -m init 2>&1 | Out-Null
+& git.exe -C $DoneRoot switch -q -c integ-998 2>&1 | Out-Null
+$DoneSum = Join-Path $DoneRoot 'Docs\Integrate_integ-998.txt'
+function Run-DoneLaunch([string]$Name, [switch]$Integ) {
+  $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $Name, '-Root', $DoneRoot, '-Task', 'tD', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate')
+  if ($Integ) { $a += '-Integration' }
+  return ,@(& powershell @a)
+}
+function Run-DoneGate([switch]$Integ) {
+  $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $GateTool, '-Phase', 'Launch', '-Root', $DoneRoot)
+  if ($Integ) { $a += '-Integration' }
+  return ,@(& powershell @a)
+}
+function Refused-Launch($o) { return (@($o | Where-Object { $_ -match '^FAIL .*integ' -and $_ -match 'feu vert' }).Count -ge 1) }
+function Refused-Gate($o) { return (@($o | Where-Object { $_ -match '^FAIL .*integ' -and $_ -match 'feu vert' }).Count -ge 1) }
+# (a) in main but NO finished summary (a branch just created from main) : still refused
+$o1 = Run-DoneLaunch 'TEST-D1'
+Check (($LASTEXITCODE -eq 1) -and (Refused-Launch $o1)) 'AXE 5: integ-N at the tip of main with NO finished summary (just created) : launch_agent still refuses' "code=$LASTEXITCODE out=$($o1 -join '|')"
+$g1 = Run-DoneGate
+Check ($LASTEXITCODE -eq 1 -and (Refused-Gate $g1)) 'AXE 5: integ-N at the tip of main with NO finished summary : session_gate Launch still refuses' "code=$LASTEXITCODE out=$(($g1 | Where-Object { $_ -match 'FAIL' }) -join '|')"
+# (b) in main + summary PASS : accepted on the ordinary path (launch_agent AND session_gate), without -FeuVert
+New-Item -ItemType Directory -Path (Split-Path $DoneSum -Parent) -Force | Out-Null
+[IO.File]::WriteAllText($DoneSum, "INTEGRATE integ-998 : PASS (12 s, 2026-12-19 10:00)`r`n")
+$o2 = Run-DoneLaunch 'TEST-D2'
+Check (($LASTEXITCODE -eq 0) -and ($o2.Count -eq 1) -and ($o2[0] -match '^PASS TEST-D2 ')) 'AXE 5: integ-N already in main with a PASS summary : launch_agent accepts without -FeuVert (ordinary path)' "code=$LASTEXITCODE out=$($o2 -join '|')"
+$g2 = Run-DoneGate
+Check (-not (Refused-Gate $g2) -and (@($g2 | Where-Object { $_ -match 'Heure PowerShell' }).Count -eq 1)) 'AXE 5: integ-N already in main with a PASS summary : session_gate Launch accepts without -FeuVert (ordinary path)' "out=$(($g2 | Select-Object -First 3) -join '|')"
+# (c) -Integration path : same acceptance (and still accepted, SAURON-1240)
+$o3 = Run-DoneLaunch 'TEST-D3' -Integ
+Check (($LASTEXITCODE -eq 0) -and ($o3[0] -match '^PASS TEST-D3 ')) 'AXE 5: integ-N already in main : launch_agent -Integration passes' "code=$LASTEXITCODE out=$($o3 -join '|')"
+$g3 = Run-DoneGate -Integ
+Check (-not (Refused-Gate $g3)) 'AXE 5: integ-N already in main : session_gate Launch -Integration passes' "out=$(($g3 | Select-Object -First 3) -join '|')"
+# (d) a summary that says FAIL : refused (the integration did not finish well)
+[IO.File]::WriteAllText($DoneSum, "INTEGRATE integ-998 : FAIL (tests) (12 s, 2026-12-19 10:00)`r`n")
+$o4 = Run-DoneLaunch 'TEST-D4'
+Check (($LASTEXITCODE -eq 1) -and (Refused-Launch $o4)) 'AXE 5: integ-N with a FAIL summary : launch_agent refuses' "code=$LASTEXITCODE out=$($o4 -join '|')"
+# (e) PASS summary but the branch holds a commit main lacks (not merged yet) : refused on both tools
+[IO.File]::WriteAllText($DoneSum, "INTEGRATE integ-998 : PASS (12 s, 2026-12-19 10:00)`r`n")
+& git.exe -C $DoneRoot -c user.name=T -c user.email=t@e.x commit -q --allow-empty -m 'not in main' 2>&1 | Out-Null
+$o5 = Run-DoneLaunch 'TEST-D5'
+Check (($LASTEXITCODE -eq 1) -and (Refused-Launch $o5)) 'AXE 5: integ-N with a PASS summary but a commit main lacks : launch_agent refuses' "code=$LASTEXITCODE out=$($o5 -join '|')"
+$g5 = Run-DoneGate
+Check ($LASTEXITCODE -eq 1 -and (Refused-Gate $g5)) 'AXE 5: integ-N with a PASS summary but a commit main lacks : session_gate Launch refuses' "code=$LASTEXITCODE out=$(($g5 | Where-Object { $_ -match 'FAIL' }) -join '|')"
 # HALDIR-1100: an ordinary worktree = a throwaway repo on a non-integ branch (the real repo may itself be an integ-N worktree)
 $OrdRoot = Join-Path $Tmp 'HeroesOfLiberty-OrdinaryTest'; New-Item -ItemType Directory -Path $OrdRoot -Force | Out-Null; & git.exe -C $OrdRoot init -q -b agent-ordinary 2>&1 | Out-Null
 $outL = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $GateTool -Phase Launch -Root $OrdRoot)
@@ -301,6 +350,23 @@ $pf = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST
 Check ($pf -match '^PASS ' -and $pf -match 'WARN enonce sans test rouge' -and $pf -notmatch 'sans fichier:ligne') 'ELROND-1824 : fichier:ligne donne, test rouge absent -> seul le WARN test rouge' $pf
 $pr = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1824pr' -Root $Here -FeuVert $FvHere -Task 'ajoute un test rouge puis le correctif' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate 2>&1) -join '|'
 Check ($pr -match '^PASS ' -and $pr -match 'WARN enonce sans fichier:ligne' -and $pr -notmatch 'sans test rouge') 'ELROND-1824 : test rouge donne, fichier:ligne absent -> seul le WARN fichier:ligne' $pr
+# GALADRIEL-1950 (prio:286) : -Cpp ecrit dans l'enonce la ligne machine_free.ps1 (HALDIR-1915) : FREE = build avant le rapport ; sur le chemin ordinaire ET -Integration ; rien sans -Cpp (brief_commun 3n)
+foreach ($gi in @($false, $true)) {
+  $gl = if ($gi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $ga = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', 'TEST-G1950', '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tG', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate')
+  $gb = $ga + @('-Cpp')
+  if ($gi) { $ga += '-Integration'; $gb += '-Integration' }
+  $null = @(& powershell @ga 2>&1)
+  $gePlain = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-G1950.txt'))
+  $null = @(& powershell @gb 2>&1)
+  $geCpp = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-G1950.txt'))
+  Check ($geCpp -match 'Tools.AutoJourney.machine_free\.ps1' -and $geCpp -match 'FREE' -and $geCpp -match 'avant le rapport' -and $geCpp -match 'HALDIR-1915') "GALADRIEL-1950 ($gl) : -Cpp -> l'enonce dit de lancer machine_free.ps1 et de builder avant le rapport si FREE" $geCpp
+  Check ($geCpp -match 'BUSY' -and $geCpp -match 'brief_commun\.md 3o') "GALADRIEL-1950 ($gl) : -Cpp -> BUSY : pas de build, la commande va dans le rapport (3o)" $geCpp
+  # prio:278 : un agent C++ ne livre qu'UN lot par build reserve ; un second lot = l'agent suivant, apres que la principale a compile le premier
+  Check ($geCpp -match 'un seul lot' -and $geCpp -match 'build r.serv.' -and $geCpp -match 'agent suivant') "GALADRIEL-1950 prio:278 ($gl) : -Cpp -> un seul lot C++ par build reserve, le second lot a l'agent suivant" $geCpp
+  Check ($gePlain -notmatch 'un seul lot' -and $gePlain -notmatch 'machine_free') "GALADRIEL-1950 ($gl) : sans -Cpp, ni machine_free ni regle du lot" $gePlain
+  Check (@($geCpp -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) "GALADRIEL-1950 ($gl) : -Cpp : l'enonce reste a 8 lignes" $geCpp
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })

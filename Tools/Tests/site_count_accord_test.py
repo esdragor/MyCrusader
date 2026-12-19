@@ -17,7 +17,18 @@ from maps import common  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 MAP_DIR = os.path.join(ROOT, "Source", "HeroesOfLiberty", "Map")
-NUM_SITES_FIELD = 5  # FHOLMapInfo: Key, DisplayName, bBudget, bGoldAtCentre, bDenseWood, NumSites
+
+
+def num_sites_field(header):
+    """The position of NumSites among the members of FHOLMapInfo (the table's initialisers are positional): read from the header, so a member
+    added before it (BiomeKey, e69361c85) moves the index instead of breaking the test."""
+    body = re.search(r"struct\s+FHOLMapInfo\s*\{(.*?)\n\};", header, re.S)
+    if not body:
+        raise ValueError("no 'struct FHOLMapInfo' in HOLMapRules.h")
+    members = re.findall(r"^\s*(?:const\s+TCHAR\*|FText|bool|int32|float)\s+(\w+)\s*(?:=[^;]*)?;", body.group(1), re.M)
+    if "NumSites" not in members:
+        raise ValueError("no 'NumSites' member in FHOLMapInfo")
+    return members.index("NumSites")
 
 
 def split_args(text):
@@ -45,12 +56,22 @@ def code_counts(header, source):
     default = re.search(r"int32\s+NumSites\s*=\s*(\d+)\s*;", header)
     if not default:
         raise ValueError("no 'int32 NumSites = <n>;' in HOLMapRules.h")
+    field = num_sites_field(header)
     counts = {}
     for line in re.findall(r"\{\s*(TEXT\(\"\w+\"\).*?)\}\s*,", source):
         args = split_args(line)
         key = re.match(r'TEXT\("(\w+)"\)', args[0]).group(1)
-        counts[key] = int(args[NUM_SITES_FIELD]) if len(args) > NUM_SITES_FIELD else int(default.group(1))
+        counts[key] = int(args[field]) if len(args) > field else int(default.group(1))
     return counts
+
+
+def with_sites(header, source, key, number):
+    """The table source with the line of `key` giving NumSites = number (the members before it padded with false)."""
+    field = num_sites_field(header)
+    line = next(text for text in re.findall(r"\{\s*(TEXT\(\"\w+\"\).*?)\}\s*,", source) if text.startswith('TEXT("%s")' % key))
+    args = split_args(line)
+    args += ["false"] * (field - len(args)) + [str(number)]
+    return source.replace(line, ", ".join(args[: field + 1]), 1)
 
 
 def problems_of(counts, laid):
@@ -80,8 +101,7 @@ def main():
 
     # The check must bite: a table that gives Plain 3 sites, one without Plain, and a header default of 0 are each refused.
     bites = {
-        "Plain at 3": code_counts(header, source.replace('{ TEXT("Plain"), NSLOCTEXT("HOLMaps", "Map_Plain", "Plaine"), true },',
-                                                          '{ TEXT("Plain"), NSLOCTEXT("HOLMaps", "Map_Plain", "Plaine"), true, false, false, 3 },')),
+        "Plain at 3": code_counts(header, with_sites(header, source, "Plain", 3)),
         "Plain missing": {key: value for key, value in counts.items() if key != "Plain"},
         "default 0": code_counts(re.sub(r"int32\s+NumSites\s*=\s*\d+", "int32 NumSites = 0", header), source),
     }
