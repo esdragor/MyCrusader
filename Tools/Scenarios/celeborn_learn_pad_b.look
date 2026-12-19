@@ -1,0 +1,8 @@
+# branches: celeborn-duel-0950
+# STATUT : CELEBORN-1045, touche B de la manette (hol.UI.Key Gamepad_FaceButton_Right : vrai evenement Slate, meme chemin que la manette physique) ; pas de manette physique : LOGIQUE SEULEMENT pour le materiel.
+# OBJET attendu : l'ecran Comment jouer se ferme a B et Apprendre reaffiche ; un second B ferme Apprendre et le menu du titre reste.
+# <nom de capture> | ce que l'utilisateur doit voir
+padb_learn_open | Apprendre ouvert depuis le titre : Tutoriel en or
+padb_howto_open | Comment jouer ouvert (page 1, Economie), Suivant en or
+padb_back_to_learn | B (manette) : Comment jouer se ferme, Apprendre reaffiche, sur l'ecran titre
+padb_learn_closed | B sur Apprendre : l'ecran se ferme, le menu du titre reste
