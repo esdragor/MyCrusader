@@ -213,6 +213,12 @@ namespace HOLFactionRules
 		return NAME_None;
 	}
 
+	bool FTable::CarriesHeroAbilities(const FName Key, const FName UnitType) const
+	{
+		// STUB (red commit, D1081): every hero type carries them, as before the rule.
+		return true;
+	}
+
 	TArray<FName> FTable::FindHolyTypes(const FName Key) const
 	{
 		// A faction with rows of its own reads only them (no Holy row = none, its hero alone takes); one without reads the Dawn's (ResolveKey).

@@ -75,6 +75,12 @@ namespace HOLFactionRules
 		FName FindRoleType(FName Key, FName Role) const;
 
 		/**
+		 * D1081: whether the unit type is the hero that carries the generic hero abilities (Serrez les rangs, Etendard) for the faction:
+		 * the faction's own `HeroAbilities` row (a faction with rows but no such row has none, the Damned Lord's Legions until his kit).
+		 */
+		bool CarriesHeroAbilities(FName Key, FName UnitType) const;
+
+		/**
 		 * S3 of the Sacred Sites (D702): the faction's holy unit types (the `Holy` rows; a faction without rows of its own reads the
 		 * Dawn's). A faction with rows but no `Holy` row has none: only its hero takes a site.
 		 */
