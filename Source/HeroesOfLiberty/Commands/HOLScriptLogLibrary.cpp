@@ -3,6 +3,7 @@
 #include "Commands/HOLScriptLogLibrary.h"
 
 #include "HeroesOfLibertyLog.h"
+#include "HAL/PlatformTime.h"
 
 namespace
 {
@@ -59,6 +60,5 @@ bool UHOLScriptLogLibrary::LogError(const FName Category, const FString& Line)
 
 double UHOLScriptLogLibrary::WallSeconds()
 {
-	// STUB (red commit): the real read of the wall clock comes in the fix commit.
-	return 0.0;
+	return FPlatformTime::Seconds();
 }
