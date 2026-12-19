@@ -231,6 +231,14 @@ public:
 	void SetConfigGlobals(bool bTeamsTogether, int32 FogMode, int32 Mode);
 	UFUNCTION(BlueprintCallable, Category = "HOL|NewGame")
 	void SetConfigOptions(bool bNomad, bool bRegicide, bool bCatastrophe, bool bSacredSites);
+	/** Biomes B4 (D660, D1082): the lobby's biome list. The configuration's biome by its settings key ("default" = the map's own, or a key of HOLBiomeRules.as); empty is "default". */
+	UFUNCTION(BlueprintCallable, Category = "HOL|NewGame")
+	void SetConfigBiome(const FString& BiomeKey);
+	UFUNCTION(BlueprintPure, Category = "HOL|NewGame")
+	FString GetConfigBiome() const;
+	/** Called at the end of Refresh() (and so after every read of the lobby): the script puts the biome list's texts (the first one names the map's biome) and choice back. In script: `UFUNCTION(BlueprintOverride) void RefreshBiome()`. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|NewGame")
+	void BP_RefreshBiome();
 	/** One slot: State (EHOLSlotState: 0 Closed, 1 Human, 2 AI), Faction (EHOLFaction), ColorIndex (RandomColor allowed), Team; -1 leaves a field as it is; an index outside 0..7 does nothing. */
 	UFUNCTION(BlueprintCallable, Category = "HOL|NewGame")
 	void SetConfigSlot(int32 SlotIndex, int32 State, int32 Faction, int32 ColorIndex, int32 Team);

@@ -335,6 +335,13 @@ msgctxt "HOLBiomes,Biome_fresh_grass"
 msgid "Herbe fraîche"
 msgstr "新緑の草原"
 
+#. Key:	Biome_Title
+#. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(22)
+#: Script/Biomes/HOLBiomeLabels.as(22)
+msgctxt "HOLBiomes,Biome_Title"
+msgid "Biome"
+msgstr "バイオーム"
+
 #. Key:	Biome_MapDefault
 #. SourceLocation:	Script/Biomes/HOLBiomeLabels.as(19)
 #: Script/Biomes/HOLBiomeLabels.as(19)

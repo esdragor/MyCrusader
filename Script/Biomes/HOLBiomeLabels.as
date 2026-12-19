@@ -18,4 +18,36 @@ namespace HOLBiomeLabel
 		int Resolved = HOLBiome::Resolve(HOLBiome::MapDefault, HOLBiome::IndexOfKey(MapBiomeKey));
 		return FText::Format(NSLOCTEXT("HOLBiomes", "Biome_MapDefault", "Défaut : {0}"), FText::FromString(Name(Resolved).ToString()));
 	}
+
+	// The label of the lobby's list ("Biome", beside "Carte", "Brouillard"...).
+	FText Title()
+	{
+		return NSLOCTEXT("HOLBiomes", "Biome_Title", "Biome");
+	}
+
+	// The lobby's list (B2, B4): the first choice "Défaut : <the map's biome>", then the five biomes in the order of HOLBiome::At. Choice 0 is the settings'
+	// key "default" (Manager LobbyRules.Biomes), choice n the key of biome n - 1.
+	TArray<FText> Choices(const FString& MapBiomeKey)
+	{
+		TArray<FText> Result;
+		Result.Add(MapDefault(MapBiomeKey));
+		for (int Index = 0; Index < HOLBiome::Count; Index++)
+			Result.Add(Name(Index));
+		return Result;
+	}
+
+	// The settings' key of a choice of the list ("default" for the first one, and for a number past the list).
+	FString ChoiceKey(int Choice)
+	{
+		if (Choice < 1 || Choice > HOLBiome::Count)
+			return "default";
+		return HOLBiome::KeyOf(Choice - 1);
+	}
+
+	// The choice of a settings' key (0 for "default" and for a key no biome has).
+	int ChoiceIndex(const FString& Key)
+	{
+		int Index = HOLBiome::IndexOfKey(Key);
+		return Index < 0 ? 0 : Index + 1;
+	}
 }
