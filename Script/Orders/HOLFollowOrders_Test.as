@@ -376,6 +376,30 @@ void Test_FollowOrdersStepUnitTargetGoneEndsTheFollow(FUnitTest& T)
 	T.AssertEquals(0, HOLCommandScript::ConsumeMoves(Commands).Num(), "nothing queued");
 }
 
+// GLORFINDEL-V4A (prio:219, dead target). EFFECT: a follow lost because its target is gone is told apart from one ended by a manual order, so the bridge can write ONE line for it.
+// Real chain: StepUnit reads the game (the unknown ids stand for a dead / gone unit), then EndedByLostUnit reads the book.
+void Test_FollowOrdersLostTargetIsToldApartFromManualEnd(FUnitTest& T)
+{
+	UHOLCommandSubsystem Commands = HOLCommandScript::MakeDetachedForTest();
+	FHOLFollowBook Book;
+	HOLFollowOrders::Begin(Book, 987654, 987655, true);
+	HOLFollowOrders::Begin(Book, 987656, 987655, true);
+	TArray<int> Manual;
+	Manual.Add(987656);
+	HOLFollowOrders::EndFollows(Book, Manual);
+	const bool bLostLasts = HOLFollowOrders::StepUnit(nullptr, Commands, 0, Book, 987654, false);
+	const bool bManualLasts = HOLFollowOrders::StepUnit(nullptr, Commands, 0, Book, 987656, false);
+	const bool bLostFlag = HOLFollowOrders::EndedByLostUnit(Book, 987654);
+	const bool bManualFlag = HOLFollowOrders::EndedByLostUnit(Book, 987656);
+	const bool bNobodyFlag = HOLFollowOrders::EndedByLostUnit(Book, 111);
+	T.AssertFalse(bLostLasts, "the follow of a gone target is over");
+	T.AssertFalse(bManualLasts, "the follow ended by a manual order is over");
+	T.AssertTrue(bLostFlag, "the gone target is reported as a LOST follow");
+	T.AssertFalse(bManualFlag, "a manual end is not a lost follow");
+	T.AssertFalse(bNobodyFlag, "a unit that follows nobody is not a lost follow");
+	T.AssertEquals(0, HOLCommandScript::ConsumeMoves(Commands).Num(), "nothing queued");
+}
+
 // The manual order reaches the bridge twice for one right click (HOLPlayerController.cpp:1449 then the order path, 1122h: "manual order ended" written twice).
 // EFFECT: the second call ends nothing, so the bridge stays silent the second time.
 void Test_FollowOrdersEndFollowsCountsOnlyFollowsThatReallyEnded(FUnitTest& T)
