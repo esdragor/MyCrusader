@@ -249,6 +249,54 @@ bool FHOLBindingsSecondsSinceHitTest::RunTest(const FString& Parameters)
 	World->DestroyWorld(false);
 	return true;
 }
+// FARAMIR-1300 (prio:253): the AI summary gives each building its damage and its maximum health (what HOLAIRepair::Plan reads): a House hit for points reads
+// DamageTaken = what AHOLBuilding::GetDamageTaken says, and MaxHealth = AHOLBuilding::GetMaxHealth; an untouched one reads DamageTaken 0 and the same maximum.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBindingsBuildingHealthTest, "HeroesOfLiberty.AI.Summary.BuildingHealth", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)
+bool FHOLBindingsBuildingHealthTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	WorldContext.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	World->SetGameState(World->SpawnActor<AHOLGameState>());
+	AHOLBuilding* Hurt = World->SpawnActor<AHOLBuilding>(FVector(3000.0, 0.0, 0.0), FRotator::ZeroRotator);
+	AHOLBuilding* Spared = World->SpawnActor<AHOLBuilding>(FVector(-3000.0, 0.0, 0.0), FRotator::ZeroRotator);
+	if (TestNotNull(TEXT("two buildings"), Hurt) && TestNotNull(TEXT("two buildings"), Spared))
+	{
+		Hurt->Setup(HOLBuildingTypeNames::House, 0, 0);
+		Spared->Setup(HOLBuildingTypeNames::House, 0, 0);
+		Hurt->TakeDamagePoints(5);
+		const int32 ExpectedDamage = Hurt->GetDamageTaken();
+		const int32 ExpectedMax = Hurt->GetMaxHealth();
+		TestTrue(TEXT("the House took damage and has a maximum"), ExpectedDamage > 0 && ExpectedMax > ExpectedDamage);
+		TArray<FHOLAIBuilding> Buildings;
+		HOLAISummary::GatherBuildings(*World, Buildings);
+		int32 HurtDamage = -1;
+		int32 HurtMax = -1;
+		int32 SparedDamage = -1;
+		int32 SparedMax = -1;
+		for (const FHOLAIBuilding& Building : Buildings)
+		{
+			if (Building.Actor == Hurt)
+			{
+				HurtDamage = Building.DamageTaken;
+				HurtMax = Building.MaxHealth;
+			}
+			else if (Building.Actor == Spared)
+			{
+				SparedDamage = Building.DamageTaken;
+				SparedMax = Building.MaxHealth;
+			}
+		}
+		TestEqual(TEXT("the hurt building carries its damage"), HurtDamage, ExpectedDamage);
+		TestEqual(TEXT("the hurt building carries its maximum health"), HurtMax, ExpectedMax);
+		TestEqual(TEXT("the untouched building carries no damage"), SparedDamage, 0);
+		TestEqual(TEXT("the untouched building carries its maximum health"), SparedMax, ExpectedMax);
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
 // ELROND-1123pf (lot of bindings 2, D839). (A) The SP3 button reads "Forum complete" through the server's own calculation (a standard seat true, a Nomad
 // seat false until its first Forum is complete, no world false). Model: HeroesOfLiberty.Specialization.NomadForum.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBindingsForumCompleteForSlotTest, "HeroesOfLiberty.Specialization.ForumCompleteForSlot", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)

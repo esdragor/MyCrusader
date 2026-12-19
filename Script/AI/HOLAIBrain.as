@@ -704,11 +704,12 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 	}
 
 	// FARAMIR-1447 (prio:253): the repair of the slot's damaged buildings by its free Peasants (HOLAIRepair::Plan, the order is the build order on a finished damaged building).
-	// The summary carries no building health yet (C++ lot: FHOLAIBuilding.DamageTaken / MaxHealth), so the arrays are empty and the plan is a no-op until then.
+	// FARAMIR-1300: the summary carries each building's health (FHOLAIBuilding.DamageTaken / MaxHealth), HOLAIRepair::HealthArrays hands it to Plan.
 	void ThinkRepair(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data, TArray<int>& Free)
 	{
 		TArray<int> Damages;
 		TArray<int> MaxHealths;
+		HOLAIRepair::HealthArrays(Summary, Damages, MaxHealths);
 		const bool bThreatened = HOLAIArmy::Threat(Summary, Data.Army).bThreatened;
 		const FHOLAIRepairCall Call = HOLAIRepair::Plan(PlayerIndex, Summary, Free, Damages, MaxHealths, bThreatened);
 		if (Call.BuildingIndex < 0)

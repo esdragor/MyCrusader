@@ -145,6 +145,14 @@ struct HEROESOFLIBERTY_API FHOLAIBuilding
 	/** S4-b: how many units sit inside now (AHOLBuilding::GetGarrisonOccupants). The seconds since the first and last hit are NOT here: no reader of the hits on AHOLBuilding yet. */
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	int32 Occupants = 0;
+
+	/** FARAMIR-1300 (repair of the AI, prio:253): the points of damage this building took (AHOLBuilding::GetDamageTaken), what HOLAIRepair::Plan reads to pick the building to repair. */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	int32 DamageTaken = 0;
+
+	/** FARAMIR-1300: its maximum health (AHOLBuilding::GetMaxHealth, the owner's technology included), 0 when the type is unknown (a rule-only test). */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	int32 MaxHealth = 0;
 };
 
 /**
