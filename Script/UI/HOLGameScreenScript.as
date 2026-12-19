@@ -2245,7 +2245,7 @@ UHOLScenarioPanelScript ScenarioPanel;
 			const bool bOption = Option < SpecView.OptionTexts.Num();
 			SpecOptionButtons[Option].SetVisibility(bOption ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 			if (bOption)
-				SpecOptionLabels[Option].SetText(FText::FromString(SpecView.OptionTexts[Option] + (SpecView.bRunning && SpecView.PendingOption == Option ? " (annuler)" : "")));
+				SpecOptionLabels[Option].SetText(FText::FromString(HOLSpecializationSlot::OptionLabelOf(SpecView, Option)));
 		}
 		SpecBar.SetVisibility(SpecView.bRunning ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 		SpecBarText.SetVisibility(SpecView.bRunning ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);

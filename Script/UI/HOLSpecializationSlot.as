@@ -222,10 +222,15 @@ namespace HOLSpecializationSlot
 		return Result;
 	}
 
-	// The label of option Option in the panel (CELEBORN-1300). STUB: the running option's hint is not added yet.
+	// The label of option Option in the panel (CELEBORN-1300): its line, and on the option whose unlock runs the hint that a click cancels it, in the
+	// player's language (it was a French literal in HOLGameScreenScript.as; English and Japanese in Tools/Localization/fill_po.py).
 	FString OptionLabelOf(FHOLSpecializationSlotView View, int Option)
 	{
-		return View.OptionTexts.IsValidIndex(Option) ? View.OptionTexts[Option] : "";
+		if (!View.OptionTexts.IsValidIndex(Option))
+			return "";
+		if (View.bRunning && View.PendingOption == Option)
+			return View.OptionTexts[Option] + " " + NSLOCTEXT("HOLSpecializationSlot", "CancelHint", "(annuler)").ToString();
+		return View.OptionTexts[Option];
 	}
 
 	// A click on option Option of the panel: starts it, cancels it when it is the running one, nothing otherwise (dark, or another option runs).
