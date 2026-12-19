@@ -36,10 +36,26 @@ class UHOLTitleScreenScript : UHOLTitleScreen
 	}
 
 	// Back (Escape / the gamepad's B) while the Learn screen is open over the title (CELEBORN-1115, prio:312): returns true when the key was taken
-	// and sent to the Learn screen's Back. STUB (red): not written yet.
+	// and sent to the Learn screen's Back (How to play first when it is open over Learn, as hol.UI.Learn Back does). The first B puts Common UI on
+	// the Gamepad input type, whose router gives the focus to the title's PlayButton, under Learn and out of its focus path: Learn's and How to
+	// play's own OnPreviewKeyDown never see the next B, this one (the title is on the focus path) does.
 	bool ForwardBackToLearn(FKey Key, bool bRepeat)
 	{
-		return false;
+		if (bRepeat || (Key != EKeys::Escape && Key != EKeys::Gamepad_FaceButton_Right))
+			return false;
+		UHOLLearnEntry Entry = UHOLLearnEntry::Get();
+		if (Entry == nullptr || Entry.Screen == nullptr || Entry.Screen.bClosed)
+			return false;
+		return HOLLearnOpen::PressBack(Entry.Screen);
+	}
+
+	// Slate's preview key, once per press: the title is on the focus path of the PlayButton the router focuses (see ForwardBackToLearn).
+	UFUNCTION(BlueprintOverride)
+	FEventReply OnPreviewKeyDown(FGeometry MyGeometry, FKeyEvent InKeyEvent)
+	{
+		if (ForwardBackToLearn(InKeyEvent.GetKey(), InKeyEvent.IsRepeat()))
+			return FEventReply::Handled();
+		return FEventReply::Unhandled();
 	}
 	UFUNCTION()
 	void HandleButtonClicked(UCommonButtonBase Button)
