@@ -62,5 +62,8 @@ if ($ok -gt 0) {
   if (Test-Path -LiteralPath $wvDir -PathType Container) { [IO.File]::WriteAllText((Join-Path $wvDir ('WAVE-' + $(if ($Now) { ($Now -replace ':', '') + '00' } else { (Get-Date).ToString('HHmmss') }) + '.txt')), (($wvNames -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding $false)) }
 }
 foreach ($p in $prompts) { Write-Output $p }
+# FARAMIR-1813 (prio:4 a) : the chief's Agent call BLOQUE until the last agent of the message ends, run_in_background or not (CHEF-V1-1205, V1-1325, V2-1315, V3-1627, V4-1520, VAGUE1-1012, VAGUE2-2102 ...).
+# Said here because the chief reads this output right before sending the calls. Ascii only (the script runs under Windows PowerShell 5.1).
+if ($ok -gt 0) { Write-Output 'NOTE-CHEF : l appel Agent BLOQUE le chef jusqu a la fin du DERNIER agent du message (run_in_background sans effet, ~20 rapports CHEF-*) : envoie tous les LANCER dans UN message, donne le meme arret a tous (-Minutes), ne promets pas de relance a chaque fin d agent (relance par tour, apres le retour du message).' }
 Write-Output ('VAGUE {0}/{1} prets' -f $ok, $specLines.Count)
 exit $(if ($ok -eq $specLines.Count) { 0 } else { 1 })
