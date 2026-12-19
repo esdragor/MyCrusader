@@ -1,57 +1,57 @@
-# GLORFINDEL-V4C (suite de V4B) : follow_crowd_dead = la cible suivie MEURT au milieu d'une masse serree. 20 unites en damier (pas 90 uu, comme follow_crowd) : 10 Hommes d'armes (ids 1-10, selectionnes) et 10 Paysans a soi (ids 11-20, hors selection), hol.Follow.OwnUnits 1. Vrai clic droit (hol.Select.RightClickGround) sur le CORPS du Paysan #11 (-14710, 2500) dans la masse : les 10 hommes le suivent (journal 'FollowBridge: follow started' puis 'Order: 10 units follow'). Puis le Paysan #11 est selectionne seul et hol.Cheat.KillSelected le tue : le pont de Suivre ecrit UNE ligne 'FollowBridge: follow lost' par suiveur (10 lignes). Plain, un joueur. Moins de 60 s.
-# positions ABSOLUES (hol.Units.Spawn n x y slot Type rayon) : Forum slot 0 = (-14800, 0).
-hol.Cheat.Resources 5000
-hol.Follow.OwnUnits 1
-hol.Cheat.Population 200
-hol.Camera.FocusNear 1770 2640
-frames 2
-hol.Units.Spawn 1 -14800 2500 0 ManAtArms 0
-hol.Units.Spawn 1 -14620 2500 0 ManAtArms 0
-hol.Units.Spawn 1 -14440 2500 0 ManAtArms 0
-hol.Units.Spawn 1 -14710 2590 0 ManAtArms 0
-hol.Units.Spawn 1 -14530 2590 0 ManAtArms 0
-hol.Units.Spawn 1 -14800 2680 0 ManAtArms 0
-hol.Units.Spawn 1 -14620 2680 0 ManAtArms 0
-hol.Units.Spawn 1 -14440 2680 0 ManAtArms 0
-hol.Units.Spawn 1 -14710 2770 0 ManAtArms 0
-hol.Units.Spawn 1 -14530 2770 0 ManAtArms 0
-waitunits 10
-hol.Units.Spawn 1 -14710 2500 0 Peasant 0
-hol.Units.Spawn 1 -14530 2500 0 Peasant 0
-hol.Units.Spawn 1 -14800 2590 0 Peasant 0
-hol.Units.Spawn 1 -14620 2590 0 Peasant 0
-hol.Units.Spawn 1 -14440 2590 0 Peasant 0
-hol.Units.Spawn 1 -14710 2680 0 Peasant 0
-hol.Units.Spawn 1 -14530 2680 0 Peasant 0
-hol.Units.Spawn 1 -14800 2770 0 Peasant 0
-hol.Units.Spawn 1 -14620 2770 0 Peasant 0
-hol.Units.Spawn 1 -14440 2770 0 Peasant 0
-waitunits 20
-frames 30
-hol.Select.Army
-waitlog Selection: 10 units
-hol.Units.Where
-capture follow_crowd_dead_start
-# vrai clic droit sur le corps du Paysan #11 au milieu de la masse (suivi de l'allie, cvar 1)
-hol.Camera.FocusNear 1770 2640
-frames 2
-hol.Select.RightClickGround -14710 2500
-waitlog FollowBridge: follow started
-waitlog Order: 10 units follow
-wait 3
-hol.Units.Where
-capture follow_crowd_dead_following
-# le Paysan #11 seul est selectionne (ClickUnit 10 = #11), puis il meurt
-hol.Camera.FocusNear 1770 2640
-frames 2
-hol.Select.ClickUnit 10
-frames 10
-hol.Cheat.KillSelected
-waitlog Cheat: 1 selected units killed
-waitlog FollowBridge: follow lost
-hol.Units.Where
-wait 6
-hol.Units.Where
-capture follow_crowd_dead_lost
-note 10 Hommes d'armes suivent un Paysan pris dans une masse de 20 unites ; le Paysan meurt (hol.Cheat.KillSelected) : le journal ecrit 10 lignes 'FollowBridge: follow lost' (une par suiveur) et la masse reste groupee sans suivi.
-quit
+# GLORFINDEL-V4C (suite de V4B) : follow_crowd_dead = la cible suivie MEURT a cote d'une masse serree (les hommes encore loin de lui : la selection par clic sur un Paysan entoure tombe sur un Homme d'armes). 20 unites en damier (pas 90 uu, comme follow_crowd) : 10 Hommes d'armes (ids 1-10, selectionnes) et 10 Paysans a soi (ids 11-20, hors selection), hol.Follow.OwnUnits 1. Vrai clic droit (hol.Select.RightClickGround) sur le CORPS du Paysan #20 (-14620, 2590) dans la masse : les 10 hommes le suivent (journal 'FollowBridge: follow started' puis 'Order: 10 units follow'). Puis le Paysan #11 est selectionne seul et hol.Cheat.KillSelected le tue : le pont de Suivre ecrit UNE ligne 'FollowBridge: follow lost' par suiveur (10 lignes). Plain, un joueur. Moins de 60 s.
+# positions ABSOLUES (hol.Units.Spawn n x y slot Type rayon) : Forum slot 0 = (-14800, 0).
+hol.Cheat.Resources 5000
+hol.Follow.OwnUnits 1
+hol.Cheat.Population 200
+hol.Camera.FocusNear 1770 2950
+frames 2
+hol.Units.Spawn 1 -14800 2500 0 ManAtArms 0
+hol.Units.Spawn 1 -14620 2500 0 ManAtArms 0
+hol.Units.Spawn 1 -14440 2500 0 ManAtArms 0
+hol.Units.Spawn 1 -14710 2590 0 ManAtArms 0
+hol.Units.Spawn 1 -14530 2590 0 ManAtArms 0
+hol.Units.Spawn 1 -14800 2680 0 ManAtArms 0
+hol.Units.Spawn 1 -14620 2680 0 ManAtArms 0
+hol.Units.Spawn 1 -14440 2680 0 ManAtArms 0
+hol.Units.Spawn 1 -14710 2770 0 ManAtArms 0
+hol.Units.Spawn 1 -14530 2770 0 ManAtArms 0
+waitunits 10
+hol.Units.Spawn 1 -14710 2500 0 Peasant 0
+hol.Units.Spawn 1 -14530 2500 0 Peasant 0
+hol.Units.Spawn 1 -14800 2590 0 Peasant 0
+hol.Units.Spawn 1 -14440 2590 0 Peasant 0
+hol.Units.Spawn 1 -14710 2680 0 Peasant 0
+hol.Units.Spawn 1 -14530 2680 0 Peasant 0
+hol.Units.Spawn 1 -14800 2770 0 Peasant 0
+hol.Units.Spawn 1 -14620 2770 0 Peasant 0
+hol.Units.Spawn 1 -14440 2770 0 Peasant 0
+hol.Units.Spawn 1 -14620 3300 0 Peasant 0
+waitunits 20
+frames 30
+hol.Select.Army
+waitlog Selection: 10 units
+hol.Units.Where
+capture follow_crowd_dead_start
+# vrai clic droit sur le corps du Paysan #20 (le dernier cree, au centre, entoure de 8 voisins) au milieu de la masse (suivi de l'allie, cvar 1)
+hol.Camera.FocusNear 1770 2950
+frames 2
+hol.Select.RightClickGround -14620 3300
+waitlog FollowBridge: follow started
+waitlog Order: 10 units follow
+# le Paysan #20 (isole : les hommes n'ont pas encore eu le temps de l'entourer) est selectionne seul (ClickUnit -1 = le dernier cree), puis il meurt
+hol.Camera.FocusNear 1770 2950
+frames 2
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #20
+frames 2
+hol.Units.Where
+capture follow_crowd_dead_following
+hol.Cheat.KillSelected
+waitlog Cheat: 1 selected units killed
+waitlog FollowBridge: follow lost
+hol.Units.Where
+wait 6
+hol.Units.Where
+capture follow_crowd_dead_lost
+note 10 Hommes d'armes suivent un Paysan isole a cote d'une masse de 19 unites ; le Paysan meurt (hol.Cheat.KillSelected) : le journal ecrit 10 lignes 'FollowBridge: follow lost' (une par suiveur) et la masse reste groupee sans suivi.
+quit

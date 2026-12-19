@@ -1,5 +1,5 @@
-# <nom de capture> | ce que l'utilisateur doit voir
-follow_crowd_dead_start | Une masse serree de 20 unites en damier : 10 Hommes d'armes selectionnes (cercles) et 10 Paysans non selectionnes entre eux, au centre de l'image
-follow_crowd_dead_following | Apres le clic droit sur le corps du Paysan #11 (le premier Paysan, a droite du premier Homme d'armes de la rangee du bas) : les 10 Hommes d'armes sont toujours selectionnes, groupes autour de lui (ils le suivent)
-follow_crowd_dead_lost | Le Paysan #11 est mort (corps couche ou disparu) : Population 19, plus de cercle de selection, les Hommes d'armes sont immobiles pres de l'endroit ou il est tombe
-# GESTE: reel (clic = hol.Select.RightClickGround) sauf la mort du Paysan : GESTE interne (commande de triche hol.Cheat.KillSelected). Noms verifies : les 3 captures du .txt = les 3 lignes du .look.
+# <nom de capture> | ce que l'utilisateur doit voir
+follow_crowd_dead_start | Une masse serree de 20 unites en damier : 10 Hommes d'armes selectionnes (cercles) et 9 Paysans non selectionnes entre eux, plus un Paysan seul a droite
+follow_crowd_dead_following | Le Paysan #20 (seul, a droite de la masse) est selectionne (cercle) quelques instants apres le clic droit de suivi : les Hommes d'armes, plus selectionnes, partent vers lui
+follow_crowd_dead_lost | Le Paysan #20 est mort (corps couche ou disparu) : Population 19, plus de cercle de selection, les Hommes d'armes sont immobiles pres de l'endroit ou il est tombe
+# GESTE: reel (clic = hol.Select.RightClickGround) sauf la mort du Paysan : GESTE interne (commande de triche hol.Cheat.KillSelected). Noms verifies : les 3 captures du .txt = les 3 lignes du .look.
