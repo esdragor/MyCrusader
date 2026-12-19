@@ -84,6 +84,11 @@ int32 UHOLSpecializationSubsystem::AbominationCorpsesOf(const UWorld* World, con
 	return Board ? Board->ScriptAbominationCorpses(Burst, CorpsesOnMap) : 0;
 }
 
+void UHOLSpecializationSubsystem::RiseCemeteriesOf(UWorld* World, UHOLUnitSubsystem& Units)
+{
+	// STUB (GALADRIEL-1300, red commit): compiles, raises nothing; the correction follows the red test.
+}
+
 int32 UHOLSpecializationSubsystem::CurseStrengthOf(const UWorld* World, const int32 Slot, const int32 BaseStrength, const bool bTowerResearched)
 {
 	UHOLSpecializationSubsystem* Board = Find(World);

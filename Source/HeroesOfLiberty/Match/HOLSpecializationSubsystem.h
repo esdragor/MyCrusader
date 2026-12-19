@@ -75,6 +75,14 @@ public:
 	static int32 AbominationCorpsesOf(const UWorld* World, int32 Burst, int32 CorpsesOnMap);
 
 	/**
+	 * GALADRIEL-1300 (D184, Cursed Cemetery): the enemies that died since the last call inside the zone of a standing Cursed Cemetery rise as TEMPORARY Skeletons of
+	 * its owner (the script rule HOLCursedCemetery::DeathsThatRise, run by the board's ScriptRiseCemeteries over the Cemeteries handed by CemeteryStanding; the Skeleton
+	 * is born with a lifetime, UHOLUnitSubsystem::ExpireTemporaryUnits removes it, and its body leaves the field). Server and solo; nothing without the board.
+	 * Called by UHOLUnitSubsystem::FlushDestructions.
+	 */
+	static void RiseCemeteriesOf(UWorld* World, class UHOLUnitSubsystem& Units);
+
+	/**
 	 * D937 (GALADRIEL-0932f): the strength of a Legions curse (attack weakening, slow, ...) cast by seat Slot, BaseStrength after the script's rule
 	 * (HOLNecroTower::CurseStrength: +25 % once the seat researched the Necromancers' Tower, bTowerResearched, never stacked); BaseStrength without the board,
 	 * with a negative slot or a null strength. The caller says whether the Tower is researched (as HealHpPerHonorOf takes the Monastere option). No curse is cast yet.
