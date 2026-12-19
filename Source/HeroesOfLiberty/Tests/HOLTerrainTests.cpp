@@ -295,6 +295,108 @@ bool FHOLTerrainForestSpeedTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// C3 (El Dorado, D674: marsh at 60 %, prio:246) on the real chain, for a GROUP: the block march (HOLUnitOrderProcessor.cpp, GetTerrainShare of
+// the block's point) takes the marsh's share of its pace, and so does each member's own walk speed (the speed a member is asked for, the
+// move target's desired speed, in its file). Two groups of the same men, the same 200 m order: one born in the marsh (disc of 30 m), one far
+// outside it. Out of the marsh a member is asked for the table's speed; in it no member is ever asked for more than the marsh's percent of it,
+// and the group still walks. (The single-walker rule is HeroesOfLiberty.Terrain.WalkSpeed: one unit never makes a block.)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLTerrainBlockMarchTest, "HeroesOfLiberty.Terrain.BlockMarchSpeed", UE::HeroesOfLiberty::Tests::Terrain::Flags)
+bool FHOLTerrainBlockMarchTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::Terrain;
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* State = World->SpawnActor<AHOLGameState>();
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLCommandSubsystem* Commands = World->GetSubsystem<UHOLCommandSubsystem>();
+	UHOLTerrainSubsystem* Terrain = World->GetSubsystem<UHOLTerrainSubsystem>();
+	UHOLSimulationSubsystem* Simulation = World->GetSubsystem<UHOLSimulationSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestTrue(TEXT("test world ready"), State && Units && Commands && Terrain && Simulation && EntitySubsystem))
+	{
+		FHOLMatchConfig Config = FHOLMatchConfig::MakeDefault();
+		for (int32 Index = 0; Index < Config.Slots.Num(); ++Index)
+		{
+			Config.Slots[Index].State = Index == 0 ? EHOLSlotState::Human : (Index == 1 ? EHOLSlotState::AI : EHOLSlotState::Closed);
+		}
+		State->InitVictory(Config);
+		TSharedPtr<FMassEntityManager> EntityManager = EntitySubsystem->GetMutableEntityManager().AsShared();
+		UHOLUnitOrderProcessor* Orders = NewObject<UHOLUnitOrderProcessor>(Simulation);
+		Orders->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+
+		Terrain->SetZones(TArray<FHOLTerrainZone>{ MakeMarsh(0, 0, 3000) });
+		constexpr int32 GroupSize = 6;
+		// A group born at Center and ordered 200 m on; the biggest speed any member is asked for while it marches (its first steps left
+		// out: the file forms), the table's speed, how many members are on a block march (a formation order), and whether it walked at all.
+		const auto March = [&](const FVector& Center, float& OutTable, float& OutBiggest, int32& OutInBlock)
+		{
+			TArray<uint32> Before;
+			Units->GetAllUnitIds(Before);
+			FHOLUnitSpawnRequest Request;
+			Request.TypeName = ManAtArms;
+			Request.Count = GroupSize;
+			Request.OwnerPlayer = 0;
+			Request.Center = Center;
+			Units->RequestUnits(Request);
+			Units->ServeBirthRequests();
+			TArray<uint32> After;
+			Units->GetAllUnitIds(After);
+			After.RemoveAll([&Before](const uint32 Id) { return Before.Contains(Id); });
+			OutTable = -1.f;
+			OutBiggest = -1.f;
+			OutInBlock = 0;
+			if (After.Num() != GroupSize)
+			{
+				return false;
+			}
+			const FMassEntityHandle First = Units->FindEntity(After[0]);
+			OutTable = EntityManager->GetConstSharedFragmentDataChecked<FHOLUnitTypeConstants>(First).Speed;
+			const FVector At = EntityManager->GetFragmentDataChecked<FTransformFragment>(First).GetTransform().GetLocation();
+			Commands->IssueMoveOrder(After, At + FVector(0., 20000., 0.), 0);
+			for (int32 Step = 0; Step < 30; ++Step)
+			{
+				FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
+				UE::Mass::Executor::Run(*Orders, ProcessingContext);
+				for (const uint32 Id : After)
+				{
+					const FMassEntityHandle Entity = Units->FindEntity(Id);
+					const FMassMoveTargetFragment& Target = EntityManager->GetFragmentDataChecked<FMassMoveTargetFragment>(Entity);
+					if (Step >= 5 && Target.GetCurrentAction() == EMassMovementAction::Move)
+					{
+						OutBiggest = FMath::Max(OutBiggest, Target.DesiredSpeed.Get());
+					}
+					if (Step == 29)
+					{
+						const FHOLMoveOrderFragment& Order = EntityManager->GetFragmentDataChecked<FHOLMoveOrderFragment>(Entity);
+						OutInBlock += Order.bFormation && Order.Phase != EHOLMovePhase::None ? 1 : 0;
+					}
+				}
+			}
+			const TArray<uint32> Gone = After;
+			Units->RequestDestroyUnits(Gone);
+			Units->FlushDestructions();
+			return true;
+		};
+		float OutTable = 0.f, OutBiggest = 0.f, InTable = 0.f, InBiggest = 0.f;
+		int32 OutInBlock = 0, InInBlock = 0;
+		TestTrue(TEXT("the group out of the marsh marches"), March(FVector(-30000., 0., 0.), OutTable, OutBiggest, OutInBlock));
+		TestTrue(TEXT("the group in the marsh marches"), March(FVector(0., 0., 0.), InTable, InBiggest, InInBlock));
+		TestEqual(TEXT("out of the marsh: every member is on a block march"), OutInBlock, GroupSize);
+		TestEqual(TEXT("in the marsh: every member is on a block march"), InInBlock, GroupSize);
+		TestEqual(TEXT("the same men, the same table speed"), InTable, OutTable, 0.01f);
+		TestTrue(TEXT("out of the marsh: the group walks at the table's pace"), OutBiggest > OutTable * 0.7f);
+		TestTrue(TEXT("in the marsh: the group still walks"), InBiggest > OutTable * 0.3f);
+		TestTrue(FString::Printf(TEXT("in the marsh: no member is asked for more than the marsh's percent of the table's speed (%.1f of %.1f)"), InBiggest, OutTable),
+			InBiggest <= OutTable * FHOLTerrainRules::DefaultMarshSpeedPercent / 100.f + 0.5f);
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
+	return true;
+}
+
 // D810 F5 on the real chain: a hit the combat processor lands on a Spearman standing in a painted ford is 120 % of the same hit off it; with
 // no zone on the map the hit is the one off the ford. The victim is born, struck by a Man-at-arms 1.5 m away; the first hit it takes is read.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLTerrainFordHitTest, "HeroesOfLiberty.Terrain.FordHit", UE::HeroesOfLiberty::Tests::Terrain::Flags)
