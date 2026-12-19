@@ -23,7 +23,7 @@ $out = $outLines -join "`n"
 $file = Join-Path $Ren 'ENONCE-TEST-1124x.txt'
 Check ($code -eq 0) 'code 0' "code=$code out=$out"
 Check ($outLines.Count -eq 1) 'sortie : UNE seule ligne' "n=$($outLines.Count) out=$out"
-Check ($out -eq "PASS TEST-1124x arret 22:00 enonce $file") 'sortie : PASS <AGENT> arret HH:mm enonce <chemin> (22:00 = +30 min par defaut)' $out
+Check ($out -match ('^' + [regex]::Escape("PASS TEST-1124x arret 22:00 enonce $file") + '( WARN [^\r\n]*)?$')) 'sortie : PASS <AGENT> arret HH:mm enonce <chemin> (22:00 = +30 min par defaut ; un WARN facultatif en queue, ELROND-1824)' $out
 Check (Test-Path -LiteralPath $file) 'enonce : fichier ENONCE-<AGENT>.txt ecrit' $file
 $e = if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file) } else { '' }
 Check ($e -match 'ARR.T DUR . 22:00') 'enonce : ARRET DUR a +30 min (22:00)' $e
@@ -266,6 +266,41 @@ foreach ($cw in @('', '-Bug', '-Cpp')) {
   $ce = if (Test-Path -LiteralPath (Join-Path $Ren "ENONCE-$cn.txt")) { [IO.File]::ReadAllText((Join-Path $Ren "ENONCE-$cn.txt")) } else { '' }
   Check ($cout -match '^PASS ' -and $ce -match $ruleRe -and $ce -notmatch 'Agent de lecture') "ELROND-1813 : un agent de code ($(if ($cw) { $cw } else { 'ordinaire' })) garde la regle '$ruleRe'" "out=$cout / $ce"
 }
+# ELROND-1824 (prio:277 + prio:281, brief_commun 3n) : (277) un agent de CODE dont la tache ne donne ni fichier:ligne ni test rouge recoit un WARN en queue de la ligne PASS (modele ELROND-1123pd : l'enonce donne fichiers, lignes et le test rouge) ;
+# les agents de lecture (0a, ETAPE0, RECETTE, ESSAIS, INTEG, CLOTURE, -Recette, -Integration) et -Bug (cause inconnue : pas de test rouge avant la cause) n'ont pas ce WARN ;
+# (281) toute ligne 5 porte l'etape VERIFIER avant la 2e tache et l'ordre d'ecrire NON VERIFIE ce que les appels n'ont pas permis de verifier ; chemin ordinaire ET -Integration, avec le vrai chemin du gate (-AgentName), toujours 8 lignes
+$detailTask = 'corrige le garde-fou dans Tools\AutoJourney\launch_agent.ps1:140 ; test rouge : launch_agent_test.ps1 ligne 270'
+$verifRe = 'tape VERIFIER avant toute 2e t.che'
+$cases1824 = @(
+  @{ P = 'TEST-1824ord'; Sw = @(); Warn = $true },
+  @{ P = 'TEST-1824cpp'; Sw = @('-Cpp'); Warn = $true },
+  @{ P = 'TEST-1824bug'; Sw = @('-Bug'); Warn = $false },
+  @{ P = '0a-1824'; Sw = @(); Warn = $false },
+  @{ P = 'INTEG-1824'; Sw = @(); Warn = $false }
+)
+foreach ($c in $cases1824) {
+  foreach ($ci in @($false, $true)) {
+    foreach ($cd in @($false, $true)) {
+      $cn2 = "$($c.P)$(if ($ci) { 'i' } else { 'o' })$(if ($cd) { 'd' } else { 'n' })"
+      $ca = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $cn2, '-Root', $Here, '-FeuVert', $FvHere, '-Task', $(if ($cd) { $detailTask } else { 'tSansDetail' }), '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGate) + $c.Sw
+      if ($ci) { $ca += '-Integration' }
+      $cout2 = @(& powershell @ca 2>&1)
+      $cl = "ELROND-1824 ($(if ($ci) { 'chemin -Integration' } else { 'chemin ordinaire' }), $cn2, detail=$cd)"
+      $cef = Join-Path $Ren "ENONCE-$cn2.txt"
+      $cee = if (Test-Path -LiteralPath $cef) { [IO.File]::ReadAllText($cef) } else { '' }
+      $wantWarn = $c.Warn -and -not $ci -and -not $cd
+      Check ($cout2.Count -eq 1 -and $cout2[0] -match '^PASS ') "$cl : une ligne PASS" ($cout2 -join '|')
+      Check (($cout2 -join '|') -match 'WARN enonce sans fichier:ligne' -eq $wantWarn) "$cl : WARN enonce sans fichier:ligne = $wantWarn" ($cout2 -join '|')
+      Check (($cout2 -join '|') -match 'WARN enonce sans test rouge' -eq $wantWarn) "$cl : WARN enonce sans test rouge = $wantWarn" ($cout2 -join '|')
+      Check ($cee -match $verifRe -and $cee -match 'NON V.RIFI.') "$cl : l'enonce porte l'etape VERIFIER et NON VERIFIE (prio:281)" $cee
+      Check (@($cee -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8 -and $cee -match 'rouge VU puis correctif en deux commits') "$cl : l'enonce reste a 8 lignes" $cee
+    }
+  }
+}
+$pf = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1824pf' -Root $Here -FeuVert $FvHere -Task 'corrige Tools\AutoJourney\launch_agent.ps1:140' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate 2>&1) -join '|'
+Check ($pf -match '^PASS ' -and $pf -match 'WARN enonce sans test rouge' -and $pf -notmatch 'sans fichier:ligne') 'ELROND-1824 : fichier:ligne donne, test rouge absent -> seul le WARN test rouge' $pf
+$pr = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-1824pr' -Root $Here -FeuVert $FvHere -Task 'ajoute un test rouge puis le correctif' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -GateScript $ArgGate 2>&1) -join '|'
+Check ($pr -match '^PASS ' -and $pr -match 'WARN enonce sans fichier:ligne' -and $pr -notmatch 'sans test rouge') 'ELROND-1824 : test rouge donne, fichier:ligne absent -> seul le WARN fichier:ligne' $pr
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
