@@ -13,7 +13,7 @@ frames 20
 hol.Units.CorpseReport
 hol.HUD.Report
 capture abomination_burst_before
-note 1. Aucun cadavre au sol : l'Abomination vit encore (sans maillage dans cette branche).
+note 1. Aucun cadavre au sol : l'Abomination vit encore (sans maillage dans cette branche : un cylindre gris, forme du moteur).
 hol.Select.Type Abomination last
 waitlog Selection: Abomination
 frames 20
