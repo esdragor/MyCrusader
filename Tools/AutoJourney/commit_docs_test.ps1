@@ -248,6 +248,14 @@ Check ($g2 -match '(?m)^FAIL .*copie principale.*x\.cpp') 'Merge: main avec du C
 Git $MainDocs checkout -q -- EtapeDefini.md | Out-Null
 $g3 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -End 23:59 -MainRoot $MainDocs | Out-String
 Check ($g3 -match '(?m)^PASS .*copie principale' -and $g3 -notmatch '(?m)^(FAIL|WARN) .*copie principale') 'Merge: main propre -> PASS' $g3
+# SAURON-1801 : commit_docs accepte Docs/Rapports/<nom>.md|.txt ; le gate Merge doit les compter comme docs (WARN), pas comme CODE (FAIL), quand un rapport SUIVI est modifie
+Put $MainDocs 'Docs/Rapports/SAURON-1801.md' "rapport v3`r`n"
+$g4 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -End 23:59 -MainRoot $MainDocs | Out-String
+Check ($g4 -match '(?m)^WARN .*commit_docs' -and $g4 -notmatch '(?m)^FAIL .*copie principale') 'Merge: un rapport Docs\Rapports\ suivi et modifie -> WARN (doc), pas FAIL (code)' $g4
+Put $MainDocs 'Docs/Rapports/x.log' "log`r`n"
+Git $MainDocs add -f Docs/Rapports/x.log | Out-Null
+$g5 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -End 23:59 -MainRoot $MainDocs | Out-String
+Check ($g5 -match '(?m)^FAIL .*copie principale.*x\.log') 'Merge: un fichier Docs\Rapports\x.log ajoute reste hors docs -> FAIL qui le nomme' $g5
 
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("commit_docs_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
