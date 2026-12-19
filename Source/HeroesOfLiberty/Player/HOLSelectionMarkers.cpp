@@ -230,7 +230,7 @@ namespace UE::HeroesOfLiberty::SelectionMarkers
 	constexpr double VolcanoFlowOffset = 5.0;
 	const FLinearColor VolcanoFlowColor(1.0f, 0.35f, 0.04f);
 	/** V9c: the stretch the lava has already covered (behind FrontDistance) during the eruption, hotter than the alert's colour; provisional (Placeholders.txt). */
-	const FLinearColor VolcanoLavaColor(1.0f, 0.8f, 0.15f);
+	const FLinearColor VolcanoLavaColor(1.0f, 0.65f, 0.03f);
 
 	/**
 	 * Duel D5 (GDD 10.2): the duel circle's look is the user's to choose (Q-duel-ring): 0 a thin white line, 1 a thick red one, 2 a
