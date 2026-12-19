@@ -5,6 +5,23 @@
 // (LegionsInProgress.md). Tested in Script/Tests/HOLCursedCemeteryRules_Test.as.
 namespace HOLCursedCemetery
 {
+	// GALADRIEL-1300 (D184) values PROPOSED, not decided (Retours\Q-cimetiere-maudit-valeurs-1300.md, default A): the zone around a Cemetery (20 m), the risen Skeletons alive
+	// per owner (5), the life of a risen Skeleton (30 s, GDD "~30 s"). The ONE place to change them.
+	double ZoneRadiusCm()
+	{
+		return 2000.0;
+	}
+
+	int LiveCap()
+	{
+		return 5;
+	}
+
+	float LifetimeSeconds()
+	{
+		return 30.0f;
+	}
+
 	// Is the death position inside the radius (inclusive) of at least one standing Cemetery of the Legions owner.
 	bool InZone(const TArray<FVector2D>& Cemeteries, FVector2D Death, double Radius)
 	{

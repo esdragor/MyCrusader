@@ -214,6 +214,22 @@ protected:
 	int32 ScriptCurseStrength(int32 Slot, int32 BaseStrength, bool bTowerResearched);
 	virtual int32 ScriptCurseStrength_Implementation(int32 Slot, int32 BaseStrength, bool bTowerResearched) { return BaseStrength; }
 
+	/** GALADRIEL-1300 (D184): the standing Cursed Cemeteries handed to the script before it runs (forget them all, then one CemeteryStanding per finished living Cemetery), then ScriptRiseCemeteries reads the death log and spawns (HOLCursedCemetery::DeathsThatRise). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void ResetCemeteries();
+	virtual void ResetCemeteries_Implementation() {}
+
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void CemeteryStanding(int32 Slot, FVector2D Position);
+	virtual void CemeteryStanding_Implementation(int32 Slot, FVector2D Position) {}
+
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	void ScriptRiseCemeteries();
+	virtual void ScriptRiseCemeteries_Implementation() {}
+
+	/** The newest death sequence ScriptRiseCemeteries has been asked about (the script's cursor does the rest): no script call while the log holds nothing newer. */
+	int32 CemeteryLastSequence = 0;
+
 	/** The standing Blood Altars handed to the script before a body's lifetime is asked: forget them all, then one AltarStanding per finished living Altar. */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	void ResetAltars();
