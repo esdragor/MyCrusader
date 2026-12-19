@@ -1,0 +1,58 @@
+# GLORFINDEL-V5-1515 (p219 / p231, D818) : le curseur d armement 104 (Patrouille, touche F) VU A L ECRAN. Le curseur rouge est un widget Slate logiciel (HOLAttackCursor, SetSoftwareCursorWidget Crosshairs) : il est donc sur les PNG, contrairement a un curseur materiel. Plain, 4 Hommes d armes (hol.Select.Army), souris posee au milieu de l image (hol.Mouse.Hover, vraie entree Slate).
+# Preuve : patrol_cursor_idle = rien d arme (pas de viseur) ; F arme le mode 104 = viseur rouge sous la souris ; le clic gauche lance la patrouille = le viseur disparait ; Q arme le mode 100 = TEMOIN, le viseur de l attaque en marchant (deja valide) doit etre identique a celui de F.
+hol.Cheat.Resources 5000
+hol.Cheat.Population 200
+r.SetRes 1920x1080w
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Units.Spawn 4 -14800 2500 0 ManAtArms 100
+waitunits 4
+frames 30
+hol.Select.Army
+waitlog Selection: 4 units
+hol.Mouse.Hover 0.5 0.3 5
+waitlog Mouse hover
+frames 20
+capture patrol_cursor_idle
+hol.Select.Grid 7
+waitlog Grid: armed mode 104
+hol.Mouse.Hover 0.5 0.3 5
+waitlog Mouse hover
+frames 20
+capture patrol_cursor_armed
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Select.LeftClickGround -14800 4500
+waitlog Scripted left click at
+waitlog PatrolBridge: patrol started
+frames 20
+capture patrol_cursor_after
+hol.Mouse.Hover 0.55 0.35 5
+waitlog Mouse hover 0.55,0.35
+frames 20
+capture patrol_cursor_moved
+# SECOND CLIC : si le mode 104 restait arme, ce clic lancerait une 2e patrouille (journal : PatrolBridge: patrol started une 2e fois).
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Select.LeftClickGround -13000 4000
+waitlog Scripted left click at
+frames 20
+# le 2e clic (sol nu) a vide la selection : on reprend l armee pour le temoin Q
+hol.Select.Army
+waitlog Selection: 4 units
+hol.Select.Grid 4
+waitlog Grid: armed mode 100
+hol.Mouse.Hover 0.5 0.3 5
+waitlog Mouse hover
+frames 20
+capture patrol_cursor_q
+hol.Camera.FocusNear 1590 3500
+frames 2
+hol.Select.LeftClickGround -14800 3000
+frames 20
+hol.Mouse.Hover 0.58 0.4 5
+waitlog Mouse hover 0.58,0.4
+frames 20
+capture patrol_cursor_qafter
+note F (Patrouille) arme le viseur rouge sous la souris, identique a celui de Q ; le clic le retire.
+quit
