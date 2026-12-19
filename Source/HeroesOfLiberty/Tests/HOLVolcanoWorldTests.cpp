@@ -405,6 +405,36 @@ bool FHOLVolcanoEvacuateStandardTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// The HUD's and the AI's view carries the flow drawn for the cycle (ELROND-1115, the bait aimed at Flows[0] whatever the cycle drew): a server world, four flows, the site's state
+// says which one erupts, the view says the same; a site without a flow says -1.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoSiteViewFlowIndexTest, "HeroesOfLiberty.Volcano.SiteViewFlowIndex", UE::HeroesOfLiberty::Tests::VolcanoWorld::Flags)
+bool FHOLVolcanoSiteViewFlowIndexTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VolcanoWorld;
+	FWorld W(/*bCatastrophe*/ true, /*Seed*/ 4242, /*bSeparateTeams*/ true);
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	HOLVolcano::FSite WithFlows;
+	for (int32 Flow = 0; Flow < 4; ++Flow)
+	{
+		HOLVolcano::FFlow Line;
+		Line.Points = { FVector(0.0, 0.0, 0.0), FVector(30000.0, 4000.0 * Flow, 0.0) };
+		WithFlows.Flows.Add(Line);
+	}
+	HOLVolcano::FSite NoFlow;
+	W.Volcano->SetSites({ WithFlows, NoFlow });
+	W.RunTo(1.f);
+	const HOLVolcano::FSiteState State = W.Volcano->GetSiteState(0);
+	TestTrue(TEXT("the site drew one of its four flows"), State.FlowIndex >= 0 && State.FlowIndex < 4);
+	const FHOLVolcanoSiteView View = UHOLVolcanoLibrary::GetSiteView(W.World, 0);
+	TestEqual(TEXT("the view carries the flow of the site's state"), View.FlowIndex, State.FlowIndex);
+	const FHOLVolcanoSiteView Empty = UHOLVolcanoLibrary::GetSiteView(W.World, 1);
+	TestEqual(TEXT("a site without a flow: -1"), Empty.FlowIndex, -1);
+	return true;
+}
+
 // The altar held on the real chain (V8, D380, D348's rule): a server world, the game state's configuration, the units, the steps. One camp in the zone
 // counts up; an adversary in it freezes the count; held 60 s starts the alert at once; the site's state and the HUD's view say so.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoAltarWorldTest, "HeroesOfLiberty.Volcano.Altar", UE::HeroesOfLiberty::Tests::VolcanoWorld::Flags)

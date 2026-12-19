@@ -6,6 +6,7 @@ FHOLVolcanoSiteView SiteIn(int Phase, int SecondsToErupt)
 	FHOLVolcanoSiteView View;
 	View.Phase = Phase;
 	View.SecondsToErupt = SecondsToErupt;
+	View.FlowIndex = 0;
 	return View;
 }
 
@@ -282,6 +283,44 @@ void Test_AIVolcanoBaitOnlyHardAndOnlyInItsWindow(FUnitTest& T)
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), TArray<FHOLVolcanoSiteLayout>(), MixedArmy(), Data).bSend, "no layout, no track");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), TArray<FHOLAIUnit>(), Data).bSend, "no army, no bait");
 }
+// ELROND-1115 (prio:62, D427, cause proved by ELROND-1025): the bait aims at the flow the cycle DREW (the site view's FlowIndex), not at Flows[0]. Two flows: flow 0 along X from the
+// crater, flow 1 along Y; a site whose FlowIndex is 1 sends the bait to the point of flow 1, 50 m along it; a site with no flow drawn (-1) sends none.
+TArray<FHOLVolcanoSiteLayout> TwoFlowLayout()
+{
+	FHOLVolcanoFlowLine AlongX;
+	AlongX.Points.Add(FVector(0.f, 0.f, 0.f));
+	AlongX.Points.Add(FVector(20000.f, 0.f, 0.f));
+	FHOLVolcanoFlowLine AlongY;
+	AlongY.Points.Add(FVector(0.f, 0.f, 0.f));
+	AlongY.Points.Add(FVector(0.f, 20000.f, 0.f));
+	FHOLVolcanoSiteLayout Layout;
+	Layout.Flows.Add(AlongX);
+	Layout.Flows.Add(AlongY);
+	TArray<FHOLVolcanoSiteLayout> Layouts;
+	Layouts.Add(Layout);
+	return Layouts;
+}
+
+void Test_AIVolcanoBaitAimsAtTheFlowTheCycleDrew(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLVolcanoSiteView> Drew1 = OneSite(2, 20);
+	Drew1[0].FlowIndex = 1;
+	const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, Drew1, TwoFlowLayout(), MixedArmy(), Data);
+	T.AssertTrue(Plan.bSend, "a bait is sent for the drawn flow");
+	T.AssertEquals(0.f, Plan.Target.X, "not on flow 0's line (along X)");
+	T.AssertEquals(5000.f, Plan.Target.Y, "50 m along flow 1 (along Y) from the crater");
+	TArray<FHOLVolcanoSiteView> Drew0 = OneSite(2, 20);
+	const FHOLAIBaitPlan Plan0 = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, Drew0, TwoFlowLayout(), MixedArmy(), Data);
+	T.AssertEquals(5000.f, Plan0.Target.X, "FlowIndex 0: along flow 0");
+	TArray<FHOLVolcanoSiteView> None = OneSite(2, 20);
+	None[0].FlowIndex = -1;
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, None, TwoFlowLayout(), MixedArmy(), Data).bSend, "no flow drawn: no bait");
+	TArray<FHOLVolcanoSiteView> Past = OneSite(2, 20);
+	Past[0].FlowIndex = 2;
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, Past, TwoFlowLayout(), MixedArmy(), Data).bSend, "an index past the layout's flows: no bait");
+}
+
 // ELROND-2250 (prio:62, D427): the Peasants already at work on the same resource go and work the fresh deposit (the idle ones and the new choices already do, OrderSources).
 FHOLAIUnit WorkerOn(int Id, int SourceIndex, float X)
 {
