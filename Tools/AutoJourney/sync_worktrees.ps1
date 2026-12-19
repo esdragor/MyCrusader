@@ -158,6 +158,28 @@ if ($Close -and -not $DryRun) {
         exit 4
     }
 }
+# CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / RunUAT BuildCookRun, PublishCheck.ps1) est SIGNALEE ; la sync l'ATTEND (jusqu'a
+# -PublishWaitSec) sans rien arreter, puis reprend ; toujours en cours = REFUS code 5, aucun worktree touche. -DryRun signale sans attendre.
+. (Join-Path $PSScriptRoot 'PublishCheck.ps1')
+$pubNow = @(Get-PublishInProgress $FakePublishFile)
+if ($pubNow.Count -gt 0) {
+    Write-Output ("PUBLICATION en cours ({0}) : rien n'est arrete" -f ($pubNow -join ' ; '))
+    if ($DryRun) { Write-Output "(-DryRun : la sync n'attend pas la publication)" }
+    else {
+        $pubT0 = Get-Date
+        while ($pubNow.Count -gt 0 -and ((Get-Date) - $pubT0).TotalSeconds -lt $PublishWaitSec) {
+            Start-Sleep -Seconds ([Math]::Max(1, $PublishPollSec))
+            $pubNow = @(Get-PublishInProgress $FakePublishFile)
+        }
+        $pubWaited = [int]((Get-Date) - $pubT0).TotalSeconds
+        if ($pubNow.Count -gt 0) {
+            Write-Output ("REFUS : publication toujours en cours apres {0} s ({1}) ; aucun worktree touche, rien arrete : relancer sync_worktrees.ps1 quand la publication est finie" -f $pubWaited, ($pubNow -join ' ; '))
+            if ($Child) { Write-Output 'FIN sync (code 5)' }
+            exit 5
+        }
+        Write-Output ("publication terminee apres {0} s : sync reprise" -f $pubWaited)
+    }
+}
 Write-Output ("Heure PowerShell : " + (Get-Date -Format 'HH:mm') + "  main = " + (git -C $main rev-parse --short HEAD))
 foreach ($d in $dirs) {
     $name = Split-Path $d -Leaf

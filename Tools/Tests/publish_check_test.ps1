@@ -12,7 +12,7 @@ $Fake = Join-Path $Tmp 'fake_procs.txt'
 $EmptyDocs = Join-Path $Tmp 'Docs'
 $Fails = 0
 function Check([bool]$Ok, [string]$What, [string]$Detail = '') {
-    if ($Ok) { Write-Output "PASS $What" } else { $script:Fails++; Write-Output "FAIL $What  $Detail" }
+    if ($Ok) { Write-Output "PASS $What" } else { $script:Fails++; Write-Output ("FAIL $What  " + $(if ($Detail.Length -gt 200) { $Detail.Substring(0, 200) } else { $Detail })) }
 }
 function Run-Sync([string[]]$Extra) {
     (& powershell -NoProfile -ExecutionPolicy Bypass -File $Sync -Docs $EmptyDocs -FakePublishFile $Fake @Extra 2>&1 | Out-String)

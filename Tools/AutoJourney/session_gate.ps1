@@ -141,6 +141,11 @@ if ($Phase -eq 'Launch') {
 if ($Phase -eq 'Launch') {
   if ($left -lt $MinMinutes) { Say 'FAIL' ("il reste {0} min (< {1}) : AUCUN lancement d'agent" -f $left, $MinMinutes) }
   else { Say 'PASS' ("temps restant {0} min ; arret dur des agents = {1} (jusqu'a +15 min toleres, jamais 15 min trop tot)" -f $left, $endAt.ToString('HH:mm')) }
+  # CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / RunUAT BuildCookRun, PublishCheck.ps1) = WARN (rien n'est arrete) : attendre sa fin avant sync_worktrees.ps1 ou un lancement ; meme sur le chemin -Integration et pour tout -AgentName
+  . (Join-Path $PSScriptRoot 'PublishCheck.ps1')
+  $pubRun = @(Get-PublishInProgress $FakePublishFile)
+  if ($pubRun.Count -gt 0) { Say 'WARN' ("publication en cours ({0}) : ne rien arreter ; sync_worktrees.ps1 l'attend, attendre sa fin avant de lancer un agent qui compile" -f ($pubRun -join ' ; ')) }
+  else { Say 'PASS' 'aucune publication (publish.ps1 / BuildCookRun) en cours' }
   # SAURON-1304 (prio:29, axe 9) : les essais [A ESSAYER] de Retours\ non rejoues depuis la derniere integration (essay_pending.ps1) : WARN, jamais FAIL (aucun design tranche), meme sur le chemin -Integration et pour tout -AgentName
   $epTool = Join-Path $PSScriptRoot 'essay_pending.ps1'
   if ((Test-Path $epTool) -and (Test-Path -LiteralPath $RetoursDir -PathType Container)) {
