@@ -654,5 +654,51 @@ if ($QcFn.Success) {
     Check ($RegLabel -match '^FAIL attendu') 'a REGRESSION red: row stays FAIL attendu' $RegLabel
   }
 }
+# 21. AXE 9 (GALADRIEL-1801, INTEG-1230): main moved (docs commits) while the integration ran, so the gate Merge (preflight_merge.ps1 (1)) refused the
+#     branch ("n'a pas les N dernier(s) commit(s) de main"). integrate.ps1 merges main into the integration branch JUST BEFORE the end (after the parts,
+#     no rebuild) when main's new commits are DOCS ONLY ; a commit with code (Source / Script / Content / Tools / Config) is NOT merged (it needs a rebuild)
+#     and the summary row "merge main docs" says why ; main already in the branch = SKIP. Runs on its own throwaway repo (main moves).
+$Repo2 = Join-Path $Tmp 'wt2'
+New-Item -ItemType Directory -Path $Repo2 -Force | Out-Null
+Git $Repo2 init -q -b main | Out-Null
+Git $Repo2 config user.name 'Test' | Out-Null
+Git $Repo2 config user.email 'test@example.com' | Out-Null
+Git $Repo2 config core.autocrlf false | Out-Null
+Put $Repo2 'Script/a.as' 'a'
+Put $Repo2 'Docs/Sujets/s.md' 'doc-v1'
+Put $Repo2 '.gitignore' "Binaries/`n"
+Git $Repo2 add -A | Out-Null
+Git $Repo2 commit -q -m init | Out-Null
+Git $Repo2 branch basebr main | Out-Null
+Git $Repo2 branch gm1 main | Out-Null
+CommitOn $Repo2 'gm1' 'Script/gm1.as' 'gm1' | Out-Null
+function Run-RealMain([string]$Br, [string]$BaseBr) {
+  Git $Repo2 checkout -q -f main | Out-Null
+  $Out = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo2 -Branch $Br -Base $BaseBr -Greens gm1 -SkipBuildTests -NoGateTest -Jour (Join-Path $Tmp 'absent_Jour2.md') 2>&1 | ForEach-Object { "$_" })
+  $Rc = $LASTEXITCODE
+  $Sum = Join-Path $Repo2 "Docs\Integrate_$Br.txt"
+  $Anc = $false
+  Git $Repo2 merge-base --is-ancestor main $Br | Out-Null
+  if ($LASTEXITCODE -eq 0) { $Anc = $true }
+  return @{ Code = $Rc; Text = ($Out -join "`n"); Summary = $(if (Test-Path $Sum) { Get-Content $Sum -Raw } else { '' }); MainIn = $Anc }
+}
+# main already in the branch (nothing new since the base) : SKIP, exit 0
+$R = Run-RealMain 'integ-m0' 'main'
+Check (($R.Code -eq 0) -and $R.MainIn -and ($R.Summary -match 'merge main docs : SKIP')) 'AXE 9: main already in the integration branch : row "merge main docs : SKIP", exit 0' "code=$($R.Code) summary=$($R.Summary) out=$($R.Text)"
+# main gets a DOCS-only commit after the base : merged (no rebuild), the new doc is in the branch, the green is still there
+CommitOn $Repo2 'main' 'Docs/Sujets/s.md' 'doc-v2' | Out-Null
+Git $Repo2 checkout -q -f main | Out-Null
+$R = Run-RealMain 'integ-m1' 'basebr'
+$DocInBranch = (Git $Repo2 show 'integ-m1:Docs/Sujets/s.md' | Out-String).Trim()
+$GreenInBranch = (Git $Repo2 show 'integ-m1:Script/gm1.as' | Out-String).Trim()
+Check (($R.Code -eq 0) -and $R.MainIn -and ($DocInBranch -eq 'doc-v2') -and ($GreenInBranch -eq 'gm1')) 'AXE 9: main moved by a docs-only commit : merged into the branch (preflight (1) no longer refuses), green kept' "code=$($R.Code) main-in=$($R.MainIn) doc=$DocInBranch green=$GreenInBranch out=$($R.Text)"
+Check ($R.Summary -match 'merge main docs : PASS') 'AXE 9: the summary row says "merge main docs : PASS"' $R.Summary
+# main then gets a commit WITH CODE : not merged (needs a rebuild), the row names the file, the integration still passes
+CommitOn $Repo2 'main' 'Script/z.as' 'z' | Out-Null
+Git $Repo2 checkout -q -f main | Out-Null
+$R = Run-RealMain 'integ-m2' 'basebr'
+Check (($R.Code -eq 0) -and (-not $R.MainIn) -and ($R.Summary -match 'merge main docs : SKIP .*Script/z\.as')) 'AXE 9: main moved by a commit with code : NOT merged, the row names the code file, exit 0' "code=$($R.Code) main-in=$($R.MainIn) summary=$($R.Summary)"
+Git $Repo2 checkout -q -f main | Out-Null
+
 Write-Output "integrate_test :$(if ($Fails) { "$Fails FAIL" } else { 'PASS' })"
 if ($Fails) { exit 1 } else { exit 0 }
