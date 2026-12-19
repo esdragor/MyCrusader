@@ -1311,7 +1311,6 @@ void AHOLSelectionMarkers::UpdateVolcanoFlows()
 				}
 				ArcBefore += SegmentLength;
 			}
-			}
 		}
 		if (Drawn > 0)
 		{
