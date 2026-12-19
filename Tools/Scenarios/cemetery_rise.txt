@@ -1,0 +1,46 @@
+# GALADRIEL-V5-1515 (prio:62, Legions tier 3, D184, Q-cimetiere-maudit-valeurs-1300 = defaut A) : le CIMETIERE MAUDIT rejoue en monde reel (jamais vu a l ecran : test seul HeroesOfLiberty.Animation.Corpse.CursedCemeteryRises). Plain, toi (slot 0, Legions) contre une IA gelee de l Aube (slot 1). Un Cimetiere maudit (slot 0) est pose a 7 m du centre ; 3 Hommes d armes (slot 0) tuent un Lancier de l Aube (slot 1) DANS la zone (20 m) : il se releve en Squelette temporaire (Lancier du slot 0, 30 s, hors population) ; apres ~30 s le Squelette disparait.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Cheat.Resources 5000
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Cheat.SpawnBuilding CursedCemetery 0 4000 700
+waitlog Cheat: spawned CursedCemetery of slot 0
+hol.Camera.FocusNear 4000 0
+hol.Camera.Zoom 3
+frames 20
+hol.Units.Where 0
+capture cemetery_rise_before
+note 1. Le Cimetiere maudit du slot 0 se dresse juste au nord du centre ; aucun Squelette (Lancier du slot 0) sur le terrain.
+hol.Units.SpawnHere 3 ManAtArms 0 150
+waitlog SpawnHere: 3 ManAtArms of slot 0
+hol.Units.SpawnHere 1 Spearman 1 300
+waitlog SpawnHere: 1 Spearman of slot 1
+console slomo 4
+waitlog Spearman of slot 1 killed by
+wait 2
+hol.Units.Where 0
+hol.Units.CorpseReport
+capture cemetery_rise_risen
+note 2. Le Lancier de l Aube est mort dans la zone du Cimetiere : un Squelette (Lancier du slot 0) est ne a l endroit de sa mort, et son cadavre n est plus au sol (le Cimetiere l a consomme).
+wait 8
+hol.Units.Where 0
+capture cemetery_rise_expired
+note 3. Plus de 30 s apres : le Squelette temporaire a disparu, il ne reste que les 3 Hommes d armes et le Cimetiere.
+# Control: a Dawn Spearman killed 48 m from the Cemetery (zone 20 m) raises nothing.
+hol.Camera.FocusNear 9000 0
+frames 2
+hol.Units.SpawnHere 3 ManAtArms 0 150
+waitlog SpawnHere: 3 ManAtArms of slot 0
+hol.Units.SpawnHere 1 Spearman 1 300
+waitlog SpawnHere: 1 Spearman of slot 1
+waitlog Spearman of slot 1 killed by
+wait 2
+hol.Units.Where 0
+hol.Units.CorpseReport
+capture cemetery_rise_far
+note 4. Meme mort a 48 m du Cimetiere (hors zone) : aucun Squelette ne se leve, le cadavre du Lancier de l Aube reste au sol.
+console slomo 1
+hol.Test.Sanity
+quit
