@@ -277,7 +277,7 @@ void Test_AIVolcanoBaitOnlyHardAndOnlyInItsWindow(FUnitTest& T)
 	const FHOLAIVolcanoData Data;
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Normal, OneSite(2, 20), OneLayout(), MixedArmy(), Data).bSend, "Normal sends no bait");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Easy, OneSite(2, 20), OneLayout(), MixedArmy(), Data).bSend, "Easy sends no bait");
-	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 21), OneLayout(), MixedArmy(), Data).bSend, "21 s: too early");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 26), OneLayout(), MixedArmy(), Data).bSend, "26 s: too early (HALDIR-2045: the window is BaitLeadSeconds 5 s plus the 5.7 s the unit needs to walk its 50 m from the crater, up to 25.7 s)");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 15), OneLayout(), MixedArmy(), Data).bSend, "15 s: the bait leaves");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(3, -1), OneLayout(), MixedArmy(), Data).bSend, "no bait in the eruption");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), TArray<FHOLVolcanoSiteLayout>(), MixedArmy(), Data).bSend, "no layout, no track");
