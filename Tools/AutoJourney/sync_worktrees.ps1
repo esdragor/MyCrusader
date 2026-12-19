@@ -47,7 +47,12 @@ param(
     [string]$OutFile = '',
     [string]$HoldUntilFile = '',
     [switch]$Child,
-    [int]$FakeHangTimeoutSec = 0
+    [int]$FakeHangTimeoutSec = 0,
+    # CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / BuildCookRun) est signalee puis attendue (PublishCheck.ps1), jamais arretee ;
+    # au-dela de -PublishWaitSec : REFUS (code 5), aucun worktree touche. -FakePublishFile = test seulement (une ligne de commande par ligne).
+    [int]$PublishWaitSec = 900,
+    [int]$PublishPollSec = 10,
+    [string]$FakePublishFile = ''
 )
 
 $main = Join-Path $Docs 'MyCrusader'
@@ -153,6 +158,28 @@ if ($Close -and -not $DryRun) {
         exit 4
     }
 }
+# CELEBORN-1801 (prio:2) : une publication en cours (publish.ps1 / RunUAT BuildCookRun, PublishCheck.ps1) est SIGNALEE ; la sync l'ATTEND (jusqu'a
+# -PublishWaitSec) sans rien arreter, puis reprend ; toujours en cours = REFUS code 5, aucun worktree touche. -DryRun signale sans attendre.
+. (Join-Path $PSScriptRoot 'PublishCheck.ps1')
+$pubNow = @(Get-PublishInProgress $FakePublishFile)
+if ($pubNow.Count -gt 0) {
+    Write-Output ("PUBLICATION en cours ({0}) : rien n'est arrete" -f ($pubNow -join ' ; '))
+    if ($DryRun) { Write-Output "(-DryRun : la sync n'attend pas la publication)" }
+    else {
+        $pubT0 = Get-Date
+        while ($pubNow.Count -gt 0 -and ((Get-Date) - $pubT0).TotalSeconds -lt $PublishWaitSec) {
+            Start-Sleep -Seconds ([Math]::Max(1, $PublishPollSec))
+            $pubNow = @(Get-PublishInProgress $FakePublishFile)
+        }
+        $pubWaited = [int]((Get-Date) - $pubT0).TotalSeconds
+        if ($pubNow.Count -gt 0) {
+            Write-Output ("REFUS : publication toujours en cours apres {0} s ({1}) ; aucun worktree touche, rien arrete : relancer sync_worktrees.ps1 quand la publication est finie" -f $pubWaited, ($pubNow -join ' ; '))
+            if ($Child) { Write-Output 'FIN sync (code 5)' }
+            exit 5
+        }
+        Write-Output ("publication terminee apres {0} s : sync reprise" -f $pubWaited)
+    }
+}
 Write-Output ("Heure PowerShell : " + (Get-Date -Format 'HH:mm') + "  main = " + (git -C $main rev-parse --short HEAD))
 foreach ($d in $dirs) {
     $name = Split-Path $d -Leaf
@@ -212,6 +239,12 @@ foreach ($d in $dirs) {
     $codeNow = @(git -C $d diff --name-only $before HEAD '--' @CodePaths 2>$null).Count -gt 0
     if ($codeNow -and -not $NoBuild) { $line += " ; code change : $(Start-LowPriorityBuild $d $name)" }
     elseif ($codeNow) { $line += ' ; code change, MAIS -NoBuild : binaire perime, lancer Tools\build.ps1' }
+    # CELEBORN-1801 (prio:7) : pas de code dans CETTE fusion, mais le binaire etait DEJA plus ancien que le dernier commit de code (fusions
+    # precedentes sans build) : a la cloture du 2026-12-19 16:01 Celeborn n'etait pas construit. Meme test que le chemin « deja a jour ».
+    elseif ((Test-StaleBinary $d) -eq $true) {
+        if ($NoBuild) { $line += ' ; binaire deja plus ancien que le dernier code, MAIS -NoBuild : lancer Tools\build.ps1' }
+        else { $line += " ; binaire deja plus ancien que le dernier code : $(Start-LowPriorityBuild $d $name)" }
+    }
     Write-Output $line
     } catch {
         if ($_.Exception.Message -ne 'WORKTREE_TIMEOUT') { throw }
