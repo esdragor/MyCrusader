@@ -85,7 +85,7 @@ function Test-RealCamera() {
     $Views = @()
     foreach ($Line in $Lines) {
         if ($Line -match '^hol\.Camera\.TestCursor\s+([\d.]+)\s+([\d.]+)\s*$') { $Cx = [double]$Matches[1]; $Cy = [double]$Matches[2] }
-        elseif ($Line -match '^hol\.Camera\.TestCursor\s+off') { $Cx = 0.5; $Cy = 0.5 }
+        elseif ($Line -match '^hol\.Camera\.TestCursor\s+(off|\"\")') { $Cx = 0.5; $Cy = 0.5 }
         elseif ($Line -match '^wait\s+([\d.]+)') {
             $S = [double]$Matches[1]
             if ($Cy -le 0.05) { $X += $Speed * $S } elseif ($Cy -ge 0.95) { $X -= $Speed * $S }
@@ -108,6 +108,12 @@ function Test-RealCamera() {
     }
     $Ok = ($Focus.Count -eq 0)
     Write-Host ("{0} camera reelle : {1} ligne(s) hol.Camera.FocusNear (0 attendue : defilement de bord)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Focus.Count)
+    if (-not $Ok) { $Fails++ }
+    # ELROND-1915 : "off" est une chaine NON vide, donc bScriptedCursor reste vrai (HOLPlayerController.cpp:1034) et contourne l'option bEdgeScroll=False des outils de test :
+    # le curseur reel pousse alors la camera (focus Y -2627 puis -2886 en 6 images, run charge 2026-12-19 19:29). Le curseur de script se VIDE par `hol.Camera.TestCursor ""`.
+    $Off = @($Lines | Where-Object { $_ -match '^hol\.Camera\.TestCursor\s+off\s*$' })
+    $Ok = ($Off.Count -eq 0)
+    Write-Host ("{0} camera reelle : {1} ligne(s) hol.Camera.TestCursor off (0 attendue : le curseur de script se vide par TestCursor et une valeur vide)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Off.Count)
     if (-not $Ok) { $Fails++ }
     if ($Fails -eq 0) { return 0 } else { return 1 }
 }
