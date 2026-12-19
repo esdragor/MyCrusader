@@ -224,6 +224,36 @@ bool UHOLUnitScriptLibrary::SpawnUnitFor(const UObject* WorldContextObject, cons
 	return true;
 }
 
+bool UHOLUnitScriptLibrary::SpawnTemporaryUnitFor(const UObject* WorldContextObject, const int32 OwnerSlot, const FName TypeName, const FVector Location, const float LifetimeSeconds)
+{
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	if (!Units || LifetimeSeconds <= 0.f || OwnerSlot < 0 || OwnerSlot > 255 || TypeName.IsNone() || !Units->FindTypeRow(TypeName))
+	{
+		return false;
+	}
+	FHOLUnitSpawnRequest Request;
+	Request.TypeName = TypeName;
+	Request.Count = 1;
+	Request.Center = Location;
+	Request.Radius = 150.f;
+	Request.OwnerPlayer = static_cast<uint8>(OwnerSlot);
+	Request.bOutsidePopulation = true;
+	Request.LifetimeSeconds = LifetimeSeconds;
+	Units->RequestUnits(Request);
+	return true;
+}
+
+void UHOLUnitScriptLibrary::GetTemporaryUnitOwners(const UObject* WorldContextObject, TArray<int32>& OutOwners)
+{
+	OutOwners.Reset();
+	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	if (const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr)
+	{
+		Units->GetTemporaryOwners(OutOwners);
+	}
+}
+
 bool UHOLUnitScriptLibrary::IsUnitIdle(const UObject* WorldContextObject, const int32 UnitId)
 {
 	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;

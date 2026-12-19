@@ -152,6 +152,98 @@ bool HOLCorpse::TakeNearest(FMassEntityManager& EntityManager, const FVector& Wh
 	return true;
 }
 
+void HOLCorpse::CollectBurst(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, const TConstArrayView<FMassEntityHandle> Entities, const double Now,
+	TArray<FHOLCorpseSeed>& InOut)
+{
+	const FName AbominationName(TEXT("Abomination"));
+	const FName PieceName(TEXT("Spearman"));
+	for (const FMassEntityHandle Entity : Entities)
+	{
+		if (!EntityManager.IsEntityValid(Entity))
+		{
+			continue;
+		}
+		const FHOLUnitTypeConstants* Type = EntityManager.GetConstSharedFragmentDataPtr<FHOLUnitTypeConstants>(Entity);
+		const FHOLUnitStateFragment* State = EntityManager.GetFragmentDataPtr<FHOLUnitStateFragment>(Entity);
+		const FTransformFragment* Transform = EntityManager.GetFragmentDataPtr<FTransformFragment>(Entity);
+		if (Type == nullptr || State == nullptr || Transform == nullptr || Type->TypeName != AbominationName)
+		{
+			continue;
+		}
+		// As CollectSeeds: a client's display entity holds the received activity only; a simulated unit also dies at 0 health.
+		const bool bDisplayEntity = EntityManager.GetFragmentDataPtr<FHOLNetUnitDisplayFragment>(Entity) != nullptr;
+		if (State->Activity != EHOLUnitActivity::Dying && (bDisplayEntity || State->CurrentHealth > 0))
+		{
+			continue;
+		}
+
+		const uint8 Owner = State->OwnerPlayer;
+		int32 OnMap = CountBodiesOf(EntityManager, Owner);
+		for (const FHOLCorpseSeed& Laid : InOut)
+		{
+			OnMap += Laid.Corpse.OwnerPlayer == Owner ? 1 : 0;
+		}
+		const int32 Count = UHOLSpecializationSubsystem::AbominationCorpsesOf(Units.GetWorld(), AbominationBurst, OnMap);
+		const FMassEntityTemplate* PieceTemplate = Count > 0
+			? Units.FindTemplate(PieceName, EHOLUnitTemplateKind::Simulation, HOLFactionRules::GetSlotFactionKey(Units.GetWorld(), Owner)) : nullptr;
+		const FHOLUnitTypeConstants* Piece = nullptr;
+		if (PieceTemplate)
+		{
+			for (const FConstSharedStruct& Shared : PieceTemplate->GetSharedFragmentValues().GetConstSharedFragments())
+			{
+				if (Shared.GetScriptStruct() == FHOLUnitTypeConstants::StaticStruct())
+				{
+					Piece = &Shared.Get<const FHOLUnitTypeConstants>();
+				}
+			}
+		}
+		if (Piece == nullptr || Piece->FallSequence == INDEX_NONE)
+		{
+			continue;
+		}
+
+		FHOLUnitAnimationInput Input;
+		Input.Activity = EHOLUnitActivity::Dying;
+		const FHOLUnitAnimationChoice Choice = HOLUnitAnimation::Choose(*Piece, Input);
+		const FVector Centre = Transform->GetTransform().GetLocation();
+		for (int32 Index = 0; Index < Count; ++Index)
+		{
+			const double Angle = 2.0 * UE_DOUBLE_PI * Index / Count;
+			FHOLCorpseSeed& Seed = InOut.AddDefaulted_GetRef();
+			Seed.TypeName = Piece->TypeName;
+			FHOLCorpseFragment& Corpse = Seed.Corpse;
+			Corpse.Base = FTransform(FQuat(FVector::UpVector, static_cast<float>(Angle)), Centre + FVector(FMath::Cos(Angle), FMath::Sin(Angle), 0.) * BurstRadiusCm,
+				FVector::OneVector * Piece->MeshScale);
+			Corpse.LaidAt = Now;
+			Corpse.Sequence = Piece->FallSequence;
+			Corpse.PlayRate = Choice.PlayRate;
+			Corpse.Length = Piece->SequenceLengths.IsValidIndex(Corpse.Sequence) ? Piece->SequenceLengths[Corpse.Sequence] : 0.f;
+			// Lying at once: its fall is over.
+			Corpse.StartPosition = Corpse.Length;
+			Corpse.OwnerPlayer = Owner;
+			Corpse.Prop = Choice.Prop;
+			Corpse.TypeName = Piece->TypeName;
+		}
+	}
+}
+
+int32 HOLCorpse::CountBodiesOf(FMassEntityManager& EntityManager, const uint8 OwnerPlayer)
+{
+	FMassEntityQuery Query(EntityManager.AsShared());
+	Query.AddTagRequirement<FHOLCorpseTag>(EMassFragmentPresence::All);
+	Query.AddRequirement<FHOLCorpseFragment>(EMassFragmentAccess::ReadOnly);
+	int32 Count = 0;
+	FMassExecutionContext ExecutionContext(EntityManager);
+	Query.ForEachEntityChunk(ExecutionContext, [&](FMassExecutionContext& Chunk)
+	{
+		for (const FHOLCorpseFragment& Body : Chunk.GetFragmentView<FHOLCorpseFragment>())
+		{
+			Count += Body.OwnerPlayer == OwnerPlayer ? 1 : 0;
+		}
+	});
+	return Count;
+}
+
 void HOLCorpse::Lay(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, const TConstArrayView<FHOLCorpseSeed> Seeds,
 	TArray<FMassEntityHandle>* OutBodies)
 {

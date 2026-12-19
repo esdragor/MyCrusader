@@ -84,6 +84,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static bool SpawnUnitFor(const UObject* WorldContextObject, int32 OwnerSlot, FName TypeName, FVector Location);
 
+	/** GALADRIEL-1300 (D184, Cursed Cemetery): SpawnUnitFor for a TEMPORARY unit: outside the population, removed alive (no body) LifetimeSeconds after its birth (UHOLUnitSubsystem::ExpireTemporaryUnits); false for an unknown type or slot, or a lifetime of 0 or less. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static bool SpawnTemporaryUnitFor(const UObject* WorldContextObject, int32 OwnerSlot, FName TypeName, FVector Location, float LifetimeSeconds);
+
+	/** GALADRIEL-1300: one entry (the owner's slot) per living temporary unit, to count them against a cap; empty without the unit subsystem. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static void GetTemporaryUnitOwners(const UObject* WorldContextObject, TArray<int32>& OutOwners);
+
 	/** CELEBORN-1530 (necromancer life drain): a living unit's health points on the server and in solo (the simulation's FHOLUnitStateFragment::CurrentHealth)
 	 *  and its maximum (HOLCombat::GetMaxHealth at its level and technology). False, both outputs 0, for an unknown, dying or garrisoned unit, on a pure client (no entity) or without a world. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))

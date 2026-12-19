@@ -149,6 +149,54 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLBloodAltar::CorpseLifetimeMs(OfTheSeat, Corpse, BaseMs, HOLLegionsValues::AltarCorpsePercentMore(), HOLLegionsValues::AltarRadiusCm());
 	}
 
+	// GALADRIEL-1300 (D184): the Legions' Cursed Cemeteries that stand (fed by UHOLSpecializationSubsystem::RiseCemeteriesOf before each run), and the cursor of the death log
+	// (the newest sequence already looked at: a death is looked at once). ScriptRiseCemeteries = the enemies that died in a zone rise as temporary Skeletons of the
+	// Cemetery's owner (HOLCursedCemetery::DeathsThatRise), born where they fell for HOLCursedCemetery::LifetimeSeconds; the raised body leaves the field (TakeDeath).
+	TArray<int> CemeterySlots;
+	TArray<FVector2D> CemeteryPlaces;
+	int CemeteryCursor = 0;
+
+	UFUNCTION(BlueprintOverride)
+	void ResetCemeteries()
+	{
+		CemeterySlots.Empty();
+		CemeteryPlaces.Empty();
+	}
+
+	UFUNCTION(BlueprintOverride)
+	void CemeteryStanding(int Slot, FVector2D Position)
+	{
+		CemeterySlots.Add(Slot);
+		CemeteryPlaces.Add(Position);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	void ScriptRiseCemeteries()
+	{
+		TArray<FHOLUnitDeathRecord> Deaths;
+		HOLUnitScript::GetRecentDeaths(Deaths);
+		TArray<int> LiveRisen;
+		HOLUnitScript::GetTemporaryUnitOwners(LiveRisen);
+		TArray<int> Sequences;
+		TArray<int> Owners;
+		CemeteryCursor = HOLCursedCemetery::DeathsThatRise(Deaths, CemeteryCursor, CemeterySlots, CemeteryPlaces, HOLCursedCemetery::ZoneRadiusCm(), LiveRisen, HOLCursedCemetery::LiveCap(), Sequences, Owners);
+		for (int Each = 0; Each < Sequences.Num(); Each++)
+		{
+			const FVector Where = HOLRaiseOrder::WhereOf(Deaths, Sequences[Each]);
+			if (HOLUnitScript::SpawnTemporaryUnitFor(Owners[Each], HOLRaiseOrder::SkeletonType(), Where, HOLCursedCemetery::LifetimeSeconds()))
+			{
+				HOLUnitScript::TakeDeath(Sequences[Each]);
+			}
+		}
+	}
+
+	// GALADRIEL-1235 (D184): the corpses a dying Abomination bursts into (UHOLSpecializationSubsystem::AbominationCorpsesOf): Burst, under the room the owner's cap leaves.
+	UFUNCTION(BlueprintOverride)
+	int ScriptAbominationCorpses(int Burst, int CorpsesOnMap)
+	{
+		return HOLAbomination::CorpsesOnDeath(Burst, CorpsesOnMap, HOLCorpseRules::DefaultCapPerOwner());
+	}
+
 	// D937 (GALADRIEL-0932f): the strength of a Legions curse cast by the seat (UHOLSpecializationSubsystem::CurseStrengthOf), BaseStrength raised once by
 	// HOLLegionsValues::TowerCursePercentMore when the seat researched the Necromancers' Tower (HOLNecroTower::CurseStrength; the caller says whether it did).
 	UFUNCTION(BlueprintOverride)
