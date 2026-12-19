@@ -3,8 +3,8 @@
 // one under hol.AI.RepairBelowPercent), which Peasants (the hol.AI.RepairCrew nearest free ones), and when (never during an assault, never without a free Peasant).
 // The order itself is HOLAIOrder::IssueAIBuildOrder (script-exposed, HOLPlayerOrders::Build): on a finished damaged own building it is the repair order the
 // right click gives (HOLPlayerController::OrderAt, HOLBuildProcessor::ApplyRepair).
-// C++ STILL TO DO (lot of the next C++ build): FHOLAIBuilding carries no health yet; HOLAISummary.cpp ~l.412 (Out.Actor = ...) must fill DamageTaken and MaxHealth
-// (AHOLBuilding::GetDamageTaken / GetMaxHealth) and the brain then passes them to Plan instead of the empty arrays (which make it a no-op).
+// FARAMIR-1300: FHOLAIBuilding carries DamageTaken and MaxHealth (HOLAISummary.cpp GatherBuildings, from AHOLBuilding::GetDamageTaken / GetMaxHealth); HealthArrays
+// turns them into the two arrays Plan reads and HOLAIBrain::ThinkRepair passes them.
 
 const FConsoleVariable CVar_AIRepairBelowPercent("hol.AI.RepairBelowPercent", 90);
 const FConsoleVariable CVar_AIRepairCrew("hol.AI.RepairCrew", 2);
@@ -39,9 +39,15 @@ namespace HOLAIRepair
 	}
 
 	// FARAMIR-1300: the health of the summary's buildings as the two arrays Plan reads, aligned to Summary.Buildings (FHOLAIBuilding.DamageTaken / MaxHealth).
-	// STUB (red commit): fills nothing yet, so Plan sees no health and orders no repair.
 	void HealthArrays(const FHOLAISummary& Summary, TArray<int>& Damages, TArray<int>& MaxHealths)
 	{
+		Damages.Empty();
+		MaxHealths.Empty();
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			Damages.Add(Summary.Buildings[Index].DamageTaken);
+			MaxHealths.Add(Summary.Buildings[Index].MaxHealth);
+		}
 	}
 
 	// The repair to order now. Damages / MaxHealths are aligned to Summary.Buildings (empty or short = no health known = nothing to repair),
