@@ -26,14 +26,132 @@ namespace UE::HeroesOfLiberty::Tests::VolcanoFlowTrace
 		return FVector2D::Distance(P, A + T * AB);
 	}
 
-	FHOLVolcanoSiteNet MakeSite(const uint8 Phase, const TArray<FVector2D>& Points)
+	FHOLVolcanoSiteNet MakeSite(const uint8 Phase, const TArray<FVector2D>& Points, const int32 FrontDistance = 0)
 	{
 		FHOLVolcanoSiteNet Site;
 		Site.Phase = Phase;
 		Site.FlowIndex = 1;
 		Site.FlowPoints = Points;
+		Site.FrontDistance = FrontDistance;
 		return Site;
 	}
+
+	/** How far along the polyline (cm from its first point) the point P lies: the arc length of its closest projection on the line. */
+	double ArcOf(const FVector2D& P, const TArray<FVector2D>& Line)
+	{
+		double Best = TNumericLimits<double>::Max();
+		double Arc = 0.0;
+		double Before = 0.0;
+		for (int32 Index = 0; Index + 1 < Line.Num(); ++Index)
+		{
+			const FVector2D AB = Line[Index + 1] - Line[Index];
+			const double Length = AB.Size();
+			const double T = Length > UE_DOUBLE_SMALL_NUMBER ? FMath::Clamp(FVector2D::DotProduct(P - Line[Index], AB) / (Length * Length), 0.0, 1.0) : 0.0;
+			const double Distance = FVector2D::Distance(P, Line[Index] + T * AB);
+			if (Distance < Best)
+			{
+				Best = Distance;
+				Arc = Before + T * Length;
+			}
+			Before += Length;
+		}
+		return Arc;
+	}
+}
+
+// V9c (GDD 12.2, Volcan.md): during the eruption the lava advances, so the trace behind the front (FrontDistance, cm along the line, replicated with the
+// site's view) is drawn in a hotter colour than the stretch the lava has not reached; at the alert the whole line keeps the alert's colour.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoFlowFrontTest, "HeroesOfLiberty.Volcano.FlowFront", UE::HeroesOfLiberty::Tests::VolcanoFlowTrace::Flags)
+
+bool FHOLVolcanoFlowFrontTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::VolcanoFlowTrace;
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* GameState = World->SpawnActor<AHOLGameState>();
+	World->SetGameState(GameState);
+	AHOLPlayerController* Controller = World->SpawnActor<AHOLPlayerController>();
+	AHOLSelectionMarkers* Markers = World->SpawnActor<AHOLSelectionMarkers>();
+	if (!TestNotNull(TEXT("The game state"), GameState) || !TestNotNull(TEXT("The controller"), Controller) || !TestNotNull(TEXT("The markers"), Markers))
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+		return false;
+	}
+	Markers->Init(Controller);
+	const UInstancedStaticMeshComponent* Traces = Markers->GetVolcanoFlows();
+	if (!TestNotNull(TEXT("The traces' component"), Traces))
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+		return false;
+	}
+
+	const TArray<FVector2D> Line = { FVector2D(0.0, 0.0), FVector2D(1200.0, 0.0), FVector2D(1200.0, 900.0) };
+	constexpr double Front = 1200.0;
+
+	// The strips' green channel (orange 0.35 at the alert, the lava's hotter colour is higher), by where each strip's centre lies on the line.
+	struct FStripColors
+	{
+		float MinBehind = TNumericLimits<float>::Max();
+		float MaxBehind = TNumericLimits<float>::Lowest();
+		float MinAhead = TNumericLimits<float>::Max();
+		float MaxAhead = TNumericLimits<float>::Lowest();
+		int32 Behind = 0;
+		int32 Ahead = 0;
+	};
+	const auto Measure = [&](const int32 FrontDistance, const uint8 Phase)
+	{
+		GameState->SetVolcanoViews({ MakeSite(Phase, Line, FrontDistance) });
+		Markers->UpdateVolcanoFlows();
+		FStripColors Colors;
+		for (int32 Index = 0; Index < Traces->GetInstanceCount(); ++Index)
+		{
+			FTransform Piece;
+			Traces->GetInstanceTransform(Index, Piece, /*bWorldSpace*/ true);
+			const float Green = Traces->PerInstanceSMCustomData[Index * Traces->NumCustomDataFloats + 1];
+			if (ArcOf(FVector2D(Piece.GetLocation()), Line) < FrontDistance)
+			{
+				++Colors.Behind;
+				Colors.MinBehind = FMath::Min(Colors.MinBehind, Green);
+				Colors.MaxBehind = FMath::Max(Colors.MaxBehind, Green);
+			}
+			else
+			{
+				++Colors.Ahead;
+				Colors.MinAhead = FMath::Min(Colors.MinAhead, Green);
+				Colors.MaxAhead = FMath::Max(Colors.MaxAhead, Green);
+			}
+		}
+		return Colors;
+	};
+
+	// The eruption with the front a third of the way (at the line's first corner): the stretch behind it is hotter than the stretch ahead.
+	const FStripColors Erupting = Measure(static_cast<int32>(Front), 3);
+	if (TestTrue(TEXT("Erupting: strips on both sides of the front"), Erupting.Behind > 0 && Erupting.Ahead > 0))
+	{
+		TestTrue(TEXT("Behind the front every strip is the same hot colour"), FMath::IsNearlyEqual(Erupting.MinBehind, Erupting.MaxBehind, 0.01f));
+		TestTrue(TEXT("Ahead of the front every strip keeps the alert's colour"), FMath::IsNearlyEqual(Erupting.MinAhead, Erupting.MaxAhead, 0.01f));
+		TestTrue(TEXT("The lava's colour behind the front is hotter than the alert's colour ahead of it (more green)"), Erupting.MinBehind > Erupting.MaxAhead + 0.2f);
+	}
+
+	// The lava at the crater (front 0): nothing is behind it yet, the whole line keeps the alert's colour.
+	const FStripColors AtCrater = Measure(0, 3);
+	TestEqual(TEXT("Front at the crater: no strip behind it"), AtCrater.Behind, 0);
+
+	// Compare the same line at the alert (phase 2, a stale front): every strip is the alert's colour, the same as ahead of the front.
+	const FStripColors Alert = Measure(static_cast<int32>(Front), 2);
+	if (TestTrue(TEXT("Alert: strips drawn"), Alert.Behind + Alert.Ahead > 0) && TestTrue(TEXT("Erupting: there are strips ahead to compare"), Erupting.Ahead > 0))
+	{
+		TestTrue(TEXT("At the alert the whole line keeps the alert's colour (a front means nothing before the eruption)"), Alert.MaxBehind <= Erupting.MaxAhead + 0.01f && Alert.MaxAhead <= Erupting.MaxAhead + 0.01f);
+	}
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVolcanoFlowTraceTest, "HeroesOfLiberty.Volcano.FlowTrace", UE::HeroesOfLiberty::Tests::VolcanoFlowTrace::Flags)
