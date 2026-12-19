@@ -143,6 +143,11 @@ FString UHOLFactionRulesReadLibrary::FindRoleType(const FString& RolesText, cons
 	return FactionRead_MakeTable(RolesText, FString()).FindRoleType(FName(*Faction), FName(*Role)).ToString();
 }
 
+bool UHOLFactionRulesReadLibrary::CarriesHeroAbilities(const FString& RolesText, const FString& Faction, const FString& UnitType)
+{
+	return FactionRead_MakeTable(RolesText, FString()).CarriesHeroAbilities(FName(*Faction), FName(*UnitType));
+}
+
 bool UHOLFactionRulesReadLibrary::HasFaction(const FString& RolesText, const FString& Faction)
 {
 	return FactionRead_MakeTable(RolesText, FString()).HasFaction(FName(*Faction));

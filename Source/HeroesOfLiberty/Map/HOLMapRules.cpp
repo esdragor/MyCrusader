@@ -13,14 +13,14 @@ namespace UE::HeroesOfLiberty::Map
 	TConstArrayView<FHOLMapInfo> MakeMaps()
 	{
 		static const FHOLMapInfo Maps[] = {
-			{ TEXT("Plain"), NSLOCTEXT("HOLMaps", "Map_Plain", "Plaine"), true },
-			{ TEXT("Steppe"), NSLOCTEXT("HOLMaps", "Map_Steppe", "La Steppe"), true },
-			{ TEXT("Hinterland"), NSLOCTEXT("HOLMaps", "Map_Hinterland", "L'Arrière-pays"), true },
-			{ TEXT("ElDorado"), NSLOCTEXT("HOLMaps", "Map_ElDorado", "El Dorado"), true, true },
-			{ TEXT("Cols"), NSLOCTEXT("HOLMaps", "Map_Cols", "Les Cols"), true },
-			{ TEXT("Forest"), NSLOCTEXT("HOLMaps", "Map_Forest", "La Forêt profonde"), true, false, true },
-			{ TEXT("Fords"), NSLOCTEXT("HOLMaps", "Map_Fords", "Les Gués"), true },
-			{ TEXT("Crown"), NSLOCTEXT("HOLMaps", "Map_Crown", "La Couronne"), true, true },
+			{ TEXT("Plain"), NSLOCTEXT("HOLMaps", "Map_Plain", "Plaine"), TEXT("fresh_grass"), true },
+			{ TEXT("Steppe"), NSLOCTEXT("HOLMaps", "Map_Steppe", "La Steppe"), TEXT("dry_steppe"), true },
+			{ TEXT("Hinterland"), NSLOCTEXT("HOLMaps", "Map_Hinterland", "L'Arrière-pays"), TEXT("fresh_grass"), true },
+			{ TEXT("ElDorado"), NSLOCTEXT("HOLMaps", "Map_ElDorado", "El Dorado"), TEXT("dry_steppe"), true, true },
+			{ TEXT("Cols"), NSLOCTEXT("HOLMaps", "Map_Cols", "Les Cols"), TEXT("snow"), true },
+			{ TEXT("Forest"), NSLOCTEXT("HOLMaps", "Map_Forest", "La Forêt profonde"), TEXT("dark_forest"), true, false, true },
+			{ TEXT("Fords"), NSLOCTEXT("HOLMaps", "Map_Fords", "Les Gués"), TEXT("fresh_grass"), true },
+			{ TEXT("Crown"), NSLOCTEXT("HOLMaps", "Map_Crown", "La Couronne"), TEXT("autumn"), true, true },
 		};
 		return Maps;
 	}

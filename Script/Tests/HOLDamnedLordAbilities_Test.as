@@ -56,6 +56,53 @@ void Test_EveryUnitAbilityTypeIsARealNonHeroType(FUnitTest& T)
 	}
 }
 
+// D1081 (GALADRIEL-0950): the generic hero abilities (Serrez les rangs on A, Etendard on Z) belong to the Paladin alone. The chain: the real Factions.csv ->
+// FTable::CarriesHeroAbilities (the rule AHOLPlayerController::GetCommandHero asks of the selected unit's type) -> the grid context's bHero -> the real grid cells.
+FString DLARolesText(FUnitTest& T)
+{
+	FString RolesText;
+	T.AssertTrue(HOLMatchConfigRead::LoadProjectFileText("Tools/Data/Factions.csv", RolesText), "the real Factions.csv is there");
+	return RolesText;
+}
+
+// Whether the grid of a selection holding this unit type, of this faction, shows the cry on A AND the banner on Z (a hero of level 4: both open).
+bool DLAGridShowsGenericAbilities(FUnitTest& T, const FString& Faction, const FString& UnitType)
+{
+	FHOLGridContextView Context;
+	Context.bOwnUnits = true;
+	Context.bSoldiers = true;
+	Context.HeroLevel = 4;
+	Context.bHero = HOLFactionRulesRead::CarriesHeroAbilities(DLARolesText(T), Faction, UnitType);
+	const FHOLGridCommandView Cry = HOLCommandGridRules::GetCommand(Context, HOLCommandGridRules::GetHeroAbilityCell(HOLCommandGridRead::GetHeroAbilityCloseRanks()));
+	const FHOLGridCommandView Banner = HOLCommandGridRules::GetCommand(Context, HOLCommandGridRules::GetHeroAbilityCell(HOLCommandGridRead::GetHeroAbilityBanner()));
+	const bool bCry = Cry.Command == EHOLGridCommandKind::HeroAbility;
+	const bool bBanner = Banner.Command == EHOLGridCommandKind::HeroAbility;
+	T.AssertEquals(bCry, bBanner, f"{Faction}/{UnitType}: the cry (A) and the banner (Z) come and go together");
+	return bCry && bBanner;
+}
+
+// The Damned Lord (Hero armour category, Legions) selected: no A, no Z. The Paladin (Dawn, Templars): both.
+void Test_DamnedLordGridHasNoGenericHeroAbilities(FUnitTest& T)
+{
+	const FString LegionsHero = HOLFactionRulesRead::FindRoleType(DLARolesText(T), "Legions", "Hero");
+	T.AssertEquals("DamnedLord", LegionsHero, "the Legions' hero is the Damned Lord");
+	T.AssertFalse(DLAGridShowsGenericAbilities(T, "Legions", LegionsHero), "the Damned Lord: no Serrez les rangs (A), no Etendard (Z)");
+	T.AssertTrue(DLAGridShowsGenericAbilities(T, "Dawn", "Hero"), "the Paladin of the Dawn: Serrez les rangs (A) and Etendard (Z)");
+	T.AssertTrue(DLAGridShowsGenericAbilities(T, "Templars", "Hero"), "the Templars' Paladin: Serrez les rangs (A) and Etendard (Z)");
+}
+
+// The rule is per faction and per type (one data row per faction): the Paladin type in the Legions' hands, or the Damned Lord in the Dawn's, carries nothing;
+// a unit that is no hero never does.
+void Test_GenericHeroAbilitiesFollowTheFactionsRow(FUnitTest& T)
+{
+	const FString RolesText = DLARolesText(T);
+	T.AssertEquals("Hero", HOLFactionRulesRead::FindRoleType(RolesText, "Dawn", "HeroAbilities"), "the Dawn's row names the Paladin");
+	T.AssertEquals("Hero", HOLFactionRulesRead::FindRoleType(RolesText, "Templars", "HeroAbilities"), "the Templars' row names the Paladin");
+	T.AssertFalse(HOLFactionRulesRead::CarriesHeroAbilities(RolesText, "Dawn", "DamnedLord"), "the Damned Lord of a Dawn seat carries nothing");
+	T.AssertFalse(HOLFactionRulesRead::CarriesHeroAbilities(RolesText, "Legions", "Hero"), "the Legions have no carrier row: not even the Paladin type");
+	T.AssertFalse(HOLFactionRulesRead::CarriesHeroAbilities(RolesText, "Dawn", "Spearman"), "a soldier never carries them");
+}
+
 // The Legions' rage is the Damned Warrior's, read from the C++ rule: it is not the Damned Lord's, and the table row of the rage names the same type.
 void Test_LegionsRageStaysTheDamnedWarriors(FUnitTest& T)
 {

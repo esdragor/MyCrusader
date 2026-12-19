@@ -55,9 +55,14 @@ try {
   # de la fiche E-monk_luminous) n'est pas un reste : son editeur fils (le Root dans sa ligne) ne doit pas etre arrete. Un play -Hidden -NoWait a deja
   # rendu la main : son editeur sans parent reste un reste (faux editeur detache tue ci-dessus).
   $playActive = Start-Fake $cmdExe "/c `"set MARK=$root\Tools\Scenarios\play.ps1 monk_luminous -Hidden -Root $root & $fakeEditor /c set MARK=$root\Game.uproject ^& $sleep`""
+  # ARWEN-0950 (2026-12-19, D1084) : 0a-JOUR-0935 (Root = copie principale) a arrete deux publish.ps1 d une AUTRE session (PID 5724, 32256) : un
+  # publish.ps1 / package.ps1 en cours (le parent porte le Root, son fils non) et un RunUAT (AutomationTool) ne sont JAMAIS arretes par -Stop.
+  $publishPs1 = Start-Fake $cmdExe "/c `"set MARK=$root\Tools\Package\publish.ps1 -Notes x.txt & $sleep`""
+  $packagePs1 = Start-Fake $cmdExe "/c `"set MARK=$root\Tools\Package\package.ps1 & $sleep`""
+  $runUat = Start-Fake $cmdExe "/c `"set MARK=$root\Engine\Build\BatchFiles\RunUAT.bat BuildCookRun -project=$root\Game.uproject & $sleep`""
   Start-Sleep -Milliseconds 1500
   $kids = @{}
-  foreach ($p in @($buildPs1, $buildBat, $buildUbt, $editor, $chain, $afterCommit, $playActive)) { $kids[$p.Id] = @(Get-ChildPids $p.Id) }
+  foreach ($p in @($buildPs1, $buildBat, $buildUbt, $editor, $chain, $afterCommit, $playActive, $publishPs1, $packagePs1, $runUat)) { $kids[$p.Id] = @(Get-ChildPids $p.Id) }
   $nestedBuild = @($kids[$chain.Id])
   Check 'precondition : faux processus vivants' ((@($buildPs1, $buildBat, $buildUbt, $editor, $chain) | Where-Object { -not (Alive $_.Id) }).Count -eq 0)
   Check 'precondition : chaque faux parent a un fils' ((@($buildPs1, $buildBat, $buildUbt, $editor) | Where-Object { $kids[$_.Id].Count -eq 0 }).Count -eq 0)
@@ -78,6 +83,11 @@ try {
   Check 'SAURON-1040 play -Hidden en cours epargne' (Alive $playActive.Id)
   Check 'SAURON-1040 editeur fils du play -Hidden en cours epargne' ((@($kids[$playActive.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0 -and @($kids[$playActive.Id]).Count -gt 0)
   Check 'SAURON-1040 sortie : le play -Hidden est liste avec le type Actif' ($out -match "PID\s+$($playActive.Id)\s+Actif")
+  Check 'ARWEN-0950 publish.ps1 d une autre session epargne' (Alive $publishPs1.Id)
+  Check 'ARWEN-0950 fils de publish.ps1 epargne' ((@($kids[$publishPs1.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0 -and @($kids[$publishPs1.Id]).Count -gt 0)
+  Check 'ARWEN-0950 package.ps1 d une autre session epargne' (Alive $packagePs1.Id)
+  Check 'ARWEN-0950 RunUAT (AutomationTool) epargne' (Alive $runUat.Id)
+  Check 'ARWEN-0950 fils de RunUAT epargne' ((@($kids[$runUat.Id]) | Where-Object { -not (Alive $_) }).Count -eq 0 -and @($kids[$runUat.Id]).Count -gt 0)
   Check 'faux editeur tue' (-not (Alive $editor.Id))
   Check 'fils du faux editeur tue' ((@($kids[$editor.Id]) | Where-Object { Alive $_ }).Count -eq 0)
   Check 'faux script de mesure detache tue' (-not (Alive $chain.Id))
