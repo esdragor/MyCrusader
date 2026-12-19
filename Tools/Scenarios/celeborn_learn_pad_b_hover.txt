@@ -1,0 +1,30 @@
+# CELEBORN-V4C : apres B (manette) aucun bouton du titre ne doit etre survole (le curseur de Common UI en mode manette est reste sur Factions). Apprendre / Comment jouer : B de la MANETTE (Gamepad_FaceButton_Right) ferme / revient, depuis l'ecran titre (CELEBORN-1045, suite de celeborn_learn_escape, Tutoriel.md prio:312)
+# GESTE : vrai clic sur Apprendre (hol.Mouse.Click LearnButton), Comment jouer par hol.UI.Learn HowToPlay, puis hol.UI.Key Gamepad_FaceButton_Right = vrai evenement Slate de la touche B (meme chemin que la manette physique : le menu est en entree UI seule) ; le journal imprime "Key pressed: Gamepad_FaceButton_Right".
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+hol.Mouse.Click LearnButton
+waitlog Learn: learn: open
+frames 20
+capture padb_learn_open
+note Apprendre ouvert depuis le titre : Tutoriel, Escarmouche guidee, Comment jouer, Retour.
+hol.UI.Learn HowToPlay
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 20
+capture padb_howto_open
+note Comment jouer ouvert (page 1, Economie).
+hol.UI.Key Gamepad_FaceButton_Right 0 0.1
+frames 25
+capture padb_back_to_learn
+note B (manette) sur Comment jouer : l'ecran se ferme, Apprendre reaffiche.
+hol.UI.Key Gamepad_FaceButton_Right 0 0.1
+waitlog Learn: learn: closed
+waitlog Title: input=Gamepad learn=closed hover= none$
+frames 25
+capture padb_learn_closed
+note B (manette) sur Apprendre : l'ecran se ferme, le menu du titre reste.
+quit
