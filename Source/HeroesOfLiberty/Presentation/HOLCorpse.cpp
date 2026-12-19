@@ -152,6 +152,23 @@ bool HOLCorpse::TakeNearest(FMassEntityManager& EntityManager, const FVector& Wh
 	return true;
 }
 
+int32 HOLCorpse::CountBodiesOf(FMassEntityManager& EntityManager, const uint8 OwnerPlayer)
+{
+	FMassEntityQuery Query(EntityManager.AsShared());
+	Query.AddTagRequirement<FHOLCorpseTag>(EMassFragmentPresence::All);
+	Query.AddRequirement<FHOLCorpseFragment>(EMassFragmentAccess::ReadOnly);
+	int32 Count = 0;
+	FMassExecutionContext ExecutionContext(EntityManager);
+	Query.ForEachEntityChunk(ExecutionContext, [&](FMassExecutionContext& Chunk)
+	{
+		for (const FHOLCorpseFragment& Body : Chunk.GetFragmentView<FHOLCorpseFragment>())
+		{
+			Count += Body.OwnerPlayer == OwnerPlayer ? 1 : 0;
+		}
+	});
+	return Count;
+}
+
 void HOLCorpse::Lay(FMassEntityManager& EntityManager, UHOLUnitSubsystem& Units, const TConstArrayView<FHOLCorpseSeed> Seeds,
 	TArray<FMassEntityHandle>* OutBodies)
 {

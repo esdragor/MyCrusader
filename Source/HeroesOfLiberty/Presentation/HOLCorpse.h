@@ -38,6 +38,9 @@ namespace HOLCorpse
 	constexpr float SinkSeconds = 1.f;
 	/** How deep it sinks (cm) before it goes. */
 	constexpr float SinkDepth = 100.f;
+	/** GALADRIEL-1235 (D184, values to propose: Q-abomination-eclatement): bodies the Abomination bursts into at its death (the script caps them under the owner's room), laid on a ring of BurstRadiusCm around where it fell. */
+	constexpr int32 AbominationBurst = 4;
+	constexpr float BurstRadiusCm = 150.f;
 
 	/**
 	 * Position (s) of the fall the body resumes at: where its unit was (StartPosition) plus the time since (ElapsedSeconds)
@@ -77,6 +80,9 @@ namespace HOLCorpse
 	 * deaths' places (UHOLUnitSubsystem::TakeDeath).
 	 */
 	HEROESOFLIBERTY_API bool TakeNearest(FMassEntityManager& EntityManager, const FVector& Where, uint8 OwnerPlayer, float RadiusCm);
+
+	/** GALADRIEL-1235: the bodies (FHOLCorpseTag) of OwnerPlayer that lie now (what the Abomination's burst counts against the owner's cap). */
+	HEROESOFLIBERTY_API int32 CountBodiesOf(FMassEntityManager& EntityManager, uint8 OwnerPlayer);
 
 	/** The bodies of a world that went, since it began (counted when they go, read by hol.Units.CorpseReport). */
 	struct FRemovedStats

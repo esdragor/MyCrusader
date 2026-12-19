@@ -1,7 +1,10 @@
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
+#include "MassEntityManager.h"
+#include "MassEntityQuery.h"
 #include "MassEntitySubsystem.h"
+#include "MassExecutionContext.h"
 #include "MassExecutor.h"
 #include "MassProcessingContext.h"
 #include "Misc/AutomationTest.h"
@@ -243,6 +246,63 @@ bool FHOLRaisedBodyLeavesInSoloTest::RunTest(const FString& Parameters)
 				}
 			}
 		}
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
+	return true;
+}
+
+// GALADRIEL-1235 (prio:62, Legions tier 3, D184): the Abomination bursts into corpses when it dies: HOLCorpse::AbominationBurst bodies of its owner around where it fell,
+// never beyond the owner's cap (script rule HOLAbomination::CorpsesOnDeath through the board's ScriptAbominationCorpses). The REAL chain: PlaceUnit (Abomination) ->
+// 0 health -> MarkUnitDying -> RequestDestroyUnits -> FlushDestructions (CollectSeeds + CollectBurst + Lay) -> the bodies that lie. A Man-at-arms bursts into nothing.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLAbominationBurstTest, "HeroesOfLiberty.Animation.Corpse.AbominationBursts", UE::HeroesOfLiberty::Tests::CombatSound::Flags)
+
+bool FHOLAbominationBurstTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::CombatSound;
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UMassEntitySubsystem* EntitySubsystem = World->GetSubsystem<UMassEntitySubsystem>();
+	if (TestNotNull(TEXT("units"), Units) && TestNotNull(TEXT("entities"), EntitySubsystem))
+	{
+		FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+		const FVector Fell(800.0, 0.0, 0.0);
+		// A unit of slot 0 killed where it stands (0 health, as the combat leaves it), flushed as the simulation does; returns the bodies of slot 0 it left.
+		const auto KillAndCount = [&](const FName Type) -> int32
+		{
+			const int32 Before = HOLCorpse::CountBodiesOf(EntityManager, 0);
+			const uint32 Id = PlaceUnit(*Units, Type, 0, Fell);
+			if (TestTrue(*FString::Printf(TEXT("a %s of slot 0 born"), *Type.ToString()), Id != 0))
+			{
+				EntityManager.GetFragmentDataChecked<FHOLUnitStateFragment>(Units->FindEntity(Id)).CurrentHealth = 0.f;
+				Units->MarkUnitDying(Id);
+				const uint32 Doomed[] = { Id };
+				Units->RequestDestroyUnits(Doomed);
+				Units->FlushDestructions();
+			}
+			return HOLCorpse::CountBodiesOf(EntityManager, 0) - Before;
+		};
+		TestTrue(TEXT("the Abomination dies: at least its burst of corpses lies (the body of its own is optional)"), KillAndCount(FName(TEXT("Abomination"))) >= HOLCorpse::AbominationBurst);
+		// Each body lies where it fell, within the burst's ring (+ the body's own at the centre).
+		bool bAllNear = true;
+		FMassEntityQuery Query(EntityManager.AsShared());
+		Query.AddTagRequirement<FHOLCorpseTag>(EMassFragmentPresence::All);
+		Query.AddRequirement<FHOLCorpseFragment>(EMassFragmentAccess::ReadOnly);
+		FMassExecutionContext ExecutionContext(EntityManager);
+		Query.ForEachEntityChunk(ExecutionContext, [&](FMassExecutionContext& Chunk)
+		{
+			for (const FHOLCorpseFragment& Body : Chunk.GetFragmentView<FHOLCorpseFragment>())
+			{
+				bAllNear = bAllNear && FVector::DistXY(Body.Base.GetLocation(), Fell) <= HOLCorpse::BurstRadiusCm + 50.f;
+			}
+		});
+		TestTrue(TEXT("every body lies within the burst ring of where the Abomination fell"), bAllNear);
+		TestTrue(TEXT("a Man-at-arms dying leaves at most its own body (no burst)"), KillAndCount(FName(TEXT("ManAtArms"))) <= 1);
 	}
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
