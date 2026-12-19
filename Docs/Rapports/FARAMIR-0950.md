@@ -1,26 +1,21 @@
-﻿# FARAMIR-0950 (prio:60 Rempart beni : effet a l'ecran)
+﻿# FARAMIR-0950 (worktree HeroesOfLiberty-Faramir, branche faramir-garnison-0950 = main 33a7998c8)
 
-APPELS_DECLARES: ~32 (arret a 45 vus)
-HEURE_DEBUT/HEURE_FIN: 09:41 / 09:56
-PREMIER_BUILD: sans C++ (chaine script : HOLDawnPowers.as / HOLBlessedRampart.as, aucun .cpp)   BUILD: NON COMPILE (aucun build demande)   LAUNCHCHECK_DEBUT: sans C++
-TEST_ROUGE: 863309667 (preflight rampart_blessed FAIL a 09:45 : 3 points .look sans capture) assertit l'effet : oui (points .look = effet vu)   TEST_ROUGE_SEPARE: oui (863309667 puis 24bcea6cc)
-COMMITS: 2 + merge de main (04c7ca55a), dernier a 09:52, merge_main_fait: oui
-TESTS: aucun quick_check (non demande) ; HOLBlessedRampartEffect_Test.as deja present non relance ; TESTS_TAUTOLOGIQUES: 0
-ESSAIS: rampart_blessed : preflight 09:48 PASS sur les 9 points (seul FAIL = fichier non commite, corrige par commit), 3 nouveaux PNG ouverts : VU A L'ECRAN (segment protege = 3 anneaux dores et aucune barre de vie ; temoin = barre verte 360/400 ; apres 8 s = anneaux disparus, barre sur la palissade du milieu) ; commande : powershell -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 rampart_blessed -Hidden -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir ; pas de fiche E-*.md (geste du sort reel, mais hits via hol.Cheat.DamageNear : LOGIQUE pour les coups)
+Resultat : les trois taches de la file Faramir (prio:166, prio:81, prio:2) etaient deja FAITES et DANS main. Aucun code, aucun commit, aucun build. Lignes cochees et suivi mis a jour (edit_line.ps1). Plus aucune ligne `wt:Faramir` ouverte : pas de 2e tache a enchainer.
+
+APPELS_DECLARES: ~33 (arret a 45 vus ; seuil 80 juge sur tool_uses)
+HEURE_DEBUT/HEURE_FIN: 09:55 / 10:05 (arret dur 11:09 non atteint, plus de tache wt:Faramir)
+PREMIER_BUILD: sans C++ (aucun code)   BUILD: NON COMPILE (rien a compiler)   LAUNCHCHECK_DEBUT: sortie vide de Get-StaleBinaryProblem a 09:57 (binaire a jour)
+TEST_ROUGE: sans objet, deja fait : d6c9de0af (HOLGarrisonOrderTests.cpp, rouge VU 4 assertions, FARAMIR-1255) ; assertit l'effet : oui (GarrisonInsteadOfDeposit : porteur = depot, non-porteurs = garnison, Forum ennemi = ni l'un ni l'autre)   TEST_ROUGE_SEPARE: oui (d6c9de0af test seul, fdc669249 correctif, tous deux ancetres de main)
+COMMITS: 0 (docs de la copie principale seulement, hors branche), merge_main_fait: oui (la branche est main 33a7998c8, main n'a que 05a201ede de docs en plus)
+TESTS: preflight forum_garrison PASS 09:58 (47 s) et secondary_garrison PASS 10:01 (34 s), sanity OK, 0 warning/erreur ; journal : "Scripted right click at", "Order: 3 units garrison MainCentre / SecondaryCentre of slot 0 (own)", "Garrison: slot 0 puts 3 of 3 units in MainCentre (10 places) / SecondaryCentre (5 places)", Forum : "building shot ... arrow 1..4 of 4" (1 + 3 occupants) ; TESTS_TAUTOLOGIQUES: 0 (aucun test ajoute)
+ESSAIS: forum_garrison et secondary_garrison : preflight PASS, 6 PNG ouverts et vus (3 Lanciers dehors, disparus, ennemis rouges sous les fleches), geste reel (hol.Select.RightClickGround), LOGIQUE SEULEMENT pour le son (-nosound) ; deja rejoues par l'utilisateur le 2026-12-18 (REPONSES-1720). Commande : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Faramir\Tools\Scenarios\preflight.ps1 forum_garrison -Root C:\Users\baudo\Documents\HeroesOfLiberty-Faramir
 QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
-FAIT: 3 captures d'effet ajoutees a rampart_blessed.txt, .look recale sur les PNG (le .look de la branche ne disait deja plus "aucun halo : non code" mais ne couvrait pas l'effet), commentaire perime du scenario corrige, doc OrdreDeLAube.md (tache cochee, avancement, journal).
-RESTE: fusion de croisade-xp-1530 par l'agent de fusion ; 2e tache non commencee (arret 45 appels / 30 min).
-NON VERIFIE: test script sur cette branche (pas de quick_check) ; hits par commande hol.Cheat.DamageNear, pas par un vrai siege.
-PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Faramir
-
-ANOMALIES_PROCESSUS: aucune
-GIT_STATUS_PRINCIPALE (hors Docs/Rapports) :  M Auto_Journey_File.md
- M Auto_Journey_Jour.md
- M Docs/GDD/Factions/OrdreDeLAube.md
- M Docs/GDD/Systemes/15_Interface.md
- M Docs/GDD/Systemes/15_Interface/MenusReglagesEtSalon.md
- M Docs/SessionEnd.txt
- M EtapeDefini.md
-?? .vscode/
-?? Docs/GDD/Systemes/15_Interface/Tutoriel.md
-
+FAIT / RESTE:
+- prio:166 PERIMEE : d6c9de0af rouge VU, fdc669249 correctif (GarrisonInsteadOfDeposit lit la charge cote client, OrderAt garnit avant la branche de depot derriere hol.Garrison.RightClickEnters), 29ae49337 scenarios au vrai clic droit : tous dans main. Ligne cochee dans GarnisonEtTirDesTours.md ; 2 lignes d'Avancement perimees retirees (FARAMIR-1320, SAURON-1304).
+- prio:81 PERIMEE : l'enonce citait f66801d93 pour prio:2, mais f66801d93 est le commit de prio:81 (SetBuildersAtWork dans la branche reparation d'ApplyWork, test rouge be9f93fd5) ; ancetre de main. Cochee dans Fortifications.md, ligne d'Avancement l.96 retiree.
+- prio:2 PERIMEE : templiers-noyau-1940 (65ca0049f, build PASS, 2998/2998) ancetre de main ; TempleKnight, StandardBearer, blocs geles, noms en/fr/ja dans main. Cochee dans Templiers.md ; restent seulement les effets (charge, Beauseant), hors de la ligne.
+- Reste : rien pour Faramir. Lignes d'Avancement de GarnisonEtTirDesTours.md l.42 (SAURON-1700 "reste : integration, lot C++") et d'autres encore perimees, non touchees.
+NON VERIFIE: les tests C++ HeroesOfLiberty.Garrison.* n'ont pas ete relances (pas de quick_check en agent) ; le panneau "en construction" pendant une reparation est deduit de f66801d93 + la capture de FARAMIR-1329, non rejoue aujourd'hui ; prio:2 : les effets des Templiers ne sont pas dans cette ligne.
+PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Faramir (stray_processes.ps1 sans -Stop)
+ANOMALIES_PROCESSUS: 2 UnrealEditor etrangers (PID 18972, 43896, lances 09:57:10, pas par moi) et le dotnet BuildCookRun de la copie principale : non touches ; les preflight ont tourne masques sans conflit.
+GIT_STATUS_PRINCIPALE: modifs de docs voulues (Auto_Journey_File.md genere, EtapeDefini.md genere, Templiers.md, Fortifications.md, GarnisonEtTirDesTours.md) en plus de celles d'autres sessions (Auto_Journey_Jour.md, 11_Technologies.md, 12_EvenementsMondiaux.md, OutilsEtProcessus.md, ReseauEtLanceur.md, VisuelEtAnimations.md) : oui, hors docs voulus rien d'autre. Fichiers de sortie de preflight : Docs\Rapports\FARAMIR-0950-preflight-forum_garrison.txt et -secondary_garrison.txt.
