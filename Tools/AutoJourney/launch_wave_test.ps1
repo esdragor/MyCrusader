@@ -28,6 +28,7 @@ Check ((Test-Path (Join-Path $Ren 'ENONCE-W-1.txt')) -and (Test-Path (Join-Path 
 Check ($o -match '(?m)^PASS W-1 arret 10:30 ' -and $o -match '(?m)^PASS W-2 arret 10:20 ') 'wave : launch_agent line per agent (flags -Minutes honoured)' $o
 Check ($o -match '(?m)^LANCER W-1 : .*ENONCE-W-1\.txt' -and $o -match '(?m)^LANCER W-2 : .*ENONCE-W-2\.txt' -and $o -match 'aucune autre session Claude') 'wave : list of prompts the chief sends in ONE message of Agent calls' $o
 Check ($o -match '(?m)^VAGUE 2/2 ') 'wave : last line VAGUE 2/2' $o
+Check (@(Get-ChildItem -LiteralPath $Ren -Filter 'WAVE-*.txt' -File -ErrorAction SilentlyContinue | Where-Object { $m = [IO.File]::ReadAllText($_.FullName); $m -match '(?m)^W-1\s*$' -and $m -match '(?m)^W-2\s*$' }).Count -ge 1) 'wave : WAVE-<HHmmss>.txt lists the agents of the wave (W-1, W-2)' (@(Get-ChildItem -LiteralPath $Ren -File | ForEach-Object Name) -join ',')
 $jt = [IO.File]::ReadAllText($Jour)
 Check ($jt -match '\| W-1 \|' -and $jt -match '\| W-2 \|') 'wave : both rows added to the Jour table' $jt
 # one bad line does not stop the others
@@ -78,7 +79,6 @@ foreach ($mode in @('', '-Integration')) {
 }
 # ---- FARAMIR-1801 (prio:4, axe 4 du 2026-12-19) : the gate only blocks the launcher that belongs to the wave of the unstarted agent ----
 # launch_wave.ps1 writes WAVE-<HHmmss>.txt (the agent names of the wave) next to the ENONCE files ; a launcher outside that wave (the main session : integration, essay, close) gets a WARN.
-Check (@(Get-ChildItem -LiteralPath $Ren -Filter 'WAVE-*.txt' -File -ErrorAction SilentlyContinue | Where-Object { $m = [IO.File]::ReadAllText($_.FullName); $m -match '(?m)^W-1\s*$' -and $m -match '(?m)^W-2\s*$' }).Count -ge 1) 'wave : WAVE-<HHmmss>.txt lists the agents of the wave (W-1, W-2)' (@(Get-ChildItem -LiteralPath $Ren -File | ForEach-Object Name) -join ',')
 $WD = Join-Path $Tmp 'wavegate'
 $WRen = Join-Path $WD 'Rapports'
 New-Item -ItemType Directory -Path (Join-Path $WD 'HeroesOfLiberty-WtA') -Force | Out-Null

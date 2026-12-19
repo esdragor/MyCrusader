@@ -341,7 +341,13 @@ if ($Phase -eq 'Launch') {
         if (Test-Path -LiteralPath $viu) { $vi1 = [string](Get-Content -LiteralPath $viu -TotalCount 1 -ErrorAction SilentlyContinue); if ($vi1 -match ('(OCCUPE par|libre :)\s+' + [regex]::Escape($va) + '\b')) { $vStarted = $true } }
         if (-not $vStarted -and (Test-Path -LiteralPath (Join-Path $vw '.git'))) { if (@(git -C $vw log -1 --fixed-strings "--grep=Agent: $va" --format=%h 2>$null).Count -gt 0) { $vStarted = $true } }
       }
-      if (-not $vStarted) { Say $vgLevel ("VAGUE-DEMARRAGE : {0} : ENONCE du {1} (il y a {2} min, seuil {3}) mais l'agent n'a pas demarre (ni IN_USE.txt OCCUPE, ni commit 'Agent: {0}', ni rapport {0}.md) : lance TOUS les Agent d'une vague dans UN message apres launch_wave.ps1, ou retire la ligne du Jour" -f $va, $vt.ToString('HH:mm'), [int]($now - $vt).TotalMinutes, $StartWaitMin) }
+      # FARAMIR-1801 (prio:4) : a row listed in a WAVE-*.txt (written by launch_wave.ps1) only blocks a launcher of THAT wave ; a launcher outside it (main session : integration, essay, close) gets a WARN.
+      $vgRowLevel = $vgLevel
+      if ($vgRowLevel -eq 'FAIL') {
+        $vgWaves = @(Get-ChildItem -LiteralPath $EnonceDir -Filter 'WAVE-*.txt' -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime.Date -eq $now.Date } | ForEach-Object { , @([IO.File]::ReadAllLines($_.FullName) | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } | Where-Object { $_ -contains $va })
+        if ($vgWaves.Count -gt 0 -and -not ($AgentName -and @($vgWaves | Where-Object { $_ -contains $AgentName }).Count -gt 0)) { $vgRowLevel = 'WARN' }
+      }
+      if (-not $vStarted) { Say $vgRowLevel ("VAGUE-DEMARRAGE : {0} : ENONCE du {1} (il y a {2} min, seuil {3}) mais l'agent n'a pas demarre (ni IN_USE.txt OCCUPE, ni commit 'Agent: {0}', ni rapport {0}.md) : lance TOUS les Agent d'une vague dans UN message apres launch_wave.ps1, ou retire la ligne du Jour" -f $va, $vt.ToString('HH:mm'), [int]($now - $vt).TotalMinutes, $StartWaitMin) }
     }
   }
 

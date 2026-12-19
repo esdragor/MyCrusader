@@ -55,6 +55,12 @@ try {
   }
 }
 finally { $env:HOL_WAVE_PREPARING = '' }
+# FARAMIR-1801 (prio:4) : the wave member list, so session_gate Launch only FAILs a launcher of THIS wave (the main session launching an integration / essay / close only gets a WARN).
+if ($ok -gt 0) {
+  $wvDir = if ($EnonceDir) { $EnonceDir } else { Join-Path $MainRoot 'Docs\Rapports' }
+  $wvNames = @($prompts | ForEach-Object { ($_ -split ' ')[1] })
+  if (Test-Path -LiteralPath $wvDir -PathType Container) { [IO.File]::WriteAllText((Join-Path $wvDir ('WAVE-' + $(if ($Now) { ($Now -replace ':', '') + '00' } else { (Get-Date).ToString('HHmmss') }) + '.txt')), (($wvNames -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding $false)) }
+}
 foreach ($p in $prompts) { Write-Output $p }
 Write-Output ('VAGUE {0}/{1} prets' -f $ok, $specLines.Count)
 exit $(if ($ok -eq $specLines.Count) { 0 } else { 1 })
