@@ -73,21 +73,56 @@ function Test-OrderCapture([string]$Capture, [double]$MinWaitS, [int]$DurationMs
     if ($Ok) { return 0 } else { return 1 }
 }
 
-# SAURON-1116d : le Mangonneau nait SUR la crete ; la camera de depart doit viser le point 1500 (pas 0) pour qu'il soit dans le cadre.
-function Test-FocusRidge() {
-    $Bad = @($Lines | Where-Object { $_ -match '^hol\.Camera\.FocusNear\s+3000\s+(-?\d+)\s*$' -and [int]$Matches[1] -ne 1500 -and [int]$Matches[1] -ne -3700 })
-    $Count = @($Lines | Where-Object { $_ -match '^hol\.Camera\.FocusNear\s+3000\s' }).Count
-    $Ok = ($Count -ge 2) -and ($Bad.Count -eq 0)
-    Write-Host ("{0} FocusNear 3000 : {1} ligne(s), {2} qui ne visent pas la crete (1500)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Count, $Bad.Count)
-    if ($Ok) { return 0 } else { return 1 }
+# ELROND-V5-1515 (E-deploy, prio:175) : la camera du scenario est un VRAI geste (defilement de bord : hol.Camera.TestCursor puis wait, comme
+# un joueur qui pousse le curseur au bord), plus hol.Camera.FocusNear. On REJOUE les defilements du texte (vitesse mesuree 2026-12-19 15:18 :
+# ~4080 cm/s a la hauteur 3500, un seul axe a la fois ; haut = X+, bas = X-, droite = Y+, gauche = Y-) depuis le centre principal (0,0) et on
+# exige que la vue soit la bonne a chaque clic de souris (le Mangonneau est en 3000 1500 sur la crete 3000 0 +-1050, la Maison en 5300 0 et 3000 -6500).
+function Test-RealCamera() {
+    $Speed = 4080.0; $Tol = 350.0
+    $Fails = 0
+    $Focus = @($Lines | Where-Object { $_ -match '^hol\.Camera\.FocusNear' })
+    $X = 0.0; $Y = 0.0; $Cx = 0.5; $Cy = 0.5
+    $Views = @()
+    foreach ($Line in $Lines) {
+        if ($Line -match '^hol\.Camera\.TestCursor\s+([\d.]+)\s+([\d.]+)\s*$') { $Cx = [double]$Matches[1]; $Cy = [double]$Matches[2] }
+        elseif ($Line -match '^hol\.Camera\.TestCursor\s+(off|\"\")') { $Cx = 0.5; $Cy = 0.5 }
+        elseif ($Line -match '^wait\s+([\d.]+)') {
+            $S = [double]$Matches[1]
+            if ($Cy -le 0.05) { $X += $Speed * $S } elseif ($Cy -ge 0.95) { $X -= $Speed * $S }
+            if ($Cx -ge 0.95) { $Y += $Speed * $S } elseif ($Cx -le 0.05) { $Y -= $Speed * $S }
+        }
+        elseif ($Line -match '^hol\.Mouse\.(Click|Drag)\s+') { $Views += ,@($X, $Y, $Line) }
+    }
+    # Vue attendue a chaque clic de souris (dans l'ordre du scenario) : (X, Y) du repere du centre principal, comme l'ancien FocusNear.
+    $Want = @(@(3000,1500), @(4200,0), @(3000,1500), @(4200,0), @(3000,-3700), @(3000,-3700))
+    $Names = @("selection du Mangonneau", "PV de la Maison", "re-selection", "PV de la Maison touchee", "glisser de boite", "PV de la 2e Maison")
+    $Wanted = @($Views | Where-Object { $_[2] -match 'hol\.Mouse\.(Click|Drag)' })
+    $Seq = @()
+    foreach ($V in $Wanted) { $Seq += ,$V }
+    if ($Seq.Count -lt 6) { Write-Host ("FAIL camera reelle : {0} geste(s) de souris, 6 attendus" -f $Seq.Count); $Fails++ }
+    for ($i = 0; $i -lt [Math]::Min($Seq.Count, $Want.Count); $i++) {
+        $Dx = $Seq[$i][0] - $Want[$i][0]; $Dy = $Seq[$i][1] - $Want[$i][1]
+        $Ok = ([Math]::Abs($Dx) -le $Tol) -and ([Math]::Abs($Dy) -le $Tol)
+        Write-Host ("{0} camera reelle, {1} : vue ({2:N0}, {3:N0}) pour ({4}, {5}) attendue ({6})" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Names[$i], $Seq[$i][0], $Seq[$i][1], $Want[$i][0], $Want[$i][1], $Seq[$i][2])
+        if (-not $Ok) { $Fails++ }
+    }
+    $Ok = ($Focus.Count -eq 0)
+    Write-Host ("{0} camera reelle : {1} ligne(s) hol.Camera.FocusNear (0 attendue : defilement de bord)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Focus.Count)
+    if (-not $Ok) { $Fails++ }
+    # ELROND-1915 : "off" est une chaine NON vide, donc bScriptedCursor reste vrai (HOLPlayerController.cpp:1034) et contourne l'option bEdgeScroll=False des outils de test :
+    # le curseur reel pousse alors la camera (focus Y -2627 puis -2886 en 6 images, run charge 2026-12-19 19:29). Le curseur de script se VIDE par `hol.Camera.TestCursor ""`.
+    $Off = @($Lines | Where-Object { $_ -match '^hol\.Camera\.TestCursor\s+off\s*$' })
+    $Ok = ($Off.Count -eq 0)
+    Write-Host ("{0} camera reelle : {1} ligne(s) hol.Camera.TestCursor off (0 attendue : le curseur de script se vide par TestCursor et une valeur vide)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Off.Count)
+    if (-not $Ok) { $Fails++ }
+    if ($Fails -eq 0) { return 0 } else { return 1 }
 }
-
 $Fail += Test-Capture "deploy_deploying" $DeployMs
 $Fail += Test-Capture "deploy_packing" $PackMs
 $Fail += Test-WaitBeforeReport "deploy_arrive_mounting" $DeployMs
 $Fail += Test-WaitBeforeReport "deploy_attack_mounting" $DeployMs
 $Fail += Test-OrderCapture "deploy_move_unmounting" 0.3 $PackMs
-$Fail += Test-FocusRidge
+$Fail += Test-RealCamera
 if ($Fail -gt 0) { Write-Host "deploy_timing_test : FAIL ($Fail)"; exit 1 }
 Write-Host "deploy_timing_test : PASS"
 exit 0

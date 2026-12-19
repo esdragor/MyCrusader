@@ -1038,8 +1038,18 @@ FVector2D AHOLPlayerController::GetEdgeScroll() const
 		return FVector2D::ZeroVector;
 	}
 	// Screen Y grows downwards, the pan's Y upwards.
-	return FVector2D(Cursor.X <= EdgeMargin ? -1.0 : Cursor.X >= 1.0 - EdgeMargin ? 1.0 : 0.0,
+	const FVector2D Pan(Cursor.X <= EdgeMargin ? -1.0 : Cursor.X >= 1.0 - EdgeMargin ? 1.0 : 0.0,
 		Cursor.Y <= EdgeMargin ? 1.0 : Cursor.Y >= 1.0 - EdgeMargin ? -1.0 : 0.0);
+	if (!Pan.IsZero())
+	{
+		// ELROND-1950 diagnostic: names what drives a non-zero edge pan (foreground window, real cursor fraction, scripted cursor).
+		const ULocalPlayer* LocalPlayer = GetLocalPlayer();
+		const FViewport* Viewport = LocalPlayer && LocalPlayer->ViewportClient ? LocalPlayer->ViewportClient->Viewport : nullptr;
+		UE_LOG(LogHOLMatch, Display, TEXT("EdgeScroll: pan (%.0f, %.0f) cursor fraction (%.3f, %.3f) IsForegroundWindow %d bScriptedCursor %d TestCursor '%s' EdgeScrollSetting %d"),
+			Pan.X, Pan.Y, Cursor.X, Cursor.Y, Viewport && Viewport->IsForegroundWindow() ? 1 : 0, bScriptedCursor ? 1 : 0,
+			*CVarTestCursor.GetValueOnGameThread(), Settings && Settings->IsEdgeScrollEnabled() ? 1 : 0);
+	}
+	return Pan;
 }
 
 void AHOLPlayerController::HandlePan(const FInputActionValue& Value, const FVector2D Direction)
