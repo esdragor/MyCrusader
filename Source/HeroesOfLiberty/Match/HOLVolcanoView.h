@@ -75,9 +75,17 @@ struct FHOLVolcanoSiteNet
 	UPROPERTY()
 	uint8 AltarHold = 0;
 
+	/**
+	 * V9b: the drawn flow's line (x, y of each point, cm), from the crater down the slope, filled while the alert or the eruption lasts (phases 2 and 3) and empty
+	 * otherwise. A client has no site, so this is what it draws the trace from (AHOLSelectionMarkers::UpdateVolcanoFlows); it changes at the alert and at the end of
+	 * the eruption only, not at every step.
+	 */
+	UPROPERTY()
+	TArray<FVector2D> FlowPoints;
+
 	bool operator==(const FHOLVolcanoSiteNet& Other) const
 	{
-		return Phase == Other.Phase && Cycle == Other.Cycle && FlowIndex == Other.FlowIndex && SecondsToErupt == Other.SecondsToErupt && FrontDistance == Other.FrontDistance
+		return FlowPoints == Other.FlowPoints && Phase == Other.Phase && Cycle == Other.Cycle && FlowIndex == Other.FlowIndex && SecondsToErupt == Other.SecondsToErupt && FrontDistance == Other.FrontDistance
 			&& CraterX == Other.CraterX && CraterY == Other.CraterY && FlowLength == Other.FlowLength && bAltarPresent == Other.bAltarPresent && bAltarLit == Other.bAltarLit
 			&& bWoken == Other.bWoken && AltarX == Other.AltarX && AltarY == Other.AltarY && AltarRadius == Other.AltarRadius && AltarPercent == Other.AltarPercent
 			&& AltarSecondsLeft == Other.AltarSecondsLeft && AltarHold == Other.AltarHold;

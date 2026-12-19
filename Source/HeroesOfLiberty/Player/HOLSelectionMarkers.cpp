@@ -350,6 +350,10 @@ AHOLSelectionMarkers::AHOLSelectionMarkers()
 	// A signal is seen through the fog (as the orders' lines, F7.3): the custom stencil the fog's post process leaves unfogged.
 	SignalMarks->SetRenderCustomDepth(true);
 	SignalMarks->SetCustomDepthStencilValue(1);
+	// V9b: the flows' traces too are seen through the fog (the alert is public, V-Q3 = A).
+	VolcanoFlows = MakeMarkerComponent(*this, TEXT("VolcanoFlows"));
+	VolcanoFlows->SetRenderCustomDepth(true);
+	VolcanoFlows->SetCustomDepthStencilValue(1);
 	for (int32 Index = 0; Index < NumGhostEdges; ++Index)
 	{
 		GhostEdges.Add(MakeFlagComponent(*this, *FString::Printf(TEXT("GhostEdge%d"), Index)));
@@ -391,6 +395,8 @@ void AHOLSelectionMarkers::Init(AHOLPlayerController* InController)
 	DuelRings->SetMaterial(0, Frames->GetMaterial(0));
 	SignalMarks->SetStaticMesh(Plane);
 	SignalMarks->SetMaterial(0, Frames->GetMaterial(0));
+	VolcanoFlows->SetStaticMesh(Plane);
+	VolcanoFlows->SetMaterial(0, Frames->GetMaterial(0));
 
 	UMaterialInterface* Flat = LoadMaterial(FlatMaterialPath);
 	CubeMesh = Cube;
@@ -486,6 +492,7 @@ void AHOLSelectionMarkers::Tick(const float DeltaSeconds)
 	UpdateOrderLines();
 	UpdateForumRings();
 	UpdateRelayRings();
+	UpdateVolcanoFlows();
 	UpdateAuraRings();
 	UpdateDuelRings();
 	UpdateSignalMarks();
@@ -1230,6 +1237,13 @@ void AHOLSelectionMarkers::UpdateRelayRings()
 	}
 	RelayRingsDescription = Line.IsEmpty() ? FString(TEXT("0")) : Line;
 	SetInstances(*RelayRings, Transforms, CustomData);
+}
+
+void AHOLSelectionMarkers::UpdateVolcanoFlows()
+{
+	// V9b stub (red): nothing is drawn yet.
+	VolcanoFlowsDescription = TEXT("none");
+	SetInstances(*VolcanoFlows, TArray<FTransform>(), TArray<float>());
 }
 
 void AHOLSelectionMarkers::UpdateOrderLines()
