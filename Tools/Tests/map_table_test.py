@@ -14,18 +14,19 @@ import sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HEADER = "Name,DisplayName,Recipe,Budget,Biome"
 BIOME_KEY = re.compile(r'B\.Key\s*=\s*"([a-z_]+)"')
-ENTRY = re.compile(r'\{\s*TEXT\("([^"]*)"\)\s*,\s*NSLOCTEXT\("HOLMaps"\s*,\s*"[^"]*"\s*,\s*"([^"]*)"\)\s*((?:,\s*(?:true|false)\s*)*)\}')
+ENTRY = re.compile(r'\{\s*TEXT\("([^"]*)"\)\s*,\s*NSLOCTEXT\("HOLMaps"\s*,\s*"[^"]*"\s*,\s*"([^"]*)"\)\s*(?:,\s*TEXT\("([a-z_]*)"\)\s*)?((?:,\s*(?:true|false)\s*)*)\}')
 
 
 def code_table(path):
-    """The table of MakeMaps(): [(key, display name, bBudget, bGoldAtCentre, bDenseWood)] in the code's order."""
+    """The table of MakeMaps(): [(key, display name, bBudget, bGoldAtCentre, bDenseWood, biome key)] in the code's order (biome key "" when the
+    entry carries none: Biomes B4, D1082, FHOLMapInfo::BiomeKey is the TEXT() right after the display name)."""
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
     table = []
-    for key, name, flags in ENTRY.findall(text):
+    for key, name, biome, flags in ENTRY.findall(text):
         values = [flag.strip() == "true" for flag in flags.split(",") if flag.strip()]
         values += [False] * (3 - len(values))
-        table.append((key, name, values[0], values[1], values[2]))
+        table.append((key, name, values[0], values[1], values[2], biome))
     return table
 
 
@@ -59,7 +60,7 @@ def check(csv_path, cpp_path, biomes_path):
         if index > len(table):
             problems.append("line %d: %s is not in the code's table" % (index, key))
             continue
-        code_key, code_name, code_budget, code_centre, code_dense = table[index - 1]
+        code_key, code_name, code_budget, code_centre, code_dense, code_biome = table[index - 1]
         if key.lower() != code_key.lower():
             problems.append("line %d: %s, the code's table has %s there (order)" % (index, key, code_key))
             continue
@@ -71,6 +72,8 @@ def check(csv_path, cpp_path, biomes_path):
             problems.append("%s budget %r is not standard, centre, dense or none" % (key, budget))
         if biome not in keys:
             problems.append("%s biome %r is not one of %s" % (key, biome, ", ".join(keys)))
+        if code_biome != biome:
+            problems.append("%s biome %r, code BiomeKey %r" % (key, biome, code_biome))
         if code_budget != (budget in ("standard", "centre", "dense")):
             problems.append("%s budget %s, code bBudget %s" % (key, budget, code_budget))
         if code_dense != (budget == "dense"):

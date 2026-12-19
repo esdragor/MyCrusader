@@ -321,3 +321,69 @@ void Test_SpecializationButtonShowsInTheSlotOfAFactionWithoutAGauge(FUnitTest& T
 	FHOLFactionSlotView EarlySlot = HOLFactionSlot::Make(EHOLFaction::Templars, HOLFactionResource::Make(0, 0, 0), Rows, Cooldowns, 0, HOLSpecializationSlot::SlotHasButton(EarlyView), EarlyView.bLit);
 	T.AssertFalse(EarlySlot.bVisible, "faction tier 0 and nothing chosen: no gauge, no button, the slot stays empty");
 }
+
+// CELEBORN-1300 (EtapeDefini, localisation): the running option's label ended with a hard-coded French " (annuler)" in HOLGameScreenScript.as, so the
+// English and Japanese panels read French there. The label now comes from HOLSpecializationSlot::OptionLabelOf (NSLOCTEXT, fr / en / ja).
+// The views come from the REAL rules (Start / Advance on a real state): only the option whose unlock runs carries the hint.
+void Test_SpecializationRunningOptionLabelCarriesTheCancelHint(FUnitTest& T)
+{
+	FHOLSpecializationState Idle = HOLSpecialization::NewState(2);
+	FHOLSpecializationSlotView IdleView = HOLSpecializationSlot::Make(SpecializationSlotTest::ViewOf(Idle), 1, true, 2);
+	T.AssertFalse(IdleView.bRunning, "nothing runs yet");
+	T.AssertEquals("Voie A du palier 1", HOLSpecializationSlot::OptionLabelOf(IdleView, 0), "idle: the option reads its own line, no hint");
+	FHOLSpecializationState State = HOLSpecialization::NewState(2);
+	T.AssertEquals(HOLSpecialization::Ok, HOLSpecialization::Start(State, 1, 0, 1), "the rule starts tier 1 option 0");
+	HOLSpecialization::Advance(State, 7500, true);
+	FHOLSpecializationSlotView View = HOLSpecializationSlot::Make(SpecializationSlotTest::ViewOf(State), 1, true, 2);
+	T.AssertTrue(View.bRunning, "the unlock runs");
+	T.AssertEquals("Voie A du palier 1 (annuler)", HOLSpecializationSlot::OptionLabelOf(View, 0), "the running option says that a click cancels it");
+	T.AssertEquals("Voie B du palier 1", HOLSpecializationSlot::OptionLabelOf(View, 1), "the other option carries no hint");
+	T.AssertEquals("", HOLSpecializationSlot::OptionLabelOf(View, 5), "no such option: empty");
+}
+
+// The msgstr (one line) after the msgctxt "<Context>" of a Game.po; empty when the key is missing.
+FString SST_PoValue(const FString& Po, const FString& Context)
+{
+	TArray<FString> Lines;
+	Po.ParseIntoArray(Lines, "\n", true);
+	const FString Wanted = "msgctxt \"" + Context + "\"";
+	for (int Index = 0; Index < Lines.Num(); Index++)
+	{
+		if (Lines[Index].TrimStartAndEnd() != Wanted)
+			continue;
+		for (int Next = Index + 1; Next < Lines.Num() && Next <= Index + 3; Next++)
+		{
+			const FString Line = Lines[Next].TrimStartAndEnd();
+			if (Line.StartsWith("msgstr \"") && Line.EndsWith("\""))
+				return Line.Mid(8, Line.Len() - 9);
+		}
+	}
+	return "";
+}
+
+// English and Japanese: the hint is translated in Game.po (read like Test_DuelWindowTranslations), and is not the French word.
+void Test_SpecializationCancelHintIsTranslated(FUnitTest& T)
+{
+	TArray<FString> Languages;
+	Languages.Add("en");
+	Languages.Add("ja");
+	for (const FString& Language : Languages)
+	{
+		FString Po;
+		const bool bRead = FFileHelper::LoadFileToString(Po, FPaths::ProjectContentDir() + "Localization/Game/" + Language + "/Game.po");
+		T.AssertTrue(bRead, "Game.po read for " + Language);
+		const FString Hint = SST_PoValue(Po, "HOLSpecializationSlot,CancelHint");
+		T.AssertFalse(Hint.IsEmpty(), Language + " translation of HOLSpecializationSlot,CancelHint");
+		T.AssertFalse(Hint.Contains("annuler"), Language + " hint is not the French word, got: " + Hint);
+	}
+}
+
+// The game screen keeps no French literal for the hint: it reads the label from HOLSpecializationSlot::OptionLabelOf.
+void Test_SpecializationScreenUsesTheOptionLabel(FUnitTest& T)
+{
+	FString Source;
+	const bool bRead = FFileHelper::LoadFileToString(Source, FPaths::ProjectDir() + "Script/UI/HOLGameScreenScript.as");
+	T.AssertTrue(bRead, "HOLGameScreenScript.as read");
+	T.AssertFalse(Source.Contains("\" (annuler)\""), "the screen holds no French (annuler) literal");
+	T.AssertTrue(Source.Contains("HOLSpecializationSlot::OptionLabelOf"), "the panel labels come from HOLSpecializationSlot::OptionLabelOf");
+}

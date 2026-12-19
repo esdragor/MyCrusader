@@ -1,0 +1,16 @@
+# GALADRIEL-1025 (D1081): the Damned Lord, selected for real (F4 = hol.Select.Hero), shows NO generic hero abilities: cells A (Serrez les rangs) and Z (Etendard) are absent from his grid (they belong to the Paladin alone). Twin of hero_cells_dawn (the Paladin, same gesture, A and Z present).
+waitlog Starting hero of slot 0 spawned at
+hol.Cheat.Resources 1000
+frames 10
+hol.Select.Hero
+frames 10
+hol.Select.Hero
+frames 10
+hol.HUD.Report
+waitlog HUD selection name: Seigneur damné$
+# The whole line is pinned: only the orders Q S F V, no A (Serrez les rangs), no Z (Etendard). A line holding A: or Z: would not end like this one.
+hol.HUD.Report
+waitlog HUD cells: Q: Attaque; S: Arrêt; F: Patrouille; V: Tenir$
+capture hero_cells_legions
+note Selected hero (F4): the Seigneur Damne. His grid on the right has NO A (Serrez les rangs) and NO Z (Etendard): those two belong to the Paladin of the Aube alone (D1081); his own abilities come with his kit.
+quit

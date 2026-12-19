@@ -63,3 +63,29 @@ void Test_MapRulesDisplayName(FUnitTest& T)
 	T.AssertTrue(HOLMapRulesRead::GetDisplayName("/Game/Maps/Test.Test").ToString() == "Test", "an unknown map shown by its asset name");
 	T.AssertTrue(HOLMapRulesRead::GetDisplayName("/Game/Maps/Plain_Large.Plain_Large").ToString() == "Plain_Large", "a sized file shown by its asset name");
 }
+
+// Biomes B4 (D660, D1082), the lobby's "Defaut : <biome>" choice: every map of the table carries the biome of its Maps.csv line (a key the
+// biome rules know), and the label names it. The table is the user's own (REPONSES-0933): Cols snow, Forest dark forest, Crown autumn.
+void Test_MapRulesBiomeKey(FUnitTest& T)
+{
+	TArray<FHOLMapInfoValue> Maps = HOLMapRulesRead::GetMaps();
+	for (int Index = 0; Index < Maps.Num(); Index++)
+	{
+		T.AssertTrue(HOLBiome::IndexOfKey(Maps[Index].BiomeKey) >= 0, f"{Maps[Index].Key}: biome '{Maps[Index].BiomeKey}' is one of the five");
+	}
+	FHOLMapInfoValue Cols;
+	T.AssertTrue(HOLMapRulesRead::FindByKey("Cols", Cols), "Cols by key");
+	T.AssertTrue(Cols.BiomeKey == "snow", "Les Cols: snow");
+	FHOLMapInfoValue Forest;
+	T.AssertTrue(HOLMapRulesRead::FindByKey("Forest", Forest), "Forest by key");
+	T.AssertTrue(Forest.BiomeKey == "dark_forest", "La Foret profonde: dark forest");
+	FHOLMapInfoValue Crown;
+	T.AssertTrue(HOLMapRulesRead::FindByKey("Crown", Crown), "Crown by key");
+	T.AssertTrue(Crown.BiomeKey == "autumn", "La Couronne: autumn");
+	FHOLMapInfoValue Plain;
+	T.AssertTrue(HOLMapRulesRead::FindByKey("Plain", Plain), "Plain by key");
+	T.AssertTrue(Plain.BiomeKey == "fresh_grass", "Plaine: fresh grass");
+	FString Label = HOLBiomeLabel::MapDefault(Cols.BiomeKey).ToString();
+	FString SnowName = HOLBiomeLabel::Name(HOLBiome::Snow).ToString();
+	T.AssertTrue(Label.Contains(SnowName), "the label of Les Cols names the snow");
+}

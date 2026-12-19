@@ -464,6 +464,7 @@ namespace UE::HeroesOfLiberty::Player
 					UE_LOG(LogHOLMatch, Display, TEXT("Selection markers: %s"), *Markers->Describe());
 					UE_LOG(LogHOLMatch, Display, TEXT("Aura rings: %s"), *Markers->DescribeAuraRings());
 					UE_LOG(LogHOLMatch, Display, TEXT("Relay rings: %s"), *Markers->DescribeRelayRings());
+					UE_LOG(LogHOLMatch, Display, TEXT("Site rings: %s"), *Markers->DescribeSiteRings());
 					UE_LOG(LogHOLMatch, Display, TEXT("Duel rings: %s"), *Markers->DescribeDuelRings());
 					UE_LOG(LogHOLMatch, Display, TEXT("Signal marks: %s"), *Markers->DescribeSignalMarks());
 				}
@@ -2592,7 +2593,7 @@ uint32 AHOLPlayerController::GetCommandHero() const
 		FHOLUnitView View;
 		const FHOLUnitTypeRow* Row = HOLUnitView::Find(*GetWorld(), UnitId, View) && View.OwnerPlayer == HOLPlayerState->GetPlayerIndex()
 			? Units->FindTypeRow(View.TypeName) : nullptr;
-		if (Row && Row->HasArmorCategory(EHOLArmorCategory::Hero))
+		if (Row && Row->HasArmorCategory(EHOLArmorCategory::Hero) && HOLFactionRules::GetTable().CarriesHeroAbilities(HOLFactionRules::GetSlotFactionKey(GetWorld(), HOLPlayerState->GetPlayerIndex()), View.TypeName)) // D1081: the faction's carrier only (the Paladin); the Damned Lord holds no Serrez les rangs / Etendard until his kit (D681 (2))
 		{
 			return UnitId;
 		}

@@ -121,3 +121,26 @@ void Test_TributeSettleReasonOrderAndConservation(FUnitTest& T)
 	T.AssertEquals(99, Done.Received + Done.Tax, "arrived plus tax is what was sent");
 	T.AssertEquals(70, Done.Received, "99 at 30 %: 70 arrive");
 }
+
+// Every resource goes through the same debit and credit (SAURON-1145, the Avancement line "tribut a toutes les ressources" of 05_Economie.md): a gift of
+// 100 at 30 % of each of the four goods (0 food, 1 wood, 2 stone, 3 gold, the order of the four tribute buttons of the diplomacy panel) takes 100 from
+// that good of the giver, adds 70 to that good of the receiver, and moves none of the three other goods of either stock. Distinct stocks, so a swapped
+// field (food read as stone) shows at once.
+void Test_TributeSettleMovesOnlyTheGivenResource(FUnitTest& T)
+{
+	const FHOLResources Giver = MarketApplyStock(1100, 1200, 1300, 1400);
+	const FHOLResources Taker = MarketApplyStock(11, 22, 33, 44);
+	for (int Resource = 0; Resource < 4; Resource++)
+	{
+		FHOLTributeSettled Done = HOLTribute::Settle(true, 0, 1, true, Giver, Taker, Resource, 100, HOLTribute::DefaultTaxPercent);
+		T.AssertTrue(Done.bOk, f"resource {Resource}: the gift is accepted");
+		T.AssertEquals(70, Done.Received, f"resource {Resource}: 70 of the 100 arrive");
+		for (int Good = 0; Good < 4; Good++)
+		{
+			const int GiverLoss = HOLTribute::StockOf(Giver, Good) - HOLTribute::StockOf(Done.Giver, Good);
+			const int TakerGain = HOLTribute::StockOf(Done.Taker, Good) - HOLTribute::StockOf(Taker, Good);
+			T.AssertEquals(Good == Resource ? 100 : 0, GiverLoss, f"resource {Resource}: the giver's good {Good} loses only if it is the one given");
+			T.AssertEquals(Good == Resource ? 70 : 0, TakerGain, f"resource {Resource}: the receiver's good {Good} gains only if it is the one given");
+		}
+	}
+}

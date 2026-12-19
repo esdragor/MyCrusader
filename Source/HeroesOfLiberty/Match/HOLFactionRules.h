@@ -33,6 +33,8 @@ namespace HOLFactionRules
 		inline const FName MainCentre(TEXT("MainCentre"));
 		/** S3 of the Sacred Sites (D702): a unit type that takes a sacred site, besides the hero; several rows per faction, none at all = only the hero takes. */
 		inline const FName Holy(TEXT("Holy"));
+		/** D1081: the hero type that carries the generic hero abilities (Serrez les rangs, Etendard) for the faction; one row per faction, none = the faction has no carrier. */
+		inline const FName HeroAbilities(TEXT("HeroAbilities"));
 	}
 
 	/** The key of the `Faction` columns that every faction reads. */
@@ -73,6 +75,12 @@ namespace HOLFactionRules
 
 		/** The type that plays the role for the faction (its own row, else the Dawn's), or None. */
 		FName FindRoleType(FName Key, FName Role) const;
+
+		/**
+		 * D1081: whether the unit type is the hero that carries the generic hero abilities (Serrez les rangs, Etendard) for the faction:
+		 * the faction's own `HeroAbilities` row (a faction with rows but no such row has none, the Damned Lord's Legions until his kit).
+		 */
+		bool CarriesHeroAbilities(FName Key, FName UnitType) const;
 
 		/**
 		 * S3 of the Sacred Sites (D702): the faction's holy unit types (the `Holy` rows; a faction without rows of its own reads the

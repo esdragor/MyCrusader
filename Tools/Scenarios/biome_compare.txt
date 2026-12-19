@@ -1,0 +1,39 @@
+# B4 comparaison : les 5 biomes sur la Plaine, avec pour chacun les cartes qui l'ont par defaut (Tools/Data/Maps.csv, D1082) ; Entree = biome suivant. Valeurs PROVISOIRES. 3 minutes au plus.
+frames 40
+panel hide
+hol.Combat.Enabled 0
+hol.Camera.Focus 0 0
+frames 5
+hol.Units.Spawn 8 -450 0 0 ManAtArms 450
+hol.Units.Spawn 8 450 0 1 ManAtArms 450
+waitunits 16
+hol.Camera.Focus 0 0
+frames 20
+hol.Biome.Index 0
+frames 60
+capture biome_0_fresh_grass
+note 1/5 Herbe fraiche = defaut de Plaine, Arriere-pays et Gues : sol, soleil, ciel et brume. Entree = biome suivant.
+waitkey Entree : biome suivant
+hol.Biome.Index 1
+frames 60
+capture biome_1_dry_steppe
+note 2/5 Steppe seche = defaut de La Steppe et El Dorado : sol, soleil, ciel et brume. Entree = biome suivant.
+waitkey Entree : biome suivant
+hol.Biome.Index 2
+frames 60
+capture biome_2_autumn
+note 3/5 Automne = defaut de La Couronne : sol, soleil, ciel et brume. Entree = biome suivant.
+waitkey Entree : biome suivant
+hol.Biome.Index 3
+frames 60
+capture biome_3_dark_forest
+note 4/5 Foret sombre = defaut de La Foret profonde : sol, soleil, ciel et brume. Entree = biome suivant.
+waitkey Entree : biome suivant
+hol.Biome.Index 4
+frames 60
+capture biome_4_snow
+note 5/5 Neige = defaut des Cols : dernier biome. Les 5 vues sont dans les captures du scenario.
+frames 5
+hol.Biome.World
+hol.Test.Sanity
+panel show

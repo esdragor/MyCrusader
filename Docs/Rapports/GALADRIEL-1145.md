@@ -19,3 +19,28 @@ NON VERIFIE: la levee d'un corps de 76 a 112 s avec l'Autel (jamais vue) ; levee
 PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel
 ANOMALIES_PROCESSUS: premier Edit au 11e appel (lecture du brief, du rapport 0950, du journal du bug d'abord).
 GIT_STATUS_PRINCIPALE: hors docs voulus : seules ajouts = ce rapport et les lignes LegionsNoires.md : oui
+
+
+---
+
+# GALADRIEL-1145 (2026-12-19, 11:43 -> 11:50, etape 6, docs seules, aucun commit) : section ajoutee, le rapport du 2026-12-15 ci-dessus est conserve
+
+APPELS_DECLARES: ~20 (arret a 45 vus)
+HEURE_DEBUT/HEURE_FIN: 11:43:42 / 11:50 (arret dur 12:31 non atteint : plus aucune ligne a faire sans C++ ni decision)
+PREMIER_BUILD: sans C++   BUILD: NON COMPILE (aucun build)   LAUNCHCHECK_DEBUT: sans C++
+TEST_ROUGE: aucun (aucun code a ecrire) ; assertit l'effet : non applicable   TEST_ROUGE_SEPARE: non applicable
+COMMITS: 0, merge_main_fait: non (branche galadriel-v3-1145 NON creee faute de commit ; worktree galadriel-heros-0950 non touche, son tip f1cfdcc24 est ancetre de main)
+TESTS: aucun lance ; TESTS_TAUTOLOGIQUES: 0
+BUILDS_DEMANDES: 0   TESTS_SCRIPT_AJOUTES: 0   TYPES_A_EXPOSER: aucun
+ESSAIS: aucun
+QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
+FAIT / RESTE:
+- Etape 6 : EtapeDefini.md n a pas de ligne "A FAIRE" ; apres GALADRIEL-1044 (retiree par 1115), les lignes Legions restantes etaient perimees (tous leurs sha sont ancetres de main, git merge-base --is-ancestor) ou C++ (GALADRIEL-1530 : branchement serveur du Cimetiere maudit, eclatement de l Abomination HOLCorpse::Lay = tache prio:62, lot C++).
+- Retire de Docs/GDD/Factions/LegionsNoires.md (## Avancement) : GALADRIEL-1135, 1317, 1543, ELROND-1530, ELROND-1600, GALADRIEL-1145 (2026-12-15), GALADRIEL-1357 (c533e12f9 EST ancetre de main, contrairement a ce que HALDIR-1145 avait ecrit) ; historique GALADRIEL-2210 et GALADRIEL-1128b. 1304 et 1351 avaient deja ete retirees par HALDIR-1145 en parallele. Journal ajoute.
+- Docs/GDD/Factions/LegionsNoires/SeigneurDamne.md : prio:61 (D1081) deja cochee par ARWEN-1145 (reverifiee : f1cfdcc24, 176c15153, 9ee3bce90, a40cef94b, ad516092c ancetres de main) ; ligne d Avancement GALADRIEL-0950 retiree, ligne GALADRIEL-1115 sans la fusion ; journal ajoute.
+- Verifie : prio:131 (technologies de l Aube) = C++ (liaison manquante, ARWEN-1357) ; aucune ligne script / donnees des Legions n est ouverte.
+- RESTE : lot C++ (prio:62 Cimetiere maudit + eclatement de l Abomination ; prio:61 Spectre Assassin du document LegionsNoires.md) ; kit du Seigneur Damne (D681 (2), decision) ; test C++ mort / retour / XP d un siege Legions en monde ; GALADRIEL-1106 gardee (sha 1cc42f9 absent de main, non verifiee) ; 2 autres lignes d historique (FARAMIR-0932a, CELEBORN-1128f) gardees (sha dans main mais RESTE non verifies).
+NON VERIFIE: aucun test relance (ni quick_check ni legions_names_gathered_test) ; les "RESTE faits" sont jugees par ancetre de main + texte des lignes, pas par relecture des diffs ; Auto_Journey_Jour.md et les rapports voisins viennent d autres sessions.
+PROCESSUS_DETACHES: aucun processus detache pour C:\Users\baudo\Documents\HeroesOfLiberty-Galadriel (lance sans -Stop)
+ANOMALIES_PROCESSUS: edit_line.ps1 lance make_tracking a chaque suppression (9 appels = ~20 s) ; edition parallele de HALDIR-1145 et ARWEN-1145 sur les memes documents (lignes 1304 / 1351 / prio:61 deja traitees quand je suis arrive) ; le rapport GALADRIEL-1145.md existait deja (agent du 2026-12-15, fichier suivi) : section ajoutee au lieu d ecraser.
+GIT_STATUS_PRINCIPALE: modifs de mes docs : Docs/GDD/Factions/LegionsNoires.md, Docs/GDD/Factions/LegionsNoires/SeigneurDamne.md, Auto_Journey_File.md, EtapeDefini.md (generes) ; le reste (Auto_Journey_Jour.md, 05_Economie.md, 12_EvenementsMondiaux.md, OutilsEtProcessus.md, VisuelEtAnimations.md, Retours/Q-champs-rapport-obligatoires.md, .vscode, rapports) vient d autres sessions : inchange hors docs voulus : oui

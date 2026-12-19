@@ -1,0 +1,41 @@
+# Comment jouer : fleches REELLES du clavier entre ses boutons, depuis le titre (CELEBORN-1235, Tutoriel.md prio:312)
+# hol.UI.Key envoie de vrais evenements Slate ; le journal imprime "Key pressed: <touche> (focus: <chemin>)". Haut / Bas ne doivent pas quitter
+# l'ecran Comment jouer (le titre et Apprendre sont derriere, dans la meme fenetre) : Entree apres Bas puis Haut doit encore tourner la page.
+frames 30
+open /Game/Maps/MainMenu
+waitmap MainMenu
+waitui
+r.SetRes 1920x1080w
+hol.UI.Language fr
+frames 20
+hol.UI.Learn
+waitlog Learn: learn: open
+frames 20
+hol.UI.Key Down 0 0.1
+frames 10
+hol.UI.Key Down 0 0.1
+frames 10
+hol.UI.Key Enter 0 0.1
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 20
+capture howto_keys_open
+note Comment jouer ouvert depuis Apprendre : Suivant en or (premier bouton actif).
+hol.UI.Key Down 0 0.1
+frames 10
+capture howto_keys_down
+note Fleche bas : le focus reste dans Comment jouer (Suivant toujours en or), il ne part pas vers le titre derriere.
+hol.UI.Key Up 0 0.1
+frames 10
+hol.UI.Key Enter 0 0.1
+waitlog HowToPlay: howtoplay: page 2
+frames 20
+capture howto_keys_page2
+note Entree apres bas puis haut : page 2 affichee, Suivant en or.
+hol.UI.Key Left 0 0.1
+frames 10
+hol.UI.Key Enter 0 0.1
+waitlog HowToPlay: howtoplay: page 1 Economy
+frames 20
+capture howto_keys_page1
+note Fleche gauche puis Entree : Precedent tourne la page, retour page 1.
+quit

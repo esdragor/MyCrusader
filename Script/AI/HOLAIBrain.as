@@ -368,6 +368,16 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 				if (Bait.bSend)
 				{
 					HOLAIOrder::IssueAIMoveOrder(PlayerIndex, Bait.UnitIds, Bait.Target);
+					// ELROND-0950: a line for the scenario volcano_bait (waitlog) and the journal: who is sent, and where.
+					FVector BaitAt = Bait.Target;
+					for (int BaitIndex = 0; BaitIndex < VolcanoSummary.Army.Num(); BaitIndex++)
+					{
+						if (VolcanoSummary.Army[BaitIndex].Id == Bait.UnitIds[0])
+						{
+							BaitAt = VolcanoSummary.Army[BaitIndex].Location;
+						}
+					}
+					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait: {Bait.UnitIds.Num()} unit(s) sent to ({Bait.Target.X}, {Bait.Target.Y}) at step {GetStepIndex()}, unit {Bait.UnitIds[0]} now at ({BaitAt.X}, {BaitAt.Y}), {(BaitAt - Bait.Target).Size()} cm from the target");
 				}
 				else if (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData))
 			{

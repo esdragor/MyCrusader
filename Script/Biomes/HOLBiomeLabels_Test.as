@@ -35,3 +35,25 @@ void Test_BiomeLabelMapDefaultUnknownKey(FUnitTest& T)
 	FString Fresh = HOLBiomeLabel::MapDefault(HOLBiome::KeyOf(HOLBiome::FreshGrass)).ToString();
 	T.AssertEquals(Fresh, Unknown, "an unknown biome key reads as fresh grass");
 }
+
+// The lobby's list (B4): "Défaut : <map's biome>" first, then the five names; the keys the manager speaks of ("default" first, then HOLBiome::At's) go
+// both ways; an unknown key or a number past the list reads as the first choice.
+void Test_BiomeLabelLobbyChoices(FUnitTest& T)
+{
+	TArray<FText> Choices = HOLBiomeLabel::Choices(HOLBiome::KeyOf(HOLBiome::Snow));
+	T.AssertEquals(HOLBiome::Count + 1, Choices.Num(), "the default choice and the five biomes");
+	if (Choices.Num() != HOLBiome::Count + 1)
+		return;
+	T.AssertEquals(HOLBiomeLabel::MapDefault(HOLBiome::KeyOf(HOLBiome::Snow)).ToString(), Choices[0].ToString(), "the first choice names the map's biome");
+	for (int Index = 0; Index < HOLBiome::Count; Index++)
+	{
+		T.AssertEquals(HOLBiomeLabel::Name(Index).ToString(), Choices[Index + 1].ToString(), f"choice {Index + 1} is biome {Index}");
+		T.AssertEquals(HOLBiome::KeyOf(Index), HOLBiomeLabel::ChoiceKey(Index + 1), f"choice {Index + 1} speaks of the key of biome {Index}");
+		T.AssertEquals(Index + 1, HOLBiomeLabel::ChoiceIndex(HOLBiome::KeyOf(Index)), f"the key of biome {Index} is choice {Index + 1}");
+	}
+	T.AssertEquals("default", HOLBiomeLabel::ChoiceKey(0), "choice 0 is the settings' default");
+	T.AssertEquals("default", HOLBiomeLabel::ChoiceKey(HOLBiome::Count + 1), "a number past the list is the default");
+	T.AssertEquals(0, HOLBiomeLabel::ChoiceIndex("default"), "the key default is choice 0");
+	T.AssertEquals(0, HOLBiomeLabel::ChoiceIndex("no_such_biome"), "an unknown key is choice 0");
+	T.AssertTrue(HOLBiomeLabel::Title().ToString().Len() > 0, "the list has a label");
+}

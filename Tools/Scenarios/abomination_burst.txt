@@ -1,0 +1,32 @@
+# GALADRIEL-1300 (prio:62, Legions tier 3, D184, Q-abomination-eclatement-1235 = defaut A) : l'ECLATEMENT de l'Abomination, rejoue en monde reel (jamais vu a l'ecran jusque-la : test seul HeroesOfLiberty.Animation.Corpse.AbominationBursts).
+# Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1). Une Abomination (slot 0) est blessee a 1 % (hol.Cheat.Wound 1), 2 Lanciers de l'Aube (slot 1) la tuent ; a sa mort elle eclate en 4 cadavres de Lancier (cercle de 150 cm, HOLCorpse::AbominationBurst / BurstRadiusCm). L'Abomination n'a pas de maillage dans cette branche (DA_Art_Abomination est ailleurs) : on voit les cadavres, pas la creature.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 1 Abomination 0 50
+waitlog SpawnHere: 1 Abomination of slot 0
+hol.Camera.FocusNear 4000 0
+hol.Camera.Zoom 3
+frames 20
+hol.Units.CorpseReport
+hol.HUD.Report
+capture abomination_burst_before
+note 1. Aucun cadavre au sol : l'Abomination vit encore (sans maillage dans cette branche : un cylindre gris, forme du moteur).
+hol.Select.Type Abomination last
+waitlog Selection: Abomination
+frames 20
+hol.Cheat.Wound 1
+waitlog wound to 1
+hol.Units.SpawnHere 2 Spearman 1 400
+waitlog SpawnHere: 2 Spearman of slot 1
+wait 6
+hol.Units.Where 0
+hol.Units.Where 1
+hol.Units.CorpseReport
+hol.HUD.Report
+capture abomination_burst_after
+note 2. L'Abomination est morte : 4 cadavres de Lancier couches en cercle autour de l'endroit de sa mort, a cote des 2 Lanciers de l'Aube debout.
+hol.Test.Sanity
+quit

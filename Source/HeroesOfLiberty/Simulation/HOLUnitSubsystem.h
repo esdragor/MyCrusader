@@ -49,6 +49,8 @@ struct FHOLUnitSpawnRequest
 	uint8 OwnerPlayer = 0;
 	/** The units take no population place (the Templar crusaders, D88 / D96: a call's column does not use the slot's cap). */
 	bool bOutsidePopulation = false;
+	/** GALADRIEL-1300 (D184, Cursed Cemetery): above 0, the units are TEMPORARY: removed alive (no body) this many seconds after their birth (ExpireTemporaryUnits). */
+	float LifetimeSeconds = 0.f;
 	/** Once born, the units go there (a building's rally point, J4, D288). */
 	bool bHasMoveTarget = false;
 	FVector MoveTarget = FVector::ZeroVector;
@@ -115,6 +117,10 @@ public:
 	 * is emptied. The displaying machine's reception takes them off the field (HOLCorpse::TakeNearest).
 	 */
 	void DrainBodiesTaken(TArray<FHOLUnitDeathRecord>& OutBodies);
+	/** GALADRIEL-1300 (D184): queues the removal, alive and silent (no body), of every temporary unit whose time (FHOLUnitSpawnRequest::LifetimeSeconds) is up at Now (world seconds). Returns how many. */
+	int32 ExpireTemporaryUnits(double Now);
+	/** GALADRIEL-1300: one entry (the owner's slot) per living temporary unit, so the script counts them against its cap. */
+	void GetTemporaryOwners(TArray<int32>& OutOwners) const;
 	void RequestDestroyAllUnits();
 	/**
 	 * D358: a defeated slot collapses. Every living unit of Owner goes to 0 health and Dying (MarkUnitDying): the combat
@@ -295,6 +301,8 @@ private:
 		bool bDying = false;
 		/** Born outside the population (FHOLUnitSpawnRequest::bOutsidePopulation): no place, ever. */
 		bool bOutsidePopulation = false;
+		/** GALADRIEL-1300: world time (s) at which a temporary unit is removed (FHOLUnitSpawnRequest::LifetimeSeconds); 0 = permanent. */
+		double ExpiresAt = 0.0;
 		/** F7 lot 2: the building it is garrisoned in (SetGarrison); null on the field. A building gone lets it back into the views. */
 		TWeakObjectPtr<AHOLBuilding> Garrison;
 		/** FORTIFICATIONS prio:251: the wall segment whose wall walk it stands on (SetOnRampart); null on the ground. */
@@ -352,6 +360,8 @@ private:
 	FRandomStream SpawnRandom{ SpawnSeed };
 	/** GALADRIEL-2230: the bounded log of deaths (RecordUnitDeath), 512 at most. */
 	TArray<FHOLUnitDeathRecord> DeathLog;
+	/** GALADRIEL-1300: a temporary unit was born (ExpireTemporaryUnits walks the units only then). */
+	bool bAnyTemporary = false;
 	int32 NextDeathSequence = 1;
 	/** GALADRIEL-0918: the deaths TakeDeath raised, read once by DrainBodiesTaken; 64 at most (a machine that draws nothing never drains). */
 	TArray<FHOLUnitDeathRecord> BodiesTaken;
