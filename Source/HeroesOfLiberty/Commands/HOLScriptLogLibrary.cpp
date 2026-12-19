@@ -56,3 +56,9 @@ bool UHOLScriptLogLibrary::LogError(const FName Category, const FString& Line)
 {
 	return Emit(Category, ELogVerbosity::Error, Line);
 }
+
+double UHOLScriptLogLibrary::WallSeconds()
+{
+	// STUB (red commit): the real read of the wall clock comes in the fix commit.
+	return 0.0;
+}

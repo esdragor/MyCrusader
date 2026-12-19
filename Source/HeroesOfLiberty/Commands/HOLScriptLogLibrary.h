@@ -35,6 +35,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Log")
 	static bool LogError(FName Category, const FString& Line);
 
+	/** FARAMIR-1915 (D839 liaison, measure): the wall clock in seconds (FPlatformTime::Seconds), not the game clock: it keeps running while the game is paused or slowed, so a script can time a stretch of its own work (the cost of follow_cost) as the difference of two reads. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Log")
+	static double WallSeconds();
+
 private:
 	static bool Emit(FName Category, ELogVerbosity::Type Verbosity, const FString& Line);
 };
