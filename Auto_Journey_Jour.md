@@ -276,3 +276,5 @@ Bilan CLOTURE-0029 (a) a (e) archive le 2026-12-21 par 0a-JOUR-0944 : `Docs\Arch
 | 0a-FILE-0944 | HeroesOfLiberty-MyCrusader | main | 6586aa1d0 | Nettoyage 0a Auto_Journey_File.md : PASS, prio:20 corrigée ; reste : flèche de source doublée sur 9 lignes générées (make_tracking) | non |
 | 0a-RETOURSDIR-0944 | HeroesOfLiberty-MyCrusader | main | f4f829330 | Nettoyage 0a dossier Retours\ : PASS, rien à archiver | non |
 | 0a-PROC-0944 | HeroesOfLiberty-MyCrusader | main | c8cf1e8ce | Nettoyage 0a Auto_Journey.md + Checklist : PASS, _avant_0944 | non |
+| ARWEN-0944 | HeroesOfLiberty-Arwen | arwen-319-0944 | - | prio:319 cartes Crown / ElDorado / Fords Small, éditeur seul ; lancé par une AUTRE session (vu par ETAPE0-0950), non piloté ici | non |
+- check-list lue par ETAPE0 (L34) : ETAPE0-0950, 09:5x ; sync 0-SYNC-0950 code 0 (Faramir conflit watch_line_test.ps1, Arwen et Legolas sautés) ; plan vague 1 dans Docs\Rapports\ETAPE0-0950.md.
