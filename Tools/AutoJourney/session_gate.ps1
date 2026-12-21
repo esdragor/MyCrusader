@@ -60,6 +60,19 @@ if (-not $RetoursDir) { $RetoursDir = "$Main\Retours" }
 if (-not $JourFile) { $JourFile = "$Main\Auto_Journey_Jour.md" }
 $Fails = 0
 function Say([string]$Level, [string]$Msg) { if ($Level -eq 'FAIL') { $script:Fails++ }; Write-Output ("{0,-4} {1}" -f $Level, $Msg) }
+# prio:339 (GALADRIEL-1845, CLOTURE-1655) : worktree d'une AUTRE session = meme detection que sync_worktrees.ps1 (ForeignSession.ps1) : declare dans Docs\ForeignWorktrees.txt (-ForeignFile),
+# nomme par -Exclude (nom court, dossier ou BRANCHE), ou IN_USE.txt qui nomme un agent sans ENONCE-<agent>.txt dans -EnonceDir. Renvoie une phrase, ou $null (worktree de la seance).
+. (Join-Path $PSScriptRoot 'ForeignSession.ps1')
+function Get-GateForeignNote([string]$Dir) {
+  $ff = if ($ForeignFile) { $ForeignFile } else { Join-Path $Main 'Docs\ForeignWorktrees.txt' }
+  $ed = if ($EnonceDir) { $EnonceDir } else { Join-Path $Main 'Docs\Rapports' }
+  $decl = Get-ForeignWorktreeEntry $ff $Dir
+  if ($decl) { return ("declare ({0}) [Docs\ForeignWorktrees.txt]" -f $decl.Reason) }
+  $br = [string](git -C $Dir rev-parse --abbrev-ref HEAD 2>$null)
+  $note = Get-ExcludedWorktreeNote (@($Exclude) -join ',') $Dir $br
+  if (-not $note) { $note = Get-InUseForeignAgentNote $Dir $ed }
+  return $note
+}
 # Suivi genere (2026-12-01) : blocs de la file et d'EtapeDefini.md a jour avec les documents de sujet ; FAIL seulement (aucune ligne PASS).
 function Test-Tracking([string]$Copy) {
   $tk = (& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'make_tracking.ps1') -Root $Copy -Check 2>&1 | Out-String).Trim()
@@ -249,7 +262,9 @@ if ($Phase -eq 'Launch') {
   foreach ($w in $wts) {
     $n9 = Split-Path $w -Leaf
     if ($Exclude -contains ($n9 -replace '^HeroesOfLiberty-', '')) { continue }
-    $b9 = [int](git -C $w rev-list --count 'HEAD..main' 2>$null)
+    $fgn9 = Get-GateForeignNote $w
+    if ($fgn9) { Say 'WARN' "$n9 : SAUTE (ETRANGER : $fgn9) : retard sur main non controle (worktree d'une autre session)"; continue }
+    $b9 =[int](git -C $w rev-list --count 'HEAD..main' 2>$null)
     if ($b9 -gt 0) { Say 'WARN' "$n9 : retard de $b9 commit(s) sur main : au debut de la seance lancer Tools\AutoJourney\sync_worktrees.ps1 AVANT le premier lancement" }
   }
 
@@ -664,7 +679,10 @@ if ($Phase -eq 'Close') {
   foreach ($w in $wts) {
     $n = Split-Path $w -Leaf
     if ($Exclude -contains ($n -replace '^HeroesOfLiberty-', '')) { Say 'WARN' "$n : exclu du perimetre (-Exclude), non controle" ; continue }
-    $dirty = @(git -C $w status --short 2>$null | Where-Object { $_ -notmatch 'IN_USE\.txt' -and $_ -match '^ ?[MADR]' })
+    # prio:339 (GALADRIEL-1845, CLOTURE-1655) : meme detection que sync_worktrees.ps1 (ForeignSession.ps1) : le worktree d'une AUTRE session n'est pas du perimetre de la seance
+    $fgn = Get-GateForeignNote $w
+    if ($fgn) { Say 'WARN' "$n : SAUTE (ETRANGER : $fgn) : retard sur main et fichiers non commites non controles (worktree d'une autre session)" ; continue }
+    $dirty =@(git -C $w status --short 2>$null | Where-Object { $_ -notmatch 'IN_USE\.txt' -and $_ -match '^ ?[MADR]' })
     if ($dirty.Count -gt 0) { Say 'FAIL' "$n : $($dirty.Count) fichier(s) suivi(s) NON commite(s) (commiter sur la branche, jamais laisser en l'air)" } else { Say 'PASS' "$n : propre" }
     $behind = [int](git -C $w rev-list --count 'HEAD..main' 2>$null)
     if ($behind -gt 0) { Say 'FAIL' "$n : retard de $behind commit(s) sur main : L8-9, lancer Tools\AutoJourney\sync_worktrees.ps1 -NoBuild (ou avec build) avant le bilan, aucun agent ne tourne" } else { Say 'PASS' "$n : a jour avec main" }
@@ -697,6 +715,8 @@ if ($Phase -eq 'Close') {
     foreach ($jn in @($jRoots.Keys)) {
       $jr = $jRoots[$jn]
       if ($Exclude -contains ($jn -replace '^HeroesOfLiberty-', '')) { continue }
+      # prio:339 : un worktree d'une autre session figure parfois au tableau du jour (ARWEN-0944) : jamais FAIL « pas a main » dessus (meme detection que sync_worktrees.ps1)
+      if ($jn -ne 'copie principale' -and (Test-Path $jr)) { $jfn = Get-GateForeignNote $jr; if ($jfn) { Say 'WARN' "$jn : L15-1 SAUTE (ETRANGER : $jfn) : position par rapport a main et binaire non controles"; continue } }
       if (-not (Test-Path $jr)) { Say 'WARN' "$jn : L15-1 worktree du tableau du jour introuvable ($jr) : non controle"; continue }
       $jBad = 0
       $lr = (@(git -C $jr rev-list --left-right --count 'main...HEAD' 2>$null) -join ' ')
