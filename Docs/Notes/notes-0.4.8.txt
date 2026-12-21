@@ -1,8 +1,10 @@
 Nouveautés depuis la V 0.4.7 (19 déc), de la plus récente à la plus ancienne.
-- Cartes : sur La Couronne et El Dorado (petite taille), le relais du milieu quitte les coulées du volcan.
+- Cartes : sur La Couronne, El Dorado et Les Gués (petite taille), le relais du milieu quitte les coulées du volcan.
+- IA et volcan : ses appâts partent assez tôt pour être sur la coulée avant l'évacuation, et un appât arrivé sur sa cible n'est plus relancé.
+- Mêlée : un soldat libre ne fait plus demi-tour en boucle ; il ne suit un demi-tour de sa route voulue qu'après 1 s.
+- Croisade : les croisés ne sont ni sélectionnables ni commandables par le joueur.
 - Croisade : un camp déjà vaincu ne reçoit plus de croisés.
 - Escarmouche guidée : l'objectif de l'armée passe avant celui du palier.
-- IA et volcan : ses appâts partent assez tôt pour être sur la coulée avant l'évacuation.
 - Aura de l'Aube, Serrez les rangs et Bannière : l'effet du héros atteint aussi les camps alliés ; Boucliers levés protège aussi les unités alliées dans son aura.
 - Apprendre : les flèches et la croix de la manette restent dans la colonne ou la rangée de boutons ; Échap et B ferment Apprendre et Comment jouer depuis l'écran titre, sans bouton resté surligné.
 - Duel de héros : le vainqueur de l'Aube retrouve aussitôt sa Bannière.

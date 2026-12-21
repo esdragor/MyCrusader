@@ -1,8 +1,10 @@
 What's new since V 0.4.7 (Dec 19), most recent first.
-- Maps: on The Crown and El Dorado (small size), the middle relay moves off the volcano's lava flows.
+- Maps: on The Crown, El Dorado and The Fords (small size), the middle relay moves off the volcano's lava flows.
+- AI and volcano: its baits leave early enough to stand on the flow before the evacuation, and a bait that has reached its target is no longer sent again.
+- Melee: a free soldier no longer turns back and forth in a loop; it follows a half turn of its wanted way only after 1 s.
+- Crusade: the crusaders can no longer be selected or commanded by the player.
 - Crusade: a camp that is already defeated no longer receives crusaders.
 - Guided skirmish: the army objective now comes before the tier objective.
-- AI and volcano: its baits leave early enough to stand on the flow before the evacuation.
 - Dawn Aura, Close Ranks and Banner: the hero's effect also reaches allied camps; Shields Raised also protects the allied units inside his aura.
 - Learn: the arrow keys and the pad's D-pad stay inside the button column or row; Escape and B close Learn and How to play from the title screen, with no button left highlighted.
 - Hero duel: the Dawn's winner gets his Banner back at once.
