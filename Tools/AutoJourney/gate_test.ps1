@@ -1,7 +1,7 @@
 # gate_test.ps1 : test d'effet des outils de processus (L7-1, L7-4, L7-6, L7-8, L7-2). Aucun C++, aucun editeur.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier>   (sortie : PASS/FAIL par cas, code 1 s'il y a un FAIL)
 # Les cas travaillent sur de FAUX worktrees dans %TEMP% (processus factices, DLL factice, Retours factice).
-param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch)
+param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch) ; 'rapports' : seul le bloc prio:332 (Close : -Fix des rapports non suivis)
 $ErrorActionPreference = 'Continue'
 $Here =Split-Path -Parent $MyInvocation.MyCommand.Path
 $Gate = Join-Path $Here 'session_gate.ps1'
@@ -26,6 +26,49 @@ Check ($cErr -eq '' -and $cDelta -eq 1 -and $cOut -match '(?m)^FAIL ELROND-1357 
 if ($env:HOL_GATE_ONLY -eq 'check') { Write-Output ("=> {0} PASS, {1} FAIL (HOL_GATE_ONLY=check)" -f $Passes, $Fails); if ($Fails -gt 0) { exit 1 } else { exit 0 } }
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('gatetest-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $Tmp | Out-Null
+# --- prio:332 (FARAMIR-0955) : l'etape de cloture (session_gate -Phase Close) releve les rapports NON SUIVIS de Docs\Rapports de la copie
+# principale aux fins de ligne MELEES (Write en LF puis Add-Content en CRLF), les nomme en WARN puis lance eol_check -Fix sur eux (CRLF, jamais
+# git add). Ni les rapports propres, ni les rapports LF seuls, ni un fichier SUIVI mixte hors Docs\Rapports ne sont touches. Teste sur le chemin
+# ordinaire ET sur le chemin -Integration -AgentName (brief_commun 3n). Valeurs attendues : octets relus apres l'appel, jamais recopiees.
+function Get-EolCounts([string]$Path) {
+  $by = [IO.File]::ReadAllBytes($Path); $crlf = 0; $lf = 0
+  for ($i = 0; $i -lt $by.Length; $i++) { if ($by[$i] -eq 10) { if ($i -gt 0 -and $by[$i - 1] -eq 13) { $crlf++ } else { $lf++ } } }
+  [pscustomobject]@{ Crlf = $crlf; Lf = $lf }
+}
+$RpAttr = Join-Path (Split-Path -Parent (Split-Path -Parent $Here)) '.gitattributes'
+$RpEmpty = Join-Path $Tmp 'rp_empty'; New-Item -ItemType Directory -Path $RpEmpty -Force | Out-Null
+foreach ($rpMode in 'ordinaire', 'integration') {
+  $RpMain = Join-Path $Tmp ('rp_main_' + $rpMode)
+  New-Item -ItemType Directory -Path (Join-Path $RpMain 'Docs\Rapports') -Force | Out-Null
+  git -C $RpMain init -q 2>&1 | Out-Null
+  Copy-Item $RpAttr (Join-Path $RpMain '.gitattributes')
+  $rpMixed = Join-Path $RpMain 'Docs\Rapports\AGENT-MIXTE.md'
+  $rpLfOnly = Join-Path $RpMain 'Docs\Rapports\AGENT-LF.md'
+  $rpCrlf = Join-Path $RpMain 'Docs\Rapports\AGENT-CRLF.md'
+  $rpTracked = Join-Path $RpMain 'Docs\Rapports\SUIVI.md'
+  [IO.File]::WriteAllBytes($rpMixed, [Text.Encoding]::UTF8.GetBytes("a`nb`nc`r`nd`r`n"))
+  [IO.File]::WriteAllBytes($rpLfOnly, [Text.Encoding]::UTF8.GetBytes("a`nb`n"))
+  [IO.File]::WriteAllBytes($rpCrlf, [Text.Encoding]::UTF8.GetBytes("a`r`nb`r`n"))
+  [IO.File]::WriteAllBytes($rpTracked, [Text.Encoding]::UTF8.GetBytes("a`r`nb`r`n"))
+  git -C $RpMain add -- 'Docs/Rapports/SUIVI.md' 2>&1 | Out-Null
+  git -C $RpMain -c user.name=t -c user.email=t@t commit -q -m t 2>&1 | Out-Null
+  [IO.File]::WriteAllBytes($rpTracked, [Text.Encoding]::UTF8.GetBytes("a`r`nb`nc`r`n"))   # fichier SUIVI mixte : hors de ce que prio:332 corrige
+  $rpBefore = Get-EolCounts $rpMixed; $rpLfBefore = Get-EolCounts $rpLfOnly; $rpTrBefore = Get-EolCounts $rpTracked
+  $rpExtra = if ($rpMode -eq 'integration') { @('-Integration', '-AgentName', 'INTEG-0955') } else { @('-AgentName', 'FARAMIR-0955') }
+  $rpOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Close -End 23:59 -WorktreesDir $RpEmpty -RetoursDir $RpEmpty -MainDir $RpMain @rpExtra | Out-String
+  $rpAfter = Get-EolCounts $rpMixed; $rpLfAfter = Get-EolCounts $rpLfOnly; $rpTrAfter = Get-EolCounts $rpTracked
+  $rpStaged = @(git -C $RpMain diff --cached --name-only 2>$null)
+  Check ($rpOut -match '(?m)^WARN .*AGENT-MIXTE\.md') "prio:332 ($rpMode) close: le rapport non suivi aux fins de ligne melees est nomme en WARN" $rpOut
+  Check ($rpBefore.Lf -gt 0 -and $rpAfter.Lf -eq 0 -and $rpAfter.Crlf -eq ($rpBefore.Crlf + $rpBefore.Lf)) "prio:332 ($rpMode) close: eol_check -Fix applique, tout le rapport en CRLF, aucune ligne perdue" ("avant=" + $rpBefore.Crlf + "/" + $rpBefore.Lf + " apres=" + $rpAfter.Crlf + "/" + $rpAfter.Lf)
+  Check ($rpLfAfter.Lf -eq $rpLfBefore.Lf -and $rpLfAfter.Crlf -eq $rpLfBefore.Crlf) "prio:332 ($rpMode) close: un rapport LF seul (non mixte) n'est pas touche" ("avant=" + $rpLfBefore.Lf + " apres=" + $rpLfAfter.Lf)
+  Check ($rpTrAfter.Lf -eq $rpTrBefore.Lf -and $rpTrAfter.Crlf -eq $rpTrBefore.Crlf) "prio:332 ($rpMode) close: un fichier SUIVI mixte n'est pas corrige par cette etape" ("avant=" + $rpTrBefore.Lf + " apres=" + $rpTrAfter.Lf)
+  Check ($rpStaged.Count -eq 0) "prio:332 ($rpMode) close: aucun rapport mis en scene (git add)" ($rpStaged -join ',')
+}
+if ($Only -eq 'rapports') {
+  Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+  Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc prio:332 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
+  if ($Fails -gt 0) { exit 1 } else { exit 0 }
+}
 # L32-4 : depot jetable vide pour les appels Launch du test (le plafond L28-8 compte SES worktrees, jamais ceux du depot reel)
 $GwRepo = Join-Path $Tmp 'GwRepo'
 & git.exe init -q $GwRepo 2>&1 | Out-Null
