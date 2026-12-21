@@ -325,3 +325,5 @@ Bilan CLOTURE-0029 (a) a (e) archive le 2026-12-21 par 0a-JOUR-0944 : `Docs\Arch
 | L27-12 relevé et verdict version | appliquée | 0.4.7, 402 commits, OUI |
 | L34-1 relevé suivi / code (7b) | NON appliquée | temps (intégration et builds de 1700-1900 s) |
 | Règle de durée (15 min au plus) | NON appliquée | clôture finie vers 14:2x (fin 13:44, plafond 14:15) : builds sous charge |
+| INTEG-ELROND-1520 | HeroesOfLiberty-Sauron | integ-1520 | 6b8d60799 | FINI 15:58 : elrond-0955 (prio:142, C++) dans main 6b8d60799 (gate Merge 0 FAIL, verif 3108/3108 sur l'arbre identique Elrond, after_commit main PASS build 921 s tests 3108/3108) ; pre-vols des 6 essais sur main : 6 PASS, 14 PNG vus ; 7e (melee_stuck_8) PAS DONNABLE (audit sans .look), 1 passe Sanity OK ; rapport Docs\Rapports\INTEG-ELROND-1520.md | C++ (fusion) |
+| ARWEN-FIX-1520 | HeroesOfLiberty-Galadriel | arwen-fix-1520 | - | sync_worktrees: exclure worktrees etrangers / hors seance (prio outil) puis Fords Small prio:319 | sans C++ |
