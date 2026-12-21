@@ -1,6 +1,8 @@
 # agents_table.ps1 (L15-4, 2026-11-22) : ajoute / met a jour UNE ligne du tableau "## Agents du <date du jour>" d'Auto_Journey_Jour.md
 # sans Edit ni reecriture de lignes longues (L15-10 : 3 lignes en double et des id "-" jamais remplis le 2026-11-15).
-# Usage (8 colonnes : Agent, id, Worktree, Tache, C++, Lance, Fini, Resume) :
+# Largeur (AGTABLE-1155) : le tableau du jour reel a 6 colonnes (Agent, Worktree, Branche, Commits, Tache, C++ : launch_agent.ps1) ; -Add suit l'en-tete,
+#   -Update suit la ligne : a 6 colonnes le resume s'ajoute a la cellule Tache (apres " => ", remplace le precedent), -Id et l'heure ne sont pas ecrits.
+# Usage (ancien format a 8 colonnes : Agent, id, Worktree, Tache, C++, Lance, Fini, Resume) :
 #   ajouter : powershell -ExecutionPolicy Bypass -File <worktree>\Tools\AutoJourney\agents_table.ps1 -Add <agent> -Id <id> -Worktree <worktree> -Task "<tache>" -Cpp oui|non [-Jour <fichier>]
 #   mettre a jour : powershell -ExecutionPolicy Bypass -File <worktree>\Tools\AutoJourney\agents_table.ps1 -Update <agent> -Summary "<texte>" [-Jour <fichier>]
 # Regles :
@@ -85,6 +87,13 @@ if ($lastRow -lt 0) { Refuse "aucun tableau dans la section '$secHeader'" }
 
 if ($IsAdd) {
     if ($hits.Count -gt 0) { Refuse ("$Agent existe deja dans la section du jour (ligne " + ($hits[0] + 1) + ") : utiliser -Update") }
+    # AGTABLE-1155 : la largeur est celle de l'en-tete du tableau du jour (6 : launch_agent.ps1 ; 8 : ancien format de ce script)
+    $hdrRow = -1
+    for ($i = $start + 1; $i -lt $end; $i++) { if ($lines[$i].StartsWith('|')) { $hdrRow = $i; break } }
+    if (([regex]::Split($lines[$hdrRow], $PipeRe)).Count -eq 8) {
+        $cppText6 = if ($Cpp -eq 'oui') { 'C++ : raison dite dans la tache' } else { 'sans C++' }
+        $NewRow = '| ' + $Agent + ' | ' + (Cell $Worktree 'Worktree') + ' | - | - | ' + (Cell $Task 'Task') + ' | ' + $cppText6 + ' |'
+    }
     $eol = if ($lastRow -lt $seps.Count) { $seps[$lastRow] } elseif ($lastRow -gt 0) { $seps[$lastRow - 1] } else { "`r`n" }
     if ($lastRow -lt $seps.Count) { $seps.Insert($lastRow, $eol) } else { $seps.Add($eol) }
     $lines.Insert($lastRow + 1, $NewRow)
@@ -95,9 +104,15 @@ if ($IsAdd) {
     if ($hits.Count -gt 1) { Refuse ("$Agent present sur " + $hits.Count + " lignes (" + (($hits | ForEach-Object { $_ + 1 }) -join ', ') + ") : ambigu") }
     $target = $hits[0]
     $tok = [regex]::Split($lines[$target], $PipeRe)
-    if ($tok.Count -lt 10) { Refuse ("ligne " + ($target + 1) + " : moins de 8 colonnes") }
-    $tok[7] = ' ' + $Now + ' '
-    $tok[8] = ' ' + $SummaryCell + ' '
+    if ($tok.Count -eq 8) {
+        # AGTABLE-1155 : ligne a 6 colonnes (| Agent | Worktree | Branche | Commits | Tache | C++ |, ecrite par launch_agent.ps1) : pas de colonne Fini / Resume ;
+        # le resume s'ajoute a la cellule Tache apres ' => ' (un 2e -Update remplace le precedent resume, il ne s'empile pas)
+        $taskOnly = ([regex]::Split($tok[5].Trim(), ' => '))[0]
+        $tok[5] = ' ' + $taskOnly + ' => ' + $SummaryCell + ' '
+    } elseif ($tok.Count -ge 10) {
+        $tok[7] = ' ' + $Now + ' '
+        $tok[8] = ' ' + $SummaryCell + ' '
+    } else { Refuse ("ligne " + ($target + 1) + " : ni 6 ni 8 colonnes") }
     $lines[$target] = ($tok -join '|')
     $expected = $lines[$target]
 }
