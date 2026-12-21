@@ -24,3 +24,4 @@ Impact joueur : la fenêtre de défi (Accepter / Refuser) n'apparaît jamais dev
 - Rejeu par l'utilisateur de `celeborn_duel_en` (commande dans `E-celeborn_duel_en.md`) pour clore le bug.
 - `ai_normal` et `art_try` : corrigés sans rejeu (changement de texte `quiet`).
 - Une vague repoussée très tôt (< 60 s) fait désormais passer au chapitre 7 pendant le `wait` : la marche F4 + clic droit part après le `wait 60` ; le défi de l'IA peut alors arriver pendant ce `wait` si le héros du joueur est près du point de rencontre (non vu, hypothèse).
+## CLOS (CLOTURE-1655, 2026-12-21 16:5x) : l utilisateur a rejoue celeborn_duel_en apres le correctif (main 3a8c1d300) et repondu OK : bug clos, fiche archivee dans Docs\Archive\Retours_2026-12-21\.

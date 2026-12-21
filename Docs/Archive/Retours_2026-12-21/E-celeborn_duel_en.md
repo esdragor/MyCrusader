@@ -1,4 +1,4 @@
-# [CORRIGÉ 2026-12-21 16:4x, À REJOUER] E-celeborn_duel_en : en anglais, le héros ennemi te défie au centre de la carte ; la fenêtre de défi est 100 % anglaise, tu cliques sur Accept et le duel commence
+# [REPONDU OK 2026-12-21, CLOTURE-1655, ARCHIVE] E-celeborn_duel_en : en anglais, le heros ennemi te defie au centre de la carte ; la fenetre de defi est 100 % anglaise, tu cliques sur Accept et le duel commence
 
 CORRECTION (BUG-DUEL-1620, INTEG-DUEL-1645) : ton essai de 16:07 est resté bloqué avant le duel : le scénario perdait de vue la vague repoussée quand ton héros se battait (repoussée à 51 s au lieu de 98 s), donc ni la marche vers le centre ni le vidage des notes ne partaient, et les notes cachaient la fenêtre de défi. Corrigé (`quiet hol.Camera.Focus`, dans main 3a8c1d300) ; rejeu sur main : pré-vol PASS 147 s, 2 PNG rouverts et vus (voir ci-dessous). Si ton héros se bat contre la vague, le scénario passe maintenant quand même au chapitre 7.
 
@@ -25,4 +25,4 @@ Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\D
 Durée : environ 3 min au plus (le scénario dure environ 2,5 min). Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`
 
 Reponse precedente (16:17, essai avant correction) : BUG: jamais eu de demande de duel (utilisateur, REPONSES-1620) ; corrige par BUG-DUEL-1620 (fiche Retours\BUG-celeborn_duel_en-logmark.md), dans main 3a8c1d300.
-Reponse:
+Reponse: OK (utilisateur, 2026-12-21 16:5x, CLOTURE-1655 : rejoue apres le correctif BUG-DUEL-1620, duel vu)
