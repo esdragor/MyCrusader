@@ -49,6 +49,18 @@ try {
   Check ($staged.Count -eq 0) 'avec -Fix : le rapport non suivi n''est jamais mis en scene (git add)' ($staged -join ',')
   $out3 = @(& $Eol -Root $Tmp 2>&1); $code3 = $LASTEXITCODE
   Check ($code3 -eq 0) 'apres -Fix : eol_check code 0' ($out3 -join ' ')
+  # prio:332 (FARAMIR-0955) : -ReportsOnly (etape de cloture de session_gate) ne releve et ne corrige que les rapports NON SUIVIS ; un fichier SUIVI mixte reste intact
+  [IO.File]::WriteAllBytes((Join-Path $Tmp 'README.md'), [Text.Encoding]::UTF8.GetBytes("a`r`nb`nc`r`n"))
+  $rep5 = Join-Path $Tmp 'Docs\Rapports\AGENT-5.md'
+  [IO.File]::WriteAllText($rep5, "p`nq`n", $enc); [IO.File]::AppendAllText($rep5, "r`r`n", $enc)
+  $readmeBefore = Count-Eol (Join-Path $Tmp 'README.md'); $rep5Before = Count-Eol $rep5
+  $o5 = @(& $Eol -Root $Tmp -ReportsOnly 2>&1) -join "`n"
+  Check ($o5 -match 'MIXTE\s+Docs/Rapports/AGENT-5\.md' -and -not ($o5 -match 'README\.md')) 'prio:332 -ReportsOnly : liste le rapport non suivi mixte, pas le fichier suivi mixte' $o5
+  $o6 = @(& $Eol -Root $Tmp -ReportsOnly -Fix 2>&1) -join "`n"; $code6 = $LASTEXITCODE
+  $readmeAfter = Count-Eol (Join-Path $Tmp 'README.md'); $rep5After = Count-Eol $rep5
+  Check ($code6 -eq 0 -and $rep5After.Lf -eq 0 -and $rep5After.Crlf -eq ($rep5Before.Crlf + $rep5Before.Lf)) 'prio:332 -ReportsOnly -Fix : le rapport non suivi est en CRLF, aucune ligne perdue' ("code=$code6 crlf=" + $rep5After.Crlf + " lf=" + $rep5After.Lf + " out=" + $o6)
+  Check ($readmeAfter.Lf -eq $readmeBefore.Lf -and $readmeAfter.Crlf -eq $readmeBefore.Crlf) 'prio:332 -ReportsOnly -Fix : le fichier suivi mixte n''est pas modifie' ("avant lf=" + $readmeBefore.Lf + " apres lf=" + $readmeAfter.Lf)
+  [IO.File]::WriteAllBytes((Join-Path $Tmp 'README.md'), [Text.Encoding]::UTF8.GetBytes("a`r`nb`r`n"))   # remet le fichier suivi propre pour le cas du rapport verrouille ci-dessous
   # un rapport verrouille (un autre agent l'ecrit) ne fait pas planter l'outil (GLORFINDEL-1813_red.txt, 18:15) : saute, code 0
   $locked = Join-Path $Tmp 'Docs\Rapports\AGENT-3.md'
   [IO.File]::WriteAllText($locked, "a`nb`r`n", $enc)
