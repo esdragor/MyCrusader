@@ -16,6 +16,8 @@
 # generes non nommes restent modifies (le prochain commit_docs les prend). Test : tracking_tools_test.ps1.
 # Octet NUL (2026-12-02, GALADRIEL-1750) : un doc qui contient un octet NUL (fichier corrompu) est refuse : code 7, aucun commit, le fichier est nomme.
 # Rapports d'agents (2026-12-19, SAURON-1801, axe 8) : -Only accepte Docs\Rapports\<nom>.md|.txt (a plat, nomme ; ni sous-dossier ni .log ni code) : INTEG-1230 etait bloquee par ENONCE-GALADRIEL-1145.txt et GALADRIEL-1145.md (refus code 3). Jamais balayes sans -Only.
+# Code 9 (2026-12-21, FARAMIR-1840, prio:338) : git add ou git commit a echoue, ou HEAD inchange apres le commit : message ERREUR, jamais "commit <sha>" sur l'ancien HEAD.
+# L'ancien chemin d'un renommage (git mv) dans -Only est accepte : il n'est pas ajoute (deja indexe en suppression) mais il est commite avec le nouveau.
 param(
   [string]$Root ='C:\Users\baudo\Documents\MyCrusader',
   [string]$Message = '',
@@ -114,9 +116,25 @@ if ($LineTexts.Count -gt 0) {
 $tracked = @(& git.exe -C $Root -c core.quotepath=false diff --name-only --no-renames HEAD -- @Specs 2>$null | Where-Object { $_ })
 $new = @(& git.exe -C $Root -c core.quotepath=false ls-files --others --exclude-standard -- @Specs 2>$null | Where-Object { $_ -and $_ -notmatch $UntrackedSkip })
 $paths = @($tracked + $new | Sort-Object -Unique)
-& git.exe -C $Root add -A -- @paths 2>&1 | Out-Null
+if ($paths.Count -eq 0) { Write-Output 'rien a committer (aucun chemin de doc)'; exit 0 }
+# 2026-12-21 (FARAMIR-1840, prio:338) : l'ANCIEN chemin d'un git mv (absent de l'arbre ET de l'index, suppression deja indexee) fait echouer "git add -A -- <chemins>"
+# en bloc ("fatal: pathspec ... did not match") : rien n'etait ajoute, "git commit -- <chemins>" refusait alors le fichier non suivi, et le code de sortie etait jete : la
+# ligne "commit <sha>" annoncait l'ancien HEAD. Ces chemins sont retires de l'add (ils restent dans le commit), et un echec de add / commit ou un HEAD inchange = code 9.
+$addable = @($paths | Where-Object { (Test-Path -LiteralPath (Join-Path $Root $_.Replace('/', '\'))) -or (@(& git.exe -C $Root ls-files -- (':(literal)' + $_) 2>$null | Where-Object { $_ }).Count -gt 0) })
+if ($addable.Count -gt 0) {
+  $addOut = (& git.exe -C $Root add -A -- @addable 2>&1 | Out-String).Trim()
+  if ($LASTEXITCODE -ne 0) { Write-Output $addOut; Write-Output 'ERREUR : git add a echoue, rien commite'; exit 9 }
+}
 if (-not $Message) { $Message = 'Docs: session docs ' + (Get-Date -Format 'yyyy-MM-dd HH:mm') }
-& git.exe -C $Root commit -q -m $Message -- @paths 2>&1 | Out-Null
+$headBefore = (& git.exe -C $Root rev-parse HEAD 2>$null | Out-String).Trim()
+$commitOut = (& git.exe -C $Root commit -q -m $Message -- @paths 2>&1 | Out-String).Trim()
+$commitCode = $LASTEXITCODE
+$headAfter = (& git.exe -C $Root rev-parse HEAD 2>$null | Out-String).Trim()
+if ($commitCode -ne 0 -or $headAfter -eq $headBefore) {
+  if ($commitOut) { Write-Output $commitOut }
+  Write-Output ("ERREUR : git commit a echoue (code {0}, HEAD {1}) : rien commite, les fichiers restent modifies" -f $commitCode, $(if ($headAfter -eq $headBefore) { 'inchange' } else { 'change' }))
+  exit 9
+}
 $sha = (& git.exe -C $Root rev-parse --short HEAD 2>$null | Out-String).Trim()
 Write-Output ("commit {0} : {1} fichier(s)" -f $sha, $lines.Count)
 exit 0
