@@ -29,7 +29,10 @@ param(
   [int]$Minutes = 30,
   [switch]$NoGate,
   [string]$FeuVert = '',
-  [string]$ForeignFile = ''
+  [string]$ForeignFile = '',
+  [int]$Prio = 0,
+  [string]$QueueFile = '',
+  [string]$QueueRepo = ''
 )
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -45,6 +48,28 @@ if (-not (Test-Path $Root)) { Stop-Launch "ERREUR : worktree introuvable : $Root
 if (-not $ForeignFile) { $ForeignFile = Join-Path $MainRoot 'Docs\ForeignWorktrees.txt' }
 $foreignHit = Get-ForeignWorktreeEntry $ForeignFile $Root
 if ($foreignHit) { Stop-Launch "-Root $Root est un worktree ETRANGER declare ($($foreignHit.Reason)) : aucun agent dessus, ni remove / checkout / commit (Docs\ForeignWorktrees.txt)" 1 }
+
+# GALADRIEL-0955 (prio:331, axes 16 et 17 de AXES-2026-12-19) : -Prio N (la ligne de file donnee a l'agent), sans -Cpp : file_vs_main.ps1 -SansCpp -Prio N AVANT tout le reste
+#    (meme avec -NoGate, meme sur -Integration, brief_commun 3n) ; code 3 = la ligne est C++ ou editeur = FAIL, rien n'est ecrit ; code 2 = prio absente ou file illisible = FAIL ;
+#    une ligne PERIMEE (sha dans main / texte DANS main) n'est qu'un WARN. -QueueFile / -QueueRepo : tests (defaut <copie principale>\Auto_Journey_File.md).
+$fvmOn = $false; $fvmWarn = ''
+if ($Prio -gt 0 -and -not $Cpp) {
+  $fvmOn = $true
+  if (-not $QueueFile) { $QueueFile = Join-Path $MainRoot 'Auto_Journey_File.md' }
+  $fvmArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Here 'file_vs_main.ps1'), '-File', $QueueFile, '-SansCpp', '-Prio', [string]$Prio)
+  if ($QueueRepo) { $fvmArgs += @('-Repo', $QueueRepo) }
+  $fvmOut = @(& powershell.exe @fvmArgs 2>&1 | ForEach-Object { "$_" })
+  $fvmCode = $LASTEXITCODE
+  if ($fvmCode -eq 3) {
+    $fvmRefus = @($fvmOut | Where-Object { $_ -match '^REFUS' } | Select-Object -First 1)
+    Stop-Launch ('file_vs_main.ps1 -SansCpp -Prio ' + $Prio + ' = REFUS (code 3), pas de ligne C++ ou editeur a un agent sans C++ : ' + $(if ($fvmRefus.Count) { $fvmRefus[0] } else { 'voir file_vs_main.ps1' }) + ' ; relance avec -Cpp ou donne-lui une autre ligne') 1
+  }
+  if ($fvmCode -ne 0) {
+    $fvmErr = @($fvmOut | Where-Object { $_ -match '^ERREUR' } | Select-Object -First 1)
+    Stop-Launch ('file_vs_main.ps1 -SansCpp -Prio ' + $Prio + ' en echec (code ' + $fvmCode + ') : ' + $(if ($fvmErr.Count) { $fvmErr[0] } else { ($fvmOut | Select-Object -First 1) })) 2
+  }
+  if (@($fvmOut | Where-Object { $_ -match '^PERIMEE' }).Count) { $fvmWarn = ' WARN ligne prio:' + $Prio + ' PERIMEE selon file_vs_main (deja dans main ?)' }
+}
 
 # 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent
 #    (ARWEN-1415 / CELEBORN-1415 : rejeux -Root Haldir non comptes). Refus sans feu vert ecrit : -FeuVert <fichier existant, non vide>.
@@ -152,6 +177,7 @@ $diagText = if ($Diag) { ' Diagnostic d' + [char]0xE9 + 'l' + [char]0xE9 + 'gu' 
 $firstEditText = if ($isReader) { 'Agent de lecture (0a, ETAPE0, RECETTE, ESSAIS, INTEG, CLOTURE) : la regle du premier Edit ne t''est pas imposee, lis ce que ta tache demande puis ecris ton journal et ton rapport' } else { 'premier Edit avant le 6e appel' }
 # ELROND-1824 (prio:281, AX-1) : le budget de 45 appels est depasse presque a chaque fois ; ligne 5 de TOUT enonce : etape VERIFIER avant la 2e tache (un seul appel de test apres le dernier commit) et ce qui n'a pas ete verifie va dans NON VERIFIE du rapport
 $verifText = ' Etape VERIFIER avant toute 2e tache : relis ton diff et lance le test UNE fois apres ton dernier commit (45 appels presque toujours depasses : pas un appel de test par fichier) ; ce que tu n''as PAS verifie faute d''appels s''ecrit dans NON VERIFIE du rapport, jamais en silence.'
+if ($fvmOn) { $verifText += (' Avant la tache : powershell -ExecutionPolicy Bypass -File {0}\Tools\AutoJourney\file_vs_main.ps1 -SansCpp -Prio {1} (code 3 = REFUS : la ligne est C++ ou editeur, ne la fais pas, dis-le au rapport ; PERIMEE = deja dans main).' -f $MainRoot, $Prio) }
 $e.Add(('{0} : {1} ; {6} ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}{7}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText, $firstEditText, $verifText))
 # ELROND-1824 (prio:277, L15-9) : un agent de CODE (ni lecture ni -Bug) dont la tache ne donne ni fichier:ligne ni test rouge (modele ELROND-1123pd : l'enonce donne fichiers, lignes et le test rouge exact) = WARN en queue de la ligne PASS
 $briefWarn = ''
@@ -174,5 +200,5 @@ try {
 }
 catch { Stop-Launch "ERREUR : enonce non ecrit : $($_.Exception.Message)" 2 }
 $warn = if ($taken.Count) { ' WARN domaine pris par ' + ($taken -join ', ') } else { '' }
-Write-Output ('PASS {0} arret {1} enonce {2}{3}{4}' -f $Agent, $stop, $enonce, $warn, $briefWarn)
+Write-Output ('PASS {0} arret {1} enonce {2}{3}{4}{5}' -f $Agent, $stop, $enonce, $warn, $briefWarn, $fvmWarn)
 exit 0

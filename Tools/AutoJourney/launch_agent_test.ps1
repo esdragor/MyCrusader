@@ -380,6 +380,35 @@ foreach ($hi in @($false, $true)) {
     Check ($he -match ('passes d.int.gration ' + [char]0xE0 + ' encha.ner d.une traite')) "GALADRIEL-2045 ($hl) : le texte d'integration dit 'a enchainer d'une traite' avec la lettre a-grave" $he
   }
 }
+# GALADRIEL-0955 (prio:331, axes 16 et 17 de AXES-2026-12-19) : -Prio N sans -Cpp lance file_vs_main.ps1 -SansCpp -Prio N ; ligne C++ ou editeur (code 3) = FAIL, rien n'est ecrit ;
+# ligne script seul = PASS et l'enonce dit la commande ; -Cpp saute le controle ; prio absente = FAIL (code 2) ; sur le chemin ordinaire ET -Integration (brief_commun 3n), meme avec -NoGate
+$Queue = Join-Path $Tmp 'Auto_Journey_File.md'
+[IO.File]::WriteAllText($Queue, ((@(
+  '# file de test',
+  '- [ ] {prio:900 wt:X} (sans C++, outil) une ligne de script seul',
+  '- [ ] {prio:901 wt:X} (C++, lot) une ligne C++',
+  '- [ ] {prio:902 wt:X} (cartes, EDITEUR SEUL, sans C++) une ligne editeur'
+) -join "`r`n") + "`r`n"))
+foreach ($fi in @($false, $true)) {
+  $fl = if ($fi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $fb = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tF', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate', '-QueueFile', $Queue, '-QueueRepo', $Here)
+  if ($fi) { $fb += '-Integration' }
+  $fc = @(& powershell @fb -Agent 'TEST-F0955c' -Prio 901 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 1 -and $fc -match '^FAIL ' -and $fc -match 'file_vs_main' -and -not (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-F0955c.txt')) -and -not ([IO.File]::ReadAllText($Jour)).Contains('TEST-F0955c')) "GALADRIEL-0955 ($fl) : -Prio d'une ligne C++ sans -Cpp = FAIL code 1, ni enonce ni ligne du tableau" "code=$LASTEXITCODE $fc"
+  $fe = @(& powershell @fb -Agent 'TEST-F0955e' -Prio 902 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 1 -and $fe -match '^FAIL ' -and -not (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-F0955e.txt'))) "GALADRIEL-0955 ($fl) : -Prio d'une ligne editeur sans -Cpp = FAIL code 1, rien d'ecrit" "code=$LASTEXITCODE $fe"
+  $fs = @(& powershell @fb -Agent 'TEST-F0955s' -Prio 900 2>&1) -join '|'
+  $fse = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-F0955s.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-F0955s.txt')) } else { '' }
+  Check ($LASTEXITCODE -eq 0 -and $fs -match '^PASS TEST-F0955s ') "GALADRIEL-0955 ($fl) : -Prio d'une ligne script seul = PASS" "code=$LASTEXITCODE $fs"
+  Check ($fse -match 'file_vs_main\.ps1' -and $fse -match '-SansCpp -Prio 900' -and (@($fse -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8)) "GALADRIEL-0955 ($fl) : l'enonce dit la commande file_vs_main -SansCpp -Prio 900 et reste a 8 lignes" $fse
+  $fx = @(& powershell @fb -Agent 'TEST-F0955x' -Prio 901 -Cpp 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 0 -and $fx -match '^PASS TEST-F0955x ') "GALADRIEL-0955 ($fl) : -Prio d'une ligne C++ avec -Cpp = PASS (le controle ne vise que les agents sans C++)" "code=$LASTEXITCODE $fx"
+  $fn = @(& powershell @fb -Agent 'TEST-F0955n' -Prio 999 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 2 -and $fn -match '^FAIL ' -and $fn -match 'prio:999') "GALADRIEL-0955 ($fl) : -Prio absente de la file = FAIL code 2" "code=$LASTEXITCODE $fn"
+  $fp = @(& powershell @fb -Agent 'TEST-F0955p' 2>&1) -join '|'
+  $fpe = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-F0955p.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-F0955p.txt')) } else { '' }
+  Check ($LASTEXITCODE -eq 0 -and $fp -match '^PASS ' -and $fpe -notmatch 'file_vs_main') "GALADRIEL-0955 ($fl) : sans -Prio, rien ne change (pas de controle, pas de phrase)" "code=$LASTEXITCODE $fp"
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })

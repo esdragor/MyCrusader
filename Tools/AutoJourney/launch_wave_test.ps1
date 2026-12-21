@@ -43,6 +43,17 @@ $code2 = $LASTEXITCODE
 $o2 = $out2 -join "`n"
 Check ($code2 -eq 1 -and $o2 -match '(?m)^PASS W-3 ' -and $o2 -match '(?m)^FAIL W-4 ' -and $o2 -match '(?m)^VAGUE 1/2 ') 'wave : a failing line is reported, the others are still prepared, code 1' "code=$code2 out=$o2"
 Check ($o2 -notmatch '(?m)^LANCER W-4') 'wave : no prompt for a failed agent' $o2
+# GALADRIEL-0955 (prio:331) : FLAGS "-Prio N" reach launch_agent.ps1 : a C++ line given to an agent without C++ = FAIL for that agent only, on the ordinary AND -Integration path (brief_commun 3n)
+$WQ = Join-Path $Tmp 'wave_queue.md'
+[IO.File]::WriteAllText($WQ, "- [ ] {prio:900 wt:X} (sans C++, outil) script seul`r`n- [ ] {prio:901 wt:X} (C++, lot) une ligne C++`r`n")
+foreach ($wfl in @('', '-Integration ')) {
+  $wl = if ($wfl) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $SpecQ = Join-Path $Tmp 'waveq.txt'
+  [IO.File]::WriteAllText($SpecQ, "WQ-ok | $Repo | task ok | $($wfl)-Prio 900 |`r`nWQ-cpp | $Repo | task cpp | $($wfl)-Prio 901 |`r`n")
+  $outQ = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Spec $SpecQ -FeuVert $Fv -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -QueueFile $WQ -QueueRepo $Repo)
+  $oQ = $outQ -join "`n"
+  Check ($LASTEXITCODE -eq 1 -and $oQ -match '(?m)^PASS WQ-ok ' -and $oQ -match '(?m)^FAIL WQ-cpp : .*file_vs_main' -and $oQ -notmatch '(?m)^LANCER WQ-cpp' -and $oQ -match '(?m)^LANCER WQ-ok ') "wave ($wl) : -Prio 901 (ligne C++) sans -Cpp = FAIL de cet agent seul, l'autre est prepare" "code=$LASTEXITCODE out=$oQ"
+}
 # the gate receives -AgentName on the ordinary path and -Integration + -AgentName on the integration path
 $ArgGate = Join-Path $Tmp 'arg_gate.ps1'
 $ArgLog = Join-Path $Tmp 'gate_args.txt'
