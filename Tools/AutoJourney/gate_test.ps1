@@ -69,6 +69,48 @@ if ($Only -eq 'rapports') {
   Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc prio:332 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
   if ($Fails -gt 0) { exit 1 } else { exit 0 }
 }
+# --- prio:339 (GALADRIEL-1845, CLOTURE-1655 : Close 3 FAIL sur Arwen / Legolas etrangers) : session_gate -Phase Close saute les worktrees d'une AUTRE session avec
+# la MEME detection que sync_worktrees.ps1 (ForeignSession.ps1) : declare (Docs\ForeignWorktrees.txt), nomme par -Exclude (nom court, dossier OU branche), ou dont IN_USE.txt
+# nomme un agent sans ENONCE-<agent>.txt. Ligne WARN "SAUTE (ETRANGER : ...)" nommee, jamais FAIL ; un worktree de la seance en retard reste FAIL.
+# Lancer ce seul bloc : powershell -File gate_test.ps1 -Only foreign
+$gfWts = Join-Path $Tmp 'gfwts'; $gfMain = Join-Path $Tmp 'GfMain'; $gfRet = Join-Path $Tmp 'gfret'; $gfEnonce = Join-Path $Tmp 'gfenonce'
+New-Item -ItemType Directory -Path $gfWts, $gfRet, $gfEnonce, $gfMain -Force | Out-Null
+function GitGf([string]$Dir) { git -C $Dir -c user.name=t -c user.email=t@t @args 2>&1 | Out-Null }
+GitGf $gfMain init -q -b main
+Set-Content (Join-Path $gfMain 'EtapeDefini.md') 'etape'; GitGf $gfMain add EtapeDefini.md; GitGf $gfMain commit -q -m base
+$gfNames = [ordered]@{ GfOwn = 'gf-own'; GfForeignIn = 'gf-in'; GfDeclared = 'gf-decl'; GfByBranch = 'gfx-branch' }
+foreach ($gfn in @($gfNames.Keys)) {
+  $gfd = Join-Path $gfWts ('HeroesOfLiberty-' + $gfn)
+  New-Item -ItemType Directory -Path $gfd -Force | Out-Null
+  GitGf $gfd init -q -b main
+  Set-Content (Join-Path $gfd 'f.txt') 'a'; GitGf $gfd add f.txt; GitGf $gfd commit -q -m base
+  Set-Content (Join-Path $gfd 'f.txt') 'b'; GitGf $gfd add f.txt; GitGf $gfd commit -q -m 'main moved on'
+  GitGf $gfd checkout -q -b $gfNames[$gfn] 'HEAD~1'   # chaque worktree est en RETARD de 1 commit sur son main
+}
+Set-Content (Join-Path $gfEnonce 'ENONCE-GFOWN-1800.txt') 'enonce'
+Set-Content (Join-Path $gfWts 'HeroesOfLiberty-GfOwn\IN_USE.txt') 'libre : GFOWN-1800 fini (agent lance par launch_agent.ps1 : son ENONCE existe)'
+Set-Content (Join-Path $gfWts 'HeroesOfLiberty-GfForeignIn\IN_USE.txt') 'OCCUPE par GFSTRANGER-0944 (2026-12-21 09:44) : tache d une autre session'
+$gfDecl = Join-Path $Tmp 'gfForeignWorktrees.txt'
+Set-Content $gfDecl ("# test`r`n" + (Join-Path $gfWts 'HeroesOfLiberty-GfDeclared') + ' | cree par une autre session declaree | 2026-12-21')
+$gfJour = Join-Path $Tmp 'gfJour.md'
+Set-Content -Path $gfJour -Encoding UTF8 -Value @("## Agents du $((Get-Date).ToString('yyyy-MM-dd'))", '', '| Agent | id | worktree | tache | C++ | lance |', '|---|---|---|---|---|---|',
+  '| GFOWN-1800 | a1 | HeroesOfLiberty-GfOwn | outil | non | 09:00 |', '| GFX-1 | a2 | HeroesOfLiberty-GfForeignIn | outil | non | 09:01 |', '| GFX-2 | a3 | HeroesOfLiberty-GfDeclared | outil | non | 09:02 |', '| GFX-3 | a4 | HeroesOfLiberty-GfByBranch | outil | non | 09:03 |')
+function Run-Gf([string[]]$More = @()) { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Close -End 23:59 -WorktreesDir $gfWts -RetoursDir $gfRet -JourFile $gfJour -MainRoot $gfMain -EtapeFile (Join-Path $gfMain 'EtapeDefini.md') -EnonceDir $gfEnonce -ForeignFile $gfDecl @More | Out-String }
+$gfBehind = [int](git -C (Join-Path $gfWts 'HeroesOfLiberty-GfOwn') rev-list --count 'HEAD..main')   # calcule par git, pas recopie
+$gfA = Run-Gf
+Check ($gfBehind -eq 1 -and $gfA -match '(?m)^FAIL HeroesOfLiberty-GfOwn : retard de 1 commit' -and $gfA -match '(?m)^FAIL HeroesOfLiberty-GfOwn : L15-1 pas a main') 'prio:339 close: un worktree de la SEANCE (IN_USE nomme un agent dont ENONCE existe) en retard reste FAIL (L8-9 et L15-1)' $gfA
+Check ($gfA -match '(?m)^WARN HeroesOfLiberty-GfForeignIn : SAUTE \(ETRANGER : .*GFSTRANGER-0944') 'prio:339 close: IN_USE.txt nomme un agent sans ENONCE -> WARN SAUTE (ETRANGER) qui nomme l agent' $gfA
+Check ($gfA -match '(?m)^WARN HeroesOfLiberty-GfDeclared : SAUTE \(ETRANGER : .*autre session declaree') 'prio:339 close: worktree declare dans ForeignWorktrees.txt -> WARN SAUTE (ETRANGER) avec la raison' $gfA
+Check (-not ($gfA -match '(?m)^(FAIL|PASS) .*(GfForeignIn|GfDeclared)')) 'prio:339 close: aucun FAIL ni PASS (L8-9, L15-1, propre) pour les worktrees etrangers' $gfA
+Check ($gfA -match '(?m)^FAIL HeroesOfLiberty-GfByBranch : retard de 1 commit') 'prio:339 close: sans -Exclude, un worktree sans preuve d etranger (nom de branche seul) reste controle : FAIL' $gfA
+$gfB = Run-Gf @('-Exclude', 'gfx-branch')
+Check ($gfB -match '(?m)^WARN HeroesOfLiberty-GfByBranch : SAUTE \(ETRANGER : -Exclude .gfx-branch.' -and -not ($gfB -match '(?m)^FAIL .*GfByBranch')) 'prio:339 close: -Exclude <branche> -> WARN SAUTE (ETRANGER) nomme, aucun FAIL (L8-9 ni L15-1)' $gfB
+Check ($gfB -match '(?m)^FAIL HeroesOfLiberty-GfOwn : retard de 1 commit') 'prio:339 close -Exclude: le worktree de la seance reste FAIL' $gfB
+if ($Only -eq 'foreign') {
+  Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+  Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc prio:339 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
+  if ($Fails -gt 0) { exit 1 } else { exit 0 }
+}
 # L32-4 : depot jetable vide pour les appels Launch du test (le plafond L28-8 compte SES worktrees, jamais ceux du depot reel)
 $GwRepo = Join-Path $Tmp 'GwRepo'
 & git.exe init -q $GwRepo 2>&1 | Out-Null
