@@ -5,7 +5,8 @@
 #     (ce sont eux qui bloquent `git merge --ff-only`) ; liste aussi tous les fichiers sales avec leur heure de modification
 #     pour retrouver l'autre session ; (3) le dernier commit de main (une autre session a-t-elle fusionne depuis ?).
 # Code de sortie : 0 = l'avance rapide est possible, 1 = bloquee (la sortie dit pourquoi). Jamais de push.
-param([Parameter(Mandatory = $true)][string]$Branch, [string]$Main = 'C:\Users\baudo\Documents\MyCrusader')
+# -Integration (AGTABLE-1155) : agent d'integration (session_gate -Phase Merge -Integration) : une branche en retard sur main est un WARN, pas un REFUSE (INTEG-1045 et INTEG-1110 ont fusionne quand meme) ; le reste (fichiers sales qui bloquent l'avance rapide) reste un REFUSE.
+param([Parameter(Mandatory = $true)][string]$Branch, [string]$Main = 'C:\Users\baudo\Documents\MyCrusader', [switch]$Integration)
 
 $ErrorActionPreference = 'Continue'
 $ok = $true
@@ -14,7 +15,8 @@ Write-Output ("main   = " + (git -C $Main log -1 '--format=%h %cd %s' '--date=fo
 Write-Output ("{0} = {1}" -f $Branch, (git -C $Main log -1 '--format=%h %cd %s' '--date=format:%H:%M' $Branch))
 
 $behind = [int](git -C $Main rev-list --count "$Branch..main")
-if ($behind -gt 0) { Write-Output "(1) REFUSE : $Branch n'a pas les $behind dernier(s) commit(s) de main (git merge main dans la branche, rejouer tests)"; $ok = $false }
+if ($behind -gt 0 -and $Integration) { Write-Output "(1) WARN : $Branch n'a pas les $behind dernier(s) commit(s) de main : l'integration sert justement a les ajouter (git merge main, rejouer tests, AGTABLE-1155)" }
+elseif ($behind -gt 0) { Write-Output "(1) REFUSE : $Branch n'a pas les $behind dernier(s) commit(s) de main (git merge main dans la branche, rejouer tests)"; $ok = $false }
 else { Write-Output "(1) OK : $Branch contient main" }
 
 $changed = @(git -C $Main diff --name-only "main...$Branch")
