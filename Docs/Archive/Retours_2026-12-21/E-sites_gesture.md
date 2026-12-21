@@ -1,4 +1,4 @@
-# [BUG EN COURS DE DIAGNOSTIC] E-sites_gesture : prendre un site sacré avec tes 2 Moines (Ctrl+A puis clic droit) et voir l'anneau du site passer du gris sombre à ta couleur
+# [REPONDU OK 2026-12-21, REPONSES-1755, ARCHIVE] E-sites_gesture : prendre un site sacre avec tes 2 Moines et voir l anneau du site passer du gris sombre a ta couleur (SANS toucher souris ni clavier : le script selectionne et donne l ordre seul)
 
 STATUT : VU À L'ÉCRAN   (rendu hors écran du vrai jeu, les 2 PNG ouverts et vus par l'agent RECETTE-1150 sur main 1c9f6c563 ; rien joué à la souris par un humain)
 GESTE: réel      (le clic droit passe par les gestionnaires d'entrée : hol.Select.RightClickGround ; la sélection Ctrl+A est faite par hol.Select.Army, commande interne : toi tu fais vraiment Ctrl+A)
@@ -13,11 +13,12 @@ NON VÉRIFIÉ : ce que dessine l'arc gris du bas de l'image (anneau de Forum sup
 
 CE QU'IL FAUT REGARDER (3 min au plus) :
 1. AVANT : tes 2 Moines au centre, 2 anneaux fins gris sombre (les 2 sites), personne ne les tient.
-2. Fais Ctrl+A puis clic droit sur le site de droite (derrière le bosquet) : les Moines marchent dans la zone et le prennent (4 s).
+2. Ne touche ni souris ni clavier : le script fait seul Ctrl+A puis le clic droit sur le site de droite (derriere le bosquet) ; les Moines marchent dans la zone et le prennent (4 s).
 3. APRÈS : l'anneau du site pris est BLEU (ta couleur), l'autre reste gris sombre ; un seul site tenu : pas de compte de victoire.
 
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle.
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 sites_gesture -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...` (par exemple l'épaisseur ou le gris de l'anneau).
 
-Reponse: BUG: le scenario a timeout (utilisateur, 2026-12-21 16:17, REPONSES-1620) ; BUG en cours de diagnostic : l agent BUG-SITES-1620 ecrit la fiche BUG et la tache ; fiche E laissee en place, non rejouable avant correction
+Reponse precedente (16:17, essai donne avec un geste a faire a la main) : BUG: le scenario a timeout (utilisateur, REPONSES-1620) ; cause : la selection videe venait du clic de l utilisateur, demande a tort par cette fiche (Fais Ctrl+A puis clic droit alors que le script fait les deux seul).
+Reponse: OK (utilisateur, 2026-12-21 17:5x, REPONSES-1755 : rejoue sur le worktree Celeborn, branche bug-sites-1620, sans toucher souris ni clavier ; pas de bug du jeu ; texte d essai corrige dans Tools\Scenarios\sites_gesture.txt, main 3095b087c)
