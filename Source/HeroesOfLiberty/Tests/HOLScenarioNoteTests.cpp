@@ -16,6 +16,25 @@ namespace HOLScenarioNoteTestsPrivate
 	/** A run waiting for its key that never comes within this many frames is a failure, not a hang. */
 	constexpr int32 NoteTestMaxFrames = 600;
 
+	// UEngine::PriorityScreenMessages (where AddOnScreenDebugMessage(-1, ...) stores a message) is private and has no accessor: explicit
+	// instantiation is the one place C++ does not check access, so the test reads the array the screen draws from.
+	struct FPriorityMessagesTag
+	{
+		using FMember = TArray<FScreenMessageString> UEngine::*;
+		friend FMember GetPriorityMessagesMember(FPriorityMessagesTag);
+	};
+	template <typename TTag, typename TTag::FMember Member>
+	struct TExposePriorityMessages
+	{
+		friend typename TTag::FMember GetPriorityMessagesMember(TTag) { return Member; }
+	};
+	template struct TExposePriorityMessages<FPriorityMessagesTag, &UEngine::PriorityScreenMessages>;
+
+	const TArray<FScreenMessageString>& GetPriorityMessages()
+	{
+		return GEngine->*GetPriorityMessagesMember(FPriorityMessagesTag());
+	}
+
 	void StartScenarioSteps(const TArray<FString>& InSteps, const FString& Name = FString())
 	{
 		// The panel starts again at each scenario (HOLScenario.cpp), with the scenario's name.
@@ -87,7 +106,7 @@ bool FHOLScenarioNoteResetMenuTest::RunTest(const FString& Parameters)
 		}
 		TestFalse(TEXT("the run reached its waitkey"), Display.WaitingForKey.IsEmpty());
 		TArray<FString> Shown;
-		for (const FScreenMessageString& Message : GEngine->PriorityScreenMessages)
+		for (const FScreenMessageString& Message : HOLScenarioNoteTestsPrivate::GetPriorityMessages())
 		{
 			Shown.Add(Message.ScreenMessage);
 		}
@@ -106,7 +125,7 @@ bool FHOLScenarioNoteResetMenuTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		TestFalse(TEXT("the second run reached its waitkey"), Display.WaitingForKey.IsEmpty());
-		TestEqual(TEXT("on-screen messages after note E, notereset"), GEngine->PriorityScreenMessages.Num(), 0);
+		TestEqual(TEXT("on-screen messages after note E, notereset"), HOLScenarioNoteTestsPrivate::GetPriorityMessages().Num(), 0);
 		HOLTestHooks::OnScenarioChanged() = Saved->Hook;
 		GEngine->bEnableOnScreenDebugMessages = Saved->bMessages;
 		GEngine->ClearOnScreenDebugMessages();
