@@ -136,6 +136,40 @@ $t8 = $enc.GetString((Get-Bytes $f8))
 $l8 = [regex]::Split($t8, "`r`n")
 Check 'derniere ligne sans CRLF : AAA-1 puis GGG-1 sur deux lignes' (($l8[-2] -eq $rowA) -and $l8[-1].StartsWith('| GGG-1 |'))
 
+# 9. AGTABLE-1155 : le tableau du jour a 6 colonnes (| Agent | Worktree | Branche | Commits | Tache | C++ |), celles que launch_agent.ps1 ecrit
+#    ('| {0} | HeroesOfLiberty-{1} | {2} | - | {3} | {4} |') ; -Update d'une telle ligne ne doit plus etre refuse ("moins de 8 colonnes"),
+#    et -Add suit la largeur de l'en-tete (6 ici). Les lignes voisines restent identiques a l'octet.
+$hdr6 = '| Agent | Worktree | Branche | Commits | T' + $eacute + 'che | C++ |'
+$row6A = '| LAU-1 | HeroesOfLiberty-Galadriel | notes-1045 | - | agents_table 6 colonnes | sans C++ |'
+$row6B = '| LAU-2 | HeroesOfLiberty-Faramir | faramir-1 | abc1234 | autre t' + $eacute + 'che | sans C++ |'
+$base6 = "# Jour`r`n`r`n## Agents du $today`r`n`r`n$hdr6`r`n$row6A`r`n$row6B`r`n`r`n## Autre section`r`n`r`n- une ligne`r`n"
+$f9 = New-Fixture 'six_colonnes_update.md' $base6
+$r = Run-Tool @('-Jour', $f9, '-Update', 'LAU-1', '-Summary', 'sha def5678, tests 4/4')
+Check '6 colonnes : -Update code 0 (pas de refus "moins de 8 colonnes")' ($r.Code -eq 0) "code=$($r.Code) out=$($r.Out)"
+$l9 = [regex]::Split($enc.GetString((Get-Bytes $f9)), "`r`n")
+$i9 = [array]::FindIndex($l9, [Predicate[string]] { param($l) $l.StartsWith('| LAU-1 ') })
+Check '6 colonnes : ligne LAU-1 retrouvee' ($i9 -ge 0)
+if ($i9 -ge 0) {
+    $c9 = Cells $l9[$i9]
+    Check '6 colonnes : toujours 6 cellules' ($c9.Count -eq 6) "n=$($c9.Count) ligne=$($l9[$i9])"
+    Check '6 colonnes : agent, worktree, branche, commits, C++ inchanges' (($c9[0] -eq 'LAU-1') -and ($c9[1] -eq 'HeroesOfLiberty-Galadriel') -and ($c9[2] -eq 'notes-1045') -and ($c9[3] -eq '-') -and ($c9[5] -eq 'sans C++')) $l9[$i9]
+    Check '6 colonnes : la tache garde son texte et recoit le resume' ($c9[4].StartsWith('agents_table 6 colonnes') -and $c9[4].Contains('sha def5678, tests 4/4')) $c9[4]
+    Check '6 colonnes : ligne voisine identique' ($l9[$i9 + 1] -eq $row6B)
+}
+$r = Run-Tool @('-Jour', $f9, '-Update', 'LAU-1', '-Summary', 'sha 9999999')
+$l9 = [regex]::Split($enc.GetString((Get-Bytes $f9)), "`r`n")
+$c9 = Cells ($l9 | Where-Object { $_.StartsWith('| LAU-1 ') })
+Check '6 colonnes : 2e -Update remplace le resume (un seul, pas d empilement)' (($r.Code -eq 0) -and $c9[4].Contains('sha 9999999') -and -not $c9[4].Contains('def5678')) $c9[4]
+$f9b = New-Fixture 'six_colonnes_add.md' $base6
+$r = Run-Tool @('-Jour', $f9b, '-Add', 'LAU-3', '-Id', 'v', '-Worktree', 'HeroesOfLiberty-Elrond', '-Task', 'tache trois', '-Cpp', 'oui')
+$l9b = [regex]::Split($enc.GetString((Get-Bytes $f9b)), "`r`n")
+$i9b = [array]::FindIndex($l9b, [Predicate[string]] { param($l) $l.StartsWith('| LAU-3 ') })
+Check '6 colonnes : -Add code 0 et ligne apres la derniere du tableau' (($r.Code -eq 0) -and ($i9b -ge 0) -and ($l9b[$i9b - 1] -eq $row6B)) "code=$($r.Code) out=$($r.Out)"
+if ($i9b -ge 0) {
+    $c9b = Cells $l9b[$i9b]
+    Check '6 colonnes : -Add ecrit 6 cellules (agent, worktree, branche, commits, tache, C++)' (($c9b.Count -eq 6) -and ($c9b[0] -eq 'LAU-3') -and ($c9b[1] -eq 'HeroesOfLiberty-Elrond') -and ($c9b[4] -eq 'tache trois') -and ($c9b[5].Contains('C++') -and -not $c9b[5].StartsWith('sans'))) $l9b[$i9b]
+}
+
 Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output "agents_table_test : $ok ok, $fail rouge(s)"
 if ($fail -eq 0) { Write-Output 'agents_table_test : VERT'; exit 0 } else { Write-Output 'agents_table_test : ROUGE'; exit 1 }
