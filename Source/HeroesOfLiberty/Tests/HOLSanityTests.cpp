@@ -563,6 +563,42 @@ bool FHOLSanityStallTest::RunTest(const FString& Parameters)
 				TestTrue(*FString::Printf(TEXT("a change of target holds the walk for 0.6 s: no turn within 12 steps of it (turned at step %d, the change at step 10)"), ChangedTargetTurn), ChangedTargetTurn < 0 || ChangedTargetTurn >= 10 + 12);
 				TestTrue(*FString::Printf(TEXT("past the hold, a goal still on the other hand turns the walk (turned at step %d)"), ChangedTargetTurn), ChangedTargetTurn >= 10 + 12 && ChangedTargetTurn <= 10 + 16);
 			}
+		// ELROND-1156 (residue #2 of melee_stuck_8, prio:142, unit #13 runs 5 and 6: 549 degrees in 3 s): a soldier walking free (blocker -1, sliding 0) whose wanted way
+		// flips by more than 90 degrees (the target goes from one side to the other: journal wanted -136,-275 then -55,193 in ~1.4 s) turned with it, and back at the
+		// next change. A half turn is taken only once it has lasted 1 s; a smaller change is followed at once; a half turn that goes back sooner is forgotten.
+		{
+			const float FlipDt = 0.05f;
+			const float FlipHold = 1.f;
+			const FVector2D Before(-136., -275.);
+			const FVector2D After(-55., 193.);
+			const auto Same = [](const FVector2D& A, const FVector2D& B) { return FVector2D::DotProduct(A.GetSafeNormal(), B.GetSafeNormal()); };
+			const auto WalkTo = [&](const FVector2D& To, const int32 Steps)
+			{
+				HOLCombat::FWantedTurnState State;
+				FVector2D Out = HOLCombat::AdvanceWantedTurn(State, Before, FlipDt, FlipHold);
+				for (int32 Step = 0; Step < Steps; ++Step)
+				{
+					Out = HOLCombat::AdvanceWantedTurn(State, To, FlipDt, FlipHold);
+				}
+				return Out;
+			};
+			const FVector2D Quarter(FMath::Cos(FMath::DegreesToRadians(20.)) * Before.X - FMath::Sin(FMath::DegreesToRadians(20.)) * Before.Y, FMath::Sin(FMath::DegreesToRadians(20.)) * Before.X + FMath::Cos(FMath::DegreesToRadians(20.)) * Before.Y);
+			TestTrue(TEXT("control: a change of 20 degrees is followed at once"), Same(WalkTo(Quarter, 1), Quarter) > 0.999);
+			const FVector2D Flipped = WalkTo(After, 2);
+			TestTrue(*FString::Printf(TEXT("a flip of more than 90 degrees is not followed on the second step (kept way against the old one: %.2f)"), Same(Flipped, Before)), Same(Flipped, Before) > 0.7);
+			TestTrue(TEXT("the held way keeps the wanted way's length"), FMath::Abs(Flipped.Size() - After.Size()) < 0.01);
+			TestTrue(TEXT("past 1 s a half turn that stays is taken (30 steps)"), Same(WalkTo(After, 30), After) > 0.99);
+			HOLCombat::FWantedTurnState Pace;
+			FVector2D PrevOut = HOLCombat::AdvanceWantedTurn(Pace, Before, FlipDt, FlipHold);
+			int32 Reversals = 0;
+			for (int32 Step = 0; Step < 60; ++Step) // 3 s, the target on one side 0.5 s then the other 0.5 s: no turn of the walk
+			{
+				const FVector2D Out = HOLCombat::AdvanceWantedTurn(Pace, ((Step / 10) % 2 == 0) ? Before : After, FlipDt, FlipHold);
+				Reversals += Same(Out, PrevOut) < 0. ? 1 : 0;
+				PrevOut = Out;
+			}
+			TestEqual(TEXT("a target that goes to and fro every 0.5 s never turns the walk round (reversals in 3 s)"), Reversals, 0);
+		}
 			// CELEBORN-1040 (residue #2 of melee_stuck, SlideShutZero site 2, HOLSimulationProcessors stand path): a soldier that committed a turn (ShutSeconds -1 s)
 		// and stands for 0.6 s (12 steps, more than RearSlideForgetTime 0.5 s: a walk re-issued every ~1 s stands it a step at a time) must keep its committed
 		// turn: the stand used to clear the way and the shut time, so the goal rule re-chose the shut side one second later (a spin of ~1 s).
