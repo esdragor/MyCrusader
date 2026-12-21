@@ -54,7 +54,9 @@ param(
     # au-dela de -PublishWaitSec : REFUS (code 5), aucun worktree touche. -FakePublishFile = test seulement (une ligne de commande par ligne).
     [int]$PublishWaitSec = 900,
     [int]$PublishPollSec = 10,
-    [string]$FakePublishFile = ''
+    [string]$FakePublishFile = '',
+    # ARWEN-FIX-1520 : worktrees d'une autre session, jamais touches (stub : option acceptee, pas encore appliquee)
+    [string]$Exclude = ''
 )
 
 $main = Join-Path $Docs 'MyCrusader'

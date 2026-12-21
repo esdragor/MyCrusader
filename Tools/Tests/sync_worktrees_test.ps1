@@ -290,6 +290,64 @@ try {
     RunGit $Main @('commit', '-m', 'docs committed first') | Out-Null
     $o = Sync @('-NoBuild', '-Close'); $code14 = $LASTEXITCODE
     Check ($code14 -eq 0 -and $o -notmatch 'REFUS' -and $o -match 'HeroesOfLiberty-T \| .*mis a jour') '-Close after the docs commit: the sync runs and merges' "code $code14 $o"
+
+    # ARWEN-FIX-1520 (2026-12-21) : la sync de cloture de 13:5x a fusionne main dans arwen-319-0944, branche du worktree Arwen lance par
+    # UNE AUTRE session (ARWEN-0944 : aucun ENONCE-ARWEN-0944.txt, ligne du tableau « lance par une AUTRE session »). ForeignSession.ps1 ne l'a pas vu
+    # (sa regle exige un commit de moins de 2 h absent de main) et IN_USE.txt disait « libre : ARWEN-0944 terminee ... prete » avec ahead = 0 : fusionnee.
+    # Deux garde-fous, juges sur l'EFFET (HEAD du worktree) :
+    #  (a) -Exclude <noms> (nom court, dossier ou branche ; virgule / point-virgule / espace) : jamais touche ;
+    #  (b) detection automatique : la 1re ligne d'IN_USE.txt nomme un agent (OCCUPE par X / libre : X) dont Docs\Rapports\ENONCE-X.txt n'existe pas
+    #      = agent que launch_agent.ps1 n'a jamais lance dans cette copie principale = autre session. Une ligne sans nom d'agent ne juge rien.
+    Write-Output '--- 15. -Exclude and automatic detection: a worktree of another session is never merged'
+    $Rap = Join-Path $Main 'Docs\Rapports'
+    New-Item -ItemType Directory -Force $Rap | Out-Null
+    [IO.File]::WriteAllText((Join-Path $Rap 'ENONCE-OWN-1520.txt'), 'enonce lance par launch_agent.ps1')
+    $fx = @(
+        @{ N = 'X1'; InUse = ''; Merged = $false; Why = '-Exclude by short name' },
+        @{ N = 'X2'; InUse = 'libre : FOREIGN-0944 terminee 09:58 (branche prete, rien a fusionner)'; Merged = $false; Why = 'IN_USE names an agent without ENONCE' },
+        @{ N = 'X3'; InUse = 'libre : OWN-1520 fini (rien a signaler)'; Merged = $true; Why = 'IN_USE names an agent WITH its ENONCE' },
+        @{ N = 'X4'; InUse = 'libre : vague 3 finie (marqueur perime efface)'; Merged = $true; Why = 'IN_USE names no agent: nothing to judge' },
+        @{ N = 'X5'; InUse = ''; Merged = $false; Why = '-Exclude by branch name (in a list with spaces)' }
+    )
+    foreach ($x in $fx) {
+        $x.Dir = Join-Path $Docs ('HeroesOfLiberty-' + $x.N)
+        RunGit $Main @('worktree', 'add', $x.Dir, '-b', ('b-' + $x.N)) | Out-Null
+    }
+    Commit-OnMain 'Docs\after_x.md' 'later' 'main moves after the X worktrees were cut'
+    foreach ($x in $fx) {
+        if ($x.InUse) { [IO.File]::WriteAllText((Join-Path $x.Dir 'IN_USE.txt'), ($x.InUse + "`r`nCPP: non`r`n")) }
+        $x.Before = (RunGit $x.Dir @('rev-parse', 'HEAD') | Out-String).Trim()
+    }
+    $o = Sync @('-NoBuild', '-Exclude', 'X9, b-X5, HeroesOfLiberty-X1')
+    foreach ($x in $fx) {
+        $after = (RunGit $x.Dir @('rev-parse', 'HEAD') | Out-String).Trim()
+        $line = @($o -split "`r?`n" | Where-Object { $_ -match ('HeroesOfLiberty-' + $x.N + ' \|') }) -join ' '
+        if ($x.Merged) {
+            Check ($after -ne $x.Before -and $line -match 'mis a jour') ("15 $($x.N) ($($x.Why)): main merged") "before $($x.Before) after $after : $line"
+        } else {
+            Check ($after -eq $x.Before) ("15 $($x.N) ($($x.Why)): HEAD unchanged, main NOT merged") "before $($x.Before) after $after : $line"
+            Check ($line -match 'SAUTE' -and $line -match 'ETRANGER' -and $line -notmatch 'mis a jour') ("15 $($x.N): line says SAUTE (ETRANGER ...)") $line
+        }
+    }
+    $l2 = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-X2 \|' }) -join ' '
+    $l1 = @($o -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-X1 \|' }) -join ' '
+    Check ($l2 -match 'FOREIGN-0944' -and $l2 -match 'ENONCE') '15 X2: the line names the agent and the missing ENONCE file' $l2
+    Check ($l1 -match '-Exclude') '15 X1: the line says it came from -Exclude' $l1
+    # sans -Exclude : X1 et X5 (rien d'etranger a constater) sont fusionnes comme avant ; X2 reste saute SANS aucune option (detection automatique)
+    $o = Sync @('-NoBuild')
+    foreach ($x in $fx) {
+        $after = (RunGit $x.Dir @('rev-parse', 'HEAD') | Out-String).Trim()
+        if ($x.N -eq 'X2') { Check ($after -eq $x.Before) '15 X2 without any option: still not merged (automatic)' "before $($x.Before) after $after" }
+        elseif ($x.N -in 'X1', 'X5') { Check ($after -ne $x.Before) ("15 $($x.N) without -Exclude: merged as before (the option was the cause)") "before $($x.Before) after $after" }
+    }
+    # -Background doit transmettre -Exclude a l'enfant detache (valeur avec espaces)
+    $out15 = Join-Path $Root 'bg15.txt'
+    $o = Sync @('-NoBuild', '-DryRun', '-Background', '-OutFile', $out15, '-Exclude', 'X1 b-X5')
+    $dl = (Get-Date).AddSeconds(150); $r15 = ''
+    while ((Get-Date) -lt $dl) { $r15 = if (Test-Path $out15) { Get-Content $out15 -Raw } else { '' }; if ($r15 -match 'FIN sync') { break }; Start-Sleep -Milliseconds 500 }
+    $b1 = @($r15 -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-X1 \|' }) -join ' '
+    $b5 = @($r15 -split "`r?`n" | Where-Object { $_ -match 'HeroesOfLiberty-X5 \|' }) -join ' '
+    Check ($r15 -match 'FIN sync \(code 0\)' -and $b1 -match 'SAUTE' -and $b5 -match 'SAUTE') '15 -Background: -Exclude reaches the detached child' $r15
 } catch {
     $Fails++; Write-Output ('FAIL exception : ' + $_ + ' (line ' + $_.InvocationInfo.ScriptLineNumber + ')')
 } finally {
