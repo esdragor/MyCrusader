@@ -12,3 +12,4 @@ Options :
 Recommandation : B (D22 vise le centre ennemi ; le commentaire du code « every other player is an enemy until the teams reach the match » annonce déjà ce raffinement).
 
 Valeur par défaut codée : A, comportement actuel inchangé, tant que tu n'as pas répondu ; le passage à B sera une ligne derrière un réglage (cvar / colonne de données) quand la ligne prio:54 de `Diplomatie.md` sera prise.
+Reponse (utilisateur, 2026-12-21, par l'interface de choix, REPONSES-0924) : « A. L'allié bloque ». Un allié mutuel bloque la construction près de son centre principal comme un ennemi : comportement actuel conservé (HOLConstructionSubsystem.cpp:~196-205, `GetOwnerPlayer() != PlayerIndex`), aucun changement de code, aucun réglage pour l'option B. Décision D1086 (Docs/GDD/Systemes/14_VictoireModesEtMomentum/Diplomatie.md) ; Diplomatie prio:54 fermée (REPONSES-0924).
