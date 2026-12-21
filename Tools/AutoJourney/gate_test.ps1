@@ -1,7 +1,7 @@
 # gate_test.ps1 : test d'effet des outils de processus (L7-1, L7-4, L7-6, L7-8, L7-2). Aucun C++, aucun editeur.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier>   (sortie : PASS/FAIL par cas, code 1 s'il y a un FAIL)
 # Les cas travaillent sur de FAUX worktrees dans %TEMP% (processus factices, DLL factice, Retours factice).
-param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch) ; 'rapports' : seul le bloc prio:332 (Close : -Fix des rapports non suivis)
+param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch) ; 'rapports' : seul le bloc prio:332 (Close : -Fix des rapports non suivis) ; 'foreign' : seul le bloc prio:339 (Close : worktrees d'une autre session sautes)
 $ErrorActionPreference = 'Continue'
 $Here =Split-Path -Parent $MyInvocation.MyCommand.Path
 $Gate = Join-Path $Here 'session_gate.ps1'

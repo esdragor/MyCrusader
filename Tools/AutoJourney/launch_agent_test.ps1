@@ -248,6 +248,27 @@ foreach ($fi in @($false, $true)) {
 }
 $fok = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-F1100b' -Root $Here -FeuVert $FvHere -Task 'tF' -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate -ForeignFile $ForeignDecl 2>&1) -join "`n"
 Check ($fok -match '^PASS TEST-F1100b') 'TOOLS-1100 : -Root non declare etranger -> le lancement passe' $fok
+# prio:339 (GALADRIEL-1845, brief_commun 3n) : session_gate -Phase Launch saute un worktree d'une AUTRE session (IN_USE.txt nomme un agent sans ENONCE) dans son controle de retard L8-9, comme
+# sync_worktrees.ps1 ; un worktree de la seance en retard garde son WARN ; sur le chemin ordinaire ET -Integration, -AgentName transmis. (Close : gate_test.ps1 -Only foreign.)
+$FgnW = Join-Path $Tmp 'fgnwts'; $FwEn = Join-Path $Tmp 'fgnenonce'
+New-Item -ItemType Directory -Path $FwEn -Force | Out-Null
+Set-Content (Join-Path $FwEn 'ENONCE-FGNOWN-1800.txt') 'enonce'
+foreach ($fwi in @(@('FgnOwn', 'libre : FGNOWN-1800 fini'), @('FgnOther', 'OCCUPE par FGNSTRANGER-0944 (2026-12-21 09:44) : autre session'))) {
+  $fwd = Join-Path $FgnW ('HeroesOfLiberty-' + $fwi[0]); New-Item -ItemType Directory -Path $fwd -Force | Out-Null
+  & git -C $fwd -c user.name=t -c user.email=t@t init -q -b main 2>&1 | Out-Null
+  Set-Content (Join-Path $fwd 'f.txt') 'a'; & git -C $fwd add f.txt 2>&1 | Out-Null; & git -C $fwd -c user.name=t -c user.email=t@t commit -q -m base 2>&1 | Out-Null
+  Set-Content (Join-Path $fwd 'f.txt') 'b'; & git -C $fwd add f.txt 2>&1 | Out-Null; & git -C $fwd -c user.name=t -c user.email=t@t commit -q -m 'main moved on' 2>&1 | Out-Null
+  & git -C $fwd checkout -q -b ('b-' + $fwi[0]) 'HEAD~1' 2>&1 | Out-Null
+  Set-Content (Join-Path $fwd 'IN_USE.txt') $fwi[1]
+}
+foreach ($fgi in @($false, $true)) {
+  $fgl = if ($fgi) { 'chemin -Integration, AgentName INTEG-FGN' } else { 'chemin ordinaire, AgentName WORK-FGN' }
+  $fga = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $GateTool, '-Phase', 'Launch', '-Root', $Here, '-NoCpp', '-JourFile', $GJour, '-WorktreesDir', $FgnW, '-EnonceDir', $FwEn, '-ForeignFile', $ForeignDecl, '-AgentName', $(if ($fgi) { 'INTEG-FGN' } else { 'WORK-FGN' }))
+  if ($fgi) { $fga += '-Integration' }
+  $fgo = @(& powershell.exe @fga 2>&1 | ForEach-Object { "$_" })
+  Check (@($fgo | Where-Object { $_ -match '^WARN FgnOther|^WARN HeroesOfLiberty-FgnOther' -and $_ -match 'SAUTE \(ETRANGER : .*FGNSTRANGER-0944' }).Count -eq 1 -and @($fgo | Where-Object { $_ -match 'HeroesOfLiberty-FgnOther : retard de' }).Count -eq 0) "prio:339 session_gate Launch ($fgl) : worktree d'une autre session en retard -> WARN SAUTE (ETRANGER) nomme, pas de WARN retard L8-9" "out=$(($fgo | Where-Object { $_ -match 'FgnOther' }) -join '|')"
+  Check (@($fgo | Where-Object { $_ -match 'HeroesOfLiberty-FgnOwn : retard de 1 commit' }).Count -eq 1) "prio:339 session_gate Launch ($fgl) : worktree de la seance en retard garde son WARN retard L8-9" "out=$(($fgo | Where-Object { $_ -match 'FgnOwn' }) -join '|')"
+}
 # ELROND-1801 (prio:3, axe 3) : un nom d'agent dont Docs\Rapports\<AGENT>.md existe est refuse (GALADRIEL-1145 avait ecrase le rapport du 2026-12-15) ; sur le chemin ordinaire ET -Integration, avec le vrai chemin du gate (-AgentName), rien d'ecrit
 $RapDir = Join-Path $Tmp 'RapportsPris'
 New-Item -ItemType Directory -Path $RapDir -Force | Out-Null
