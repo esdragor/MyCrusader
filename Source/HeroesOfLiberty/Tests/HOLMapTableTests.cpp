@@ -633,6 +633,16 @@ bool FHOLMapTableTest::RunTest(const FString& Parameters)
 			{
 				TestEqual(FString::Printf(TEXT("%s: %d terrain layouts on a map without marsh"), *Name, NumTerrainLayouts), NumTerrainLayouts, 0);
 			}
+			// The Fords (fords.py zones(), e794a1200): one terrain layout at most, and every zone in it is a ford (HOLTerrainKind::Ford), never a marsh
+			// or any other kind; the layout of the Fords is the one terrain layout allowed on a map without marsh (D1085).
+			if (FCString::Strcmp(MapInfo.Key, TEXT("Fords")) == 0)
+			{
+				TestTrue(FString::Printf(TEXT("%s: %d terrain layouts (at most one: the ford zones)"), *Name, NumTerrainLayouts), NumTerrainLayouts <= 1);
+				for (const FHOLPlacedTerrainZone& FordZone : TerrainZones)
+				{
+					TestEqual(FString::Printf(TEXT("%s: a zone is a ford"), *Name), FordZone.Kind, HOLTerrainKind::Ford);
+				}
+			}
 			if (MapInfo.bGoldAtCentre)
 			{
 				int32 GoldNearSlot = 0, GoldFarFromCentre = 0, GoldTotal = 0, GoldVeins = 0;
