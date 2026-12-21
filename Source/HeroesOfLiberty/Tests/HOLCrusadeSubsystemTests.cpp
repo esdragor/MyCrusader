@@ -1,9 +1,11 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "Match/HOLGameState.h"
 #include "Misc/AutomationTest.h"
+#include "Player/HOLPlayerController.h"
 #include "Simulation/HOLCrusadeBoard.h"
 #include "Simulation/HOLCrusadeSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
@@ -382,6 +384,163 @@ bool FHOLCrusadeBirthContingentsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the lane unit of the list is born"), Born[1], 3);
 	Units->GetPopulationByOwner(ByOwner);
 	TestEqual(TEXT("no contingent uses a population place"), ByOwner.IsValidIndex(0) ? ByOwner[0] : 0, PopulationBefore);
+	return true;
+}
+
+// ELROND-0955 (AppelDeCroisade.md prio:25, D89): the crusaders born by BirthContingents (outside the population) take no order of the PLAYER (a walk, an attack,
+// a stop), while the crusade's own AI keeps driving them (an order outside a player's scope) and the units of the population still obey the player. The
+// orders are counted in the queue the command subsystem hands to the simulation (ConsumeMoveOrders), the real chain the controller's orders go through.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeRefusesPlayerOrdersTest, "HeroesOfLiberty.Crusade.RefusesPlayerOrders",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeRefusesPlayerOrdersTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLCommandSubsystem* Commands = Fixture.World->GetSubsystem<UHOLCommandSubsystem>();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units) || !TestNotNull(TEXT("the command subsystem"), Commands))
+	{
+		return false;
+	}
+	const FName Pilgrim(TEXT("ArmedPilgrim"));
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0) };
+	const TArray<FName> Types = { Pilgrim };
+	const TArray<int32> Counts = { 3 };
+	TestEqual(TEXT("the crusaders are born"), Crusade->BirthContingents(0, Types, Counts, Citadels, FVector(-5000.0, -5000.0, 0.0)), 3);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	TArray<uint32> Crusaders;
+	Units->GetAllUnitIds(Crusaders);
+	if (!TestEqual(TEXT("three crusaders stand"), Crusaders.Num(), 3))
+	{
+		return false;
+	}
+
+	// A unit of the population, born the usual way, for the control.
+	FHOLUnitSpawnRequest Request;
+	Request.TypeName = Pilgrim;
+	Request.Count = 1;
+	Request.OwnerPlayer = 0;
+	Request.Center = FVector(0.0, 0.0, 0.0);
+	Request.Radius = 300.f;
+	Units->RequestUnits(Request);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	TArray<uint32> All;
+	Units->GetAllUnitIds(All);
+	TArray<uint32> Citizens;
+	for (const uint32 Id : All)
+	{
+		if (!Crusaders.Contains(Id))
+		{
+			Citizens.Add(Id);
+		}
+	}
+	if (!TestEqual(TEXT("one unit of the population stands"), Citizens.Num(), 1))
+	{
+		return false;
+	}
+
+	const auto Queued = [Commands]()
+	{
+		TArray<FHOLMoveOrder> Orders;
+		Commands->ConsumeMoveOrders(Orders);
+		int32 Total = 0;
+		for (const FHOLMoveOrder& Order : Orders)
+		{
+			Total += Order.UnitIds.Num();
+		}
+		return Total;
+	};
+	const FVector Target(1000.0, 1000.0, 0.0);
+	{
+		const UHOLCommandSubsystem::FPlayerOrderScope PlayerOrder(*Commands);
+		Commands->IssueMoveOrder(Crusaders, Target, 0);
+		TestEqual(TEXT("the player's walk of the crusaders is refused"), Queued(), 0);
+		Commands->IssueCombatOrder(Crusaders, EHOLOrderKind::Hold, 0, 0);
+		TestEqual(TEXT("the player's hold of the crusaders is refused"), Queued(), 0);
+		Commands->IssueMoveOrder(Citizens, Target, 0);
+		TestEqual(TEXT("the player's walk of a unit of the population is kept"), Queued(), 1);
+		// A selection mixing both: the population obeys, the crusaders stay out of the order.
+		TArray<uint32> Mixed = Crusaders;
+		Mixed.Append(Citizens);
+		Commands->IssueMoveOrder(Mixed, Target, 0);
+		TestEqual(TEXT("a mixed selection walks with the population only"), Queued(), 1);
+	}
+	// The crusade's own AI (no player scope) still pilots them.
+	Commands->IssueMoveOrder(Crusaders, Target, INDEX_NONE, /*bFromTask*/ true);
+	TestEqual(TEXT("the crusade AI keeps ordering its crusaders"), Queued(), 3);
+	return true;
+}
+
+// ELROND-1045 (prio:25, D89): the crusaders are not selectable by the player. Every selection route (click, box, same type, control group, army,
+// script hol.Select.*, purge) ends in AHOLPlayerController::SetUnitSelection, which drops the units born outside the population. Real chain: the units are
+// born by BirthContingents (crusaders) and RequestUnits (population), the selection is read back through GetSelectedUnits.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeRefusesPlayerSelectionTest, "HeroesOfLiberty.Crusade.RefusesPlayerSelection",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeRefusesPlayerSelectionTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	Fixture.World->SetGameState(Fixture.World->SpawnActor<AHOLGameState>());
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	AHOLPlayerController* Controller = Fixture.World->SpawnActor<AHOLPlayerController>();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units) || !TestNotNull(TEXT("the controller"), Controller))
+	{
+		return false;
+	}
+	const FName Pilgrim(TEXT("ArmedPilgrim"));
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0) };
+	const TArray<FName> Types = { Pilgrim };
+	const TArray<int32> Counts = { 3 };
+	TestEqual(TEXT("the crusaders are born"), Crusade->BirthContingents(0, Types, Counts, Citadels, FVector(-5000.0, -5000.0, 0.0)), 3);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	TArray<uint32> Crusaders;
+	Units->GetAllUnitIds(Crusaders);
+	if (!TestEqual(TEXT("three crusaders stand"), Crusaders.Num(), 3))
+	{
+		return false;
+	}
+	FHOLUnitSpawnRequest Request;
+	Request.TypeName = Pilgrim;
+	Request.Count = 1;
+	Request.OwnerPlayer = 0;
+	Request.Center = FVector(0.0, 0.0, 0.0);
+	Request.Radius = 300.f;
+	Units->RequestUnits(Request);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	TArray<uint32> All;
+	Units->GetAllUnitIds(All);
+	TArray<uint32> Citizens;
+	for (const uint32 Id : All)
+	{
+		if (!Crusaders.Contains(Id))
+		{
+			Citizens.Add(Id);
+		}
+	}
+	if (!TestEqual(TEXT("one unit of the population stands"), Citizens.Num(), 1))
+	{
+		return false;
+	}
+
+	Controller->SetUnitSelection(Crusaders);
+	TestEqual(TEXT("the crusaders alone cannot be selected"), Controller->GetSelectedUnits().Num(), 0);
+	TArray<uint32> Mixed = Crusaders;
+	Mixed.Append(Citizens);
+	Controller->SetUnitSelection(Mixed);
+	TestEqual(TEXT("a mixed selection keeps the population only"), Controller->GetSelectedUnits().Num(), 1);
+	TestTrue(TEXT("the unit kept is the one of the population"), Controller->GetSelectedUnits().Contains(Citizens[0]));
+	Controller->SetUnitSelection(Citizens);
+	TestEqual(TEXT("a unit of the population is still selectable"), Controller->GetSelectedUnits().Num(), 1);
 	return true;
 }
 

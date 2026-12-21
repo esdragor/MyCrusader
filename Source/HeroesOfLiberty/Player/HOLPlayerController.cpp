@@ -1962,6 +1962,14 @@ void AHOLPlayerController::GetSelectedBuildings(TArray<AHOLBuilding*>& OutBuildi
 
 void AHOLPlayerController::SetUnitSelection(TArray<uint32> UnitIds, const FName ActiveType)
 {
+	// ELROND-1045 (prio:25, D89): the crusaders (born outside the population) are not selectable: every selection route ends here.
+	if (const UWorld* World = GetWorld())
+	{
+		if (const UHOLUnitSubsystem* UnitSubsystem = World->GetSubsystem<UHOLUnitSubsystem>())
+		{
+			UnitIds.RemoveAll([UnitSubsystem](const uint32 UnitId) { return UnitSubsystem->IsOutsidePopulation(UnitId); });
+		}
+	}
 	if (UnitIds.IsEmpty())
 	{
 		SetSelection(nullptr);

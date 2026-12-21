@@ -16,6 +16,30 @@
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitView.h"
 
+namespace
+{
+	/**
+	 * ELROND-0955 (D89, "sans ordres possibles"): the crusaders (born outside the population) take no order of the PLAYER. Out holds the units
+	 * of In that obey; true when some were left out (the caller then works on Out). The crusade's own AI (no player scope) is not filtered.
+	 */
+	bool DropCrusaders(const UWorld* World, const TConstArrayView<uint32> In, TArray<uint32>& Out)
+	{
+		const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+		if (!Units)
+		{
+			return false;
+		}
+		for (const uint32 Id : In)
+		{
+			if (!Units->IsOutsidePopulation(Id))
+			{
+				Out.Add(Id);
+			}
+		}
+		return Out.Num() < In.Num();
+	}
+}
+
 bool UHOLCommandSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
@@ -135,8 +159,13 @@ void UHOLCommandSubsystem::IssueRageOrder(const int32 PlayerIndex, const TArray<
 	PendingRageOrders.Add(FHOLRageOrder{ PlayerIndex, UnitIds });
 }
 
-void UHOLCommandSubsystem::IssueGarrisonOrder(const int32 PlayerIndex, const TConstArrayView<uint32> UnitIds, AHOLBuilding* Building)
+void UHOLCommandSubsystem::IssueGarrisonOrder(const int32 PlayerIndex, TConstArrayView<uint32> UnitIds, AHOLBuilding* Building)
 {
+	TArray<uint32> Obeying;
+	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	{
+		UnitIds = Obeying;
+	}
 	if (PlayerIndex < 0 || PlayerIndex >= FHOLMatchConfig::MaxSlots || !Building || UnitIds.IsEmpty() || IsRefused(PlayerIndex))
 	{
 		return;
@@ -191,9 +220,14 @@ void UHOLCommandSubsystem::ConsumeHeroTalentOrders(TArray<FHOLHeroTalentOrder>& 
 	Swap(OutOrders, PendingHeroTalentOrders);
 }
 
-void UHOLCommandSubsystem::IssueMoveOrder(const TConstArrayView<uint32> UnitIds, const FVector& Target, const int32 PlayerIndex, const bool bFromTask,
+void UHOLCommandSubsystem::IssueMoveOrder(TConstArrayView<uint32> UnitIds, const FVector& Target, const int32 PlayerIndex, const bool bFromTask,
 	const FVector2D& FrontLine, const bool bFrontWidth, const bool bQueue)
 {
+	TArray<uint32> Obeying;
+	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	{
+		UnitIds = Obeying;
+	}
 	if (UnitIds.Num() == 0 || IsRefused(PlayerIndex))
 	{
 		return;
@@ -244,9 +278,14 @@ void UHOLCommandSubsystem::IssueMoveOrder(const TConstArrayView<uint32> UnitIds,
 	Order.bRally = bRallyOrders && !bFromTask;
 }
 
-void UHOLCommandSubsystem::IssueCombatOrder(const TConstArrayView<uint32> UnitIds, const EHOLOrderKind Kind, const uint32 TargetUnitId, const int32 PlayerIndex,
+void UHOLCommandSubsystem::IssueCombatOrder(TConstArrayView<uint32> UnitIds, const EHOLOrderKind Kind, const uint32 TargetUnitId, const int32 PlayerIndex,
 	const bool bQueue)
 {
+	TArray<uint32> Obeying;
+	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	{
+		UnitIds = Obeying;
+	}
 	if (UnitIds.Num() == 0 || Kind == EHOLOrderKind::Move || Kind == EHOLOrderKind::AttackMove || IsRefused(PlayerIndex))
 	{
 		return;
@@ -297,8 +336,13 @@ void UHOLCommandSubsystem::IssueCombatWalk(const uint32 UnitId, const FVector& T
 	}
 }
 
-void UHOLCommandSubsystem::IssueAttackBuildingOrder(const TConstArrayView<uint32> UnitIds, AHOLBuilding* Building, const int32 PlayerIndex, const bool bQueue)
+void UHOLCommandSubsystem::IssueAttackBuildingOrder(TConstArrayView<uint32> UnitIds, AHOLBuilding* Building, const int32 PlayerIndex, const bool bQueue)
 {
+	TArray<uint32> Obeying;
+	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	{
+		UnitIds = Obeying;
+	}
 	if (UnitIds.Num() == 0 || !Building || IsRefused(PlayerIndex))
 	{
 		return;

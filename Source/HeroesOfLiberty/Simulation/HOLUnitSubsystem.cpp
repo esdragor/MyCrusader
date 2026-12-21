@@ -1645,6 +1645,12 @@ FName UHOLUnitSubsystem::GetUnitTypeName(const uint32 UnitId) const
 	return Unit ? Unit->TypeName : NAME_None;
 }
 
+bool UHOLUnitSubsystem::IsOutsidePopulation(const uint32 UnitId) const
+{
+	const FHOLUnitRecord* Unit = Units.Find(UnitId);
+	return Unit && Unit->bOutsidePopulation;
+}
+
 namespace
 {
 	/** The health statistic a unit of these constants reads (the Ram: RamHealth; a unit of the base: CoreUnitHealth; else NAME_None). */
