@@ -267,3 +267,12 @@ Bilan CLOTURE-0029 (a) a (e) archive le 2026-12-21 par 0a-JOUR-0944 : `Docs\Arch
 
 ### Lecons appliquees 2026-12-19 (renvoi : seance du soir 2026-12-18, CLOTURE-0029 ; les lignes sont sous « ### Lecons appliquees 2026-12-18 soir » de ## Agents du 2026-12-18)
 - Voir « Lecons appliquees 2026-12-18 soir » : L15-1 appliquee, commit_docs avant sync appliquee, L19-1 non appliquee a minuit (section du lendemain), stray_processes -Stop non appliquee par 0a-PROC-1925, appel Agent bloquant partiellement appliquee.
+
+## Agents du 2026-12-21
+- Lancement 09:44, séance AUTONOME, fin 13:44 (Docs\SessionEnd.txt) ; fin et mode demandés à 09:45 (confirmés : 13:44, autonome) ; veilleur créé 09:45 (rappel 13,43 * * * *).
+
+| Agent | Worktree | Branche | Commits | Tache | C++ |
+| 0a-JOUR-0944 | HeroesOfLiberty-MyCrusader | main | 417ace0f3 | Nettoyage 0a Jour + Retours : PASS | non |
+| 0a-FILE-0944 | HeroesOfLiberty-MyCrusader | main | 6586aa1d0 | Nettoyage 0a Auto_Journey_File.md : PASS, prio:20 corrigée ; reste : flèche de source doublée sur 9 lignes générées (make_tracking) | non |
+| 0a-RETOURSDIR-0944 | HeroesOfLiberty-MyCrusader | main | f4f829330 | Nettoyage 0a dossier Retours\ : PASS, rien à archiver | non |
+| 0a-PROC-0944 | HeroesOfLiberty-MyCrusader | main | c8cf1e8ce | Nettoyage 0a Auto_Journey.md + Checklist : PASS, _avant_0944 | non |
