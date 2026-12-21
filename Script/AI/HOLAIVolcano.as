@@ -32,6 +32,12 @@ struct FHOLAIVolcanoData
 	// Where it stands: this far (cm) along the first flow's line from its first point, the start of the track (PROVISIONAL).
 	float BaitStartDistance = 5000.f;
 
+	// HALDIR-2045 (prio:323; PROVISIONAL): the bait's walking speed in cm/s as the volcano_bait trace measured it (light cavalry, 8.8 m/s); the summary gives no speed.
+	float BaitSpeed = 880.f;
+
+	// HALDIR-2045 (prio:323; PROVISIONAL): the longest a bait is sent before it must leave, in seconds (a unit farther than this arrives late).
+	float BaitMaxLeadSeconds = 30.f;
+
 	// The Peasants already at work sent to the fresh deposit (ELROND-2250, prio:62; PROVISIONAL): at most this many per thought, and never more than the deposit's free places.
 	int FreshMaxWorkers = 4;
 }
@@ -91,7 +97,7 @@ namespace HOLAIVolcano
 		for (int Site = 0; Site < Sites.Num() && Site < Layouts.Num(); Site++)
 		{
 			const float Seconds = float(Sites[Site].SecondsToErupt);
-			if (Sites[Site].Phase != PhaseWarning || Seconds <= Data.BaitLeaveSeconds || Seconds > Data.BaitLeaveSeconds + Data.BaitLeadSeconds || Layouts[Site].Flows.Num() == 0)
+			if (Sites[Site].Phase != PhaseWarning || Seconds <= Data.BaitLeaveSeconds || Seconds > Data.BaitLeaveSeconds + Data.BaitMaxLeadSeconds || Layouts[Site].Flows.Num() == 0)
 			{
 				continue;
 			}
@@ -107,7 +113,10 @@ namespace HOLAIVolcano
 				for (int Index = 0; Index < Army.Num() && Plan.UnitIds.Num() < Data.BaitUnits; Index++)
 				{
 					const bool bFast = Army[Index].Type == n"LightCavalry" || Army[Index].GarrisonKind == 2;
-					if (bFast == (Pass == 0))
+					// HALDIR-2045 (prio:323): a unit goes when it must, to be ON the track BaitLeadSeconds before it has to leave: its walk there (distance / BaitSpeed) comes first.
+					// A fixed 5 s window left the cavalryman 29 m short at 15 s; the condition holds on while it walks (the time left and its walk shrink together).
+					const float Travel = (Army[Index].Location - Target).Size() / Math::Max(Data.BaitSpeed, 1.f);
+					if (bFast == (Pass == 0) && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
 					{
 						Plan.UnitIds.Add(Army[Index].Id);
 					}

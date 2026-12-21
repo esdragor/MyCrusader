@@ -383,6 +383,31 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			{
 				HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
 			}
+			// HALDIR-2045 (prio:323, brief 3g instrumentation): one line per thought in the last 25 s of the alert, for the bait diagnosis: which branch ran
+			// (bait sent / evacuation / none), each fast soldier's position, its distance to the bait target (the drawn flow's start + BaitStartDistance) and to the band's first point.
+			for (int TraceSite = 0; TraceSite < VolcanoSites.Num() && TraceSite < VolcanoLayouts.Num(); TraceSite++)
+			{
+				const float TraceSeconds = float(VolcanoSites[TraceSite].SecondsToErupt);
+				const int TraceFlow = VolcanoSites[TraceSite].FlowIndex;
+				if (VolcanoSites[TraceSite].Phase != HOLAIVolcano::PhaseWarning || TraceSeconds > 25.f || TraceFlow < 0 || TraceFlow >= VolcanoLayouts[TraceSite].Flows.Num())
+				{
+					continue;
+				}
+				FVector TraceTarget;
+				HOLAIVolcano::PointAlong(VolcanoLayouts[TraceSite].Flows[TraceFlow].Points, VolcanoData.BaitStartDistance, TraceTarget);
+				const TArray<FVector>& TracePoints = VolcanoLayouts[TraceSite].Flows[TraceFlow].Points;
+				const FVector TraceStart = TracePoints.Num() > 0 ? TracePoints[0] : TraceTarget;
+				for (int TraceIndex = 0; TraceIndex < VolcanoSummary.Army.Num(); TraceIndex++)
+				{
+					const FHOLAIUnit& TraceUnit = VolcanoSummary.Army[TraceIndex];
+					if (TraceUnit.Type != n"LightCavalry" && TraceUnit.GarrisonKind != 2)
+					{
+						continue;
+					}
+					const FString TraceBranch = Bait.bSend ? "bait" : (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData) ? "evacuate" : "none");
+					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait trace: sec {TraceSeconds} step {GetStepIndex()} branch {TraceBranch} unit {TraceUnit.Id} at ({TraceUnit.Location.X}, {TraceUnit.Location.Y}) {(TraceUnit.Location - TraceTarget).Size()} cm from the target ({TraceTarget.X}, {TraceTarget.Y}), {(TraceUnit.Location - TraceStart).Size()} cm from the band start ({TraceStart.X}, {TraceStart.Y}), window {VolcanoData.BaitLeaveSeconds} to {VolcanoData.BaitLeaveSeconds + VolcanoData.BaitLeadSeconds}");
+				}
+			}
 			// ELROND-2250 (prio:62, D427): once the lava has cooled, the Peasants already at work on the same resource go to the fresh deposit (the idle ones already do, OrderSources).
 			TArray<FHOLVolcanoFreshView> VolcanoFresh;
 			for (int Site = 0; Site < VolcanoSites.Num(); Site++)
