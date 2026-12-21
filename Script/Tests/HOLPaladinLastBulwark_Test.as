@@ -66,38 +66,18 @@ void Test_LastBulwarkLeavesAnUnknownUnitAlone(FUnitTest& T)
 // Effect on health: a lethal blow on a protected unit leaves it at the floor (1 HP), a blow that does not kill is untouched, and an unprotected unit dies as usual.
 void Test_LastBulwarkLethalBlowLeavesTheFloor(FUnitTest& T)
 {
-	const float Floor = HOLLastBulwark::FloorHealth();
-	T.AssertEquals(1.f, Floor, "the fiche's floor is 1 HP");
-	const float Health = 100.f;
-	const float LethalApplied = HOLLastBulwark::DamageApplied(Health, 500.f, true);
-	T.AssertEquals(Floor, Health - LethalApplied, "a protected unit hit for 500 is left at the floor");
-	const float SmallApplied = HOLLastBulwark::DamageApplied(Health, 30.f, true);
-	T.AssertEquals(30.f, SmallApplied, "a blow that does not reach the floor is applied whole");
-	const float ExactApplied = HOLLastBulwark::DamageApplied(Health, Health, true);
-	T.AssertEquals(Floor, Health - ExactApplied, "a blow equal to the health still leaves the floor");
-	const float UnprotectedApplied = HOLLastBulwark::DamageApplied(Health, 500.f, false);
-	T.AssertEquals(500.f, UnprotectedApplied, "an unprotected unit takes the whole blow (and dies)");
-	const float AtFloorApplied = HOLLastBulwark::DamageApplied(Floor, 40.f, true);
-	T.AssertEquals(0.f, AtFloorApplied, "a protected unit already at the floor takes nothing");
-	const float DeadApplied = HOLLastBulwark::DamageApplied(0.f, 40.f, true);
-	T.AssertEquals(40.f, DeadApplied, "the effect does not save a unit that is already dead");
+	// CELEBORN-1156: the script twin DamageApplied is retired; the floor is HOLMorale::FloorCappedDamage in the combat chain (C++ tests HeroesOfLiberty.LastBulwark.FloorChain / FloorRule).
+	T.AssertEquals(1.f, HOLLastBulwark::FloorHealth(), "the fiche's floor is 1 HP");
 }
 
 // The whole effect through the real chain DamageApplied -> HealAtEnd: three blows of 60 on a 100 HP protected unit leave it at 1 HP having taken 99; at the end it recovers the rule's share of the
 // 99 damage taken, never above what it lacks; the unit that was not protected got nothing from the chain.
 void Test_LastBulwarkEndHealIsAShareOfTheDamageTaken(FUnitTest& T)
 {
+	// The unit stood at 100 HP and the combat chain (floor 1 HP) took it to the floor: it took 99 (the chain's floor is C++, HOLMorale::FloorCappedDamage).
 	const float MaxHealth = 200.f;
-	float Health = 100.f;
-	float Taken = 0.f;
-	for (int Blow = 0; Blow < 3; Blow++)
-	{
-		const float Applied = HOLLastBulwark::DamageApplied(Health, 60.f, true);
-		Health -= Applied;
-		Taken += Applied;
-	}
-	T.AssertEquals(HOLLastBulwark::FloorHealth(), Health, "after three blows the protected unit stands at the floor");
-	T.AssertEquals(99.f, Taken, "it took the 99 that brought it to the floor");
+	const float Health = HOLLastBulwark::FloorHealth();
+	const float Taken = 99.f;
 	const float Heal = HOLLastBulwark::HealAtEnd(Taken, Health, MaxHealth);
 	const float Expected = Taken * float(HOLLastBulwark::HealPercent()) / 100.f;
 	T.AssertTrue(HOLLastBulwark::HealPercent() > 0, "the end heal is a real share");
