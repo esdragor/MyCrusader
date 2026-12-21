@@ -294,4 +294,9 @@ Bilan CLOTURE-0029 (a) a (e) archive le 2026-12-21 par 0a-JOUR-0944 : `Docs\Arch
 | INTEG-1110 | HeroesOfLiberty-Sauron | integ-1110 | 2ff3ea65b (ff main) | 11:10-11:40 PASS : notes-1045, elrond-0955, glorfindel-0955, celeborn-0955 dans main ; build Sauron + main PASS, quick_check tests 3103/3103 ; prio:25, prio:323 cochees | C++ (integration) |
 | RECETTE-1150 | HeroesOfLiberty-Sauron | ? | - | Recette 0.4.8 sur main (5 scenarios) | sans C++ |
 | RECETTE-1155 | HeroesOfLiberty-Sauron | ? | - | Recette 0.4.8 lot 2 (5 scenarios) | sans C++ |
+| GATETEST-1155 | HeroesOfLiberty-Faramir | faramir-0955 | - | gate_test complet et rouges | sans C++ |
+| AGTABLE-1155 | HeroesOfLiberty-Galadriel | notes-1045 | - | agents_table 6 colonnes, gate Merge -Integration | sans C++ |
+| CELEBORN-1156 | HeroesOfLiberty-Celeborn | celeborn-0955 | - | prio:53 lancer du Dernier Rempart | C++ : raison dite dans la tache |
+| ELROND-1156 | HeroesOfLiberty-Elrond | elrond-0955 | - | prio:142 test rouge wanted SlideTurn | C++ : raison dite dans la tache |
+| GLORFINDEL-1156 | HeroesOfLiberty-Glorfindel | glorfindel-0955 | - | Bug volcano_bait appat qui tourne | sans C++ |
 - check-list lue par ETAPE0 (L34) : ETAPE0-0950, 09:5x ; sync 0-SYNC-0950 code 0 (Faramir conflit watch_line_test.ps1, Arwen et Legolas sautés) ; plan vague 1 dans Docs\Rapports\ETAPE0-0950.md.
