@@ -367,6 +367,19 @@ foreach ($gi in @($false, $true)) {
   Check ($gePlain -notmatch 'un seul lot' -and $gePlain -notmatch 'machine_free') "GALADRIEL-1950 ($gl) : sans -Cpp, ni machine_free ni regle du lot" $gePlain
   Check (@($geCpp -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) "GALADRIEL-1950 ($gl) : -Cpp : l'enonce reste a 8 lignes" $geCpp
 }
+# GALADRIEL-2045 (CHEF-VAGUE2-1910 blocage 7) : le texte -Integration de l'enonce contenait $a2 LITTERAL (chaine entre apostrophes) au lieu de la lettre a-grave ; aucune variable PowerShell non evaluee ne doit rester dans l'enonce, sur le chemin ordinaire ET -Integration (brief_commun 3n)
+foreach ($hi in @($false, $true)) {
+  $hl = if ($hi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $ha = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', 'TEST-H2045', '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tH', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate')
+  if ($hi) { $ha += '-Integration' }
+  $null = @(& powershell @ha 2>&1)
+  $he = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-H2045.txt'))
+  Check ($he -notmatch '\$[A-Za-z_]\w*') "GALADRIEL-2045 ($hl) : l'enonce ne contient aucune variable PowerShell litterale (`$a2...)" $he
+  Check ($he -match ('ARR.T DUR ' + [char]0xE0 + ' ')) "GALADRIEL-2045 ($hl) : 'ARRET DUR a HH:MM' porte la lettre a-grave" $he
+  if ($hi) {
+    Check ($he -match ('passes d.int.gration ' + [char]0xE0 + ' encha.ner d.une traite')) "GALADRIEL-2045 ($hl) : le texte d'integration dit 'a enchainer d'une traite' avec la lettre a-grave" $he
+  }
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
