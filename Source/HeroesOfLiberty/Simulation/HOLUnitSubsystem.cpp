@@ -1647,8 +1647,8 @@ FName UHOLUnitSubsystem::GetUnitTypeName(const uint32 UnitId) const
 
 bool UHOLUnitSubsystem::IsOutsidePopulation(const uint32 UnitId) const
 {
-	// ELROND-0955 stub: the rule comes with the fix.
-	return false;
+	const FHOLUnitRecord* Unit = Units.Find(UnitId);
+	return Unit && Unit->bOutsidePopulation;
 }
 
 namespace
