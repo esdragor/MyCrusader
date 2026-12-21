@@ -486,6 +486,12 @@ namespace UE::HeroesOfLiberty::Dev
 					// Without text, notereset only forgets the notes shown so far (galadriel-tab scenarios: notereset then note).
 					HOLTestHooks::FScenarioDisplay& NoteDisplay = HOLTestHooks::GetScenarioDisplay();
 					NoteDisplay.Notes.Reset();
+					// prio:323: with no panel hook (the main menu, a dedicated server) each note is an on-screen debug message for 30 s
+					// (NotifyScenarioChanged): take the notes shown so far off the screen, or a capture keeps them (biome_lobby, 2026-12-19).
+					if (!HOLTestHooks::OnScenarioChanged() && GEngine)
+					{
+						GEngine->ClearOnScreenDebugMessages();
+					}
 					const FString NoteText = Rest.TrimStartAndEnd();
 					if (NoteText.IsEmpty())
 					{
