@@ -5,6 +5,7 @@
 const FConsoleVariable CVar_LastBulwarkRadiusCm("hol.Paladin.LastBulwarkRadiusCm", 2000);
 const FConsoleVariable CVar_LastBulwarkDurationSeconds("hol.Paladin.LastBulwarkDurationSeconds", 10);
 const FConsoleVariable CVar_LastBulwarkHealPercent("hol.Paladin.LastBulwarkHealPercent", 50);
+const FConsoleVariable CVar_LastBulwarkCooldownSeconds("hol.Paladin.LastBulwarkCooldownSeconds", 120);
 
 namespace HOLLastBulwark
 {
@@ -64,16 +65,7 @@ namespace HOLLastBulwark
 		return Count;
 	}
 
-	// The part of a blow that is really applied: a protected unit never drops under the floor, so the blow is cut to what leaves it at the floor (nothing when it is already there); an
-	// unprotected unit, or one already dead, takes the whole blow.
-	float DamageApplied(float Health, float Damage, bool bProtected)
-	{
-		if (Damage <= 0.f)
-			return 0.f;
-		if (!bProtected || Health <= 0.f)
-			return Damage;
-		return Math::Min(Damage, Math::Max(0.f, Health - FloorHealth()));
-	}
+	// (CELEBORN-1156: the script twin DamageApplied is gone; the floor lives once, in the combat chain: HOLMorale::FloorCappedDamage, CELEBORN-1046.)
 
 	// What a protected unit recovers at the end: the rule's share of the damage it took during the effect, never above what it lacks; a dead unit, or one without a maximum, gains nothing.
 	float HealAtEnd(float DamageTaken, float Health, float MaxHealth)
@@ -105,18 +97,54 @@ namespace HOLLastBulwark
 
 	int UnlockLevel() { return 10; }
 
-	int CooldownMs() { return 0; }
+	// The cool-down of the ultimate, in ms. NOT in the fiche (Retours/Q-dernier-rempart-valeurs.md, report of CELEBORN-1156): one line to change.
+	int CooldownMs()
+	{
+		return Math::Max(0, CVar_LastBulwarkCooldownSeconds.GetInt()) * 1000;
+	}
 
+	// The cast decision (the order of the refusals: the hero first, then the level, then the cool-down; a cool-down ends AT CooldownEndMs). An accepted cast writes the new end of the cool-down.
 	FHOLLastBulwarkLaunch Decide(int HeroLevel, bool bHeroAlive, int CooldownEndMs, int NowMs)
 	{
 		FHOLLastBulwarkLaunch Result;
-		Result.bAccepted = true;
 		Result.NewCooldownEndMs = CooldownEndMs;
+		if (!bHeroAlive)
+		{
+			Result.Refusal = RefusalDead();
+			return Result;
+		}
+		if (HeroLevel < UnlockLevel())
+		{
+			Result.Refusal = RefusalLevel();
+			return Result;
+		}
+		if (NowMs < CooldownEndMs)
+		{
+			Result.Refusal = RefusalCooldown();
+			return Result;
+		}
+		Result.bAccepted = true;
+		Result.NewCooldownEndMs = NowMs + CooldownMs();
 		return Result;
 	}
 
+	// The launch: the decision, then (accepted only) the effect on the morale state of each unit of Plan; the morale rule (C++, HOLMorale::Apply) keeps it for the rule's duration. States is parallel to
+	// the relation lists. The world binding (reading the units of the zone and laying this effect on the real Mass units) is the C++ lot named in the report.
 	FHOLLastBulwarkLaunch Launch(int HeroLevel, bool bHeroAlive, int CooldownEndMs, int NowMs, const TArray<bool>& Own, const TArray<bool>& Teammate, const TArray<bool>& MutualAlly, const TArray<float>& DistanceCm, TArray<FHOLMoraleStateData>& States)
 	{
-		return Decide(HeroLevel, bHeroAlive, CooldownEndMs, NowMs);
+		FHOLLastBulwarkLaunch Result = Decide(HeroLevel, bHeroAlive, CooldownEndMs, NowMs);
+		if (!Result.bAccepted)
+			return Result;
+		const TArray<bool> Protected = Plan(Own, Teammate, MutualAlly, DistanceCm);
+		const FHOLMoraleEffectData Effect = HOLMorale::NativeMakeEffect(EffectId(), 0, 0, 0, int(DurationSeconds() * 1000.f), false);
+		for (int I = 0; I < Protected.Num() && I < States.Num(); I++)
+		{
+			if (Protected[I])
+			{
+				HOLMorale::NativeApply(States[I], Effect, 0);
+				Result.ProtectedCount++;
+			}
+		}
+		return Result;
 	}
 }
