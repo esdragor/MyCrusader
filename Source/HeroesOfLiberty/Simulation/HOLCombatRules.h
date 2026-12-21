@@ -597,6 +597,35 @@ namespace HOLCombat
 	}
 
 	/**
+	 * ELROND-1156 (residue #2 of melee_stuck_8, prio:142, unit #13 runs 5 and 6: 549 degrees in 3 s): the wanted way of a soldier that walks free (no blocker,
+	 * not sliding) is held against a half turn. A new wanted way more than 90 degrees off the held one (the target changes from one side to the other) is
+	 * taken only once it has lasted HoldTime seconds; a change within 90 degrees is followed at once, and a half turn that goes back before HoldTime is
+	 * forgotten. HoldTime 0 = as before (the wanted way, always). Call once per free step with the wanted way and Dt; the result keeps the wanted way's length.
+	 */
+	struct FWantedTurnState
+	{
+		FVector2D Held = FVector2D::ZeroVector;
+		float FlipSeconds = 0.f;
+	};
+
+	inline FVector2D AdvanceWantedTurn(FWantedTurnState& State, const FVector2D& Wanted, const float Dt, const float HoldTime)
+	{
+		const double Size = Wanted.Size();
+		const bool bFollow = HoldTime <= 0.f || Size <= UE_KINDA_SMALL_NUMBER || State.Held.IsNearlyZero() || FVector2D::DotProduct(Wanted.GetSafeNormal(), State.Held.GetSafeNormal()) >= 0.;
+		if (!bFollow)
+		{
+			// A half turn: kept off while it has not lasted HoldTime; a change back within 90 degrees of the held way forgets it (the follow branch).
+			State.FlipSeconds += Dt;
+			if (State.FlipSeconds < HoldTime)
+			{
+				return State.Held.GetSafeNormal() * Size;
+			}
+		}
+		State.Held = Wanted;
+		State.FlipSeconds = 0.f;
+		return Wanted;
+	}
+	/**
 	 * CELEBORN-0943 (residue #2 of melee_stuck_8, unit #5 of CELEBORN-0918 runs 1/3/4: 634 degrees in 3 s, 1805 cm walked, 431 cm net): a rear slide's
 	 * velocity is smoothed (a turn of at most Speed * RearSlideMaxChange a step), so a soldier that overshoots its goal point at full speed (the SlideTurn
 	 * lines of ent 5: wanted 341,608 then -679,-159 then 211,-664 within 1.8 s, blocker -1) orbits it, its turning circle wider than its distance to the

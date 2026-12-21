@@ -242,6 +242,9 @@ namespace UE::HeroesOfLiberty::Simulation
 	float RearSlideRetargetHold = 0.6f;
 	FAutoConsoleVariableRef CVarRearSlideRetargetHold(TEXT("hol.Combat.RearSlideRetargetHold"), RearSlideRetargetHold,
 		TEXT("s (default 0.6, CELEBORN-1010): after the target of a rear slide changes (retarget, search, aid), the goal rule does not turn its kept side for this long (the goal moved to the other hand at once and the walk reversed: melee_stuck residue #2); 0: as before"));
+	float RearSlideWantedFlipHold = 1.f;
+	FAutoConsoleVariableRef CVarRearSlideWantedFlipHold(TEXT("hol.Combat.RearSlideWantedFlipHold"), RearSlideWantedFlipHold,
+		TEXT("s (default 1, ELROND-1156): a soldier walking free (no blocker, not sliding) follows a new wanted way more than 90 degrees off the held one only once it has lasted this long (the target going from one side to the other turned it 549 degrees in 3 s: melee_stuck_8 residue #2, unit #13); 0: as before"));
 	int32 RearSlideGroupHand = 0;
 	FAutoConsoleVariableRef CVarRearSlideGroupHand(TEXT("hol.Combat.RearSlideGroupHand"), RearSlideGroupHand,
 		TEXT("0 (default): the goal side of a rear slide is read against the current blocker; 1: against the friends' group at contact in front (HOLCombat::SlideGroupNormal), so it no longer changes sign with each new blocker (melee_stuck_8, CELEBORN-1304)"));
@@ -995,6 +998,8 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 	const FVector2D Ahead = Wanted.GetSafeNormal();
 	const auto Forget = [&Combat, Entity, &Position](const int32 Why)
 	{
+		Combat.SlideWantedHeld = FVector2f::ZeroVector;
+		Combat.SlideWantedFlipSeconds = 0.f;
 		if (!Combat.SlideWay.IsZero())
 		{
 			UE_LOG(LogHOLSimulation, Display, TEXT("SlideForget: ent %d pos %.0f,%.0f t %.2f why %d free %.2f shut %.2f"), Entity.Index, Position.X, Position.Y, FPlatformTime::Seconds(), Why, Combat.SlideFreeSeconds, Combat.SlideShutSeconds); // CELEBORN-1055 instrumentation
@@ -1095,6 +1100,13 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 		const bool bForget = HOLCombat::AdvanceSlideFree(FreeState, bKeep, DeltaTime, RearSlideForgetTime);
 		Combat.SlideFreeSeconds = FreeState.FreeSeconds;
 		Combat.SlideShutSeconds = FreeState.ShutSeconds;
+		// ELROND-1156 (hol.Combat.RearSlideWantedFlipHold): the free walk does not turn with a wanted way that flips by more than 90 degrees until it has lasted.
+		HOLCombat::FWantedTurnState WantedTurn;
+		WantedTurn.Held = FVector2D(Combat.SlideWantedHeld.X, Combat.SlideWantedHeld.Y);
+		WantedTurn.FlipSeconds = Combat.SlideWantedFlipSeconds;
+		Target = HOLCombat::AdvanceWantedTurn(WantedTurn, Wanted, DeltaTime, RearSlideWantedFlipHold);
+		Combat.SlideWantedHeld = FVector2f(WantedTurn.Held);
+		Combat.SlideWantedFlipSeconds = WantedTurn.FlipSeconds;
 		if (bForget)
 		{
 			Forget(3);
@@ -1104,6 +1116,8 @@ bool UHOLFullSpeedProcessor::SlideAlongFriends(const FMassEntityHandle Entity, c
 	{
 		Combat.SlideFreeSeconds = 0.f;
 		const FVector2D Normal = (Positions[Blocker] - Position).GetSafeNormal();
+		Combat.SlideWantedHeld = FVector2f::ZeroVector; // ELROND-1156: the held wanted way is the free walk's only
+		Combat.SlideWantedFlipSeconds = 0.f;
 		const FVector2D Left(-Normal.Y, Normal.X);
 		// The side: the target's when it is clearly to one side; else the side with fewer friends within reach (a gap or the
 		// line's end, where the enemy is not surrounded: the rear ranks wrap round its flank); else the way it already goes.
