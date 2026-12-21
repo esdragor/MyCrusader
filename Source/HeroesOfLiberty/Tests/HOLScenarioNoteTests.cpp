@@ -30,9 +30,19 @@ namespace HOLScenarioNoteTestsPrivate
 	};
 	template struct TExposePriorityMessages<FPriorityMessagesTag, &UEngine::PriorityScreenMessages>;
 
-	const TArray<FScreenMessageString>& GetPriorityMessages()
+	/** The notes on the screen, sorted: the waitkey prompt ("Entrée : étape suivante") is a message too, but not a note. */
+	TArray<FString> GetShownNotes()
 	{
-		return GEngine->*GetPriorityMessagesMember(FPriorityMessagesTag());
+		TArray<FString> Shown;
+		for (const FScreenMessageString& Message : GEngine->*GetPriorityMessagesMember(FPriorityMessagesTag()))
+		{
+			if (Message.ScreenMessage != HOLTestHooks::GetScenarioDisplay().WaitingForKey)
+			{
+				Shown.Add(Message.ScreenMessage);
+			}
+		}
+		Shown.Sort();
+		return Shown;
 	}
 
 	void StartScenarioSteps(const TArray<FString>& InSteps, const FString& Name = FString())
@@ -105,13 +115,7 @@ bool FHOLScenarioNoteResetMenuTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		TestFalse(TEXT("the run reached its waitkey"), Display.WaitingForKey.IsEmpty());
-		TArray<FString> Shown;
-		for (const FScreenMessageString& Message : HOLScenarioNoteTestsPrivate::GetPriorityMessages())
-		{
-			Shown.Add(Message.ScreenMessage);
-		}
-		Shown.Sort();
-		TestEqual(TEXT("on-screen messages after note A, note C, notereset B, note D"), Shown, TArray<FString>{ TEXT("B"), TEXT("D") });
+			TestEqual(TEXT("on-screen notes after note A, note C, notereset B, note D"), HOLScenarioNoteTestsPrivate::GetShownNotes(), TArray<FString>{ TEXT("B"), TEXT("D") });
 		// An empty notereset after a note: nothing remains. The run of the same Owner replaces the one waiting.
 		HOLScenarioNoteTestsPrivate::StartScenarioSteps({ TEXT("note E"), TEXT("notereset"), TEXT("waitkey") });
 		return true;
@@ -125,7 +129,7 @@ bool FHOLScenarioNoteResetMenuTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		TestFalse(TEXT("the second run reached its waitkey"), Display.WaitingForKey.IsEmpty());
-		TestEqual(TEXT("on-screen messages after note E, notereset"), HOLScenarioNoteTestsPrivate::GetPriorityMessages().Num(), 0);
+		TestEqual(TEXT("on-screen messages after note E, notereset"), HOLScenarioNoteTestsPrivate::GetShownNotes().Num(), 0);
 		HOLTestHooks::OnScenarioChanged() = Saved->Hook;
 		GEngine->bEnableOnScreenDebugMessages = Saved->bMessages;
 		GEngine->ClearOnScreenDebugMessages();
