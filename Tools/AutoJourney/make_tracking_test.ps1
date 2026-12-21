@@ -55,6 +55,17 @@ try {
   Put 'Docs/Sujets/S.md' @('# S', "## $T", '- [ ] (C++) sans priorite')
   Run @()
   Ok 'tache sans {prio wt} : code 2, document et ligne nommes' ($code -eq 2 -and $out -match 'Docs/Sujets/S\.md:3') "code $code $out"
+  # prio:333 : une ligne source qui finit deja par sa fleche ne recoit pas une 2e fleche (tache, avancement, suite en retrait).
+  Put 'Auto_Journey_File.md' @('# File', $begin, $end)
+  Put 'EtapeDefini.md' @('# Etapes', $begin, $end)
+  Put 'Docs/GDD/Factions/T.md' @('# T')
+  Put 'Docs/Sujets/S.md' @('# S', '## Avancement', '- en cours -> Docs/Sujets/S.md', '- sans fleche', "## $T", '- [ ] {prio:5 wt:libre} (sans C++) deja fleche -> Docs/Sujets/S.md', '  - suite en retrait', '- [ ] {prio:6 wt:libre} (sans C++) sans fleche')
+  Run @()
+  $q2 = Get 'Auto_Journey_File.md'; $s2 = Get 'EtapeDefini.md'
+  Ok 'fleche deja presente (tache) : UNE fleche, pas deux' ($code -eq 0 -and $q2 -cmatch '(?m)^- \[ \] \{prio:5 wt:libre\} \(sans C\+\+\) deja fleche -> Docs/Sujets/S\.md\r?$') ("code $code`n" + $q2)
+  Ok 'fleche deja presente (avancement) : UNE fleche, pas deux' ($s2 -cmatch '(?m)^- en cours -> Docs/Sujets/S\.md\r?$') $s2
+  Ok 'ligne sans fleche : la fleche est ajoutee une fois' ($q2 -cmatch '(?m)^- \[ \] \{prio:6 wt:libre\} \(sans C\+\+\) sans fleche -> Docs/Sujets/S\.md\r?$' -and $s2 -cmatch '(?m)^- sans fleche -> Docs/Sujets/S\.md\r?$') ($q2 + $s2)
+  Ok 'aucune double fleche generee' (($q2 + $s2) -notmatch '-> Docs/\S+ -> Docs/') ($q2 + $s2)
 } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 if ($script:fails) { Write-Output "make_tracking_test : $($script:fails) FAIL"; exit 1 }
 Write-Output 'make_tracking_test : PASS'; exit 0

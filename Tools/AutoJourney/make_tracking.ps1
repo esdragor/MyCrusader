@@ -22,6 +22,8 @@ foreach ($d in 'Docs\GDD', 'Docs\Sujets') {
   if (Test-Path -LiteralPath "$Root\$d") { $docs += @(Get-ChildItem -LiteralPath "$Root\$d" -Recurse -Filter '*.md' -File | Where-Object { $_.FullName -notmatch '\\Docs\\GDD\\Historique\\' } | ForEach-Object { $_.FullName }) }
 }
 [Array]::Sort($docs, [StringComparer]::Ordinal)
+# prio:333 : la fleche de source n'est ajoutee que si la ligne ne finit pas deja par " -> <document>" (sinon elle etait doublee).
+function Add-Arrow([string]$Line, [string]$Rel) { if ($Line.TrimEnd() -match ' -> Docs/\S+$') { return $Line } return "$Line -> $Rel" }
 $tasks = New-Object Collections.Generic.List[object]; $steps = New-Object Collections.Generic.List[string]
 $errors = New-Object Collections.Generic.List[string]; $sections = 0; $order = 0
 foreach ($doc in $docs) {
@@ -37,7 +39,7 @@ foreach ($doc in $docs) {
     }
     if (-not $mode -or -not $line.Trim()) { continue }
     if ($mode -eq 'step') {
-      if ($line -match '^- ') { $steps.Add("$line -> $rel") } elseif ($line -match '^\s') { $steps.Add($line) }
+      if ($line -match '^- ') { $steps.Add((Add-Arrow $line $rel)) } elseif ($line -match '^\s') { $steps.Add($line) }
       continue
     }
     if ($line -match '^- \[(.)\] ') {
@@ -46,7 +48,7 @@ foreach ($doc in $docs) {
       if ($line -notmatch '^- \[.\] \{prio:(\d+) wt:[^\s}]+\} ') { $errors.Add("${rel}:$n : tache ouverte sans {prio:N wt:Nom}"); continue }
       $order++
       $cur = [pscustomobject]@{ Prio = [int]$Matches[1]; Order = $order; Lines = New-Object Collections.Generic.List[string] }
-      $cur.Lines.Add("$line -> $rel"); $tasks.Add($cur)
+      $cur.Lines.Add((Add-Arrow $line $rel)); $tasks.Add($cur)
     } elseif ($line -match '^\s' -and $null -ne $cur) { $cur.Lines.Add($line) }
     elseif ($line -match '^\S') { $cur = $null }
   }
