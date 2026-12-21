@@ -1,0 +1,15 @@
+Nouveautés depuis la V 0.4.7 (19 déc), de la plus récente à la plus ancienne.
+- Cartes : sur La Couronne et El Dorado (petite taille), le relais du milieu quitte les coulées du volcan.
+- Croisade : un camp déjà vaincu ne reçoit plus de croisés.
+- Escarmouche guidée : l'objectif de l'armée passe avant celui du palier.
+- IA et volcan : ses appâts partent assez tôt pour être sur la coulée avant l'évacuation.
+- Aura de l'Aube, Serrez les rangs et Bannière : l'effet du héros atteint aussi les camps alliés ; Boucliers levés protège aussi les unités alliées dans son aura.
+- Apprendre : les flèches et la croix de la manette restent dans la colonne ou la rangée de boutons ; Échap et B ferment Apprendre et Comment jouer depuis l'écran titre, sans bouton resté surligné.
+- Duel de héros : le vainqueur de l'Aube retrouve aussitôt sa Bannière.
+- Cimetière maudit : les ennemis qui meurent dans sa zone se relèvent en squelettes provisoires (30 s).
+- Abomination : à sa mort, elle éclate en cadavres.
+- IA : elle répare ses bâtiments abîmés, pose une Forge dès le palier 1, et ses engins attaquent le mur ou la porte ennemi à portée.
+- Sites sacrés : un anneau au sol marque chaque site connu ; au salon, la liste est grisée pour qui n'est pas chef.
+- Héros : Serrez les rangs et Bannière ne s'affichent plus que pour le Paladin-Commandant.
+- Volcan : la lave est d'un or plus vif, la traînée derrière le front est chaude, et la coulée refroidie reste au sol en basalte sombre jusqu'à la fin.
+- Textes : l'aide d'annulation d'une spécialisation en cours et les titres de biomes sont traduits en anglais et en japonais.
