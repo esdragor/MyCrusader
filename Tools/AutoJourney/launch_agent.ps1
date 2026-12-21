@@ -29,7 +29,10 @@ param(
   [int]$Minutes = 30,
   [switch]$NoGate,
   [string]$FeuVert = '',
-  [string]$ForeignFile = ''
+  [string]$ForeignFile = '',
+  [int]$Prio = 0,
+  [string]$QueueFile = '',
+  [string]$QueueRepo = ''
 )
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
