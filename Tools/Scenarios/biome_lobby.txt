@@ -14,11 +14,9 @@ frames 20
 hol.UI.Shown BiomeDropdown
 hol.UI.Text BiomeDropdown
 capture biome_lobby_fr_ferme
-note 1. Salon (fr) : sous les options, la ligne Biome avec sa liste fermee ; le texte choisi est « Defaut : <biome de la carte> ».
 hol.Mouse.Click BiomeDropdown
 frames 15
 capture biome_lobby_fr_ouvert
-note 2. Liste Biome ouverte (fr) : « Defaut : <biome> » en premier, puis les cinq biomes (Herbe fraiche, Steppe seche, Automne, Foret sombre, Neige).
 hol.Mouse.Click BiomeDropdown
 frames 10
 hol.UI.Language en
@@ -26,10 +24,13 @@ frames 30
 hol.UI.Shown BiomeDropdown
 hol.UI.Text BiomeDropdown
 capture biome_lobby_en_ferme
-note 3. Meme ecran en anglais : le libelle du premier choix est traduit (Default : <biome>), pas du francais.
 hol.Mouse.Click BiomeDropdown
 frames 15
 capture biome_lobby_en_ouvert
+# Notes after the last capture: on the menu every note stays on screen for 30 s (debug-message fallback, HOLTestSequence.cpp:113-125) and notereset cannot remove one, so a note written before a capture would show on the English captures (scenario_note_language_test.ps1).
+note 1. Salon (fr) : sous les options, la ligne Biome avec sa liste fermee ; le texte choisi est « Defaut : <biome de la carte> ».
+note 2. Liste Biome ouverte (fr) : « Defaut : <biome> » en premier, puis les cinq biomes (Herbe fraiche, Steppe seche, Automne, Foret sombre, Neige).
+note 3. Meme ecran en anglais : le libelle du premier choix est traduit (Default : <biome>), pas du francais.
 note 4. Liste Biome ouverte (en) : les six textes en anglais.
 hol.Mouse.Click BiomeDropdown
 frames 10
