@@ -2,6 +2,7 @@
 
 #include "Dev/HOLTestHooks.h"
 #include "Dev/HOLTestSequence.h"
+#include "Engine/Engine.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/Paths.h"
@@ -49,6 +50,74 @@ bool FHOLScenarioNoteResetTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// prio:323: on the main menu there is no scenario panel (OnScenarioChanged is set by the HUD only), so each note is a yellow on-screen
+// debug message for 30 s (NotifyScenarioChanged). notereset must take the notes shown so far off the screen: a capture after a
+// hol.UI.Language change kept the French notes (biome_lobby, 2026-12-19). This runs the real runner with no panel hook and reads the
+// engine's on-screen messages, which is what a PNG of the menu shows.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLScenarioNoteResetMenuTest, "HeroesOfLiberty.Dev.Scenario.NoteResetMenu",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLScenarioNoteResetMenuTest::RunTest(const FString& Parameters)
+{
+	if (!GEngine)
+	{
+		AddError(TEXT("no GEngine"));
+		return false;
+	}
+	// What the menu has: no panel hook. The previous hook and the debug-message switch are put back when the test ends.
+	struct FMenuState
+	{
+		TFunction<void()> Hook;
+		bool bMessages = false;
+	};
+	const TSharedRef<FMenuState> Saved = MakeShared<FMenuState>();
+	Saved->Hook = HOLTestHooks::OnScenarioChanged();
+	Saved->bMessages = GEngine->bEnableOnScreenDebugMessages != 0;
+	HOLTestHooks::OnScenarioChanged() = nullptr;
+	GEngine->bEnableOnScreenDebugMessages = true;
+	GEngine->ClearOnScreenDebugMessages();
+	// note A, note C, notereset B, note D: only B and D remain on screen.
+	HOLScenarioNoteTestsPrivate::StartScenarioSteps({ TEXT("note A"), TEXT("note C"), TEXT("notereset B"), TEXT("note D"), TEXT("waitkey") });
+	const TSharedRef<int32> Frames = MakeShared<int32>(0);
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, Frames]()
+	{
+		HOLTestHooks::FScenarioDisplay& Display = HOLTestHooks::GetScenarioDisplay();
+		if (Display.WaitingForKey.IsEmpty() && ++*Frames < HOLScenarioNoteTestsPrivate::NoteTestMaxFrames)
+		{
+			return false;
+		}
+		TestFalse(TEXT("the run reached its waitkey"), Display.WaitingForKey.IsEmpty());
+		TArray<FString> Shown;
+		for (const FScreenMessageString& Message : GEngine->PriorityScreenMessages)
+		{
+			Shown.Add(Message.ScreenMessage);
+		}
+		Shown.Sort();
+		TestEqual(TEXT("on-screen messages after note A, note C, notereset B, note D"), Shown, TArray<FString>{ TEXT("B"), TEXT("D") });
+		// An empty notereset after a note: nothing remains. The run of the same Owner replaces the one waiting.
+		HOLScenarioNoteTestsPrivate::StartScenarioSteps({ TEXT("note E"), TEXT("notereset"), TEXT("waitkey") });
+		return true;
+	}));
+	const TSharedRef<int32> FramesEmpty = MakeShared<int32>(0);
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, FramesEmpty, Saved]()
+	{
+		HOLTestHooks::FScenarioDisplay& Display = HOLTestHooks::GetScenarioDisplay();
+		if (Display.WaitingForKey.IsEmpty() && ++*FramesEmpty < HOLScenarioNoteTestsPrivate::NoteTestMaxFrames)
+		{
+			return false;
+		}
+		TestFalse(TEXT("the second run reached its waitkey"), Display.WaitingForKey.IsEmpty());
+		TestEqual(TEXT("on-screen messages after note E, notereset"), GEngine->PriorityScreenMessages.Num(), 0);
+		HOLTestHooks::OnScenarioChanged() = Saved->Hook;
+		GEngine->bEnableOnScreenDebugMessages = Saved->bMessages;
+		GEngine->ClearOnScreenDebugMessages();
+		HOLTestSequence::FRunOptions EndOptions;
+		EndOptions.bQuitOnTimeout = false;
+		TArray<FString> EndSteps = { TEXT("note End") };
+		HOLTestSequence::Run(TEXT("ScenarioNoteTest"), MoveTemp(EndSteps), MoveTemp(EndOptions));
+		return true;
+	}));
+	return true;
+}
 // The scenario is ready to play as soon as its first waitkey waits (the user plays while it waits), not only once the last step is done.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLScenarioReadyAtWaitKeyTest, "HeroesOfLiberty.Dev.Scenario.ReadyAtFirstWaitKey",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
