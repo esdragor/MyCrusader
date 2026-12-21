@@ -91,12 +91,12 @@ function Test-RealCamera() {
             if ($Cy -le 0.05) { $X += $Speed * $S } elseif ($Cy -ge 0.95) { $X -= $Speed * $S }
             if ($Cx -ge 0.95) { $Y += $Speed * $S } elseif ($Cx -le 0.05) { $Y -= $Speed * $S }
         }
-        elseif ($Line -match '^hol\.Mouse\.(Click|Drag)\s+') { $Views += ,@($X, $Y, $Line) }
+        elseif ($Line -match '^hol\.(Mouse\.(Click|Drag)|Select\.LeftClickGround)\s+') { $Views += ,@($X, $Y, $Line) }
     }
     # Vue attendue a chaque clic de souris (dans l'ordre du scenario) : (X, Y) du repere du centre principal, comme l'ancien FocusNear.
     $Want = @(@(3000,1500), @(4200,0), @(3000,1500), @(4200,0), @(3000,-3700), @(3000,-3700))
     $Names = @("selection du Mangonneau", "PV de la Maison", "re-selection", "PV de la Maison touchee", "glisser de boite", "PV de la 2e Maison")
-    $Wanted = @($Views | Where-Object { $_[2] -match 'hol\.Mouse\.(Click|Drag)' })
+    $Wanted = @($Views | Where-Object { $_[2] -match 'hol\.(Mouse\.(Click|Drag)|Select\.LeftClickGround)' })
     $Seq = @()
     foreach ($V in $Wanted) { $Seq += ,$V }
     if ($Seq.Count -lt 6) { Write-Host ("FAIL camera reelle : {0} geste(s) de souris, 6 attendus" -f $Seq.Count); $Fails++ }
@@ -114,6 +114,18 @@ function Test-RealCamera() {
     $Off = @($Lines | Where-Object { $_ -match '^hol\.Camera\.TestCursor\s+off\s*$' })
     $Ok = ($Off.Count -eq 0)
     Write-Host ("{0} camera reelle : {1} ligne(s) hol.Camera.TestCursor off (0 attendue : le curseur de script se vide par TestCursor et une valeur vide)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Off.Count)
+    if (-not $Ok) { $Fails++ }
+    # ELROND-2045 (prio:320, step 29 sous charge) : le defilement de bord dure `wait X` secondes de jeu mais avance par IMAGES entieres (pas = vitesse x DeltaSeconds) : sous charge
+    # (16 boucles, 2026-12-19 19:41) la vue a l'instant du clic etait (-13119, 1729) pour (-13400, 1500) attendu, soit 281 x 229 cm de decalage : le clic au centre manque le Mangonneau
+    # (selection par projection a l'ecran, HOLPlayerController::SelectAt) -> timeout `waitlog Selection: Mangonel`. Le clic de selection du Mangonneau vise donc son POINT AU SOL
+    # (hol.Select.LeftClickGround : vrai clic par les gestionnaires d'entree, la ou ce point est dessine), pas le centre de l'ecran.
+    $Blind = @(); $Prev = ''
+    foreach ($L in $Lines) {
+        if ($L -match '^waitlog\s+Selection: Mangonel' -and $Prev -match '^hol\.Mouse\.Click\s+0\.5\s+0\.5\s*$') { $Blind += $L }
+        if ($L -notmatch '^\s*#' -and $L -notmatch '^hol\.Camera\.Report' -and $L -notmatch '^frames\s') { $Prev = $L }
+    }
+    $Ok = ($Blind.Count -eq 0)
+    Write-Host ("{0} clic de selection du Mangonneau : {1} clic(s) au centre de l'ecran (0 attendu : hol.Select.LeftClickGround sur son point au sol, la vue depend du debit d'images)" -f $(if ($Ok) { "PASS" } else { "FAIL" }), $Blind.Count)
     if (-not $Ok) { $Fails++ }
     if ($Fails -eq 0) { return 0 } else { return 1 }
 }
