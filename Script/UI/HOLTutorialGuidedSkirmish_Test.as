@@ -4,14 +4,14 @@
 void Test_GuidedSkirmishObjectivesOfATypicalGame(FUnitTest& T)
 {
 	const TArray<FHOLTutorialObjective> List = HOLTutorialGuidedSkirmish::Objectives();
-	T.AssertEquals(List.Num(), 6, "six objectives: Peasants, resources, building, tier, army, victory");
+	T.AssertEquals(List.Num(), 6, "six objectives: Peasants, resources, building, army, tier, victory");
 	if (List.Num() != 6)
 		return;
 	T.AssertTrue(List[0].Kind == HOLTutorialObjectives::KindUnit() && List[0].Type == n"Peasant", "first: train Peasants");
 	T.AssertTrue(List[1].Kind == HOLTutorialObjectives::KindResource(), "then: gather resources");
 	T.AssertTrue(List[2].Kind == HOLTutorialObjectives::KindBuilding(), "then: build");
-	T.AssertTrue(List[3].Kind == HOLTutorialObjectives::KindAge(), "then: pass a tier");
-	T.AssertTrue(List[4].Kind == HOLTutorialObjectives::KindUnit() && List[4].Type != n"Peasant", "then: an army");
+	T.AssertTrue(List[3].Kind == HOLTutorialObjectives::KindUnit() && List[3].Type != n"Peasant", "then: an army");
+	T.AssertTrue(List[4].Kind == HOLTutorialObjectives::KindAge(), "then: pass a tier (the hero's level 3: the army's fights bring the XP)");
 	T.AssertTrue(List[5].Kind == HOLTutorialObjectives::KindEnemyDefeated(), "last: the victory");
 	for (int Index = 0; Index < List.Num(); Index++)
 	{
@@ -30,13 +30,40 @@ void Test_GuidedSkirmishObjectivesOfATypicalGame(FUnitTest& T)
 	HOLTutorialObjectives::Advance(List, Progress, State);
 	T.AssertEquals(Progress.Current, 2, "Peasants and resources done, the building waits");
 	State.Buildings.Add(List[2].Type, List[2].Amount);
-	State.Age = List[3].Amount;
-	State.Units.Add(List[4].Type, List[4].Amount);
+	State.Units.Add(List[3].Type, List[3].Amount);
+	State.Age = List[4].Amount;
 	HOLTutorialObjectives::Advance(List, Progress, State);
-	T.AssertEquals(Progress.Current, 5, "building, tier and army done, the victory waits");
+	T.AssertEquals(Progress.Current, 5, "building, army and tier done, the victory waits");
 	State.bEnemyDefeated = true;
 	HOLTutorialObjectives::Advance(List, Progress, State);
 	T.AssertTrue(HOLTutorialObjectives::IsFinished(List, Progress), "the enemy defeated ends the list");
+}
+
+// The tier is the hero's level 3 (600 XP, AHOLGameState::GetTier), which comes from fights and buildings, not from a click: a player who has
+// the economy and the army but no tier yet must see the tier as the objective in front of him, with the army already credited (the panel shows
+// only the current objective, the list is sequential). With the tier before the army, the army would stay hidden behind the XP.
+void Test_GuidedSkirmishTierDoesNotHideTheArmy(FUnitTest& T)
+{
+	const TArray<FHOLTutorialObjective> List = HOLTutorialGuidedSkirmish::Objectives();
+	if (List.Num() != 6)
+	{
+		T.AssertEquals(List.Num(), 6, "six objectives");
+		return;
+	}
+	FHOLTutorialProgress Progress;
+	FHOLTutorialState State;
+	State.Age = 0;
+	State.Units.Add(n"Peasant", 10);
+	State.Resources.Add(n"Food", 1000);
+	State.Buildings.Add(List[2].Type, List[2].Amount);
+	State.Units.Add(List[3].Type, 10);
+	HOLTutorialObjectives::Advance(List, Progress, State);
+	T.AssertEquals(Progress.Current, 4, "economy and army done, tier 0: the tier is the objective shown");
+	T.AssertTrue(List[Progress.Current].Kind == HOLTutorialObjectives::KindAge(), "the objective shown asks the tier");
+	// The tier reached (the hero's level 3) then moves the list to the victory.
+	State.Age = 1;
+	HOLTutorialObjectives::Advance(List, Progress, State);
+	T.AssertEquals(Progress.Current, 5, "tier 1: the victory is next");
 }
 
 // ---- hol.Tutorial.GuidedSkirmish: the fixed configuration, its launch line, the mark of a guided game (INTEG-IAINIT-1800) ----
