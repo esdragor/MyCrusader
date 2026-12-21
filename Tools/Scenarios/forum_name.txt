@@ -19,12 +19,12 @@ capture forum_name_fr
 hol.UI.Language en
 frames 20
 hol.HUD.Report
-note 2. Meme selection en anglais : le bloc affiche « Forum » (pas « Main Center »).
+notereset 2. Meme selection en anglais : le bloc affiche « Forum » (pas « Main Center »).
 capture forum_name_en
 hol.UI.Language ja
 frames 20
 hol.HUD.Report
-note 3. Meme selection en japonais : le bloc affiche 町の中心 (pas 本拠地).
+notereset 3. Meme selection en japonais : le bloc affiche 町の中心 (pas 本拠地).
 capture forum_name_ja
 hol.UI.Language fr
 frames 5
