@@ -1,0 +1,9 @@
+# FIXTURE of logmark_loss_test.ps1 (not a playable scenario): the celeborn_duel_en pattern. Get-LogMarkLoss MUST flag it (1).
+hol.Tutorial.Chapter 6
+waitlog Tutorial chapter 6/8 Combat
+wait 60
+hol.Camera.Focus -12000 0
+frames 30
+capture x_vague
+note 4. La vague arrive.
+waitlog Tutorial: the wave of AI slot 1 is repelled
