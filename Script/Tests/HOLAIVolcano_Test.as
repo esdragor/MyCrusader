@@ -310,6 +310,23 @@ void Test_AIVolcanoBaitArrivesOnTheTrackBeforeItLeaves(FUnitTest& T)
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, int(Data.BaitLeaveSeconds + Data.BaitMaxLeadSeconds) + 1), OneLayout(), Army, Data).bSend, "never earlier than the longest lead");
 }
 
+// GLORFINDEL-1156 (prio:323, cause seen in the log of volcano_bait: "volcano bait trace ... unit 17" at 8900 -5000 +-110 cm from 20 s to 15 s, 8 reversals, and ~36 "sent to" lines
+// for it): the brain thinks every 5 steps and PlanBait named the bait again while it already stood on the target, so the move order was reissued to the point it was standing on and
+// the cavalryman paced across it. A bait that stands on the target (within BaitArriveDistance) is not sent again, and no other soldier takes its place (it still counts as the bait).
+void Test_AIVolcanoBaitIsNotSentAgainOnceOnTheTarget(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army = MixedArmy();
+	const FHOLAIBaitPlan Away = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertTrue(Away.bSend, "the bait is sent while it walks");
+	Army[1].Location = FVector(Away.Target.X + 100.f, Away.Target.Y - 100.f, 0.f);
+	const FHOLAIBaitPlan There = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertFalse(There.bSend, "the bait stands on the target 1.4 m away: no order again (it paced across the point)");
+	T.AssertEquals(0, There.UnitIds.Num(), "and no other soldier takes its place");
+	Army[1].Location = FVector(Away.Target.X + 1500.f, Away.Target.Y, 0.f);
+	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data).bSend, "15 m away it is still sent");
+}
+
 // ELROND-1115 (prio:62, D427, cause proved by ELROND-1025): the bait aims at the flow the cycle DREW (the site view's FlowIndex), not at Flows[0]. Two flows: flow 0 along X from the
 // crater, flow 1 along Y; a site whose FlowIndex is 1 sends the bait to the point of flow 1, 50 m along it; a site with no flow drawn (-1) sends none.
 TArray<FHOLVolcanoSiteLayout> TwoFlowLayout()

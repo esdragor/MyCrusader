@@ -38,6 +38,9 @@ struct FHOLAIVolcanoData
 	// HALDIR-2045 (prio:323; PROVISIONAL): the longest a bait is sent before it must leave, in seconds (a unit farther than this arrives late).
 	float BaitMaxLeadSeconds = 30.f;
 
+	// GLORFINDEL-1156 (prio:323; PROVISIONAL): a bait this close to its target (cm, on the ground) has arrived: it is not ordered again (reissued orders made it pace across the point).
+	float BaitArriveDistance = 300.f;
+
 	// The Peasants already at work sent to the fresh deposit (ELROND-2250, prio:62; PROVISIONAL): at most this many per thought, and never more than the deposit's free places.
 	int FreshMaxWorkers = 4;
 }
@@ -108,17 +111,26 @@ namespace HOLAIVolcano
 			{
 				continue;
 			}
-			for (int Pass = 0; Pass < 2; Pass++)
+			int Chosen = 0;
+				for (int Pass = 0; Pass < 2; Pass++)
 			{
-				for (int Index = 0; Index < Army.Num() && Plan.UnitIds.Num() < Data.BaitUnits; Index++)
+				for (int Index = 0; Index < Army.Num() && Chosen < Data.BaitUnits; Index++)
 				{
 					const bool bFast = Army[Index].Type == n"LightCavalry" || Army[Index].GarrisonKind == 2;
 					// HALDIR-2045 (prio:323): a unit goes when it must, to be ON the track BaitLeadSeconds before it has to leave: its walk there (distance / BaitSpeed) comes first.
 					// A fixed 5 s window left the cavalryman 29 m short at 15 s; the condition holds on while it walks (the time left and its walk shrink together).
-					const float Travel = (Army[Index].Location - Target).Size() / Math::Max(Data.BaitSpeed, 1.f);
+					FVector Offset = Army[Index].Location - Target;
+						Offset.Z = 0.f;
+						const float Travel = Offset.Size() / Math::Max(Data.BaitSpeed, 1.f);
 					if (bFast == (Pass == 0) && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
 					{
-						Plan.UnitIds.Add(Army[Index].Id);
+						// GLORFINDEL-1156 (prio:323): a bait already standing on the target stays the bait but is not ordered again (the brain thinks every 5 steps: the reissued order
+							// made it pace across the point, 8 reversals in 8 s) and no other soldier takes its place.
+							Chosen++;
+							if (Offset.Size() > Data.BaitArriveDistance)
+							{
+								Plan.UnitIds.Add(Army[Index].Id);
+							}
 					}
 				}
 			}
