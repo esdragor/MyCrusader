@@ -473,8 +473,12 @@ if ($Phase -eq 'Merge') {
   else { Say 'PASS' "copie principale $mr : propre" }
   if ($Branches.Count -eq 0 -and -not $MainRoot) { Say 'FAIL' 'donner -Branches <b1,b2,...>' }
   foreach ($b in $Branches) {
-    $out = & powershell -ExecutionPolicy Bypass -File "$Main\Tools\AutoJourney\preflight_merge.ps1" -Branch $b 2>&1 | Out-String
-    if ($out -match 'REFUSE|BLOQUE') { Say 'FAIL' ("$b : " + (($out -split "`n" | Where-Object { $_ -match 'REFUSE|BLOQUE' } | Select-Object -First 1).Trim())) } else { Say 'PASS' "$b : pre-vol de fusion OK" }
+    # AGTABLE-1155 : -Integration (agent d'integration) : le retard sur main est un WARN (l'integration sert a l'ajouter) ; chemin ordinaire inchange (FAIL)
+    $pmArgs = @('-Branch', $b, '-Main', $Main); if ($Integration) { $pmArgs += '-Integration' }
+    $out = & powershell -ExecutionPolicy Bypass -File "$Main\Tools\AutoJourney\preflight_merge.ps1" @pmArgs 2>&1 | Out-String
+    if ($out -match 'REFUSE|BLOQUE') { Say 'FAIL' ("$b : " + (($out -split "`n" | Where-Object { $_ -match 'REFUSE|BLOQUE' } | Select-Object -First 1).Trim())) }
+    elseif ($out -match '\(1\) WARN') { Say 'WARN' ("$b : " + (($out -split "`n" | Where-Object { $_ -match '\(1\) WARN' } | Select-Object -First 1).Trim())) }
+    else { Say 'PASS' "$b : pre-vol de fusion OK" }
   }
   Say 'WARN' "rappel : rien n'entre dans main sans build.ps1 PASS ET quick_check -Parts tests tout vert SUR LE RESULTAT DE LA FUSION ; un .uasset en conflit se REGENERE, jamais 'theirs'"
 }
