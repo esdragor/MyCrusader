@@ -3,7 +3,7 @@
 # BUG-DUEL-1620 (2026-12-21): celeborn_duel_en did `wait 60 / hol.Camera.Focus / waitlog "...wave ... is repelled"`; the user's hero fought, the wave was
 # repelled DURING the wait (51 s), the Focus moved the log mark after it, the waitlog never came (his run stayed "en preparation", notes over the duel window).
 # Exit 1 on any offender.
-param([string] $Root = "", [string[]] $Names = @("celeborn_duel_en", "celeborn_duel_fr", "celeborn_duel_ja", "tutoriel_lot2"))
+param([string] $Root = "", [string[]] $Names = @("celeborn_duel_en", "celeborn_duel_fr", "celeborn_duel_ja", "tutoriel_lot2", "ai_normal", "art_try"))
 if (-not $Root) { $Root = Resolve-Path "$PSScriptRoot\..\.." }
 . (Join-Path $PSScriptRoot "LogMarkLoss.ps1")
 $Bad = 0

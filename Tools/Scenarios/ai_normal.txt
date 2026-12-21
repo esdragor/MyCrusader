@@ -30,7 +30,7 @@ hol.Camera.FocusNear 800 0 enemy
 waitlog decision feint
 waitlog feint, phase 1
 wait 3
-hol.Camera.FocusNear -1200 0 enemy
+quiet hol.Camera.FocusNear -1200 0 enemy
 frames 3
 capture ai_normal_back
 waitlog feint, phase 2

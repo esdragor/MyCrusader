@@ -69,6 +69,13 @@ $EnemyOffenders = @(Get-EnemyClickWithoutSlot (Get-Content -Encoding UTF8 $Txt))
 if ($EnemyOffenders.Count -gt 0) { Report "FAIL" "enemy click: $($EnemyOffenders[0]) ($($EnemyOffenders.Count) in all)" }
 else { Report "OK" "enemy click: every hol.Select.ClickUnit on another player's unit names its slot (slot=<S>)" }
 
+# 2c2 (static, 2026-12-21, BUG-DUEL-1620): `wait N` then `hol.Camera.Focus*` then `waitlog <event of the game>`: the Focus moves the log mark, an event written during
+# the wait is lost, the waitlog times out in the user's game (his play changes the timing; alone and hidden the event comes after the wait). Write `quiet hol.Camera.Focus ...`.
+. (Join-Path $PSScriptRoot "LogMarkLoss.ps1")
+$MarkOffenders = @(Get-LogMarkLoss (Get-Content -Encoding UTF8 $Txt))
+if ($MarkOffenders.Count -gt 0) { Report "FAIL" "log mark: $($MarkOffenders[0]) ($($MarkOffenders.Count) in all)" }
+else { Report "OK" "log mark: no waitlog behind a wait and a camera placement (an event written during the wait stays seen)" }
+
 # 2d (static, D820 = Q-rocks-proportion Q2 C, 2026-11-16): a trial shown to the user plays on a GENERATED map (biome ground, decor), not on the grey
 # test map that a .json without mapSize loads (EHOLMapSize::None, see Tools\Tests\scenario_mapsize_check.ps1): add "mapSize": "Small" to <name>.json and
 # replay the trial (decor may stand on a placement). -TestMap = the grey map is wanted (WARN).

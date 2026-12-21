@@ -32,7 +32,8 @@ capture celeborn_duel_en_combat
 note 3. Chapitre 6 "Combat" : la consigne, l'IA recoit sa vague et l'envoie (journal).
 # La vague met environ 100 s a marcher 288 m et a se battre (GLORFINDEL-1453, 1er essai : repoussee 98 s apres son depart) ; un waitlog attend 60 s au plus.
 wait 60
-hol.Camera.Focus -12000 0
+# BUG-DUEL-1620 : quiet, sinon la camera deplace le repere du journal et la vague repoussee PENDANT le wait 60 (51 s quand le heros du joueur se bat) n est plus vue : le scenario reste bloque, notes sur la fenetre du defi.
+quiet hol.Camera.Focus -12000 0
 frames 30
 capture celeborn_duel_en_vague
 note 4. La vague arrive sur la base du joueur.

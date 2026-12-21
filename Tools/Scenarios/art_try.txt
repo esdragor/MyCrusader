@@ -23,7 +23,7 @@ wait 1
 note 2. Clic droit : les cinq Arquebusiers marchent vers l'est.
 capture art_try_march
 # AR4-b (CELEBORN-1125ar6) : capture sur l'evenement (ligne du premier tir), pas apres une attente fixe (12 s = melee, fumee eteinte).
-hol.Camera.FocusNear 3000 0
+quiet hol.Camera.FocusNear 3000 0
 waitlog hol.Art.Try: first shot
 frames 3
 note 3. Arrives a portee, ils tirent sur l'Homme d'armes (fumee de poudre devant les canons).
