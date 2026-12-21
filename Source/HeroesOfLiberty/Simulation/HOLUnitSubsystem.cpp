@@ -1645,6 +1645,12 @@ FName UHOLUnitSubsystem::GetUnitTypeName(const uint32 UnitId) const
 	return Unit ? Unit->TypeName : NAME_None;
 }
 
+bool UHOLUnitSubsystem::IsOutsidePopulation(const uint32 UnitId) const
+{
+	// ELROND-0955 stub: the rule comes with the fix.
+	return false;
+}
+
 namespace
 {
 	/** The health statistic a unit of these constants reads (the Ram: RamHealth; a unit of the base: CoreUnitHealth; else NAME_None). */
