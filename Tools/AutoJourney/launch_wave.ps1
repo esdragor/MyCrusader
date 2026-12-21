@@ -3,7 +3,7 @@
 # then sends ALL the Agent calls in ONE message (one prompt per LANCER line below). session_gate Launch fails a Jour row whose agent did not start 2 min after its
 # ENONCE (VAGUE-DEMARRAGE) ; while this script prepares the wave it sets HOL_WAVE_PREPARING=1 so the rows of the wave itself are only a WARN.
 # Spec file (UTF-8), one agent per line, blank lines and lines starting with # ignored :  AGENT | ROOT | TASK | FLAGS | TACHE
-#   FLAGS (optional) = launch_agent.ps1 switches/values : -Cpp -Bug -Recette -After -Diag -Integration -Minutes N -Domain "<words>"
+#   FLAGS (optional) = launch_agent.ps1 switches/values : -Cpp -Bug -Recette -After -Diag -Integration -Minutes N -Domain "<words>" -Prio N (GALADRIEL-0955, prio:331 : the agent's file line ; without -Cpp launch_agent runs file_vs_main.ps1 -SansCpp -Prio N and a C++ / editor line is a FAIL for that agent, the others are still prepared ; always give -Prio N for an agent without C++)
 #   TACHE (optional) = extra enonce lines, "\n" separates lines.
 # Output : the launch_agent.ps1 line of each agent (PASS ... / FAIL ...), then one `LANCER <AGENT> : <prompt>` line per prepared agent, then `VAGUE n/m prets`.
 # Exit : 0 every line prepared ; 1 at least one FAIL (the others are still prepared) ; 2 spec unusable. A FAIL line never stops the others.
@@ -16,6 +16,8 @@ param(
   [string]$EnonceDir = '',
   [string]$GateScript = '',
   [string]$DomainsFile = '',
+  [string]$QueueFile = '',
+  [string]$QueueRepo = '',
   [string]$Now = '',
   [switch]$NoGate
 )
@@ -43,6 +45,8 @@ try {
     if ($EnonceDir) { $a += @('-EnonceDir', $EnonceDir) }
     if ($GateScript) { $a += @('-GateScript', $GateScript) }
     if ($DomainsFile) { $a += @('-DomainsFile', $DomainsFile) }
+    if ($QueueFile) { $a += @('-QueueFile', $QueueFile) }
+    if ($QueueRepo) { $a += @('-QueueRepo', $QueueRepo) }
     if ($Now) { $a += @('-Now', $Now) }
     if ($NoGate) { $a += '-NoGate' }
     $res = (@(& powershell.exe @a 2>&1 | ForEach-Object { "$_" }) -join ' ').Trim()
