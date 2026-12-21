@@ -727,6 +727,19 @@ if ($Phase -eq 'Close') {
       }
     }
   }
+  # prio:332 (FARAMIR-0955, suite de prio:312 / ARWEN-1813) : les rapports NON SUIVIS de Docs\Rapports naissent aux fins de ligne melees (Write en LF, puis
+  # Add-Content en CRLF). La cloture les nomme (WARN) puis lance eol_check -Fix -ReportsOnly sur eux (CRLF, jamais git add) AVANT le controle des fichiers
+  # suivis ci-dessous ; les fichiers suivis mixtes restent a la charge de Say-Eol (WARN + commande). Teste : gate_test.ps1 -Only rapports (chemin ordinaire et -Integration).
+  if (Test-Path $EolCheck) {
+    $rpMx = @(& $EolCheck -Root $Main -ReportsOnly 2>$null | Where-Object { $_ -match '^MIXTE ' } | ForEach-Object { $_.Substring(6) })
+    if ($rpMx.Count -gt 0) {
+      Say 'WARN' ("copie principale : {0} rapport(s) non suivi(s) de Docs\Rapports aux fins de ligne melees : {1} -> eol_check -Fix lance par la cloture (CRLF, aucun git add)" -f $rpMx.Count, (($rpMx | Select-Object -First 5) -join ', '))
+      & $EolCheck -Root $Main -ReportsOnly -Fix 2>$null | Out-Null
+      $rpLeft = @(& $EolCheck -Root $Main -ReportsOnly 2>$null | Where-Object { $_ -match '^MIXTE ' })
+      if ($rpLeft.Count -eq 0) { Say 'PASS' ("copie principale : {0} rapport(s) non suivi(s) remis en CRLF (eol_check -Fix)" -f $rpMx.Count) }
+      else { Say 'WARN' ("copie principale : {0} rapport(s) encore mixtes apres eol_check -Fix (verrouilles par un agent ?) : {1}" -f $rpLeft.Count, (($rpLeft | Select-Object -First 5) -join ', ')) }
+    }
+  }
   Say-Eol $Main 'copie principale'
   $dm = @(git -C $Main status --short 2>$null | Where-Object { $_ -match '^ ?[MADR]' })
   if ($dm.Count -gt 0) { Say 'FAIL' ("copie principale : fichiers suivis non commites : " + (($dm | ForEach-Object { $_.Substring(3) }) -join ', ')) } else { Say 'PASS' 'copie principale propre' }

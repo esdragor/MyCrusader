@@ -5,7 +5,8 @@
 # Code de sortie : 1 s'il reste des fichiers mixtes (sans -Fix), 0 sinon.
 param(
   [string]$Root = '',
-  [switch]$Fix
+  [switch]$Fix,
+  [switch]$ReportsOnly   # prio:332 : ne releve (et ne corrige) QUE les rapports non suivis de Docs\Rapports ; les fichiers suivis mixtes sont ignores (etape de cloture de session_gate)
 )
 if (-not $Root) { $Root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) }   # <worktree>\Tools\AutoJourney\eol_check.ps1
 # 2026-11-12 (L9-4, session_gate Close le lance sur chaque worktree) : les binaires sont exclus du releve, git lisait leur contenu pour rien
@@ -28,6 +29,7 @@ foreach ($u in $others) {
   $hasCrlf = $false; $hasLf = $false
   for ($i = 0; $i -lt $ub.Length; $i++) { if ($ub[$i] -eq 10) { if ($i -gt 0 -and $ub[$i - 1] -eq 13) { $hasCrlf = $true } else { $hasLf = $true }; if ($hasCrlf -and $hasLf) { $untracked += $u; break } } }
 }
+if ($ReportsOnly) { $mixed = @() }   # prio:332 : seuls les rapports non suivis (releves ci-dessus) restent
 if ($mixed.Count -eq 0 -and $untracked.Count -eq 0) { Write-Output "aucun fichier mixte dans $Root"; exit 0 }
 $mixed = @($mixed) + @($untracked)
 foreach ($f in $mixed) {
