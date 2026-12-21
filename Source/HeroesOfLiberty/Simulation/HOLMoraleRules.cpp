@@ -157,10 +157,13 @@ namespace HOLMorale
 		return false;
 	}
 
-	// STUB (red commit, CELEBORN-1046): the floor is not read yet, the whole blow goes through.
 	float FloorCappedDamage(const FHOLMoraleState& State, float Health, float Damage)
 	{
-		return Damage;
+		if (Damage <= 0.f || Health <= 0.f || !Has(State, LastBulwarkEffectId))
+		{
+			return Damage;
+		}
+		return FMath::Min(Damage, FMath::Max(0.f, Health - LastBulwarkFloorHealth));
 	}
 
 	namespace
