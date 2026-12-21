@@ -292,4 +292,5 @@ Bilan CLOTURE-0029 (a) a (e) archive le 2026-12-21 par 0a-JOUR-0944 : `Docs\Arch
 | GLORFINDEL-1046 | HeroesOfLiberty-Glorfindel | glorfindel-0955 | a55fb8655, fc2a18f3e, 25e86b97e | 10:45-11:03 PASS prio:323 : rouge vu 10:51, Dev.Scenario 8/8 ; notereset dans 4 scenarios ; fieldchapel_cell et lay_brother_name non rejoues | C++ |
 | CELEBORN-1046 | HeroesOfLiberty-Celeborn | celeborn-0955 | 400ab2aac, c3dca71ee | 10:45-11:00 PASS prio:53 : plancher 1 PV de Dernier Rempart en C++ (rouge vu, 633/633) ; reste le kit niveau 10 et l effet 901 cote client | C++ |
 | INTEG-1110 | HeroesOfLiberty-Sauron | integ-1110 | 2ff3ea65b (ff main) | 11:10-11:40 PASS : notes-1045, elrond-0955, glorfindel-0955, celeborn-0955 dans main ; build Sauron + main PASS, quick_check tests 3103/3103 ; prio:25, prio:323 cochees | C++ (integration) |
+| RECETTE-1150 | HeroesOfLiberty-Sauron | ? | - | Recette 0.4.8 sur main (5 scenarios) | sans C++ |
 - check-list lue par ETAPE0 (L34) : ETAPE0-0950, 09:5x ; sync 0-SYNC-0950 code 0 (Faramir conflit watch_line_test.ps1, Arwen et Legolas sautés) ; plan vague 1 dans Docs\Rapports\ETAPE0-0950.md.
