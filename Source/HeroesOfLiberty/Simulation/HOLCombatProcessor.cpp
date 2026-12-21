@@ -823,12 +823,13 @@ void UHOLCombatProcessor::ApplyDamageRedirect(const HOLDamageRedirect::FResult& 
 		{
 			if (static_cast<int32>(Fighter.UnitId) == Share.KnightId)
 			{
-				Fighter.State->CurrentHealth -= Share.Damage;
+				const float ShareTaken = GetFloorCappedDamage(Fighter, Share.Damage); // CELEBORN-1046: a Knight under Dernier Rempart keeps its floor too
+				Fighter.State->CurrentHealth -= ShareTaken;
 				// D864/D865: one line per share, so a waitlog sees the redirect (the struck ally's own hit line keeps its 70 %).
 				UE_LOG(LogHOLSimulation, Display, TEXT("Combat: redirect to #%u %s takes %g, %g HP left (D864)"), Fighter.UnitId, *Fighter.Constants->TypeName.ToString(),
 					Share.Damage, Fighter.State->CurrentHealth);
 				// A5d: the HP the Knight absorbs pay its owner's Honor (the one credit path of the heal processor, remainder kept per slot).
-				UHOLHealProcessor::AddAbsorbHp(GetWorld(), Fighter.State->OwnerPlayer, Share.Damage);
+				UHOLHealProcessor::AddAbsorbHp(GetWorld(), Fighter.State->OwnerPlayer, ShareTaken);
 				break;
 			}
 		}
@@ -846,6 +847,12 @@ int32 UHOLCombatProcessor::GetDamageTakenPercent(const FFighter& Victim) const
 	const int32 Percent = HOLMorale::TakenPercent(MoraleState, 0);
 	// D810 (F5): a ford weakens the defence (120 %); off a ford, or with no terrain zones, the percent is untouched.
 	return StepTerrain ? Percent * StepTerrain->GetFordDamageTakenPercentAt(Victim.Location) / 100 : Percent;
+}
+
+float UHOLCombatProcessor::GetFloorCappedDamage(const FFighter& Victim, const float Damage) const
+{
+	static const HOLMorale::FHOLMoraleState NoMorale;
+	return HOLMorale::FloorCappedDamage(Victim.Morale ? Victim.Morale->State : NoMorale, Victim.State->CurrentHealth, Damage);
 }
 
 int32 UHOLCombatProcessor::GetTalentArmorBonus(const FFighter& Victim) const
@@ -1752,7 +1759,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		const float Struck = Victim != INDEX_NONE ? HOLHeroAbility::GetReducedDamage(Arrow.Damage, GetDamageTakenPercent(Fighters[Victim])) : Arrow.Damage;
 		// D864 + D865: part of it goes to a Virtuous Knight near the target (applied below, once the arrow is known to land).
 		const HOLDamageRedirect::FResult Redirected = Victim != INDEX_NONE ? GetDamageRedirect(Fighters[Victim], Struck) : HOLDamageRedirect::FResult();
-		const float Landed = Victim != INDEX_NONE ? Redirected.Kept : Struck;
+		const float Landed = Victim != INDEX_NONE ? GetFloorCappedDamage(Fighters[Victim], Redirected.Kept) : Struck; // CELEBORN-1046: Dernier Rempart floor
 		const HOLCombat::EArrowOutcome Outcome = HOLCombat::ResolveArrow(Victim != INDEX_NONE, Health, Landed);
 		if (Outcome == HOLCombat::EArrowOutcome::Lost)
 		{
@@ -1819,7 +1826,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				}
 				const float Splash = HOLHeroAbility::GetReducedDamage(Arrow.Damage, GetDamageTakenPercent(Around));
 				const HOLDamageRedirect::FResult RedirectedSplash = GetDamageRedirect(Around, Splash);
-				Around.State->CurrentHealth -= RedirectedSplash.Kept;
+				Around.State->CurrentHealth -= GetFloorCappedDamage(Around, RedirectedSplash.Kept); // CELEBORN-1046: Dernier Rempart floor
 				ApplyDamageRedirect(RedirectedSplash);
 				++NumSplashed;
 				Around.Combat->LastAttacker = Arrow.Shooter;
@@ -3575,7 +3582,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		const float Dealt = HOLHeroAbility::GetReducedDamage(DuelScaled(Fighter, Damage), GetDamageTakenPercent(Enemy));
 		// D864 + D865: an ally of a Virtuous Knight within its radius keeps only part of the blow, the Knight takes the rest.
 		const HOLDamageRedirect::FResult Redirected = GetDamageRedirect(Enemy, Dealt);
-		Enemy.State->CurrentHealth -= Redirected.Kept;
+		Enemy.State->CurrentHealth -= GetFloorCappedDamage(Enemy, Redirected.Kept); // CELEBORN-1046: Dernier Rempart never takes a unit under 1 HP
 		ApplyDamageRedirect(Redirected);
 		if (Enemy.State->OwnerPlayer == FHOLMatchConfig::NeutralOwner)
 		{

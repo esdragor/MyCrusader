@@ -94,7 +94,7 @@ namespace HOLMorale
 
 	bool HasIntensity(const FHOLMoraleEffect& Effect)
 	{
-		return Effect.Dealt != 0 || Effect.Taken != 0 || Effect.Rate != 0;
+		return Effect.Id == LastBulwarkEffectId || Effect.Dealt != 0 || Effect.Taken != 0 || Effect.Rate != 0; // Dernier Rempart (CELEBORN-1046) names a protection and has no lever
 	}
 
 	FHOLMoraleEffect Attenuated(const FHOLMoraleEffect& Effect, int32 AttenuationPercent)
@@ -155,6 +155,15 @@ namespace HOLMorale
 			}
 		}
 		return false;
+	}
+
+	float FloorCappedDamage(const FHOLMoraleState& State, float Health, float Damage)
+	{
+		if (Damage <= 0.f || Health <= 0.f || !Has(State, LastBulwarkEffectId))
+		{
+			return Damage;
+		}
+		return FMath::Min(Damage, FMath::Max(0.f, Health - LastBulwarkFloorHealth));
 	}
 
 	namespace

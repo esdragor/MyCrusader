@@ -229,6 +229,8 @@ protected:
 	 * (AuraSources), under its hero's cry (the CloseRanks effect of its morale fragment).
 	 */
 	int32 GetDamageTakenPercent(const FFighter& Victim) const;
+	/** CELEBORN-1046 (D36): the part of a blow (Damage, after the morale and the redirect) Victim really takes: cut to what leaves it at the floor while it carries Dernier Rempart (HOLMorale::FloorCappedDamage, the one rule). */
+	float GetFloorCappedDamage(const FFighter& Victim, float Damage) const;
 	/** D810 (F5): the match's terrain zones of the step (set at the top of Execute; null on a map without zones): a victim in a painted ford takes 120 % of a hit. */
 	const class UHOLTerrainSubsystem* StepTerrain = nullptr;
 	/** T4, CELEBORN-1950: whether Victim stands within an aura (AuraSources) laid by one of SourceOwners (a slot mask) that reaches it: the owner's own units and his friends' (camp, or mutual Ally stance in Diplomacy). */
