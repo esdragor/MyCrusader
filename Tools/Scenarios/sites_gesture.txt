@@ -33,5 +33,5 @@ waitlog HUD overlap:
 hol.Select.Report
 waitlog Site rings:
 capture sites_gesture_apres
-note 1. Tes 2 Moines (a gauche, hors des zones) : Ctrl+A puis clic droit sur le site du haut ; ils marchent dans la zone et le prennent (anneau a ta couleur). Un seul site tenu : pas de compte de victoire (il faut les deux).
+note 1. Ne touche ni souris ni clavier : le script selectionne (Ctrl+A) et donne l'ordre (clic droit) seul. Tes 2 Moines (a gauche, hors des zones) marchent vers le site du haut, entrent dans la zone et le prennent (anneau a ta couleur). Un seul site tenu : pas de compte de victoire (il faut les deux).
 quit
