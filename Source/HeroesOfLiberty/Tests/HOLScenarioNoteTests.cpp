@@ -2,6 +2,7 @@
 
 #include "Dev/HOLTestHooks.h"
 #include "Dev/HOLTestSequence.h"
+#include "Engine/Engine.h"
 #include "HAL/FileManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/Paths.h"
@@ -14,6 +15,35 @@ namespace HOLScenarioNoteTestsPrivate
 {
 	/** A run waiting for its key that never comes within this many frames is a failure, not a hang. */
 	constexpr int32 NoteTestMaxFrames = 600;
+
+	// UEngine::PriorityScreenMessages (where AddOnScreenDebugMessage(-1, ...) stores a message) is private and has no accessor: explicit
+	// instantiation is the one place C++ does not check access, so the test reads the array the screen draws from.
+	struct FPriorityMessagesTag
+	{
+		using FMember = TArray<FScreenMessageString> UEngine::*;
+		friend FMember GetPriorityMessagesMember(FPriorityMessagesTag);
+	};
+	template <typename TTag, typename TTag::FMember Member>
+	struct TExposePriorityMessages
+	{
+		friend typename TTag::FMember GetPriorityMessagesMember(TTag) { return Member; }
+	};
+	template struct TExposePriorityMessages<FPriorityMessagesTag, &UEngine::PriorityScreenMessages>;
+
+	/** The notes on the screen, sorted: the waitkey prompt ("Entrée : étape suivante") is a message too, but not a note. */
+	TArray<FString> GetShownNotes()
+	{
+		TArray<FString> Shown;
+		for (const FScreenMessageString& Message : GEngine->*GetPriorityMessagesMember(FPriorityMessagesTag()))
+		{
+			if (Message.ScreenMessage != HOLTestHooks::GetScenarioDisplay().WaitingForKey)
+			{
+				Shown.Add(Message.ScreenMessage);
+			}
+		}
+		Shown.Sort();
+		return Shown;
+	}
 
 	void StartScenarioSteps(const TArray<FString>& InSteps, const FString& Name = FString())
 	{
@@ -49,6 +79,68 @@ bool FHOLScenarioNoteResetTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// prio:323: on the main menu there is no scenario panel (OnScenarioChanged is set by the HUD only), so each note is a yellow on-screen
+// debug message for 30 s (NotifyScenarioChanged). notereset must take the notes shown so far off the screen: a capture after a
+// hol.UI.Language change kept the French notes (biome_lobby, 2026-12-19). This runs the real runner with no panel hook and reads the
+// engine's on-screen messages, which is what a PNG of the menu shows.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLScenarioNoteResetMenuTest, "HeroesOfLiberty.Dev.Scenario.NoteResetMenu",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLScenarioNoteResetMenuTest::RunTest(const FString& Parameters)
+{
+	if (!GEngine)
+	{
+		AddError(TEXT("no GEngine"));
+		return false;
+	}
+	// What the menu has: no panel hook. The previous hook and the debug-message switch are put back when the test ends.
+	struct FMenuState
+	{
+		TFunction<void()> Hook;
+		bool bMessages = false;
+	};
+	const TSharedRef<FMenuState> Saved = MakeShared<FMenuState>();
+	Saved->Hook = HOLTestHooks::OnScenarioChanged();
+	Saved->bMessages = GEngine->bEnableOnScreenDebugMessages != 0;
+	HOLTestHooks::OnScenarioChanged() = nullptr;
+	GEngine->bEnableOnScreenDebugMessages = true;
+	GEngine->ClearOnScreenDebugMessages();
+	// note A, note C, notereset B, note D: only B and D remain on screen.
+	HOLScenarioNoteTestsPrivate::StartScenarioSteps({ TEXT("note A"), TEXT("note C"), TEXT("notereset B"), TEXT("note D"), TEXT("waitkey") });
+	const TSharedRef<int32> Frames = MakeShared<int32>(0);
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, Frames]()
+	{
+		HOLTestHooks::FScenarioDisplay& Display = HOLTestHooks::GetScenarioDisplay();
+		if (Display.WaitingForKey.IsEmpty() && ++*Frames < HOLScenarioNoteTestsPrivate::NoteTestMaxFrames)
+		{
+			return false;
+		}
+		TestFalse(TEXT("the run reached its waitkey"), Display.WaitingForKey.IsEmpty());
+			TestEqual(TEXT("on-screen notes after note A, note C, notereset B, note D"), HOLScenarioNoteTestsPrivate::GetShownNotes(), TArray<FString>{ TEXT("B"), TEXT("D") });
+		// An empty notereset after a note: nothing remains. The run of the same Owner replaces the one waiting.
+		HOLScenarioNoteTestsPrivate::StartScenarioSteps({ TEXT("note E"), TEXT("notereset"), TEXT("waitkey") });
+		return true;
+	}));
+	const TSharedRef<int32> FramesEmpty = MakeShared<int32>(0);
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, FramesEmpty, Saved]()
+	{
+		HOLTestHooks::FScenarioDisplay& Display = HOLTestHooks::GetScenarioDisplay();
+		if (Display.WaitingForKey.IsEmpty() && ++*FramesEmpty < HOLScenarioNoteTestsPrivate::NoteTestMaxFrames)
+		{
+			return false;
+		}
+		TestFalse(TEXT("the second run reached its waitkey"), Display.WaitingForKey.IsEmpty());
+		TestEqual(TEXT("on-screen messages after note E, notereset"), HOLScenarioNoteTestsPrivate::GetShownNotes().Num(), 0);
+		HOLTestHooks::OnScenarioChanged() = Saved->Hook;
+		GEngine->bEnableOnScreenDebugMessages = Saved->bMessages;
+		GEngine->ClearOnScreenDebugMessages();
+		HOLTestSequence::FRunOptions EndOptions;
+		EndOptions.bQuitOnTimeout = false;
+		TArray<FString> EndSteps = { TEXT("note End") };
+		HOLTestSequence::Run(TEXT("ScenarioNoteTest"), MoveTemp(EndSteps), MoveTemp(EndOptions));
+		return true;
+	}));
+	return true;
+}
 // The scenario is ready to play as soon as its first waitkey waits (the user plays while it waits), not only once the last step is done.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLScenarioReadyAtWaitKeyTest, "HeroesOfLiberty.Dev.Scenario.ReadyAtFirstWaitKey",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

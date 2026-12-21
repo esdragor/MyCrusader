@@ -31,6 +31,8 @@ hol.UI.Language en
 frames 30
 hol.UI.Learn
 frames 20
+# prio:323 : the menu notes 1-3 are on-screen messages; take them off before the en/ja captures
+notereset
 capture ecran_apprendre_en
 hol.UI.Learn Back
 hol.UI.Language ja
