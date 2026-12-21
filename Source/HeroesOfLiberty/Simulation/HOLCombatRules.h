@@ -610,8 +610,19 @@ namespace HOLCombat
 
 	inline FVector2D AdvanceWantedTurn(FWantedTurnState& State, const FVector2D& Wanted, const float Dt, const float HoldTime)
 	{
-		// STUB (ELROND-1156, red first): no hold yet.
+		const double Size = Wanted.Size();
+		const bool bFollow = HoldTime <= 0.f || Size <= UE_KINDA_SMALL_NUMBER || State.Held.IsNearlyZero() || FVector2D::DotProduct(Wanted.GetSafeNormal(), State.Held.GetSafeNormal()) >= 0.;
+		if (!bFollow)
+		{
+			// A half turn: kept off while it has not lasted HoldTime; a change back within 90 degrees of the held way forgets it (the follow branch).
+			State.FlipSeconds += Dt;
+			if (State.FlipSeconds < HoldTime)
+			{
+				return State.Held.GetSafeNormal() * Size;
+			}
+		}
 		State.Held = Wanted;
+		State.FlipSeconds = 0.f;
 		return Wanted;
 	}
 	/**

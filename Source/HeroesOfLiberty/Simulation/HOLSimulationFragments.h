@@ -636,6 +636,9 @@ struct HEROESOFLIBERTY_API FHOLCombatFragment : public FMassFragment
 	/** CELEBORN-1010 (hol.Combat.RearSlideRetargetHold): the index of the target the slide last read its goal side for, and the seconds left of the hold after it changed (HOLCombat::AdvanceSlideRetarget). */
 	int32 SlideTargetIndex = INDEX_NONE;
 	float SlideRetargetSeconds = 0.f;
+	/** ELROND-1156 (hol.Combat.RearSlideWantedFlipHold): the wanted way held while a soldier walks free, and the seconds a half turn of the wanted way has lasted (HOLCombat::AdvanceWantedTurn). */
+	FVector2f SlideWantedHeld = FVector2f::ZeroVector;
+	float SlideWantedFlipSeconds = 0.f;
 
 	/**
 	 * D641 (hol.Combat.LoopPatience): the heading (unit length, of the velocity the processor asked) it walked at last, the turning it has piled up
