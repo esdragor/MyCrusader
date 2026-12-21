@@ -221,6 +221,38 @@ $oN3 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -
 $fN3 = @(Git $Repo show --name-only --no-renames --format= HEAD | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
 Check ($LASTEXITCODE -eq 0 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -ne $HeadN -and ($fN3 -contains 'Auto_Journey_File.md') -and -not ($fN3 -contains 'Retours/E-nul.md')) 'le fichier NUL retire: le doc sain est commite (code 0)' "files=$($fN3 -join ', ') out=$oN3"
 
+# --- prio:338 (FARAMIR-1840) : -Only annoncait "commit <sha> : N fichier(s)" (le HEAD EXISTANT) sans rien commiter quand la liste contenait l'ANCIEN chemin d'un
+# renommage (git mv, suppression deja indexee) : "git add -A -- <ancien chemin>" fait "fatal: pathspec ... did not match" et n'ajoute RIEN, donc le fichier non suivi
+# n'est pas indexe, "git commit -- <chemins>" echoue ("did not match any file(s) known to git") ; code de sortie et erreurs etaient jetes (Out-Null).
+New-Item -ItemType Directory -Path (Join-Path $Repo 'Docs/Archive/Retours_ren338') -Force | Out-Null
+Put $Repo 'Retours/E-ren338.md' 'v1'
+Git $Repo add -- Retours/E-ren338.md | Out-Null
+Git $Repo commit -q -m 'seed ren338' -- Retours/E-ren338.md | Out-Null
+Git $Repo mv Retours/E-ren338.md Docs/Archive/Retours_ren338/E-ren338.md | Out-Null
+Put $Repo 'Retours/E-fresh338.md' 'v1'
+Put $Repo 'Auto_Journey_Jour.md' 'v5 rename-test'
+$Only338 = 'Retours/E-ren338.md,Docs/Archive/Retours_ren338/E-ren338.md,Retours/E-fresh338.md,Auto_Journey_Jour.md'
+$Head338 = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$o338 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only $Only338 -Message 'Docs: rename test 338' | Out-String
+$c338 = $LASTEXITCODE
+$Head338b = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$left338 = @(Git $Repo -c core.quotepath=false status --porcelain -uall -- Retours/E-ren338.md Docs/Archive/Retours_ren338/E-ren338.md Retours/E-fresh338.md Auto_Journey_Jour.md | Where-Object { "$_".Trim() })
+Check ($c338 -eq 0 -and $Head338b -ne $Head338) '-Only avec un renommage (ancien + nouveau chemin) + un fichier non suivi + un modifie: HEAD a change, code 0' "code=$c338 head=$Head338->$Head338b out=$o338"
+Check ($left338.Count -eq 0) '-Only avec un renommage + un non suivi + un modifie: aucun de ces fichiers n''est plus modifie apres le commit' ("restent: " + ($left338 -join ' | '))
+Check ($o338 -match ('commit ' + $Head338b.Substring(0, 7))) '-Only avec un renommage: la ligne "commit <sha>" annonce le NOUVEAU HEAD' $o338
+
+# Un git commit qui echoue (hook pre-commit refuse) : FAIL code non nul, jamais "commit <sha>" sur l'ancien HEAD, les fichiers restent modifies
+$Hook = Join-Path $Repo '.git/hooks/pre-commit'
+[IO.File]::WriteAllText($Hook, "#!/bin/sh`necho 'hook refuse le commit' >&2`nexit 1`n")
+Put $Repo 'Retours/E-hook338.md' 'v1'
+$Head338c = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$o338h = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Retours/E-hook338.md' | Out-String
+$c338h = $LASTEXITCODE
+Remove-Item $Hook -Force -ErrorAction SilentlyContinue
+Check ($c338h -ne 0 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -eq $Head338c -and $o338h -notmatch 'commit [0-9a-f]{7,} :' -and $o338h -match 'ERREUR') 'git commit en echec (hook): code non nul, message ERREUR, jamais "commit <sha>" sur l''ancien HEAD' "code=$c338h out=$o338h"
+$o338i = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Retours/E-hook338.md' | Out-String
+Check ($LASTEXITCODE -eq 0 -and (Git $Repo rev-parse HEAD | Out-String).Trim() -ne $Head338c) 'le hook retire: le meme fichier est commite (code 0, HEAD change)' $o338i
+
 # --- Pas un depot git
 $NoGit = Join-Path $Tmp 'plain'
 New-Item -ItemType Directory -Path $NoGit | Out-Null
