@@ -3,6 +3,7 @@
 # Regles : jamais de push ; un worktree avec des fichiers SUIVIS modifies (travail non commite) est saute et signale (ni fusion ni build) ;
 # un worktree PRIS (1re ligne d'IN_USE.txt : OCCUPE, ou branche PRETE tant que -SkipReadyBranches vaut $true, L29-6) est saute (ni fusion ni build) ;
 # un conflit annule la fusion (merge --abort) et est signale ; main lui-meme est ignore.
+# ARWEN-FIX-1520 : un worktree d'une AUTRE session est saute (ligne SAUTE (ETRANGER : ...), meme propre) : nomme par -Exclude <noms>, ou dont IN_USE.txt nomme un agent sans Docs\Rapports\ENONCE-<agent>.txt (Auto_Journey.md, Pieges techniques).
 # prio:33 : git merge-tree --write-tree avant la fusion (conflit = ligne CONFLIT (merge-tree ...), fusion non tentee) ; chaque worktree est borne a -WorktreeTimeoutSec (120) : SAUTE (delai ... depasse).
 # BUILD (2026-11-05, Auto_Journey_Checklist L6-5) : un binaire perime donne 3 a 5 faux rouges (CommandGrid, Technologies, Map.Table).
 # Apres la fusion, chaque worktree dont le CODE a change (Source, Script, Content, Tools/Data entre l'ancien et le nouveau HEAD),
@@ -55,7 +56,8 @@ param(
     [int]$PublishWaitSec = 900,
     [int]$PublishPollSec = 10,
     [string]$FakePublishFile = '',
-    # ARWEN-FIX-1520 : worktrees d'une autre session, jamais touches (stub : option acceptee, pas encore appliquee)
+    # ARWEN-FIX-1520 : worktrees d'une autre session, jamais touches : noms (court, dossier ou branche) separes par virgule, point-virgule ou espace ;
+    # s'ajoute a Docs\ForeignWorktrees.txt et a la detection automatique d'IN_USE.txt (ForeignSession.ps1 : un agent sans ENONCE-<agent>.txt = autre session).
     [string]$Exclude = ''
 )
 
@@ -198,6 +200,10 @@ foreach ($d in $dirs) {
     # TOOLS-1100 : worktree declare etranger (Docs\ForeignWorktrees.txt) : ni fusion ni build, jamais touche
     $decl = Get-ForeignWorktreeEntry (Join-Path $main 'Docs\ForeignWorktrees.txt') $d
     if ($decl) { Write-Output ("{0} | {1} | SAUTE (ETRANGER declare : {2}) : ni fusion ni build" -f $name, $branch, $decl.Reason); continue }
+    # ARWEN-FIX-1520 : -Exclude, puis IN_USE.txt qui nomme un agent sans ENONCE : jamais touche, meme propre (avant le test « sale », avant tout git qui ecrit)
+    $excl = Get-ExcludedWorktreeNote $Exclude $d $branch
+    if (-not $excl) { $excl = Get-InUseForeignAgentNote $d (Join-Path $main 'Docs\Rapports') }
+    if ($excl) { Write-Output ("{0} | {1} | SAUTE (ETRANGER : {2}) : ni fusion ni build" -f $name, $branch, $excl); continue }
     $dirty = @(git -C $d status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -notmatch 'IN_USE\.txt' -and $_ -notmatch 'HeroesOfLiberty\.uproject' })
     if ($dirty.Count -gt 0) { Write-Output ("{0} | {1} | SAUTE : {2} fichier(s) suivi(s) modifie(s) non commite(s)" -f $name, $branch, $dirty.Count); continue }
     $taken = Get-InUseTakenNote $d ($SkipReadyBranches.Trim() -notmatch '^(?i:\$?false|0|no|non)$')

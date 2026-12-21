@@ -74,3 +74,36 @@ function Get-ForeignWorktreeEntry([string]$File, [string]$Dir) {
     $k = ConvertTo-WorktreeKey $Dir
     return @(Get-ForeignWorktrees $File | Where-Object { $_.Key -eq $k } | Select-Object -First 1)[0]
 }
+
+# ARWEN-FIX-1520 (2026-12-21) : la sync de cloture a fusionne main dans arwen-319-0944, branche du worktree Arwen lance par une AUTRE session
+# (ARWEN-0944 : aucun ENONCE-ARWEN-0944.txt) ; Get-ForeignSessionNote ne l'a pas vu (commit de plus de 2 h) et IN_USE disait « prete », ahead = 0.
+# Regle la plus sure : une PREUVE d'« etranger » (jamais un motif de nom de branche : prevol-1045, spectre-name-1218, integ-1325 sont de la seance).
+# (1) -Exclude <noms> : nom court, dossier HeroesOfLiberty-<Nom> ou branche, separes par virgule, point-virgule ou espace ; renvoie une phrase ou $null.
+function Get-ExcludedWorktreeNote([string]$Exclude, [string]$Dir, [string]$Branch) {
+    if (-not $Exclude) { return $null }
+    $leaf = Split-Path $Dir -Leaf
+    $short = $leaf -replace '^HeroesOfLiberty-', ''
+    foreach ($tok in @($Exclude -split '[,;\s]+' | Where-Object { $_ })) {
+        foreach ($cand in @($leaf, $short, $Branch)) {
+            if ($cand -and $cand -ieq $tok) { return ("-Exclude '{0}' (worktree exclu par la principale)" -f $tok) }
+        }
+    }
+    return $null
+}
+# (2) l'agent que nomme la 1re ligne d'IN_USE.txt (« OCCUPE par X ... » ou « libre : X ... », X = identifiant en MAJUSCULES avec tiret) ; '' si aucun.
+function Get-InUseAgentName([string]$Dir) {
+    $f = Join-Path $Dir 'IN_USE.txt'
+    if (-not (Test-Path -LiteralPath $f)) { return '' }
+    $first = [string](@(Get-Content -LiteralPath $f -Encoding UTF8 -TotalCount 1)[0])
+    if ($first -cmatch '^\s*(?i:OCCUPE\s+par|libre\s*:)\s+([A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+)') { return $Matches[1] }
+    return ''
+}
+# Un agent que launch_agent.ps1 n'a jamais lance dans cette copie principale (pas de <EnonceDir>\ENONCE-<agent>.txt) = autre session.
+# Renvoie $null (agent connu, ligne sans nom d'agent, ou dossier des enonces absent : rien a juger) ou une phrase.
+function Get-InUseForeignAgentNote([string]$Dir, [string]$EnonceDir) {
+    if (-not $EnonceDir -or -not (Test-Path -LiteralPath $EnonceDir)) { return $null }
+    $agent = Get-InUseAgentName $Dir
+    if (-not $agent) { return $null }
+    if (Test-Path -LiteralPath (Join-Path $EnonceDir "ENONCE-$agent.txt")) { return $null }
+    return ("IN_USE.txt nomme {0} et ENONCE-{0}.txt est absent de {1} : agent jamais lance par launch_agent.ps1 dans cette copie principale = autre session" -f $agent, $EnonceDir)
+}
