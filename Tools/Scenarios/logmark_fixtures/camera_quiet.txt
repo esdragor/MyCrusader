@@ -1,0 +1,9 @@
+# FIXTURE of logmark_loss_test.ps1: the same scenario with `quiet` on the camera: the mark stays, the waitlog sees the lines of the wait. NOT flagged.
+hol.Tutorial.Chapter 6
+waitlog Tutorial chapter 6/8 Combat
+wait 60
+quiet hol.Camera.Focus -12000 0
+frames 30
+capture x_vague
+note 4. La vague arrive.
+waitlog Tutorial: the wave of AI slot 1 is repelled

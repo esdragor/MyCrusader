@@ -1,0 +1,10 @@
+# FIXTURE of logmark_loss_test.ps1: after a wait, the engine command IS the cause of the event awaited (not a loss), and a waitlog first: NOT flagged.
+wait 5
+hol.Camera.Focus 0 0
+hol.Victory.FallForum 1
+waitlog Victory: forum of slot 1 fell
+wait 3
+waitlog Victory: something
+hol.Camera.FocusNear 100 0
+frames 2
+capture y
