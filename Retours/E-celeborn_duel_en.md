@@ -1,4 +1,4 @@
-# [À ESSAYER] E-celeborn_duel_en : en anglais, le héros ennemi te défie au centre de la carte ; la fenêtre de défi est 100 % anglaise, tu cliques sur Accept et le duel commence
+# [BUG EN COURS DE DIAGNOSTIC] E-celeborn_duel_en : en anglais, le héros ennemi te défie au centre de la carte ; la fenêtre de défi est 100 % anglaise, tu cliques sur Accept et le duel commence
 
 STATUT : VU À L'ÉCRAN   (rendu hors écran du vrai jeu, les 2 PNG ouverts et vus par l'agent RECETTE-1155 sur main 1c9f6c563 ; rien joué à la souris par un humain)
 GESTE: réel      (F4 = hol.UI.Key, vrai clic droit sur le sol au centre = hol.Select.RightClickGround, vrai clic sur le bouton Accept = hol.Mouse.Click DuelAcceptButton, journal « Mouse click DuelAcceptButton x1 at 785,235: on SButton » ; toi tu fais F4, clic droit au centre, puis clic sur Accept)
@@ -21,4 +21,4 @@ Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en enti
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 celeborn_duel_en -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 3 min au plus (le scénario dure environ 2,5 min). Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`
 
-Réponse:
+Reponse: BUG: jamais eu de demande de duel (utilisateur, 2026-12-21 16:17, REPONSES-1620) ; BUG en cours de diagnostic : l agent BUG-DUEL-1620 ecrit la fiche BUG et la tache ; fiche E laissee en place, non rejouable avant correction

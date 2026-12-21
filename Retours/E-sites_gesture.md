@@ -1,4 +1,4 @@
-# [À ESSAYER] E-sites_gesture : prendre un site sacré avec tes 2 Moines (Ctrl+A puis clic droit) et voir l'anneau du site passer du gris sombre à ta couleur
+# [BUG EN COURS DE DIAGNOSTIC] E-sites_gesture : prendre un site sacré avec tes 2 Moines (Ctrl+A puis clic droit) et voir l'anneau du site passer du gris sombre à ta couleur
 
 STATUT : VU À L'ÉCRAN   (rendu hors écran du vrai jeu, les 2 PNG ouverts et vus par l'agent RECETTE-1150 sur main 1c9f6c563 ; rien joué à la souris par un humain)
 GESTE: réel      (le clic droit passe par les gestionnaires d'entrée : hol.Select.RightClickGround ; la sélection Ctrl+A est faite par hol.Select.Army, commande interne : toi tu fais vraiment Ctrl+A)
@@ -20,4 +20,4 @@ Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en enti
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 sites_gesture -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 1 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...` (par exemple l'épaisseur ou le gris de l'anneau).
 
-Réponse:
+Reponse: BUG: le scenario a timeout (utilisateur, 2026-12-21 16:17, REPONSES-1620) ; BUG en cours de diagnostic : l agent BUG-SITES-1620 ecrit la fiche BUG et la tache ; fiche E laissee en place, non rejouable avant correction

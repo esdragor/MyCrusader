@@ -22,4 +22,4 @@ Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en enti
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 biome_lobby -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 2 min. Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`
 
-Réponse:
+Reponse: OK (utilisateur, 2026-12-21 16:17, REPONSES-1620)
