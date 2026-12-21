@@ -99,6 +99,16 @@ namespace HOLMorale
 
 	bool Has(const FHOLMoraleState& State, int32 Id);
 
+	// CELEBORN-1046 (D36, D371, Docs/GDD/Factions/OrdreDeLAube/PaladinCommandant.md:31): the Paladin-Commander's level 10 ultimate "Dernier Rempart". A unit under it carries this
+	// temporary effect (no lever: it only names the protection; the script rule Script/Factions/HOLLastBulwark.as chooses WHO gets it and for how long) and the combat never takes it under
+	// LastBulwarkFloorHealth. The ONE place of the floor: the script rule no longer has a twin of it in the combat chain.
+	constexpr int32 LastBulwarkEffectId = 901;
+	constexpr float LastBulwarkFloorHealth = 1.f;
+
+	// The part of a blow (Damage) a unit of this Health really takes: with the effect (LastBulwarkEffectId) the blow is cut to what leaves it at the floor (nothing when it is already at or
+	// under it); a unit without the effect, or one already dead (Health <= 0), takes the whole blow. A blow of 0 or less is returned as it is.
+	float FloorCappedDamage(const FHOLMoraleState& State, float Health, float Damage);
+
 	// Poses an effect on a unit after the attenuation of its sources (a malus only). A malus is refused during the immunity; an effect with
 	// no intensity, or a temporary one left with no time, is not posed; the same effect already there is refreshed (strongest intensity,
 	// longest time); a full unit takes no new effect (ApplyNoRoom). Returns one of the Apply* codes.

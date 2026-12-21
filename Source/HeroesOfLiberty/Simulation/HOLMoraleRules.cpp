@@ -94,7 +94,7 @@ namespace HOLMorale
 
 	bool HasIntensity(const FHOLMoraleEffect& Effect)
 	{
-		return Effect.Dealt != 0 || Effect.Taken != 0 || Effect.Rate != 0;
+		return Effect.Id == LastBulwarkEffectId || Effect.Dealt != 0 || Effect.Taken != 0 || Effect.Rate != 0; // Dernier Rempart (CELEBORN-1046) names a protection and has no lever
 	}
 
 	FHOLMoraleEffect Attenuated(const FHOLMoraleEffect& Effect, int32 AttenuationPercent)
@@ -155,6 +155,12 @@ namespace HOLMorale
 			}
 		}
 		return false;
+	}
+
+	// STUB (red commit, CELEBORN-1046): the floor is not read yet, the whole blow goes through.
+	float FloorCappedDamage(const FHOLMoraleState& State, float Health, float Damage)
+	{
+		return Damage;
 	}
 
 	namespace
