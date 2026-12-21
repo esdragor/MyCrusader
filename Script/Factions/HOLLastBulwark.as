@@ -83,4 +83,40 @@ namespace HOLLastBulwark
 		const float Share = DamageTaken * float(HealPercent()) / 100.f;
 		return Math::Min(Share, Math::Max(0.f, MaxHealth - Health));
 	}
+
+	// CELEBORN-1156 (prio:53): the LAUNCH of the ultimate (rule only; the world binding is a C++ lot, see the report). STUB of the red commit: it accepts everything and poses nothing.
+	int EffectId()
+	{
+		return 901; // HOLMorale::LastBulwarkEffectId (HOLMoraleRules.h:105; not exposed to script yet, TYPES_A_EXPOSER)
+	}
+
+	int RefusalNone() { return 0; }
+	int RefusalLevel() { return 1; }
+	int RefusalDead() { return 2; }
+	int RefusalCooldown() { return 3; }
+
+	struct FHOLLastBulwarkLaunch
+	{
+		bool bAccepted = false;
+		int Refusal = 0;
+		int NewCooldownEndMs = 0;
+		int ProtectedCount = 0;
+	}
+
+	int UnlockLevel() { return 10; }
+
+	int CooldownMs() { return 0; }
+
+	FHOLLastBulwarkLaunch Decide(int HeroLevel, bool bHeroAlive, int CooldownEndMs, int NowMs)
+	{
+		FHOLLastBulwarkLaunch Result;
+		Result.bAccepted = true;
+		Result.NewCooldownEndMs = CooldownEndMs;
+		return Result;
+	}
+
+	FHOLLastBulwarkLaunch Launch(int HeroLevel, bool bHeroAlive, int CooldownEndMs, int NowMs, const TArray<bool>& Own, const TArray<bool>& Teammate, const TArray<bool>& MutualAlly, const TArray<float>& DistanceCm, TArray<FHOLMoraleStateData>& States)
+	{
+		return Decide(HeroLevel, bHeroAlive, CooldownEndMs, NowMs);
+	}
 }
