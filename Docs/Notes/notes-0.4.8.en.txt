@@ -1,0 +1,15 @@
+What's new since V 0.4.7 (Dec 19), most recent first.
+- Maps: on The Crown and El Dorado (small size), the middle relay moves off the volcano's lava flows.
+- Crusade: a camp that is already defeated no longer receives crusaders.
+- Guided skirmish: the army objective now comes before the tier objective.
+- AI and volcano: its baits leave early enough to stand on the flow before the evacuation.
+- Dawn Aura, Close Ranks and Banner: the hero's effect also reaches allied camps; Shields Raised also protects the allied units inside his aura.
+- Learn: the arrow keys and the pad's D-pad stay inside the button column or row; Escape and B close Learn and How to play from the title screen, with no button left highlighted.
+- Hero duel: the Dawn's winner gets his Banner back at once.
+- Cursed Cemetery: enemies that die in its zone rise as temporary skeletons (30 s).
+- Abomination: when it dies, it bursts into corpses.
+- AI: it repairs its damaged buildings, places a Forge from tier 1, and its engines attack the enemy wall or gate in reach.
+- Sacred Sites: a ring on the ground marks every site you know; in the lobby, the list is greyed out for anyone who is not the leader.
+- Hero: Close Ranks and Banner now show only for the Paladin-Commander.
+- Volcano: the lava is a brighter gold, the trail behind the front is hot, and the cooled flow stays on the ground as dark basalt until the end.
+- Texts: the cancel hint of a running specialization and the biome titles are translated into English and Japanese.
