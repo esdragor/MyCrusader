@@ -2,7 +2,7 @@
 
 > **Source unique** : ces règles et les nouvelles décisions sur ce sujet s'écrivent ICI seulement ; les autres documents n'ont qu'un lien.
 
-> **Sous-documents** : [Citadelles templières](Templiers/Citadelles.md) ; [Frère convers](Templiers/FrereConvers.md) ; [Grand Maître](Templiers/GrandMaitre.md) ; [Pèlerins armés](Templiers/PelerinsArmes.md) ; [Prêcheur de croisade](Templiers/Precheur.md) ; [Reliquaire](Templiers/Reliquaire.md) ; [Sénéchal](Templiers/Senechal.md) ; [Appel à la croisade](Templiers/AppelDeCroisade.md) ; [Commanderies](Templiers/Commanderies.md).
+> **Sous-documents** : [Citadelles templières](Templiers/Citadelles.md) ; [Frère convers](Templiers/FrereConvers.md) ; [Grand Maître](Templiers/GrandMaitre.md) ; [Pèlerins armés](Templiers/PelerinsArmes.md) ; [Prêcheur de croisade](Templiers/Precheur.md) ; [Reliquaire](Templiers/Reliquaire.md) ; [Sénéchal](Templiers/Senechal.md) ; [Talents](Templiers/Talents.md) ; [Appel à la croisade](Templiers/AppelDeCroisade.md) ; [Commanderies](Templiers/Commanderies.md).
 
 ### 13.7 Templiers *(décision D87)*
 
