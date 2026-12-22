@@ -376,7 +376,7 @@ bool FHOLMapTableTest::RunTest(const FString& Parameters)
 				TestEqual(FString::Printf(TEXT("%s: two sites with room between them are not"), *Name),
 					FHOLSiteLayoutRules::CountNearPairs({ MakeSite(0., 0.), MakeSite(3000., 0.) }, FHOLSiteLayoutRules::ZoneMargin), 0);
 
-				constexpr bool bSitesLaidByMaps = false; // true once the maps are regenerated with their sites
+				constexpr bool bSitesLaidByMaps = true; // every map file lays its sites layer (CartesEtRessources prio:247); red until the one regeneration of the maps (prio:245)
 				TestTrue(FString::Printf(TEXT("%s: at most one site layout"), *Name), NumSiteLayouts <= 1);
 				if (bSitesLaidByMaps)
 				{
