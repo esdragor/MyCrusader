@@ -3408,6 +3408,34 @@ msgctxt "HOLGameScreen,MessageKingDied"
 msgid "Le Roi de {0} est mort"
 msgstr "{0}'s King is dead"
 
+#. Key:	MessageOwnCrusade
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+msgctxt "HOLGameScreen,MessageOwnCrusade"
+msgid "Vous lancez une croisade"
+msgstr "You call a crusade"
+
+#. Key:	MessageCrusadeAgainstYou
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+msgctxt "HOLGameScreen,MessageCrusadeAgainstYou"
+msgid "{0} lance une croisade contre vous"
+msgstr "{0} calls a crusade against you"
+
+#. Key:	MessageCrusadeAgainst
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+msgctxt "HOLGameScreen,MessageCrusadeAgainst"
+msgid "{0} lance une croisade contre {1}"
+msgstr "{0} calls a crusade against {1}"
+
+#. Key:	MessageCrusade
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+msgctxt "HOLGameScreen,MessageCrusade"
+msgid "{0} lance une croisade"
+msgstr "{0} calls a crusade"
+
 #. Key:	MessageOwnLeft
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(219)
 #: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(219)

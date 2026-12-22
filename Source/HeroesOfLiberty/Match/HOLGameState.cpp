@@ -1463,6 +1463,12 @@ void AHOLGameState::NoteHeroLevels()
 	}
 }
 
+void AHOLGameState::NoteCrusadeCalled(const int32 CallerSlot, const int32 TargetOwnerSlot)
+{
+	// SendForumEvent has the authority guard: a client sends nothing.
+	SendForumEvent(FHOLForumEvent::Make(EHOLForumEventKind::CrusadeCalled, CallerSlot, TargetOwnerSlot));
+}
+
 void AHOLGameState::NoteTributeReceived(const int32 GiverSlot, const int32 ReceiverSlot, const int32 Resource, const int32 Arrives, const int32 Tax)
 {
 	const FHOLForumMessage Message = HOLForumMessages::GetTributeMessage(GiverSlot, Resource, Arrives, Tax, GetLaunchConfig(), ReceiverSlot);

@@ -193,6 +193,8 @@ private:
 		FHOLCrusadeBoardFronts Fronts;
 	};
 
+	/** CELEBORN-2245 (D89): the slot's crusade is over: its crusaders (units outside the population) are removed, alive and silent. */
+	void DisbandCrusaders(int32 Slot);
 	void OnStepEnded(int64 StepIndex);
 	bool Launch(int32 Slot, bool bMain, int32 Seconds);
 
