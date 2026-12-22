@@ -458,6 +458,39 @@ void Test_AIVolcanoBaitIsNotAFootSoldierWhileACavalrymanCanServe(FUnitTest& T)
 	}
 }
 
+// ELROND-2015c (prio:64 rest: "second bait slot when BaitUnits > 1", NON VERIFIE of ELROND-2015b: with BaitUnits 2 and ONE cavalryman the 2nd slot stayed empty): the foot-soldier rule of
+// ELROND-2015b (a foot soldier is the bait only when a fast soldier cannot serve) holds per SLOT: with BaitUnits 2 one cavalryman fills only one slot, so the foot soldier takes the other,
+// in its own window (long walk first), and the cavalryman in his; never more than BaitUnits at once. With BaitUnits 1 (D1083) nothing changes (the test above).
+void Test_AIVolcanoBaitSecondSlotIsAFootSoldierWhenOneCavalrymanIsNotEnough(FUnitTest& T)
+{
+	FHOLAIVolcanoData Data;
+	Data.BaitUnits = 2;
+	TArray<FHOLAIUnit> Army;
+	FHOLAIUnit Foot = ArmyUnit(11, n"ManAtArms", 0);
+	Foot.Location = FVector(26500.f, 0.f, 0.f);
+	Army.Add(Foot);
+	FHOLAIUnit Horse = ArmyUnit(12, n"LightCavalry", 2);
+	Horse.Location = FVector(9000.f, 0.f, 0.f);
+	Army.Add(Horse);
+	int FootNamed = 0;
+	int HorseNamed = 0;
+	int MostAtOnce = 0;
+	for (int Seconds = 45; Seconds > 15; Seconds--)
+	{
+		const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Seconds), OneLayout(), Army, Data);
+		MostAtOnce = Math::Max(MostAtOnce, Plan.UnitIds.Num());
+		for (int Index = 0; Index < Plan.UnitIds.Num(); Index++)
+		{
+			FootNamed += (Plan.UnitIds[Index] == 11) ? 1 : 0;
+			HorseNamed += (Plan.UnitIds[Index] == 12) ? 1 : 0;
+		}
+	}
+	T.AssertTrue(FootNamed > 0, "BaitUnits 2: the foot soldier fills the second slot, one cavalryman is not enough");
+	T.AssertTrue(HorseNamed > 0, "and the cavalryman fills the first");
+	T.AssertTrue(MostAtOnce <= Data.BaitUnits, "never more than BaitUnits at once");
+	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), Army, Data).bSend, "45 s: the foot soldier (long walk) is already on its way");
+}
+
 // ELROND-1115 (prio:62, D427, cause proved by ELROND-1025): the bait aims at the flow the cycle DREW (the site view's FlowIndex), not at Flows[0]. Two flows: flow 0 along X from the
 // crater, flow 1 along Y; a site whose FlowIndex is 1 sends the bait to the point of flow 1, 50 m along it; a site with no flow drawn (-1) sends none.
 TArray<FHOLVolcanoSiteLayout> TwoFlowLayout()
