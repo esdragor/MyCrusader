@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Buildings/HOLBuildingTypes.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
+#include "AI/HOLAISummary.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLResources.h"
 #include "Subsystems/WorldSubsystem.h"
@@ -327,6 +328,10 @@ public:
 	/** UHOLAIOrderLibrary::IssueAIPlaceOrder(World, Slot, TypeName, Point, {} units, no queue) as the C++ test calls it. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
 	static bool IssueAIPlaceOrder(UHOLTestWorldHandle* TestWorld, int32 Slot, FName TypeName, FVector Point);
+
+	/** FARAMIR-2245 (prio:253 (c)): the AI summary of Slot read in THIS test world (HOLAISummary::Read), so a script test sees the enemy centre the brain reads. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")
+	static FHOLAISummary ReadAISummary(UHOLTestWorldHandle* TestWorld, int32 Slot);
 
 	/** UHOLAIOrderLibrary::IssueAISetRallyOrder(World, Slot, BuildingLocation, Point) (source index -1). */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|TestWorld")

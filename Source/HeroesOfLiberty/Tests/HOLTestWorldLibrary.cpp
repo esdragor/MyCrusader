@@ -882,6 +882,12 @@ bool UHOLTestWorldLibrary::IssueAIPlaceOrder(UHOLTestWorldHandle* TestWorld, con
 	return false;
 }
 
+FHOLAISummary UHOLTestWorldLibrary::ReadAISummary(UHOLTestWorldHandle* TestWorld, const int32 Slot)
+{
+	// RED STUB (FARAMIR-2245): an empty summary; the real read comes in the next commit.
+	return FHOLAISummary();
+}
+
 bool UHOLTestWorldLibrary::IssueAISetRallyOrder(UHOLTestWorldHandle* TestWorld, const int32 Slot, const FVector BuildingLocation, const FVector Point)
 {
 #if WITH_DEV_AUTOMATION_TESTS
