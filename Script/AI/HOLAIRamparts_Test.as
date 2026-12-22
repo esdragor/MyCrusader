@@ -124,6 +124,32 @@ void Test_AIEntranceTurnsWithTheAxisAndNeedsAnEnemy(FUnitTest& T)
 	T.AssertFalse(None.bOk, "no enemy centre known: no entrance");
 }
 
+// D696 / D1093: Normal and Hard bottleneck their entrance, Easy never; once only (an own wall piece near the gate counts, an enemy's or a far one does not); paid.
+void Test_AIEntranceWantedFromNormalOnceAndPaid(FUnitTest& T)
+{
+	const double Tile = 400.0;
+	const FVector Centre = FVector(1000.0, 1000.0, 0.0);
+	FHOLAISummary Summary = EntranceSummary(Centre, Centre + FVector(0.0, 30000.0, 0.0));
+	FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntrance(Summary, Tile, 4);
+	T.AssertTrue(Plan.bOk, "a plan to judge");
+	if (!Plan.bOk)
+		return;
+	T.AssertFalse(HOLAIRamparts::WantsEntrance(0, 1, Plan, false, 1000, 100), "Easy builds no entrance");
+	T.AssertTrue(HOLAIRamparts::WantsEntrance(1, 1, Plan, false, 1000, 100), "Normal builds one");
+	T.AssertTrue(HOLAIRamparts::WantsEntrance(2, 1, Plan, false, 1000, 100), "Hard builds one");
+	T.AssertFalse(HOLAIRamparts::WantsEntrance(4, 1, Plan, false, 1000, 100), "the tutorial's Initiation level builds none");
+	T.AssertFalse(HOLAIRamparts::WantsEntrance(1, 1, Plan, true, 1000, 100), "once only");
+	T.AssertFalse(HOLAIRamparts::WantsEntrance(1, 1, Plan, false, 199, 100), "not without the wood to pay it and the reserve");
+	T.AssertFalse(HOLAIRamparts::WantsEntrance(1, 0, Plan, false, 1000, 100), "not in the opening (tier 0)");
+	T.AssertTrue(HOLAIRamparts::WantsEntrance(1, 1, Plan, false, 200, 100), "the price and the reserve in stock is enough");
+	T.AssertFalse(HOLAIRamparts::HasEntrance(0, Summary, Plan.GatePoint, Tile), "nothing laid yet");
+	Summary.Buildings.Add(AirBuilding(1, n"Palisade", Plan.GatePoint, nullptr));
+	Summary.Buildings.Add(AirBuilding(0, n"Palisade", Plan.GatePoint + FVector(0.0, 90000.0, 0.0), nullptr));
+	T.AssertFalse(HOLAIRamparts::HasEntrance(0, Summary, Plan.GatePoint, Tile), "an enemy piece or a far piece of its own is not its entrance");
+	Summary.Buildings.Add(AirBuilding(0, n"Palisade", Plan.GatePoint + FVector(600.0, 0.0, 0.0), nullptr));
+	T.AssertTrue(HOLAIRamparts::HasEntrance(0, Summary, Plan.GatePoint, Tile), "an own wall piece near the gate is its entrance (finished or under way)");
+}
+
 // An assault near the wall: the Archer near it goes up, the Spearman (not a shooter) and the Archer far away stay on the ground.
 void Test_AIMansRampartWhenAssaultNear(FUnitTest& T)
 {

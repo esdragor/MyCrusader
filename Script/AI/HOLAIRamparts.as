@@ -29,6 +29,11 @@ const FConsoleVariable CVar_AIEntranceSegments("hol.AI.EntranceSegments", 2);
 // The length (cm) of one segment.
 const FConsoleVariable CVar_AIEntranceSegmentLength("hol.AI.EntranceSegmentLength", 1200);
 
+// The civilisation tier from which the AI lays its entrance (the opening is for its economy).
+const FConsoleVariable CVar_AIEntranceTier("hol.AI.EntranceTier", 1);
+// The wood (beyond the price of the entrance) it keeps in stock before laying it.
+const FConsoleVariable CVar_AIEntranceWoodReserve("hol.AI.EntranceWoodReserve", 100);
+
 // The plan of the entrance (pure, no order): the gate point (centre of its tile), the axis the wall runs along (the gate lies along it) and the drags (HOLWallLine
 // drag from SegmentStarts[i] to SegmentEnds[i]) of the wall segments, on either side of the gate.
 struct FHOLAIEntrancePlan
@@ -213,18 +218,136 @@ namespace HOLAIRamparts
 		return Math::Max(0, CVar_AIEntranceRadius.GetInt());
 	}
 
-	// STUB (red first, D1093): no entrance plan yet.
+	// D1093 (B): the bottleneck on the axis own centre -> enemy centre. The gate sits at the radius from the centre (EntranceRadius), on the tile of the grid it falls in
+	// (HOLWallLine::GateCells); the wall runs across the axis (along X when the enemy lies mostly along Y, else along Y: a wall at a free angle would need the oblique
+	// gate), one segment on each side of the gate, touching it (a third prolongs the second side with hol.AI.EntranceSegments 3). With several adversaries the
+	// summary's enemy centre is the one the brain reads (the nearest, as TowardEnemy). Nothing without a centre, an enemy centre, a radius, or hol.AI.Entrance 0.
 	FHOLAIEntrancePlan PlanEntrance(const FHOLAISummary& Summary, double Tile, int SubDivision)
 	{
 		FHOLAIEntrancePlan Plan;
+		if (CVar_AIEntrance.GetInt() == 0 || !Summary.bHasCentre || !Summary.bHasEnemyCentre || Tile <= 0.0 || EntranceRadius() <= 0)
+			return Plan;
+		const int Divide = Math::Max(1, SubDivision);
+		const double Pitch = Tile / double(Divide);
+		const double LineX = Summary.EnemyCentreLocation.X - Summary.CentreLocation.X;
+		const double LineY = Summary.EnemyCentreLocation.Y - Summary.CentreLocation.Y;
+		const double Length = Math::Sqrt(LineX * LineX + LineY * LineY);
+		if (Length < 1.0)
+			return Plan;
+		const double Radius = double(EntranceRadius());
+		const double SpotX = Summary.CentreLocation.X + LineX / Length * Radius;
+		const double SpotY = Summary.CentreLocation.Y + LineY / Length * Radius;
+		Plan.bAlongX = Math::Abs(LineY) > Math::Abs(LineX);
+		// The gate's cells (one tile in a row along the wall) and its middle.
+		const FIntPoint Cell = FIntPoint(HOLWallLine::CellOfCoordinate(SpotX, Pitch), HOLWallLine::CellOfCoordinate(SpotY, Pitch));
+		const TArray<FIntPoint> GateCells = HOLWallLine::GateCells(Cell, Plan.bAlongX, Divide);
+		const FVector First = HOLWallLine::CellToPoint(GateCells[0], Pitch, Summary.CentreLocation.Z);
+		const FVector Last = HOLWallLine::CellToPoint(GateCells[GateCells.Num() - 1], Pitch, Summary.CentreLocation.Z);
+		Plan.GatePoint = (First + Last) * 0.5;
+		const FVector Along = Plan.bAlongX ? FVector(1.0, 0.0, 0.0) : FVector(0.0, 1.0, 0.0);
+		// The first cell beyond the gate on each side, then the segment's length away from it.
+		const double Gap = Tile * 0.5 + Pitch * 0.5;
+		const double Reach = Math::Max(0.0, double(Math::Max(1, CVar_AIEntranceSegmentLength.GetInt())) - Pitch);
+		Plan.SegmentStarts.Add(Plan.GatePoint - Along * Gap);
+		Plan.SegmentEnds.Add(Plan.GatePoint - Along * (Gap + Reach));
+		Plan.SegmentStarts.Add(Plan.GatePoint + Along * Gap);
+		Plan.SegmentEnds.Add(Plan.GatePoint + Along * (Gap + Reach));
+		if (CVar_AIEntranceSegments.GetInt() >= 3)
+		{
+			Plan.SegmentStarts.Add(Plan.GatePoint + Along * (Gap + Reach + Pitch));
+			Plan.SegmentEnds.Add(Plan.GatePoint + Along * (Gap + Reach + Pitch + Reach));
+		}
+		Plan.bOk = true;
 		return Plan;
 	}
 
-	// STUB (red first, D1093): no piece yet.
+	// The pieces of a planned entrance: the cells of each segment's drag (HOLWallLine::DragCellsFromPointsAt, the cells the human's drag lays), once each, the gate's
+	// cells left out; one world point per cell (HOLWallLine::CellToPoint, at the sub-cell pitch). Nothing for a plan that is not ok.
 	FHOLAIEntrancePieces EntrancePieces(const FHOLAIEntrancePlan& Plan, double Tile, int SubDivision)
 	{
 		FHOLAIEntrancePieces Pieces;
+		if (!Plan.bOk || Tile <= 0.0)
+			return Pieces;
+		const int Divide = Math::Max(1, SubDivision);
+		const double Pitch = Tile / double(Divide);
+		const FIntPoint GateCell = FIntPoint(HOLWallLine::CellOfCoordinate(Plan.GatePoint.X, Pitch), HOLWallLine::CellOfCoordinate(Plan.GatePoint.Y, Pitch));
+		const TArray<FIntPoint> GateCells = HOLWallLine::GateCells(GateCell, Plan.bAlongX, Divide);
+		Pieces.Gate = Plan.GatePoint;
+		Pieces.bAlongX = Plan.bAlongX;
+		TArray<FIntPoint> Laid;
+		for (int Segment = 0; Segment < Plan.SegmentStarts.Num() && Segment < Plan.SegmentEnds.Num(); Segment++)
+		{
+			const TArray<FIntPoint> Line = HOLWallLine::DragCellsFromPointsAt(Plan.SegmentStarts[Segment], Plan.SegmentEnds[Segment], Tile, Divide, 1000);
+			for (int Index = 0; Index < Line.Num(); Index++)
+			{
+				bool bSkip = false;
+				for (int Under = 0; Under < GateCells.Num(); Under++)
+				{
+					if (GateCells[Under].X == Line[Index].X && GateCells[Under].Y == Line[Index].Y)
+						bSkip = true;
+				}
+				for (int Seen = 0; Seen < Laid.Num(); Seen++)
+				{
+					if (Laid[Seen].X == Line[Index].X && Laid[Seen].Y == Line[Index].Y)
+						bSkip = true;
+				}
+				if (bSkip)
+					continue;
+				Laid.Add(Line[Index]);
+				Pieces.Walls.Add(HOLWallLine::CellToPoint(Line[Index], Pitch, Plan.GatePoint.Z));
+			}
+		}
 		return Pieces;
+	}
+
+	// The slot already has its entrance (finished or under way): one of its own wall or gate pieces within the reach of the gate (three segments and the tile).
+	bool HasEntrance(int PlayerIndex, const FHOLAISummary& Summary, FVector GatePoint, double Tile)
+	{
+		const double Reach = double(Math::Max(1, CVar_AIEntranceSegmentLength.GetInt())) * 3.0 + Tile;
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding Building = Summary.Buildings[Index];
+			if (Building.OwnerPlayer != PlayerIndex || !(HOLWallLine::IsWallType(Building.TypeName) || HOLWallLine::IsGateType(Building.TypeName)))
+				continue;
+			if (FlatDistance(Building.Location, GatePoint) <= Reach)
+				return true;
+		}
+		return false;
+	}
+
+	// D696 / D1093: Normal and Hard (and Evolving, which plays Hard) bottleneck their entrance; Easy and the tutorial's Initiation level never (EHOLAIDifficulty:
+	// Easy 0, Normal 1, Hard 2, Evolving 3, Initiation 4). Once, from the tier hol.AI.EntranceTier (not in the opening: the pieces are paid at the full price of the
+	// piece, one order each), with the wood to pay it (WoodNeeded) AND the reserve hol.AI.EntranceWoodReserve left over for the rest of its building.
+	bool WantsEntrance(int Level, int Tier, const FHOLAIEntrancePlan& Plan, bool bAlreadyBuilt, int WoodStock, int WoodNeeded)
+	{
+		return CVar_AIRamparts.GetInt() != 0 && Level >= 1 && Level <= 3 && Tier >= CVar_AIEntranceTier.GetInt() && Plan.bOk && !bAlreadyBuilt
+			&& WoodStock >= WoodNeeded + Math::Max(0, CVar_AIEntranceWoodReserve.GetInt());
+	}
+
+	// The orders of the entrance: the gate first, then the wall pieces queued behind it, all to the same builders (HOLAIOrder::IssueAIPlaceOrder: the server checks the
+	// placement and takes the cost). IssueAIPlaceOrder carries no yaw, so the gate (a piece turned 0 degrees: along X) is ordered only when the wall runs along X;
+	// across Y the gap stays open until the order learns the yaw (TYPES_A_EXPOSER). Returns how many pieces were ordered.
+	int IssueEntrance(int PlayerIndex, const FHOLAIEntrancePieces& Pieces, const TArray<int>& Builders)
+	{
+		int Ordered = 0;
+		bool bQueue = false;
+		if (Pieces.bAlongX)
+		{
+			if (HOLAIOrder::IssueAIPlaceOrder(PlayerIndex, HOLWallLine::GateTypeName(), Pieces.Gate, Builders, bQueue))
+			{
+				Ordered++;
+				bQueue = true;
+			}
+		}
+		for (int Index = 0; Index < Pieces.Walls.Num(); Index++)
+		{
+			if (HOLAIOrder::IssueAIPlaceOrder(PlayerIndex, n"Palisade", Pieces.Walls[Index], Builders, bQueue))
+			{
+				Ordered++;
+				bQueue = true;
+			}
+		}
+		return Ordered;
 	}
 
 	// The segment the siege aims at among the given enemy segments (finished stone walls): the nearest one to From that carries units, else the nearest
