@@ -20,6 +20,8 @@
 #include "Misc/AutomationTest.h"
 #include "Simulation/HOLCombatProcessor.h"
 #include "Simulation/HOLCombatRules.h"
+#include "Simulation/HOLMoraleRules.h"
+#include "Simulation/HOLMoraleTableRows.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLSimulationProcessors.h"
@@ -58,6 +60,8 @@ namespace UE::HeroesOfLiberty::Tests::BuildingShot
 		/** The countdown entries the processor holds at the end of the window, and two steps after the towers were destroyed (bDestroyAtEnd). */
 		int32 EntriesAlive = -1;
 		int32 EntriesAfterDeath = -1;
+		/** prio:112: the Rate multiplier (percent) of the first occupant once its effect was laid (-1: none laid), read from the occupant's own morale state. */
+		int32 OccupantRateMultiplier = -1;
 		/** F8 T6: the arrows released up to the step the occupants left (LeaveAtStep), and after it. */
 		int64 ReleasedAtLeave = 0;
 		int64 ReleasedAfterLeave = 0;
@@ -91,7 +95,11 @@ namespace UE::HeroesOfLiberty::Tests::BuildingShot
 		bool bCombatOffAtEnd = false;
 		/** F8 T6: occupants (allied Spearmen set in the tower's garrison before the first step); they all leave after the step LeaveAtStep (-1: they stay). */
 		int32 Occupants = 0;
+		/** prio:249 (bInTower): the unit type of the occupants (Spearman: a melee soldier, Archer: a shooter). */
+		FName OccupantType = FName(TEXT("Spearman"));
 		int32 LeaveAtStep = -1;
+		/** prio:112 (S2-a): a morale effect with this Rate percent (> 0) laid on every occupant before the first step (the lever of a striker's blows; a tower is no striker). */
+		int32 OccupantRatePercent = 0;
 		/** F8 T8: enemy Spearmen added beside the target (the bench: 199 + the target = 200 units). */
 		int32 Crowd = 0;
 	};
@@ -246,7 +254,7 @@ namespace UE::HeroesOfLiberty::Tests::BuildingShot
 					TArray<uint32> Before;
 					Units->GetAllUnitIds(Before);
 					FHOLUnitSpawnRequest OccupantRequest;
-					OccupantRequest.TypeName = FName(TEXT("Spearman"));
+					OccupantRequest.TypeName = Options.OccupantType;
 					OccupantRequest.Count = 1;
 					OccupantRequest.OwnerPlayer = 0;
 					OccupantRequest.Center = Tower->GetActorLocation();
@@ -259,6 +267,13 @@ namespace UE::HeroesOfLiberty::Tests::BuildingShot
 						if (!Before.Contains(Id) && Units->SetGarrison(Id, Tower))
 						{
 							OccupantIds.Add(Id);
+							FHOLMoraleFragment* OccupantMorale = Options.OccupantRatePercent > 0 ? EntityManager->GetFragmentDataPtr<FHOLMoraleFragment>(Units->FindEntity(Id)) : nullptr;
+							if (OccupantMorale && OccupantMorale->State.Num < HOLMorale::MaxEffects)
+							{
+								// An aura-like effect (no duration to run out over the window), the Rate lever only: what a hero's cry or the necrotic rage lays on a striker.
+								OccupantMorale->State.Effects[OccupantMorale->State.Num++] = HOLMorale::MakeEffect(HOLMoraleTableRows::HOLMoraleNecroticRage, 0, 0, Options.OccupantRatePercent, 0, true);
+								Result.OccupantRateMultiplier = HOLMorale::Multiplier(OccupantMorale->State, HOLMorale::LeverRate);
+							}
 						}
 					}
 				}
@@ -554,6 +569,74 @@ bool FHOLBuildingShotArrowsPerOccupantTest::RunTest(const FString& Parameters)
 				TestEqual(*FString::Printf(TEXT("%d occupants: the display is asked to draw every arrow of the volley"), Occupants), Volley.Launched, static_cast<int64>(1 + Occupants));
 			}
 		}
+	}
+
+	Table->RemoveRow(TestShotTowerType);
+	CombatEnabled->Set(FormerCombat, ECVF_SetByCode);
+	return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingShotTowerHeightTest, "HeroesOfLiberty.BuildingShot.TowerShootersHeight", UE::HeroesOfLiberty::Tests::BuildingShot::Flags)
+
+// HALDIR-2245 (prio:249, D23 / D693 / D1056 Q=C): a SHOOTER garrisoned in a tower (bInTower, HOLRampart::HasHeight) hits +20 percent harder and its tower reaches +10 percent
+// farther, as a shooter on the wall walk does; a melee occupant adds neither. The REAL chain: the processor looses the tower's arrows, the victim's lost health is read.
+// Damage: with 2 arrows (the tower's own, then the occupant's) the occupant's arrow carries +20 percent of the row's BuildingAttack, so the health lost is
+// that of a Spearman occupant (2 plain arrows) plus 0.2 x BuildingAttack, whatever the victim's armour (the sum is computed from the run, no armour value recopied).
+bool FHOLBuildingShotTowerHeightTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::BuildingShot;
+	UDataTable* Table = const_cast<UDataTable*>(GetDefault<UHOLBuildingSettings>()->BuildingTypesTable.LoadSynchronous());
+	const FHOLBuildingTypeRow* HouseRow = Table ? Table->FindRow<FHOLBuildingTypeRow>(HOLBuildingTypeNames::House, TEXT("building shot tower height test")) : nullptr;
+	IConsoleVariable* CombatEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Combat.Enabled"));
+	if (!TestNotNull(TEXT("the building type table and its House row"), HouseRow) || !TestNotNull(TEXT("hol.Combat.Enabled"), CombatEnabled))
+	{
+		return false;
+	}
+	const int32 FormerCombat = CombatEnabled->GetInt();
+	CombatEnabled->Set(1, ECVF_SetByCode);
+	FHOLBuildingTypeRow TowerRow = *HouseRow;
+	TowerRow.BuildingAttack = 50;
+	TowerRow.BuildingAttackInterval = 1.625f;
+	TowerRow.BuildingAttackRange = 3000.f;
+	TowerRow.BuildingFiresEmpty = true;
+	Table->AddRow(TestShotTowerType, TowerRow);
+	const IConsoleVariable* DamageSetting = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Rampart.HeightDamagePercent"));
+	const float DamagePercent = DamageSetting ? static_cast<float>(DamageSetting->GetInt()) : 20.f;
+
+	// Damage: one occupant, the first volley only (a window shorter than the 1.625 s interval), a tough victim 1000 cm from the body.
+	FShotOptions Melee;
+	Melee.Seconds = 1.55f;
+	Melee.VictimHealth = 100000.f;
+	Melee.Occupants = 1;
+	FShotOptions Shooter = Melee;
+	Shooter.OccupantType = FName(TEXT("Archer"));
+	const FShotResult WithSpearman = RunScenario(*this, EHOLConstructionState::Finished, 3, 1000.0, Melee);
+	const FShotResult WithArcher = RunScenario(*this, EHOLConstructionState::Finished, 3, 1000.0, Shooter);
+	if (TestTrue(TEXT("the damage scenarios ran"), WithSpearman.bRan && WithArcher.bRan))
+	{
+		TestEqual(TEXT("a Spearman occupant: the tower looses 2 arrows"), WithSpearman.Released, static_cast<int64>(2));
+		TestEqual(TEXT("an Archer occupant: the tower looses 2 arrows"), WithArcher.Released, static_cast<int64>(2));
+		TestTrue(TEXT("the arrows of the first volley landed (health was lost)"), WithSpearman.HealthLost > 0.f);
+		const float Expected = WithSpearman.HealthLost + 0.01f * DamagePercent * static_cast<float>(TowerRow.BuildingAttack);
+		TestTrue(*FString::Printf(TEXT("a garrisoned shooter's arrow hits %.0f percent harder (health lost %.2f, expected %.2f)"), DamagePercent, WithArcher.HealthLost, Expected),
+			FMath::Abs(WithArcher.HealthLost - Expected) < 0.05f);
+	}
+
+	// Reach: a victim 3100 cm from the body is past the row's 3000 (edge to edge), within +10 percent. A Spearman occupant adds nothing; an Archer lengthens the reach.
+	// 3500 cm is past even the lengthened reach (3300): the Archer does not shoot that far.
+	FShotOptions Reach;
+	Reach.Seconds = 1.f;
+	Reach.VictimHealth = 100000.f;
+	Reach.Occupants = 1;
+	FShotOptions ReachShooter = Reach;
+	ReachShooter.OccupantType = FName(TEXT("Archer"));
+	const FShotResult MeleeFar = RunScenario(*this, EHOLConstructionState::Finished, 3, 3100.0, Reach);
+	const FShotResult ShooterFar = RunScenario(*this, EHOLConstructionState::Finished, 3, 3100.0, ReachShooter);
+	const FShotResult ShooterTooFar = RunScenario(*this, EHOLConstructionState::Finished, 3, 3500.0, ReachShooter);
+	if (TestTrue(TEXT("the reach scenarios ran"), MeleeFar.bRan && ShooterFar.bRan && ShooterTooFar.bRan))
+	{
+		TestEqual(TEXT("3100 cm, a Spearman occupant: out of the tower's reach, nothing is loosed"), MeleeFar.Released, static_cast<int64>(0));
+		TestEqual(TEXT("3100 cm, an Archer occupant: within the lengthened reach, the volley (2 arrows) is loosed"), ShooterFar.Released, static_cast<int64>(2));
+		TestEqual(TEXT("3500 cm, an Archer occupant: past even the lengthened reach, nothing is loosed"), ShooterTooFar.Released, static_cast<int64>(0));
 	}
 
 	Table->RemoveRow(TestShotTowerType);
@@ -1112,3 +1195,49 @@ bool FHOLArrowScaleCvarTest::RunTest(const FString& Parameters)
 	return true;
 }
 #endif // WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBuildingShotNoMoraleRateTest, "HeroesOfLiberty.BuildingShot.CadenceIgnoresMoraleRate", UE::HeroesOfLiberty::Tests::BuildingShot::Flags)
+
+// prio:112 (S2-a, PLAN-MORAL-1120 step 5): the Rate lever of the striker's morale shortens the time between a UNIT's blows (HOLCombatProcessor, HOLMorale::Multiplier(LeverRate)),
+// but a tower's arrows follow the row's BuildingAttackInterval alone: a tower is no striker and holds no morale fragment. The REAL chain: a tower garrisoned by two Archers who
+// both carry a +30 percent Rate effect looses its volleys (1 + 2 arrows, D884) at exactly the row's interval, as a tower of Archers without the effect does. The expected schedule
+// is computed from the step and the interval (CheckSchedule), never read from the code; the effect is checked to be on the occupants (multiplier above 100) so the test cannot pass for lack of it.
+bool FHOLBuildingShotNoMoraleRateTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::BuildingShot;
+	UDataTable* Table = const_cast<UDataTable*>(GetDefault<UHOLBuildingSettings>()->BuildingTypesTable.LoadSynchronous());
+	const FHOLBuildingTypeRow* HouseRow = Table ? Table->FindRow<FHOLBuildingTypeRow>(HOLBuildingTypeNames::House, TEXT("building shot no morale rate test")) : nullptr;
+	IConsoleVariable* CombatEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Combat.Enabled"));
+	if (!TestNotNull(TEXT("the building type table and its House row"), HouseRow) || !TestNotNull(TEXT("hol.Combat.Enabled"), CombatEnabled))
+	{
+		return false;
+	}
+	const int32 FormerCombat = CombatEnabled->GetInt();
+	CombatEnabled->Set(1, ECVF_SetByCode);
+	FHOLBuildingTypeRow TowerRow = *HouseRow;
+	TowerRow.BuildingAttack = 5;
+	TowerRow.BuildingAttackInterval = 1.625f;
+	TowerRow.BuildingAttackRange = 3000.f;
+	TowerRow.BuildingFiresEmpty = true;
+	Table->AddRow(TestShotTowerType, TowerRow);
+	const int32 IntervalMs = HOLCombat::ToMilliseconds(TowerRow.BuildingAttackInterval);
+
+	FShotOptions Options;
+	Options.VictimHealth = 100000.f;
+	Options.Seconds = 16.f;
+	Options.Occupants = 2;
+	Options.OccupantType = FName(TEXT("Archer"));
+	Options.OccupantRatePercent = 30;
+	const FShotResult Hasty = RunScenario(*this, EHOLConstructionState::Finished, 3, 1000.0, Options);
+	if (TestTrue(TEXT("the scenario ran"), Hasty.bRan))
+	{
+		TestTrue(*FString::Printf(TEXT("the occupants carry the Rate effect (multiplier %d percent, above 100)"), Hasty.OccupantRateMultiplier), Hasty.OccupantRateMultiplier > 100);
+		// Three arrows per volley (the tower's own and one per occupant), one volley per interval, on the step the interval says.
+		CheckSchedule(*this, TEXT("a tower of two hasty Archers"), Hasty, IntervalMs, 3);
+		TestEqual(TEXT("ten volleys of three arrows over sixteen seconds at 1.625 s (a quicker cadence would give more)"), Hasty.Released, static_cast<int64>(30));
+	}
+
+	Table->RemoveRow(TestShotTowerType);
+	CombatEnabled->Set(FormerCombat, ECVF_SetByCode);
+	return true;
+}
