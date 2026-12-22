@@ -796,6 +796,9 @@ TRANSLATIONS = {
     "HOLGameNames,TechPoisonedBlades": ("Poisoned Blades", "毒の刃"),
     "HOLGameNames,TechBlessingOfArms": ("Blessing of Arms", "武器の祝福"),
     "HOLGameNames,TechVowOfPoverty": ("Vow of Poverty", "清貧の誓い"),
+    # HALDIR-1120 (prio:334, RECETTE-1155 default 2): GarrisonLevy (Palier 3 Forum technology). The en / ja names are NOT in the GDD: default pending
+    # Retours/Q-nom-levee-garnison-en-ja.md (change this one line). NOT YET USED: HOLGameNames.cpp::GetTechnologyName has no LOCTEXT("TechGarrisonLevy", ...) (C++ lot).
+    "HOLGameNames,TechGarrisonLevy": ("Garrison Levy", "守備隊の徴集"),
     "HOLGameNames,TechStatMeleeAttack": ("Melee damage", "近接ダメージ"),
     "HOLGameNames,TechStatRangedAttack": ("Ranged damage", "遠距離ダメージ"),
     "HOLGameNames,TechStatInfantryArmor": ("Infantry armour", "歩兵の防御"),
