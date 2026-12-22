@@ -146,7 +146,7 @@ struct HEROESOFLIBERTY_API FHOLAIBuilding
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	int32 GarrisonSlots = 0;
 
-	/** S4-b: how many units sit inside now (AHOLBuilding::GetGarrisonOccupants). The seconds since the first and last hit are NOT here: no reader of the hits on AHOLBuilding yet. */
+	/** S4-b: how many units sit inside now (AHOLBuilding::GetGarrisonOccupants). The seconds since the first and last hit are SecondsSinceFirstHit and SecondsSinceHit. */
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	int32 Occupants = 0;
 
