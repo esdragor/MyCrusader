@@ -171,6 +171,9 @@ FString TalentTipTexts = "";
 	// The path the block drew last (HOLSelectionRead::GetSelectionKind), -1 before the first refresh.
 	int SelectionPath = -1;
 	FString VolcanoTexts = "";
+	// ELROND-2245c (brief 3g instrumentation, prio:64 rest "HUD 0:16 where the journal says 15 s"): the text last logged by RefreshVolcano and the time of its previous call.
+	FString VolcanoLoggedText = "";
+	float VolcanoLastRefreshTime = -1.0;
 	// H-1: the wait and absence banners (HOLWaitBanner.as).
 	UHOLWaitBannerPanel WaitBanner;
 // H-5a: the major alert's banner (HOLAlertBanner.as); the state machine stays C++ (UHOLGameScreen::Alert).
@@ -1105,6 +1108,23 @@ UHOLScenarioPanelScript ScenarioPanel;
 			Sites.Add(HOLVolcano::GetSiteView(Index));
 		}
 		const FHOLVolcanoBannerView VolcanoView = HOLVolcanoBanner::Make(Sites);
+		// ELROND-2245c (brief 3g instrumentation): one line each time the volcano line the HUD draws changes, with the server step and the game time, to compare with the
+		// brain's "volcano bait trace" lines (same step = same view seconds, since both read the CeilToInt of the true seconds; H1 the HUD is refreshed less often than the brain thinks,
+		// see "since last refresh"; H2 the HUD reads a replicated view that lags the server's; H3 the capture of the scenario is taken some frames after the evacuation line).
+		const float VolcanoRefreshNow = Gameplay::GetTimeSeconds();
+		if (VolcanoView.Text != VolcanoLoggedText)
+		{
+			VolcanoLoggedText = VolcanoView.Text;
+			int HudSeconds = -1;
+			for (int HudIndex = 0; HudIndex < Sites.Num(); HudIndex++)
+			{
+				if (Sites[HudIndex].Phase == 2)
+					HudSeconds = Sites[HudIndex].SecondsToErupt;
+			}
+			const FString HudLine = VolcanoView.Text.Replace("\n", " / ");
+			Log(n"LogHOLMatch", f"HUD volcano line: '{HudLine}' view seconds {HudSeconds} step {HOLHero::GetServerStep()} game time {VolcanoRefreshNow} s since last refresh {VolcanoRefreshNow - VolcanoLastRefreshTime} s");
+		}
+		VolcanoLastRefreshTime = VolcanoRefreshNow;
 		// The sacred sites' count (S10): its lines go under the volcano's, in the same panel. The numbers are the game state's (UHOLSiteRulesLibrary,
 		// namespace HOLSiteRules in script: the world context is implicit), the same on a client and on the server.
 		int SiteLeader = -1;

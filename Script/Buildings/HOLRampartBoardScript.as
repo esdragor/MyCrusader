@@ -14,4 +14,17 @@ class UHOLRampartBoardScript : UHOLRampartBoard
 	{
 		return int(HOLRampart::HeightRange(100.0, HOLGarrison::KindRangedInfantry, true, false) + 0.5) - 100;
 	}
+
+	// HALDIR-2245 (prio:249, bInTower): the same rule for a shooter garrisoned in a tower (HasHeight: wall walk or tower, never both added).
+	UFUNCTION(BlueprintOverride)
+	int TowerHeightDamagePercent()
+	{
+		return int(HOLRampart::HeightDamage(100.0, HOLGarrison::KindRangedInfantry, false, true) + 0.5) - 100;
+	}
+
+	UFUNCTION(BlueprintOverride)
+	int TowerHeightRangePercent()
+	{
+		return int(HOLRampart::HeightRange(100.0, HOLGarrison::KindRangedInfantry, false, true) + 0.5) - 100;
+	}
 }

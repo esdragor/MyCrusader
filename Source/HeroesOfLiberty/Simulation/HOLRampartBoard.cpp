@@ -26,6 +26,18 @@ int32 UHOLRampartBoard::HeightRangePercentNow(const UWorld* World)
 	return Board ? FMath::Max(Board->RampartHeightRangePercent(), 0) : 0;
 }
 
+int32 UHOLRampartBoard::TowerHeightDamagePercentNow(const UWorld* World)
+{
+	UHOLRampartBoard* Board = Find(World);
+	return Board ? FMath::Max(Board->TowerHeightDamagePercent(), 0) : 0;
+}
+
+int32 UHOLRampartBoard::TowerHeightRangePercentNow(const UWorld* World)
+{
+	UHOLRampartBoard* Board = Find(World);
+	return Board ? FMath::Max(Board->TowerHeightRangePercent(), 0) : 0;
+}
+
 bool UHOLRampartBoard::ShouldCreateSubsystem(UObject* Outer) const
 {
 	// Never the abstract C++ class, nor a script class replaced by a reload (as UHOLGarrisonBoard).
@@ -48,6 +60,18 @@ int32 UHOLRampartBoard::RampartHeightDamagePercent_Implementation()
 }
 
 int32 UHOLRampartBoard::RampartHeightRangePercent_Implementation()
+{
+	// No script board subclass: no bonus. The rule is the script's alone (HOLRampartBoardScript.as overrides this).
+	return 0;
+}
+
+int32 UHOLRampartBoard::TowerHeightDamagePercent_Implementation()
+{
+	// No script board subclass: no bonus. The rule is the script's alone (HOLRampartBoardScript.as overrides this).
+	return 0;
+}
+
+int32 UHOLRampartBoard::TowerHeightRangePercent_Implementation()
 {
 	// No script board subclass: no bonus. The rule is the script's alone (HOLRampartBoardScript.as overrides this).
 	return 0;
