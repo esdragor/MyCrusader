@@ -201,3 +201,65 @@ void Test_GreatHarvestZoneIsAnnouncedThenStrikesOnce(FUnitTest& T)
 	T.AssertFalse(Zone.bActive, "the zone is spent after the strike");
 	T.AssertFalse(HOLGreatHarvest::Tick(Zone, 50.0 + Delay + 1.0), "it strikes once only");
 }
+
+// CELEBORN-2150 (D1089, prio:55): the server's list of announced casts. RED on the first commit (TickStrikes finds nothing due).
+// Effect: two Lords announce at different moments; each impact is handed back ONCE, with its Lord's id, and the spent strike leaves the list while the other keeps waiting.
+void Test_GreatHarvestStrikesComeDueOneByOneAndAreSpent(FUnitTest& T)
+{
+	const double Delay = HOLGreatHarvest::DelaySeconds();
+	T.AssertTrue(Delay > 0.0, "a cast is announced before it strikes");
+	TArray<FHOLGreatHarvestStrike> Strikes;
+	Strikes.Add(HOLGreatHarvest::Begin(7, FVector(0.0, 0.0, 0.0), 10.0, Delay));
+	Strikes.Add(HOLGreatHarvest::Begin(9, FVector(500.0, 0.0, 0.0), 12.0, Delay));
+	T.AssertEquals(2, Strikes.Num(), "two casts wait");
+	TArray<int> Due = HOLGreatHarvest::TickStrikes(Strikes, 10.0 + Delay * 0.5);
+	T.AssertEquals(0, Due.Num(), "nothing is due before the first impact");
+	T.AssertEquals(2, Strikes.Num(), "both casts still wait");
+	Due = HOLGreatHarvest::TickStrikes(Strikes, 10.0 + Delay);
+	T.AssertEquals(1, Due.Num(), "the first cast strikes at its impact");
+	if (Due.Num() != 1)
+		return;
+	T.AssertEquals(7, Due[0], "the first Lord's id comes back");
+	T.AssertEquals(1, Strikes.Num(), "the spent cast leaves the list");
+	Due = HOLGreatHarvest::TickStrikes(Strikes, 10.0 + Delay + 0.5);
+	T.AssertEquals(0, Due.Num(), "the first cast does not strike twice, the second is not due yet");
+	Due = HOLGreatHarvest::TickStrikes(Strikes, 12.0 + Delay);
+	T.AssertEquals(1, Due.Num(), "the second cast strikes at its own impact");
+	if (Due.Num() != 1)
+		return;
+	T.AssertEquals(9, Due[0], "the second Lord's id comes back");
+	T.AssertEquals(0, Strikes.Num(), "the list is empty once both are spent");
+}
+
+// CELEBORN-2150b (D1089, D681 (2), prio:55): the kit cell's decision. RED on the first commit (Decide is a stub that never accepts).
+// Effect: the refusals come in the order dead / level / cool-down; an accepted cast writes a cool-down end that refuses the next cast until it ends, and its announced strike
+// then comes due at the impact (the real chain Decide -> Begin -> TickStrikes).
+void Test_GreatHarvestCellIsDecidedByLevelLifeAndCooldown(FUnitTest& T)
+{
+	const int Unlock = HOLGreatHarvest::UnlockLevel();
+	T.AssertEquals(10, Unlock, "the Great Harvest is the level 10 ultimate (fiche, D42)");
+	const FHOLGreatHarvestLaunch Dead = HOLGreatHarvest::Decide(Unlock, false, 0, 5000);
+	T.AssertFalse(Dead.bAccepted, "a dead Lord does not cast");
+	T.AssertEquals(HOLGreatHarvest::RefusalDead(), Dead.Refusal, "the refusal says dead");
+	const FHOLGreatHarvestLaunch Low = HOLGreatHarvest::Decide(Unlock - 1, true, 0, 5000);
+	T.AssertFalse(Low.bAccepted, "a level 9 Lord does not cast");
+	T.AssertEquals(HOLGreatHarvest::RefusalLevel(), Low.Refusal, "the refusal says level");
+	const FHOLGreatHarvestLaunch Busy = HOLGreatHarvest::Decide(Unlock, true, 9000, 5000);
+	T.AssertFalse(Busy.bAccepted, "a cast still cooling down is refused");
+	T.AssertEquals(HOLGreatHarvest::RefusalCooldown(), Busy.Refusal, "the refusal says cool-down");
+	T.AssertEquals(9000, Busy.NewCooldownEndMs, "a refusal leaves the cool-down alone");
+	const FHOLGreatHarvestLaunch Ok = HOLGreatHarvest::Decide(Unlock, true, 0, 5000);
+	T.AssertTrue(Ok.bAccepted, "a living level 10 Lord with no cool-down casts");
+	T.AssertEquals(5000 + HOLGreatHarvest::CooldownMs(), Ok.NewCooldownEndMs, "the cast writes its cool-down end");
+	const FHOLGreatHarvestLaunch Again = HOLGreatHarvest::Decide(Unlock + 1, true, Ok.NewCooldownEndMs, 5001);
+	T.AssertFalse(Again.bAccepted, "a second cast right after is refused");
+	const FHOLGreatHarvestLaunch Later = HOLGreatHarvest::Decide(Unlock, true, Ok.NewCooldownEndMs, Ok.NewCooldownEndMs);
+	T.AssertTrue(Later.bAccepted, "the cool-down ends AT its end");
+	if (!Ok.bAccepted)
+		return;
+	TArray<FHOLGreatHarvestStrike> Strikes;
+	const double Delay = HOLGreatHarvest::DelaySeconds();
+	Strikes.Add(HOLGreatHarvest::Begin(3, FVector(0.0, 0.0, 0.0), 5.0, Delay));
+	const TArray<int> Due = HOLGreatHarvest::TickStrikes(Strikes, 5.0 + Delay);
+	T.AssertEquals(1, Due.Num(), "the accepted cast strikes at its impact");
+}
