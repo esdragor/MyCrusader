@@ -20,6 +20,9 @@ hol.Camera.TestCursor ""
 frames 2
 hol.Cheat.SpawnBuilding House 1 5300 0
 waitlog Cheat: spawned House of slot 1
+# ELROND-2150 (prio:175, mise en place par triche) : la 2e Maison (etape 11) est posee ICI, dans le bloc unique de mise en place, plus au milieu du defilement de camera : a (3000 -6500) elle est hors portee de tir (3000) de l'engin tant qu'il est en (3000 1500) puis (3000 -1000), et le scenario ne fait ensuite que des gestes reels (deploy_timing_test : Test-SetupBlock).
+hol.Cheat.SpawnBuilding House 1 3000 -6500
+waitlog Cheat: spawned House of slot 1
 # ARWEN-1123pd (geste reel) : le Mangonneau nait au point EXACT que FocusNear 3000 1500 met au centre de l'ecran (point absolu -13400 1500), pour que le vrai clic au centre du viewport (hol.Mouse.Click 640 360 : viewport cache 1066x600, centre 533,300) le touche. play.ps1 -Hidden ne pose plus le curseur virtuel pour hol.Mouse.Click <x> <y>.
 hol.Units.Spawn 1 -13400 1500 0 Mangonel 0
 waitunits 7
@@ -204,8 +207,6 @@ hol.Camera.TestCursor 0.01 0.5
 wait 0.91
 hol.Camera.TestCursor ""
 # camera: vue (3000 -3700) du repere du centre principal (defilement de bord)
-hol.Cheat.SpawnBuilding House 1 3000 -6500
-waitlog Cheat: spawned House of slot 1
 # ARWEN-1329a (geste reel) : 3e selection = un vrai glisser de boite (hol.Mouse.Drag, fractions du viewport) autour de la zone ou l'engin se trouve apres l'ordre d'attaque (il est reste a ~3000 -1000, le point du clic droit du pas 7 : fraction ~0.80 0.5 avec FocusNear 3000 -3700) ; la boite couvre 0.6..0.95 en largeur, 0.3..0.7 en hauteur, et ne prend que ses propres unites.
 hol.Mouse.Drag 0.6 0.3 0.95 0.7 12
 frames 20
