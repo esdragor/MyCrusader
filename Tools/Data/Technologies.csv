@@ -22,8 +22,8 @@ Logistics,Logistique,Military,Common,Academy,2,0,"(Food=300,Wood=0,Stone=0,Gold=
 ReinforcedRam,Bélier renforcé,Military,Common,SiegeWorkshop,1,0,"(Food=150,Wood=0,Stone=0,Gold=100)",30,,(RamHealth),10,True
 HeavyMunitions,Munitions lourdes,Military,Common,SiegeWorkshop,2,0,"(Food=300,Wood=0,Stone=0,Gold=200)",45,,(MangonelDamage),20,True
 Liturgy,Liturgie,Faction,Dawn,Sanctuary,1,0,"(Food=100,Wood=0,Stone=0,Gold=100)",30,,(HonourGain),10,False
-TemperedHalberds,Hallebardes trempées,Faction,Dawn,Barracks,1,0,"(Food=100,Wood=0,Stone=0,Gold=100)",30,,(HalberdierBonusVsHeavyInfantry),10,False
-BlessingOfArms,Bénédiction des armes,Faction,Dawn,Sanctuary,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(KnightAndHalberdierBonusVsProfane),20,False
+TemperedHalberds,Hallebardes trempées,Faction,Dawn,Barracks,1,0,"(Food=100,Wood=0,Stone=0,Gold=100)",30,,(HalberdierBonusVsHeavyInfantry),10,True
+BlessingOfArms,Bénédiction des armes,Faction,Dawn,Sanctuary,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(KnightAndHalberdierBonusVsProfane),20,True
 VowOfPoverty,Vœu de pauvreté,Faction,Dawn,Chapel,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(MonkCostDiscount),20,True
 NecroTower,Tour des nécromanciens,Faction,Legions,Necropolis,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,"(NecromancerRaiseSpeed,CurseStrength)",25,True
 CarvedBones,Os taillés,Faction,Legions,Necropolis,1,0,"(Food=100,Wood=0,Stone=0,Gold=100)",30,,(SkeletonArmor),10,True

@@ -54,16 +54,18 @@ CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "
                # CurseStrength -> HOLNecroCurse::CastCurse -> UHOLUnitSubsystem::CastNecroCurse -> CurseStrengthOf -> HOLNecroTower::CurseStrength.
                "NecromancerRaiseSpeed", "CurseStrength",
                # D695 (prio:129 / prio:130, arwen-lot-cpp-1940): Veterans, Logistics, Masonry, Fortifications, applied in C++ (HOLPlayerState.cpp:238, HOLUnitOrderProcessor.cpp:129-136, HOLBuilding.cpp:352).
-               "CoreUnitHealth", "ArmyMarchSpeed", "WallTowerHealth"}
+               "CoreUnitHealth", "ArmyMarchSpeed", "WallTowerHealth",
+               # HALDIR-2350 (prio:131, D316, D393): the Tempered Halberds and the Blessing of Arms, a percent on the blow by victim category (HOLTechnology::GetVersusAttackPercent, read by HOLCombatProcessor).
+               "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane"}
 KNOWN_STATS = CODED_STATS | {"AbominationUnlock", "GarrisonSpeed",
-                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
+                             "HonourGain",
                              "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"}
 EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
-    "ReinforcedRam", "HeavyMunitions", "NecroTower",
+    "ReinforcedRam", "HeavyMunitions", "NecroTower", "TemperedHalberds", "BlessingOfArms",
 }
-SOON = ("ImprovedAlarmBell", "TemperedHalberds")
+SOON = ("ImprovedAlarmBell",)
 HEADER = ["Name", "DisplayName", "Category", "Faction", "Building", "MinTier", "MinHeroLevel", "Cost", "ResearchTime", "Requires",
           "Stats", "Percent", "Implemented"]
 

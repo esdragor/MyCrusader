@@ -142,6 +142,17 @@ namespace HOLTechnology
 	/** The percent a victim's technologies take off a hit: its Forge armour (GetArmorStat of its mask: InfantryPercent or CavalryPercent) plus, for a Skeleton, the Carved Bones' SkeletonPercent. */
 	HEROESOFLIBERTY_API int32 GetArmorPercentFor(FName TypeName, int32 ArmorCategoryMask, int32 InfantryPercent, int32 CavalryPercent, int32 SkeletonPercent);
 
+	/** HALDIR-2350 (prio:131, D316, D393): the statistics of the Tempered Halberds (HalberdierBonusVsHeavyInfantry) and the Blessing of Arms (KnightAndHalberdierBonusVsProfane). */
+	inline const FName HalberdierVsHeavyInfantryStat(TEXT("HalberdierBonusVsHeavyInfantry"));
+	inline const FName KnightAndHalberdierVsProfaneStat(TEXT("KnightAndHalberdierBonusVsProfane"));
+
+	/**
+	 * HALDIR-2350: the percent a striker's technologies add to its attack AGAINST a victim's armour categories (the same lever as the Forge's attack percent, on the attack
+	 * alone): HalberdsPercent when a Halberdier hits HeavyInfantry, BlessingPercent when a Virtuous Knight or a Halberdier hits Profane; 0 for every other pair. The one
+	 * rule HOLCombatProcessor reads once per blow; the types and categories are in HOLTechnologyRules.cpp.
+	 */
+	HEROESOFLIBERTY_API int32 GetVersusAttackPercent(FName AttackerType, int32 VictimArmorMask, int32 HalberdsPercent, int32 BlessingPercent);
+
 	/** Q-chapelle-moine, Vow of Poverty (GDD 11.1): the statistic that lowers the cost of this unit type (MonkCostDiscount for the Monk), NAME_None for the others. */
 	HEROESOFLIBERTY_API FName GetCostDiscountStat(FName UnitType);
 
