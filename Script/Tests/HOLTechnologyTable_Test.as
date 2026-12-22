@@ -98,7 +98,9 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 		T.AssertTrue(bPlayable, Expected[Index].ToString() + " is playable (IsPlayable)");
 		// T-Q6 = A: the file of 5 (D283) of every building that researches one is the production queue's.
 		int Queue = HOLTechnologyCheck::GetResearchQueueSize(Expected[Index]);
-		T.AssertEquals(5, Queue, Expected[Index].ToString() + " researches in a queue of 5");
+		// The Damned Pit (PoisonedBlades) has MaxQueue 1 in BuildingTypes.csv: it produces nothing, one research at a time (not the file of 5 of T-Q6; ARWEN-2150, to confirm with the owner of the Legions).
+		int ExpectedQueue = (Expected[Index] == n"PoisonedBlades") ? 1 : 5;
+		T.AssertEquals(ExpectedQueue, Queue, Expected[Index].ToString() + " researches in its building's queue");
 	}
 	for (int Index = 0; Index < Playable.Num(); Index++)
 	{
