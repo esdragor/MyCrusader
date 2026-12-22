@@ -53,7 +53,7 @@ Chaque règle est mécanique : un nombre à compter, une commande à lancer, un 
 - `Tools\AutoJourney\build_wait.ps1 <worktree> [-ResultFile <file>]` (L15-6) : UN appel qui attend son tour dans la file de `Tools\build.ps1` et rend 3 lignes (PASS | FAIL | BUSY | SUPERSEDED | ORPHAN | TIMEOUT, la duree, la derniere erreur ; code de sortie = celui de `build.ps1`) ; jamais de boucle `Wait-Process` / `Start-Sleep` autour d'un build. **Binaire perime (`Get-StaleBinaryProblem` non vide) = `build_wait.ps1` en premier**, avant tout code.
 - FrameWaits (`check.ps1` et `no_window_test.ps1 -FrameWaits Warn|Fail`, ou `HOL_CHECK_FRAMES=fail`) : `frames N` > 30 hors prise de caméra = attente d'événement par images (4 s sans fenêtre) ; défaut `Warn` (ligne WARN frames, code inchangé), `Fail` refuse (question `Retours\Q-frames-refus.md`) ; écris `waitlog <texte>` à la place.
 
-## Rapport final : 13 champs, dans cet ordre (la session principale les vérifie), puis DIAGNOSTICS_AS (L19-2, FARAMIR-1115) et EDITS_REFUSES (L15-3, FARAMIR-1145) : 14e et 15e lignes, hors des 13 que `batch_report.ps1` compte, pour ne pas rendre « incomplets » les agents déjà lancés (obligatoires ou non : `Retours\Q-champs-rapport-obligatoires.md`, défaut facultatifs)
+## Rapport final : 15 champs obligatoires (les 13 d'origine, puis DIAGNOSTICS_AS (L19-2, FARAMIR-1115) et EDITS_REFUSES (L15-3, FARAMIR-1145) : 14e et 15e lignes, comptés par `batch_report.ps1` depuis prio:288, D1096 option B : un rapport sans l'un des deux apparaît « 13/15 manque ... ») ; TEST_ROUGE_VU reste facultatif pour `batch_report.ps1`
 ```
 APPELS_DECLARES: <n> (arrêt à 45 vus par toi ; le seuil de 80 se juge sur `tool_uses` relevé par la session principale, pas sur ce champ)
 HEURE_DEBUT/HEURE_FIN: <Get-Date> / <Get-Date>

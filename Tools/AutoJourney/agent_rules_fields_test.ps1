@@ -40,14 +40,18 @@ foreach ($tn in @('replace_text', 'agents_table', 'build_wait')) {
   Check ($usage.Count -ge 1) ("en-tete de $tn.ps1 : une ligne d'usage se lit") "lignes=$($usage.Count)"
   foreach ($u in $usage) { Check ($rules.Contains($u)) ("agent_rules.md copie la syntaxe de $tn.ps1 depuis son en-tete : " + $u.Substring(0, [Math]::Min(70, $u.Length))) }
 }
-# Garde : un rapport fait des lignes du bloc SAUF DIAGNOSTICS_AS et EDITS_REFUSES reste fini (13/13) pour batch_report.ps1.
+# Garde (prio:288, D1096 option B) : un rapport fait des lignes du bloc SAUF DIAGNOSTICS_AS et EDITS_REFUSES n'est PLUS fini (13/15) ; avec les deux il est fini (15/15) ; TEST_ROUGE_VU reste facultatif.
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('agentrulesfields-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $Tmp -Force | Out-Null
 $enc = New-Object Text.UTF8Encoding $false
 $old = @($blockLines | Where-Object { $_ -notmatch '^(DIAGNOSTICS_AS|EDITS_REFUSES|TEST_ROUGE_VU):' })
 [IO.File]::WriteAllText((Join-Path $Tmp 'AGX-1.md'), (($old -join "`r`n") + "`r`n"), $enc)
 $out = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGX-1' -ReportDir $Tmp) -join "`n")
-Check ($out -match 'AGX-1 13/13' -and $out -match '^BILAN LOT 1/1 finis') 'batch_report: un rapport sans DIAGNOSTICS_AS reste fini (13/13)' $out
+Check ($out -match 'AGX-1 13/15 manque DIAGNOSTICS_AS,EDITS_REFUSES' -and $out -match '^BILAN LOT 0/1 finis') 'batch_report: un rapport sans DIAGNOSTICS_AS ni EDITS_REFUSES n''est plus fini (13/15)' $out
+$full = @($blockLines | Where-Object { $_ -notmatch '^TEST_ROUGE_VU:' })
+[IO.File]::WriteAllText((Join-Path $Tmp 'AGY-2.md'), (($full -join "`r`n") + "`r`n"), $enc)
+$out2 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGY-2' -ReportDir $Tmp) -join "`n")
+Check ($out2 -match 'AGY-2 15/15' -and $out2 -match '^BILAN LOT 1/1 finis') 'batch_report: le bloc du rapport final (sans TEST_ROUGE_VU, facultatif) est fini a 15/15' $out2
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ('agent_rules_fields_test : ' + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })
