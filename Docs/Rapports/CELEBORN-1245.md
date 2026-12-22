@@ -25,11 +25,11 @@ Plus petite section manquante avec tout lisible dans le code : Factions\Templier
 ## 13 champs
 
 APPELS_DECLARES: 20 (arret a 45 vus)
-HEURE_DEBUT/HEURE_FIN: 12:36:34 / voir fin de ce fichier
+HEURE_DEBUT/HEURE_FIN: 12:36:34 / 12:40:30
 PREMIER_BUILD: sans C++   BUILD: NON COMPILE (docs seulement)   LAUNCHCHECK_DEBUT: sans C++
 TEST_ROUGE: sans objet (docs, aucun code) ; assertit l'effet : sans objet   TEST_ROUGE_SEPARE: non (aucun test, deux commits docs a la place du couple rouge/correctif)
 TEST_ROUGE_VU: non (sans objet : aucune regle de code touchee)
-COMMITS: voir ci-dessous, merge_main_fait: non (docs dans la copie principale, rien a fusionner dans la branche)
+COMMITS: 3 (main, docs) : abfcee11e 12:39 (Citadelles.md), cc27f89c5 12:39 (journal + rapport), puis ce correctif d'heure ; merge_main_fait: non (docs dans la copie principale, rien a fusionner dans la branche)
 TESTS: make_tracking.ps1 -Check = « a jour » (code 0) ; mojibake (octet C3 isole) = 0 dans Citadelles.md ; TESTS_TAUTOLOGIQUES: 0
 ESSAIS: aucun
 QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
