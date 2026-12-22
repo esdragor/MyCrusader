@@ -62,6 +62,8 @@ struct FHOLAIBaitPlan
 	bool bSend = false;
 	TArray<int> UnitIds;
 	FVector Target = FVector::ZeroVector;
+	// ELROND-2015: a bait is in charge (walking or already standing on the target): the window's thoughts must not evacuate it (ShouldEvacuateNow).
+	bool bHold = false;
 }
 
 namespace HOLAIVolcano
@@ -170,6 +172,14 @@ namespace HOLAIVolcano
 			}
 		}
 		return false;
+	}
+
+	// ELROND-2015 (prio:64): what the brain asks of the C++ evacuation in this thought, given the bait plan of the same thought. The bait's window says "the window's own thoughts do not
+	// evacuate again (they would recall it at once)"; the brain only skipped the evacuation while an order went out, so a bait that had ARRIVED (no order, GLORFINDEL-1156) was
+	// recalled at once, at 20 s, and paced between the bait and the evacuation (volcano_bait 2026-12-22 20:07: sec 20, unit 17 284 cm from the target, then bait / evacuate every thought).
+	bool ShouldEvacuateNow(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const FHOLAIVolcanoData& Data, const FHOLAIBaitPlan& Bait)
+	{
+		return !Bait.bSend && ShouldEvacuate(Level, Sites, Data);
 	}
 
 	// The next eruption window is far when every site is cooling (4) or at rest (5): Armed (1) can wake into the alert at any time (the altar), the alert

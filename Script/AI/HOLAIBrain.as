@@ -379,7 +379,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 					}
 					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait: {Bait.UnitIds.Num()} unit(s) sent to ({Bait.Target.X}, {Bait.Target.Y}) at step {GetStepIndex()}, unit {Bait.UnitIds[0]} now at ({BaitAt.X}, {BaitAt.Y}), {(BaitAt - Bait.Target).Size()} cm from the target");
 				}
-				else if (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData))
+				else if (HOLAIVolcano::ShouldEvacuateNow(VolcanoLevel, VolcanoSites, VolcanoData, Bait))
 			{
 				HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
 			}

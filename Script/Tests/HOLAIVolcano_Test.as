@@ -327,6 +327,26 @@ void Test_AIVolcanoBaitIsNotSentAgainOnceOnTheTarget(FUnitTest& T)
 	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data).bSend, "15 m away it is still sent");
 }
 
+// ELROND-2015 (prio:64, cause seen in the log of volcano_bait 2026-12-22 20:07: "Volcano evacuation ... 1 of 1 units leave the corridor" at sec 20, the HUD said 0:20 and was right, not 13 s):
+// the bait that ARRIVED on the target is not ordered again (GLORFINDEL-1156), so the brain saw "no bait order" and ran the C++ evacuation, which recalled it out of the corridor at once; the
+// next thought sent it back, and it paced between the bait and the evacuation from 20 s to 15 s without ever standing on the band. In the bait's window (15 s < seconds <= 20 s + its walk)
+// a bait in charge, walking or arrived, means no evacuation; at 15 s the ordinary evacuation resumes and brings it home.
+void Test_AIVolcanoArrivedBaitIsNotEvacuatedBeforeItLeaves(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army = MixedArmy();
+	const FHOLAIBaitPlan Away = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertFalse(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 20), Data, Away), "the bait walks: no evacuation in the window");
+	Army[1].Location = FVector(Away.Target.X + 100.f, Away.Target.Y - 100.f, 0.f);
+	const FHOLAIBaitPlan There = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertFalse(There.bSend, "arrived: no order");
+	T.AssertFalse(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 20), Data, There), "the bait stands on the track at 20 s: it is not evacuated (it was, at once)");
+	T.AssertFalse(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 16), Data, HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 16), OneLayout(), Army, Data)), "still on the track at 16 s");
+	const FHOLAIBaitPlan Gone = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 15), OneLayout(), Army, Data);
+	T.AssertTrue(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 15), Data, Gone), "at 15 s the evacuation resumes and brings the bait home");
+	T.AssertTrue(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Normal, OneSite(2, 20), Data, HOLAIVolcano::PlanBait(EHOLAIDifficulty::Normal, OneSite(2, 20), OneLayout(), Army, Data)), "Normal has no bait: it evacuates as before");
+}
+
 // ELROND-1245 (RESTE 1 of ELROND-1120, default rule of the task: only a unit that can reach the target before the lava arrives is a bait): the volcano_bait run sent unit 11, a
 // foot soldier ~21500 cm from the track, 79 times; at 20 s it walks 21500 / BaitSpeed = 24 s and can never be there. A far foot soldier is not named (the near cavalryman is), and
 // with only that foot soldier in the army no bait is sent at all.
