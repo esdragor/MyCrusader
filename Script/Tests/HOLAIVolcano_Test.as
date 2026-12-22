@@ -327,6 +327,33 @@ void Test_AIVolcanoBaitIsNotSentAgainOnceOnTheTarget(FUnitTest& T)
 	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data).bSend, "15 m away it is still sent");
 }
 
+// ELROND-1245 (RESTE 1 of ELROND-1120, default rule of the task: only a unit that can reach the target before the lava arrives is a bait): the volcano_bait run sent unit 11, a
+// foot soldier ~21500 cm from the track, 79 times; at 20 s it walks 21500 / BaitSpeed = 24 s and can never be there. A far foot soldier is not named (the near cavalryman is), and
+// with only that foot soldier in the army no bait is sent at all.
+void Test_AIVolcanoBaitIsOnlyAUnitThatCanReachTheTarget(FUnitTest& T)
+{
+	FHOLAIVolcanoData Data;
+	Data.BaitUnits = 2;
+	TArray<FHOLAIUnit> Army;
+	FHOLAIUnit Far = ArmyUnit(11, n"Spearman", 0);
+	Far.Location = FVector(26500.f, 0.f, 0.f);
+	Army.Add(Far);
+	FHOLAIUnit Near = ArmyUnit(12, n"LightCavalry", 2);
+	Near.Location = FVector(9000.f, 0.f, 0.f);
+	Army.Add(Near);
+	const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertTrue(Plan.bSend, "the near cavalryman is sent");
+	T.AssertEquals(1, Plan.UnitIds.Num(), "only the unit that can arrive: the foot soldier 21500 cm away is not named");
+	if (Plan.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(12, Plan.UnitIds[0], "the cavalryman");
+	}
+	TArray<FHOLAIUnit> OnlyFar;
+	OnlyFar.Add(Far);
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), OnlyFar, Data).bSend, "no unit can arrive in time: no bait");
+	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), OnlyFar, Data).bSend, "with the time to walk (45 s) the same foot soldier is sent");
+}
+
 // ELROND-1115 (prio:62, D427, cause proved by ELROND-1025): the bait aims at the flow the cycle DREW (the site view's FlowIndex), not at Flows[0]. Two flows: flow 0 along X from the
 // crater, flow 1 along Y; a site whose FlowIndex is 1 sends the bait to the point of flow 1, 50 m along it; a site with no flow drawn (-1) sends none.
 TArray<FHOLVolcanoSiteLayout> TwoFlowLayout()
