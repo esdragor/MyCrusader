@@ -676,6 +676,16 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		{
 			Free.Remove(ForgeBuilder);
 		}
+		// 3b5c. The entrance bottleneck (prio:253 (2), D1093): Normal and Hard lay a gate and two wall segments on the axis toward the enemy centre, once.
+		int EntranceBuilder = -1;
+		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Siege))
+		{
+			EntranceBuilder = ThinkEntranceBuild(PlayerIndex, Step, Summary, Data);
+		}
+		if (EntranceBuilder >= 0)
+		{
+			Free.Remove(EntranceBuilder);
+		}
 		// 3b6. The Dawn's Field Chapel (Priorite_Socle point 6, ELROND-1455, HOLAIChapel::WantsChapel): only for the seat whose tier 1 lane is the Chapelle de campagne.
 		int ChapelBuilder = -1;
 		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Siege))
@@ -1410,6 +1420,58 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			return -1;
 		}
 		Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: build Forge at ({Spot.X}, {Spot.Y}) by #{Builder} (level {int(Summary.Level)}, wood {Summary.Wood.Stock})");
+		Sent.Ids.Add(Builder);
+		SentBuilders.Add(PlayerIndex, Sent);
+		return Builder;
+	}
+
+	// The entrance bottleneck (prio:253 (2), D1093, HOLAIRamparts::PlanEntrance / WantsEntrance / IssueEntrance): one Peasant lays the gate and the wall pieces of the
+	// segments toward the enemy centre, once. Returns that Peasant (-1: none).
+	int ThinkEntranceBuild(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		if (!Summary.bHasCentre || !Summary.bHasEnemyCentre || int(Summary.Level) < 1 || int(Summary.Level) > 3)
+		{
+			return -1;
+		}
+		const int SubDivision = HOLWallLine::SubDivision();
+		FIntPoint MapMin;
+		FIntPoint MapMax;
+		TArray<FIntPoint> Occupied;
+		const double Tile = HOLConstructionRead::GetWallLineWorldAtPitch(SubDivision, MapMin, MapMax, Occupied);
+		const FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntrance(Summary, Tile, SubDivision);
+		if (!Plan.bOk)
+		{
+			return -1;
+		}
+		const FHOLAIEntrancePieces Pieces = HOLAIRamparts::EntrancePieces(Plan, Tile, SubDivision);
+		FHOLAITypeFigures WallFigures;
+		FHOLAITypeFigures GateFigures;
+		if (!HOLAIOrder::ReadAIBuildingFigures(n"Palisade", WallFigures) || !HOLAIOrder::ReadAIBuildingFigures(HOLWallLine::GateTypeName(), GateFigures))
+		{
+			return -1;
+		}
+		// Each piece is its own order, paid at the full price of the piece (seen in the log: 5 wood per Palisade foundation), not at the line's percentage.
+		const int WoodNeeded = Pieces.Walls.Num() * WallFigures.CostWood + GateFigures.CostWood;
+		if (!HOLAIRamparts::WantsEntrance(int(Summary.Level), Summary.Tier, Plan, HOLAIRamparts::HasEntrance(PlayerIndex, Summary, Plan.GatePoint, Tile), Summary.Wood.Stock, WoodNeeded))
+		{
+			return -1;
+		}
+		FHOLAIBuilders Sent;
+		SentBuilders.Find(PlayerIndex, Sent);
+		const int Builder = HOLAIOpening::PickBuilder(Summary, Sent.Ids);
+		if (Builder < 0 || Summary.PeasantIds.Num() < Data.MinPeasantsToBuild || HOLAIOpening::SitesUnderWay(Summary) >= Data.MaxSites)
+		{
+			return -1;
+		}
+		TArray<int> Builders;
+		Builders.Add(Builder);
+		const int Ordered = HOLAIRamparts::IssueEntrance(PlayerIndex, Pieces, Builders);
+		if (Ordered <= 0)
+		{
+			LogBuildOnce(PlayerIndex, Step, "build entrance refused");
+			return -1;
+		}
+		Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: build entrance at ({Plan.GatePoint.X}, {Plan.GatePoint.Y}) by #{Builder}: {Ordered} piece(s) of {Pieces.Walls.Num() + 1} (level {int(Summary.Level)}, wood {Summary.Wood.Stock})");
 		Sent.Ids.Add(Builder);
 		SentBuilders.Add(PlayerIndex, Sent);
 		return Builder;
