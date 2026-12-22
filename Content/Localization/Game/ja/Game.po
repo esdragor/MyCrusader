@@ -6495,3 +6495,9 @@ msgstr "終了"
 msgctxt "HOLGameNames,TechGarrisonLevy"
 msgid "Levée de la garnison"
 msgstr "守備隊の徴集"
+
+#. Key:	Academy
+# prio:129 (GLORFINDEL-2015): NOT YET USED, the LOCTEXT("Academy", ...) of HOLGameNames.cpp::GetBuildingName is the C++ lot; until then the table's French name shows in every language.
+msgctxt "HOLGameNames,Academy"
+msgid "Académie"
+msgstr "アカデミー"

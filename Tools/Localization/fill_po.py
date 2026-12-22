@@ -495,6 +495,8 @@ TRANSLATIONS = {
     # F1 (FortificationsInProgress.md): the Forge. NOT YET USED, same rule as the Stable: the key exists in the .po files only once
     # HOLGameNames.cpp::GetBuildingName has its LOCTEXT("Forge", "Forge") (C++); until then the table's French name (DisplayName) shows in every language.
     "HOLGameNames,Forge": ("Forge", "鍛冶場"),
+    # prio:129 (GLORFINDEL-2015): the Academy. NOT YET USED, same rule as the Forge: HOLGameNames.cpp::GetBuildingName has no LOCTEXT("Academy", ...) yet (C++ lot).
+    "HOLGameNames,Academy": ("Academy", "アカデミー"),
     # M2 (MoraleInProgress.md, D704): the names and descriptions of the morale effects (Script/Morale/HOLMoraleTable.as, made from Tools/Data/Effects.csv).
     "HOLMoraleTable,NameDawnAura": ("Dawn Aura", "暁の加護"),
     "HOLMoraleTable,NameCloseRanks": ("Close ranks", "隊列を詰めよ"),
