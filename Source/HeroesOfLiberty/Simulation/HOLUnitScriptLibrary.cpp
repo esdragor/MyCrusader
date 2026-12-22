@@ -358,3 +358,31 @@ float UHOLUnitScriptLibrary::DrainUnitHealth(const UObject* WorldContextObject, 
 	Drainer->CurrentHealth = FMath::Min(DrainerMax, Drainer->CurrentHealth + Taken);
 	return Taken;
 }
+float UHOLUnitScriptLibrary::ExecuteUnit(const UObject* WorldContextObject, const int32 UnitId)
+{
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	float Max = 0.f;
+	FHOLUnitStateFragment* State = FindHealthState(World, UnitId, Max);
+	if (!State || State->CurrentHealth <= 0.f)
+	{
+		return 0.f;
+	}
+	// Health to 0, nothing given to anyone: FinishDying then runs the normal death (corpse, death log).
+	const float Removed = State->CurrentHealth;
+	State->CurrentHealth = 0.f;
+	return Removed;
+}
+
+float UHOLUnitScriptLibrary::HealUnit(const UObject* WorldContextObject, const int32 UnitId, const float Amount)
+{
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	float Max = 0.f;
+	FHOLUnitStateFragment* State = Amount > 0.f ? FindHealthState(World, UnitId, Max) : nullptr;
+	if (!State || State->CurrentHealth <= 0.f)
+	{
+		return 0.f;
+	}
+	const float Given = FMath::Max(0.f, FMath::Min(Amount, Max - State->CurrentHealth));
+	State->CurrentHealth += Given;
+	return Given;
+}

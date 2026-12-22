@@ -3,13 +3,46 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
+#include "HUD/HOLGameNames.h"
 #include "HUD/HOLGameScreen.h"
+#include "Internationalization/Culture.h"
+#include "Internationalization/Internationalization.h"
+#include "Kismet/KismetInternationalizationLibrary.h"
+#include "Match/HOLForumMessagesReadLibrary.h"
+#include "Match/HOLResources.h"
 #include "Style/HOLUIStyles.h"
 #include "Widgets/HOLGridCell.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+
+// HALDIR-2015d: sets hol.UI.GridCell.BoundNameWithoutStatus for the scope of a test (the tests of the status rules pin the previous behavior, 0: a cell without a status is not bounded;
+// the new default, 1, is covered by GridCell.NameWithoutStatus).
+namespace
+{
+	struct FScopedBareNameBound
+	{
+		IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.UI.GridCell.BoundNameWithoutStatus"));
+		int32 Previous = 1;
+		explicit FScopedBareNameBound(const int32 Value)
+		{
+			if (Variable)
+			{
+				Previous = Variable->GetInt();
+				Variable->Set(Value, ECVF_SetByCode);
+			}
+		}
+		~FScopedBareNameBound()
+		{
+			if (Variable)
+			{
+				Variable->Set(Previous, ECVF_SetByCode);
+			}
+		}
+	};
+}
 
 // GALADRIEL-1122g (InterfaceInProgress.md, Auto_Journey_File.md): in a 76 px cell, "Bientot" glued under a name of 3 to 4 lines was cut by the
 // cell. The status is now a line of its own at the bottom of the cell and the name keeps a zone bounded to whole lines above it. Layout
@@ -53,6 +86,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellStatusTest, "HeroesOfLiberty.UI.Gri
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FHOLGridCellStatusTest::RunTest(const FString& Parameters)
 {
+	const FScopedBareNameBound PreviousBehavior(0);
 	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
 	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
 	Context.SetCurrentWorld(World);
@@ -124,6 +158,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellStatusFitTest, "HeroesOfLiberty.UI.
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FHOLGridCellStatusFitTest::RunTest(const FString& Parameters)
 {
+	const FScopedBareNameBound PreviousBehavior(0);
 	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
 	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
 	Context.SetCurrentWorld(World);
@@ -372,6 +407,188 @@ bool FHOLGridCellContentInsetTest::RunTest(const FString& Parameters)
 			}
 		}
 	}
+	return true;
+}
+
+// HALDIR-1240 (prio:335, RECETTE-1155): the journal "HUD tooltips" of hol.HUD.Report (DescribeTooltip) stayed French after hol.UI.Language because the
+// cell froze the joined string at SetTooltip. The text must be rebuilt at the read from the FText the cell was given (a LOCTEXT name follows the
+// language). The expected English text is CALCULATED by the game's names (GetTechnologyName under "en"), not copied; the French one must differ from it.
+// A widget test of the C++ cell (UHOLGridCell::DescribeTooltip is not a UFUNCTION and a cell needs a player controller), not a Mass simulation test.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellTooltipLanguageTest, "HeroesOfLiberty.UI.GridCell.TooltipFollowsLanguage",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellTooltipLanguageTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	const FString PreviousLanguage = FInternationalization::Get().GetCurrentLanguage()->GetName();
+	ON_SCOPE_EXIT
+	{
+		UHOLForumMessagesReadLibrary::SetLanguageName(PreviousLanguage);
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	// SetLanguageName = the call of hol.UI.Language / Settings > Language that also loads the game .locres in the test editor (HALDIR-2015b: a bare SetCurrentLanguage left the language on the French source there, Localization.ForceLoadGameLocalizationInEditor; "en" is the process language, which SetLanguageName never force-loads, so the test switches to ja).
+	UHOLForumMessagesReadLibrary::SetLanguageName(TEXT("fr"));
+	const FName Technology(TEXT("MeleeAttackI"));
+	Cell->SetTooltip(HOLGameNames::GetTechnologyName(Technology, nullptr), FHOLResources(0, 50, 0, 0), FHOLResources(), FText::GetEmpty());
+	const FString French = Cell->DescribeTooltip();
+
+	UHOLForumMessagesReadLibrary::SetLanguageName(TEXT("ja"));
+	const FString Japanese = Cell->DescribeTooltip();
+	const FString ExpectedJapanese = HOLGameNames::GetTechnologyName(Technology, nullptr).ToString() + TEXT(" | W 50");
+	TestEqual(TEXT("after the switch to ja the tooltip read is the Japanese name, not the French frozen at SetTooltip"), Japanese, ExpectedJapanese);
+	TestNotEqual(TEXT("the French and Japanese tooltips differ"), French, Japanese);
+	return true;
+}
+
+// HALDIR-2015 (prio:335, RECETTE-1155 fieldchapel_cell fr): "Chapelle de campagne" took 3 lines in the greyed V cell whose zone keeps 2, and the third was
+// cut by the bottom of the cell. A name that wraps in more lines than its zone keeps now gets a smaller font (never under MinStatusScale), which wraps again.
+// The rule (CountNameLines, ComputeNameLineFit) is asserted on words of known widths; the effect on the real cell: the lines the name takes (measured on its
+// font and the cell's width, GetNameLineCount) stay within the lines the real ComputeNameZone gave it, or the font is at its readable bound.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellNameLinesFitTest, "HeroesOfLiberty.UI.GridCell.NameLinesFit",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellNameLinesFitTest::RunTest(const FString& Parameters)
+{
+	// The rule on values: three words of 44, 11 and 44 px, a space of 5.5 px (the widths of "Chapelle", "de", "campagne" without a renderer).
+	const TArray<float> Words = { 44.f, 11.f, 44.f };
+	const float Space = 5.5f;
+	TestEqual(TEXT("no word, no line"), UHOLGridCell::CountNameLines(TArray<float>(), Space, 68.f), 0);
+	TestEqual(TEXT("everything fits on one line in a wide room"), UHOLGridCell::CountNameLines(Words, Space, 200.f), 1);
+	TestEqual(TEXT("the third word does not fit after the first two (60.5 + 5.5 + 44 > 68)"), UHOLGridCell::CountNameLines(Words, Space, 68.f), 2);
+	TestEqual(TEXT("each word wider than the room takes its own line"), UHOLGridCell::CountNameLines(Words, Space, 40.f), 3);
+	TestEqual(TEXT("a name that already wraps in the lines kept is not reduced"), UHOLGridCell::ComputeNameLineFit(Words, Space, 68.f, 2), 1.f);
+	TestEqual(TEXT("a zone that is not bounded does not reduce the name"), UHOLGridCell::ComputeNameLineFit(Words, Space, 68.f, 0), 1.f);
+	const float Fit = UHOLGridCell::ComputeNameLineFit(Words, Space, 68.f, 1);
+	TestTrue(*FString::Printf(TEXT("a name of 2 lines in a zone of 1 is reduced (%.2f)"), Fit), Fit < 1.f);
+	TestTrue(TEXT("never below the readable bound"), Fit >= UHOLGridCell::MinStatusScale);
+	TArray<float> Reduced;
+	for (const float Word : Words)
+	{
+		Reduced.Add(Word * Fit);
+	}
+	TestEqual(TEXT("at the reduced scale the name wraps in the line kept"), UHOLGridCell::CountNameLines(Reduced, Space * Fit, 68.f), 1);
+
+	// The effect on the real cell: the V cell of the field chapel, greyed, with its status.
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	Cell->SetKey(FText::FromString(TEXT("V")));
+	Cell->SetCommand(FText::FromString(TEXT("Chapelle de campagne")), EHOLGridCellState::Greyed);
+	Cell->SetStatus(FText::FromString(TEXT("Bientot")));
+	const int32 ZoneLines = Cell->GetNameZoneLines();
+	TestTrue(TEXT("a cell with a status keeps a bounded zone for the name"), ZoneLines >= 1);
+	const bool bAtBound = Cell->GetNameFontScale() <= UHOLGridCell::MinStatusScale + KINDA_SMALL_NUMBER;
+	TestTrue(*FString::Printf(TEXT("the name takes %d line(s) at font scale %.2f, its zone keeps %d (or the font is at its readable bound)"),
+		Cell->GetNameLineCount(), Cell->GetNameFontScale(), ZoneLines), Cell->GetNameLineCount() <= ZoneLines || bAtBound);
+
+	// A cell that loses its status keeps the whole name: the font returns to its natural size.
+	const FScopedBareNameBound PreviousBehavior(0);
+	Cell->SetStatus(FText::GetEmpty());
+	TestEqual(TEXT("without a status the name is not reduced"), Cell->GetNameFontScale(), 1.f);
+	return true;
+}
+
+// HALDIR-2015d (prio:335, Retours\Q-haldir-2015d-nom-sans-statut.md; RECETTE-1155 fieldchapel_cell fr, HALDIR-2015c): the V cell of the field chapel is greyed WITHOUT a
+// status and "Chapelle de campagne" still overflowed it, because the name's zone was bounded only with a status (HOLGridCell.cpp RefreshNameZone). Behind the cvar
+// hol.UI.GridCell.BoundNameWithoutStatus (coded default 1) a cell without a status keeps its name in a bounded zone too, and a name that wraps in more lines gets the smaller font.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellNameWithoutStatusTest, "HeroesOfLiberty.UI.GridCell.NameWithoutStatus",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellNameWithoutStatusTest::RunTest(const FString& Parameters)
+{
+	IConsoleVariable* Bound = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.UI.GridCell.BoundNameWithoutStatus"));
+	if (!TestNotNull(TEXT("the cvar hol.UI.GridCell.BoundNameWithoutStatus exists"), Bound))
+	{
+		return false;
+	}
+	const int32 PreviousBound = Bound->GetInt();
+	ON_SCOPE_EXIT
+	{
+		Bound->Set(PreviousBound, ECVF_SetByCode);
+	};
+	TestEqual(TEXT("the coded default bounds the name of a cell without a status (the Q default)"), PreviousBound, 1);
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	// A name of six words that wraps in 4 lines at the natural font in a 68 px width (3 lines are kept without a status): the zone must make it smaller.
+	const FText LongName = FText::FromString(TEXT("Chapelle de campagne fortifiee du Nord"));
+	Bound->Set(1, ECVF_SetByCode);
+	UHOLGridCell* Bounded = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Bounded))
+	{
+		return false;
+	}
+	Bounded->SetKey(FText::FromString(TEXT("V")));
+	Bounded->SetCommand(LongName, EHOLGridCellState::Greyed);
+	const int32 ZoneLines = Bounded->GetNameZoneLines();
+	TestTrue(*FString::Printf(TEXT("a cell without a status keeps a bounded zone for its name (%d line(s))"), ZoneLines), ZoneLines >= 1);
+	const bool bAtBound = Bounded->GetNameFontScale() <= UHOLGridCell::MinStatusScale + KINDA_SMALL_NUMBER;
+	TestTrue(*FString::Printf(TEXT("the name takes %d line(s) at font scale %.2f, the zone keeps %d (or the font is at its readable bound)"),
+		Bounded->GetNameLineCount(), Bounded->GetNameFontScale(), ZoneLines), ZoneLines >= 1 && (Bounded->GetNameLineCount() <= ZoneLines || bAtBound));
+	TestTrue(TEXT("a name that wrapped in more lines than the zone keeps is shown smaller"), Bounded->GetNameFontScale() < 1.f);
+
+	// The cvar at 0 gives back the previous behavior: nothing bounded, the name at its natural size.
+	Bound->Set(0, ECVF_SetByCode);
+	UHOLGridCell* Unbounded = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the second cell is built"), Unbounded))
+	{
+		return false;
+	}
+	Unbounded->SetKey(FText::FromString(TEXT("V")));
+	Unbounded->SetCommand(LongName, EHOLGridCellState::Greyed);
+	TestEqual(TEXT("cvar 0: the zone is not bounded"), Unbounded->GetNameZoneLines(), 0);
+	TestEqual(TEXT("cvar 0: the name is not reduced"), Unbounded->GetNameFontScale(), 1.f);
 	return true;
 }
 

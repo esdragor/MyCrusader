@@ -103,6 +103,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static float DrainUnitHealth(const UObject* WorldContextObject, int32 FromUnitId, int32 ToUnitId, float Amount);
 
+	/** GALADRIEL-1120 (D1089, Grande Moisson; server and solo): removes the unit by the normal dying path: its health is brought to 0 (HOLCombatProcessor::FinishDying then runs: corpse, death log,
+	 *  Relève impie). Returns the health points removed; 0 for an unknown, dying or garrisoned unit, on a client or without a world. The rule (who is executed) is script (HOLGreatHarvest). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static float ExecuteUnit(const UObject* WorldContextObject, int32 UnitId);
+
+	/** GALADRIEL-1120 (D1089): gives a living unit up to Amount health points, never above its maximum; returns the points actually given (0 for an unknown, dying or garrisoned unit, Amount <= 0, a client). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static float HealUnit(const UObject* WorldContextObject, int32 UnitId, float Amount);
+
 private:
 	static int32 EnemyGatherCount;
 	static int32 AttackRangeLookupCount;

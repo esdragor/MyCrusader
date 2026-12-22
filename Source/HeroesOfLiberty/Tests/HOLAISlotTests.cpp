@@ -1,5 +1,6 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "AI/HOLAIOrders.h"
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
 #include "Buildings/HOLConstructionSubsystem.h"
@@ -257,6 +258,36 @@ bool FHOLAISlotSpawnTest::RunTest(const FString& Parameters)
 
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(/*bInformEngineOfWorld*/ false);
+	return true;
+}
+
+// prio:253 (2c), D1093: the AI's place order carries the yaw as a human's (DoPlaceBuilding): a gate ordered at yaw 90 is laid turned across Y (the AI's entrance
+// across the axis), at yaw 0 as declared. The effect is read on the foundation the construction step lays (its actor's yaw), in a fresh world each.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLAIGateYawTest, "HeroesOfLiberty.AI.Slot.GateYaw", UE::HeroesOfLiberty::Tests::AISlot::Flags)
+bool FHOLAIGateYawTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::AISlot;
+
+	const FName GateType(TEXT("PalisadeGate"));
+	const float Yaws[] = { 0.f, 90.f };
+	for (const float Yaw : Yaws)
+	{
+		FEconomyWorld Test(/*bAIPlayerStates*/ true);
+		if (!TestTrue(TEXT("test world ready"), Test.IsReady()))
+		{
+			return false;
+		}
+		UWorld& World = *Test.World;
+		TestTrue(*FString::Printf(TEXT("yaw %.0f: the gate order is accepted"), Yaw),
+			UHOLAIOrderLibrary::IssueAIPlaceOrder(&World, 1, GateType, FVector(0.0, 3000.0, 0.0), TArray<int32>(), false, Yaw));
+		Test.RunStep();
+		const AHOLBuilding* Gate = Test.FindBuilding(GateType, 1);
+		if (TestNotNull(*FString::Printf(TEXT("yaw %.0f: the gate foundation is laid"), Yaw), Gate))
+		{
+			const double Turned = FMath::Abs(FRotator::NormalizeAxis(Gate->GetActorRotation().Yaw));
+			TestTrue(*FString::Printf(TEXT("yaw %.0f: the foundation is turned as ordered (%.1f)"), Yaw, Turned), FMath::IsNearlyEqual(Turned, static_cast<double>(Yaw), 0.5));
+		}
+	}
 	return true;
 }
 

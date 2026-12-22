@@ -377,9 +377,31 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 							BaitAt = VolcanoSummary.Army[BaitIndex].Location;
 						}
 					}
-					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait: {Bait.UnitIds.Num()} unit(s) sent to ({Bait.Target.X}, {Bait.Target.Y}) at step {GetStepIndex()}, unit {Bait.UnitIds[0]} now at ({BaitAt.X}, {BaitAt.Y}), {(BaitAt - Bait.Target).Size()} cm from the target");
+					// ELROND-2015b (brief 3g instrumentation): the kind of the unit named and the fast soldiers the army has, to see a foot soldier named while cavalry exists.
+					FName BaitType = n"";
+					int BaitFastCount = 0;
+					for (int FastIndex = 0; FastIndex < VolcanoSummary.Army.Num(); FastIndex++)
+					{
+						if (VolcanoSummary.Army[FastIndex].Id == Bait.UnitIds[0])
+						{
+							BaitType = VolcanoSummary.Army[FastIndex].Type;
+						}
+						if (VolcanoSummary.Army[FastIndex].Type == n"LightCavalry" || VolcanoSummary.Army[FastIndex].GarrisonKind == 2)
+						{
+							BaitFastCount++;
+						}
+					}
+					int BaitSeconds = -1;
+					for (int SecondsIndex = 0; SecondsIndex < VolcanoSites.Num(); SecondsIndex++)
+					{
+						if (VolcanoSites[SecondsIndex].Phase == 2)
+						{
+							BaitSeconds = int(VolcanoSites[SecondsIndex].SecondsToErupt);
+						}
+					}
+					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait: {Bait.UnitIds.Num()} unit(s) sent to ({Bait.Target.X}, {Bait.Target.Y}) at step {GetStepIndex()}, sec {BaitSeconds}, unit {Bait.UnitIds[0]} kind {BaitType} (fast soldiers in the army: {BaitFastCount}) now at ({BaitAt.X}, {BaitAt.Y}), {(BaitAt - Bait.Target).Size()} cm from the target");
 				}
-				else if (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData))
+				else if (HOLAIVolcano::ShouldEvacuateNow(VolcanoLevel, VolcanoSites, VolcanoData, Bait))
 			{
 				HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
 			}
@@ -404,8 +426,8 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 					{
 						continue;
 					}
-					const FString TraceBranch = Bait.bSend ? "bait" : (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData) ? "evacuate" : "none");
-					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait trace: sec {TraceSeconds} step {GetStepIndex()} branch {TraceBranch} unit {TraceUnit.Id} at ({TraceUnit.Location.X}, {TraceUnit.Location.Y}) {(TraceUnit.Location - TraceTarget).Size()} cm from the target ({TraceTarget.X}, {TraceTarget.Y}), {(TraceUnit.Location - TraceStart).Size()} cm from the band start ({TraceStart.X}, {TraceStart.Y}), window {VolcanoData.BaitLeaveSeconds} to {VolcanoData.BaitLeaveSeconds + VolcanoData.BaitLeadSeconds}");
+					const FString TraceBranch = Bait.bSend ? "bait" : (Bait.bHold ? "hold" : (HOLAIVolcano::ShouldEvacuateNow(VolcanoLevel, VolcanoSites, VolcanoData, Bait) ? "evacuate" : "none"));
+					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait trace: sec {TraceSeconds} step {GetStepIndex()} game time {Gameplay::GetTimeSeconds()} s (ELROND-1245 RESTE 2: the HUD banner reads this same SecondsToErupt and would show '{HOLHeroBlock::Clock(VolcanoSites[TraceSite].SecondsToErupt)}'; H1 the 0:20 capture precedes the recall, H2 game seconds differ from sim seconds, H3 the view differs: compare with the scenario's capture time) branch {TraceBranch} unit {TraceUnit.Id} at ({TraceUnit.Location.X}, {TraceUnit.Location.Y}) {(TraceUnit.Location - TraceTarget).Size()} cm from the target ({TraceTarget.X}, {TraceTarget.Y}), {(TraceUnit.Location - TraceStart).Size()} cm from the band start ({TraceStart.X}, {TraceStart.Y}), window {VolcanoData.BaitLeaveSeconds} to {VolcanoData.BaitLeaveSeconds + VolcanoData.BaitLeadSeconds}, ELROND-2015d H4 (the view's seconds are CeilToInt of the true time, the walk time is continuous: the window test Seconds - Leave <= Lead + Travel lapses inside a second) walk {(TraceUnit.Location - TraceTarget).Size() / Math::Max(VolcanoData.BaitSpeed, 1.f)} s, window margin {TraceSeconds - VolcanoData.BaitLeaveSeconds - (VolcanoData.BaitLeadSeconds + (TraceUnit.Location - TraceTarget).Size() / Math::Max(VolcanoData.BaitSpeed, 1.f))} s (above 0 = out of the window, the bait is dropped)");
 				}
 			}
 			// ELROND-2250 (prio:62, D427): once the lava has cooled, the Peasants already at work on the same resource go to the fresh deposit (the idle ones already do, OrderSources).
@@ -653,6 +675,16 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		if (ForgeBuilder >= 0)
 		{
 			Free.Remove(ForgeBuilder);
+		}
+		// 3b5c. The entrance bottleneck (prio:253 (2), D1093): Normal and Hard lay a gate and two wall segments on the axis toward the enemy centre, once.
+		int EntranceBuilder = -1;
+		if (HOLAIHold::Allows(bHeld, EHOLAIHoldPart::Siege))
+		{
+			EntranceBuilder = ThinkEntranceBuild(PlayerIndex, Step, Summary, Data);
+		}
+		if (EntranceBuilder >= 0)
+		{
+			Free.Remove(EntranceBuilder);
 		}
 		// 3b6. The Dawn's Field Chapel (Priorite_Socle point 6, ELROND-1455, HOLAIChapel::WantsChapel): only for the seat whose tier 1 lane is the Chapelle de campagne.
 		int ChapelBuilder = -1;
@@ -1388,6 +1420,58 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			return -1;
 		}
 		Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: build Forge at ({Spot.X}, {Spot.Y}) by #{Builder} (level {int(Summary.Level)}, wood {Summary.Wood.Stock})");
+		Sent.Ids.Add(Builder);
+		SentBuilders.Add(PlayerIndex, Sent);
+		return Builder;
+	}
+
+	// The entrance bottleneck (prio:253 (2), D1093, HOLAIRamparts::PlanEntrance / WantsEntrance / IssueEntrance): one Peasant lays the gate and the wall pieces of the
+	// segments toward the enemy centre, once. Returns that Peasant (-1: none).
+	int ThinkEntranceBuild(int PlayerIndex, int64 Step, const FHOLAISummary& Summary, const FHOLAIOpeningData& Data)
+	{
+		if (!Summary.bHasCentre || !Summary.bHasEnemyCentre || int(Summary.Level) < 1 || int(Summary.Level) > 3)
+		{
+			return -1;
+		}
+		const int SubDivision = HOLWallLine::SubDivision();
+		FIntPoint MapMin;
+		FIntPoint MapMax;
+		TArray<FIntPoint> Occupied;
+		const double Tile = HOLConstructionRead::GetWallLineWorldAtPitch(SubDivision, MapMin, MapMax, Occupied);
+		const FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntrance(Summary, Tile, SubDivision);
+		if (!Plan.bOk)
+		{
+			return -1;
+		}
+		const FHOLAIEntrancePieces Pieces = HOLAIRamparts::EntrancePieces(Plan, Tile, SubDivision);
+		FHOLAITypeFigures WallFigures;
+		FHOLAITypeFigures GateFigures;
+		if (!HOLAIOrder::ReadAIBuildingFigures(n"Palisade", WallFigures) || !HOLAIOrder::ReadAIBuildingFigures(HOLWallLine::GateTypeName(), GateFigures))
+		{
+			return -1;
+		}
+		// Each piece is its own order, paid at the full price of the piece (seen in the log: 5 wood per Palisade foundation), not at the line's percentage.
+		const int WoodNeeded = Pieces.Walls.Num() * WallFigures.CostWood + GateFigures.CostWood;
+		if (!HOLAIRamparts::WantsEntrance(int(Summary.Level), Summary.Tier, Plan, HOLAIRamparts::HasEntrance(PlayerIndex, Summary, Plan.GatePoint, Tile), Summary.Wood.Stock, WoodNeeded))
+		{
+			return -1;
+		}
+		FHOLAIBuilders Sent;
+		SentBuilders.Find(PlayerIndex, Sent);
+		const int Builder = HOLAIOpening::PickBuilder(Summary, Sent.Ids);
+		if (Builder < 0 || Summary.PeasantIds.Num() < Data.MinPeasantsToBuild || HOLAIOpening::SitesUnderWay(Summary) >= Data.MaxSites)
+		{
+			return -1;
+		}
+		TArray<int> Builders;
+		Builders.Add(Builder);
+		const int Ordered = HOLAIRamparts::IssueEntrance(PlayerIndex, Pieces, Builders);
+		if (Ordered <= 0)
+		{
+			LogBuildOnce(PlayerIndex, Step, "build entrance refused");
+			return -1;
+		}
+		Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: build entrance at ({Plan.GatePoint.X}, {Plan.GatePoint.Y}) by #{Builder}: {Ordered} piece(s) of {Pieces.Walls.Num() + 1} (level {int(Summary.Level)}, wood {Summary.Wood.Stock})");
 		Sent.Ids.Add(Builder);
 		SentBuilders.Add(PlayerIndex, Sent);
 		return Builder;
