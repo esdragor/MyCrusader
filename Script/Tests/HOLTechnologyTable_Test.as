@@ -67,6 +67,9 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"Veterans");
 	Expected.Add(n"Logistics");
 	Expected.Add(n"Fortifications");
+	// HALDIR-2350 (prio:131): the Tempered Halberds and the Blessing of Arms are read by HOLCombatProcessor (HOLTechnology::GetVersusAttackPercent): playable (the uasset is regenerated from the CSV).
+	Expected.Add(n"TemperedHalberds");
+	Expected.Add(n"BlessingOfArms");
 
 	// Legions techs read in script since 156247932 / b81de819b (ARWEN-2150: the CSV says Implemented True, the regenerated uasset now says it too).
 	Expected.Add(n"CarvedBones");
@@ -80,7 +83,6 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");
 	TArray<FName> Soon;
 	Soon.Add(n"ImprovedAlarmBell");
-	Soon.Add(n"TemperedHalberds");
 	Soon.Add(n"Ballistics");
 	for (int Index = 0; Index < Soon.Num(); Index++)
 	{

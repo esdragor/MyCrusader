@@ -861,7 +861,7 @@ int32 UHOLCombatProcessor::GetTalentArmorBonus(const FFighter& Victim) const
 	return ShieldsUpOwners != 0 && IsInAura(Victim, ShieldsUpOwners) ? HOLHeroAbility::ShieldsUpArmorBonus : 0;
 }
 
-int32 UHOLCombatProcessor::GetTechnologyAttackPercent(const FFighter& Attacker) const
+int32 UHOLCombatProcessor::GetTechnologyAttackPercent(const FFighter& Attacker, const FFighter& Victim) const
 {
 	const int32 Slot = Attacker.State->OwnerPlayer;
 	if (Slot < 0 || Slot >= FHOLMatchConfig::MaxSlots)
@@ -875,10 +875,21 @@ int32 UHOLCombatProcessor::GetTechnologyAttackPercent(const FFighter& Attacker) 
 	}
 	switch (Attacker.Constants->AttackType)
 	{
-	case EHOLAttackType::Melee: return MeleeAttackPercent[Slot];
-	case EHOLAttackType::Ranged: return RangedAttackPercent[Slot];
+	case EHOLAttackType::Melee: return MeleeAttackPercent[Slot] + GetTechnologyVersusPercent(Attacker, Victim);
+	case EHOLAttackType::Ranged: return RangedAttackPercent[Slot] + GetTechnologyVersusPercent(Attacker, Victim);
 	default: return 0;
 	}
+}
+
+// HALDIR-2350 (prio:131, D316, D393): the Tempered Halberds (Halberdier on HeavyInfantry) and the Blessing of Arms (Knight and Halberdier on Profane), the one rule in HOLTechnologyRules.cpp.
+int32 UHOLCombatProcessor::GetTechnologyVersusPercent(const FFighter& Attacker, const FFighter& Victim) const
+{
+	const int32 Slot = Attacker.State->OwnerPlayer;
+	if (Slot < 0 || Slot >= FHOLMatchConfig::MaxSlots)
+	{
+		return 0;
+	}
+	return HOLTechnology::GetVersusAttackPercent(Attacker.Constants->TypeName, Victim.Constants->ArmorCategoryMask, HalberdsVsHeavyPercent[Slot], BlessingVsProfanePercent[Slot]);
 }
 
 // CELEBORN-2015b (prio:336, Q-celeborn-2015-poison): what the Damned Warriors' blows do once their owner knows the Poisoned Blades. 0 off, 1 = option A
@@ -1174,6 +1185,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		SkeletonArmorPercent[Slot] = 0;
 		PoisonPercent[Slot] = 0;
 		MangonelDamagePercent[Slot] = 0;
+		HalberdsVsHeavyPercent[Slot] = 0;
+		BlessingVsProfanePercent[Slot] = 0;
 	}
 	if (const AGameStateBase* GameState = World ? World->GetGameState() : nullptr)
 	{
@@ -1190,6 +1203,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				SkeletonArmorPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::SkeletonArmorStat);
 				PoisonPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::PoisonDamageStat);
 				MangonelDamagePercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLSiege::GetDamageStat(FName(TEXT("Mangonel"))));
+				HalberdsVsHeavyPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::HalberdierVsHeavyInfantryStat);
+				BlessingVsProfanePercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::KnightAndHalberdierVsProfaneStat);
 			}
 		}
 	}
@@ -3525,7 +3540,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			Touch(Index);
 		}
 		// PLAN-MORAL-1120 step 5 (S2-a): the Dealt lever of the striker's morale (one source, the rule) scales the blow, as the Taken lever of the victim reduces it.
-			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter), GetTechnologyArmorPercent(Enemy, Constants.AttackType), Fighter.bOnRampart && Constants.AttackType == EHOLAttackType::Ranged ? RampartHeightDamagePercent : 0) * static_cast<float>(MoraleDealtPercent) / 100.f;
+			float Damage = HOLCombat::GetDamage(Constants, *Enemy.Constants, Combat.Level, GetTalentArmorBonus(Enemy), GetTechnologyAttackPercent(Fighter, Enemy), GetTechnologyArmorPercent(Enemy, Constants.AttackType), Fighter.bOnRampart && Constants.AttackType == EHOLAttackType::Ranged ? RampartHeightDamagePercent : 0) * static_cast<float>(MoraleDealtPercent) / 100.f;
 			// SAURON-1455 (D941 B): the lanes' damage rule (HOLSpecEffects.as, the single source) sees the blow, behind hol.Spec.Effects.Enabled (default 0:
 			// never asked, the blow is unchanged). The blow goes to the script in hundredths of a health point (its rules are integer percents). The first blow
 			// is read BEFORE ++Combat.Hits counts it; "left the line", "engaged by a Knight" and the Marshal's distance are not in the Mass state yet (defaults).

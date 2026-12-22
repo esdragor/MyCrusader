@@ -194,10 +194,22 @@ bool HOLTechnology::IsSkeletonType(const FName TypeName)
 	return false;
 }
 
-// HALDIR-2350 (prio:131): STUB of the red commit, the bonus against a category is not read yet (0 for every pair).
+// HALDIR-2350 (prio:131, D316, D393): the Tempered Halberds are the Halberdier's against HeavyInfantry; the Blessing of Arms is the Virtuous Knight's and the Halberdier's against
+// Profane (the undead and the summoned: the category the Zombie, the Skeletons... carry, never the hero). A victim of both (the heavy Damned Warrior) takes both. The ONE place of the pairs.
 int32 HOLTechnology::GetVersusAttackPercent(const FName AttackerType, const int32 VictimArmorMask, const int32 HalberdsPercent, const int32 BlessingPercent)
 {
-	return 0;
+	const bool bHalberdier = AttackerType == FName(TEXT("Halberdier"));
+	const bool bKnight = AttackerType == FName(TEXT("VirtuousKnight"));
+	int32 Percent = 0;
+	if (bHalberdier && (VictimArmorMask & HOLArmorCategoryBit(EHOLArmorCategory::HeavyInfantry)) != 0)
+	{
+		Percent += FMath::Max(HalberdsPercent, 0);
+	}
+	if ((bHalberdier || bKnight) && (VictimArmorMask & HOLArmorCategoryBit(EHOLArmorCategory::Profane)) != 0)
+	{
+		Percent += FMath::Max(BlessingPercent, 0);
+	}
+	return Percent;
 }
 
 // CELEBORN-2015b (prio:336, Q-celeborn-2015-poison option A): the Poisoned Blades are the Damned Warrior's; one blow lays PercentOfBlow % of itself, over PoisonTicks ticks.

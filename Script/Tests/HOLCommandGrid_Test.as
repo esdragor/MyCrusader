@@ -1053,7 +1053,6 @@ void Test_CGResearch(FUnitTest& T)
 	// whatever the tier, the building, the stock or the queue, and the press tells it.
 	TArray<FName> SoonNames;
 	SoonNames.Add(n"ImprovedAlarmBell");
-	SoonNames.Add(n"TemperedHalberds");
 	for (int I = 0; I < SoonNames.Num(); I++)
 	{
 		FName SoonName = SoonNames[I];

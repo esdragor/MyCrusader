@@ -273,8 +273,13 @@ protected:
 	TMap<uint32, FPoison> Poisoned;
 	/** S5: the percent each slot's technologies add to the Mangonel's damage (Heavy Munitions, HOLSiege::GetDamageStat). */
 	int32 MangonelDamagePercent[FHOLMatchConfig::MaxSlots] = {};
+	/** HALDIR-2350 (prio:131): the percent each slot's Tempered Halberds and Blessing of Arms add to a blow against a category (HOLTechnology::GetVersusAttackPercent). */
+	int32 HalberdsVsHeavyPercent[FHOLMatchConfig::MaxSlots] = {};
+	int32 BlessingVsProfanePercent[FHOLMatchConfig::MaxSlots] = {};
 	/** T6: the percent the technologies of Attacker's player add to its attack, by the attack's type (S5: or by its type, the Mangonel's). */
-	int32 GetTechnologyAttackPercent(const FFighter& Attacker) const;
+	int32 GetTechnologyAttackPercent(const FFighter& Attacker, const FFighter& Victim) const;
+	/** HALDIR-2350: the percent Attacker's technologies add to its blow because of what Victim is (0 for the pairs no technology names). */
+	int32 GetTechnologyVersusPercent(const FFighter& Attacker, const FFighter& Victim) const;
 
 	/** F2: the percent Victim's player took off a hit of this attack type by Forge armours (0 for a unit no armour covers). */
 	int32 GetTechnologyArmorPercent(const FFighter& Victim, EHOLAttackType AttackType) const;
