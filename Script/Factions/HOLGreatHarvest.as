@@ -101,17 +101,38 @@ namespace HOLGreatHarvest
 
 	FHOLGreatHarvestZone Announce(const FVector& Centre, double NowSeconds, double DelaySeconds)
 	{
-		return FHOLGreatHarvestZone();
+		FHOLGreatHarvestZone Zone;
+		Zone.Centre = Centre;
+		Zone.ImpactSeconds = NowSeconds + Math::Max(0.0, DelaySeconds);
+		Zone.bActive = true;
+		return Zone;
 	}
 
+	// True ONCE, at the first tick at or after the impact; the zone is then spent (bActive false).
 	bool Tick(FHOLGreatHarvestZone& Zone, double NowSeconds)
 	{
-		return false;
+		if (!Zone.bActive || NowSeconds < Zone.ImpactSeconds)
+			return false;
+		Zone.bActive = false;
+		return true;
 	}
 
 	TArray<int> Victims(const TArray<int>& Ids, const TArray<FVector>& Locations, const TArray<float>& Health, const TArray<float>& MaxHealth, const TArray<bool>& IsHero, const FVector& Centre, double Radius)
 	{
-		TArray<int> None;
-		return None;
+		// Zone first (distance to the centre <= radius), then the rule (Plan); ids come back in the caller's order. A target without a location or an id is left alone.
+		TArray<int> Chosen;
+		const TArray<bool> Executed = Plan(Health, MaxHealth, IsHero);
+		const double RadiusSquared = Radius * Radius;
+		for (int I = 0; I < Executed.Num(); I++)
+		{
+			if (!Executed[I] || I >= Ids.Num() || I >= Locations.Num())
+				continue;
+			const double Dx = Locations[I].X - Centre.X;
+			const double Dy = Locations[I].Y - Centre.Y;
+			const double Dz = Locations[I].Z - Centre.Z;
+			if (Dx * Dx + Dy * Dy + Dz * Dz <= RadiusSquared)
+				Chosen.Add(Ids[I]);
+		}
+		return Chosen;
 	}
 }
