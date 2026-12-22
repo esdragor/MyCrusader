@@ -16,6 +16,8 @@ FHOLAISummary AifForumSummary(float SecondsSinceHit, int Archers, int Lancers)
 	Forum.GarrisonSlots = HOLGarrison::SlotsOf(n"MainCentre");
 	Forum.Occupants = 0;
 	Forum.SecondsSinceHit = SecondsSinceHit;
+	// First hit long before the last one (past every reaction delay of HOLAIGarrison::ReactSeconds); never hit stays -1.
+	Forum.SecondsSinceFirstHit = (SecondsSinceHit >= 0.f) ? SecondsSinceHit + 60.f : -1.f;
 	Summary.Buildings.Add(Forum);
 	for (int Index = 0; Index < Archers + Lancers; Index++)
 	{
