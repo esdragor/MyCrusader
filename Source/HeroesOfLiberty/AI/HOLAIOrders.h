@@ -186,9 +186,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|AI", meta = (WorldContext = "WorldContextObject"))
 	static bool FindAIFarmBlock(const UObject* WorldContextObject, int32 PlayerIndex, FVector Centre, int32 MaxRings, FVector& OutMill, TArray<FVector>& OutFarms);
 
-	/** PlayerIndex places a foundation of TypeName at Point (cost paid at the next step), UnitIds go and build it. False when the placement is refused. */
+	/**
+	 * PlayerIndex places a foundation of TypeName at Point (cost paid at the next step), UnitIds go and build it. False when the placement is refused.
+	 * Yaw (degrees, as the human's DoPlaceBuilding: 0 = the footprint as declared, 90 = a gate along Y) is the turn the foundation is checked and laid at.
+	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|AI", meta = (WorldContext = "WorldContextObject"))
-	static bool IssueAIPlaceOrder(const UObject* WorldContextObject, int32 PlayerIndex, FName TypeName, FVector Point, const TArray<int32>& UnitIds, bool bQueue = false);
+	static bool IssueAIPlaceOrder(const UObject* WorldContextObject, int32 PlayerIndex, FName TypeName, FVector Point, const TArray<int32>& UnitIds, bool bQueue = false, float Yaw = 0.f);
 
 	/** PlayerIndex's units build (or repair) its building at BuildingLocation. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|AI", meta = (WorldContext = "WorldContextObject"))

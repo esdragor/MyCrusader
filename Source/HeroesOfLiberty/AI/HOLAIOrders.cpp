@@ -217,8 +217,9 @@ bool UHOLAIOrderLibrary::FindAIFarmBlock(const UObject* WorldContextObject, cons
 }
 
 bool UHOLAIOrderLibrary::IssueAIPlaceOrder(const UObject* WorldContextObject, const int32 PlayerIndex, const FName TypeName, const FVector Point,
-	const TArray<int32>& UnitIds, const bool bQueue)
+	const TArray<int32>& UnitIds, const bool bQueue, const float Yaw)
 {
+	(void)Yaw; // STUB (red commit): the yaw is not read yet
 	UWorld* World = GetAuthorityWorld(WorldContextObject);
 	if (!World || !HOLPlayerOrders::IsAccepted(PlayerIndex, 0))
 	{
