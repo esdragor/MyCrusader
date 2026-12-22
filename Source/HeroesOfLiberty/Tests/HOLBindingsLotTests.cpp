@@ -249,6 +249,51 @@ bool FHOLBindingsSecondsSinceHitTest::RunTest(const FString& Parameters)
 	World->DestroyWorld(false);
 	return true;
 }
+// CELEBORN-2350 S4-b: the AI summary gives each building the seconds since its FIRST hit (what the garrison rule's reaction delay measures): a House hit at t=10 and again at t=25
+// reads SecondsSinceFirstHit = 15 while SecondsSinceHit (the last hit) reads 0; an untouched one reads a negative value.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBindingsSecondsSinceFirstHitTest, "HeroesOfLiberty.AI.Summary.SecondsSinceFirstHit", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)
+bool FHOLBindingsSecondsSinceFirstHitTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	WorldContext.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	World->SetGameState(World->SpawnActor<AHOLGameState>());
+	AHOLBuilding* Hit = World->SpawnActor<AHOLBuilding>(FVector(3000.0, 0.0, 0.0), FRotator::ZeroRotator);
+	AHOLBuilding* Spared = World->SpawnActor<AHOLBuilding>(FVector(-3000.0, 0.0, 0.0), FRotator::ZeroRotator);
+	if (TestNotNull(TEXT("two buildings"), Hit) && TestNotNull(TEXT("two buildings"), Spared))
+	{
+		Hit->Setup(HOLBuildingTypeNames::House, 0, 0);
+		Spared->Setup(HOLBuildingTypeNames::House, 0, 0);
+		World->TimeSeconds = 10.0;
+		Hit->TakeDamagePoints(1);
+		World->TimeSeconds = 25.0;
+		Hit->TakeDamagePoints(1);
+		TArray<FHOLAIBuilding> Buildings;
+		HOLAISummary::GatherBuildings(*World, Buildings);
+		float FirstSeconds = -99.f;
+		float LastSeconds = -99.f;
+		float SparedFirstSeconds = -99.f;
+		for (const FHOLAIBuilding& Building : Buildings)
+		{
+			if (Building.Actor == Hit)
+			{
+				FirstSeconds = Building.SecondsSinceFirstHit;
+				LastSeconds = Building.SecondsSinceHit;
+			}
+			else if (Building.Actor == Spared)
+			{
+				SparedFirstSeconds = Building.SecondsSinceFirstHit;
+			}
+		}
+		TestTrue(TEXT("the first hit was 15 s ago (not the last one, 0 s ago)"), FirstSeconds > 14.5f && FirstSeconds < 15.5f);
+		TestTrue(TEXT("the last hit stays 0 s ago"), LastSeconds >= 0.f && LastSeconds < 0.5f);
+		TestTrue(TEXT("the building never hit reads a negative first-hit value"), SparedFirstSeconds < 0.f && SparedFirstSeconds > -50.f);
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
 // FARAMIR-1300 (prio:253): the AI summary gives each building its damage and its maximum health (what HOLAIRepair::Plan reads): a House hit for points reads
 // DamageTaken = what AHOLBuilding::GetDamageTaken says, and MaxHealth = AHOLBuilding::GetMaxHealth; an untouched one reads DamageTaken 0 and the same maximum.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLBindingsBuildingHealthTest, "HeroesOfLiberty.AI.Summary.BuildingHealth", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)

@@ -33,14 +33,14 @@ namespace HOLAIGarrisonCall
 			Tower.Occupants = Building.Occupants;
 			Tower.SinceFirstHit = SinceFirstHits.IsValidIndex(Index) ? SinceFirstHits[Index] : -1.f;
 			Tower.SinceLastHit = SinceLastHits.IsValidIndex(Index) ? SinceLastHits[Index] : -1.f;
-				// S4-b read: no hit time given, the summary's own reader (AHOLBuilding last hit) says when the tower was last hit. The AI has
-				// no reader of the FIRST hit yet, so the reaction delay of the level (HOLAIGarrison::ReactSeconds) is not measurable and
-				// counts as elapsed: a tower hit within hol.AI.GarrisonAttackedSeconds calls at once.
+				// S4-b read: no hit time given, the summary's own readers (AHOLBuilding last and first hit) say when the tower was last and
+				// first hit: the tower calls once it was first hit for the reaction delay of the level (HOLAIGarrison::ReactSeconds) and
+				// hit within hol.AI.GarrisonAttackedSeconds. A tower never hit (-1) stays calm.
 				if (Tower.SinceLastHit < 0.f && Building.SecondsSinceHit >= 0.f)
 				{
 					Tower.SinceLastHit = Building.SecondsSinceHit;
 					if (Tower.SinceFirstHit < 0.f)
-						Tower.SinceFirstHit = Math::Max(Building.SecondsSinceHit, HOLAIGarrison::ReactSeconds(Level));
+						Tower.SinceFirstHit = Building.SecondsSinceFirstHit;
 				}
 			Towers.Add(Tower);
 			BuildingIndices.Add(Index);

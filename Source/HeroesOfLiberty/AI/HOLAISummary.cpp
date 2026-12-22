@@ -432,6 +432,7 @@ namespace HOLAISummary
 			Out.DamageTaken = Building->GetDamageTaken();
 			Out.MaxHealth = Building->GetMaxHealth();
 			Out.SecondsSinceHit = Building->GetLastHitTime() >= 0.0 ? static_cast<float>(World.GetTimeSeconds() - Building->GetLastHitTime()) : -1.f;
+			Out.SecondsSinceFirstHit = Building->GetFirstHitTime() >= 0.0 ? static_cast<float>(World.GetTimeSeconds() - Building->GetFirstHitTime()) : -1.f;
 			Out.GarrisonSlots = UHOLGarrisonSubsystem::GetSlots(*Building);
 			TArray<int32> Occupants;
 			Building->GetGarrisonOccupants(Occupants);

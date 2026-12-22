@@ -114,6 +114,7 @@ void Test_AIGarrisonCallReadsSecondsSinceHit(FUnitTest& T)
 		Tower.GarrisonSlots = 2;
 		Tower.Occupants = 0;
 		Tower.SecondsSinceHit = (Case == 0) ? 1.f : ((Case == 1) ? Attacked + 1.f : -1.f);
+		Tower.SecondsSinceFirstHit = (Case == 0) ? 60.f : ((Case == 1) ? Attacked + 61.f : -1.f);
 		Summary.Buildings.Add(Tower);
 		for (int Index = 0; Index < 2; Index++)
 		{
@@ -134,6 +135,59 @@ void Test_AIGarrisonCallReadsSecondsSinceHit(FUnitTest& T)
 		else
 		{
 			T.AssertEquals(Calls.Num(), 0, "a tower hit long ago or never hit is calm: nobody is called");
+		}
+	}
+}
+
+// S4-b first hit read (CELEBORN-2350b): with no hit times given, the reaction delay of the level is measured from
+// FHOLAIBuilding::SecondsSinceFirstHit (the FIRST hit), not counted as elapsed: a tower first hit a moment ago does not call yet at the
+// Normal level (hol.AI.GarrisonReactNormal), one first hit long ago calls, and the Hard level (shorter delay) calls sooner than Normal.
+void Test_AIGarrisonCallReadsSecondsSinceFirstHit(FUnitTest& T)
+{
+	TArray<float> None;
+	const float Radius = HOLAIGarrison::RadiusFromCVar();
+	const float ReactNormal = HOLAIGarrison::ReactSeconds(EHOLAIDifficulty::Normal);
+	const float ReactHard = HOLAIGarrison::ReactSeconds(EHOLAIDifficulty::Hard);
+	T.AssertTrue(ReactHard < ReactNormal, "the Hard level reacts sooner than Normal (the cvars' defaults)");
+	for (int Case = 0; Case < 3; Case++)
+	{
+		FHOLAISummary Summary;
+		FHOLAIBuilding Tower;
+		Tower.OwnerPlayer = 1;
+		Tower.TypeName = n"TowerWood";
+		Tower.State = EHOLConstructionState::Finished;
+		Tower.Location = FVector(0.f, 0.f, 0.f);
+		Tower.GarrisonSlots = 2;
+		Tower.Occupants = 0;
+		Tower.SecondsSinceHit = 0.5f;
+		// 0: first hit just now (before both delays); 1: between the Hard and the Normal delay; 2: long ago (after both).
+		Tower.SecondsSinceFirstHit = (Case == 0) ? 0.5f : ((Case == 1) ? (ReactHard + ReactNormal) / 2.f : ReactNormal + 10.f);
+		Summary.Buildings.Add(Tower);
+		for (int Index = 0; Index < 2; Index++)
+		{
+			FHOLAIUnit Archer;
+			Archer.Id = 200 + Index;
+			Archer.OwnerSlot = 1;
+			Archer.Location = FVector(300.f * float(Index + 1), 0.f, 0.f);
+			Archer.GarrisonKind = HOLGarrison::KindRangedInfantry;
+			Summary.Army.Add(Archer);
+		}
+		const int Normal = HOLAIGarrisonCall::PlanFromSummary(1, HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Normal, Summary, None, None, Radius).Num();
+		const int Hard = HOLAIGarrisonCall::PlanFromSummary(1, HOLAIGarrison::RuleRangedFoot, EHOLAIDifficulty::Hard, Summary, None, None, Radius).Num();
+		if (Case == 0)
+		{
+			T.AssertEquals(Normal, 0, "first hit just now: Normal has not reacted yet, no call");
+			T.AssertEquals(Hard, 0, "first hit just now: Hard has not reacted yet, no call");
+		}
+		else if (Case == 1)
+		{
+			T.AssertEquals(Normal, 0, "first hit between the delays: Normal has not reacted yet, no call");
+			T.AssertEquals(Hard, 1, "first hit between the delays: Hard has reacted, it calls");
+		}
+		else
+		{
+			T.AssertEquals(Normal, 1, "first hit long ago: Normal has reacted, it calls");
+			T.AssertEquals(Hard, 1, "first hit long ago: Hard has reacted, it calls");
 		}
 	}
 }

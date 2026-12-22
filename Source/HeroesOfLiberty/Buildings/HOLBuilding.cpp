@@ -382,6 +382,10 @@ int32 AHOLBuilding::TakeDamagePoints(const int32 Points)
 	{
 		DamageTaken = static_cast<uint16>(FMath::Min(static_cast<int32>(DamageTaken) + Taken, static_cast<int32>(MAX_uint16)));
 		LastHitTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+		if (FirstHitTime < 0.0)
+		{
+			FirstHitTime = LastHitTime;
+		}
 		ForceNetUpdate();
 		OnConstructionChanged.Broadcast();
 	}
@@ -447,6 +451,10 @@ void AHOLBuilding::OnRep_DamageTaken(const uint16 OldDamageTaken)
 	if (DamageTaken > OldDamageTaken)
 	{
 		LastHitTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+		if (FirstHitTime < 0.0)
+		{
+			FirstHitTime = LastHitTime;
+		}
 	}
 	OnConstructionChanged.Broadcast();
 }
