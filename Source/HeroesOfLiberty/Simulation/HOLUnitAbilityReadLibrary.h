@@ -79,6 +79,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UnitAbility")
 	static bool CastKnightChallenge(UHOLUnitSubsystem* Units, int32 UnitId, int32 RequiredOwner, int64 EndStep, int32 RadiusCm, int32 CooldownMs);
 
+	/** GLORFINDEL-1131 (prio:57, D1091): UHOLUnitSubsystem::GetNearestKnightRechargeMs, the read the script rule HOLKnightChallenge::NoteCast mirrors for the cell (0 = one is ready). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UnitAbility")
+	static int32 GetNearestKnightRechargeMs(UHOLUnitSubsystem* Units, int32 OwnerSlot);
+
 	/** GALADRIEL-1435a: UHOLUnitSubsystem::CastNecroCurse, the liaison of the script rule HOLNecroCurse (no rule here). Returns how many enemies were cursed. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UnitAbility")
 	static int32 CastNecroCurse(UHOLUnitSubsystem* Units, int32 UnitId, int32 RequiredOwner, bool bTowerResearched);

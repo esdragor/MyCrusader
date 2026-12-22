@@ -1288,6 +1288,12 @@ bool UHOLUnitSubsystem::CastKnightChallenge(const uint32 UnitId, const int32 Req
 	return true;
 }
 
+int32 UHOLUnitSubsystem::GetNearestKnightRechargeMs(const int32 OwnerSlot)
+{
+	// Stub (GLORFINDEL-1131 red commit): the fix reads each living Knight's KnightChallengeCooldownMs.
+	return 0;
+}
+
 int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched)
 {
 	return CastNecroCurseAt(UnitId, RequiredOwner, bTowerResearched, FVector::ZeroVector, -1.f);
