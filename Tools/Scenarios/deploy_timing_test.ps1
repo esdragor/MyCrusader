@@ -129,8 +129,24 @@ function Test-RealCamera() {
     if (-not $Ok) { $Fails++ }
     if ($Fails -eq 0) { return 0 } else { return 1 }
 }
+# ELROND-2150 (prio:175, E-deploy, mise en place par triche) : toute la triche (hol.Units.Spawn, hol.Cheat.SpawnBuilding) est UN seul bloc de mise en place,
+# AVANT le premier geste (hol.Select.* / hol.Mouse.* / hol.UI.Key / hol.Select.RightClickGround) : apres lui, le scenario ne fait plus que des gestes
+# reels (une Maison posee par triche au milieu du defilement de camera de l'etape 11 melangeait triche et geste).
+function Test-SetupBlock() {
+    $FirstGesture = -1; $Late = @()
+    for ($i = 0; $i -lt $Lines.Count; $i++) {
+        $L = $Lines[$i]
+        if ($L -match '^\s*#') { continue }
+        if ($FirstGesture -lt 0 -and $L -match '^hol\.(Select\.(LeftClickGround|RightClickGround|ClickUnit)|Mouse\.(Click|Drag)|UI\.Key)\b') { $FirstGesture = $i; continue }
+        if ($FirstGesture -ge 0 -and $L -match '^hol\.(Units\.Spawn|Cheat\.SpawnBuilding)\b') { $Late += ("l.{0} {1}" -f ($i + 1), $L) }
+    }
+    $Ok = ($FirstGesture -ge 0) -and ($Late.Count -eq 0)
+    Write-Host ("{0} mise en place par triche : premier geste l.{1}, {2} ligne(s) de triche apres lui (0 attendue){3}" -f $(if ($Ok) { "PASS" } else { "FAIL" }), ($FirstGesture + 1), $Late.Count, $(if ($Late.Count) { " : " + ($Late -join " | ") } else { "" }))
+    if ($Ok) { return 0 } else { return 1 }
+}
 $Fail += Test-Capture "deploy_deploying" $DeployMs
 $Fail += Test-Capture "deploy_packing" $PackMs
+$Fail += Test-SetupBlock
 $Fail += Test-WaitBeforeReport "deploy_arrive_mounting" $DeployMs
 $Fail += Test-WaitBeforeReport "deploy_attack_mounting" $DeployMs
 $Fail += Test-OrderCapture "deploy_move_unmounting" 0.3 $PackMs
