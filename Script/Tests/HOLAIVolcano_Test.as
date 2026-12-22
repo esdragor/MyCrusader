@@ -420,6 +420,44 @@ void Test_AIVolcanoBaitIsOnlyAUnitThatCanReachTheTarget(FUnitTest& T)
 	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), OnlyFar, Data).bSend, "with the time to walk (45 s) the same foot soldier is sent");
 }
 
+// ELROND-2015b (prio:64 rest: "the foot soldier unit 11 is sent from 45 s"; cause seen in the log of volcano_bait 2026-12-22 20:29: "volcano bait: 1 unit(s) sent to ... sec 45, unit 11 kind
+// ManAtArms (fast soldiers in the army: 1)", 84 orders, then the cavalryman took over at ~28 s): D1083 / Q1 = A says "ONE FAST soldier (light cavalry if the army has some, else a foot
+// soldier)". The foot soldier's long walk made its window open at 45 s, before the cavalryman's (a few seconds), so it was named although cavalry could do the job. A foot soldier is
+// only the bait when no fast soldier can reach the target before the lava; a cavalryman that cannot (too far) does not block it.
+void Test_AIVolcanoBaitIsNotAFootSoldierWhileACavalrymanCanServe(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army;
+	FHOLAIUnit Foot = ArmyUnit(11, n"ManAtArms", 0);
+	Foot.Location = FVector(26500.f, 0.f, 0.f);
+	Army.Add(Foot);
+	FHOLAIUnit Horse = ArmyUnit(12, n"LightCavalry", 2);
+	Horse.Location = FVector(9000.f, 0.f, 0.f);
+	Army.Add(Horse);
+	int FootNamed = 0;
+	int HorseNamed = 0;
+	for (int Seconds = 45; Seconds > 15; Seconds--)
+	{
+		const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Seconds), OneLayout(), Army, Data);
+		for (int Index = 0; Index < Plan.UnitIds.Num(); Index++)
+		{
+			FootNamed += (Plan.UnitIds[Index] == 11) ? 1 : 0;
+			HorseNamed += (Plan.UnitIds[Index] == 12) ? 1 : 0;
+		}
+	}
+	T.AssertEquals(0, FootNamed, "the foot soldier is never the bait while a cavalryman can reach the target");
+	T.AssertTrue(HorseNamed > 0, "the cavalryman is the bait, in its own window");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), Army, Data).bSend, "45 s: nobody is sent yet (the cavalryman's window is not open)");
+
+	Army[1].Location = FVector(60000.f, 0.f, 0.f);
+	const FHOLAIBaitPlan Late = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), Army, Data);
+	T.AssertTrue(Late.bSend, "a cavalryman too far to arrive does not block the foot soldier that can");
+	if (Late.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(11, Late.UnitIds[0], "the foot soldier serves when no cavalryman can");
+	}
+}
+
 // ELROND-1115 (prio:62, D427, cause proved by ELROND-1025): the bait aims at the flow the cycle DREW (the site view's FlowIndex), not at Flows[0]. Two flows: flow 0 along X from the
 // crater, flow 1 along Y; a site whose FlowIndex is 1 sends the bait to the point of flow 1, 50 m along it; a site with no flow drawn (-1) sends none.
 TArray<FHOLVolcanoSiteLayout> TwoFlowLayout()
