@@ -11,7 +11,7 @@ $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('batchreport-' + [guid]::NewGuid().
 New-Item -ItemType Directory -Path $Tmp -Force | Out-Null
 $all = @('APPELS_DECLARES: 40', 'HEURE_DEBUT/HEURE_FIN: 10:00 / 10:20', 'PREMIER_BUILD: sans C++   BUILD: PASS', 'TEST_ROUGE: abc1234 + assertit l effet : oui   TEST_ROUGE_SEPARE: oui',
   'COMMITS: 2, dernier a 10:15, merge_main_fait: oui', 'TESTS: 2516/2516 ; TESTS_TAUTOLOGIQUES: 0', 'ESSAIS: aucun', 'QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune',
-  'FAIT / RESTE:', ('NON V' + [char]0xC9 + 'RIFI' + [char]0xC9 + ': le son'), 'PROCESSUS_DETACHES: aucun', 'ANOMALIES_PROCESSUS: aucune', 'GIT_STATUS_PRINCIPALE: inchangee : oui')
+  'FAIT / RESTE:', ('NON V' + [char]0xC9 + 'RIFI' + [char]0xC9 + ': le son'), 'PROCESSUS_DETACHES: aucun', 'ANOMALIES_PROCESSUS: aucune', 'GIT_STATUS_PRINCIPALE: inchangee : oui', 'DIAGNOSTICS_AS: 0 erreur', 'EDITS_REFUSES: 0')
 $enc = New-Object Text.UTF8Encoding $false
 [IO.File]::WriteAllText((Join-Path $Tmp 'AGA-1.md'), ((($all + 'AFTER_COMMIT: PASS build 486 s, tests 2516/2516') -join "`r`n") + "`r`n"), $enc)
 $partial = @($all | Where-Object { $_ -notmatch '^(ANOMALIES_PROCESSUS|GIT_STATUS_PRINCIPALE)' })
@@ -22,8 +22,13 @@ $code = $LASTEXITCODE
 $line = ($out -join "`n")
 Check ($out.Count -eq 1) 'sortie : UNE seule ligne de bilan' "n=$($out.Count) out=$line"
 Check ($line -match '^BILAN LOT 1/3 finis') 'bilan : 1 rapport complet sur 3 agents' $line
-Check ($line -match 'AGA-1 13/13') 'agent complet : 13/13' $line
-Check ($line -match 'AGB-2 11/13' -and $line -match 'manque ANOMALIES_PROCESSUS' -and $line -match 'GIT_STATUS_PRINCIPALE') 'agent partiel : 11/13 et les champs manquants nommes' $line
+Check ($line -match 'AGA-1 15/15') 'agent complet : 15/15' $line
+Check ($line -match 'AGB-2 13/15' -and $line -match 'manque ANOMALIES_PROCESSUS' -and $line -match 'GIT_STATUS_PRINCIPALE') 'agent partiel : 13/15 et les champs manquants nommes' $line
+# prio:288 (D1096, option B) : DIAGNOSTICS_AS et EDITS_REFUSES sont obligatoires (15 champs) ; un rapport aux 13 champs d'origine n'est plus fini.
+$old13 = @($all | Where-Object { $_ -notmatch '^(DIAGNOSTICS_AS|EDITS_REFUSES)' })
+[IO.File]::WriteAllText((Join-Path $Tmp 'AGD-4.md'), (($old13 -join "`r`n") + "`r`n"), $enc)
+$o13 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGD-4' -ReportDir $Tmp) -join "`n")
+Check ($o13 -match 'AGD-4 13/15 manque DIAGNOSTICS_AS,EDITS_REFUSES' -and $o13 -match '^BILAN LOT 0/1 finis') 'rapport aux 13 champs d''origine : 13/15, manque DIAGNOSTICS_AS,EDITS_REFUSES, pas fini' $o13
 Check ($line -match 'AGC-3 sans rapport') 'agent sans rapport nomme' $line
 Check ($line -match 'AFTER_COMMIT PASS build 486 s, tests 2516/2516') 'ligne AFTER_COMMIT de l''agent recopiee' $line
 Check ($code -eq 1) 'code 1 tant qu''un agent n''a pas fini' "code=$code"
@@ -38,8 +43,8 @@ Copy-Item (Join-Path $Tmp 'AGA-1.md') (Join-Path $Tmp2 'AGA-1.md'); Copy-Item (J
 $r1 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGA-1,AGB-2' -ReportDir $Tmp2 -MarkRead) -join [char]10)
 $r2 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGA-1,AGB-2' -ReportDir $Tmp2 -MarkRead) -join [char]10)
 Check ($r1 -notmatch 'deja lu') 'renvoi : 1re lecture, rien n''est deja lu' $r1
-Check ($r2 -match 'AGA-1 13/13 deja lu') 'renvoi : 2e lecture du rapport complet = deja lu' $r2
-Check ($r2 -notmatch 'AGB-2 11/13[^;]*deja lu') 'renvoi : un rapport partiel n''est jamais marque lu' $r2
+Check ($r2 -match 'AGA-1 15/15 deja lu') 'renvoi : 2e lecture du rapport complet = deja lu' $r2
+Check ($r2 -notmatch 'AGB-2 13/15[^;]*deja lu') 'renvoi : un rapport partiel n''est jamais marque lu' $r2
 Add-Content -LiteralPath (Join-Path $Tmp2 'AGA-1.md') -Value 'AFTER_COMMIT: PASS build 500 s, tests 2517/2517'
 $r3 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agents 'AGA-1' -ReportDir $Tmp2 -MarkRead) -join [char]10)
 Check ($r3 -notmatch 'deja lu' -and $r3 -match 'tests 2517/2517') 'renvoi : rapport change depuis la lecture = relu en entier' $r3
@@ -59,7 +64,7 @@ $j1 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -FromJour $J
 $j1c = $LASTEXITCODE
 $j1l = ($j1 -join "`n")
 Check ($j1.Count -eq 1 -and $j1l -match '^BILAN LOT 1/2 finis') 'veilleur : -FromJour + -Match = 2 agents du tableau, 1 fini' $j1l
-Check ($j1l -match 'AGA-1 13/13' -and $j1l -match 'AGB-2 11/13' -and $j1l -notmatch 'AGZ-9') 'veilleur : agents du tableau rendus, AGZ-9 filtre par -Match, AGA-1 une seule fois' $j1l
+Check ($j1l -match 'AGA-1 15/15' -and $j1l -match 'AGB-2 13/15' -and $j1l -notmatch 'AGZ-9') 'veilleur : agents du tableau rendus, AGZ-9 filtre par -Match, AGA-1 une seule fois' $j1l
 Check ($j1c -eq 1) 'veilleur : code 1 tant qu''un agent du tableau n''a pas fini' "code=$j1c"
 $j2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -FromJour $Jour -ReportDir $Tmp3)
 Check (($j2 -join "`n") -match '^BILAN LOT 1/3 finis' -and ($j2 -join "`n") -match 'AGZ-9 sans rapport') 'veilleur : sans -Match, tous les agents du tableau (3 distincts)' ($j2 -join "`n")

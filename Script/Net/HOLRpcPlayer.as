@@ -1575,7 +1575,7 @@ for (FString Command : Commands)
 			}
 			// FARAMIR-1800: the client read (cell seconds, ground ring), the slot's replicated mirror.
 			AHOLGameState DefiNoteState = Cast<AHOLGameState>(Gameplay::GetGameState());
-			HOLKnightChallenge::NoteCast(DefiNoteState, Slot, int(Gameplay::GetTimeSeconds() * 1000.0));
+			HOLKnightChallenge::NoteCast(DefiNoteState, Slot, int(Gameplay::GetTimeSeconds() * 1000.0), UnitId, HOLUnitAbilityRead::GetNearestKnightRechargeMs(Units, Slot)); // GLORFINDEL-1131 (prio:57, D1091): cell = nearest recharge of the slot's living Knights, ring = the Knight that cast.
 			// FARAMIR-2230 instrumentation (L29-3): does the cast reach NoteCast, and does the mirror read back what was written (state null? authority? index ok?).
 			if (DefiNoteState == nullptr)
 				Log(n"LogHOLMatch", f"DefiProbe NoteCast: game state NULL, slot {Slot}");

@@ -50,6 +50,7 @@ bool FHOLKnightRingTest::RunTest(const FString& Parameters)
 	}
 	TestEqual(TEXT("the ring's radius is the table's DamageRedirectRadius"), static_cast<float>(Rings[0].Radius), KnightRow->DamageRedirectRadius);
 	TestEqual(TEXT("the ring is centred on the Knight"), Rings[0].Location, Own.Location);
+	TestEqual(TEXT("the ring carries its Knight's id (the Defi ring follows only the Knight that cast, GLORFINDEL-1131)"), Rings[0].UnitId, Own.UnitId);
 	const FString Expected = FString::Printf(TEXT("knight (%.0f, %.0f) %.0f"), Own.Location.X, Own.Location.Y, KnightRow->DamageRedirectRadius);
 	TestEqual(TEXT("AuraRingsDescription's part, from the table"), Rings[0].Description, Expected);
 	TestTrue(TEXT("the part names the knight"), Rings[0].Description.StartsWith(TEXT("knight (")));

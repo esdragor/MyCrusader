@@ -262,6 +262,8 @@ public:
 	/** D864 + D865: a Virtuous Knight's ring on the ground (its damage redirect, DamageRedirectRadius of the unit type table), and the part of AuraRingsDescription it adds. */
 	struct FKnightRing
 	{
+		/** GLORFINDEL-1131 (prio:57, D1091): the Knight's unit id, so the Defi ring follows only the Knight that cast (the mirror's caster index). */
+		uint32 UnitId = 0;
 		FVector Location = FVector::ZeroVector;
 		double Radius = 0.0;
 		FString Description;

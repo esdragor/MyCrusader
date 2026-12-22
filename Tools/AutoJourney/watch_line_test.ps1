@@ -48,7 +48,7 @@ Check ($Code -eq 2) 'missing -Main repo : exit 2' "code=$Code out=$($o -join '|'
 # table, filtered by -Lot) and stays quiet (exit 0) until EVERY agent of the lot has its 13 fields : ONE relance (exit 3) for N finished agents, never one per agent.
 # The lot holds an ordinary agent AND an integration agent (INTEG-*), the two launch paths of brief_commun 3n (-Integration and ordinary).
 $nv = 'NON V' + [char]0xC9 + 'RIFI' + [char]0xC9
-$full = @('APPELS_DECLARES: 40', 'HEURE_DEBUT/HEURE_FIN: 10:00 / 10:20', 'PREMIER_BUILD: sans C++   BUILD: PASS', 'TEST_ROUGE: abc1234 + assertit l effet : oui   TEST_ROUGE_SEPARE: oui', 'COMMITS: 2, dernier a 10:15, merge_main_fait: oui', 'TESTS: 5/5 ; TESTS_TAUTOLOGIQUES: 0', 'ESSAIS: aucun', 'QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune', 'FAIT / RESTE:', "${nv}: rien", 'PROCESSUS_DETACHES: aucun', 'ANOMALIES_PROCESSUS: aucune', 'GIT_STATUS_PRINCIPALE: inchangee : oui')
+$full = @('APPELS_DECLARES: 40', 'HEURE_DEBUT/HEURE_FIN: 10:00 / 10:20', 'PREMIER_BUILD: sans C++   BUILD: PASS', 'TEST_ROUGE: abc1234 + assertit l effet : oui   TEST_ROUGE_SEPARE: oui', 'COMMITS: 2, dernier a 10:15, merge_main_fait: oui', 'TESTS: 5/5 ; TESTS_TAUTOLOGIQUES: 0', 'ESSAIS: aucun', 'QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune', 'FAIT / RESTE:', "${nv}: rien", 'PROCESSUS_DETACHES: aucun', 'ANOMALIES_PROCESSUS: aucune', 'GIT_STATUS_PRINCIPALE: inchangee : oui', 'DIAGNOSTICS_AS: 0 erreur', 'EDITS_REFUSES: 0')
 $Rap2 = Join-Path $Tmp 'Rapports2'; New-Item -ItemType Directory -Path $Rap2 -Force | Out-Null
 $Jour = Join-Path $Tmp 'Jour.md'; $State2 = Join-Path $Tmp 'watch2.state'
 Put $Jour ((@('## Agents du 2026-12-09', '', '| Agent | Worktree | Branche | Commits | Tache | C++ |', '| LOTA-1 | wt-a | br-a | - | ordinary | non |', '| INTEG-1 | wt-i | integ-1 | - | integration | non |', '| AUTRE-9 | wt-z | br-z | - | other lot | non |', '', '## Bilan') -join "`r`n") + "`r`n")
@@ -60,7 +60,7 @@ $o = Run $L
 Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-ATTEND .*1/2') 'lot : ordinary agent finished, integration agent not : still waiting, NO relance (worktree and report changed meanwhile)' "code=$Code out=$($o -join '|')"
 Put (Join-Path $Rap2 'INTEG-1.md') (($full -join "`r`n") + "`r`n")
 $o = Run $L
-Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-FINI ' -and $o[0] -match 'BILAN LOT 2/2 finis' -and $o[0] -match 'INTEG-1 13/13' -and $o[0] -match 'LOTA-1 13/13') 'lot : both agents (ordinary + INTEG-*) finished = ONE line LOT-FINI with the BILAN LOT, exit 3' "code=$Code out=$($o -join '|')"
+Check ($Code -eq 3 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-FINI ' -and $o[0] -match 'BILAN LOT 2/2 finis' -and $o[0] -match 'INTEG-1 15/15' -and $o[0] -match 'LOTA-1 15/15') 'lot : both agents (ordinary + INTEG-*) finished = ONE line LOT-FINI with the BILAN LOT, exit 3' "code=$Code out=$($o -join '|')"
 $o = Run $L
 Check ($Code -eq 0 -and $o.Count -eq 1 -and $o[0] -match '^VEILLEUR LOT-DEJA-FINI ') 'lot : already announced = ONE line LOT-DEJA-FINI, exit 0 (one relance only)' "code=$Code out=$($o -join '|')"
 # WATCH-1625 : the veilleur also reads the agent reports Docs\Rapports\<NOM>-<HHmm>[suffix].md (NOM = worktree name in capitals). A worktree whose agent finished a check WITHOUT commit

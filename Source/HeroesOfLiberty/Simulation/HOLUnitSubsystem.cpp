@@ -1288,6 +1288,35 @@ bool UHOLUnitSubsystem::CastKnightChallenge(const uint32 UnitId, const int32 Req
 	return true;
 }
 
+int32 UHOLUnitSubsystem::GetNearestKnightRechargeMs(const int32 OwnerSlot)
+{
+	// The smallest KnightChallengeCooldownMs left among the LIVING Knights of OwnerSlot; a living Knight with none left (never cast included) makes it 0; no Knight: 0.
+	static const FName KnightType(TEXT("VirtuousKnight"));
+	UMassEntitySubsystem* EntitySubsystem = GetWorld() ? GetWorld()->GetSubsystem<UMassEntitySubsystem>() : nullptr;
+	if (!EntitySubsystem)
+	{
+		return 0;
+	}
+	FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
+	int32 Nearest = INT32_MAX;
+	for (const auto& Pair : Units)
+	{
+		const FHOLUnitRecord& Record = Pair.Value;
+		if (Record.bDying || Record.TypeName != KnightType)
+		{
+			continue;
+		}
+		const FHOLUnitStateFragment* State = EntityManager.GetFragmentDataPtr<FHOLUnitStateFragment>(Record.Entity);
+		const FHOLCombatFragment* Combat = EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(Record.Entity);
+		if (!State || !Combat || Combat->DeathStep >= 0 || State->CurrentHealth <= 0.f || State->OwnerPlayer != OwnerSlot)
+		{
+			continue;
+		}
+		Nearest = FMath::Min(Nearest, FMath::Max(Combat->KnightChallengeCooldownMs, 0));
+	}
+	return Nearest == INT32_MAX ? 0 : Nearest;
+}
+
 int32 UHOLUnitSubsystem::CastNecroCurse(const uint32 UnitId, const int32 RequiredOwner, const bool bTowerResearched)
 {
 	return CastNecroCurseAt(UnitId, RequiredOwner, bTowerResearched, FVector::ZeroVector, -1.f);
