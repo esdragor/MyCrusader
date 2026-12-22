@@ -1680,6 +1680,12 @@ bool UHOLUnitSubsystem::IsOutsidePopulation(const uint32 UnitId) const
 	return Unit && Unit->bOutsidePopulation;
 }
 
+int32 UHOLUnitSubsystem::RemoveOutsidePopulationUnitsOf(const uint8 Owner)
+{
+	// CELEBORN-2245 stub (red first): removes nothing.
+	return 0;
+}
+
 namespace
 {
 	/** The health statistic a unit of these constants reads (the Ram: RamHealth; a unit of the base: CoreUnitHealth; else NAME_None). */
