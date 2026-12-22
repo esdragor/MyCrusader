@@ -262,6 +262,15 @@ protected:
 	int32 CavalryArmorPercent[FHOLMatchConfig::MaxSlots] = {};
 	/** CELEBORN-2015 (prio:336): the percent each slot's Carved Bones (SkeletonArmor) take off the hits its Legions Skeletons take (HOLTechnology::GetArmorPercentFor). */
 	int32 SkeletonArmorPercent[FHOLMatchConfig::MaxSlots] = {};
+	/** CELEBORN-2015b (prio:336): the percent each slot's Poisoned Blades (PoisonDamage) lay as poison, and the poison running on each victim (by unit identifier; ticked once a step, before the blows). */
+	int32 PoisonPercent[FHOLMatchConfig::MaxSlots] = {};
+	struct FPoison
+	{
+		int32 TicksLeft = 0;
+		int32 MsToTick = 0;
+		float PerTick = 0.f;
+	};
+	TMap<uint32, FPoison> Poisoned;
 	/** S5: the percent each slot's technologies add to the Mangonel's damage (Heavy Munitions, HOLSiege::GetDamageStat). */
 	int32 MangonelDamagePercent[FHOLMatchConfig::MaxSlots] = {};
 	/** T6: the percent the technologies of Attacker's player add to its attack, by the attack's type (S5: or by its type, the Mangonel's). */

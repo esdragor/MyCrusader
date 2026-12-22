@@ -194,15 +194,19 @@ bool HOLTechnology::IsSkeletonType(const FName TypeName)
 	return false;
 }
 
-// CELEBORN-2015b (prio:336): red stub, the Poisoned Blades have no rule yet (nothing poisons).
+// CELEBORN-2015b (prio:336, Q-celeborn-2015-poison option A): the Poisoned Blades are the Damned Warrior's; one blow lays PercentOfBlow % of itself, over PoisonTicks ticks.
 bool HOLTechnology::IsPoisonerType(const FName TypeName)
 {
-	return false;
+	return TypeName == FName(TEXT("DamnedWarrior"));
 }
 
 float HOLTechnology::GetPoisonDamagePerTick(const int32 Mode, const int32 PercentOfBlow, const float Blow)
 {
-	return 0.f;
+	if (Mode != 1 || PercentOfBlow <= 0 || Blow <= 0.f)
+	{
+		return 0.f;
+	}
+	return Blow * static_cast<float>(PercentOfBlow) / 100.f / static_cast<float>(PoisonTicks);
 }
 
 int32 HOLTechnology::GetArmorPercentFor(const FName TypeName, const int32 ArmorCategoryMask, const int32 InfantryPercent, const int32 CavalryPercent, const int32 SkeletonPercent)

@@ -1172,6 +1172,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		InfantryArmorPercent[Slot] = 0;
 		CavalryArmorPercent[Slot] = 0;
 		SkeletonArmorPercent[Slot] = 0;
+		PoisonPercent[Slot] = 0;
 		MangonelDamagePercent[Slot] = 0;
 	}
 	if (const AGameStateBase* GameState = World ? World->GetGameState() : nullptr)
@@ -1187,6 +1188,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				InfantryArmorPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::InfantryArmorStat);
 				CavalryArmorPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::CavalryArmorStat);
 				SkeletonArmorPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::SkeletonArmorStat);
+				PoisonPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::PoisonDamageStat);
 				MangonelDamagePercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLSiege::GetDamageStat(FName(TEXT("Mangonel"))));
 			}
 		}
@@ -2068,6 +2070,28 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 			&& Fighters[Index].State->CurrentHealth > 0)
 		{
 			BuildingStrikers.Add(Index);
+		}
+	}
+
+	// CELEBORN-2015b (prio:336): the poison the Damned Warriors' blows laid (Poisoned Blades): one tick every PoisonTickMs for PoisonTicks, never killing (the health stops at 1, as the traps' D159).
+	for (auto Poison = Poisoned.CreateIterator(); Poison; ++Poison)
+	{
+		const FMassEntityHandle PoisonedEntity = Units ? Units->FindEntity(Poison.Key()) : FMassEntityHandle();
+		const int32 Victim = PoisonedEntity.IsSet() ? FindFighter(PoisonedEntity) : INDEX_NONE;
+		if (Victim == INDEX_NONE || Fighters[Victim].State->CurrentHealth <= 0)
+		{
+			Poison.RemoveCurrent();
+			continue;
+		}
+		Poison.Value().MsToTick -= StepMs;
+		if (Poison.Value().MsToTick <= 0)
+		{
+			Fighters[Victim].State->CurrentHealth = FMath::Max(Fighters[Victim].State->CurrentHealth - Poison.Value().PerTick, 1.f);
+			Poison.Value().MsToTick += HOLTechnology::PoisonTickMs;
+			if (--Poison.Value().TicksLeft <= 0)
+			{
+				Poison.RemoveCurrent();
+			}
 		}
 	}
 
@@ -3595,6 +3619,18 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		AssistNeighbours(Target, Fighter, StepIndex, StepMs);
 		++Combat.Hits;
 		Combat.DamageDealt += Dealt;
+		// CELEBORN-2015b (prio:336, Q-celeborn-2015-poison option A, hol.Legions.PoisonMode): a Damned Warrior of a seat that knows the Poisoned Blades poisons its victim; a new blow restarts it, never stacks.
+		if (Fighter.State->OwnerPlayer < FHOLMatchConfig::MaxSlots && HOLTechnology::IsPoisonerType(Constants.TypeName))
+		{
+			const float PerTick = HOLTechnology::GetPoisonDamagePerTick(CVarLegionPoisonMode.GetValueOnAnyThread(), PoisonPercent[Fighter.State->OwnerPlayer], Dealt);
+			if (PerTick > 0.f)
+			{
+				FPoison& Poison = Poisoned.FindOrAdd(Enemy.UnitId);
+				Poison.TicksLeft = HOLTechnology::PoisonTicks;
+				Poison.MsToTick = HOLTechnology::PoisonTickMs;
+				Poison.PerTick = PerTick;
+			}
+		}
 		++TotalHits;
 		// AR6-c: the blow's sound, once per blow (solo / host / client; no subsystem on a dedicated server).
 		UHOLCombatSoundSubsystem::RaiseForSlot(World, Constants.TypeName, Fighter.State->OwnerPlayer, UHOLCombatSoundSubsystem::AttackSlot, Fighter.Location);

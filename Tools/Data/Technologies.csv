@@ -29,7 +29,7 @@ NecroTower,Tour des nécromanciens,Faction,Legions,Necropolis,2,0,"(Food=200,Woo
 CarvedBones,Os taillés,Faction,Legions,Necropolis,1,0,"(Food=100,Wood=0,Stone=0,Gold=100)",30,,(SkeletonArmor),10,True
 PutridFlesh,Chair putride,Faction,Legions,Necropolis,1,0,"(Food=100,Wood=0,Stone=0,Gold=100)",30,,(ZombieHealth),10,True
 FuneralRites,Rites funèbres,Faction,Legions,BloodAltar,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(FuneralHeal),10,False
-PoisonedBlades,Lames empoisonnées,Faction,Legions,DamnedPit,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(PoisonDamage),20,False
+PoisonedBlades,Lames empoisonnées,Faction,Legions,DamnedPit,2,0,"(Food=200,Wood=0,Stone=0,Gold=200)",45,,(PoisonDamage),20,True
 SuturePit,Fosse de suture,Faction,Legions,Necropolis,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(AbominationUnlock),10,True
 MeleeAttackIII,Lames affûtées III,Military,Common,Forge,3,0,"(Food=450,Wood=0,Stone=0,Gold=300)",60,MeleeAttackII,(MeleeAttack),30,True
 RangedAttackIII,Empennage III,Military,Common,Forge,3,0,"(Food=450,Wood=0,Stone=0,Gold=300)",60,RangedAttackII,(RangedAttack),30,True
