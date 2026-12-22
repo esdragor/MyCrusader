@@ -77,7 +77,9 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"PoisonedBlades");
 
 	TArray<FName> Playable = HOLTechnologyCheck::GetPlayableTechnologies();
-	T.AssertEquals(36, Playable.Num(), "36 technologies are playable");
+	// 38 = the 36 of GLORFINDEL-2350b / ARWEN-2150 (20 + the 8 level III + SuturePit + the 4 Academy + the 3 Legions) + the Tempered Halberds and the Blessing of Arms (HALDIR-2350, Implemented True);
+	// the count was left at 36 when those two rows were added, the loops below listed them.
+	T.AssertEquals(38, Playable.Num(), "38 technologies are playable");
 
 	TArray<FHOLAITechnology> Table;
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");
