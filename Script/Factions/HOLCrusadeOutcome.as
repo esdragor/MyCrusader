@@ -93,11 +93,10 @@ namespace HOLCrusadeOutcome
 
 	// ARWEN-2350b: where the Disillusion falls: around the slot's main centre (CVar_DisillusionRadiusCm). A slot that has NO main centre (its forum is gone, bHasCentre false)
 	// has no place: the malus is not laid at the map origin (0, 0).
-	// STUB (red first): always a place; the correction returns Summary.bHasCentre.
 	bool DisillusionPlace(const FHOLAISummary& Summary, FVector& Place)
 	{
 		Place = Summary.CentreLocation;
-		return true;
+		return Summary.bHasCentre;
 	}
 
 	void ApplyEnd(UObject Context, int Slot, bool Succeeded)
