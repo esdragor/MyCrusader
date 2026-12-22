@@ -280,7 +280,10 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 
 	if (InName.IsEmpty() || !TooltipPanel)
 	{
-		ShownTooltip.Reset();
+		ShownTooltipName = FText::GetEmpty();
+		ShownTooltipEffect = FText::GetEmpty();
+		ShownTooltipCost = FHOLResources();
+		ShownTooltipMissing = FHOLResources();
 		SetToolTip(nullptr);
 		return;
 	}
@@ -290,19 +293,10 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 	TooltipEffect->SetText(InEffect);
 	TooltipEffect->SetVisibility(InEffect.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 
-	TArray<FString> Parts = { InName.ToString() };
-	for (int32 Index = 0; Index < NumResources; ++Index)
-	{
-		if (Cost[Resources[Index]] > 0)
-		{
-			Parts.Add(FString::Printf(TEXT("%s %d%s"), ResourceLetters[Index], Cost[Resources[Index]], Missing[Resources[Index]] > 0 ? TEXT(" missing") : TEXT("")));
-		}
-	}
-	if (!InEffect.IsEmpty())
-	{
-		Parts.Add(InEffect.ToString());
-	}
-	ShownTooltip = FString::Join(Parts, TEXT(" | "));
+	ShownTooltipName = InName;
+	ShownTooltipCost = Cost;
+	ShownTooltipMissing = Missing;
+	ShownTooltipEffect = InEffect;
 	if (GetToolTip() != TooltipPanel)
 	{
 		SetToolTip(TooltipPanel);
@@ -311,7 +305,26 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 
 FString UHOLGridCell::DescribeTooltip() const
 {
-	return ShownTooltip;
+	using namespace UE::HeroesOfLiberty::UI::GridCell;
+
+	// Joined here, at the read, from the texts SetTooltip was given: a LOCTEXT name or effect follows the current language (HALDIR-1240).
+	if (ShownTooltipName.IsEmpty())
+	{
+		return FString();
+	}
+	TArray<FString> Parts = { ShownTooltipName.ToString() };
+	for (int32 Index = 0; Index < NumResources; ++Index)
+	{
+		if (ShownTooltipCost[Resources[Index]] > 0)
+		{
+			Parts.Add(FString::Printf(TEXT("%s %d%s"), ResourceLetters[Index], ShownTooltipCost[Resources[Index]], ShownTooltipMissing[Resources[Index]] > 0 ? TEXT(" missing") : TEXT("")));
+		}
+	}
+	if (!ShownTooltipEffect.IsEmpty())
+	{
+		Parts.Add(ShownTooltipEffect.ToString());
+	}
+	return FString::Join(Parts, TEXT(" | "));
 }
 
 FString UHOLGridCell::DescribeContent() const

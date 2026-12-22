@@ -253,7 +253,11 @@ private:
 	void BroadcastCellClicked();
 
 	EHOLGridCellState State = EHOLGridCellState::Disabled;
-	FString ShownTooltip;
+	/** What SetTooltip was given (HALDIR-1240, prio:335): DescribeTooltip joins them at the read, so the journal follows hol.UI.Language (a joined string was frozen in the language of SetTooltip). Empty name: no tooltip. */
+	FText ShownTooltipName;
+	FHOLResources ShownTooltipCost;
+	FHOLResources ShownTooltipMissing;
+	FText ShownTooltipEffect;
 	/** The key last given by SetKey: kept so that one given before NativeOnInitialized built the text block is shown. */
 	FText KeyText;
 	/** The resource of the gain's logo, while the gain line is shown (DescribeContent). */
