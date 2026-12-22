@@ -10,6 +10,7 @@
 #include "Internationalization/Culture.h"
 #include "Internationalization/Internationalization.h"
 #include "Kismet/KismetInternationalizationLibrary.h"
+#include "Match/HOLForumMessagesReadLibrary.h"
 #include "Match/HOLResources.h"
 #include "Style/HOLUIStyles.h"
 #include "Widgets/HOLGridCell.h"
@@ -403,7 +404,7 @@ bool FHOLGridCellTooltipLanguageTest::RunTest(const FString& Parameters)
 	const FString PreviousLanguage = FInternationalization::Get().GetCurrentLanguage()->GetName();
 	ON_SCOPE_EXIT
 	{
-		UKismetInternationalizationLibrary::SetCurrentLanguage(PreviousLanguage, /*SaveToConfig*/ false);
+		UHOLForumMessagesReadLibrary::SetLanguageName(PreviousLanguage);
 		GEngine->DestroyWorldContext(World);
 		World->DestroyWorld(false);
 	};
@@ -413,17 +414,17 @@ bool FHOLGridCellTooltipLanguageTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	// The same call as hol.UI.Language / Settings > Language (it also loads the .locres of the culture).
-	UKismetInternationalizationLibrary::SetCurrentLanguage(TEXT("fr"), /*SaveToConfig*/ false);
+	// SetLanguageName = the call of hol.UI.Language / Settings > Language that also loads the game .locres in the test editor (HALDIR-2015b: a bare SetCurrentLanguage left the language on the French source there, Localization.ForceLoadGameLocalizationInEditor; "en" is the process language, which SetLanguageName never force-loads, so the test switches to ja).
+	UHOLForumMessagesReadLibrary::SetLanguageName(TEXT("fr"));
 	const FName Technology(TEXT("MeleeAttackI"));
 	Cell->SetTooltip(HOLGameNames::GetTechnologyName(Technology, nullptr), FHOLResources(0, 50, 0, 0), FHOLResources(), FText::GetEmpty());
 	const FString French = Cell->DescribeTooltip();
 
-	UKismetInternationalizationLibrary::SetCurrentLanguage(TEXT("en"), /*SaveToConfig*/ false);
-	const FString English = Cell->DescribeTooltip();
-	const FString ExpectedEnglish = HOLGameNames::GetTechnologyName(Technology, nullptr).ToString() + TEXT(" | W 50");
-	TestEqual(TEXT("after the switch to en the tooltip read is the English name, not the French frozen at SetTooltip"), English, ExpectedEnglish);
-	TestNotEqual(TEXT("the French and English tooltips differ"), French, English);
+	UHOLForumMessagesReadLibrary::SetLanguageName(TEXT("ja"));
+	const FString Japanese = Cell->DescribeTooltip();
+	const FString ExpectedJapanese = HOLGameNames::GetTechnologyName(Technology, nullptr).ToString() + TEXT(" | W 50");
+	TestEqual(TEXT("after the switch to ja the tooltip read is the Japanese name, not the French frozen at SetTooltip"), Japanese, ExpectedJapanese);
+	TestNotEqual(TEXT("the French and Japanese tooltips differ"), French, Japanese);
 	return true;
 }
 
