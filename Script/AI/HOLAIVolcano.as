@@ -144,6 +144,12 @@ namespace HOLAIVolcano
 				Plan.bSend = true;
 				Plan.Target = Target;
 			}
+			// ELROND-2015: a bait in charge (walking, or standing on the target and not ordered again) holds the window: the brain does not evacuate it before it has to leave.
+			Plan.bHold = Chosen > 0;
+			if (Plan.bHold)
+			{
+				Plan.Target = Target;
+			}
 			return Plan;
 		}
 		return Plan;
@@ -179,7 +185,7 @@ namespace HOLAIVolcano
 	// recalled at once, at 20 s, and paced between the bait and the evacuation (volcano_bait 2026-12-22 20:07: sec 20, unit 17 284 cm from the target, then bait / evacuate every thought).
 	bool ShouldEvacuateNow(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const FHOLAIVolcanoData& Data, const FHOLAIBaitPlan& Bait)
 	{
-		return !Bait.bSend && ShouldEvacuate(Level, Sites, Data);
+		return !Bait.bSend && !Bait.bHold && ShouldEvacuate(Level, Sites, Data);
 	}
 
 	// The next eruption window is far when every site is cooling (4) or at rest (5): Armed (1) can wake into the alert at any time (the altar), the alert
