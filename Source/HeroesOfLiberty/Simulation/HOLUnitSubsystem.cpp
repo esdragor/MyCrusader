@@ -1682,8 +1682,20 @@ bool UHOLUnitSubsystem::IsOutsidePopulation(const uint32 UnitId) const
 
 int32 UHOLUnitSubsystem::RemoveOutsidePopulationUnitsOf(const uint8 Owner)
 {
-	// CELEBORN-2245 stub (red first): removes nothing.
-	return 0;
+	TArray<uint32> Gone;
+	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
+	{
+		const FHOLUnitRecord& Record = Unit.Value;
+		if (Record.OwnerPlayer == Owner && Record.bOutsidePopulation && Record.ExpiresAt <= 0.0 && !Record.bDying)
+		{
+			Gone.Add(Unit.Key);
+		}
+	}
+	if (Gone.Num() > 0)
+	{
+		RequestDestroyUnits(Gone);
+	}
+	return Gone.Num();
 }
 
 namespace

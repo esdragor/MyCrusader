@@ -101,9 +101,23 @@ void UHOLCrusadeSubsystem::BeginCrusade(const int32 Slot)
 
 void UHOLCrusadeSubsystem::EndCrusade(const int32 Slot)
 {
-	if (FSlotState* State = Slots.Find(Slot))
+	FSlotState* State = Slots.Find(Slot);
+	if (State && State->bCrusading)
 	{
 		State->bCrusading = false;
+		DisbandCrusaders(Slot);
+	}
+}
+
+void UHOLCrusadeSubsystem::DisbandCrusaders(const int32 Slot)
+{
+	// CELEBORN-2245 (D89): the crusaders are ephemeral, they vanish with the crusade (success, failure, delay), alive and without a body.
+	UWorld* World = GetWorld();
+	UHOLUnitSubsystem* Units = World && World->GetNetMode() != NM_Client ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	if (Units)
+	{
+		const int32 Removed = Units->RemoveOutsidePopulationUnitsOf(static_cast<uint8>(Slot));
+		UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d crusade over, %d crusaders vanish (D89)"), Slot, Removed);
 	}
 }
 
@@ -236,8 +250,12 @@ FHOLCrusadeBoardGain UHOLCrusadeSubsystem::NoteMainCallSuccess(const int32 Slot,
 	const FHOLCrusadeBoardGain Gain = Board->CrusadeMainSuccess(State.GloryRanks, Contingents, MainCallGold);
 	State.Contingents = Contingents;
 	State.GloryRanks = Gain.Ranks;
-	// D1028: a successful crusade is over.
-	State.bCrusading = false;
+	// D1028: a successful crusade is over; its crusaders vanish (D89).
+	if (State.bCrusading)
+	{
+		State.bCrusading = false;
+		DisbandCrusaders(Slot);
+	}
 	return Gain;
 }
 
@@ -516,6 +534,7 @@ void UHOLCrusadeSubsystem::AdvanceSeconds(const float DeltaSeconds)
 			{
 				Crusader.bCrusading = false;
 				UE_LOG(LogTemp, Display, TEXT("Crusade: slot %d crusade failed: the delay of %d s is over"), Pair.Key, Crusader.CrusadeDelaySeconds);
+				DisbandCrusaders(Pair.Key);
 			}
 		}
 	}
