@@ -164,6 +164,12 @@ public:
 	bool CastKnightChallenge(uint32 UnitId, int32 RequiredOwner, int64 EndStep, float RadiusCm, int32 CooldownMs);
 
 	/**
+	 * GLORFINDEL-1131 (prio:57, D1091): the nearest recharge of the Defi among the LIVING Virtuous Knights of OwnerSlot: the smallest KnightChallengeCooldownMs left
+	 * (ms), 0 when one of them is ready (never cast included) or when the slot has no Knight. The script rule HOLKnightChallenge::NoteCast mirrors it for the cell.
+	 */
+	int32 GetNearestKnightRechargeMs(int32 OwnerSlot);
+
+	/**
 	 * GALADRIEL-1435a (Q-curses-0932f = A, D937): the Necromancer's curse, the LIAISON of the script rule (HOLNecroCurse.as). Lays the NecroticCurse morale effect
 	 * (Effects.csv: a Dealt malus, a duration, a radius) on every living unit of ANOTHER owner within that radius of the caster; the strength goes through
 	 * UHOLSpecializationSubsystem::CurseStrengthOf (+25 % once bTowerResearched, never stacked). Returns how many units were cursed; 0 for another type, a dying

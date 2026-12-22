@@ -73,11 +73,20 @@ namespace HOLKnightChallenge
 	}
 
 	// The server writes an accepted cast into the slot's mirror (authority only; no effect on a client). The numbers are the table row, never typed here.
-	void NoteCast(AHOLGameState State, int Slot, int NowMs)
+	// GLORFINDEL-1131 (prio:57, D1091): index 11 holds the id of the Knight that cast last (the ground ring follows only it). Stub (red commit): not written yet.
+	int MirrorCasterIndex()
+	{
+		return 11;
+	}
+
+	// GLORFINDEL-1131: CasterId = the Knight that cast; NearestRechargeMs = the smallest cool-down left among the slot's living Knights (0 = one is ready),
+	// UHOLUnitSubsystem::GetNearestKnightRechargeMs. Stub (red commit): still the last cast's own cool-down.
+	void NoteCast(AHOLGameState State, int Slot, int NowMs, int CasterId, int NearestRechargeMs)
 	{
 		if (State == nullptr)
 			return;
-		State.SetPowerCooldownEndMs(Slot, MirrorCooldownIndex(), NowMs + HOLDawnValues::CooldownMs());
+		State.SetPowerCooldownEndMs(Slot, MirrorCooldownIndex(), NearestRechargeMs > 0 ? NowMs + NearestRechargeMs : 0);
+		State.SetPowerCooldownEndMs(Slot, MirrorCasterIndex(), CasterId);
 		State.SetPowerCooldownEndMs(Slot, MirrorActiveIndex(), NowMs + HOLDawnValues::KnightChallengeDurationMs());
 		State.SetPowerCooldownEndMs(Slot, MirrorRadiusIndex(), ChallengeRadiusOfSlot(Slot));
 	}
