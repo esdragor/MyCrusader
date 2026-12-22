@@ -35,6 +35,9 @@ struct FHOLAIVolcanoData
 	// HALDIR-2045 (prio:323; PROVISIONAL): the bait's walking speed in cm/s as the volcano_bait trace measured it (light cavalry, 8.8 m/s); the summary gives no speed.
 	float BaitSpeed = 880.f;
 
+	// ELROND-1245 (PROVISIONAL): the walking speed in cm/s of a bait that is not cavalry (Tools/Data/UnitTypes.csv: Man-at-arms 697, Spearman 777; the summary gives no speed).
+	float BaitFootSpeed = 700.f;
+
 	// HALDIR-2045 (prio:323; PROVISIONAL): the longest a bait is sent before it must leave, in seconds (a unit farther than this arrives late).
 	float BaitMaxLeadSeconds = 30.f;
 
@@ -121,8 +124,8 @@ namespace HOLAIVolcano
 					// A fixed 5 s window left the cavalryman 29 m short at 15 s; the condition holds on while it walks (the time left and its walk shrink together).
 					FVector Offset = Army[Index].Location - Target;
 						Offset.Z = 0.f;
-						const float Travel = Offset.Size() / Math::Max(Data.BaitSpeed, 1.f);
-					if (bFast == (Pass == 0) && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
+						const float Travel = Offset.Size() / Math::Max(bFast ? Data.BaitSpeed : Data.BaitFootSpeed, 1.f); // ELROND-1245: speed by kind, and below only a unit that reaches the target before the lava (Travel <= Seconds) is a bait (a foot soldier 215 m away was named 79 times at 20 s)
+					if (bFast == (Pass == 0) && Travel <= Seconds && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
 					{
 						// GLORFINDEL-1156 (prio:323): a bait already standing on the target stays the bait but is not ordered again (the brain thinks every 5 steps: the reissued order
 							// made it pace across the point, 8 reversals in 8 s) and no other soldier takes its place.
