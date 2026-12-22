@@ -32,18 +32,25 @@ namespace UE::HeroesOfLiberty::Tests
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLMatchSubsystemFileTest, "HeroesOfLiberty.Match.SubsystemFile", UE::HeroesOfLiberty::Tests::Flags)
 bool FHOLMatchSubsystemFileTest::RunTest(const FString& Parameters)
 {
-	// What a dedicated server started with -MatchConfig=<file> goes through.
+	// Only the refusal of a missing file stays here (the expected Error is declared by this C++ test, a script cannot); the other
+	// assertions (file written, no configuration at first, default when none, file read, configuration from the file) live in
+	// Script/Tests/HOLMatchConfig_Test.as Test_MatchConfigSubsystemFile. The first part below is only the setup of the refusal.
 	const FHOLMatchConfig Written = UE::HeroesOfLiberty::Tests::MakeFilledConfig();
 	const FString Path = FPaths::Combine(FPaths::AutomationTransientDir(), TEXT("MatchConfig.json"));
-	TestTrue(TEXT("file written"), FFileHelper::SaveStringToFile(Written.ToJson(), *Path));
+	if (!FFileHelper::SaveStringToFile(Written.ToJson(), *Path))
+	{
+		AddError(TEXT("setup: the configuration file could not be written"));
+		return false;
+	}
 
 	// A game instance subsystem must live in a game instance (ClassWithin); Initialize is not needed here.
 	UGameInstance* GameInstance = NewObject<UGameInstance>(GetTransientPackage());
 	UHOLMatchSubsystem* Match = NewObject<UHOLMatchSubsystem>(GameInstance);
-	TestFalse(TEXT("no configuration at first"), Match->HasConfig());
-	TestTrue(TEXT("default when none"), Match->GetConfigOrDefault() == FHOLMatchConfig::MakeDefault());
-	TestTrue(TEXT("file read"), Match->LoadFromFile(Path));
-	TestTrue(TEXT("configuration from the file"), Match->HasConfig() && Match->GetConfigOrDefault() == Written);
+	if (!Match->LoadFromFile(Path))
+	{
+		AddError(TEXT("setup: the configuration file could not be loaded"));
+		return false;
+	}
 
 	AddExpectedError(TEXT("cannot read"), EAutomationExpectedErrorFlags::Contains, 1);
 	TestFalse(TEXT("missing file refused"), Match->LoadFromFile(Path + TEXT(".missing")));
