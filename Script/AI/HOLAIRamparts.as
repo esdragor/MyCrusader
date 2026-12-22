@@ -325,19 +325,17 @@ namespace HOLAIRamparts
 	}
 
 	// The orders of the entrance: the gate first, then the wall pieces queued behind it, all to the same builders (HOLAIOrder::IssueAIPlaceOrder: the server checks the
-	// placement and takes the cost). IssueAIPlaceOrder carries no yaw, so the gate (a piece turned 0 degrees: along X) is ordered only when the wall runs along X;
-	// across Y the gap stays open until the order learns the yaw (TYPES_A_EXPOSER). Returns how many pieces were ordered.
+	// placement and takes the cost). The gate carries its yaw (the order's Yaw, as the human's DoPlaceBuilding): 0 when the wall runs along X, 90 (a gate along Y)
+	// when it runs along Y, so the gap is closed by a gate whatever the axis. Returns how many pieces were ordered.
 	int IssueEntrance(int PlayerIndex, const FHOLAIEntrancePieces& Pieces, const TArray<int>& Builders)
 	{
 		int Ordered = 0;
 		bool bQueue = false;
-		if (Pieces.bAlongX)
+		const float GateYaw = Pieces.bAlongX ? 0.0f : 90.0f;
+		if (HOLAIOrder::IssueAIPlaceOrder(PlayerIndex, HOLWallLine::GateTypeName(), Pieces.Gate, Builders, bQueue, GateYaw))
 		{
-			if (HOLAIOrder::IssueAIPlaceOrder(PlayerIndex, HOLWallLine::GateTypeName(), Pieces.Gate, Builders, bQueue))
-			{
-				Ordered++;
-				bQueue = true;
-			}
+			Ordered++;
+			bQueue = true;
 		}
 		for (int Index = 0; Index < Pieces.Walls.Num(); Index++)
 		{

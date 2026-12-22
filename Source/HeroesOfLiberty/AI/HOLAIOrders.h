@@ -173,7 +173,7 @@ public:
 
 	/** Why a foundation of TypeName cannot go at Point for PlayerIndex (EHOLPlacementRefusal as an integer: 0 = it can), -1 for an unknown type. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|AI", meta = (WorldContext = "WorldContextObject"))
-	static int32 CheckAIPlacement(const UObject* WorldContextObject, int32 PlayerIndex, FName TypeName, FVector Point);
+	static int32 CheckAIPlacement(const UObject* WorldContextObject, int32 PlayerIndex, FName TypeName, FVector Point, float Yaw = 0.f);
 
 	/**
 	 * The free spot of TypeName nearest Centre, searched in rings of tiles around it (ring 0 touching, up to MaxRings), by the

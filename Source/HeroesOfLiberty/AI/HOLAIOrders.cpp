@@ -7,6 +7,7 @@
 #include "Buildings/HOLConstructionRules.h"
 #include "Buildings/HOLConstructionSubsystem.h"
 #include "Commands/HOLCommandSubsystem.h"
+#include "Commands/HOLConstructionCommand.h"
 #include "Commands/HOLPlayerOrders.h"
 #include "EngineUtils.h"
 #include "Engine/Engine.h"
@@ -166,7 +167,7 @@ bool UHOLAIOrderLibrary::IssueAIAttackBuildingOrder(const UObject* WorldContextO
 	return Building && HOLPlayerOrders::AttackBuilding(*World, PlayerIndex, AIOrdersToUnitIds(UnitIds), Building, bQueue);
 }
 
-int32 UHOLAIOrderLibrary::CheckAIPlacement(const UObject* WorldContextObject, const int32 PlayerIndex, const FName TypeName, const FVector Point)
+int32 UHOLAIOrderLibrary::CheckAIPlacement(const UObject* WorldContextObject, const int32 PlayerIndex, const FName TypeName, const FVector Point, const float Yaw)
 {
 	const UWorld* World = GetAuthorityWorld(WorldContextObject);
 	const FHOLBuildingTypeRow* Type = TypeName.IsNone() ? nullptr : UHOLBuildingSettings::FindType(TypeName);
@@ -176,7 +177,8 @@ int32 UHOLAIOrderLibrary::CheckAIPlacement(const UObject* WorldContextObject, co
 	{
 		return -1;
 	}
-	return static_cast<int32>(UHOLConstructionSubsystem::CheckPlacement(*World, UHOLConstructionSubsystem::SnapFootprint(*Type, Point), PlayerIndex));
+	// The turned footprint, as the server checks it at the order's yaw (a gate along Y is a footprint turned 90 degrees).
+	return static_cast<int32>(UHOLConstructionSubsystem::CheckPlacement(*World, UHOLConstructionSubsystem::SnapFootprint(*Type, Point, Yaw), PlayerIndex, nullptr, NAME_None, Yaw));
 }
 
 bool UHOLAIOrderLibrary::FindAIPlacement(const UObject* WorldContextObject, const int32 PlayerIndex, const FName TypeName, const FVector Centre,
@@ -219,7 +221,6 @@ bool UHOLAIOrderLibrary::FindAIFarmBlock(const UObject* WorldContextObject, cons
 bool UHOLAIOrderLibrary::IssueAIPlaceOrder(const UObject* WorldContextObject, const int32 PlayerIndex, const FName TypeName, const FVector Point,
 	const TArray<int32>& UnitIds, const bool bQueue, const float Yaw)
 {
-	(void)Yaw; // STUB (red commit): the yaw is not read yet
 	UWorld* World = GetAuthorityWorld(WorldContextObject);
 	if (!World || !HOLPlayerOrders::IsAccepted(PlayerIndex, 0))
 	{
@@ -227,13 +228,14 @@ bool UHOLAIOrderLibrary::IssueAIPlaceOrder(const UObject* WorldContextObject, co
 	}
 	// What the human's ghost shows before it sends the order: the placement checked here, the server (the construction at its
 	// step) checks it again and takes the cost.
-	const int32 Refusal = CheckAIPlacement(WorldContextObject, PlayerIndex, TypeName, Point);
+	const int32 Refusal = CheckAIPlacement(WorldContextObject, PlayerIndex, TypeName, Point, Yaw);
 	if (Refusal != 0)
 	{
 		UE_LOG(LogHOLMatch, Display, TEXT("AI order of slot %d: %s not placed at (%.0f, %.0f): %s"), PlayerIndex, *TypeName.ToString(), Point.X, Point.Y,
 			Refusal < 0 ? TEXT("not a building to place") : UHOLConstructionSubsystem::DescribeRefusal(static_cast<EHOLPlacementRefusal>(Refusal)));
 		return false;
 	}
+	const FHOLPlaceYawScope YawScope(Yaw); // the gate's axis, read by IssuePlace as the human's DoPlaceBuilding opens it
 	return HOLPlayerOrders::Place(*World, PlayerIndex, TypeName, Point, AIOrdersToUnitIds(UnitIds), bQueue);
 }
 
