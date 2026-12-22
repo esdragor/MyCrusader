@@ -138,7 +138,7 @@ namespace HOLGreatHarvest
 }
 
 // CELEBORN-2150 (D1089, prio:55): the casts waiting for their impact. The server (HOLRpcPlayer) keeps one strike per announced Great Harvest and ticks the list.
-// STUB on the first commit (TickStrikes finds nothing due, so the test is red).
+// Pure; the world-touching part is Script/Factions/HOLGreatHarvestCast.as.
 struct FHOLGreatHarvestStrike
 {
 	int LordUnitId = -1;
@@ -159,6 +159,16 @@ namespace HOLGreatHarvest
 	TArray<int> TickStrikes(TArray<FHOLGreatHarvestStrike>& Strikes, double NowSeconds)
 	{
 		TArray<int> Due;
+		for (int I = 0; I < Strikes.Num(); I++)
+		{
+			if (Tick(Strikes[I].Zone, NowSeconds))
+				Due.Add(Strikes[I].LordUnitId);
+		}
+		for (int I = Strikes.Num() - 1; I >= 0; I--)
+		{
+			if (!Strikes[I].Zone.bActive)
+				Strikes.RemoveAt(I);
+		}
 		return Due;
 	}
 }

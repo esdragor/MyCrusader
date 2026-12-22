@@ -591,6 +591,8 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 	TArray<FHOLCurseVisual> CurseVisuals;
 	// CELEBORN-1530: the casts whose life drain still runs (HOLNecroDrain::Tick), ticked by the server below.
 	TArray<FHOLNecroDrain> NecroDrains;
+	// CELEBORN-2150 (D1089), server only: the announced Great Harvest casts waiting for their impact (HOLGreatHarvest::TickStrikes), ticked below.
+	TArray<FHOLGreatHarvestStrike> GreatHarvestStrikes;
 
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
@@ -610,6 +612,7 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 		{
 			HOLFactionPowerServer::TickPendingCasts();
 			TickPendingCurses();
+			TickGreatHarvest();
 				TickCurseVisuals();
 				TickNecroDrains();
 			TickPendingRaises();
@@ -1463,6 +1466,37 @@ for (FString Command : Commands)
 			if (!NecroDrains[i].bActive)
 			{
 				NecroDrains.RemoveAt(i);
+			}
+		}
+	}
+
+	// CELEBORN-2150 (D1089), server only: the Damned Lord announces the Great Harvest at his place; the impact comes HOLGreatHarvest::DelaySeconds later (TickGreatHarvest).
+	// Returns false when the Lord is gone. The kit cell that calls this (level 10 ultimate, D681 (2)) is not written yet.
+	bool StartGreatHarvestNow(int LordUnitId)
+	{
+		const FHOLGreatHarvestStrike Strike = HOLGreatHarvestCast::Begin(LordUnitId, Gameplay::GetTimeSeconds());
+		if (!Strike.Zone.bActive)
+			return false;
+		GreatHarvestStrikes.Add(Strike);
+		return true;
+	}
+
+	// Server tick: every announced Great Harvest whose impact is due strikes once (executions, then the Lord's heal), then leaves the list.
+	void TickGreatHarvest()
+	{
+		if (GreatHarvestStrikes.Num() == 0)
+			return;
+		const TArray<FHOLGreatHarvestStrike> Waiting = GreatHarvestStrikes;
+		const TArray<int> Due = HOLGreatHarvest::TickStrikes(GreatHarvestStrikes, Gameplay::GetTimeSeconds());
+		for (int Each = 0; Each < Due.Num(); Each++)
+		{
+			for (int Found = 0; Found < Waiting.Num(); Found++)
+			{
+				if (Waiting[Found].LordUnitId == Due[Each])
+				{
+					HOLGreatHarvestCast::ApplyNow(Due[Each], Waiting[Found].Zone);
+					break;
+				}
 			}
 		}
 	}
