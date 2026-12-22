@@ -593,6 +593,8 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 	TArray<FHOLNecroDrain> NecroDrains;
 	// CELEBORN-2150 (D1089), server only: the announced Great Harvest casts waiting for their impact (HOLGreatHarvest::TickStrikes), ticked below.
 	TArray<FHOLGreatHarvestStrike> GreatHarvestStrikes;
+	// CELEBORN-2150b, server only: the end (ms of the game clock) of each Damned Lord's Great Harvest cool-down, by unit id (HOLGreatHarvest::Decide).
+	TMap<int, int> GreatHarvestCooldownEndMs;
 
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
@@ -1479,6 +1481,37 @@ for (FString Command : Commands)
 			return false;
 		GreatHarvestStrikes.Add(Strike);
 		return true;
+	}
+
+	// CELEBORN-2150b (D1089, D681 (2)), the kit's level 10 cell: the sender's Damned Lord casts the Great Harvest. The unit must be the sender's own Damned Lord; the rule is
+	// HOLGreatHarvest::Decide (alive, level 10, cool-down); an accepted cast is announced by StartGreatHarvestNow and the cool-down is written only then (a Lord gone costs nothing).
+	// The grid cell that sends this (EHOLGridCommandKind, FHOLGridContextView) is C++: TYPES_A_EXPOSER of the report, no caller in script yet.
+	UFUNCTION(Server)
+	void ServerCastGreatHarvest(int LordUnitId)
+	{
+		const int Slot = HOLRpcBridge::GetSenderSlot(this);
+		int OwnerSlot = -1;
+		if (Slot < 0 || !HOLUnitScript::GetUnitOwner(LordUnitId, OwnerSlot) || OwnerSlot != Slot || HOLUnitScript::GetUnitType(LordUnitId) != n"DamnedLord")
+		{
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Great Harvest refused for unit {LordUnitId}, slot {Slot} (not its Damned Lord)");
+			return;
+		}
+		int ReadyMs = 0;
+		GreatHarvestCooldownEndMs.Find(LordUnitId, ReadyMs);
+		const int NowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+		const FHOLGreatHarvestLaunch Decision = HOLGreatHarvest::Decide(HOLHero::GetHeroLevel(Slot), HOLHero::GetHeroState(Slot) == EHOLHeroState::Alive, ReadyMs, NowMs);
+		if (!Decision.bAccepted)
+		{
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Great Harvest refused for unit {LordUnitId}, slot {Slot} (refusal {Decision.Refusal})");
+			return;
+		}
+		if (!StartGreatHarvestNow(LordUnitId))
+		{
+			Log(n"LogHOLMatch", f"RpcUnitAbility: Great Harvest of unit {LordUnitId} not started (Lord gone), no cool-down");
+			return;
+		}
+		GreatHarvestCooldownEndMs.Add(LordUnitId, Decision.NewCooldownEndMs);
+		Log(n"LogHOLMatch", f"RpcUnitAbility: Great Harvest announced by the Damned Lord {LordUnitId} of slot {Slot}");
 	}
 
 	// Server tick: every announced Great Harvest whose impact is due strikes once (executions, then the Lord's heal), then leaves the list.
