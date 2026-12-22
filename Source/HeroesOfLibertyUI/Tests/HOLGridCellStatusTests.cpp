@@ -5,7 +5,12 @@
 #include "GameFramework/PlayerController.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
+#include "HUD/HOLGameNames.h"
 #include "HUD/HOLGameScreen.h"
+#include "Internationalization/Culture.h"
+#include "Internationalization/Internationalization.h"
+#include "Kismet/KismetInternationalizationLibrary.h"
+#include "Match/HOLResources.h"
 #include "Style/HOLUIStyles.h"
 #include "Widgets/HOLGridCell.h"
 
@@ -372,6 +377,53 @@ bool FHOLGridCellContentInsetTest::RunTest(const FString& Parameters)
 			}
 		}
 	}
+	return true;
+}
+
+// HALDIR-1240 (prio:335, RECETTE-1155): the journal "HUD tooltips" of hol.HUD.Report (DescribeTooltip) stayed French after hol.UI.Language because the
+// cell froze the joined string at SetTooltip. The text must be rebuilt at the read from the FText the cell was given (a LOCTEXT name follows the
+// language). The expected English text is CALCULATED by the game's names (GetTechnologyName under "en"), not copied; the French one must differ from it.
+// A widget test of the C++ cell (UHOLGridCell::DescribeTooltip is not a UFUNCTION and a cell needs a player controller), not a Mass simulation test.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellTooltipLanguageTest, "HeroesOfLiberty.UI.GridCell.TooltipFollowsLanguage",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellTooltipLanguageTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	const FString PreviousLanguage = FInternationalization::Get().GetCurrentLanguage()->GetName();
+	ON_SCOPE_EXIT
+	{
+		UKismetInternationalizationLibrary::SetCurrentLanguage(PreviousLanguage, /*SaveToConfig*/ false);
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	// The same call as hol.UI.Language / Settings > Language (it also loads the .locres of the culture).
+	UKismetInternationalizationLibrary::SetCurrentLanguage(TEXT("fr"), /*SaveToConfig*/ false);
+	const FName Technology(TEXT("MeleeAttackI"));
+	Cell->SetTooltip(HOLGameNames::GetTechnologyName(Technology, nullptr), FHOLResources(0, 50, 0, 0), FHOLResources(), FText::GetEmpty());
+	const FString French = Cell->DescribeTooltip();
+
+	UKismetInternationalizationLibrary::SetCurrentLanguage(TEXT("en"), /*SaveToConfig*/ false);
+	const FString English = Cell->DescribeTooltip();
+	const FString ExpectedEnglish = HOLGameNames::GetTechnologyName(Technology, nullptr).ToString() + TEXT(" | W 50");
+	TestEqual(TEXT("after the switch to en the tooltip read is the English name, not the French frozen at SetTooltip"), English, ExpectedEnglish);
+	TestNotEqual(TEXT("the French and English tooltips differ"), French, English);
 	return true;
 }
 
