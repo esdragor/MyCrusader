@@ -224,6 +224,11 @@ public:
 	FName GetUnitTypeName(uint32 UnitId) const;
 	/** ELROND-0955 (D89): born outside the population (the crusaders, FHOLUnitSpawnRequest::bOutsidePopulation): the player gives them no order. False for a unit that is gone. */
 	bool IsOutsidePopulation(uint32 UnitId) const;
+	/**
+	 * CELEBORN-2245 (D89, the crusaders are "ephemeral"): queues the removal (alive and silent, no body: RequestDestroyUnits) of every living unit of Owner born
+	 * outside the population and not temporary (the temporary ones, LifetimeSeconds, keep their own clock). Applied by FlushDestructions. Returns how many were queued.
+	 */
+	int32 RemoveOutsidePopulationUnitsOf(uint8 Owner);
 
 	/**
 	 * F7 lot 2 (FortificationsInProgress.md, D693): puts a unit in a building's garrison (null Building: back on the field), server and solo,

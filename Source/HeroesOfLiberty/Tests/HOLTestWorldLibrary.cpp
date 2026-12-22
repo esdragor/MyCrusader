@@ -882,6 +882,17 @@ bool UHOLTestWorldLibrary::IssueAIPlaceOrder(UHOLTestWorldHandle* TestWorld, con
 	return false;
 }
 
+FHOLAISummary UHOLTestWorldLibrary::ReadAISummary(UHOLTestWorldHandle* TestWorld, const int32 Slot)
+{
+#if WITH_DEV_AUTOMATION_TESTS
+	if (UWorld* World = HOLTestWorldLibNs::HOLTestWorldLibWorldOf(TestWorld))
+	{
+		return HOLAISummary::Read(*World, Slot);
+	}
+#endif
+	return FHOLAISummary();
+}
+
 bool UHOLTestWorldLibrary::IssueAISetRallyOrder(UHOLTestWorldHandle* TestWorld, const int32 Slot, const FVector BuildingLocation, const FVector Point)
 {
 #if WITH_DEV_AUTOMATION_TESTS

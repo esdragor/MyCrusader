@@ -1,6 +1,6 @@
 # <nom de capture> | ce que l'utilisateur doit voir
-volcano_bait_before | des Hommes d'armes et un Cavalier leger rouges (IA) groupes a l'est du cratere, hors des coulees, avant que l'appat parte
-volcano_bait_sent | le Cavalier leger gris (mannequin) encore au milieu des Hommes d'armes rouges : l'appat vient d'etre envoye (21 s de la lave, ligne du journal volcano bait), il ne part qu'a l'image suivante ; les Hommes d'armes restent
-volcano_bait_walk | le Cavalier leger gris en marche, seul, loin du groupe de l'IA et en route vers le sud (a 17 s de la lave) ; la bande orange n'est pas encore dans le cadre
-volcano_bait_recalled | le Cavalier leger gris a quelques metres au-dessus de la bande orange (le trace de la coulee tiree), le plus pres qu'il va avant d'etre rappele par l'evacuation (15 s de la lave, le HUD affiche Volcan : eruption dans 0:15) ; il ne marche pas sur le trace
-volcano_bait_trace | une bande orange continue et droite au sol (la trace de la coulee tiree, au sud), visible sous l alerte ; le Cavalier leger gris rappele s en ecarte
+volcano_bait_before | des Hommes d'armes et un Cavalier leger rouges (IA) groupes a l'est du cratere, hors des coulees, avant que l'appat parte ; pas encore de ligne Volcan : eruption dans en haut a gauche
+volcano_bait_sent | le Cavalier leger gris (mannequin) encore au milieu des Hommes d'armes rouges : l'appat vient d'etre envoye (28 s de la lave, ligne du journal volcano bait ; le HUD dit Volcan : eruption dans 0:28), il ne part qu'a l'image suivante ; les Hommes d'armes restent
+volcano_bait_walk | le Cavalier leger gris en marche, seul, loin du groupe de l'IA et en route vers le sud (a 25 s de la lave, le HUD dit Volcan : eruption dans 0:25) ; la bande orange n'est pas encore dans le cadre
+volcano_bait_recalled | le Cavalier leger gris a quelques metres au-dessus de la bande orange (le trace de la coulee tiree), le plus pres qu'il va avant d'etre rappele par l'evacuation (evacuation a 15 s de la lave ; le HUD affiche Volcan : eruption dans 0:15, parfois 0:16 selon les images de la capture) ; il ne marche pas sur le trace
+volcano_bait_trace | une bande orange continue et droite au sol (la trace de la coulee tiree, au sud), visible sous l alerte (le HUD dit Volcan : eruption dans 0:15) ; le Cavalier leger gris rappele s en ecarte

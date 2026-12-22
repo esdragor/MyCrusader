@@ -1680,6 +1680,24 @@ bool UHOLUnitSubsystem::IsOutsidePopulation(const uint32 UnitId) const
 	return Unit && Unit->bOutsidePopulation;
 }
 
+int32 UHOLUnitSubsystem::RemoveOutsidePopulationUnitsOf(const uint8 Owner)
+{
+	TArray<uint32> Gone;
+	for (const TPair<uint32, FHOLUnitRecord>& Unit : Units)
+	{
+		const FHOLUnitRecord& Record = Unit.Value;
+		if (Record.OwnerPlayer == Owner && Record.bOutsidePopulation && Record.ExpiresAt <= 0.0 && !Record.bDying)
+		{
+			Gone.Add(Unit.Key);
+		}
+	}
+	if (Gone.Num() > 0)
+	{
+		RequestDestroyUnits(Gone);
+	}
+	return Gone.Num();
+}
+
 namespace
 {
 	/** The health statistic a unit of these constants reads (the Ram: RamHealth; a unit of the base: CoreUnitHealth; else NAME_None). */

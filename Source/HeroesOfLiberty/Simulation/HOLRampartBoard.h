@@ -27,6 +27,12 @@ public:
 	/** The percent a shooter on the wall walk adds to its reach now (HOLRampart::HeightRange): the board's answer, 0 without a board. Asked once a step. */
 	static int32 HeightRangePercentNow(const UWorld* World);
 
+	/** HALDIR-2245 (prio:249, bInTower): the percent a shooter garrisoned in a tower adds to its arrow now (HOLRampart::HeightDamage with bInTower): the board's answer, 0 without a board. Asked once a step. */
+	static int32 TowerHeightDamagePercentNow(const UWorld* World);
+
+	/** HALDIR-2245 (prio:249, bInTower): the percent a shooter garrisoned in a tower adds to its tower's reach now (HOLRampart::HeightRange with bInTower): the board's answer, 0 without a board. Asked once a step. */
+	static int32 TowerHeightRangePercentNow(const UWorld* World);
+
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 
 protected:
@@ -41,4 +47,14 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Rampart")
 	int32 RampartHeightRangePercent();
 	virtual int32 RampartHeightRangePercent_Implementation();
+
+	/** Overridden by the script board: HOLRampart::HeightDamage of a ranged unit garrisoned in a tower, as a percent. The default is 0 (no C++ rule). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Rampart")
+	int32 TowerHeightDamagePercent();
+	virtual int32 TowerHeightDamagePercent_Implementation();
+
+	/** Overridden by the script board: HOLRampart::HeightRange of a ranged unit garrisoned in a tower, as a percent. The default is 0 (no C++ rule). */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Rampart")
+	int32 TowerHeightRangePercent();
+	virtual int32 TowerHeightRangePercent_Implementation();
 };

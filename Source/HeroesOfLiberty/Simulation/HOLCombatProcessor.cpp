@@ -8,6 +8,7 @@
 #include "Buildings/HOLBuildingTypes.h"
 #include "Buildings/HOLConstructionRules.h"
 #include "Buildings/HOLConstructionSubsystem.h"
+#include "Buildings/HOLGarrisonRules.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
@@ -936,12 +937,32 @@ void UHOLCombatProcessor::ReleaseBuildingArrows(const UWorld& World, const int64
 		}
 		// F8 T6 (D884): BuildingFiresEmpty true fires with no occupant; false fires only with at least one (the unit subsystem's garrison list). A building that does not
 		// fire holds no countdown (it is purged below), so an occupant who leaves stops it at the next step. Read only for a FiresEmpty false row, else once per shot.
-		const auto CountOccupants = [&World, &Step]() -> int32
+		// HALDIR-2245 (prio:249, bInTower): the occupants who are SHOOTERS (HOLGarrison::EKind::RangedInfantry, the kind HOLRampart::HasHeight reads) are counted with the
+		// occupants: their arrows hit harder and they lengthen the tower's reach (a hero, a rider or a melee soldier inside adds nothing).
+		int32 RangedOccupants = 0;
+		const auto CountOccupants = [&World, &Step, &RangedOccupants]() -> int32
 		{
 			TArray<uint32> Inside;
-			if (const UHOLUnitSubsystem* UnitSubsystem = World.GetSubsystem<UHOLUnitSubsystem>())
+			RangedOccupants = 0;
+			const UHOLUnitSubsystem* UnitSubsystem = World.GetSubsystem<UHOLUnitSubsystem>();
+			if (UnitSubsystem)
 			{
 				UnitSubsystem->GetGarrisonUnitIds(Step.Building, Inside);
+			}
+			const UMassEntitySubsystem* EntitySubsystem = Inside.IsEmpty() ? nullptr : World.GetSubsystem<UMassEntitySubsystem>();
+			if (EntitySubsystem)
+			{
+				const FMassEntityManager& EntityManager = EntitySubsystem->GetEntityManager();
+				for (const uint32 UnitId : Inside)
+				{
+					const FMassEntityHandle Entity = UnitSubsystem->FindEntity(UnitId);
+					const FHOLUnitTypeConstants* Constants = Entity.IsSet() ? EntityManager.GetConstSharedFragmentDataPtr<FHOLUnitTypeConstants>(Entity) : nullptr;
+					if (Constants && HOLGarrison::KindOf(Constants->HasArmorCategory(EHOLArmorCategory::Siege), Constants->HasArmorCategory(EHOLArmorCategory::Hero),
+						Constants->HasArmorCategory(EHOLArmorCategory::Cavalry), HOLCombat::IsRangedAttack(Constants->AttackRange)) == HOLGarrison::EKind::RangedInfantry)
+					{
+						++RangedOccupants;
+					}
+				}
 			}
 			return Inside.Num();
 		};
@@ -972,6 +993,13 @@ void UHOLCombatProcessor::ReleaseBuildingArrows(const UWorld& World, const int64
 		{
 			continue;
 		}
+		// HALDIR-2245 (prio:249, bInTower): the garrison is read before the search, for the reach: a tower holding at least one shooter shoots 10 percent farther
+		// (the script rule, HOLRampart::HeightRange with bInTower; shooters only, as on the wall walk).
+		if (Occupants == INDEX_NONE)
+		{
+			Occupants = CountOccupants();
+		}
+		const float TowerReach = HOLCombat::GetHeightRange(Row->BuildingAttackRange, RangedOccupants > 0 ? TowerHeightRangePercent : 0);
 		// The nearest enemy within the reach counted from the body's edge: the same hostility as the archers (another camp, and at war in Diplomacy:
 		// an ally, a Neutral and one's own are never shot). Ties go to the smallest unit identifier (deterministic).
 		int32 Best = INDEX_NONE;
@@ -988,7 +1016,7 @@ void UHOLCombatProcessor::ReleaseBuildingArrows(const UWorld& World, const int64
 			if (Candidate.State->CurrentHealth <= 0.f || Candidate.Camp == Step.Camp || !Candidate.Constants
 				|| (StepCamps.IsDiplomacy() && !StepCamps.FiresAtOnce(Step.OwnerPlayer, Candidate.State->OwnerPlayer))
 			|| (Vision && !UE::HeroesOfLiberty::Combat::IsSeenByCamp(*Vision, Step.OwnerPlayer, Candidate.State->OwnerPlayer, Candidate.Location)) // F8 T5: the same test as IsSeenBy in Execute; out of sight, never chosen (GLORFINDEL-1422: stealth zones behind hol.Combat.SeenByStealthZones)
-				|| !HOLCombat::IsInBuildingShotRange(Step.Box, FVector2D(Candidate.Location), Candidate.Constants->Radius, Row->BuildingAttackRange))
+				|| !HOLCombat::IsInBuildingShotRange(Step.Box, FVector2D(Candidate.Location), Candidate.Constants->Radius, TowerReach))
 			{
 				continue;
 			}
@@ -1028,7 +1056,10 @@ void UHOLCombatProcessor::ReleaseBuildingArrows(const UWorld& World, const int64
 			Arrow.ShooterSlot = Step.OwnerPlayer;
 			// F8 T3: the row's BuildingAttack through the ranged armour of the target (and its talent / Forge modifiers), as an archer's arrow; the morale
 			// lever is read where the arrow lands, as for every arrow.
-			Arrow.Damage = HOLCombat::GetBuildingShotDamage(static_cast<float>(Row->BuildingAttack), *Enemy.Constants, GetTalentArmorBonus(Enemy), GetTechnologyArmorPercent(Enemy, EHOLAttackType::Ranged));
+			// HALDIR-2245 (prio:249, bInTower): arrow 0 is the tower's own, the next ones the occupants' (D884), the shooters' first: those hit harder
+			// (percent: HOLRampart::HeightDamage with bInTower), taken off the row's BuildingAttack before the victim's armour.
+			const float ArrowAttack = Shot >= 1 && Shot <= RangedOccupants ? static_cast<float>(Row->BuildingAttack) * (1.f + 0.01f * static_cast<float>(TowerHeightDamagePercent)) : static_cast<float>(Row->BuildingAttack);
+			Arrow.Damage = HOLCombat::GetBuildingShotDamage(ArrowAttack, *Enemy.Constants, GetTalentArmorBonus(Enemy), GetTechnologyArmorPercent(Enemy, EHOLAttackType::Ranged));
 			Arrow.ShooterCamp = Step.Camp;
 			Arrow.ReleaseStep = StepIndex;
 			Arrow.ArrivalStep = StepIndex + HOLCombat::GetArrowFlightSteps(FlightMs, StepMs);
@@ -1090,6 +1121,8 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	const int32 StepMs = HOLCombat::ToMilliseconds(Context.GetDeltaTimeSeconds());
 	RampartHeightDamagePercent = UHOLRampartBoard::HeightDamagePercentNow(World);
 	RampartHeightRangePercent = UHOLRampartBoard::HeightRangePercentNow(World);
+	TowerHeightDamagePercent = UHOLRampartBoard::TowerHeightDamagePercentNow(World);
+	TowerHeightRangePercent = UHOLRampartBoard::TowerHeightRangePercentNow(World);
 	// prio:249: the reach a unit shoots and searches with this step: its type's AttackRange, lengthened on the wall walk (shooters only).
 	const auto ReachOf = [this](const FFighter& Fighter)
 	{
