@@ -277,7 +277,7 @@ void Test_AIVolcanoBaitOnlyHardAndOnlyInItsWindow(FUnitTest& T)
 	const FHOLAIVolcanoData Data;
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Normal, OneSite(2, 20), OneLayout(), MixedArmy(), Data).bSend, "Normal sends no bait");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Easy, OneSite(2, 20), OneLayout(), MixedArmy(), Data).bSend, "Easy sends no bait");
-	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 26), OneLayout(), MixedArmy(), Data).bSend, "26 s: too early (HALDIR-2045: the window is BaitLeadSeconds 5 s plus the 5.7 s the unit needs to walk its 50 m from the crater, up to 25.7 s)");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 28), OneLayout(), MixedArmy(), Data).bSend, "28 s: too early (HALDIR-2045: the window is BaitLeadSeconds 5 s plus the time the unit needs to walk its 50 m from the crater: cavalry 5.7 s, up to 25.7 s; ELROND-1245: the foot soldiers walk at BaitFootSpeed, 7.1 s, up to 27.1 s)");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 15), OneLayout(), MixedArmy(), Data).bSend, "15 s: the bait leaves");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(3, -1), OneLayout(), MixedArmy(), Data).bSend, "no bait in the eruption");
 	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), TArray<FHOLVolcanoSiteLayout>(), MixedArmy(), Data).bSend, "no layout, no track");
@@ -325,6 +325,210 @@ void Test_AIVolcanoBaitIsNotSentAgainOnceOnTheTarget(FUnitTest& T)
 	T.AssertEquals(0, There.UnitIds.Num(), "and no other soldier takes its place");
 	Army[1].Location = FVector(Away.Target.X + 1500.f, Away.Target.Y, 0.f);
 	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data).bSend, "15 m away it is still sent");
+}
+
+// ELROND-2015d (prio:64, cause seen in the "volcano bait trace" lines of volcano_bait 2026-12-22 21:06: branch bait, bait, evacuate, evacuate every second from 25 s, "window margin" -0.3 -> +0.2 s inside
+// each second): the view's seconds are CeilToInt of the true time (a staircase, 1 s steps) while the bait's walk time shrinks continuously, so the test Seconds - Leave <= Lead + Travel held for the first
+// two thoughts of a second and lapsed for the last two: the bait was dropped, the C++ evacuation recalled it as soon as it entered the corridor (sec 21, "1 of 1 units leave the corridor", HUD 0:21 not 0:13).
+// The brain thinks four times a second; a bait that walks at BaitSpeed from far away stays in charge (no evacuation) in every thought of its window, until it has to leave.
+void Test_AIVolcanoWalkingBaitIsNeverDroppedBetweenTwoSeconds(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army = MixedArmy();
+	Army[1].Location = FVector(13000.f, 0.f, 0.f);
+	bool bInCharge = false;
+	int Dropped = 0;
+	int Thoughts = 0;
+	for (int Quarter = 0; Quarter < 56; Quarter++)
+	{
+		const float TrueSeconds = 30.f - float(Quarter) * 0.25f;
+		if (TrueSeconds <= Data.BaitLeaveSeconds + 1.f)
+		{
+			break;
+		}
+		const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Math::CeilToInt(TrueSeconds)), OneLayout(), Army, Data);
+		if (Plan.bHold)
+		{
+			bInCharge = true;
+			Thoughts++;
+		}
+		else if (bInCharge)
+		{
+			Dropped++;
+		}
+		if (Plan.bSend)
+		{
+			const FVector ToTarget = Plan.Target - Army[1].Location;
+			const float Step = Data.BaitSpeed * 0.25f;
+			Army[1].Location = ToTarget.Size() <= Step ? Plan.Target : Army[1].Location + ToTarget.GetSafeNormal() * Step;
+		}
+	}
+	T.AssertTrue(Thoughts > 20, f"the bait was in charge for many thoughts ({Thoughts})");
+	T.AssertEquals(0, Dropped, "a bait in charge is never dropped between two seconds of the view (the C++ evacuation recalled it, sec 21)");
+}
+
+// ELROND-2015 (prio:64, cause seen in the log of volcano_bait 2026-12-22 20:07: "Volcano evacuation ... 1 of 1 units leave the corridor" at sec 20, the HUD said 0:20 and was right, not 13 s):
+// the bait that ARRIVED on the target is not ordered again (GLORFINDEL-1156), so the brain saw "no bait order" and ran the C++ evacuation, which recalled it out of the corridor at once; the
+// next thought sent it back, and it paced between the bait and the evacuation from 20 s to 15 s without ever standing on the band. In the bait's window (15 s < seconds <= 20 s + its walk)
+// a bait in charge, walking or arrived, means no evacuation; at 15 s the ordinary evacuation resumes and brings it home.
+void Test_AIVolcanoArrivedBaitIsNotEvacuatedBeforeItLeaves(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army = MixedArmy();
+	const FHOLAIBaitPlan Away = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertFalse(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 20), Data, Away), "the bait walks: no evacuation in the window");
+	Army[1].Location = FVector(Away.Target.X + 100.f, Away.Target.Y - 100.f, 0.f);
+	const FHOLAIBaitPlan There = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertFalse(There.bSend, "arrived: no order");
+	T.AssertFalse(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 20), Data, There), "the bait stands on the track at 20 s: it is not evacuated (it was, at once)");
+	T.AssertFalse(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 16), Data, HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 16), OneLayout(), Army, Data)), "still on the track at 16 s");
+	const FHOLAIBaitPlan Gone = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 15), OneLayout(), Army, Data);
+	T.AssertTrue(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 15), Data, Gone), "at 15 s the evacuation resumes and brings the bait home");
+	T.AssertTrue(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Normal, OneSite(2, 20), Data, HOLAIVolcano::PlanBait(EHOLAIDifficulty::Normal, OneSite(2, 20), OneLayout(), Army, Data)), "Normal has no bait: it evacuates as before");
+}
+
+// ELROND-2015 (prio:64, point 3, tuning by SWEEP, not one value at a time): BaitStartDistance 20 / 50 / 80 m x BaitLeadSeconds 3 / 5 / 8 s, the unit 120 m from the crater's line (the
+// distance the volcano_bait run measured, 880 cm/s): whatever the pair, the first thought that sends the bait leaves it on the target at least Lead - 1 s before it leaves, and from
+// then until 15 s the bait holds (no evacuation) and keeps its place (no order again).
+void Test_AIVolcanoBaitSweepStandsOnTheTrackAndHolds(FUnitTest& T)
+{
+	TArray<float> Starts;
+	Starts.Add(2000.f);
+	Starts.Add(5000.f);
+	Starts.Add(8000.f);
+	TArray<float> Leads;
+	Leads.Add(3.f);
+	Leads.Add(5.f);
+	Leads.Add(8.f);
+	for (int StartIndex = 0; StartIndex < Starts.Num(); StartIndex++)
+	{
+		for (int LeadIndex = 0; LeadIndex < Leads.Num(); LeadIndex++)
+		{
+			FHOLAIVolcanoData Data;
+			Data.BaitStartDistance = Starts[StartIndex];
+			Data.BaitLeadSeconds = Leads[LeadIndex];
+			TArray<FHOLAIUnit> Army = MixedArmy();
+			for (int Index = 0; Index < Army.Num(); Index++)
+			{
+				Army[Index].Location = FVector(12000.f, 0.f, 0.f);
+			}
+			const FString Tag = f"start {Starts[StartIndex]} cm lead {Leads[LeadIndex]} s: ";
+			float FirstSent = -1.f;
+			for (int Seconds = 45; Seconds > 15 && FirstSent < 0.f; Seconds--)
+			{
+				if (HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Seconds), OneLayout(), Army, Data).bSend)
+				{
+					FirstSent = float(Seconds);
+				}
+			}
+			T.AssertTrue(FirstSent > 0.f, Tag + "a bait is sent");
+			const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, int(FirstSent)), OneLayout(), Army, Data);
+			const float OnTheTrackAt = FirstSent - (Army[1].Location - Plan.Target).Size() / Data.BaitSpeed;
+			T.AssertTrue(OnTheTrackAt - Data.BaitLeaveSeconds >= Data.BaitLeadSeconds - 1.f, Tag + f"on the track at {OnTheTrackAt} s, first sent at {FirstSent} s");
+			Army[1].Location = Plan.Target;
+			const FHOLAIBaitPlan Holds = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 16), OneLayout(), Army, Data);
+			T.AssertFalse(Holds.bSend, Tag + "standing on the track: not ordered again");
+			T.AssertFalse(HOLAIVolcano::ShouldEvacuateNow(EHOLAIDifficulty::Hard, OneSite(2, 16), Data, Holds), Tag + "and not evacuated at 16 s");
+		}
+	}
+}
+
+// ELROND-1245 (RESTE 1 of ELROND-1120, default rule of the task: only a unit that can reach the target before the lava arrives is a bait): the volcano_bait run sent unit 11, a
+// foot soldier ~21500 cm from the track, 79 times; at 20 s it walks 21500 / BaitSpeed = 24 s and can never be there. A far foot soldier is not named (the near cavalryman is), and
+// with only that foot soldier in the army no bait is sent at all.
+void Test_AIVolcanoBaitIsOnlyAUnitThatCanReachTheTarget(FUnitTest& T)
+{
+	FHOLAIVolcanoData Data;
+	Data.BaitUnits = 2;
+	TArray<FHOLAIUnit> Army;
+	FHOLAIUnit Far = ArmyUnit(11, n"Spearman", 0);
+	Far.Location = FVector(26500.f, 0.f, 0.f);
+	Army.Add(Far);
+	FHOLAIUnit Near = ArmyUnit(12, n"LightCavalry", 2);
+	Near.Location = FVector(9000.f, 0.f, 0.f);
+	Army.Add(Near);
+	const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data);
+	T.AssertTrue(Plan.bSend, "the near cavalryman is sent");
+	T.AssertEquals(1, Plan.UnitIds.Num(), "only the unit that can arrive: the foot soldier 21500 cm away is not named");
+	if (Plan.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(12, Plan.UnitIds[0], "the cavalryman");
+	}
+	TArray<FHOLAIUnit> OnlyFar;
+	OnlyFar.Add(Far);
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), OnlyFar, Data).bSend, "no unit can arrive in time: no bait");
+	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), OnlyFar, Data).bSend, "with the time to walk (45 s) the same foot soldier is sent");
+}
+
+// ELROND-2015b (prio:64 rest: "the foot soldier unit 11 is sent from 45 s"; cause seen in the log of volcano_bait 2026-12-22 20:29: "volcano bait: 1 unit(s) sent to ... sec 45, unit 11 kind
+// ManAtArms (fast soldiers in the army: 1)", 84 orders, then the cavalryman took over at ~28 s): D1083 / Q1 = A says "ONE FAST soldier (light cavalry if the army has some, else a foot
+// soldier)". The foot soldier's long walk made its window open at 45 s, before the cavalryman's (a few seconds), so it was named although cavalry could do the job. A foot soldier is
+// only the bait when no fast soldier can reach the target before the lava; a cavalryman that cannot (too far) does not block it.
+void Test_AIVolcanoBaitIsNotAFootSoldierWhileACavalrymanCanServe(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army;
+	FHOLAIUnit Foot = ArmyUnit(11, n"ManAtArms", 0);
+	Foot.Location = FVector(26500.f, 0.f, 0.f);
+	Army.Add(Foot);
+	FHOLAIUnit Horse = ArmyUnit(12, n"LightCavalry", 2);
+	Horse.Location = FVector(9000.f, 0.f, 0.f);
+	Army.Add(Horse);
+	int FootNamed = 0;
+	int HorseNamed = 0;
+	for (int Seconds = 45; Seconds > 15; Seconds--)
+	{
+		const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Seconds), OneLayout(), Army, Data);
+		for (int Index = 0; Index < Plan.UnitIds.Num(); Index++)
+		{
+			FootNamed += (Plan.UnitIds[Index] == 11) ? 1 : 0;
+			HorseNamed += (Plan.UnitIds[Index] == 12) ? 1 : 0;
+		}
+	}
+	T.AssertEquals(0, FootNamed, "the foot soldier is never the bait while a cavalryman can reach the target");
+	T.AssertTrue(HorseNamed > 0, "the cavalryman is the bait, in its own window");
+	T.AssertFalse(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), Army, Data).bSend, "45 s: nobody is sent yet (the cavalryman's window is not open)");
+
+	Army[1].Location = FVector(60000.f, 0.f, 0.f);
+	const FHOLAIBaitPlan Late = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), Army, Data);
+	T.AssertTrue(Late.bSend, "a cavalryman too far to arrive does not block the foot soldier that can");
+	if (Late.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(11, Late.UnitIds[0], "the foot soldier serves when no cavalryman can");
+	}
+}
+
+// ELROND-2015c (prio:64 rest: "second bait slot when BaitUnits > 1", NON VERIFIE of ELROND-2015b: with BaitUnits 2 and ONE cavalryman the 2nd slot stayed empty): the foot-soldier rule of
+// ELROND-2015b (a foot soldier is the bait only when a fast soldier cannot serve) holds per SLOT: with BaitUnits 2 one cavalryman fills only one slot, so the foot soldier takes the other,
+// in its own window (long walk first), and the cavalryman in his; never more than BaitUnits at once. With BaitUnits 1 (D1083) nothing changes (the test above).
+void Test_AIVolcanoBaitSecondSlotIsAFootSoldierWhenOneCavalrymanIsNotEnough(FUnitTest& T)
+{
+	FHOLAIVolcanoData Data;
+	Data.BaitUnits = 2;
+	TArray<FHOLAIUnit> Army;
+	FHOLAIUnit Foot = ArmyUnit(11, n"ManAtArms", 0);
+	Foot.Location = FVector(26500.f, 0.f, 0.f);
+	Army.Add(Foot);
+	FHOLAIUnit Horse = ArmyUnit(12, n"LightCavalry", 2);
+	Horse.Location = FVector(9000.f, 0.f, 0.f);
+	Army.Add(Horse);
+	int FootNamed = 0;
+	int HorseNamed = 0;
+	int MostAtOnce = 0;
+	for (int Seconds = 45; Seconds > 15; Seconds--)
+	{
+		const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Seconds), OneLayout(), Army, Data);
+		MostAtOnce = Math::Max(MostAtOnce, Plan.UnitIds.Num());
+		for (int Index = 0; Index < Plan.UnitIds.Num(); Index++)
+		{
+			FootNamed += (Plan.UnitIds[Index] == 11) ? 1 : 0;
+			HorseNamed += (Plan.UnitIds[Index] == 12) ? 1 : 0;
+		}
+	}
+	T.AssertTrue(FootNamed > 0, "BaitUnits 2: the foot soldier fills the second slot, one cavalryman is not enough");
+	T.AssertTrue(HorseNamed > 0, "and the cavalryman fills the first");
+	T.AssertTrue(MostAtOnce <= Data.BaitUnits, "never more than BaitUnits at once");
+	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 45), OneLayout(), Army, Data).bSend, "45 s: the foot soldier (long walk) is already on its way");
 }
 
 // ELROND-1115 (prio:62, D427, cause proved by ELROND-1025): the bait aims at the flow the cycle DREW (the site view's FlowIndex), not at Flows[0]. Two flows: flow 0 along X from the

@@ -35,6 +35,9 @@ struct FHOLAIVolcanoData
 	// HALDIR-2045 (prio:323; PROVISIONAL): the bait's walking speed in cm/s as the volcano_bait trace measured it (light cavalry, 8.8 m/s); the summary gives no speed.
 	float BaitSpeed = 880.f;
 
+	// ELROND-1245 (PROVISIONAL): the walking speed in cm/s of a bait that is not cavalry (Tools/Data/UnitTypes.csv: Man-at-arms 697, Spearman 777; the summary gives no speed).
+	float BaitFootSpeed = 700.f;
+
 	// HALDIR-2045 (prio:323; PROVISIONAL): the longest a bait is sent before it must leave, in seconds (a unit farther than this arrives late).
 	float BaitMaxLeadSeconds = 30.f;
 
@@ -59,6 +62,8 @@ struct FHOLAIBaitPlan
 	bool bSend = false;
 	TArray<int> UnitIds;
 	FVector Target = FVector::ZeroVector;
+	// ELROND-2015: a bait is in charge (walking or already standing on the target): the window's thoughts must not evacuate it (ShouldEvacuateNow).
+	bool bHold = false;
 }
 
 namespace HOLAIVolcano
@@ -111,7 +116,23 @@ namespace HOLAIVolcano
 			{
 				continue;
 			}
-			int Chosen = 0;
+			// ELROND-2015b (D1083, Q1 = A: "ONE FAST soldier, light cavalry if the army has some, else a foot soldier"): a foot soldier is the bait only when no fast soldier can reach
+				// the target before the lava. Its long walk opens its window (up to BaitMaxLeadSeconds) long before a cavalryman's, so unit 11 (ManAtArms, 21500 cm) was sent from 45 s,
+				// 84 orders, and replaced by the cavalryman at ~28 s (volcano_bait log, "sec 45, unit 11 kind ManAtArms (fast soldiers in the army: 1)").
+				int FastCanServe = 0; // ELROND-2015c: fast soldiers that can serve; a foot soldier takes a slot only while they fill fewer than BaitUnits slots (BaitUnits 1: unchanged)
+				for (int FastIndex = 0; FastIndex < Army.Num(); FastIndex++)
+				{
+					if (Army[FastIndex].Type == n"LightCavalry" || Army[FastIndex].GarrisonKind == 2)
+					{
+						FVector FastOffset = Army[FastIndex].Location - Target;
+						FastOffset.Z = 0.f;
+						if (FastOffset.Size() / Math::Max(Data.BaitSpeed, 1.f) <= Seconds)
+						{
+							FastCanServe++;
+						}
+					}
+				}
+				int Chosen = 0;
 				for (int Pass = 0; Pass < 2; Pass++)
 			{
 				for (int Index = 0; Index < Army.Num() && Chosen < Data.BaitUnits; Index++)
@@ -121,13 +142,13 @@ namespace HOLAIVolcano
 					// A fixed 5 s window left the cavalryman 29 m short at 15 s; the condition holds on while it walks (the time left and its walk shrink together).
 					FVector Offset = Army[Index].Location - Target;
 						Offset.Z = 0.f;
-						const float Travel = Offset.Size() / Math::Max(Data.BaitSpeed, 1.f);
-					if (bFast == (Pass == 0) && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
+						const float Travel = Offset.Size() / Math::Max(bFast ? Data.BaitSpeed : Data.BaitFootSpeed, 1.f); // ELROND-1245: speed by kind, and below only a unit that reaches the target before the lava (Travel <= Seconds) is a bait (a foot soldier 215 m away was named 79 times at 20 s)
+					if (bFast == (Pass == 0) && (bFast || FastCanServe < Data.BaitUnits) && Travel <= Seconds && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel + 1.f) // ELROND-2015d: +1 s = the view's seconds are CeilToInt (up to 1 s above the true time) while Travel shrinks continuously: the strict test lapsed for 2 thoughts of 4 in each second; the extra second only HOLDS a bait (no evacuation), it is ordered only by the strict test below
 					{
 						// GLORFINDEL-1156 (prio:323): a bait already standing on the target stays the bait but is not ordered again (the brain thinks every 5 steps: the reissued order
 							// made it pace across the point, 8 reversals in 8 s) and no other soldier takes its place.
 							Chosen++;
-							if (Offset.Size() > Data.BaitArriveDistance)
+							if (Offset.Size() > Data.BaitArriveDistance && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
 							{
 								Plan.UnitIds.Add(Army[Index].Id);
 							}
@@ -137,6 +158,12 @@ namespace HOLAIVolcano
 			if (Plan.UnitIds.Num() > 0)
 			{
 				Plan.bSend = true;
+				Plan.Target = Target;
+			}
+			// ELROND-2015: a bait in charge (walking, or standing on the target and not ordered again) holds the window: the brain does not evacuate it before it has to leave.
+			Plan.bHold = Chosen > 0;
+			if (Plan.bHold)
+			{
 				Plan.Target = Target;
 			}
 			return Plan;
@@ -167,6 +194,14 @@ namespace HOLAIVolcano
 			}
 		}
 		return false;
+	}
+
+	// ELROND-2015 (prio:64): what the brain asks of the C++ evacuation in this thought, given the bait plan of the same thought. The bait's window says "the window's own thoughts do not
+	// evacuate again (they would recall it at once)"; the brain only skipped the evacuation while an order went out, so a bait that had ARRIVED (no order, GLORFINDEL-1156) was
+	// recalled at once, at 20 s, and paced between the bait and the evacuation (volcano_bait 2026-12-22 20:07: sec 20, unit 17 284 cm from the target, then bait / evacuate every thought).
+	bool ShouldEvacuateNow(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const FHOLAIVolcanoData& Data, const FHOLAIBaitPlan& Bait)
+	{
+		return !Bait.bSend && !Bait.bHold && ShouldEvacuate(Level, Sites, Data);
 	}
 
 	// The next eruption window is far when every site is cooling (4) or at rest (5): Armed (1) can wake into the alert at any time (the altar), the alert

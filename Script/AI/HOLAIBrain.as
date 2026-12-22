@@ -377,9 +377,31 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 							BaitAt = VolcanoSummary.Army[BaitIndex].Location;
 						}
 					}
-					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait: {Bait.UnitIds.Num()} unit(s) sent to ({Bait.Target.X}, {Bait.Target.Y}) at step {GetStepIndex()}, unit {Bait.UnitIds[0]} now at ({BaitAt.X}, {BaitAt.Y}), {(BaitAt - Bait.Target).Size()} cm from the target");
+					// ELROND-2015b (brief 3g instrumentation): the kind of the unit named and the fast soldiers the army has, to see a foot soldier named while cavalry exists.
+					FName BaitType = n"";
+					int BaitFastCount = 0;
+					for (int FastIndex = 0; FastIndex < VolcanoSummary.Army.Num(); FastIndex++)
+					{
+						if (VolcanoSummary.Army[FastIndex].Id == Bait.UnitIds[0])
+						{
+							BaitType = VolcanoSummary.Army[FastIndex].Type;
+						}
+						if (VolcanoSummary.Army[FastIndex].Type == n"LightCavalry" || VolcanoSummary.Army[FastIndex].GarrisonKind == 2)
+						{
+							BaitFastCount++;
+						}
+					}
+					int BaitSeconds = -1;
+					for (int SecondsIndex = 0; SecondsIndex < VolcanoSites.Num(); SecondsIndex++)
+					{
+						if (VolcanoSites[SecondsIndex].Phase == 2)
+						{
+							BaitSeconds = int(VolcanoSites[SecondsIndex].SecondsToErupt);
+						}
+					}
+					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait: {Bait.UnitIds.Num()} unit(s) sent to ({Bait.Target.X}, {Bait.Target.Y}) at step {GetStepIndex()}, sec {BaitSeconds}, unit {Bait.UnitIds[0]} kind {BaitType} (fast soldiers in the army: {BaitFastCount}) now at ({BaitAt.X}, {BaitAt.Y}), {(BaitAt - Bait.Target).Size()} cm from the target");
 				}
-				else if (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData))
+				else if (HOLAIVolcano::ShouldEvacuateNow(VolcanoLevel, VolcanoSites, VolcanoData, Bait))
 			{
 				HOLAIOrder::IssueAIVolcanoEvacuation(PlayerIndex);
 			}
@@ -404,8 +426,8 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 					{
 						continue;
 					}
-					const FString TraceBranch = Bait.bSend ? "bait" : (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData) ? "evacuate" : "none");
-					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait trace: sec {TraceSeconds} step {GetStepIndex()} branch {TraceBranch} unit {TraceUnit.Id} at ({TraceUnit.Location.X}, {TraceUnit.Location.Y}) {(TraceUnit.Location - TraceTarget).Size()} cm from the target ({TraceTarget.X}, {TraceTarget.Y}), {(TraceUnit.Location - TraceStart).Size()} cm from the band start ({TraceStart.X}, {TraceStart.Y}), window {VolcanoData.BaitLeaveSeconds} to {VolcanoData.BaitLeaveSeconds + VolcanoData.BaitLeadSeconds}");
+					const FString TraceBranch = Bait.bSend ? "bait" : (Bait.bHold ? "hold" : (HOLAIVolcano::ShouldEvacuateNow(VolcanoLevel, VolcanoSites, VolcanoData, Bait) ? "evacuate" : "none"));
+					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait trace: sec {TraceSeconds} step {GetStepIndex()} game time {Gameplay::GetTimeSeconds()} s (ELROND-1245 RESTE 2: the HUD banner reads this same SecondsToErupt and would show '{HOLHeroBlock::Clock(VolcanoSites[TraceSite].SecondsToErupt)}'; H1 the 0:20 capture precedes the recall, H2 game seconds differ from sim seconds, H3 the view differs: compare with the scenario's capture time) branch {TraceBranch} unit {TraceUnit.Id} at ({TraceUnit.Location.X}, {TraceUnit.Location.Y}) {(TraceUnit.Location - TraceTarget).Size()} cm from the target ({TraceTarget.X}, {TraceTarget.Y}), {(TraceUnit.Location - TraceStart).Size()} cm from the band start ({TraceStart.X}, {TraceStart.Y}), window {VolcanoData.BaitLeaveSeconds} to {VolcanoData.BaitLeaveSeconds + VolcanoData.BaitLeadSeconds}, ELROND-2015d H4 (the view's seconds are CeilToInt of the true time, the walk time is continuous: the window test Seconds - Leave <= Lead + Travel lapses inside a second) walk {(TraceUnit.Location - TraceTarget).Size() / Math::Max(VolcanoData.BaitSpeed, 1.f)} s, window margin {TraceSeconds - VolcanoData.BaitLeaveSeconds - (VolcanoData.BaitLeadSeconds + (TraceUnit.Location - TraceTarget).Size() / Math::Max(VolcanoData.BaitSpeed, 1.f))} s (above 0 = out of the window, the bait is dropped)");
 				}
 			}
 			// ELROND-2250 (prio:62, D427): once the lava has cooled, the Peasants already at work on the same resource go to the fresh deposit (the idle ones already do, OrderSources).
