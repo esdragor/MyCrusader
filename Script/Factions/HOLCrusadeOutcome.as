@@ -91,6 +91,14 @@ namespace HOLCrusadeOutcome
 		}
 	}
 
+	// ARWEN-2350b: where the Disillusion falls: around the slot's main centre (CVar_DisillusionRadiusCm). A slot that has NO main centre (its forum is gone, bHasCentre false)
+	// has no place: the malus is not laid at the map origin (0, 0).
+	bool DisillusionPlace(const FHOLAISummary& Summary, FVector& Place)
+	{
+		Place = Summary.CentreLocation;
+		return Summary.bHasCentre;
+	}
+
 	void ApplyEnd(UObject Context, int Slot, bool Succeeded)
 	{
 		const FHOLCrusadeEnd End = ResolveEnd(Succeeded, HOLRpc::CrusadeMainCooldownSeconds());
@@ -98,8 +106,10 @@ namespace HOLCrusadeOutcome
 		if (End.bDisillusion)
 		{
 			const FHOLAISummary Summary = HOLAISummary::ReadAISummary(Slot);
-			HOLMorale::ApplyEffectAround(Context, HOLMoraleTable::Demoralised, int(Summary.CentreLocation.X), int(Summary.CentreLocation.Y), Slot,
-				End.DisillusionSeconds * 1000, CVar_DisillusionRadiusCm.GetInt());
+			FVector Place;
+			if (DisillusionPlace(Summary, Place))
+				HOLMorale::ApplyEffectAround(Context, HOLMoraleTable::Demoralised, int(Place.X), int(Place.Y), Slot,
+					End.DisillusionSeconds * 1000, CVar_DisillusionRadiusCm.GetInt());
 			AHOLGameState State = Cast<AHOLGameState>(Gameplay::GetGameState());
 			HOLRpc::NoteCrusadeCall(State, Slot, int(Gameplay::GetTimeSeconds() * 1000.0), End.CooldownSeconds);
 		}
