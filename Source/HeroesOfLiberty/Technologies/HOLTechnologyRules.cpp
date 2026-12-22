@@ -179,6 +179,51 @@ bool HOLTechnology::ArmorCoversAttack(const EHOLAttackType AttackType)
 	return AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Ranged;
 }
 
+// CELEBORN-2015 (prio:336): the Legions' Skeletons, the units the Carved Bones armour (the "squelette" units of HOLFactionRules.cpp; the Damned Warrior, the Zombie and
+// the bone engines are not). The ONE list to change.
+static const TCHAR* const SkeletonTypes[] = { TEXT("Spearman"), TEXT("Archer"), TEXT("Crossbowman"), TEXT("LightCavalry") };
+
+bool HOLTechnology::IsSkeletonType(const FName TypeName)
+{	for (const TCHAR* Skeleton : SkeletonTypes)
+	{
+		if (TypeName == FName(Skeleton))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+// CELEBORN-2015b (prio:336, Q-celeborn-2015-poison option A): the Poisoned Blades are the Damned Warrior's; one blow lays PercentOfBlow % of itself, over PoisonTicks ticks.
+bool HOLTechnology::IsPoisonerType(const FName TypeName)
+{
+	return TypeName == FName(TEXT("DamnedWarrior"));
+}
+
+float HOLTechnology::GetPoisonDamagePerTick(const int32 Mode, const int32 PercentOfBlow, const float Blow)
+{
+	if (Mode != 1 || PercentOfBlow <= 0 || Blow <= 0.f)
+	{
+		return 0.f;
+	}
+	return Blow * static_cast<float>(PercentOfBlow) / 100.f / static_cast<float>(PoisonTicks);
+}
+
+int32 HOLTechnology::GetArmorPercentFor(const FName TypeName, const int32 ArmorCategoryMask, const int32 InfantryPercent, const int32 CavalryPercent, const int32 SkeletonPercent)
+{
+	const FName Stat = GetArmorStat(ArmorCategoryMask);
+	int32 Percent = 0;
+	if (Stat == InfantryArmorStat)
+	{
+		Percent = InfantryPercent;
+	}
+	else if (Stat == CavalryArmorStat)
+	{
+		Percent = CavalryPercent;
+	}
+	return IsSkeletonType(TypeName) ? Percent + FMath::Max(SkeletonPercent, 0) : Percent;
+}
+
 FName HOLTechnology::GetAttackStat(const EHOLAttackType AttackType)
 {
 	switch (AttackType)

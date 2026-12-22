@@ -2,7 +2,8 @@
 // (T-Q11 = B, D601): a row at False is refused before every other reason (HOLTechnologyRules::NotImplemented), so its effect can never be reached.
 // SuturePit (AbominationUnlock) has its reader in script already: the server refuses the Abomination without it (HOLRpcPlayer.as QueueProductionAbominationRefusal,
 // code 7), the grid greys its cell (HOLCommandGridRules.as, HOLAbomination::IsGridCellGreyed) and the Necropolis produces it (BuildingTypes.csv).
-// CarvedBones, PutridFlesh, FuneralRites and PoisonedBlades have NO reader in game (C++ to add, see Docs/Rapports/CELEBORN-1120.md): they stay False.
+// CarvedBones and PutridFlesh have their reader since CELEBORN-2015 (HOLTechnology::GetArmorPercentFor, HOLSiege::GetHealthStat; tests in HOLLegionTechEffectsTests.cpp): True.
+// FuneralRites and PoisonedBlades have NO reader in game (see Docs/Rapports/CELEBORN-1120.md and CELEBORN-2015.md): they stay False.
 
 FHOLAITechnology LegionTechEffectsRow(const TArray<FHOLAITechnology>& Table, FName Name)
 {
