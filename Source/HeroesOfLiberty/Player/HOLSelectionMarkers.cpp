@@ -789,6 +789,7 @@ void AHOLSelectionMarkers::CollectKnightRings(const TArray<FHOLUnitView>& UnitVi
 		if (Row && Row->DamageRedirectPercent > 0 && Row->DamageRedirectRadius > 0.f)
 		{
 			FKnightRing& Ring = OutRings.AddDefaulted_GetRef();
+			Ring.UnitId = View.UnitId;
 			Ring.Location = View.Location;
 			Ring.Radius = Row->DamageRedirectRadius;
 			Ring.Description = FString::Printf(TEXT("knight (%.0f, %.0f) %.0f"), View.Location.X, View.Location.Y, Row->DamageRedirectRadius);
@@ -889,8 +890,14 @@ void AHOLSelectionMarkers::UpdateAuraRings()
 					const double DefiRadius = DefiState->GetPowerCooldownEndMs(Slot, DefiRadiusIndex);
 					TArray<FKnightRing> DefiKnights;
 					CollectKnightRings(Views, Slot, GetDefault<UHOLSimulationSettings>()->UnitTypesTable.LoadSynchronous(), DefiKnights);
+					// GLORFINDEL-1131 (prio:57, D1091): the ring surrounds only the Knight that cast (index 11 of the mirror, HOLKnightChallenge::MirrorCasterIndex).
+					const uint32 DefiCasterId = static_cast<uint32>(DefiState->GetPowerCooldownEndMs(Slot, 11));
 					for (const FKnightRing& Knight : DefiKnights)
 					{
+						if (Knight.UnitId != DefiCasterId)
+						{
+							continue;
+						}
 						AddCircle(FVector2D(Knight.Location), DefiRadius, AuraRingWidth * 3.0, DefiRingColor, Knight.Location.Z);
 						Parts.Add(FString::Printf(TEXT("defi (%.0f, %.0f) %.0f"), Knight.Location.X, Knight.Location.Y, DefiRadius));
 					}

@@ -85,7 +85,8 @@ namespace HOLKnightChallenge
 	{
 		if (State == nullptr)
 			return;
-		State.SetPowerCooldownEndMs(Slot, MirrorCooldownIndex(), NowMs + HOLDawnValues::CooldownMs());
+		State.SetPowerCooldownEndMs(Slot, MirrorCooldownIndex(), NearestRechargeMs > 0 ? NowMs + NearestRechargeMs : 0);
+		State.SetPowerCooldownEndMs(Slot, MirrorCasterIndex(), CasterId);
 		State.SetPowerCooldownEndMs(Slot, MirrorActiveIndex(), NowMs + HOLDawnValues::KnightChallengeDurationMs());
 		State.SetPowerCooldownEndMs(Slot, MirrorRadiusIndex(), ChallengeRadiusOfSlot(Slot));
 	}
