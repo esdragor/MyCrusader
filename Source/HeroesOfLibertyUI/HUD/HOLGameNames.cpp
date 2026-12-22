@@ -509,6 +509,11 @@ namespace HOLGameNames
 		{
 			return LOCTEXT("TechVowOfPoverty", "Vœu de pauvreté");
 		}
+		if (TypeName == FName(TEXT("GarrisonLevy")))
+		{
+			// Forum tier 3 technology (prio:335): key HOLGameNames,TechGarrisonLevy has its en / ja names in Game.po.
+			return LOCTEXT("TechGarrisonLevy", "Levée de la garnison");
+		}
 		if (Row && !Row->DisplayName.IsEmpty())
 		{
 			return Row->DisplayName;
