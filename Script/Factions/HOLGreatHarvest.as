@@ -136,3 +136,90 @@ namespace HOLGreatHarvest
 		return Chosen;
 	}
 }
+
+// CELEBORN-2150 (D1089, prio:55): the casts waiting for their impact. The server (HOLRpcPlayer) keeps one strike per announced Great Harvest and ticks the list.
+// Pure; the world-touching part is Script/Factions/HOLGreatHarvestCast.as.
+struct FHOLGreatHarvestStrike
+{
+	int LordUnitId = -1;
+	FHOLGreatHarvestZone Zone;
+}
+
+namespace HOLGreatHarvest
+{
+	FHOLGreatHarvestStrike Begin(int LordUnitId, const FVector& Centre, double NowSeconds, double DelaySeconds)
+	{
+		FHOLGreatHarvestStrike Strike;
+		Strike.LordUnitId = LordUnitId;
+		Strike.Zone = Announce(Centre, NowSeconds, DelaySeconds);
+		return Strike;
+	}
+
+	// The Lords whose impact is due at NowSeconds, in the list's order; a due strike is spent and leaves the list, the others wait.
+	TArray<int> TickStrikes(TArray<FHOLGreatHarvestStrike>& Strikes, double NowSeconds)
+	{
+		TArray<int> Due;
+		for (int I = 0; I < Strikes.Num(); I++)
+		{
+			if (Tick(Strikes[I].Zone, NowSeconds))
+				Due.Add(Strikes[I].LordUnitId);
+		}
+		for (int I = Strikes.Num() - 1; I >= 0; I--)
+		{
+			if (!Strikes[I].Zone.bActive)
+				Strikes.RemoveAt(I);
+		}
+		return Due;
+	}
+}
+
+// CELEBORN-2150b (D1089, D681 (2), prio:55): the DECISION of the kit's level 10 cell (the Damned Lord's Great Harvest): who may cast it and when. Same shape as HOLLastBulwark::Decide.
+// The cool-down is NOT in the fiche (Retours/Q-grande-moisson-cellule-2210.md): one cvar, default 120 s.
+const FConsoleVariable CVar_GreatHarvestCooldownSeconds("hol.DamnedLord.GreatHarvestCooldownSeconds", 120);
+
+struct FHOLGreatHarvestLaunch
+{
+	bool bAccepted = false;
+	int Refusal = 0;
+	int NewCooldownEndMs = 0;
+}
+
+namespace HOLGreatHarvest
+{
+	int RefusalNone() { return 0; }
+	int RefusalLevel() { return 1; }
+	int RefusalDead() { return 2; }
+	int RefusalCooldown() { return 3; }
+
+	int UnlockLevel() { return 10; }
+
+	int CooldownMs()
+	{
+		return Math::Max(0, CVar_GreatHarvestCooldownSeconds.GetInt()) * 1000;
+	}
+
+	FHOLGreatHarvestLaunch Decide(int HeroLevel, bool bHeroAlive, int CooldownEndMs, int NowMs)
+	{
+		// The order of the refusals: the Lord first, then the level, then the cool-down (a cool-down ends AT CooldownEndMs). An accepted cast writes the new end of the cool-down.
+		FHOLGreatHarvestLaunch Result;
+		Result.NewCooldownEndMs = CooldownEndMs;
+		if (!bHeroAlive)
+		{
+			Result.Refusal = RefusalDead();
+			return Result;
+		}
+		if (HeroLevel < UnlockLevel())
+		{
+			Result.Refusal = RefusalLevel();
+			return Result;
+		}
+		if (NowMs < CooldownEndMs)
+		{
+			Result.Refusal = RefusalCooldown();
+			return Result;
+		}
+		Result.bAccepted = true;
+		Result.NewCooldownEndMs = NowMs + CooldownMs();
+		return Result;
+	}
+}

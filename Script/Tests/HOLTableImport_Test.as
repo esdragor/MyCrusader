@@ -280,3 +280,27 @@ void Test_TableImportTechnologyRows(FUnitTest& T)
 	T.AssertTrue(TableImportBoolIs(RowNames, Columns, Values, "ReinforcedRam", "Implemented", true), "ReinforcedRam is implemented (RamHealth, coded since S5)");
 	T.AssertTrue(TableImportBoolIs(RowNames, Columns, Values, "ImprovedAlarmBell", "Implemented", false), "ImprovedAlarmBell is not implemented yet (Soon)");
 }
+// Technologies.uasset: the table the game reads (HOLAITechnology::ReadAITechnologyTable) says what Technologies.csv says (ARWEN-2150: CarvedBones, PutridFlesh and PoisonedBlades went Implemented True in the CSV
+// at 20:07 and 20:35 while the uasset still had False, and no test saw it: regenerate with Tools/AutoJourney/regen_tables.ps1 when this one is red).
+void Test_TechnologiesUassetMatchesCsv(FUnitTest& T)
+{
+	TArray<FString> RowNames;
+	TArray<FString> Columns;
+	TArray<FString> Values;
+	TArray<FString> Problems;
+	T.AssertTrue(HOLTableImportRead::ImportTable("Technology", "Technologies.csv", RowNames, Columns, Values, Problems), "Technologies.csv imports through CreateTableFromCSVString");
+	TArray<FHOLAITechnology> Table;
+	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the real table is there");
+	T.AssertEquals(RowNames.Num(), Table.Num(), "the uasset has as many technologies as the CSV");
+	int Stale = 0;
+	for (int Row = 0; Row < Table.Num(); Row++)
+	{
+		FString Name = Table[Row].Name.ToString();
+		if (TableImportIndex(RowNames, Name) < 0 || !TableImportBoolIs(RowNames, Columns, Values, Name, "Implemented", Table[Row].bImplemented))
+		{
+			Stale++;
+			T.AssertTrue(false, "Technologies.uasset is stale for " + Name + " (Implemented differs from the CSV, or the row is not in the CSV): run Tools/AutoJourney/regen_tables.ps1");
+		}
+	}
+	T.AssertEquals(0, Stale, "every technology of the uasset has the Implemented flag of the CSV");
+}

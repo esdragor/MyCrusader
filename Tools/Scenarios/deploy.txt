@@ -3,7 +3,7 @@
 # Tir visible (recette 2, 21:25) : le coup de siege du Mangonneau sur un batiment n'a PAS de projectile dessine (BuildingAttackType Siege : coup immediat, hol.Combat.ArrowReport 'launched 0') ; on montre donc l'effet : clic sur la Maison, ses PV a deux coups d'intervalle. notereset garde le panneau des notes court (il cachait la Maison).
 # branches: integ-37
 waitlog Starting hero of slot 0 spawned at
-# ELROND-V5-1515 (E-deploy) : camera = VRAI geste (defilement de bord : hol.Camera.TestCursor au bord de l ecran puis wait, ~4080 cm/s a la hauteur 3500, un axe a la fois ; haut = X+, bas = X-, droite = Y+, gauche = Y-), plus hol.Camera.FocusNear. deploy_timing_test.ps1 rejoue ces defilements et exige la vue (X Y) du repere du centre principal a chaque geste de souris. Reste interne : la mise en place par triche (hol.Units.Spawn, hol.Cheat.SpawnBuilding). Le curseur de script est remis a off apres chaque defilement : hol.Mouse.Click et hol.Mouse.Drag lisent le curseur reel (TestCursor fixe la lisait au centre : glisser de boite de taille nulle, timeout 2026-12-19 15:25 et 15:37).
+# ELROND-V5-1515 (E-deploy) : camera = VRAI geste (defilement de bord : hol.Camera.TestCursor au bord de l ecran puis wait, ~4080 cm/s a la hauteur 3500, un axe a la fois ; haut = X+, bas = X-, droite = Y+, gauche = Y-), plus hol.Camera.FocusNear. deploy_timing_test.ps1 rejoue ces defilements et exige la vue (X Y) du repere du centre principal a chaque geste de souris. Reste interne : la mise en place par triche (hol.Units.Spawn, hol.Cheat.SpawnBuilding), reunie en UN bloc avant le premier geste (ELROND-2150, deploy_timing_test Test-SetupBlock). Le curseur de script est remis a off apres chaque defilement : hol.Mouse.Click et hol.Mouse.Drag lisent le curseur reel (TestCursor fixe la lisait au centre : glisser de boite de taille nulle, timeout 2026-12-19 15:25 et 15:37).
 hol.Camera.TestCursor ""
 hol.AI.ThinkSteps 100000
 hol.Cheat.Resources 5000
@@ -19,6 +19,9 @@ hol.Camera.TestCursor ""
 # camera: vue (3000 1500) du repere du centre principal (defilement de bord)
 frames 2
 hol.Cheat.SpawnBuilding House 1 5300 0
+waitlog Cheat: spawned House of slot 1
+# ELROND-2150 (prio:175, mise en place par triche) : la 2e Maison (etape 11) est posee ICI, dans le bloc unique de mise en place, plus au milieu du defilement de camera : a (3000 -6500) elle est hors portee de tir (3000) de l'engin tant qu'il est en (3000 1500) puis (3000 -1000), et le scenario ne fait ensuite que des gestes reels (deploy_timing_test : Test-SetupBlock).
+hol.Cheat.SpawnBuilding House 1 3000 -6500
 waitlog Cheat: spawned House of slot 1
 # ARWEN-1123pd (geste reel) : le Mangonneau nait au point EXACT que FocusNear 3000 1500 met au centre de l'ecran (point absolu -13400 1500), pour que le vrai clic au centre du viewport (hol.Mouse.Click 640 360 : viewport cache 1066x600, centre 533,300) le touche. play.ps1 -Hidden ne pose plus le curseur virtuel pour hol.Mouse.Click <x> <y>.
 hol.Units.Spawn 1 -13400 1500 0 Mangonel 0
@@ -204,8 +207,6 @@ hol.Camera.TestCursor 0.01 0.5
 wait 0.91
 hol.Camera.TestCursor ""
 # camera: vue (3000 -3700) du repere du centre principal (defilement de bord)
-hol.Cheat.SpawnBuilding House 1 3000 -6500
-waitlog Cheat: spawned House of slot 1
 # ARWEN-1329a (geste reel) : 3e selection = un vrai glisser de boite (hol.Mouse.Drag, fractions du viewport) autour de la zone ou l'engin se trouve apres l'ordre d'attaque (il est reste a ~3000 -1000, le point du clic droit du pas 7 : fraction ~0.80 0.5 avec FocusNear 3000 -3700) ; la boite couvre 0.6..0.95 en largeur, 0.3..0.7 en hauteur, et ne prend que ses propres unites.
 hol.Mouse.Drag 0.6 0.3 0.95 0.7 12
 frames 20

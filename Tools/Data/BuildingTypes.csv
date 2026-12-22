@@ -27,3 +27,4 @@ StoneGate,Porte de pierre,"(X=400.0,Y=100.0)",200,1200,40,0,0,,1,,"(Food=0,Wood=
 StoneTower,Tour de pierre,"(X=800.0,Y=800.0)",1000,1500,40,0,0,,1,,"(Food=0,Wood=0,Stone=150,Gold=0)",30,3,1,Military,False,,BlockAndTower,5600,Common,5,6,1.625,3400,True
 ReinforcedTower,Tour renforcée,"(X=800.0,Y=800.0)",1200,2400,40,0,0,,1,,"(Food=0,Wood=0,Stone=250,Gold=0)",45,7,2,Military,False,,BlockAndTower,6400,Common,8,8,1.5,3800,True
 CursedCemetery,Cimetière maudit,"(X=1200.0,Y=1200.0)",600,1200,40,100,0,,1,,"(Food=0,Wood=100,Stone=200,Gold=150)",45,10,2,Military,False,,BlockAndTower,3200,Legions,0,0,0,0,False
+Academy,Académie,"(X=1200.0,Y=1200.0)",600,1800,40,100,0,,5,,"(Food=0,Wood=200,Stone=100,Gold=0)",35,8,2,Technological,False,,BlockAndTower,3200,Common,0,0,0,0,False

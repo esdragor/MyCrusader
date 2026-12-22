@@ -61,15 +61,27 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"WheelbarrowIII");
 	// SuturePit (CELEBORN-1120, prio:305): Implemented True, its reader is in script (server refusal, grid grey, Necropolis produces the Abomination).
 	Expected.Add(n"SuturePit");
+	// The Academy (prio:129, GLORFINDEL-2015) exists as a building type and the effects of these four are coded (CoreUnitHealth, ArmyMarchSpeed, WallTowerHealth: arwen-lot-cpp-1940, D695): playable.
+	// Ballistics (ShooterRange) has no effect coded, it stays Soon.
+	Expected.Add(n"Masonry");
+	Expected.Add(n"Veterans");
+	Expected.Add(n"Logistics");
+	Expected.Add(n"Fortifications");
+
+	// Legions techs read in script since 156247932 / b81de819b (ARWEN-2150: the CSV says Implemented True, the regenerated uasset now says it too).
+	Expected.Add(n"CarvedBones");
+	Expected.Add(n"PutridFlesh");
+	Expected.Add(n"PoisonedBlades");
 
 	TArray<FName> Playable = HOLTechnologyCheck::GetPlayableTechnologies();
-	T.AssertEquals(29, Playable.Num(), "29 technologies are playable");
+	T.AssertEquals(36, Playable.Num(), "36 technologies are playable");
 
 	TArray<FHOLAITechnology> Table;
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");
 	TArray<FName> Soon;
 	Soon.Add(n"ImprovedAlarmBell");
 	Soon.Add(n"TemperedHalberds");
+	Soon.Add(n"Ballistics");
 	for (int Index = 0; Index < Soon.Num(); Index++)
 	{
 		bool bInTable = false;
@@ -94,7 +106,9 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 		T.AssertTrue(bPlayable, Expected[Index].ToString() + " is playable (IsPlayable)");
 		// T-Q6 = A: the file of 5 (D283) of every building that researches one is the production queue's.
 		int Queue = HOLTechnologyCheck::GetResearchQueueSize(Expected[Index]);
-		T.AssertEquals(5, Queue, Expected[Index].ToString() + " researches in a queue of 5");
+		// The Damned Pit (PoisonedBlades) has MaxQueue 1 in BuildingTypes.csv: it produces nothing, one research at a time (not the file of 5 of T-Q6; ARWEN-2150, to confirm with the owner of the Legions).
+		int ExpectedQueue = (Expected[Index] == n"PoisonedBlades") ? 1 : 5;
+		T.AssertEquals(ExpectedQueue, Queue, Expected[Index].ToString() + " researches in its building's queue");
 	}
 	for (int Index = 0; Index < Playable.Num(); Index++)
 	{
@@ -245,4 +259,22 @@ void Test_TechnologyTable_State(FUnitTest& T)
 	T.AssertTrue(bHas, "has it");
 	T.AssertFalse(HOLTechnologyCheck::StateAdd(Done, n"PloughI"), "added once");
 	T.AssertEquals(1, Done.Num(), "one entry");
+}
+
+// Academy (prio:129, GLORFINDEL-2015): the five technologies of the Academy (Masonry, Veterans, Logistics, Fortifications, Ballistics) are researched in a building
+// type that EXISTS in BuildingTypes.csv. The queue size is read from that row (-1 when the row is missing, which is what makes IsPlayable's BuildingTypeExists refuse them).
+// The rows are the real tables, never a typed copy. Their Implemented flags are a separate matter (the effects: prio:130).
+void Test_TechnologyTable_AcademyHostsItsTechnologies(FUnitTest& T)
+{
+	TArray<FName> Names;
+	Names.Add(n"Masonry");
+	Names.Add(n"Veterans");
+	Names.Add(n"Logistics");
+	Names.Add(n"Fortifications");
+	Names.Add(n"Ballistics");
+	for (int Index = 0; Index < Names.Num(); Index++)
+	{
+		int Queue = HOLTechnologyCheck::GetResearchQueueSize(Names[Index]);
+		T.AssertEquals(5, Queue, Names[Index].ToString() + ": its Academy row exists and researches in a queue of 5");
+	}
 }

@@ -1,0 +1,60 @@
+# La Couronne Petite (2 places, 2 joueurs) : OU PASSENT les coulees de lave par rapport au relais du milieu (D1016, FARAMIR-2150b). Les coulees ne se dessinent pas (V9b pas faite) :
+# des Paysans de l'adversaire sans cerveau (slot 1) marquent les deux bords (demi-largeur 8 m) des deux couloirs de la Petite : celui de l'ouest (180 deg, x < 0) et celui de l'est (0 deg, x > 0), du centre vers chaque base (8250 cm, common.py volcano_site)
+# ; un Homme d'armes bleu (slot 0) est pose au point OU LE SCRIPT DE CARTE met le relais du milieu (-3889, 3889) sur la Petite. Coup d'oeil de 2 minutes, rien a jouer.
+hol.Camera.Zoom -7
+hol.Camera.TestCursor 0.5 0.5
+panel hide
+frames 5
+hol.Relay.Report
+hol.Units.Spawn 1 -8000 800 1 Peasant 50
+hol.Units.Spawn 1 -8000 -800 1 Peasant 50
+hol.Units.Spawn 1 -7000 800 1 Peasant 50
+hol.Units.Spawn 1 -7000 -800 1 Peasant 50
+hol.Units.Spawn 1 -6000 800 1 Peasant 50
+hol.Units.Spawn 1 -6000 -800 1 Peasant 50
+hol.Units.Spawn 1 -5000 800 1 Peasant 50
+hol.Units.Spawn 1 -5000 -800 1 Peasant 50
+hol.Units.Spawn 1 -4000 800 1 Peasant 50
+hol.Units.Spawn 1 -4000 -800 1 Peasant 50
+hol.Units.Spawn 1 -3000 800 1 Peasant 50
+hol.Units.Spawn 1 -3000 -800 1 Peasant 50
+hol.Units.Spawn 1 -2000 800 1 Peasant 50
+hol.Units.Spawn 1 -2000 -800 1 Peasant 50
+hol.Units.Spawn 1 -1000 800 1 Peasant 50
+hol.Units.Spawn 1 -1000 -800 1 Peasant 50
+hol.Units.Spawn 1 1000 800 1 Peasant 50
+hol.Units.Spawn 1 1000 -800 1 Peasant 50
+hol.Units.Spawn 1 2000 800 1 Peasant 50
+hol.Units.Spawn 1 2000 -800 1 Peasant 50
+hol.Units.Spawn 1 3000 800 1 Peasant 50
+hol.Units.Spawn 1 3000 -800 1 Peasant 50
+hol.Units.Spawn 1 4000 800 1 Peasant 50
+hol.Units.Spawn 1 4000 -800 1 Peasant 50
+hol.Units.Spawn 1 5000 800 1 Peasant 50
+hol.Units.Spawn 1 5000 -800 1 Peasant 50
+hol.Units.Spawn 1 6000 800 1 Peasant 50
+hol.Units.Spawn 1 6000 -800 1 Peasant 50
+hol.Units.Spawn 1 7000 800 1 Peasant 50
+hol.Units.Spawn 1 7000 -800 1 Peasant 50
+hol.Units.Spawn 1 8000 800 1 Peasant 50
+hol.Units.Spawn 1 8000 -800 1 Peasant 50
+hol.Units.Spawn 1 -3889 3889 0 ManAtArms 50
+frames 20
+hol.Camera.Focus -3889 3889
+frames 40
+hol.HUD.Report 1
+waitlog HUD overlap:
+capture crown_lava_small_relay
+hol.Camera.Focus -4125 0
+frames 40
+capture crown_lava_small_between
+hol.Camera.Focus 0 0
+frames 40
+capture crown_lava_small_crater
+hol.Camera.Focus -3889 3889
+frames 10
+hol.Test.Sanity
+hol.Camera.TestCursor off
+panel show
+note 1. La Couronne Petite : deux rangees de Paysans rouges marquent les bords des deux couloirs de lave (16 m de large) vers l'ouest et vers l'est ; la lave elle-meme n'est pas dessinee (V9b).
+note 2. Le relais du milieu (cercle de 12 m) est en diagonale du centre (39 m en x et 39 m en y), a 18 m du bord du couloir de l'ouest ; l'Homme d'armes bleu est au point que le script de carte donne pour ce relais. Question : le relais te parait-il bien a l'ecart des coulees ?

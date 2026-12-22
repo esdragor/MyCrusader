@@ -2,7 +2,7 @@
 // The rule (who is executed, the heal, the announced zone) is pure script in HOLGreatHarvest.as and tested in HOLGreatHarvest_Test.as; this file only carries it to the units:
 // HOLUnitScript::GetEnemiesNear / GetUnitHealth / GetUnitType (reads), ExecuteUnit / HealUnit (the two bindings of this lot, HOLUnitScriptLibrary.cpp, NOT COMPILED yet).
 // The Mass bindings need a simulated world: not unit-tested here (same as HOLNecroCurse.as ApplyNow).
-// Not carried yet: "the Moisson passes to its maximum" (no script binding to the Moisson stacks exists: TYPES_A_EXPOSER, see the report).
+// CELEBORN-2150: active (was .as.pending); Begin / Strike below are called by the RPC actor (HOLRpcPlayer StartGreatHarvestNow, TickGreatHarvest). Not carried yet: "the Moisson passes to its maximum" (no script binding to the Moisson stacks exists: TYPES_A_EXPOSER, see the report).
 const int GreatHarvestArmourHero = 9; // EHOLArmorCategory::Hero (HOLUnitTypes.h)
 
 namespace HOLGreatHarvestCast
@@ -22,6 +22,18 @@ namespace HOLGreatHarvestCast
 		if (!HOLProductionTables::FindUnitType(TypeName, Unit))
 			return false;
 		return Unit.ArmorCategories.Contains(GreatHarvestArmourHero);
+	}
+
+	// Server: announces the Lord's cast (his place, now) and returns the strike to keep until the impact; an inactive zone (Lord gone) gives an empty strike (LordUnitId -1).
+	FHOLGreatHarvestStrike Begin(int LordUnitId, double NowSeconds)
+	{
+		const FHOLGreatHarvestZone Zone = Announce(LordUnitId, NowSeconds);
+		FHOLGreatHarvestStrike Strike;
+		if (!Zone.bActive)
+			return Strike;
+		Strike.LordUnitId = LordUnitId;
+		Strike.Zone = Zone;
+		return Strike;
 	}
 
 	// The impact NOW: the ordinary enemies of the zone under the threshold are executed, the Lord regains the heal of the executions (capped per cast, never above what he lacks).
