@@ -208,3 +208,54 @@ void Test_StandingForumStillHoldsTheTarget(FUnitTest& T)
 	T.AssertEquals(1, Standing.Num(),"only the fallen forum of slot 2 is dropped");
 	T.AssertFalse(HOLCrusadeOutcome::TargetTaken(0, Target, Standing), "the standing forum of slot 1 still holds the target");
 }
+
+// ---- ARWEN-2350b: ApplyEnd (the end of a crusade, prio:21) had no test ----
+
+// RULE: the Disillusion falls around the slot's main centre; a slot with no main centre (bHasCentre false) has no place for it.
+void Test_DisillusionPlaceIsTheMainCentreOnlyWhenThereIsOne(FUnitTest& T)
+{
+	FHOLAISummary Summary;
+	Summary.bHasCentre = true;
+	Summary.CentreLocation = FVector(1000.0, 2000.0, 0.0);
+	FVector Place;
+	const bool bWith = HOLCrusadeOutcome::DisillusionPlace(Summary, Place);
+	T.AssertTrue(bWith, "a slot with a main centre has a place for the Disillusion");
+	T.AssertEquals(1000, int(Place.X), "the place is the centre (X)");
+	T.AssertEquals(2000, int(Place.Y), "the place is the centre (Y)");
+	Summary.bHasCentre = false;
+	const bool bWithout = HOLCrusadeOutcome::DisillusionPlace(Summary, Place);
+	T.AssertFalse(bWithout, "a slot with no main centre has no place: no Disillusion at the map origin");
+}
+
+// EFFECT (the real chain, ApplyEnd through the game state of the world): a failure writes the end of the long cool-down where the clients read it
+// (index 7 of PowerCooldownEndMs), a success writes none (its cool-down is the call's) and pays the hero's XP.
+void Test_ApplyEndFailureWritesTheReplicatedLongCooldownAndSuccessDoesNot(FUnitTest& T)
+{
+	UHOLTestWorldHandle TestWorld = HOLTestWorld::CreateTestWorld();
+	T.AssertTrue(TestWorld != nullptr, "the test world");
+	if (TestWorld == nullptr)
+		return;
+	{
+		FAngelscriptGameThreadScopeWorldContext Scope(HOLTestWorld::GetWorldObject(TestWorld));
+		AHOLGameState State = HOLTestWorld::SpawnGameState(TestWorld, 0, 0);
+		T.AssertTrue(State != nullptr, "the game state of the test world");
+		const int HeroUnit = HOLTestWorld::SpawnTestHero(TestWorld, 0, FVector(1000.0, 1000.0, 0.0));
+		T.AssertTrue(HeroUnit > 0, "the living hero of slot 0");
+		if (State != nullptr)
+		{
+			const int Index = HOLRpc::CrusadeCooldownIndex();
+			const FHOLCrusadeEnd Lost = HOLCrusadeOutcome::ResolveEnd(false, HOLRpc::CrusadeMainCooldownSeconds());
+			const int NowMs = int(Gameplay::GetTimeSeconds() * 1000.0);
+			T.AssertEquals(0, State.GetPowerCooldownEndMs(0, Index), "no end written before the crusade ends");
+			HOLCrusadeOutcome::ApplyEnd(HOLTestWorld::GetWorldObject(TestWorld), 0, true);
+			T.AssertEquals(0, State.GetPowerCooldownEndMs(0, Index), "a success writes no long cool-down");
+			const int XpBefore = HOLHero::GetHeroXP(0);
+			HOLCrusadeOutcome::ApplyEnd(HOLTestWorld::GetWorldObject(TestWorld), 0, false);
+			const int EndMs = State.GetPowerCooldownEndMs(0, Index);
+			T.AssertTrue(EndMs >= NowMs + Lost.CooldownSeconds * 1000, "a failure writes the end of the LONG cool-down, read by the clients");
+			T.AssertTrue(EndMs < NowMs + Lost.CooldownSeconds * 1000 + 5000, "and counted from now");
+			T.AssertEquals(XpBefore, HOLHero::GetHeroXP(0), "a failure gives no XP");
+		}
+	}
+	HOLTestWorld::DestroyTestWorld(TestWorld);
+}
