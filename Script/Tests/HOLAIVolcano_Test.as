@@ -327,6 +327,46 @@ void Test_AIVolcanoBaitIsNotSentAgainOnceOnTheTarget(FUnitTest& T)
 	T.AssertTrue(HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 20), OneLayout(), Army, Data).bSend, "15 m away it is still sent");
 }
 
+// ELROND-2015d (prio:64, cause seen in the "volcano bait trace" lines of volcano_bait 2026-12-22 21:06: branch bait, bait, evacuate, evacuate every second from 25 s, "window margin" -0.3 -> +0.2 s inside
+// each second): the view's seconds are CeilToInt of the true time (a staircase, 1 s steps) while the bait's walk time shrinks continuously, so the test Seconds - Leave <= Lead + Travel held for the first
+// two thoughts of a second and lapsed for the last two: the bait was dropped, the C++ evacuation recalled it as soon as it entered the corridor (sec 21, "1 of 1 units leave the corridor", HUD 0:21 not 0:13).
+// The brain thinks four times a second; a bait that walks at BaitSpeed from far away stays in charge (no evacuation) in every thought of its window, until it has to leave.
+void Test_AIVolcanoWalkingBaitIsNeverDroppedBetweenTwoSeconds(FUnitTest& T)
+{
+	const FHOLAIVolcanoData Data;
+	TArray<FHOLAIUnit> Army = MixedArmy();
+	Army[1].Location = FVector(13000.f, 0.f, 0.f);
+	bool bInCharge = false;
+	int Dropped = 0;
+	int Thoughts = 0;
+	for (int Quarter = 0; Quarter < 56; Quarter++)
+	{
+		const float TrueSeconds = 30.f - float(Quarter) * 0.25f;
+		if (TrueSeconds <= Data.BaitLeaveSeconds + 1.f)
+		{
+			break;
+		}
+		const FHOLAIBaitPlan Plan = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, Math::CeilToInt(TrueSeconds)), OneLayout(), Army, Data);
+		if (Plan.bHold)
+		{
+			bInCharge = true;
+			Thoughts++;
+		}
+		else if (bInCharge)
+		{
+			Dropped++;
+		}
+		if (Plan.bSend)
+		{
+			const FVector ToTarget = Plan.Target - Army[1].Location;
+			const float Step = Data.BaitSpeed * 0.25f;
+			Army[1].Location = ToTarget.Size() <= Step ? Plan.Target : Army[1].Location + ToTarget.GetSafeNormal() * Step;
+		}
+	}
+	T.AssertTrue(Thoughts > 20, f"the bait was in charge for many thoughts ({Thoughts})");
+	T.AssertEquals(0, Dropped, "a bait in charge is never dropped between two seconds of the view (the C++ evacuation recalled it, sec 21)");
+}
+
 // ELROND-2015 (prio:64, cause seen in the log of volcano_bait 2026-12-22 20:07: "Volcano evacuation ... 1 of 1 units leave the corridor" at sec 20, the HUD said 0:20 and was right, not 13 s):
 // the bait that ARRIVED on the target is not ordered again (GLORFINDEL-1156), so the brain saw "no bait order" and ran the C++ evacuation, which recalled it out of the corridor at once; the
 // next thought sent it back, and it paced between the bait and the evacuation from 20 s to 15 s without ever standing on the band. In the bait's window (15 s < seconds <= 20 s + its walk)
