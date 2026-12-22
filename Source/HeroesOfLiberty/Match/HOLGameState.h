@@ -653,6 +653,9 @@ public:
 	/** Server: a tribute from GiverSlot to ReceiverSlot arrived (Arrives after the tax Tax) of Resource (an EHOLResource's value). */
 	void NoteTributeReceived(int32 GiverSlot, int32 ReceiverSlot, int32 Resource, int32 Arrives, int32 Tax);
 
+	/** CELEBORN-2245b (D88), server only: CallerSlot called a crusade against a building of TargetOwnerSlot (INDEX_NONE: unknown): a CrusadeCalled forum event to every machine. */
+	void NoteCrusadeCalled(int32 CallerSlot, int32 TargetOwnerSlot);
+
 	/**
 	 * SG3 (D386, D445): a map signal received by this machine's ViewerSlot (AHOLPlayerController::ClientReceiveSignal): its thread's line
 	 * (HOLForumMessages::GetSignalMessage), the viewer's slot first; the HUD whose player is that slot shows it. Logs "Signal message: <text> (slot N)".

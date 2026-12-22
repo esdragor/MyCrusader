@@ -24,6 +24,8 @@ enum class EHOLForumEventKind : uint8
 	Defeated,
 	/** V5.2 (Regicide, D355): a slot's King died; its defeat (reason King) follows at the end of the step. */
 	KingDied,
+	/** CELEBORN-2245b (D88): a slot (Slot) called a crusade; OtherSlot = the owner of the targeted building (INDEX_NONE when unknown). Its adversaries read it. */
+	CrusadeCalled,
 };
 
 /** Why a Defeated event happened, when the text depends on it (answer B of Q-disconnect-left): one byte on the wire. */

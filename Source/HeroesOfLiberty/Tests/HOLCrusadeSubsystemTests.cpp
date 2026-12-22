@@ -3,7 +3,10 @@
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "Match/HOLForumMessages.h"
 #include "Match/HOLGameState.h"
+#include "Match/HOLMatchConfig.h"
 #include "Misc/AutomationTest.h"
 #include "Player/HOLPlayerController.h"
 #include "Simulation/HOLCrusadeBoard.h"
@@ -629,6 +632,93 @@ bool FHOLCrusadeDelayTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// CELEBORN-2245 (AppelDeCroisade.md prio:20 point 2, D89): the crusaders are EPHEMERAL: they disappear when the crusade ends, by its three ends (the script's
+// success door, the script's failure door, the delay), only those of the slot whose crusade ended; the units of the population stay. The units are counted
+// after the removal is applied (FlushDestructions), through the real chain: BirthContingents -> unit subsystem -> the end -> the unit subsystem.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeEndRemovesCrusadersTest, "HeroesOfLiberty.Crusade.EndRemovesCrusaders",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeEndRemovesCrusadersTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	Fixture.World->SetGameState(Fixture.World->SpawnActor<AHOLGameState>());
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units) || !TestNotNull(TEXT("the script crusade board"), UHOLCrusadeBoard::Find(Fixture.World)))
+	{
+		return false;
+	}
+	const FName Pilgrim(TEXT("ArmedPilgrim"));
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0) };
+	const FVector MainCentre(-5000.0, -5000.0, 0.0);
+	const auto Serve = [Units]()
+	{
+		for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+		{
+		}
+	};
+	const auto Living = [Units](const int32 Owner)
+	{
+		TArray<uint32> Ids;
+		Units->GetAllUnitIds(Ids);
+		int32 Count = 0;
+		for (const uint32 Id : Ids)
+		{
+			FHOLUnitView View;
+			Count += Units->GetUnitView(Id, View) && View.OwnerPlayer == Owner ? 1 : 0;
+		}
+		return Count;
+	};
+	const auto BirthCrusade = [&](const int32 Slot, const int32 Troops)
+	{
+		const TArray<FName> Types = { Pilgrim };
+		const TArray<int32> Counts = { Troops };
+		Crusade->BeginCrusade(Slot);
+		const int32 Born = Crusade->BirthContingents(Slot, Types, Counts, Citadels, MainCentre);
+		Serve();
+		return Born;
+	};
+
+	// One unit of the population of slot 0 (it must survive every end), two crusaders of slot 1 and three of slot 0.
+	FHOLUnitSpawnRequest Citizen;
+	Citizen.TypeName = Pilgrim;
+	Citizen.Count = 1;
+	Citizen.OwnerPlayer = 0;
+	Citizen.Center = FVector(0.0, 0.0, 0.0);
+	Citizen.Radius = 300.f;
+	Units->RequestUnits(Citizen);
+	Serve();
+	TestEqual(TEXT("slot 1 crusade is born"), BirthCrusade(1, 2), 2);
+	TestEqual(TEXT("slot 0 crusade is born"), BirthCrusade(0, 3), 3);
+	if (!TestEqual(TEXT("slot 0 stands as citizen and three crusaders"), Living(0), 4) || !TestEqual(TEXT("slot 1 stands as two crusaders"), Living(1), 2))
+	{
+		return false;
+	}
+
+	// The success door: slot 0's three crusaders go, its citizen and slot 1's crusaders stay.
+	int32 Ranks = 0;
+	int32 Gold = 0;
+	TestTrue(TEXT("the success is taken"), Crusade->NoteMainCallSuccessForSlot(0, 500, Ranks, Gold));
+	Units->FlushDestructions();
+	TestEqual(TEXT("success: only the citizen of slot 0 is left"), Living(0), 1);
+	TestEqual(TEXT("success: the other slot's crusaders are not touched"), Living(1), 2);
+
+	// The failure door: slot 1's crusaders go.
+	Crusade->EndCrusadeForSlot(1);
+	Units->FlushDestructions();
+	TestEqual(TEXT("failure: slot 1 has nothing left"), Living(1), 0);
+	TestEqual(TEXT("failure: the citizen of slot 0 is still there"), Living(0), 1);
+
+	// The delay: a new crusade of slot 0 is born, the delay goes by, the crusaders go.
+	TestEqual(TEXT("a new crusade is born"), BirthCrusade(0, 3), 3);
+	TestEqual(TEXT("citizen and three new crusaders"), Living(0), 4);
+	Crusade->AdvanceSeconds(static_cast<float>(UHOLCrusadeSubsystem::GetCrusadeDelaySeconds()));
+	TestFalse(TEXT("the delay is over"), Crusade->IsCrusading(0));
+	Units->FlushDestructions();
+	TestEqual(TEXT("delay: only the citizen is left"), Living(0), 1);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeScriptDoorsTest, "HeroesOfLiberty.Crusade.ScriptDoors",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
@@ -662,6 +752,61 @@ bool FHOLCrusadeScriptDoorsTest::RunTest(const FString& Parameters)
 	Crusade->EndCrusadeForSlot(CrusadeTestSlot + 1);
 	TestFalse(TEXT("the failure ends it"), Crusade->IsCrusadingSlot(CrusadeTestSlot + 1));
 	TestEqual(TEXT("with no glory"), Crusade->GetGloryRanks(CrusadeTestSlot + 1), 0);
+	return true;
+}
+
+// CELEBORN-2245b (D88): the crusade is ANNOUNCED to the adversary. Setting the call's target (SetCallTarget, the door the call RPC uses) sends one
+// CrusadeCalled forum event to every machine; its message is a major alert for the adversaries of the caller, none for the caller or its ally,
+// and the cvar hol.Crusade.Announce 0 gives the old silent behaviour back (Retours/Q-croisade-annonce.md).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeAnnouncesToTheEnemyTest, "HeroesOfLiberty.Crusade.AnnouncesToTheEnemy",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeAnnouncesToTheEnemyTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	AHOLGameState* State = Fixture.World->SpawnActor<AHOLGameState>();
+	Fixture.World->SetGameState(State);
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the game state"), State) || !TestNotNull(TEXT("the crusade subsystem"), Crusade))
+	{
+		return false;
+	}
+	FHOLMatchConfig Config = FHOLMatchConfig::MakeDefault();
+	for (int32 Index = 0; Index < Config.Slots.Num(); ++Index)
+	{
+		Config.Slots[Index].State = Index < 4 ? (Index == 0 ? EHOLSlotState::Human : EHOLSlotState::AI) : EHOLSlotState::Closed;
+		Config.Slots[Index].Team = Index < 2 ? 1 : 2;
+	}
+	TArray<FHOLForumEvent> Events;
+	State->OnForumEvent.AddLambda([&Events](const FHOLForumEvent& Event) { Events.Add(Event); });
+
+	// Slot 0 (team 1) calls its crusade: one event, from slot 0.
+	Crusade->SetCallTarget(0, FVector(20000.0, 0.0, 0.0));
+	if (!TestEqual(TEXT("one CrusadeCalled event is sent"), Events.Num(), 1) || !TestTrue(TEXT("its kind"), Events[0].Kind == EHOLForumEventKind::CrusadeCalled))
+	{
+		return false;
+	}
+	TestEqual(TEXT("it names the caller"), static_cast<int32>(Events[0].Slot), 0);
+
+	// What each machine reads: the adversaries (slots 2, 3) get the major alert naming slot 0; the caller and its ally do not.
+	const FHOLForumMessage ForEnemy = HOLForumMessages::GetMessage(Events[0], Config, 2);
+	TestTrue(TEXT("an adversary has the major alert"), ForEnemy.bAlert);
+	TestTrue(TEXT("the adversary's line names the caller"), ForEnemy.NamedSlots.Contains(0));
+	TestTrue(TEXT("the adversary's line is a crusade, not a defeat"), ForEnemy.Shown.Contains(TEXT("croisade")));
+	TestFalse(TEXT("the caller has no alert of its own call"), HOLForumMessages::GetMessage(Events[0], Config, 0).bAlert);
+	TestFalse(TEXT("the caller's ally has no alert"), HOLForumMessages::GetMessage(Events[0], Config, 1).bAlert);
+	TestFalse(TEXT("a spectator is never alerted"), HOLForumMessages::GetMessage(Events[0], Config, INDEX_NONE).bAlert);
+
+	// The old behaviour behind the cvar: 0 = nothing sent.
+	IConsoleVariable* Announce = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Crusade.Announce"));
+	if (TestNotNull(TEXT("the cvar hol.Crusade.Announce exists"), Announce))
+	{
+		const int32 Old = Announce->GetInt();
+		Announce->Set(0);
+		Crusade->SetCallTarget(0, FVector(21000.0, 0.0, 0.0));
+		Announce->Set(Old);
+		TestEqual(TEXT("with the cvar at 0 nothing more is sent"), Events.Num(), 1);
+	}
 	return true;
 }
 
