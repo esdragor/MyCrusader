@@ -483,7 +483,7 @@ private:
 
 	/** Powers a faction slot can hold (the size of one slot's block of PowerCooldownEndMs). 0-4 the powers, 5-7 the Knight's challenge mirror (HOLKnightChallenge),
 	 * 8-10 the Reinforcements column mirror (HOLDawnReinforcements::MirrorArriveIndex..MirrorCentreYIndex, FARAMIR-1036). */
-	static constexpr int32 MaxFactionPowers = 11;
+	static constexpr int32 MaxFactionPowers = 12; // GLORFINDEL-1131: index 11 = the id of the Knight that cast the Defi last (HOLKnightChallenge::MirrorCasterIndex).
 
 public:
 	/**

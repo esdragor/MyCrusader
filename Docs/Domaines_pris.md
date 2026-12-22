@@ -4,4 +4,3 @@ Tenu par un agent de docs (une ligne par domaine tenu, retiree a la fusion). Lu 
 
 | Domaine | Agent | Fichiers | Depuis |
 |---|---|---|---|
-| Tools\Editor\maps, Docs\GDD\Systemes\08_Carte\Terrain.md (Avancement F2, verification seule) | HALDIR-1801 | Tools\Editor\maps\* | 2026-12-19 17:55 |

@@ -39,7 +39,7 @@ void Test_KnightChallengeMirror(FUnitTest& T)
 	if (State != nullptr)
 	{
 		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorCooldownIndex()), "a challenge never cast is ready");
-		HOLKnightChallenge::NoteCast(State, Slot, Now);
+		HOLKnightChallenge::NoteCast(State, Slot, Now, 5, HOLDawnValues::CooldownMs());
 		const int CooldownEnd = State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorCooldownIndex());
 		const int ActiveEnd = State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorActiveIndex());
 		T.AssertEquals(Now + HOLDawnValues::CooldownMs(), CooldownEnd, "the cool-down end is the cast plus the table's cool-down");
@@ -58,6 +58,17 @@ void Test_KnightChallengeMirror(FUnitTest& T)
 		T.AssertTrue(HOLKnightChallenge::IsActive(ActiveEnd, ActiveEnd - 1), "the ring shows until the last millisecond of the challenge");
 		T.AssertFalse(HOLKnightChallenge::IsActive(ActiveEnd, ActiveEnd), "the ring is gone when the challenge ends");
 		T.AssertFalse(HOLKnightChallenge::IsActive(0, Now), "never cast: no ring");
+
+		// GLORFINDEL-1131 (prio:57, D1091): several Knights. A cast at 0 s; B casts at 10 s: the simulation says A has 35 s left (the nearest recharge), so the cell
+		// shows 45 s (A's end), not 55 s (B's cast + 45 s), and the ring follows B alone (the caster id, index 11).
+		const int KnightB = 8;
+		HOLKnightChallenge::NoteCast(State, Slot, 10000, KnightB, HOLDawnValues::CooldownMs() - 10000);
+		T.AssertEquals(HOLDawnValues::CooldownMs(), State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorCooldownIndex()), "B casts 10 s after A: the cell shows A's recharge (45 s), not 55 s");
+		T.AssertEquals(KnightB, State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorCasterIndex()), "the ring follows the Knight that cast");
+		T.AssertEquals(10000 + HOLDawnValues::KnightChallengeDurationMs(), State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorActiveIndex()), "the provocation end is B's cast plus the duration");
+		HOLKnightChallenge::NoteCast(State, Slot, 20000, 9, 0);
+		T.AssertEquals(0, State.GetPowerCooldownEndMs(Slot, HOLKnightChallenge::MirrorCooldownIndex()), "another living Knight never cast (nearest recharge 0): the cell is ready");
+		T.AssertTrue(HOLKnightChallenge::MirrorCasterIndex() != HOLKnightChallenge::MirrorCooldownIndex() && HOLKnightChallenge::MirrorCasterIndex() != HOLKnightChallenge::MirrorActiveIndex() && HOLKnightChallenge::MirrorCasterIndex() != HOLKnightChallenge::MirrorRadiusIndex(), "the caster index is its own");
 	}
 	HOLTestWorld::DestroyTestWorld(TestWorld);
 }

@@ -153,6 +153,28 @@ bool FHOLKnightChallengeCastTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("... and changes nothing"), Combat->ChallengeEndStep, static_cast<int64>(160));
 			Combat->KnightChallengeCooldownMs = 0;
 			TestTrue(TEXT("the cast is accepted again once the cool-down is over"), Units->CastKnightChallenge(Knight, 0, 320, 800.f, 45000));
+
+			// GLORFINDEL-1131 (prio:57, D1091): several Knights. A cast 10 s ago (35 s left of 45 s), B casts now (45 s left): the cell shows the NEAREST recharge, 35 s, not B's 45 s
+			// (and not 55 s = the last cast + 45 s); a living Knight never cast is ready (0); a dead Knight does not count; another slot's Knights are not ours.
+			const uint32 KnightB = Place(FName(TEXT("VirtuousKnight")), 0, FVector(600.0, 0.0, 0.0));
+			const FMassEntityHandle EntityB = KnightB != 0 ? Units->FindEntity(KnightB) : FMassEntityHandle();
+			FHOLCombatFragment* CombatB = EntityB.IsSet() ? EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(EntityB) : nullptr;
+			if (TestTrue(TEXT("a second Knight of slot 0"), CombatB != nullptr))
+			{
+				Combat->KnightChallengeCooldownMs = 35000;
+				TestTrue(TEXT("B casts"), Units->CastKnightChallenge(KnightB, 0, 320, 800.f, 45000));
+				TestEqual(TEXT("A 35 s left, B 45 s left: the nearest recharge is A's 35 s"), Units->GetNearestKnightRechargeMs(0), 35000);
+				TestEqual(TEXT("another slot has no Knight: nothing to wait for"), Units->GetNearestKnightRechargeMs(1), 0);
+				const uint32 KnightC = Place(FName(TEXT("VirtuousKnight")), 0, FVector(900.0, 0.0, 0.0));
+				const FMassEntityHandle EntityC = KnightC != 0 ? Units->FindEntity(KnightC) : FMassEntityHandle();
+				FHOLCombatFragment* CombatC = EntityC.IsSet() ? EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(EntityC) : nullptr;
+				if (TestTrue(TEXT("a third Knight, never cast"), CombatC != nullptr))
+				{
+					TestEqual(TEXT("a living Knight that never cast is ready: 0"), Units->GetNearestKnightRechargeMs(0), 0);
+					CombatC->DeathStep = 5;
+					TestEqual(TEXT("a dead Knight does not count: back to A's 35 s"), Units->GetNearestKnightRechargeMs(0), 35000);
+				}
+			}
 		}
 	}
 
