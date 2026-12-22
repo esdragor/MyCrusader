@@ -608,14 +608,49 @@ FSlateFontInfo UHOLGridCell::GetNameMeasureFont() const
 
 int32 UHOLGridCell::CountNameLines(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth)
 {
-	// STUB (HALDIR-2015, red first): one word per line.
-	return WordWidths.Num();
+	// Greedy wrap at the spaces, as the text block does: a word goes on the current line when it fits after a space, else it starts the next one.
+	int32 Lines = 0;
+	float Used = 0.f;
+	for (const float WordWidth : WordWidths)
+	{
+		if (Lines == 0)
+		{
+			Lines = 1;
+			Used = WordWidth;
+		}
+		else if (Used + SpaceWidth + WordWidth <= AvailableWidth)
+		{
+			Used += SpaceWidth + WordWidth;
+		}
+		else
+		{
+			++Lines;
+			Used = WordWidth;
+		}
+	}
+	return Lines;
 }
 
 float UHOLGridCell::ComputeNameLineFit(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth, const int32 AllowedLines)
 {
-	// STUB (HALDIR-2015, red first): never reduces.
-	return 1.f;
+	if (AllowedLines <= 0 || WordWidths.Num() == 0)
+	{
+		return 1.f;
+	}
+	// Largest scale first, in steps of 5 %, down to the readable bound: the first one at which the name wraps in the lines kept.
+	for (int32 Step = 0; ; ++Step)
+	{
+		const float Scale = FMath::Max(MinStatusScale, 1.f - 0.05f * Step);
+		TArray<float> Scaled;
+		for (const float WordWidth : WordWidths)
+		{
+			Scaled.Add(WordWidth * Scale);
+		}
+		if (CountNameLines(Scaled, SpaceWidth * Scale, AvailableWidth) <= AllowedLines || Scale <= MinStatusScale)
+		{
+			return Scale;
+		}
+	}
 }
 
 float UHOLGridCell::GetNameFontScale() const
