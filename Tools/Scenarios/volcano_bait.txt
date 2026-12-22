@@ -39,7 +39,7 @@ hol.Camera.FocusNear 25700 -4400
 frames 2
 hol.Volcano.Report
 capture volcano_bait_recalled
-note 3. A 13 s de la lave l'evacuation reprend : l'appat, arrive a quelques metres du bord du trace (le plus pres qu'il va, il ne marche pas dessus), est rappele hors du couloir ; les soldats restent a l'ecart.
+note 3. A 15 s de la lave l'evacuation reprend (le HUD dit 0:15 ; ELROND-2015 : avant le correctif elle tombait a 20 s, des l'arrivee de l'appat) : l'appat, arrive a ~2 m de l'axe du trace depuis 18 s, est rappele hors du couloir ; les soldats restent a l'ecart.
 hol.Camera.FocusNear 26500 -4800
 frames 2
 hol.Volcano.Report

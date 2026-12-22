@@ -404,7 +404,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 					{
 						continue;
 					}
-					const FString TraceBranch = Bait.bSend ? "bait" : (HOLAIVolcano::ShouldEvacuate(VolcanoLevel, VolcanoSites, VolcanoData) ? "evacuate" : "none");
+					const FString TraceBranch = Bait.bSend ? "bait" : (Bait.bHold ? "hold" : (HOLAIVolcano::ShouldEvacuateNow(VolcanoLevel, VolcanoSites, VolcanoData, Bait) ? "evacuate" : "none"));
 					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} volcano bait trace: sec {TraceSeconds} step {GetStepIndex()} game time {Gameplay::GetTimeSeconds()} s (ELROND-1245 RESTE 2: the HUD banner reads this same SecondsToErupt and would show '{HOLHeroBlock::Clock(VolcanoSites[TraceSite].SecondsToErupt)}'; H1 the 0:20 capture precedes the recall, H2 game seconds differ from sim seconds, H3 the view differs: compare with the scenario's capture time) branch {TraceBranch} unit {TraceUnit.Id} at ({TraceUnit.Location.X}, {TraceUnit.Location.Y}) {(TraceUnit.Location - TraceTarget).Size()} cm from the target ({TraceTarget.X}, {TraceTarget.Y}), {(TraceUnit.Location - TraceStart).Size()} cm from the band start ({TraceStart.X}, {TraceStart.Y}), window {VolcanoData.BaitLeaveSeconds} to {VolcanoData.BaitLeaveSeconds + VolcanoData.BaitLeadSeconds}");
 				}
 			}
