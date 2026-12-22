@@ -116,7 +116,23 @@ namespace HOLAIVolcano
 			{
 				continue;
 			}
-			int Chosen = 0;
+			// ELROND-2015b (D1083, Q1 = A: "ONE FAST soldier, light cavalry if the army has some, else a foot soldier"): a foot soldier is the bait only when no fast soldier can reach
+				// the target before the lava. Its long walk opens its window (up to BaitMaxLeadSeconds) long before a cavalryman's, so unit 11 (ManAtArms, 21500 cm) was sent from 45 s,
+				// 84 orders, and replaced by the cavalryman at ~28 s (volcano_bait log, "sec 45, unit 11 kind ManAtArms (fast soldiers in the army: 1)").
+				bool bFastCanServe = false;
+				for (int FastIndex = 0; FastIndex < Army.Num(); FastIndex++)
+				{
+					if (Army[FastIndex].Type == n"LightCavalry" || Army[FastIndex].GarrisonKind == 2)
+					{
+						FVector FastOffset = Army[FastIndex].Location - Target;
+						FastOffset.Z = 0.f;
+						if (FastOffset.Size() / Math::Max(Data.BaitSpeed, 1.f) <= Seconds)
+						{
+							bFastCanServe = true;
+						}
+					}
+				}
+				int Chosen = 0;
 				for (int Pass = 0; Pass < 2; Pass++)
 			{
 				for (int Index = 0; Index < Army.Num() && Chosen < Data.BaitUnits; Index++)
@@ -127,7 +143,7 @@ namespace HOLAIVolcano
 					FVector Offset = Army[Index].Location - Target;
 						Offset.Z = 0.f;
 						const float Travel = Offset.Size() / Math::Max(bFast ? Data.BaitSpeed : Data.BaitFootSpeed, 1.f); // ELROND-1245: speed by kind, and below only a unit that reaches the target before the lava (Travel <= Seconds) is a bait (a foot soldier 215 m away was named 79 times at 20 s)
-					if (bFast == (Pass == 0) && Travel <= Seconds && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
+					if (bFast == (Pass == 0) && (bFast || !bFastCanServe) && Travel <= Seconds &&Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
 					{
 						// GLORFINDEL-1156 (prio:323): a bait already standing on the target stays the bait but is not ordered again (the brain thinks every 5 steps: the reissued order
 							// made it pace across the point, 8 reversals in 8 s) and no other soldier takes its place.
