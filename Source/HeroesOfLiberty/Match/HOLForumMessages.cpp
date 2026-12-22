@@ -134,6 +134,12 @@ FHOLForumMessage HOLForumMessages::GetMessage(const FHOLForumEvent& Event, const
 	{
 		Message.bAlert = false;
 	}
+	// CELEBORN-2245b (D88): the call of a crusade is an alert for the ADVERSARIES of the caller (another camp), never for the caller or its ally.
+	if (Event.Kind == EHOLForumEventKind::CrusadeCalled)
+	{
+		const int32 ViewerCamp = ViewerSlot != INDEX_NONE ? HOLVictoryRules::GetCamp(Config, ViewerSlot) : INDEX_NONE;
+		Message.bAlert = ViewerCamp != INDEX_NONE && Camp != INDEX_NONE && ViewerCamp != Camp;
+	}
 	// The singular for exactly 1, the plural for 0 (as the players' table, V2.3d).
 	const FText Lives = FText::Format(Event.Lives == 1 ? LOCTEXT("TableLife", "{0} vie") : LOCTEXT("TableLives", "{0} vies"), Event.Lives);
 	const FText Name = GetPlayerName(Config, Slot, ViewerSlot);
@@ -209,6 +215,31 @@ FHOLForumMessage HOLForumMessages::GetMessage(const FHOLForumEvent& Event, const
 			Message.NamedSlots.Add(Slot);
 		}
 		break;
+	case EHOLForumEventKind::CrusadeCalled:
+	{
+		const int32 Target = Event.OtherSlot;
+		if (bOwn)
+		{
+			Message.Text = LOCTEXT("MessageOwnCrusade", "Vous lancez une croisade");
+		}
+		else if (Target != INDEX_NONE && Target == ViewerSlot)
+		{
+			Message.Text = FText::Format(LOCTEXT("MessageCrusadeAgainstYou", "{0} lance une croisade contre vous"), Name);
+			Message.NamedSlots.Add(Slot);
+		}
+		else if (Target != INDEX_NONE)
+		{
+			Message.Text = FText::Format(LOCTEXT("MessageCrusadeAgainst", "{0} lance une croisade contre {1}"), Name, GetPlayerName(Config, Target, ViewerSlot));
+			Message.NamedSlots.Add(Slot);
+			Message.NamedSlots.Add(Target);
+		}
+		else
+		{
+			Message.Text = FText::Format(LOCTEXT("MessageCrusade", "{0} lance une croisade"), Name);
+			Message.NamedSlots.Add(Slot);
+		}
+		break;
+	}
 	case EHOLForumEventKind::Defeated:
 	default:
 		// Answer B (Q-disconnect-left): one kind for every defeat, the reason picks the text.

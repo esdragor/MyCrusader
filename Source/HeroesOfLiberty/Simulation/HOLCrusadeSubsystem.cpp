@@ -2,6 +2,7 @@
 
 #include "Simulation/HOLCrusadeSubsystem.h"
 
+#include "Buildings/HOLBuilding.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "HAL/IConsoleManager.h"
@@ -306,11 +307,41 @@ UHOLCrusadeSubsystem::FRally UHOLCrusadeSubsystem::ChooseRally(const FVector& Ta
 	return Rally;
 }
 
+namespace UE::HeroesOfLiberty::Crusade
+{
+	// CELEBORN-2245b (Retours/Q-croisade-annonce.md, default A): 1 = the call is announced to the adversaries (a banner), 0 = silent as before.
+	static TAutoConsoleVariable<int32> CVarCrusadeAnnounce(TEXT("hol.Crusade.Announce"), 1,
+		TEXT("1 = a crusade call is announced to the adversaries of the caller (major alert naming the caller and the target's owner), 0 = no notice"), ECVF_Default);
+	/** The target is inside this planar distance of a building's origin to name that building's owner (cm). */
+	constexpr double TargetOwnerRadius = 3000.0;
+}
+
 void UHOLCrusadeSubsystem::SetCallTarget(const int32 Slot, const FVector& Target)
 {
 	FSlotState& State = Slots.FindOrAdd(Slot);
 	State.CallTarget = Target;
 	State.bHasCallTarget = true;
+	// D88: the call and its target are announced to the adversary (server or solo; a client never sends).
+	UWorld* World = GetWorld();
+	AHOLGameState* GameState = World && World->GetNetMode() != NM_Client ? World->GetGameState<AHOLGameState>() : nullptr;
+	if (!GameState || UE::HeroesOfLiberty::Crusade::CVarCrusadeAnnounce.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	// The owner of the targeted building: the nearest building of another slot, within TargetOwnerRadius of the target (INDEX_NONE when none).
+	int32 TargetOwner = INDEX_NONE;
+	double Best = UE::HeroesOfLiberty::Crusade::TargetOwnerRadius;
+	for (FHOLBuildingIterator It(World); It; ++It)
+	{
+		const int32 Owner = It->GetOwnerPlayer();
+		const double Distance = FVector::Dist2D(It->GetActorLocation(), Target);
+		if (Owner != Slot && Owner >= 0 && Distance <= Best)
+		{
+			Best = Distance;
+			TargetOwner = Owner;
+		}
+	}
+	GameState->NoteCrusadeCalled(Slot, TargetOwner);
 }
 
 bool UHOLCrusadeSubsystem::GetCallTarget(const int32 Slot, FVector& OutTarget) const

@@ -1463,9 +1463,10 @@ void AHOLGameState::NoteHeroLevels()
 	}
 }
 
-// CELEBORN-2245b: STUB (red first), the announcement is not sent yet.
-void AHOLGameState::NoteCrusadeCalled(const int32 /*CallerSlot*/, const int32 /*TargetOwnerSlot*/)
+void AHOLGameState::NoteCrusadeCalled(const int32 CallerSlot, const int32 TargetOwnerSlot)
 {
+	// SendForumEvent has the authority guard: a client sends nothing.
+	SendForumEvent(FHOLForumEvent::Make(EHOLForumEventKind::CrusadeCalled, CallerSlot, TargetOwnerSlot));
 }
 
 void AHOLGameState::NoteTributeReceived(const int32 GiverSlot, const int32 ReceiverSlot, const int32 Resource, const int32 Arrives, const int32 Tax)
