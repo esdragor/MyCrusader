@@ -61,9 +61,13 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"WheelbarrowIII");
 	// SuturePit (CELEBORN-1120, prio:305): Implemented True, its reader is in script (server refusal, grid grey, Necropolis produces the Abomination).
 	Expected.Add(n"SuturePit");
+	// Legions techs read in script since 156247932 / b81de819b (ARWEN-2150: the CSV says Implemented True, the regenerated uasset now says it too).
+	Expected.Add(n"CarvedBones");
+	Expected.Add(n"PutridFlesh");
+	Expected.Add(n"PoisonedBlades");
 
 	TArray<FName> Playable = HOLTechnologyCheck::GetPlayableTechnologies();
-	T.AssertEquals(29, Playable.Num(), "29 technologies are playable");
+	T.AssertEquals(32, Playable.Num(), "32 technologies are playable");
 
 	TArray<FHOLAITechnology> Table;
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");
