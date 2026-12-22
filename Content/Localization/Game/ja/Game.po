@@ -6488,3 +6488,10 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "終了"
 
+
+#. Key:	TechGarrisonLevy
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(0)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(0)
+msgctxt "HOLGameNames,TechGarrisonLevy"
+msgid "Levée de la garnison"
+msgstr "守備隊の徴集"
