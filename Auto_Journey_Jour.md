@@ -204,3 +204,20 @@ Bilan CLOTURE-0029 (a) a (e) archive le 2026-12-21 par 0a-JOUR-0944 : `Docs\Arch
 
 ### Lecons appliquees 2026-12-21 (CLOTURE-1325 ; une ligne par règle qui concernait la séance 09:44-13:44)
 Tableau des 13 règles archivé le 2026-12-22 par 0a-JOUR-1105 : `Docs\Archive\Auto_Journey_Jour_et_Retours_2026-12-22_1105_archive.md` (J2). Restées NON appliquées : voir la puce « Règles du 2026-12-21 NON appliquées » ci-dessus.
+
+## Agents du 2026-12-22
+
+- fin et mode demandés à 11:04 : fin 14:00, autonome (donnés dans la phrase de lancement, pas d'AskUserQuestion ; SessionEnd.txt écrit).
+- 0a fait 11:05-11:10 : JOUR 985f0220d, FILE (en-tête), RETOURSDIR 07afee955, PROC f46d212eb ; tokens 0a = 316k.
+- sync 0-SYNC-1105 FIN code 0 ; Legolas SAUTE (étranger, factions-page-1215).
+- check-list lue par ETAPE0 (L34) ; plan vague 1 dans Docs\Rapports\ETAPE0-1105.md ; 0 réponse à enregistrer.
+- chef de vague 1 (CHEF-V1-1117) lancé 11:17, vague 11:20-12:40.
+
+| Agent | Worktree | Branche | Commits | Tache | C++ |
+| GALADRIEL-1120 | HeroesOfLiberty-Galadriel | galadriel-55-1120 | - | prio:55 Grande Moisson en monde (SeigneurDamne.md, D1089), appelant de HOLGreatHarvest.as ; liaison C++ de retrait = seul C++ => NON COMPILE : 27fd7c2ea test rouge + 4cfdf6fbe liaison C++ ExecuteUnit/HealUnit ; appelant en attente (.pending) ; rouge non vu ; branche galadriel-55-1120, a finir | C++ : raison dite dans la tache |
+| GLORFINDEL-1131 | HeroesOfLiberty-Glorfindel | glorfindel-57-1120 | - | prio:57 Defi du Chevalier a plusieurs Chevaliers (D1091 : recharge la plus proche, anneau 8 m du lanceur seul), HOLSelectionMarkers.cpp:784 => NON COMPILE : ca6c3b771 test + stubs, af1f95a57 correctif ; rouge non vu ; branche glorfindel-57-1120, build puis tests a lancer | C++ : raison dite dans la tache |
+| ELROND-1120 | HeroesOfLiberty-Elrond | elrond-323-1120 | - | prio:323 reste : rejeu volcano_bait -Hidden sur le binaire de main, PNG ouverts (Volcan.md), sans C++ => sans commit : rejeu volcano_bait vu, prio:323 cochee (Cavalier gris sur la bande) ; reste unite 11 envoyee 79 fois | sans C++ |
+| HALDIR-1120 | HeroesOfLiberty-Haldir | haldir-334-1120 | - | prio:334 localisation : GarrisonLevy non traduit en/ja (lay_brother_name, forum_name) + journal HUD tooltips reste en francais => 22e46ee9a rouge vu + a80851681 donnees Game.po en/ja ; le vrai correctif est C++ (prio:335 ouverte) ; branche haldir-334-1120 | sans C++ |
+| SAURON-1120 | HeroesOfLiberty-Sauron | sauron-335-1120 | - | prio:335 fieldchapel_cell fr : nom de la case V coupe (largeur ou texte, chaine d appel jusqu au widget) => sans commit : prio:335 et prio:305 sont du lot C++ (HOLGridCell.cpp:382-399, HOLVisionSubsystem.cpp:1073-1103) | sans C++ |
+| FARAMIR-1120 | HeroesOfLiberty-Faramir | faramir-288-1115 | - | cocher les lignes PERIMEES de la file (docs seuls, sans C++) puis ligne Domaines_pris perimee => docs seuls : c78dfe090 (12 fichiers), PERIMEES 40 -> 26 ; Domaines_pris.md modifie non commite | sans C++ |
+| CELEBORN-1120 | HeroesOfLiberty-Celeborn | celeborn-305-1115 | - | techs de la Legion sans effet (Technologies.csv Implemented False) : classer script / C++ par chaine d appel, coder les techs script seules => 4790d15ec test + 44688fd33 SuturePit Implemented True ; 4 techs Legion = C++ ; non execute ; branche celeborn-305-1115 | sans C++ |
