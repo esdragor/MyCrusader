@@ -3,13 +3,15 @@
 
 The expected content below is the GDD's grid 11.1 (names, tier, building, faction), not a copy of the CSV: the test fails when a
 technology of the grid is missing, wrongly tiered or put in another building. Checks, as in the C++ tests:
-  1. the grid: as many rows as lines of the grid (27), each at its tier, building and faction (the Dawn's own four, Common for the rest);
-  2. every row: a name to show, tier 1 or 2, hero level 0, a building of BuildingTypes.csv (or Academy, planned), a positive cost
+  1. the grid: as many rows as lines of the grid (45: GDD 11.1 and palier 3), each at its tier, building and faction (the Dawn's own four,
+     the Legions' own six, Common for the rest);
+  2. every row: a name to show, tier 1, 2 or 3, hero level 0, a building of BuildingTypes.csv (or Academy, planned), a positive cost
      with no negative amount, a research time > 0, known statistics, a positive percent;
   3. Implemented = every statistic of the row is applied by code (CodedStats);
-  4. the chain: a level II asks for its level I (lower tier, same building, same statistics, stronger); a row with a Requires finds it;
-  5. Playable (IsPlayable = building is a type AND Implemented): exactly the 20 expected, the two Soon ones are not, and the
-     building of each playable one researches in a queue of 5;
+  4. the chain: a level II or III asks for the level before (lower tier, same building, same statistics, stronger); a row with a Requires
+     finds it; the one exception is Refined Powder (D1069: asks for Ranged Attack III at the same tier, its own statistic);
+  5. Playable (IsPlayable = building is a type AND Implemented): exactly the 36 expected (the list of Test_TechnologyTable_Playable), the
+     Soon ones are not, and the building of each playable one researches in a queue of 5 (1 for the Damned Pit);
   6. the check itself: a made-up row set (a technology missing, a wrong tier, a wrong flag) is refused.
 
   python Tools/Tests/technology_table_test.py [--techs <Technologies.csv>] [--buildings <BuildingTypes.csv>]    PASS / FAIL, exit 0 / 1
@@ -59,10 +61,22 @@ CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "
                # CurseStrength -> HOLNecroCurse::CastCurse -> UHOLUnitSubsystem::CastNecroCurse -> CurseStrengthOf -> HOLNecroTower::CurseStrength.
                "NecromancerRaiseSpeed", "CurseStrength",
                # D695 (prio:129 / prio:130, arwen-lot-cpp-1940): Veterans, Logistics, Masonry, Fortifications, applied in C++ (HOLPlayerState.cpp:238, HOLUnitOrderProcessor.cpp:129-136, HOLBuilding.cpp:352).
-               "CoreUnitHealth", "ArmyMarchSpeed", "WallTowerHealth"}
-KNOWN_STATS = CODED_STATS | {"AbominationUnlock", "GarrisonSpeed",
-                             "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
-                             "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"}
+               "CoreUnitHealth", "ArmyMarchSpeed", "WallTowerHealth",
+               # Legions techs, readers in the code since 156247932 / b81de819b / 44688fd33 (their rows say Implemented True):
+               # SkeletonArmor -> HOLCombatProcessor.cpp:1190, ZombieHealth -> HOLPlayerState.cpp:240 (UnitHealthStats), PoisonDamage ->
+               # HOLCombatProcessor.cpp:1191, AbominationUnlock -> HOLAbominationRules.as (CanTrain / refusal 7 without SuturePit).
+               "SkeletonArmor", "ZombieHealth", "PoisonDamage", "AbominationUnlock"}
+# Statistics a row may name with no effect coded yet (the row is then Implemented False, greyed Soon, D601).
+SOON_STATS = {"GarrisonSpeed", "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane", "FuneralHeal",
+              # Palier 3 (D715): RefinedPowder, Ballistics, Counterweight, GarrisonLevy have no reader yet.
+              "GunpowderDamage", "ShooterRange", "TrebuchetDeploySpeed", "GarrisonArrows"}
+KNOWN_STATS = CODED_STATS | SOON_STATS
+# D1069 (Retours\Q-forge-cinq-lignes-1330.md, option A, answered by the user 2026-12-18): Refined Powder is the next level of the ranged line, so it
+# asks for Ranged Attack III at the SAME tier 3, in the same building, with its own statistic: the only chain that is not "lower tier, same stats".
+NEXT_OF_LINE = {"RefinedPowder": "RangedAttackIII"}
+# BuildingTypes.csv: the Damned Pit researches one at a time (MaxQueue 1), not the file of 5 of T-Q6; same expectation as
+# Script/Tests/HOLTechnologyTable_Test.as (ARWEN-2150), to confirm with the owner of the Legions (Retours\Q-damnedpit-file-recherche.md).
+QUEUE_OF = {"PoisonedBlades": 1}
 EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
@@ -195,12 +209,19 @@ def check(techs_text, buildings_text):
         if row["Implemented"] not in ("True", "False") or (row["Implemented"] == "True") != coded:
             problems.append("%s: Implemented (%s) must tell whether its statistics are applied by code (%s)" % (name, row["Implemented"], coded))
         # 4. The chain.
+        if name in NEXT_OF_LINE and not row["Requires"]:
+            problems.append("%s: must ask for %s (D1069)" % (name, NEXT_OF_LINE[name]))
         if name.endswith("II") and row["Requires"] != name[:-1]:
             problems.append("%s: asks for %s, got '%s'" % (name, name[:-1], row["Requires"]))
         if row["Requires"]:
             before = by_name.get(row["Requires"])
             if before is None:
                 problems.append("%s: the technology it requires (%s) is not in the table" % (name, row["Requires"]))
+            elif name in NEXT_OF_LINE:
+                if row["Requires"] != NEXT_OF_LINE[name]:
+                    problems.append("%s: asks for %s, D1069 says %s" % (name, row["Requires"], NEXT_OF_LINE[name]))
+                if before["Building"] != row["Building"]:
+                    problems.append("%s: not researched in the same building as %s" % (name, row["Requires"]))
             else:
                 if not before["MinTier"] < row["MinTier"]:
                     problems.append("%s: asks a lower tier than itself" % name)
@@ -230,8 +251,9 @@ def check(techs_text, buildings_text):
             problems.append("%s must not be playable: no effect coded (D601)" % name)
     for name in sorted(EXPECTED_PLAYABLE):
         row = by_name.get(name)
-        if row is not None and queues.get(row["Building"]) != 5:
-            problems.append("%s: %s must research in a queue of 5 (T-Q6 = A)" % (name, row["Building"]))
+        queue = QUEUE_OF.get(name, 5)
+        if row is not None and queues.get(row["Building"]) != queue:
+            problems.append("%s: %s must research in a queue of %d (T-Q6 = A)" % (name, row["Building"], queue))
     return problems
 
 
@@ -259,6 +281,10 @@ def run(techs_path, buildings_path):
     wrong_flag = techs_text.replace("(MonkCostDiscount),20,True", "(MonkCostDiscount),20,False")
     if wrong_flag == techs_text or not any("VowOfPoverty" in problem for problem in check(wrong_flag, buildings_text)):
         errors.append("a table with a wrong Implemented flag is refused")
+    # D1069: Refined Powder without its Requires, or with another one, is refused.
+    no_chain = techs_text.replace("(Food=300,Wood=0,Stone=0,Gold=300)\",60,RangedAttackIII,(GunpowderDamage)", "(Food=300,Wood=0,Stone=0,Gold=300)\",60,,(GunpowderDamage)")
+    if no_chain == techs_text or not any("RefinedPowder" in problem for problem in check(no_chain, buildings_text)):
+        errors.append("a Refined Powder without Ranged Attack III is refused")
     errors.extend(tower_percent_problems(techs_text))
     return errors
 
