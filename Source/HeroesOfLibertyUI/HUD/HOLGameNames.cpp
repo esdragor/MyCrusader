@@ -241,6 +241,11 @@ namespace HOLGameNames
 			// File:20 item 6 (D955): the Dawn's Field Chapel; en / ja come from Tools/Localization/fill_po.py (Field Chapel / 野戦礼拝堂 are already there; File:20 item 6 said French in en / ja: to settle).
 			return LOCTEXT("FieldChapel", "Chapelle de campagne");
 		}
+		if (TypeName == FName(TEXT("Academy")))
+		{
+			// prio:129 (GLORFINDEL-2015, 784236b93): the Academy building type; key HOLGameNames,Academy has its fr / en / ja names in Game.po and fill_po.py.
+			return LOCTEXT("Academy", "Académie");
+		}
 		if (TypeName == FName(TEXT("Necropolis")))
 		{
 			// GALADRIEL-1455 (GDD 11.1): the Legions' Necropolis, translated in Tools/Localization/fill_po.py.
