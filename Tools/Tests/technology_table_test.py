@@ -41,6 +41,11 @@ GRID = [
     ("NecroTower", 2, "Necropolis"),
     ("CarvedBones", 1, "Necropolis"), ("PutridFlesh", 1, "Necropolis"), ("FuneralRites", 2, "BloodAltar"), ("PoisonedBlades", 2, "DamnedPit"),
     ("SuturePit", 3, "Necropolis"),
+    # Palier 3 (Docs/GDD/Systemes/11_Technologies/Palier3.md, D715): the eight level III lines of the Forge, camps and farm, then the five own ones.
+    ("MeleeAttackIII", 3, "Forge"), ("RangedAttackIII", 3, "Forge"), ("InfantryArmorIII", 3, "Forge"), ("CavalryArmorIII", 3, "Forge"),
+    ("DoubleAxesIII", 3, "LumberCamp"), ("MinerPicksIII", 3, "MiningCamp"), ("PloughIII", 3, "Farm"), ("WheelbarrowIII", 3, "Farm"),
+    ("RefinedPowder", 3, "Forge"), ("Fortifications", 3, "Academy"), ("Ballistics", 3, "Academy"),
+    ("Counterweight", 3, "SiegeWorkshop"), ("GarrisonLevy", 3, "MainCentre"),
 ]
 DAWN_OWN = {"Liturgy", "TemperedHalberds", "BlessingOfArms", "VowOfPoverty"}
 # GDD 13.3, D682: the Necromancers' Tower is a researchable TECHNOLOGY of the Legions (tier 2 choice, Q-curses-1435b / Q-necrotower-0953c);
@@ -62,8 +67,12 @@ EXPECTED_PLAYABLE = {
     "DoubleAxesI", "DoubleAxesII", "MinerPicksI", "MinerPicksII", "PloughI", "PloughII", "WheelbarrowI", "WheelbarrowII", "VowOfPoverty",
     "MeleeAttackI", "MeleeAttackII", "RangedAttackI", "RangedAttackII", "InfantryArmorI", "InfantryArmorII", "CavalryArmorI", "CavalryArmorII",
     "ReinforcedRam", "HeavyMunitions", "NecroTower",
+    # Same list as Script/Tests/HOLTechnologyTable_Test.as Test_TechnologyTable_Playable (36): the eight level III lines (coded stats reused),
+    # SuturePit (reader in script), the four Academy ones (D695), the three Legions ones (readers 156247932 / b81de819b).
+    "MeleeAttackIII", "RangedAttackIII", "InfantryArmorIII", "CavalryArmorIII", "DoubleAxesIII", "MinerPicksIII", "PloughIII", "WheelbarrowIII",
+    "SuturePit", "Masonry", "Veterans", "Logistics", "Fortifications", "CarvedBones", "PutridFlesh", "PoisonedBlades",
 }
-SOON = ("ImprovedAlarmBell", "TemperedHalberds")
+SOON = ("ImprovedAlarmBell", "TemperedHalberds", "Ballistics")
 HEADER = ["Name", "DisplayName", "Category", "Faction", "Building", "MinTier", "MinHeroLevel", "Cost", "ResearchTime", "Requires",
           "Stats", "Percent", "Implemented"]
 
@@ -204,8 +213,8 @@ def check(techs_text, buildings_text):
 
     # 5. Playable: building is a type AND Implemented.
     playable = {row["Name"] for row in rows if row["Building"] in buildings and row["Implemented"] == "True"}
-    if len(playable) != 20:
-        problems.append("20 technologies are playable, got %d" % len(playable))
+    if len(playable) != len(EXPECTED_PLAYABLE):
+        problems.append("%d technologies are playable, got %d" % (len(EXPECTED_PLAYABLE), len(playable)))
     for name in sorted(EXPECTED_PLAYABLE - playable):
         problems.append("%s is expected to be playable" % name)
     for name in sorted(playable - EXPECTED_PLAYABLE):
