@@ -3,6 +3,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "HUD/HOLGameNames.h"
@@ -16,6 +17,32 @@
 #include "Widgets/HOLGridCell.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+
+// HALDIR-2015d: sets hol.UI.GridCell.BoundNameWithoutStatus for the scope of a test (the tests of the status rules pin the previous behavior, 0: a cell without a status is not bounded;
+// the new default, 1, is covered by GridCell.NameWithoutStatus).
+namespace
+{
+	struct FScopedBareNameBound
+	{
+		IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.UI.GridCell.BoundNameWithoutStatus"));
+		int32 Previous = 1;
+		explicit FScopedBareNameBound(const int32 Value)
+		{
+			if (Variable)
+			{
+				Previous = Variable->GetInt();
+				Variable->Set(Value, ECVF_SetByCode);
+			}
+		}
+		~FScopedBareNameBound()
+		{
+			if (Variable)
+			{
+				Variable->Set(Previous, ECVF_SetByCode);
+			}
+		}
+	};
+}
 
 // GALADRIEL-1122g (InterfaceInProgress.md, Auto_Journey_File.md): in a 76 px cell, "Bientot" glued under a name of 3 to 4 lines was cut by the
 // cell. The status is now a line of its own at the bottom of the cell and the name keeps a zone bounded to whole lines above it. Layout
@@ -59,6 +86,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellStatusTest, "HeroesOfLiberty.UI.Gri
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FHOLGridCellStatusTest::RunTest(const FString& Parameters)
 {
+	const FScopedBareNameBound PreviousBehavior(0);
 	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
 	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
 	Context.SetCurrentWorld(World);
@@ -130,6 +158,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellStatusFitTest, "HeroesOfLiberty.UI.
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FHOLGridCellStatusFitTest::RunTest(const FString& Parameters)
 {
+	const FScopedBareNameBound PreviousBehavior(0);
 	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
 	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
 	Context.SetCurrentWorld(World);
@@ -489,6 +518,7 @@ bool FHOLGridCellNameLinesFitTest::RunTest(const FString& Parameters)
 		Cell->GetNameLineCount(), Cell->GetNameFontScale(), ZoneLines), Cell->GetNameLineCount() <= ZoneLines || bAtBound);
 
 	// A cell that loses its status keeps the whole name: the font returns to its natural size.
+	const FScopedBareNameBound PreviousBehavior(0);
 	Cell->SetStatus(FText::GetEmpty());
 	TestEqual(TEXT("without a status the name is not reduced"), Cell->GetNameFontScale(), 1.f);
 	return true;
