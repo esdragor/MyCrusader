@@ -61,15 +61,22 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"WheelbarrowIII");
 	// SuturePit (CELEBORN-1120, prio:305): Implemented True, its reader is in script (server refusal, grid grey, Necropolis produces the Abomination).
 	Expected.Add(n"SuturePit");
+	// The Academy (prio:129, GLORFINDEL-2015) exists as a building type and the effects of these four are coded (CoreUnitHealth, ArmyMarchSpeed, WallTowerHealth: arwen-lot-cpp-1940, D695): playable.
+	// Ballistics (ShooterRange) has no effect coded, it stays Soon.
+	Expected.Add(n"Masonry");
+	Expected.Add(n"Veterans");
+	Expected.Add(n"Logistics");
+	Expected.Add(n"Fortifications");
 
 	TArray<FName> Playable = HOLTechnologyCheck::GetPlayableTechnologies();
-	T.AssertEquals(29, Playable.Num(), "29 technologies are playable");
+	T.AssertEquals(33, Playable.Num(), "33 technologies are playable");
 
 	TArray<FHOLAITechnology> Table;
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");
 	TArray<FName> Soon;
 	Soon.Add(n"ImprovedAlarmBell");
 	Soon.Add(n"TemperedHalberds");
+	Soon.Add(n"Ballistics");
 	for (int Index = 0; Index < Soon.Num(); Index++)
 	{
 		bool bInTable = false;
