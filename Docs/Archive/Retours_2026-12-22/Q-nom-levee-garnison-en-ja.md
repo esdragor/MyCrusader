@@ -13,3 +13,4 @@ Conséquence visible : le nom de la case X du Forum et de son infobulle, en angl
 Recommandation : A (levy = levée de troupes, terme usuel des jeux de stratégie médiévaux).
 
 Changer le défaut = une ligne de `Tools/Localization/fill_po.py` (clé `HOLGameNames,TechGarrisonLevy`) et les deux `msgstr` de `Content/Localization/Game/{en,ja}/Game.po`.
+Reponse (utilisateur, 2026-12-22, par l interface de choix, REPONSES-1410) : « A : Garrison Levy (Recommandé) ». Noms de la technologie Levée de la garnison (GarrisonLevy, case X du Forum et son infobulle) : anglais « Garrison Levy », japonais « 守備隊の徴集 » : défaut codé confirmé (`Tools/Localization/fill_po.py`, clé `HOLGameNames,TechGarrisonLevy`, et `Content/Localization/Game/{en,ja}/Game.po`), aucun changement de code ni de Game.po. Décision D1097 (Docs/GDD/Systemes/11_Technologies/Palier3.md) ; prio:335 : la réponse n est plus un reste (REPONSES-1410).

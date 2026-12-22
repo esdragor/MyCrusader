@@ -1,4 +1,6 @@
 Nouveautés depuis la V 0.4.7 (19 déc), de la plus récente à la plus ancienne.
+- Défi du Chevalier : avec plusieurs Chevaliers, la case montre la recharge la plus proche et l'anneau n'entoure que le lanceur.
+- Légions Noires : la Fosse de suture se recherche désormais et ouvre l'Abomination à la Nécropole.
 - Cartes : sur La Couronne, El Dorado et Les Gués (petite taille), le relais du milieu quitte les coulées du volcan.
 - IA et volcan : ses appâts partent assez tôt pour être sur la coulée avant l'évacuation, et un appât arrivé sur sa cible n'est plus relancé.
 - Mêlée : un soldat libre ne fait plus demi-tour en boucle ; il ne suit un demi-tour de sa route voulue qu'après 1 s.

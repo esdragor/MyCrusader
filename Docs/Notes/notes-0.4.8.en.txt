@@ -1,4 +1,6 @@
 What's new since V 0.4.7 (Dec 19), most recent first.
+- Knight's Challenge: with several Knights, the cell shows the nearest recharge and the ring surrounds only the caster.
+- Black Legions: the Suture Pit can now be researched and opens the Abomination at the Necropolis.
 - Maps: on The Crown, El Dorado and The Fords (small size), the middle relay moves off the volcano's lava flows.
 - AI and volcano: its baits leave early enough to stand on the flow before the evacuation, and a bait that has reached its target is no longer sent again.
 - Melee: a free soldier no longer turns back and forth in a loop; it follows a half turn of its wanted way only after 1 s.
