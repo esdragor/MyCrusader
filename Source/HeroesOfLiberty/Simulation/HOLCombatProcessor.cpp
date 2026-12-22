@@ -881,6 +881,10 @@ int32 UHOLCombatProcessor::GetTechnologyAttackPercent(const FFighter& Attacker) 
 	}
 }
 
+// CELEBORN-2015b (prio:336, Q-celeborn-2015-poison): what the Damned Warriors' blows do once their owner knows the Poisoned Blades. 0 off, 1 = option A
+// (default: PoisonDamage % of the blow, in 5 ticks of 1 s, a new blow restarts it, never kills); 2 (B) and 3 (C) are not coded (the user has not chosen).
+static TAutoConsoleVariable<int32> CVarLegionPoisonMode(TEXT("hol.Legions.PoisonMode"), 1, TEXT("Poisoned Blades: 0 off, 1 percent of the Damned Warrior's blow over 5 s (default, option A); 2 and 3 not coded"));
+
 int32 UHOLCombatProcessor::GetTechnologyArmorPercent(const FFighter& Victim, const EHOLAttackType AttackType) const
 {
 	const int32 Slot = Victim.State->OwnerPlayer;

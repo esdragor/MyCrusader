@@ -184,8 +184,7 @@ bool HOLTechnology::ArmorCoversAttack(const EHOLAttackType AttackType)
 static const TCHAR* const SkeletonTypes[] = { TEXT("Spearman"), TEXT("Archer"), TEXT("Crossbowman"), TEXT("LightCavalry") };
 
 bool HOLTechnology::IsSkeletonType(const FName TypeName)
-{
-	for (const TCHAR* Skeleton : SkeletonTypes)
+{	for (const TCHAR* Skeleton : SkeletonTypes)
 	{
 		if (TypeName == FName(Skeleton))
 		{
@@ -193,6 +192,17 @@ bool HOLTechnology::IsSkeletonType(const FName TypeName)
 		}
 	}
 	return false;
+}
+
+// CELEBORN-2015b (prio:336): red stub, the Poisoned Blades have no rule yet (nothing poisons).
+bool HOLTechnology::IsPoisonerType(const FName TypeName)
+{
+	return false;
+}
+
+float HOLTechnology::GetPoisonDamagePerTick(const int32 Mode, const int32 PercentOfBlow, const float Blow)
+{
+	return 0.f;
 }
 
 int32 HOLTechnology::GetArmorPercentFor(const FName TypeName, const int32 ArmorCategoryMask, const int32 InfantryPercent, const int32 CavalryPercent, const int32 SkeletonPercent)

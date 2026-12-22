@@ -128,6 +128,17 @@ namespace HOLTechnology
 	/** The Legions' Skeleton types (the "squelette" units of HOLFactionRules: Spearman, Archer, Crossbowman, LightCavalry); the one list to change is SkeletonTypes in HOLTechnologyRules.cpp. */
 	HEROESOFLIBERTY_API bool IsSkeletonType(FName TypeName);
 
+	/** CELEBORN-2015b (prio:336, Q-celeborn-2015-poison option A): the statistic of the Poisoned Blades (PoisonDamage, % of the blow the poison does in all) and its ticks (PoisonTicks of PoisonTickMs). */
+	inline const FName PoisonDamageStat(TEXT("PoisonDamage"));
+	inline constexpr int32 PoisonTicks = 5;
+	inline constexpr int32 PoisonTickMs = 1000;
+
+	/** The Legions' unit whose blows poison once the Poisoned Blades are known (the Damned Warrior, GDD 13.3); the one name to change is in HOLTechnologyRules.cpp. */
+	HEROESOFLIBERTY_API bool IsPoisonerType(FName TypeName);
+
+	/** The poison one blow lays per tick: Mode (hol.Legions.PoisonMode: 0 off, 1 option A = PercentOfBlow of the blow in all, over PoisonTicks; 2 and 3 are not coded) of Blow, 0 for no poison. */
+	HEROESOFLIBERTY_API float GetPoisonDamagePerTick(int32 Mode, int32 PercentOfBlow, float Blow);
+
 	/** The percent a victim's technologies take off a hit: its Forge armour (GetArmorStat of its mask: InfantryPercent or CavalryPercent) plus, for a Skeleton, the Carved Bones' SkeletonPercent. */
 	HEROESOFLIBERTY_API int32 GetArmorPercentFor(FName TypeName, int32 ArmorCategoryMask, int32 InfantryPercent, int32 CavalryPercent, int32 SkeletonPercent);
 

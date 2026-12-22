@@ -7,7 +7,16 @@
 #include "Match/HOLMatchConfig.h"
 #include "Match/HOLMatchSettings.h"
 #include "Match/HOLPlayerState.h"
+#include "HAL/IConsoleManager.h"
+#include "MassEntitySubsystem.h"
+#include "MassExecutor.h"
+#include "MassProcessingContext.h"
 #include "Misc/AutomationTest.h"
+#include "Simulation/HOLCombatProcessor.h"
+#include "Simulation/HOLCombatRules.h"
+#include "Simulation/HOLSimulationFragments.h"
+#include "Simulation/HOLSimulationSettings.h"
+#include "Simulation/HOLSimulationSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
@@ -166,6 +175,147 @@ bool FHOLLegionPutridFleshTest::RunTest(const FString& Parameters)
 		}
 	}
 	HOLLegionTechEffectsTestDetail::DestroySeats(Seats);
+	return true;
+}
+
+// Poisoned Blades (PoisonDamage, CELEBORN-2015b, Q-celeborn-2015-poison option A = the default of hol.Legions.PoisonMode): on the REAL chain of the combat
+// processor, one blow of a Damned Warrior of the seat that learned it lays a poison on its victim: once the Warrior is gone (so no second blow), the victim goes
+// on losing health, in all PoisonDamage % of that blow (the blow is MEASURED on the victim's health, the percent is the table's). Nothing else poisons: a Damned
+// Warrior of the seat without the technology, a Spearman of the learned seat, the mode 0 (off).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLLegionPoisonedBladesTest, "HeroesOfLiberty.Technologies.LegionPoisonedBlades", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLLegionPoisonedBladesTest::RunTest(const FString& Parameters)
+{
+	IConsoleVariable* CombatEnabled = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Combat.Enabled"));
+	IConsoleVariable* PoisonMode = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Legions.PoisonMode"));
+	if (!TestNotNull(TEXT("hol.Combat.Enabled"), CombatEnabled) || !TestNotNull(TEXT("hol.Legions.PoisonMode"), PoisonMode))
+	{
+		return false;
+	}
+	const int32 FormerEnabled = CombatEnabled->GetInt();
+	const int32 FormerMode = PoisonMode->GetInt();
+	CombatEnabled->Set(1, ECVF_SetByCode);
+	HOLLegionTechEffectsTestDetail::FSeats Seats = HOLLegionTechEffectsTestDetail::MakeSeats();
+	UHOLUnitSubsystem* Units = Seats.Units;
+	UHOLSimulationSubsystem* Simulation = Seats.World ? Seats.World->GetSubsystem<UHOLSimulationSubsystem>() : nullptr;
+	UMassEntitySubsystem* EntitySubsystem = Seats.World ? Seats.World->GetSubsystem<UMassEntitySubsystem>() : nullptr;
+	if (TestTrue(TEXT("test world ready"), Seats.Plain && Seats.Learned && Units && Simulation && EntitySubsystem))
+	{
+		TSharedPtr<FMassEntityManager> EntityManager = EntitySubsystem->GetMutableEntityManager().AsShared();
+		UHOLCombatProcessor* Combat = NewObject<UHOLCombatProcessor>(Simulation);
+		Combat->CallInitialize(Simulation, EntityManager.ToSharedRef());
+		const float StepSeconds = GetDefault<UHOLSimulationSettings>()->GetStepSeconds();
+		int64 Step = 0;
+		const auto RunSteps = [&](const float Seconds)
+		{
+			for (int32 Count = 0; Count < FMath::CeilToInt(Seconds / StepSeconds); ++Count)
+			{
+				++Step;
+				Simulation->GetOnStepStarted().Broadcast(Step);
+				Units->ServeBirthRequests();
+				FMassProcessingContext ProcessingContext(EntityManager, StepSeconds);
+				UE::Mass::Executor::Run(*Combat, ProcessingContext);
+				Units->FlushDestructions();
+				Simulation->GetOnStepEnded().Broadcast(Step);
+			}
+		};
+		// As HeroesOfLiberty.Combat.DamnedWarrior.Rage: born again until its identifier is a multiple of 4 (one search step of 4).
+		const auto Place = [Units](const FName Type, const int32 Owner, const FVector& Location)
+		{
+			for (int32 Attempt = 0; Attempt < 8; ++Attempt)
+			{
+				TArray<uint32> Before;
+				Units->GetAllUnitIds(Before);
+				FHOLUnitSpawnRequest Request;
+				Request.TypeName = Type;
+				Request.Count = 1;
+				Request.OwnerPlayer = static_cast<uint8>(Owner);
+				Request.Center = Location;
+				Units->RequestUnits(Request);
+				Units->ServeBirthRequests();
+				TArray<uint32> After;
+				Units->GetAllUnitIds(After);
+				uint32 Born = 0;
+				for (const uint32 Id : After)
+				{
+					Born = Before.Contains(Id) ? Born : Id;
+				}
+				if (Born == 0 || Born % 4 == 0)
+				{
+					return Born;
+				}
+				const uint32 Again[] = { Born };
+				Units->RequestDestroyUnits(Again);
+				Units->FlushDestructions();
+			}
+			return 0u;
+		};
+		const auto StateOf = [Units, &EntityManager](const uint32 Id)
+		{
+			const FMassEntityHandle Entity = Id != 0 ? Units->FindEntity(Id) : FMassEntityHandle();
+			return Entity.IsSet() ? EntityManager->GetFragmentDataPtr<FHOLUnitStateFragment>(Entity) : nullptr;
+		};
+		struct FOutcome
+		{
+			bool bStruck = false;
+			float Blow = 0.f;
+			float PoisonLoss = 0.f;
+		};
+		// One striker of AttackerSlot against a Peasant of the other seat (it does not fight back, 100000 health), at its own place: the first blow is measured on the
+		// victim's health, then the striker is destroyed (no second blow) and 7 s go by: what the victim loses meanwhile is the poison.
+		double Place_Y = 0.0;
+		const auto Duel = [&](const FName Attacker, const int32 AttackerSlot, const int32 Mode) -> FOutcome
+		{
+			FOutcome Outcome;
+			PoisonMode->Set(Mode, ECVF_SetByCode);
+			Place_Y += 8000.0;
+			const uint32 Striker = Place(Attacker, AttackerSlot, FVector(0.0, Place_Y, 0.0));
+			const uint32 Dummy = Place(FName(TEXT("Peasant")), 1 - AttackerSlot, FVector(150.0, Place_Y, 0.0));
+			if (StateOf(Striker) && StateOf(Dummy))
+			{
+				RunSteps(StepSeconds);
+				StateOf(Dummy)->CurrentHealth = 100000.f;
+				float Health = 100000.f;
+				for (int32 Count = 0; Count < FMath::CeilToInt(6.f / StepSeconds) && !Outcome.bStruck; ++Count)
+				{
+					RunSteps(StepSeconds);
+					const float Now = StateOf(Dummy)->CurrentHealth;
+					Outcome.bStruck = Now < Health;
+					Outcome.Blow = Health - Now;
+					Health = Now;
+				}
+				const uint32 Gone[] = { Striker };
+				Units->RequestDestroyUnits(Gone);
+				Units->FlushDestructions();
+				RunSteps(7.f);
+				Outcome.PoisonLoss = StateOf(Dummy) ? Health - StateOf(Dummy)->CurrentHealth : -1.f;
+			}
+			return Outcome;
+		};
+
+		Seats.Learned->AddTechnology(FName(TEXT("PoisonedBlades")), FVector2D::ZeroVector);
+		const int32 Percent = Seats.Learned->GetTechnologyBonusPercent(HOLTechnology::PoisonDamageStat);
+		TestTrue(TEXT("the table gives the Poisoned Blades a percent"), Percent > 0);
+		TestEqual(TEXT("the other seat has none"), Seats.Plain->GetTechnologyBonusPercent(HOLTechnology::PoisonDamageStat), 0);
+
+		const FName Warrior(TEXT("DamnedWarrior"));
+		const FOutcome Poisoned = Duel(Warrior, 1, 1);
+		if (TestTrue(TEXT("the learned seat's Damned Warrior strikes"), Poisoned.bStruck && Poisoned.Blow > 0.f))
+		{
+			TestEqual(TEXT("the victim goes on losing PoisonDamage % of the blow after it, once the Warrior is gone"), Poisoned.PoisonLoss, Poisoned.Blow * static_cast<float>(Percent) / 100.f, 0.1f);
+		}
+		const FOutcome Plain = Duel(Warrior, 0, 1);
+		TestTrue(TEXT("the seat without the technology strikes"), Plain.bStruck);
+		TestEqual(TEXT("... and poisons nothing"), Plain.PoisonLoss, 0.f, 0.001f);
+		const FOutcome Off = Duel(Warrior, 1, 0);
+		TestTrue(TEXT("mode 0: the learned Warrior strikes"), Off.bStruck);
+		TestEqual(TEXT("... and poisons nothing"), Off.PoisonLoss, 0.f, 0.001f);
+		const FOutcome Spearman = Duel(FName(TEXT("Spearman")), 1, 1);
+		TestTrue(TEXT("a Spearman of the learned seat strikes"), Spearman.bStruck);
+		TestEqual(TEXT("... and poisons nothing (only the Damned Warrior has Blades)"), Spearman.PoisonLoss, 0.f, 0.001f);
+	}
+	HOLLegionTechEffectsTestDetail::DestroySeats(Seats);
+	PoisonMode->Set(FormerMode, ECVF_SetByCode);
+	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
 	return true;
 }
 
