@@ -52,8 +52,10 @@ CODED_STATS = {"MeleeAttack", "RangedAttack", "InfantryArmor", "CavalryArmor", "
                # D1026: the Necromancers' Tower, applied by technology name (HOLNecroTower::IsResearched in HOLRpcPlayer.as), its percent
                # is HOLLegionsValues.as (checked equal to the CSV by tower_percent_problems): NecromancerRaiseSpeed -> HOLRaiseRules::ChannelMs,
                # CurseStrength -> HOLNecroCurse::CastCurse -> UHOLUnitSubsystem::CastNecroCurse -> CurseStrengthOf -> HOLNecroTower::CurseStrength.
-               "NecromancerRaiseSpeed", "CurseStrength"}
-KNOWN_STATS = CODED_STATS | {"AbominationUnlock", "GarrisonSpeed", "WallTowerHealth", "CoreUnitHealth", "ArmyMarchSpeed",
+               "NecromancerRaiseSpeed", "CurseStrength",
+               # D695 (prio:129 / prio:130, arwen-lot-cpp-1940): Veterans, Logistics, Masonry, Fortifications, applied in C++ (HOLPlayerState.cpp:238, HOLUnitOrderProcessor.cpp:129-136, HOLBuilding.cpp:352).
+               "CoreUnitHealth", "ArmyMarchSpeed", "WallTowerHealth"}
+KNOWN_STATS = CODED_STATS | {"AbominationUnlock", "GarrisonSpeed",
                              "HonourGain", "HalberdierBonusVsHeavyInfantry", "KnightAndHalberdierBonusVsProfane",
                              "SkeletonArmor", "ZombieHealth", "FuneralHeal", "PoisonDamage"}
 EXPECTED_PLAYABLE = {

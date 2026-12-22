@@ -16,9 +16,9 @@ PloughII,Charrue II,Economy,Common,Farm,2,0,"(Food=200,Wood=200,Stone=0,Gold=0)"
 WheelbarrowI,Brouette,Economy,Common,Farm,1,0,"(Food=100,Wood=100,Stone=0,Gold=0)",30,,"(WorkerSpeed,WorkerCarry)",10,True
 WheelbarrowII,Brouette II,Economy,Common,Farm,2,0,"(Food=200,Wood=200,Stone=0,Gold=0)",45,WheelbarrowI,"(WorkerSpeed,WorkerCarry)",20,True
 ImprovedAlarmBell,Cloche d'alarme améliorée,Infrastructure,Common,MainCentre,2,0,"(Food=0,Wood=300,Stone=200,Gold=0)",45,,(GarrisonSpeed),20,False
-Masonry,Maçonnerie,Infrastructure,Common,Academy,2,0,"(Food=0,Wood=300,Stone=200,Gold=0)",45,,(WallTowerHealth),20,False
-Veterans,Vétérans,Military,Common,Academy,2,0,"(Food=300,Wood=0,Stone=0,Gold=200)",45,,(CoreUnitHealth),20,False
-Logistics,Logistique,Military,Common,Academy,2,0,"(Food=300,Wood=0,Stone=0,Gold=200)",45,,(ArmyMarchSpeed),20,False
+Masonry,Maçonnerie,Infrastructure,Common,Academy,2,0,"(Food=0,Wood=300,Stone=200,Gold=0)",45,,(WallTowerHealth),20,True
+Veterans,Vétérans,Military,Common,Academy,2,0,"(Food=300,Wood=0,Stone=0,Gold=200)",45,,(CoreUnitHealth),20,True
+Logistics,Logistique,Military,Common,Academy,2,0,"(Food=300,Wood=0,Stone=0,Gold=200)",45,,(ArmyMarchSpeed),20,True
 ReinforcedRam,Bélier renforcé,Military,Common,SiegeWorkshop,1,0,"(Food=150,Wood=0,Stone=0,Gold=100)",30,,(RamHealth),10,True
 HeavyMunitions,Munitions lourdes,Military,Common,SiegeWorkshop,2,0,"(Food=300,Wood=0,Stone=0,Gold=200)",45,,(MangonelDamage),20,True
 Liturgy,Liturgie,Faction,Dawn,Sanctuary,1,0,"(Food=100,Wood=0,Stone=0,Gold=100)",30,,(HonourGain),10,False
@@ -40,7 +40,7 @@ MinerPicksIII,Pics de mineur III,Economy,Common,MiningCamp,3,0,"(Food=300,Wood=3
 PloughIII,Charrue III,Economy,Common,Farm,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,PloughII,(GatherFood),30,True
 WheelbarrowIII,Brouette III,Economy,Common,Farm,3,0,"(Food=300,Wood=300,Stone=0,Gold=0)",60,WheelbarrowII,"(WorkerSpeed,WorkerCarry)",30,True
 RefinedPowder,Poudre raffinée,Military,Common,Forge,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,RangedAttackIII,(GunpowderDamage),20,False
-Fortifications,Fortifications,Infrastructure,Common,Academy,3,0,"(Food=0,Wood=450,Stone=300,Gold=0)",60,Masonry,(WallTowerHealth),40,False
+Fortifications,Fortifications,Infrastructure,Common,Academy,3,0,"(Food=0,Wood=450,Stone=300,Gold=0)",60,Masonry,(WallTowerHealth),40,True
 Ballistics,Balistique,Military,Common,Academy,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(ShooterRange),15,False
 Counterweight,Contrepoids,Military,Common,SiegeWorkshop,3,0,"(Food=0,Wood=300,Stone=0,Gold=300)",60,,(TrebuchetDeploySpeed),30,False
 GarrisonLevy,Levée de la garnison,Infrastructure,Common,MainCentre,3,0,"(Food=300,Wood=0,Stone=0,Gold=300)",60,,(GarrisonArrows),50,False
