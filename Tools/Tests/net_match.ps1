@@ -116,14 +116,15 @@ if ($Units -gt 0) { $NetCommands += "hol.Net.Sample 100" }
 if ($Lag -gt 0) { $NetCommands += "NetEmulation.PktLag $Lag" }
 if ($Loss -gt 0) { $NetCommands += "NetEmulation.PktLoss $Loss" }
 $ServerCommands = $NetCommands
+# Other console settings of the server (e.g. -ServerSettings "hol.Units.Avoid 0" for an A / B measure, or "hol.Dawn.Reinforcements 1" for a
+# client-side rule of an ordinary match, SAURON-2350): applied with or without -Units (they sat inside the -Units block, so an ordinary match dropped them).
+$ServerCommands += $ServerSettings
 if ($Units -gt 0) {
     # S2 starts once the clients have joined (hol.Net.WhenClients), so they receive the births as they happen and none
     # is still loading during the measure; the server quits after S2's report unless the match is kept for a look.
     if ($UpdateFrequency -gt 0) { $ServerCommands += "hol.Net.UpdateFrequency $UpdateFrequency" }
     if ($Threshold -gt 0) { $ServerCommands += "hol.Net.ErrorThreshold $Threshold" }
     if ($RefreshSteps -gt 0) { $ServerCommands += "hol.Net.RefreshSteps $RefreshSteps" }
-    # Other console settings of the server, for A / B measures (e.g. -ServerSettings "hol.Units.Avoid 0").
-    $ServerCommands += $ServerSettings
     $ServerCommands += "hol.Net.WhenClients $Clients hol.StressTest $Test $Units $Seconds$(if (-not $Keep) { ' quit' })"
 }
 if ($ServerCommands) { $ServerArguments += " -ExecCmds=`"$($ServerCommands -join ',')`"" }

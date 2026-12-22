@@ -1,0 +1,22 @@
+# SAURON-2350 (prio:58) : suite pour net_match.ps1 -Clients 1 -Headless -ClientSequenceFile : un client reseau PUR voit la colonne des Renforts de l'Aube.
+# Serveur : -ServerSettings "hol.Dawn.Reinforcements 1","hol.Dawn.BlessedRampart 0" (le serveur valide l'appel ; net_match.ps1 les applique aussi hors -Units depuis SAURON-2350).
+# Le client Aube (slot 0, faction par defaut DawnOrder) : meme geste que Tools\Scenarios\renforts_column.txt (cheats du serveur -HOLCheats, vrai clic sur la case FactionBox1).
+# L'appel est miroite par le serveur dans PowerCooldownEndMs 8-10 du slot (HOLDawnReinforcements::NoteCall) ; UHOLReinforcementColumnSubsystem::Tick du CLIENT le lit
+# (NM_Client) et dessine la colonne. ROUGE tant que la ligne "ReinforcementColumn: 1 column(s) drawn" n'existe pas : elle vient du lot C++ (UE_LOG au changement de
+# LastTickColumns dans UHOLReinforcementColumnSubsystem::Tick, HOLReinforcementColumnSubsystem.cpp:68), aucune UFUNCTION ni journal ne la donne aujourd'hui.
+# Lancer (apres le lot C++ compile et un -Stage du serveur) : powershell -ExecutionPolicy Bypass -File Tools\Tests\net_match.ps1 -Stage -Clients 1 -Headless -ServerSettings "hol.Dawn.Reinforcements 1","hol.Dawn.BlessedRampart 0" -ClientSequenceFile Tools\Tests\SAURON-2350_seq.txt
+# Attendu dans Saved_Tests\Logs\net_client1.log : "RpcPower: Reinforcements called by slot 0" cote serveur (net_server.log), puis "ReinforcementColumn: 1 column(s) drawn" cote client.
+waitmap Plain
+waitlog Camera above the start
+wait 14
+hol.Dawn.Reinforcements 1
+hol.Dawn.BlessedRampart 0
+hol.Cheat.Tier 2
+hol.Cheat.Honor 100
+waitlog RpcCheat: honor set to 100 for sender slot 0
+hol.Camera.FocusSlot 0
+frames 10
+hol.Mouse.Click FactionBox1
+waitlog ReinforcementColumn: 1 column(s) drawn
+wait 8
+quit
