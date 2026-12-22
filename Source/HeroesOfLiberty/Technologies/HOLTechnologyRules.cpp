@@ -194,6 +194,12 @@ bool HOLTechnology::IsSkeletonType(const FName TypeName)
 	return false;
 }
 
+// HALDIR-2350 (prio:131): STUB of the red commit, the bonus against a category is not read yet (0 for every pair).
+int32 HOLTechnology::GetVersusAttackPercent(const FName AttackerType, const int32 VictimArmorMask, const int32 HalberdsPercent, const int32 BlessingPercent)
+{
+	return 0;
+}
+
 // CELEBORN-2015b (prio:336, Q-celeborn-2015-poison option A): the Poisoned Blades are the Damned Warrior's; one blow lays PercentOfBlow % of itself, over PoisonTicks ticks.
 bool HOLTechnology::IsPoisonerType(const FName TypeName)
 {
