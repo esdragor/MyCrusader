@@ -136,3 +136,29 @@ namespace HOLGreatHarvest
 		return Chosen;
 	}
 }
+
+// CELEBORN-2150 (D1089, prio:55): the casts waiting for their impact. The server (HOLRpcPlayer) keeps one strike per announced Great Harvest and ticks the list.
+// STUB on the first commit (TickStrikes finds nothing due, so the test is red).
+struct FHOLGreatHarvestStrike
+{
+	int LordUnitId = -1;
+	FHOLGreatHarvestZone Zone;
+}
+
+namespace HOLGreatHarvest
+{
+	FHOLGreatHarvestStrike Begin(int LordUnitId, const FVector& Centre, double NowSeconds, double DelaySeconds)
+	{
+		FHOLGreatHarvestStrike Strike;
+		Strike.LordUnitId = LordUnitId;
+		Strike.Zone = Announce(Centre, NowSeconds, DelaySeconds);
+		return Strike;
+	}
+
+	// The Lords whose impact is due at NowSeconds, in the list's order; a due strike is spent and leaves the list, the others wait.
+	TArray<int> TickStrikes(TArray<FHOLGreatHarvestStrike>& Strikes, double NowSeconds)
+	{
+		TArray<int> Due;
+		return Due;
+	}
+}

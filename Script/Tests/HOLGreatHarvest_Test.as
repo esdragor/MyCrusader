@@ -201,3 +201,32 @@ void Test_GreatHarvestZoneIsAnnouncedThenStrikesOnce(FUnitTest& T)
 	T.AssertFalse(Zone.bActive, "the zone is spent after the strike");
 	T.AssertFalse(HOLGreatHarvest::Tick(Zone, 50.0 + Delay + 1.0), "it strikes once only");
 }
+
+// CELEBORN-2150 (D1089, prio:55): the server's list of announced casts. RED on the first commit (TickStrikes finds nothing due).
+// Effect: two Lords announce at different moments; each impact is handed back ONCE, with its Lord's id, and the spent strike leaves the list while the other keeps waiting.
+void Test_GreatHarvestStrikesComeDueOneByOneAndAreSpent(FUnitTest& T)
+{
+	const double Delay = HOLGreatHarvest::DelaySeconds();
+	T.AssertTrue(Delay > 0.0, "a cast is announced before it strikes");
+	TArray<FHOLGreatHarvestStrike> Strikes;
+	Strikes.Add(HOLGreatHarvest::Begin(7, FVector(0.0, 0.0, 0.0), 10.0, Delay));
+	Strikes.Add(HOLGreatHarvest::Begin(9, FVector(500.0, 0.0, 0.0), 12.0, Delay));
+	T.AssertEquals(2, Strikes.Num(), "two casts wait");
+	TArray<int> Due = HOLGreatHarvest::TickStrikes(Strikes, 10.0 + Delay * 0.5);
+	T.AssertEquals(0, Due.Num(), "nothing is due before the first impact");
+	T.AssertEquals(2, Strikes.Num(), "both casts still wait");
+	Due = HOLGreatHarvest::TickStrikes(Strikes, 10.0 + Delay);
+	T.AssertEquals(1, Due.Num(), "the first cast strikes at its impact");
+	if (Due.Num() != 1)
+		return;
+	T.AssertEquals(7, Due[0], "the first Lord's id comes back");
+	T.AssertEquals(1, Strikes.Num(), "the spent cast leaves the list");
+	Due = HOLGreatHarvest::TickStrikes(Strikes, 10.0 + Delay + 0.5);
+	T.AssertEquals(0, Due.Num(), "the first cast does not strike twice, the second is not due yet");
+	Due = HOLGreatHarvest::TickStrikes(Strikes, 12.0 + Delay);
+	T.AssertEquals(1, Due.Num(), "the second cast strikes at its own impact");
+	if (Due.Num() != 1)
+		return;
+	T.AssertEquals(9, Due[0], "the second Lord's id comes back");
+	T.AssertEquals(0, Strikes.Num(), "the list is empty once both are spent");
+}
