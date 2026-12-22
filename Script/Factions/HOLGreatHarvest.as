@@ -75,3 +75,43 @@ namespace HOLGreatHarvest
 		return Math::Min(HealOf(Executions, LordMaxHealth), Math::Max(0.f, LordMaxHealth - LordHealth));
 	}
 }
+
+// GALADRIEL-1120 (D1089, prio:55): the CALLER's pure part. STUBS on the first commit (the test is red); the world-touching part is Script/Factions/HOLGreatHarvestCast.as.
+const FConsoleVariable CVar_GreatHarvestRadiusCm("hol.DamnedLord.GreatHarvestRadiusCm", 1000);
+const FConsoleVariable CVar_GreatHarvestDelayMs("hol.DamnedLord.GreatHarvestDelayMs", 3000);
+
+struct FHOLGreatHarvestZone
+{
+	FVector Centre = FVector(0.0, 0.0, 0.0);
+	double ImpactSeconds = 0.0;
+	bool bActive = false;
+}
+
+namespace HOLGreatHarvest
+{
+	double RadiusCm()
+	{
+		return double(Math::Max(0, CVar_GreatHarvestRadiusCm.GetInt()));
+	}
+
+	double DelaySeconds()
+	{
+		return double(Math::Max(0, CVar_GreatHarvestDelayMs.GetInt())) / 1000.0;
+	}
+
+	FHOLGreatHarvestZone Announce(const FVector& Centre, double NowSeconds, double DelaySeconds)
+	{
+		return FHOLGreatHarvestZone();
+	}
+
+	bool Tick(FHOLGreatHarvestZone& Zone, double NowSeconds)
+	{
+		return false;
+	}
+
+	TArray<int> Victims(const TArray<int>& Ids, const TArray<FVector>& Locations, const TArray<float>& Health, const TArray<float>& MaxHealth, const TArray<bool>& IsHero, const FVector& Centre, double Radius)
+	{
+		TArray<int> None;
+		return None;
+	}
+}

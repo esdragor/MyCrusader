@@ -150,3 +150,54 @@ void Test_GreatHarvestDefaultThresholdIsTheFiches(FUnitTest& T)
 {
 	T.AssertEquals(25, HOLGreatHarvest::ThresholdPercent(), "the default threshold is the fiche's 25 percent");
 }
+
+// GALADRIEL-1120 (D1089, prio:55): the CALLER of the rule. RED on the first commit (Victims finds nobody, Announce / Tick do nothing).
+// Effect: of the enemies round the announced centre, exactly the ordinary ones under the threshold are picked (their ids); a hero, a healthy one, one OUTSIDE the zone are spared.
+void Test_GreatHarvestVictimsAreTheOrdinaryWoundedInsideTheZone(FUnitTest& T)
+{
+	const float Share = float(HOLGreatHarvest::ThresholdPercent());
+	const double Radius = HOLGreatHarvest::RadiusCm();
+	T.AssertTrue(Radius > 0.0, "the zone has a real radius");
+	const FVector Centre = FVector(1000.0, 2000.0, 0.0);
+	TArray<int> Ids;
+	TArray<FVector> Locations;
+	TArray<float> Health;
+	TArray<float> MaxHealth;
+	TArray<bool> IsHero;
+	// 0: wounded ordinary inside; 1: wounded HERO inside; 2: healthy inside; 3: wounded ordinary OUTSIDE; 4: wounded elite (ordinary flag) at the edge inside.
+	TArray<float> Percents;
+	Percents.Add(Share - 1.f);	Percents.Add(1.f);	Percents.Add(100.f);	Percents.Add(1.f);	Percents.Add(Share - 5.f);
+	TArray<double> Offsets;
+	Offsets.Add(0.0);	Offsets.Add(10.0);	Offsets.Add(20.0);	Offsets.Add(Radius * 2.0);	Offsets.Add(Radius - 1.0);
+	for (int I = 0; I < 5; I++)
+	{
+		Ids.Add(100 + I);
+		Locations.Add(FVector(Centre.X + Offsets[I], Centre.Y, 0.0));
+		Health.Add(Percents[I]);
+		MaxHealth.Add(100.f);
+		IsHero.Add(I == 1);
+	}
+	const TArray<int> Victims = HOLGreatHarvest::Victims(Ids, Locations, Health, MaxHealth, IsHero, Centre, Radius);
+	T.AssertEquals(2, Victims.Num(), "two ordinary wounded enemies are inside the zone");
+	if (Victims.Num() != 2)
+		return;
+	T.AssertEquals(100, Victims[0], "the wounded ordinary enemy at the centre is executed");
+	T.AssertEquals(104, Victims[1], "the wounded one at the edge of the zone is executed too (elites included)");
+	// The heal the caller applies follows the number of victims, through the real rule.
+	const float Heal = HOLGreatHarvest::HealApplied(500.f, 1000.f, Victims.Num());
+	T.AssertEquals(HOLGreatHarvest::HealOf(2, 1000.f), Heal, "the Lord regains the heal of two executions");
+}
+
+// The zone is ANNOUNCED: nothing is due before the impact, the impact is due once, then the zone is spent.
+void Test_GreatHarvestZoneIsAnnouncedThenStrikesOnce(FUnitTest& T)
+{
+	const double Delay = HOLGreatHarvest::DelaySeconds();
+	T.AssertTrue(Delay > 0.0, "the zone is announced before it strikes");
+	FHOLGreatHarvestZone Zone = HOLGreatHarvest::Announce(FVector(1.0, 2.0, 0.0), 50.0, Delay);
+	T.AssertTrue(Zone.bActive, "an announced zone is active");
+	T.AssertFalse(HOLGreatHarvest::Tick(Zone, 50.0 + Delay * 0.5), "nothing strikes before the impact");
+	T.AssertTrue(Zone.bActive, "the zone waits");
+	T.AssertTrue(HOLGreatHarvest::Tick(Zone, 50.0 + Delay), "the zone strikes at the impact");
+	T.AssertFalse(Zone.bActive, "the zone is spent after the strike");
+	T.AssertFalse(HOLGreatHarvest::Tick(Zone, 50.0 + Delay + 1.0), "it strikes once only");
+}
