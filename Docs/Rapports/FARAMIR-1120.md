@@ -5,7 +5,7 @@ HEURE_DEBUT/HEURE_FIN: 12:10:20 / 12:2x (Get-Date PowerShell ; arrêt dur 12:39 
 PREMIER_BUILD: sans C++   BUILD: sans C++ (docs seuls, aucun build lancé)   LAUNCHCHECK_DEBUT: sans C++
 TEST_ROUGE: docs seuls (aucun code, aucun fichier de test) ; TEST_ROUGE_SEPARE: non (docs seuls)
 TEST_ROUGE_VU: non (docs seuls : rien à rendre rouge)
-COMMITS: 1 commit de docs dans la copie principale via commit_docs.ps1 -Only (aucun commit dans le worktree faramir-288-1115, aucune modification de code), merge_main_fait: non (branche sans commit, rien à fusionner)
+COMMITS: 1 commit de docs c78dfe090 (12 fichiers, 12:25) dans la copie principale via commit_docs.ps1 -Only ; Docs/Domaines_pris.md (ligne HALDIR-1801 retirée) est MODIFIÉ MAIS NON COMMITÉ : commit_docs.ps1 le refuse (code 3 « hors des docs », leçon L33-2), à commiter par la session principale (aucun commit dans le worktree faramir-288-1115, aucune modification de code), merge_main_fait: non (branche sans commit, rien à fusionner)
 TESTS: aucun test lancé (docs seuls). Contrôle unique après la dernière écriture : `file_vs_main.ps1` = 89 ouvertes, 26 PERIMEES (40 au départ, 91 ouvertes). TESTS_TAUTOLOGIQUES: 0
 ESSAIS: aucun
 QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
