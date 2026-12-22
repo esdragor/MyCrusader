@@ -400,6 +400,7 @@ const TCHAR* HOLForumMessages::GetKindName(const EHOLForumEventKind Kind)
 	case EHOLForumEventKind::Razed: return TEXT("Razed");
 	case EHOLForumEventKind::Defeated: return TEXT("Defeated");
 	case EHOLForumEventKind::KingDied: return TEXT("KingDied");
+	case EHOLForumEventKind::CrusadeCalled: return TEXT("CrusadeCalled");
 	default: return TEXT("?");
 	}
 }

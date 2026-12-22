@@ -3,7 +3,10 @@
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+#include "Match/HOLForumMessages.h"
 #include "Match/HOLGameState.h"
+#include "Match/HOLMatchConfig.h"
 #include "Misc/AutomationTest.h"
 #include "Player/HOLPlayerController.h"
 #include "Simulation/HOLCrusadeBoard.h"
@@ -749,6 +752,61 @@ bool FHOLCrusadeScriptDoorsTest::RunTest(const FString& Parameters)
 	Crusade->EndCrusadeForSlot(CrusadeTestSlot + 1);
 	TestFalse(TEXT("the failure ends it"), Crusade->IsCrusadingSlot(CrusadeTestSlot + 1));
 	TestEqual(TEXT("with no glory"), Crusade->GetGloryRanks(CrusadeTestSlot + 1), 0);
+	return true;
+}
+
+// CELEBORN-2245b (D88): the crusade is ANNOUNCED to the adversary. Setting the call's target (SetCallTarget, the door the call RPC uses) sends one
+// CrusadeCalled forum event to every machine; its message is a major alert for the adversaries of the caller, none for the caller or its ally,
+// and the cvar hol.Crusade.Announce 0 gives the old silent behaviour back (Retours/Q-croisade-annonce.md).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeAnnouncesToTheEnemyTest, "HeroesOfLiberty.Crusade.AnnouncesToTheEnemy",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeAnnouncesToTheEnemyTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	AHOLGameState* State = Fixture.World->SpawnActor<AHOLGameState>();
+	Fixture.World->SetGameState(State);
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	if (!TestNotNull(TEXT("the game state"), State) || !TestNotNull(TEXT("the crusade subsystem"), Crusade))
+	{
+		return false;
+	}
+	FHOLMatchConfig Config = FHOLMatchConfig::MakeDefault();
+	for (int32 Index = 0; Index < Config.Slots.Num(); ++Index)
+	{
+		Config.Slots[Index].State = Index < 4 ? (Index == 0 ? EHOLSlotState::Human : EHOLSlotState::AI) : EHOLSlotState::Closed;
+		Config.Slots[Index].Team = Index < 2 ? 1 : 2;
+	}
+	TArray<FHOLForumEvent> Events;
+	State->OnForumEvent.AddLambda([&Events](const FHOLForumEvent& Event) { Events.Add(Event); });
+
+	// Slot 0 (team 1) calls its crusade: one event, from slot 0.
+	Crusade->SetCallTarget(0, FVector(20000.0, 0.0, 0.0));
+	if (!TestEqual(TEXT("one CrusadeCalled event is sent"), Events.Num(), 1) || !TestTrue(TEXT("its kind"), Events[0].Kind == EHOLForumEventKind::CrusadeCalled))
+	{
+		return false;
+	}
+	TestEqual(TEXT("it names the caller"), static_cast<int32>(Events[0].Slot), 0);
+
+	// What each machine reads: the adversaries (slots 2, 3) get the major alert naming slot 0; the caller and its ally do not.
+	const FHOLForumMessage ForEnemy = HOLForumMessages::GetMessage(Events[0], Config, 2);
+	TestTrue(TEXT("an adversary has the major alert"), ForEnemy.bAlert);
+	TestTrue(TEXT("the adversary's line names the caller"), ForEnemy.NamedSlots.Contains(0));
+	TestTrue(TEXT("the adversary's line is a crusade, not a defeat"), ForEnemy.Shown.Contains(TEXT("croisade")));
+	TestFalse(TEXT("the caller has no alert of its own call"), HOLForumMessages::GetMessage(Events[0], Config, 0).bAlert);
+	TestFalse(TEXT("the caller's ally has no alert"), HOLForumMessages::GetMessage(Events[0], Config, 1).bAlert);
+	TestFalse(TEXT("a spectator is never alerted"), HOLForumMessages::GetMessage(Events[0], Config, INDEX_NONE).bAlert);
+
+	// The old behaviour behind the cvar: 0 = nothing sent.
+	IConsoleVariable* Announce = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Crusade.Announce"));
+	if (TestNotNull(TEXT("the cvar hol.Crusade.Announce exists"), Announce))
+	{
+		const int32 Old = Announce->GetInt();
+		Announce->Set(0);
+		Crusade->SetCallTarget(0, FVector(21000.0, 0.0, 0.0));
+		Announce->Set(Old);
+		TestEqual(TEXT("with the cvar at 0 nothing more is sent"), Events.Num(), 1);
+	}
 	return true;
 }
 
