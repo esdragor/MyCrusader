@@ -18,6 +18,37 @@ const FConsoleVariable CVar_AIRampartPerSegment("hol.AI.RampartPerSegment", 4);
 // prio:253 (3): an engine of the siege within this distance (cm) of an enemy wall or gate is sent against it.
 const FConsoleVariable CVar_AIRampartSiegeReach("hol.AI.RampartSiegeReach", 10000);
 
+// prio:253 (2), D1093 (B, "goulot d'entree"): the AI's enclosure is NOT a ring but an entrance bottleneck on the axis from its own centre to the enemy centre:
+// two (or three) wall segments across the axis with a gate between them, at ONE fixed distance from the centre (open on the sides: it can be walked around).
+// hol.AI.Entrance 0 = no enclosure (the earlier default C of D696). Provisional values (AI choices, until the simulations).
+const FConsoleVariable CVar_AIEntrance("hol.AI.Entrance", 1);
+// The one radius (cm): the distance from the own centre to the gate, along the axis toward the enemy centre.
+const FConsoleVariable CVar_AIEntranceRadius("hol.AI.EntranceRadius", 3000);
+// 2 or 3 wall segments (the third prolongs the second side).
+const FConsoleVariable CVar_AIEntranceSegments("hol.AI.EntranceSegments", 2);
+// The length (cm) of one segment.
+const FConsoleVariable CVar_AIEntranceSegmentLength("hol.AI.EntranceSegmentLength", 1200);
+
+// The plan of the entrance (pure, no order): the gate point (centre of its tile), the axis the wall runs along (the gate lies along it) and the drags (HOLWallLine
+// drag from SegmentStarts[i] to SegmentEnds[i]) of the wall segments, on either side of the gate.
+struct FHOLAIEntrancePlan
+{
+	bool bOk = false;
+	// The wall runs along X (the enemy lies mostly along Y) or along Y.
+	bool bAlongX = false;
+	FVector GatePoint;
+	TArray<FVector> SegmentStarts;
+	TArray<FVector> SegmentEnds;
+}
+
+// The pieces to lay: one world point per wall piece (a cell of the line, the cells under the gate left out) and the gate cells' centre.
+struct FHOLAIEntrancePieces
+{
+	TArray<FVector> Walls;
+	FVector Gate;
+	bool bAlongX = false;
+}
+
 // One siege call (prio:253 (3)): the enemy wall or gate (index into the summary's EnemyBuildings) and the ids of the engines sent against it.
 struct FHOLAISiegeCall
 {
@@ -174,6 +205,26 @@ namespace HOLAIRamparts
 			}
 		}
 		return Sent;
+	}
+
+	// The one radius of the entrance (cm), read from hol.AI.EntranceRadius.
+	int EntranceRadius()
+	{
+		return Math::Max(0, CVar_AIEntranceRadius.GetInt());
+	}
+
+	// STUB (red first, D1093): no entrance plan yet.
+	FHOLAIEntrancePlan PlanEntrance(const FHOLAISummary& Summary, double Tile, int SubDivision)
+	{
+		FHOLAIEntrancePlan Plan;
+		return Plan;
+	}
+
+	// STUB (red first, D1093): no piece yet.
+	FHOLAIEntrancePieces EntrancePieces(const FHOLAIEntrancePlan& Plan, double Tile, int SubDivision)
+	{
+		FHOLAIEntrancePieces Pieces;
+		return Pieces;
 	}
 
 	// The segment the siege aims at among the given enemy segments (finished stone walls): the nearest one to From that carries units, else the nearest

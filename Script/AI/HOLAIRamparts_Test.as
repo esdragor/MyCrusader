@@ -26,6 +26,104 @@ FHOLAIUnit AirUnit(int Id, int Slot, FName Type, int Kind, FVector Place)
 	return Unit;
 }
 
+FHOLAISummary EntranceSummary(FVector Centre, FVector Enemy)
+{
+	FHOLAISummary Summary;
+	Summary.bHasCentre = true;
+	Summary.CentreLocation = Centre;
+	Summary.bHasEnemyCentre = true;
+	Summary.EnemyCentreLocation = Enemy;
+	return Summary;
+}
+
+// prio:253 (2), D1093 (B): the enemy lies along +Y: the bottleneck is a gate on the axis at the fixed radius, with a wall segment on each side, across the axis (along X).
+// The pieces come from the real HOLWallLine drag cells: they touch the gate, never cover its cells, and stay on the gate's row.
+void Test_AIEntranceBottleneckOnTheAxis(FUnitTest& T)
+{
+	const double Tile = 400.0;
+	const int Sub = 4;
+	const double Pitch = Tile / double(Sub);
+	const FVector Centre = FVector(1000.0, 1000.0, 0.0);
+	FHOLAISummary Summary = EntranceSummary(Centre, Centre + FVector(0.0, 30000.0, 0.0));
+	FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntrance(Summary, Tile, Sub);
+	T.AssertTrue(Plan.bOk, "an entrance is planned toward the enemy centre");
+	if (!Plan.bOk)
+		return;
+	T.AssertTrue(Plan.bAlongX, "the enemy lies along Y: the wall runs across the axis, along X");
+	T.AssertEquals(Plan.SegmentStarts.Num(), 2, "two wall segments");
+	const FVector ToGate = Plan.GatePoint - Centre;
+	const double Distance = Math::Sqrt(ToGate.X * ToGate.X + ToGate.Y * ToGate.Y);
+	T.AssertTrue(Math::Abs(Distance - double(HOLAIRamparts::EntranceRadius())) <= Tile, "the gate lies at the one fixed radius from the centre (to the tile)");
+	T.AssertTrue(Math::Abs(Plan.GatePoint.X - Centre.X) <= Tile, "the gate lies on the axis centre -> enemy centre");
+	T.AssertTrue(Plan.GatePoint.Y > Centre.Y, "the gate is toward the enemy, not behind the centre");
+
+	FHOLAIEntrancePieces Pieces = HOLAIRamparts::EntrancePieces(Plan, Tile, Sub);
+	T.AssertTrue(Pieces.Walls.Num() > 8, "wall pieces are laid (two segments of several cells)");
+	TArray<FIntPoint> GateCells = HOLWallLine::GateCells(FIntPoint(HOLWallLine::CellOfCoordinate(Pieces.Gate.X, Pitch), HOLWallLine::CellOfCoordinate(Pieces.Gate.Y, Pitch)), true, Sub);
+	T.AssertEquals(GateCells.Num(), Sub, "the gate covers one tile of sub-cells");
+	int Left = 0;
+	int Right = 0;
+	int OnGate = 0;
+	int OffRow = 0;
+	double NearestLeft = 1000000.0;
+	double NearestRight = 1000000.0;
+	for (int Index = 0; Index < Pieces.Walls.Num(); Index++)
+	{
+		const FIntPoint Cell = FIntPoint(HOLWallLine::CellOfCoordinate(Pieces.Walls[Index].X, Pitch), HOLWallLine::CellOfCoordinate(Pieces.Walls[Index].Y, Pitch));
+		for (int Under = 0; Under < GateCells.Num(); Under++)
+		{
+			if (GateCells[Under].X == Cell.X && GateCells[Under].Y == Cell.Y)
+				OnGate++;
+		}
+		if (Math::Abs(Pieces.Walls[Index].Y - Pieces.Gate.Y) > Pitch)
+			OffRow++;
+		const double Offset = Pieces.Walls[Index].X - Pieces.Gate.X;
+		if (Offset < 0.0)
+		{
+			Left++;
+			NearestLeft = Math::Min(NearestLeft, -Offset);
+		}
+		else
+		{
+			Right++;
+			NearestRight = Math::Min(NearestRight, Offset);
+		}
+	}
+	T.AssertEquals(OnGate, 0, "no wall piece covers a gate cell");
+	T.AssertEquals(OffRow, 0, "every wall piece stays on the row of the gate (the wall is across the axis)");
+	T.AssertTrue(Left > 0 && Right > 0, "a wall segment on each side of the gate");
+	T.AssertTrue(NearestLeft <= Tile * 0.5 + Pitch * 1.01 && NearestRight <= Tile * 0.5 + Pitch * 1.01, "each segment touches the gate (no hole next to it)");
+}
+
+// The enemy lies along +X: the wall runs along Y (the gate is not along X); no enemy centre or the setting at 0: no entrance.
+void Test_AIEntranceTurnsWithTheAxisAndNeedsAnEnemy(FUnitTest& T)
+{
+	const double Tile = 400.0;
+	const int Sub = 4;
+	const FVector Centre = FVector(1000.0, 1000.0, 0.0);
+	FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntrance(EntranceSummary(Centre, Centre + FVector(30000.0, 2000.0, 0.0)), Tile, Sub);
+	T.AssertTrue(Plan.bOk, "an entrance is planned toward an enemy centre along X");
+	if (Plan.bOk)
+	{
+		T.AssertFalse(Plan.bAlongX, "the enemy lies along X: the wall runs along Y");
+		T.AssertTrue(Plan.GatePoint.X > Centre.X, "the gate is toward the enemy");
+		FHOLAIEntrancePieces Pieces = HOLAIRamparts::EntrancePieces(Plan, Tile, Sub);
+		int OffColumn = 0;
+		for (int Index = 0; Index < Pieces.Walls.Num(); Index++)
+		{
+			if (Math::Abs(Pieces.Walls[Index].X - Pieces.Gate.X) > Tile / double(Sub))
+				OffColumn++;
+		}
+		T.AssertTrue(Pieces.Walls.Num() > 8, "wall pieces are laid along Y");
+		T.AssertEquals(OffColumn, 0, "every wall piece stays on the column of the gate");
+	}
+	FHOLAISummary Blind;
+	Blind.bHasCentre = true;
+	Blind.CentreLocation = Centre;
+	FHOLAIEntrancePlan None = HOLAIRamparts::PlanEntrance(Blind, Tile, Sub);
+	T.AssertFalse(None.bOk, "no enemy centre known: no entrance");
+}
+
 // An assault near the wall: the Archer near it goes up, the Spearman (not a shooter) and the Archer far away stay on the ground.
 void Test_AIMansRampartWhenAssaultNear(FUnitTest& T)
 {
