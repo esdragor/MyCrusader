@@ -16,3 +16,4 @@ Recommandation : A, à régler en test.
 - C : un pourcentage plus bas (25 %) sur la base A : l'effet protège mais soigne peu.
 - Autre : une valeur ou une base.
 Recommandation : A ; le pourcentage se règle par `hol.Paladin.LastBulwarkHealPercent` (défaut 50).
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : Q1 = « A : 20 m (Recommandé) » ; Q2 = « A : 50 % des dégâts réels (Recommandé) ». Rayon 2000 cm (`hol.Paladin.LastBulwarkRadiusCm` 2000) ; soin de fin = 50 % des dégâts réellement subis pendant l'effet (`hol.Paladin.LastBulwarkHealPercent` 50) : défauts codés confirmés (`Script/Factions/HOLLastBulwark.as:5` et `:7`), aucun changement de code. Décision D1090 (Docs/GDD/Factions/OrdreDeLAube/PaladinCommandant.md) ; Diplomatie prio:53 : valeurs tranchées (REPONSES-2212).

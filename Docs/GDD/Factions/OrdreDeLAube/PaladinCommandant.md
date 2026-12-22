@@ -97,6 +97,7 @@
 
 > Note de lecture (découpage des docs, D548) : Les Paysans ne sont pas couverts (D705). Exceptions des talents : *Double étendard* permet deux bannières (D111) et *Bannière inébranlable* prolonge la bannière tant que des alliés tiennent sa zone (D107). Un duel gagné recharge aussitôt la bannière (D35). Les factions dont le héros pose la bannière ne sont pas tranchées (D880).
 
+**D1090** (Aube, Paladin-Commandant, ultime *Dernier Rempart*, précise D36 ; 2026-12-22 11:0x, REPONSES-2212, réponse à `Retours\Q-dernier-rempart-valeurs.md`, par l'interface de choix) : réponses de l'utilisateur : Q1 « A : 20 m (Recommandé) » ; Q2 « A : 50 % des dégâts réels (Recommandé) ». **Q1 = A** : la « large zone » a un rayon de **2000 cm (20 m)** autour du héros (`hol.Paladin.LastBulwarkRadiusCm` 2000). **Q2 = A** : à la fin de l'effet, chaque unité couverte récupère **50 % des dégâts réellement subis pendant l'effet** (PV perdus, jamais sous 1 PV ; `hol.Paladin.LastBulwarkHealPercent` 50). Ce sont les défauts codés (`Script/Factions/HOLLastBulwark.as:5` et `:7`) : confirmés, aucun changement de code ; ils restent réglables en test par ces deux cvars. Non tranchés ici : durée (~10 s, la fiche) et recharge (`hol.Paladin.LastBulwarkCooldownSeconds` 120, CELEBORN-1156). Écartés : Q1 B (12 m), C (30 m) ; Q2 B (dégâts évités compris), C (25 %). Effet en jeu : l'ultime couvre une ligne de bataille entière ; une unité tombée à 1 PV repart avec environ la moitié de ce qu'elle a perdu.
 ## Avancement
 
 ## Tâches
@@ -104,3 +105,4 @@
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-22 11:0x REPONSES-2212 (copie principale, docs seules, sans C++) : D1090 : `Retours\Q-dernier-rempart-valeurs.md` répondue Q1 = A (2000 cm) et Q2 = A (50 % des dégâts réellement subis) ; défauts codés confirmés (HOLLastBulwark.as), aucun code. Le branchement de l'ultime reste la tâche prio:53 de `Docs/GDD/Systemes/14_VictoireModesEtMomentum/Diplomatie.md`. Fiche archivée dans `Docs\Archive\Retours_2026-12-22\`.

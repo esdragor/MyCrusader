@@ -9,3 +9,4 @@ Options :
 - Autre : à dire.
 
 Recommandation : A. Valeur par défaut codée : A (les sauts restent, `GESTE: interne` pour le saut, `réel` pour le défi).
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : « A : saut déclaré (Recommandé) ». Les sauts `hol.Tutorial.Chapter 5` et `6` restent, déclarés `GESTE: interne` ; l'essai donné est celui du chapitre 7 (défi, Accepter, `GESTE: réel`) : défaut codé, aucun changement. Décision D1095 (Docs/Sujets/OutilsEtProcessus.md) ; OutilsEtProcessus prio:322 fermée (REPONSES-2212).

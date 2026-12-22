@@ -18,3 +18,4 @@ Recommandation : **B** (la case répond à « puis-je lancer un Défi ? »). Val
 - **Autre.**
 
 Recommandation : **B** (l'anneau montre la zone réelle de provocation). Valeur par défaut codée : **A**.
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : Q1 = « B : la plus proche (Recommandé) » ; Q2 = « B : seulement le lanceur (Recommandé) ». PAS le défaut A. La case montre la recharge la plus proche parmi les Chevaliers vivants (0 s si l'un n'a jamais lancé) ; l'anneau de 8 m n'entoure que le Chevalier qui a lancé. Non codé : lot C++ (lecteur de recharge par Chevalier, identifiant du lanceur dans le miroir, `HOLSelectionMarkers.cpp:784-789`) ; d'ici là le comportement actuel (A) reste. Décision D1091 (Docs/GDD/Factions/OrdreDeLAube/ChevalierEtMoine.md) ; tâche ChevalierEtMoine.md prio:57, prio:58 (LegionsNoires.md) y renvoie (REPONSES-2212).

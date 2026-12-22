@@ -14,3 +14,4 @@ Conséquence en jeu : A et B donnent des rochers à facettes sur les cartes du l
 Recommandation : A.
 
 Valeur par défaut codée : `ROCK_STYLE = "C"` est déjà dans `common.py` ; sans réponse, aucune carte n'est régénérée (comportement actuel).
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : « A : tout en fin de séance (Recommandé) ». Une régénération complète des 40 cartes en fin de séance, par la session principale, éditeur seul, après le dernier build ; un seul commit « Maps: regenerate all (rocks D802) ». Rien n'est régénéré par cette réponse. Décision D1094 (Docs/Sujets/VisuelEtAnimations.md) ; tâche VisuelEtAnimations.md prio:260 réécrite (session principale, fin de séance) (REPONSES-2212).

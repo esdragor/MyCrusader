@@ -11,3 +11,4 @@ Options :
 Recommandation : B (coût borné, lisible, réutilise la règle de ligne de mur existante HOLWallLine ; on le règle par un seul rayon).
 
 Valeur par défaut codée : C (aucune enceinte posée par l'IA) tant que cette question n'a pas de réponse ; aucun code de pose n'a été écrit.
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : « B : goulot d'entrée (Recommandé) ». PAS le défaut C. L'IA Normale et Difficile pose deux ou trois segments de mur et une porte sur l'axe de son centre vers le centre ennemi, à distance fixe du centre (un seul rayon), en réutilisant HOLWallLine. Non codé : le défaut C (aucune enceinte) reste jusqu'à la tâche, à écrire en Angelscript (règle d'IA = script). Décision D1093 (Docs/GDD/Systemes/14_VictoireModesEtMomentum/ReglesIA.md) ; tâche ReglesIA.md prio:253 (2) mise à jour (REPONSES-2212).

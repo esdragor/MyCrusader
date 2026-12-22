@@ -27,3 +27,4 @@ Annuler un chantier est sur V (case 11) ; annuler une spécialisation en cours e
 - **Autre.**
 
 Recommandation : **A**. Valeur par défaut codée : **A** (aucun changement).
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : Q1 = « A maintenant, C à terme (Recommandé) » ; Q2 = « A : garder (Recommandé) ». Q1 : table inchangée maintenant (le test `Test_GridSameUnitSameCellInEveryBuilding` garde les 3 divergences connues) ; à terme une colonne « case » explicite par unité produite dans `Tools\Data\BuildingTypes.csv`, lue par la table C++, dans un lot C++. Q2 : la case de l'option de spécialisation en cours devient « Annuler », V reste l'annulation de chantier (aucun changement). Décision D1092 (Docs/GDD/Factions/Templiers/Commanderies.md) ; tâche de l'option C : Commanderies.md prio:67 (REPONSES-2212).

@@ -12,3 +12,4 @@ Le GDD dit « ~30 s, plafonné » sans chiffre : trois valeurs sont proposées, 
 
 Recommandation : A (valeurs de test du script depuis L11, plafond déjà prévu par la règle).
 Valeur par défaut codée : A (trois fonctions de `HOLCursedCemeteryRules.as`, une ligne chacune). Le Squelette est le Lancier de la faction (`HOLRaiseOrder::SkeletonType`, provisoire, Placeholders.txt).
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : « A : 20 m, 5, 30 s (Recommandé) ». Zone de 20 m autour du Cimetière, 5 Squelettes levés vivants au plus par joueur, 30 s de vie (corps consommé, aucune place de population) : défaut codé confirmé (`ZoneRadiusCm` 2000, `LiveCap` 5, `LifetimeSeconds` 30, `Script/Factions/HOLCursedCemeteryRules.as`), aucun changement de code. Décision D1088 (Docs/GDD/Factions/LegionsNoires.md) ; Légions prio:62 : reste l'icône et le modèle du Squelette (REPONSES-2212).

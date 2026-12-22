@@ -12,3 +12,4 @@ Contexte : à sa mort l'Abomination éclate en cadavres relevables par ses Nécr
 
 Recommandation : A (valeur de test du script depuis L11, plafond déjà prévu).
 Valeur par défaut codée : A (`HOLCorpse::AbominationBurst = 4`, `HOLCorpse::BurstRadiusCm = 150`, `HOLCorpse.h`).
+Reponse (utilisateur, 2026-12-22, par l'interface de choix, REPONSES-2212) : « A : 4 cadavres (Recommandé) ». À sa mort l'Abomination éclate en 4 cadavres au corps de Lancier, sur un cercle de 150 cm, sous le plafond de 60 cadavres par joueur : défaut codé confirmé (`HOLCorpse::AbominationBurst = 4`, `HOLCorpse::BurstRadiusCm = 150`, `HOLCorpse.h:42-43`), aucun changement de code. Décision D1087 (Docs/GDD/Factions/LegionsNoires.md) ; Légions prio:62 : la réponse n'est plus un reste (REPONSES-2212).
