@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "CommonButtonBase.h"
+#include "Fonts/SlateFontInfo.h"
 #include "Match/HOLResources.h"
 #include "HOLGridCell.generated.h"
 
@@ -146,10 +147,32 @@ public:
 	void RefreshNameZone();
 	/** GALADRIEL-1110: the width of the widest WORD of the name (a single word cannot wrap, so it decides whether the name is cut), on the name's font; 0: no name. Estimated without a renderer. */
 	float MeasureNameWordWidth() const;
+	/** HALDIR-2015: the width of each word of the name and of a space, on the name's font at its natural size (estimated without a renderer). */
+	void MeasureNameWords(TArray<float>& OutWordWidths, float& OutSpaceWidth) const;
+	/** HALDIR-2015: remembers the name's font as the layout gave it, before FitNameToWidth reduces it; measures use that font so a reduction never feeds back. */
+	void EnsureNameBaseFont();
+	/** HALDIR-2015: the name's font at its natural size (the remembered one once EnsureNameBaseFont has run). */
+	FSlateFontInfo GetNameMeasureFont() const;
 	/** GALADRIEL-1110: reduces the name to the cell's width when its widest word is wider than CellWidth - 2 * StatusSidePad (ComputeStatusFit, same bound as the status); a name that fits keeps scale 1. */
 	void FitNameToWidth(float CellWidth);
 	/** The scale applied to the name by FitNameToWidth (1: not reduced), for the checks. */
 	float GetNameScale() const;
+	/**
+	 * HALDIR-2015 (fieldchapel_cell, "Chapelle de campagne" cut on 3 lines): the lines a name made of words of WordWidths (separated by SpaceWidth) takes when
+	 * wrapped at its spaces in AvailableWidth; a word wider than the width takes a line of its own; 0 for no word.
+	 */
+	static int32 CountNameLines(const TArray<float>& WordWidths, float SpaceWidth, float AvailableWidth);
+	/**
+	 * HALDIR-2015: the font scale in [MinStatusScale, 1] (largest first, steps of 5 %) at which the name wraps in at most AllowedLines in AvailableWidth;
+	 * 1 when it already does (or AllowedLines is 0: not bounded), MinStatusScale when even that is not enough (the name is then cut, as the status is).
+	 */
+	static float ComputeNameLineFit(const TArray<float>& WordWidths, float SpaceWidth, float AvailableWidth, int32 AllowedLines);
+	/** HALDIR-2015: the font scale FitNameToWidth applied to the name so that it wraps in the lines its zone keeps (1: not reduced), for the checks. */
+	float GetNameFontScale() const;
+	/** HALDIR-2015: the lines the name takes now (at its font scale, in the cell's width minus the padding), 0 without a name; for the checks. */
+	int32 GetNameLineCount() const;
+	/** HALDIR-2015: the lines the name's zone keeps (ComputeNameZone), 0 when the zone is not bounded (no status); for the checks. */
+	int32 GetNameZoneLines() const;
 	/**
 	 * The reduction of the status line so that its text fits in AvailableWidth (a cell at 1280x720 is about 51 px wide, "Coming soon" is wider):
 	 * Scale is 1 when it fits, else AvailableWidth / TextWidth bounded below by MinStatusScale; Width is the text's width once reduced.
@@ -235,6 +258,11 @@ private:
 	float AppliedStatusScale = 1.f;
 	/** GALADRIEL-1110: the scale the name is shown at (FitNameToWidth). */
 	float AppliedNameScale = 1.f;
+	/** HALDIR-2015: the font scale the name is shown at so that it wraps in NameZoneLines lines (FitNameToWidth), the lines its zone keeps, and the font as the layout gave it. */
+	float AppliedNameFontScale = 1.f;
+	int32 NameZoneLines = 0;
+	FSlateFontInfo NameBaseFont;
+	bool bNameBaseFontSet = false;
 	/** The cell's width the status was last fitted to (D889): the default size until the cell is laid out. */
 	float FittedCellWidth = DefaultCellSize;
 

@@ -469,18 +469,20 @@ void UHOLGridCell::RefreshNameZone()
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
 
 	const bool bHasStatus = !ShownStatus.IsEmpty();
-	// The height of a name line: measured on the name's font when a renderer exists, a constant otherwise.
+	EnsureNameBaseFont();
+	// The height of a name line: measured on the name's font (at its natural size, HALDIR-2015) when a renderer exists, a constant otherwise.
 	float LineHeight = FallbackLineHeight;
 	if (bHasStatus && UnitName && FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer())
 	{
 		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-		const float Measured = Measure->GetMaxCharacterHeight(UnitName->GetFont());
+		const float Measured = Measure->GetMaxCharacterHeight(GetNameMeasureFont());
 		LineHeight = Measured > 0.f ? Measured : FallbackLineHeight;
 	}
 	// GALADRIEL-1122h: the band under the key badge is the badge's real height, not the 12 px constant.
 	AppliedTopBand = ComputeTopBand(MeasureKeyHeight());
 	const FHOLGridCellNameZone Zone = ComputeNameZone(DefaultCellSize, AppliedTopBand, LineHeight, bHasStatus, FMath::Max(1, StatusLineCount));
 	NameZoneHeight = Zone.NameHeight;
+	NameZoneLines = bHasStatus ? Zone.NameLines : 0;
 	if (NameBox)
 	{
 		if (bHasStatus)
@@ -497,6 +499,8 @@ void UHOLGridCell::RefreshNameZone()
 		// The status line's room is taken from the bottom of the name's slot: the name and the gain line never reach it.
 		UnitSlot->SetPadding(FMargin(0.f, AppliedTopBand, 0.f, Zone.StatusHeight));
 	}
+	// HALDIR-2015: the lines the zone keeps just changed (a status came, left, or took a second line): the name is fitted to them now.
+	FitNameToWidth(FittedCellWidth);
 }
 
 float UHOLGridCell::ComputeTopBand(const float KeyLineHeight)
@@ -531,26 +535,28 @@ float UHOLGridCell::GetNameZoneHeight() const
 	return NameZoneHeight;
 }
 
-float UHOLGridCell::MeasureNameWordWidth() const
+void UHOLGridCell::MeasureNameWords(TArray<float>& OutWordWidths, float& OutSpaceWidth) const
 {
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
 
+	OutWordWidths.Reset();
+	OutSpaceWidth = 0.f;
 	if (!UnitName)
 	{
-		return 0.f;
+		return;
 	}
-	// GALADRIEL-1110: a name wraps at its spaces, so only its widest word can be wider than the cell (« Malédiction », one word, was cut on both sides).
+	// A name wraps at its spaces: each word is measured on its own (HALDIR-2015: with the space between them, to count the lines the name takes).
 	TArray<FString> Words;
 	UnitName->GetText().ToString().ParseIntoArrayWS(Words);
 	const bool bCanMeasure = FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer();
-	float Widest = 0.f;
+	const FSlateFontInfo Font = GetNameMeasureFont();
 	for (const FString& Word : Words)
 	{
 		float WordWidth = 0.f;
 		if (bCanMeasure)
 		{
 			const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-			WordWidth = static_cast<float>(Measure->Measure(Word, UnitName->GetFont()).X);
+			WordWidth = static_cast<float>(Measure->Measure(Word, Font).X);
 		}
 		if (WordWidth <= 0.f)
 		{
@@ -559,9 +565,79 @@ float UHOLGridCell::MeasureNameWordWidth() const
 				WordWidth += Character >= 0x2E80 ? FallbackWideCharWidth : FallbackCharWidth;
 			}
 		}
+		OutWordWidths.Add(WordWidth);
+	}
+	if (bCanMeasure)
+	{
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		OutSpaceWidth = static_cast<float>(Measure->Measure(TEXT(" "), Font).X);
+	}
+	if (OutSpaceWidth <= 0.f)
+	{
+		OutSpaceWidth = FallbackCharWidth;
+	}
+}
+
+float UHOLGridCell::MeasureNameWordWidth() const
+{
+	// GALADRIEL-1110: only the widest word of the name can be wider than the cell (« Malédiction », one word, was cut on both sides).
+	TArray<float> WordWidths;
+	float SpaceWidth = 0.f;
+	MeasureNameWords(WordWidths, SpaceWidth);
+	float Widest = 0.f;
+	for (const float WordWidth : WordWidths)
+	{
 		Widest = FMath::Max(Widest, WordWidth);
 	}
 	return Widest;
+}
+
+void UHOLGridCell::EnsureNameBaseFont()
+{
+	if (!bNameBaseFontSet && UnitName)
+	{
+		NameBaseFont = UnitName->GetFont();
+		bNameBaseFontSet = true;
+	}
+}
+
+FSlateFontInfo UHOLGridCell::GetNameMeasureFont() const
+{
+	return bNameBaseFontSet ? NameBaseFont : (UnitName ? UnitName->GetFont() : FSlateFontInfo());
+}
+
+int32 UHOLGridCell::CountNameLines(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth)
+{
+	// STUB (HALDIR-2015, red first): one word per line.
+	return WordWidths.Num();
+}
+
+float UHOLGridCell::ComputeNameLineFit(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth, const int32 AllowedLines)
+{
+	// STUB (HALDIR-2015, red first): never reduces.
+	return 1.f;
+}
+
+float UHOLGridCell::GetNameFontScale() const
+{
+	return AppliedNameFontScale;
+}
+
+int32 UHOLGridCell::GetNameLineCount() const
+{
+	TArray<float> WordWidths;
+	float SpaceWidth = 0.f;
+	MeasureNameWords(WordWidths, SpaceWidth);
+	for (float& WordWidth : WordWidths)
+	{
+		WordWidth *= AppliedNameFontScale;
+	}
+	return CountNameLines(WordWidths, SpaceWidth * AppliedNameFontScale, FittedCellWidth - 2.f * ContentInset);
+}
+
+int32 UHOLGridCell::GetNameZoneLines() const
+{
+	return NameZoneLines;
 }
 
 void UHOLGridCell::FitNameToWidth(const float CellWidth)
@@ -569,8 +645,31 @@ void UHOLGridCell::FitNameToWidth(const float CellWidth)
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
 
 	FittedCellWidth = CellWidth;
+	EnsureNameBaseFont();
+	TArray<float> WordWidths;
+	float SpaceWidth = 0.f;
+	MeasureNameWords(WordWidths, SpaceWidth);
+	float Widest = 0.f;
+	for (const float WordWidth : WordWidths)
+	{
+		Widest = FMath::Max(Widest, WordWidth);
+	}
+	// HALDIR-2015: a name that wraps in more lines than its zone keeps (a greyed cell with a status keeps 2: "Chapelle de campagne" took 3 and the last was cut)
+	// gets a smaller font, which wraps again (a render scale does not); the width is the cell's, minus the button style's padding on each side.
+	const float FontScale = NameZoneLines > 0 ? ComputeNameLineFit(WordWidths, SpaceWidth, CellWidth - 2.f * ContentInset, NameZoneLines) : 1.f;
+	if (!FMath::IsNearlyEqual(FontScale, AppliedNameFontScale))
+	{
+		AppliedNameFontScale = FontScale;
+		if (UnitName && bNameBaseFontSet)
+		{
+			FSlateFontInfo Font = NameBaseFont;
+			Font.Size = NameBaseFont.Size * FontScale;
+			UnitName->SetFont(Font);
+		}
+	}
 	// Same rule and same readable bound as the status line; the name is centred, so the default pivot keeps a word wider than the box inside it.
-	const float Scale = ComputeStatusFit(MeasureNameWordWidth(), CellWidth - 2.f * StatusSidePad).Scale;
+	// The widest word is taken at the font scale just applied, so the two reductions do not add up.
+	const float Scale = ComputeStatusFit(Widest * AppliedNameFontScale, CellWidth - 2.f * StatusSidePad).Scale;
 	if (!FMath::IsNearlyEqual(Scale, AppliedNameScale))
 	{
 		AppliedNameScale = Scale;

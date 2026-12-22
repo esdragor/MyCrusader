@@ -427,4 +427,70 @@ bool FHOLGridCellTooltipLanguageTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// HALDIR-2015 (prio:335, RECETTE-1155 fieldchapel_cell fr): "Chapelle de campagne" took 3 lines in the greyed V cell whose zone keeps 2, and the third was
+// cut by the bottom of the cell. A name that wraps in more lines than its zone keeps now gets a smaller font (never under MinStatusScale), which wraps again.
+// The rule (CountNameLines, ComputeNameLineFit) is asserted on words of known widths; the effect on the real cell: the lines the name takes (measured on its
+// font and the cell's width, GetNameLineCount) stay within the lines the real ComputeNameZone gave it, or the font is at its readable bound.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellNameLinesFitTest, "HeroesOfLiberty.UI.GridCell.NameLinesFit",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellNameLinesFitTest::RunTest(const FString& Parameters)
+{
+	// The rule on values: three words of 44, 11 and 44 px, a space of 5.5 px (the widths of "Chapelle", "de", "campagne" without a renderer).
+	const TArray<float> Words = { 44.f, 11.f, 44.f };
+	const float Space = 5.5f;
+	TestEqual(TEXT("no word, no line"), UHOLGridCell::CountNameLines(TArray<float>(), Space, 68.f), 0);
+	TestEqual(TEXT("everything fits on one line in a wide room"), UHOLGridCell::CountNameLines(Words, Space, 200.f), 1);
+	TestEqual(TEXT("the third word does not fit after the first two (60.5 + 5.5 + 44 > 68)"), UHOLGridCell::CountNameLines(Words, Space, 68.f), 2);
+	TestEqual(TEXT("each word wider than the room takes its own line"), UHOLGridCell::CountNameLines(Words, Space, 40.f), 3);
+	TestEqual(TEXT("a name that already wraps in the lines kept is not reduced"), UHOLGridCell::ComputeNameLineFit(Words, Space, 68.f, 2), 1.f);
+	TestEqual(TEXT("a zone that is not bounded does not reduce the name"), UHOLGridCell::ComputeNameLineFit(Words, Space, 68.f, 0), 1.f);
+	const float Fit = UHOLGridCell::ComputeNameLineFit(Words, Space, 68.f, 1);
+	TestTrue(*FString::Printf(TEXT("a name of 2 lines in a zone of 1 is reduced (%.2f)"), Fit), Fit < 1.f);
+	TestTrue(TEXT("never below the readable bound"), Fit >= UHOLGridCell::MinStatusScale);
+	TArray<float> Reduced;
+	for (const float Word : Words)
+	{
+		Reduced.Add(Word * Fit);
+	}
+	TestEqual(TEXT("at the reduced scale the name wraps in the line kept"), UHOLGridCell::CountNameLines(Reduced, Space * Fit, 68.f), 1);
+
+	// The effect on the real cell: the V cell of the field chapel, greyed, with its status.
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	Cell->SetKey(FText::FromString(TEXT("V")));
+	Cell->SetCommand(FText::FromString(TEXT("Chapelle de campagne")), EHOLGridCellState::Greyed);
+	Cell->SetStatus(FText::FromString(TEXT("Bientot")));
+	const int32 ZoneLines = Cell->GetNameZoneLines();
+	TestTrue(TEXT("a cell with a status keeps a bounded zone for the name"), ZoneLines >= 1);
+	const bool bAtBound = Cell->GetNameFontScale() <= UHOLGridCell::MinStatusScale + KINDA_SMALL_NUMBER;
+	TestTrue(*FString::Printf(TEXT("the name takes %d line(s) at font scale %.2f, its zone keeps %d (or the font is at its readable bound)"),
+		Cell->GetNameLineCount(), Cell->GetNameFontScale(), ZoneLines), Cell->GetNameLineCount() <= ZoneLines || bAtBound);
+
+	// A cell that loses its status keeps the whole name: the font returns to its natural size.
+	Cell->SetStatus(FText::GetEmpty());
+	TestEqual(TEXT("without a status the name is not reduced"), Cell->GetNameFontScale(), 1.f);
+	return true;
+}
+
 #endif
