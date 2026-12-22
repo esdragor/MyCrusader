@@ -179,6 +179,22 @@ bool HOLTechnology::ArmorCoversAttack(const EHOLAttackType AttackType)
 	return AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Ranged;
 }
 
+// CELEBORN-2015 STUB (red commit): the Skeletons are not known yet, the Carved Bones change nothing.
+bool HOLTechnology::IsSkeletonType(const FName TypeName)
+{
+	return false;
+}
+
+int32 HOLTechnology::GetArmorPercentFor(const FName TypeName, const int32 ArmorCategoryMask, const int32 InfantryPercent, const int32 CavalryPercent, const int32 SkeletonPercent)
+{
+	const FName Stat = GetArmorStat(ArmorCategoryMask);
+	if (Stat == InfantryArmorStat)
+	{
+		return InfantryPercent;
+	}
+	return Stat == CavalryArmorStat ? CavalryPercent : 0;
+}
+
 FName HOLTechnology::GetAttackStat(const EHOLAttackType AttackType)
 {
 	switch (AttackType)

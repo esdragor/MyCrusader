@@ -121,6 +121,16 @@ namespace HOLTechnology
 	/** F2 (Q-forge-armure, option A): whether the Forge armours lower the hits of this attack type (melee and ranged; not siege, not hero). */
 	HEROESOFLIBERTY_API bool ArmorCoversAttack(EHOLAttackType AttackType);
 
+	/** CELEBORN-2015 (prio:336, Legions): the statistics of the Carved Bones (SkeletonArmor, +% armour of the Skeletons) and the Putrid Flesh (ZombieHealth, +% health of the Zombies). */
+	inline const FName SkeletonArmorStat(TEXT("SkeletonArmor"));
+	inline const FName ZombieHealthStat(TEXT("ZombieHealth"));
+
+	/** The Legions' Skeleton types (the "squelette" units of HOLFactionRules: Spearman, Archer, Crossbowman, LightCavalry); the one list to change is SkeletonTypes in HOLTechnologyRules.cpp. */
+	HEROESOFLIBERTY_API bool IsSkeletonType(FName TypeName);
+
+	/** The percent a victim's technologies take off a hit: its Forge armour (GetArmorStat of its mask: InfantryPercent or CavalryPercent) plus, for a Skeleton, the Carved Bones' SkeletonPercent. */
+	HEROESOFLIBERTY_API int32 GetArmorPercentFor(FName TypeName, int32 ArmorCategoryMask, int32 InfantryPercent, int32 CavalryPercent, int32 SkeletonPercent);
+
 	/** Q-chapelle-moine, Vow of Poverty (GDD 11.1): the statistic that lowers the cost of this unit type (MonkCostDiscount for the Monk), NAME_None for the others. */
 	HEROESOFLIBERTY_API FName GetCostDiscountStat(FName UnitType);
 
