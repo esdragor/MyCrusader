@@ -37,3 +37,4 @@ Valeurs provisoires du code au 2026-12-22 (« à régler en test » dans les fic
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- CELEBORN-1245 2026-12-22 12:39 (branche celeborn-gdd-1240, docs seulement) : section « Valeurs actuelles (lues dans le code) » ajoutee (commit abfcee11e), trois points « A valider » ; releve et suite (Talents, Precheur, PelerinsArmes) dans Docs/Rapports/CELEBORN-1245.md.
