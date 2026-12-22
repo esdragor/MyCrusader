@@ -143,12 +143,12 @@ namespace HOLAIVolcano
 					FVector Offset = Army[Index].Location - Target;
 						Offset.Z = 0.f;
 						const float Travel = Offset.Size() / Math::Max(bFast ? Data.BaitSpeed : Data.BaitFootSpeed, 1.f); // ELROND-1245: speed by kind, and below only a unit that reaches the target before the lava (Travel <= Seconds) is a bait (a foot soldier 215 m away was named 79 times at 20 s)
-					if (bFast == (Pass == 0) && (bFast || FastCanServe < Data.BaitUnits) && Travel <= Seconds &&Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
+					if (bFast == (Pass == 0) && (bFast || FastCanServe < Data.BaitUnits) && Travel <= Seconds && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel + 1.f) // ELROND-2015d: +1 s = the view's seconds are CeilToInt (up to 1 s above the true time) while Travel shrinks continuously: the strict test lapsed for 2 thoughts of 4 in each second; the extra second only HOLDS a bait (no evacuation), it is ordered only by the strict test below
 					{
 						// GLORFINDEL-1156 (prio:323): a bait already standing on the target stays the bait but is not ordered again (the brain thinks every 5 steps: the reissued order
 							// made it pace across the point, 8 reversals in 8 s) and no other soldier takes its place.
 							Chosen++;
-							if (Offset.Size() > Data.BaitArriveDistance)
+							if (Offset.Size() > Data.BaitArriveDistance && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel)
 							{
 								Plan.UnitIds.Add(Army[Index].Id);
 							}
