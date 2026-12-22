@@ -10,6 +10,7 @@
 #include "Components/Overlay.h"
 #include "Components/SizeBox.h"
 #include "Fonts/FontMeasure.h"
+#include "HAL/IConsoleManager.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
 #include "Components/OverlaySlot.h"
@@ -49,6 +50,12 @@ namespace UE::HeroesOfLiberty::UI::GridCell
 		}
 	}
 }
+
+// HALDIR-2015d (prio:335, Retours\Q-haldir-2015d-nom-sans-statut.md): 1 = a cell WITHOUT a status also keeps its name in a bounded zone (the room under the top band,
+// minus the gain line), so a name of 3-4 lines that overflows the cell gets the smaller font of HALDIR-2015; 0 = as before (nothing bounded without a status).
+static TAutoConsoleVariable<int32> CVarGridCellBoundNameWithoutStatus(TEXT("hol.UI.GridCell.BoundNameWithoutStatus"), 0,
+	TEXT("1: the name of a grid cell without a status is bounded to the lines the cell keeps (smaller font if it wraps in more); 0: not bounded (previous behavior)."),
+	ECVF_Default);
 
 UHOLGridCell::UHOLGridCell()
 {

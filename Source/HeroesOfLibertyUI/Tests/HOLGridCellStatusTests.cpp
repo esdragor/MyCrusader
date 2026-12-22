@@ -494,4 +494,72 @@ bool FHOLGridCellNameLinesFitTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// HALDIR-2015d (prio:335, Retours\Q-haldir-2015d-nom-sans-statut.md; RECETTE-1155 fieldchapel_cell fr, HALDIR-2015c): the V cell of the field chapel is greyed WITHOUT a
+// status and "Chapelle de campagne" still overflowed it, because the name's zone was bounded only with a status (HOLGridCell.cpp RefreshNameZone). Behind the cvar
+// hol.UI.GridCell.BoundNameWithoutStatus (coded default 1) a cell without a status keeps its name in a bounded zone too, and a name that wraps in more lines gets the smaller font.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellNameWithoutStatusTest, "HeroesOfLiberty.UI.GridCell.NameWithoutStatus",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellNameWithoutStatusTest::RunTest(const FString& Parameters)
+{
+	IConsoleVariable* Bound = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.UI.GridCell.BoundNameWithoutStatus"));
+	if (!TestNotNull(TEXT("the cvar hol.UI.GridCell.BoundNameWithoutStatus exists"), Bound))
+	{
+		return false;
+	}
+	const int32 PreviousBound = Bound->GetInt();
+	ON_SCOPE_EXIT
+	{
+		Bound->Set(PreviousBound, ECVF_SetByCode);
+	};
+	TestEqual(TEXT("the coded default bounds the name of a cell without a status (the Q default)"), PreviousBound, 1);
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	// A name of six words that wraps in 4 lines at the natural font in a 68 px width (3 lines are kept without a status): the zone must make it smaller.
+	const FText LongName = FText::FromString(TEXT("Chapelle de campagne fortifiee du Nord"));
+	Bound->Set(1, ECVF_SetByCode);
+	UHOLGridCell* Bounded = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Bounded))
+	{
+		return false;
+	}
+	Bounded->SetKey(FText::FromString(TEXT("V")));
+	Bounded->SetCommand(LongName, EHOLGridCellState::Greyed);
+	const int32 ZoneLines = Bounded->GetNameZoneLines();
+	TestTrue(*FString::Printf(TEXT("a cell without a status keeps a bounded zone for its name (%d line(s))"), ZoneLines), ZoneLines >= 1);
+	const bool bAtBound = Bounded->GetNameFontScale() <= UHOLGridCell::MinStatusScale + KINDA_SMALL_NUMBER;
+	TestTrue(*FString::Printf(TEXT("the name takes %d line(s) at font scale %.2f, the zone keeps %d (or the font is at its readable bound)"),
+		Bounded->GetNameLineCount(), Bounded->GetNameFontScale(), ZoneLines), ZoneLines >= 1 && (Bounded->GetNameLineCount() <= ZoneLines || bAtBound));
+	TestTrue(TEXT("a name that wrapped in more lines than the zone keeps is shown smaller"), Bounded->GetNameFontScale() < 1.f);
+
+	// The cvar at 0 gives back the previous behavior: nothing bounded, the name at its natural size.
+	Bound->Set(0, ECVF_SetByCode);
+	UHOLGridCell* Unbounded = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the second cell is built"), Unbounded))
+	{
+		return false;
+	}
+	Unbounded->SetKey(FText::FromString(TEXT("V")));
+	Unbounded->SetCommand(LongName, EHOLGridCellState::Greyed);
+	TestEqual(TEXT("cvar 0: the zone is not bounded"), Unbounded->GetNameZoneLines(), 0);
+	TestEqual(TEXT("cvar 0: the name is not reduced"), Unbounded->GetNameFontScale(), 1.f);
+	return true;
+}
+
 #endif
