@@ -177,6 +177,8 @@ public:
 	bool IsHurt() const { return DamageTaken > 0; }
 	/** This machine's world time (s) of its last hit (DamageTaken grew, server or client), negative if never hit here. */
 	double GetLastHitTime() const { return LastHitTime; }
+	/** This machine's world time (s) of its FIRST hit (the first growth of DamageTaken, server or client), negative if never hit here (the AI reads the seconds since it, FHOLAIBuilding::SecondsSinceFirstHit). */
+	double GetFirstHitTime() const { return FirstHitTime; }
 	/**
 	 * Server only, through UHOLConstructionSubsystem::DamageBuilding (armour already taken off): Points taken off its health,
 	 * no further than 0. Returns the health left; the caller destroys it at 0.
@@ -578,6 +580,9 @@ private:
 
 	/** Local, not replicated: the world time of the last growth of DamageTaken on this machine (its bar shows a while, D345.2b). */
 	double LastHitTime = -1.0;
+
+	/** Local, not replicated: the world time of the FIRST growth of DamageTaken on this machine (set once, negative until then). */
+	double FirstHitTime = -1.0;
 
 	/** What the pieces show (J6a.4): nothing, a ghost, a site, the finished building. */
 	enum class ELook : uint8

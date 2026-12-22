@@ -134,6 +134,10 @@ struct HEROESOFLIBERTY_API FHOLAIBuilding
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	float SecondsSinceHit = -1.f;
 
+	/** S4-b: seconds since this building took its FIRST damage (AHOLBuilding::GetFirstHitTime), negative if never hit: the reaction delay of the garrison rule is measured from it. */
+	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
+	float SecondsSinceFirstHit = -1.f;
+
 	/** S4-b: the building itself, so that the script can name it to IssueAIGarrisonOrder (null in a rule-only test). */
 	UPROPERTY(BlueprintReadOnly, ScriptReadWrite, Category = "AI")
 	TObjectPtr<AHOLBuilding> Actor = nullptr;
