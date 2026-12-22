@@ -61,15 +61,22 @@ void Test_TechnologyTable_Playable(FUnitTest& T)
 	Expected.Add(n"WheelbarrowIII");
 	// SuturePit (CELEBORN-1120, prio:305): Implemented True, its reader is in script (server refusal, grid grey, Necropolis produces the Abomination).
 	Expected.Add(n"SuturePit");
+	// The Academy (prio:129, GLORFINDEL-2015) exists as a building type and the effects of these four are coded (CoreUnitHealth, ArmyMarchSpeed, WallTowerHealth: arwen-lot-cpp-1940, D695): playable.
+	// Ballistics (ShooterRange) has no effect coded, it stays Soon.
+	Expected.Add(n"Masonry");
+	Expected.Add(n"Veterans");
+	Expected.Add(n"Logistics");
+	Expected.Add(n"Fortifications");
 
 	TArray<FName> Playable = HOLTechnologyCheck::GetPlayableTechnologies();
-	T.AssertEquals(29, Playable.Num(), "29 technologies are playable");
+	T.AssertEquals(33, Playable.Num(), "33 technologies are playable");
 
 	TArray<FHOLAITechnology> Table;
 	T.AssertTrue(HOLAITechnology::ReadAITechnologyTable(Table), "the technology table is loaded");
 	TArray<FName> Soon;
 	Soon.Add(n"ImprovedAlarmBell");
 	Soon.Add(n"TemperedHalberds");
+	Soon.Add(n"Ballistics");
 	for (int Index = 0; Index < Soon.Num(); Index++)
 	{
 		bool bInTable = false;
@@ -245,4 +252,22 @@ void Test_TechnologyTable_State(FUnitTest& T)
 	T.AssertTrue(bHas, "has it");
 	T.AssertFalse(HOLTechnologyCheck::StateAdd(Done, n"PloughI"), "added once");
 	T.AssertEquals(1, Done.Num(), "one entry");
+}
+
+// Academy (prio:129, GLORFINDEL-2015): the five technologies of the Academy (Masonry, Veterans, Logistics, Fortifications, Ballistics) are researched in a building
+// type that EXISTS in BuildingTypes.csv. The queue size is read from that row (-1 when the row is missing, which is what makes IsPlayable's BuildingTypeExists refuse them).
+// The rows are the real tables, never a typed copy. Their Implemented flags are a separate matter (the effects: prio:130).
+void Test_TechnologyTable_AcademyHostsItsTechnologies(FUnitTest& T)
+{
+	TArray<FName> Names;
+	Names.Add(n"Masonry");
+	Names.Add(n"Veterans");
+	Names.Add(n"Logistics");
+	Names.Add(n"Fortifications");
+	Names.Add(n"Ballistics");
+	for (int Index = 0; Index < Names.Num(); Index++)
+	{
+		int Queue = HOLTechnologyCheck::GetResearchQueueSize(Names[Index]);
+		T.AssertEquals(5, Queue, Names[Index].ToString() + ": its Academy row exists and researches in a queue of 5");
+	}
 }
