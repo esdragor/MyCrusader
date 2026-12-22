@@ -246,3 +246,21 @@ void Test_TechnologyTable_State(FUnitTest& T)
 	T.AssertFalse(HOLTechnologyCheck::StateAdd(Done, n"PloughI"), "added once");
 	T.AssertEquals(1, Done.Num(), "one entry");
 }
+
+// Academy (prio:129, GLORFINDEL-2015): the five technologies of the Academy (Masonry, Veterans, Logistics, Fortifications, Ballistics) are researched in a building
+// type that EXISTS in BuildingTypes.csv. The queue size is read from that row (-1 when the row is missing, which is what makes IsPlayable's BuildingTypeExists refuse them).
+// The rows are the real tables, never a typed copy. Their Implemented flags are a separate matter (the effects: prio:130).
+void Test_TechnologyTable_AcademyHostsItsTechnologies(FUnitTest& T)
+{
+	TArray<FName> Names;
+	Names.Add(n"Masonry");
+	Names.Add(n"Veterans");
+	Names.Add(n"Logistics");
+	Names.Add(n"Fortifications");
+	Names.Add(n"Ballistics");
+	for (int Index = 0; Index < Names.Num(); Index++)
+	{
+		int Queue = HOLTechnologyCheck::GetResearchQueueSize(Names[Index]);
+		T.AssertEquals(5, Queue, Names[Index].ToString() + ": its Academy row exists and researches in a queue of 5");
+	}
+}
