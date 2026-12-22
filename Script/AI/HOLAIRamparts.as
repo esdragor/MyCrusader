@@ -300,10 +300,10 @@ namespace HOLAIRamparts
 		return Pieces;
 	}
 
-	// The slot already has its entrance (finished or under way): one of its own wall or gate pieces within the reach of the gate (three segments and the tile).
+	// The slot already has its entrance (finished or under way): one of its own wall or gate pieces within the reach of the gate (two segment lengths and the tile: the farthest piece of three segments lies about 2550 cm from its gate, while the first wall of another entrance 3000 cm round the centre is never nearer than about 3000 cm: FARAMIR-2245d).
 	bool HasEntrance(int PlayerIndex, const FHOLAISummary& Summary, FVector GatePoint, double Tile)
 	{
-		const double Reach = double(Math::Max(1, CVar_AIEntranceSegmentLength.GetInt())) * 3.0 + Tile;
+		const double Reach = double(Math::Max(1, CVar_AIEntranceSegmentLength.GetInt())) * 2.0 + Tile;
 		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
 		{
 			const FHOLAIBuilding Building = Summary.Buildings[Index];
