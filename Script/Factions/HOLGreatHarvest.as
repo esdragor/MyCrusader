@@ -172,3 +172,37 @@ namespace HOLGreatHarvest
 		return Due;
 	}
 }
+
+// CELEBORN-2150b (D1089, D681 (2), prio:55): the DECISION of the kit's level 10 cell (the Damned Lord's Great Harvest): who may cast it and when. Same shape as HOLLastBulwark::Decide.
+// The cool-down is NOT in the fiche (Retours/Q-grande-moisson-cellule-2210.md): one cvar, default 120 s.
+// STUBS on the first commit (the test is red): the real rule is the next commit.
+const FConsoleVariable CVar_GreatHarvestCooldownSeconds("hol.DamnedLord.GreatHarvestCooldownSeconds", 120);
+
+struct FHOLGreatHarvestLaunch
+{
+	bool bAccepted = false;
+	int Refusal = 0;
+	int NewCooldownEndMs = 0;
+}
+
+namespace HOLGreatHarvest
+{
+	int RefusalNone() { return 0; }
+	int RefusalLevel() { return 1; }
+	int RefusalDead() { return 2; }
+	int RefusalCooldown() { return 3; }
+
+	int UnlockLevel() { return 10; }
+
+	int CooldownMs()
+	{
+		return Math::Max(0, CVar_GreatHarvestCooldownSeconds.GetInt()) * 1000;
+	}
+
+	FHOLGreatHarvestLaunch Decide(int HeroLevel, bool bHeroAlive, int CooldownEndMs, int NowMs)
+	{
+		FHOLGreatHarvestLaunch Result;
+		Result.NewCooldownEndMs = CooldownEndMs;
+		return Result;
+	}
+}
