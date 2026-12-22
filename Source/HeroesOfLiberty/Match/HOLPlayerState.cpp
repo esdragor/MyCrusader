@@ -236,7 +236,8 @@ void AHOLPlayerState::OnRep_HeroPrivate()
 bool AHOLPlayerState::AddTechnology(const FName Technology, const FVector2D& Place)
 {
 	// The statistics that raise the health of units: the Rams (RamHealth) and the units of the base (CoreUnitHealth, Veterans, D695).
-	static const FName UnitHealthStats[] = { FName(TEXT("RamHealth")), FName(TEXT("CoreUnitHealth")) };
+	// CELEBORN-2015 (prio:336): ZombieHealth, the Legions' Putrid Flesh (HOLSiege::GetHealthStat: the Zombie).
+	static const FName UnitHealthStats[] = { FName(TEXT("RamHealth")), FName(TEXT("CoreUnitHealth")), FName(TEXT("ZombieHealth")) };
 	int32 HealthBefore[UE_ARRAY_COUNT(UnitHealthStats)];
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(UnitHealthStats); ++Index)
 	{

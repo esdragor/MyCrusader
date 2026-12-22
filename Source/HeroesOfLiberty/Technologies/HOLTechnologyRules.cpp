@@ -179,20 +179,35 @@ bool HOLTechnology::ArmorCoversAttack(const EHOLAttackType AttackType)
 	return AttackType == EHOLAttackType::Melee || AttackType == EHOLAttackType::Ranged;
 }
 
-// CELEBORN-2015 STUB (red commit): the Skeletons are not known yet, the Carved Bones change nothing.
+// CELEBORN-2015 (prio:336): the Legions' Skeletons, the units the Carved Bones armour (the "squelette" units of HOLFactionRules.cpp; the Damned Warrior, the Zombie and
+// the bone engines are not). The ONE list to change.
+static const TCHAR* const SkeletonTypes[] = { TEXT("Spearman"), TEXT("Archer"), TEXT("Crossbowman"), TEXT("LightCavalry") };
+
 bool HOLTechnology::IsSkeletonType(const FName TypeName)
 {
+	for (const TCHAR* Skeleton : SkeletonTypes)
+	{
+		if (TypeName == FName(Skeleton))
+		{
+			return true;
+		}
+	}
 	return false;
 }
 
 int32 HOLTechnology::GetArmorPercentFor(const FName TypeName, const int32 ArmorCategoryMask, const int32 InfantryPercent, const int32 CavalryPercent, const int32 SkeletonPercent)
 {
 	const FName Stat = GetArmorStat(ArmorCategoryMask);
+	int32 Percent = 0;
 	if (Stat == InfantryArmorStat)
 	{
-		return InfantryPercent;
+		Percent = InfantryPercent;
 	}
-	return Stat == CavalryArmorStat ? CavalryPercent : 0;
+	else if (Stat == CavalryArmorStat)
+	{
+		Percent = CavalryPercent;
+	}
+	return IsSkeletonType(TypeName) ? Percent + FMath::Max(SkeletonPercent, 0) : Percent;
 }
 
 FName HOLTechnology::GetAttackStat(const EHOLAttackType AttackType)

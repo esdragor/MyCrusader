@@ -888,12 +888,8 @@ int32 UHOLCombatProcessor::GetTechnologyArmorPercent(const FFighter& Victim, con
 	{
 		return 0;
 	}
-	const FName Stat = HOLTechnology::GetArmorStat(Victim.Constants->ArmorCategoryMask);
-	if (Stat == HOLTechnology::InfantryArmorStat)
-	{
-		return InfantryArmorPercent[Slot];
-	}
-	return Stat == HOLTechnology::CavalryArmorStat ? CavalryArmorPercent[Slot] : 0;
+	// CELEBORN-2015 (prio:336): the Forge armour of the victim's category plus, for a Legions Skeleton, the Carved Bones (one rule, tested: HOLLegionTechEffectsTests.cpp).
+	return HOLTechnology::GetArmorPercentFor(Victim.Constants->TypeName, Victim.Constants->ArmorCategoryMask, InfantryArmorPercent[Slot], CavalryArmorPercent[Slot], SkeletonArmorPercent[Slot]);
 }
 
 int32 UHOLCombatProcessor::GetBuildingAttackWithTechnology(const FFighter& Attacker) const
@@ -1171,6 +1167,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		RangedAttackPercent[Slot] = 0;
 		InfantryArmorPercent[Slot] = 0;
 		CavalryArmorPercent[Slot] = 0;
+		SkeletonArmorPercent[Slot] = 0;
 		MangonelDamagePercent[Slot] = 0;
 	}
 	if (const AGameStateBase* GameState = World ? World->GetGameState() : nullptr)
@@ -1185,6 +1182,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 				RangedAttackPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::GetAttackStat(EHOLAttackType::Ranged));
 				InfantryArmorPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::InfantryArmorStat);
 				CavalryArmorPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::CavalryArmorStat);
+				SkeletonArmorPercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLTechnology::SkeletonArmorStat);
 				MangonelDamagePercent[Slot] = HOLPlayerState->GetTechnologyBonusPercent(HOLSiege::GetDamageStat(FName(TEXT("Mangonel"))));
 			}
 		}

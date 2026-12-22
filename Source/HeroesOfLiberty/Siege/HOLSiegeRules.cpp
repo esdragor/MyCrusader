@@ -63,12 +63,19 @@ namespace HOLSiege
 		static const FName RamHealth(TEXT("RamHealth"));
 		static const FName CoreUnitHealth(TEXT("CoreUnitHealth"));
 		static const FName WallTowerHealth(TEXT("WallTowerHealth"));
+		// CELEBORN-2015 (prio:336): the Legions' Zombie (a worker, so never a unit of the base) reads ZombieHealth (Putrid Flesh).
+		static const FName Zombie(TEXT("Zombie"));
+		static const FName ZombieHealth(TEXT("ZombieHealth"));
 		static const FName WallsAndTowers[] = {
 			FName(TEXT("Palisade")), FName(TEXT("PalisadeGate")), FName(TEXT("StoneWall")), FName(TEXT("StoneGate")),
 			FName(TEXT("TowerWood")), FName(TEXT("StoneTower")), FName(TEXT("ReinforcedTower")) };
 		if (TypeName == Ram)
 		{
 			return RamHealth;
+		}
+		if (TypeName == Zombie)
+		{
+			return ZombieHealth;
 		}
 		for (const FName& Building : WallsAndTowers)
 		{

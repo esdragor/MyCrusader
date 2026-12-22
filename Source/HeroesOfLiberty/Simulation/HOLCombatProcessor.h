@@ -260,6 +260,8 @@ protected:
 	/** F2: the percent each slot's Forge armours (Maille, Barde) take off the hits its covered units take. */
 	int32 InfantryArmorPercent[FHOLMatchConfig::MaxSlots] = {};
 	int32 CavalryArmorPercent[FHOLMatchConfig::MaxSlots] = {};
+	/** CELEBORN-2015 (prio:336): the percent each slot's Carved Bones (SkeletonArmor) take off the hits its Legions Skeletons take (HOLTechnology::GetArmorPercentFor). */
+	int32 SkeletonArmorPercent[FHOLMatchConfig::MaxSlots] = {};
 	/** S5: the percent each slot's technologies add to the Mangonel's damage (Heavy Munitions, HOLSiege::GetDamageStat). */
 	int32 MangonelDamagePercent[FHOLMatchConfig::MaxSlots] = {};
 	/** T6: the percent the technologies of Attacker's player add to its attack, by the attack's type (S5: or by its type, the Mangonel's). */
