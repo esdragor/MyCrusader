@@ -53,7 +53,7 @@ namespace UE::HeroesOfLiberty::UI::GridCell
 
 // HALDIR-2015d (prio:335, Retours\Q-haldir-2015d-nom-sans-statut.md): 1 = a cell WITHOUT a status also keeps its name in a bounded zone (the room under the top band,
 // minus the gain line), so a name of 3-4 lines that overflows the cell gets the smaller font of HALDIR-2015; 0 = as before (nothing bounded without a status).
-static TAutoConsoleVariable<int32> CVarGridCellBoundNameWithoutStatus(TEXT("hol.UI.GridCell.BoundNameWithoutStatus"), 0,
+static TAutoConsoleVariable<int32> CVarGridCellBoundNameWithoutStatus(TEXT("hol.UI.GridCell.BoundNameWithoutStatus"), 1,
 	TEXT("1: the name of a grid cell without a status is bounded to the lines the cell keeps (smaller font if it wraps in more); 0: not bounded (previous behavior)."),
 	ECVF_Default);
 
@@ -418,6 +418,22 @@ FHOLGridCellNameZone UHOLGridCell::ComputeNameZone(const float CellSize, const f
 	return Zone;
 }
 
+FHOLGridCellNameZone UHOLGridCell::ComputeNameZoneWithoutStatus(const float CellSize, const float TopBand, const float LineHeight)
+{
+	using namespace UE::HeroesOfLiberty::UI::GridCell;
+
+	// HALDIR-2015d: no status line to share the cell with, so the name keeps the whole room under the top band (inside the button style's padding), in whole lines.
+	FHOLGridCellNameZone Zone;
+	if (LineHeight <= 0.f)
+	{
+		return Zone;
+	}
+	const float Room = FMath::Max(0.f, CellSize - 2.f * ContentInset - TopBand);
+	Zone.NameLines = FMath::Max(1, FMath::FloorToInt(Room / LineHeight));
+	Zone.NameHeight = Zone.NameLines * LineHeight;
+	return Zone;
+}
+
 void UHOLGridCell::SetStatus(const FText& InStatus)
 {
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
@@ -479,7 +495,9 @@ void UHOLGridCell::RefreshNameZone()
 	EnsureNameBaseFont();
 	// The height of a name line: measured on the name's font (at its natural size, HALDIR-2015) when a renderer exists, a constant otherwise.
 	float LineHeight = FallbackLineHeight;
-	if (bHasStatus && UnitName && FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer())
+	// HALDIR-2015d: a cell without a status is bounded too when the cvar says so (the name of the greyed V cell of the field chapel overflowed it).
+	const bool bBoundBare = !bHasStatus && CVarGridCellBoundNameWithoutStatus.GetValueOnGameThread() != 0;
+	if ((bHasStatus || bBoundBare) && UnitName && FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer())
 	{
 		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
 		const float Measured = Measure->GetMaxCharacterHeight(GetNameMeasureFont());
@@ -487,12 +505,13 @@ void UHOLGridCell::RefreshNameZone()
 	}
 	// GALADRIEL-1122h: the band under the key badge is the badge's real height, not the 12 px constant.
 	AppliedTopBand = ComputeTopBand(MeasureKeyHeight());
-	const FHOLGridCellNameZone Zone = ComputeNameZone(DefaultCellSize, AppliedTopBand, LineHeight, bHasStatus, FMath::Max(1, StatusLineCount));
+	const FHOLGridCellNameZone Zone = bBoundBare ? ComputeNameZoneWithoutStatus(DefaultCellSize, AppliedTopBand, LineHeight)
+		: ComputeNameZone(DefaultCellSize, AppliedTopBand, LineHeight, bHasStatus, FMath::Max(1, StatusLineCount));
 	NameZoneHeight = Zone.NameHeight;
-	NameZoneLines = bHasStatus ? Zone.NameLines : 0;
+	NameZoneLines = (bHasStatus || bBoundBare) ? Zone.NameLines : 0;
 	if (NameBox)
 	{
-		if (bHasStatus)
+		if (bHasStatus || (bBoundBare && Zone.NameLines > 0))
 		{
 			NameBox->SetMaxDesiredHeight(Zone.NameHeight);
 		}

@@ -110,6 +110,11 @@ public:
 	 * Without: nothing is bounded, the cell is as before.
 	 */
 	static FHOLGridCellNameZone ComputeNameZone(float CellSize, float TopBand, float LineHeight, bool bHasStatus, int32 StatusLines = 1);
+	/**
+	 * HALDIR-2015d: the zone of the name of a cell WITHOUT a status (cvar hol.UI.GridCell.BoundNameWithoutStatus): all the room under the top band, in whole lines
+	 * (at least 1), no status height. A zero or negative LineHeight leaves it unbounded.
+	 */
+	static FHOLGridCellNameZone ComputeNameZoneWithoutStatus(float CellSize, float TopBand, float LineHeight);
 	/** D889: Status broken in two lines at the space nearest its middle ("Coming soon" -> "Coming\nsoon"); a single word or a text with a line break is returned as it is. */
 	static FString BreakStatusLines(const FString& Status);
 	/** The lines the status takes in the cell (0: no status, 1, or 2 when a status wider than the cell was broken, D889), for the checks. */
