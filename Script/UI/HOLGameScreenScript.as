@@ -1882,7 +1882,8 @@ TArray<int> LastBulwarkSeenEnd;
 			FString Text = "Dernier Rempart !";
 			if (Viewer >= 0 && Slot != Viewer)
 				Text = "Dernier Rempart de " + HOLDiplomacyRead::GetSlotNameText(Viewer, Slot) + " !";
-			ShortMessage("LastBulwark", FText::FromString(Text));
+			HOLShortMessage::ShowText(MessageParts, MessageState, "LastBulwark", FText::FromString(Text));
+			SetShownMessageKey("LastBulwark");
 		}
 	}
 
