@@ -2991,10 +2991,10 @@ if ($NetListening) {
         # (client 1 stays until client 2 has reported: its player state would be gone from client 2's table)
         $NetSteps += "signal $(Join-Path $TestSaved "quick_net_tech_done$Client.flag")"
         if ($Client -eq 1) { $NetSteps += "waitfile $(Join-Path $TestSaved "quick_net_tech_done2.flag") 120" }
-        # SP2 (net specialization): Bob starts option 0 of tier 1 (30 s), reports twice 2 s apart (the countdown), Alice reports while it
+        # SP2 (net specialization): Bob starts option 1 (the Field Chapel; option 0, the Bastion, is Soon: answer 9) of tier 1 (30 s), reports twice 2 s apart (the countdown), Alice reports while it
         # runs (the view goes to its owner alone), then Bob cancels and reports.
         $NetSteps += "mark spec"
-        if ($Client -eq 1) { $NetSteps += "hol.Spec.Start 1 0", "wait 1", "hol.Spec.Report", "wait 2", "hol.Spec.Report", "signal $(Join-Path $TestSaved "quick_net_spec_asked.flag")",
+        if ($Client -eq 1) { $NetSteps += "hol.Spec.Start 1 1", "wait 1", "hol.Spec.Report", "wait 2", "hol.Spec.Report", "signal $(Join-Path $TestSaved "quick_net_spec_asked.flag")",
             "waitfile $(Join-Path $TestSaved "quick_net_spec_seen.flag") 120", "hol.Spec.Cancel", "wait 1", "hol.Spec.Report" }
         else { $NetSteps += "waitfile $(Join-Path $TestSaved "quick_net_spec_asked.flag") 120", "hol.Spec.Report", "signal $(Join-Path $TestSaved "quick_net_spec_seen.flag")" }
         # M6: the Market (see the server's sequence): client 1 spawns it, reports, sells 2 lots of wood, reports; client 2 reports after.
@@ -4733,8 +4733,8 @@ if (($Parts -contains "build") -and ($Parts -contains "camera")) {
     # J8b.4 (J8b-Q4): the XP's bar (after his kill, back, at 600), the alerts (his level, tier 1 at level 3; one sound each
     # time), his golden flash at each level up of his sheet (none at his return: the same level), the captures.
     $XPBars = @($HeroXP | Select-String -Pattern "HUD hero xp: (.*)$" | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() })
-    $Checks["his XP's bar: xp 200/600 bar 0%, xp 225/600 bar 6%, xp 600/1300 bar 0%, xp 1300/2200 bar 0%, xp 3300 max bar 100% ($($XPBars -join '; '))"] =
-        (($XPBars -join ";") -eq "xp 200/600 bar 0%;xp 225/600 bar 6%;xp 600/1300 bar 0%;xp 1300/2200 bar 0%;xp 3300 max bar 100%")
+    $Checks["his XP's bar: xp 200/600 bar 0%, xp 225/600 bar 6%, xp 600/1300 bar 0%, xp 1300/2200 bar 0%, xp 3300/4600 bar 0% ($($XPBars -join '; '))"] =
+        (($XPBars -join ";") -eq "xp 200/600 bar 0%;xp 225/600 bar 6%;xp 600/1300 bar 0%;xp 1300/2200 bar 0%;xp 3300/4600 bar 0%")
     $XPAlerts = @($HeroXP | Select-String -Pattern "Hero message: (.*) \(slot 0\)$" | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() } | Where-Object { $_ -notmatch "prêt" })
     $XPSounds = @($HeroXP | Select-String -Pattern "Hero level alert: slot 0 level (\d -> \d) \(sound\)" | ForEach-Object { $_.Matches[0].Groups[1].Value })
     $Checks["the alerts: niveau 2, niveau 3 and Palier 1 atteint, in English level 4, in Japanese level 6 and tier 2, a sound each time ($($XPAlerts -join '; '); sounds $($XPSounds -join ', '))"] =
@@ -4745,7 +4745,7 @@ if (($Parts -contains "build") -and ($Parts -contains "camera")) {
     # T5: the talent point's reminder follows the level (a point a level from 2, none taken): 1 at level 2, 2 at level 3, 3 at level 4, 5 at
     # level 6, with its line « Talents à dépenser : N » (in the language of the moment: fr, en, ja) and no advice before a first talent.
     $XPTalents = @($HeroXP | Select-String -Pattern "HUD hero talents: (.*)$" | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() })
-    $TalentPoints = @($XPTalents | Where-Object { $_ -match "^points (\d+) \| n \. \. \. \. \| advised none \| seals 0 keys 0 \| \D*(\d+) \| next row 2$" -and $Matches[1] -eq $Matches[2] } | ForEach-Object { ($_ -split " ")[1] })
+    $TalentPoints = @($XPTalents | Where-Object { $_ -match "^points (\d+) \| n \. \. \. \. \. \. \. \| advised none \| seals 0 keys 0 \| \D*(\d+) \| next row 2$" -and $Matches[1] -eq $Matches[2] } | ForEach-Object { ($_ -split " ")[1] })
     $Checks["the talent reminder: points $($TalentPoints -join ',') (1,1,2,3,5), no advice before a first talent ($($XPTalents.Count) lines)"] =
         (($TalentPoints -join ",") -eq "1,1,2,3,5") -and ($XPTalents.Count -eq 5)
     $Missing = @("flash", "tier", "tier_ja" | Where-Object { -not (Test-Path (Join-Path $Shots "build_hero_$_.png")) })
@@ -4815,14 +4815,14 @@ if (($Parts -contains "build") -and ($Parts -contains "camera")) {
     # TQ4 = A: the tree window. The reminder opens it (the first talent is chosen there, by a click on the Captain's cell of row 2), the icons of the
     # talents taken list them (TQ5 = A), the advised choice is at its foot, the T key (the same function as the key's) closes it.
     $Checks["the reminder opens the tree: three points, row 2 open, no advice yet ($($DawnTalents | Select-Object -First 1))"] =
-        ($DawnTalents.Count -ge 1) -and ($DawnTalents[0] -eq "points 3 | n . . . . | advised none | seals 0 keys 0 | Talents à dépenser : 3 | next row 2")
+        ($DawnTalents.Count -ge 1) -and ($DawnTalents[0] -eq "points 3 | n . . . . . . . | advised none | seals 0 keys 0 | Talents à dépenser : 3 | next row 2")
     $Checks["three Captain talents at level 4: no reminder, the advice is the Captain, a seal ($($DawnTalents | Select-Object -Skip 1 -First 1))"] =
-        ($DawnTalents.Count -ge 2) -and ($DawnTalents[1] -eq "points 0 | 1 1 1 w . | advised 1 | seals 1 keys 0 | next row 5")
+        ($DawnTalents.Count -ge 2) -and ($DawnTalents[1] -eq "points 0 | 1 1 1 w . . . . | advised 1 | seals 1 keys 0 | next row 5")
     $Checks["level 6: two points, the reminder ($($DawnTalents | Select-Object -Skip 2 -First 1))"] =
-        ($DawnTalents.Count -ge 3) -and ($DawnTalents[2] -eq "points 2 | 1 1 1 n . | advised 1 | seals 1 keys 0 | Talents à dépenser : 2 | next row 5")
+        ($DawnTalents.Count -ge 3) -and ($DawnTalents[2] -eq "points 2 | 1 1 1 n . . . . | advised 1 | seals 1 keys 0 | Talents à dépenser : 2 | next row 5")
     $Checks["the advised button of the window took the advised talent by the order queue ($($DawnTalents | Select-Object -Skip 3 -First 1))"] =
         [bool]($Dawn | Select-String -SimpleMatch "Hero talent order: slot 0 family 1 queued" -Quiet) -and ($DawnTalents.Count -ge 4) -and
-        ($DawnTalents[3] -eq "points 1 | 1 1 1 1 n | advised 1 | seals 1 keys 0 | Talents à dépenser : 1 | next row 6")
+        ($DawnTalents[3] -eq "points 1 | 1 1 1 1 n . . . | advised 1 | seals 1 keys 0 | Talents à dépenser : 1 | next row 6")
     $Checks["the cell of the window took the first talent, the advised button another (queued orders: $(@($Dawn | Select-String -SimpleMatch 'Hero talent order: slot 0 family 1 queued').Count))"] = @($Dawn | Select-String -SimpleMatch "Hero talent order: slot 0 family 1 queued").Count -ge 2
     $DawnWindow = @($Dawn | Select-String -Pattern "HUD talent window: (.*)$" | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() })
     $Checks["the window rows follow the picks: open at row 2, row 5 waiting, row 5 open at level 6, closed by the T key ($(($DawnWindow | ForEach-Object { $_.Substring(0, [math]::Min(60, $_.Length)) }) -join ' // '))"] =
@@ -7315,8 +7315,8 @@ if ($Parts -contains "net") {
     if (-not $NetHeroOnly) { $AllOk = (Report "net signals" $SigChecks) -and $AllOk }
     # SP2: Bob's specialization through ServerStartSpecialization / ServerCancelSpecialization, its view replicated to Bob alone.
     $SpecChecks = [ordered]@{}
-    $SpecServer = @(if (Test-Path $NetServerLog) { Select-String -Path $NetServerLog -Pattern "Specialization: slot $BobSlot (starts tier 1 option 0|cancels), answer (\d+)" | ForEach-Object { "$($_.Matches[0].Groups[1].Value) $($_.Matches[0].Groups[2].Value)" } })
-    $SpecChecks["server: Bob's start then cancel accepted ($($SpecServer -join '; '))"] = ($SpecServer -join "; ") -eq "starts tier 1 option 0 0; cancels 0"
+    $SpecServer = @(if (Test-Path $NetServerLog) { Select-String -Path $NetServerLog -Pattern "Specialization: slot $BobSlot (starts tier 1 option 1|cancels), answer (\d+)" | ForEach-Object { "$($_.Matches[0].Groups[1].Value) $($_.Matches[0].Groups[2].Value)" } })
+    $SpecChecks["server: Bob's start then cancel accepted ($($SpecServer -join '; '))"] = ($SpecServer -join "; ") -eq "starts tier 1 option 1 0; cancels 0"
     $SpecPattern = "Specialization state slot $BobSlot (local|other): pending tier (-?\d+) option (-?\d+), (-?\d+) ms left"
     foreach ($NetClient in $NetClients) {
         $N = $NetClient.Client
@@ -7324,7 +7324,7 @@ if ($Parts -contains "net") {
         $SpecSays = ($SpecLines | ForEach-Object { "$($_.Groups[1].Value) $($_.Groups[2].Value)/$($_.Groups[3].Value) $($_.Groups[4].Value)" }) -join "; "
         if ($N -eq 1) {
             $SpecOk = $SpecLines.Count -eq 3 -and
-                @($SpecLines[0..1] | Where-Object { $_.Groups[1].Value -eq "local" -and $_.Groups[2].Value -eq "1" -and $_.Groups[3].Value -eq "0" -and [int]$_.Groups[4].Value -gt 0 -and [int]$_.Groups[4].Value -le 30000 }).Count -eq 2 -and
+                @($SpecLines[0..1] | Where-Object { $_.Groups[1].Value -eq "local" -and $_.Groups[2].Value -eq "1" -and $_.Groups[3].Value -eq "1" -and [int]$_.Groups[4].Value -gt 0 -and [int]$_.Groups[4].Value -le 30000 }).Count -eq 2 -and
                 [int]$SpecLines[1].Groups[4].Value -lt [int]$SpecLines[0].Groups[4].Value -and $SpecLines[2].Groups[2].Value -eq "0" -and $SpecLines[2].Groups[4].Value -eq "0"
             $SpecChecks["client 1 (Bob): his choice running, the countdown going down, then cancelled ($SpecSays)"] = $SpecOk
         }
