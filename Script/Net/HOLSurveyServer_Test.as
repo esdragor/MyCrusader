@@ -113,3 +113,28 @@ void Test_SurveyScreenEscapeWritesNothing(FUnitTest& T)
 	const FString Text = SVS_Read(HOLSurveyServer::FilePath(Dir, Sent.TestMatchId));
 	T.AssertTrue(Text.Contains("\"answers\": [4,-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1]"), "Send writes the scores clicked (hero 4, volcano not applicable, the rest open)");
 }
+
+// D1119: once per match: Escape (Skip) or Send marks the survey done in this world's match, so closing the statistics again does not reopen it.
+void Test_SurveyScreenDoneOncePerMatch(FUnitTest& T)
+{
+	const FString Dir = SVS_Dir("once");
+	UHOLSurveyScreen Skipped = SVS_MakeScreen(T, Dir);
+	if (Skipped == nullptr)
+		return;
+	UHOLSurveyEntryHolder Holder = UHOLSurveyEntryHolder::Get();
+	T.AssertTrue(Holder != nullptr, "the world's survey holder");
+	if (Holder == nullptr)
+		return;
+	Holder.bDone = false;
+	Skipped.HandleScreenKey(n"Escape");
+	T.AssertTrue(HOLSurveyOpen::DoneThisMatch(), "Escape: done for this match");
+
+	UHOLSurveyScreen Sent = SVS_MakeScreen(T, Dir);
+	Holder = UHOLSurveyEntryHolder::Get();
+	if (Sent == nullptr || Holder == nullptr)
+		return;
+	Holder.bDone = false;
+	Sent.Press(n"SurveySend");
+	T.AssertTrue(HOLSurveyOpen::DoneThisMatch(), "Send: done for this match");
+	Holder.bDone = false;
+}

@@ -273,6 +273,8 @@ class UHOLSurveyScreen : UHOLScriptScreen
 class UHOLSurveyEntryHolder : UScriptWorldSubsystem
 {
 	UHOLSurveyScreen Screen;
+	// D1119: sent or skipped in this match (a new match is a new world, a new holder).
+	bool bDone = false;
 }
 
 namespace HOLSurveyOpen
@@ -320,14 +322,22 @@ namespace HOLSurveyOpen
 	void OpenAfterStats(APlayerController Controller)
 	{
 		const FHOLGameMenuFacts Facts = UHOLGameMenuScreen::ReadFacts(Controller);
-		if (!HOLSurvey::ShouldOpenAfterStats(HOLSurveyServer::IsEnabled(), Facts.bKnown, Facts.bMatchOver, Facts.MySlot))
+		if (!HOLSurvey::ShouldOpenAfterStats(HOLSurveyServer::IsEnabled(), Facts.bKnown, Facts.bMatchOver, Facts.MySlot, DoneThisMatch()))
 		{
-			Log(n"LogHOLMatch", f"Survey: not opened after the statistics (enabled {HOLSurveyServer::IsEnabled()}, over {Facts.bMatchOver}, slot {Facts.MySlot})");
+			Log(n"LogHOLMatch", f"Survey: not opened after the statistics (enabled {HOLSurveyServer::IsEnabled()}, over {Facts.bMatchOver}, slot {Facts.MySlot}, done {DoneThisMatch()})");
 			return;
 		}
 		Open(Controller);
 	}
 
+	// D1119: sent or skipped in this world's match.
+	bool DoneThisMatch()
+	{
+		UHOLSurveyEntryHolder Holder = UHOLSurveyEntryHolder::Get();
+		return Holder != nullptr && Holder.bDone;
+	}
+
+	// The survey closed (Send or Skip): forgotten, and done for this match.
 	void Forget(UHOLSurveyScreen Screen)
 	{
 		UHOLSurveyEntryHolder Holder = UHOLSurveyEntryHolder::Get();

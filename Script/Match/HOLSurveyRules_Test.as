@@ -101,11 +101,27 @@ void Test_SurveyPreselectNoDuel(FUnitTest& T)
 // The survey opens by itself when the statistics close (D1118): switched on, a player (a slot), the match over.
 void Test_SurveyOpenAfterStats(FUnitTest& T)
 {
-	T.AssertTrue(HOLSurvey::ShouldOpenAfterStats(true, true, true, 0), "a player, the match over: opens");
-	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(true, true, true, -1), "a spectator: never");
-	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(true, true, false, 0), "the match going on (a defeated player watching): not yet");
-	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(false, true, true, 0), "hol.Survey.Enabled 0: never");
-	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(true, false, true, 0), "nothing known of the match: never");
+	T.AssertTrue(HOLSurvey::ShouldOpenAfterStats(true, true, true, 0, false), "a player, the match over: opens");
+	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(true, true, true, -1, false), "a spectator: never");
+	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(true, true, false, 0, false), "the match going on (a defeated player watching): not yet");
+	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(false, true, true, 0, false), "hol.Survey.Enabled 0: never");
+	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(true, false, true, 0, false), "nothing known of the match: never");
+}
+
+// D1119: once per match: sent or skipped, the survey does not open again when the statistics close a second time.
+void Test_SurveyOpensOncePerMatch(FUnitTest& T)
+{
+	T.AssertFalse(HOLSurvey::ShouldOpenAfterStats(true, true, true, 0, true), "already sent or skipped in this match: not again");
+	T.AssertTrue(HOLSurvey::ShouldOpenAfterStats(true, true, true, 0, false), "not yet answered: opens");
+}
+
+// D1119: the name an answer carries: solo, the settings' name when one is saved; on a network server, the player's name there.
+void Test_SurveyNameForAnswer(FUnitTest& T)
+{
+	T.AssertEquals(HOLSurvey::NameForAnswer(true, "257", "Baudouin"), "Baudouin", "solo: the name saved in the settings, not the PlayerState's 257");
+	T.AssertEquals(HOLSurvey::NameForAnswer(true, "257", ""), "257", "solo without a saved name: the PlayerState's name");
+	T.AssertEquals(HOLSurvey::NameForAnswer(true, "257", "   "), "257", "solo with a blank saved name: the PlayerState's name");
+	T.AssertEquals(HOLSurvey::NameForAnswer(false, "Alice", "Baudouin"), "Alice", "network server: the player's name there, as it is");
 }
 
 // The file's JSON: one section per player named after him, the note escaped; a second answer of the same player replaces the first.
