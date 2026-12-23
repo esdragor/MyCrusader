@@ -14,6 +14,27 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Con
 
 # "Namespace,Key": (English, Japanese)
 TRANSLATIONS = {
+    # PT5 (D725, D1118, SAURON-SURVEY-1623): the end-of-match survey (Script/Match/HOLSurveyRules.as, namespace HOLSurvey). PROVISIONAL, en and ja both
+    # are proposals for the user to read again (prototype only, Placeholders.txt).
+    "HOLSurvey,Heading": ("End-of-match survey (prototype)", "試合後アンケート（プロトタイプ）"),
+    "HOLSurvey,Intro": ("1 = not at all, 5 = completely; \u201cN/A\u201d if the question does not apply to you. Esc: skip.", "1＝まったくそう思わない、5＝とてもそう思う。当てはまらない質問は「該当なし」。Esc：スキップ。"),
+    "HOLSurvey,NotApplicable": ("N/A", "該当なし"),
+    "HOLSurvey,NoteLabel": ("Free comment (280 characters at most):", "自由記述（280文字まで）："),
+    "HOLSurvey,Send": ("Send", "送信"),
+    "HOLSurvey,Skip": ("Skip", "スキップ"),
+    "HOLSurvey,QHero": ("Hero: does it matter without being mandatory?", "英雄：必須ではないが重要だと感じましたか？"),
+    "HOLSurvey,QDeath": ("Death: is it punishing enough?", "死亡：十分な痛手になっていますか？"),
+    "HOLSurvey,QResurrection": ("Resurrection: does the delay open an interesting window?", "復活：待ち時間が面白い駆け引きの時間を生んでいますか？"),
+    "HOLSurvey,QDuel": ("Duel: does it bring a real decision rather than an obligation?", "決闘：義務ではなく本当の決断を生んでいますか？"),
+    "HOLSurvey,QProgression": ("Progression: does the level feel like progress without looking like an age system?", "成長：時代システムのようにならずに、レベルで成長を感じられますか？"),
+    "HOLSurvey,QEconomy": ("Economy: do the resources create enough decisions?", "経済：資源は十分な判断の機会を生んでいますか？"),
+    "HOLSurvey,QArmy": ("Army: do the fights stay interesting without the hero?", "軍隊：英雄がいなくても戦闘は面白いですか？"),
+    "HOLSurvey,QVolcano": ("Volcano: does the event create an opportunity rather than frustration?", "火山：このイベントは不満ではなく好機を生んでいますか？"),
+    "HOLSurvey,QSnowball": ("Snowball: is an advantage strong without becoming irreversible?", "雪だるま式の優位：優位は強力でも、覆せないほどではありませんか？"),
+    "HOLSurvey,QFactions": ("Factions: does each faction offer a truly different way to play?", "勢力：各勢力は本当に異なる遊び方を提供していますか？"),
+    "HOLSurvey,QLength": ("Length: was the match too short (1), right (3) or too long (5)?", "長さ：試合は短すぎた（1）、ちょうどよい（3）、長すぎた（5）？"),
+    "HOLSurvey,QFun": ("Fun: did you enjoy this match?", "楽しさ：この試合を楽しめましたか？"),
+    "HOLSurvey,QReadability": ("Readability: did you understand what was happening on screen?", "わかりやすさ：画面で何が起きているか理解できましたか？"),
     # Tutoriel prio:308 (CELEBORN-1033): the title screen's Learn button (HOLTitleScreen.cpp) and the Learn screen (Script/UI/HOLLearnScreen.as).
     "HOLTitleScreen,Learn": ("Learn", "学ぶ"),
     "HOLLearn,Heading": ("Learn", "学ぶ"),
