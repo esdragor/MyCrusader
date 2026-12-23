@@ -2293,6 +2293,8 @@ TArray<int> LastBulwarkSeenEnd;
 			SpecOptionButtons[Option].SetVisibility(bOption ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 			if (bOption)
 				SpecOptionLabels[Option].SetText(FText::FromString(HOLSpecializationSlot::OptionLabelOf(SpecView, Option)));
+			// GALADRIEL-1800: a soon option (effect not coded yet) is greyed like its grid cell and takes no click.
+			SpecOptionButtons[Option].SetIsEnabled(!(SpecView.OptionSoon.IsValidIndex(Option) && SpecView.OptionSoon[Option]));
 		}
 		SpecBar.SetVisibility(SpecView.bRunning ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 		SpecBarText.SetVisibility(SpecView.bRunning ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);

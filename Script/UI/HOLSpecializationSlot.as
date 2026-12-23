@@ -235,8 +235,11 @@ namespace HOLSpecializationSlot
 		// The state to choose (D905, Retours/Q-sp3-libelles.md = B): "Spécialisation : à choisir", in the player's language.
 		Result.ButtonText = ToChooseText();
 		for (int Option = 0; Option < OptionCount && Option < 3; Option++)
+		{
 			Result.OptionTexts.Add(HasTableName(Faction, Result.OpenTier, Option) ? HOLSpecializationNames::ChoiceNameOf(Faction, Result.OpenTier, Option).ToString()
 				: OptionTextOf(Option, Result.OpenTier, OptionCount));
+			Result.OptionSoon.Add(Faction >= 0 && HOLSpecializationNames::IsSoon(Faction, Result.OpenTier, Option));
+		}
 		Result.bRunning = View.PendingTier == Result.OpenTier && View.PendingOption >= 0;
 		if (!Result.bRunning)
 		{
@@ -268,6 +271,9 @@ namespace HOLSpecializationSlot
 	{
 		FHOLSpecializationClick Result;
 		if (!View.bLit || Option < 0 || Option >= View.OptionTexts.Num())
+			return Result;
+		// GALADRIEL-1800: a greyed (soon) option asks nothing; the server would not start it either (HOLSpecialization::StartFor).
+		if (View.OptionSoon.IsValidIndex(Option) && View.OptionSoon[Option])
 			return Result;
 		if (!View.bRunning)
 		{

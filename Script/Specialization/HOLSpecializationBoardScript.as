@@ -46,7 +46,7 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 	{
 		if (Slot < 0)
 			return HOLSpecialization::BadTier;
-		return HOLSpecialization::Start(StateOf(Slot), Tier, Option, PlayerTier, bForumComplete);
+		return HOLSpecialization::StartFor(StateOf(Slot), SeatFactionOf(Slot), Tier, Option, PlayerTier, bForumComplete);
 	}
 
 	UFUNCTION(BlueprintOverride)

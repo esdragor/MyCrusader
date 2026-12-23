@@ -173,10 +173,17 @@ namespace HOLSpecialization
 		return Ok;
 	}
 
-	// RED STEP: the faction's soon options are not read yet.
+	// The server's start for a seat of Faction (EHOLFaction as an int): an option whose effect is not coded yet (the table's Soon flag,
+	// HOLSpecializationNames::IsSoon, one source) is not started (NotAvailableYet, nothing changed) once Start's own checks pass (a tier already
+	// chosen still answers AlreadyChosen, a missing Forum NoForumComplete...); any other goes through Start. The board
+	// (UHOLSpecializationBoardScript::StartSpecialization: grid cell, hotkey, panel, cheat) calls it; the AI picks no soon option (HOLAISpecialization).
 	int StartFor(FHOLSpecializationState& State, int Faction, int Tier, int Option, int PlayerTier, bool bForumComplete = true)
 	{
-		return Start(State, Tier, Option, PlayerTier, bForumComplete);
+		if (!HOLSpecializationNames::IsSoon(Faction, Tier, Option))
+			return Start(State, Tier, Option, PlayerTier, bForumComplete);
+		FHOLSpecializationState Trial = State;
+		const int Answer = Start(Trial, Tier, Option, PlayerTier, bForumComplete);
+		return Answer == Ok ? NotAvailableYet : Answer;
 	}
 
 	// Cancels the running unlock of Tier (0: the one the bar shows) at no cost (D684): nothing chosen, the choice reopens. An applied

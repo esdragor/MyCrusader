@@ -67,6 +67,14 @@ namespace HOLSpecializationNames
 		return Result;
 	}
 
+	// GALADRIEL-1800 (user's answer "Réutiliser"): the option is also a research (Technologies.csv row = its id): it shows the research cell's T_Tech_<Id>.
+	FHOLSpecializationEntry Research(FHOLSpecializationEntry Row)
+	{
+		FHOLSpecializationEntry Result = Row;
+		Result.IconCommand = int(EHOLGridCommandKind::Research);
+		return Result;
+	}
+
 	FHOLSpecializationEntry Generic(int Tier, int Option)
 	{
 		FHOLSpecializationEntry Result;
@@ -111,11 +119,11 @@ namespace HOLSpecializationNames
 			return Make(n"DamnedPit", NSLOCTEXT("HOLGameNames", "DamnedPit", "Fosse des damnés"),
 				NSLOCTEXT("HOLSpecializationNames", "EffectDamnedPit", "Débloque la Fosse des damnés : Guerriers Damnés moins chers, rage nécrotique plus longue."), true);
 		if (Tier == 2 && Option == HOLSpecBuildingUnlock::NecroTowerOption)
-			return Make(n"NecroTower", NSLOCTEXT("HOLGameNames", "TechNecroTower", "Tour des nécromanciens"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectNecroTower", "Ouvre la recherche de la Tour des nécromanciens à la Nécropole : les Nécromanciens lèvent plus vite et maudissent plus fort."), false);
+			return Research(Make(n"NecroTower", NSLOCTEXT("HOLGameNames", "TechNecroTower", "Tour des nécromanciens"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectNecroTower", "Ouvre la recherche de la Tour des nécromanciens à la Nécropole : les Nécromanciens lèvent plus vite et maudissent plus fort."), false));
 		if (Tier == 3 && Option == 0)
-			return Make(n"SuturePit", NSLOCTEXT("HOLGameNames", "TechSuturePit", "Fosse de suture"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectSuturePit", "Débloque l'Abomination, colosse de chair cousue qui frappe fort les bâtiments et éclate en cadavres à sa mort."), false);
+			return Research(Make(n"SuturePit", NSLOCTEXT("HOLGameNames", "TechSuturePit", "Fosse de suture"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectSuturePit", "Débloque l'Abomination, colosse de chair cousue qui frappe fort les bâtiments et éclate en cadavres à sa mort."), false));
 		if (Tier == 3 && Option == 1)
 			return Make(n"CursedCemetery", NSLOCTEXT("HOLGameNames", "CursedCemetery", "Cimetière maudit"),
 				NSLOCTEXT("HOLSpecializationNames", "EffectCursedCemetery", "Débloque le Cimetière maudit : tout ennemi qui meurt dans sa zone se relève en Squelette temporaire pour les Légions."), true);
@@ -167,6 +175,8 @@ namespace HOLSpecializationNames
 		else if (Faction == int(EHOLFaction::Templars))
 			Result = Templars(Tier, Option);
 		// The borrowed icon: a building option shows its building's, a commandery its unit's (the id is that building's / unit's type).
+		if (Result.IconCommand >= 0)
+			return Result;
 		if (Result.bBuilding)
 			Result.IconCommand = int(EHOLGridCommandKind::Build);
 		else if (Faction == int(EHOLFaction::Templars) && !Result.Id.IsNone())

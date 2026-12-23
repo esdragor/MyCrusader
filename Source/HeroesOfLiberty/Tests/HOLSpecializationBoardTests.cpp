@@ -115,20 +115,21 @@ bool FHOLSpecializationNomadForumTest::RunTest(const FString& Parameters)
 		constexpr int32 Ok = 0;
 		constexpr int32 NoForumComplete = 8;
 		Board->SetNomadNow(1, true);
+		// GALADRIEL-1800: the seats are Dawn ones (no launch configuration): option 1 of tier 1 (Field Chapel), option 0 (the Bastion) is not coded yet and is not started.
 
 		TestTrue(TEXT("A standard seat has a complete Forum"), UHOLSpecializationSubsystem::IsForumComplete(World, 0));
-		TestEqual(TEXT("Its tier 1 starts"), Board->StartNow(0, 1, 0, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 0)), Ok);
+		TestEqual(TEXT("Its tier 1 starts"), Board->StartNow(0, 1, 1, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 0)), Ok);
 		TestEqual(TEXT("And runs"), Board->ViewNow(0).PendingTier, 1);
 
 		TestFalse(TEXT("A Nomad seat without a Forum has none"), UHOLSpecializationSubsystem::IsForumComplete(World, 1));
 		TestFalse(TEXT("Its button is off (answer B)"), Board->IsOpenNow(1, 1, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 1)));
-		TestEqual(TEXT("Its start is refused"), Board->StartNow(1, 1, 0, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 1)), NoForumComplete);
+		TestEqual(TEXT("Its start is refused"), Board->StartNow(1, 1, 1, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 1)), NoForumComplete);
 		TestEqual(TEXT("Nothing runs for it"), Board->ViewNow(1).PendingTier, 0);
 
 		Board->NoteForumCompleteNow(1);
 		TestTrue(TEXT("Its first Forum complete: it has one"), UHOLSpecializationSubsystem::IsForumComplete(World, 1));
 		TestTrue(TEXT("The button lights"), Board->IsOpenNow(1, 1, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 1)));
-		TestEqual(TEXT("The start runs"), Board->StartNow(1, 1, 0, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 1)), Ok);
+		TestEqual(TEXT("The start runs"), Board->StartNow(1, 1, 1, 1, UHOLSpecializationSubsystem::IsForumComplete(World, 1)), Ok);
 		TestEqual(TEXT("Tier 1 runs for it"), Board->ViewNow(1).PendingTier, 1);
 	}
 
