@@ -1556,8 +1556,10 @@ FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, co
 	}
 	case EHOLGridCommand::HeroAbility:
 	{
-		// The hero block's own icons (HOLHeroBlock.as LoadAbilityIcon); the aura is passive and the ultimate has none yet.
-		const TCHAR* Name = Ability == EHOLHeroAbility::CloseRanks ? TEXT("T_Icon_CloseRanks") : Ability == EHOLHeroAbility::Banner ? TEXT("T_Icon_Banner") : nullptr;
+		// The hero block's own icons (HOLHeroBlock.as LoadAbilityIcon); the aura is passive. ARWEN-1440i (RECETTE-1300 bug prio:4): the Last Bulwark (E, level 10 ultimate) has no icon of
+		// its own yet: it BORROWS the Aura's (a protection around the hero, on no grid cell), PROVISIONAL (Placeholders.txt).
+		const TCHAR* Name = Ability == EHOLHeroAbility::CloseRanks ? TEXT("T_Icon_CloseRanks") : Ability == EHOLHeroAbility::Banner ? TEXT("T_Icon_Banner")
+			: Ability == EHOLHeroAbility::LastBulwark ? TEXT("T_Icon_Aura") : nullptr;
 		return Name ? FString::Printf(TEXT("/Game/UI/Icons/%s.%s"), Name, Name) : FString();
 	}
 	default:

@@ -81,8 +81,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void SetCommand(const FText& InName, EHOLGridCellState InState);
 	/**
-	 * ARWEN-1156x (D1103, D1104): the icon of the command, behind its name (the name and the tooltip stay as they were). IconPath is the texture's object path; empty, or a path
-	 * that loads no texture: no icon. SetCommand and ClearUnit drop it: set it after SetCommand.
+	 * ARWEN-1156x (D1103, D1104): the icon of the command, under its key letter and its status. ARWEN-1440i (D1104): with an icon the name is no longer drawn in the cell (it is in
+	 * the tooltip; DescribeContent still gives it); without one, the name is drawn as before. IconPath is the texture's object path; empty, or a path that loads no texture: no icon.
+	 * SetCommand and ClearUnit drop it: set it after SetCommand.
 	 */
 	void SetIcon(const FString& IconPath);
 	/** The icon path now shown (empty: none), for the checks. */
@@ -213,8 +214,8 @@ public:
 	/** "Maison | W 50 | +10 population": what the tooltip says, for the scripted checks (hol.HUD.Report). */
 	FString DescribeTooltip() const;
 	/**
-	 * "Maison": what the cell itself writes (empty: nothing), for the scripted checks (hol.HUD.Report); a gain shown (D781)
-	 * follows it with its logo's resource: "Bois +96 [Wood]".
+	 * "Maison": the command's name (empty: nothing), for the scripted checks (hol.HUD.Report); drawn in the cell without an icon, in the tooltip only with one (D1104,
+	 * ARWEN-1440i); its status after it; a gain shown (D781) follows it with its logo's resource: "Bois +96 [Wood]".
 	 */
 	FString DescribeContent() const;
 

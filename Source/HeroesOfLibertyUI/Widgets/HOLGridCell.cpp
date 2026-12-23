@@ -279,6 +279,13 @@ void UHOLGridCell::SetIcon(const FString& IconPath)
 
 	// ARWEN-1156x (D1103, D1104): the texture of the command, dimmed as the name when the cell is not ready; a path that loads no texture (a type without art yet) shows none.
 	UTexture2D* Texture = IconPath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *IconPath);
+	// ARWEN-1440i (D1104, RECETTE-1300 bug prio:4): a cell with an icon draws the icon, its key letter and its status; its name is in the tooltip only (a name on 2 lines,
+	// "Camp de bucherons", overlapped the bottom of the icon). The name keeps its text (LockWithReason and the scenarios' DescribeContent read it); a cell without an icon draws it.
+	const FHOLGridCellFace Face = HOLCommandGrid::GetCellFace(/*bHasIcon*/ IconImage && Texture);
+	if (UnitName)
+	{
+		UnitName->SetVisibility(Face.bName ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	}
 	if (!IconImage || !Texture)
 	{
 		ShownIconPath.Reset();
@@ -389,7 +396,9 @@ FString UHOLGridCell::DescribeContent() const
 	{
 		return FString();
 	}
-	FString Content = UnitName && UnitName->GetVisibility() != ESlateVisibility::Collapsed ? UnitName->GetText().ToString() : FString();
+	// ARWEN-1440i (D1104): the command's name even on a cell with an icon, where it is drawn in the tooltip only (the scenarios' pins name the command; SetCommand leaves no text
+	// when the face shows no name).
+	FString Content = UnitName ? UnitName->GetText().ToString() : FString();
 	if (StatusText && StatusText->GetVisibility() != ESlateVisibility::Collapsed)
 	{
 		// The status is a line of its own under the name (the text the scripted checks read is the one the glued text gave).
