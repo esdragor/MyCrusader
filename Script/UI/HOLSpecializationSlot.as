@@ -2,7 +2,7 @@
 // (pure: no world, no widget). The button is lit while a tier is open; a click shows the small panel of the tier's options (2, 3 for the Templars);
 // while an unlock runs, a bar under it counts down and a click on the running option cancels it. The D / F cells of the Forum grid stay a shortcut
 // (same server rule: HOLSpecialization::Start / Cancel, through ServerStartSpecialization / ServerCancelSpecialization). Texts are the game's text
-// table's (HOLGameNames.cpp GetSpecializationName "Voie A du palier N" for the panel's options; the button's own two texts: ToChooseText, ChosenLineOf).
+// table's (the generic "Voie A du palier N", keys HOLGameNames,SpecializationOptionA/B/C, for the panel's options; the grid cells give the GDD names: HOLSpecializationNames.as; the button's own two texts: ToChooseText, ChosenLineOf).
 // Tested in Script/Tests/HOLSpecializationSlot_Test.as.
 
 enum EHOLSpecializationAction
@@ -163,7 +163,7 @@ namespace HOLSpecializationSlot
 		return NSLOCTEXT("HOLSpecializationSlot", "ChosenVoie", "Spécialisation : Voie {0} (palier {1})").ToString().Replace("{0}", OptionName).Replace("{1}", f"{Tier}");
 	}
 
-	// ARWEN-1124sa (RECETTE-1124b): the panel's line of an option, from the SAME table entries as HOLGameNames.cpp GetSpecializationName (namespace
+	// ARWEN-1124sa (RECETTE-1124b): the panel's line of an option, from the SAME table entries as HOLSpecializationNames::GenericName (namespace
 	// HOLGameNames, keys SpecializationOptionA/B/C, same French source), so the .po / .locres of every language apply (ja: 段階1のルートA).
 	// ARWEN-1423: a faction with three options (the Templars, D131) shows its voie name in the line ("Voie Fer du palier 1"), like the button's chosen line
 	// (VoieNameOf, D905 / D132); the others keep the letter lines until their names are in the GDD.
