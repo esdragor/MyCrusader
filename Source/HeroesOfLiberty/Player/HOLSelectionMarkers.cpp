@@ -24,6 +24,7 @@
 #include "Map/HOLVisionSubsystem.h"
 #include "Match/HOLPlayerState.h"
 #include "Match/HOLStartRules.h"
+#include "Match/HOLVictoryRules.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Player/HOLPlayerController.h"
 #include "Resources/HOLSourceSubsystem.h"
@@ -1208,9 +1209,27 @@ void AHOLSelectionMarkers::UpdateForumRings()
 				CustomData.Append({ Color.R, Color.G, Color.B, BarFullStroke });
 			}
 		};
+		// SAURON-0935 (D353): with a fog, the ring shows only to who has the forum in sight, its camp (itself and its allies) or the
+		// allies of the camp holding its ruin; the forum's state is public and replicated to every client, so the ring itself must filter.
+		// No fog (or a spectator, which receives every camp): everyone sees it, as before.
+		const UHOLVisionSubsystem* Vision = World->GetSubsystem<UHOLVisionSubsystem>();
+		const AHOLPlayerController* ViewerController = Controller.Get();
+		const AHOLPlayerState* ViewerState = ViewerController ? ViewerController->GetHOLPlayerState() : nullptr;
+		const int32 ViewerSlot = ViewerState ? ViewerState->GetPlayerIndex() : INDEX_NONE;
+		const bool bFiltered = Vision && Vision->IsStarted() && Vision->GetMode() != EHOLFogMode::Disabled && ViewerSlot != INDEX_NONE;
+		const int32 ViewerCamp = bFiltered ? HOLVictoryRules::GetCamp(Config, ViewerSlot) : INDEX_NONE;
 		for (int32 Slot = 0; Slot < FHOLMatchConfig::MaxSlots; ++Slot)
 		{
 			const FHOLForumRing Ring = HOLForumRules::GetRing(GameState->GetForumState(Slot), Tuning);
+			if (bFiltered && Ring.bShown)
+			{
+				const bool bOwnCamp = ViewerCamp != INDEX_NONE && HOLVictoryRules::GetCamp(Config, Slot) == ViewerCamp;
+				const bool bHolderAlly = ViewerCamp != INDEX_NONE && Ring.HolderSlot != INDEX_NONE && HOLVictoryRules::GetCamp(Config, Ring.HolderSlot) == ViewerCamp;
+				if (!bOwnCamp && !bHolderAlly && !GameState->DoesViewerSeeForum(ViewerSlot, Slot))
+				{
+					continue;
+				}
+			}
 			const AHOLBuilding* Forum = Ring.bShown && !GameState->IsSlotDefeated(Slot) ? AHOLGameState::FindPrimaryForum(*World, Slot) : nullptr;
 			if (!Forum)
 			{
