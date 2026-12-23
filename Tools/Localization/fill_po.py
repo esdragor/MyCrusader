@@ -1017,6 +1017,9 @@ TRANSLATIONS = {
     # D934 (ARWEN-1128e): the tooltip of a Produce cell whose lane the seat did not choose, {0} = the lane name (Script/Player/HOLCommandGridFace.as).
     "HOLCommandGridFace,ProduceLaneLocked": ("Path {0} required: choose it at tier {1} of the Specialization", "ルート{0}が必要：専門化の段階{1}で選択"),
     "HOLFactionSlot,PowerRefusedHonor": ("Not enough Honor", "名誉が足りません"),
+    # ELROND-1625j (D1079 notice, Script/Factions/HOLFactionPowerServer.as): the ja was written by hand in Game.po as the loan word
+    # "cooldown" (f6d54ebce); FARAMIR-1106 wants 再使用 for "recharge": 再使用時間中, the wording of CrusadeCallEffect. PROVISIONAL, not read again.
+    "HOLFactionSlot,PowerRefusedCooldown": ("Power on cooldown", "再使用時間中です"),
     "HOLTutorialObjectives,Title": ("Objectives", "目標"),
     "HOLTutorialObjectives,AllDone": ("All objectives complete", "すべての目標を達成しました"),
     "HOLTutorialObjectives,Resource": ("Gather {0} {1}", "{1}を{0}集める"),
