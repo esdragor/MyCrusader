@@ -6,7 +6,8 @@
 //   - every other one is told from its row of the game's tables (Tools/Data/UnitTypes.csv, BuildingTypes.csv): gathering, healing, siege, ranged or melee attack, the
 //     categories of its bonuses, the armour it ignores; population, deposit, units trained, technologies, garrison, shooting, a field. One short phrase per fact (keyed
 //     NSLOCTEXT, translated in Game.po en / ja), nothing a row does not say;
-//   - a row that says nothing a player can read (walls, gates, the Market, the Legions' Pit and Cemetery, the Crusade Preacher, the Standard Bearer) gets no line (empty text).
+//   - a row that says nothing a player can read (walls, gates, the Market, the Legions' Pit and Cemetery, the Crusade Preacher, the Standard Bearer) has its own text
+//     too (CELEBORN-1715, the sentences the user validated on 2026-12-23), its figures read from the code's values.
 // The figures stay where they were: the cost line and the effect line (« +10 population », « Dépôt : bois », « Produit : ... ») under the explanation.
 // Callers: HOLCommandGridPanel.as (after ApplyGridCell and the locks) and HOLAgePanels.as (after FillAgeCellWithReason).
 
@@ -69,15 +70,32 @@ namespace HOLCommandExplanation
 	FText BuildingShoots() { return NSLOCTEXT("HOLCommandExplanation", "BuildingShoots", "tire sur les ennemis proches"); }
 	FText BuildingField() { return NSLOCTEXT("HOLCommandExplanation", "BuildingField", "crée un champ à récolter"); }
 
-	// CELEBORN-1715 (D1104): the own texts of the nine commands whose row tells nothing (sentences validated by the user on 2026-12-23). RED stubs.
-	FText MarketText() { return FText(); }
-	FText PalisadeText() { return FText(); }
-	FText StoneWallText() { return FText(); }
-	FText GateText() { return FText(); }
-	FText DamnedPitPattern() { return FText(); }
-	FText CursedCemeteryPattern() { return FText(); }
-	FText CrusadePreacherPattern() { return FText(); }
-	FText StandardBearerText() { return FText(); }
+	// CELEBORN-1715 (D1104): the own texts of the nine commands whose row tells nothing, the sentences the user validated on 2026-12-23 (what the code does today).
+	// The Market: HOLPlayerOrders.as MarketTrade, the shared book of UHOLMarketSubsystem (GDD 05_Economie.md 5.5).
+	FText MarketText() { return NSLOCTEXT("HOLCommandExplanation", "MarketText", "Achète et vend de la nourriture, du bois et de la pierre contre de l'or ; le cours, commun à tous les joueurs, bouge à chaque échange."); }
+	// The walls: not walkable (BuildingTypes.csv), solid for the other seats (HOLWallLineRules.as); no rampart walk (D24, D1002 not coded).
+	FText PalisadeText() { return NSLOCTEXT("HOLCommandExplanation", "PalisadeText", "Mur de bois posé en ligne : bloque le passage."); }
+	FText StoneWallText() { return NSLOCTEXT("HOLCommandExplanation", "StoneWallText", "Mur de pierre posé en ligne : bloque le passage, plus solide que la palissade."); }
+	// Both gates: HOLWallLine::GatePassesUnit, the owner alone (the Stone Gate's allies of D1055, GatePassesUnitOfTeam, are not wired yet).
+	FText GateText() { return NSLOCTEXT("HOLCommandExplanation", "GateText", "Porte dans le mur : laisse passer vos unités, reste fermée aux autres joueurs."); }
+	// {0} = HOLLegionsValues::PitWarriorCostPercentOff (HOLSpecializationBoardScript UnitCostOf); Poisoned Blades = Technologies.csv, Building DamnedPit. The longer rage of D933
+	// is not told: nothing calls RageDurationOf yet.
+	FText DamnedPitPattern() { return NSLOCTEXT("HOLCommandExplanation", "DamnedPitText", "Tant qu'une Fosse tient debout, le Guerrier damné coûte {0} % de moins ; on y recherche les Lames empoisonnées."); }
+	// {0} m = HOLCursedCemetery::ZoneRadiusCm / 100, {1} s = LifetimeSeconds, {2} = LiveCap; « d'un autre joueur »: DeathsThatRise reads no diplomacy.
+	FText CursedCemeteryPattern() { return NSLOCTEXT("HOLCommandExplanation", "CursedCemeteryText", "Une unité d'un autre joueur qui meurt à {0} m ou moins du Cimetière se relève en Squelette de votre camp pendant {1} s ({2} au plus à la fois)."); }
+	// {0} s = HOLCrusadeBonuses::SecondsPerPilgrim, {1} = MaxPilgrims (D135, HOLCrusadeSubsystem::TickPreacher counts his seconds alive); attack 0 in UnitTypes.csv; no Sermon in game.
+	FText CrusadePreacherPattern() { return NSLOCTEXT("HOLCommandExplanation", "CrusadePreacherText", "Ne combat pas. Tant qu'il est en vie, un pèlerin rejoint vos croisades toutes les {0} s ({1} au plus)."); }
+	// Attack 0 in UnitTypes.csv; neither the Beauséant nor the Désarroi (D74, D92) is coded.
+	FText StandardBearerText() { return NSLOCTEXT("HOLCommandExplanation", "StandardBearerText", "Ne combat pas ; son étendard n'a pas encore d'effet."); }
+
+	// A pattern's {N} replaced by its values, in order.
+	FText Filled(FText Pattern, const TArray<FString>& Values)
+	{
+		FString Text = Pattern.ToString();
+		for (int Index = 0; Index < Values.Num(); Index++)
+			Text = Text.Replace("{" + Index + "}", Values[Index]);
+		return FText::FromString(Text);
+	}
 
 	// The text already written for the player about this unit or building (the Factions page, the Lay Brother's line); empty: none.
 	FText OwnText(FName Type)
@@ -96,6 +114,37 @@ namespace HOLCommandExplanation
 			return HOLFactionInfoRules::LegionsRageText();
 		if (Type == n"LayBrother")
 			return LayBrotherText();
+		if (Type == n"Market")
+			return MarketText();
+		if (Type == n"Palisade")
+			return PalisadeText();
+		if (Type == n"StoneWall")
+			return StoneWallText();
+		if (Type == n"PalisadeGate" || Type == n"StoneGate")
+			return GateText();
+		if (Type == n"DamnedPit")
+		{
+			TArray<FString> Values;
+			Values.Add("" + HOLLegionsValues::PitWarriorCostPercentOff());
+			return Filled(DamnedPitPattern(), Values);
+		}
+		if (Type == n"CursedCemetery")
+		{
+			TArray<FString> Values;
+			Values.Add("" + int(HOLCursedCemetery::ZoneRadiusCm() / 100.0));
+			Values.Add("" + int(HOLCursedCemetery::LifetimeSeconds()));
+			Values.Add("" + HOLCursedCemetery::LiveCap());
+			return Filled(CursedCemeteryPattern(), Values);
+		}
+		if (Type == n"CrusadePreacher")
+		{
+			TArray<FString> Values;
+			Values.Add("" + HOLCrusadeBonuses::SecondsPerPilgrim);
+			Values.Add("" + HOLCrusadeBonuses::MaxPilgrims);
+			return Filled(CrusadePreacherPattern(), Values);
+		}
+		if (Type == n"StandardBearer")
+			return StandardBearerText();
 		return FText();
 	}
 
@@ -201,7 +250,7 @@ namespace HOLCommandExplanation
 	}
 
 	// The explanation of a grid cell from the type the C++ frame names (FHOLGridCellInfoView.TypeName): a unit type (Produce), else a building type (Build); empty
-	// otherwise (a technology, an order, an ability, a trade: their tooltip already says what they do in its effect line). Unit, building and technology names never collide
+	// otherwise (a technology, an order, an ability, a trade: their tooltip already says what they do in its effect line, which the cell then draws under the name, CELEBORN-1715). Unit, building and technology names never collide
 	// (HOLCommandExplanation_Test.as checks the tables).
 	FText ForGridType(FName Type)
 	{
