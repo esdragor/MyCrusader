@@ -125,6 +125,43 @@ void Test_CGFCulturePatterns(FUnitTest& T)
 	T.AssertTrue(RageJa.StartsWith("10秒間"), "ja: the rage's tooltip starts with 10秒間 (" + RageJa + ")");
 }
 
+// HeroesOfLiberty.CommandGridFace.LastBulwarkTranslated (ARWEN-1600r, GrilleDeCommandes.md prio:6): the E cell of the Paladin (Dernier Rempart, level 10 ultimate) shows
+// its label, tooltip name and tooltip effect in English and Japanese, not the French source. Through the chain: the command from HOLCommandGridRules::GetCommand
+// (hero cell of ability 3), the face from GetCellFace, each FText read from Content/Localization/Game/<culture>/Game.locres by its own namespace and key
+// (HOLScreenTest::GetLocalizedTextIn: empty when the key is not gathered / compiled). RED while the three LastBulwark keys are missing from the .locres.
+// To SEE RED again: drop the HOLCommandGridFace,LastBulwark* lines of Tools/Localization/fill_po.py and gather again.
+void Test_CGFLastBulwarkTranslated(FUnitTest& T)
+{
+	FHOLGridContextView Hero;
+	Hero.bOwnUnits = true;
+	Hero.bHero = true;
+	Hero.HeroLevel = 99;
+	for (int Ability = 0; Ability < 4; Ability++)
+		Hero.HeroCooldownSeconds.Add(0);
+	FHOLGridCommandView Command = HOLCommandGridRules::GetCommand(Hero, HOLCommandGridRules::GetHeroAbilityCell(HOLCommandGridRules::HeroAbilityLastBulwark));
+	T.AssertTrue(Command.Command == EHOLGridCommandKind::HeroAbility && Command.Ability == HOLCommandGridRules::HeroAbilityLastBulwark, "the chain gives the Last Bulwark on its hero cell");
+	FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, FHOLGridFaceFacts());
+	T.AssertEquals("Rempart", Face.Label.ToString(), "fr: the short name (source)");
+	T.AssertEquals(FName("LastBulwark"), Face.ReportName, "the report name of the cell");
+
+	TArray<FString> Cultures;
+	Cultures.Add("en");
+	Cultures.Add("ja");
+	for (const FString& Culture : Cultures)
+	{
+		const FString Label = HOLScreenTest::GetLocalizedTextIn(Culture, Face.Label);
+		const FString Name = HOLScreenTest::GetLocalizedTextIn(Culture, Face.TooltipName);
+		const FString Effect = HOLScreenTest::GetLocalizedTextIn(Culture, Face.TooltipEffect);
+		T.AssertFalse(Label.IsEmpty() || Label.Contains("Rempart"), Culture + ": the E label is translated (" + Label + ")");
+		T.AssertFalse(Name.IsEmpty() || Name.Contains("Rempart"), Culture + ": the tooltip name is translated (" + Name + ")");
+		T.AssertFalse(Effect.IsEmpty() || Effect.Contains("recharge") || Effect.Contains("unités"), Culture + ": the tooltip effect is translated (" + Effect + ")");
+	}
+	T.AssertEquals("Bulwark", HOLScreenTest::GetLocalizedTextIn("en", Face.Label), "en: the short name");
+	T.AssertEquals("Last Bulwark", HOLScreenTest::GetLocalizedTextIn("en", Face.TooltipName), "en: the tooltip name");
+	T.AssertEquals("砦", HOLScreenTest::GetLocalizedTextIn("ja", Face.Label), "ja: the short name");
+	T.AssertEquals("最後の砦", HOLScreenTest::GetLocalizedTextIn("ja", Face.TooltipName), "ja: the tooltip name");
+}
+
 FHOLSpecializationView LockFaceViewWithTier1(int Option)
 {
 	FHOLSpecializationView View;
