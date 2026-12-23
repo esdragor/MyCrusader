@@ -1717,6 +1717,21 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave over, home");
 		}
 		NoteTutorialWave(PlayerIndex, Step, Summary.Level, Wave_);
+		if (Wave_.AttackIds.Num() > 0 || Wave_.HoldIds.Num() > 0)
+		{
+			// ELROND-0900 instrumentation (rule 3g): which soldiers the wave orders again, and which it stops in place.
+			FString AttackText;
+			for (int Shown = 0; Shown < Wave_.AttackIds.Num(); Shown++)
+			{
+				AttackText += f" {Wave_.AttackIds[Shown]}";
+			}
+			FString HoldText;
+			for (int Shown = 0; Shown < Wave_.HoldIds.Num(); Shown++)
+			{
+				HoldText += f" {Wave_.HoldIds[Shown]}";
+			}
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave orders attack-move [{AttackText} ] hold [{HoldText} ]");
+		}
 		if (Wave_.AttackIds.Num() > 0 && !HOLAIOrder::IssueAIAttackMoveOrder(PlayerIndex, Wave_.AttackIds, Wave_.AttackTarget))
 		{
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave order refused");

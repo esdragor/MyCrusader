@@ -12,14 +12,11 @@ wait 10
 wait 10
 waitlog volcano bait:
 waitlog Volcano evacuation:
-wait 5
+waitlog attack launched with
 hol.Sanity.DumpUnit 26
-wait 10
-wait 10
-wait 10
-wait 10
-wait 10
-wait 10
+waitlog wave over, home
+hol.Sanity.DumpUnit -1
+wait 3
 hol.Test.Sanity
 frames 2
 note ELROND-0830 : fin du diagnostic, le verdict est la ligne Sanity: du journal.
