@@ -322,3 +322,6 @@ Tableau des 13 règles archivé le 2026-12-22 par 0a-JOUR-1105 : `Docs\Archive\A
 - Pas de push, jamais de fusion dans main par un agent de tâche (agent_rules 14) : APPLIQUEE (3 avances rapides par INTEG-0935, INTEG-1100, INTEG-1235, aucun push).
 - Binaire périmé avant lancement (L12-4) : APPLIQUEE mais coût élevé (haldir-v6-1100 jamais lancé : gate de DLL périmée ; build de 1209 s à 10:56 avant l'intégration).
 - Essais au geste réel (L14-5) : NON APPLIQUEE à 3 des 4 essais prêts (great_harvest_cell, volcano_bait, fords_lava_small : geste interne, LOGIQUE SEULEMENT tant que GESTE: interne) ; seul ecran_hud_grille est au geste réel.
+## Agents du 2026-12-23 (soir)
+- check-list lue par ETAPE0 (L34) (ETAPE0-1910, 19:1x : Auto_Journey_Checklist.md en entier apres les commits 0a-*-1907, fin du Jour, Retours (28 lignes), brief_commun.md, agent_rules.md ; status.ps1 et file_vs_main.ps1 lances : 8 worktrees libres (Arwen, Celeborn, Elrond, Faramir, Galadriel, Glorfindel, Haldir, Sauron), Legolas ETRANGER saute ; 0 Reponse: a enregistrer (seule ligne = section 3 Retours, nouvelle version 0.4.9, vide ; 21 fiches E-*.md sans reponse) donc aucune ligne [ ] neuve en tete de file ; plan : Docs\Rapports\ETAPE0-1910.md)
+- fin et mode demandes a 19:06 (fin 00:00 donnee par la phrase de lancement, autonome ; Docs\SessionEnd.txt = 2026-12-24 00:00)
