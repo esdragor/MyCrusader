@@ -257,6 +257,18 @@ namespace HOLAIForum
 		return false;
 	}
 
+	// The King's refuge rules (Retours/Q-ia-repli-batiment-sur.md [A REPONDRE], D365): 0 = none (he keeps his post), 1 = A the nearest safe garrison building
+	// (default), 2 = B a fortification only, 3 = C the safe building farthest from the enemy soldiers.
+	const int RefugeOff = 0;
+	const int RefugeNearest = 1;
+	const int RefugeFortification = 2;
+	const int RefugeFarthest = 3;
+
+	// The index (into Summary.Buildings) of the building the King enters now, -1 for none. STUB (red test first): never a refuge.
+	int KingRefuge(int PlayerIndex, int Rule, const FHOLAISummary& Summary, const FHOLAIKingData& Data)
+	{
+		return -1;
+	}
 	// The enemy King, alive and known: where to send the wave in Regicide (bFound false without; From then).
 	FVector KingTarget(const FHOLAISummary& Summary, FVector From, bool& bFound)
 	{
