@@ -307,6 +307,13 @@ namespace HOLAIForum
 		return Choice;
 	}
 
+	// D365 (GALADRIEL-0957): is the remembered refuge still the King's? Not once the own forum stands again (rebuilt: he comes out and goes back to
+	// his post) nor when no own building stands at the remembered place any more. STUB (red): the old rule is not here yet.
+	bool RefugeStillHeld(int PlayerIndex, const FHOLAIKingMemory& Memory, const FHOLAISummary& Summary)
+	{
+		return Memory.bHasRefuge;
+	}
+
 	// The King's refuge rules (Retours/Q-ia-repli-batiment-sur.md [A REPONDRE], D365): 0 = none (he keeps his post), 1 = A the nearest safe garrison building
 	// (default), 2 = B a fortification only, 3 = C the safe building farthest from the enemy soldiers.
 	const int RefugeOff = 0;

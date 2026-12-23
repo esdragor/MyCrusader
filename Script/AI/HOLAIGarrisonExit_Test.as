@@ -95,6 +95,46 @@ void Test_AIGarrisonExitKeepsTheRememberedRefugeWhenTheKingIsNotInTheSummary(FUn
 	T.AssertEquals(AgxList(Forgotten), "0,1", "no remembered refuge (forum rebuilt, cvar off): both empty as before");
 }
 
+// GALADRIEL-0957 (D365): the King comes out when the forum is rebuilt. The brain's remembered refuge (FHOLAIKingMemory) ends with the fallen forum
+// (HOLAIForum::RefugeStillHeld), and the garrison exit then empties the building he sat in. While the forum is down (ruin, rising again) he stays;
+// when no own building stands at the remembered place any more the memory ends too. The result of RefugeStillHeld feeds TowersToEmpty (the chain).
+void Test_AIKingLeavesHisRefugeWhenTheForumIsRebuilt(FUnitTest& T)
+{
+	const float Calm = HOLAIGarrison::ExitCalmSecondsFromCVar();
+	TArray<float> None;
+	FHOLAISummary Summary;
+	FHOLAIBuilding Centre = AgxTower(1, 1, 20.f, true);
+	Centre.TypeName = n"MainCentre";
+	Centre.Location = FVector(-500.f, 0.f, 0.f);
+	Centre.GarrisonSlots = 10;
+	Summary.Buildings.Add(Centre);                         // 0: the King sits inside, the summary does not list him
+	Summary.bHasOwnForum = true;
+	Summary.OwnForum.bDown = true;                         // the forum is rising again
+	FHOLAIKingMemory Memory;
+	Memory.bHasRefuge = true;
+	Memory.RefugeLocation = Centre.Location;
+
+	const bool bHeldWhileDown = HOLAIForum::RefugeStillHeld(1, Memory, Summary);
+	T.AssertEquals(bHeldWhileDown, true, "forum still down: the refuge is still the King's");
+	const TArray<int> Stays = HOLAIGarrisonExit::TowersToEmpty(1, Summary, None, Calm, bHeldWhileDown, Memory.RefugeLocation);
+	T.AssertEquals(Stays.Num(), 0, "forum still down: the building holding the King is not emptied");
+
+	Summary.OwnForum.bDown = false;                        // the forum is rebuilt
+	const bool bHeldWhenUp = HOLAIForum::RefugeStillHeld(1, Memory, Summary);
+	T.AssertEquals(bHeldWhenUp, false, "forum rebuilt: the refuge ends");
+	const TArray<int> Leaves = HOLAIGarrisonExit::TowersToEmpty(1, Summary, None, Calm, bHeldWhenUp, Memory.RefugeLocation);
+	T.AssertEquals(AgxList(Leaves), "0", "forum rebuilt: the building the King sat in empties, he comes out");
+
+	FHOLAISummary Gone;
+	Gone.bHasOwnForum = true;
+	Gone.OwnForum.bDown = true;
+	const bool bHeldWhenGone = HOLAIForum::RefugeStillHeld(1, Memory, Gone);
+	T.AssertEquals(bHeldWhenGone, false, "no own building at the remembered place any more: the refuge ends");
+	FHOLAIKingMemory NoRefuge;
+	const bool bHeldWithNone = HOLAIForum::RefugeStillHeld(1, NoRefuge, Summary);
+	T.AssertEquals(bHeldWithNone, false, "nothing remembered: nothing held");
+}
+
 void Test_AIGarrisonExitReadsTheGivenHitTimesFirstAndStaysWhenCalmIsZero(FUnitTest& T)
 {
 	const float Calm = HOLAIGarrison::ExitCalmSecondsFromCVar();
