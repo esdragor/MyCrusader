@@ -5,7 +5,8 @@ hol.AI.ThinkSteps 100000
 hol.DamnedLord.GreatHarvestUnlockLevel 6
 hol.Hero.SetXP 0 100000
 frames 5
-hol.Camera.FocusNear 4000 0
+# The Lord stands at (-17534, 300) (hol.Units.Where), the main centre at (-16400, 0): the camera goes to (-1100, 300) from the centre, on him (4000 0 looked 5500 cm east of him, empty ground).
+hol.Camera.FocusNear -1100 300
 frames 2
 hol.Units.Where 0
 hol.Select.Type DamnedLord last
