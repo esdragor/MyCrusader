@@ -17,7 +17,7 @@ hol.Camera.Zoom -3
 frames 40
 hol.Camera.FocusNear 2500 2500
 frames 2
-hol.Select.ClickGround -12200 2600
+hol.Select.ClickGround -13800 2600
 frames 10
 hol.HUD.Report
 waitlog HUD cells: A: Lancier; Z: Homme d'armes
@@ -36,13 +36,13 @@ waitlog HUD selection name: Lancier$
 capture legions_gesture_dawn_unit
 hol.Camera.FocusNear 2500 4500
 frames 5
-hol.Select.ClickGround -12200 4600
+hol.Select.ClickGround -13800 4600
 frames 10
 hol.HUD.Report
 waitlog HUD cells: A: Archer; Z: Arbalétrier
 hol.Camera.FocusNear 2500 6500
 frames 5
-hol.Select.ClickGround -12200 6600
+hol.Select.ClickGround -13800 6600
 frames 10
 hol.HUD.Report
 waitlog HUD cells: A: Cavalier léger
