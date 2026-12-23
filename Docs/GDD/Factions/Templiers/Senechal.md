@@ -11,6 +11,25 @@
     - Conséquence : choisir le Sénéchal au palier 3, c'est échanger un contingent de plus dans la grande croisade contre un second front.
     - ***Contre-croisade*** *(décision D185, « les cloches »)* : quand les Templiers **repoussent un assaut** contre une citadelle ou leur base, la mini-croisade du Sénéchal est **aussitôt disponible** (recharge remise à zéro), avec pour cible le camp ou la base de l'attaquant. Déclencheur : un succès défensif, jamais un retard (pas de *rubber band*, D179).
 
+## Valeurs actuelles (lues dans le code)
+
+Valeurs provisoires du code au 2026-12-23 (« indicatives » dans les fichiers) ; une valeur change à une seule ligne. Le Sénéchal n'existe pas encore en partie : seules les règles de la mini-croisade sont codées (script pur), sans appelant de jeu.
+
+  - **Officier** : aucune unité, aucun héros ni aucune ligne `Tools/Data/*.csv` ne porte le Sénéchal ; les seuls fichiers de script qui le nomment sont `Script/Factions/HOLCrusadeRules.as` et `HOLCrusadeCooldowns.as`. Le pouvoir n'a ni bouton, ni commande, ni annonce à l'adversaire dans le code.
+  - **Taille (D136)** (`Script/Factions/HOLCrusadeRules.as:22`, `:47`, `:51-57`) : `MiniCrusadePercent = 30`, `PerCommanderyMax = 10`. Troupes = min(commanderies x 10 x pourcentage / 100 en entier, armée disponible du joueur) ; 0 si commanderies, armée ou pourcentage valent 0 ou moins. À 1 commanderie : 3 hommes ; à 4 commanderies : 12. Les troupes restent dans la population du joueur : la borne par l'armée disponible le dit.
+  - **Succès** (`HOLCrusadeRules.as:60`, `:75-85`) : or = 40 % de l'or de l'appel principal (entier, jamais négatif), 0 rang de gloire (réservé à l'appel principal, D90), troupes de nouveau contrôlables, recharge normale de 240 s (`:62`).
+  - **Échec** (`HOLCrusadeRules.as:61`, `:63`, `:86-91`) : 0 or, troupes rendues au joueur et contrôlables, Désillusion de 120 s, recharge longue de 480 s.
+  - **Recharges propres (D136, D138)** (`Script/Factions/HOLCrusadeCooldowns.as:7-53`) : deux compteurs, `MainCooldown` et `MiniCooldown`, en secondes entières ; lancer l'un ne démarre, ne raccourcit ni ne bloque l'autre ; le pas de temps les fait descendre ensemble sans jamais passer sous 0 ; un lancement exige un compteur à 0 ou moins.
+  - **Contre-croisade (D185)** (`HOLCrusadeCooldowns.as:38-43`, `Source/HeroesOfLiberty/Simulation/HOLCrusadeSubsystem.cpp:532-541`) : `ResetMini` remet à 0 la recharge de la mini-croisade seule ; la règle existe, mais rien ne la déclenche sur un assaut repoussé.
+  - **Chaîne d'appel** : `UHOLCrusadeSubsystem::ResolveMiniCrusade`, `LaunchMini`, `ResetMiniCooldown` (`HOLCrusadeSubsystem.cpp:473`, `:527`, `:532`) passent par `UHOLCrusadeBoard` (`HOLCrusadeBoard.cpp:58-82`) jusqu'au script `HOLCrusadeBoardScript.as:72-112`. Leurs seuls appelants sont les tests (`Source/HeroesOfLiberty/Tests/HOLCrusadeSubsystemTests.cpp:128`, `:148`, `:153`). `MiniCrusadeTroops` n'a aucun appelant hors tests de script (`HOLCrusadeRules_Test.as`).
+
+### A valider
+
+  - Les trois nombres de l'issue (or 40 %, Désillusion 120 s, recharges 240 s et 480 s) et le pourcentage de 30 % sont indicatifs ; aucune décision D ne les fixe (D136 dit « or réduit » et « longue recharge » sans chiffre).
+  - Le pourcentage s'applique au maximum de la croisade (commanderies x 10), sans le contingent maltais de palier 3 (hors enveloppe, D189) : intention à confirmer.
+  - L'or du succès se calcule sur l'or de l'appel principal passé par l'appelant ; avec une recharge de l'appel principal en cours, quelle base prendre n'est pas dit.
+  - Il reste à écrire le lot C++ du branchement (choix du Sénéchal au palier 3, bouton, annonce D88, détection du succès et de l'échec, Désillusion sur le moral, déclencheur de la Contre-croisade).
+
 ## Avancement
 
 - SAURON-1127m7 (2026-11-27 18:4x-18:5x, branche crusade-next-1127m7 depuis crusade-size-1127m6, sans C++) : Templiers, taille de la mini-croisade du Senechal (D136) en regle pure script (HOLCrusadeRules::MiniCrusadeTroops : 30 % de l enveloppe, plafonne par l armee disponible, pourcentage en parametre), rouge 75c6df6 vu 18:52 (tests 2379/2381), correctif 7b730c0 ; reste : or reduit, Desillusion, recharge propre, branchement = lot C++ Templiers ; a integrer
