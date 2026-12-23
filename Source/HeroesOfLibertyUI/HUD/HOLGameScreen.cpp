@@ -3,6 +3,7 @@
 
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Blueprint/WidgetTree.h"
+#include "Art/HOLArtVisual.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
@@ -439,6 +440,8 @@ void UHOLGameScreen::NativeTick(const FGeometry& MyGeometry, const float InDelta
 			|| ShownGridTypes.Contains(FName(TEXT("NecroticCurse")))
 			// FARAMIR-2230 (BUG Defi, journal 22:53: RefreshGrid called once, never after the cast): the Knight's Defi cell too, its seconds move with time alone.
 			|| ShownGridTypes.Contains(FName(TEXT("KnightChallenge")))
+			// CELEBORN-0957: the Damned Lord's Great Harvest cell too, its recharge seconds move with time alone.
+			|| ShownGridTypes.Contains(FName(TEXT("GreatHarvest")))
 			|| ShownOrderTypes.ContainsByPredicate([](const FName& OrderType)
 			{
 				// The D cell's key is Deploy / Pack at rest and Mounting<n> / Dismounting<n> while it moves (ReadDeployFace): refresh in all four (D869).
@@ -1112,9 +1115,10 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
 			: Command.Command == EHOLGridCommand::CrusadeCall ? FName(TEXT("CrusadeCall"))
 			: Command.Command == EHOLGridCommand::AlarmBell ? FName(TEXT("AlarmBell"))
+			: Command.Command == EHOLGridCommand::GreatHarvest ? FName(TEXT("GreatHarvest"))
 			: Command.Command == EHOLGridCommand::RaiseCorpse ? FName(TEXT("RaiseCorpse"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
-: Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : TEXT("CloseRanks"))
+: Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : Command.Ability == EHOLHeroAbility::LastBulwark ? TEXT("LastBulwark") : TEXT("CloseRanks"))
 			: Command.Command == EHOLGridCommand::Trade ? FName(*FString::Printf(TEXT("%s%s"), Command.bBuy ? TEXT("Buy") : TEXT("Sell"),
 				Command.Resource == EHOLResource::Wood ? TEXT("Wood") : Command.Resource == EHOLResource::Stone ? TEXT("Stone") : TEXT("Food")))
 			: Command.TypeName;
@@ -1149,6 +1153,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				ShownEngineTier = BoundTableState->GetTier(PlayerState->GetPlayerIndex());
 			}
 			GridCell->SetCommand(Name, bQueueFull || bTierBlocked || !(Missing == FHOLResources()) ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+			// ARWEN-1156x (D1103, D1104): the unit's icon behind its name; the name and the tooltip are unchanged.
+			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			GridCell->SetTooltip(Name, Cost, Missing, bTierBlocked ? GetResearchBlockText(HOLTechnology::EBlock::TierTooLow) : GetUnitEffect(Command.TypeName));
 			break;
 		}
@@ -1204,6 +1210,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			const FHOLResources Missing = GetMissing(Stock, Cost);
 			const FText Name = HOLGameNames::GetBuildingName(Command.TypeName, BuildType);
 			GridCell->SetCommand(Name, Missing == FHOLResources() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+			// ARWEN-1156x (D1103, D1104): the building's icon behind its name.
+			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			GridCell->SetTooltip(Name, Cost, Missing, GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(),
 					BoundPlayerState.Get() ? BoundPlayerState->GetPlayerIndex() : INDEX_NONE));
 			break;
@@ -1316,6 +1324,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::NecroticCurse:
 			case EHOLGridCommand::CrusadeCall:
 			case EHOLGridCommand::AlarmBell:
+			case EHOLGridCommand::GreatHarvest:
 			case EHOLGridCommand::RaiseCorpse:
 			case EHOLGridCommand::NecroticRage:
 			{
@@ -1387,7 +1396,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					}
 					FaceNumbers = { HOLZoneEffect::LightSealRadiusCm / 100, HOLZoneEffect::LightSealDurationMs / 1000, HOLZoneEffect::LightSealSlowPercent };
 				}
-				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse)
+				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse || Command.Command == EHOLGridCommand::GreatHarvest)
 				{
 					// GALADRIEL-1455 (ELROND-1415, D948): the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.
 					// GLORFINDEL-1240 (D948, D956): the seconds left of the crusade call's cool-down: the end ServerCrusadeCall mirrored into the slot's replicated PowerCooldownEndMs at index 7
@@ -1401,6 +1410,19 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 							const int32 CrusadeNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
 							const int32 CrusadeLeftMs = CrusadeState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), CrusadeMirrorIndex) - CrusadeNowMs;
 							FaceCooldownSeconds = CrusadeLeftMs > 0 ? FMath::CeilToInt(CrusadeLeftMs / 1000.f) : 0;
+						}
+					}
+					// CELEBORN-0957 (D1089): the seconds left of the Great Harvest recharge: the end ServerCastGreatHarvest mirrored into the slot's replicated PowerCooldownEndMs at index 8
+					// (HOLGreatHarvest::MirrorCooldownIndex, Script/Factions/HOLGreatHarvest.as; a Legions seat holds no Dawn Reinforcements column). Reading only.
+					if (Command.Command == EHOLGridCommand::GreatHarvest)
+					{
+						const AHOLGameState* HarvestState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+						if (HarvestState && PlayerState)
+						{
+							constexpr int32 HarvestMirrorIndex = 8; // HOLGreatHarvest::MirrorCooldownIndex.
+							const int32 HarvestNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
+							const int32 HarvestLeftMs = HarvestState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), HarvestMirrorIndex) - HarvestNowMs;
+							FaceCooldownSeconds = HarvestLeftMs > 0 ? FMath::CeilToInt(HarvestLeftMs / 1000.f) : 0;
 						}
 					}
 					FaceNumbers.Reset();
@@ -1430,6 +1452,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					Command.CooldownSeconds, FaceCooldownSeconds, FaceUnlockLevel, FaceNumbers, Face))
 				{
 					GridCell->SetCommand(Face.Label, Face.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+					// ARWEN-1156x (D1103, D1104): the hero's CloseRanks and Banner icons (the other faces of this case have none).
+					GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 					GridCell->SetTooltip(Face.TooltipName, FHOLResources(), FHOLResources(), Face.TooltipEffect);
 				}
 				else
@@ -1485,6 +1509,11 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	}
 	const FHOLGridCellFill& Fill = GridFrameFill[Cell];
 	Target->SetCommand(Fill.Name, Fill.State);
+	if (!Fill.IconPath.IsEmpty())
+	{
+		// After SetCommand, which drops the icon (ARWEN-1156x, D1103, D1104).
+		Target->SetIcon(Fill.IconPath);
+	}
 	if (!Fill.Status.IsEmpty())
 	{
 		// After SetCommand, which clears the status (the cell is reused for the next command).
@@ -1500,6 +1529,40 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 		ShownTradeLabels[Cell] = Target->DescribeContent();
 	}
 	return true;
+}
+
+FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey)
+{
+	// The same two steps as HOLGarrisonFrameRules::UnitIconPath / HOLFactionInfoRules::BuildingIconPath (the script, which RefreshGrid cannot call): the art asset's Icon first,
+	// then the conventional path. A path that names no texture is not tested here (the cell shows the name alone then).
+	switch (Command)
+	{
+	case EHOLGridCommand::Produce:
+	case EHOLGridCommand::Build:
+	{
+		if (TypeName.IsNone())
+		{
+			return FString();
+		}
+		const FString ArtIcon = UHOLArtVisualRegistry::GetArtIconPath(nullptr, TypeName, FactionKey);
+		if (!ArtIcon.IsEmpty())
+		{
+			return ArtIcon;
+		}
+		const bool bBuilding = Command == EHOLGridCommand::Build;
+		const FString Type = TypeName.ToString();
+		return FString::Printf(TEXT("/Game/UI/Icons/%s/%s_%s.%s_%s"), bBuilding ? TEXT("Buildings") : TEXT("Units"), bBuilding ? TEXT("T_Building") : TEXT("T_Unit"), *Type,
+			bBuilding ? TEXT("T_Building") : TEXT("T_Unit"), *Type);
+	}
+	case EHOLGridCommand::HeroAbility:
+	{
+		// The hero block's own icons (HOLHeroBlock.as LoadAbilityIcon); the aura is passive and the ultimate has none yet.
+		const TCHAR* Name = Ability == EHOLHeroAbility::CloseRanks ? TEXT("T_Icon_CloseRanks") : Ability == EHOLHeroAbility::Banner ? TEXT("T_Icon_Banner") : nullptr;
+		return Name ? FString::Printf(TEXT("/Game/UI/Icons/%s.%s"), Name, Name) : FString();
+	}
+	default:
+		return FString();
+	}
 }
 
 int32 UHOLGameScreen::GetBoundTier() const
@@ -1524,6 +1587,8 @@ void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const
 	const FHOLResources Missing = GetMissing(Stock, Cost);
 	const FText Name = HOLGameNames::GetBuildingName(TypeName, BuildType);
 	Cell->SetCommand(Name, !bGreyed && Missing == FHOLResources() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+	// ARWEN-1156x (D1103, D1104): the age panels' building cells carry the same icon as the builders' grid.
+	Cell->SetIcon(GetGridCommandIconPath(EHOLGridCommand::Build, TypeName, EHOLHeroAbility::Aura, LocalFactionKey()));
 	// D960: a greyed building whose age is reached says its own reason (the lane it needs), given by the script; the age otherwise.
 	const FText GreyedReason = LockReason.IsEmpty() ? LOCTEXT("AgeLocked", "Palier non atteint") : LockReason;
 	Cell->SetTooltip(Name, Cost, Missing, bGreyed ? GreyedReason : GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(), PlayerIndex));

@@ -131,10 +131,19 @@ namespace HOLCommandGrid
 		Context.bMonkUnit |= IsSealCasterType(TypeName);
 		Context.bKnightUnit |= TypeName == FName(TEXT("VirtuousKnight"));
 		Context.bNecromancerUnit |= TypeName == FName(TEXT("Necromancer"));
+		Context.bDamnedLord |= TypeName == FName(TEXT("DamnedLord"));
 	}
+	void NoteHeroLevel(FHOLGridContext& Context, const int32 Level)
+	{
+		if (Context.bHero || Context.bDamnedLord)
+		{
+			Context.HeroLevel = Level;
+		}
+	}
+
 	int32 GetHeroAbilityCell(const EHOLHeroAbility Ability)
 	{
-		return Ability == EHOLHeroAbility::CloseRanks ? 0 : Ability == EHOLHeroAbility::Banner ? 1 : INDEX_NONE;
+		return Ability == EHOLHeroAbility::CloseRanks ? 0 : Ability == EHOLHeroAbility::Banner ? 1 : Ability == EHOLHeroAbility::LastBulwark ? 2 : INDEX_NONE;
 	}
 
 	int32 GetTradeCell(const EHOLResource Resource, const bool bBuy)

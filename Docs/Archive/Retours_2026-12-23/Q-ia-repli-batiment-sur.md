@@ -1,0 +1,16 @@
+# [À RÉPONDRE] Q-ia-repli-batiment-sur : dans quel bâtiment l'IA replie-t-elle son Roi quand son Forum tombe (Régicide, D365) ?
+
+Contexte (GALADRIEL-0805, D365 : « le Roi entre dans tout bâtiment à garnison ; l'IA le replie vers le bâtiment sûr le plus proche ») : à la chute du Forum le Roi est éjecté (D351, fait) et, aujourd'hui, `HOLAIForum::KingOrder` le renvoie à son « poste » derrière le Forum en ruine, à découvert. Le texte ne dit pas ce qu'est un bâtiment « sûr » : seuls les types à places de garnison peuvent l'accueillir (Forum, Chapelle, Centre secondaire, Atelier de siège, tours, Citadelle).
+
+Options (pour le joueur : où se cache le Roi de l'IA après la chute de son Forum, donc où il faut aller le chercher) :
+- A. Le bâtiment fini du camp de l'IA, avec une place libre, qui n'a pas été frappé depuis 20 s et sans soldat ennemi menaçant à 18 m, le plus PROCHE du Roi (tout type à garnison : Chapelle, Centre secondaire, tour...). Le Roi file au plus près ; il peut entrer dans une Chapelle peu défendue.
+- B. Seulement une fortification (Tour de bois, Tour de pierre, Tour renforcée, Citadelle), même conditions que A, le plus proche ; sans fortification sûre, le Roi garde son poste actuel. Plus dur à tuer, mais l'IA qui n'a pas de tour laisse son Roi à découvert.
+- C. Le bâtiment sûr le plus ÉLOIGNÉ des soldats ennemis (puis du centre ennemi), même conditions que A ; le Roi traverse parfois la base mais se cache loin de l'attaque.
+- Autre : à préciser (ex. : le bâtiment le plus proche du poste du Roi, ou le Centre secondaire d'abord).
+
+Recommandation : A (c'est la lecture littérale de D365 « le plus proche » et la plus simple à expliquer au joueur ; B et C se règlent par la même cvar si l'essai montre un Roi pris dans une Chapelle).
+
+Valeur par défaut codée : A, derrière `hol.AI.KingRefuge` (0 = pas de repli, comportement d'avant ; 1 = A ; 2 = B ; 3 = C) ; quand l'utilisateur répond, une ligne à changer. Règle dans `Script/AI/HOLAIForum.as` (`HOLAIForum::KingRefuge`), appelée par `HOLAIBrain` étape 3c, test `Script/AI/HOLAIKingRefuge_Test.as`.
+
+Precision GALADRIEL-0900 (2026-12-23, run du scenario ai_king_refuge) : avec la regle A le Roi est entre dans le CENTRE PRINCIPAL (MainCentre, 10 places, le plus proche), pas dans la Chapelle. Question en plus pour la regle A : le Centre principal est-il un refuge voulu ? Option A1 (code, defaut) : oui, tout batiment a garnison, Centre compris ; option A2 : Chapelle, tours et Centres secondaires seulement (le Centre principal est exclu) ; Autre : a preciser. Recommandation : A1 (le Centre est le batiment le plus defendu ; A2 se fait par une ligne de HOLAIForum::KingRefuge si l'essai montre un Roi qui se cache au coeur de la base). Defaut code : A1.
+Reponse (utilisateur, 2026-12-23, REPONSES-1026, réponse globale « tout comme recommandé sauf 7, je recommande de commencer le travail de faire une icone pour chaque et d'avoir le nom et les explications dans le hover de la case et le 12 qui est B ») : A et A1 (recommandés). Le Roi va au bâtiment sûr le plus proche, tout type à garnison, Centre principal compris : défaut codé `hol.AI.KingRefuge` 1 confirmé, aucun code. Décision D1107 (Docs/GDD/Systemes/14_VictoireModesEtMomentum.md) ; tâche prio:52 mise à jour (REPONSES-1026).

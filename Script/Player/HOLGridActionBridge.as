@@ -28,6 +28,9 @@ namespace HOLGridActionBridgeScript
 			// GALADRIEL-1435c: the C++ keeps only the Necromancers' ids for the curse's cell.
 			Context.bNecromancerUnit = true;
 			Context.NecromancerUnitId = SelectedUnitIds[0];
+			// CELEBORN-0935: the C++ keeps only the Damned Lords' ids for the Great Harvest's cell.
+			Context.bDamnedLord = true;
+			Context.DamnedLordUnitId = SelectedUnitIds[0];
 		}
 
 		FHOLGridActionView Verdict = HOLCommandGridAction::Decide(Context, CellView);

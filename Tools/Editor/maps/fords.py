@@ -135,6 +135,12 @@ def axis_points(recipe):
     return out
 
 
+def camp_zones(recipe):
+    """GLORFINDEL-1101: [(x, y, radius)] the neutral camps keep away from (common.camp_avoid): the water's axis, every SAMPLE, each disc the water's
+    half width wide (camp_sites adds CAMP_ZONE_CLEAR to it, so a camp is 24 m from the axis at least). Les Gues Petite's two camps stood ON the river."""
+    return [(x, y, WATER_WIDTH / 2.0) for x, y in axis_points(recipe)]
+
+
 def keep_out_of(recipe):
     reach = WATER_WIDTH / 2.0 + WATER_CLEAR
 

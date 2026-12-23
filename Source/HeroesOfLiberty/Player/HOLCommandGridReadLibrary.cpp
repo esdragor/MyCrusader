@@ -35,13 +35,14 @@ namespace HOLCommandGridReadLibraryPrivate
 		Out.bMonkUnit = View.bMonkUnit;
 		Out.bKnightUnit = View.bKnightUnit;
 		Out.bNecromancerUnit = View.bNecromancerUnit;
+		Out.bDamnedLord = View.bDamnedLord;
 		Out.bCrusadeSeat = View.bCrusadeSeat;
 		Out.bSecondaryCentre = View.bSecondaryCentre;
 		Out.bPrimaryForum = View.bPrimaryForum;
 		Out.SpecializationTier = View.SpecializationTier;
 		Out.SpecializationPendingOption = View.SpecializationPendingOption;
 		Out.SpecializationRemainingMs = View.SpecializationRemainingMs;
-		for (int32 Ability = 0; Ability < 3 && Ability < View.HeroCooldownSeconds.Num(); ++Ability)
+		for (int32 Ability = 0; Ability < 4 && Ability < View.HeroCooldownSeconds.Num(); ++Ability)
 		{
 			Out.HeroCooldownSeconds[Ability] = View.HeroCooldownSeconds[Ability];
 		}

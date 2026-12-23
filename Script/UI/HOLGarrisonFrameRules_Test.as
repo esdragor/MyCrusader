@@ -1,6 +1,22 @@
 // HOLGarrisonFrameRules (F7 lot 4a, D813 Q-garrison-ui Q1 = C): the frame draws a garrison for the player's own finished building with places only;
 // each value asserted is computed by HOLGarrisonView through the rule from the occupants it is given.
 
+// FARAMIR-0805 (EtapeDefini, Fortifications: "affichage en en/ja du bouton Sortir tous", fix 20ff49165). EFFECT: the label the frame puts on the button is read
+// through the localisation of the current language: switched to ja it is the Game.po translation, not the French source text. The switch goes through
+// HOLForumMessagesRead::SetLanguageName (the Settings > Language path, which also loads the game's .locres in the test editor; see HOLTopBar_Test.as).
+// Only ja is asserted: the test process language is en-US and the editor does not load the game .locres for it (HOLForumMessagesReadLibrary.cpp:110-117),
+// so en reads the French source text here; en is checked in Game.po (HOLGameScreen,UngarrisonAllName = "Unload all").
+void Test_GarrisonFrameUngarrisonAllLabelFollowsTheLanguage(FUnitTest& T)
+{
+	const FString Previous = HOLForumMessagesRead::SetLanguageName("ja");
+	const FString TextJa = HOLGarrisonFrameRules::UngarrisonAllLabel().ToString();
+	HOLForumMessagesRead::SetLanguageName(Previous);
+	const FString TextSource = HOLGarrisonFrameRules::UngarrisonAllLabel().ToString();
+
+	T.AssertEquals(TextSource, "Sortir tous", "the source text of the button, in the process language");
+	T.AssertTrue(TextJa.Len() > 0 && TextJa != TextSource, f"ja: a translated label, not the French source text (got '{TextJa}')");
+}
+
 void Test_GarrisonFrameOwnFinishedBuildingDrawsTheGarrison(FUnitTest& T)
 {
 	TArray<int> Occupants;

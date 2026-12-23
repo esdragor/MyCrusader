@@ -34,6 +34,7 @@ enum class EHOLGridCommandKind : uint8
 	RaiseCorpse,
 	Patrol,
 	AlarmBell,
+	GreatHarvest,
 };
 
 /** EHOLCommandFeedback as a UENUM, same order. */
@@ -138,6 +139,9 @@ struct FHOLGridContextView
 	bool bKnightUnit = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bNecromancerUnit = false;
+	/** CELEBORN-0935: the Damned Lord is among the units commanded (the Great Harvest cell, chosen by HOLCommandGridRules.as). */
+	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
+	bool bDamnedLord = false;
 	UPROPERTY(BlueprintReadWrite, Category = "HeroesOfLiberty|CommandGrid")
 	bool bCrusadeSeat = false;
 	/** FHOLGridContext::bSecondaryCentre (GLORFINDEL-1320, D883). */

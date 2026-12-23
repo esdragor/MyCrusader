@@ -49,6 +49,10 @@ struct FHOLHeroSheet
 	UPROPERTY()
 	int32 BannerEndStep = -1;
 
+	/** CELEBORN-0830: the step Dernier Rempart's zone falls at (every machine shows its announcement); -1: never launched. */
+	UPROPERTY()
+	int32 LastBulwarkEndStep = -1;
+
 	/** T3: the families holding a seal (3 talents) and a key talent (5), one bit per family (D103, shown to the scouting adversary, D203). */
 	UPROPERTY()
 	uint8 TalentSeals = 0;
@@ -74,7 +78,7 @@ struct FHOLHeroSheet
 	bool operator==(const FHOLHeroSheet& Other) const
 	{
 		return Level == Other.Level && Health == Other.Health && State == Other.State && Cries == Other.Cries
-			&& BannerLocation == Other.BannerLocation && BannerEndStep == Other.BannerEndStep
+			&& BannerLocation == Other.BannerLocation && BannerEndStep == Other.BannerEndStep && LastBulwarkEndStep == Other.LastBulwarkEndStep
 			&& TalentSeals == Other.TalentSeals && TalentKeys == Other.TalentKeys
 			&& DuelCode == Other.DuelCode && DuelOpponent == Other.DuelOpponent && DuelEndStep == Other.DuelEndStep
 			&& DuelCenter == Other.DuelCenter && DuelRadius == Other.DuelRadius;

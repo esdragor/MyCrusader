@@ -11,3 +11,4 @@ Options :
 Recommandation : B si l'attente du joueur est « +10 % de dégâts », C si la technologie doit changer les matchs ; A seulement si elle doit rester mineure.
 
 Valeur par défaut codée : A (10 %, colonne Percent de TemperedHalberds dans Technologies.csv ; une ligne à changer pour la valeur, le point d'application B demande un changement de script/C++ dans GetVersusAttackPercent).
+Reponse (utilisateur, 2026-12-23, par l'interface de choix, REPONSES-1026) : « B : +10 % du coup (Recommandé) ». +10 % du coup final du Hallebardier contre l'infanterie lourde (contre un Homme d'armes : 12 -> 13,2), même colonne Percent = 10 de TemperedHalberds, autre point d'application (`HOLTechnology::GetVersusAttackPercent` / `HOLCombat::GetDamage`). PAS le défaut A : non codé. Décision D1105 (Docs/GDD/Systemes/11_Technologies.md) ; tâche 11_Technologies.md prio:131 (Hallebardes trempées, test rouge d'abord) (REPONSES-1026).

@@ -63,6 +63,8 @@ enum class EHOLGridCommand : uint8
 	Patrol,
 	/** GLORFINDEL-1320 (D883, answer 2026-12-11): the alarm bell of the finished secondary centre (Context.bSecondaryCentre); cell HOLCommandGridRules::GetAlarmBellCell (key W); instant order, no aim: the executor garrisons the owner's Peasants near the building in it (UHOLControllerCommandLibrary::RequestAlarmBellSelected); same number as EHOLGridCommandKind::AlarmBell. */
 	AlarmBell,
+	/** CELEBORN-0935 (D36, D55, D1089): the Damned Lord's Great Harvest, level 10 cell of his kit (Context.bDamnedLord); cell HOLCommandGridRules::GetGreatHarvestCell; instant order, no aim: the script's answer carries the Lord, the executor calls the server RPC ServerCastGreatHarvest (rule, level and cool-down are the server's); same number as EHOLGridCommandKind::GreatHarvest. */
+	GreatHarvest,
 };
 
 /** A cell's command and the type it names (the unit produced, the building placed). */
@@ -188,12 +190,14 @@ struct FHOLGridContext
 	bool bKnightUnit = false;
 	/** GALADRIEL-1435c: a Necromancer is among the units commanded (the cell is chosen by HOLCommandGridRules.as). */
 	bool bNecromancerUnit = false;
+	/** CELEBORN-0935 (D1089): a Damned Lord is among the units commanded (the Great Harvest cell, chosen by HOLCommandGridRules.as). */
+	bool bDamnedLord = false;
 	/** ELROND-1415 (D948): the selected building is the main Forum of a Templar seat (the crusade call cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */
 	bool bCrusadeSeat = false;
 	/** GLORFINDEL-1320 (D883): the selected building is a secondary centre (the alarm bell cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */
 	bool bSecondaryCentre = false;
 	int32 HeroLevel = 0;
-	int32 HeroCooldownSeconds[3] = {};
+	int32 HeroCooldownSeconds[4] = {};
 	/** The types builders build, their cell and their age (BuildGridSlot, Age of the building type table). */
 	TArray<FHOLBuildable> Buildable;
 	/** The last age the player has reached (P3: AHOLGameState::GetTier, the tier his hero level opens): the panels after it greyed. */
@@ -353,6 +357,8 @@ namespace HOLCommandGrid
 	HEROESOFLIBERTY_API int32 GetRageCell();
 	/** B2: reads one selected unit's type into the grid context: a Damned Warrior sets bRageUnit, a Monk sets bMonkUnit (what the player controller calls per selected unit). */
 	HEROESOFLIBERTY_API void NoteSelectedUnitType(FHOLGridContext& Context, FName TypeName);
+	/** CELEBORN-1101 (D1081, D1089): the hero level the grid reads (Context.HeroLevel). It is wanted for a carrier of the hero abilities (Context.bHero) AND for the Damned Lord (Context.bDamnedLord: not a carrier, yet his Great Harvest cell opens at a level); any other selection keeps 0. */
+	HEROESOFLIBERTY_API void NoteHeroLevel(FHOLGridContext& Context, int32 Level);
 	/** D1011: true for a unit type that can cast the Seal of Light: the Monk and the Dawn's Luminous Monk (the grid cell and the player controller's caster filter). */
 	HEROESOFLIBERTY_API bool IsSealCasterType(FName TypeName);
 

@@ -42,7 +42,7 @@ hol.Units.Move -14100 -3300 1
 wait 3
 hol.Units.Report 60
 # Lecture : le Paysan de slot 1 (depart x - y = -9000, cote sud-est) doit rester du cote sud-est (x - y > -9500). Rouge = il est passe par une fente.
-hol.Wall.DiagonalProbe -9500 1 -13300 -4300
+hol.Wall.DiagonalProbe -9500 1 -13300 -4300 1 -1 -14950 -5450 -11950 -2450
 waitlog WALLFINE diagonal crossed=0
 # CELEBORN-1435d mesure de fuite : un Paysan pose EN PLEIN dans la piece 15 (-13450, -3950) doit etre repousse par le corps de 1 m (put back out >= 1) ; Footprint watch rapporte les corps dans une empreinte.
 hol.Units.Spawn 1 -13450 -3950 1 Peasant 1

@@ -40,12 +40,33 @@ struct FHOLAIKingData
 
 	// His orders are given at most this often (s).
 	float OrderEvery = 3.f;
+
+	// A garrison building hit within this many seconds is under attack: not a refuge (D365, Q-ia-repli-batiment-sur).
+	float RefugeCalmSeconds = 20.f;
 }
+
+// Where the King falls back when the forum has fallen (D365; Retours/Q-ia-repli-batiment-sur.md [A REPONDRE], the default is the recommended A):
+// 0 = nowhere (he keeps his post, the behaviour before), 1 = A the nearest safe garrison building, 2 = B a fortification only, 3 = C the safe
+// building farthest from the enemy soldiers.
+const FConsoleVariable CVar_AIKingRefuge("hol.AI.KingRefuge", 1);
 
 // What the slot remembers of its King's orders between two thoughts.
 struct FHOLAIKingMemory
 {
 	float LastOrder = -1000.f;
+	// D365 (GALADRIEL-0935): the building the King was sent into (forum fallen), kept by its location so the garrison exit leaves him there
+	// (a garrisoned King is not in the summary). Cleared when the forum is up again or that building is gone.
+	bool bHasRefuge = false;
+	FVector RefugeLocation;
+}
+
+// What the brain does with its King on this thought (HOLAIBrain step 3c, D365): 0 = nothing, 1 = go into the building Building (index into
+// Summary.Buildings), 2 = walk to Where (his post).
+struct FHOLAIKingChoice
+{
+	int Action = 0;
+	int Building = -1;
+	FVector Where;
 }
 
 // What the weighing of the lives decides when the forum is attacked (D579): Fight = the army goes whatever the ratio (Easy); Rules = the
@@ -257,6 +278,130 @@ namespace HOLAIForum
 		return false;
 	}
 
+	const int KingActionNone = 0;
+	const int KingActionRefuge = 1;
+	const int KingActionMove = 2;
+
+	// The order of the brain's step 3c (GALADRIEL-0830): the refuge comes BEFORE the post. Nothing within Data.OrderEvery of the last order; else the
+	// building of KingRefuge (Memory untouched: the brain stamps it once the order is accepted); else the post (KingOrder stamps Memory).
+	FHOLAIKingChoice KingChoice(int PlayerIndex, int Rule, FHOLAIKingMemory& Memory, const FHOLAISummary& Summary, const FHOLAIKingData& Data, float Now)
+	{
+		FHOLAIKingChoice Choice;
+		if (!Summary.bHasKing || Now - Memory.LastOrder < Data.OrderEvery)
+		{
+			return Choice;
+		}
+		const int RefugeAt = KingRefuge(PlayerIndex, Rule, Summary, Data);
+		if (RefugeAt >= 0)
+		{
+			Choice.Action = KingActionRefuge;
+			Choice.Building = RefugeAt;
+			return Choice;
+		}
+		FVector Where;
+		if (KingOrder(Memory, Summary, Data, Now, Where))
+		{
+			Choice.Action = KingActionMove;
+			Choice.Where = Where;
+		}
+		return Choice;
+	}
+
+	// D365 (GALADRIEL-0957): is the remembered refuge still the King's? Not once the own forum stands again (rebuilt: he comes out and goes back to
+	// his post) nor when no own building stands at the remembered place any more. The brain (step 3c) clears the memory with it; the garrison exit
+	// then empties the building (HOLAIGarrisonExit::TowersToEmpty). Only exists under hol.AI.KingRefuge (the memory is stamped when the order is accepted).
+	bool RefugeStillHeld(int PlayerIndex, const FHOLAIKingMemory& Memory, const FHOLAISummary& Summary)
+	{
+		if (!Memory.bHasRefuge)
+		{
+			return false;
+		}
+		if (Summary.bHasOwnForum && !Summary.OwnForum.bDown)
+		{
+			return false;
+		}
+		for (int Each = 0; Each < Summary.Buildings.Num(); Each++)
+		{
+			if (Summary.Buildings[Each].OwnerPlayer == PlayerIndex && HOLAIArmy::FlatDistance(Summary.Buildings[Each].Location, Memory.RefugeLocation) <= HOLAIGarrisonExit::RefugeSameBuilding)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// The King's refuge rules (Retours/Q-ia-repli-batiment-sur.md [A REPONDRE], D365): 0 = none (he keeps his post), 1 = A the nearest safe garrison building
+	// (default), 2 = B a fortification only, 3 = C the safe building farthest from the enemy soldiers.
+	const int RefugeOff = 0;
+	const int RefugeNearest = 1;
+	const int RefugeFortification = 2;
+	const int RefugeFarthest = 3;
+
+	int KingRefugeRuleFromCVar()
+	{
+		return CVar_AIKingRefuge.GetInt();
+	}
+
+	// The types that count as a fortification for rule B.
+	bool IsFortification(FName Type)
+	{
+		return Type == n"TowerWood" || Type == n"StoneTower" || Type == n"ReinforcedTower" || Type == n"Citadel";
+	}
+
+	// The index (into Summary.Buildings) of the building the King enters now, -1 for none. Only when the own forum has fallen (Regicide, a King
+	// alive). Safe = the slot's own, finished, a free place, not hit within Data.RefugeCalmSeconds, no enemy soldier within Data.DangerRadius
+	// of it. Rule A the nearest to the King, B the same among fortifications, C the farthest from the enemy soldiers (nearest to the King on a tie).
+	int KingRefuge(int PlayerIndex, int Rule, const FHOLAISummary& Summary, const FHOLAIKingData& Data)
+	{
+		if (Rule <= RefugeOff || !Summary.bRegicide || !Summary.bHasKing || !Summary.bHasOwnForum || !Summary.OwnForum.bDown)
+		{
+			return -1;
+		}
+		int Best = -1;
+		float BestDistance = 0.f;
+		float BestEnemy = 0.f;
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding Building = Summary.Buildings[Index];
+			if (Building.OwnerPlayer != PlayerIndex || Building.State != EHOLConstructionState::Finished || HOLGarrison::FreeSlots(Building.GarrisonSlots, Building.Occupants) <= 0)
+			{
+				continue;
+			}
+			if (Rule == RefugeFortification && !IsFortification(Building.TypeName))
+			{
+				continue;
+			}
+			if (Building.SecondsSinceHit >= 0.f && Building.SecondsSinceHit <= Data.RefugeCalmSeconds)
+			{
+				continue;
+			}
+			float NearestEnemy = 1000000000.f;
+			for (int Each = 0; Each < Summary.Enemies.Num(); Each++)
+			{
+				if (HOLAIArmy::IsThreatening(Summary.Enemies[Each]))
+				{
+					NearestEnemy = Math::Min(NearestEnemy, HOLAIArmy::FlatDistance(Summary.Enemies[Each].Location, Building.Location));
+				}
+			}
+			if (NearestEnemy <= Data.DangerRadius)
+			{
+				continue;
+			}
+			const float Distance = HOLAIArmy::FlatDistance(Summary.King.Location, Building.Location);
+			bool bBetter = Best < 0;
+			if (!bBetter)
+			{
+				bBetter = (Rule == RefugeFarthest && NearestEnemy != BestEnemy) ? NearestEnemy > BestEnemy : Distance < BestDistance;
+			}
+			if (bBetter)
+			{
+				Best = Index;
+				BestDistance = Distance;
+				BestEnemy = NearestEnemy;
+			}
+		}
+		return Best;
+	}
 	// The enemy King, alive and known: where to send the wave in Regicide (bFound false without; From then).
 	FVector KingTarget(const FHOLAISummary& Summary, FVector From, bool& bFound)
 	{

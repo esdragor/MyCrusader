@@ -70,31 +70,8 @@ void Test_LastBulwarkLethalBlowLeavesTheFloor(FUnitTest& T)
 	T.AssertEquals(1.f, HOLLastBulwark::FloorHealth(), "the fiche's floor is 1 HP");
 }
 
-// The whole effect through the real chain DamageApplied -> HealAtEnd: three blows of 60 on a 100 HP protected unit leave it at 1 HP having taken 99; at the end it recovers the rule's share of the
-// 99 damage taken, never above what it lacks; the unit that was not protected got nothing from the chain.
-void Test_LastBulwarkEndHealIsAShareOfTheDamageTaken(FUnitTest& T)
-{
-	// The unit stood at 100 HP and the combat chain (floor 1 HP) took it to the floor: it took 99 (the chain's floor is C++, HOLMorale::FloorCappedDamage).
-	const float MaxHealth = 200.f;
-	const float Health = HOLLastBulwark::FloorHealth();
-	const float Taken = 99.f;
-	const float Heal = HOLLastBulwark::HealAtEnd(Taken, Health, MaxHealth);
-	const float Expected = Taken * float(HOLLastBulwark::HealPercent()) / 100.f;
-	T.AssertTrue(HOLLastBulwark::HealPercent() > 0, "the end heal is a real share");
-	T.AssertTrue(Heal > 0.f, "the unit recovers part of the damage at the end");
-	T.AssertEquals(Expected, Heal, "the end heal is the rule's share of the damage taken");
-	T.AssertTrue(Heal < Taken, "it recovers only PART of the damage, not all of it");
-}
-
-// The end heal never goes above the maximum health, and a unit that died anyway (it was not protected) is not raised.
-void Test_LastBulwarkEndHealNeverOverhealsNorRaisesTheDead(FUnitTest& T)
-{
-	T.AssertEquals(3.f, HOLLastBulwark::HealAtEnd(1000.f, 97.f, 100.f), "a nearly full unit gets only what it lacks");
-	T.AssertEquals(0.f, HOLLastBulwark::HealAtEnd(1000.f, 100.f, 100.f), "a full unit gets nothing");
-	T.AssertEquals(0.f, HOLLastBulwark::HealAtEnd(1000.f, 0.f, 100.f), "a dead unit is not raised");
-	T.AssertEquals(0.f, HOLLastBulwark::HealAtEnd(0.f, 1.f, 100.f), "no damage taken, nothing to recover");
-	T.AssertEquals(0.f, HOLLastBulwark::HealAtEnd(50.f, 1.f, 0.f), "a unit without a maximum gains nothing");
-}
+// CELEBORN-0935: the end heal (a share of the damage taken, never above what the unit lacks, nothing for the dead) has a single source, the Morale processor (C++); its tests are
+// HeroesOfLiberty.LastBulwark.EndHealRule and EndHealChain (HOLLastBulwarkTests.cpp). The script twin HealAtEnd and its two tests are retired.
 
 // The fiche's figures are the defaults of the cvars: ~10 s, a floor of 1 HP (above); the zone is "large" (more than the Banner's reach of a few metres) and the heal is a partial share.
 void Test_LastBulwarkDefaultsFollowTheFiche(FUnitTest& T)

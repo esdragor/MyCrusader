@@ -172,7 +172,7 @@ int HeroAbilityRefusal(int SenderSlot, EHOLHeroAbility Ability)
 {
 	if (SenderSlot < 0 || SenderSlot >= HOLRpcSlots)
 		return 1;
-	if (Ability != EHOLHeroAbility::CloseRanks && Ability != EHOLHeroAbility::Banner)
+	if (Ability != EHOLHeroAbility::CloseRanks && Ability != EHOLHeroAbility::Banner && Ability != EHOLHeroAbility::LastBulwark)
 		return 2;
 	return 0;
 }
@@ -1511,6 +1511,10 @@ for (FString Command : Commands)
 			return;
 		}
 		GreatHarvestCooldownEndMs.Add(LordUnitId, Decision.NewCooldownEndMs);
+		// CELEBORN-0957: the end of the recharge is mirrored into the slot's replicated PowerCooldownEndMs for the clients (the grid cell shows the seconds left).
+		AHOLGameState MirrorState = Cast<AHOLGameState>(Gameplay::GetGameState());
+		if (MirrorState != nullptr)
+			MirrorState.SetPowerCooldownEndMs(Slot, HOLGreatHarvest::MirrorCooldownIndex(), Decision.NewCooldownEndMs);
 		Log(n"LogHOLMatch", f"RpcUnitAbility: Great Harvest announced by the Damned Lord {LordUnitId} of slot {Slot}");
 	}
 

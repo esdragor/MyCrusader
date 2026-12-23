@@ -31,6 +31,7 @@ namespace HOLCommandGridRules
 	const int ForumLaneMovedCell = 3;
 	const int HeroAbilityCloseRanks = 1;
 	const int HeroAbilityBanner = 2;
+	const int HeroAbilityLastBulwark = 3;
 	const float LockedAgePanelOpacity = 0.55f;
 
 	int GetNumCells() { return NumCells; }
@@ -88,6 +89,12 @@ namespace HOLCommandGridRules
 		return 8;
 	}
 
+	// CELEBORN-0935 (D36, D55, D1089): the Damned Lord's Great Harvest cell (key C, cell 10 of the AZERTY grid A Z E R / Q S D F / W X C V; X is the necromancer's cell 9: free among the hero's A Z E, the Seal's R, the Defi's W, the necromancer's S/V cells and the orders); the ONLY place of this choice.
+	int GetGreatHarvestCell()
+	{
+		return 10;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{
@@ -103,6 +110,11 @@ namespace HOLCommandGridRules
 		if (Ability == HeroAbilityBanner)
 		{
 			return 1;
+		}
+		// CELEBORN-0830: Dernier Rempart on E (cell 2), taken by the rage when a rage unit is selected with the hero (GetCommand tests the rage first).
+		if (Ability == HeroAbilityLastBulwark)
+		{
+			return 2;
 		}
 		return -1;
 	}
@@ -309,6 +321,13 @@ namespace HOLCommandGridRules
 			Result.Command = EHOLGridCommandKind::NecroticRage;
 			return Result;
 		}
+		if (Context.bDamnedLord && Cell == GetGreatHarvestCell())
+		{
+			// CELEBORN-0935 (D36, D55, D1089): the Damned Lord's level 10 cell; shown greyed under the unlock level (the server refuses it too: ServerCastGreatHarvest -> HOLGreatHarvest::Decide).
+			Result.Command = EHOLGridCommandKind::GreatHarvest;
+			Result.bGreyed = Context.HeroLevel < HOLGreatHarvest::UnlockLevel();
+			return Result;
+		}
 		if (Context.bHero)
 		{
 			if (Cell == GetHeroAbilityCell(HeroAbilityCloseRanks))
@@ -318,6 +337,10 @@ namespace HOLCommandGridRules
 			if (Cell == GetHeroAbilityCell(HeroAbilityBanner))
 			{
 				Result = MakeHeroAbilityCommand(Context, HeroAbilityBanner);
+			}
+			if (Cell == GetHeroAbilityCell(HeroAbilityLastBulwark))
+			{
+				Result = MakeHeroAbilityCommand(Context, HeroAbilityLastBulwark);
 			}
 		}
 		return Result;

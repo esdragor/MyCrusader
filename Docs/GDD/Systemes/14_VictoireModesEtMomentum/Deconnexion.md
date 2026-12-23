@@ -28,13 +28,37 @@
 
 > Note de lecture (découpage des docs, D510) : Parties périmées : « puis la défaite » ne vaut que pour un joueur seul dans son camp quand il n'y a que deux camps (D718) ; l'IA tient la place dès l'ouverture de la fenêtre (D717) ; les technologies et les recherches sont gardées aussi (D719).
 
+## Valeurs actuelles (lues dans le code)
+
+Constat du 2026-12-23 (FARAMIR-0957, valeurs lues dans la branche faramir-v6-0935, aucun essai en jeu). La règle est en C++ (`Source/HeroesOfLiberty/Match/HOLDisconnectRules.h/.cpp`, `HOLGameState.cpp`, `HeroesOfLibertyGameModeBase.cpp`, `Net/HOLManagerClientRules.cpp`) ; l'IA qui tient le siège et la pastille du tableau sont en script (`Script/AI/HOLAIHold.as`, `Script/UI/HOLPlayerTable.as`, `Script/UI/HOLWaitBanner.as`).
+
+  - **Détection** : `ConnectionTimeout=20.0` dans `Config/DefaultEngine.ini:130` (20 s, D510 ; le client garde son délai de connexion initiale de 60 s).
+  - **Fenêtre** : 180 s par défaut (`FHOLDisconnectRules::DefaultWindowSeconds`), réglable par la variable `hol.Match.DisconnectWindowSeconds` ou la ligne de commande `-HOLDisconnectWindow=<s>` (`HeroesOfLibertyGameModeBase.cpp:128-131`, `:162`) ; une seule source, le serveur (D721). L'horloge de la fenêtre **se fige pendant une pause** (`AHOLGameState::GetWindowClock`, `HOLGameState.h:796`, `WindowPausedSeconds` répliqué ; 3 pauses par partie, `hol.Match.PausesPerMatch`) : D720 tenu.
+  - **Qui garde son siège** (`KeepsSlot`) : un siège humain **nommé** d'une partie lancée par le gestionnaire, la partie commencée (pas en attente des joueurs), non finie, le siège non vaincu. Le siège garde son stock et ses technologies du départ (`FHOLAbsentSlot`, D719) et les rend au retour ; le retour est refusé une fois le siège vaincu ou la partie finie (`MayReturn`).
+  - **Fin de fenêtre** (`GetWindowEnd`, D718) : **défaite** (motif « déconnecté ») si le joueur est seul dans son camp et qu'il n'y a que deux camps (1v1, 1 contre 2) ; sinon **l'IA garde le siège jusqu'au bout** (`bWindowOver`, l'entrée reste pour son retour). Un siège fermé ou inconnu : défaite.
+  - **IA qui tient le siège** (`HOLAIHold.as:33-43`, Q-hold-scope = C) : économie, technologies, défense, production militaire de défense et cavalerie légère seulement (D732) ; aucune vague lancée (une vague sortie est rappelée), aucun bâtiment hors de la base (`FilterBuild`, `BaseRadius` provisoire), aucun duel cherché ni accepté. Au retour, l'IA lâche le siège.
+  - **Bandeau** (`HOLWaitBanner.as`, `FormatAbsentLine`) : « Bob : connexion perdue — m:ss » (le temps restant, arrondi vers le haut, jamais plus que la fenêtre), puis « Bob : de retour » pendant 5 s (`BackNoticeSeconds`). Tableau des joueurs (`HOLPlayerTable.as:165-173`) : pastille « Connexion perdue » ou « IA » (l'IA l'emporte) sur la ligne du nom.
+  - **Reconnexion** : le serveur expulse l'ancienne connexion d'un nom qui revient et lui rend le siège (`HeroesOfLibertyGameModeBase.cpp:335`, D721 / D732). Le client qui a perdu la partie retente le même siège toutes les 3 s (`hol.Net.ReconnectInterval`, `FHOLReconnectRules::DefaultIntervalSeconds`) jusqu'à la fin de la fenêtre, avec la ligne « Connexion perdue — nouvelle tentative, m:ss » (`HOLManagerClientRules.cpp:575-600`).
+  - **Outils** : `hol.Net.FakeAbsent [Nom] [Secondes]` (bandeau en solo, pour une capture) et `hol.Disconnect.Report` (une ligne par siège nommé : présent / absent, IA tient, secondes restantes, fenêtre finie, vaincu).
+
+### À valider
+
+  - **Rayon de la base tenue par l'IA** : `BaseRadius` vaut 3000 (30 m, `HOLAIHold.as:23`) et le code le dit « chiffre provisoire » (Q-hold-scope, `HOLAIHold.as:4`). Le fixer pour que « sans expansion » ait un chiffre au GDD.
+  - **Diplomatie** : D722 veut que l'IA remplaçante ne propose, n'accepte ni ne refuse rien (propositions en attente jusqu'au retour) ; je n'ai pas retrouvé de règle qui l'impose pour un siège absent (seul le masque des sièges absents ou tenus va au tableau, `HOLPlayersTableReadLibrary.cpp:34`). À vérifier dans `DisconnectInProgress.md` (T10) puis par un essai.
+  - **Pause levée d'office** : D720 dit que la pause est levée si le joueur qui l'a mise se déconnecte ; la règle n'a pas été relue (seuls `GetWindowClock` et `WindowPausedSeconds` l'ont été).
+  - **Bouton « Annuler »** de l'écran de reconnexion (D721) et texte « Bob a quitté la partie » (D722) : non retrouvés dans les fichiers lus.
+  - **Reste du dossier** : T10 (scénarios, dont `disconnect_look` à rejouer) ; aucun scénario n'a été joué dans cette relecture.
+
 ## Avancement
+- FARAMIR-0957 (2026-12-23 10:0x, faramir-v6-0935 b2aeb3135, sans C++) : section « Valeurs actuelles (lues dans le code) » ecrite dans la branche : detection 20 s, fenetre 180 s figee par la pause, fin de fenetre par les camps (D718), IA qui tient le siege (economie, defense, cavalerie legere, aucune vague ni duel), bandeau, reconnexion toutes les 3 s : conformes au GDD ; a verifier : rayon de la base tenue (provisoire), IA remplacante en Diplomatie, pause levee d office, bouton Annuler ; a integrer
 
 - Déconnexion : T0 à T9 faits ; reste T10 (scénarios, dont `disconnect_look` à rejouer), à vérifier
 
 ## Tâches
+- [ ] {prio:345 wt:libre} (docs + essai, Deconnexion, D720 / D721 / D722, FARAMIR-0957 2026-12-23) verifier les 4 points « A verifier » de la section « Valeurs actuelles » (rayon de la base tenue par l IA, IA remplacante muette en Diplomatie, pause levee d office si son auteur se deconnecte, bouton Annuler de l ecran de reconnexion) puis T10 : rejouer disconnect_look.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-09 13:55 (CELEBORN-1352, sans C++) : T10 disconnect_look DEJA FAIT, rien a rejouer : l'utilisateur l'a joue sur le build de main (Elrond, af7f494) le 2026-11-07 15:4x = OK (pastille 'Connexion perdue', pastille 'IA', bandeau 3:00, retour ; geste interne hol.Net.FakeLoss), commit 65d8f132 ; preflight PASS de GLORFINDEL-15 (12:53) ; scenarios disconnect_1v1 / hold / pause / review / team presents dans Tools\Scenarios. Ligne suivante d'EtapeDefini.md prise sans essai ni decision : Diplomatie 'Q + clic sur un neutre' = jamais reproduit, a rouvrir seulement si l'utilisateur le revoit (rien a faire) ; 'Sa posture' dans main (d64af895), validation de l'utilisateur toujours a confirmer. La ligne Avancement ci-dessus est perimee (a retirer a la fusion de la session principale).
+- 2026-12-23 10:0x FARAMIR-0957 (faramir-v6-0935 b2aeb3135, docs, sans C++, rouge sans objet) : 2e chapitre non commence = Deconnexion.md (domaine pris dans Domaines_pris.md 10:02 ; git log --all --grep Deconnexion.md vide). Lu : HOLDisconnectRules.h/.cpp, HeroesOfLibertyGameModeBase.cpp:97-163 et :335, HOLGameState.h:796, HOLManagerClientRules.cpp:575-600, DefaultEngine.ini:130, HOLAIHold.as, HOLPlayerTable.as:165-173. Reste : 4 points a verifier (tache prio:345), T10 (disconnect_look).

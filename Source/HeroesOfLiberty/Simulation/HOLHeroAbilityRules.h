@@ -18,6 +18,8 @@ enum class EHOLHeroAbility : uint8
 	CloseRanks,
 	/** Bannière de l'Aube (J8c-Q3): planted on a point, it gives the aura there for a while. */
 	Banner,
+	/** Dernier Rempart (CELEBORN-0805, D36, D371, D1090): the level 10 ultimate; its rule is Script/Factions/HOLLastBulwark.as, the launch is UHOLHeroSubsystem::CastLastBulwark. */
+	LastBulwark,
 };
 
 /**
@@ -66,7 +68,14 @@ namespace HOLHeroAbility
 	/** How long a banner stands (J8c-Q3). */
 	constexpr int32 BannerDurationMs = 45000;
 
-	/** The hero's level an ability opens at (D52: aura and cry at 1, banner at 4). */
+	/** Dernier Rempart (CELEBORN-0805): the zone's radius (cm) and duration (ms), READ from the script's cvars hol.Paladin.LastBulwark* (one source: Script/Factions/HOLLastBulwark.as, D836); their defaults when the script is not loaded. */
+	HEROESOFLIBERTY_API int32 GetLastBulwarkRadiusCm();
+	HEROESOFLIBERTY_API int32 GetLastBulwarkDurationMs();
+
+	/** CELEBORN-0900 (D1090): the share (percent) of the damage taken that Dernier Rempart gives back at its end (script cvar hol.Paladin.LastBulwarkHealPercent, 50). */
+	HEROESOFLIBERTY_API int32 GetLastBulwarkHealPercent();
+
+	/** The hero's level an ability opens at (D52: aura and cry at 1, banner at 4, Dernier Rempart at 10). */
 	HEROESOFLIBERTY_API int32 GetUnlockLevel(EHOLHeroAbility Ability);
 
 	/** Whether a hero of Level has Ability. */

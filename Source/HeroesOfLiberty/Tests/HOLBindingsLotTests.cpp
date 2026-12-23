@@ -93,6 +93,8 @@ bool FHOLBindingsLightSealTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Patrol follows RaiseCorpse (GLORFINDEL-1044, case F)"), static_cast<int32>(EHOLGridCommand::Patrol), static_cast<int32>(EHOLGridCommand::RaiseCorpse) + 1);
 	TestEqual(TEXT("AlarmBell has the same number in the rule's enum and the script's UENUM (GLORFINDEL-1320, D883)"), static_cast<uint8>(EHOLGridCommandKind::AlarmBell), static_cast<uint8>(EHOLGridCommand::AlarmBell));
 	TestEqual(TEXT("AlarmBell follows Patrol"), static_cast<int32>(EHOLGridCommand::AlarmBell), static_cast<int32>(EHOLGridCommand::Patrol) + 1);
+	TestEqual(TEXT("GreatHarvest has the same number in the rule's enum and the script's UENUM (CELEBORN-0935, D1089)"), static_cast<uint8>(EHOLGridCommandKind::GreatHarvest), static_cast<uint8>(EHOLGridCommand::GreatHarvest));
+	TestEqual(TEXT("GreatHarvest follows AlarmBell"), static_cast<int32>(EHOLGridCommand::GreatHarvest), static_cast<int32>(EHOLGridCommand::AlarmBell) + 1);
 	FHOLGridContext Context;
 	TestFalse(TEXT("bMonkUnit false by default"), Context.bMonkUnit);
 	FHOLGridContextView View;
@@ -615,6 +617,30 @@ bool FHOLScriptUnitDrainHealthTest::RunTest(const FString& Parameters)
 	}
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);
+	return true;
+}
+
+// CELEBORN-1101 (D1081, D1089): the Damned Lord is not a carrier of the hero abilities (Context.bHero stays false for him), yet his Great Harvest cell opens at a hero level: the level the grid reads (Context.HeroLevel)
+// must be filled for him too (scenario great_harvest_cell: the cell stayed greyed at level 6 because the level was only read for a carrier). A Spearman keeps 0.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridHeroLevelOfTheLordTest, "HeroesOfLiberty.Player.CommandGrid.HeroLevelOfTheLord", UE::HeroesOfLiberty::Tests::BindingsLot::Flags)
+bool FHOLGridHeroLevelOfTheLordTest::RunTest(const FString& Parameters)
+{
+	FHOLGridContext Lord;
+	HOLCommandGrid::NoteSelectedUnitType(Lord, FName(TEXT("DamnedLord")));
+	TestTrue(TEXT("the Damned Lord is flagged"), Lord.bDamnedLord);
+	TestFalse(TEXT("the Damned Lord is not a carrier of the hero abilities (D1081)"), Lord.bHero);
+	HOLCommandGrid::NoteHeroLevel(Lord, 6);
+	TestEqual(TEXT("the grid reads the Lord's level 6"), Lord.HeroLevel, 6);
+
+	FHOLGridContext Spearman;
+	HOLCommandGrid::NoteSelectedUnitType(Spearman, FName(TEXT("Spearman")));
+	HOLCommandGrid::NoteHeroLevel(Spearman, 6);
+	TestEqual(TEXT("a Spearman selection keeps level 0"), Spearman.HeroLevel, 0);
+
+	FHOLGridContext Paladin;
+	Paladin.bHero = true;
+	HOLCommandGrid::NoteHeroLevel(Paladin, 4);
+	TestEqual(TEXT("a carrier keeps reading his level"), Paladin.HeroLevel, 4);
 	return true;
 }
 

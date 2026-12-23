@@ -166,6 +166,36 @@ namespace HOLMorale
 		return FMath::Min(Damage, FMath::Max(0.f, Health - LastBulwarkFloorHealth));
 	}
 
+	float StepLastBulwarkLedger(FHOLLastBulwarkLedger& Ledger, const FHOLMoraleState& State, const float Health, const int32 HealPercent)
+	{
+		const bool bUnder = Has(State, LastBulwarkEffectId);
+		if (Ledger.PreviousHealth < 0.f)
+		{
+			if (bUnder)
+			{
+				Ledger.PreviousHealth = Health; // the effect has just been laid: the ledger opens at this health
+				Ledger.PeakHealth = Health;
+				Ledger.DamageTaken = 0.f;
+			}
+			return 0.f; // nothing was running
+		}
+		if (Health < Ledger.PreviousHealth)
+		{
+			Ledger.DamageTaken += Ledger.PreviousHealth - Health; // the health that really fell since the last step (the floor already applied by the combat)
+		}
+		Ledger.PeakHealth = FMath::Max(Ledger.PeakHealth, Health);
+		if (bUnder)
+		{
+			Ledger.PreviousHealth = Health;
+			return 0.f;
+		}
+		// The effect has ended: the share of the damage taken, never above what the unit lacks from its best health under the effect; a dead unit gains nothing.
+		const float Share = Ledger.DamageTaken * static_cast<float>(FMath::Clamp(HealPercent, 0, 100)) / 100.f;
+		const float Heal = Health > 0.f ? FMath::Min(Share, FMath::Max(0.f, Ledger.PeakHealth - Health)) : 0.f;
+		Ledger = FHOLLastBulwarkLedger();
+		return Heal;
+	}
+
 	namespace
 	{
 		// Of two benefit percents of one effect, the one with the larger magnitude.

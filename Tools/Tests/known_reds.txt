@@ -5,3 +5,4 @@
 # Partie "tests" (SAURON-1116n) : une ligne peut nommer un test (chemin complet, ex. HeroesOfLiberty.Match...) ; la partie tests est
 # un rouge connu quand TOUS ses tests KO sont listes ici, une REGRESSION des qu'un seul ne l'est pas (Find-KnownTestRed).
 HeroesOfLiberty.Map.Table | 2026-12-22 | bSitesLaidByMaps = true (e7319e293) : 33 of the 40 Content/Maps files hold no HOLSiteLayout until the one regeneration of the maps (prio:245, editor only); remove this line when it is done.
+HeroesOfLiberty.UI.GridCell.NameInStatusZone | 2026-12-23 | the status of 2 lines (D889) and the key band leave the name 1 line, and "Improved Alarm Bell" (W cell, en) still takes 2 at its readable bound (0.60): overflow; question Retours\Q-haldir-0900-alarm-bell-w.md (HALDIR-0900); remove this line when fixed.

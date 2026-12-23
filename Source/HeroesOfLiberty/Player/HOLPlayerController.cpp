@@ -2594,13 +2594,13 @@ void AHOLPlayerController::GetUnitsContext(FHOLGridContext& Context) const
 				HOLCommandGrid::NoteSelectedUnitType(Context, RageView.TypeName);
 			}
 		}
-		if (Context.bHero)
+		if (Context.bHero || Context.bDamnedLord)
 		{
 			const int32 Slot = GetHOLPlayerState()->GetPlayerIndex();
-			Context.HeroLevel = UHOLHeroLibrary::GetHeroLevel(this, Slot);
+			HOLCommandGrid::NoteHeroLevel(Context, UHOLHeroLibrary::GetHeroLevel(this, Slot));
 			const int32 Step = UHOLHeroLibrary::GetServerStep(this);
 			const int32 RateHz = FMath::Max(1, UHOLHeroLibrary::GetSimulationRateHz());
-			for (const EHOLHeroAbility Ability : { EHOLHeroAbility::CloseRanks, EHOLHeroAbility::Banner })
+			for (const EHOLHeroAbility Ability : { EHOLHeroAbility::CloseRanks, EHOLHeroAbility::Banner, EHOLHeroAbility::LastBulwark })
 			{
 				const int32 ReadyStep = UHOLHeroLibrary::GetHeroAbilityReadyStep(this, Slot, Ability);
 				Context.HeroCooldownSeconds[static_cast<int32>(Ability)] = Step >= 0 && ReadyStep > Step
@@ -2764,6 +2764,7 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 	case EHOLGridCommand::RaiseCorpse:
 	case EHOLGridCommand::CrusadeCall:
 	case EHOLGridCommand::AlarmBell:
+	case EHOLGridCommand::GreatHarvest:
 	case EHOLGridCommand::Patrol:
 	case EHOLGridCommand::AttackMove:
 	case EHOLGridCommand::Stop:
@@ -2779,10 +2780,10 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		TArray<int32> SelectedIds;
 		for (const uint32 SelectedId : GetOwnSelectedUnits())
 		{
-			if (Command.Command == EHOLGridCommand::LightSeal || Command.Command == EHOLGridCommand::KnightChallenge || Command.Command == EHOLGridCommand::NecroticCurse || Command.Command == EHOLGridCommand::RaiseCorpse)
+			if (Command.Command == EHOLGridCommand::LightSeal || Command.Command == EHOLGridCommand::KnightChallenge || Command.Command == EHOLGridCommand::NecroticCurse || Command.Command == EHOLGridCommand::RaiseCorpse || Command.Command == EHOLGridCommand::GreatHarvest)
 			{
 				FHOLUnitView Selected;
-				if (!HOLUnitView::Find(*GetWorld(), SelectedId, Selected) || !(Command.Command == EHOLGridCommand::LightSeal ? HOLCommandGrid::IsSealCasterType(Selected.TypeName) : Selected.TypeName == FName(Command.Command == EHOLGridCommand::KnightChallenge ? TEXT("VirtuousKnight") : TEXT("Necromancer"))))
+				if (!HOLUnitView::Find(*GetWorld(), SelectedId, Selected) || !(Command.Command == EHOLGridCommand::LightSeal ? HOLCommandGrid::IsSealCasterType(Selected.TypeName) : Selected.TypeName == FName(Command.Command == EHOLGridCommand::KnightChallenge ? TEXT("VirtuousKnight") : Command.Command == EHOLGridCommand::GreatHarvest ? TEXT("DamnedLord") : TEXT("Necromancer"))))
 				{
 					continue;
 				}
@@ -2815,8 +2816,8 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		switch (Command.Command)
 		{
 		case EHOLGridCommand::HeroAbility:
-			UE_LOG(LogHOLMatch, Display, TEXT("Grid: hero cry"));
-			RequestHeroAbility(EHOLHeroAbility::CloseRanks, FVector::ZeroVector);
+			UE_LOG(LogHOLMatch, Display, TEXT("Grid: hero %s"), Command.Ability == EHOLHeroAbility::LastBulwark ? TEXT("last bulwark") : TEXT("cry"));
+			RequestHeroAbility(Command.Ability == EHOLHeroAbility::LastBulwark ? EHOLHeroAbility::LastBulwark : EHOLHeroAbility::CloseRanks, FVector::ZeroVector);
 			return;
 		case EHOLGridCommand::Stop:
 		case EHOLGridCommand::Hold:
@@ -2854,6 +2855,14 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 			// GLORFINDEL-1320 (D883): the secondary centre's alarm bell, an instant order without aim: the Peasants of the owner near the selected building enter its garrison.
 			UE_LOG(LogHOLMatch, Display, TEXT("Grid: alarm bell"));
 			UHOLControllerCommandLibrary::RequestAlarmBellSelected(this, UHOLControllerCommandLibrary::AlarmBellRadiusCm);
+			return;
+		case EHOLGridCommand::GreatHarvest:
+			// CELEBORN-0935 (D1089): the Damned Lord's Great Harvest, an instant order without aim: the server's ServerCastGreatHarvest decides (owner, level 10, alive, cool-down).
+			UE_LOG(LogHOLMatch, Display, TEXT("Grid: great harvest (Lord %d)"), Answer.UnitId);
+			if (Answer.UnitId > 0)
+			{
+				RequestCastGreatHarvest(static_cast<uint32>(Answer.UnitId));
+			}
 			return;
 		case EHOLGridCommand::NecroticRage:
 			UE_LOG(LogHOLMatch, Display, TEXT("Grid: necrotic rage"));
@@ -4640,6 +4649,13 @@ namespace HOLRpcScriptRoute_Haldir1117n
 		return CallFull(Controller, nullptr, TEXT("ServerHeroAbility"), TArrayView<const int32>(Args, 1), nullptr, &Location, nullptr, nullptr);
 	}
 
+	// CELEBORN-0935 (D1089): the Damned Lord's Great Harvest (script ServerCastGreatHarvest(int LordUnitId)): the one int.
+	bool RouteCastGreatHarvest(AHOLPlayerController* Controller, const int32 LordUnitId)
+	{
+		const int32 Args[1] = { LordUnitId };
+		return CallFull(Controller, nullptr, TEXT("ServerCastGreatHarvest"), TArrayView<const int32>(Args, 1), nullptr, nullptr, nullptr, nullptr);
+	}
+
 	// S1-d (D862): the Monk's unit ability (script ServerCastUnitAbility(int AbilityId, int UnitId, FVector Point)): the two ints in declaration order, the point.
 	bool RouteCastUnitAbility(AHOLPlayerController* Controller, const int32 AbilityId, const int32 UnitId, const FVector& Point)
 	{
@@ -4881,6 +4897,20 @@ void AHOLPlayerController::RequestCastUnitAbility(const int32 AbilityId, const u
 	}
 }
 
+void AHOLPlayerController::RequestCastGreatHarvest(const uint32 LordUnitId)
+{
+	if (IsSpectator() || LordUnitId == 0)
+	{
+		return;
+	}
+	const TArray<uint32> Caster{ LordUnitId };
+	UHOLFollowBridge::NativeManualOrder(this, Caster); // the Great Harvest is a manual order of the Lord: it ends his Follow
+	if (!HOLRpcScriptRoute_Haldir1117n::RouteCastGreatHarvest(this, static_cast<int32>(LordUnitId)))
+	{
+		HOLRpcScriptRoute_Haldir1117n::LogNotSent(TEXT("CastGreatHarvest"));
+	}
+}
+
 void AHOLPlayerController::RequestCastRage(const TConstArrayView<uint32> UnitIds)
 {
 	if (UnitIds.Num() > 0)
@@ -4914,10 +4944,10 @@ void AHOLPlayerController::DoHeroAbility(const EHOLHeroAbility Ability, const FV
 	// The player's own slot only (D288), an ability that is cast (not the aura, not a value out of the enum).
 	const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState();
 	UHOLCommandSubsystem* Commands = GetWorld()->GetSubsystem<UHOLCommandSubsystem>();
-	if (HOLPlayerState && Commands && (Ability == EHOLHeroAbility::CloseRanks || Ability == EHOLHeroAbility::Banner))
+	if (HOLPlayerState && Commands && (Ability == EHOLHeroAbility::CloseRanks || Ability == EHOLHeroAbility::Banner || Ability == EHOLHeroAbility::LastBulwark))
 	{
 		UE_LOG(LogHOLMatch, Display, TEXT("Hero ability order: slot %d %s queued"), HOLPlayerState->GetPlayerIndex(),
-			Ability == EHOLHeroAbility::CloseRanks ? TEXT("cry") : TEXT("banner"));
+			Ability == EHOLHeroAbility::CloseRanks ? TEXT("cry") : Ability == EHOLHeroAbility::LastBulwark ? TEXT("last bulwark") : TEXT("banner"));
 		Commands->IssueHeroAbilityOrder(HOLPlayerState->GetPlayerIndex(), Ability, Location);
 	}
 }

@@ -38,6 +38,8 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 	// What each slot's Peasants' flight remembers (IA2.6f).
 	TMap<int, FHOLAIFlight> Flights;
 	TMap<int, FHOLAIBuilders> SentBuilders;
+	// D1106: per slot, the try of its entrance gate (HOLAIRamparts::EntranceShiftOfTry; absent = 0, -1 = given up for good).
+	TMap<int, int> EntranceTries;
 
 	// The Peasants each slot has sent to rebuild its fallen forum (IA3.2), and when its King was last ordered (IA3.4).
 	TMap<int, FHOLAIForumMemory> Rebuilds;
@@ -98,7 +100,12 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		if (Issued > 0)
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Issued} garrison order(s)");
 		// S4-b exit (D696 Q2 A): the towers calm for hol.AI.GarrisonExitCalmSeconds let their occupants out (HOLAIGarrisonExit.as, UngarrisonAll as the AI's slot).
-		const TArray<int> ToEmpty = HOLAIGarrisonExit::TowersToEmpty(PlayerIndex, Summary, NoHits, HOLAIGarrison::ExitCalmSecondsFromCVar());
+		FHOLAIKingMemory KingRefuge;
+		Kings.Find(PlayerIndex, KingRefuge);
+		const TArray<int> ToEmpty = HOLAIGarrisonExit::TowersToEmpty(PlayerIndex, Summary, NoHits, HOLAIGarrison::ExitCalmSecondsFromCVar(), KingRefuge.bHasRefuge, KingRefuge.RefugeLocation);
+		// L29-3 (GALADRIEL-0935): one line per hypothesis (King missing from the summary, King far from the building, refuge not remembered).
+		if (ToEmpty.Num() > 0)
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: garrison exit empties {ToEmpty.Num()} building(s): bHasKing={Summary.bHasKing} King=({Summary.King.Location.X}, {Summary.King.Location.Y}) refuge={KingRefuge.bHasRefuge} at ({KingRefuge.RefugeLocation.X}, {KingRefuge.RefugeLocation.Y})");
 		int Emptied = 0;
 		for (int Each = 0; Each < ToEmpty.Num(); Each++)
 		{
@@ -305,6 +312,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FarmPlans.Remove(PlayerIndex);
 		Flights.Remove(PlayerIndex);
 		SentBuilders.Remove(PlayerIndex);
+		EntranceTries.Remove(PlayerIndex);
 		Rebuilds.Remove(PlayerIndex);
 		Kings.Remove(PlayerIndex);
 		RelayMemories.Remove(PlayerIndex);
@@ -340,6 +348,10 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 	// What each slot remembers of its sites under way, to build again the ones whose builder left (HOLAIOpening::ResumeSite).
 	TMap<int, FHOLAISiteMemory> SiteMemories;
 
+	// The soldiers the volcano bait took and the step of the last bait order (ELROND-0830): the relay does not send them back for 40 s.
+	TArray<int> VolcanoBaitIds;
+	int64 VolcanoBaitStep = -100000;
+
 	// The last reason a building could not be placed, per slot (written again only when it changes).
 	TMap<int, FString> LastBuildReason;
 
@@ -364,10 +376,18 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 				{
 					VolcanoLayouts.Add(HOLVolcano::GetSiteLayout(Site));
 				}
-				const FHOLAIBaitPlan Bait = HOLAIVolcano::PlanBait(VolcanoLevel, VolcanoSites, VolcanoLayouts, VolcanoSummary.Army, VolcanoData);
+				// ELROND-1100 (D1110): the bait ordered in the last 40 s (the same alert: its window is at most 30 s) stays the bait; VolcanoBaitIds is the memory, written below at each order.
+					TArray<int> KeptBait;
+					if (GetStepIndex() - VolcanoBaitStep < 800)
+					{
+						KeptBait = VolcanoBaitIds;
+					}
+					const FHOLAIBaitPlan Bait = HOLAIVolcano::PlanBait(VolcanoLevel, VolcanoSites, VolcanoLayouts, VolcanoSummary.Army, VolcanoData, KeptBait);
 				if (Bait.bSend)
 				{
 					HOLAIOrder::IssueAIMoveOrder(PlayerIndex, Bait.UnitIds, Bait.Target);
+					VolcanoBaitIds = Bait.UnitIds;
+					VolcanoBaitStep = GetStepIndex();
 					// ELROND-0950: a line for the scenario volcano_bait (waitlog) and the journal: who is sent, and where.
 					FVector BaitAt = Bait.Target;
 					for (int BaitIndex = 0; BaitIndex < VolcanoSummary.Army.Num(); BaitIndex++)
@@ -422,7 +442,9 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 				for (int TraceIndex = 0; TraceIndex < VolcanoSummary.Army.Num(); TraceIndex++)
 				{
 					const FHOLAIUnit& TraceUnit = VolcanoSummary.Army[TraceIndex];
-					if (TraceUnit.Type != n"LightCavalry" && TraceUnit.GarrisonKind != 2)
+					// ELROND-0805 (prio:64 RESTE, brief 3g): foot soldiers within 9000 cm of the target are traced too: the bait changed from unit 24 to unit 20 at 27 s
+					// in volcano_natural (the 02:00 run), and only the fast soldiers (none in that army) were traced.
+					if (TraceUnit.Type != n"LightCavalry" && TraceUnit.GarrisonKind != 2 && (TraceUnit.Location - TraceTarget).Size() > 9000.f)
 					{
 						continue;
 					}
@@ -706,7 +728,41 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FHOLAIKingMemory KingMemory;
 		Kings.Find(PlayerIndex, KingMemory);
 		FVector KingWhere;
-		if (HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere))
+		// D365: with the forum fallen the King goes into a safe garrison building (hol.AI.KingRefuge), else to his post as before.
+		bool bKingRefuge = false;
+		bool bKingPost = false;
+		const FHOLAIKingData KingData;
+		// D365 (GALADRIEL-0935): the remembered refuge ends with the fallen forum (rebuilt) or when no own building stands there any more.
+		if (KingMemory.bHasRefuge && !HOLAIForum::RefugeStillHeld(PlayerIndex, KingMemory, Summary))
+		{
+			KingMemory.bHasRefuge = false;
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King's refuge ends (forum rebuilt or building gone)");
+		}
+		const FHOLAIKingChoice KingChoice = HOLAIForum::KingChoice(PlayerIndex, HOLAIForum::KingRefugeRuleFromCVar(), KingMemory, Summary, KingData, Data.GameSeconds);
+		if (KingChoice.Action == HOLAIForum::KingActionRefuge && Summary.Buildings[KingChoice.Building].Actor != nullptr)
+		{
+			TArray<int> RefugeIds;
+			RefugeIds.Add(Summary.King.Id);
+			if (HOLAIGarrisonOrder::IssueAIGarrisonOrder(PlayerIndex, RefugeIds, Summary.Buildings[KingChoice.Building].Actor))
+			{
+				bKingRefuge = true;
+				KingMemory.LastOrder = Data.GameSeconds;
+				KingMemory.bHasRefuge = true;
+				KingMemory.RefugeLocation = Summary.Buildings[KingChoice.Building].Location;
+				Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King enters {Summary.Buildings[KingChoice.Building].TypeName} (refuge, forum fallen)");
+			}
+		}
+		else if (KingChoice.Action == HOLAIForum::KingActionMove)
+		{
+			bKingPost = true;
+			KingWhere = KingChoice.Where;
+		}
+		// The refuge refused (no Actor, order rejected): the old post, as before.
+		if (!bKingRefuge && !bKingPost && KingChoice.Action == HOLAIForum::KingActionRefuge)
+		{
+			bKingPost = HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere);
+		}
+		if (bKingPost)
 		{
 			TArray<int> KingIds;
 			KingIds.Add(Summary.King.Id);
@@ -1438,7 +1494,14 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FIntPoint MapMax;
 		TArray<FIntPoint> Occupied;
 		const double Tile = HOLConstructionRead::GetWallLineWorldAtPitch(SubDivision, MapMin, MapMax, Occupied);
-		const FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntrance(Summary, Tile, SubDivision);
+		// D1106: hol.AI.EntranceBlocked 0 keeps the old behaviour; otherwise the gate is the one of this slot's try (shifted along the wall after a refusal), none once given up.
+		const int BlockedMode = HOLAIRamparts::EntranceBlockedMode();
+		int Try = 0;
+		if (BlockedMode != 0 && EntranceTries.Find(PlayerIndex, Try) && Try < 0)
+		{
+			return -1;
+		}
+		const FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntranceShifted(Summary, Tile, SubDivision, BlockedMode != 0 ? Try : 0);
 		if (!Plan.bOk)
 		{
 			return -1;
@@ -1462,6 +1525,18 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		if (Builder < 0 || Summary.PeasantIds.Num() < Data.MinPeasantsToBuild || HOLAIOpening::SitesUnderWay(Summary) >= Data.MaxSites)
 		{
 			return -1;
+		}
+		if (BlockedMode != 0)
+		{
+			// D1106: the gate is tested BEFORE any wall piece; refused (rocks: off the navmesh), nothing is laid and the next think tries the next gate (mode 1) or never again (mode 2).
+			const int Refusal = HOLAIOrder::CheckAIPlacement(PlayerIndex, HOLWallLine::GateTypeName(), Pieces.Gate, Pieces.bAlongX ? 0.0f : 90.0f);
+			if (Refusal != 0)
+			{
+				const int NextTry = HOLAIRamparts::EntranceTryAfter(BlockedMode, Try, true);
+				EntranceTries.Add(PlayerIndex, NextTry);
+				Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: entrance gate refused at ({Plan.GatePoint.X}, {Plan.GatePoint.Y}) (refusal {Refusal}, try {Try}): nothing laid, next try {NextTry} (-1 = given up)");
+				return -1;
+			}
 		}
 		TArray<int> Builders;
 		Builders.Add(Builder);
@@ -1709,6 +1784,21 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave over, home");
 		}
 		NoteTutorialWave(PlayerIndex, Step, Summary.Level, Wave_);
+		if (Wave_.AttackIds.Num() > 0 || Wave_.HoldIds.Num() > 0)
+		{
+			// ELROND-0900 instrumentation (rule 3g): which soldiers the wave orders again, and which it stops in place.
+			FString AttackText;
+			for (int Shown = 0; Shown < Wave_.AttackIds.Num(); Shown++)
+			{
+				AttackText += f" {Wave_.AttackIds[Shown]}";
+			}
+			FString HoldText;
+			for (int Shown = 0; Shown < Wave_.HoldIds.Num(); Shown++)
+			{
+				HoldText += f" {Wave_.HoldIds[Shown]}";
+			}
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave orders attack-move [{AttackText} ] hold [{HoldText} ]");
+		}
 		if (Wave_.AttackIds.Num() > 0 && !HOLAIOrder::IssueAIAttackMoveOrder(PlayerIndex, Wave_.AttackIds, Wave_.AttackTarget))
 		{
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: wave order refused");
@@ -1831,6 +1921,11 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		const EHOLAIDifficulty Level = HOLAILives::Played(FullSummary.Level, Now, Data.Army.Lives);
 		const bool bAttacked = HOLAIArmy::Threat(FullSummary, Data.Army).bThreatened || State.bDefending;
 		const FVector From = FullSummary.bHasCentre ? FullSummary.CentreLocation : FVector(0, 0, 0);
+		Memory.Busy.Empty();
+		if (Step - VolcanoBaitStep < 800)
+		{
+			Memory.Busy = VolcanoBaitIds;
+		}
 		const FHOLAIRelayStep Result = HOLAIRelay::Step(Memory, Mode, Level, HOLAIArmy::WithoutWave(FullSummary, Wave), Relays, bAttacked, Now, From, FHOLAIRelayData());
 		RelayMemories.Add(PlayerIndex, Memory);
 		if (Result.Reason.Len() > 0)

@@ -205,6 +205,18 @@ namespace HOLCommandGridFace
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "AlarmBellName", "Cloche d'alarme");
 			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "AlarmBellEffect", "Les Paysans proches entrent en garnison dans ce Centre secondaire (dans la limite de ses places).");
 		}
+		else if (Command.Command == EHOLGridCommandKind::GreatHarvest)
+		{
+			// CELEBORN-0935 (D1089): a text cell (no icon, Placeholders.txt); greyed under level 10 (the rule); the cool-down is the server's (HOLGreatHarvest, 120 s) and is not mirrored to the cell yet.
+			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "GreatHarvestShort", "Moisson"), Facts.CooldownSeconds);
+			if (Command.bGreyed || Facts.CooldownSeconds > 0)
+			{
+				Result.State = EHOLGridFaceState::Greyed;
+			}
+			Result.ReportName = n"GreatHarvest";
+			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "GreatHarvestName", "Grande Moisson");
+			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "GreatHarvestEffect", "Le Seigneur damné exécute les ennemis blessés dans la zone annoncée et récupère de la vie (niveau 10).");
+		}
 		else if (Command.Command == EHOLGridCommandKind::NecroticRage)
 		{
 			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "NecroticRageShort", "Rage"), Facts.CooldownSeconds);
@@ -220,14 +232,19 @@ namespace HOLCommandGridFace
 		{
 			// Ability numbers: Aura 0, CloseRanks 1, Banner 2 (FHOLGridCommandView::Ability).
 			bool bBanner = Command.Ability == 2;
+			bool bBulwark = Command.Ability == 3;
 			bool bLocked = Facts.UnlockLevel > 0;
-			FText Short = bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerShort", "Bannière") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksShort", "Rangs");
+			FText Short = bBulwark ? NSLOCTEXT("HOLCommandGridFace", "LastBulwarkShort", "Rempart") : bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerShort", "Bannière") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksShort", "Rangs");
 			Result.Label = bLocked ? Short : WithCooldown(Short, Command.CooldownSeconds);
-			Result.ReportName = bBanner ? n"Banner" : n"CloseRanks";
-			Result.TooltipName = bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerName", "Bannière de l'Aube") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksName", "Serrez les rangs");
+			Result.ReportName = bBulwark ? n"LastBulwark" : bBanner ? n"Banner" : n"CloseRanks";
+			Result.TooltipName = bBulwark ? NSLOCTEXT("HOLCommandGridFace", "LastBulwarkName", "Dernier Rempart") : bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerName", "Bannière de l'Aube") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksName", "Serrez les rangs");
 			if (bLocked)
 			{
 				Result.TooltipEffect = FText::FromString(Fill(NSLOCTEXT("HOLGameScreen", "HeroAbilityLocked", "Niveau {0} requis").ToString(), "" + Facts.UnlockLevel));
+			}
+			else if (bBulwark)
+			{
+				Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "LastBulwarkEffect", "Les unités du héros et de ses alliés à 20 m ne tombent plus sous 1 PV pendant 10 s ; recharge 120 s");
 			}
 			else if (bBanner)
 			{

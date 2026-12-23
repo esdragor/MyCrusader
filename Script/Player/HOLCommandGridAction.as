@@ -26,6 +26,9 @@ struct FHOLGridActionContext
 	// GALADRIEL-1435c: a Necromancer is selected and the first of them (the caster of the curse), -1 when none.
 	bool bNecromancerUnit = false;
 	int NecromancerUnitId = -1;
+	// CELEBORN-0935: the Damned Lord is selected and the first of them (the caster of the Great Harvest), -1 when none.
+	bool bDamnedLord = false;
+	int DamnedLordUnitId = -1;
 }
 
 struct FHOLGridActionView
@@ -180,7 +183,7 @@ namespace HOLCommandGridAction
 				}
 				else
 				{
-					Result.Report = n"cry";
+					Result.Report = Command.Ability == 3 ? n"last bulwark" : n"cry";
 				}
 			}
 			return Result;
@@ -242,6 +245,17 @@ namespace HOLCommandGridAction
 			Result.Kind = EHOLGridActionKind::Send;
 			Result.Report = n"AlarmBell";
 		}
+		else if (Kind == EHOLGridCommandKind::GreatHarvest)
+		{
+			// CELEBORN-0935 (D1089): the Great Harvest is sent at once, no aim, with the first selected Damned Lord as caster (a greyed cell does nothing, above); the executor calls the server RPC ServerCastGreatHarvest.
+			if (!Context.bDamnedLord || Context.DamnedLordUnitId < 0)
+			{
+				return Result;
+			}
+			Result.Kind = EHOLGridActionKind::Send;
+			Result.UnitId = Context.DamnedLordUnitId;
+			Result.Report = n"GreatHarvest";
+		}
 		else if (Kind == EHOLGridCommandKind::CrusadeCall)
 		{
 			// DIAG-CROISADE-1925 (D88: the player DESIGNATES the target; the call sent at once had no aim, so the next ground click did nothing, the user's bug of crusade_button):
@@ -264,7 +278,7 @@ namespace HOLCommandGridAction
 			else
 			{
 				Result.Kind = EHOLGridActionKind::Send;
-				Result.Report = n"CloseRanks";
+				Result.Report = Command.Ability == 3 ? n"LastBulwark" : n"CloseRanks";
 			}
 		}
 		else if (Kind == EHOLGridCommandKind::AttackMove)

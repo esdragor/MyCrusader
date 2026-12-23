@@ -1,29 +1,35 @@
 # Volcan, partie NATURELLE (ELROND-0200, prio:64) : l'appat de l'IA Difficile sans site pose, sans fenetre avancee, sans unite de test
 # Steppe Petite, toi (slot 0, inactif) contre une IA Difficile (slot 1) avec cerveau, Catastrophe, graine 4242. Le volcan est celui de la carte (cratere (0, 0), une coulee vers chaque base). Rejeu du 02:00 : l'IA tient l'autel et l'alerte part vers 4 min 30 (77 s avant la lave a 4 min 41), l'appat est envoye a 34 s de la lave vers 5 min 23 ; la partie dure environ 7 min.
-# Les positions de camera sont dans le repere du forum de l IA (enemy) : forum a x = 17400 dans le monde, cratere a -17400, debut de coulee a -12400, bandeau a gauche. Les waits font 40 s (le pas d'une etape est borne a 60 s) ; quiet garde la marque du journal pour que waitlog volcano bait: voie la ligne meme si elle est deja ecrite. Aucun hol.Volcano.Site, aucun hol.Volcano.Window, aucun hol.Units.SpawnHere.
+# ELROND-0805 (prio:64 RESTE) : les cameras sont en coordonnees MONDE (hol.Camera.Focus X Y). Avant, hol.Camera.FocusNear <dx> <dy> enemy : le repere enemy est tourne de 180 degres autour du forum de l IA (monde = (16400 - dx, -dy), vu au rapport de camera : FocusNear -3400 -400 enemy donnait le point (19800, 400)), donc les 4 PNG cadraient 5000 cm a cote de l appat. Positions de l appat lues au journal du rejeu du 02:27 : a 34 s de la lave (14849, -136), a 29 s (11287, -821), la coulee commence en (5000, 0), le cratere est en (0, 0).
+# Les 280 premieres secondes de jeu (rien ne se passe avant l alerte) passent au ralenti inverse : console slomo 4 et 7 waits de 10 s d ecran = 280 s de jeu, puis slomo 1 avant l appat (preflight : wall 526 s > 520 avant). Les waits d ecran font 10 s ; quiet garde la marque du journal pour que waitlog volcano bait: voie la ligne meme si elle est deja ecrite. Aucun hol.Volcano.Site, aucun hol.Volcano.Window, aucun hol.Units.SpawnHere.
+# ELROND-0957 (prio:64 reste) : le scenario appelle hol.Test.Sanity en fin de vague (Watch des le debut) ; les spins #26 (tour de foule D641, ELROND-0935) et #17 (dump pris a la fin) y deviennent des lignes "Sanity: FAIL" du preflight.
 waitlog AI brain HOLAIBrain awake
-hol.Camera.FocusNear 0 0
+hol.Sanity.Watch 1
+hol.Camera.Focus 0 0
 frames 2
 hol.Volcano.Report
 capture volcano_natural_start
 note 1. Steppe Petite, le volcan est au centre (cratere (0, 0)) : rien n'est pose par le scenario ; l'IA Difficile joue seule contre toi (inactif).
-wait 40
+console slomo 4
+wait 10
 quiet hol.Volcano.Report
-wait 40
+wait 10
 quiet hol.Volcano.Report
-wait 40
+wait 10
 quiet hol.Volcano.Report
-wait 40
+wait 10
 quiet hol.Volcano.Report
-wait 40
+wait 10
 quiet hol.Volcano.Report
-wait 40
+wait 10
 quiet hol.Volcano.Report
-wait 40
+wait 10
 quiet hol.Volcano.Report
+console slomo 1
 waitlog volcano bait:
-hol.Camera.FocusNear -3400 -400 enemy
+hol.Camera.Focus 14800 -150
 frames 2
+hol.Camera.Report
 hol.Volcano.Report
 hol.HUD.Report 1
 waitlog HUD overlap:
@@ -31,19 +37,28 @@ capture volcano_natural_bait_sent
 note 2. L'IA vient d'envoyer son appat (journal volcano bait:, a 34 s de la lave) : un soldat de l'IA part seul de sa base vers le debut de la coulee (5000, 0), les autres restent ; le bandeau Volcan : eruption dans m:ss est en haut a gauche.
 quiet hol.Volcano.Report
 wait 5
-hol.Camera.FocusNear -6100 -800 enemy
+hol.Camera.Focus 11300 -600
 frames 2
+hol.Camera.Report
 capture volcano_natural_bait_walk
 note 3. L'appat en marche, seul, a 29 s de la lave.
 waitlog Volcano evacuation:
-hol.Camera.FocusNear -12400 0 enemy
+hol.Camera.Focus 5000 0
 frames 2
 hol.Volcano.Report
 capture volcano_natural_recalled
 note 4. L'evacuation a 15 s : le trace de la coulee au centre, l'appat rappele.
 wait 25
-hol.Camera.FocusNear -17400 0 enemy
+hol.Camera.Focus 0 0
 frames 2
 hol.Volcano.Report
 capture volcano_natural_erupt
 note 5. Apres l'eruption : la lave au centre.
+console slomo 4
+waitlog wave over, home
+hol.Sanity.DumpUnit 17
+wait 3
+hol.Test.Sanity
+hol.Sanity.DumpUnit -1
+frames 2
+note 6. ELROND-0957 : fin de la vague, le verdict est la ligne Sanity: du journal (les lignes SanityDump #17 disent ce que fait l'unite 17).

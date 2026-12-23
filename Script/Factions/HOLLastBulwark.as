@@ -67,14 +67,7 @@ namespace HOLLastBulwark
 
 	// (CELEBORN-1156: the script twin DamageApplied is gone; the floor lives once, in the combat chain: HOLMorale::FloorCappedDamage, CELEBORN-1046.)
 
-	// What a protected unit recovers at the end: the rule's share of the damage it took during the effect, never above what it lacks; a dead unit, or one without a maximum, gains nothing.
-	float HealAtEnd(float DamageTaken, float Health, float MaxHealth)
-	{
-		if (DamageTaken <= 0.f || Health <= 0.f || MaxHealth <= 0.f)
-			return 0.f;
-		const float Share = DamageTaken * float(HealPercent()) / 100.f;
-		return Math::Min(Share, Math::Max(0.f, MaxHealth - Health));
-	}
+	// (CELEBORN-0935: the script twin HealAtEnd is gone too; the end heal lives once, in the Morale processor: HOLMorale::StepLastBulwarkLedger, tests HeroesOfLiberty.LastBulwark.EndHealRule / EndHealChain. HealPercent above stays: C++ reads it.)
 
 	// CELEBORN-1156 (prio:53): the LAUNCH of the ultimate (rule only; the world binding is a C++ lot, see the report). STUB of the red commit: it accepts everything and poses nothing.
 	int EffectId()

@@ -6576,6 +6576,16 @@ if ($Parts -contains "net") {
         foreach ($Report in $ServerWheres) { $WhereMap = & $ParseWhere $Report; if ($Seen.Count -ge 10 -and @($Seen.Keys | Where-Object { -not $WhereMap.ContainsKey($_) }).Count -eq 0) { $Server = $WhereMap } }
         $Gaps = @(if ($Server) { foreach ($Id in $Seen.Keys) { [Math]::Sqrt([Math]::Pow($Seen[$Id][1] - $Server[$Id][1], 2) + [Math]::Pow($Seen[$Id][2] - $Server[$Id][2], 2)) } })
         $MaxGap = if ($Gaps.Count) { [Math]::Round(($Gaps | Measure-Object -Maximum).Maximum) } else { -1 }
+        # DIAG-ARWEN-1000 (net 2 clients red once, 172 cm): which server report the client's last report is compared to, and how far each report is from it.
+        $ClientWheres = @($ArmyLines | Select-String -Pattern "Units where: (.*)$" | ForEach-Object { $_.Matches[0].Groups[1].Value })
+        $DiagAll = @(for ($R = 0; $R -lt $ServerWheres.Count; ++$R) { $Map = & $ParseWhere $ServerWheres[$R]; if ($Seen.Count -ge 10 -and @($Seen.Keys | Where-Object { -not $Map.ContainsKey($_) }).Count -eq 0) {
+            "r$R=" + [Math]::Round((@($Seen.Keys | ForEach-Object { [Math]::Sqrt([Math]::Pow($Seen[$_][1] - $Map[$_][1], 2) + [Math]::Pow($Seen[$_][2] - $Map[$_][2], 2)) }) | Measure-Object -Maximum).Maximum) } })
+        $DiagUnits = if ($Server) { (@($Seen.Keys | Sort-Object { [int]$_ } | ForEach-Object { "#$_ slot $($Seen[$_][0]) " + [Math]::Round([Math]::Sqrt([Math]::Pow($Seen[$_][1] - $Server[$_][1], 2) + [Math]::Pow($Seen[$_][2] - $Server[$_][2], 2))) })) -join ', ' } else { 'no server report' }
+        $DiagSame = if ($ClientWheres.Count -ge 2) { $ClientWheres[-1] -eq $ClientWheres[-2] } else { 'n/a' }
+        $DiagDir = Join-Path $TestSaved "DIAG-ARWEN-1000"; New-Item -ItemType Directory -Force $DiagDir | Out-Null
+        $DiagStamp = Get-Date -Format "HHmmss"
+        foreach ($DiagLog in @($NetServerLog, $NetClient.Log)) { if ($DiagLog -and (Test-Path $DiagLog)) { Copy-Item $DiagLog (Join-Path $DiagDir "$DiagStamp-$(Split-Path $DiagLog -Leaf)") -Force -ErrorAction SilentlyContinue } }
+        Write-Host "  net army diag (client $N):$($ClientWheres.Count) client reports (last two identical: $DiagSame), $($ServerWheres.Count) server reports, max gap to each server report with the 10 units: $($DiagAll -join ' '); chosen = the last of them ($MaxGap cm); per unit: $DiagUnits"
         $Checks["client $N : the 10 units where the server has them ($($Seen.Count) seen, at most $MaxGap cm off)"] = ($Seen.Count -eq 10) -and ($Gaps.Count -eq 10) -and ($MaxGap -ge 0) -and ($MaxGap -le 100)
         foreach ($Slot in 0, 1) {
             $Ids = @($Seen.Keys | Where-Object { $Seen[$_][0] -eq $Slot })
@@ -7245,7 +7255,7 @@ if ($Parts -contains "net") {
     $AbTrueSheet = "$($AbServerLines | Select-String -Pattern "Hero sheet slot ${BobSlot}: .* (cries \d+ banner \S+ \S+ until -?\d+)" | Select-Object -Last 1 | ForEach-Object { $_.Matches[0].Groups[1].Value })"
     $AbReadySteps = @("$AbTrueReady" -split "," | ForEach-Object { [int]$_ })
     $AbChecks["server: the cry cast, refused again, the banner cast ($($AbOrders -join ', ')); ready $AbTrueReady; $AbTrueSheet"] =
-        (($AbOrders -join ",") -eq "cry cast,cry refused,banner cast") -and ($AbReadySteps.Count -eq 3) -and ($AbReadySteps[0] -eq 0) -and
+        (($AbOrders -join ",") -eq "cry cast,cry refused,banner cast") -and ($AbReadySteps.Count -eq 4) -and ($AbReadySteps[3] -eq 0) -and ($AbReadySteps[0] -eq 0) -and
         ($AbReadySteps[1] -gt 1200) -and ($AbReadySteps[2] -gt 2400) -and ($AbTrueSheet -match "^cries 1 banner 14665 299 until (\d+)$") -and
         ([int]$Matches[1] -eq $AbReadySteps[2] - 1500)
     foreach ($NetClient in $NetClients) {

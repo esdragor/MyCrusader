@@ -75,6 +75,7 @@ FHOLGridContextView UHOLCommandGridBoard::MakeContextView(const FHOLGridContext&
 	Out.bMonkUnit = Context.bMonkUnit;
 	Out.bKnightUnit = Context.bKnightUnit;
 	Out.bNecromancerUnit = Context.bNecromancerUnit;
+	Out.bDamnedLord = Context.bDamnedLord;
 	Out.bCrusadeSeat = Context.bCrusadeSeat;
 	Out.bSecondaryCentre = Context.bSecondaryCentre;
 	Out.HeroLevel = Context.HeroLevel;
@@ -86,7 +87,7 @@ FHOLGridContextView UHOLCommandGridBoard::MakeContextView(const FHOLGridContext&
 	Out.SpecializationPendingOption = Context.SpecializationPendingOption;
 	Out.SpecializationRemainingMs = Context.SpecializationRemainingMs;
 	Out.SpecializationFaction = Context.SpecializationFaction;
-	Out.HeroCooldownSeconds.Append(Context.HeroCooldownSeconds, 3);
+	Out.HeroCooldownSeconds.Append(Context.HeroCooldownSeconds, 4);
 	const int32 Count = Context.Buildable.Num();
 	Out.BuildableTypes.Reserve(Count);
 	Out.BuildableCells.Reserve(Count);
