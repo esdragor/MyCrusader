@@ -8,6 +8,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "HOLHeroSubsystem.generated.h"
 
+class AHOLBuilding;
 class AHOLPlayerState;
 enum class EHOLHeroAbility : uint8;
 enum class EHOLXPSource : uint8;
@@ -75,11 +76,18 @@ public:
 
 	/**
 	 * J8a.4: the slot's dead hero born again at full health by its forum: PlaceIndex -1 the main forum (it must stand),
-	 * another index one of the slot's other forums (none before D384). Born at the next step's start, through the
-	 * starting hero's path (RequestUnits). False: on a client, out of range, the slot defeated, its hero not dead (alive,
-	 * none, or a return already asked), or no such place.
+	 * another index one of the slot's other forums (FindOtherForums, D540, D384, D783). Born at the next step's start,
+	 * through the starting hero's path (RequestUnits). False: on a client, out of range, the slot defeated, its hero not
+	 * dead (alive, none, or a return already asked), or no such place.
 	 */
 	bool RequestReturn(int32 Slot, int32 PlaceIndex);
+
+	/**
+	 * D540, D384, D783: the slot's other forums, the places a hero can come back to besides its main forum: its finished
+	 * secondary centres (HOLBuildingTypeNames::SecondaryCentre), sorted by X then Y so that an index names the same forum
+	 * on every call. The one source of UHOLHeroLibrary::GetOtherForumPositions and of RequestReturn's PlaceIndex.
+	 */
+	static void FindOtherForums(const UWorld& World, int32 Slot, TArray<const AHOLBuilding*>& OutForums);
 
 	/**
 	 * J8a.4 loop 4: the slot's paid return in one block: Price gold taken from its stock only if it has that much and the

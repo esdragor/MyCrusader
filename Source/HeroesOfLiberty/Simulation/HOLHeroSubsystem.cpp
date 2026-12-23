@@ -635,16 +635,47 @@ bool UHOLHeroSubsystem::RequestReturn(const int32 Slot, const int32 PlaceIndex)
 	{
 		return false;
 	}
-	// The main forum standing; the other forums come with D384 (none before: any other index names no place).
-	const AHOLBuilding* Forum = PlaceIndex == -1 ? AHOLGameState::FindPrimaryForum(*World, Slot) : nullptr;
+	// The main forum standing (index -1), or one of the other forums (D540, D384, D783: a finished secondary centre named by
+	// FindOtherForums); any other index names no place.
+	const AHOLBuilding* Forum = nullptr;
+	if (PlaceIndex == -1)
+	{
+		Forum = AHOLGameState::FindPrimaryForum(*World, Slot);
+	}
+	else if (PlaceIndex >= 0)
+	{
+		TArray<const AHOLBuilding*> Others;
+		FindOtherForums(*World, Slot, Others);
+		Forum = Others.IsValidIndex(PlaceIndex) ? Others[PlaceIndex] : nullptr;
+	}
 	if (!Forum || Forum->IsForumDown() || !AHeroesOfLibertyGameModeBase::SpawnStartingHero(*World, Slot, *Forum))
 	{
 		return false;
 	}
 	// Born at the next step's start: no second return until UpdateSheets has seen that step.
 	PendingReturns |= 1 << Slot;
-	UE_LOG(LogHOLMatch, Display, TEXT("Hero return: slot %d by its main forum"), Slot);
+	UE_LOG(LogHOLMatch, Display, TEXT("Hero return: slot %d by its %s"), Slot, PlaceIndex == -1 ? TEXT("main forum") : *FString::Printf(TEXT("other forum %d"), PlaceIndex));
 	return true;
+}
+
+void UHOLHeroSubsystem::FindOtherForums(const UWorld& World, const int32 Slot, TArray<const AHOLBuilding*>& OutForums)
+{
+	OutForums.Reset();
+	for (FHOLBuildingIterator It(&World); It; ++It)
+	{
+		if (It->GetOwnerPlayer() == Slot && It->GetTypeName() == HOLBuildingTypeNames::SecondaryCentre && !It->IsPrimaryForum()
+			&& It->IsFinished() && !It->IsActorBeingDestroyed())
+		{
+			OutForums.Add(*It);
+		}
+	}
+	// A stable order: the iteration order of the registry is no contract (the script picks the nearest by index).
+	OutForums.Sort([](const AHOLBuilding* A, const AHOLBuilding* B)
+	{
+		const FVector LocationA = A->GetActorLocation();
+		const FVector LocationB = B->GetActorLocation();
+		return LocationA.X != LocationB.X ? LocationA.X < LocationB.X : LocationA.Y < LocationB.Y;
+	});
 }
 
 bool UHOLHeroSubsystem::BuyReturn(const int32 Slot, const int32 PlaceIndex, const int32 Price)
