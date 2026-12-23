@@ -28,6 +28,11 @@ const FConsoleVariable CVar_AIEntranceRadius("hol.AI.EntranceRadius", 3000);
 const FConsoleVariable CVar_AIEntranceSegments("hol.AI.EntranceSegments", 2);
 // The length (cm) of one segment.
 const FConsoleVariable CVar_AIEntranceSegmentLength("hol.AI.EntranceSegmentLength", 1200);
+// D1106 (the gate's point falls on an obstacle, rocks: refused, off the navmesh): 0 = the old behaviour (C: lay what passes, no gate, never retried), 1 = A (default: lay
+// nothing, retry at the next think with the gate shifted along the wall by one segment length, alternating + and -), 2 = B (lay nothing and never retry).
+const FConsoleVariable CVar_AIEntranceBlocked("hol.AI.EntranceBlocked", 1);
+// The tries of mode 1 before the AI gives up on that side (0, +1, -1, +2, -2, ... segment lengths).
+const int AIEntranceMaxTries = 9;
 
 // The civilisation tier from which the AI lays its entrance (the opening is for its economy).
 const FConsoleVariable CVar_AIEntranceTier("hol.AI.EntranceTier", 1);
@@ -259,6 +264,30 @@ namespace HOLAIRamparts
 		}
 		Plan.bOk = true;
 		return Plan;
+	}
+
+	// D1106 STUB (red first): hol.AI.EntranceBlocked read.
+	int EntranceBlockedMode()
+	{
+		return CVar_AIEntranceBlocked.GetInt();
+	}
+
+	// D1106 STUB (red first): the shift, in segment lengths, of try number Try (0, +1, -1, +2, -2, ...).
+	int EntranceShiftOfTry(int Try)
+	{
+		return 0;
+	}
+
+	// D1106 STUB (red first): the plan of try number Try (the gate shifted along the wall).
+	FHOLAIEntrancePlan PlanEntranceShifted(const FHOLAISummary& Summary, double Tile, int SubDivision, int Try)
+	{
+		return PlanEntrance(Summary, Tile, SubDivision);
+	}
+
+	// D1106 STUB (red first): the try the AI holds after asking the placement of its gate (-1 = given up for good).
+	int EntranceTryAfter(int Mode, int Try, bool bGateRefused)
+	{
+		return Try;
 	}
 
 	// The pieces of a planned entrance: the cells of each segment's drag (HOLWallLine::DragCellsFromPointsAt, the cells the human's drag lays), once each, the gate's
