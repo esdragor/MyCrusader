@@ -135,18 +135,6 @@ namespace UE::HeroesOfLiberty::UI::GameScreen
 		return FText::Join(FText::AsCultureInvariant(TEXT("\n")), Lines);
 	}
 
-	/** What a unit does, for its tooltip. */
-	FText GetUnitEffect(const FName TypeName)
-	{
-		static const FName Peasant(TEXT("Peasant"));
-		if (TypeName == FName(TEXT("LayBrother")))
-		{
-			// D966 / D91: the Templars' Lay Brother; translated in Game.po fr / en / ja (ELROND-1110).
-			return LOCTEXT("LayBrotherEffect", "Se défend bien ; collecte plus vite pendant une croisade");
-		}
-		return (TypeName == Peasant || TypeName == FName(TEXT("Zombie"))) ? LOCTEXT("PeasantEffect", "Récolte et bâtit") : FText::GetEmpty();
-	}
-
 	/** The key of a command's message, for the logs and Describe: "NotEnoughWood", "PopulationFull", "PlacementBuilding"... */
 	FString GetFeedbackKey(const FHOLCommandFeedback& Feedback)
 	{
@@ -1156,7 +1144,9 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			GridCell->SetCommand(Name, bQueueFull || bTierBlocked || !(Missing == FHOLResources()) ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
 			// ARWEN-1156x (D1103, D1104): the unit's icon behind its name; the name and the tooltip are unchanged.
 			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
-			GridCell->SetTooltip(Name, Cost, Missing, bTierBlocked ? GetResearchBlockText(HOLTechnology::EBlock::TierTooLow) : GetUnitEffect(Command.TypeName));
+			// CELEBORN-1605i (D1104): what the unit does is the tooltip's explanation line, given by the script after ApplyGridCell (HOLCommandExplanation::Unit, one source;
+			// the former GetUnitEffect texts, PeasantEffect and LayBrotherEffect, moved there with their keys); the effect line keeps the reason of a refusal.
+			GridCell->SetTooltip(Name, Cost, Missing, bTierBlocked ? GetResearchBlockText(HOLTechnology::EBlock::TierTooLow) : FText());
 			break;
 		}
 		case EHOLGridCommand::Research:

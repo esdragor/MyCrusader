@@ -440,7 +440,8 @@ class UHOLAgePanelsPanel : UObject
 				TypeNames.Add(f"{Building.TypeName}{Building.bGreyed}");
 			}
 		}
-		FString Signature = HOLAgePanels::Signature(bAgesShown, Chosen, Tier, HOLTopBar::ResourcesLine(Stock), TypeNames);
+		// CELEBORN-1605i: the language too, so that a live switch writes the cells' tooltip explanations again (HOLCommandExplanation joins its phrases into one text).
+		FString Signature = HOLAgePanels::Signature(bAgesShown, Chosen, Tier, HOLTopBar::ResourcesLine(Stock), TypeNames) + "|" + Internationalization::GetCurrentLanguage();
 		bool bChanged = Signature != ShownSignature;
 		ShownSignature = Signature;
 		ShownChosenAge = Chosen;
@@ -508,7 +509,11 @@ class UHOLAgePanelsPanel : UObject
 				if (Building.TypeName == NAME_None)
 					Cells[AgeIndex].ClearUnit();
 				else
+				{
 					Screen.FillAgeCellWithReason(Cells[AgeIndex], Building, HOLCommandGridFace::GetBuildLockReason(Building.TypeName, bReached, Context.FirstTierOption)); // name, cost, missing, effect, tooltip: C++ (cost rule, names); the lane reason: the rule (D960)
+					// CELEBORN-1605i (D1104): what the building does, under its name in the tooltip (after the fill, whose SetTooltip clears it).
+					Cells[AgeIndex].SetTooltipExplanation(HOLCommandExplanation::Building(Building.TypeName));
+				}
 			}
 		}
 		if (bChanged)

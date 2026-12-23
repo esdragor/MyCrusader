@@ -242,9 +242,23 @@ class UHOLCommandGridPanel : UObject
 	// D934: the lane lock follows the specialization choice, which changes with no selection or stock change to redraw the grid: the timer step (HOLGameScreenScript::Refresh)
 	// calls this, and the grid is drawn again when the seat's tier 1 or tier 2 choice moved since the last look (GALADRIEL-1229: the Tower's lock reads tier 2).
 	int LastLockKey = -2;
+	// CELEBORN-1605i (D1104): the language the explanations were written in (HOLCommandExplanation joins its phrases into one text, which does not follow a live switch of
+	// hol.UI.Language / Settings by itself): a change redraws the grid, so that the explanation is written again in the new language.
+	FString LastLanguage;
 
 	void RefreshIfLockChanged()
 	{
+		const FString Language = Internationalization::GetCurrentLanguage();
+		if (Language != LastLanguage)
+		{
+			const bool bFirst = LastLanguage.Len() == 0;
+			LastLanguage = Language;
+			if (!bFirst)
+			{
+				Refresh();
+				return;
+			}
+		}
 		AHOLPlayerController Controller = Cast<AHOLPlayerController>(Screen.GetOwningPlayer());
 		const int Slot = Screen.GetLocalSlot();
 		if (Controller == nullptr || Slot < 0)
@@ -294,6 +308,8 @@ class UHOLCommandGridPanel : UObject
 				{
 					ApplyProduceLock(Index, TypeName);
 					ApplyResearchLock(Index, TypeName);
+					// CELEBORN-1605i (D1104): what a unit or a building does, under its name in the tooltip (after ApplyGridCell and the locks, whose SetTooltip clears it).
+					Cells[Index].SetTooltipExplanation(HOLCommandExplanation::ForGridType(TypeName));
 				}
 			}
 			else
