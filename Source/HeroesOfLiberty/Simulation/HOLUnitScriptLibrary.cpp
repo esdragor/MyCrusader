@@ -15,6 +15,7 @@
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitTypes.h"
 #include "Simulation/HOLUnitView.h"
+#include "Simulation/HOLMoraleRules.h"
 
 int32 UHOLUnitScriptLibrary::EnemyGatherCount = 0;
 int32 UHOLUnitScriptLibrary::AttackRangeLookupCount = 0;
@@ -371,6 +372,54 @@ float UHOLUnitScriptLibrary::ExecuteUnit(const UObject* WorldContextObject, cons
 	const float Removed = State->CurrentHealth;
 	State->CurrentHealth = 0.f;
 	return Removed;
+}
+
+void UHOLUnitScriptLibrary::GetUnitsOfType(const UObject* WorldContextObject, const FName TypeName, TArray<int32>& OutIds)
+{
+	OutIds.Reset();
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	if (!World || World->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	for (const FHOLUnitView& Unit : GetSharedUnits(*World, EnemyGatherCount))
+	{
+		if (Unit.TypeName == TypeName)
+		{
+			OutIds.Add(static_cast<int32>(Unit.UnitId));
+		}
+	}
+}
+
+bool UHOLUnitScriptLibrary::SetUnitStatBonus(const UObject* WorldContextObject, const int32 UnitId, const int32 DamagePercent, const int32 AttackSpeedPercent, const int32 DurationMs)
+{
+	const UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull) : nullptr;
+	FHOLUnitView View;
+	if (!World || UnitId <= 0 || DurationMs <= 0 || World->GetNetMode() == NM_Client || !HOLUnitView::Find(*World, static_cast<uint32>(UnitId), View, false))
+	{
+		return false;
+	}
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	UMassEntitySubsystem* Entities = World->GetSubsystem<UMassEntitySubsystem>();
+	if (!Units || !Entities)
+	{
+		return false;
+	}
+	FMassEntityManager& EntityManager = Entities->GetMutableEntityManager();
+	const FMassEntityHandle Entity = Units->FindEntity(static_cast<uint32>(UnitId));
+	FHOLMoraleFragment* Morale = EntityManager.IsEntityValid(Entity) ? EntityManager.GetFragmentDataPtr<FHOLMoraleFragment>(Entity) : nullptr;
+	if (!Morale)
+	{
+		return false;
+	}
+	// The stacks that fell are a new, lower effect: Apply would keep the stronger one, so the old one comes off first.
+	HOLMorale::RemoveById(Morale->State, HOLMorale::HarvestEffectId);
+	if (DamagePercent <= 0 && AttackSpeedPercent <= 0)
+	{
+		return true;
+	}
+	const HOLMorale::FHOLMoraleEffect Effect = HOLMorale::MakeEffect(HOLMorale::HarvestEffectId, FMath::Max(0, DamagePercent), 0, FMath::Max(0, AttackSpeedPercent), DurationMs, false);
+	return HOLMorale::Apply(Morale->State, Effect) != HOLMorale::ApplyNoRoom;
 }
 
 float UHOLUnitScriptLibrary::HealUnit(const UObject* WorldContextObject, const int32 UnitId, const float Amount)

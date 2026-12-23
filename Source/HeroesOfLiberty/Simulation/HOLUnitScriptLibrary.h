@@ -112,6 +112,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
 	static float HealUnit(const UObject* WorldContextObject, int32 UnitId, float Amount);
 
+	/** CELEBORN-2047 (Moisson of the Damned Lord): the ids of the living units of TypeName this machine simulates (server, solo; none on a client). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static void GetUnitsOfType(const UObject* WorldContextObject, FName TypeName, TArray<int32>& OutIds);
+
+	/** CELEBORN-2047 (Moisson; server and solo): lays on a living unit the morale effect HOLMorale::HarvestEffectId: DamagePercent more damage dealt and AttackSpeedPercent more attack rate (the caps of the morale rule
+	 *  apply) for DurationMs. It REPLACES the effect of this id the unit already carries (stacks that fell); a percent of 0 or less on both levers only takes it off. False for an unknown, dying or garrisoned unit,
+	 *  a unit without morale, a duration of 0 or less, a unit already full of effects, a client. The rule (the stacks) is script (HOLHarvestStacks.as). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Units", meta = (WorldContext = "WorldContextObject"))
+	static bool SetUnitStatBonus(const UObject* WorldContextObject, int32 UnitId, int32 DamagePercent, int32 AttackSpeedPercent, int32 DurationMs);
+
 private:
 	static int32 EnemyGatherCount;
 	static int32 AttackRangeLookupCount;
