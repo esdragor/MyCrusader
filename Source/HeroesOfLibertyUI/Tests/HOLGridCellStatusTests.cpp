@@ -521,6 +521,38 @@ bool FHOLGridCellNameLinesFitTest::RunTest(const FString& Parameters)
 	const FScopedBareNameBound PreviousBehavior(0);
 	Cell->SetStatus(FText::GetEmpty());
 	TestEqual(TEXT("without a status the name is not reduced"), Cell->GetNameFontScale(), 1.f);
+
+	// HALDIR-0805 (prio:334, forum_name ja): a Japanese name has no space, so it was ONE word: CountNameLines said 1 line, FitNameToWidth never reduced the font, and
+	// the text block (which breaks between any two characters) ran a second line under the cell's "soon" line. The break units are now the characters.
+	const FString JapaneseName = TEXT("\u5B88\u5099\u968A\u306E\u5FB4\u96C6");	// 6 characters
+	TArray<FString> Units;
+	TArray<bool> AfterSpace;
+	UHOLGridCell::SplitNameBreakUnits(JapaneseName, Units, AfterSpace);
+	TestEqual(TEXT("a Japanese name without space is split between its characters"), Units.Num(), 6);
+	UHOLGridCell::SplitNameBreakUnits(TEXT("Garrison Levy"), Units, AfterSpace);
+	TestEqual(TEXT("a Latin name stays split at its spaces only"), Units.Num(), 2);
+	TestTrue(TEXT("the second Latin word follows a space, the first one does not"), AfterSpace.Num() == 2 && !AfterSpace[0] && AfterSpace[1]);
+	UHOLGridCell::SplitNameBreakUnits(TEXT("X\u5B88\u5099 Lv2"), Units, AfterSpace);
+	TestEqual(TEXT("a Latin run stays one unit next to Japanese characters (X, one, two, Lv2)"), Units.Num(), 4);
+	TestTrue(TEXT("a character is joined to the unit before it, a word after a space is not"), AfterSpace.Num() == 4 && !AfterSpace[1] && !AfterSpace[2] && AfterSpace[3]);
+	// Six characters of 11 px = 66 px: one line in 68 px, two in 40 px (3 per line: 33 px, a 4th would make 44 > 40).
+	const TArray<float> CharWidths = { 11.f, 11.f, 11.f, 11.f, 11.f, 11.f };
+	const TArray<float> NoGaps = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	TestEqual(TEXT("six joined characters fit one line in 68 px"), UHOLGridCell::CountNameLines(CharWidths, NoGaps, 68.f), 1);
+	TestEqual(TEXT("six joined characters wrap at the character in 40 px, 2 lines"), UHOLGridCell::CountNameLines(CharWidths, NoGaps, 40.f), 2);
+	TestTrue(TEXT("a name wider than its lines is reduced at the character (6 joined characters, 1 line, 40 px)"), UHOLGridCell::ComputeNameLineFit(CharWidths, NoGaps, 40.f, 1) < 1.f);
+
+	// The effect on the real cell: a long Japanese name (18 characters, 198 px unreduced against 68 px = 3 lines) in the greyed cell whose zone keeps 2.
+	const FString LongJapaneseName = JapaneseName + JapaneseName + JapaneseName;
+	Cell->SetCommand(FText::FromString(LongJapaneseName), EHOLGridCellState::Greyed);
+	Cell->SetStatus(FText::FromString(TEXT("Bientot")));
+	const int32 JapaneseZoneLines = Cell->GetNameZoneLines();
+	TestTrue(TEXT("the Japanese cell with a status keeps a bounded zone for the name"), JapaneseZoneLines >= 1);
+	TestTrue(*FString::Printf(TEXT("the long Japanese name is reduced to stay in the %d line(s) of its zone (font scale %.2f)"), JapaneseZoneLines, Cell->GetNameFontScale()),
+		Cell->GetNameFontScale() < 1.f);
+	TestTrue(*FString::Printf(TEXT("the Japanese name takes %d line(s) at font scale %.2f, its zone keeps %d (or the font is at its readable bound)"),
+		Cell->GetNameLineCount(), Cell->GetNameFontScale(), JapaneseZoneLines),
+		Cell->GetNameLineCount() <= JapaneseZoneLines || Cell->GetNameFontScale() <= UHOLGridCell::MinStatusScale + KINDA_SMALL_NUMBER);
 	return true;
 }
 

@@ -632,26 +632,46 @@ FSlateFontInfo UHOLGridCell::GetNameMeasureFont() const
 	return bNameBaseFontSet ? NameBaseFont : (UnitName ? UnitName->GetFont() : FSlateFontInfo());
 }
 
+void UHOLGridCell::SplitNameBreakUnits(const FString& Name, TArray<FString>& OutUnits, TArray<bool>& OutAfterSpace)
+{
+	OutUnits.Reset();
+	OutAfterSpace.Reset();
+	Name.ParseIntoArrayWS(OutUnits);
+	for (int32 Index = 0; Index < OutUnits.Num(); ++Index)
+	{
+		OutAfterSpace.Add(Index > 0);
+	}
+}
+
 int32 UHOLGridCell::CountNameLines(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth)
 {
-	// Greedy wrap at the spaces, as the text block does: a word goes on the current line when it fits after a space, else it starts the next one.
+	TArray<float> Gaps;
+	Gaps.Init(SpaceWidth, WordWidths.Num());
+	return CountNameLines(WordWidths, Gaps, AvailableWidth);
+}
+
+int32 UHOLGridCell::CountNameLines(const TArray<float>& UnitWidths, const TArray<float>& GapsBefore, const float AvailableWidth)
+{
+	// Greedy wrap, as the text block does: a unit goes on the current line when it fits after its gap (a space, or nothing between two characters), else it starts the next one.
 	int32 Lines = 0;
 	float Used = 0.f;
-	for (const float WordWidth : WordWidths)
+	for (int32 Index = 0; Index < UnitWidths.Num(); ++Index)
 	{
+		const float UnitWidth = UnitWidths[Index];
+		const float Gap = GapsBefore.IsValidIndex(Index) ? GapsBefore[Index] : 0.f;
 		if (Lines == 0)
 		{
 			Lines = 1;
-			Used = WordWidth;
+			Used = UnitWidth;
 		}
-		else if (Used + SpaceWidth + WordWidth <= AvailableWidth)
+		else if (Used + Gap + UnitWidth <= AvailableWidth)
 		{
-			Used += SpaceWidth + WordWidth;
+			Used += Gap + UnitWidth;
 		}
 		else
 		{
 			++Lines;
-			Used = WordWidth;
+			Used = UnitWidth;
 		}
 	}
 	return Lines;
@@ -659,7 +679,14 @@ int32 UHOLGridCell::CountNameLines(const TArray<float>& WordWidths, const float 
 
 float UHOLGridCell::ComputeNameLineFit(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth, const int32 AllowedLines)
 {
-	if (AllowedLines <= 0 || WordWidths.Num() == 0)
+	TArray<float> Gaps;
+	Gaps.Init(SpaceWidth, WordWidths.Num());
+	return ComputeNameLineFit(WordWidths, Gaps, AvailableWidth, AllowedLines);
+}
+
+float UHOLGridCell::ComputeNameLineFit(const TArray<float>& UnitWidths, const TArray<float>& GapsBefore, const float AvailableWidth, const int32 AllowedLines)
+{
+	if (AllowedLines <= 0 || UnitWidths.Num() == 0)
 	{
 		return 1.f;
 	}
@@ -667,12 +694,14 @@ float UHOLGridCell::ComputeNameLineFit(const TArray<float>& WordWidths, const fl
 	for (int32 Step = 0; ; ++Step)
 	{
 		const float Scale = FMath::Max(MinStatusScale, 1.f - 0.05f * Step);
-		TArray<float> Scaled;
-		for (const float WordWidth : WordWidths)
+		TArray<float> ScaledWidths;
+		TArray<float> ScaledGaps;
+		for (int32 Index = 0; Index < UnitWidths.Num(); ++Index)
 		{
-			Scaled.Add(WordWidth * Scale);
+			ScaledWidths.Add(UnitWidths[Index] * Scale);
+			ScaledGaps.Add((GapsBefore.IsValidIndex(Index) ? GapsBefore[Index] : 0.f) * Scale);
 		}
-		if (CountNameLines(Scaled, SpaceWidth * Scale, AvailableWidth) <= AllowedLines || Scale <= MinStatusScale)
+		if (CountNameLines(ScaledWidths, ScaledGaps, AvailableWidth) <= AllowedLines || Scale <= MinStatusScale)
 		{
 			return Scale;
 		}
