@@ -31,6 +31,7 @@ wait 2
 frames 8
 # HALDIR-1925: the bar, the "N s" line and the lanes' panel make the faction slot taller: it must stay clear of the cheats' panel (preflight 4b reads this line).
 hol.HUD.Cheats 1
+wait 1
 frames 8
 hol.HUD.Report
 waitlog HUD overlap:
