@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 16:21\n"
-"PO-Revision-Date: 2026-12-23 16:21\n"
+"POT-Creation-Date: 2026-12-23 16:54\n"
+"PO-Revision-Date: 2026-12-23 16:54\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -607,6 +607,139 @@ msgstr "Renforts de l'Aube"
 msgctxt "HOLFactionSlot,PowerNameBlessedRampart"
 msgid "Rempart béni"
 msgstr "Rempart béni"
+
+#. Key:	Heading
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(103)
+#: Script/Match/HOLSurveyRules.as(103)
+msgctxt "HOLSurvey,Heading"
+msgid "Questionnaire de fin de partie (prototype)"
+msgstr "Questionnaire de fin de partie (prototype)"
+
+#. Key:	Intro
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(104)
+#: Script/Match/HOLSurveyRules.as(104)
+msgctxt "HOLSurvey,Intro"
+msgid "1 = pas du tout, 5 = tout à fait ; « Sans objet » si la question ne vous concerne pas. Échap : passer."
+msgstr "1 = pas du tout, 5 = tout à fait ; « Sans objet » si la question ne vous concerne pas. Échap : passer."
+
+#. Key:	NotApplicable
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(105)
+#: Script/Match/HOLSurveyRules.as(105)
+msgctxt "HOLSurvey,NotApplicable"
+msgid "Sans objet"
+msgstr "Sans objet"
+
+#. Key:	NoteLabel
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(106)
+#: Script/Match/HOLSurveyRules.as(106)
+msgctxt "HOLSurvey,NoteLabel"
+msgid "Note libre (280 caractères au plus) :"
+msgstr "Note libre (280 caractères au plus) :"
+
+#. Key:	Send
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(107)
+#: Script/Match/HOLSurveyRules.as(107)
+msgctxt "HOLSurvey,Send"
+msgid "Envoyer"
+msgstr "Envoyer"
+
+#. Key:	Skip
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(108)
+#: Script/Match/HOLSurveyRules.as(108)
+msgctxt "HOLSurvey,Skip"
+msgid "Passer"
+msgstr "Passer"
+
+#. Key:	QHero
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(83)
+#: Script/Match/HOLSurveyRules.as(83)
+msgctxt "HOLSurvey,QHero"
+msgid "Héros : est-il important sans être obligatoire ?"
+msgstr "Héros : est-il important sans être obligatoire ?"
+
+#. Key:	QDeath
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(84)
+#: Script/Match/HOLSurveyRules.as(84)
+msgctxt "HOLSurvey,QDeath"
+msgid "Mort : est-elle suffisamment punitive ?"
+msgstr "Mort : est-elle suffisamment punitive ?"
+
+#. Key:	QResurrection
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(85)
+#: Script/Match/HOLSurveyRules.as(85)
+msgctxt "HOLSurvey,QResurrection"
+msgid "Résurrection : le délai crée-t-il une fenêtre intéressante ?"
+msgstr "Résurrection : le délai crée-t-il une fenêtre intéressante ?"
+
+#. Key:	QDuel
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(86)
+#: Script/Match/HOLSurveyRules.as(86)
+msgctxt "HOLSurvey,QDuel"
+msgid "Duel : apporte-t-il une vraie décision plutôt qu'une obligation ?"
+msgstr "Duel : apporte-t-il une vraie décision plutôt qu'une obligation ?"
+
+#. Key:	QProgression
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(87)
+#: Script/Match/HOLSurveyRules.as(87)
+msgctxt "HOLSurvey,QProgression"
+msgid "Progression : le niveau donne-t-il une sensation de progression sans ressembler à un système d'âges ?"
+msgstr "Progression : le niveau donne-t-il une sensation de progression sans ressembler à un système d'âges ?"
+
+#. Key:	QEconomy
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(88)
+#: Script/Match/HOLSurveyRules.as(88)
+msgctxt "HOLSurvey,QEconomy"
+msgid "Économie : les ressources créent-elles suffisamment de décisions ?"
+msgstr "Économie : les ressources créent-elles suffisamment de décisions ?"
+
+#. Key:	QArmy
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(89)
+#: Script/Match/HOLSurveyRules.as(89)
+msgctxt "HOLSurvey,QArmy"
+msgid "Armée : les combats restent-ils intéressants sans le héros ?"
+msgstr "Armée : les combats restent-ils intéressants sans le héros ?"
+
+#. Key:	QVolcano
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(90)
+#: Script/Match/HOLSurveyRules.as(90)
+msgctxt "HOLSurvey,QVolcano"
+msgid "Volcan : l'événement crée-t-il une opportunité plutôt qu'une frustration ?"
+msgstr "Volcan : l'événement crée-t-il une opportunité plutôt qu'une frustration ?"
+
+#. Key:	QSnowball
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(91)
+#: Script/Match/HOLSurveyRules.as(91)
+msgctxt "HOLSurvey,QSnowball"
+msgid "Snowball : un avantage est-il puissant sans devenir irréversible ?"
+msgstr "Snowball : un avantage est-il puissant sans devenir irréversible ?"
+
+#. Key:	QFactions
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(92)
+#: Script/Match/HOLSurveyRules.as(92)
+msgctxt "HOLSurvey,QFactions"
+msgid "Factions : chaque faction offre-t-elle une façon réellement différente de jouer ?"
+msgstr "Factions : chaque faction offre-t-elle une façon réellement différente de jouer ?"
+
+#. Key:	QLength
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(93)
+#: Script/Match/HOLSurveyRules.as(93)
+msgctxt "HOLSurvey,QLength"
+msgid "Durée : la partie était-elle trop courte (1), bien (3) ou trop longue (5) ?"
+msgstr "Durée : la partie était-elle trop courte (1), bien (3) ou trop longue (5) ?"
+
+#. Key:	QFun
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(94)
+#: Script/Match/HOLSurveyRules.as(94)
+msgctxt "HOLSurvey,QFun"
+msgid "Plaisir : avez-vous pris plaisir à cette partie ?"
+msgstr "Plaisir : avez-vous pris plaisir à cette partie ?"
+
+#. Key:	QReadability
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(95)
+#: Script/Match/HOLSurveyRules.as(95)
+msgctxt "HOLSurvey,QReadability"
+msgid "Lisibilité : compreniez-vous ce qui se passait à l'écran ?"
+msgstr "Lisibilité : compreniez-vous ce qui se passait à l'écran ?"
 
 #. Key:	NameDawnAura
 #. SourceLocation:	Script/Morale/HOLMoraleTable.as(161)

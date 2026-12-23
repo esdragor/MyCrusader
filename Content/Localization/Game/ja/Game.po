@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 16:21\n"
-"PO-Revision-Date: 2026-12-23 16:21\n"
+"POT-Creation-Date: 2026-12-23 16:54\n"
+"PO-Revision-Date: 2026-12-23 16:54\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -607,6 +607,139 @@ msgstr "暁の援軍"
 msgctxt "HOLFactionSlot,PowerNameBlessedRampart"
 msgid "Rempart béni"
 msgstr "祝福の城壁"
+
+#. Key:	Heading
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(103)
+#: Script/Match/HOLSurveyRules.as(103)
+msgctxt "HOLSurvey,Heading"
+msgid "Questionnaire de fin de partie (prototype)"
+msgstr "試合後アンケート（プロトタイプ）"
+
+#. Key:	Intro
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(104)
+#: Script/Match/HOLSurveyRules.as(104)
+msgctxt "HOLSurvey,Intro"
+msgid "1 = pas du tout, 5 = tout à fait ; « Sans objet » si la question ne vous concerne pas. Échap : passer."
+msgstr "1＝まったくそう思わない、5＝とてもそう思う。当てはまらない質問は「該当なし」。Esc：スキップ。"
+
+#. Key:	NotApplicable
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(105)
+#: Script/Match/HOLSurveyRules.as(105)
+msgctxt "HOLSurvey,NotApplicable"
+msgid "Sans objet"
+msgstr "該当なし"
+
+#. Key:	NoteLabel
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(106)
+#: Script/Match/HOLSurveyRules.as(106)
+msgctxt "HOLSurvey,NoteLabel"
+msgid "Note libre (280 caractères au plus) :"
+msgstr "自由記述（280文字まで）："
+
+#. Key:	Send
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(107)
+#: Script/Match/HOLSurveyRules.as(107)
+msgctxt "HOLSurvey,Send"
+msgid "Envoyer"
+msgstr "送信"
+
+#. Key:	Skip
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(108)
+#: Script/Match/HOLSurveyRules.as(108)
+msgctxt "HOLSurvey,Skip"
+msgid "Passer"
+msgstr "スキップ"
+
+#. Key:	QHero
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(83)
+#: Script/Match/HOLSurveyRules.as(83)
+msgctxt "HOLSurvey,QHero"
+msgid "Héros : est-il important sans être obligatoire ?"
+msgstr "英雄：必須ではないが重要だと感じましたか？"
+
+#. Key:	QDeath
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(84)
+#: Script/Match/HOLSurveyRules.as(84)
+msgctxt "HOLSurvey,QDeath"
+msgid "Mort : est-elle suffisamment punitive ?"
+msgstr "死亡：十分な痛手になっていますか？"
+
+#. Key:	QResurrection
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(85)
+#: Script/Match/HOLSurveyRules.as(85)
+msgctxt "HOLSurvey,QResurrection"
+msgid "Résurrection : le délai crée-t-il une fenêtre intéressante ?"
+msgstr "復活：待ち時間が面白い駆け引きの時間を生んでいますか？"
+
+#. Key:	QDuel
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(86)
+#: Script/Match/HOLSurveyRules.as(86)
+msgctxt "HOLSurvey,QDuel"
+msgid "Duel : apporte-t-il une vraie décision plutôt qu'une obligation ?"
+msgstr "決闘：義務ではなく本当の決断を生んでいますか？"
+
+#. Key:	QProgression
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(87)
+#: Script/Match/HOLSurveyRules.as(87)
+msgctxt "HOLSurvey,QProgression"
+msgid "Progression : le niveau donne-t-il une sensation de progression sans ressembler à un système d'âges ?"
+msgstr "成長：時代システムのようにならずに、レベルで成長を感じられますか？"
+
+#. Key:	QEconomy
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(88)
+#: Script/Match/HOLSurveyRules.as(88)
+msgctxt "HOLSurvey,QEconomy"
+msgid "Économie : les ressources créent-elles suffisamment de décisions ?"
+msgstr "経済：資源は十分な判断の機会を生んでいますか？"
+
+#. Key:	QArmy
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(89)
+#: Script/Match/HOLSurveyRules.as(89)
+msgctxt "HOLSurvey,QArmy"
+msgid "Armée : les combats restent-ils intéressants sans le héros ?"
+msgstr "軍隊：英雄がいなくても戦闘は面白いですか？"
+
+#. Key:	QVolcano
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(90)
+#: Script/Match/HOLSurveyRules.as(90)
+msgctxt "HOLSurvey,QVolcano"
+msgid "Volcan : l'événement crée-t-il une opportunité plutôt qu'une frustration ?"
+msgstr "火山：このイベントは不満ではなく好機を生んでいますか？"
+
+#. Key:	QSnowball
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(91)
+#: Script/Match/HOLSurveyRules.as(91)
+msgctxt "HOLSurvey,QSnowball"
+msgid "Snowball : un avantage est-il puissant sans devenir irréversible ?"
+msgstr "雪だるま式の優位：優位は強力でも、覆せないほどではありませんか？"
+
+#. Key:	QFactions
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(92)
+#: Script/Match/HOLSurveyRules.as(92)
+msgctxt "HOLSurvey,QFactions"
+msgid "Factions : chaque faction offre-t-elle une façon réellement différente de jouer ?"
+msgstr "勢力：各勢力は本当に異なる遊び方を提供していますか？"
+
+#. Key:	QLength
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(93)
+#: Script/Match/HOLSurveyRules.as(93)
+msgctxt "HOLSurvey,QLength"
+msgid "Durée : la partie était-elle trop courte (1), bien (3) ou trop longue (5) ?"
+msgstr "長さ：試合は短すぎた（1）、ちょうどよい（3）、長すぎた（5）？"
+
+#. Key:	QFun
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(94)
+#: Script/Match/HOLSurveyRules.as(94)
+msgctxt "HOLSurvey,QFun"
+msgid "Plaisir : avez-vous pris plaisir à cette partie ?"
+msgstr "楽しさ：この試合を楽しめましたか？"
+
+#. Key:	QReadability
+#. SourceLocation:	Script/Match/HOLSurveyRules.as(95)
+#: Script/Match/HOLSurveyRules.as(95)
+msgctxt "HOLSurvey,QReadability"
+msgid "Lisibilité : compreniez-vous ce qui se passait à l'écran ?"
+msgstr "わかりやすさ：画面で何が起きているか理解できましたか？"
 
 #. Key:	NameDawnAura
 #. SourceLocation:	Script/Morale/HOLMoraleTable.as(161)

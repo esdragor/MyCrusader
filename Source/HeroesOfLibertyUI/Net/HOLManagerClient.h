@@ -41,6 +41,8 @@ public:
 	void GetStatus(FHOLManagerStatusDone Done);
 	/** GET /lobbies. */
 	void GetLobbies(FHOLManagerLobbiesDone Done);
+	/** PT5 (D1118): POST /surveys with this body (a solo match's end-of-match survey), the key's header as every call; the answer only logged. */
+	void PostSurvey(const FString& Body);
 
 	/** POST /lobbies (R4.4): creates a lobby and enters it; its token is kept. */
 	void CreateLobby(const FString& LobbyName, const FString& PlayerName, FHOLManagerLobbyDone Done);

@@ -134,6 +134,13 @@ class UHOLStatsScreenScript : UHOLStatsScreen
 		DrawTimeline(GetActiveSeries());
 	}
 
+	// PT5 (D1118): closing the statistics opens the end-of-match survey by itself (a player, the match over, hol.Survey.Enabled; HOLSurveyScreen.as).
+	UFUNCTION(BlueprintOverride)
+	void OnDeactivated()
+	{
+		HOLSurveyOpen::OpenAfterStats(GetOwningPlayer());
+	}
+
 	UFUNCTION(BlueprintOverride)
 	void RefreshTimeline(int Series)
 	{
