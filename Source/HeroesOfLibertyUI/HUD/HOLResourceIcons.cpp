@@ -2,11 +2,15 @@
 
 #include "Engine/Texture2D.h"
 #include "Match/HOLResources.h"
+#include "Misc/PackageName.h"
 #include "UObject/UObjectGlobals.h"
 
 namespace
 {
 	constexpr int32 NumResources = 4;
+	/** The icons' folder and the textures' names, T_Res_<word> (the user's decision of 2026-12-23). */
+	constexpr const TCHAR* IconFolder = TEXT("/Game/UI/Icons/Resources");
+	const TCHAR* const ResourceWords[NumResources] = { TEXT("Food"), TEXT("Wood"), TEXT("Stone"), TEXT("Gold") };
 
 	/** FScopedIconPathOverride's paths, by resource number (empty: none). */
 	FString& OverridePath(const int32 Index)
@@ -18,13 +22,16 @@ namespace
 
 FString HOLResourceIcons::GetIconPath(const EHOLResource Resource)
 {
-	// RED STUB (GLORFINDEL-1700r): no path yet.
 	const int32 Index = static_cast<int32>(Resource);
 	if (Index < 0 || Index >= NumResources)
 	{
 		return FString();
 	}
-	return OverridePath(Index);
+	if (!OverridePath(Index).IsEmpty())
+	{
+		return OverridePath(Index);
+	}
+	return FString::Printf(TEXT("%s/T_Res_%s.T_Res_%s"), IconFolder, ResourceWords[Index], ResourceWords[Index]);
 }
 
 UTexture2D* HOLResourceIcons::LoadIcon(const EHOLResource Resource)
@@ -35,8 +42,22 @@ UTexture2D* HOLResourceIcons::LoadIcon(const EHOLResource Resource)
 
 UTexture2D* HOLResourceIcons::LoadTextureIfExists(const FString& ObjectPath)
 {
-	// RED STUB (GLORFINDEL-1700r): loads without checking (a missing texture warns).
-	return ObjectPath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *ObjectPath);
+	if (ObjectPath.IsEmpty())
+	{
+		return nullptr;
+	}
+	// Already in memory: no disk access. Otherwise the package's existence first (editor: the content folder; cooked game: the package store), so a texture not
+	// imported yet costs no "Failed to find object" warning. Called on every refresh of a Market cell: the answer for a missing package is not cached, the test is cheap
+	// and an icon imported while the editor runs shows at the next refresh.
+	if (UTexture2D* Loaded = FindObject<UTexture2D>(nullptr, *ObjectPath))
+	{
+		return Loaded;
+	}
+	if (!FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(ObjectPath)))
+	{
+		return nullptr;
+	}
+	return LoadObject<UTexture2D>(nullptr, *ObjectPath);
 }
 
 HOLResourceIcons::FScopedIconPathOverride::FScopedIconPathOverride(const EHOLResource InResource, const FString& Path)
