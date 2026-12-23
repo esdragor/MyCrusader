@@ -9,12 +9,16 @@ if (-not $Root) { $Root = Resolve-Path "$PSScriptRoot\..\.." }
 $Scen = Join-Path (Resolve-Path $Root).Path "Tools\Scenarios"
 # biome_apply_noground : essai de casse, une carte SANS sol de biome est voulue. glade_sweep : carte d'essai GladeSweep (make_glade_sweep.ps1).
 $Exceptions = @("biome_apply_noground", "glade_sweep")
+# L45 (D820): scenarios that Tools\Scenarios\preflight.ps1 refuses without mapSize (FAIL "plays on the grey test map") and that were fixed: they must keep it,
+# whatever their .txt shows. The other scenarios without mapSize are still listed only (-List), each is fixed when its trial is replayed.
+$Required = @("forge", "market", "legions_roster")
 $Fails = 0
 $Others = @()
 foreach ($Json in Get-ChildItem (Join-Path $Scen "*.json")) {
     $Text = Get-Content $Json.FullName -Raw
-    if ($Text -match '"mapSize"') { continue }
     $Name = $Json.BaseName
+    if ($Text -match '"mapSize"') { continue }
+    if ($Required -contains $Name) { Write-Host "FAIL $Name is a required scenario (preflight FAIL, D820) but has no mapSize"; $Fails++; continue }
     $Txt = Join-Path $Scen "$Name.txt"
     $Shows = (Test-Path $Txt) -and ((Get-Content $Txt -Raw) -match 'hol\.Rocks\.Review|hol\.Resource\.Review|hol\.Biome\.')
     if ($Shows -and $Exceptions -notcontains $Name) { Write-Host "FAIL $Name shows the decor or the biome but has no mapSize (test map, grey ground)"; $Fails++ }
