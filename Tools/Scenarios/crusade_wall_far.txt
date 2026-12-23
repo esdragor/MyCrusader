@@ -1,0 +1,60 @@
+﻿# ELROND-2047 TEMOIN DISTANT de crusade_wall : meme appel mais la cible est le Forum ennemi (16400 0), loin, sans mur ni Citadelle ennemie contre le rassemblement ; dit si les croises marchent quand la cible est du sol libre atteignable (alors l immobilite de crusade_wall_nowall vient de la cible collee a une Citadelle).
+# Mesure (lignes `Units report` au journal, une toutes les ~5-30 s apres l appel de croisade) : les croises (slot 0, type ArmedPilgrim ou contingent) atteignent-ils la cible (y < -7000, dans l enclos) par la porte ? Aucun code propre a la croisade pour les murs : les croises naissent avec un simple IssueMoveOrder (navmesh), jamais attaque-marche (HOLUnitSubsystem.cpp:839-884). Un croise qui attaque le mur ou la porte (D141) se verrait a un mur ou une porte qui perd des PV (journal) ; sinon D141 n est pas code.
+# D141 : « chemin existant le plus court (breche, porte ouverte), sinon attaquer la porte ou le pan de mur le plus proche ». Variante sans porte : crusade_wall_closed.
+# branches: elrond-v8-2045
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 20000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 2
+hol.Camera.FocusNear 3500 -6500
+hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
+hol.Cheat.SpawnBuilding Citadel 1 3500 -8600
+waitlog Cheat: spawned Citadel of slot 1 at
+frames 20
+hol.Camera.Zoom 3
+hol.Camera.Focus -14800 -6500
+frames 5
+note 1. TEMOIN : aucun enclos, la Citadelle ennemie (cible) est a decouvert au sud de la Citadelle Templiere.
+hol.Camera.Focus -12800 -8000
+hol.Camera.Zoom 8
+frames 20
+hol.Build.Report
+waitlog Build report
+frames 40
+wait 4
+hol.Build.Report
+waitlog Build report
+capture crusade_wall_far_enclosure
+hol.Test.Sanity
+note 3. L appel de croisade sur la Citadelle ennemie, vers le Forum ennemi (16400 0).
+hol.Crusade.Request 16400 0
+waitlog RpcCrusade: slot 0 call made
+waitlog crusaders born
+hol.Units.Report 60
+wait 5
+hol.Units.Report 60
+# SEUIL ROUGE (ELROND-2047) : a 5 s de l appel, au moins un croise doit etre en marche (Units report : activite Moving). Rouge VU : tous Idle au rassemblement, meme sans mur.
+waitlog representation 2, Moving
+capture crusade_wall_far_t5
+wait 10
+hol.Units.Report 60
+capture crusade_wall_far_t15
+wait 15
+hol.Units.Report 60
+capture crusade_wall_far_t30
+hol.Build.Report
+wait 30
+hol.Units.Report 60
+capture crusade_wall_far_t60
+hol.Build.Report
+hol.Test.Sanity
+quit
