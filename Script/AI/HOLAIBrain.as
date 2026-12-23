@@ -708,23 +708,31 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FVector KingWhere;
 		// D365: with the forum fallen the King goes into a safe garrison building (hol.AI.KingRefuge), else to his post as before.
 		bool bKingRefuge = false;
+		bool bKingPost = false;
 		const FHOLAIKingData KingData;
-		if (Summary.bHasKing && Data.GameSeconds - KingMemory.LastOrder >= KingData.OrderEvery)
+		const FHOLAIKingChoice KingChoice = HOLAIForum::KingChoice(PlayerIndex, HOLAIForum::KingRefugeRuleFromCVar(), KingMemory, Summary, KingData, Data.GameSeconds);
+		if (KingChoice.Action == HOLAIForum::KingActionRefuge && Summary.Buildings[KingChoice.Building].Actor != nullptr)
 		{
-			const int RefugeAt = HOLAIForum::KingRefuge(PlayerIndex, HOLAIForum::KingRefugeRuleFromCVar(), Summary, KingData);
-			if (RefugeAt >= 0 && Summary.Buildings[RefugeAt].Actor != nullptr)
+			TArray<int> RefugeIds;
+			RefugeIds.Add(Summary.King.Id);
+			if (HOLAIGarrisonOrder::IssueAIGarrisonOrder(PlayerIndex, RefugeIds, Summary.Buildings[KingChoice.Building].Actor))
 			{
-				TArray<int> RefugeIds;
-				RefugeIds.Add(Summary.King.Id);
-				if (HOLAIGarrisonOrder::IssueAIGarrisonOrder(PlayerIndex, RefugeIds, Summary.Buildings[RefugeAt].Actor))
-				{
-					bKingRefuge = true;
-					KingMemory.LastOrder = Data.GameSeconds;
-					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King enters {Summary.Buildings[RefugeAt].TypeName} (refuge, forum fallen)");
-				}
+				bKingRefuge = true;
+				KingMemory.LastOrder = Data.GameSeconds;
+				Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King enters {Summary.Buildings[KingChoice.Building].TypeName} (refuge, forum fallen)");
 			}
 		}
-		if (!bKingRefuge && HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere))
+		else if (KingChoice.Action == HOLAIForum::KingActionMove)
+		{
+			bKingPost = true;
+			KingWhere = KingChoice.Where;
+		}
+		// The refuge refused (no Actor, order rejected): the old post, as before.
+		if (!bKingRefuge && !bKingPost && KingChoice.Action == HOLAIForum::KingActionRefuge)
+		{
+			bKingPost = HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere);
+		}
+		if (bKingPost)
 		{
 			TArray<int> KingIds;
 			KingIds.Add(Summary.King.Id);

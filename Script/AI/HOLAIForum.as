@@ -278,10 +278,28 @@ namespace HOLAIForum
 	const int KingActionRefuge = 1;
 	const int KingActionMove = 2;
 
-	// The order of the brain's step 3c (STUB, GALADRIEL-0830: always nothing; the red test pins the order refuge before post).
+	// The order of the brain's step 3c (GALADRIEL-0830): the refuge comes BEFORE the post. Nothing within Data.OrderEvery of the last order; else the
+	// building of KingRefuge (Memory untouched: the brain stamps it once the order is accepted); else the post (KingOrder stamps Memory).
 	FHOLAIKingChoice KingChoice(int PlayerIndex, int Rule, FHOLAIKingMemory& Memory, const FHOLAISummary& Summary, const FHOLAIKingData& Data, float Now)
 	{
 		FHOLAIKingChoice Choice;
+		if (!Summary.bHasKing || Now - Memory.LastOrder < Data.OrderEvery)
+		{
+			return Choice;
+		}
+		const int RefugeAt = KingRefuge(PlayerIndex, Rule, Summary, Data);
+		if (RefugeAt >= 0)
+		{
+			Choice.Action = KingActionRefuge;
+			Choice.Building = RefugeAt;
+			return Choice;
+		}
+		FVector Where;
+		if (KingOrder(Memory, Summary, Data, Now, Where))
+		{
+			Choice.Action = KingActionMove;
+			Choice.Where = Where;
+		}
 		return Choice;
 	}
 
