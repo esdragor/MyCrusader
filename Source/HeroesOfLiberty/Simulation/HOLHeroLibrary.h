@@ -53,11 +53,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero", meta = (WorldContext = "WorldContextObject"))
 	static int32 GetHeroXP(const UObject* WorldContextObject, int32 Slot);
 
-	/** J8b.4: the total XP to reach Level (HOLHeroXP::GetLevelXP: 0, 200, 600, 1 300, 2 200, 3 300; clamped to 1..6). */
+	/** J8b.4: the total XP to reach Level (HOLHeroXP::GetLevelXP: 0, 200, 600, 1 300, 2 200, 3 300, 4 600, 6 100, 7 800, 9 700; clamped to 1..10). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero")
 	static int32 GetLevelXP(int32 Level);
 
-	/** J8b.4: the prototype's last level (HOLHeroXP::MaxLevel, 6). */
+	/** J8b.4: the last level (HOLHeroXP::MaxLevel, 10 since CELEBORN-1925). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero")
 	static int32 GetMaxLevel();
 

@@ -47,7 +47,8 @@ void Test_AITalentNothingToSpend(FUnitTest& T)
 // talents, Boucliers levés on row 2 and Pas de l'Aube on row 4, then the key talent; nothing more at the last level.
 void Test_AITalentRisesToTheKey(FUnitTest& T)
 {
-	const int MaxLevel = HOLHero::GetMaxLevel();
+	// The old prototype's maximum level 6 (5 points); the real game's 10 is Test_AITalentRisesToTheGameMaximum.
+	const int MaxLevel = 6;
 	const int Main = HOLAITalent::DrawMain(0);
 	TArray<int> Picks;
 	for (int Level = 1; Level <= MaxLevel; Level++)
@@ -68,6 +69,32 @@ void Test_AITalentRisesToTheKey(FUnitTest& T)
 	T.AssertEquals(1, HOLTalent::SealCount(Picks), "its seal");
 	T.AssertTrue(HOLHero::TalentHasEffect(HOLTalent::FirstRow, Picks[0]), "row 2 is Boucliers levés");
 	T.AssertTrue(HOLHero::TalentHasEffect(HOLTalent::FirstRow + 2, Picks[2]), "row 4 is Pas de l'Aube");
+}
+
+// A hero who rises to the game's real maximum level (HOLHero::GetMaxLevel, 10, D1101): a Captain talent at each level 2 to 9 (8 talents, the key
+// and the seal), and nothing at level 10 (D1116: the ultimate's level gives no point), the server's rule agreeing each time.
+void Test_AITalentRisesToTheGameMaximum(FUnitTest& T)
+{
+	const int MaxLevel = HOLHero::GetMaxLevel();
+	T.AssertEquals(10, MaxLevel, "the game's maximum level");
+	const int Main = HOLAITalent::DrawMain(0);
+	TArray<int> Picks;
+	for (int Level = 2; Level <= MaxLevel; Level++)
+	{
+		const int Family = HOLAITalent::Choose(Level, Picks, Main);
+		if (Level > HOLTalent::LastRow)
+		{
+			T.AssertEquals(HOLAITalent::FamilyNone, Family, "level " + Level + ": no point, nothing taken");
+			T.AssertFalse(HOLHero::CanPickTalent(Level, Picks.Num(), Main), "the server refuses it at level " + Level);
+			continue;
+		}
+		T.AssertEquals(Main, Family, "level " + Level + ": the main family");
+		T.AssertTrue(HOLHero::CanPickTalent(Level, Picks.Num(), Family), "the server accepts it at level " + Level);
+		T.AssertTrue(HOLTalent::Pick(Level, Picks, Family), "the rules take it");
+	}
+	T.AssertEquals(8, Picks.Num(), "eight talents in the game");
+	T.AssertTrue(HOLTalent::HasKey(Picks, Main), "the key talent of the main family");
+	T.AssertEquals(1, HOLTalent::SealCount(Picks), "its seal");
 }
 
 // Points kept in reserve (a hero who levelled up between two thoughts) are spent one per call, the rows in order.
@@ -132,12 +159,14 @@ void Test_AITalentProfileInThePrototypeIsTheMainAlone(FUnitTest& T)
 {
 	const FHOLAIProfile Profile = HOLAITalent::DrawProfile(3);
 	TArray<int> Picks;
-	for (int Level = 2; Level <= HOLHero::GetMaxLevel(); Level++)
+	// A game stopping at level 6 (5 points; the real one reaches 10 since CELEBORN-1925 and the profile then takes the secondary after five).
+	const int ProtoMax = 6;
+	for (int Level = 2; Level <= ProtoMax; Level++)
 	{
 		T.AssertEquals(HOLAITalent::Choose(Level, Picks, Profile.Main), HOLAITalent::ChooseFor(Level, Picks, Profile), "level " + Level + ": same as the main-only rule");
 		T.AssertTrue(HOLTalent::Pick(Level, Picks, HOLAITalent::ChooseFor(Level, Picks, Profile)), "taken");
 	}
-	T.AssertEquals(HOLTalent::PointsEarned(HOLHero::GetMaxLevel()), HOLTalent::CountOf(Picks, Profile.Main), "all on the main family");
+	T.AssertEquals(HOLTalent::PointsEarned(ProtoMax), HOLTalent::CountOf(Picks, Profile.Main), "all on the main family");
 	T.AssertTrue(HOLTalent::HasKey(Picks, Profile.Main), "its key talent");
 }
 

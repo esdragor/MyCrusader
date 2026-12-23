@@ -21,9 +21,11 @@ $mixed = @($listed | Where-Object { $_ -match '\bw/mixed\b' } | ForEach-Object {
 # ne les voit pas (la cloture les signale apres coup, fichier suivi). On releve donc aussi les fichiers texte NON SUIVIS (non ignores) de
 # Docs\Rapports ; -Fix les remet en CRLF sans jamais les mettre en scene.
 $untracked = @()
-$others = @(git -C $Root ls-files --others --exclude-standard -- 'Docs/Rapports' 2>$null)
+# 2026-12-23 : .gitignore ignore tout Docs/Rapports/ : on liste les non suivis SANS --exclude-standard (ignores compris), mais jamais un sous-dossier
+# a point (Docs/Rapports/.lu/ : marques de batch_report). Test : eol_check_test.ps1 (cas "Docs/Rapports/ ignore").
+$others = @(git -C $Root ls-files --others -- 'Docs/Rapports' 2>$null)
 foreach ($u in $others) {
-  if ($u -notmatch '\.(md|txt|log)$') { continue }
+  if ($u -notmatch '\.(md|txt|log)$' -or $u -match '/\.') { continue }
   # un rapport en cours d'ecriture par un autre agent est verrouille : on le saute (releve au prochain passage), jamais une exception
   try { $ub = [IO.File]::ReadAllBytes((Join-Path $Root $u)) } catch { continue }
   $hasCrlf = $false; $hasLf = $false

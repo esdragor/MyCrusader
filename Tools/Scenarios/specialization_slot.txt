@@ -29,8 +29,15 @@ waitlog SpecializationSlot: start 1 1
 waitlog Specialization: slot 0 starts tier 1 option 1, answer 0
 wait 2
 frames 8
-notereset 2/3 : apres le clic sur la Chapelle de campagne : le deblocage tourne ; sous le bouton une barre de progression bleue et le compte « N s » (N proche de 30), la ligne « Chapelle de campagne » porte « (annuler) », « Bastion de l'Aube (bientôt) » est grisee.
+# HALDIR-1925: the bar, the "N s" line and the lanes' panel make the faction slot taller: it must stay clear of the cheats' panel (preflight 4b reads this line).
+hol.HUD.Cheats 1
+wait 1
+frames 8
+hol.HUD.Report
+waitlog HUD overlap:
+notereset 2/3 : apres le clic sur la Chapelle de campagne : le deblocage tourne ; sous le bouton une barre de progression bleue et le compte « N s » (N proche de 30), la ligne « Chapelle de campagne » porte « (annuler) », « Bastion de l'Aube (bientôt) » est grisee. Le panneau Triches est ouvert (le pire cas) : le panneau de faction ne passe pas dessous.
 capture specialization_slot_during
+hol.HUD.Cheats 0
 # Fin par l'attente reelle : 30 s de temps de match (HOLSpecialization::DelayMs(1)).
 waitlog Specialization: slot 0 tier 1 option 1 applied
 wait 2

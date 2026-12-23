@@ -7,7 +7,7 @@
 namespace
 {
 	/** Total XP of each level, 1 to MaxLevel (J8b-Q2). */
-	constexpr int32 LevelXP[HOLHeroXP::MaxLevel] = {0, 200, 600, 1300, 2200, 3300};
+	constexpr int32 LevelXP[HOLHeroXP::MaxLevel] = {0, 200, 600, 1300, 2200, 3300, 4600, 6100, 7800, 9700};
 
 	/** Stats gained a level, in percent of level 1's (J8b-Q3). */
 	constexpr int32 StatPercentPerLevel = 8;

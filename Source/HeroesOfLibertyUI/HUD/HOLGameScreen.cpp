@@ -38,6 +38,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "HeroesOfLibertyUILog.h"
 #include "HUD/HOLGameNames.h"
+#include "HUD/HOLHeroLevelAlert.h"
 #include "Match/HOLPlayersTableReadLibrary.h"
 #include "HUD/HOLScriptScreen.h"
 #include "Match/HOLFactionRules.h"
@@ -639,7 +640,7 @@ void UHOLGameScreen::HandleHeroLevelUp(const int32 HeroSlot, const int32 OldLeve
 	{
 		return;
 	}
-	const TArray<FHOLForumMessage> Messages = HOLForumMessages::GetHeroLevelMessages(OldLevel, NewLevel);
+	const TArray<FHOLForumMessage> Messages = HOLHeroLevelAlert::GetMessages(LocalFactionKey(), OldLevel, NewLevel);
 	for (const FHOLForumMessage& Message : Messages)
 	{
 		UE_LOG(LogHOLUI, Display, TEXT("%s (slot %d)"), *Message.Shown, HeroSlot);

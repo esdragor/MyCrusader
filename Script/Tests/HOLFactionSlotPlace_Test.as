@@ -28,6 +28,21 @@ void Test_FactionSlotClearsHeroBlock(FUnitTest& T)
 	}
 }
 
+// HALDIR-1925: the slot grown upward past the open cheats' panel (bottom 443, right 230) moves right of it ; folded cheats (bottom 115), a short
+// slot or an unknown box keep the base place.
+void Test_FactionSlotMovesRightOfOpenCheats(FUnitTest& T)
+{
+	const float Base = 16.0;
+	const float Over = HOLFactionSlotRule::LeftPadding(Base, 349.0, true, 443.0, 230.0, 8.0);
+	T.AssertEquals(Over, 238.0f, "slot top 349 under the open cheats' bottom 443: right of the cheats (230 + 8)");
+	const float Short = HOLFactionSlotRule::LeftPadding(Base, 500.0, true, 443.0, 230.0, 8.0);
+	T.AssertEquals(Short, Base, "slot top 500 below the cheats: the base place");
+	const float Folded = HOLFactionSlotRule::LeftPadding(Base, 349.0, true, 115.0, 222.0, 8.0);
+	T.AssertEquals(Folded, Base, "folded cheats (bottom 115): the base place");
+	const float Unknown = HOLFactionSlotRule::LeftPadding(Base, 0.0, false, 443.0, 230.0, 8.0);
+	T.AssertEquals(Unknown, Base, "slot box not known yet: the base place");
+}
+
 // The hero's block not there (hidden, or no geometry yet): the old place, the bottom left place plus the rise.
 void Test_FactionSlotWithoutHeroBlock(FUnitTest& T)
 {

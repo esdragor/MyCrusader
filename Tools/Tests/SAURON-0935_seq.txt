@@ -1,0 +1,15 @@
+# SAURON-0935 (prio:54) : suite pour net_match.ps1 -Clients 2 -Headless -ServerSettings "hol.Fog.Mode 2" -ClientSequenceFile : l'anneau « tenir la ruine » du forum du camp 0 ne se voit pas chez le camp 1, qui n'a pas la vision du forum (D353).
+# Les DEUX clients jouent cette suite (net_match.ps1 copie le meme fichier a chacun) : camp 0 = proprietaire du forum, camp 1 = adversaire sans vision (carte Plain, brouillard normal, les camps loin l'un de l'autre).
+# Le forum du camp 0 tombe (hol.Victory.FallForum 0), puis une presence d'attaquant sans defenseur (hol.Victory.HoldPresence 0 1 0 2 : le camp attaquant DOIT etre nomme, sinon le serveur refuse "hold presence refused (3)" et aucun anneau n'existe ; la place 2 n'est ni l'un ni l'autre des deux clients, donc aucun n'est allie du tenant (D353)) : l'anneau est montre par l'etat public (D353) a tout client.
+# Chaque client journalise ce qu'il dessine : "ForumRings: N strip(s) drawn, viewer slot S, net mode 3" (HOLSelectionMarkers.cpp, UpdateForumRings).
+# Attendu apres le correctif : le client dont le journal dit "viewer slot 0" (le proprietaire ; quel client est le slot 0 depend de l'ordre de connexion) a N > 0 ; celui du "viewer slot 1" n'a aucune ligne avec N > 0. ROUGE avant le filtre : le viewer slot 1 dessine N > 0.
+# Verif : Select-String -Path Saved_Tests\Logs\net_client*.log -Pattern 'ForumRings: [1-9]' : une seule ligne attendue, avec "viewer slot 0".
+# Lancer (apres build + -Stage du serveur) : powershell -ExecutionPolicy Bypass -File Tools\Tests\net_match.ps1 -Stage -Clients 2 -Headless -ServerSettings "hol.Fog.Mode 2" -ClientSequenceFile Tools\Tests\SAURON-0935_seq.txt
+waitmap Plain
+waitlog Camera above the start
+wait 14
+hol.Victory.FallForum 0
+wait 3
+hol.Victory.HoldPresence 0 1 0 2
+wait 12
+quit

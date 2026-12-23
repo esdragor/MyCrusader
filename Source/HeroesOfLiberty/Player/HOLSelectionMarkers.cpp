@@ -24,6 +24,7 @@
 #include "Map/HOLVisionSubsystem.h"
 #include "Match/HOLPlayerState.h"
 #include "Match/HOLStartRules.h"
+#include "Match/HOLVictoryRules.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Player/HOLPlayerController.h"
 #include "Resources/HOLSourceSubsystem.h"
@@ -1208,9 +1209,27 @@ void AHOLSelectionMarkers::UpdateForumRings()
 				CustomData.Append({ Color.R, Color.G, Color.B, BarFullStroke });
 			}
 		};
+		// SAURON-0935 (D353): with a fog, the ring shows only to who has the forum in sight, its camp (itself and its allies) or the
+		// allies of the camp holding its ruin; the forum's state is public and replicated to every client, so the ring itself must filter.
+		// No fog (or a spectator, which receives every camp): everyone sees it, as before.
+		const UHOLVisionSubsystem* Vision = World->GetSubsystem<UHOLVisionSubsystem>();
+		const AHOLPlayerController* ViewerController = Controller.Get();
+		const AHOLPlayerState* ViewerState = ViewerController ? ViewerController->GetHOLPlayerState() : nullptr;
+		const int32 ViewerSlot = ViewerState ? ViewerState->GetPlayerIndex() : INDEX_NONE;
+		const bool bFiltered = Vision && Vision->IsStarted() && Vision->GetMode() != EHOLFogMode::Disabled && ViewerSlot != INDEX_NONE;
+		const int32 ViewerCamp = bFiltered ? HOLVictoryRules::GetCamp(Config, ViewerSlot) : INDEX_NONE;
 		for (int32 Slot = 0; Slot < FHOLMatchConfig::MaxSlots; ++Slot)
 		{
 			const FHOLForumRing Ring = HOLForumRules::GetRing(GameState->GetForumState(Slot), Tuning);
+			if (bFiltered && Ring.bShown)
+			{
+				const bool bOwnCamp = ViewerCamp != INDEX_NONE && HOLVictoryRules::GetCamp(Config, Slot) == ViewerCamp;
+				const bool bHolderAlly = ViewerCamp != INDEX_NONE && Ring.HolderSlot != INDEX_NONE && HOLVictoryRules::GetCamp(Config, Ring.HolderSlot) == ViewerCamp;
+				if (!bOwnCamp && !bHolderAlly && !GameState->DoesViewerSeeForum(ViewerSlot, Slot))
+				{
+					continue;
+				}
+			}
 			const AHOLBuilding* Forum = Ring.bShown && !GameState->IsSlotDefeated(Slot) ? AHOLGameState::FindPrimaryForum(*World, Slot) : nullptr;
 			if (!Forum)
 			{
@@ -1243,6 +1262,15 @@ void AHOLSelectionMarkers::UpdateForumRings()
 			AddArc(0.0, Ring.Fill, ForumRingFillWidth, FillColor);
 			AddArc(Ring.Fill, 1.0, ForumRingRestWidth, ForumRingRestColor);
 		}
+	}
+	// SAURON-0935: what a machine draws of the forums' rings, for the 2-client test (Tools/Tests/SAURON-0935_seq.txt) to read on each client.
+	if (Transforms.Num() != LastForumStrips)
+	{
+		LastForumStrips = Transforms.Num();
+		const AHOLPlayerController* PlayerController = Controller.Get();
+		const AHOLPlayerState* PlayerState = PlayerController ? PlayerController->GetHOLPlayerState() : nullptr;
+		UE_LOG(LogHOLMatch, Display, TEXT("ForumRings: %d strip(s) drawn, viewer slot %d, net mode %d"), LastForumStrips,
+			PlayerState ? PlayerState->GetPlayerIndex() : INDEX_NONE, GetWorld() ? static_cast<int32>(GetWorld()->GetNetMode()) : -1);
 	}
 	SetInstances(*ForumRings, Transforms, CustomData);
 }

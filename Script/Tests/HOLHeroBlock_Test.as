@@ -171,11 +171,12 @@ void Test_HeroBlockXP(FUnitTest& T)
 	T.AssertEquals(1300, Three.XPNext, "next at 1 300");
 	T.AssertEquals("1020 / 1300", Three.XPText, "1020 / 1300");
 	// The last level: full, no next.
-	const FHOLHeroBlockView Last = HOLHeroBlock::Make(false, false, EHOLHeroState::Alive, 6, 630, 630, 3400, Alive);
-	T.AssertTrue(Last.XPFraction == 1.0, "level 6: full");
+	// CELEBORN-1925 (L53): the last level is 10 (9 700 XP).
+	const FHOLHeroBlockView Last = HOLHeroBlock::Make(false, false, EHOLHeroState::Alive, 10, 774, 774, 9800, Alive);
+	T.AssertTrue(Last.XPFraction == 1.0, "level 10: full");
 	T.AssertEquals(-1, Last.XPNext, "no next");
-	T.AssertEquals("3400", Last.XPText, "3400");
-	T.AssertEquals("xp 3400 max", Last.XPDescribe, "described");
+	T.AssertEquals("9800", Last.XPText, "9800");
+	T.AssertEquals("xp 9800 max", Last.XPDescribe, "described");
 	// Dead: the bar still shown (development goes on, D06).
 	const FHOLHeroBlockView Dead = HOLHeroBlock::Make(false, false, EHOLHeroState::Dead, 2, 0, 486, 300, HeroBlockQuote(1299, EHOLHeroState::Dead, 500, true));
 	T.AssertTrue(Math::Abs(Dead.XPFraction - 0.25) < 0.001, "dead, level 2, 300: a quarter of the way to 600");

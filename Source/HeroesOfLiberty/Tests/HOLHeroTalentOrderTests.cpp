@@ -82,7 +82,8 @@ bool FHOLHeroTalentOrdersTest::RunTest(const FString& Parameters)
 			TestTrue(TEXT("... the picks are the families in the order taken"), Sheets.Private.TalentPicks == TArray<uint8>({ 1, 1 }));
 			TestEqual(TEXT("... no seal yet"), static_cast<int32>(Sheets.Public.TalentSeals), 0);
 
-			Heroes->SetXP(0, HOLHeroXP::GetLevelXP(HOLHeroXP::MaxLevel));
+			// CELEBORN-1925 (L53): the five points are the ones of level 6 (the former top level), no longer MaxLevel (10).
+			Heroes->SetXP(0, HOLHeroXP::GetLevelXP(6));
 			EndStep();
 			Order(1);
 			TestEqual(TEXT("three of family 1: its seal (bit 1) in the public sheet"), static_cast<int32>(Sheets.Public.TalentSeals), 1 << 1);

@@ -46,7 +46,10 @@ if (-not $DryRun -and ($Only.Count -eq 0 -or @($Only | Where-Object { $_ -match 
   if ($LASTEXITCODE -ne 0) { Write-Output $gen; Write-Output 'ERREUR : generation du suivi en echec, rien commite'; exit 6 }
   if ($gen -match 'ecrit : [A-Z]') { Write-Output $gen }
 }
-$lines = @(& git.exe -C $Root -c core.quotepath=false status --porcelain -uall -- @Specs 2>$null | Where-Object { $_ } | Where-Object { -not ($_ -match '^\?\? ' -and $_.Substring(3).Trim('"') -match $UntrackedSkip) })
+# 2026-12-23 : .gitignore ignore tout Docs/Rapports/ ; avec -Only, un chemin NOMME et ignore compte comme neuf (status --ignored : "!! " lu "?? ", ls-files sans
+# --exclude-standard, git add -f). Sans -Only rien ne change : un fichier ignore n'est jamais balaye. Test : commit_docs_test.ps1 (cas "Docs/Rapports/ ignore").
+$IgnArgs = @(); if ($Only.Count -gt 0) { $IgnArgs = @('--ignored=matching') }   # tableau, jamais @var d'une chaine seule (PS 5.1 la decoupe en caracteres)
+$lines = @(& git.exe -C $Root -c core.quotepath=false status --porcelain -uall $IgnArgs -- @Specs 2>$null | Where-Object { $_ } | ForEach-Object { if ($_ -like '!! *') { '?? ' + $_.Substring(3) } else { $_ } } | Where-Object { -not ($_ -match '^\?\? ' -and $_.Substring(3).Trim('"') -match $UntrackedSkip) })
 if ($lines.Count -eq 0) { Write-Output 'rien a committer (aucun doc modifie)'; exit 0 }
 foreach ($l in $lines) { Write-Output ("  " + $l) }
 # Lecon du 2026-11-30 (GALADRIEL-1750) : un doc qui contient un octet NUL (ecriture UTF-16 ou binaire, fichier corrompu) n'est jamais commite : code 7, aucun commit
@@ -114,7 +117,8 @@ if ($LineTexts.Count -gt 0) {
 }
 # Chemins EXPLICITES (un dossier comme pathspec de "git commit --" omet les fichiers SUPPRIMES : bug L9-5 trouve par commit_docs_test)
 $tracked = @(& git.exe -C $Root -c core.quotepath=false diff --name-only --no-renames HEAD -- @Specs 2>$null | Where-Object { $_ })
-$new = @(& git.exe -C $Root -c core.quotepath=false ls-files --others --exclude-standard -- @Specs 2>$null | Where-Object { $_ -and $_ -notmatch $UntrackedSkip })
+$ExclArgs = @('--exclude-standard'); if ($Only.Count -gt 0) { $ExclArgs = @() }   # -Only : chemins nommes, meme ignores (2026-12-23)
+$new = @(& git.exe -C $Root -c core.quotepath=false ls-files --others $ExclArgs -- @Specs 2>$null | Where-Object { $_ -and $_ -notmatch $UntrackedSkip })
 $paths = @($tracked + $new | Sort-Object -Unique)
 if ($paths.Count -eq 0) { Write-Output 'rien a committer (aucun chemin de doc)'; exit 0 }
 # 2026-12-21 (FARAMIR-1840, prio:338) : l'ANCIEN chemin d'un git mv (absent de l'arbre ET de l'index, suppression deja indexee) fait echouer "git add -A -- <chemins>"
@@ -122,7 +126,8 @@ if ($paths.Count -eq 0) { Write-Output 'rien a committer (aucun chemin de doc)';
 # ligne "commit <sha>" annoncait l'ancien HEAD. Ces chemins sont retires de l'add (ils restent dans le commit), et un echec de add / commit ou un HEAD inchange = code 9.
 $addable = @($paths | Where-Object { (Test-Path -LiteralPath (Join-Path $Root $_.Replace('/', '\'))) -or (@(& git.exe -C $Root ls-files -- (':(literal)' + $_) 2>$null | Where-Object { $_ }).Count -gt 0) })
 if ($addable.Count -gt 0) {
-  $addOut = (& git.exe -C $Root add -A -- @addable 2>&1 | Out-String).Trim()
+  $ForceArgs = @(); if ($Only.Count -gt 0) { $ForceArgs = @('-f') }   # -Only : un rapport nomme sous Docs/Rapports/ (ignore) s'ajoute quand meme (2026-12-23)
+  $addOut = (& git.exe -C $Root add -A $ForceArgs -- @addable 2>&1 | Out-String).Trim()
   if ($LASTEXITCODE -ne 0) { Write-Output $addOut; Write-Output 'ERREUR : git add a echoue, rien commite'; exit 9 }
 }
 if (-not $Message) { $Message = 'Docs: session docs ' + (Get-Date -Format 'yyyy-MM-dd HH:mm') }

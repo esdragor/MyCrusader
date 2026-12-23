@@ -192,8 +192,8 @@ namespace HOLGreatHarvest
 	int RefusalDead() { return 2; }
 	int RefusalCooldown() { return 3; }
 
-	// CELEBORN-1027 (same answer as Q-dernier-rempart-niveau, default C): the level the cell opens at, 10 = the sheet. The prototype's hero tops out at level 6 (HOLHeroXP::MaxLevel), so the cell
-	// can only be tried in the world with hol.DamnedLord.GreatHarvestUnlockLevel 6 (scenario great_harvest_cell).
+	// CELEBORN-1027 (same answer as Q-dernier-rempart-niveau, default C): the level the cell opens at, 10 = the sheet. The hero's max level is 10 (HOLHeroXP::MaxLevel, CELEBORN-1925), so the default is
+	// reachable; the cvar stays a shortcut to try the cell early (hol.DamnedLord.GreatHarvestUnlockLevel 6, scenario great_harvest_cell).
 	int UnlockLevel() { return Math::Max(1, CVar_GreatHarvestUnlockLevel.GetInt()); }
 
 	// CELEBORN-0957 (D1089): the index of the slot's PowerCooldownEndMs that mirrors the recharge to the clients (read by HOLGameScreen.cpp, constant HarvestMirrorIndex). Index 8: the table holds

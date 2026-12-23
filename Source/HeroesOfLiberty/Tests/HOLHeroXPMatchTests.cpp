@@ -361,7 +361,7 @@ bool FHOLHeroXPLevelAlertsTest::RunTest(const FString& Parameters)
 	const auto Lines = [](const int32 OldLevel, const int32 NewLevel)
 	{
 		TArray<FString> Out;
-		for (const FHOLForumMessage& Message : HOLForumMessages::GetHeroLevelMessages(OldLevel, NewLevel))
+		for (const FHOLForumMessage& Message : HOLForumMessages::GetHeroLevelMessages(OldLevel, NewLevel, FText::AsCultureInvariant(TEXT("Paladin-Commandant"))))
 		{
 			Out.Add(Message.Shown);
 		}
@@ -374,6 +374,8 @@ bool FHOLHeroXPLevelAlertsTest::RunTest(const FString& Parameters)
 		FString(TEXT("Hero message: Paladin-Commandant : niveau 6 | Hero message: Palier 1 atteint | Hero message: Palier 2 atteint")));
 	TestEqual(TEXT("3 -> 4: no tier"), Lines(3, 4), FString(TEXT("Hero message: Paladin-Commandant : niveau 4")));
 	TestEqual(TEXT("5 -> 6: tier 2"), Lines(5, 6), FString(TEXT("Hero message: Paladin-Commandant : niveau 6 | Hero message: Palier 2 atteint")));
+	TestEqual(TEXT("A hero of another name: the line carries the name it is given (CELEBORN-1925)"),
+		HOLForumMessages::GetHeroLevelMessages(2, 3, FText::AsCultureInvariant(TEXT("Seigneur damné")))[0].Shown, FString(TEXT("Hero message: Seigneur damné : niveau 3")));
 	TestEqual(TEXT("Not up: none"), Lines(3, 3), FString());
 	TestEqual(TEXT("Down: none"), Lines(4, 2), FString());
 
