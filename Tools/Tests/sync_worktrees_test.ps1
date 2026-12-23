@@ -296,7 +296,7 @@ try {
     # (sa regle exige un commit de moins de 2 h absent de main) et IN_USE.txt disait « libre : ARWEN-0944 terminee ... prete » avec ahead = 0 : fusionnee.
     # Deux garde-fous, juges sur l'EFFET (HEAD du worktree) :
     #  (a) -Exclude <noms> (nom court, dossier ou branche ; virgule / point-virgule / espace) : jamais touche ;
-    #  (b) detection automatique : la 1re ligne d'IN_USE.txt nomme un agent (OCCUPE par X / libre : X) dont Docs\Rapports\ENONCE-X.txt n'existe pas
+    #  (b) detection automatique : la 1re ligne d'IN_USE.txt nomme un agent (OCCUPE par X seulement ; « libre : X » ne juge plus, GALADRIEL-0025a) dont Docs\Rapports\ENONCE-X.txt n'existe pas
     #      = agent que launch_agent.ps1 n'a jamais lance dans cette copie principale = autre session. Une ligne sans nom d'agent ne juge rien.
     Write-Output '--- 15. -Exclude and automatic detection: a worktree of another session is never merged'
     $Rap = Join-Path $Main 'Docs\Rapports'
