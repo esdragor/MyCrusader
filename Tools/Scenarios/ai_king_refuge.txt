@@ -19,10 +19,10 @@ capture ai_king_refuge_before
 note 1. Le Roi de l'IA (couronne d'or) est debout derriere son forum, sa Chapelle est debout a cote : le forum tient encore.
 hol.Victory.FallForum 1
 waitlog Victory: forum of slot 1 fell
-waitlog King enters Chapel
+waitlog King enters
 waitlog Garrison: slot 1 puts
 frames 20
 capture ai_king_refuge_after
-note 2. Le forum de l'IA est tombe : son Roi est entre dans la Chapelle (disparu de l'ecran).
+note 2. Le forum de l'IA est tombe : son Roi est entre dans un batiment sur (le Centre ou la Chapelle, le plus proche : regle A) ; il disparait de l'ecran.
 wait 3
 hol.Test.Sanity
