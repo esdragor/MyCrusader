@@ -38,6 +38,8 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 	// What each slot's Peasants' flight remembers (IA2.6f).
 	TMap<int, FHOLAIFlight> Flights;
 	TMap<int, FHOLAIBuilders> SentBuilders;
+	// D1106: per slot, the try of its entrance gate (HOLAIRamparts::EntranceShiftOfTry; absent = 0, -1 = given up for good).
+	TMap<int, int> EntranceTries;
 
 	// The Peasants each slot has sent to rebuild its fallen forum (IA3.2), and when its King was last ordered (IA3.4).
 	TMap<int, FHOLAIForumMemory> Rebuilds;
@@ -310,6 +312,7 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FarmPlans.Remove(PlayerIndex);
 		Flights.Remove(PlayerIndex);
 		SentBuilders.Remove(PlayerIndex);
+		EntranceTries.Remove(PlayerIndex);
 		Rebuilds.Remove(PlayerIndex);
 		Kings.Remove(PlayerIndex);
 		RelayMemories.Remove(PlayerIndex);
@@ -1491,7 +1494,14 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FIntPoint MapMax;
 		TArray<FIntPoint> Occupied;
 		const double Tile = HOLConstructionRead::GetWallLineWorldAtPitch(SubDivision, MapMin, MapMax, Occupied);
-		const FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntrance(Summary, Tile, SubDivision);
+		// D1106: hol.AI.EntranceBlocked 0 keeps the old behaviour; otherwise the gate is the one of this slot's try (shifted along the wall after a refusal), none once given up.
+		const int BlockedMode = HOLAIRamparts::EntranceBlockedMode();
+		int Try = 0;
+		if (BlockedMode != 0 && EntranceTries.Find(PlayerIndex, Try) && Try < 0)
+		{
+			return -1;
+		}
+		const FHOLAIEntrancePlan Plan = HOLAIRamparts::PlanEntranceShifted(Summary, Tile, SubDivision, BlockedMode != 0 ? Try : 0);
 		if (!Plan.bOk)
 		{
 			return -1;
@@ -1515,6 +1525,18 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		if (Builder < 0 || Summary.PeasantIds.Num() < Data.MinPeasantsToBuild || HOLAIOpening::SitesUnderWay(Summary) >= Data.MaxSites)
 		{
 			return -1;
+		}
+		if (BlockedMode != 0)
+		{
+			// D1106: the gate is tested BEFORE any wall piece; refused (rocks: off the navmesh), nothing is laid and the next think tries the next gate (mode 1) or never again (mode 2).
+			const int Refusal = HOLAIOrder::CheckAIPlacement(PlayerIndex, HOLWallLine::GateTypeName(), Pieces.Gate, Pieces.bAlongX ? 0.0f : 90.0f);
+			if (Refusal != 0)
+			{
+				const int NextTry = HOLAIRamparts::EntranceTryAfter(BlockedMode, Try, true);
+				EntranceTries.Add(PlayerIndex, NextTry);
+				Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: entrance gate refused at ({Plan.GatePoint.X}, {Plan.GatePoint.Y}) (refusal {Refusal}, try {Try}): nothing laid, next try {NextTry} (-1 = given up)");
+				return -1;
+			}
 		}
 		TArray<int> Builders;
 		Builders.Add(Builder);
