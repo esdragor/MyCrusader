@@ -543,7 +543,7 @@ msgstr "ティアが足りません"
 #: Script/Factions/HOLFactionPowerServer.as(381)
 msgctxt "HOLFactionSlot,PowerRefusedCooldown"
 msgid "Pouvoir en recharge"
-msgstr "クールダウン中です"
+msgstr "再使用時間中です"
 
 #. Key:	PowerRefusedChallenge
 #. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(385)
