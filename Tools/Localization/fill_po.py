@@ -963,12 +963,14 @@ TRANSLATIONS = {
     "HOLCommandGridFace,NecroticRageShort": ("Rage", "怒り"),
     "HOLCommandGridFace,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
     # ARWEN-1600r (GrilleDeCommandes.md prio:6): the Paladin's level 10 ultimate Dernier Rempart on cell E (EHOLHeroAbility::LastBulwark). No English name in
-    # the GDD: the code's (Last Bulwark); ja 最後の砦 (the idiom of "dernier rempart"). PROVISIONAL, to be read again by the user (Placeholders.txt).
+    # the GDD: the code's (Last Bulwark); ja 最後の砦 (the idiom of "dernier rempart"). Names VALIDATED by the user 2026-12-23; the effect sentence stays
+    # PROVISIONAL, not read again (Placeholders.txt).
     "HOLCommandGridFace,LastBulwarkShort": ("Bulwark", "砦"),
     "HOLCommandGridFace,LastBulwarkName": ("Last Bulwark", "最後の砦"),
     "HOLCommandGridFace,LastBulwarkEffect": ("The hero's units and his allies' within 20 m no longer fall below 1 HP for 10 s; cooldown 120 s", "英雄から20 m以内の味方と同盟のユニットは10秒間HPが1未満にならない；再使用 120秒"),
     # ARWEN-1600r: the Damned Lord's level 10 ultimate Grande Moisson (cell of the grid, CELEBORN-0935), gathered with the Last Bulwark keys and never
-    # translated (HeroesOfLiberty.Localization.Translations red). en: the code's name (GreatHarvest); ja 刈り取り = reaping. PROVISIONAL (Placeholders.txt).
+    # translated (HeroesOfLiberty.Localization.Translations red). en: the code's name (GreatHarvest); ja 刈り取り = reaping. Names VALIDATED by the user
+    # 2026-12-23; the effect sentence stays PROVISIONAL, not read again (Placeholders.txt).
     "HOLCommandGridFace,GreatHarvestShort": ("Harvest", "刈り取り"),
     "HOLCommandGridFace,GreatHarvestName": ("Great Harvest", "大いなる刈り取り"),
     "HOLCommandGridFace,GreatHarvestEffect": ("The Damned Lord executes the wounded enemies in the announced zone and regains health (level 10).", "呪われた領主が予告した範囲内の負傷した敵を処刑し、体力を回復する（レベル10）。"),
