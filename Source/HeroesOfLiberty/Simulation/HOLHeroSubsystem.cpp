@@ -2,6 +2,7 @@
 
 #include "Simulation/HOLHeroSubsystem.h"
 
+#include "Algo/Sort.h"
 #include "Buildings/HOLBuilding.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/World.h"
@@ -670,7 +671,7 @@ void UHOLHeroSubsystem::FindOtherForums(const UWorld& World, const int32 Slot, T
 		}
 	}
 	// A stable order: the iteration order of the registry is no contract (the script picks the nearest by index).
-	OutForums.Sort([](const AHOLBuilding* A, const AHOLBuilding* B)
+	Algo::Sort(OutForums, [](const AHOLBuilding* A, const AHOLBuilding* B)
 	{
 		const FVector LocationA = A->GetActorLocation();
 		const FVector LocationB = B->GetActorLocation();
