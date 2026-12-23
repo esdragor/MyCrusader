@@ -962,6 +962,11 @@ TRANSLATIONS = {
     "HOLCommandGridFace,KnightChallengeName": ("Knight's Challenge", "騎士の挑戦"),
     "HOLCommandGridFace,NecroticRageShort": ("Rage", "怒り"),
     "HOLCommandGridFace,NecroticRageName": ("Necrotic Rage", "死霊の怒り"),
+    # ARWEN-1600r (GrilleDeCommandes.md prio:6): the Paladin's level 10 ultimate Dernier Rempart on cell E (EHOLHeroAbility::LastBulwark). No English name in
+    # the GDD: the code's (Last Bulwark); ja 最後の砦 (the idiom of "dernier rempart"). PROVISIONAL, to be read again by the user (Placeholders.txt).
+    "HOLCommandGridFace,LastBulwarkShort": ("Bulwark", "砦"),
+    "HOLCommandGridFace,LastBulwarkName": ("Last Bulwark", "最後の砦"),
+    "HOLCommandGridFace,LastBulwarkEffect": ("The hero's units and his allies' within 20 m no longer fall below 1 HP for 10 s; cooldown 120 s", "英雄から20 m以内の味方と同盟のユニットは10秒間HPが1未満にならない；再使用 120秒"),
     # HALDIR-1127ar3: the Seal's tooltip, {0} radius m, {1} duration s, {2} slow % (the other tooltips reuse the HOLGameScreen keys above).
     "HOLCommandGridFace,LightSealEffect": ("Then click the ground, up to 8 m from the Monk: a zone of {0} m radius for {1} s, enemies inside are slowed by {2} %; cooldown 40 s", "続けて修道士から8 m以内の地面をクリック：半径{0} mの領域が{1}秒間続き、範囲内の敵の移動速度 −{2} %；再使用 40秒"),
     # D934 (ARWEN-1128e): the tooltip of a Produce cell whose lane the seat did not choose, {0} = the lane name (Script/Player/HOLCommandGridFace.as).
