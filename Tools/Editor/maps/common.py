@@ -1683,6 +1683,7 @@ CAMP_ZONE_CLEAR = 1500.0  # cm kept between a camp and a relay or a site zone (a
 CAMP_APART = 6000.0  # cm between two camps at least
 CAMP_EDGE = 800.0  # cm kept between a camp and the bounds
 CAMP_FRACTIONS = (1.0, 0.95, 1.05, 0.9, 1.1, 0.85, 1.15, 0.8, 0.75, 0.7, 1.2, 1.25)
+CAMP_TURNS = (0.0, 10.0, -10.0, 20.0, -20.0)  # degrees every camp is turned by, in turn (0 first: no other map moves)
 
 
 def camp_sites(recipe, avoid=()):
@@ -1690,10 +1691,12 @@ def camp_sites(recipe, avoid=()):
     CAMP_FRACTIONS that keeps every camp clear. avoid: [(x, y, radius)] of the relay and site zones. Raises RuntimeError when no circle is clear."""
     places = len(recipe.angles)
     slots = [recipe.slot(index)[0] for index in range(places)]
-    for fraction in CAMP_FRACTIONS:
+    # GLORFINDEL-1101: a map whose water runs along the middle angles (Les Gues Petite: the river x = 0, both camps on it) turns every camp by the same
+    # angle (CAMP_TURNS, tried only once no circle is clear at turn 0): the layout stays symmetric by rotation, so the players' equity is kept.
+    for turn, fraction in [(turn, fraction) for turn in CAMP_TURNS for fraction in CAMP_FRACTIONS]:
         posts = []
         for index in range(places):
-            angle = math.radians(recipe.angles[index] + 180.0 / places)
+            angle = math.radians(recipe.angles[index] + 180.0 / places + turn)
             posts.append((recipe.slot_radius * fraction * math.cos(angle), recipe.slot_radius * fraction * math.sin(angle)))
         clear = all(abs(x) <= recipe.bounds_half - CAMP_EDGE and abs(y) <= recipe.bounds_half - CAMP_EDGE for x, y in posts)
         clear = clear and all(math.dist(post, slot) >= BASE_REACH + CAMP_BASE_CLEAR for post in posts for slot in slots)
@@ -1708,6 +1711,7 @@ def camp_avoid(recipe, relays, module):
     """The zones (x, y, radius) the camps keep away from: the relays' and the module's sacred sites'."""
     zones = [(relay[0], relay[1], relay[2] if len(relay) > 2 else RELAY_RADIUS) for relay in relays]
     zones += [(site[0], site[1], site[2] if len(site) > 2 else RELAY_RADIUS) for site in (module.sites(recipe) if hasattr(module, "sites") else ())]
+    zones += list(module.camp_zones(recipe)) if hasattr(module, "camp_zones") else []  # GLORFINDEL-1101: the water of Les Gues (fords.camp_zones)
     return zones
 
 
