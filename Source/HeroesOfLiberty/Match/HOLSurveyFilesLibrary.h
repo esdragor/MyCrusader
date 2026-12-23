@@ -41,6 +41,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Survey")
 	static bool SendSurveyToManager(const UObject* WorldContext, const FString& Body);
 
+	/** D1119: the name saved in the game's settings (UHOLGameUserSettings, the Multiplayer screen's name); empty until the player gives one. A solo answer carries it. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Survey")
+	static FString GetSettingsPlayerName();
+
 	/** The match's Catastrophe option (AHOLGameState's replicated launch configuration); false without a game state. */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Survey")
 	static bool GetLaunchCatastrophe(const UObject* WorldContext);

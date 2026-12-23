@@ -12,6 +12,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Net/HOLManagerLink.h"
+#include "Settings/HOLGameUserSettings.h"
 
 namespace
 {
@@ -72,6 +73,12 @@ bool UHOLSurveyFilesLibrary::SendSurveyToManager(const UObject* WorldContext, co
 {
 	UHOLManagerLink* Link = FindManagerLink(WorldContext);
 	return Link && Link->SendSurvey(Body);
+}
+
+FString UHOLSurveyFilesLibrary::GetSettingsPlayerName()
+{
+	const UHOLGameUserSettings* Settings = UHOLGameUserSettings::Get();
+	return Settings ? Settings->GetPlayerName().TrimStartAndEnd() : FString();
 }
 
 bool UHOLSurveyFilesLibrary::GetLaunchCatastrophe(const UObject* WorldContext)
