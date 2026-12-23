@@ -270,6 +270,44 @@ void Test_AIVolcanoBaitFallsBackToTheFirstSoldier(FUnitTest& T)
 	}
 }
 
+// ELROND-1100 (D1110, Q-volcan-appat-changement-unite = B): ONE bait per alert. Two foot soldiers, no cavalry: the far one (id 52, 21000 cm, 30 s walk) opens its window first and is
+// ordered at 40 s; the near one (id 51, 7000 cm, 10 s walk, FIRST in the army) opens its own at 31 s. The brain keeps the identifier it ordered: from then on the plan still names 52 and
+// never 51 (volcano_natural: unit 24 was recalled by unit 20 at 27 s, two units went to the band).
+void Test_AIVolcanoBaitKeepsTheUnitItOrdered(FUnitTest& T)
+{
+	TArray<FHOLAIUnit> Army;
+	FHOLAIUnit Near = ArmyUnit(51, n"Spearman", 0);
+	Near.Location = FVector(12000.f, 0.f, 0.f);
+	FHOLAIUnit Far = ArmyUnit(52, n"Spearman", 0);
+	Far.Location = FVector(26000.f, 0.f, 0.f);
+	Army.Add(Near);
+	Army.Add(Far);
+	const FHOLAIVolcanoData Data;
+	const FHOLAIBaitPlan First = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 40), OneLayout(), Army, Data);
+	T.AssertEquals(1, First.UnitIds.Num(), "40 s: only the far soldier's window is open");
+	if (First.UnitIds.Num() != 1)
+	{
+		return;
+	}
+	T.AssertEquals(52, First.UnitIds[0], "the far soldier is ordered first");
+	const FHOLAIBaitPlan Later = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 30), OneLayout(), Army, Data, First.UnitIds);
+	T.AssertTrue(Later.bSend, "30 s: the bait is still on its way");
+	T.AssertEquals(1, Later.UnitIds.Num(), "one bait unit, not two");
+	if (Later.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(52, Later.UnitIds[0], "the near soldier opened its window at 31 s but does not replace the one ordered");
+	}
+	// The unit the brain kept is gone (dead, or too far to arrive): another one serves.
+	TArray<FHOLAIUnit> WithoutFar;
+	WithoutFar.Add(Near);
+	const FHOLAIBaitPlan Replaced = HOLAIVolcano::PlanBait(EHOLAIDifficulty::Hard, OneSite(2, 30), OneLayout(), WithoutFar, Data, First.UnitIds);
+	T.AssertEquals(1, Replaced.UnitIds.Num(), "the kept unit is gone: the near soldier serves");
+	if (Replaced.UnitIds.Num() == 1)
+	{
+		T.AssertEquals(51, Replaced.UnitIds[0], "the near soldier replaces a unit that no longer exists");
+	}
+}
+
 // Hard only, and only in the window: not Easy or Normal, not in the long alert (21 s and more), not once the bait has to leave (15 s and less), not in the eruption,
 // not without a flow or without an army.
 void Test_AIVolcanoBaitOnlyHardAndOnlyInItsWindow(FUnitTest& T)
