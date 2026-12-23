@@ -98,7 +98,12 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		if (Issued > 0)
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Issued} garrison order(s)");
 		// S4-b exit (D696 Q2 A): the towers calm for hol.AI.GarrisonExitCalmSeconds let their occupants out (HOLAIGarrisonExit.as, UngarrisonAll as the AI's slot).
-		const TArray<int> ToEmpty = HOLAIGarrisonExit::TowersToEmpty(PlayerIndex, Summary, NoHits, HOLAIGarrison::ExitCalmSecondsFromCVar());
+		FHOLAIKingMemory KingRefuge;
+		Kings.Find(PlayerIndex, KingRefuge);
+		const TArray<int> ToEmpty = HOLAIGarrisonExit::TowersToEmpty(PlayerIndex, Summary, NoHits, HOLAIGarrison::ExitCalmSecondsFromCVar(), KingRefuge.bHasRefuge, KingRefuge.RefugeLocation);
+		// L29-3 (GALADRIEL-0935): one line per hypothesis (King missing from the summary, King far from the building, refuge not remembered).
+		if (ToEmpty.Num() > 0)
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: garrison exit empties {ToEmpty.Num()} building(s): bHasKing={Summary.bHasKing} King=({Summary.King.Location.X}, {Summary.King.Location.Y}) refuge={KingRefuge.bHasRefuge} at ({KingRefuge.RefugeLocation.X}, {KingRefuge.RefugeLocation.Y})");
 		int Emptied = 0;
 		for (int Each = 0; Each < ToEmpty.Num(); Each++)
 		{
@@ -714,7 +719,41 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FHOLAIKingMemory KingMemory;
 		Kings.Find(PlayerIndex, KingMemory);
 		FVector KingWhere;
-		if (HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere))
+		// D365: with the forum fallen the King goes into a safe garrison building (hol.AI.KingRefuge), else to his post as before.
+		bool bKingRefuge = false;
+		bool bKingPost = false;
+		const FHOLAIKingData KingData;
+		// D365 (GALADRIEL-0935): the remembered refuge ends with the fallen forum (rebuilt) or when no own building stands there any more.
+		if (KingMemory.bHasRefuge && !HOLAIForum::RefugeStillHeld(PlayerIndex, KingMemory, Summary))
+		{
+			KingMemory.bHasRefuge = false;
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King's refuge ends (forum rebuilt or building gone)");
+		}
+		const FHOLAIKingChoice KingChoice = HOLAIForum::KingChoice(PlayerIndex, HOLAIForum::KingRefugeRuleFromCVar(), KingMemory, Summary, KingData, Data.GameSeconds);
+		if (KingChoice.Action == HOLAIForum::KingActionRefuge && Summary.Buildings[KingChoice.Building].Actor != nullptr)
+		{
+			TArray<int> RefugeIds;
+			RefugeIds.Add(Summary.King.Id);
+			if (HOLAIGarrisonOrder::IssueAIGarrisonOrder(PlayerIndex, RefugeIds, Summary.Buildings[KingChoice.Building].Actor))
+			{
+				bKingRefuge = true;
+				KingMemory.LastOrder = Data.GameSeconds;
+				KingMemory.bHasRefuge = true;
+				KingMemory.RefugeLocation = Summary.Buildings[KingChoice.Building].Location;
+				Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King enters {Summary.Buildings[KingChoice.Building].TypeName} (refuge, forum fallen)");
+			}
+		}
+		else if (KingChoice.Action == HOLAIForum::KingActionMove)
+		{
+			bKingPost = true;
+			KingWhere = KingChoice.Where;
+		}
+		// The refuge refused (no Actor, order rejected): the old post, as before.
+		if (!bKingRefuge && !bKingPost && KingChoice.Action == HOLAIForum::KingActionRefuge)
+		{
+			bKingPost = HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere);
+		}
+		if (bKingPost)
 		{
 			TArray<int> KingIds;
 			KingIds.Add(Summary.King.Id);
