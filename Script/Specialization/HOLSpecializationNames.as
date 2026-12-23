@@ -180,7 +180,7 @@ namespace HOLSpecializationNames
 	// The running cell: two short lines, the seconds left (rounded up) then "Annuler" (ELROND-1115i: the name is in the tooltip only).
 	FText RunningCellText(int RemainingMs)
 	{
-		const int Seconds = (Math::Max(0, RemainingMs) + 999) / 1000;
+		const int Seconds = Math::IntegerDivisionTrunc(Math::Max(0, RemainingMs) + 999, 1000);
 		return FText::FromString(NSLOCTEXT("HOLGameNames", "SpecializationRunningCell", "{0} s\nAnnuler").ToString().Replace("{0}", f"{Seconds}"));
 	}
 
