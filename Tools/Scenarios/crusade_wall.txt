@@ -1,0 +1,72 @@
+# ELROND-2047 (L36 prio:30, D141) : les CROISES face a un mur. Siege Templier (slot 0), une Citadelle Templiere (rassemblement, -12800 -6000) au nord, la Citadelle ENNEMIE (slot 1, cible) au sud, derriere un enclos de palissade de 32 m de cote (x -14400 a -11200, y -10200 a -7000) avec UNE PORTE au nord (x -12800), posee par le joueur 0 (donc la porte laisse passer le proprietaire, regle HOLWallLine::GatePassesUnit : c est le seul moyen de poser une porte par cheat ; une porte ENNEMIE n est pas mesuree).
+# Mesure (lignes `Units report` au journal, une toutes les ~5-30 s apres l appel de croisade) : les croises (slot 0, type ArmedPilgrim ou contingent) atteignent-ils la cible (y < -7000, dans l enclos) par la porte ? Aucun code propre a la croisade pour les murs : les croises naissent avec un simple IssueMoveOrder (navmesh), jamais attaque-marche (HOLUnitSubsystem.cpp:839-884). Un croise qui attaque le mur ou la porte (D141) se verrait a un mur ou une porte qui perd des PV (journal) ; sinon D141 n est pas code.
+# D141 : « chemin existant le plus court (breche, porte ouverte), sinon attaquer la porte ou le pan de mur le plus proche ». Variante sans porte : crusade_wall_closed.
+# branches: elrond-v8-2045
+# Geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Crusade.Request) : LOGIQUE SEULEMENT.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 20000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+hol.Cheat.Technology Masonry
+hol.Build.Instant 1
+hol.Wall.MaxLineCells 0
+hol.Wall.SubDivision 4
+hol.Wall.SmoothDiagonal 1
+frames 2
+hol.Camera.FocusNear 3500 -6500
+hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
+hol.Cheat.SpawnBuilding Citadel 1 3500 -8600
+waitlog Cheat: spawned Citadel of slot 1 at
+hol.Units.Spawn 1 -14800 -6500 0 Peasant 10
+frames 20
+hol.Camera.Zoom 3
+hol.Camera.Focus -14800 -6500
+frames 5
+hol.Camera.TestCursor 0.5 0.5
+hol.Select.ClickUnit -1
+waitlog Selection: Peasant #
+hol.Camera.TestCursor off
+note 1. L enclos de palissade autour de la Citadelle ennemie (cible) : 4 pans de 32 m, pose par un Paysan.
+hol.Wall.PlaceLine Palisade -14500 -7000 -11100 -7000
+hol.Wall.PlaceLine Palisade -14400 -7100 -14400 -10300 1
+hol.Wall.PlaceLine Palisade -14500 -10200 -11100 -10200 1
+hol.Wall.PlaceLine Palisade -11200 -7100 -11200 -10300 1
+wait 45
+hol.Camera.Focus -12800 -8000
+hol.Camera.Zoom 8
+frames 20
+hol.Build.Report
+waitlog Build report
+note 2. La Porte est posee sur le pan nord, face a la Citadelle Templiere (x -12800).
+hol.Wall.GateOnWall -12800 -6950
+waitlog Gate construction started
+frames 40
+wait 4
+hol.Build.Report
+waitlog Build report
+capture crusade_wall_enclosure
+hol.Test.Sanity
+note 3. L appel de croisade sur la Citadelle ennemie derriere l enclos.
+hol.Crusade.Request -12800 -8600
+waitlog RpcCrusade: slot 0 call made
+waitlog crusaders born
+hol.Units.Report 60
+wait 5
+hol.Units.Report 60
+capture crusade_wall_t5
+wait 10
+hol.Units.Report 60
+capture crusade_wall_t15
+wait 15
+hol.Units.Report 60
+capture crusade_wall_t30
+hol.Build.Report
+wait 30
+hol.Units.Report 60
+capture crusade_wall_t60
+hol.Build.Report
+hol.Test.Sanity
+quit

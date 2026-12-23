@@ -853,6 +853,10 @@ void UHOLUnitSubsystem::CreateUnitEntities(const FHOLUnitSpawnRequest& Request, 
 			// gather the nearest source it accepts, as its builders (D312, J6b.1); another site finished (or cancelled) by
 			// then, they walk to its ground point as to any other. Soldiers (who carry nothing: no worker, J7a.2) only walk there.
 			const bool bWorker = Constants.CarryCapacity > 0;
+			// ELROND-2205: hypothesis "the march order is born or lost on the way" (one line per branch taken).
+			UE_LOG(LogHOLSimulation, Display, TEXT("CrusadeMarch[birth]: %d '%s' units of slot %d, created %d, rally order scope on, target (%.0f, %.0f), waypoints %d, build site %s, gather source %d"),
+				BornIds.Num(), *Request.TypeName.ToString(), Request.OwnerPlayer, Created.Num(), Request.MoveTarget.X, Request.MoveTarget.Y,
+				Request.Waypoints.Num(), Request.BuildSite.Get() != nullptr ? TEXT("yes") : TEXT("none"), Request.GatherSource);
 			if (!Request.Waypoints.IsEmpty())
 			{
 				HOLIssueSpawnRallySteps(*Commands, *World, Request, BornIds, bWorker);
