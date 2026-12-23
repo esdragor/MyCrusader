@@ -422,7 +422,9 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 				for (int TraceIndex = 0; TraceIndex < VolcanoSummary.Army.Num(); TraceIndex++)
 				{
 					const FHOLAIUnit& TraceUnit = VolcanoSummary.Army[TraceIndex];
-					if (TraceUnit.Type != n"LightCavalry" && TraceUnit.GarrisonKind != 2)
+					// ELROND-0805 (prio:64 RESTE, brief 3g): foot soldiers within 9000 cm of the target are traced too: the bait changed from unit 24 to unit 20 at 27 s
+					// in volcano_natural (the 02:00 run), and only the fast soldiers (none in that army) were traced.
+					if (TraceUnit.Type != n"LightCavalry" && TraceUnit.GarrisonKind != 2 && (TraceUnit.Location - TraceTarget).Size() > 9000.f)
 					{
 						continue;
 					}
