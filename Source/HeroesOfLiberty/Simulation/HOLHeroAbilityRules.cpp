@@ -50,6 +50,11 @@ int32 HOLHeroAbility::GetLastBulwarkDurationMs()
 	return ReadScriptValue(TEXT("hol.Paladin.LastBulwarkDurationSeconds"), 10) * 1000;
 }
 
+int32 HOLHeroAbility::GetLastBulwarkHealPercent()
+{
+	return FMath::Min(100, ReadScriptValue(TEXT("hol.Paladin.LastBulwarkHealPercent"), 50));
+}
+
 bool HOLHeroAbility::CanCast(const EHOLHeroAbility Ability, const int32 Level, const bool bHeroAlive, const int32 CooldownMs)
 {
 	return Ability != EHOLHeroAbility::Aura && bHeroAlive && IsUnlocked(Ability, Level) && CooldownMs <= 0;

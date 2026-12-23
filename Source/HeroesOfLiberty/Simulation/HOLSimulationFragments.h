@@ -486,6 +486,9 @@ struct HEROESOFLIBERTY_API FHOLMoraleFragment : public FMassFragment
 	GENERATED_BODY()
 
 	HOLMorale::FHOLMoraleState State;
+
+	/** CELEBORN-0900 (D1090): the damage taken under Dernier Rempart, for its end heal (HOLMorale::StepLastBulwarkLedger, stepped by the morale processor). */
+	HOLMorale::FHOLLastBulwarkLedger LastBulwarkLedger;
 };
 
 /**

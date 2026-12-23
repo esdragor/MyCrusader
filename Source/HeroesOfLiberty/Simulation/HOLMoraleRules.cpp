@@ -166,6 +166,12 @@ namespace HOLMorale
 		return FMath::Min(Damage, FMath::Max(0.f, Health - LastBulwarkFloorHealth));
 	}
 
+	float StepLastBulwarkLedger(FHOLLastBulwarkLedger& Ledger, const FHOLMoraleState& State, const float Health, const int32 HealPercent)
+	{
+		(void)Ledger; (void)State; (void)Health; (void)HealPercent;
+		return 0.f; // STUB of the red commit (CELEBORN-0900): the heal has no rule yet
+	}
+
 	namespace
 	{
 		// Of two benefit percents of one effect, the one with the larger magnitude.

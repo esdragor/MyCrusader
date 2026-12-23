@@ -109,6 +109,18 @@ namespace HOLMorale
 	// under it); a unit without the effect, or one already dead (Health <= 0), takes the whole blow. A blow of 0 or less is returned as it is.
 	float FloorCappedDamage(const FHOLMoraleState& State, float Health, float Damage);
 
+	// CELEBORN-0900 (D1090): the END HEAL of Dernier Rempart. A unit under the effect keeps a ledger of the damage it really takes (the health that falls between two steps); the step the effect
+	// is gone it recovers HealPercent % of that damage, never above the highest health it had during the effect, never when dead. The one rule: the morale processor calls it per unit and per step.
+	struct FHOLLastBulwarkLedger
+	{
+		float PreviousHealth = -1.f; // the health seen at the last step under the effect; < 0: no effect running
+		float PeakHealth = 0.f;
+		float DamageTaken = 0.f;
+	};
+
+	// One step: returns the health to give back now (> 0 only on the step the effect has just ended) and updates the ledger (reset once the heal is given).
+	float StepLastBulwarkLedger(FHOLLastBulwarkLedger& Ledger, const FHOLMoraleState& State, float Health, int32 HealPercent);
+
 	// Poses an effect on a unit after the attenuation of its sources (a malus only). A malus is refused during the immunity; an effect with
 	// no intensity, or a temporary one left with no time, is not posed; the same effect already there is refreshed (strongest intensity,
 	// longest time); a full unit takes no new effect (ApplyNoRoom). Returns one of the Apply* codes.

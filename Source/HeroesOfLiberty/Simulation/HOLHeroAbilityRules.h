@@ -72,6 +72,9 @@ namespace HOLHeroAbility
 	HEROESOFLIBERTY_API int32 GetLastBulwarkRadiusCm();
 	HEROESOFLIBERTY_API int32 GetLastBulwarkDurationMs();
 
+	/** CELEBORN-0900 (D1090): the share (percent) of the damage taken that Dernier Rempart gives back at its end (script cvar hol.Paladin.LastBulwarkHealPercent, 50). */
+	HEROESOFLIBERTY_API int32 GetLastBulwarkHealPercent();
+
 	/** The hero's level an ability opens at (D52: aura and cry at 1, banner at 4, Dernier Rempart at 10). */
 	HEROESOFLIBERTY_API int32 GetUnlockLevel(EHOLHeroAbility Ability);
 
