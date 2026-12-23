@@ -599,6 +599,9 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 	// Client, owner only: the proof's trigger (hol.Rpc.DiplomacyTarget >= 0), once.
 	float ProofClock = 0.0;
 	bool bRouteProved = false;
+	// PT5 (D1118), client, owner only: hol.Survey.TestValue's answer sent once, 3 s after this actor arrived.
+	bool bSurveyTestSent = false;
+	float SurveyTestClock = 0.0;
 
 	// D848: the delayed steps of the proof ("@<seconds> <command>", seconds after the shot): the commands, their due time on DeferredClock, and whether each one was run.
 	TArray<FString> DeferredCommands;
@@ -872,6 +875,19 @@ for (FString Command : Commands)
 				}
 			}
 		}
+		if (!bSurveyTestSent && !HasAuthority() && HOLSurveyServer::TestValue() != 0)
+		{
+			APlayerController SurveyController = Cast<APlayerController>(GetOwner());
+			if (SurveyController != nullptr && SurveyController.IsLocalController())
+			{
+				SurveyTestClock += DeltaSeconds;
+				if (SurveyTestClock >= 3.0)
+				{
+					bSurveyTestSent = true;
+					HOLSurveySend::SendTestAnswer(this, HOLSurveyServer::TestValue());
+				}
+			}
+		}
 		if (HasAuthority() || bProbed || CVar_RpcDiplomacyTarget.GetInt() < 0)
 			return;
 		APlayerController Controller = Cast<APlayerController>(GetOwner());
@@ -912,6 +928,18 @@ for (FString Command : Commands)
 		}
 		if (HOLRpcBridge::QueueDiplomacyOrder(this, 1, TargetSlot, Shared))
 			Log(n"LogHOLMatch", f"Diplomacy order: slot {Slot} vision {Shared} toward slot {TargetSlot} queued");
+	}
+
+	// PT5 (D725, D1118): one player's end-of-match survey (13 answers -1 / 0 / 1..5, a note of 280 characters at most). The slot comes from the owner (D288: a
+	// spectator has none and is refused), the name from its player state; HOLSurveyServer::Submit checks, writes Saved/Surveys/<MatchId>.json and tells the manager.
+	UFUNCTION(Server)
+	void ServerSubmitSurvey(TArray<int> Answers, FString Note)
+	{
+		const int Slot = HOLRpcBridge::GetSenderSlot(this);
+		APlayerController SurveyOwner = Cast<APlayerController>(GetOwner());
+		const FString Name = (SurveyOwner != nullptr && SurveyOwner.PlayerState != nullptr) ? SurveyOwner.PlayerState.GetPlayerName() : "";
+		Log(n"LogHOLMatch", f"Survey: received by the server from slot {Slot} '{Name}'");
+		HOLSurveyServer::Submit(this, Slot, Name, Answers, Note);
 	}
 
 	// ---- T3 (SAURON-1117m) Duel lot (D845: the only entry of ServerDuelChallenge / ServerDuelAnswer, no C++ RPC left, no cvar). The slot comes from the owner (D288).
