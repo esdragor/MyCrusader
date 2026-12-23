@@ -224,11 +224,16 @@ void UHOLCommandSubsystem::IssueMoveOrder(TConstArrayView<uint32> UnitIds, const
 	const FVector2D& FrontLine, const bool bFrontWidth, const bool bQueue)
 {
 	TArray<uint32> Obeying;
+	const int32 NumAsked = UnitIds.Num();
 	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
 	{
 		UnitIds = Obeying;
 	}
-	if (UnitIds.Num() == 0 || IsRefused(PlayerIndex))
+	// ELROND-2205: hypothesis "the order is refused or dropped here" (one line per call: asked, kept, refused, flags).
+	const bool bRefusedNow = UnitIds.Num() > 0 && IsRefused(PlayerIndex);
+	UE_LOG(LogHOLSimulation, Display, TEXT("CrusadeMarch[issue]: move order for %d units (%d asked) to (%.0f, %.0f), slot %d, fromTask %d, playerOrders %d, rally %d, refused %d"),
+		UnitIds.Num(), NumAsked, Target.X, Target.Y, PlayerIndex, bFromTask ? 1 : 0, bPlayerOrders ? 1 : 0, bRallyOrders ? 1 : 0, bRefusedNow ? 1 : 0);
+	if (UnitIds.Num() == 0 || bRefusedNow)
 	{
 		return;
 	}
