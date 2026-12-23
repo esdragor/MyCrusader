@@ -1,6 +1,6 @@
 // CELEBORN-1157c (D1108, D1114, D1117, D839, D838): the Damned Lord's passive "Moisson" (HOLHarvest in Script/Factions/HOLHarvestStacks.as). Every value is READ from the rule
 // (cap, seconds, radius, percent) and the scene is built around it; the answers are computed by the code under test.
-// RED on the first commit (the stubs count nothing, cap 0, radius 0).
+// Red on the first commit (stubs: nothing counted, cap 0, radius 0), green with the rule.
 
 const FVector HarvestLord = FVector(0.0, 0.0, 0.0);
 
