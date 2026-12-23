@@ -2,7 +2,9 @@
 # Steppe Petite, toi (slot 0, inactif) contre une IA Difficile (slot 1) avec cerveau, Catastrophe, graine 4242. Le volcan est celui de la carte (cratere (0, 0), une coulee vers chaque base). Rejeu du 02:00 : l'IA tient l'autel et l'alerte part vers 4 min 30 (77 s avant la lave a 4 min 41), l'appat est envoye a 34 s de la lave vers 5 min 23 ; la partie dure environ 7 min.
 # ELROND-0805 (prio:64 RESTE) : les cameras sont en coordonnees MONDE (hol.Camera.Focus X Y). Avant, hol.Camera.FocusNear <dx> <dy> enemy : le repere enemy est tourne de 180 degres autour du forum de l IA (monde = (16400 - dx, -dy), vu au rapport de camera : FocusNear -3400 -400 enemy donnait le point (19800, 400)), donc les 4 PNG cadraient 5000 cm a cote de l appat. Positions de l appat lues au journal du rejeu du 02:27 : a 34 s de la lave (14849, -136), a 29 s (11287, -821), la coulee commence en (5000, 0), le cratere est en (0, 0).
 # Les 280 premieres secondes de jeu (rien ne se passe avant l alerte) passent au ralenti inverse : console slomo 4 et 7 waits de 10 s d ecran = 280 s de jeu, puis slomo 1 avant l appat (preflight : wall 526 s > 520 avant). Les waits d ecran font 10 s ; quiet garde la marque du journal pour que waitlog volcano bait: voie la ligne meme si elle est deja ecrite. Aucun hol.Volcano.Site, aucun hol.Volcano.Window, aucun hol.Units.SpawnHere.
+# ELROND-0957 (prio:64 reste) : le scenario appelle hol.Test.Sanity en fin de vague (Watch des le debut) ; les spins #26 (tour de foule D641, ELROND-0935) et #17 (dump pris a la fin) y deviennent des lignes "Sanity: FAIL" du preflight.
 waitlog AI brain HOLAIBrain awake
+hol.Sanity.Watch 1
 hol.Camera.Focus 0 0
 frames 2
 hol.Volcano.Report
@@ -52,3 +54,11 @@ frames 2
 hol.Volcano.Report
 capture volcano_natural_erupt
 note 5. Apres l'eruption : la lave au centre.
+console slomo 4
+waitlog wave over, home
+hol.Sanity.DumpUnit 17
+wait 3
+hol.Test.Sanity
+hol.Sanity.DumpUnit -1
+frames 2
+note 6. ELROND-0957 : fin de la vague, le verdict est la ligne Sanity: du journal (les lignes SanityDump #17 disent ce que fait l'unite 17).
