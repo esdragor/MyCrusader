@@ -6582,7 +6582,10 @@ if ($Parts -contains "net") {
             "r$R=" + [Math]::Round((@($Seen.Keys | ForEach-Object { [Math]::Sqrt([Math]::Pow($Seen[$_][1] - $Map[$_][1], 2) + [Math]::Pow($Seen[$_][2] - $Map[$_][2], 2)) }) | Measure-Object -Maximum).Maximum) } })
         $DiagUnits = if ($Server) { (@($Seen.Keys | Sort-Object { [int]$_ } | ForEach-Object { "#$_ slot $($Seen[$_][0]) " + [Math]::Round([Math]::Sqrt([Math]::Pow($Seen[$_][1] - $Server[$_][1], 2) + [Math]::Pow($Seen[$_][2] - $Server[$_][2], 2))) })) -join ', ' } else { 'no server report' }
         $DiagSame = if ($ClientWheres.Count -ge 2) { $ClientWheres[-1] -eq $ClientWheres[-2] } else { 'n/a' }
-        Write-Host "  net army diag (client $N): $($ClientWheres.Count) client reports (last two identical: $DiagSame), $($ServerWheres.Count) server reports, max gap to each server report with the 10 units: $($DiagAll -join ' '); chosen = the last of them ($MaxGap cm); per unit: $DiagUnits"
+        $DiagDir = Join-Path $TestSaved "DIAG-ARWEN-1000"; New-Item -ItemType Directory -Force $DiagDir | Out-Null
+        $DiagStamp = Get-Date -Format "HHmmss"
+        foreach ($DiagLog in @($NetServerLog, $NetClient.Log)) { if ($DiagLog -and (Test-Path $DiagLog)) { Copy-Item $DiagLog (Join-Path $DiagDir "$DiagStamp-$(Split-Path $DiagLog -Leaf)") -Force -ErrorAction SilentlyContinue } }
+        Write-Host "  net army diag (client $N):$($ClientWheres.Count) client reports (last two identical: $DiagSame), $($ServerWheres.Count) server reports, max gap to each server report with the 10 units: $($DiagAll -join ' '); chosen = the last of them ($MaxGap cm); per unit: $DiagUnits"
         $Checks["client $N : the 10 units where the server has them ($($Seen.Count) seen, at most $MaxGap cm off)"] = ($Seen.Count -eq 10) -and ($Gaps.Count -eq 10) -and ($MaxGap -ge 0) -and ($MaxGap -le 100)
         foreach ($Slot in 0, 1) {
             $Ids = @($Seen.Keys | Where-Object { $Seen[$_][0] -eq $Slot })
