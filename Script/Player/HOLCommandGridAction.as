@@ -219,13 +219,15 @@ namespace HOLCommandGridAction
 		}
 		else if (Kind == EHOLGridCommandKind::NecroticCurse)
 		{
-			// GALADRIEL-1435c: the Necromancer's curse is cast at once, without aim: Send, the table's ability id and the first selected Necromancer as caster (a cooling down curse is greyed: nothing, above).
+			// HALDIR-2205 (D950 Q2 = B, D958; replaces GALADRIEL-1435c's cast at once): the curse is AIMED like the Seal: the key X arms the aim (the first selected Necromancer is the caster,
+			// the reach drawn is the curse's aim range) and the ground click sends the Point (HOLGridGroundClick::OnGroundClick); a cooling down curse is greyed: nothing, above.
 			if (!Context.bNecromancerUnit || Context.NecromancerUnitId < 0)
 			{
 				return Result;
 			}
-			Result.Kind = EHOLGridActionKind::Send;
-			Result.AbilityId = HOLUnitAbilityTable::NecroticCurse;
+			Result.Kind = EHOLGridActionKind::Arm;
+			Result.AimMode = GetAimNecroCurse();
+			Result.RangeCm = HOLNecroCurse::AimRangeCm();
 			Result.UnitId = Context.NecromancerUnitId;
 			Result.Report = n"NecroticCurse";
 		}

@@ -267,8 +267,8 @@ void Test_CGANecroticCurse(FUnitTest& T)
 	WithNecro.bNecromancerUnit = true;
 	WithNecro.NecromancerUnitId = 9;
 	FHOLGridActionView Verdict = HOLCommandGridAction::Decide(WithNecro, Command);
-	T.AssertTrue(Verdict.Kind == EHOLGridActionKind::Send, "a Necromancer is selected: the curse is sent at once, nothing to aim");
-	T.AssertEquals(HOLUnitAbilityTable::NecroticCurse, Verdict.AbilityId, "the ability id is the table's");
+	T.AssertTrue(Verdict.Kind == EHOLGridActionKind::Arm, "a Necromancer is selected: the curse arms its aim (HALDIR-2205, D950 Q2 = B; the cast is the ground click's, see NecroticCurseAimsAtTheClick)");
+	T.AssertEquals(HOLCommandGridAction::GetAimNecroCurse(), Verdict.AimMode, "the armed mode is the curse's");
 	T.AssertEquals(9, Verdict.UnitId, "the caster is the selected Necromancer");
 
 	FHOLGridActionContext NoCaster;
@@ -282,8 +282,8 @@ void Test_CGANecroticCurse(FUnitTest& T)
 	TArray<int> Ids;
 	Ids.Add(9);
 	FHOLGridActionAnswer Answer = HOLGridActionBridgeScript::DecideFromBridge(int(EHOLGridCommandKind::NecroticCurse), 0, false, 0, NAME_None, Ids);
-	T.AssertEquals(int(EHOLGridActionKind::Send), Answer.Kind, "the bridge answers Send for the curse");
-	T.AssertEquals(HOLUnitAbilityTable::NecroticCurse, Answer.AbilityId, "the bridge carries the table's ability id");
+	T.AssertEquals(int(EHOLGridActionKind::Arm), Answer.Kind, "the bridge answers Arm for the curse (aimed, HALDIR-2205)");
+	T.AssertEquals(HOLCommandGridAction::GetAimNecroCurse(), Answer.AimMode, "the bridge carries the curse's armed mode");
 	T.AssertEquals(9, Answer.UnitId, "the bridge carries the first selected unit as caster");
 
 	FHOLGridFaceFacts Facts;
