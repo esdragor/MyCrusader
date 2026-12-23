@@ -13,7 +13,7 @@ hol.Dawn.Reinforcements 1
 hol.Dawn.BlessedRampart 0
 hol.Cheat.Tier 2
 hol.Cheat.Honor 100
-waitlog RpcCheat: honor set to 100 for sender slot 0
+wait 3
 hol.Camera.FocusSlot 0
 frames 10
 hol.Mouse.Click FactionBox1
