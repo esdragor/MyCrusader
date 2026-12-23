@@ -66,6 +66,27 @@ namespace HOLHarvest
 		return Stacks.Count > 0;
 	}
 
+	// CELEBORN-2047: the caller's pure part. The log of deaths (HOLUnitScript::GetRecentDeaths, oldest first, Sequence rising) is read from AfterSequence on; every death in the circle
+	// feeds the stacks (OnDeath). Returns the highest Sequence seen (to give back as AfterSequence next time) and how many deaths fed the stacks. STUB: nothing is read yet.
+	struct FHOLHarvestFeed
+	{
+		int Fed = 0;
+		int LastSequence = 0;
+	}
+
+	FHOLHarvestFeed FeedDeaths(FHOLHarvestStacks& Stacks, const FVector& LordLocation, const TArray<FHOLUnitDeathRecord>& Deaths, int AfterSequence, double NowSeconds, bool bHunger)
+	{
+		FHOLHarvestFeed Feed;
+		Feed.LastSequence = AfterSequence;
+		return Feed;
+	}
+
+	// The percent of damage and of attack speed the stacks alive at NowSeconds give (what the C++ binding HOLUnitScript::SetUnitStatBonus lays on the Lord). STUB: 0.
+	int BonusPercentAt(const FHOLHarvestStacks& Stacks, double NowSeconds)
+	{
+		return 0;
+	}
+
 	// The Great Harvest: the stacks go to the cap, fresh.
 	void SetToCap(FHOLHarvestStacks& Stacks, double NowSeconds, bool bHunger)
 	{

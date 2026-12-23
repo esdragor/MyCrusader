@@ -98,3 +98,50 @@ void Test_HarvestStackGreatHarvestSetsTheCap(FUnitTest& T)
 	const int HungryCount = HOLHarvest::CountAt(Hungry, 0.0);
 	T.AssertEquals(HOLHarvest::CapOf(true), HungryCount, "with the talent the Great Harvest reaches the raised cap");
 }
+
+// CELEBORN-2047: a record of the log of deaths, as UHOLUnitSubsystem::RecordUnitDeath writes it (Sequence rising, a place).
+FHOLUnitDeathRecord HarvestLoggedDeath(int Sequence, double Distance)
+{
+	FHOLUnitDeathRecord Record;
+	Record.Sequence = Sequence;
+	Record.Location = FVector(Distance, 0.0, 0.0);
+	return Record;
+}
+
+// Effect: the stacks are CALCULATED from the log of deaths: a death in the circle (ally or enemy, the log does not say) feeds them, outside none, and a death already read is not counted twice.
+void Test_HarvestFeedCountsTheLoggedDeathsAroundTheLordOnce(FUnitTest& T)
+{
+	const double Radius = HOLHarvest::RadiusCm();
+	TArray<FHOLUnitDeathRecord> Log;
+	Log.Add(HarvestLoggedDeath(11, Radius - 100.0));
+	Log.Add(HarvestLoggedDeath(12, Radius + 100.0));
+	Log.Add(HarvestLoggedDeath(13, 0.0));
+	FHOLHarvestStacks Stacks;
+	const HOLHarvest::FHOLHarvestFeed First = HOLHarvest::FeedDeaths(Stacks, HarvestLord, Log, 10, 5.0, false);
+	T.AssertEquals(2, First.Fed, "two of the three deaths are in the circle");
+	T.AssertEquals(13, First.LastSequence, "the last sequence read is given back");
+	T.AssertEquals(2, HOLHarvest::CountAt(Stacks, 5.0), "two stacks");
+	Log.Add(HarvestLoggedDeath(14, 10.0));
+	const HOLHarvest::FHOLHarvestFeed Second = HOLHarvest::FeedDeaths(Stacks, HarvestLord, Log, First.LastSequence, 6.0, false);
+	T.AssertEquals(1, Second.Fed, "only the new death is read again");
+	T.AssertEquals(3, HOLHarvest::CountAt(Stacks, 6.0), "three stacks, the old deaths were not counted twice");
+	const HOLHarvest::FHOLHarvestFeed Third = HOLHarvest::FeedDeaths(Stacks, HarvestLord, Log, Second.LastSequence, 7.0, false);
+	T.AssertEquals(0, Third.Fed, "nothing new, nothing counted");
+	T.AssertEquals(14, Third.LastSequence, "the sequence stays");
+}
+
+// Effect: the damage and attack speed percent laid on the Lord is the stacks times the percent of one stack, and nothing once they fell.
+void Test_HarvestBonusPercentFollowsTheStacksFedByTheLog(FUnitTest& T)
+{
+	TArray<FHOLUnitDeathRecord> Log;
+	for (int I = 1; I <= 4; I++)
+		Log.Add(HarvestLoggedDeath(I, 100.0));
+	FHOLHarvestStacks Stacks;
+	HOLHarvest::FeedDeaths(Stacks, HarvestLord, Log, 0, 0.0, false);
+	const int Count = HOLHarvest::CountAt(Stacks, 0.0);
+	T.AssertEquals(4, Count, "four stacks from four deaths");
+	const int Percent = HOLHarvest::BonusPercentAt(Stacks, 0.0);
+	T.AssertEquals(Count * HOLHarvest::DamagePercentPerStack(), Percent, "the bonus is the stacks times the percent of one stack");
+	T.AssertTrue(Percent > 0, "a real bonus");
+	T.AssertEquals(0, HOLHarvest::BonusPercentAt(Stacks, 1000.0), "expired stacks give no bonus");
+}
