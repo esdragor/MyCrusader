@@ -308,10 +308,26 @@ namespace HOLAIForum
 	}
 
 	// D365 (GALADRIEL-0957): is the remembered refuge still the King's? Not once the own forum stands again (rebuilt: he comes out and goes back to
-	// his post) nor when no own building stands at the remembered place any more. STUB (red): the old rule is not here yet.
+	// his post) nor when no own building stands at the remembered place any more. The brain (step 3c) clears the memory with it; the garrison exit
+	// then empties the building (HOLAIGarrisonExit::TowersToEmpty). Only exists under hol.AI.KingRefuge (the memory is stamped when the order is accepted).
 	bool RefugeStillHeld(int PlayerIndex, const FHOLAIKingMemory& Memory, const FHOLAISummary& Summary)
 	{
-		return Memory.bHasRefuge;
+		if (!Memory.bHasRefuge)
+		{
+			return false;
+		}
+		if (Summary.bHasOwnForum && !Summary.OwnForum.bDown)
+		{
+			return false;
+		}
+		for (int Each = 0; Each < Summary.Buildings.Num(); Each++)
+		{
+			if (Summary.Buildings[Each].OwnerPlayer == PlayerIndex && HOLAIArmy::FlatDistance(Summary.Buildings[Each].Location, Memory.RefugeLocation) <= HOLAIGarrisonExit::RefugeSameBuilding)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// The King's refuge rules (Retours/Q-ia-repli-batiment-sur.md [A REPONDRE], D365): 0 = none (he keeps his post), 1 = A the nearest safe garrison building

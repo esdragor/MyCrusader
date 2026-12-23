@@ -716,16 +716,10 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		bool bKingPost = false;
 		const FHOLAIKingData KingData;
 		// D365 (GALADRIEL-0935): the remembered refuge ends with the fallen forum (rebuilt) or when no own building stands there any more.
-		if (KingMemory.bHasRefuge)
+		if (KingMemory.bHasRefuge && !HOLAIForum::RefugeStillHeld(PlayerIndex, KingMemory, Summary))
 		{
-			bool bStillThere = false;
-			for (int Each = 0; Each < Summary.Buildings.Num(); Each++)
-			{
-				if (Summary.Buildings[Each].OwnerPlayer == PlayerIndex && HOLAIArmy::FlatDistance(Summary.Buildings[Each].Location, KingMemory.RefugeLocation) <= HOLAIGarrisonExit::RefugeSameBuilding)
-					bStillThere = true;
-			}
-			if (!bStillThere || (Summary.bHasOwnForum && !Summary.OwnForum.bDown))
-				KingMemory.bHasRefuge = false;
+			KingMemory.bHasRefuge = false;
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King's refuge ends (forum rebuilt or building gone)");
 		}
 		const FHOLAIKingChoice KingChoice = HOLAIForum::KingChoice(PlayerIndex, HOLAIForum::KingRefugeRuleFromCVar(), KingMemory, Summary, KingData, Data.GameSeconds);
 		if (KingChoice.Action == HOLAIForum::KingActionRefuge && Summary.Buildings[KingChoice.Building].Actor != nullptr)
