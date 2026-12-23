@@ -1448,6 +1448,7 @@ namespace UE::HeroesOfLiberty::Units
 		OutView.GatherResource = State->GatherResource;
 		// As the clients have it (J7b.4, UHOLUnitReplicationSubsystem): Dying at 0 health, Attacking while it strikes.
 		const FHOLCombatFragment* Combat = EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(Entity);
+		OutView.bTrapRevealed = Combat && Combat->bTrapRevealed; // CELEBORN-0200
 		if (State->CurrentHealth <= 0)
 		{
 			OutView.Activity = EHOLUnitActivity::Dying;

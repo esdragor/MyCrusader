@@ -186,22 +186,22 @@ void Test_StealthBindingPicksCampPositions(FUnitTest& T)
 class UHOLStealthTestFilter : UHOLStealthFilter
 {
 	UFUNCTION(BlueprintOverride)
-	bool IsVisibleToCamp(int ViewerCamp, int UnitCamp, FVector2D UnitPosition) const
+	bool IsVisibleToCamp(int ViewerCamp, int UnitCamp, FVector2D UnitPosition, bool bTrapRevealed) const
 	{
 		TArray<FHOLStealthZone> Zones = StealthOneZone();
 		TArray<FVector2D> Viewers = StealthViewers(FVector2D(HOLStealth::RevealDistance() * 10.0, 0.0));
-		return HOLStealth::IsVisibleToCamp(Zones, UnitCamp, UnitPosition, ViewerCamp, Viewers, HOLStealth::RevealDistance());
+		return HOLStealth::IsVisibleToCamp(Zones, UnitCamp, UnitPosition, ViewerCamp, Viewers, HOLStealth::RevealDistance(), bTrapRevealed);
 	}
 }
 
 void Test_StealthNetFilterMasksHiddenEnemyCamp(FUnitTest& T)
 {
 	UHOLStealthTestFilter Filter = Cast<UHOLStealthTestFilter>(NewObject(GetTransientPackage(), UHOLStealthTestFilter::StaticClass()));
-	int InZone = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0));
+	int InZone = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0), false);
 	T.AssertEquals(1, InZone, "hidden unit of camp 0, enemy camp 1 far away: only camp 0 (bit 1) receives it");
-	int Outside = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(HOLStealth::RevealDistance() * 50.0, 900.0));
+	int Outside = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(HOLStealth::RevealDistance() * 50.0, 900.0), false);
 	T.AssertEquals(3, Outside, "the same unit outside every zone: both camps keep receiving it");
-	int NoFilter = UHOLStealthFilter::MaskCamps(nullptr, 3, 2, 0, FVector2D(0.0, 0.0));
+	int NoFilter = UHOLStealthFilter::MaskCamps(nullptr, 3, 2, 0, FVector2D(0.0, 0.0), false);
 	T.AssertEquals(3, NoFilter, "no filter set: nothing is hidden");
 }
 

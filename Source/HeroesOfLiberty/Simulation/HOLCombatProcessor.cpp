@@ -99,7 +99,7 @@ namespace UE::HeroesOfLiberty::Combat
 	 * Does the camp of ViewerSlot see a unit of OwnerSlot at Location? The fog cell (IsVisible) and, behind hol.Combat.SeenByStealthZones, the stealth zones too
 	 * (GetCampsSeeingUnit, the same answer as GetEnemiesNear and the network filter). A unit of the viewer's own camp, or no camp: the fog cell alone.
 	 */
-	bool IsSeenByCamp(const UHOLVisionSubsystem& Vision, const int32 ViewerSlot, const int32 OwnerSlot, const FVector& Location)
+	bool IsSeenByCamp(const UHOLVisionSubsystem& Vision, const int32 ViewerSlot, const int32 OwnerSlot, const FVector& Location, const bool bTrapRevealed)
 	{
 		if (!Vision.IsVisible(ViewerSlot, Location))
 		{
@@ -115,7 +115,7 @@ namespace UE::HeroesOfLiberty::Combat
 		{
 			return true;
 		}
-		return (Vision.GetCampsSeeingUnit(Location, OwnerCamp) & (1u << ViewerCamp)) != 0u;
+		return (Vision.GetCampsSeeingUnit(Location, OwnerCamp, bTrapRevealed) & (1u << ViewerCamp)) != 0u; // CELEBORN-0200: a unit a trap reveals is seen
 	}
 	/** D733: a unit on an attack-move takes on the Neutrals it meets (a Neutral player's units, in Diplomacy). 0: it leaves them alone, as before. */
 	int32 AttackMoveEngagesNeutral = 1;
@@ -1026,7 +1026,7 @@ void UHOLCombatProcessor::ReleaseBuildingArrows(const UWorld& World, const int64
 			const FFighter& Candidate = Fighters[Index];
 			if (Candidate.State->CurrentHealth <= 0.f || Candidate.Camp == Step.Camp || !Candidate.Constants
 				|| (StepCamps.IsDiplomacy() && !StepCamps.FiresAtOnce(Step.OwnerPlayer, Candidate.State->OwnerPlayer))
-			|| (Vision && !UE::HeroesOfLiberty::Combat::IsSeenByCamp(*Vision, Step.OwnerPlayer, Candidate.State->OwnerPlayer, Candidate.Location)) // F8 T5: the same test as IsSeenBy in Execute; out of sight, never chosen (GLORFINDEL-1422: stealth zones behind hol.Combat.SeenByStealthZones)
+			|| (Vision && !UE::HeroesOfLiberty::Combat::IsSeenByCamp(*Vision, Step.OwnerPlayer, Candidate.State->OwnerPlayer, Candidate.Location, Candidate.Combat && Candidate.Combat->bTrapRevealed)) // F8 T5: the same test as IsSeenBy in Execute; out of sight, never chosen (GLORFINDEL-1422: stealth zones behind hol.Combat.SeenByStealthZones)
 				|| !HOLCombat::IsInBuildingShotRange(Step.Box, FVector2D(Candidate.Location), Candidate.Constants->Radius, TowerReach))
 			{
 				continue;
@@ -1147,7 +1147,7 @@ void UHOLCombatProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	}
 	const auto IsSeenBy = [Vision](const FFighter& Seeker, const FFighter& Other)
 	{
-		return !Vision || IsSeenByCamp(*Vision, Seeker.State->OwnerPlayer, Other.State->OwnerPlayer, Other.Location);
+		return !Vision || IsSeenByCamp(*Vision, Seeker.State->OwnerPlayer, Other.State->OwnerPlayer, Other.Location, Other.Combat && Other.Combat->bTrapRevealed);
 	};
 	// D5 (DuelInProgress.md; GDD 10.2, D18): while a duel is on, a hero in it is hit by his adversary only and hits nobody else.
 	// The script book (HOLDuel::BookCanHit) answers, once a step, for every pair (attacker hero slot, victim hero slot), -1 for

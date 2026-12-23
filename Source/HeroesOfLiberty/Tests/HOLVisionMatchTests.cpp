@@ -23,6 +23,7 @@
 #include "Resources/HOLSourceSubsystem.h"
 #include "Resources/HOLSourceTypes.h"
 #include "Simulation/HOLCombatProcessor.h"
+#include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLSimulationSettings.h"
 #include "Simulation/HOLSimulationSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
@@ -623,6 +624,63 @@ bool FHOLVisionMatchStealthNetworkTest::RunTest(const FString& Parameters)
 
 	Match.Vision->Start(MakeTeams(), EHOLFogMode::Disabled);
 	TestEqual(TEXT("no fog: every camp, the stealth filter does not apply"), Match.Vision->GetCampsSeeingUnit(Spot, OwnerCamp), HOLVisionRules::AllCamps);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLVisionMatchTrapRevealedTest, "HeroesOfLiberty.Vision.Match.TrapRevealedReachesEnemies", UE::HeroesOfLiberty::Tests::VisionMatch::Flags)
+bool FHOLVisionMatchTrapRevealedTest::RunTest(const FString& Parameters)
+{
+	// CELEBORN-0200 (prio:305, follows CELEBORN-0130): a unit a trap reveals (FHOLCombatFragment::bTrapRevealed, written by UHOLTrapProcessor) is shown to the enemy
+	// camp that sees its cell, by the network (the camps it is SENT to) and by the script reading (GetEnemiesNear), even where the stealth rule hides it. The filter
+	// stands in for the rule: it hides the unit unless a trap reveals it (the rule itself is tested in script). Real units, real fog, the real fragment.
+	using namespace UE::HeroesOfLiberty::Tests::VisionMatch;
+	FVisionWorld Match;
+	if (!TestTrue(TEXT("the match's subsystems"), Match.IsReady()))
+	{
+		return false;
+	}
+	Match.Vision->Start(MakeTeams(), EHOLFogMode::Normal);
+	const FVector Spot(30000., 0., 0.);
+	const uint32 Enemy = Match.Place(Peasant, 2, Spot);
+	const uint32 Scout = Match.Place(Peasant, 0, Spot + FVector(-1600., 0., 0.));
+	if (!TestTrue(TEXT("the enemy unit and the scout beside it"), Enemy != 0u && Scout != 0u))
+	{
+		return false;
+	}
+	Match.Vision->Update();
+	FHOLCombatFragment* Combat = Match.Entities->GetMutableEntityManager().GetFragmentDataPtr<FHOLCombatFragment>(Match.Units->FindEntity(Enemy));
+	if (!TestNotNull(TEXT("the enemy unit's combat fragment"), Combat))
+	{
+		return false;
+	}
+	const uint32 Owner = 1u << Match.Vision->GetCampIndex(2);
+	const uint32 Viewer = 1u << Match.Vision->GetCampIndex(0);
+	UHOLStealthNetTestFilter* Filter = NewObject<UHOLStealthNetTestFilter>(GetTransientPackage());
+	Filter->bVisible = false;
+	Filter->bRevealedShows = true;
+	Match.Vision->SetStealthFilter(Filter);
+
+	// The network: the camps the unit is sent to, from its own fragment.
+	Combat->bTrapRevealed = false;
+	const uint32 Hidden = Match.Vision->GetCampsReceivingUnit(Spot, 2, *Combat);
+	TestEqual(TEXT("hidden (no trap reveal): the enemy camp that would see it does not receive it"), Hidden & Viewer, 0u);
+	TestEqual(TEXT("... its owner's camp keeps it"), Hidden & Owner, Owner);
+	Combat->bTrapRevealed = true;
+	const uint32 Revealed = Match.Vision->GetCampsReceivingUnit(Spot, 2, *Combat);
+	TestEqual(TEXT("revealed by a trap: the enemy camp that sees its cell receives it"), Revealed & Viewer, Viewer);
+	TestEqual(TEXT("... its owner's camp keeps it"), Revealed & Owner, Owner);
+	TestTrue(TEXT("... the flag of the fragment reached the stealth rule"), Filter->bLastTrapRevealed);
+
+	// The script reading: the scout's enemies near it.
+	TArray<int32> Ids;
+	TArray<FVector> Places;
+	Combat->bTrapRevealed = false;
+	TestTrue(TEXT("the scout is known"), UHOLUnitScriptLibrary::GetEnemiesNear(Match.World, static_cast<int32>(Scout), 3000.f, Ids, Places));
+	TestFalse(TEXT("hidden (no trap reveal): the scout does not read the enemy unit"), Ids.Contains(static_cast<int32>(Enemy)));
+	Match.Place(Peasant, 2, FVector(-30000., 0., 0.)); // one more unit: the shared gather of GetEnemiesNear is made again (it keeps one per frame)
+	Combat->bTrapRevealed = true;
+	TestTrue(TEXT("the scout is known (2)"), UHOLUnitScriptLibrary::GetEnemiesNear(Match.World, static_cast<int32>(Scout), 3000.f, Ids, Places));
+	TestTrue(TEXT("revealed by a trap: the scout reads the enemy unit"), Ids.Contains(static_cast<int32>(Enemy)));
 	return true;
 }
 

@@ -401,10 +401,9 @@ void UHOLUnitReplicationSubsystem::OnStepEnded(const int64 Step)
 			uint32 Families = 1u;
 			if (bFog && Vision)
 			{
-				const int32 OwnerCamp = Vision->GetCampIndex(State.OwnerPlayer);
-				// Stealth (D824): a hidden unit is not sent to the enemy camps whose cell holds it (the owner's camp is added below).
-				Families = Vision->GetCampsSeeingUnit(FVector(Position), OwnerCamp);
-				Families |= OwnerCamp == INDEX_NONE ? 0u : 1u << OwnerCamp;
+				// Stealth (D824): a hidden unit is not sent to the enemy camps whose cell holds it (the owner's camp is added).
+				// A trap's reveal running on the unit (CELEBORN-0130, prio:305: FHOLCombatFragment::bTrapRevealed) is handed to the script rule (CELEBORN-0200: GetCampsReceivingUnit, tested).
+				Families = Vision->GetCampsReceivingUnit(FVector(Position), State.OwnerPlayer, Combat);
 			}
 			const bool bConverted = Record->OwnerPlayer != State.OwnerPlayer;
 			Record->OwnerPlayer = State.OwnerPlayer;
