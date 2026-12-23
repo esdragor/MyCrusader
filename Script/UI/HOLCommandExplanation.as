@@ -69,6 +69,16 @@ namespace HOLCommandExplanation
 	FText BuildingShoots() { return NSLOCTEXT("HOLCommandExplanation", "BuildingShoots", "tire sur les ennemis proches"); }
 	FText BuildingField() { return NSLOCTEXT("HOLCommandExplanation", "BuildingField", "crée un champ à récolter"); }
 
+	// CELEBORN-1715 (D1104): the own texts of the nine commands whose row tells nothing (sentences validated by the user on 2026-12-23). RED stubs.
+	FText MarketText() { return FText(); }
+	FText PalisadeText() { return FText(); }
+	FText StoneWallText() { return FText(); }
+	FText GateText() { return FText(); }
+	FText DamnedPitPattern() { return FText(); }
+	FText CursedCemeteryPattern() { return FText(); }
+	FText CrusadePreacherPattern() { return FText(); }
+	FText StandardBearerText() { return FText(); }
+
 	// The text already written for the player about this unit or building (the Factions page, the Lay Brother's line); empty: none.
 	FText OwnText(FName Type)
 	{

@@ -97,8 +97,31 @@ void Test_CEGridTypeTellsUnitsBuildingsApart(FUnitTest& T)
 	T.AssertEquals("", Shared, "no name is both a unit, a building or a technology");
 }
 
-// Every building of the table and every unit a building trains has an explanation, except the rows that tell nothing a player can read (listed in the report of
-// CELEBORN-1605i; their own text is the user's call): the Market, the walls and gates, the Legions' Pit and Cemetery; the Crusade Preacher and the Standard Bearer.
+// CELEBORN-1715 (D1104): the nine commands whose row tells nothing have their own text, the sentences the user validated on 2026-12-23 (what the code does today: the
+// Stone Gate lets the owner alone through, D1055 not wired; the Cemetery raises the units of any other player, no diplomacy read). Their figures are the code's values
+// (HOLLegionsValues, HOLCursedCemetery, HOLCrusadeBonuses), so a value changed in one line changes the sentence too.
+// RED while the texts are stubs. To SEE RED again: make HOLCommandExplanation::MarketText (or any of the eight) return FText().
+void Test_CENineOwnTextsAreTheValidatedSentences(FUnitTest& T)
+{
+	T.AssertEquals("Achète et vend de la nourriture, du bois et de la pierre contre de l'or ; le cours, commun à tous les joueurs, bouge à chaque échange.",
+		HOLCommandExplanation::Building(n"Market").ToString(), "the Market: buy and sell for gold, the shared price");
+	T.AssertEquals("Mur de bois posé en ligne : bloque le passage.", HOLCommandExplanation::Building(n"Palisade").ToString(), "the Palisade blocks the way");
+	T.AssertEquals("Mur de pierre posé en ligne : bloque le passage, plus solide que la palissade.", HOLCommandExplanation::Building(n"StoneWall").ToString(),
+		"the Stone Wall blocks the way, sturdier");
+	T.AssertEquals("Porte dans le mur : laisse passer vos unités, reste fermée aux autres joueurs.", HOLCommandExplanation::Building(n"PalisadeGate").ToString(),
+		"the Palisade Gate: the owner's units only");
+	T.AssertEquals("Porte dans le mur : laisse passer vos unités, reste fermée aux autres joueurs.", HOLCommandExplanation::Building(n"StoneGate").ToString(),
+		"the Stone Gate: the owner's units only (D1055 not wired)");
+	T.AssertEquals("Tant qu'une Fosse tient debout, le Guerrier damné coûte 20 % de moins ; on y recherche les Lames empoisonnées.",
+		HOLCommandExplanation::Building(n"DamnedPit").ToString(), "the Damned Pit: the Damned Warrior's cost, Poisoned Blades");
+	T.AssertEquals("Une unité d'un autre joueur qui meurt à 20 m ou moins du Cimetière se relève en Squelette de votre camp pendant 30 s (5 au plus à la fois).",
+		HOLCommandExplanation::Building(n"CursedCemetery").ToString(), "the Cursed Cemetery: its zone, its lifetime, its cap");
+	T.AssertEquals("Ne combat pas. Tant qu'il est en vie, un pèlerin rejoint vos croisades toutes les 20 s (8 au plus).",
+		HOLCommandExplanation::Unit(n"CrusadePreacher").ToString(), "the Crusade Preacher: no fight, the pilgrims");
+	T.AssertEquals("Ne combat pas ; son étendard n'a pas encore d'effet.", HOLCommandExplanation::Unit(n"StandardBearer").ToString(), "the Standard Bearer: no fight, no effect yet");
+}
+
+// Every building of the table and every unit a building trains has an explanation (CELEBORN-1715: the nine rows that told nothing have their own text now).
 void Test_CEEveryGridCommandHasAnExplanationButTheListed(FUnitTest& T)
 {
 	TArray<FName> Buildings = CERowNames("BuildingTypes.csv");
@@ -118,7 +141,7 @@ void Test_CEEveryGridCommandHasAnExplanationButTheListed(FUnitTest& T)
 			}
 		}
 	}
-	T.AssertEquals(" Market Palisade PalisadeGate StoneWall DamnedPit StoneGate CursedCemetery", BuildingsWithout, "the buildings without an explanation (table order)");
+	T.AssertEquals("", BuildingsWithout, "the buildings without an explanation (none)");
 	FString UnitsWithout;
 	for (int Index = 0; Index < Trained.Num(); Index++)
 	{
@@ -126,7 +149,7 @@ void Test_CEEveryGridCommandHasAnExplanationButTheListed(FUnitTest& T)
 			UnitsWithout += " " + Trained[Index].ToString();
 	}
 	T.AssertTrue(Trained.Num() >= 25, "the units the buildings train are read (" + Trained.Num() + ")");
-	T.AssertEquals(" CrusadePreacher StandardBearer", UnitsWithout, "the trained units without an explanation");
+	T.AssertEquals("", UnitsWithout, "the trained units without an explanation (none)");
 }
 
 // The phrases are translated: each one has an English and a Japanese text in the shipped Game.locres, neither of them the French source.
@@ -157,6 +180,14 @@ void Test_CEPhrasesAreTranslated(FUnitTest& T)
 	Phrases.Add(HOLCommandExplanation::BuildingField());
 	Phrases.Add(HOLFactionInfoRules::DawnMonkText());
 	Phrases.Add(HOLFactionInfoRules::DawnSanctuaryText());
+	Phrases.Add(HOLCommandExplanation::MarketText());
+	Phrases.Add(HOLCommandExplanation::PalisadeText());
+	Phrases.Add(HOLCommandExplanation::StoneWallText());
+	Phrases.Add(HOLCommandExplanation::GateText());
+	Phrases.Add(HOLCommandExplanation::DamnedPitPattern());
+	Phrases.Add(HOLCommandExplanation::CursedCemeteryPattern());
+	Phrases.Add(HOLCommandExplanation::CrusadePreacherPattern());
+	Phrases.Add(HOLCommandExplanation::StandardBearerText());
 	FString Missing;
 	for (int Index = 0; Index < Phrases.Num(); Index++)
 	{
