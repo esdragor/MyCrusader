@@ -15,6 +15,10 @@ struct FHOLSpecializationEntry
 	FText Effect;
 	// D683: a building (the choice unlocks a building paid as any other) or a technology (the effect applies with the choice).
 	bool bBuilding = false;
+	// User's answer 2026-12-23: the effect is not coded yet: the cell is greyed "Bientôt" (D601, D686), "(bientôt)" in its tooltip and in the slot's panel.
+	bool bSoon = false;
+	// User's answer 2026-12-23 ("reuse"): the icon it borrows: EHOLGridCommandKind::Build (the building's) or Produce (the unit's) as an int; -1: its own T_Spec_<Id>.
+	int IconCommand = -1;
 }
 
 // What the grid cell shows (copied into FHOLGridFaceAnswer by HOLGridFaceBridge.as).
@@ -24,6 +28,10 @@ struct FHOLSpecializationFace
 	FText TooltipName;
 	FText TooltipEffect;
 	FName IconKey;
+	// Copied into FHOLGridFaceAnswer: IconCommand (whose icon), bGreyed (State), Status (the cell's bottom line).
+	int IconCommand = -1;
+	bool bGreyed = false;
+	FText Status;
 }
 
 namespace HOLSpecializationNames
@@ -167,6 +175,17 @@ namespace HOLSpecializationNames
 	bool IsBuilding(int Faction, int Tier, int Option)
 	{
 		return Entry(Faction, Tier, Option).bBuilding;
+	}
+
+	bool IsSoon(int Faction, int Tier, int Option)
+	{
+		return Entry(Faction, Tier, Option).bSoon;
+	}
+
+	// RED STEP: the name shown where the option is chosen (the slot's panel); the table's flags are not read yet.
+	FText ChoiceNameOf(int Faction, int Tier, int Option)
+	{
+		return Entry(Faction, Tier, Option).Name;
 	}
 
 	// The unlock line of the tooltip (D332, D684; keys of the former C++ tooltip, kept so that their translations stay).

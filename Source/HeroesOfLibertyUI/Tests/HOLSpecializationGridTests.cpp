@@ -7,6 +7,7 @@
 #include "Match/HOLMatchConfig.h"
 #include "Match/HOLSpecializationSubsystem.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/PackageName.h"
 #include "Player/HOLCommandGrid.h"
 #include "Player/HOLGridFaceBridge.h"
 #include "Simulation/HOLHeroAbilityRules.h"
@@ -158,7 +159,7 @@ bool FHOLSpecializationGridNamesTest::RunTest(const FString& Parameters)
 			return false;
 		}
 		TestEqual(FString::Printf(TEXT("Faction %d tier %d option %d: the cell names it (no icon yet)"), Case.Faction, Case.Tier, Case.Option), Face.Label.ToString(), FString(Case.Name));
-		TestEqual(FString::Printf(TEXT("%s: the tooltip's title"), Case.Id), Face.TooltipName.ToString(), FString(Case.Name));
+		TestTrue(FString::Printf(TEXT("%s: the tooltip's title ('%s')"), Case.Id, *Face.TooltipName.ToString()), Face.TooltipName.ToString().StartsWith(Case.Name));
 		TestEqual(FString::Printf(TEXT("%s: its icon key"), Case.Id), Face.IconKey, FName(Case.Id));
 		const FString Effect = Face.TooltipEffect.ToString();
 		TestTrue(FString::Printf(TEXT("%s: the tooltip says what it does, then how it unlocks ('%s')"), Case.Id, *Effect), Effect.Contains(TEXT("\n")) && Effect.Contains(TEXT("Gratuit")));
@@ -167,10 +168,37 @@ bool FHOLSpecializationGridNamesTest::RunTest(const FString& Parameters)
 			UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Specialize, Face.IconKey, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
 	}
 
+	// GALADRIEL-1650s (user's answers 2026-12-23): an option whose effect is not coded yet is greyed "Bientôt" (D601, D686); the icons are REUSED: a building option shows
+	// the building's icon, a commandery its unit's (the Produce cell's resolution), the others their own T_Spec_<Id>; a texture that does not exist gives no path.
+	FHOLGridFaceAnswer Bastion;
+	FHOLGridFaceAnswer Chapel;
+	FHOLGridFaceAnswer Sergeant;
+	UHOLGridFaceBridge::NativeGetSpecializationFace(Dawn, 1, 0, false, 0, Bastion);
+	UHOLGridFaceBridge::NativeGetSpecializationFace(Dawn, 1, 1, false, 0, Chapel);
+	UHOLGridFaceBridge::NativeGetSpecializationFace(Templars, 1, 0, false, 0, Sergeant);
+	TestEqual(TEXT("The Bastion (not coded, D686) is greyed"), Bastion.State, HOLGridFaceState::Greyed);
+	TestEqual(TEXT("Its status line says Bientôt"), Bastion.Status.ToString(), FString(TEXT("Bientôt")));
+	TestEqual(TEXT("Its tooltip's title says (bientôt)"), Bastion.TooltipName.ToString(), FString(TEXT("Bastion de l'Aube (bientôt)")));
+	TestEqual(TEXT("The Field Chapel (coded) is ready"), Chapel.State, HOLGridFaceState::Ready);
+	TestTrue(TEXT("Without a status"), Chapel.Status.IsEmpty());
+	TestEqual(TEXT("The Field Chapel borrows the building's icon"), Chapel.IconCommand, static_cast<int32>(EHOLGridCommand::Build));
+	TestEqual(TEXT("The Temple Sergeant's commandery borrows the unit's icon"), Sergeant.IconCommand, static_cast<int32>(EHOLGridCommand::Produce));
+	TestEqual(TEXT("The Bastion has its own icon"), Bastion.IconCommand, -1);
+	const FString SergeantPath = UHOLGameScreen::GetSpecializationIconPath(Sergeant, NAME_None);
+	TestEqual(TEXT("The commandery shows the unit's icon (the Produce cell's path)"), SergeantPath,
+		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Produce, TEXT("TempleSergeant"), EHOLHeroAbility::Aura, NAME_None));
+	TestFalse(TEXT("Which exists (T_Unit_TempleSergeant)"), SergeantPath.IsEmpty());
+	const FString ChapelBuildPath = UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Build, TEXT("FieldChapel"), EHOLHeroAbility::Aura, NAME_None);
+	FString ChapelPackage;
+	ChapelBuildPath.Split(TEXT("."), &ChapelPackage, nullptr);
+	TestEqual(TEXT("The Field Chapel shows the Build cell's icon when it exists, none otherwise"), UHOLGameScreen::GetSpecializationIconPath(Chapel, NAME_None),
+		FPackageName::DoesPackageExist(ChapelPackage) ? ChapelBuildPath : FString());
+	TestTrue(TEXT("The Bastion: no icon until T_Spec_DawnBastion exists"), UHOLGameScreen::GetSpecializationIconPath(Bastion, NAME_None).IsEmpty());
+
 	FHOLGridFaceAnswer Running;
 	TestTrue(TEXT("The script answers a running cell's face"), UHOLGridFaceBridge::NativeGetSpecializationFace(Dawn, 1, 0, true, 29001, Running));
 	TestEqual(TEXT("Running: the cell keeps its two lines, the seconds left then Annuler"), Running.Label.ToString(), FString(TEXT("30 s\nAnnuler")));
-	TestEqual(TEXT("Running: the name in the tooltip"), Running.TooltipName.ToString(), FString(TEXT("Bastion de l'Aube")));
+	TestTrue(TEXT("Running: the name in the tooltip"), Running.TooltipName.ToString().StartsWith(TEXT("Bastion de l'Aube")));
 	TestTrue(TEXT("Running: no icon (the text stays readable)"), Running.IconKey.IsNone());
 	TestTrue(FString::Printf(TEXT("Running: the tooltip says the unlock runs ('%s')"), *Running.TooltipEffect.ToString()), Running.TooltipEffect.ToString().Contains(TEXT("Déblocage en cours")));
 

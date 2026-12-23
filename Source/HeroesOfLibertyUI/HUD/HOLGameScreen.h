@@ -193,6 +193,11 @@ public:
 	 * A path that names no texture is returned as it is: SetIcon then shows the name alone.
 	 */
 	static FString GetGridCommandIconPath(EHOLGridCommand Command, FName TypeName, EHOLHeroAbility Ability, FName FactionKey);
+	/**
+	 * GALADRIEL-1650s (D1104): the icon of a specialization cell from the script's face (HOLSpecializationNames.as): the building's or the unit's icon it borrows
+	 * (Face.IconCommand Build / Produce), else its own T_Spec_<Face.IconKey>; empty while the texture does not exist (the cell keeps its name) or for a running cell.
+	 */
+	static FString GetSpecializationIconPath(const struct FHOLGridFaceAnswer& Face, FName FactionKey);
 	/** HUD H-10: a cell of the command panel: an order with the player's units, else the grid's command (no journal line: the script writes it). */
 	void ClickGridCell(int32 Cell);
 	/** HUD H-8: what the script's age panels show, copied into the mirrors Describe and ClickWidget read without widgets. */

@@ -38,6 +38,15 @@ struct HEROESOFLIBERTY_API FHOLGridFaceAnswer
 	 */
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridFace")
 	FName IconKey;
+	/**
+	 * GALADRIEL-1650s (D1104, user's answer 2026-12-23 "reuse"): the command (EHOLGridCommand as an int) whose icon the cell borrows for IconKey: Build = the building's
+	 * T_Building_<IconKey>, Produce = the unit's (art asset, then T_Unit_<IconKey>); -1: the cell's own icon (a specialization's T_Spec_<IconKey>).
+	 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridFace")
+	int32 IconCommand = -1;
+	/** GALADRIEL-1650s (D601, D686): the status line at the bottom of the cell (UHOLGridCell::SetStatus, "Bientôt"); empty: none. */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridFace")
+	FText Status;
 };
 
 namespace HOLGridFaceState

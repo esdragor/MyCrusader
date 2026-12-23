@@ -1188,8 +1188,13 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			if (UHOLGridFaceBridge::NativeGetSpecializationFace(SpecFaction, Command.Tier, Command.Option, Command.Command == EHOLGridCommand::CancelSpecialization,
 				Command.RemainingMs, Face))
 			{
-				GridCell->SetCommand(Face.Label, EHOLGridCellState::Ready);
-				GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Face.IconKey, Command.Ability, LocalFactionKey()));
+				// An option whose effect is not coded yet is greyed "Bientôt" (D601, D686), its status on the bottom line as the Forum's research cells.
+				GridCell->SetCommand(Face.Label, Face.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+				GridCell->SetIcon(GetSpecializationIconPath(Face, LocalFactionKey()));
+				if (!Face.Status.IsEmpty())
+				{
+					GridCell->SetStatus(Face.Status);
+				}
 				GridCell->SetTooltip(Face.TooltipName, FHOLResources(), FHOLResources(), Face.TooltipEffect);
 			}
 			else
@@ -1527,6 +1532,17 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 		ShownTradeLabels[Cell] = Target->DescribeContent();
 	}
 	return true;
+}
+
+FString UHOLGameScreen::GetSpecializationIconPath(const FHOLGridFaceAnswer& Face, const FName FactionKey)
+{
+	// GALADRIEL-1650s (D1104): the script's table says whose icon a specialization cell shows (IconCommand: the building's, the unit's, else its own T_Spec_<Id>);
+	// a borrowed path that names no texture yet gives none (the cell keeps its name, nothing is loaded).
+	const bool bBorrowed = Face.IconCommand == static_cast<int32>(EHOLGridCommand::Build) || Face.IconCommand == static_cast<int32>(EHOLGridCommand::Produce);
+	const FString Path = GetGridCommandIconPath(bBorrowed ? static_cast<EHOLGridCommand>(Face.IconCommand) : EHOLGridCommand::Specialize, Face.IconKey, EHOLHeroAbility::Aura, FactionKey);
+	FString Package;
+	Path.Split(TEXT("."), &Package, nullptr);
+	return !Package.IsEmpty() && FPackageName::DoesPackageExist(Package) ? Path : FString();
 }
 
 FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey)

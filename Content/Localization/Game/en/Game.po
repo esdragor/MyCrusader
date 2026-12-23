@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 15:37\n"
-"PO-Revision-Date: 2026-12-23 15:37\n"
+"POT-Creation-Date: 2026-12-23 16:02\n"
+"PO-Revision-Date: 2026-12-23 16:02\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -964,6 +964,349 @@ msgstr "Path {0} required: choose it at tier {1} of the Specialization"
 msgctxt "HOLGameScreen,CrusadeNeedsBuilding"
 msgid "La croisade vise un bâtiment ennemi"
 msgstr "The crusade must target an enemy building"
+
+#. Key:	DamnedPit
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(101)
+#: Script/Specialization/HOLSpecializationNames.as(101)
+msgctxt "HOLGameNames,DamnedPit"
+msgid "Fosse des damnés"
+msgstr "Damned Pit"
+
+#. Key:	EffectDamnedPit
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(102)
+#: Script/Specialization/HOLSpecializationNames.as(102)
+msgctxt "HOLSpecializationNames,EffectDamnedPit"
+msgid "Débloque la Fosse des damnés : Guerriers Damnés moins chers, rage nécrotique plus longue."
+msgstr "Unlocks the Damned Pit: cheaper Damned Warriors, longer Necrotic Rage."
+
+#. Key:	TechNecroTower
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(104)
+#: Script/Specialization/HOLSpecializationNames.as(104)
+msgctxt "HOLGameNames,TechNecroTower"
+msgid "Tour des nécromanciens"
+msgstr "Necromancers' Tower"
+
+#. Key:	EffectNecroTower
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(105)
+#: Script/Specialization/HOLSpecializationNames.as(105)
+msgctxt "HOLSpecializationNames,EffectNecroTower"
+msgid "Ouvre la recherche de la Tour des nécromanciens à la Nécropole : les Nécromanciens lèvent plus vite et maudissent plus fort."
+msgstr "Opens the Necromancers' Tower research at the Necropolis: Necromancers raise faster and curse harder."
+
+#. Key:	TechSuturePit
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(107)
+#: Script/Specialization/HOLSpecializationNames.as(107)
+msgctxt "HOLGameNames,TechSuturePit"
+msgid "Fosse de suture"
+msgstr "Suture Pit"
+
+#. Key:	EffectSuturePit
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(108)
+#: Script/Specialization/HOLSpecializationNames.as(108)
+msgctxt "HOLSpecializationNames,EffectSuturePit"
+msgid "Débloque l'Abomination, colosse de chair cousue qui frappe fort les bâtiments et éclate en cadavres à sa mort."
+msgstr "Unlocks the Abomination, a colossus of stitched flesh that hits buildings hard and bursts into corpses when it dies."
+
+#. Key:	CursedCemetery
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(110)
+#: Script/Specialization/HOLSpecializationNames.as(110)
+msgctxt "HOLGameNames,CursedCemetery"
+msgid "Cimetière maudit"
+msgstr "Cursed Cemetery"
+
+#. Key:	EffectCursedCemetery
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(111)
+#: Script/Specialization/HOLSpecializationNames.as(111)
+msgctxt "HOLSpecializationNames,EffectCursedCemetery"
+msgid "Débloque le Cimetière maudit : tout ennemi qui meurt dans sa zone se relève en Squelette temporaire pour les Légions."
+msgstr "Unlocks the Cursed Cemetery: every enemy that dies in its area rises as a temporary Skeleton for the Legions."
+
+#. Key:	NameTempleSergeant
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(119)
+#: Script/Specialization/HOLSpecializationNames.as(119)
+msgctxt "HOLSpecializationNames,NameTempleSergeant"
+msgid "Sergent du Temple"
+msgstr "Temple Sergeant"
+
+#. Key:	EffectTempleSergeant
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(120)
+#: Script/Specialization/HOLSpecializationNames.as(120)
+msgctxt "HOLSpecializationNames,EffectTempleSergeant"
+msgid "Débloque le Sergent du Temple et son contingent : la cavalerie alliée traverse sa ligne et charge en en sortant."
+msgstr "Unlocks the Temple Sergeant and its contingent: allied cavalry passes through its line and charges as it comes out."
+
+#. Key:	NameInfirmaryBrother
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(122)
+#: Script/Specialization/HOLSpecializationNames.as(122)
+msgctxt "HOLSpecializationNames,NameInfirmaryBrother"
+msgid "Frère infirmier"
+msgstr "Infirmary Brother"
+
+#. Key:	EffectInfirmaryBrother
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(123)
+#: Script/Specialization/HOLSpecializationNames.as(123)
+msgctxt "HOLSpecializationNames,EffectInfirmaryBrother"
+msgid "Débloque le Frère infirmier et son contingent : soigne vite les unités hors combat, colonne de croisade comprise."
+msgstr "Unlocks the Infirmary Brother and its contingent: quickly heals units out of combat, the crusade column included."
+
+#. Key:	NamePaviseCrossbowman
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(125)
+#: Script/Specialization/HOLSpecializationNames.as(125)
+msgctxt "HOLSpecializationNames,NamePaviseCrossbowman"
+msgid "Arbalétrier à pavois"
+msgstr "Pavise Crossbowman"
+
+#. Key:	EffectPaviseCrossbowman
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(126)
+#: Script/Specialization/HOLSpecializationNames.as(126)
+msgctxt "HOLSpecializationNames,EffectPaviseCrossbowman"
+msgid "Débloque l'Arbalétrier à pavois et son contingent : pavois planté, il résiste très bien aux tirs."
+msgstr "Unlocks the Pavise Crossbowman and its contingent: with its pavise planted, it shrugs off missiles."
+
+#. Key:	NameMountedSergeant
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(128)
+#: Script/Specialization/HOLSpecializationNames.as(128)
+msgctxt "HOLSpecializationNames,NameMountedSergeant"
+msgid "Sergent à cheval"
+msgstr "Mounted Sergeant"
+
+#. Key:	EffectMountedSergeant
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(129)
+#: Script/Specialization/HOLSpecializationNames.as(129)
+msgctxt "HOLSpecializationNames,EffectMountedSergeant"
+msgid "Débloque le Sergent à cheval et son contingent : plus de dégâts contre les ennemis engagés par un Chevalier du Temple."
+msgstr "Unlocks the Mounted Sergeant and its contingent: more damage against enemies engaged by a Temple Knight."
+
+#. Key:	CrusadePreacher
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(131)
+#: Script/Specialization/HOLSpecializationNames.as(131)
+msgctxt "HOLGameNames,CrusadePreacher"
+msgid "Prêcheur de croisade"
+msgstr "Crusade Preacher"
+
+#. Key:	EffectCrusadePreacher
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(132)
+#: Script/Specialization/HOLSpecializationNames.as(132)
+msgctxt "HOLSpecializationNames,EffectCrusadePreacher"
+msgid "Débloque le Prêcheur de croisade et son contingent : son sermon relève le moral des troupes proches."
+msgstr "Unlocks the Crusade Preacher and its contingent: its sermon lifts the morale of nearby troops."
+
+#. Key:	NameMasonBrother
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(134)
+#: Script/Specialization/HOLSpecializationNames.as(134)
+msgctxt "HOLSpecializationNames,NameMasonBrother"
+msgid "Frère maçon"
+msgstr "Mason Brother"
+
+#. Key:	EffectMasonBrother
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(135)
+#: Script/Specialization/HOLSpecializationNames.as(135)
+msgctxt "HOLSpecializationNames,EffectMasonBrother"
+msgid "Débloque le Frère maçon et son contingent : il sape murs et tours, et répare."
+msgstr "Unlocks the Mason Brother and its contingent: it saps walls and towers, and repairs."
+
+#. Key:	NameTempleMarshal
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(137)
+#: Script/Specialization/HOLSpecializationNames.as(137)
+msgctxt "HOLSpecializationNames,NameTempleMarshal"
+msgid "Maréchal du Temple"
+msgstr "Temple Marshal"
+
+#. Key:	EffectTempleMarshal
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(138)
+#: Script/Specialization/HOLSpecializationNames.as(138)
+msgctxt "HOLSpecializationNames,EffectTempleMarshal"
+msgid "Débloque le Maréchal du Temple, officier unique : les Chevaliers du Temple autour de lui chargent ensemble ; la croisade le suit."
+msgstr "Unlocks the Temple Marshal, a unique officer: Temple Knights around him charge together; the crusade follows him."
+
+#. Key:	NameSeneschal
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(140)
+#: Script/Specialization/HOLSpecializationNames.as(140)
+msgctxt "HOLSpecializationNames,NameSeneschal"
+msgid "Sénéchal"
+msgstr "Seneschal"
+
+#. Key:	EffectSeneschal
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(141)
+#: Script/Specialization/HOLSpecializationNames.as(141)
+msgctxt "HOLSpecializationNames,EffectSeneschal"
+msgid "Débloque le Sénéchal, officier unique hors croisade : mini-croisade et contre-croisade."
+msgstr "Unlocks the Seneschal, a unique officer outside the crusade: mini-crusade and counter-crusade."
+
+#. Key:	NameBelfry
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(143)
+#: Script/Specialization/HOLSpecializationNames.as(143)
+msgctxt "HOLSpecializationNames,NameBelfry"
+msgid "Beffroi"
+msgstr "Belfry"
+
+#. Key:	EffectBelfry
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(144)
+#: Script/Specialization/HOLSpecializationNames.as(144)
+msgctxt "HOLSpecializationNames,EffectBelfry"
+msgid "Débloque le Beffroi et son contingent : collé à un mur, il fait passer les troupes par-dessus."
+msgstr "Unlocks the Belfry and its contingent: set against a wall, it lets troops climb over."
+
+#. Key:	SpecializationRunningEffect
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(195)
+#: Script/Specialization/HOLSpecializationNames.as(195)
+msgctxt "HOLGameScreen,SpecializationRunningEffect"
+msgid "Déblocage en cours au Forum. Cliquer annule sans coût ; le choix reste ouvert."
+msgstr "Unlock in progress at the Forum. Clicking cancels at no cost; the choice stays open."
+
+#. Key:	SpecializationEffect
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(196)
+#: Script/Specialization/HOLSpecializationNames.as(196)
+msgctxt "HOLGameScreen,SpecializationEffect"
+msgid "Gratuit. Se débloque au Forum en 30 / 45 / 60 s (palier I / II / III), en parallèle de sa file. Définitif une fois appliqué."
+msgstr "Free. Unlocks at the Forum in 30 / 45 / 60 s (tier I / II / III), in parallel with its queue. Final once applied."
+
+#. Key:	SpecializationRunningCell
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(203)
+#: Script/Specialization/HOLSpecializationNames.as(203)
+msgctxt "HOLGameNames,SpecializationRunningCell"
+msgid "{0} s\nAnnuler"
+msgstr "{0} s\nCancel"
+
+#. Key:	SpecializationOptionA
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(42)
+#: Script/Specialization/HOLSpecializationNames.as(42)
+msgctxt "HOLGameNames,SpecializationOptionA"
+msgid "Voie A du palier {0}"
+msgstr "Path A of tier {0}"
+
+#. Key:	SpecializationOptionB
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(44)
+#: Script/Specialization/HOLSpecializationNames.as(44)
+msgctxt "HOLGameNames,SpecializationOptionB"
+msgid "Voie B du palier {0}"
+msgstr "Path B of tier {0}"
+
+#. Key:	SpecializationOptionC
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(46)
+#: Script/Specialization/HOLSpecializationNames.as(46)
+msgctxt "HOLGameNames,SpecializationOptionC"
+msgid "Voie C du palier {0}"
+msgstr "Path C of tier {0}"
+
+#. Key:	NameDawnBastion
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(71)
+#: Script/Specialization/HOLSpecializationNames.as(71)
+msgctxt "HOLSpecializationNames,NameDawnBastion"
+msgid "Bastion de l'Aube"
+msgstr "Dawn Bastion"
+
+#. Key:	EffectDawnBastion
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(72)
+#: Script/Specialization/HOLSpecializationNames.as(72)
+msgctxt "HOLSpecializationNames,EffectDawnBastion"
+msgid "Murs et tours plus solides ; les tours bénies soignent lentement les alliés proches."
+msgstr "Sturdier walls and towers; blessed towers slowly heal nearby allies."
+
+#. Key:	FieldChapel
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(74)
+#: Script/Specialization/HOLSpecializationNames.as(74)
+msgctxt "HOLGameNames,FieldChapel"
+msgid "Chapelle de campagne"
+msgstr "Field Chapel"
+
+#. Key:	EffectFieldChapel
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(75)
+#: Script/Specialization/HOLSpecializationNames.as(75)
+msgctxt "HOLSpecializationNames,EffectFieldChapel"
+msgid "Débloque la Chapelle de campagne, à bâtir loin de la base : bonus des fermes proches, point de ralliement, forme des Moines Lumineux."
+msgstr "Unlocks the Field Chapel, built far from the base: bonus to nearby farms, rally point, trains Luminous Monks."
+
+#. Key:	NameDawnLists
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(77)
+#: Script/Specialization/HOLSpecializationNames.as(77)
+msgctxt "HOLSpecializationNames,NameDawnLists"
+msgid "Lices de l'Aube"
+msgstr "Dawn Tiltyard"
+
+#. Key:	EffectDawnLists
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(78)
+#: Script/Specialization/HOLSpecializationNames.as(78)
+msgctxt "HOLSpecializationNames,EffectDawnLists"
+msgid "Chevaliers Vertueux formés plus vite et Défi du Chevalier renforcé."
+msgstr "Virtuous Knights train faster and the Knight's Challenge is stronger."
+
+#. Key:	NameMonastery
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(80)
+#: Script/Specialization/HOLSpecializationNames.as(80)
+msgctxt "HOLSpecializationNames,NameMonastery"
+msgid "Monastère"
+msgstr "Monastery"
+
+#. Key:	EffectMonastery
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(81)
+#: Script/Specialization/HOLSpecializationNames.as(81)
+msgctxt "HOLSpecializationNames,EffectMonastery"
+msgid "Les Moines Lumineux soignent mieux, atténuent plus les malus de moral et les malédictions, et leurs soins rapportent plus d'Honneur."
+msgstr "Luminous Monks heal better, ease morale penalties and curses more, and their heals give more Honor."
+
+#. Key:	NameJudgmentAltar
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(83)
+#: Script/Specialization/HOLSpecializationNames.as(83)
+msgctxt "HOLSpecializationNames,NameJudgmentAltar"
+msgid "Autel du Jugement"
+msgstr "Altar of Judgment"
+
+#. Key:	EffectJudgmentAltar
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(84)
+#: Script/Specialization/HOLSpecializationNames.as(84)
+msgctxt "HOLSpecializationNames,EffectJudgmentAltar"
+msgid "Le pouvoir Jugement coûte moins d'Honneur, frappe une zone plus large et fait de gros dégâts aux bâtiments."
+msgstr "The Judgment power costs less Honor, strikes a wider area and deals heavy damage to buildings."
+
+#. Key:	NameSaintsCrypt
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(86)
+#: Script/Specialization/HOLSpecializationNames.as(86)
+msgctxt "HOLSpecializationNames,NameSaintsCrypt"
+msgid "Crypte des saints"
+msgstr "Crypt of the Saints"
+
+#. Key:	EffectSaintsCrypt
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(87)
+#: Script/Specialization/HOLSpecializationNames.as(87)
+msgctxt "HOLSpecializationNames,EffectSaintsCrypt"
+msgid "Second pouvoir d'Honneur, Veille des saints : pendant 10 s environ, aucun bâtiment de la zone ne descend sous 1 PV et les paysans y réparent plus vite."
+msgstr "A second Honor power, Saints' Vigil: for about 10 s, no building in the area drops below 1 HP and peasants repair faster there."
+
+#. Key:	BloodAltar
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(95)
+#: Script/Specialization/HOLSpecializationNames.as(95)
+msgctxt "HOLGameNames,BloodAltar"
+msgid "Autel de sang"
+msgstr "Blood Altar"
+
+#. Key:	EffectBloodAltar
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(96)
+#: Script/Specialization/HOLSpecializationNames.as(96)
+msgctxt "HOLSpecializationNames,EffectBloodAltar"
+msgid "Débloque l'Autel de sang, bâtiment avancé à bâtir loin de la base : forme des Guerriers Damnés près du front, les cadavres y durent plus longtemps."
+msgstr "Unlocks the Blood Altar, a forward building far from the base: trains Damned Warriors near the front; corpses last longer around it."
+
+#. Key:	NameLaborPits
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(98)
+#: Script/Specialization/HOLSpecializationNames.as(98)
+msgctxt "HOLSpecializationNames,NameLaborPits"
+msgid "Fosses de labeur"
+msgstr "Labor Pits"
+
+#. Key:	EffectLaborPits
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(99)
+#: Script/Specialization/HOLSpecializationNames.as(99)
+msgctxt "HOLSpecializationNames,EffectLaborPits"
+msgid "Les Zombies collectent plus vite et sont formés plus vite."
+msgstr "Zombies gather faster and train faster."
+
+#. Key:	ResearchSoon
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames_Test.as(155)
+#: Script/Specialization/HOLSpecializationNames_Test.as(155)
+msgctxt "HOLGameScreen,ResearchSoon"
+msgid "Bientôt"
+msgstr "Coming soon"
 
 #. Key:	Effect80
 #. SourceLocation:	Script/Talents/HOLTalentNames.as(100)
@@ -2975,71 +3318,50 @@ msgid "Sites sacrés : {0} gagne dans 10 secondes"
 msgstr "Sacred Sites: {0} wins in 10 seconds"
 
 #. Key:	ToChoose
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(144)
-#: Script/UI/HOLSpecializationSlot.as(144)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(148)
+#: Script/UI/HOLSpecializationSlot.as(148)
 msgctxt "HOLSpecializationSlot,ToChoose"
 msgid "Spécialisation : à choisir"
 msgstr "Specialization: to choose"
 
 #. Key:	VoieFer
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(152)
-#: Script/UI/HOLSpecializationSlot.as(152)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(156)
+#: Script/UI/HOLSpecializationSlot.as(156)
 msgctxt "HOLSpecializationSlot,VoieFer"
 msgid "Fer"
 msgstr "Iron"
 
 #. Key:	VoieFaith
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(154)
-#: Script/UI/HOLSpecializationSlot.as(154)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(158)
+#: Script/UI/HOLSpecializationSlot.as(158)
 msgctxt "HOLSpecializationSlot,VoieFaith"
 msgid "Foi"
 msgstr "Faith"
 
 #. Key:	VoieStone
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(156)
-#: Script/UI/HOLSpecializationSlot.as(156)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(160)
+#: Script/UI/HOLSpecializationSlot.as(160)
 msgctxt "HOLSpecializationSlot,VoieStone"
 msgid "Pierre"
 msgstr "Stone"
 
 #. Key:	ChosenVoie
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(163)
-#: Script/UI/HOLSpecializationSlot.as(163)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(167)
+#: Script/UI/HOLSpecializationSlot.as(167)
 msgctxt "HOLSpecializationSlot,ChosenVoie"
 msgid "Spécialisation : Voie {0} (palier {1})"
 msgstr "Specialization: Path {0} (tier {1})"
 
 #. Key:	OptionNamed
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(173)
-#: Script/UI/HOLSpecializationSlot.as(173)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(177)
+#: Script/UI/HOLSpecializationSlot.as(177)
 msgctxt "HOLSpecializationSlot,OptionNamed"
 msgid "Voie {0} du palier {1}"
 msgstr "Path {0} of tier {1}"
 
-#. Key:	SpecializationOptionA
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(174)
-#: Script/UI/HOLSpecializationSlot.as(174)
-msgctxt "HOLGameNames,SpecializationOptionA"
-msgid "Voie A du palier {0}"
-msgstr "Path A of tier {0}"
-
-#. Key:	SpecializationOptionB
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(176)
-#: Script/UI/HOLSpecializationSlot.as(176)
-msgctxt "HOLGameNames,SpecializationOptionB"
-msgid "Voie B du palier {0}"
-msgstr "Path B of tier {0}"
-
-#. Key:	SpecializationOptionC
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(178)
-#: Script/UI/HOLSpecializationSlot.as(178)
-msgctxt "HOLGameNames,SpecializationOptionC"
-msgid "Voie C du palier {0}"
-msgstr "Path C of tier {0}"
-
 #. Key:	CancelHint
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(232)
-#: Script/UI/HOLSpecializationSlot.as(232)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(242)
+#: Script/UI/HOLSpecializationSlot.as(242)
 msgctxt "HOLSpecializationSlot,CancelHint"
 msgid "(annuler)"
 msgstr "(cancel)"
@@ -4241,13 +4563,6 @@ msgctxt "HOLGameNames,Chapel"
 msgid "Chapelle"
 msgstr "Chapel"
 
-#. Key:	FieldChapel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(242)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(242)
-msgctxt "HOLGameNames,FieldChapel"
-msgid "Chapelle de campagne"
-msgstr "Field Chapel"
-
 #. Key:	Academy
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(247)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(247)
@@ -4261,27 +4576,6 @@ msgstr "Academy"
 msgctxt "HOLGameNames,Necropolis"
 msgid "Nécropole"
 msgstr "Necropolis"
-
-#. Key:	CursedCemetery
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(257)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(257)
-msgctxt "HOLGameNames,CursedCemetery"
-msgid "Cimetière maudit"
-msgstr "Cursed Cemetery"
-
-#. Key:	DamnedPit
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
-msgctxt "HOLGameNames,DamnedPit"
-msgid "Fosse des damnés"
-msgstr "Damned Pit"
-
-#. Key:	BloodAltar
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
-msgctxt "HOLGameNames,BloodAltar"
-msgid "Autel de sang"
-msgstr "Blood Altar"
 
 #. Key:	Ram
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(27)
@@ -4633,20 +4927,6 @@ msgctxt "HOLGameNames,StandardBearer"
 msgid "Porte-gonfanon"
 msgstr "Standard Bearer"
 
-#. Key:	TechNecroTower
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(482)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(482)
-msgctxt "HOLGameNames,TechNecroTower"
-msgid "Tour des nécromanciens"
-msgstr "Necromancers' Tower"
-
-#. Key:	TechSuturePit
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(487)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(487)
-msgctxt "HOLGameNames,TechSuturePit"
-msgid "Fosse de suture"
-msgstr "Suture Pit"
-
 #. Key:	TechCarvedBones
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(492)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(492)
@@ -4787,13 +5067,6 @@ msgctxt "HOLGameNames,TechStatWallTowerHealth"
 msgid "Points de vie des murs et des tours"
 msgstr "Wall and tower health"
 
-#. Key:	CrusadePreacher
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(58)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(58)
-msgctxt "HOLGameNames,CrusadePreacher"
-msgid "Prêcheur de croisade"
-msgstr "Crusade Preacher"
-
 #. Key:	TechStatCoreUnitHealth
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(582)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(582)
@@ -4913,13 +5186,6 @@ msgctxt "HOLGameNames,TechEffectLine"
 msgid "{0} +{1} %"
 msgstr "{0} +{1}%"
 
-#. Key:	SpecializationRunningCell
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(675)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(675)
-msgctxt "HOLGameNames,SpecializationRunningCell"
-msgid "{0} s\nAnnuler"
-msgstr "{0} s\nCancel"
-
 #. Key:	DamnedWarrior
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(69)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(69)
@@ -4970,407 +5236,386 @@ msgid "Pèlerin armé"
 msgstr "Armed pilgrim"
 
 #. Key:	DeployDismounting
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1053)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1053)
 msgctxt "HOLGameScreen,DeployDismounting"
 msgid "Démontage…"
 msgstr "Dismounting…"
 
 #. Key:	DeployMounting
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1053)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1053)
 msgctxt "HOLGameScreen,DeployMounting"
 msgid "Montage…"
 msgstr "Mounting…"
 
 #. Key:	PopulationEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(112)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(112)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(113)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(113)
 msgctxt "HOLGameScreen,PopulationEffect"
 msgid "+{0} population"
 msgstr "+{0} population"
 
-#. Key:	SpecializationRunningEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1189)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1189)
-msgctxt "HOLGameScreen,SpecializationRunningEffect"
-msgid "Déblocage en cours au Forum. Cliquer annule sans coût ; le choix reste ouvert."
-msgstr "Unlock in progress at the Forum. Clicking cancels at no cost; the choice stays open."
-
-#. Key:	SpecializationEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1190)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1190)
-msgctxt "HOLGameScreen,SpecializationEffect"
-msgid "Gratuit. Se débloque au Forum en 30 / 45 / 60 s (palier I / II / III), en parallèle de sa file. Définitif une fois appliqué."
-msgstr "Free. Unlocks at the Forum in 30 / 45 / 60 s (tier I / II / III), in parallel with its queue. Final once applied."
-
 #. Key:	DepositEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(121)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(121)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(122)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(122)
 msgctxt "HOLGameScreen,DepositEffect"
 msgid "Dépôt : {0}"
 msgstr "Deposit: {0}"
 
 #. Key:	MarketBuyName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1233)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1233)
 msgctxt "HOLGameScreen,MarketBuyName"
 msgid "Acheter : {0}"
 msgstr "Buy: {0}"
 
 #. Key:	MarketSellName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1233)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1233)
 msgctxt "HOLGameScreen,MarketSellName"
 msgid "Vendre : {0}"
 msgstr "Sell: {0}"
 
 #. Key:	MarketNoBook
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1235)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1235)
 msgctxt "HOLGameScreen,MarketNoBook"
 msgid "Le cours n'est pas encore connu"
 msgstr "The price is not known yet"
 
 #. Key:	MarketBuyEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1252)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1252)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1265)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1265)
 msgctxt "HOLGameScreen,MarketBuyEffect"
 msgid "100 or contre {0} {1}, taxe comprise ; le cours monte à {2}. Maj : 500 or d'un coup"
 msgstr "100 gold for {0} {1}, tax included; the price rises to {2}. Shift: 500 gold at once"
 
 #. Key:	MarketSellEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1254)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1254)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1267)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1267)
 msgctxt "HOLGameScreen,MarketSellEffect"
 msgid "100 {0} contre {1} or, taxe déduite ; le cours baisse à {2}. Maj : 500 {0} d'un coup"
 msgstr "100 {0} for {1} gold, tax deducted; the price falls to {2}. Shift: 500 {0} at once"
 
 #. Key:	UngarrisonAll
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1270)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1270)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1283)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1283)
 msgctxt "HOLGameScreen,UngarrisonAll"
 msgid "Sortir"
 msgstr "Unload"
 
 #. Key:	UngarrisonAllEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1271)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1271)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
 msgctxt "HOLGameScreen,UngarrisonAllEffect"
 msgid "Toute la garnison sort du bâtiment"
 msgstr "The whole garrison leaves the building"
 
 #. Key:	Cancel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1277)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1277)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1290)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1290)
 msgctxt "HOLGameScreen,Cancel"
 msgid "Annuler"
 msgstr "Cancel"
 
 #. Key:	CancelSite
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1278)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1278)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
 msgctxt "HOLGameScreen,CancelSite"
 msgid "Annuler la construction"
 msgstr "Cancel construction"
 
 #. Key:	AttackMove
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1282)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1282)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1295)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1295)
 msgctxt "HOLGameScreen,AttackMove"
 msgid "Attaque"
 msgstr "Attack"
 
 #. Key:	AttackMoveName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1283)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1283)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1296)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1296)
 msgctxt "HOLGameScreen,AttackMoveName"
 msgid "Attaque-déplacement"
 msgstr "Attack-move"
 
 #. Key:	AttackMoveEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
 msgctxt "HOLGameScreen,AttackMoveEffect"
 msgid "Puis clic au sol : attaque les ennemis en chemin"
 msgstr "Then click the ground: attacks the enemies on the way"
 
 #. Key:	Patrol
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1287)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1287)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1300)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1300)
 msgctxt "HOLGameScreen,Patrol"
 msgid "Patrouille"
 msgstr "Patrol"
 
 #. Key:	PatrolEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1301)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1301)
 msgctxt "HOLGameScreen,PatrolEffect"
 msgid "Puis clic au sol : va-et-vient jusqu'à ce point, attaque les ennemis en chemin"
 msgstr "Then click the ground: goes back and forth to that point, attacks the enemies on the way"
 
 #. Key:	PatrolName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1301)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1301)
 msgctxt "HOLGameScreen,PatrolName"
 msgid "Patrouille"
 msgstr "Patrol"
 
 #. Key:	Stop
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
 msgctxt "HOLGameScreen,Stop"
 msgid "Arrêt"
 msgstr "Stop"
 
 #. Key:	StopEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
 msgctxt "HOLGameScreen,StopEffect"
 msgid "Annule les ordres et le combat"
 msgstr "Cancels the orders and the fight"
 
 #. Key:	StopName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
 msgctxt "HOLGameScreen,StopName"
 msgid "Arrêt"
 msgstr "Stop"
 
 #. Key:	Hold
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1295)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1295)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1308)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1308)
 msgctxt "HOLGameScreen,Hold"
 msgid "Tenir"
 msgstr "Hold"
 
 #. Key:	HoldName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1296)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1296)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1309)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1309)
 msgctxt "HOLGameScreen,HoldName"
 msgid "Tenir la position"
 msgstr "Hold position"
 
 #. Key:	HoldEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1310)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1310)
 msgctxt "HOLGameScreen,HoldEffect"
 msgid "N'attaque qu'à portée, ne poursuit pas"
 msgstr "Attacks only in range, never chases"
 
 #. Key:	Deploy
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1317)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1317)
 msgctxt "HOLGameScreen,Deploy"
 msgid "Monter"
 msgstr "Deploy"
 
 #. Key:	Pack
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1317)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1317)
 msgctxt "HOLGameScreen,Pack"
 msgid "Démonter"
 msgstr "Pack up"
 
 #. Key:	DeployName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1318)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1318)
 msgctxt "HOLGameScreen,DeployName"
 msgid "Monter l'engin"
 msgstr "Deploy the engine"
 
 #. Key:	PackName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1318)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1318)
 msgctxt "HOLGameScreen,PackName"
 msgid "Démonter l'engin"
 msgstr "Pack up the engine"
 
 #. Key:	PackEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1320)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1320)
 msgctxt "HOLGameScreen,PackEffect"
 msgid "Replie l'engin : il ne tire plus, il peut marcher"
 msgstr "Folds the engine: it stops firing, it can walk"
 
 #. Key:	DeployEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1308)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1308)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1321)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1321)
 msgctxt "HOLGameScreen,DeployEffect"
 msgid "Installe l'engin : il tire, il ne marche plus"
 msgstr "Sets the engine up: it fires, it no longer walks"
 
 #. Key:	ProducesEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(132)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(132)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(133)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(133)
 msgctxt "HOLGameScreen,ProducesEffect"
 msgid "Produit : {0}"
 msgstr "Produces: {0}"
 
-#. Key:	ResearchSoon
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(169)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(169)
-msgctxt "HOLGameScreen,ResearchSoon"
-msgid "Bientôt"
-msgstr "Coming soon"
-
 #. Key:	ResearchDone
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(170)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(170)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(171)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(171)
 msgctxt "HOLGameScreen,ResearchDone"
 msgid "Déjà recherchée"
 msgstr "Already researched"
 
 #. Key:	ResearchQueued
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(171)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(171)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(172)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(172)
 msgctxt "HOLGameScreen,ResearchQueued"
 msgid "Déjà en cours de recherche"
 msgstr "Already being researched"
 
 #. Key:	ResearchTier
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(172)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(172)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(173)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(173)
 msgctxt "HOLGameScreen,ResearchTier"
 msgid "Palier supérieur requis"
 msgstr "Higher tier required"
 
 #. Key:	ResearchHeroLevel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(173)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(173)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)
 msgctxt "HOLGameScreen,ResearchHeroLevel"
 msgid "Niveau de héros insuffisant"
 msgstr "Hero level too low"
 
 #. Key:	ResearchRequires
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(175)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(175)
 msgctxt "HOLGameScreen,ResearchRequires"
 msgid "Recherchez d'abord le niveau précédent"
 msgstr "Research the previous level first"
 
 #. Key:	ResearchBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(175)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(175)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(176)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(176)
 msgctxt "HOLGameScreen,ResearchBuilding"
 msgid "Bâtiment manquant"
 msgstr "Building missing"
 
 #. Key:	NotEnoughWood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(188)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(188)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(189)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(189)
 msgctxt "HOLGameScreen,NotEnoughWood"
 msgid "Pas assez de bois"
 msgstr "Not enough wood"
 
 #. Key:	NotEnoughStone
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(189)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(189)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(190)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(190)
 msgctxt "HOLGameScreen,NotEnoughStone"
 msgid "Pas assez de pierre"
 msgstr "Not enough stone"
 
 #. Key:	NotEnoughGold
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(190)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(190)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(191)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(191)
 msgctxt "HOLGameScreen,NotEnoughGold"
 msgid "Pas assez d'or"
 msgstr "Not enough gold"
 
 #. Key:	NotEnoughFood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(191)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(191)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(192)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(192)
 msgctxt "HOLGameScreen,NotEnoughFood"
 msgid "Pas assez de nourriture"
 msgstr "Not enough food"
 
 #. Key:	QueueFull
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(193)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(193)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(194)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(194)
 msgctxt "HOLGameScreen,QueueFull"
 msgid "File de production pleine"
 msgstr "Production queue full"
 
 #. Key:	NoMilitaryBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(199)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(199)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
 msgctxt "HOLGameScreen,NoMilitaryBuilding"
 msgid "Aucun bâtiment militaire"
 msgstr "No military building"
 
 #. Key:	NoTechnologicalBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
 msgctxt "HOLGameScreen,NoTechnologicalBuilding"
 msgid "Aucun bâtiment technologique"
 msgstr "No technological building"
 
 #. Key:	NoEconomicBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(202)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(202)
 msgctxt "HOLGameScreen,NoEconomicBuilding"
 msgid "Aucun bâtiment économique"
 msgstr "No economic building"
 
 #. Key:	PlacementOutOfMap
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(206)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(206)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(207)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(207)
 msgctxt "HOLGameScreen,PlacementOutOfMap"
 msgid "Hors de la carte"
 msgstr "Outside the map"
 
 #. Key:	PlacementEnemyCentre
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(207)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(207)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(208)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(208)
 msgctxt "HOLGameScreen,PlacementEnemyCentre"
 msgid "Trop près d'un centre ennemi"
 msgstr "Too close to an enemy center"
 
 #. Key:	PlacementNavMesh
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(208)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(208)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(209)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(209)
 msgctxt "HOLGameScreen,PlacementNavMesh"
 msgid "Terrain impraticable"
 msgstr "Impassable ground"
 
 #. Key:	PlacementGateNeedsPieces
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(209)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(209)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
 msgctxt "HOLGameScreen,PlacementGateNeedsPieces"
 msgid "Porte : 4 pièces de mur d'affilée"
 msgstr "Gate: 4 wall pieces in a row"
 
 #. Key:	PlacementBlocked
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(211)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(211)
 msgctxt "HOLGameScreen,PlacementBlocked"
 msgid "Emplacement occupé"
 msgstr "Space occupied"
 
 #. Key:	WoodInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(91)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(91)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
 msgctxt "HOLGameScreen,WoodInText"
 msgid "bois"
 msgstr "wood"
 
 #. Key:	StoneInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
 msgctxt "HOLGameScreen,StoneInText"
 msgid "pierre"
 msgstr "stone"
 
 #. Key:	GoldInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(94)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(94)
 msgctxt "HOLGameScreen,GoldInText"
 msgid "or"
 msgstr "gold"
 
 #. Key:	FoodInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(94)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(94)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(95)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(95)
 msgctxt "HOLGameScreen,FoodInText"
 msgid "nourriture"
 msgstr "food"

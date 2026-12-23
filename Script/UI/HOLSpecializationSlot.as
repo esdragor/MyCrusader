@@ -78,6 +78,9 @@ struct FHOLSpecializationRead
 	int PlayerTier = 0;
 	bool bForumComplete = false;
 	int OptionCount = 2;
+	// GALADRIEL-1650s (user's answer 2026-12-23): the seat's faction (EHOLFaction as an int), so the panel and the chosen line give the GDD names
+	// (HOLSpecializationNames.as, the grid cells' table); -1 (an injected read without it): the letter / voie lines as before.
+	int Faction = -1;
 }
 
 namespace HOLSpecializationSlot
@@ -107,6 +110,7 @@ namespace HOLSpecializationSlot
 		Read.PlayerTier = PlayerTier;
 		Read.bForumComplete = bForumComplete;
 		Read.OptionCount = HOLSpecialization::OptionCountOf(Faction);
+		Read.Faction = int(Faction);
 		return Read;
 	}
 
@@ -121,7 +125,7 @@ namespace HOLSpecializationSlot
 	FHOLSpecializationSlotView Resolve(AHOLPlayerController Controller, int Slot, FHOLSpecializationRead Injected, bool bInjected)
 	{
 		const FHOLSpecializationRead Read = bInjected ? Injected : ReadView(Controller, Slot);
-		return Make(Read.View, Read.PlayerTier, Read.bForumComplete, Read.OptionCount);
+		return MakeFor(Read.View, Read.PlayerTier, Read.bForumComplete, Read.OptionCount, Read.Faction);
 	}
 
 	// The lowest tier not applied yet, when it is open (reached by the faction tier, Forum complete); 0 otherwise. The tier before is applied by construction.
@@ -177,6 +181,12 @@ namespace HOLSpecializationSlot
 		else if (Option >= 2)
 			Template = NSLOCTEXT("HOLGameNames", "SpecializationOptionC", "Voie C du palier {0}").ToString();
 		return Template.Replace("{0}", f"{Tier}");
+	}
+
+	// RED STEP: the faction is not read yet.
+	FHOLSpecializationSlotView MakeFor(FHOLSpecializationView View, int PlayerTier, bool bForumComplete, int OptionCount, int Faction)
+	{
+		return Make(View, PlayerTier, bForumComplete, OptionCount);
 	}
 
 	// The slot's specialization view from what the owner reads (FHOLSpecializationView), the faction tier, whether the Forum is complete

@@ -36,10 +36,12 @@ namespace HOLGridFaceBridgeScript
 		const FHOLSpecializationFace Face = HOLSpecializationNames::Face(Faction, Tier, Option, bRunning, RemainingMs);
 		FHOLGridFaceAnswer Answer;
 		Answer.Label = Face.Label;
-		Answer.State = 0;
+		Answer.State = Face.bGreyed ? 1 : 0;
 		Answer.TooltipName = Face.TooltipName;
 		Answer.TooltipEffect = Face.TooltipEffect;
 		Answer.IconKey = Face.IconKey;
+		Answer.IconCommand = Face.IconCommand;
+		Answer.Status = Face.Status;
 		return Answer;
 	}
 }

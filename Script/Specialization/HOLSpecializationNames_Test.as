@@ -109,7 +109,7 @@ void Test_SpecFaceShowsNameEffectAndUnlock(FUnitTest& T)
 {
 	const FHOLSpecializationFace Face = HOLSpecializationNames::Face(SpecializationNamesTest::Dawn, 1, 0, false, 0);
 	T.AssertEquals("Bastion de l'Aube", Face.Label.ToString(), "the cell names the option (D1104: drawn while it has no icon)");
-	T.AssertEquals("Bastion de l'Aube", Face.TooltipName.ToString(), "the tooltip's title");
+	T.AssertEquals("Bastion de l'Aube (bientôt)", Face.TooltipName.ToString(), "the tooltip's title, said to come soon (its effect is not coded yet)");
 	T.AssertEquals(n"DawnBastion", Face.IconKey, "its icon key");
 	const FString Effect = Face.TooltipEffect.ToString();
 	T.AssertTrue(Effect.StartsWith(HOLSpecializationNames::EffectOf(SpecializationNamesTest::Dawn, 1, 0).ToString() + "\n"), "the tooltip says what it does first: " + Effect);
@@ -134,4 +134,68 @@ void Test_SpecFaceFactionWithoutNamesKeepsTheGenericName(FUnitTest& T)
 	T.AssertEquals(HOLSpecializationNames::UnlockText(false).ToString(), Face.TooltipEffect.ToString(), "its tooltip: the unlock line alone");
 	const FHOLSpecializationFace Unknown = HOLSpecializationNames::Face(-1, 1, 0, false, 0);
 	T.AssertEquals("Voie A du palier 1", Unknown.Label.ToString(), "no faction read yet: the generic name");
+}
+
+// GALADRIEL-1650s (the user's choices "Ajouter (bientôt)" and "Réutiliser tout"): the 8 options whose effect is not coded yet (Dawn: Bastion, Judgment Altar,
+// Saints' Crypt; the Templars' 5 commanderies of tiers 2 and 3) are flagged in the table's row (one source): the cell is greyed with the Forum's "Bientôt"
+// status line (the research cells' key), the tooltip's title says "(bientôt)". The 4 building options borrow the building's grid icon (Build), the 9
+// commanderies their unit's (Produce, the Produce cell's own resolution), the others keep their own T_Spec_<Id> (IconCommand -1).
+void Test_SpecNamesSoonOptionsAreGreyedAndSaySo(FUnitTest& T)
+{
+	TArray<FName> Soon;
+	Soon.Add(n"DawnBastion");
+	Soon.Add(n"JudgmentAltar");
+	Soon.Add(n"SaintsCrypt");
+	Soon.Add(n"MountedSergeant");
+	Soon.Add(n"MasonBrother");
+	Soon.Add(n"TempleMarshal");
+	Soon.Add(n"Seneschal");
+	Soon.Add(n"Belfry");
+	int Count = 0;
+	const FString SoonStatus = NSLOCTEXT("HOLGameScreen", "ResearchSoon", "Bientôt").ToString();
+	for (const FHOLSpecNameCase& Row : SpecializationNamesTest::Expected())
+	{
+		const FString Where = SpecializationNamesTest::Where(Row);
+		const bool bSoon = Soon.Contains(Row.Id);
+		T.AssertEquals(bSoon, HOLSpecializationNames::IsSoon(Row.Faction, Row.Tier, Row.Option), Where + ": the soon flag of its row");
+		if (HOLSpecializationNames::IsSoon(Row.Faction, Row.Tier, Row.Option))
+			Count++;
+		const FHOLSpecializationFace Face = HOLSpecializationNames::Face(Row.Faction, Row.Tier, Row.Option, false, 0);
+		T.AssertEquals(bSoon, Face.bGreyed, Where + ": greyed when soon");
+		T.AssertEquals(bSoon ? SoonStatus : "", Face.Status.ToString(), Where + ": the Forum's Bientôt status line when soon");
+		T.AssertEquals(bSoon ? Row.Name + " (bientôt)" : Row.Name, Face.TooltipName.ToString(), Where + ": the tooltip's title");
+		T.AssertEquals(bSoon ? Row.Name + " (bientôt)" : Row.Name, HOLSpecializationNames::ChoiceNameOf(Row.Faction, Row.Tier, Row.Option).ToString(), Where + ": the panel's line");
+		T.AssertEquals(Row.Name, Face.Label.ToString(), Where + ": the cell keeps the bare name (the status line says Bientôt)");
+		const FHOLSpecializationFace Running = HOLSpecializationNames::Face(Row.Faction, Row.Tier, Row.Option, true, 10000);
+		T.AssertFalse(Running.bGreyed, Where + ": running, the cancel cell is never greyed");
+		T.AssertTrue(Running.Status.IsEmpty(), Where + ": running, no status line over the countdown");
+	}
+	T.AssertEquals(8, Count, "8 options not coded yet");
+}
+
+void Test_SpecNamesIconsAreReused(FUnitTest& T)
+{
+	TArray<FName> Buildings;
+	Buildings.Add(n"FieldChapel");
+	Buildings.Add(n"BloodAltar");
+	Buildings.Add(n"DamnedPit");
+	Buildings.Add(n"CursedCemetery");
+	int Own = 0;
+	for (const FHOLSpecNameCase& Row : SpecializationNamesTest::Expected())
+	{
+		const FString Where = SpecializationNamesTest::Where(Row);
+		const FHOLSpecializationFace Face = HOLSpecializationNames::Face(Row.Faction, Row.Tier, Row.Option, false, 0);
+		int Expected = -1;
+		if (Buildings.Contains(Row.Id))
+			Expected = int(EHOLGridCommandKind::Build);
+		else if (Row.Faction == SpecializationNamesTest::Templars)
+			Expected = int(EHOLGridCommandKind::Produce);
+		else
+			Own++;
+		T.AssertEquals(Expected, Face.IconCommand, Where + ": the grid command whose icon it borrows (-1: its own T_Spec)");
+		T.AssertEquals(Row.Id, Face.IconKey, Where + ": the key is the building / unit type (or its own id)");
+		const FHOLSpecializationFace Running = HOLSpecializationNames::Face(Row.Faction, Row.Tier, Row.Option, true, 10000);
+		T.AssertTrue(Running.IconKey.IsNone(), Where + ": no icon over the countdown");
+	}
+	T.AssertEquals(8, Own, "8 options keep their own T_Spec_<Id> (5 Dawn, 3 Legions)");
 }
