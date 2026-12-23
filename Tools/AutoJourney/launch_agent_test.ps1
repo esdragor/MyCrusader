@@ -430,6 +430,47 @@ foreach ($fi in @($false, $true)) {
   $fpe = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-F0955p.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-F0955p.txt')) } else { '' }
   Check ($LASTEXITCODE -eq 0 -and $fp -match '^PASS ' -and $fpe -notmatch 'file_vs_main') "GALADRIEL-0955 ($fl) : sans -Prio, rien ne change (pas de controle, pas de phrase)" "code=$LASTEXITCODE $fp"
 }
+# GLORFINDEL-0130 (cause du code 255 / -196608 du gate NON vue, CHEF-VAGUE4-2350 00:5x) : un gate qui rend un code HORS 0 et 1 est hors contrat (le gate ne sort que par exit 0 / exit 1).
+#    launch_agent.ps1 ecrit alors UNE ligne de journal (-GateLog, defaut TEMP\hol_gate_launch.log) avec le code, sa forme hexa, l'agent, la chaine des parents et la fin de la sortie du gate,
+#    et son FAIL d'une ligne dit « code hors contrat » + la derniere ligne vue + le chemin du journal (au lieu de « en echec (code N) » sans rien d'autre). Chemin ordinaire ET -Integration (brief_commun 3n).
+#    Le vrai session_gate -Phase Launch ecrit une ligne START puis, a sa sortie normale, une ligne END code=N dans le meme journal (-GateLog de launch_agent -> $env:HOL_GATE_LOG) :
+#    un START sans END = processus tue ou plante AVANT sa fin, pas un code de sortie.
+$GLog = Join-Path $Tmp 'gate_hors_contrat.log'
+foreach ($gi in @($false, $true)) {
+  $glbl = if ($gi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $gsuf = if ($gi) { 'i' } else { 'o' }
+  foreach ($gc in @(255, -196608)) {
+    $gname = "TEST-G0130$gsuf$([math]::Abs($gc))"
+    $GG = Join-Path $Tmp "fake_gate_$($gsuf)_$([math]::Abs($gc)).ps1"
+    [IO.File]::WriteAllText($GG, "Write-Output 'WARN un avertissement du gate'`r`nWrite-Output 'PASS derniere ligne vue du gate'`r`nexit $gc`r`n")
+    Remove-Item $GLog -Force -ErrorAction SilentlyContinue
+    $jourBeforeG = [IO.File]::ReadAllText($Jour)
+    $gaa = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', $gname, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tG', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $GG, '-GateLog', $GLog)
+    if ($gi) { $gaa += '-Integration' }
+    $go = @(& powershell @gaa 2>&1)
+    $gcode = $LASTEXITCODE
+    Check ($gcode -eq 1 -and $go.Count -eq 1 -and $go[0] -match '^FAIL ' -and $go[0] -match 'hors contrat' -and $go[0].Contains("$gc") -and $go[0] -match 'derniere ligne vue du gate' -and $go[0].Contains($GLog)) "GLORFINDEL-0130 ($glbl, gate code $gc) : FAIL code 1, UNE ligne qui dit hors contrat, le code, la derniere ligne du gate et le journal" "code=$gcode out=$($go -join '|')"
+    $gjournal = if (Test-Path -LiteralPath $GLog) { [IO.File]::ReadAllText($GLog) } else { '' }
+    Check ($gjournal -match 'HORS CONTRAT' -and $gjournal.Contains("code=$gc") -and $gjournal.Contains($gname) -and $gjournal -match 'WARN un avertissement du gate' -and $gjournal -match 'PASS derniere ligne vue du gate' -and $gjournal -match 'parents') "GLORFINDEL-0130 ($glbl, gate code $gc) : le journal garde le code, l'agent, la chaine des parents et la fin de la sortie du gate" $gjournal
+    Check (-not (Test-Path (Join-Path $Ren "ENONCE-$gname.txt")) -and [IO.File]::ReadAllText($Jour) -eq $jourBeforeG) "GLORFINDEL-0130 ($glbl, gate code $gc) : refus sans enonce ni ligne de tableau"
+  }
+  # un gate qui sort dans le contrat (1 avec une ligne FAIL) : message d'origine, aucun journal
+  $GF = Join-Path $Tmp "fake_gate_fail_$gsuf.ps1"
+  [IO.File]::WriteAllText($GF, "Write-Output 'FAIL launch : refus normal du gate'`r`nexit 1`r`n")
+  Remove-Item $GLog -Force -ErrorAction SilentlyContinue
+  $gfa = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', "TEST-G0130f$gsuf", '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tGf', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $GF, '-GateLog', $GLog)
+  if ($gi) { $gfa += '-Integration' }
+  $gfo = @(& powershell @gfa 2>&1)
+  Check ($LASTEXITCODE -eq 1 -and $gfo.Count -eq 1 -and $gfo[0] -eq 'FAIL launch : refus normal du gate' -and -not (Test-Path -LiteralPath $GLog)) "GLORFINDEL-0130 ($glbl) : gate code 1 avec FAIL = message d'origine, aucun journal hors contrat" "code=$LASTEXITCODE out=$($gfo -join '|') log=$(Test-Path -LiteralPath $GLog)"
+  # le VRAI session_gate : START puis END code=N dans le journal donne par -GateLog (via HOL_GATE_LOG), le code d'END = le code reel
+  $RG = Join-Path $Tmp "real_gate_$gsuf.log"
+  Remove-Item $RG -Force -ErrorAction SilentlyContinue
+  $rga = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Agent', "TEST-G0130r$gsuf", '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tGr', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateLog', $RG)
+  if ($gi) { $rga += '-Integration' }
+  $rgo = @(& powershell @rga 2>&1)
+  $rglog = if (Test-Path -LiteralPath $RG) { [IO.File]::ReadAllText($RG) } else { '' }
+  Check ($rglog -match 'GATE START' -and $rglog -match 'GATE END code=(0|1)\b' -and $rglog.Contains("TEST-G0130r$gsuf")) "GLORFINDEL-0130 ($glbl) : le vrai session_gate -Phase Launch ecrit GATE START puis GATE END code=0|1 avec -AgentName" "out=$($rgo -join '|') log=$rglog"
+}
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))
 exit $(if ($Fails -eq 0) { 0 } else { 1 })

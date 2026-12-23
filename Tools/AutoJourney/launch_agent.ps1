@@ -28,6 +28,7 @@ param(
   [string]$Now = '',
   [int]$Minutes = 30,
   [switch]$NoGate,
+  [string]$GateLog = '',   # GLORFINDEL-0130 : journal des codes de gate hors contrat (STUB : pas encore utilise)
   [string]$FeuVert = '',
   [string]$ForeignFile = '',
   [int]$Prio = 0,
