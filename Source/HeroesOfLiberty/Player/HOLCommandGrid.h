@@ -190,6 +190,8 @@ struct FHOLGridContext
 	bool bKnightUnit = false;
 	/** GALADRIEL-1435c: a Necromancer is among the units commanded (the cell is chosen by HOLCommandGridRules.as). */
 	bool bNecromancerUnit = false;
+	/** CELEBORN-0935 (D1089): a Damned Lord is among the units commanded (the Great Harvest cell, chosen by HOLCommandGridRules.as). */
+	bool bDamnedLord = false;
 	/** ELROND-1415 (D948): the selected building is the main Forum of a Templar seat (the crusade call cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */
 	bool bCrusadeSeat = false;
 	/** GLORFINDEL-1320 (D883): the selected building is a secondary centre (the alarm bell cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */

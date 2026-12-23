@@ -321,6 +321,13 @@ namespace HOLCommandGridRules
 			Result.Command = EHOLGridCommandKind::NecroticRage;
 			return Result;
 		}
+		if (Context.bDamnedLord && Cell == GetGreatHarvestCell())
+		{
+			// CELEBORN-0935 (D36, D55, D1089): the Damned Lord's level 10 cell; shown greyed under the unlock level (the server refuses it too: ServerCastGreatHarvest -> HOLGreatHarvest::Decide).
+			Result.Command = EHOLGridCommandKind::GreatHarvest;
+			Result.bGreyed = Context.HeroLevel < HOLGreatHarvest::UnlockLevel();
+			return Result;
+		}
 		if (Context.bHero)
 		{
 			if (Cell == GetHeroAbilityCell(HeroAbilityCloseRanks))

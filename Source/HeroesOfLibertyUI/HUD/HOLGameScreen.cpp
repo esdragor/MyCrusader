@@ -1112,6 +1112,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
 			: Command.Command == EHOLGridCommand::CrusadeCall ? FName(TEXT("CrusadeCall"))
 			: Command.Command == EHOLGridCommand::AlarmBell ? FName(TEXT("AlarmBell"))
+			: Command.Command == EHOLGridCommand::GreatHarvest ? FName(TEXT("GreatHarvest"))
 			: Command.Command == EHOLGridCommand::RaiseCorpse ? FName(TEXT("RaiseCorpse"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
 : Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : Command.Ability == EHOLHeroAbility::LastBulwark ? TEXT("LastBulwark") : TEXT("CloseRanks"))
@@ -1316,6 +1317,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::NecroticCurse:
 			case EHOLGridCommand::CrusadeCall:
 			case EHOLGridCommand::AlarmBell:
+			case EHOLGridCommand::GreatHarvest:
 			case EHOLGridCommand::RaiseCorpse:
 			case EHOLGridCommand::NecroticRage:
 			{
@@ -1387,7 +1389,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					}
 					FaceNumbers = { HOLZoneEffect::LightSealRadiusCm / 100, HOLZoneEffect::LightSealDurationMs / 1000, HOLZoneEffect::LightSealSlowPercent };
 				}
-				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse)
+				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse || Command.Command == EHOLGridCommand::GreatHarvest)
 				{
 					// GALADRIEL-1455 (ELROND-1415, D948): the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.
 					// GLORFINDEL-1240 (D948, D956): the seconds left of the crusade call's cool-down: the end ServerCrusadeCall mirrored into the slot's replicated PowerCooldownEndMs at index 7

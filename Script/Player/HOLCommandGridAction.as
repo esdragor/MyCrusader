@@ -245,6 +245,17 @@ namespace HOLCommandGridAction
 			Result.Kind = EHOLGridActionKind::Send;
 			Result.Report = n"AlarmBell";
 		}
+		else if (Kind == EHOLGridCommandKind::GreatHarvest)
+		{
+			// CELEBORN-0935 (D1089): the Great Harvest is sent at once, no aim, with the first selected Damned Lord as caster (a greyed cell does nothing, above); the executor calls the server RPC ServerCastGreatHarvest.
+			if (!Context.bDamnedLord || Context.DamnedLordUnitId < 0)
+			{
+				return Result;
+			}
+			Result.Kind = EHOLGridActionKind::Send;
+			Result.UnitId = Context.DamnedLordUnitId;
+			Result.Report = n"GreatHarvest";
+		}
 		else if (Kind == EHOLGridCommandKind::CrusadeCall)
 		{
 			// DIAG-CROISADE-1925 (D88: the player DESIGNATES the target; the call sent at once had no aim, so the next ground click did nothing, the user's bug of crusade_button):
