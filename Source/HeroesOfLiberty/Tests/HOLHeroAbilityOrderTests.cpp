@@ -9,6 +9,7 @@
 #include "Simulation/HOLHeroAbilityRules.h"
 #include "Simulation/HOLHeroSubsystem.h"
 #include "Simulation/HOLHeroXPRules.h"
+#include "Simulation/HOLMoraleProcessor.h"
 #include "Simulation/HOLSimulationSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
 
@@ -86,6 +87,22 @@ bool FHOLHeroAbilityOrdersTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("... its place in the public sheet"), Sheets.Public.BannerLocation, FIntPoint(1600, 0));
 			TestEqual(TEXT("... ready again 2 400 steps later"), ReadyStep(EHOLHeroAbility::Banner), Now + 2400);
 			TestEqual(TEXT("the aura has no cool-down"), ReadyStep(EHOLHeroAbility::Aura), 0);
+
+			// CELEBORN-0805 (prio:53; Dernier Rempart, D1090): level 10 only, a 120 s cool-down (2 400 steps), the effect (901) laid around the hero as ONE morale order.
+			const int32 OrdersBefore = UHOLMoraleProcessor::NumPendingOrders();
+			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
+			EndStep();
+			TestEqual(TEXT("Dernier Rempart below level 10: refused, no morale order laid"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore);
+			TestTrue(TEXT("... and no cool-down started"), ReadyStep(EHOLHeroAbility::LastBulwark) <= 0);
+			Heroes->SetXP(0, HOLHeroXP::GetLevelXP(10));
+			EndStep();
+			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
+			EndStep();
+			TestEqual(TEXT("at level 10: one morale order laid (the effect around the hero)"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore + 1);
+			TestEqual(TEXT("... ready again 2 400 steps later (owner only)"), ReadyStep(EHOLHeroAbility::LastBulwark), Now + 2400);
+			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
+			EndStep();
+			TestEqual(TEXT("ordered again during its cool-down: still one order"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore + 1);
 
 			Commands->IssueHeroAbilityOrder(INDEX_NONE, EHOLHeroAbility::CloseRanks, FVector::ZeroVector);
 			Commands->IssueHeroAbilityOrder(FHOLMatchConfig::MaxSlots, EHOLHeroAbility::CloseRanks, FVector::ZeroVector);

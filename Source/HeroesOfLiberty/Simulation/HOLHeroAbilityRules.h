@@ -18,6 +18,8 @@ enum class EHOLHeroAbility : uint8
 	CloseRanks,
 	/** Bannière de l'Aube (J8c-Q3): planted on a point, it gives the aura there for a while. */
 	Banner,
+	/** Dernier Rempart (CELEBORN-0805, D36, D371, D1090): the level 10 ultimate; its rule is Script/Factions/HOLLastBulwark.as, the launch is UHOLHeroSubsystem::CastLastBulwark. */
+	LastBulwark,
 };
 
 /**
