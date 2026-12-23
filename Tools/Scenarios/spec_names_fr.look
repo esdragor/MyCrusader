@@ -1,4 +1,5 @@
 ﻿# <nom de capture> | ce que l'utilisateur doit voir
-spec_names_fr_cells | Sans infobulle : la grille du Forum, case D « Bastion de l'Aube » et case F « Chapelle de campagne » lisibles en entier dans leur case, sans icone
-spec_names_fr_open | Forum principal selectionne, palier 1 : case D « Bastion de l'Aube », case F « Chapelle de campagne » (noms entiers dans la case, pas d'icone) ; infobulle de D : titre Bastion de l'Aube, la phrase d'effet puis la ligne Gratuit... 30 / 45 / 60 s
-spec_names_fr_running | Apres le clic sur D : la case D lit 2 lignes « N s » et « Annuler » (N de 25 a 30), sans icone ; infobulle : Bastion de l'Aube, l'effet puis « Deblocage en cours au Forum... » ; F garde Chapelle de campagne
+spec_names_fr_cells | Grille du Forum : case D « Bastion de l'Aube » grisee avec « Bientôt » en bas, case F « Chapelle de campagne » normale
+spec_names_fr_open | Infobulle de D : titre « Bastion de l'Aube (bientôt) », la phrase d'effet, puis la ligne Gratuit... 30 / 45 / 60 s
+spec_names_fr_panel | Panneau du bouton de specialisation (emplacement de faction) : deux lignes « Bastion de l'Aube (bientôt) » et « Chapelle de campagne »
+spec_names_fr_chosen | Apres 30 s : le bouton de specialisation lit « Spécialisation : Chapelle de campagne (palier 1) »

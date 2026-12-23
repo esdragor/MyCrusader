@@ -1,5 +1,5 @@
-﻿# GALADRIEL-1650s (D1104, decision de l'utilisateur 2026-12-23) : les cases de specialisation du Forum donnent le vrai nom du GDD (Aube palier 1 : Bastion de l'Aube en D, Chapelle de campagne en F), l'infobulle donne le nom, l'effet puis le deblocage ; en cours, la case garde "N s / Annuler". Langue ja (noms et effets provisoires de fill_po.py : 暁の城塞, 野戦礼拝堂). 3 minutes au plus.
-# Plain, toi (slot 0, Aube) contre une IA gelee (slot 1) ; palier 1 force pour l'essai (hol.Cheat.Tier 1). Pas encore d'icone (T_Spec_* a generer) : le nom reste dans la case.
+﻿# GALADRIEL-1650s (choix de l'utilisateur 2026-12-23) : une specialisation dont l'effet n'est pas encore code (Bastion de l'Aube, Aube palier 1) est grisee « Bientôt » dans la grille du Forum et dit « (bientôt) » dans son infobulle et dans le panneau du bouton permanent ; le bouton permanent et son panneau (D905) prennent les vrais noms de la meme table que la grille. Langue ja. 3 minutes au plus.
+# Plain, toi (slot 0, Aube) contre une IA gelee (slot 1) ; palier 1 force (hol.Cheat.Tier 1). Pas encore d'icone propre (T_Spec_* a generer) : le nom reste dans la case.
 waitlog Starting hero of slot 0 spawned at
 hol.UI.Language ja
 hol.AI.ThinkSteps 100000
@@ -13,19 +13,23 @@ waitlog Selection: MainCentre of slot 0 (own)
 frames 20
 hol.HUD.Report
 waitlog HUD overlap:
-waitlog =SpecializeT1A enabled
+waitlog =SpecializeT1B enabled
 capture spec_names_ja_cells
 hol.Mouse.Hover GridCell06
 frames 30
-notereset 1/2 : ton Forum est selectionne, palier 1. La case D lit « 暁の城塞 », la case F « 野戦礼拝堂 » (japonais) ; l'infobulle de D : le nom, l'effet et le deblocage en japonais.
+notereset 1/3 : ton Forum est selectionne, palier 1 : la case D 「暁の城塞」 grisee, ligne d'etat 「近日公開」 ; F 「野戦礼拝堂」 ; infobulle de D : 「暁の城塞（近日公開）」, l'effet puis le deblocage, en japonais.
 capture spec_names_ja_open
-waitkey 1/2 : les deux vrais noms et l'infobulle. Entree pour la suite (le scenario clique la case D)
-hol.Mouse.Click GridCell06
-waitlog Mouse click GridCell06 x1 at
-waitlog Specialization: slot 0 starts tier 1 option 0, answer 0
-wait 2
-hol.Mouse.Hover GridCell06
-frames 30
-notereset 2/2 : clic sur D : le deblocage du Bastion tourne ; la case D lit "N s" puis "Annuler", l infobulle garde le nom, l effet et le deblocage en cours, en japonais. A toi : clique D pour annuler, ou F.
-capture spec_names_ja_running
+hol.Mouse.Click SpecButton
+waitlog Mouse click SpecButton x1 at
+frames 15
+notereset 2/3 : le panneau du bouton permanent : 「暁の城塞（近日公開）」 et 「野戦礼拝堂」 (plus 段階1のルートA / B).
+capture spec_names_ja_panel
+waitkey 2/3 : la case Bientôt et le panneau. Entree pour la suite (le scenario choisit la Chapelle de campagne dans le panneau)
+hol.Mouse.Click SpecOption1
+waitlog Mouse click SpecOption1 x1 at
+waitlog Specialization: slot 0 starts tier 1 option 1, answer 0
+wait 33
+frames 15
+notereset 3/3 : la Chapelle est appliquee : le bouton lit 「専門化：野戦礼拝堂（段階1）」.
+capture spec_names_ja_chosen
 hol.Test.Sanity
