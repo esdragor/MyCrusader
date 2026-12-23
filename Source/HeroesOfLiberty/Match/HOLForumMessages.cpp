@@ -360,7 +360,8 @@ TArray<FHOLForumMessage> HOLForumMessages::GetHeroLevelMessages(const int32 OldL
 		return Messages;
 	}
 	FHOLForumMessage Level;
-	Level.Text = FText::Format(LOCTEXT("MessageHeroLevel", "Paladin-Commandant : niveau {0}"), FText::AsNumber(NewLevel));
+	// CELEBORN-1925: the hero's own name (the Damned Lord for the Legions), given by the caller from the faction table.
+	Level.Text = FText::Format(LOCTEXT("MessageHeroLevel", "{0} : niveau {1}"), HeroName, FText::AsNumber(NewLevel));
 	Messages.Add(Level);
 	for (int32 Tier = 0; Tier < UE_ARRAY_COUNT(HeroTierLevels); ++Tier)
 	{
