@@ -1,0 +1,3 @@
+great_harvest_cell_ready | OBJET : le Seigneur damne selectionne (silhouette bleue, anneau blanc, au centre de l'ecran) ; la grille en bas a droite montre la case X avec le libelle "Moisson", active (non grisee, sans secondes)
+great_harvest_cell_recharge | OBJET : juste apres la touche X : la case X "Moisson" est GRISEE avec un nombre de secondes dessous (environ 119 a 120) ; le Seigneur damne toujours selectionne
+great_harvest_cell_recharge5s | OBJET : 5 s plus tard : la case X "Moisson" toujours grisee, le nombre de secondes dessous plus petit d'environ 5 que sur la capture precedente
