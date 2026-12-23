@@ -706,7 +706,25 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		FHOLAIKingMemory KingMemory;
 		Kings.Find(PlayerIndex, KingMemory);
 		FVector KingWhere;
-		if (HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere))
+		// D365: with the forum fallen the King goes into a safe garrison building (hol.AI.KingRefuge), else to his post as before.
+		bool bKingRefuge = false;
+		const FHOLAIKingData KingData;
+		if (Summary.bHasKing && Data.GameSeconds - KingMemory.LastOrder >= KingData.OrderEvery)
+		{
+			const int RefugeAt = HOLAIForum::KingRefuge(PlayerIndex, HOLAIForum::KingRefugeRuleFromCVar(), Summary, KingData);
+			if (RefugeAt >= 0 && Summary.Buildings[RefugeAt].Actor != nullptr)
+			{
+				TArray<int> RefugeIds;
+				RefugeIds.Add(Summary.King.Id);
+				if (HOLAIGarrisonOrder::IssueAIGarrisonOrder(PlayerIndex, RefugeIds, Summary.Buildings[RefugeAt].Actor))
+				{
+					bKingRefuge = true;
+					KingMemory.LastOrder = Data.GameSeconds;
+					Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: King enters {Summary.Buildings[RefugeAt].TypeName} (refuge, forum fallen)");
+				}
+			}
+		}
+		if (!bKingRefuge && HOLAIForum::KingOrder(KingMemory, Summary, FHOLAIKingData(), Data.GameSeconds, KingWhere))
 		{
 			TArray<int> KingIds;
 			KingIds.Add(Summary.King.Id);

@@ -40,7 +40,15 @@ struct FHOLAIKingData
 
 	// His orders are given at most this often (s).
 	float OrderEvery = 3.f;
+
+	// A garrison building hit within this many seconds is under attack: not a refuge (D365, Q-ia-repli-batiment-sur).
+	float RefugeCalmSeconds = 20.f;
 }
+
+// Where the King falls back when the forum has fallen (D365; Retours/Q-ia-repli-batiment-sur.md [A REPONDRE], the default is the recommended A):
+// 0 = nowhere (he keeps his post, the behaviour before), 1 = A the nearest safe garrison building, 2 = B a fortification only, 3 = C the safe
+// building farthest from the enemy soldiers.
+const FConsoleVariable CVar_AIKingRefuge("hol.AI.KingRefuge", 1);
 
 // What the slot remembers of its King's orders between two thoughts.
 struct FHOLAIKingMemory
@@ -264,10 +272,70 @@ namespace HOLAIForum
 	const int RefugeFortification = 2;
 	const int RefugeFarthest = 3;
 
-	// The index (into Summary.Buildings) of the building the King enters now, -1 for none. STUB (red test first): never a refuge.
+	int KingRefugeRuleFromCVar()
+	{
+		return CVar_AIKingRefuge.GetInt();
+	}
+
+	// The types that count as a fortification for rule B.
+	bool IsFortification(FName Type)
+	{
+		return Type == n"TowerWood" || Type == n"StoneTower" || Type == n"ReinforcedTower" || Type == n"Citadel";
+	}
+
+	// The index (into Summary.Buildings) of the building the King enters now, -1 for none. Only when the own forum has fallen (Regicide, a King
+	// alive). Safe = the slot's own, finished, a free place, not hit within Data.RefugeCalmSeconds, no enemy soldier within Data.DangerRadius
+	// of it. Rule A the nearest to the King, B the same among fortifications, C the farthest from the enemy soldiers (nearest to the King on a tie).
 	int KingRefuge(int PlayerIndex, int Rule, const FHOLAISummary& Summary, const FHOLAIKingData& Data)
 	{
-		return -1;
+		if (Rule <= RefugeOff || !Summary.bRegicide || !Summary.bHasKing || !Summary.bHasOwnForum || !Summary.OwnForum.bDown)
+		{
+			return -1;
+		}
+		int Best = -1;
+		float BestDistance = 0.f;
+		float BestEnemy = 0.f;
+		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
+		{
+			const FHOLAIBuilding Building = Summary.Buildings[Index];
+			if (Building.OwnerPlayer != PlayerIndex || Building.State != EHOLConstructionState::Finished || HOLGarrison::FreeSlots(Building.GarrisonSlots, Building.Occupants) <= 0)
+			{
+				continue;
+			}
+			if (Rule == RefugeFortification && !IsFortification(Building.TypeName))
+			{
+				continue;
+			}
+			if (Building.SecondsSinceHit >= 0.f && Building.SecondsSinceHit <= Data.RefugeCalmSeconds)
+			{
+				continue;
+			}
+			float NearestEnemy = 1000000000.f;
+			for (int Each = 0; Each < Summary.Enemies.Num(); Each++)
+			{
+				if (HOLAIArmy::IsThreatening(Summary.Enemies[Each]))
+				{
+					NearestEnemy = Math::Min(NearestEnemy, HOLAIArmy::FlatDistance(Summary.Enemies[Each].Location, Building.Location));
+				}
+			}
+			if (NearestEnemy <= Data.DangerRadius)
+			{
+				continue;
+			}
+			const float Distance = HOLAIArmy::FlatDistance(Summary.King.Location, Building.Location);
+			bool bBetter = Best < 0;
+			if (!bBetter)
+			{
+				bBetter = (Rule == RefugeFarthest && NearestEnemy != BestEnemy) ? NearestEnemy > BestEnemy : Distance < BestDistance;
+			}
+			if (bBetter)
+			{
+				Best = Index;
+				BestDistance = Distance;
+				BestEnemy = NearestEnemy;
+			}
+		}
+		return Best;
 	}
 	// The enemy King, alive and known: where to send the wave in Regicide (bFound false without; From then).
 	FVector KingTarget(const FHOLAISummary& Summary, FVector From, bool& bFound)
