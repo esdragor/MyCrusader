@@ -133,6 +133,11 @@ public:
 	 * The unit's owner camp (OwnerCamp) is never removed here, the caller still adds it. Disabled fog: every camp (no stealth either).
 	 */
 	uint32 GetCampsSeeingUnit(const FVector& Position, int32 OwnerCamp, bool bTrapRevealed = false) const;
+	/**
+	 * CELEBORN-0200 (prio:305): the camps a unit of OwnerSlot at Position is SENT to (UHOLUnitReplicationSubsystem): the camps that see it (GetCampsSeeingUnit, with the
+	 * trap reveal running on it, FHOLCombatFragment::bTrapRevealed) and its owner's camp.
+	 */
+	uint32 GetCampsReceivingUnit(const FVector& Position, int32 OwnerSlot, const struct FHOLCombatFragment& Combat) const;
 
 	UPROPERTY()
 	TObjectPtr<UHOLStealthFilter> StealthFilter;

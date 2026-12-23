@@ -29,6 +29,9 @@ public:
 
 	mutable bool bLastTrapRevealed = false;
 
+	/** CELEBORN-0200: true = the answer is also yes for a unit a trap reveals (as the script rule HOLStealth::IsVisibleToCamp does). */
+	bool bRevealedShows = false;
+
 	virtual bool BP_IsVisibleToCamp_Implementation(int32 ViewerCamp, int32 UnitCamp, FVector2D UnitPosition, bool bTrapRevealed) const override
 	{
 		++NumAsked;
@@ -36,6 +39,6 @@ public:
 		LastViewerCamp = ViewerCamp;
 		LastUnitCamp = UnitCamp;
 		LastPosition = UnitPosition;
-		return bVisible;
+		return bVisible || (bRevealedShows && bTrapRevealed);
 	}
 };

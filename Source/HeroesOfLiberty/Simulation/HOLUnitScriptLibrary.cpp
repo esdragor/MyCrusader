@@ -39,7 +39,7 @@ namespace
 	 * GLORFINDEL-0947 (prio:220, D1047): an enemy the viewer's camp does not see (under the fog, or hidden by a stealth zone: UHOLVisionSubsystem::GetCampsSeeingUnit, the same answer
 	 * as the network filter) is not read by a bodyguard. No vision (not started, no camp: a spectator) or a unit of the viewer's own camp: nothing hidden.
 	 */
-	bool IsHiddenFromViewer(const UWorld& World, const int32 ViewerSlot, const int32 OwnerSlot, const FVector& Location)
+	bool IsHiddenFromViewer(const UWorld& World, const int32 ViewerSlot, const int32 OwnerSlot, const FVector& Location, const bool bTrapRevealed)
 	{
 		const UHOLVisionSubsystem* Vision = World.GetSubsystem<UHOLVisionSubsystem>();
 		if (!Vision || !Vision->IsStarted())
@@ -112,7 +112,7 @@ bool UHOLUnitScriptLibrary::GetEnemiesNear(const UObject* WorldContextObject, co
 			continue;
 		}
 		const bool bEnemy = State ? State->GetDiplomacyRelation(Self.OwnerPlayer, Other.OwnerPlayer) == HOLDiplomacy::Enemy : true;
-		if (bEnemy && FVector::DistSquared(Self.Location, Other.Location) <= RadiusSquared && !IsHiddenFromViewer(*World, Self.OwnerPlayer, Other.OwnerPlayer, Other.Location))
+		if (bEnemy && FVector::DistSquared(Self.Location, Other.Location) <= RadiusSquared && !IsHiddenFromViewer(*World, Self.OwnerPlayer, Other.OwnerPlayer, Other.Location, Other.bTrapRevealed))
 		{
 			OutIds.Add(static_cast<int32>(Other.UnitId));
 			OutLocations.Add(Other.Location);

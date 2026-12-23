@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Map/HOLVisionSubsystem.h"
+#include "Simulation/HOLSimulationFragments.h"
 
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
@@ -1101,4 +1102,12 @@ uint32 UHOLVisionSubsystem::GetCampsSeeingUnit(const FVector& Position, const in
 		return Camps;
 	}
 	return static_cast<uint32>(UHOLStealthFilter::MaskCamps(StealthFilter, static_cast<int32>(Camps), Map.GetNumCamps(), OwnerCamp, FVector2D(Position), bTrapRevealed));
+}
+
+uint32 UHOLVisionSubsystem::GetCampsReceivingUnit(const FVector& Position, const int32 OwnerSlot, const FHOLCombatFragment& Combat) const
+{
+	const int32 OwnerCamp = GetCampIndex(OwnerSlot);
+	uint32 Families = GetCampsSeeingUnit(Position, OwnerCamp);
+	Families |= OwnerCamp == INDEX_NONE ? 0u : 1u << OwnerCamp;
+	return Families;
 }
