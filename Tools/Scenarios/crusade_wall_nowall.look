@@ -1,0 +1,9 @@
+﻿# branches: elrond-v8-2045
+# STATUT : ELROND-2047, geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Crusade.Request), LOGIQUE SEULEMENT.
+# OBJET attendu : un enclos carre de palissade (32 m de cote) avec une porte au nord autour de la Citadelle ennemie ; les croises (slot 0) partis de la Citadelle Templiere au nord marchent vers l enclos, a la porte ou le long du mur.
+# <nom de capture> | ce que l'utilisateur doit voir
+crusade_wall_nowall_enclosure | la Citadelle ennemie sans enclos, la Citadelle Templiere au nord
+crusade_wall_nowall_t5 | les croises sortis de la Citadelle Templiere, en marche vers l enclos
+crusade_wall_nowall_t15 | les croises devant la porte ou le long du mur de l enclos
+crusade_wall_nowall_t30 | les croises dans l enclos (par la porte) ou bloques au mur
+crusade_wall_nowall_t60 | position finale des croises par rapport a l enclos (la croisade a pu finir et les faire disparaitre)

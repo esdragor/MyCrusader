@@ -547,6 +547,49 @@ bool FHOLCrusadeRefusesPlayerSelectionTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// ELROND-2205 (L35, D88): the crusaders born with a call target must get their MARCH order. The birth issues it under FRallyOrderScope (which opens the
+// player's scope for the chain drawn, D328): the player-order filter of ELROND-0955 (DropCrusaders) must not eat the crusade's own order. The effect asserted is
+// the queue the command subsystem hands to the simulation (ConsumeMoveOrders): the three crusaders are in it, with the target of the call.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeMarchOrderIsIssuedTest, "HeroesOfLiberty.Crusade.MarchOrderIsIssued",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeMarchOrderIsIssuedTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	UHOLCommandSubsystem* Commands = Fixture.World->GetSubsystem<UHOLCommandSubsystem>();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units) || !TestNotNull(TEXT("the command subsystem"), Commands))
+	{
+		return false;
+	}
+	const FVector CallTarget(4000.0, 4000.0, 0.0);
+	Crusade->SetCallTarget(0, CallTarget);
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0) };
+	TestEqual(TEXT("the crusaders are born"), Crusade->BirthContingents(0, TArray<FName>{ FName(TEXT("ArmedPilgrim")) }, TArray<int32>{ 3 }, Citadels, FVector(-5000.0, -5000.0, 0.0)), 3);
+	for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+	{
+	}
+	TArray<uint32> Crusaders;
+	Units->GetAllUnitIds(Crusaders);
+	if (!TestEqual(TEXT("three crusaders stand"), Crusaders.Num(), 3))
+	{
+		return false;
+	}
+	TArray<FHOLMoveOrder> Orders;
+	Commands->ConsumeMoveOrders(Orders);
+	int32 Marching = 0;
+	for (const FHOLMoveOrder& Order : Orders)
+	{
+		for (const uint32 Id : Order.UnitIds)
+		{
+			Marching += Crusaders.Contains(Id) ? 1 : 0;
+		}
+	}
+	TestEqual(TEXT("the three crusaders are given their march order"), Marching, 3);
+	return true;
+}
+
 // FARAMIR-1915 (AppelDeCroisade.md prio:20 point 3, D358): a defeated slot has nothing born any more, and BirthContingents answers what the unit subsystem
 // ACCEPTED, not what was asked: the call of a defeated slot gives 0 and no unit, a living slot still gets its whole list (asked = born). The count is
 // compared with the units really standing after the births are served (the real chain: RequestUnits refuses, ServeBirthRequests creates).

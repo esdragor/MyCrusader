@@ -1275,6 +1275,12 @@ void UHOLUnitOrderProcessor::ApplyQueuedOrders(FMassEntityManager& EntityManager
 			++TotalStaleCombatWalks;
 			UE_LOG(LogHOLSimulation, Verbose, TEXT("Combat walk dropped: a newer order was given"));
 		}
+		// ELROND-2205: hypothesis "the order is applied to no unit" (a rally order: units asked vs units found alive).
+		if (Order.bRally)
+		{
+			UE_LOG(LogHOLSimulation, Display, TEXT("CrusadeMarch[apply]: rally move order of slot %d, kind %d, %d units asked, %d found, to (%.0f, %.0f)"),
+				Order.PlayerIndex, static_cast<int32>(Order.Kind), Order.UnitIds.Num(), Entities.Num(), Order.Target.X, Order.Target.Y);
+		}
 		if (Entities.Num() == 0)
 		{
 			continue;
@@ -3749,6 +3755,15 @@ void UHOLUnitOrderProcessor::ServePathRequests(FMassEntityManager& EntityManager
 						}
 					}
 				}
+			}
+			// ELROND-2205: hypothesis "a unit has no path": the first 30 requests that end with none, with why.
+			static int32 NumNoPathLogs = 0;
+			if (!Path.IsValid() && NumNoPathLogs < 30)
+			{
+				++NumNoPathLogs;
+				UE_LOG(LogHOLSimulation, Display, TEXT("CrusadeMarch[path]: no path for %d units from (%.0f, %.0f) to (%.0f, %.0f): navigation %d, directPaths %d, noWay %d, walkStraight %d"),
+					Request.Entities.Num(), Request.Start.X, Request.Start.Y, Request.Target.X, Request.Target.Y, (NavSystem && NavData) ? 1 : 0, DirectPaths,
+					bNoWay ? 1 : 0, bWalkStraight ? 1 : 0);
 			}
 			// A straight path (nothing in the way, the usual case in the open) needs no corridor: the units walk straight
 			// to their slots, which costs no path follow (S2: +0.3 ms of path follow and avoidance for nothing otherwise).

@@ -1,0 +1,34 @@
+# ELROND-1925 (L68 prio:64, D1115, D641) : mesure du tour de foule de la melee, SANS C++ : 9 fantassins du joueur en attack-move contre 1 ennemi qui tient (un Heros, aucun cerveau d'IA). Le dernier arrive n'a plus de place libre de son cote : il contourne la melee (hol.Combat.FarPlaceGap, defaut 1,5 rad).
+# Mesure : hol.Sanity.DumpUnit -3 journalise les unites 1 a 16 a chaque pas ; Tools\Tests\melee_crowd_measure.ps1 -Log <journal> relit le chemin, le net et les virages du DERNIER arrive (meme calcul de virages que HOLSanityRules.cpp:66-92 : segments de 40 cm) et rend rouge (code 1) si le contournement depasse le seuil. Variantes : melee_crowd_gap08 et melee_crowd_gap04 (meme scene, FarPlaceGap plus bas).
+# Le test ne touche ni la regle (HOLCombatProcessor.cpp:3499-3521) ni le detecteur ; le seul changement de valeur est la variable de console du scenario.
+hol.Sanity.Watch 1
+hol.Sanity.DumpUnit -3
+hol.Combat.FarPlaceGap 1.5
+hol.Combat.LogHits 1
+hol.Camera.Focus -9800 0
+hol.Camera.Zoom -5
+frames 5
+hol.Units.Spawn 9 -11500 0 0 ManAtArms 250
+waitlog Spawn: 9 ManAtArms
+hol.Units.Spawn 1 -8000 0 1 Hero 1
+waitlog Spawn: 1 Hero
+wait 2
+note 1. Au depart : 9 fantassins bleus a gauche, un Heros ennemi seul a droite.
+capture melee_crowd_start
+hol.Units.Move -8000 0 0 a
+wait 1
+wait 12
+hol.Camera.Focus -8500 0
+frames 2
+hol.Camera.Zoom 13
+wait 1
+capture melee_crowd_front
+note 2. Le front de la melee : les premiers arrives frappent le Heros, les derniers cherchent une place.
+wait 25
+hol.Combat.Report
+hol.Sanity.DumpUnit -1
+hol.Test.Sanity
+waitlog Sanity:
+frames 2
+capture melee_crowd_end
+note 3. Fin de la mesure : le verdict est lu dans le journal par melee_crowd_measure.ps1 (ligne MeleeCrowd:).

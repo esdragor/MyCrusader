@@ -162,7 +162,7 @@ void UHOLCommandSubsystem::IssueRageOrder(const int32 PlayerIndex, const TArray<
 void UHOLCommandSubsystem::IssueGarrisonOrder(const int32 PlayerIndex, TConstArrayView<uint32> UnitIds, AHOLBuilding* Building)
 {
 	TArray<uint32> Obeying;
-	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	if (bPlayerOrders && !bRallyOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
 	{
 		UnitIds = Obeying;
 	}
@@ -224,11 +224,17 @@ void UHOLCommandSubsystem::IssueMoveOrder(TConstArrayView<uint32> UnitIds, const
 	const FVector2D& FrontLine, const bool bFrontWidth, const bool bQueue)
 {
 	TArray<uint32> Obeying;
-	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	const int32 NumAsked = UnitIds.Num();
+	if (bPlayerOrders && !bRallyOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
 	{
 		UnitIds = Obeying;
 	}
-	if (UnitIds.Num() == 0 || IsRefused(PlayerIndex))
+	// ELROND-2205 (L35): the crusade's own march is issued under FRallyOrderScope, which opens the player scope for the chain drawn (D328): the player filter above (ELROND-0955)
+	// must not apply to it (bRallyOrders), or the crusaders get no march order at all. Log: one line per call (asked, kept, refused, flags).
+	const bool bRefusedNow = UnitIds.Num() > 0 && IsRefused(PlayerIndex);
+	UE_LOG(LogHOLSimulation, Display, TEXT("CrusadeMarch[issue]: move order for %d units (%d asked) to (%.0f, %.0f), slot %d, fromTask %d, playerOrders %d, rally %d, refused %d"),
+		UnitIds.Num(), NumAsked, Target.X, Target.Y, PlayerIndex, bFromTask ? 1 : 0, bPlayerOrders ? 1 : 0, bRallyOrders ? 1 : 0, bRefusedNow ? 1 : 0);
+	if (UnitIds.Num() == 0 || bRefusedNow)
 	{
 		return;
 	}
@@ -282,7 +288,7 @@ void UHOLCommandSubsystem::IssueCombatOrder(TConstArrayView<uint32> UnitIds, con
 	const bool bQueue)
 {
 	TArray<uint32> Obeying;
-	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	if (bPlayerOrders && !bRallyOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
 	{
 		UnitIds = Obeying;
 	}
@@ -339,7 +345,7 @@ void UHOLCommandSubsystem::IssueCombatWalk(const uint32 UnitId, const FVector& T
 void UHOLCommandSubsystem::IssueAttackBuildingOrder(TConstArrayView<uint32> UnitIds, AHOLBuilding* Building, const int32 PlayerIndex, const bool bQueue)
 {
 	TArray<uint32> Obeying;
-	if (bPlayerOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
+	if (bPlayerOrders && !bRallyOrders && DropCrusaders(GetWorld(), UnitIds, Obeying))
 	{
 		UnitIds = Obeying;
 	}
