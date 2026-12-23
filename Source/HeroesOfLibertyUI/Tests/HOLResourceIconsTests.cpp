@@ -14,6 +14,7 @@
 #include "Player/HOLCommandGrid.h"
 #include "Style/HOLUIStyles.h"
 #include "Widgets/HOLGridCell.h"
+#include "Widgets/SWidget.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -124,14 +125,35 @@ bool FHOLResourceIconsTradeCellTest::RunTest(const FString& Parameters)
 	const HOLResourceIcons::FScopedIconPathOverride WoodIcon(EHOLResource::Wood, HOLRelationIcons::AllyPath);
 	const HOLResourceIcons::FScopedIconPathOverride FoodIcon(EHOLResource::Food, MissingTexture);
 
+	// The size the marker is really drawn at (its Slate widget built, as on the screen: an override set before that is dropped by UImage). The square is drawn at the
+	// default brush's 32 px on the screen today (market_1080 capture): it must not change while the icons are missing, and the icon takes the same room.
+	const TSharedRef<SWidget> CellSlate = Cell->TakeWidget();
+	auto DrawnSize = [Marker]()
+	{
+		const TSharedPtr<SWidget> Slate = Marker->GetCachedWidget();
+		if (!Slate.IsValid())
+		{
+			return FVector2D::ZeroVector;
+		}
+		Slate->SlatePrepass(1.f);
+		return FVector2D(Slate->GetDesiredSize());
+	};
+	const FVector2D SquareSize(FSlateBrush().GetImageSize());
+
 	FHOLTradeGain Gain;
 	Gain.Amount = 96;
+	Gain.Logo = EHOLResource::Food;
+	Cell->SetCommand(FText::FromString(TEXT("Nourriture")), EHOLGridCellState::Ready);
+	Cell->SetGain(Gain);
+	TestEqual(TEXT("no icon yet: the square is drawn at its size of before (the default brush)"), DrawnSize(), SquareSize);
+
 	Gain.Logo = EHOLResource::Wood;
 	Cell->SetCommand(FText::FromString(TEXT("Bois")), EHOLGridCellState::Ready);
 	Cell->SetGain(Gain);
 	TestTrue(TEXT("wood bought: the logo is the wood's icon"), Cell->HasGainIcon());
 	TestTrue(TEXT("the marker draws the icon's texture"), Marker->GetBrush().GetResourceObject() == StandIn);
 	TestTrue(TEXT("the icon is not tinted with the wood's colour"), Marker->GetColorAndOpacity().Equals(FLinearColor::White));
+	TestEqual(TEXT("the icon is drawn in the square's room"), DrawnSize(), SquareSize);
 	TestEqual(TEXT("the scenarios still read the logo by its word"), Cell->DescribeContent(), FString(TEXT("Bois +96 [Wood]")));
 
 	Gain.Logo = EHOLResource::Food;
@@ -140,6 +162,7 @@ bool FHOLResourceIconsTradeCellTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("food has no texture: no icon"), Cell->HasGainIcon());
 	TestNull(TEXT("the marker is the plain square again (no texture)"), Marker->GetBrush().GetResourceObject());
 	TestTrue(TEXT("in the food's colour"), Marker->GetColorAndOpacity().Equals(HOLUIStyle::Food));
+	TestEqual(TEXT("drawn at the square's size of before"), DrawnSize(), SquareSize);
 	TestEqual(TEXT("and read as before"), Cell->DescribeContent(), FString(TEXT("Nourriture +96 [Food]")));
 	return true;
 }
