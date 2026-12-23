@@ -50,6 +50,9 @@ struct FHOLAIRelayMemory
 	int Target = -1;
 	float LastOrder = -1000.f;
 
+	// Soldiers of the detachment that another rule owns for now (the volcano bait, ELROND-0830): the relay does not order them again.
+	TArray<int> Busy;
+
 	// No detachment before this game time (s).
 	float NextSend = 0.f;
 
@@ -285,7 +288,7 @@ namespace HOLAIRelay
 				for (int Soldier = 0; Soldier < Summary.Army.Num(); Soldier++)
 				{
 					const FHOLAIUnit Unit = Summary.Army[Soldier];
-					if (Memory.Ids.Contains(Unit.Id) && Unit.bIdle && (Unit.Location - Relay.Location).Size() > Relay.Radius * 0.5f)
+					if (Memory.Ids.Contains(Unit.Id) && !Memory.Busy.Contains(Unit.Id) && Unit.bIdle && (Unit.Location - Relay.Location).Size() > Relay.Radius * 0.5f)
 					{
 						Result.MoveIds.Add(Unit.Id);
 					}

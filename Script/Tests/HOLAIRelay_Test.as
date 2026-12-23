@@ -222,3 +222,21 @@ void Test_AIRelayRq3EasyNowhereNormalNeutralOnlyHardAlsoTheLostOnes(FUnitTest& T
 	FHOLAIRelayMemory HardMemory = RelMemory();
 	T.AssertTrue(HOLAIRelay::Step(HardMemory, Default, EHOLAIDifficulty::Hard, Summary, Held, false, 100.f, FVector(0, 0, 0), Data).bSent, "Hard also goes for a relay held by others");
 }
+
+// ELROND-0830 (prio:64, brief 3g: the log line `relay: 1 detached soldiers ordered again toward relay 2` at steps 6759 and 6874 of volcano_natural_sanity, 4 steps before the bait
+// unit 20 left its target for the relay): a detached soldier that the volcano bait has taken is not ordered again toward the relay, or the two rules send it back and forth.
+void Test_AIRelayDoesNotOrderAgainASoldierThatIsBusyWithTheBait(FUnitTest& T)
+{
+	const FHOLAIRelayData Data;
+	FHOLAIRelayMemory Memory = RelMemory();
+	FHOLAISummary Summary = RelSummary(8);
+	TArray<FHOLAIRelay> Relays;
+	Relays.Add(RelAt(3000, -1));
+	HOLAIRelay::Step(Memory, HOLAIRelay::ModeDetachment, EHOLAIDifficulty::Normal, Summary, Relays, false, 100.f, FVector(0, 0, 0), Data);
+	Summary.Army[0].bIdle = true;
+	Summary.Army[1].bIdle = true;
+	Summary.Army[1].Location = FVector(3000, 0, 0);
+	Memory.Busy.Add(100);
+	const FHOLAIRelayStep Again = HOLAIRelay::Step(Memory, HOLAIRelay::ModeDetachment, EHOLAIDifficulty::Normal, Summary, Relays, false, 106.f, FVector(0, 0, 0), Data);
+	T.AssertEquals(0, Again.MoveIds.Num(), "the idle soldier away from the zone is the bait's: no relay order for it");
+}
