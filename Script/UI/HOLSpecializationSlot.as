@@ -2,7 +2,8 @@
 // (pure: no world, no widget). The button is lit while a tier is open; a click shows the small panel of the tier's options (2, 3 for the Templars);
 // while an unlock runs, a bar under it counts down and a click on the running option cancels it. The D / F cells of the Forum grid stay a shortcut
 // (same server rule: HOLSpecialization::Start / Cancel, through ServerStartSpecialization / ServerCancelSpecialization). Texts are the game's text
-// table's (the generic "Voie A du palier N", keys HOLGameNames,SpecializationOptionA/B/C, for the panel's options; the grid cells give the GDD names: HOLSpecializationNames.as; the button's own two texts: ToChooseText, ChosenLineOf).
+// table's: once the faction is read (Resolve), the panel's options and the chosen line take the grid cells' GDD names (HOLSpecializationNames.as, GALADRIEL-1650s);
+// without it, or for a faction without GDD names, the generic "Voie A du palier N" (keys HOLGameNames,SpecializationOptionA/B/C); the button's own texts: ToChooseText, ChosenLineOf / ChosenNameLineOf.
 // Tested in Script/Tests/HOLSpecializationSlot_Test.as.
 
 enum EHOLSpecializationAction
@@ -183,15 +184,30 @@ namespace HOLSpecializationSlot
 		return Template.Replace("{0}", f"{Tier}");
 	}
 
-	// RED STEP: the faction is not read yet.
-	FHOLSpecializationSlotView MakeFor(FHOLSpecializationView View, int PlayerTier, bool bForumComplete, int OptionCount, int Faction)
+	// GALADRIEL-1650s (D905, user's answer "Oui, même table"): the button's line once an option is applied, with the option's GDD name
+	// ("Spécialisation : Chapelle de campagne (palier 1)"); English and Japanese in Tools/Localization/fill_po.py.
+	FString ChosenNameLineOf(FString OptionName, int Tier)
 	{
-		return Make(View, PlayerTier, bForumComplete, OptionCount);
+		return NSLOCTEXT("HOLSpecializationSlot", "ChosenName", "Spécialisation : {0} (palier {1})").ToString().Replace("{0}", OptionName).Replace("{1}", f"{Tier}");
+	}
+
+	// The faction read yet (Faction = EHOLFaction as an int, -1: none) and its option named by the grid's table (HOLSpecializationNames.as)?
+	bool HasTableName(int Faction, int Tier, int Option)
+	{
+		return Faction >= 0 && !HOLSpecializationNames::IdOf(Faction, Tier, Option).IsNone();
+	}
+
+	// The slot's view without the faction: the generic lines (Voie A / B, the Templars' Fer / Foi / Pierre).
+	FHOLSpecializationSlotView Make(FHOLSpecializationView View, int PlayerTier, bool bForumComplete, int OptionCount)
+	{
+		return MakeFor(View, PlayerTier, bForumComplete, OptionCount, -1);
 	}
 
 	// The slot's specialization view from what the owner reads (FHOLSpecializationView), the faction tier, whether the Forum is complete
-	// (HOLNomad::HasCompleteForum) and the number of options of the faction (HOLSpecialization::OptionCountOf).
-	FHOLSpecializationSlotView Make(FHOLSpecializationView View, int PlayerTier, bool bForumComplete, int OptionCount)
+	// (HOLNomad::HasCompleteForum), the number of options of the faction (HOLSpecialization::OptionCountOf) and the faction (Resolve reads it): with the
+	// faction, the panel's lines and the chosen lines name the options like the Forum's grid cells (HOLSpecializationNames::ChoiceNameOf, "(bientôt)" when
+	// the effect is not coded yet), the factions without GDD names keep the generic lines.
+	FHOLSpecializationSlotView MakeFor(FHOLSpecializationView View, int PlayerTier, bool bForumComplete, int OptionCount, int Faction)
 	{
 		FHOLSpecializationSlotView Result;
 		Result.OpenTier = OpenTierOf(View, PlayerTier, bForumComplete);
@@ -203,7 +219,8 @@ namespace HOLSpecializationSlot
 			const int Applied = Tier < View.Chosen.Num() ? View.Chosen[Tier] : HOLSpecialization::None;
 			if (Applied == HOLSpecialization::None)
 				continue;
-			const FString Line = ChosenLineOf(VoieNameOf(OptionCount, Applied), Tier);
+			const FString Line = HasTableName(Faction, Tier, Applied) ? ChosenNameLineOf(HOLSpecializationNames::ChoiceNameOf(Faction, Tier, Applied).ToString(), Tier)
+				: ChosenLineOf(VoieNameOf(OptionCount, Applied), Tier);
 			Result.ChosenTexts.Add(Line);
 			Result.ChosenText = Result.ChosenText.IsEmpty() ? Line : Result.ChosenText + "\n" + Line;
 		}
@@ -216,7 +233,8 @@ namespace HOLSpecializationSlot
 		// The state to choose (D905, Retours/Q-sp3-libelles.md = B): "Spécialisation : à choisir", in the player's language.
 		Result.ButtonText = ToChooseText();
 		for (int Option = 0; Option < OptionCount && Option < 3; Option++)
-			Result.OptionTexts.Add(OptionTextOf(Option, Result.OpenTier, OptionCount));
+			Result.OptionTexts.Add(HasTableName(Faction, Result.OpenTier, Option) ? HOLSpecializationNames::ChoiceNameOf(Faction, Result.OpenTier, Option).ToString()
+				: OptionTextOf(Option, Result.OpenTier, OptionCount));
 		Result.bRunning = View.PendingTier == Result.OpenTier && View.PendingOption >= 0;
 		if (!Result.bRunning)
 		{

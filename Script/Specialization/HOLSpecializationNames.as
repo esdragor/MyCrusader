@@ -5,7 +5,9 @@
 // Option order: the GDD tables' order, read from the code's lane tables where they exist (HOLDawnBastion, HOLSpecBuildingUnlock, HOLDawnValues, HOLSpecUnlock), so
 // the name is always the option the rules apply. Kind (D683): building or technology. Effects: one PROVISIONAL sentence each from the GDD (Placeholders.txt);
 // English and Japanese in Tools/Localization/fill_po.py (provisional). A faction not in the game (Dragon, Shadow, Fire) keeps the generic "Voie A du palier N".
-// The id is the icon key: /Game/UI/Icons/Specializations/T_Spec_<Id> (UHOLGameScreen::GetGridCommandIconPath; no texture yet: the cell keeps its name, D1104).
+// The id is the icon key (no texture yet: the cell keeps its name, D1104). User's answer "Réutiliser tout": a building option borrows its building's grid icon
+// (Build: DA_Art then T_Building_<Id>), a Templar commandery its unit's (Produce: DA_Art then T_Unit_<Id>), the others have their own T_Spec_<Id>
+// (UHOLGameScreen::GetSpecializationIconPath). An option whose effect is not coded yet is flagged Soon in its row (user's answer "Ajouter (bientôt)").
 // Tested in Script/Specialization/HOLSpecializationNames_Test.as and Source/HeroesOfLibertyUI/Tests/HOLSpecializationGridTests.cpp (ForumGridNames).
 struct FHOLSpecializationEntry
 {
@@ -57,6 +59,14 @@ namespace HOLSpecializationNames
 		return Result;
 	}
 
+	// The row's flag: the effect is not coded yet (greyed "Bientôt" cell, "(bientôt)" after its name in the tooltip and the slot's panel).
+	FHOLSpecializationEntry Soon(FHOLSpecializationEntry Row)
+	{
+		FHOLSpecializationEntry Result = Row;
+		Result.bSoon = true;
+		return Result;
+	}
+
 	FHOLSpecializationEntry Generic(int Tier, int Option)
 	{
 		FHOLSpecializationEntry Result;
@@ -68,8 +78,8 @@ namespace HOLSpecializationNames
 	FHOLSpecializationEntry Dawn(int Tier, int Option)
 	{
 		if (Tier == 1 && Option == HOLDawnBastion::BastionOption)
-			return Make(n"DawnBastion", NSLOCTEXT("HOLSpecializationNames", "NameDawnBastion", "Bastion de l'Aube"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectDawnBastion", "Murs et tours plus solides ; les tours bénies soignent lentement les alliés proches."), false);
+			return Soon(Make(n"DawnBastion", NSLOCTEXT("HOLSpecializationNames", "NameDawnBastion", "Bastion de l'Aube"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectDawnBastion", "Murs et tours plus solides ; les tours bénies soignent lentement les alliés proches."), false));
 		if (Tier == 1 && Option == HOLSpecBuildingUnlock::FieldChapelOption)
 			return Make(n"FieldChapel", NSLOCTEXT("HOLGameNames", "FieldChapel", "Chapelle de campagne"),
 				NSLOCTEXT("HOLSpecializationNames", "EffectFieldChapel", "Débloque la Chapelle de campagne, à bâtir loin de la base : bonus des fermes proches, point de ralliement, forme des Moines Lumineux."), true);
@@ -80,11 +90,11 @@ namespace HOLSpecializationNames
 			return Make(n"Monastery", NSLOCTEXT("HOLSpecializationNames", "NameMonastery", "Monastère"),
 				NSLOCTEXT("HOLSpecializationNames", "EffectMonastery", "Les Moines Lumineux soignent mieux, atténuent plus les malus de moral et les malédictions, et leurs soins rapportent plus d'Honneur."), false);
 		if (Tier == 3 && Option == 0)
-			return Make(n"JudgmentAltar", NSLOCTEXT("HOLSpecializationNames", "NameJudgmentAltar", "Autel du Jugement"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectJudgmentAltar", "Le pouvoir Jugement coûte moins d'Honneur, frappe une zone plus large et fait de gros dégâts aux bâtiments."), false);
+			return Soon(Make(n"JudgmentAltar", NSLOCTEXT("HOLSpecializationNames", "NameJudgmentAltar", "Autel du Jugement"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectJudgmentAltar", "Le pouvoir Jugement coûte moins d'Honneur, frappe une zone plus large et fait de gros dégâts aux bâtiments."), false));
 		if (Tier == 3 && Option == 1)
-			return Make(n"SaintsCrypt", NSLOCTEXT("HOLSpecializationNames", "NameSaintsCrypt", "Crypte des saints"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectSaintsCrypt", "Second pouvoir d'Honneur, Veille des saints : pendant 10 s environ, aucun bâtiment de la zone ne descend sous 1 PV et les paysans y réparent plus vite."), false);
+			return Soon(Make(n"SaintsCrypt", NSLOCTEXT("HOLSpecializationNames", "NameSaintsCrypt", "Crypte des saints"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectSaintsCrypt", "Second pouvoir d'Honneur, Veille des saints : pendant 10 s environ, aucun bâtiment de la zone ne descend sous 1 PV et les paysans y réparent plus vite."), false));
 		return Generic(Tier, Option);
 	}
 
@@ -112,7 +122,8 @@ namespace HOLSpecializationNames
 		return Generic(Tier, Option);
 	}
 
-	// GDD 13.7, Templiers: the 9 commanderies (D133 grid, lanes Fer / Foi / Pierre = options 0 / 1 / 2), each a technology that unlocks its unit and contingent (D683).
+	// GDD 13.7, Templiers: the 9 commanderies (D133 grid, lanes Fer / Foi / Pierre = options 0 / 1 / 2), each a technology that unlocks its unit and contingent (D683);
+	// the id is the unit's type (its icon is borrowed, Entry).
 	FHOLSpecializationEntry Templars(int Tier, int Option)
 	{
 		if (Tier == 1 && HOLSpecUnlock::UnitOfTier1Lane(Option) == n"TempleSergeant")
@@ -125,36 +136,42 @@ namespace HOLSpecializationNames
 			return Make(n"PaviseCrossbowman", NSLOCTEXT("HOLSpecializationNames", "NamePaviseCrossbowman", "Arbalétrier à pavois"),
 				NSLOCTEXT("HOLSpecializationNames", "EffectPaviseCrossbowman", "Débloque l'Arbalétrier à pavois et son contingent : pavois planté, il résiste très bien aux tirs."), false);
 		if (Tier == 2 && Option == 0)
-			return Make(n"MountedSergeant", NSLOCTEXT("HOLSpecializationNames", "NameMountedSergeant", "Sergent à cheval"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectMountedSergeant", "Débloque le Sergent à cheval et son contingent : plus de dégâts contre les ennemis engagés par un Chevalier du Temple."), false);
+			return Soon(Make(n"MountedSergeant", NSLOCTEXT("HOLSpecializationNames", "NameMountedSergeant", "Sergent à cheval"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectMountedSergeant", "Débloque le Sergent à cheval et son contingent : plus de dégâts contre les ennemis engagés par un Chevalier du Temple."), false));
 		if (Tier == HOLSpecUnlock::TierOfLaneUnit(n"CrusadePreacher") && Option == HOLSpecUnlock::LaneOfUnit(n"CrusadePreacher"))
 			return Make(n"CrusadePreacher", NSLOCTEXT("HOLGameNames", "CrusadePreacher", "Prêcheur de croisade"),
 				NSLOCTEXT("HOLSpecializationNames", "EffectCrusadePreacher", "Débloque le Prêcheur de croisade et son contingent : son sermon relève le moral des troupes proches."), false);
 		if (Tier == 2 && Option == 2)
-			return Make(n"MasonBrother", NSLOCTEXT("HOLSpecializationNames", "NameMasonBrother", "Frère maçon"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectMasonBrother", "Débloque le Frère maçon et son contingent : il sape murs et tours, et répare."), false);
+			return Soon(Make(n"MasonBrother", NSLOCTEXT("HOLSpecializationNames", "NameMasonBrother", "Frère maçon"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectMasonBrother", "Débloque le Frère maçon et son contingent : il sape murs et tours, et répare."), false));
 		if (Tier == 3 && Option == 0)
-			return Make(n"TempleMarshal", NSLOCTEXT("HOLSpecializationNames", "NameTempleMarshal", "Maréchal du Temple"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectTempleMarshal", "Débloque le Maréchal du Temple, officier unique : les Chevaliers du Temple autour de lui chargent ensemble ; la croisade le suit."), false);
+			return Soon(Make(n"TempleMarshal", NSLOCTEXT("HOLSpecializationNames", "NameTempleMarshal", "Maréchal du Temple"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectTempleMarshal", "Débloque le Maréchal du Temple, officier unique : les Chevaliers du Temple autour de lui chargent ensemble ; la croisade le suit."), false));
 		if (Tier == 3 && Option == 1)
-			return Make(n"Seneschal", NSLOCTEXT("HOLSpecializationNames", "NameSeneschal", "Sénéchal"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectSeneschal", "Débloque le Sénéchal, officier unique hors croisade : mini-croisade et contre-croisade."), false);
+			return Soon(Make(n"Seneschal", NSLOCTEXT("HOLSpecializationNames", "NameSeneschal", "Sénéchal"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectSeneschal", "Débloque le Sénéchal, officier unique hors croisade : mini-croisade et contre-croisade."), false));
 		if (Tier == 3 && Option == 2)
-			return Make(n"Belfry", NSLOCTEXT("HOLSpecializationNames", "NameBelfry", "Beffroi"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectBelfry", "Débloque le Beffroi et son contingent : collé à un mur, il fait passer les troupes par-dessus."), false);
+			return Soon(Make(n"Belfry", NSLOCTEXT("HOLSpecializationNames", "NameBelfry", "Beffroi"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectBelfry", "Débloque le Beffroi et son contingent : collé à un mur, il fait passer les troupes par-dessus."), false));
 		return Generic(Tier, Option);
 	}
 
 	// Faction = EHOLFaction as an int (AHOLGameState::GetSlotFaction; -1 when no seat is read yet).
 	FHOLSpecializationEntry Entry(int Faction, int Tier, int Option)
 	{
+		FHOLSpecializationEntry Result = Generic(Tier, Option);
 		if (Faction == int(EHOLFaction::DawnOrder))
-			return Dawn(Tier, Option);
-		if (Faction == int(EHOLFaction::BlackLegions))
-			return Legions(Tier, Option);
-		if (Faction == int(EHOLFaction::Templars))
-			return Templars(Tier, Option);
-		return Generic(Tier, Option);
+			Result = Dawn(Tier, Option);
+		else if (Faction == int(EHOLFaction::BlackLegions))
+			Result = Legions(Tier, Option);
+		else if (Faction == int(EHOLFaction::Templars))
+			Result = Templars(Tier, Option);
+		// The borrowed icon: a building option shows its building's, a commandery its unit's (the id is that building's / unit's type).
+		if (Result.bBuilding)
+			Result.IconCommand = int(EHOLGridCommandKind::Build);
+		else if (Faction == int(EHOLFaction::Templars) && !Result.Id.IsNone())
+			Result.IconCommand = int(EHOLGridCommandKind::Produce);
+		return Result;
 	}
 
 	FName IdOf(int Faction, int Tier, int Option)
@@ -182,10 +199,18 @@ namespace HOLSpecializationNames
 		return Entry(Faction, Tier, Option).bSoon;
 	}
 
-	// RED STEP: the name shown where the option is chosen (the slot's panel); the table's flags are not read yet.
+	// The name followed by "(bientôt)" when the row is flagged Soon.
+	FText SoonName(const FHOLSpecializationEntry& Spec)
+	{
+		if (!Spec.bSoon)
+			return Spec.Name;
+		return FText::FromString(NSLOCTEXT("HOLSpecializationNames", "SoonSuffix", "{0} (bientôt)").ToString().Replace("{0}", Spec.Name.ToString()));
+	}
+
+	// The name shown where the option is chosen and in the tooltip's title (the slot's panel, D905; the grid cell's tooltip).
 	FText ChoiceNameOf(int Faction, int Tier, int Option)
 	{
-		return Entry(Faction, Tier, Option).Name;
+		return SoonName(Entry(Faction, Tier, Option));
 	}
 
 	// The unlock line of the tooltip (D332, D684; keys of the former C++ tooltip, kept so that their translations stay).
@@ -204,14 +229,19 @@ namespace HOLSpecializationNames
 	}
 
 	// The cell's face (D1104): the name on the cell (the cell hides it once its icon exists, it stays in the tooltip), the effect then the unlock line in the tooltip,
-	// the icon key; running, the cell keeps "N s / Annuler" with no icon, the tooltip says the unlock runs.
+	// the icon key and the command whose icon it borrows; running, the cell keeps "N s / Annuler" with no icon, the tooltip says the unlock runs. A Soon option is
+	// greyed with the Forum's "Bientôt" status line (the research cells' key, D601 D686) while it is not running; the server still accepts its choice.
 	FHOLSpecializationFace Face(int Faction, int Tier, int Option, bool bRunning, int RemainingMs)
 	{
 		FHOLSpecializationFace Result;
 		const FHOLSpecializationEntry Spec = Entry(Faction, Tier, Option);
-		Result.TooltipName = Spec.Name;
+		Result.TooltipName = SoonName(Spec);
 		Result.Label = bRunning ? RunningCellText(RemainingMs) : Spec.Name;
 		Result.IconKey = bRunning ? NAME_None : Spec.Id;
+		Result.IconCommand = Spec.IconCommand;
+		Result.bGreyed = Spec.bSoon && !bRunning;
+		if (Result.bGreyed)
+			Result.Status = NSLOCTEXT("HOLGameScreen", "ResearchSoon", "Bientôt");
 		const FText Unlock = UnlockText(bRunning);
 		Result.TooltipEffect = Spec.Effect.IsEmpty() ? Unlock : FText::FromString(Spec.Effect.ToString() + "\n" + Unlock.ToString());
 		return Result;
