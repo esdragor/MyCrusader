@@ -439,6 +439,8 @@ void UHOLGameScreen::NativeTick(const FGeometry& MyGeometry, const float InDelta
 			|| ShownGridTypes.Contains(FName(TEXT("NecroticCurse")))
 			// FARAMIR-2230 (BUG Defi, journal 22:53: RefreshGrid called once, never after the cast): the Knight's Defi cell too, its seconds move with time alone.
 			|| ShownGridTypes.Contains(FName(TEXT("KnightChallenge")))
+			// CELEBORN-0957: the Damned Lord's Great Harvest cell too, its recharge seconds move with time alone.
+			|| ShownGridTypes.Contains(FName(TEXT("GreatHarvest")))
 			|| ShownOrderTypes.ContainsByPredicate([](const FName& OrderType)
 			{
 				// The D cell's key is Deploy / Pack at rest and Mounting<n> / Dismounting<n> while it moves (ReadDeployFace): refresh in all four (D869).
@@ -1112,6 +1114,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			: Command.Command == EHOLGridCommand::NecroticCurse ? FName(TEXT("NecroticCurse"))
 			: Command.Command == EHOLGridCommand::CrusadeCall ? FName(TEXT("CrusadeCall"))
 			: Command.Command == EHOLGridCommand::AlarmBell ? FName(TEXT("AlarmBell"))
+			: Command.Command == EHOLGridCommand::GreatHarvest ? FName(TEXT("GreatHarvest"))
 			: Command.Command == EHOLGridCommand::RaiseCorpse ? FName(TEXT("RaiseCorpse"))
 			: Command.Command == EHOLGridCommand::Specialize || Command.Command == EHOLGridCommand::CancelSpecialization ? HOLCommandGrid::GetReportName(Command)
 : Command.Command == EHOLGridCommand::HeroAbility ? FName(Command.Ability == EHOLHeroAbility::Banner ? TEXT("Banner") : Command.Ability == EHOLHeroAbility::LastBulwark ? TEXT("LastBulwark") : TEXT("CloseRanks"))
@@ -1316,6 +1319,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			case EHOLGridCommand::NecroticCurse:
 			case EHOLGridCommand::CrusadeCall:
 			case EHOLGridCommand::AlarmBell:
+			case EHOLGridCommand::GreatHarvest:
 			case EHOLGridCommand::RaiseCorpse:
 			case EHOLGridCommand::NecroticRage:
 			{
@@ -1387,7 +1391,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					}
 					FaceNumbers = { HOLZoneEffect::LightSealRadiusCm / 100, HOLZoneEffect::LightSealDurationMs / 1000, HOLZoneEffect::LightSealSlowPercent };
 				}
-				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse)
+				else if (Command.Command == EHOLGridCommand::CrusadeCall || Command.Command == EHOLGridCommand::RaiseCorpse || Command.Command == EHOLGridCommand::GreatHarvest)
 				{
 					// GALADRIEL-1455 (ELROND-1415, D948): the face (label, tooltip) is the script's HOLCommandGridFace::GetCellFace. Without this case the cell fell into default (ClearUnit): invisible, no mouse click.
 					// GLORFINDEL-1240 (D948, D956): the seconds left of the crusade call's cool-down: the end ServerCrusadeCall mirrored into the slot's replicated PowerCooldownEndMs at index 7
@@ -1401,6 +1405,19 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 							const int32 CrusadeNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
 							const int32 CrusadeLeftMs = CrusadeState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), CrusadeMirrorIndex) - CrusadeNowMs;
 							FaceCooldownSeconds = CrusadeLeftMs > 0 ? FMath::CeilToInt(CrusadeLeftMs / 1000.f) : 0;
+						}
+					}
+					// CELEBORN-0957 (D1089): the seconds left of the Great Harvest recharge: the end ServerCastGreatHarvest mirrored into the slot's replicated PowerCooldownEndMs at index 8
+					// (HOLGreatHarvest::MirrorCooldownIndex, Script/Factions/HOLGreatHarvest.as; a Legions seat holds no Dawn Reinforcements column). Reading only.
+					if (Command.Command == EHOLGridCommand::GreatHarvest)
+					{
+						const AHOLGameState* HarvestState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+						if (HarvestState && PlayerState)
+						{
+							constexpr int32 HarvestMirrorIndex = 8; // HOLGreatHarvest::MirrorCooldownIndex.
+							const int32 HarvestNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
+							const int32 HarvestLeftMs = HarvestState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), HarvestMirrorIndex) - HarvestNowMs;
+							FaceCooldownSeconds = HarvestLeftMs > 0 ? FMath::CeilToInt(HarvestLeftMs / 1000.f) : 0;
 						}
 					}
 					FaceNumbers.Reset();

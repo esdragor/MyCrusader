@@ -625,6 +625,8 @@ public:
 	void RequestCastRage(TConstArrayView<uint32> UnitIds);
 	/** S1-d (D862): the Monk's unit ability from the grid: the script RPC actor's ServerCastUnitAbility(AbilityId, UnitId, Point). Nothing for a spectator or unit 0. */
 	void RequestCastUnitAbility(int32 AbilityId, uint32 UnitId, const FVector& Point);
+	/** CELEBORN-0935 (D1089): the Damned Lord's Great Harvest from the grid: the script RPC actor's ServerCastGreatHarvest(LordUnitId). Nothing for a spectator or unit 0. */
+	void RequestCastGreatHarvest(uint32 LordUnitId);
 
 	/**
 	 * T3: the player takes the talent of Family (0 Guardian, 1 Captain, 2 Champion for the Dawn Order) in the next row of its hero.

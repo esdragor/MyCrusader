@@ -35,6 +35,7 @@ namespace HOLCommandGridReadLibraryPrivate
 		Out.bMonkUnit = View.bMonkUnit;
 		Out.bKnightUnit = View.bKnightUnit;
 		Out.bNecromancerUnit = View.bNecromancerUnit;
+		Out.bDamnedLord = View.bDamnedLord;
 		Out.bCrusadeSeat = View.bCrusadeSeat;
 		Out.bSecondaryCentre = View.bSecondaryCentre;
 		Out.bPrimaryForum = View.bPrimaryForum;

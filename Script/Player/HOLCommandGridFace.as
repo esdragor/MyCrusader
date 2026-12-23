@@ -205,6 +205,18 @@ namespace HOLCommandGridFace
 			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "AlarmBellName", "Cloche d'alarme");
 			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "AlarmBellEffect", "Les Paysans proches entrent en garnison dans ce Centre secondaire (dans la limite de ses places).");
 		}
+		else if (Command.Command == EHOLGridCommandKind::GreatHarvest)
+		{
+			// CELEBORN-0935 (D1089): a text cell (no icon, Placeholders.txt); greyed under level 10 (the rule); the cool-down is the server's (HOLGreatHarvest, 120 s) and is not mirrored to the cell yet.
+			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "GreatHarvestShort", "Moisson"), Facts.CooldownSeconds);
+			if (Command.bGreyed || Facts.CooldownSeconds > 0)
+			{
+				Result.State = EHOLGridFaceState::Greyed;
+			}
+			Result.ReportName = n"GreatHarvest";
+			Result.TooltipName = NSLOCTEXT("HOLCommandGridFace", "GreatHarvestName", "Grande Moisson");
+			Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "GreatHarvestEffect", "Le Seigneur damné exécute les ennemis blessés dans la zone annoncée et récupère de la vie (niveau 10).");
+		}
 		else if (Command.Command == EHOLGridCommandKind::NecroticRage)
 		{
 			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "NecroticRageShort", "Rage"), Facts.CooldownSeconds);

@@ -1,0 +1,30 @@
+# CELEBORN-0957 (D1089, prio:55) : la case C « Moisson » du Seigneur damne (Legions), au geste REEL (touche C), et sa recharge montree sur la case. Plain, toi (slot 0, Legions, heros de depart = Seigneur damne)
+# contre une IA gelee de l'Aube (slot 1). Heros mis au niveau maximal du prototype, 6 (hol.Hero.SetXP), et la case ouverte des ce niveau (hol.DamnedLord.GreatHarvestUnlockLevel 6 ; 10 = la fiche, inatteignable) : la case C est prete ; apres la touche C elle se grise avec les secondes de recharge (120 s par defaut).
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.DamnedLord.GreatHarvestUnlockLevel 6
+hol.Hero.SetXP 0 100000
+frames 5
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.Where 0
+hol.Select.Type DamnedLord last
+waitlog Selection: DamnedLord
+frames 20
+hol.HUD.Report
+# Language-independent: the grid's id in the HUD report (cell 10 = key C), not the translated label.
+waitlog C=GreatHarvest enabled
+capture great_harvest_cell_ready
+note 1. Seigneur damne selectionne ; case C Moisson prete (non grisee).
+hol.UI.Key C 0 0.1
+waitlog Key pressed: C
+waitlog RpcUnitAbility: Great Harvest announced
+frames 20
+hol.HUD.Report
+waitlog C=GreatHarvest greyed
+capture great_harvest_cell_recharge
+note 2. Apres la touche C : case C Moisson grisee avec les secondes de recharge dessous.
+wait 5
+hol.HUD.Report
+capture great_harvest_cell_recharge5s
+note 3. +5 s : le compte a rebours de la case a baisse de 5 secondes.

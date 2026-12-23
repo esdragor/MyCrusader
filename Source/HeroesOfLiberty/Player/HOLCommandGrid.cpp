@@ -131,6 +131,7 @@ namespace HOLCommandGrid
 		Context.bMonkUnit |= IsSealCasterType(TypeName);
 		Context.bKnightUnit |= TypeName == FName(TEXT("VirtuousKnight"));
 		Context.bNecromancerUnit |= TypeName == FName(TEXT("Necromancer"));
+		Context.bDamnedLord |= TypeName == FName(TEXT("DamnedLord"));
 	}
 	int32 GetHeroAbilityCell(const EHOLHeroAbility Ability)
 	{
