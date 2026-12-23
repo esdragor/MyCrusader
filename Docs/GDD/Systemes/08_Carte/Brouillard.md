@@ -44,6 +44,26 @@ La reconnaissance est une ressource stratégique. Le Cercle de l'Ombre doit exce
 
 **D993** (Brouillard ; 2026-11-01, essai « works » ; connue par un journal, confirmée le 2026-12-01, `Q-ecarts-docs-1201` question 3, option A) : réponse de l'utilisateur, citation : « ok, pousse et comme recommandé ». **Gris du brouillard à la puissance 1,6.**
 
+## Valeurs actuelles (lues dans le code)
+
+Constat du 2026-12-23 (lecture seule, aucun test lancé, HALDIR-0957) : **la règle D381 à D383 / D518 à D526 est codée dans ses grandes lignes** ; ce sont les valeurs de départ de D523 qui sont lues ici, pas un essai en jeu.
+
+  - **Trois modes** (`Source/HeroesOfLiberty/Map/HOLFogMode.h:10-18`) : `Disabled` (sans brouillard, défaut de la configuration de partie `HOLMatchConfig.h:150`, des tests et des scénarios), `Explored`, `Normal` (carte noire, défaut du jeu et des menus) ; `hol.Fog.Mode` (0 à 2) remplace la configuration, une valeur hors de 0 à 2 retombe sur `Disabled` (`HOLVisionRules.cpp:22`).
+  - **Grille de la vue** (`HOLVisionRules.h:26-35`) : cases carrées de **400 cm** (une case de 4 m), centrées sur l'origine ; un disque par observateur, **un compteur par case et par camp** (D521). Trois états par case : inexploré, exploré, en vue ; octets de la texture du brouillard **0 / 115 / 255** (`HOLVisionRules.h:315-317`, 115 sur 255 = environ 0,45 : le « gris exploré » de D562).
+  - **Rayons de vue** (colonne `SightRadius`, en cm : `Tools/Data/UnitTypes.csv`, `Tools/Data/BuildingTypes.csv`) : mêlée, Paysan, Homme d'armes et la plupart des unités **3200 (8 cases)** ; tireurs, cavaliers légers, Mangonneau, Chevalier du Temple, Trappeur **4000 (10 cases)** ; Héros et Seigneur damné **4800 (12 cases)** ; Trébuchet **5000** (12,5 cases, hors D523). Bâtiments : Forum et Centre secondaire **6400 (16)**, maison, camps, ferme, marché **2000 (5)**, caserne et bâtiments de production **3200 (8)**, Tour de bois 4800, Tour de pierre 5600, Tour renforcée 6400, Citadelle 4000, palissade, mur et portes **800**. Ce sont les chiffres de D523 (provisoires), sauf le Trébuchet, les tours, la Citadelle et les murs que D523 ne chiffre pas.
+  - **Bâtiment en chantier et en ruine** (`HOLVisionRules.cpp:32-40`) : debout = son rayon, **chantier = la moitié**, ruine = **0** (conforme à D523).
+  - **Hauteur** (`HOLVisionRules.h:53-57`, `HOLVisionRules.cpp:25-29`) : bonus de **1 cm de vue par cm de hauteur, au plus 800 cm** (2 cases), provisoire ; **le sol est plat aujourd'hui**, et le rayon d'une unité est calculé avec une hauteur de 0 (`HOLVisionSubsystem.cpp:1071`) : le bonus de D383 n'a donc aucun effet en jeu pour l'instant.
+  - **Forêt** (`HOLVisionRules.h:61-63`, `:222-228`) : une case compte comme forêt (bloque la vue à travers elle) dès **2 arbres** (`ForestTrees = 2` : les forêts ont 3 ou 4 arbres par case, un bosquet 1 au plus) ; couper un arbre sous ce seuil rouvre la case.
+  - **Réseau** (D518, D526) : la réplication des unités est filtrée par camp ; une unité qui sort de la vue d'un camp reste envoyée, cachée à l'affichage, pendant **0,5 s** (`HOLUnitReplicationSubsystem.cpp:288-289`, 0,5 s converties en pas de simulation, 1 pas au moins) avant que son emplacement soit libéré.
+  - **Rendu** : post-process `M_FogPost` (avant le flou de profondeur, `Tools/Editor/make_fog_materials.py:174`, **puissance 1,6** pour le gris, D993) ; `M_FogPostLate` (après le tone mapping, puissance 1,0, `hol.Fog.Late 1`) est gardé pour comparer seulement ; bâtiment vu en mémoire tiré vers le gris-bleu par `hol.Fog.GhostTint` (défaut **0,6**, soit les 3/5 de D991, `HOLBuilding.cpp:49`).
+  - **Furtivité** (D824) : distance de révélation `hol.Stealth.RevealDistance` **800 cm** (`Script/Fog/HOLStealthRules.as:7`), filtre côté script `Script/Fog/HOLStealthFilter.as`.
+
+### A valider
+
+  - **Trébuchet à 5000 cm** : D523 ne le chiffre pas ; la vue (12,5 cases) dépasse celle des tireurs (10) : voulu ou reste d'une valeur provisoire ? À trancher avec la porte des machines de siège.
+  - **Bonus de hauteur sans effet** : tant que le sol est plat et que la hauteur passée est 0, D383 « une unité en hauteur voit plus loin » n'est pas jouable ; à reprendre avec un relief réel.
+  - **Rayons des tours, de la Citadelle, des murs** : lus dans la table, jamais décidés par une décision ; à confirmer en test de vue.
+  - **Lecture à refaire** : aucun test n'a été lancé ; les chiffres viennent des tables et des constantes lues, pas d'un essai en jeu ; le mode par défaut des menus (`Normal`) est lu dans le commentaire de `HOLFogMode.h`, pas vérifié dans le menu.
 ## Avancement
 
 ### Brouillard de guerre *(`FogInProgress.md`)*
