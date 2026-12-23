@@ -13,6 +13,7 @@
 #include "MassEntitySubsystem.h"
 #include "MassExecutionContext.h"
 #include "Simulation/HOLCombatRules.h"
+#include "Simulation/HOLHeroAbilityRules.h"
 #include "Simulation/HOLHeroSubsystem.h"
 #include "Simulation/HOLMoraleRules.h"
 #include "Simulation/HOLMoraleTableRows.h"
@@ -245,7 +246,7 @@ UHOLMoraleProcessor::UHOLMoraleProcessor()
 void UHOLMoraleProcessor::ConfigureQueries(const TSharedRef<FMassEntityManager>& EntityManager)
 {
 	EntityQuery.AddRequirement<FHOLMoraleFragment>(EMassFragmentAccess::ReadWrite);
-	EntityQuery.AddRequirement<FHOLUnitStateFragment>(EMassFragmentAccess::ReadOnly);
+	EntityQuery.AddRequirement<FHOLUnitStateFragment>(EMassFragmentAccess::ReadWrite); // the end heal of Dernier Rempart writes the health (CELEBORN-0900)
 	EntityQuery.AddRequirement<FTransformFragment>(EMassFragmentAccess::ReadOnly);
 	EntityQuery.AddConstSharedRequirement<FHOLUnitTypeConstants>(EMassFragmentPresence::All);
 }
@@ -273,10 +274,11 @@ void UHOLMoraleProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 	{
 		bSlotLaysDawnAura[Slot] = HOLFactionRules::GetSlotFactionKey(World, Slot) == FName(TEXT("Dawn"));
 	}
-	EntityQuery.ForEachEntityChunk(Context, [StepMs, DawnRow, DawnRadiusSquared, &Dawn, &Sources, &HeroPlaces, &bSlotLaysDawnAura](FMassExecutionContext& Chunk)
+	const int32 HealPercent = HOLHeroAbility::GetLastBulwarkHealPercent();
+	EntityQuery.ForEachEntityChunk(Context, [StepMs, HealPercent, DawnRow, DawnRadiusSquared, &Dawn, &Sources, &HeroPlaces, &bSlotLaysDawnAura](FMassExecutionContext& Chunk)
 	{
 		const TArrayView<FHOLMoraleFragment> Fragments = Chunk.GetMutableFragmentView<FHOLMoraleFragment>();
-		const TConstArrayView<FHOLUnitStateFragment> States = Chunk.GetFragmentView<FHOLUnitStateFragment>();
+		const TArrayView<FHOLUnitStateFragment> States = Chunk.GetMutableFragmentView<FHOLUnitStateFragment>();
 		const TConstArrayView<FTransformFragment> Transforms = Chunk.GetFragmentView<FTransformFragment>();
 		const FHOLUnitTypeConstants& Constants = Chunk.GetConstSharedFragment<FHOLUnitTypeConstants>();
 		const bool bHero = HOLIsHero(Constants.ArmorCategoryMask);
@@ -284,6 +286,8 @@ void UHOLMoraleProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		{
 			HOLMorale::ClearAuras(Fragments[Index].State);
 			HOLMorale::Tick(Fragments[Index].State, StepMs);
+			// CELEBORN-0900 (D1090): the end heal of Dernier Rempart (the ledger of the damage taken under it, HOLMorale::StepLastBulwarkLedger): given back the step the effect is gone.
+			States[Index].CurrentHealth += HOLMorale::StepLastBulwarkLedger(Fragments[Index].LastBulwarkLedger, Fragments[Index].State, States[Index].CurrentHealth, HealPercent);
 			if (bHero && States[Index].CurrentHealth > 0.f)
 			{
 				const FVector Location = Transforms[Index].GetTransform().GetLocation();
