@@ -509,4 +509,51 @@ bool FHOLRegicideGarrisonKindTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// D351 / D365: the main forum falls into ruin "with no garrison": the Peasants AND the King inside it come out when it falls (it is not destroyed, so
+// DestroyBuilding's EjectAll never runs). The garrison is read from the units subsystem after AHOLGameState::HandleForumFall, the real chain of the fall.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLRegicideForumFallEjectsTest, "HeroesOfLiberty.Victory.Regicide.ForumFallEjects", UE::HeroesOfLiberty::Tests::Regicide::Flags)
+
+bool FHOLRegicideForumFallEjectsTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::Regicide;
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AHOLGameState* State = World->SpawnActor<AHOLGameState>();
+	World->SetGameState(State);
+	AHOLBuilding* Forum = World->SpawnActor<AHOLBuilding>(FVector(5000.0, 2000.0, 0.0), FRotator::ZeroRotator);
+	UHOLUnitSubsystem* Units = World->GetSubsystem<UHOLUnitSubsystem>();
+	if (TestNotNull(TEXT("game state"), State) && TestNotNull(TEXT("forum"), Forum) && TestNotNull(TEXT("units"), Units))
+	{
+		FHOLMatchConfig Config = FHOLMatchConfig::MakeDefault();
+		for (int32 Index = 0; Index < Config.Slots.Num(); ++Index)
+		{
+			Config.Slots[Index].State = Index == 0 ? EHOLSlotState::Human : Index <= 2 ? EHOLSlotState::AI : EHOLSlotState::Closed;
+			Config.Slots[Index].Team = 0;
+		}
+		State->InitVictory(Config);
+		Forum->Setup(HOLBuildingTypeNames::MainCentre, 0, 0);
+		Forum->SetPrimaryForum(true);
+		const uint32 King = PlaceUnit(*Units, FName(TEXT("King")), 0, FVector(5000.0, 1500.0, 0.0));
+		const uint32 Peasant = PlaceUnit(*Units, FName(TEXT("Peasant")), 0, FVector(5100.0, 1500.0, 0.0));
+		if (TestTrue(TEXT("a King and a Peasant born"), King != 0 && Peasant != 0))
+		{
+			TestTrue(TEXT("both put inside the forum"), Units->SetGarrison(King, Forum) && Units->SetGarrison(Peasant, Forum));
+			TestTrue(TEXT("control: both stand in its garrison"), Units->GetGarrison(King) == Forum && Units->GetGarrison(Peasant) == Forum);
+			TestTrue(TEXT("the forum falls (a life less, in ruin)"), State->HandleForumFall(*Forum));
+			TestTrue(TEXT("the forum is down and stands (not destroyed)"), IsValid(Forum) && Forum->IsForumDown());
+			TArray<uint32> Inside;
+			Units->GetGarrisonUnitIds(Forum, Inside);
+			TestEqual(TEXT("nobody left in the ruin's garrison"), Inside.Num(), 0);
+			TestTrue(TEXT("the King is back on the field"), Units->GetGarrison(King) == nullptr);
+			TestTrue(TEXT("the Peasant is back on the field"), Units->GetGarrison(Peasant) == nullptr);
+		}
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
 #endif
