@@ -176,6 +176,7 @@ namespace HOLGreatHarvest
 // CELEBORN-2150b (D1089, D681 (2), prio:55): the DECISION of the kit's level 10 cell (the Damned Lord's Great Harvest): who may cast it and when. Same shape as HOLLastBulwark::Decide.
 // The cool-down is NOT in the fiche (Retours/Q-grande-moisson-cellule-2210.md): one cvar, default 120 s.
 const FConsoleVariable CVar_GreatHarvestCooldownSeconds("hol.DamnedLord.GreatHarvestCooldownSeconds", 120);
+const FConsoleVariable CVar_GreatHarvestUnlockLevel("hol.DamnedLord.GreatHarvestUnlockLevel", 10);
 
 struct FHOLGreatHarvestLaunch
 {
@@ -191,6 +192,8 @@ namespace HOLGreatHarvest
 	int RefusalDead() { return 2; }
 	int RefusalCooldown() { return 3; }
 
+	// CELEBORN-1027 (same answer as Q-dernier-rempart-niveau, default C): the level the cell opens at, 10 = the sheet. The prototype's hero tops out at level 6 (HOLHeroXP::MaxLevel), so the cell
+	// can only be tried in the world with hol.DamnedLord.GreatHarvestUnlockLevel 6 (scenario great_harvest_cell). STUB on the red commit: the cvar exists, UnlockLevel() still ignores it.
 	int UnlockLevel() { return 10; }
 
 	// CELEBORN-0957 (D1089): the index of the slot's PowerCooldownEndMs that mirrors the recharge to the clients (read by HOLGameScreen.cpp, constant HarvestMirrorIndex). Index 8: the table holds
