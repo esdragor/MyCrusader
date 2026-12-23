@@ -1,0 +1,4 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+ai_entrance_forum | le forum de l'IA (rouge) vu de pres juste apres l'ordre de pose : des chantiers de palissade (fondations) autour de la porte, devant le forum
+ai_entrance_gate_plus_x | a +30 m en X du forum de l'IA : une PORTE de palissade et des segments de MUR de palissade qui la touchent (ou rien si l'entree est de l'autre cote)
+ai_entrance_gate_minus_x | a -30 m en X du forum de l'IA : une PORTE de palissade et des segments de MUR de palissade qui la touchent (ou rien si l'entree est de l'autre cote)
