@@ -33,8 +33,11 @@ namespace UE::HeroesOfLiberty::UI::GridCell
 	const TCHAR* const ResourceWords[NumResources] = { TEXT("Food"), TEXT("Wood"), TEXT("Stone"), TEXT("Gold") };
 	/** The gain's logo on the cell (D781): the resource's marker, larger than the tooltip's, while the resource's icon is not imported. */
 	constexpr float GainMarkerSize = 10.f;
-	/** GLORFINDEL-1700r: the gain's logo when it is the resource's icon (HOLResourceIcons, T_Res_*), about a line of the Tiny style. */
-	constexpr float GainIconSize = 14.f;
+	/**
+	 * GLORFINDEL-1700r: the gain's logo when it is the resource's icon (HOLResourceIcons, T_Res_*): the room of the square as it is really drawn, the default brush's
+	 * 32 px (GainMarkerSize is set before the Slate widget exists, which UImage::SetDesiredSizeOverride drops), so the cell's layout does not move when the icons come.
+	 */
+	constexpr float GainIconSize = 32.f;
 	/** ARWEN-1156x: the room around the command's icon in the cell. */
 	constexpr float IconPadding = 4.f;
 	/** The room under the status line's text, at the bottom of the cell. */
@@ -323,20 +326,20 @@ void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 		return;
 	}
 	GainAmount->SetText(FText::FromString(HOLCommandGrid::GetTradeGainText(Gain)));
-	// GLORFINDEL-1700r: the resource's icon when its texture is imported (white, not tinted), the coloured square of before otherwise (a plain brush).
+	// GLORFINDEL-1700r: the resource's icon when its texture is imported (white, not tinted), the coloured square of before otherwise (the default brush, as built).
+	// The brush is changed only when the logo's texture changes (SetGain runs at every refresh of the grid).
 	UTexture2D* Icon = HOLResourceIcons::LoadIcon(Gain.Logo);
-	if (Icon)
+	if (GainMarker->GetBrush().GetResourceObject() != Icon)
 	{
-		GainMarker->SetBrushFromTexture(Icon, /*bMatchSize*/ false);
-		GainMarker->SetColorAndOpacity(FLinearColor::White);
+		FSlateBrush Brush;
+		if (Icon)
+		{
+			Brush.SetResourceObject(Icon);
+			Brush.ImageSize = FVector2D(GainIconSize, GainIconSize);
+		}
+		GainMarker->SetBrush(Brush);
 	}
-	else
-	{
-		GainMarker->SetBrush(FSlateBrush());
-		GainMarker->SetColorAndOpacity(GetResourceColor(Gain.Logo));
-	}
-	const float LogoSize = Icon ? GainIconSize : GainMarkerSize;
-	GainMarker->SetDesiredSizeOverride(FVector2D(LogoSize, LogoSize));
+	GainMarker->SetColorAndOpacity(Icon ? FLinearColor::White : GetResourceColor(Gain.Logo));
 	bGainIcon = Icon != nullptr;
 	ShownGainLogo = Gain.Logo;
 	GainLine->SetVisibility(ESlateVisibility::HitTestInvisible);

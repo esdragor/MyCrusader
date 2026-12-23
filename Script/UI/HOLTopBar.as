@@ -56,8 +56,10 @@ namespace HOLTopBar
 	float MarkerSize() { return 12.0; }
 	float IdleWorkersWidth() { return 130.0; }
 
-	// GLORFINDEL-1700r: a resource's marker is its icon (HOLResourceIcons::LoadIcon, T_Res_*) when the texture exists, the coloured square otherwise.
-	float IconSize() { return 20.0; }
+	// GLORFINDEL-1700r: a resource's marker is its icon (HOLResourceIcons::LoadIcon, T_Res_*) when the texture exists, the coloured square otherwise. The icon takes the
+	// room of the square as it is really drawn: the default brush's 32 px (MarkerSize's override is set in Build, before the Slate widget exists, and UImage drops it), so the
+	// bar does not move when the icons come.
+	float IconSize() { return 32.0; }
 
 	float MarkerSizeFor(bool bIcon)
 	{
@@ -351,7 +353,7 @@ class UHOLTopBarPanel : UObject
 		UTexture2D Icon = HOLResourceIcons::LoadIcon(Resource);
 		UImage Marker = MakeSquare(Name, HOLTopBar::MarkerTintFor(Icon != nullptr, Resource), HOLTopBar::MarkerSizeFor(Icon != nullptr));
 		if (Icon != nullptr)
-			Marker.SetBrushFromTexture(Icon, false);
+			Marker.SetBrush(Widget::MakeBrushFromTexture(Icon, int(HOLTopBar::IconSize()), int(HOLTopBar::IconSize())));
 		return Marker;
 	}
 
