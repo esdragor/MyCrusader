@@ -91,8 +91,8 @@ bool FHOLHeroXPTiersTest::RunTest(const FString& Parameters)
 	{
 		TestEqual(FString::Printf(TEXT("Level %d: tier %d"), Pair[0], Pair[1]), GetTier(Pair[0]), Pair[1]);
 	}
-	// The prototype stops at level 6: the last tier it reaches is 2 (5 lives would need the level 9).
-	TestEqual(TEXT("The prototype's last level: tier 2"), GetTier(MaxLevel), 2);
+	// CELEBORN-1925b (L53): the last level is 10, so the last tier is 3 (opened at level 9); the old prototype stopped at 6 = tier 2.
+	TestEqual(TEXT("The last level: tier 3"), GetTier(MaxLevel), 3);
 	// D349: 2 lives at tier 0, then one more a tier, a fall takes one.
 	TestEqual(TEXT("Tier 1, no fall: 3 lives"), HOLForumRules::GetLives(GetTier(3), 0), 3);
 	TestEqual(TEXT("Tier 2, one fall: 3 lives"), HOLForumRules::GetLives(GetTier(6), 1), 3);
