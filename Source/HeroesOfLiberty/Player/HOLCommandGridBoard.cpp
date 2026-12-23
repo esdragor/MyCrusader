@@ -86,7 +86,7 @@ FHOLGridContextView UHOLCommandGridBoard::MakeContextView(const FHOLGridContext&
 	Out.SpecializationPendingOption = Context.SpecializationPendingOption;
 	Out.SpecializationRemainingMs = Context.SpecializationRemainingMs;
 	Out.SpecializationFaction = Context.SpecializationFaction;
-	Out.HeroCooldownSeconds.Append(Context.HeroCooldownSeconds, 3);
+	Out.HeroCooldownSeconds.Append(Context.HeroCooldownSeconds, 4);
 	const int32 Count = Context.Buildable.Num();
 	Out.BuildableTypes.Reserve(Count);
 	Out.BuildableCells.Reserve(Count);

@@ -805,7 +805,10 @@ void Test_CGHeroAbilities(FUnitTest& T)
 	T.AssertTrue(Cry.Command == EHOLGridCommandKind::HeroAbility && Cry.Ability == CloseRanks && !Cry.bGreyed && Cry.CooldownSeconds == 0, "level 1: A the cry, ready");
 	FHOLGridCommandView BannerCmd = HOLCommandGridRules::GetCommand(Hero, 1);
 	T.AssertTrue(BannerCmd.Command == EHOLGridCommandKind::HeroAbility && BannerCmd.Ability == Banner && BannerCmd.bGreyed, "level 1: Z the banner, greyed");
-	for (int Cell = 2; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	// CELEBORN-0830: E (cell 2) is Dernier Rempart, greyed below its opening level.
+	FHOLGridCommandView Bulwark = HOLCommandGridRules::GetCommand(Hero, 2);
+	T.AssertTrue(Bulwark.Command == EHOLGridCommandKind::HeroAbility && Bulwark.Ability == 3 && Bulwark.bGreyed, "level 1: E Dernier Rempart, greyed");
+	for (int Cell = 3; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
 	{
 		T.AssertTrue(HOLCommandGridRules::GetCommand(Hero, Cell).Command == EHOLGridCommandKind::None, "hero: the grid cell is empty");
 	}
@@ -815,7 +818,7 @@ void Test_CGHeroAbilities(FUnitTest& T)
 	// The keys: A and Z to the grid, the others to the orders as before.
 	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 0).Target == EHOLGridKeyTargetKind::Grid, "hero: A to the grid");
 	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 1).Target == EHOLGridKeyTargetKind::Grid, "hero: Z to the grid");
-	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 2).Target == EHOLGridKeyTargetKind::Orders, "hero: E to the orders");
+	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 2).Target == EHOLGridKeyTargetKind::Grid, "hero: E to the grid (Dernier Rempart, CELEBORN-0830)");
 	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, HOLCommandGridRules::GetAttackMoveCell()).Target == EHOLGridKeyTargetKind::Orders, "hero: Q to the orders");
 
 	// Level 4: the banner open. Cooling down: greyed, the seconds left told.

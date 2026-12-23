@@ -180,7 +180,7 @@ namespace HOLCommandGridAction
 				}
 				else
 				{
-					Result.Report = n"cry";
+					Result.Report = Command.Ability == 3 ? n"last bulwark" : n"cry";
 				}
 			}
 			return Result;
@@ -264,7 +264,7 @@ namespace HOLCommandGridAction
 			else
 			{
 				Result.Kind = EHOLGridActionKind::Send;
-				Result.Report = n"CloseRanks";
+				Result.Report = Command.Ability == 3 ? n"LastBulwark" : n"CloseRanks";
 			}
 		}
 		else if (Kind == EHOLGridCommandKind::AttackMove)

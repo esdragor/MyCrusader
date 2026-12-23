@@ -96,7 +96,7 @@ namespace HOLScriptScreenAgesPrivate
 		Out.SpecializationTier = Rule.SpecializationTier;
 		Out.SpecializationPendingOption = Rule.SpecializationPendingOption;
 		Out.SpecializationRemainingMs = Rule.SpecializationRemainingMs;
-		for (int32 Ability = 0; Ability < 3; ++Ability)
+		for (int32 Ability = 0; Ability < 4; ++Ability)
 		{
 			Out.HeroCooldownSeconds.Add(Rule.HeroCooldownSeconds[Ability]);
 		}
