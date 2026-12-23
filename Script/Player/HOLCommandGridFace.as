@@ -18,6 +18,11 @@ struct FHOLGridFaceFacts
 	int CooldownSeconds = 0;
 	int UnlockLevel = 0;
 	TArray<int> Numbers;
+	// HALDIR-0025a (L64 prio:69): what greys a Produce or Build cell, read by the C++ hook from the game state (it cannot be seen from the command):
+	// every queue of the unit's building full, the unit's tier not opened, and the stock below the cost (GetMissing != empty). The rule below decides.
+	bool bQueueFull = false;
+	bool bTierBlocked = false;
+	bool bMissingResources = false;
 }
 
 struct FHOLGridCellLookView
