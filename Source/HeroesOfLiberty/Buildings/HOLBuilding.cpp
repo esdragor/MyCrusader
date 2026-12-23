@@ -20,6 +20,7 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerColors.h"
 #include "Match/HOLPlayerState.h"
+#include "Match/HOLSpecializationSubsystem.h"
 #include "Siege/HOLSiegeRules.h"
 #include "GameFramework/GameStateBase.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -360,11 +361,13 @@ int32 AHOLBuilding::GetMaxHealth() const
 			const AHOLPlayerState* HOLPlayerState = Cast<AHOLPlayerState>(PlayerState);
 			if (HOLPlayerState && HOLPlayerState->GetPlayerIndex() == static_cast<int32>(OwnerPlayer))
 			{
-				return HOLSiege::GetBuildingMaxHealth(Type->MaxHealth, HOLPlayerState->GetTechnologyBonusPercent(WallTowerHealthStat));
+				return UHOLSpecializationSubsystem::BastionMaxHealthOf(World, OwnerPlayer, GetTypeName(),
+					HOLSiege::GetBuildingMaxHealth(Type->MaxHealth, HOLPlayerState->GetTechnologyBonusPercent(WallTowerHealthStat)));
 			}
 		}
 	}
-	return Type->MaxHealth;
+	// Aube Bastion (GLORFINDEL-2205): the script rule raises a wall or tower of a seat that applied it; any other building keeps its base.
+	return UHOLSpecializationSubsystem::BastionMaxHealthOf(World, OwnerPlayer < FHOLMatchConfig::MaxSlots ? static_cast<int32>(OwnerPlayer) : -1, GetTypeName(), Type->MaxHealth);
 }
 
 int32 AHOLBuilding::GetHealth() const

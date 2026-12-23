@@ -90,6 +90,18 @@ public:
 	static int32 CurseStrengthOf(const UWorld* World, int32 Slot, int32 BaseStrength, bool bTowerResearched);
 
 	/**
+	 * Aube Bastion (D944 Q2 = B, GLORFINDEL-2205; script rule HOLDawnBastion::BuildingMaxHealth, the ONE source): the maximum health of a wall or tower
+	 * (Type) of Slot once the seat applied the tier 1 option Bastion (+hol.Spec.Bastion.BuildingHpPercent %); Base for any other building, seat or without the board.
+	 */
+	static int32 BastionMaxHealthOf(const UWorld* World, int32 Slot, FName BuildingType, int32 Base);
+
+	/**
+	 * Aube Bastion (script rule HOLDawnBastion::BlessedTowerHeal): the hit points a blessed tower (Type) of Slot gives an ally DistanceCm away over a step of
+	 * DeltaSeconds (2 per second within 15 m by default); 0 for a seat without the Bastion, a wall, an ally too far or without the board.
+	 */
+	static float BastionTowerHealOf(const UWorld* World, int32 Slot, FName BuildingType, float DistanceCm, float DeltaSeconds);
+
+	/**
 	 * Aube A5b + A10 (HOLHonorSources::HealHpPerHonorOf, script): the HP healed per Honor of Slot's heals: the Monastere's rate once the seat applied the tier 2
 	 * option MonasteryOption (-1 = none), else BaseHpPerHonor; 0 for a faction without a gauge. BaseHpPerHonor without the board (no script compiled, or no world).
 	 */
@@ -213,6 +225,16 @@ protected:
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
 	int32 ScriptCurseStrength(int32 Slot, int32 BaseStrength, bool bTowerResearched);
 	virtual int32 ScriptCurseStrength_Implementation(int32 Slot, int32 BaseStrength, bool bTowerResearched) { return BaseStrength; }
+
+	/** Script side of BastionMaxHealthOf (HOLDawnBastion::BuildingMaxHealth over the seat's applied tier 1 option); Base without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	int32 ScriptBastionMaxHealth(int32 Slot, FName BuildingType, int32 Base);
+	virtual int32 ScriptBastionMaxHealth_Implementation(int32 Slot, FName BuildingType, int32 Base) { return Base; }
+
+	/** Script side of BastionTowerHealOf (HOLDawnBastion::BlessedTowerHeal over the seat's applied tier 1 option); 0 without script. */
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
+	float ScriptBastionTowerHeal(int32 Slot, FName BuildingType, float DistanceCm, float DeltaSeconds);
+	virtual float ScriptBastionTowerHeal_Implementation(int32 Slot, FName BuildingType, float DistanceCm, float DeltaSeconds) { return 0.f; }
 
 	/** GALADRIEL-1300 (D184): the standing Cursed Cemeteries handed to the script before it runs (forget them all, then one CemeteryStanding per finished living Cemetery), then ScriptRiseCemeteries reads the death log and spawns (HOLCursedCemetery::DeathsThatRise). */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Specialization")
