@@ -220,14 +220,19 @@ namespace HOLCommandGridFace
 		{
 			// Ability numbers: Aura 0, CloseRanks 1, Banner 2 (FHOLGridCommandView::Ability).
 			bool bBanner = Command.Ability == 2;
+			bool bBulwark = Command.Ability == 3;
 			bool bLocked = Facts.UnlockLevel > 0;
-			FText Short = bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerShort", "Bannière") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksShort", "Rangs");
+			FText Short = bBulwark ? NSLOCTEXT("HOLCommandGridFace", "LastBulwarkShort", "Rempart") : bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerShort", "Bannière") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksShort", "Rangs");
 			Result.Label = bLocked ? Short : WithCooldown(Short, Command.CooldownSeconds);
-			Result.ReportName = bBanner ? n"Banner" : n"CloseRanks";
-			Result.TooltipName = bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerName", "Bannière de l'Aube") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksName", "Serrez les rangs");
+			Result.ReportName = bBulwark ? n"LastBulwark" : bBanner ? n"Banner" : n"CloseRanks";
+			Result.TooltipName = bBulwark ? NSLOCTEXT("HOLCommandGridFace", "LastBulwarkName", "Dernier Rempart") : bBanner ? NSLOCTEXT("HOLCommandGridFace", "BannerName", "Bannière de l'Aube") : NSLOCTEXT("HOLCommandGridFace", "CloseRanksName", "Serrez les rangs");
 			if (bLocked)
 			{
 				Result.TooltipEffect = FText::FromString(Fill(NSLOCTEXT("HOLGameScreen", "HeroAbilityLocked", "Niveau {0} requis").ToString(), "" + Facts.UnlockLevel));
+			}
+			else if (bBulwark)
+			{
+				Result.TooltipEffect = NSLOCTEXT("HOLCommandGridFace", "LastBulwarkEffect", "Les unités du héros et de ses alliés à 20 m ne tombent plus sous 1 PV pendant 10 s ; recharge 120 s");
 			}
 			else if (bBanner)
 			{

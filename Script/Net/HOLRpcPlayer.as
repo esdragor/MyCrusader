@@ -172,7 +172,7 @@ int HeroAbilityRefusal(int SenderSlot, EHOLHeroAbility Ability)
 {
 	if (SenderSlot < 0 || SenderSlot >= HOLRpcSlots)
 		return 1;
-	if (Ability != EHOLHeroAbility::CloseRanks && Ability != EHOLHeroAbility::Banner)
+	if (Ability != EHOLHeroAbility::CloseRanks && Ability != EHOLHeroAbility::Banner && Ability != EHOLHeroAbility::LastBulwark)
 		return 2;
 	return 0;
 }

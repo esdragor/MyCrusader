@@ -15,7 +15,7 @@ namespace HOLControllerCommandsC2
 		Result.Add("hol.Diplomacy.Stance"); Result.Add("hol.Diplomacy.Vision");
 		Result.Add("hol.Signal.Post"); Result.Add("hol.Chat.Say");
 		Result.Add("hol.Spec.Start"); Result.Add("hol.Spec.Cancel"); Result.Add("hol.Cheat.Specialization"); Result.Add("hol.Cheat.Honor");
-		Result.Add("hol.Crusade.Request"); Result.Add("hol.Trap.Place");
+		Result.Add("hol.Crusade.Request"); Result.Add("hol.Trap.Place"); Result.Add("hol.Dawn.CallReinforcements");
 		return Result;
 	}
 
@@ -31,6 +31,30 @@ namespace HOLControllerCommandsC2
 		FHOLCheatPlan Plan;
 		Plan.bValid = true;
 		Plan.Route = Route;
+		return Plan;
+	}
+
+	// SAURON-0805 (prio:58): the index of the Reinforcements row in a book (-1 without it), by the server's own rule (HOLFactionPowerServer::IsReinforcementsPower), never a number written by hand.
+	int ReinforcementsIndexOf(const TArray<FHOLPowerRow>& Rows)
+	{
+		for (int Index = 0; Index < Rows.Num(); Index++)
+		{
+			if (HOLFactionPowerServer::IsReinforcementsPower(Rows, Index))
+				return Index;
+		}
+		return -1;
+	}
+
+	// SAURON-0805: hol.Dawn.CallReinforcements, the call of the Dawn's Reinforcements WITHOUT a widget click (hol.Mouse.Click has no geometry in a headless client, so the net suite
+	// SAURON-2350_seq.txt stayed red): the same RPC the book's box reaches (ServerCastFactionPower, the server checks the sender's slot, the Honor, the tier, the population),
+	// Ints[0] = the book's index of the row. A book without the row (hol.Dawn.Reinforcements 0 on this client) is refused with the line saying how to switch it on.
+	FHOLCheatPlan ReinforcementsPlanOf(const TArray<FHOLPowerRow>& Rows)
+	{
+		const int Index = ReinforcementsIndexOf(Rows);
+		if (Index < 0)
+			return Refused("Usage: hol.Dawn.CallReinforcements (the book has no Reinforcements row: hol.Dawn.Reinforcements 1 first)");
+		FHOLCheatPlan Plan = Accepted("ServerCastFactionPower");
+		Plan.Ints.Add(Index);
 		return Plan;
 	}
 
@@ -179,6 +203,8 @@ namespace HOLControllerCommandsC2
 		}
 		if (Command == "hol.Spec.Cancel")
 			return Accepted("ServerCancelSpecialization");
+		if (Command == "hol.Dawn.CallReinforcements")
+			return ReinforcementsPlanOf(HOLDawnPowers::Rows());
 		// SAURON-0932b: the player's call of the Templar crusade (no argument: the slot, the gold and the cooldown are the server's, ServerCrusadeCall). Not hol.Crusade.Call, the C++ server console command [Slot] [Gold] [Cooldown].
 		// SAURON-1435a (D88): optional <X> <Y> = the announced target of the call (Ints[0] = 1, Dx / Dy); one coordinate alone is refused, none = a call without target.
 		if (Command == "hol.Crusade.Request")
@@ -203,7 +229,7 @@ namespace HOLControllerCommandsC2
 		return Route == "ServerReturnHero" || Route == "ServerHeroAbility" || Route == "ServerDuelChallenge" || Route == "ServerDuelAnswer"
 			|| Route == "ServerDiplomacyStance" || Route == "ServerDiplomacyVision" || Route == "ServerPostSignal" || Route == "ServerPostChat"
 			|| Route == "ServerStartSpecialization" || Route == "ServerCancelSpecialization" || Route == "ServerCheatSpecialization" || Route == "ServerCheatHonor"
-				|| Route == "ServerCrusadeCall" || Route == "ServerPlaceTrap";
+				|| Route == "ServerCrusadeCall" || Route == "ServerPlaceTrap" || Route == "ServerCastFactionPower";
 	}
 
 	// The line of C++ LogNotSent (UE_LOG Error "RpcRoute: %s not sent: no script RPC actor / function"); the line is Error as the C++ (HOLScriptLog::LogError), the function name is the RPC's.
@@ -252,6 +278,15 @@ namespace HOLControllerCommandsC2
 			Rpc.ServerCheatHonor(Plan.Ints[0]);
 		else if (Plan.Route == "ServerPlaceTrap")
 			Rpc.ServerPlaceTrap(float32(Plan.Dx), float32(Plan.Dy));
+		else if (Plan.Route == "ServerCastFactionPower")
+		{
+			// SAURON-0805: the slot is the client's own (the server refuses a sender that is not the slot); the Reinforcements are not aimed, the point is ignored.
+			const int CastSlot = HOLStealthOwnUnits::GetLocalPlayerSlot(Controller);
+			if (CastSlot < 0)
+				LogNotSent(Plan.Route);
+			else
+				Rpc.ServerCastFactionPower(CastSlot, Plan.Ints[0], FVector(0.0, 0.0, 0.0));
+		}
 		else if (Plan.Route == "ServerCrusadeCall")
 		{
 			FVector_NetQuantize CallTarget;
@@ -308,6 +343,7 @@ void HOLCheatSpecializationCommand(const TArray<FString>& Args) { HOLControllerC
 void HOLCheatHonorCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Cheat.Honor", Args); }
 void HOLCrusadeRequestCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Crusade.Request", Args); }
 void HOLTrapPlaceCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Trap.Place", Args); }
+void HOLDawnCallReinforcementsCommand(const TArray<FString>& Args) { HOLControllerCommandsC2::Run("hol.Dawn.CallReinforcements", Args); }
 
 const FConsoleCommand HOLHeroReturnConsole("hol.Hero.Return", n"HOLHeroReturnCommand");
 const FConsoleCommand HOLHeroCastConsole("hol.Hero.Cast", n"HOLHeroCastCommand");
@@ -324,3 +360,4 @@ const FConsoleCommand HOLCheatSpecializationConsole("hol.Cheat.Specialization", 
 const FConsoleCommand HOLCheatHonorConsole("hol.Cheat.Honor", n"HOLCheatHonorCommand");
 const FConsoleCommand HOLCrusadeRequestConsole("hol.Crusade.Request", n"HOLCrusadeRequestCommand");
 const FConsoleCommand HOLTrapPlaceConsole("hol.Trap.Place", n"HOLTrapPlaceCommand");
+const FConsoleCommand HOLDawnCallReinforcementsConsole("hol.Dawn.CallReinforcements", n"HOLDawnCallReinforcementsCommand");

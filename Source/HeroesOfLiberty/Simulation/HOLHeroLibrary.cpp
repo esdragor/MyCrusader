@@ -221,6 +221,11 @@ int32 UHOLHeroLibrary::GetHeroBannerEndStep(const UObject* WorldContextObject, c
 	return GetPublicSheet(GetWorldOf(WorldContextObject), Slot).BannerEndStep;
 }
 
+int32 UHOLHeroLibrary::GetHeroLastBulwarkEndStep(const UObject* WorldContextObject, const int32 Slot)
+{
+	return GetPublicSheet(GetWorldOf(WorldContextObject), Slot).LastBulwarkEndStep;
+}
+
 FIntPoint UHOLHeroLibrary::GetHeroBannerLocation(const UObject* WorldContextObject, const int32 Slot)
 {
 	return GetPublicSheet(GetWorldOf(WorldContextObject), Slot).BannerLocation;

@@ -3,12 +3,14 @@
 #include "Commands/HOLCommandSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
 #include "Match/HOLMatchConfig.h"
 #include "MassEntitySubsystem.h"
 #include "Misc/AutomationTest.h"
 #include "Simulation/HOLHeroAbilityRules.h"
 #include "Simulation/HOLHeroSubsystem.h"
 #include "Simulation/HOLHeroXPRules.h"
+#include "Simulation/HOLMoraleProcessor.h"
 #include "Simulation/HOLSimulationSubsystem.h"
 #include "Simulation/HOLUnitSubsystem.h"
 
@@ -86,6 +88,38 @@ bool FHOLHeroAbilityOrdersTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("... its place in the public sheet"), Sheets.Public.BannerLocation, FIntPoint(1600, 0));
 			TestEqual(TEXT("... ready again 2 400 steps later"), ReadyStep(EHOLHeroAbility::Banner), Now + 2400);
 			TestEqual(TEXT("the aura has no cool-down"), ReadyStep(EHOLHeroAbility::Aura), 0);
+
+			// CELEBORN-0805 (prio:53; Dernier Rempart, D1090): level 10 only, a 120 s cool-down (2 400 steps), the effect (901) laid around the hero as ONE morale order.
+			const int32 OrdersBefore = UHOLMoraleProcessor::NumPendingOrders();
+			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
+			EndStep();
+			TestEqual(TEXT("Dernier Rempart below level 10: refused, no morale order laid"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore);
+			TestTrue(TEXT("... and no cool-down started"), ReadyStep(EHOLHeroAbility::LastBulwark) <= 0);
+			// Q-dernier-rempart-niveau, default C (MaxLevel stays 6, the opening stays 10): the hero's top level is below the opening, so the ultimate stays dormant by default;
+			// the opening is a setting (hol.Hero.LastBulwarkUnlockLevel) and the test opens it at the hero's top level to see the launch itself.
+			Heroes->SetXP(0, HOLHeroXP::GetLevelXP(HOLHeroXP::MaxLevel));
+			EndStep();
+			TestEqual(TEXT("the hero's top level is below the opening (default C)"), HOLHeroAbility::IsUnlocked(EHOLHeroAbility::LastBulwark, HOLHeroXP::MaxLevel), false);
+			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
+			EndStep();
+			TestEqual(TEXT("at his top level, default opening: still refused, no morale order laid"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore);
+			IConsoleVariable* OpeningLevel = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Hero.LastBulwarkUnlockLevel"));
+			if (TestNotNull(TEXT("the opening level is a setting (hol.Hero.LastBulwarkUnlockLevel)"), OpeningLevel))
+			{
+				OpeningLevel->Set(HOLHeroXP::MaxLevel, ECVF_SetByCode);
+			}
+			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
+			EndStep();
+			TestEqual(TEXT("opened at his top level: one morale order laid (the effect around the hero)"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore + 1);
+			TestEqual(TEXT("... its zone's end on the public sheet (10 s = 200 steps: every machine announces it)"), Sheets.Public.LastBulwarkEndStep, Now + 200);
+			TestEqual(TEXT("... ready again 2 400 steps later (owner only)"), ReadyStep(EHOLHeroAbility::LastBulwark), Now + 2400);
+			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
+			EndStep();
+			TestEqual(TEXT("ordered again during its cool-down: still one order"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore + 1);
+			if (OpeningLevel)
+			{
+				OpeningLevel->Set(10, ECVF_SetByCode);
+			}
 
 			Commands->IssueHeroAbilityOrder(INDEX_NONE, EHOLHeroAbility::CloseRanks, FVector::ZeroVector);
 			Commands->IssueHeroAbilityOrder(FHOLMatchConfig::MaxSlots, EHOLHeroAbility::CloseRanks, FVector::ZeroVector);

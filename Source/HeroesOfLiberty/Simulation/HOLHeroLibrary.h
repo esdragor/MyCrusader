@@ -161,6 +161,10 @@ public:
 	/** J8c.3: the step the slot's last banner falls at (public sheet; -1 never planted), and where it stands (cm). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero", meta = (WorldContext = "WorldContextObject"))
 	static int32 GetHeroBannerEndStep(const UObject* WorldContextObject, int32 Slot);
+
+	/** CELEBORN-0830: the step the slot's Dernier Rempart zone falls at (public sheet; -1 never launched): a new, later value is a new launch (the screen's announcement). */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero", meta = (WorldContext = "WorldContextObject"))
+	static int32 GetHeroLastBulwarkEndStep(const UObject* WorldContextObject, int32 Slot);
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero", meta = (WorldContext = "WorldContextObject"))
 	static FIntPoint GetHeroBannerLocation(const UObject* WorldContextObject, int32 Slot);
 

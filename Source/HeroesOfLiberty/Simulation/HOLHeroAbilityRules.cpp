@@ -2,9 +2,25 @@
 
 #include "Simulation/HOLHeroAbilityRules.h"
 
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+	// CELEBORN-0830 (Q-dernier-rempart-niveau, default C): the hero's level Dernier Rempart opens at (the sheet: 10). One line to change for the answer B (6); the test opens it at the hero's top level.
+	TAutoConsoleVariable<int32> CVarLastBulwarkUnlockLevel(TEXT("hol.Hero.LastBulwarkUnlockLevel"), 10,
+		TEXT("The hero level Dernier Rempart opens at (default 10 = the sheet; the hero's top level, HOLHeroXP::MaxLevel, is 6)."), ECVF_Default);
+
+	// The values of Dernier Rempart live in the script (cvars hol.Paladin.LastBulwark*, Script/Factions/HOLLastBulwark.as): read here, never copied (D836). Default: the cvar's own default.
+	int32 ReadScriptValue(const TCHAR* Name, const int32 Default)
+	{
+		const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Name);
+		return Variable ? FMath::Max(0, Variable->GetInt()) : Default;
+	}
+}
+
 int32 HOLHeroAbility::GetUnlockLevel(const EHOLHeroAbility Ability)
 {
-	return Ability == EHOLHeroAbility::Banner ? 4 : 1;
+	return Ability == EHOLHeroAbility::LastBulwark ? FMath::Max(1, CVarLastBulwarkUnlockLevel.GetValueOnAnyThread()) : Ability == EHOLHeroAbility::Banner ? 4 : 1;
 }
 
 bool HOLHeroAbility::IsUnlocked(const EHOLHeroAbility Ability, const int32 Level)
@@ -19,8 +35,24 @@ int32 HOLHeroAbility::GetCooldownMs(const EHOLHeroAbility Ability)
 	case EHOLHeroAbility::Aura: return 0;
 	case EHOLHeroAbility::CloseRanks: return 60000;
 	case EHOLHeroAbility::Banner: return 120000;
+	case EHOLHeroAbility::LastBulwark: return ReadScriptValue(TEXT("hol.Paladin.LastBulwarkCooldownSeconds"), 120) * 1000;
 	}
 	return 0;
+}
+
+int32 HOLHeroAbility::GetLastBulwarkRadiusCm()
+{
+	return ReadScriptValue(TEXT("hol.Paladin.LastBulwarkRadiusCm"), 2000);
+}
+
+int32 HOLHeroAbility::GetLastBulwarkDurationMs()
+{
+	return ReadScriptValue(TEXT("hol.Paladin.LastBulwarkDurationSeconds"), 10) * 1000;
+}
+
+int32 HOLHeroAbility::GetLastBulwarkHealPercent()
+{
+	return FMath::Min(100, ReadScriptValue(TEXT("hol.Paladin.LastBulwarkHealPercent"), 50));
 }
 
 bool HOLHeroAbility::CanCast(const EHOLHeroAbility Ability, const int32 Level, const bool bHeroAlive, const int32 CooldownMs)

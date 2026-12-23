@@ -84,7 +84,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
 	static bool HeroTalent(AActor* RpcActor, int32 Family);
 
-	/** Ability is an EHOLHeroAbility (UENUM); DoHeroAbility keeps only CloseRanks and Banner. */
+	/** Ability is an EHOLHeroAbility (UENUM); DoHeroAbility keeps only CloseRanks, Banner and LastBulwark. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Rpc")
 	static bool HeroAbility(AActor* RpcActor, EHOLHeroAbility Ability, double X, double Y, double Z);
 

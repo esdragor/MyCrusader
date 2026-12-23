@@ -7245,7 +7245,7 @@ if ($Parts -contains "net") {
     $AbTrueSheet = "$($AbServerLines | Select-String -Pattern "Hero sheet slot ${BobSlot}: .* (cries \d+ banner \S+ \S+ until -?\d+)" | Select-Object -Last 1 | ForEach-Object { $_.Matches[0].Groups[1].Value })"
     $AbReadySteps = @("$AbTrueReady" -split "," | ForEach-Object { [int]$_ })
     $AbChecks["server: the cry cast, refused again, the banner cast ($($AbOrders -join ', ')); ready $AbTrueReady; $AbTrueSheet"] =
-        (($AbOrders -join ",") -eq "cry cast,cry refused,banner cast") -and ($AbReadySteps.Count -eq 3) -and ($AbReadySteps[0] -eq 0) -and
+        (($AbOrders -join ",") -eq "cry cast,cry refused,banner cast") -and ($AbReadySteps.Count -eq 4) -and ($AbReadySteps[3] -eq 0) -and ($AbReadySteps[0] -eq 0) -and
         ($AbReadySteps[1] -gt 1200) -and ($AbReadySteps[2] -gt 2400) -and ($AbTrueSheet -match "^cries 1 banner 14665 299 until (\d+)$") -and
         ([int]$Matches[1] -eq $AbReadySteps[2] - 1500)
     foreach ($NetClient in $NetClients) {
