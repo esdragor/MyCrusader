@@ -108,6 +108,14 @@ namespace HOLFactionInfoRules
 		return Made;
 	}
 
+	// CELEBORN-1605i (D1104): the mechanics that name a unit or a building, shared with the grid tooltip's explanation (HOLCommandExplanation::OwnText): one text, two places.
+	FText DawnChallengeText() { return NSLOCTEXT("HOLFactionInfo", "DawnChallengeText", "Le Chevalier Vertueux provoque les ennemis proches et prend sur lui une part des coups portés à ses alliés."); }
+	FText DawnMonkText() { return NSLOCTEXT("HOLFactionInfo", "DawnMonkText", "Il soigne les blessés autour de lui et pose un Sceau de lumière qui ralentit les ennemis dans sa zone."); }
+	FText DawnSanctuaryText() { return NSLOCTEXT("HOLFactionInfo", "DawnSanctuaryText", "Les fermes proches du Sanctuaire ou d'une Chapelle de campagne produisent plus de nourriture."); }
+	FText LegionsNecromancyText() { return NSLOCTEXT("HOLFactionInfo", "LegionsNecromancyText", "Le Nécromancien relève un cadavre proche en Lancier squelette et maudit les ennemis qui l'entourent."); }
+	FText LegionsZombiesText() { return NSLOCTEXT("HOLFactionInfo", "LegionsZombiesText", "Les Zombies ne coûtent rien mais récoltent moins vite qu'un Paysan."); }
+	FText LegionsRageText() { return NSLOCTEXT("HOLFactionInfo", "LegionsRageText", "Enragé, le Guerrier damné frappe plus fort et plus vite, mais perd des points de vie à chaque coup."); }
+
 	// Only what the game does today (Script/Factions, Tools/Data): the Dawn's Honour and powers (HOLDawnValues.as, HOLDawnPowers.as, HOLBlessedRampart.as),
 	// the Knight's Challenge and the Monk's heal and seal (UnitAbilities.csv), the farms near the Sanctuary (HOLGatherProcessor.cpp); the Legions' corpses
 	// (HOLCorpseRules.as), the raising and the curse (HOLRpcPlayer.as, UnitAbilities.csv), the free Zombies (UnitTypes.csv), the rage, the cheaper troops (FactionOverrides.csv).
@@ -121,22 +129,22 @@ namespace HOLFactionInfoRules
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "DawnPowersTitle", "Pouvoirs sacrés"),
 				NSLOCTEXT("HOLFactionInfo", "DawnPowersText", "L'Honneur se dépense : la Lumière sacrée soigne une zone, le Rempart béni rend un pan de mur invulnérable quelques secondes.")));
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "DawnChallengeTitle", "Défi du Chevalier"),
-				NSLOCTEXT("HOLFactionInfo", "DawnChallengeText", "Le Chevalier Vertueux provoque les ennemis proches et prend sur lui une part des coups portés à ses alliés.")));
+				DawnChallengeText()));
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "DawnMonkTitle", "Moine Lumineux"),
-				NSLOCTEXT("HOLFactionInfo", "DawnMonkText", "Il soigne les blessés autour de lui et pose un Sceau de lumière qui ralentit les ennemis dans sa zone.")));
+				DawnMonkText()));
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "DawnSanctuaryTitle", "Sanctuaire de l'Aube"),
-				NSLOCTEXT("HOLFactionInfo", "DawnSanctuaryText", "Les fermes proches du Sanctuaire ou d'une Chapelle de campagne produisent plus de nourriture.")));
+				DawnSanctuaryText()));
 		}
 		else if (Key == n"Legions")
 		{
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "LegionsCorpsesTitle", "Cadavres"),
 				NSLOCTEXT("HOLFactionInfo", "LegionsCorpsesText", "Chaque soldat tombé, ami ou ennemi, laisse un cadavre un peu plus d'une minute ; près d'un Autel de sang, il dure plus longtemps.")));
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "LegionsNecromancyTitle", "Nécromancie"),
-				NSLOCTEXT("HOLFactionInfo", "LegionsNecromancyText", "Le Nécromancien relève un cadavre proche en Lancier squelette et maudit les ennemis qui l'entourent.")));
+				LegionsNecromancyText()));
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "LegionsZombiesTitle", "Main-d'œuvre zombie"),
-				NSLOCTEXT("HOLFactionInfo", "LegionsZombiesText", "Les Zombies ne coûtent rien mais récoltent moins vite qu'un Paysan.")));
+				LegionsZombiesText()));
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "LegionsRageTitle", "Rage nécrotique"),
-				NSLOCTEXT("HOLFactionInfo", "LegionsRageText", "Enragé, le Guerrier damné frappe plus fort et plus vite, mais perd des points de vie à chaque coup.")));
+				LegionsRageText()));
 			List.Add(Mechanic(NSLOCTEXT("HOLFactionInfo", "LegionsCheapTitle", "Armée à bas prix"),
 				NSLOCTEXT("HOLFactionInfo", "LegionsCheapText", "Les troupes des Légions coûtent moins cher que celles des autres factions.")));
 		}
