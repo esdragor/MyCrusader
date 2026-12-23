@@ -270,6 +270,12 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UImage> GainMarker;
 
+	/** ARWEN-1156x: the command's icon, the first layer of the cell (behind the key and the name), collapsed while there is none; ShownIconPath is the path whose texture it shows. */
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> IconImage;
+
+	FString ShownIconPath;
+
 	/** The name's box (bounded to whole lines while a status is shown), the name's slot of the cell and the status line. */
 	UPROPERTY(Transient)
 	TObjectPtr<USizeBox> NameBox;

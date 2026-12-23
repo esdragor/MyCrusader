@@ -56,8 +56,9 @@ bool FHOLGridCellIconPathTest::RunTest(const FString& Parameters)
 
 	for (const TCHAR* Type : BorrowedIconUnits)
 	{
-		TestTrue(*FString::Printf(TEXT("the Produce cell of %s (borrowed icon) carries an icon path"), Type),
-			!UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Produce, FName(Type), EHOLHeroAbility::Aura, NAME_None).IsEmpty());
+		// The art asset's Icon names the lender's texture (the registry reads the common DA_Art_<Type> itself without a game world).
+		TestTrue(*FString::Printf(TEXT("the Produce cell of %s (borrowed icon) loads a texture"), Type),
+			LoadsTexture(UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Produce, FName(Type), EHOLHeroAbility::Aura, NAME_None)));
 	}
 
 	int32 BuildingsWithTexture = 0;

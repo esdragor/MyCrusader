@@ -3,6 +3,7 @@
 
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Blueprint/WidgetTree.h"
+#include "Art/HOLArtVisual.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
@@ -1152,6 +1153,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				ShownEngineTier = BoundTableState->GetTier(PlayerState->GetPlayerIndex());
 			}
 			GridCell->SetCommand(Name, bQueueFull || bTierBlocked || !(Missing == FHOLResources()) ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+			// ARWEN-1156x (D1103, D1104): the unit's icon behind its name; the name and the tooltip are unchanged.
+			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			GridCell->SetTooltip(Name, Cost, Missing, bTierBlocked ? GetResearchBlockText(HOLTechnology::EBlock::TierTooLow) : GetUnitEffect(Command.TypeName));
 			break;
 		}
@@ -1207,6 +1210,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			const FHOLResources Missing = GetMissing(Stock, Cost);
 			const FText Name = HOLGameNames::GetBuildingName(Command.TypeName, BuildType);
 			GridCell->SetCommand(Name, Missing == FHOLResources() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+			// ARWEN-1156x (D1103, D1104): the building's icon behind its name.
+			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			GridCell->SetTooltip(Name, Cost, Missing, GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(),
 					BoundPlayerState.Get() ? BoundPlayerState->GetPlayerIndex() : INDEX_NONE));
 			break;
@@ -1447,6 +1452,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 					Command.CooldownSeconds, FaceCooldownSeconds, FaceUnlockLevel, FaceNumbers, Face))
 				{
 					GridCell->SetCommand(Face.Label, Face.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+					// ARWEN-1156x (D1103, D1104): the hero's CloseRanks and Banner icons (the other faces of this case have none).
+					GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 					GridCell->SetTooltip(Face.TooltipName, FHOLResources(), FHOLResources(), Face.TooltipEffect);
 				}
 				else
@@ -1502,6 +1509,11 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	}
 	const FHOLGridCellFill& Fill = GridFrameFill[Cell];
 	Target->SetCommand(Fill.Name, Fill.State);
+	if (!Fill.IconPath.IsEmpty())
+	{
+		// After SetCommand, which drops the icon (ARWEN-1156x, D1103, D1104).
+		Target->SetIcon(Fill.IconPath);
+	}
 	if (!Fill.Status.IsEmpty())
 	{
 		// After SetCommand, which clears the status (the cell is reused for the next command).
@@ -1519,10 +1531,38 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	return true;
 }
 
-// ARWEN-1156x stub (red first): no icon path yet; the fix follows in the next commit.
 FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey)
 {
-	return FString();
+	// The same two steps as HOLGarrisonFrameRules::UnitIconPath / HOLFactionInfoRules::BuildingIconPath (the script, which RefreshGrid cannot call): the art asset's Icon first,
+	// then the conventional path. A path that names no texture is not tested here (the cell shows the name alone then).
+	switch (Command)
+	{
+	case EHOLGridCommand::Produce:
+	case EHOLGridCommand::Build:
+	{
+		if (TypeName.IsNone())
+		{
+			return FString();
+		}
+		const FString ArtIcon = UHOLArtVisualRegistry::GetArtIconPath(nullptr, TypeName, FactionKey);
+		if (!ArtIcon.IsEmpty())
+		{
+			return ArtIcon;
+		}
+		const bool bBuilding = Command == EHOLGridCommand::Build;
+		const FString Type = TypeName.ToString();
+		return FString::Printf(TEXT("/Game/UI/Icons/%s/%s_%s.%s_%s"), bBuilding ? TEXT("Buildings") : TEXT("Units"), bBuilding ? TEXT("T_Building") : TEXT("T_Unit"), *Type,
+			bBuilding ? TEXT("T_Building") : TEXT("T_Unit"), *Type);
+	}
+	case EHOLGridCommand::HeroAbility:
+	{
+		// The hero block's own icons (HOLHeroBlock.as LoadAbilityIcon); the aura is passive and the ultimate has none yet.
+		const TCHAR* Name = Ability == EHOLHeroAbility::CloseRanks ? TEXT("T_Icon_CloseRanks") : Ability == EHOLHeroAbility::Banner ? TEXT("T_Icon_Banner") : nullptr;
+		return Name ? FString::Printf(TEXT("/Game/UI/Icons/%s.%s"), Name, Name) : FString();
+	}
+	default:
+		return FString();
+	}
 }
 
 int32 UHOLGameScreen::GetBoundTier() const
@@ -1547,6 +1587,8 @@ void UHOLGameScreen::FillAgeCell(UHOLGridCell* Cell, const FName TypeName, const
 	const FHOLResources Missing = GetMissing(Stock, Cost);
 	const FText Name = HOLGameNames::GetBuildingName(TypeName, BuildType);
 	Cell->SetCommand(Name, !bGreyed && Missing == FHOLResources() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+	// ARWEN-1156x (D1103, D1104): the age panels' building cells carry the same icon as the builders' grid.
+	Cell->SetIcon(GetGridCommandIconPath(EHOLGridCommand::Build, TypeName, EHOLHeroAbility::Aura, LocalFactionKey()));
 	// D960: a greyed building whose age is reached says its own reason (the lane it needs), given by the script; the age otherwise.
 	const FText GreyedReason = LockReason.IsEmpty() ? LOCTEXT("AgeLocked", "Palier non atteint") : LockReason;
 	Cell->SetTooltip(Name, Cost, Missing, bGreyed ? GreyedReason : GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(), PlayerIndex));
