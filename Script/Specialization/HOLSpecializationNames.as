@@ -86,8 +86,8 @@ namespace HOLSpecializationNames
 	FHOLSpecializationEntry Dawn(int Tier, int Option)
 	{
 		if (Tier == 1 && Option == HOLDawnBastion::BastionOption)
-			return Soon(Make(n"DawnBastion", NSLOCTEXT("HOLSpecializationNames", "NameDawnBastion", "Bastion de l'Aube"),
-				NSLOCTEXT("HOLSpecializationNames", "EffectDawnBastion", "Murs et tours plus solides ; les tours bénies soignent lentement les alliés proches."), false));
+			return Make(n"DawnBastion", NSLOCTEXT("HOLSpecializationNames", "NameDawnBastion", "Bastion de l'Aube"),
+				NSLOCTEXT("HOLSpecializationNames", "EffectDawnBastion", "Murs et tours plus solides ; les tours bénies soignent lentement les alliés proches."), false);
 		if (Tier == 1 && Option == HOLSpecBuildingUnlock::FieldChapelOption)
 			return Make(n"FieldChapel", NSLOCTEXT("HOLGameNames", "FieldChapel", "Chapelle de campagne"),
 				NSLOCTEXT("HOLSpecializationNames", "EffectFieldChapel", "Débloque la Chapelle de campagne, à bâtir loin de la base : bonus des fermes proches, point de ralliement, forme des Moines Lumineux."), true);
