@@ -11,7 +11,7 @@ frames 2
 hol.Units.Where 0
 hol.Select.Type DamnedLord last
 waitlog Selection: DamnedLord
-frames 20
+frames 60
 hol.HUD.Report
 # Language-independent: the grid's id in the HUD report (cell 10 = key C), not the translated label.
 waitlog C=GreatHarvest enabled
