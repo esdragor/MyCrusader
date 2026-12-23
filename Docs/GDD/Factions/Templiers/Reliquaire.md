@@ -13,9 +13,12 @@
     - Contre-jeu : l'abattre (lent, visible, chaque dégât compte). Rôle : surtout **finir**, chaque commanderie l'utilise à sa manière.
 
 ## Avancement
+- FARAMIR-0900 (2026-12-23 09:0x, faramir-v6-0800 67151ed28, sans C++) : section « Valeurs actuelles (lues dans le code) » ecrite dans la branche : le Reliquaire n'existe pas en partie (aucune unite, aucune regle) ; seul le delai de croisade existe (cvar hol.Crusade.DelaySeconds, 300 s), sans bonus ; reste : valeurs a fixer (prix, PV, rayon), lot C++ du branchement ; a integrer
 
 ## Tâches
+- [ ] {prio:341 wt:libre} (C++, Templiers, D186, FARAMIR-0900 2026-12-23) Lot C++ du Reliquaire, APRES decision des valeurs (prix, PV, vitesse, rayon, armure) : unite + ligne de donnees, +20 % de delai de croisade dans BeginCrusade, +25 % de degats aux batiments, refus de reparation, perte sans Desillusion.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
+- 2026-12-23 09:0x FARAMIR-0900 (faramir-v6-0800 67151ed28, docs, sans C++, rouge sans objet) : chapitre non commence choisi = Reliquaire.md (domaine pris dans Domaines_pris.md 08:58 ; GrandMaitre et FrereConvers ecartes : Retours E-lay_brother_name en attente / chapitre trop long pour 30 min). Constat : aucune unite ni regle du Reliquaire ; seul hol.Crusade.DelaySeconds (HOLCrusadeSubsystem.cpp:134-141, 564) existe, delai uniforme. Reste : A valider (4 points), lot C++ prio:341.
