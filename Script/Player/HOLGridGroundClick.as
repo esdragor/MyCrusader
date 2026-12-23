@@ -47,6 +47,17 @@ namespace HOLGridGroundClick
 			Order.AbilityId = HOLUnitAbilityTable::LightSeal;
 			Order.UnitId = UnitId;
 		}
+		else if (Mode == HOLCommandGridAction::GetAimNecroCurse())
+		{
+			// HALDIR-2205 (D950 Q2 = B, D958): the aimed curse; the server (ServerCastUnitAbility) casts it now in range, else the Necromancer walks to the stand-off point.
+			if (UnitId <= 0)
+			{
+				return Order;
+			}
+			Order.Kind = EHOLGridGroundKind::CastUnitAbility;
+			Order.AbilityId = HOLUnitAbilityTable::NecroticCurse;
+			Order.UnitId = UnitId;
+		}
 		else if (Mode == BannerMode)
 		{
 			Order.Kind = EHOLGridGroundKind::HeroAbility;

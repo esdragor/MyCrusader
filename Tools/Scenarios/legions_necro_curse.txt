@@ -1,4 +1,4 @@
-# GLORFINDEL-0940 (reecrit, BUG Malediction "rien ne se voit") : la malediction du Necromancien des Legions, au geste REEL, avec un ennemi qui MARCHE dans la zone de 8 m au moment du lancer. Le Necromancien est selectionne (hol.Select.Type), la grille montre la case X "Malediction", la touche X (hol.UI.Key = vrai evenement clavier Slate, modele knight_defi / legions_warrior) lance la malediction sans visee : ServerCastUnitAbility NecroticCurse maudit les ennemis a 8 m (-20 % de degats) et pose la zone de marche ralentie (-30 % pendant 8 s, D964), puis la case X se grise et compte la recharge de 40 s. Aucun appel interne.
+# GLORFINDEL-0940 (reecrit, BUG Malediction "rien ne se voit") : la malediction du Necromancien des Legions, au geste REEL, avec un ennemi qui MARCHE dans la zone de 8 m au moment du lancer. Le Necromancien est selectionne (hol.Select.Type), la grille montre la case X "Malediction", la touche X (hol.UI.Key = vrai evenement clavier Slate) arme la VISEE (D950 Q2 = B, HALDIR-2205), puis un clic gauche au sol (hol.Select.LeftClickGround, modele monk_seal) lance la malediction au point clique : ServerCastUnitAbility NecroticCurse maudit les ennemis a 8 m (-20 % de degats) et pose la zone de marche ralentie (-30 % pendant 8 s, D964), puis la case X se grise et compte la recharge de 40 s. Aucun appel interne.
 # Plain, toi (slot 0, Legions) contre une IA gelee de l'Aube (slot 1). UN Lancier de l'Aube (cree seulement apres la 1re capture : un Lancier au repos marcherait de lui-meme vers le Necromancien) marche vers le bas de l'ecran (vers le sud du monde, x decroissant), a 4,5 m a gauche du Necromancien, a travers la zone de 8 m (centre -12430, -4). ALLER : la touche X part pendant la marche, le Lancier est maudit : -30 %, il avance d'environ 450 cm par 0,9 s (environ 75 px a l'ecran). RETOUR (8 s plus tard, malediction finie) : il repasse a travers la meme zone a vitesse normale, environ 710 cm par 0,9 s (environ 150 px). Les captures sont a 0,9 s d'intervalle, le Necromancien (immobile) sert de repere : l'ecart de pas se voit.
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
@@ -28,11 +28,17 @@ frames 5
 hol.Units.Move -17000 -450 1
 hol.UI.Key X 0 0.1
 waitlog Key pressed: X
+# HALDIR-2205 (D950 Q2 = B, D958): the curse is AIMED: X arms the aim (mode 105), the left click on the ground (-12200 -450, 5 m from the Necromancer, in the 8 m reach, on the Spearman's path) sends the Point.
+waitlog Grid: armed mode 105
+hol.Camera.Focus -12600 -200
+frames 2
+hol.Select.LeftClickGround -12200 -450
+waitlog Scripted left click at
 waitlog RpcUnitAbility: Necromancer curse cast by the Necromancer
 waitlog enemies cursed
 hol.Units.Where 1
 capture legions_necro_curse_cast
-note 2. A toi : touche X pendant que le Lancier marche (1 ennemi maudit au journal).
+note 2. A toi : touche X (la visee s'arme) puis clic gauche au sol sur le trajet du Lancier (1 ennemi maudit au journal).
 wait 0.9
 hol.Units.Where 1
 capture legions_necro_curse_walk1
