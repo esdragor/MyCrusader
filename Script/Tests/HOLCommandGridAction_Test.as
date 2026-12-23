@@ -375,6 +375,35 @@ void Test_CGANecroticCurseOnX(FUnitTest& T)
 	T.AssertTrue(CurseCell != HOLCommandGridRules::GetHoldCell() && CurseCell != HOLCommandGridRules::GetStopCell() && CurseCell != HOLCommandGridRules::GetAttackMoveCell() && CurseCell != HOLCommandGridRules::GetDeployCell(), "X is free of the other unit orders");
 }
 
+// HALDIR-2205 (D950 Q2 = B, D958): the curse of the Necromancer is AIMED. The key X arms the curse's aim (the caster and the 8 m reach come from the verdict), the ground click at P
+// gives the cast order whose Point is P (the server aims the curse there; the C++ used to send the zero vector). The whole chain is real: GetCommand(X) -> bridge verdict -> OnGroundClick.
+// HeroesOfLiberty.CommandGridAction.NecroticCurseAimsAtTheClick
+void Test_CGANecroticCurseAimsAtTheClick(FUnitTest& T)
+{
+	FHOLGridContextView Selection;
+	Selection.bOwnUnits = true;
+	Selection.bNecromancerUnit = true;
+	FHOLGridCommandView OnX = HOLCommandGridRules::GetCommand(Selection, HOLCommandGridRules::GetNecroCurseCell());
+	T.AssertTrue(OnX.Command == EHOLGridCommandKind::NecroticCurse, "the cell X holds the curse");
+
+	TArray<int> Ids;
+	Ids.Add(9);
+	FHOLGridActionAnswer Answer = HOLGridActionBridgeScript::DecideFromBridge(int(OnX.Command), 0, false, 0, NAME_None, Ids);
+	T.AssertEquals(int(EHOLGridActionKind::Arm), Answer.Kind, "the key X ARMS the aim (no cast at the zero vector)");
+	T.AssertEquals(HOLCommandGridAction::GetAimNecroCurse(), Answer.AimMode, "the armed mode is the curse's");
+	T.AssertTrue(HOLCommandGridAction::GetAimNecroCurse() != HOLCommandGridAction::GetAimSeal() && HOLCommandGridAction::GetAimNecroCurse() != HOLCommandGridAction::GetAimPatrol(), "the curse's mode is its own");
+	T.AssertEquals(9, Answer.UnitId, "the caster kept for the click is the selected Necromancer");
+	T.AssertEquals(HOLNecroCurse::AimRangeCm(), int(Answer.RangeCm), "the reach drawn while aiming is the curse's aim range (8 m, D950)");
+
+	FVector Clicked = FVector(-12350.0, 640.0, 0.0);
+	FHOLGridGroundOrder Order = HOLGridGroundClick::OnGroundClick(Answer.AimMode, Answer.UnitId, Clicked, Ids);
+	T.AssertTrue(Order.Kind == EHOLGridGroundKind::CastUnitAbility, "the click in the curse's mode casts a unit ability");
+	T.AssertEquals(HOLUnitAbilityTable::NecroticCurse, Order.AbilityId, "the ability is the curse's (the table's id)");
+	T.AssertEquals(9, Order.UnitId, "the caster is the Necromancer");
+	T.AssertEquals(Clicked.X, Order.Point.X, "the order carries the clicked point, X (not the zero vector)");
+	T.AssertEquals(Clicked.Y, Order.Point.Y, "the order carries the clicked point, Y (not the zero vector)");
+}
+
 // GLORFINDEL-1044 (p219): F, the patrol, arms the ground click in the patrol's mode (104), like Q arms the attack-move's.
 void Test_CGAPatrolArms(FUnitTest& T)
 {

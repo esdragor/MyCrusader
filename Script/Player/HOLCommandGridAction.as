@@ -83,6 +83,8 @@ namespace HOLCommandGridAction
 	int GetAimCrusade() { return 103; }
 	// GLORFINDEL-1007 (p219): the patrol (case F) waits for the second point on the ground.
 	int GetAimPatrol() { return 104; }
+	// HALDIR-2205 (D950 Q2 = B, D958): the Necromancer's curse (case X) waits for the aimed point on the ground, like the Seal (102).
+	int GetAimNecroCurse() { return 105; }
 
 	// The farthest whole cm the server lets the hero plant his Banner (HOLHeroAbilityRead::CanPlantBanner is the ONE source, no copied 1600; found by halving, as HOLAIPowerCall does).
 	int GetBannerReachCm()
