@@ -46,8 +46,7 @@ namespace HOLGarrisonFrameRules
 	// (HOLGameScreen.cpp, HOLGameScreen,UngarrisonAllName), whose en / ja translations are already in Game.po and Game.locres.
 	FText UngarrisonAllLabel()
 	{
-		// FARAMIR-0805 red stub: the French literal of before 20ff49165 (restored by the next commit).
-		return FText::FromString("Sortir tous");
+		return NSLOCTEXT("HOLGameScreen", "UngarrisonAllName", "Sortir tous");
 	}
 
 	// The buttons of a view: one per portrait, in order. OccupantTypes is parallel to the view's occupants (FHOLBuildingSelView.GarrisonOccupantTypes);
