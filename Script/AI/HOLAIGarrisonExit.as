@@ -11,6 +11,13 @@ namespace HOLAIGarrisonExit
 	// Summary.Buildings (empty, short or < 0 = not given: the tower's own SecondsSinceHit is read, -1 there = never hit = calm).
 	TArray<int> TowersToEmpty(int PlayerIndex, const FHOLAISummary& Summary, const TArray<float>& SinceLastHits, float CalmSeconds)
 	{
+		return TowersToEmpty(PlayerIndex, Summary, SinceLastHits, CalmSeconds, false, FVector::ZeroVector);
+	}
+
+	// D365 (GALADRIEL-0935): bHasRefuge / RefugeLocation = the building the brain sent its King into (FHOLAIKingMemory). A garrisoned King is
+	// not in the summary (bHasKing false or his Location is not the building's), so the distance test alone never kept him in.
+	TArray<int> TowersToEmpty(int PlayerIndex, const FHOLAISummary& Summary, const TArray<float>& SinceLastHits, float CalmSeconds, bool bHasRefuge, FVector RefugeLocation)
+	{
 		TArray<int> Out;
 		for (int Index = 0; Index < Summary.Buildings.Num(); Index++)
 		{

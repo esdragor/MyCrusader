@@ -98,7 +98,12 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		if (Issued > 0)
 			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: {Issued} garrison order(s)");
 		// S4-b exit (D696 Q2 A): the towers calm for hol.AI.GarrisonExitCalmSeconds let their occupants out (HOLAIGarrisonExit.as, UngarrisonAll as the AI's slot).
-		const TArray<int> ToEmpty = HOLAIGarrisonExit::TowersToEmpty(PlayerIndex, Summary, NoHits, HOLAIGarrison::ExitCalmSecondsFromCVar());
+		FHOLAIKingMemory KingRefuge;
+		Kings.Find(PlayerIndex, KingRefuge);
+		const TArray<int> ToEmpty = HOLAIGarrisonExit::TowersToEmpty(PlayerIndex, Summary, NoHits, HOLAIGarrison::ExitCalmSecondsFromCVar(), KingRefuge.bHasRefuge, KingRefuge.RefugeLocation);
+		// L29-3 (GALADRIEL-0935): one line per hypothesis (King missing from the summary, King far from the building, refuge not remembered).
+		if (ToEmpty.Num() > 0)
+			Log(n"LogHOLMatch", f"AI slot {PlayerIndex} step {Step}: garrison exit empties {ToEmpty.Num()} building(s): bHasKing={Summary.bHasKing} King=({Summary.King.Location.X}, {Summary.King.Location.Y}) refuge={KingRefuge.bHasRefuge} at ({KingRefuge.RefugeLocation.X}, {KingRefuge.RefugeLocation.Y})");
 		int Emptied = 0;
 		for (int Each = 0; Each < ToEmpty.Num(); Each++)
 		{

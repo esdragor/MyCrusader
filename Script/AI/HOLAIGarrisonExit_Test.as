@@ -73,6 +73,28 @@ void Test_AIGarrisonExitKeepsTheKingInHisRefuge(FUnitTest& T)
 	T.AssertEquals(AgxList(Out), "1", "the building holding the King is not emptied, the calm tower still is");
 }
 
+// GALADRIEL-0935 (D365): the replay of ai_king_refuge still showed "1 tower(s) emptied" after "King enters MainCentre": once garrisoned the King is
+// not in the summary (bHasKing false), so only the building the brain remembered can keep him. Red first: the remembered refuge is ignored.
+void Test_AIGarrisonExitKeepsTheRememberedRefugeWhenTheKingIsNotInTheSummary(FUnitTest& T)
+{
+	const float Calm = HOLAIGarrison::ExitCalmSecondsFromCVar();
+	TArray<float> None;
+	FHOLAISummary Summary;
+	FHOLAIBuilding Centre = AgxTower(1, 1, 20.f, true);
+	Centre.TypeName = n"MainCentre";
+	Centre.Location = FVector(-500.f, 0.f, 0.f);
+	Centre.GarrisonSlots = 10;
+	Summary.Buildings.Add(Centre);                         // 0: the King went in, the summary does not list him
+	FHOLAIBuilding Tower = AgxTower(1, 2, 20.f, true);
+	Tower.Location = FVector(20000.f, 0.f, 0.f);
+	Summary.Buildings.Add(Tower);                          // 1: calm tower elsewhere: its soldiers leave
+	T.AssertEquals(Summary.bHasKing, false, "the garrisoned King is not in the summary");
+	const TArray<int> Kept = HOLAIGarrisonExit::TowersToEmpty(1, Summary, None, Calm, true, Centre.Location);
+	T.AssertEquals(AgxList(Kept), "1", "the remembered refuge keeps its occupants, the calm tower still empties");
+	const TArray<int> Forgotten = HOLAIGarrisonExit::TowersToEmpty(1, Summary, None, Calm, false, FVector::ZeroVector);
+	T.AssertEquals(AgxList(Forgotten), "0,1", "no remembered refuge (forum rebuilt, cvar off): both empty as before");
+}
+
 void Test_AIGarrisonExitReadsTheGivenHitTimesFirstAndStaysWhenCalmIsZero(FUnitTest& T)
 {
 	const float Calm = HOLAIGarrison::ExitCalmSecondsFromCVar();

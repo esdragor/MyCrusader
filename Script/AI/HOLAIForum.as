@@ -54,6 +54,10 @@ const FConsoleVariable CVar_AIKingRefuge("hol.AI.KingRefuge", 1);
 struct FHOLAIKingMemory
 {
 	float LastOrder = -1000.f;
+	// D365 (GALADRIEL-0935): the building the King was sent into (forum fallen), kept by its location so the garrison exit leaves him there
+	// (a garrisoned King is not in the summary). Cleared when the forum is up again or that building is gone.
+	bool bHasRefuge = false;
+	FVector RefugeLocation;
 }
 
 // What the brain does with its King on this thought (HOLAIBrain step 3c, D365): 0 = nothing, 1 = go into the building Building (index into
