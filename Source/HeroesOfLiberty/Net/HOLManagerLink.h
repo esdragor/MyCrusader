@@ -20,6 +20,8 @@ struct HEROESOFLIBERTY_API FHOLManagerRules
 	static FString MakeLeftBody(const FString& PlayerName, double WindowSeconds = 0., bool bKeepsSeat = false);
 	/** { "playerName": "Bob" } (back, M6-Q15) */
 	static FString MakeBackBody(const FString& PlayerName) { return MakeLeftBody(PlayerName); }
+	/** {ManagerUrl}/surveys (PT5, D1118: POST of one player's end-of-match survey). */
+	static FString MakeSurveysUrl(const FString& ManagerUrl);
 	/** {} (started, empty) */
 	static FString MakeEmptyBody() { return TEXT("{}"); }
 
@@ -59,6 +61,11 @@ public:
 	/** M6-Q15: a named player back on the server within R7's window (his absent slot taken again); each time. */
 	void SendBack(const FString& PlayerName);
 	bool HasStarted() const { return bStartedSent; }
+
+	/** PT5 (D1118): POST {ManagerUrl}/surveys with this JSON body (one player's survey); false when not active. Counted as a call in flight (the "empty" waits for it). */
+	bool SendSurvey(const FString& JsonBody);
+	/** -MatchId= when active, else empty (the survey's file is named after it). */
+	FString GetManagedMatchId() const { return IsActive() ? MatchId : FString(); }
 
 	/** POST {ManagerUrl}/matches/{MatchId}/{Event} with this JSON body. */
 	void Send(const FString& Event, const FString& JsonBody);
