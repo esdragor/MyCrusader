@@ -32,7 +32,7 @@ capture necropolis_build_done
 notereset 2/3 : la Necropole est posee puis finie (Bois 150 et Or 100 depenses) ; ton clic gauche au sol l'a posee.
 # 3. Vrai clic sur la Necropole, puis la premiere case de production (touche A) : le Necromancien.
 wait 3
-hol.Mouse.Click 0.5 0.5
+hol.Mouse.Click 0.48 0.68
 wait 0.5
 hol.HUD.Report
 waitlog HUD cells: A:
