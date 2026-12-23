@@ -56,6 +56,22 @@ namespace HOLTopBar
 	float MarkerSize() { return 12.0; }
 	float IdleWorkersWidth() { return 130.0; }
 
+	// GLORFINDEL-1700r: a resource's marker is its icon (HOLResourceIcons::LoadIcon, T_Res_*) when the texture exists, the coloured square otherwise. The icon takes the
+	// room of the square as it is really drawn: the default brush's 32 px (MarkerSize's override is set in Build, before the Slate widget exists, and UImage drops it), so the
+	// bar does not move when the icons come.
+	float IconSize() { return 32.0; }
+
+	float MarkerSizeFor(bool bIcon)
+	{
+		return bIcon ? IconSize() : MarkerSize();
+	}
+
+	// An icon keeps its own colours (white tint); the square is the resource's colour.
+	FLinearColor MarkerTintFor(bool bIcon, int Resource)
+	{
+		return bIcon ? FLinearColor(1.0, 1.0, 1.0, 1.0) : UHOLScriptScreen::GetResourceColor(Resource);
+	}
+
 	// Amounts without thousands separators, as in AoE ("1200"): FormatAmount of the C++ screen (FText::AsNumber, DefaultNoGrouping).
 	FString FormatAmount(int Value)
 	{
@@ -331,12 +347,22 @@ class UHOLTopBarPanel : UObject
 		return Square;
 	}
 
+	// GLORFINDEL-1700r: the resource's marker, its icon (T_Res_*, HOLResourceIcons::LoadIcon, nullptr while the texture is not imported) or the coloured square.
+	UImage MakeMarker(FName Name, int Resource)
+	{
+		UTexture2D Icon = HOLResourceIcons::LoadIcon(Resource);
+		UImage Marker = MakeSquare(Name, HOLTopBar::MarkerTintFor(Icon != nullptr, Resource), HOLTopBar::MarkerSizeFor(Icon != nullptr));
+		if (Icon != nullptr)
+			Marker.SetBrush(Widget::MakeBrushFromTexture(Icon, int(HOLTopBar::IconSize()), int(HOLTopBar::IconSize())));
+		return Marker;
+	}
+
 	// AddResource of the C++ screen: marker (not for the population), name, amount, gatherers (resources only; the amount and the gatherers are Visible so that
 	// their hover shows the income tooltip, D788). Returns the amount.
 	UCommonTextBlock AddResource(UHorizontalBox Resources, FString Name, int Resource, FText Label, bool bHasGatherers)
 	{
 		if (bHasGatherers)
-			AddToRow(Resources, MakeSquare(FName(Name + "Marker"), UHOLScriptScreen::GetResourceColor(Resource), HOLTopBar::MarkerSize()), 6.0);
+			AddToRow(Resources, MakeMarker(FName(Name + "Marker"), Resource), 6.0);
 		UCommonTextBlock LabelText = Screen.MakeText(FName(Name + "Label"), UHOLTextStyleHUDLabel);
 		LabelText.SetText(Label);
 		AddToRow(Resources, LabelText, 6.0);

@@ -1183,14 +1183,26 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 		case EHOLGridCommand::CancelSpecialization:
 		{
 			// SP3 (D332, D684): the main Forum's choice of the open tier, free; running, its cell shows the seconds left and cancels at no cost.
-			// Provisional names (Placeholders.txt): the GDD 13 names of each faction's options are not in the text table yet.
-			// The cell's text and the option's name come from the game's text table (HOLGameNames): running, the name is in the tooltip only.
-			const FText Name = HOLGameNames::GetSpecializationName(Command.Tier, Command.Option);
-			const bool bRunning = Command.Command == EHOLGridCommand::CancelSpecialization;
-			GridCell->SetCommand(HOLGameNames::GetSpecializationCellText(Command), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(Name, FHOLResources(), FHOLResources(), bRunning
-				? LOCTEXT("SpecializationRunningEffect", "Déblocage en cours au Forum. Cliquer annule sans coût ; le choix reste ouvert.")
-				: LOCTEXT("SpecializationEffect", "Gratuit. Se débloque au Forum en 30 / 45 / 60 s (palier I / II / III), en parallèle de sa file. Définitif une fois appliqué."));
+			// GALADRIEL-1650s (D1104, user's decision 2026-12-23): the option's REAL name (GDD 13 of the seat's faction), its effect and its unlock line, and its icon,
+			// come from the script's single table (HOLSpecializationNames.as, through UHOLGridFaceBridge); running, the cell keeps "N s / Annuler" and no icon.
+			FHOLGridFaceAnswer Face;
+			const int32 SpecFaction = PlayerState && BoundTableState.IsValid() ? BoundTableState->GetSlotFaction(PlayerState->GetPlayerIndex()) : INDEX_NONE;
+			if (UHOLGridFaceBridge::NativeGetSpecializationFace(SpecFaction, Command.Tier, Command.Option, Command.Command == EHOLGridCommand::CancelSpecialization,
+				Command.RemainingMs, Face))
+			{
+				// An option whose effect is not coded yet is greyed "Bientôt" (D601, D686), its status on the bottom line as the Forum's research cells.
+				GridCell->SetCommand(Face.Label, Face.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+				GridCell->SetIcon(GetSpecializationIconPath(Face, LocalFactionKey()));
+				if (!Face.Status.IsEmpty())
+				{
+					GridCell->SetStatus(Face.Status);
+				}
+				GridCell->SetTooltip(Face.TooltipName, FHOLResources(), FHOLResources(), Face.TooltipEffect);
+			}
+			else
+			{
+				GridCell->ClearUnit(); // no script class: no C++ twin of the table, the cell stays empty
+			}
 			break;
 		}
 		case EHOLGridCommand::Build:
@@ -1529,6 +1541,17 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	return true;
 }
 
+FString UHOLGameScreen::GetSpecializationIconPath(const FHOLGridFaceAnswer& Face, const FName FactionKey)
+{
+	// GALADRIEL-1650s (D1104): the script's table says whose icon a specialization cell shows (IconCommand: the building's, the unit's, else its own T_Spec_<Id>);
+	// a borrowed path that names no texture yet gives none (the cell keeps its name, nothing is loaded).
+	const bool bBorrowed = Face.IconCommand == static_cast<int32>(EHOLGridCommand::Build) || Face.IconCommand == static_cast<int32>(EHOLGridCommand::Produce);
+	const FString Path = GetGridCommandIconPath(bBorrowed ? static_cast<EHOLGridCommand>(Face.IconCommand) : EHOLGridCommand::Specialize, Face.IconKey, EHOLHeroAbility::Aura, FactionKey);
+	FString Package;
+	Path.Split(TEXT("."), &Package, nullptr);
+	return !Package.IsEmpty() && FPackageName::DoesPackageExist(Package) ? Path : FString();
+}
+
 namespace
 {
 	/**
@@ -1612,6 +1635,19 @@ FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, co
 		const TCHAR* Name = Ability == EHOLHeroAbility::CloseRanks ? TEXT("T_Icon_CloseRanks") : Ability == EHOLHeroAbility::Banner ? TEXT("T_Icon_Banner")
 			: Ability == EHOLHeroAbility::LastBulwark ? TEXT("T_Icon_Aura") : nullptr;
 		return Name ? FString::Printf(TEXT("/Game/UI/Icons/%s.%s"), Name, Name) : FString();
+	}
+	case EHOLGridCommand::Specialize:
+	case EHOLGridCommand::CancelSpecialization:
+	{
+		// GALADRIEL-1650s (D1104): a specialization's own icon, keyed by its id (HOLSpecializationNames.as); none while its unlock runs (key None). The textures are made
+		// later (Placeholders.txt): a package that does not exist gives no path, so the cell keeps its name and nothing tries to load it (no warning in the log).
+		if (TypeName.IsNone())
+		{
+			return FString();
+		}
+		const FString Asset = FString::Printf(TEXT("T_Spec_%s"), *TypeName.ToString());
+		const FString Package = FString::Printf(TEXT("/Game/UI/Icons/Specializations/%s"), *Asset);
+		return FPackageName::DoesPackageExist(Package) ? FString::Printf(TEXT("%s.%s"), *Package, *Asset) : FString();
 	}
 	case EHOLGridCommand::Research:
 	{

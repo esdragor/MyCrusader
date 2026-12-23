@@ -153,3 +153,19 @@ void Test_TopBarBannerRectIsAppliedOnlyWhenItChanges(FUnitTest& T)
 	const bool StillHidden = HOLTopBar::BannerRectNeedsApply(true, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 	T.AssertFalse(StillHidden, "no banner before and after: nothing to redo");
 }
+
+// GLORFINDEL-1700r (Placeholders.txt « Icônes des ressources »): each resource's marker is its icon T_Res_* (one source of the paths, HOLResourceIcons in C++) when the texture
+// exists, larger and not tinted; the coloured square of before otherwise (the textures come on 2026-12-27: nothing changes on the screen until then).
+void Test_TopBarMarkerIsTheResourceIconWhenItExists(FUnitTest& T)
+{
+	T.AssertEquals(HOLResourceIcons::GetIconPath(HOLTopBar::Wood()), "/Game/UI/Icons/Resources/T_Res_Wood.T_Res_Wood", "the wood's icon path, from the C++ source");
+	T.AssertEquals(HOLResourceIcons::GetIconPath(HOLTopBar::Gold()), "/Game/UI/Icons/Resources/T_Res_Gold.T_Res_Gold", "the gold's icon path");
+	T.AssertEquals(HOLResourceIcons::GetIconPath(-1), "", "no path for the population (-1)");
+	T.AssertTrue(HOLTopBar::MarkerSizeFor(true) == HOLTopBar::IconSize(), "an icon is drawn at the icon's size");
+	T.AssertTrue(HOLTopBar::MarkerSizeFor(false) == HOLTopBar::MarkerSize(), "the square keeps its size");
+	const FLinearColor IconTint = HOLTopBar::MarkerTintFor(true, HOLTopBar::Wood());
+	T.AssertTrue(IconTint.R == 1.0 && IconTint.G == 1.0 && IconTint.B == 1.0 && IconTint.A == 1.0, "an icon is not tinted");
+	const FLinearColor SquareTint = HOLTopBar::MarkerTintFor(false, HOLTopBar::Wood());
+	const FLinearColor Wood = UHOLScriptScreen::GetResourceColor(HOLTopBar::Wood());
+	T.AssertTrue(SquareTint.R == Wood.R && SquareTint.G == Wood.G && SquareTint.B == Wood.B, "the square keeps the wood's colour");
+}

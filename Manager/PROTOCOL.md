@@ -464,6 +464,43 @@ un salon que tous ont quitté pendant la partie est supprimé. Après `finished`
 gardé jusqu'à l'arrêt du serveur), le serveur reste suivi : il quitte seul
 quand il est vide (`empty`, R3.8) et le gestionnaire l'arrête s'il tourne encore 10 s après.
 
+## Questionnaire de fin de partie (PT5, D725, D1118)
+
+Pendant le prototype (interrupteur `hol.Survey.Enabled`, 1 par défaut), chaque joueur peut répondre au questionnaire
+de fin de partie ; le jeu garde sa propre copie (`Saved/Surveys/<matchId>.json` du serveur de partie, ou du jeu en solo)
+et l'envoie aussi ici. **Exception à « rien envoyé hors du PC » de D723, limitée au questionnaire.**
+
+### `POST /surveys`
+
+- **Qui l'appelle** : le serveur de partie lancé par le gestionnaire (`-ManagerUrl=`, depuis `127.0.0.1`), pour
+  chaque réponse acceptée d'un joueur ; en **solo**, le jeu du testeur lui-même, à l'adresse et avec la clé de son
+  `servers.json` (`UHOLManagerClient`, `http://127.0.0.1:7700` sans fichier). Un serveur lancé à la main (sans
+  `-ManagerUrl=`, `net_match.ps1`) n'envoie rien : seul son fichier local existe. Aucune nouvelle tentative : un
+  envoi perdu (gestionnaire arrêté, pas de réseau) n'existe que dans le fichier local.
+- **Clé** : comme toute route (« Clé d'accès (L11) ») ; le bouclage passe sans en-tête.
+- **Corps** :
+
+```
+{ "matchId": "M20261023-153012-3", "playerName": "Bob", "answers": [4, 3, 0, -1, 5, 2, 1, 0, 3, 0, 2, 5, 4],
+  "note": "texte libre", "gameVersion": "0.1.2", "solo": false }
+```
+
+  `answers` : **13 valeurs** dans l'ordre des questions (les 10 de GDD § 17.1 : héros, mort, résurrection, duel,
+  progression, économie, armée, volcan, snowball, factions ; puis durée de la partie (1 trop courte, 3 bien, 5 trop
+  longue), plaisir, lisibilité) ; chaque valeur `-1` pas de réponse, `0` sans objet, `1` à `5` la note.
+  `note` : 280 caractères au plus (UTF-16). `matchId` : 1 à 64 lettres, chiffres, `-` ou `_` (le `-MatchId=`
+  du gestionnaire, ou `Solo-<aaaammjj-hhmmss>-<4 hex>` / `Local-...` tiré par le jeu). `playerName` : 1 à 64
+  caractères.
+- **Réponse** : `204`. Refus `400 bad_request` (rien n'est écrit) : JSON illégal ou vide, `matchId` absent ou
+  hors de la forme, `playerName` absent ou trop long, pas exactement 13 valeurs, une valeur hors de `-1..5`, note
+  trop longue. Les spectateurs n'arrivent jamais ici (refusés par le serveur de partie).
+- **Rangement** : `<SurveysDir>\<matchId>.json` (réglage `SurveysDir`, défaut `Saved\Surveys` à côté de
+  `Saved\Matches`, chemin relatif au dossier du gestionnaire) :
+  `{ "matchId": "...", "players": { "Bob": { "answers": [...], "note": "...", "gameVersion": "...", "solo": false,
+  "receivedAt": "<ISO 8601 UTC>", "from": "<adresse>" } } }` ; une nouvelle réponse du même nom **remplace** la
+  précédente, les autres joueurs restent ; écrit dans `<matchId>.json.tmp` puis renommé par-dessus (réécriture
+  atomique). Deux testeurs solo ne partagent jamais un fichier (l'identifiant porte l'heure et 4 chiffres tirés).
+
 ## `match.json` (`FHOLMatchConfig` version 4)
 
 Écrit par « Lancer », lu par le serveur avec `-MatchConfig=` (D243, `Source/HeroesOfLiberty/Match/HOLMatchConfig.h`).

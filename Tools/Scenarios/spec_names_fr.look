@@ -1,0 +1,5 @@
+﻿# <nom de capture> | ce que l'utilisateur doit voir
+spec_names_fr_cells | Grille du Forum : case D « Bastion de l'Aube » grisee avec « Bientôt » en bas, case F « Chapelle de campagne » normale
+spec_names_fr_open | Infobulle de D : titre « Bastion de l'Aube (bientôt) », la phrase d'effet, puis la ligne Gratuit... 30 / 45 / 60 s
+spec_names_fr_panel | Panneau du bouton de specialisation (emplacement de faction) : deux lignes « Bastion de l'Aube (bientôt) » et « Chapelle de campagne »
+spec_names_fr_chosen | Apres 30 s : le bouton de specialisation lit « Spécialisation : Chapelle de campagne (palier 1) »
