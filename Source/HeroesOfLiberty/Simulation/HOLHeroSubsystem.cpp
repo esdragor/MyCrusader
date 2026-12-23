@@ -23,6 +23,8 @@
 #include "Simulation/HOLHeroLibrary.h"
 #include "Simulation/HOLHeroReturnSubsystem.h"
 #include "Simulation/HOLHeroXPRules.h"
+#include "Simulation/HOLMoraleLibrary.h"
+#include "Simulation/HOLMoraleRules.h"
 #include "Simulation/HOLSimulationFragments.h"
 #include "Simulation/HOLSimulationSettings.h"
 #include "Simulation/HOLSimulationSubsystem.h"
@@ -269,9 +271,11 @@ void UHOLHeroSubsystem::OnStepEnded(const int64 StepIndex)
 		for (const FHOLHeroAbilityOrder& Order : AbilityOrders)
 		{
 			const bool bBanner = Order.Ability == EHOLHeroAbility::Banner;
+			const bool bLastBulwark = Order.Ability == EHOLHeroAbility::LastBulwark;
 			const bool bCast = bBanner ? PlantBanner(Order.PlayerIndex, Order.Location)
+				: bLastBulwark ? CastLastBulwark(Order.PlayerIndex)
 				: Order.Ability == EHOLHeroAbility::CloseRanks && CastCloseRanks(Order.PlayerIndex);
-			UE_LOG(LogHOLMatch, Display, TEXT("Hero ability order: slot %d %s at step %d %s"), Order.PlayerIndex, bBanner ? TEXT("banner") : TEXT("cry"),
+			UE_LOG(LogHOLMatch, Display, TEXT("Hero ability order: slot %d %s at step %d %s"), Order.PlayerIndex, bBanner ? TEXT("banner") : bLastBulwark ? TEXT("last bulwark") : TEXT("cry"),
 				static_cast<int32>(StepIndex), bCast ? TEXT("cast") : TEXT("refused"));
 		}
 		// T3: the players' talent picks, after the sheets of this step (their level), in the order given.
@@ -701,6 +705,33 @@ bool UHOLHeroSubsystem::ConsumeCloseRanks(const int32 Slot)
 	return true;
 }
 
+bool UHOLHeroSubsystem::CastLastBulwark(const int32 Slot)
+{
+	UWorld* World = GetWorld();
+	const UHOLUnitSubsystem* Units = World ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
+	if (!Sheets.IsValidIndex(Slot) || !Abilities.IsValidIndex(Slot) || !Units || World->GetNetMode() == NM_Client)
+	{
+		return false;
+	}
+	const FHOLHeroSheet& Public = Sheets[Slot].Public;
+	FAbilities& Slots = Abilities[Slot];
+	FHOLUnitView Hero;
+	if (!HOLHeroAbility::CanCast(EHOLHeroAbility::LastBulwark, Public.Level, Public.State == EHOLHeroState::Alive, Slots.LastBulwarkCooldownMs)
+		|| !Units->GetUnitView(Units->FindHeroUnit(Slot), Hero))
+	{
+		return false;
+	}
+	Slots.LastBulwarkCooldownMs = HOLHeroAbility::GetCooldownMs(EHOLHeroAbility::LastBulwark);
+	// The cool-down's end for its owner, written at once (J8-Q5), as the cry and the banner do.
+	SetReadyStep(Slot, EHOLHeroAbility::LastBulwark, GetStepsFromNow(Slots.LastBulwarkCooldownMs));
+	WriteCopies(Slot);
+	// The effect (901) around the hero's place: the morale processor lays it in its next step on his units, his camp's and his mutual allies' (the rule of the plan is HOLLastBulwark::Plan).
+	UHOLMoraleLibrary::ApplyEffectAround(this, HOLMorale::LastBulwarkEffectId, FMath::RoundToInt32(Hero.Location.X), FMath::RoundToInt32(Hero.Location.Y), Slot,
+		HOLHeroAbility::GetLastBulwarkDurationMs(), HOLHeroAbility::GetLastBulwarkRadiusCm());
+	UE_LOG(LogHOLMatch, Display, TEXT("Hero ability: slot %d launches Dernier Rempart at (%.0f, %.0f)"), Slot, Hero.Location.X, Hero.Location.Y);
+	return true;
+}
+
 bool UHOLHeroSubsystem::PlantBanner(const int32 Slot, const FVector& AskedLocation)
 {
 	UWorld* World = GetWorld();
@@ -873,6 +904,7 @@ int32 UHOLHeroSubsystem::GetCooldownMs(const int32 Slot, const EHOLHeroAbility A
 	{
 	case EHOLHeroAbility::CloseRanks: return Abilities[Slot].CloseRanksCooldownMs;
 	case EHOLHeroAbility::Banner: return Abilities[Slot].BannerCooldownMs;
+	case EHOLHeroAbility::LastBulwark: return Abilities[Slot].LastBulwarkCooldownMs;
 	default: return 0;
 	}
 }
@@ -918,7 +950,7 @@ void UHOLHeroSubsystem::SetReadyStep(const int32 Slot, const EHOLHeroAbility Abi
 	const int32 Index = static_cast<int32>(Ability);
 	if (Ends.Num() <= Index)
 	{
-		Ends.SetNumZeroed(static_cast<int32>(EHOLHeroAbility::Banner) + 1);
+		Ends.SetNumZeroed(static_cast<int32>(EHOLHeroAbility::LastBulwark) + 1);
 	}
 	Ends[Index] = Step;
 }
@@ -933,6 +965,7 @@ void UHOLHeroSubsystem::TickAbilities()
 		FAbilities& Slots = Abilities[Slot];
 		HOLHeroAbility::Tick(Slots.CloseRanksCooldownMs, StepMs);
 		HOLHeroAbility::Tick(Slots.BannerCooldownMs, StepMs);
+			HOLHeroAbility::Tick(Slots.LastBulwarkCooldownMs, StepMs);
 		if (Slots.BannerMs > 0)
 		{
 			HOLHeroAbility::Tick(Slots.BannerMs, StepMs);

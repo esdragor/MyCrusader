@@ -68,7 +68,11 @@ namespace HOLHeroAbility
 	/** How long a banner stands (J8c-Q3). */
 	constexpr int32 BannerDurationMs = 45000;
 
-	/** The hero's level an ability opens at (D52: aura and cry at 1, banner at 4). */
+	/** Dernier Rempart (CELEBORN-0805): the zone's radius (cm) and duration (ms), READ from the script's cvars hol.Paladin.LastBulwark* (one source: Script/Factions/HOLLastBulwark.as, D836); their defaults when the script is not loaded. */
+	HEROESOFLIBERTY_API int32 GetLastBulwarkRadiusCm();
+	HEROESOFLIBERTY_API int32 GetLastBulwarkDurationMs();
+
+	/** The hero's level an ability opens at (D52: aura and cry at 1, banner at 4, Dernier Rempart at 10). */
 	HEROESOFLIBERTY_API int32 GetUnlockLevel(EHOLHeroAbility Ability);
 
 	/** Whether a hero of Level has Ability. */

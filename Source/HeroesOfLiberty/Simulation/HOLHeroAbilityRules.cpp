@@ -2,9 +2,21 @@
 
 #include "Simulation/HOLHeroAbilityRules.h"
 
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+	// The values of Dernier Rempart live in the script (cvars hol.Paladin.LastBulwark*, Script/Factions/HOLLastBulwark.as): read here, never copied (D836). Default: the cvar's own default.
+	int32 ReadScriptValue(const TCHAR* Name, const int32 Default)
+	{
+		const IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Name);
+		return Variable ? FMath::Max(0, Variable->GetInt()) : Default;
+	}
+}
+
 int32 HOLHeroAbility::GetUnlockLevel(const EHOLHeroAbility Ability)
 {
-	return Ability == EHOLHeroAbility::Banner ? 4 : 1;
+	return Ability == EHOLHeroAbility::LastBulwark ? 10 : Ability == EHOLHeroAbility::Banner ? 4 : 1;
 }
 
 bool HOLHeroAbility::IsUnlocked(const EHOLHeroAbility Ability, const int32 Level)
@@ -19,8 +31,19 @@ int32 HOLHeroAbility::GetCooldownMs(const EHOLHeroAbility Ability)
 	case EHOLHeroAbility::Aura: return 0;
 	case EHOLHeroAbility::CloseRanks: return 60000;
 	case EHOLHeroAbility::Banner: return 120000;
+	case EHOLHeroAbility::LastBulwark: return ReadScriptValue(TEXT("hol.Paladin.LastBulwarkCooldownSeconds"), 120) * 1000;
 	}
 	return 0;
+}
+
+int32 HOLHeroAbility::GetLastBulwarkRadiusCm()
+{
+	return ReadScriptValue(TEXT("hol.Paladin.LastBulwarkRadiusCm"), 2000);
+}
+
+int32 HOLHeroAbility::GetLastBulwarkDurationMs()
+{
+	return ReadScriptValue(TEXT("hol.Paladin.LastBulwarkDurationSeconds"), 10) * 1000;
 }
 
 bool HOLHeroAbility::CanCast(const EHOLHeroAbility Ability, const int32 Level, const bool bHeroAlive, const int32 CooldownMs)

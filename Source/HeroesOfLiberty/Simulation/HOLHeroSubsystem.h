@@ -96,6 +96,13 @@ public:
 	bool CastCloseRanks(int32 Slot);
 
 	/**
+	 * CELEBORN-0805 (prio:53, D1090): the slot's hero launches Dernier Rempart: the cast decision is HOLHeroAbility::CanCast (alive, level 10, cool-down over), then the effect 901
+	 * is laid around his place (UHOLMoraleLibrary::ApplyEffectAround, radius and duration of the script's cvars) on his own units, his camp's and his mutual allies' (the processor's aura rule).
+	 * False: on a client, no living hero, below level 10 or not ready.
+	 */
+	bool CastLastBulwark(int32 Slot);
+
+	/**
 	 * T3: the slot's hero takes the talent of Family in his next row (D105: a point kept in reserve may be spent when the
 	 * player wants, even dead). Checked by HOLHeroTalent::CanPick against his level; written to his true sheet, the copies
 	 * at once. False: on a client, out of range, no hero yet, no point in reserve, no row left or no such family.
@@ -207,6 +214,7 @@ private:
 	{
 		int32 CloseRanksCooldownMs = 0;
 		int32 BannerCooldownMs = 0;
+		int32 LastBulwarkCooldownMs = 0;
 		/** Milliseconds its banner still stands at BannerLocation; 0: none. */
 		int32 BannerMs = 0;
 		FVector BannerLocation = FVector::ZeroVector;

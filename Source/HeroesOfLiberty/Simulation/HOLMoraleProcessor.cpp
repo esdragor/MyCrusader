@@ -352,6 +352,17 @@ void UHOLMoraleProcessor::Execute(FMassEntityManager& EntityManager, FMassExecut
 		}
 		for (const FPendingAround& Order : Orders)
 		{
+			if (Order.EffectId == HOLMorale::LastBulwarkEffectId)
+			{
+				// CELEBORN-0805 (D1090): Dernier Rempart names a protection (no row, no lever): a zone of the order's radius and duration, reaching the owner's units, his camp's and his mutual allies' (bReachesAllies).
+				if (Order.Slot >= 0 && Order.Slot < FHOLMatchConfig::MaxSlots && Order.RadiusCm > 0 && Order.DurationMs > 0)
+				{
+					const double ZoneRadius = static_cast<double>(Order.RadiusCm);
+					Sources.Add({ FVector2D(Order.CenterXCm, Order.CenterYCm), static_cast<uint8>(Order.Slot), ZoneRadius * ZoneRadius,
+						HOLMorale::MakeEffect(HOLMorale::LastBulwarkEffectId, 0, 0, 0, Order.DurationMs, false), true });
+				}
+				continue;
+			}
 			const HOLMoraleTableRows::FHOLMoraleTableRow* Row = HOLMoraleTableRows::Find(Order.EffectId);
 			if (Row == nullptr || Order.Slot < 0 || Order.Slot >= FHOLMatchConfig::MaxSlots)
 			{

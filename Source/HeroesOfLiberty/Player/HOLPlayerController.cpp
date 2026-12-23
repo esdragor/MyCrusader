@@ -4914,10 +4914,10 @@ void AHOLPlayerController::DoHeroAbility(const EHOLHeroAbility Ability, const FV
 	// The player's own slot only (D288), an ability that is cast (not the aura, not a value out of the enum).
 	const AHOLPlayerState* HOLPlayerState = GetHOLPlayerState();
 	UHOLCommandSubsystem* Commands = GetWorld()->GetSubsystem<UHOLCommandSubsystem>();
-	if (HOLPlayerState && Commands && (Ability == EHOLHeroAbility::CloseRanks || Ability == EHOLHeroAbility::Banner))
+	if (HOLPlayerState && Commands && (Ability == EHOLHeroAbility::CloseRanks || Ability == EHOLHeroAbility::Banner || Ability == EHOLHeroAbility::LastBulwark))
 	{
 		UE_LOG(LogHOLMatch, Display, TEXT("Hero ability order: slot %d %s queued"), HOLPlayerState->GetPlayerIndex(),
-			Ability == EHOLHeroAbility::CloseRanks ? TEXT("cry") : TEXT("banner"));
+			Ability == EHOLHeroAbility::CloseRanks ? TEXT("cry") : Ability == EHOLHeroAbility::LastBulwark ? TEXT("last bulwark") : TEXT("banner"));
 		Commands->IssueHeroAbilityOrder(HOLPlayerState->GetPlayerIndex(), Ability, Location);
 	}
 }
