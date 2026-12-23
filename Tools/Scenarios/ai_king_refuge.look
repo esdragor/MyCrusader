@@ -1,3 +1,5 @@
 # <nom de capture> | ce que l'utilisateur doit voir
 ai_king_refuge_before | le camp de l'IA : son forum debout, une Chapelle debout a cote, et le Roi de l'IA (une silhouette rouge sous une couronne d'or, a l'echelle d'une unite) visible dehors derriere le forum (objet attendu : le Roi, une unite seule a l'echelle des unites)
 ai_king_refuge_after | le forum de l'IA en decombres (ruine), la Chapelle debout, et le Roi de l'IA ABSENT de l'ecran (entre dans la Chapelle : preuve par la disparition, le compteur de garnison n'est montre qu'au proprietaire)
+ai_king_refuge_rebuilding | le forum de l'IA en reconstruction (chantier qui monte), la Chapelle debout, le Roi de l'IA toujours ABSENT de l'ecran (il reste dans son batiment tant que le forum n'est pas debout)
+ai_king_refuge_out | le forum de l'IA de nouveau debout, le Roi de l'IA (couronne d'or) de NOUVEAU visible dehors : sorti de son batiment (objet attendu : le Roi, une unite seule a l'echelle des unites)

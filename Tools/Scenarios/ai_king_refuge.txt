@@ -27,4 +27,18 @@ frames 20
 capture ai_king_refuge_after
 note 2. Le forum de l'IA est tombe : son Roi est entre dans un batiment sur (le Centre ou la Chapelle, le plus proche : regle A) ; il disparait de l'ecran.
 wait 3
+# GALADRIEL-1027 (D365 suite) : la fin du refuge. Le forum tombe, sa ruine (30 s) passe d'elle-meme en reconstruction (vu au rejeu du 2026-12-23 : le Roi RESTE),
+# puis SkipRuin 1 (reconstruction -> debout, un seul : un 2e est refuse " no phase to skip ") remet le forum debout : le cerveau ecrit " King's refuge ends " (HOLAIBrain.as etape 3c, HOLAIForum::RefugeStillHeld)
+# puis le vidage " garrison exit empties " sort le Roi du batiment. Sans ce correctif : jamais de ligne " refuge ends ".
+frames 20
+capture ai_king_refuge_rebuilding
+note 3. Le forum de l'IA se reconstruit (chantier) : le Roi est TOUJOURS absent de l'ecran, il reste dans son batiment.
+hol.Victory.SkipRuin 1
+waitlog King's refuge ends
+waitlog garrison exit empties
+wait 6
+frames 20
+capture ai_king_refuge_out
+note 4. Le forum de l'IA est de nouveau debout : le Roi est SORTI du batiment (couronne d'or visible de nouveau).
+wait 3
 hol.Test.Sanity
