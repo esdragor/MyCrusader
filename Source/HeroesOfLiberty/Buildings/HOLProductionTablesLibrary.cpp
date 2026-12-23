@@ -39,6 +39,11 @@ bool UHOLProductionTablesLibrary::FindUnitType(const FName TypeName, FHOLUnitTyp
 		OutRow.BonusCategories.Add(static_cast<int32>(Bonus.Category));
 		OutRow.BonusDamages.Add(Bonus.Damage);
 	}
+	OutRow.HealRate = Row->HealRate;
+	OutRow.AreaRadius = Row->AreaRadius;
+	OutRow.ArmorPenetration = Row->ArmorPenetration;
+	OutRow.BuildingAttack = Row->BuildingAttack;
+	OutRow.bGathers = Row->GatherRates.Food > 0.f || Row->GatherRates.Wood > 0.f || Row->GatherRates.Stone > 0.f || Row->GatherRates.Gold > 0.f;
 	return true;
 }
 

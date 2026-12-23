@@ -26,6 +26,13 @@ FString FHOLManagerRules::MakeRouteUrl(const FString& ManagerUrl, const FString&
 	return FString::Printf(TEXT("%s/matches/%s/%s"), *Base, *MatchId, *Event);
 }
 
+FString FHOLManagerRules::MakeSurveysUrl(const FString& ManagerUrl)
+{
+	FString Base = ManagerUrl;
+	Base.RemoveFromEnd(TEXT("/"));
+	return Base + TEXT("/surveys");
+}
+
 FString FHOLManagerRules::MakeListeningBody(const int32 Port)
 {
 	return FString::Printf(TEXT("{\"port\":%d}"), Port);
@@ -159,6 +166,36 @@ void UHOLManagerLink::TrySendEmpty(const double Now)
 	bEmptySent = true;
 	EmptySentTime = Now;
 	Send(TEXT("empty"), FHOLManagerRules::MakeEmptyBody());
+}
+
+bool UHOLManagerLink::SendSurvey(const FString& JsonBody)
+{
+	if (!IsActive())
+	{
+		return false;
+	}
+	const TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Request = FHttpModule::Get().CreateRequest();
+	Request->SetVerb(TEXT("POST"));
+	Request->SetURL(FHOLManagerRules::MakeSurveysUrl(ManagerUrl));
+	Request->SetHeader(TEXT("Content-Type"), TEXT("application/json; charset=utf-8"));
+	Request->SetContentAsString(JsonBody);
+	Request->SetTimeout(10.f);
+	Request->OnProcessRequestComplete().BindWeakLambda(this, [this](FHttpRequestPtr, const FHttpResponsePtr Response, const bool bConnected)
+	{
+		PendingSends = FMath::Max(0, PendingSends - 1);
+		if (bConnected && Response.IsValid())
+		{
+			UE_LOG(LogHOLNet, Log, TEXT("Manager: survey sent -> %d"), Response->GetResponseCode());
+		}
+		else
+		{
+			UE_LOG(LogHOLNet, Warning, TEXT("Manager: survey failed (no answer)"));
+		}
+		TrySendEmpty(FPlatformTime::Seconds());
+	});
+	++PendingSends;
+	Request->ProcessRequest();
+	return true;
 }
 
 void UHOLManagerLink::Send(const FString& Event, const FString& JsonBody)

@@ -8,9 +8,11 @@
 #include "HUD/HOLGameScreen.h"
 #include "Match/HOLResources.h"
 #include "Misc/AutomationTest.h"
+#include "Misc/PackageName.h"
 #include "Misc/ScopeExit.h"
 #include "Player/HOLCommandGrid.h"
 #include "Simulation/HOLHeroAbilityRules.h"
+#include "UObject/Package.h"
 #include "UObject/UObjectGlobals.h"
 #include "Widgets/HOLGridCell.h"
 
@@ -81,7 +83,8 @@ bool FHOLGridCellIconPathTest::RunTest(const FString& Parameters)
 		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::CloseRanks, NAME_None)
 		!= UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::Banner, NAME_None));
 
-	TestTrue(TEXT("an order (Stop) has no icon"), UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Stop, NAME_None, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
+	// ARWEN-1640o: the orders get their T_Order_* (OrderAbilityIcons below); the Forum's specialization choice stays without an icon (out of D1104's first lot).
+	TestTrue(TEXT("a specialization choice has no icon"), UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Specialize, NAME_None, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
 	TestTrue(TEXT("a Produce cell without a type has no icon"), UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Produce, NAME_None, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
 	return true;
 }
@@ -267,6 +270,217 @@ bool FHOLGridCellProvisionalIconsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("the Last Bulwark icon is not the A or Z cell's (CloseRanks, Banner)"),
 		LastBulwark != UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::CloseRanks, NAME_None)
 		&& LastBulwark != UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::Banner, NAME_None));
+	return true;
+}
+
+// ARWEN-1640o (D1104, the user's choice of 2026-12-23: generated 2D icons for 8 orders and 11 abilities, Saved\IconesOrdresCapacites_2026-12-24\prompts.txt): every order and ability cell
+// names its texture, /Game/UI/Icons/Orders/T_Order_<Name> or /Game/UI/Icons/Abilities/T_Ability_<Name>, ONE name per command (Deploy: Deploy to set the engine up, Undeploy to pack it).
+// The textures do not exist yet: without its texture the path is empty (no load tried, no "Failed to find object" warning at each refresh) and the cell keeps its name; the Last
+// Bulwark keeps the Aura's borrowed icon until T_Ability_LastBulwark is there. "With its texture" is played with a transient texture put in memory under the real path.
+// C++ test (not Angelscript): GetGridCommandIconPath, SetIcon and DescribeContent are not reachable from the script (no UFUNCTION), as the tests above.
+namespace
+{
+	/** A texture put in memory under /Game/UI/Icons/<Folder>/<Name> for the test's life, unless the real one is already there (then nothing is made or removed). */
+	struct FHOLScopedIcon
+	{
+		UTexture2D* Texture = nullptr;
+
+		FHOLScopedIcon(const TCHAR* Folder, const TCHAR* Name)
+		{
+			const FString PackageName = FString::Printf(TEXT("/Game/UI/Icons/%s/%s"), Folder, Name);
+			if (FindObject<UTexture2D>(nullptr, *FString::Printf(TEXT("%s.%s"), *PackageName, Name)) || FPackageName::DoesPackageExist(PackageName))
+			{
+				return;
+			}
+			UPackage* Package = CreatePackage(*PackageName);
+			Package->SetFlags(RF_Transient);
+			Texture = NewObject<UTexture2D>(Package, FName(Name), RF_Transient);
+		}
+
+		~FHOLScopedIcon()
+		{
+			if (!Texture)
+			{
+				return;
+			}
+			UPackage* Package = Texture->GetPackage();
+			Texture->Rename(nullptr, GetTransientPackage(), REN_DontCreateRedirectors | REN_NonTransactional);
+			Texture->MarkAsGarbage();
+			Package->Rename(*MakeUniqueObjectName(nullptr, UPackage::StaticClass(), TEXT("HOLScopedIconGone")).ToString(), nullptr, REN_DontCreateRedirectors | REN_NonTransactional);
+			Package->MarkAsGarbage();
+		}
+	};
+
+	struct FHOLOrderAbilityIcon
+	{
+		EHOLGridCommand Command;
+		bool bPack;
+		EHOLHeroAbility Ability;
+		const TCHAR* Folder;
+		const TCHAR* Name;
+	};
+
+	/** The 8 order faces and the 11 abilities of D1104 (Dematerialize and PlaceTrap have no grid cell: none here). */
+	const FHOLOrderAbilityIcon OrderAbilityIcons[] = {
+		{ EHOLGridCommand::AttackMove, false, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_AttackMove") },
+		{ EHOLGridCommand::Patrol, false, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_Patrol") },
+		{ EHOLGridCommand::Stop, false, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_Stop") },
+		{ EHOLGridCommand::Hold, false, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_Hold") },
+		{ EHOLGridCommand::Deploy, false, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_Deploy") },
+		{ EHOLGridCommand::Deploy, true, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_Undeploy") },
+		{ EHOLGridCommand::CancelConstruction, false, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_CancelConstruction") },
+		{ EHOLGridCommand::UngarrisonAll, false, EHOLHeroAbility::Aura, TEXT("Orders"), TEXT("T_Order_UngarrisonAll") },
+		{ EHOLGridCommand::LightSeal, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_LightSeal") },
+		{ EHOLGridCommand::KnightChallenge, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_KnightChallenge") },
+		{ EHOLGridCommand::NecroticCurse, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_NecroticCurse") },
+		{ EHOLGridCommand::NecroticRage, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_NecroticRage") },
+		{ EHOLGridCommand::CrusadeCall, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_CrusadeCall") },
+		{ EHOLGridCommand::RaiseCorpse, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_RaiseCorpse") },
+		{ EHOLGridCommand::AlarmBell, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_AlarmBell") },
+		{ EHOLGridCommand::GreatHarvest, false, EHOLHeroAbility::Aura, TEXT("Abilities"), TEXT("T_Ability_GreatHarvest") },
+		{ EHOLGridCommand::HeroAbility, false, EHOLHeroAbility::LastBulwark, TEXT("Abilities"), TEXT("T_Ability_LastBulwark") } };
+
+	FString IconObjectPath(const TCHAR* Folder, const TCHAR* Name)
+	{
+		return FString::Printf(TEXT("/Game/UI/Icons/%s/%s.%s"), Folder, Name, Name);
+	}
+
+	FString OrderAbilityPath(const FHOLOrderAbilityIcon& Icon)
+	{
+		return UHOLGameScreen::GetGridCommandIconPath(Icon.Command, NAME_None, Icon.Ability, NAME_None, Icon.bPack);
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellOrderAbilityIconsTest, "HeroesOfLiberty.UI.GridCell.OrderAbilityIcons",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellOrderAbilityIconsTest::RunTest(const FString& Parameters)
+{
+	const FString AuraPath = TEXT("/Game/UI/Icons/T_Icon_Aura.T_Icon_Aura");
+	// Without its texture (the state of 2026-12-23): no path, the Last Bulwark the Aura's. A texture already imported is expected under its own path.
+	for (const FHOLOrderAbilityIcon& Icon : OrderAbilityIcons)
+	{
+		const bool bThere = FPackageName::DoesPackageExist(FString::Printf(TEXT("/Game/UI/Icons/%s/%s"), Icon.Folder, Icon.Name));
+		const bool bLastBulwark = Icon.Command == EHOLGridCommand::HeroAbility;
+		const FString Expected = bThere ? IconObjectPath(Icon.Folder, Icon.Name) : bLastBulwark ? AuraPath : FString();
+		TestEqual(*FString::Printf(TEXT("%s %s: the path its cell gets"), Icon.Name, bThere ? TEXT("(imported)") : TEXT("(no texture yet)")), OrderAbilityPath(Icon), Expected);
+	}
+
+	// With its texture: each command names its own, and the two faces of Deploy are two textures.
+	for (const FHOLOrderAbilityIcon& Icon : OrderAbilityIcons)
+	{
+		const FHOLScopedIcon Scoped(Icon.Folder, Icon.Name);
+		TestEqual(*FString::Printf(TEXT("%s (texture there): the path its cell gets"), Icon.Name), OrderAbilityPath(Icon), IconObjectPath(Icon.Folder, Icon.Name));
+		TestTrue(*FString::Printf(TEXT("%s (texture there): the path loads it"), Icon.Name), LoadsTexture(OrderAbilityPath(Icon)));
+	}
+	{
+		const FHOLScopedIcon Deploy(TEXT("Orders"), TEXT("T_Order_Deploy"));
+		const FHOLScopedIcon Undeploy(TEXT("Orders"), TEXT("T_Order_Undeploy"));
+		TestNotEqual(TEXT("Mount and Dismount show two textures"), UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Deploy, NAME_None, EHOLHeroAbility::Aura, NAME_None, false),
+			UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Deploy, NAME_None, EHOLHeroAbility::Aura, NAME_None, true));
+	}
+	if (!FPackageName::DoesPackageExist(TEXT("/Game/UI/Icons/Abilities/T_Ability_LastBulwark")))
+	{
+		TestEqual(TEXT("the Last Bulwark borrows the Aura's again once its texture is gone"),
+			UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::LastBulwark, NAME_None), AuraPath);
+	}
+	TestTrue(TEXT("CloseRanks keeps its T_Icon (out of this lot)"),
+		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::CloseRanks, NAME_None).EndsWith(TEXT("T_Icon_CloseRanks")));
+
+	// The real cell: an order without its texture keeps its name in the cell; with it, it shows the icon and the scenarios still read the name.
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell) || !TestNotNull(TEXT("the cell has its widget tree"), Cell->WidgetTree.Get()))
+	{
+		return false;
+	}
+	const UWidget* NameText = Cell->WidgetTree->FindWidget(TEXT("UnitName"));
+	const FText Name = FText::FromString(TEXT("Attaque"));
+	if (!FPackageName::DoesPackageExist(TEXT("/Game/UI/Icons/Orders/T_Order_AttackMove")))
+	{
+		Cell->SetCommand(Name, EHOLGridCellState::Ready);
+		Cell->SetIcon(UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::AttackMove, NAME_None, EHOLHeroAbility::Aura, NAME_None));
+		TestFalse(TEXT("AttackMove without its texture: no icon"), Cell->HasIcon());
+		TestTrue(TEXT("AttackMove without its texture: its name is drawn"), NameText && NameText->GetVisibility() != ESlateVisibility::Collapsed && NameText->GetVisibility() != ESlateVisibility::Hidden);
+		TestEqual(TEXT("AttackMove without its texture: the scenarios read its name"), Cell->DescribeContent(), Name.ToString());
+	}
+	{
+		const FHOLScopedIcon Scoped(TEXT("Orders"), TEXT("T_Order_AttackMove"));
+		Cell->SetCommand(Name, EHOLGridCellState::Ready);
+		Cell->SetIcon(UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::AttackMove, NAME_None, EHOLHeroAbility::Aura, NAME_None));
+		TestTrue(TEXT("AttackMove with its texture: the icon is on the cell"), Cell->HasIcon());
+		TestEqual(TEXT("AttackMove with its texture: the scenarios still read its name"), Cell->DescribeContent(), Name.ToString());
+	}
+	return true;
+}
+
+// FARAMIR-1630t (D1104; user's choice 2026-12-23: one generated 2D icon per technology family, its level I / II / III written into the texture at import, so one texture per
+// row of Tools/Data/Technologies.csv): a Research cell is given /Game/UI/Icons/Technologies/T_Tech_<Name>. Until those textures are imported (from 2026-12-24) the cell keeps its
+// name and shows no icon, without a "Failed to find object" warning in the journal (the grid is drawn again at every change of the stock); once imported, the icon shows.
+// C++ test (not Angelscript): GetGridCommandIconPath, SetIcon, HasIcon and DescribeContent are not reachable from the script (no UFUNCTION).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellResearchIconTest, "HeroesOfLiberty.UI.GridCell.ResearchIcon",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellResearchIconTest::RunTest(const FString& Parameters)
+{
+	const TCHAR* const Technologies[] = { TEXT("MeleeAttackI"), TEXT("MeleeAttackII"), TEXT("Liturgy") };
+	for (const TCHAR* Technology : Technologies)
+	{
+		TestEqual(*FString::Printf(TEXT("the Research cell of %s is given T_Tech_%s"), Technology, Technology),
+			UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Research, FName(Technology), EHOLHeroAbility::Aura, NAME_None),
+			FString::Printf(TEXT("/Game/UI/Icons/Technologies/T_Tech_%s.T_Tech_%s"), Technology, Technology));
+	}
+	TestTrue(TEXT("a Research cell without a technology has no icon"),
+		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Research, NAME_None, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	// The path the cell is given (checked above), written out: the cell part stands on its own.
+	const FString Path = TEXT("/Game/UI/Icons/Technologies/T_Tech_MeleeAttackII.T_Tech_MeleeAttackII");
+	const bool bImported = FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path));
+	const FText Name = FText::FromString(TEXT("Lames affutees II"));
+	Cell->SetCommand(Name, EHOLGridCellState::Ready);
+	const int32 WarningsBefore = ExecutionInfo.GetWarningTotal();
+	Cell->SetIcon(Path);
+	TestEqual(TEXT("a Research icon not imported yet writes no warning in the journal"), ExecutionInfo.GetWarningTotal(), WarningsBefore);
+	TestEqual(TEXT("the scenarios read the technology's name"), Cell->DescribeContent(), Name.ToString());
+	TestEqual(*FString::Printf(TEXT("the cell shows the icon if and only if T_Tech_MeleeAttackII is imported (%s)"), bImported ? TEXT("imported") : TEXT("not imported")),
+		Cell->HasIcon(), bImported);
 	return true;
 }
 

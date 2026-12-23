@@ -33,6 +33,7 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/Texture2D.h"
+#include "Misc/PackageName.h"
 #include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
 #include "HeroesOfLibertyUILog.h"
@@ -132,18 +133,6 @@ namespace UE::HeroesOfLiberty::UI::GameScreen
 			Lines.Add(FText::Format(LOCTEXT("ProducesEffect", "Produit : {0}"), FText::Join(LOCTEXT("ListSeparator", ", "), Names)));
 		}
 		return FText::Join(FText::AsCultureInvariant(TEXT("\n")), Lines);
-	}
-
-	/** What a unit does, for its tooltip. */
-	FText GetUnitEffect(const FName TypeName)
-	{
-		static const FName Peasant(TEXT("Peasant"));
-		if (TypeName == FName(TEXT("LayBrother")))
-		{
-			// D966 / D91: the Templars' Lay Brother; translated in Game.po fr / en / ja (ELROND-1110).
-			return LOCTEXT("LayBrotherEffect", "Se défend bien ; collecte plus vite pendant une croisade");
-		}
-		return (TypeName == Peasant || TypeName == FName(TEXT("Zombie"))) ? LOCTEXT("PeasantEffect", "Récolte et bâtit") : FText::GetEmpty();
 	}
 
 	/** The key of a command's message, for the logs and Describe: "NotEnoughWood", "PopulationFull", "PlacementBuilding"... */
@@ -1155,7 +1144,9 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			GridCell->SetCommand(Name, bQueueFull || bTierBlocked || !(Missing == FHOLResources()) ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
 			// ARWEN-1156x (D1103, D1104): the unit's icon behind its name; the name and the tooltip are unchanged.
 			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
-			GridCell->SetTooltip(Name, Cost, Missing, bTierBlocked ? GetResearchBlockText(HOLTechnology::EBlock::TierTooLow) : GetUnitEffect(Command.TypeName));
+			// CELEBORN-1605i (D1104): what the unit does is the tooltip's explanation line, given by the script after ApplyGridCell (HOLCommandExplanation::Unit, one source;
+			// the former GetUnitEffect texts, PeasantEffect and LayBrotherEffect, moved there with their keys); the effect line keeps the reason of a refusal.
+			GridCell->SetTooltip(Name, Cost, Missing, bTierBlocked ? GetResearchBlockText(HOLTechnology::EBlock::TierTooLow) : FText());
 			break;
 		}
 		case EHOLGridCommand::Research:
@@ -1178,6 +1169,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				: Technology ? HOLGameNames::GetTechnologyEffect(*Technology) : FText();
 			// GALADRIEL-1311: the script's grid rule greys the cell too (Command.bGreyed, HOLCommandGridRules.as:248, e.g. the Tower before the Forum's tier 2 choice).
 			GridCell->SetCommand(Name, (Feedback.IsNone() && !Command.bGreyed) ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+			// FARAMIR-1630t (D1104): the technology's icon behind its name (T_Tech_<Name>; none until the textures are imported).
+			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			if (Feedback.Kind == EHOLCommandFeedback::ResearchRefused && Feedback.Block == HOLTechnology::EBlock::NotImplemented)
 			{
 				// GALADRIEL-1122g: the status is a line of its own at the bottom of the cell (same text as the tooltip's, three languages), the name keeps a bounded zone.
@@ -1190,14 +1183,26 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 		case EHOLGridCommand::CancelSpecialization:
 		{
 			// SP3 (D332, D684): the main Forum's choice of the open tier, free; running, its cell shows the seconds left and cancels at no cost.
-			// Provisional names (Placeholders.txt): the GDD 13 names of each faction's options are not in the text table yet.
-			// The cell's text and the option's name come from the game's text table (HOLGameNames): running, the name is in the tooltip only.
-			const FText Name = HOLGameNames::GetSpecializationName(Command.Tier, Command.Option);
-			const bool bRunning = Command.Command == EHOLGridCommand::CancelSpecialization;
-			GridCell->SetCommand(HOLGameNames::GetSpecializationCellText(Command), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(Name, FHOLResources(), FHOLResources(), bRunning
-				? LOCTEXT("SpecializationRunningEffect", "Déblocage en cours au Forum. Cliquer annule sans coût ; le choix reste ouvert.")
-				: LOCTEXT("SpecializationEffect", "Gratuit. Se débloque au Forum en 30 / 45 / 60 s (palier I / II / III), en parallèle de sa file. Définitif une fois appliqué."));
+			// GALADRIEL-1650s (D1104, user's decision 2026-12-23): the option's REAL name (GDD 13 of the seat's faction), its effect and its unlock line, and its icon,
+			// come from the script's single table (HOLSpecializationNames.as, through UHOLGridFaceBridge); running, the cell keeps "N s / Annuler" and no icon.
+			FHOLGridFaceAnswer Face;
+			const int32 SpecFaction = PlayerState && BoundTableState.IsValid() ? BoundTableState->GetSlotFaction(PlayerState->GetPlayerIndex()) : INDEX_NONE;
+			if (UHOLGridFaceBridge::NativeGetSpecializationFace(SpecFaction, Command.Tier, Command.Option, Command.Command == EHOLGridCommand::CancelSpecialization,
+				Command.RemainingMs, Face))
+			{
+				// An option whose effect is not coded yet is greyed "Bientôt" (D601, D686), its status on the bottom line as the Forum's research cells.
+				GridCell->SetCommand(Face.Label, Face.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+				GridCell->SetIcon(GetSpecializationIconPath(Face, LocalFactionKey()));
+				if (!Face.Status.IsEmpty())
+				{
+					GridCell->SetStatus(Face.Status);
+				}
+				GridCell->SetTooltip(Face.TooltipName, FHOLResources(), FHOLResources(), Face.TooltipEffect);
+			}
+			else
+			{
+				GridCell->ClearUnit(); // no script class: no C++ twin of the table, the cell stays empty
+			}
 			break;
 		}
 		case EHOLGridCommand::Build:
@@ -1308,7 +1313,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			break;
 		case EHOLGridCommand::Deploy:
 		{
-			// G6 d: PROPOSED labels (Retours/Q-palier3-deploy-button.md); no icon yet, the cell shows its text (Placeholders.txt).
+			// G6 d: PROPOSED labels (Retours/Q-palier3-deploy-button.md); its icon T_Order_Deploy / T_Order_Undeploy after the switch (ARWEN-1640o), none yet: the cell shows its text (Placeholders.txt).
 			FText DeployFace; FName DeployKey; // D869b: the face while mounting / dismounting (label + bar), the settled label otherwise
 			const bool bChanging = ReadDeployFace(GetOwningPlayer(), DeployFace, DeployKey);
 			GridCell->SetCommand(bChanging ? DeployFace : Command.bPack ? LOCTEXT("Pack", "Démonter") : LOCTEXT("Deploy", "Monter"), EHOLGridCellState::Ready);
@@ -1467,6 +1472,11 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			GridCell->ClearUnit();
 			break;
 		}
+		// ARWEN-1640o (D1104): the orders' cells (T_Order_*, Deploy's two faces) in one place after the switch; a cell that already has its icon keeps it. No texture: no path, the name stays.
+		if (GridCell->bCommand && GridCell->IconPath.IsEmpty())
+		{
+			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey(), Command.bPack));
+		}
 	}
 	// HUD H-10: the script's grid panel shows the frame just computed.
 	if (ScriptScreen)
@@ -1531,8 +1541,72 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	return true;
 }
 
-FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey)
+FString UHOLGameScreen::GetSpecializationIconPath(const FHOLGridFaceAnswer& Face, const FName FactionKey)
 {
+	// GALADRIEL-1650s (D1104): the script's table says whose icon a specialization cell shows (IconCommand: the building's, the unit's, else its own T_Spec_<Id>);
+	// a borrowed path that names no texture yet gives none (the cell keeps its name, nothing is loaded).
+	const bool bBorrowed = Face.IconCommand == static_cast<int32>(EHOLGridCommand::Build) || Face.IconCommand == static_cast<int32>(EHOLGridCommand::Produce);
+	const FString Path = GetGridCommandIconPath(bBorrowed ? static_cast<EHOLGridCommand>(Face.IconCommand) : EHOLGridCommand::Specialize, Face.IconKey, EHOLHeroAbility::Aura, FactionKey);
+	FString Package;
+	Path.Split(TEXT("."), &Package, nullptr);
+	return !Package.IsEmpty() && FPackageName::DoesPackageExist(Package) ? Path : FString();
+}
+
+namespace
+{
+	/**
+	 * ARWEN-1640o (D1104): the object path of the icon texture /Game/UI/Icons/<Folder>/<Name> when it is there (in memory, or its package on disk), else empty. The orders' and
+	 * abilities' 2D icons are still to come: a LoadObject on a missing package writes "Failed to find object" to the log at each refresh of the grid.
+	 */
+	FString FindGridIconPath(const TCHAR* Folder, const FString& Name)
+	{
+		const FString Package = FString::Printf(TEXT("/Game/UI/Icons/%s/%s"), Folder, *Name);
+		const FString Object = FString::Printf(TEXT("%s.%s"), *Package, *Name);
+		return FindObject<UTexture2D>(nullptr, *Object) || FPackageName::DoesPackageExist(Package) ? Object : FString();
+	}
+
+	/**
+	 * ARWEN-1640o (D1104, the user's choice of 2026-12-23, Saved\IconesOrdresCapacites_2026-12-24\prompts.txt): the one table of the order and ability cells' textures,
+	 * T_Order_<Name> (Orders) and T_Ability_<Name> (Abilities); Deploy has two faces (Mount / Dismount). Empty while the texture is not there (the cell keeps its name; the Last
+	 * Bulwark falls back on the Aura's below). Dematerialize (Spectre Assassin) and PlaceTrap (Trapper) have no grid cell: not here.
+	 */
+	FString GetOrderOrAbilityIconPath(const EHOLGridCommand Command, const EHOLHeroAbility Ability, const bool bPack)
+	{
+		const TCHAR* Order = nullptr;
+		const TCHAR* Power = nullptr;
+		switch (Command)
+		{
+		case EHOLGridCommand::AttackMove: Order = TEXT("AttackMove"); break;
+		case EHOLGridCommand::Patrol: Order = TEXT("Patrol"); break;
+		case EHOLGridCommand::Stop: Order = TEXT("Stop"); break;
+		case EHOLGridCommand::Hold: Order = TEXT("Hold"); break;
+		case EHOLGridCommand::Deploy: Order = bPack ? TEXT("Undeploy") : TEXT("Deploy"); break;
+		case EHOLGridCommand::CancelConstruction: Order = TEXT("CancelConstruction"); break;
+		case EHOLGridCommand::UngarrisonAll: Order = TEXT("UngarrisonAll"); break;
+		case EHOLGridCommand::LightSeal: Power = TEXT("LightSeal"); break;
+		case EHOLGridCommand::KnightChallenge: Power = TEXT("KnightChallenge"); break;
+		case EHOLGridCommand::NecroticCurse: Power = TEXT("NecroticCurse"); break;
+		case EHOLGridCommand::NecroticRage: Power = TEXT("NecroticRage"); break;
+		case EHOLGridCommand::CrusadeCall: Power = TEXT("CrusadeCall"); break;
+		case EHOLGridCommand::RaiseCorpse: Power = TEXT("RaiseCorpse"); break;
+		case EHOLGridCommand::AlarmBell: Power = TEXT("AlarmBell"); break;
+		case EHOLGridCommand::GreatHarvest: Power = TEXT("GreatHarvest"); break;
+		case EHOLGridCommand::HeroAbility: Power = Ability == EHOLHeroAbility::LastBulwark ? TEXT("LastBulwark") : nullptr; break;
+		default: break;
+		}
+		return Order ? FindGridIconPath(TEXT("Orders"), FString(TEXT("T_Order_")) + Order)
+			: Power ? FindGridIconPath(TEXT("Abilities"), FString(TEXT("T_Ability_")) + Power) : FString();
+	}
+}
+
+FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey, const bool bPack)
+{
+	// ARWEN-1640o (D1104): the orders and the abilities first, their own block (nothing when their texture is not there: the switch below then, empty but for the Last Bulwark).
+	const FString OrderOrAbility = GetOrderOrAbilityIconPath(Command, Ability, bPack);
+	if (!OrderOrAbility.IsEmpty())
+	{
+		return OrderOrAbility;
+	}
 	// The same two steps as HOLGarrisonFrameRules::UnitIconPath / HOLFactionInfoRules::BuildingIconPath (the script, which RefreshGrid cannot call): the art asset's Icon first,
 	// then the conventional path. A path that names no texture is not tested here (the cell shows the name alone then).
 	switch (Command)
@@ -1561,6 +1635,26 @@ FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, co
 		const TCHAR* Name = Ability == EHOLHeroAbility::CloseRanks ? TEXT("T_Icon_CloseRanks") : Ability == EHOLHeroAbility::Banner ? TEXT("T_Icon_Banner")
 			: Ability == EHOLHeroAbility::LastBulwark ? TEXT("T_Icon_Aura") : nullptr;
 		return Name ? FString::Printf(TEXT("/Game/UI/Icons/%s.%s"), Name, Name) : FString();
+	}
+	case EHOLGridCommand::Specialize:
+	case EHOLGridCommand::CancelSpecialization:
+	{
+		// GALADRIEL-1650s (D1104): a specialization's own icon, keyed by its id (HOLSpecializationNames.as); none while its unlock runs (key None). The textures are made
+		// later (Placeholders.txt): a package that does not exist gives no path, so the cell keeps its name and nothing tries to load it (no warning in the log).
+		if (TypeName.IsNone())
+		{
+			return FString();
+		}
+		const FString Asset = FString::Printf(TEXT("T_Spec_%s"), *TypeName.ToString());
+		const FString Package = FString::Printf(TEXT("/Game/UI/Icons/Specializations/%s"), *Asset);
+		return FPackageName::DoesPackageExist(Package) ? FString::Printf(TEXT("%s.%s"), *Package, *Asset) : FString();
+	}
+	case EHOLGridCommand::Research:
+	{
+		// FARAMIR-1630t (D1104; user's choice 2026-12-23): one texture per row of Technologies.csv (the family's image, its level I / II / III written in at import). Not imported yet:
+		// SetIcon shows the name alone, without a warning (PROVISIONAL, Placeholders.txt).
+		const FString Name = TypeName.ToString();
+		return TypeName.IsNone() ? FString() : FString::Printf(TEXT("/Game/UI/Icons/Technologies/T_Tech_%s.T_Tech_%s"), *Name, *Name);
 	}
 	default:
 		return FString();

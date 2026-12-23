@@ -1,0 +1,60 @@
+# Questionnaire de fin de partie (PT5, D725, D1118) : partie courte d'ecran_statistiques.txt (Plain, toi contre une IA, l'IA abandonne par triche) jusqu'au bandeau Victoire,
+# l'ecran Statistiques ouvert puis ferme au VRAI clic sur Retour (hol.Mouse.Click BackButton) : le questionnaire s'ouvre tout seul (D1118). 13 questions notees 1 a 5
+# ou Sans objet (Volcan et Factions deja sur Sans objet : pas de Catastrophe, une seule faction), la note libre, Envoyer / Passer. Puis le meme questionnaire en anglais
+# et en japonais (hol.UI.Survey l'ouvre, Echap le ferme sans rien ecrire). 2 minutes.
+# GESTE : le questionnaire est pose sur le viewport, hors du menu : hol.Mouse.Click <nom> ne le trouve pas (comme Comment jouer) ; les notes et Envoyer passent par
+# hol.UI.Survey <bouton> (meme chemin Press que le clic de souris) : GESTE interne pour ces boutons.
+# hol.Survey.SendToManager 0 : la reponse reste dans Saved/Surveys/Solo-*.json, rien n'est envoye au gestionnaire de l'hote.
+hol.Survey.SendToManager 0
+hol.Stats.SampleSeconds 2
+hol.Cheat.Resources 5000
+hol.Camera.FocusNear -2000 -400
+frames 2
+hol.Units.SpawnHere 5 Peasant 0 150
+waitunits 5
+hol.Camera.FocusNear -1700 0 enemy
+wait 4
+hol.Victory.Defeat 1
+waitlog Victory: slot 1 collapsed
+waitlog End banner: Victory
+frames 30
+hol.UI.Open Stats
+waitui
+frames 20
+hol.Mouse.Click BackButton
+waitlog Survey: opened, preselected
+frames 30
+capture playtest_survey_fr_ouvert
+note 1. Le questionnaire s'ouvre seul a la fermeture des Statistiques : titre, consigne, 13 questions (les 10 du GDD 17.1 puis Duree, Plaisir, Lisibilite), chacune 1 a 5 et Sans objet ; Volcan et Factions deja en or sur Sans objet.
+hol.UI.Survey SurveyScore_0_4
+hol.UI.Survey SurveyScore_10_3
+hol.UI.Survey SurveyScore_11_5
+waitlog Survey: question 12 fun = 5
+frames 10
+capture playtest_survey_fr_notes
+note 2. Les notes choisies passent en or (Heros 4, Duree 3, Plaisir 5) ; Envoyer ecrit la reponse dans Saved/Surveys/Solo-*.json sous ton nom.
+hol.UI.Survey SurveySend
+waitlog Survey: sent
+waitlog answered 4,-1,-1,-1,-1,-1,-1,0,-1,0,3,5,-1
+frames 20
+capture playtest_survey_fr_envoye
+hol.UI.Language en
+frames 30
+hol.UI.Survey
+waitlog Survey: opened, preselected
+frames 30
+capture playtest_survey_en
+hol.UI.Survey Escape
+waitlog Survey: skipped, nothing sent
+hol.UI.Language ja
+frames 30
+hol.UI.Survey
+waitlog Survey: opened, preselected
+frames 30
+capture playtest_survey_ja
+note 3. En anglais et en japonais : aucun texte coupe ni carre a la place des caracteres ; Echap ferme sans rien envoyer.
+hol.UI.Survey Escape
+waitlog Survey: skipped, nothing sent
+hol.UI.Language fr
+frames 10
+quit

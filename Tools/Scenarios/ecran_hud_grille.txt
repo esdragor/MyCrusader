@@ -60,4 +60,42 @@ hol.HUD.Click ScenarioClose
 frames 10
 hol.HUD.Report
 capture hud_grille_clic
+# CELEBORN-1605i (D1104, prio:5 etape 4) : l'infobulle d'un BATIMENT dit son nom puis son EXPLICATION (sous le nom, avant le cout), en fr, en et ja (langue changee EN DIRECT, sans reselection : l'explication doit suivre). Tes Paysans selectionnes, souris sur la cellule du Sanctuaire de l'Aube (age I, touche X : AgeCell009) : explication sur 2 lignes (ce que dit sa ligne de table, puis le texte de la page Factions).
+hol.Select.Own
+waitlog Select own:
+frames 30
+hol.Mouse.Hover AgeCell009
+frames 40
+note Etape 7 : tes Paysans sont selectionnes, la souris est sur la cellule du SANCTUAIRE DE L'AUBE (age I) : son infobulle montre le NOM, dessous l'EXPLICATION (Recherche des technologies, puis les fermes proches qui produisent plus), puis le cout en bois ; le texte passe a la ligne sans elargir l'infobulle.
+waitkey Entree : etape 7, l'infobulle d'un batiment (nom + explication)
+hol.HUD.Click ScenarioClose
+frames 10
+hol.HUD.Report
+capture hud_grille_infobulle_batiment
+hol.UI.Language en
+frames 30
+hol.HUD.Report
+hol.Mouse.Hover 0.5 0.5556 5
+frames 20
+hol.Mouse.Hover AgeCell009
+frames 40
+note Step 8: the same tooltip in ENGLISH: the name, the explanation under it (researches technologies, then the farms near it), the cost.
+waitkey Enter: step 8, the building tooltip in English
+hol.HUD.Click ScenarioClose
+frames 10
+hol.HUD.Report
+capture hud_grille_infobulle_batiment_en
+hol.UI.Language ja
+frames 30
+hol.Mouse.Hover 0.5 0.5556 5
+frames 20
+hol.Mouse.Hover AgeCell009
+frames 40
+note Etape 9 : la meme infobulle en JAPONAIS : nom, explication dessous, cout ; coupure de ligne propre.
+waitkey Entree : etape 9, l'infobulle d'un batiment en japonais
+hol.HUD.Click ScenarioClose
+frames 10
+hol.HUD.Report
+capture hud_grille_infobulle_batiment_ja
+hol.UI.Language fr
 hol.Test.Sanity

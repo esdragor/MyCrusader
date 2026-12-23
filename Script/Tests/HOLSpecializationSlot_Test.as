@@ -387,3 +387,34 @@ void Test_SpecializationScreenUsesTheOptionLabel(FUnitTest& T)
 	T.AssertFalse(Source.Contains("\" (annuler)\""), "the screen holds no French (annuler) literal");
 	T.AssertTrue(Source.Contains("HOLSpecializationSlot::OptionLabelOf"), "the panel labels come from HOLSpecializationSlot::OptionLabelOf");
 }
+
+// GALADRIEL-1650s (D905, the user's choice "Oui, même table"): the permanent button and its panel name the options like the Forum's grid cells, from the
+// SAME table (HOLSpecializationNames.as), once the faction is read: the Dawn's tier 1 panel reads "Bastion de l'Aube (bientôt)" (its effect is not coded
+// yet) and "Chapelle de campagne", the chosen line "Spécialisation : Chapelle de campagne (palier 1)", the Templars' panel their commanderies' units.
+// The views come from the REAL chain (rules Start / Advance, ReadOf with the faction, Resolve), French culture.
+void Test_SpecializationSlotNamesTheOptionsFromTheGridTable(FUnitTest& T)
+{
+	FString Previous = HOLForumMessagesRead::SetLanguageName("fr");
+	FHOLSpecializationState Dawn = HOLSpecialization::NewStateFor(EHOLFaction::DawnOrder);
+	FHOLSpecializationRead Open = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(Dawn), 1, EHOLFaction::DawnOrder, true);
+	FHOLSpecializationSlotView OpenView = HOLSpecializationSlot::Resolve(nullptr, 0, Open, true);
+	HOLSpecialization::Start(Dawn, 1, HOLSpecBuildingUnlock::FieldChapelOption, 1);
+	HOLSpecialization::Advance(Dawn, HOLSpecialization::DelayMs(1), true);
+	FHOLSpecializationRead Done = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(Dawn), 1, EHOLFaction::DawnOrder, true);
+	FHOLSpecializationSlotView DoneView = HOLSpecializationSlot::Resolve(nullptr, 0, Done, true);
+	FHOLSpecializationState Templars = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+	FHOLSpecializationRead TemplarRead = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(Templars), 1, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView TemplarView = HOLSpecializationSlot::Resolve(nullptr, 0, TemplarRead, true);
+	HOLForumMessagesRead::SetLanguageName(Previous);
+
+	T.AssertEquals(2, OpenView.OptionTexts.Num(), "two options for the Dawn");
+	if (OpenView.OptionTexts.Num() == 2)
+	{
+		T.AssertEquals("Bastion de l'Aube (bientôt)", OpenView.OptionTexts[HOLDawnBastion::BastionOption], "the Bastion's line: its GDD name, said to come soon");
+		T.AssertEquals("Chapelle de campagne", OpenView.OptionTexts[HOLSpecBuildingUnlock::FieldChapelOption], "the Field Chapel's line: its GDD name");
+	}
+	T.AssertEquals("Spécialisation : Chapelle de campagne (palier 1)", DoneView.ChosenText, "the button's chosen line names the option taken");
+	T.AssertEquals(3, TemplarView.OptionTexts.Num(), "three options for the Templars");
+	if (TemplarView.OptionTexts.Num() == 3)
+		T.AssertEquals(HOLSpecializationNames::NameOf(int(EHOLFaction::Templars), 1, 2).ToString(), TemplarView.OptionTexts[2], "the Templars' third line: its commandery's unit");
+}
