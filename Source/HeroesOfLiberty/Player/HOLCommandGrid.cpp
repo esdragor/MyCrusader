@@ -135,7 +135,7 @@ namespace HOLCommandGrid
 	}
 	void NoteHeroLevel(FHOLGridContext& Context, const int32 Level)
 	{
-		if (Context.bHero)
+		if (Context.bHero || Context.bDamnedLord)
 		{
 			Context.HeroLevel = Level;
 		}
