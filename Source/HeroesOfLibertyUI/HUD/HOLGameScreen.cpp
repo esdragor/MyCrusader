@@ -1541,12 +1541,19 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	return true;
 }
 
+EHOLGridCommand UHOLGameScreen::GetSpecializationIconCommand(const FHOLGridFaceAnswer& Face)
+{
+	// GALADRIEL-1650s / GALADRIEL-1800 (D1104): the script's table says whose icon a specialization cell shows (IconCommand: the building's, the unit's, the research's,
+	// else its own T_Spec_<Id>).
+	const bool bBorrowed = Face.IconCommand == static_cast<int32>(EHOLGridCommand::Build) || Face.IconCommand == static_cast<int32>(EHOLGridCommand::Produce)
+		|| Face.IconCommand == static_cast<int32>(EHOLGridCommand::Research);
+	return bBorrowed ? static_cast<EHOLGridCommand>(Face.IconCommand) : EHOLGridCommand::Specialize;
+}
+
 FString UHOLGameScreen::GetSpecializationIconPath(const FHOLGridFaceAnswer& Face, const FName FactionKey)
 {
-	// GALADRIEL-1650s (D1104): the script's table says whose icon a specialization cell shows (IconCommand: the building's, the unit's, else its own T_Spec_<Id>);
-	// a borrowed path that names no texture yet gives none (the cell keeps its name, nothing is loaded).
-	const bool bBorrowed = Face.IconCommand == static_cast<int32>(EHOLGridCommand::Build) || Face.IconCommand == static_cast<int32>(EHOLGridCommand::Produce);
-	const FString Path = GetGridCommandIconPath(bBorrowed ? static_cast<EHOLGridCommand>(Face.IconCommand) : EHOLGridCommand::Specialize, Face.IconKey, EHOLHeroAbility::Aura, FactionKey);
+	// A borrowed path that names no texture yet gives none (the cell keeps its name, nothing is loaded).
+	const FString Path = GetGridCommandIconPath(GetSpecializationIconCommand(Face), Face.IconKey, EHOLHeroAbility::Aura, FactionKey);
 	FString Package;
 	Path.Split(TEXT("."), &Package, nullptr);
 	return !Package.IsEmpty() && FPackageName::DoesPackageExist(Package) ? Path : FString();

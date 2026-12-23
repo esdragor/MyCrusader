@@ -188,6 +188,8 @@ void Test_SpecNamesIconsAreReused(FUnitTest& T)
 		int Expected = -1;
 		if (Buildings.Contains(Row.Id))
 			Expected = int(EHOLGridCommandKind::Build);
+		else if (Row.Id == n"NecroTower" || Row.Id == n"SuturePit")
+			Expected = int(EHOLGridCommandKind::Research);
 		else if (Row.Faction == SpecializationNamesTest::Templars)
 			Expected = int(EHOLGridCommandKind::Produce);
 		else
@@ -197,5 +199,30 @@ void Test_SpecNamesIconsAreReused(FUnitTest& T)
 		const FHOLSpecializationFace Running = HOLSpecializationNames::Face(Row.Faction, Row.Tier, Row.Option, true, 10000);
 		T.AssertTrue(Running.IconKey.IsNone(), Where + ": no icon over the countdown");
 	}
-	T.AssertEquals(8, Own, "8 options keep their own T_Spec_<Id> (5 Dawn, 3 Legions)");
+	T.AssertEquals(6, Own, "6 options keep their own T_Spec_<Id> (5 Dawn, the Labor Pits; GALADRIEL-1800: the Tower and the Suture Pit show their research's T_Tech)");
+}
+
+// GALADRIEL-1800 (user's answer 2026-12-23 "Bloquer partout"): the server's rule does not start an option whose effect is not coded yet (its choice is final: the
+// player would lose it): HOLSpecialization::StartFor answers NotAvailableYet and changes nothing, for every soon row of the table (grid cell, hotkey, panel and AI
+// all reach the board's StartSpecialization, which calls it); the coded options still start.
+void Test_SpecSoonOptionIsNotStartedByTheServerRule(FUnitTest& T)
+{
+	for (const FHOLSpecNameCase& Row : SpecializationNamesTest::Expected())
+	{
+		const FString Where = SpecializationNamesTest::Where(Row);
+		FHOLSpecializationState State = HOLSpecialization::NewStateFor(EHOLFaction(Row.Faction));
+		// The tiers before are applied with a coded option, so that only the soon flag can stop the start.
+		for (int Tier = HOLSpecialization::FirstTier; Tier < Row.Tier; Tier++)
+			State.Chosen[Tier] = Row.Faction == SpecializationNamesTest::Dawn && Tier == 1 ? HOLSpecBuildingUnlock::FieldChapelOption : 0;
+		const int Answer = HOLSpecialization::StartFor(State, Row.Faction, Row.Tier, Row.Option, 3, true);
+		if (HOLSpecializationNames::IsSoon(Row.Faction, Row.Tier, Row.Option))
+		{
+			T.AssertEquals(HOLSpecialization::NotAvailableYet, Answer, Where + ": a soon option is not started");
+			T.AssertFalse(HOLSpecialization::IsRunning(State, Row.Tier), Where + ": nothing runs");
+		}
+		else
+		{
+			T.AssertEquals(HOLSpecialization::Ok, Answer, Where + ": a coded option starts");
+		}
+	}
 }

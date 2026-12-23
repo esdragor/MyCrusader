@@ -194,6 +194,14 @@ bool FHOLSpecializationGridNamesTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("The Field Chapel shows the Build cell's icon when it exists, none otherwise"), UHOLGameScreen::GetSpecializationIconPath(Chapel, NAME_None),
 		FPackageName::DoesPackageExist(ChapelPackage) ? ChapelBuildPath : FString());
 	TestTrue(TEXT("The Bastion: no icon until T_Spec_DawnBastion exists"), UHOLGameScreen::GetSpecializationIconPath(Bastion, NAME_None).IsEmpty());
+	// GALADRIEL-1800 (user's answer 2026-12-23 "Réutiliser"): the Necromancers' Tower and the Suture Pit are also researches: they show the research cell's T_Tech_<Id>.
+	FHOLGridFaceAnswer Tower;
+	UHOLGridFaceBridge::NativeGetSpecializationFace(Legions, 2, 1, false, 0, Tower);
+	TestEqual(TEXT("The Necromancers' Tower borrows the research's icon"), Tower.IconCommand, static_cast<int32>(EHOLGridCommand::Research));
+	TestTrue(TEXT("Its icon is resolved as a Research cell's (T_Tech_NecroTower)"), UHOLGameScreen::GetSpecializationIconCommand(Tower) == EHOLGridCommand::Research);
+	TestTrue(TEXT("A commandery's as a Produce cell's"), UHOLGameScreen::GetSpecializationIconCommand(Sergeant) == EHOLGridCommand::Produce);
+	TestTrue(TEXT("A building option's as a Build cell's"), UHOLGameScreen::GetSpecializationIconCommand(Chapel) == EHOLGridCommand::Build);
+	TestTrue(TEXT("The others' as their own Specialize icon"), UHOLGameScreen::GetSpecializationIconCommand(Bastion) == EHOLGridCommand::Specialize);
 
 	FHOLGridFaceAnswer Running;
 	TestTrue(TEXT("The script answers a running cell's face"), UHOLGridFaceBridge::NativeGetSpecializationFace(Dawn, 1, 0, true, 29001, Running));

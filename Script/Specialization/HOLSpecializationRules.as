@@ -54,6 +54,9 @@ namespace HOLSpecialization
 	const int NothingToCancel = 6;
 	const int PreviousTierNotApplied = 7;
 	const int NoForumComplete = 8;
+	// GALADRIEL-1800 (user's answer 2026-12-23 "Bloquer partout"): the option's effect is not coded yet (HOLSpecializationNames::IsSoon): its choice is final, so
+	// the player would lose it.
+	const int NotAvailableYet = 9;
 
 	FHOLSpecializationState NewState(int OptionCount)
 	{
@@ -168,6 +171,12 @@ namespace HOLSpecialization
 		State.RunningMs[Tier] = 0;
 		RefreshPending(State);
 		return Ok;
+	}
+
+	// RED STEP: the faction's soon options are not read yet.
+	int StartFor(FHOLSpecializationState& State, int Faction, int Tier, int Option, int PlayerTier, bool bForumComplete = true)
+	{
+		return Start(State, Tier, Option, PlayerTier, bForumComplete);
 	}
 
 	// Cancels the running unlock of Tier (0: the one the bar shows) at no cost (D684): nothing chosen, the choice reopens. An applied

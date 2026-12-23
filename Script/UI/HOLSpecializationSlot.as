@@ -26,6 +26,8 @@ struct FHOLSpecializationSlotView
 	float Fraction = 0.0;
 	// The panel's lines, one per option of the open tier ("Voie A du palier 1").
 	TArray<FString> OptionTexts;
+	// GALADRIEL-1800: one flag per option of the panel: its effect is not coded yet (HOLSpecializationNames::IsSoon), the line is greyed and a click does nothing.
+	TArray<bool> OptionSoon;
 	// The bar's text, "23 s" while an unlock runs, empty otherwise.
 	FString BarText;
 	// The button or the chosen line shows: a tier is open, or a tier is applied (the permanent button keeps showing the voie the player took).

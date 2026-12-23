@@ -418,3 +418,33 @@ void Test_SpecializationSlotNamesTheOptionsFromTheGridTable(FUnitTest& T)
 	if (TemplarView.OptionTexts.Num() == 3)
 		T.AssertEquals(HOLSpecializationNames::NameOf(int(EHOLFaction::Templars), 1, 2).ToString(), TemplarView.OptionTexts[2], "the Templars' third line: its commandery's unit");
 }
+
+// GALADRIEL-1800 (user's answer 2026-12-23 "Bloquer partout"): the permanent button's panel greys an option whose effect is not coded yet, like the grid, and a click
+// on it asks nothing of the server; the coded option still starts. Real chain: a real state, ReadOf with the faction, Resolve.
+void Test_SpecializationSlotGreysTheSoonOption(FUnitTest& T)
+{
+	FHOLSpecializationState Dawn = HOLSpecialization::NewStateFor(EHOLFaction::DawnOrder);
+	FHOLSpecializationRead Read = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(Dawn), 1, EHOLFaction::DawnOrder, true);
+	FHOLSpecializationSlotView View = HOLSpecializationSlot::Resolve(nullptr, 0, Read, true);
+	T.AssertEquals(View.OptionTexts.Num(), View.OptionSoon.Num(), "one soon flag per panel line");
+	if (View.OptionSoon.Num() == 2)
+	{
+		T.AssertTrue(View.OptionSoon[HOLDawnBastion::BastionOption], "the Bastion's line is greyed (its effect is not coded yet)");
+		T.AssertFalse(View.OptionSoon[HOLSpecBuildingUnlock::FieldChapelOption], "the Field Chapel's line is not");
+	}
+	FHOLSpecializationClick Soon = HOLSpecializationSlot::ClickOption(View, HOLDawnBastion::BastionOption);
+	T.AssertTrue(Soon.Action == EHOLSpecializationAction::Nothing, "a click on the greyed Bastion asks nothing");
+	FHOLSpecializationClick Chapel = HOLSpecializationSlot::ClickOption(View, HOLSpecBuildingUnlock::FieldChapelOption);
+	T.AssertTrue(Chapel.Action == EHOLSpecializationAction::Start, "a click on the Field Chapel starts it");
+
+	FHOLSpecializationState Templars = HOLSpecialization::NewStateFor(EHOLFaction::Templars);
+	Templars.Chosen[1] = 0;
+	FHOLSpecializationRead Tier2 = HOLSpecializationSlot::ReadOf(SpecializationSlotTest::ViewOf(Templars), 2, EHOLFaction::Templars, true);
+	FHOLSpecializationSlotView Commanderies = HOLSpecializationSlot::Resolve(nullptr, 0, Tier2, true);
+	T.AssertEquals(3, Commanderies.OptionSoon.Num(), "three Templar lines");
+	if (Commanderies.OptionSoon.Num() == 3)
+		T.AssertTrue(Commanderies.OptionSoon[0] && !Commanderies.OptionSoon[1] && Commanderies.OptionSoon[2], "tier 2: the Mounted Sergeant and the Mason Brother are soon, the Preacher is not");
+	FHOLSpecializationSlotView Generic = HOLSpecializationSlot::Make(SpecializationSlotTest::ViewOf(Dawn), 1, true, 2);
+	FHOLSpecializationClick NoFaction = HOLSpecializationSlot::ClickOption(Generic, 0);
+	T.AssertTrue(NoFaction.Action == EHOLSpecializationAction::Start, "no faction read: nothing is greyed (the server still decides)");
+}
