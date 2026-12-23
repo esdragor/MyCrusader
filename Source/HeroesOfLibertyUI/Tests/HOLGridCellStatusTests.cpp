@@ -556,6 +556,46 @@ bool FHOLGridCellNameLinesFitTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// HALDIR-0900 (prio:334, GLORFINDEL-0830 forum_name en; KNOWN RED, Tools\Tests\known_reds.txt, question Retours\Q-haldir-0900-alarm-bell-w.md): "Improved Alarm Bell" in the
+// greyed W cell with "Coming soon" took 3 lines and its name overlapped the key letter above and the status below. Cause (measured): the status breaks in two lines
+// (D889), the key badge band is 20 px, so the name zone keeps 1 line of 18 px for a room of 10 px; the name is at its readable bound (0.60) and still takes 2 lines
+// (the 3 on screen) in a zone of 1, so it overflows the box it is clipped to. The lines the name takes, on the real font and the real width of the cell, must stay
+// within the lines of its zone (no "or at the bound" excuse: at the bound the name may be cut, not overflow).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellNameInStatusZoneTest, "HeroesOfLiberty.UI.GridCell.NameInStatusZone",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellNameInStatusZoneTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	Cell->SetKey(FText::FromString(TEXT("W")));
+	Cell->SetCommand(FText::FromString(TEXT("Improved Alarm Bell")), EHOLGridCellState::Greyed);
+	Cell->SetStatus(FText::FromString(TEXT("Coming soon")));
+	TestTrue(*FString::Printf(TEXT("\"Improved Alarm Bell\" takes %d line(s) at font scale %.2f, its zone keeps %d (status on %d line(s), key band %.1f px, name zone %.1f px)"),
+		Cell->GetNameLineCount(), Cell->GetNameFontScale(), Cell->GetNameZoneLines(), Cell->GetStatusLineCount(), Cell->GetNameTopBand(), Cell->GetNameZoneHeight()),
+		Cell->GetNameLineCount() <= Cell->GetNameZoneLines());
+	return true;
+}
 // HALDIR-2015d (prio:335, Retours\Q-haldir-2015d-nom-sans-statut.md; RECETTE-1155 fieldchapel_cell fr, HALDIR-2015c): the V cell of the field chapel is greyed WITHOUT a
 // status and "Chapelle de campagne" still overflowed it, because the name's zone was bounded only with a status (HOLGridCell.cpp RefreshNameZone). Behind the cvar
 // hol.UI.GridCell.BoundNameWithoutStatus (coded default 1) a cell without a status keeps its name in a bounded zone too, and a name that wraps in more lines gets the smaller font.
