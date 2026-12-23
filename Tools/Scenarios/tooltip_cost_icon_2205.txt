@@ -1,0 +1,20 @@
+# RECETTE-2205 (faramir-v8-2045 6b5b1f941): the cost line of a grid cell's tooltip draws the T_Res_* icon of each resource, the coloured square while the texture is missing (the T_Res_* textures are absent: LOGIC ONLY expected, the square stays).
+# Plain, you (slot 0) against a frozen AI. Your Peasants selected, the mouse (a real cursor, hol.Mouse.Hover) on the cell of the Dawn sanctuary (AgeCell009): its tooltip shows name, explanation, then the cost line.
+waitlog Camera above the start of slot 0
+hol.UI.Language fr
+hol.AI.ThinkSteps 100000
+hol.Combat.Enabled 0
+hol.Cheat.Resources 5000
+hol.Camera.FocusSlot 0
+frames 5
+hol.Select.Own
+waitlog Select own:
+frames 30
+hol.Mouse.Hover AgeCell009
+waitlog Mouse hover AgeCell009
+frames 40
+hol.HUD.Click ScenarioClose
+frames 10
+hol.HUD.Report
+capture tooltip_cost_icon_building
+note 1. Peasants selectionnes, souris sur la case du Sanctuaire de l'Aube : l'infobulle montre le nom, l'explication, puis la ligne de cout (carre de couleur devant le montant tant que la texture T_Res_* manque).

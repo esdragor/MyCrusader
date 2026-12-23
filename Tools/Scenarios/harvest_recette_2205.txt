@@ -1,0 +1,57 @@
+# RECETTE-2205 (celeborn-v8-2045 fe5ccf4b2): the passive "Moisson" of the Damned Lord on the real chain (death log -> HOLHarvestCast.Tick -> SetUnitStatBonus, morale effect 902), then the Great Harvest (stacks to the cap).
+# Plain, you (slot 0, Legions, starting hero = Damned Lord) against a frozen Dawn AI (slot 1). Phase 1: 3 of your Abominations die in the 1000 cm circle around the Lord (hol.Cheat.KillSelected): hol.Morale.Report 0 must go from 0 to 1 unit with an effect.
+# Phase 2: effects cleared, the Great Harvest (key C, level 6 opened) sets the stacks to the cap and lays the bonus again: 1 unit with an effect again.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Cheat.Population 40
+hol.DamnedLord.GreatHarvestUnlockLevel 6
+hol.Hero.SetXP 0 100000
+frames 5
+# The Lord stands at (-17534, 300), the main centre at (-16400, 0): the camera goes to (-1100, 300) from the centre, on him.
+hol.Camera.FocusNear -1100 300
+frames 2
+hol.Units.Where 0
+hol.Morale.Report 0
+waitlog hol.Morale.Report slot 0
+capture harvest_recette_before
+note 1. Avant : le Seigneur damne seul, aucun effet de moral (0 unite avec un effet au journal).
+hol.Units.SpawnHere 3 Abomination 0 50
+waitlog SpawnHere: 3 Abomination of slot 0
+frames 20
+hol.Select.Type Abomination
+waitlog Select type Abomination: 3 units
+frames 10
+hol.Units.Where 0
+hol.Cheat.KillSelected
+wait 3
+hol.Morale.Report 0
+waitlog hol.Morale.Report slot 0
+capture harvest_recette_after_deaths
+note 2. 3 Abominations mortes (hol.Cheat.KillSelected) dans le cercle de 10 m : le journal dit 1 unite avec un effet (le Seigneur, +9 %).
+# Deaths by the real combat: 3 fresh Abominations of yours against 3 Dawn Spearmen spawned on the same spot, the frozen AI does not move them.
+hol.Morale.Clear 0
+hol.Units.SpawnHere 3 Abomination 0 50
+waitlog SpawnHere: 3 Abomination of slot 0
+hol.Units.SpawnHere 3 Spearman 1 100
+waitlog SpawnHere: 3 Spearman of slot 1
+wait 15
+hol.Units.Where 1
+hol.Morale.Report 0
+waitlog hol.Morale.Report slot 0
+capture harvest_recette_combat_deaths
+note 2b. Combat reel : des Lanciers de l'Aube meurent au contact de tes Abominations dans le cercle : le journal dit combien d'unites ont un effet.
+hol.Morale.Clear 0
+waitlog hol.Morale.Clear slot 0
+hol.Morale.Report 0
+waitlog hol.Morale.Report slot 0
+hol.Select.Type DamnedLord last
+waitlog Selection: DamnedLord
+frames 60
+hol.UI.Key C 0 0.1
+waitlog RpcUnitAbility: Great Harvest announced
+wait 8
+hol.Morale.Report 0
+waitlog hol.Morale.Report slot 0
+capture harvest_recette_great_harvest
+note 3. Apres la Grande Moisson : le journal dit de nouveau 1 unite avec un effet (pile au plafond, +30 %).
+quit
