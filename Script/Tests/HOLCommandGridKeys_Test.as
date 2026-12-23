@@ -199,7 +199,7 @@ void Test_CGKYHardValues(FUnitTest& T)
 	Hero.HeroLevel = 1;
 	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 0).Target == EHOLGridKeyTargetKind::Grid, "hero: A to the grid");
 	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 1).Target == EHOLGridKeyTargetKind::Grid, "hero: Z to the grid");
-	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 2).Target == EHOLGridKeyTargetKind::Orders, "hero: E to the orders");
+	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 2).Target == EHOLGridKeyTargetKind::Grid, "hero: E to the grid (Dernier Rempart, CELEBORN-0830)");
 	T.AssertTrue(HOLCommandGridKeys::PressKey(Hero, -1, 4).Target == EHOLGridKeyTargetKind::Orders, "hero: Q to the orders");
 	FHOLGridContextView Soldiers;
 	Soldiers.bOwnUnits = true;
