@@ -1060,6 +1060,34 @@ TRANSLATIONS = {
     "HOLFactionInfo,LegionsRageText": ("Enraged, the Damned Warrior strikes harder and faster, but loses health with every blow.", "怒り状態の呪われた戦士はより強く速く攻撃するが、攻撃のたびに体力を失う。"),
     "HOLFactionInfo,LegionsCheapTitle": ("Cheap army", "安価な軍勢"),
     "HOLFactionInfo,LegionsCheapText": ("The Legions' troops cost less than those of the other factions.", "軍団の兵は他の勢力の兵より安い。"),
+    # OutilsEtProcessus.md prio:21 (HALDIR-1715k, user's decision 2026-12-23; found by ELROND-1625j): 25 keys translated by hand in
+    # Game.po en / ja, outside this table (GatherText re-imported their msgstr, which could drift). Their current en / ja text, copied
+    # as is (no new translation); Tools/Localization/po_keys_in_fill_po_test.ps1 keeps every translated key of Game.po in this table.
+    "HOLBiomes,Biome_Title": ("Biome", "バイオーム"),
+    "HOLBiomes,Biome_MapDefault": ("Default: {0}", "既定：{0}"),
+    "HOLBiomes,Biome_fresh_grass": ("Fresh grass", "新緑の草原"),
+    "HOLBiomes,Biome_dry_steppe": ("Dry steppe", "乾いた草原"),
+    "HOLBiomes,Biome_autumn": ("Autumn", "秋"),
+    "HOLBiomes,Biome_snow": ("Snow", "雪"),
+    "HOLBiomes,Biome_dark_forest": ("Dark forest", "暗い森"),
+    "HOLFactionSlot,PowerRefusedPopulation": ("Not enough population room for the whole squad", "人口に余裕がなく、部隊全員を呼べません"),
+    "HOLFactionSlot,PowerRefusedTier": ("Tier too low", "ティアが足りません"),
+    "HOLFactionSlot,PowerRefusedChallenge": ("Knight's Challenge unavailable", "騎士の挑戦は使えません"),
+    "HOLFactionSlot,PowerNameBlessedRampart": ("Blessed Rampart", "祝福の城壁"),
+    "HOLCommandGridFace,RaiseCorpseShort": ("Raise", "蘇生"),
+    "HOLCommandGridFace,RaiseCorpseName": ("Raise a corpse", "死体を蘇らせる"),
+    "HOLCommandGridFace,RaiseCorpseEffect": ("The Necromancer raises the nearest corpse, 12 m away at most, into a skeleton: 3 s channel (2.25 s with the Necromancers' Tower), 1 population.", "死霊術師は12 m以内の最も近い死体をスケルトンとして蘇らせる。詠唱3秒(死霊術師の塔の研究後は2.25秒)、人口1。"),
+    "HOLGameScreen,CrusadeNeedsBuilding": ("The crusade must target an enemy building", "十字軍は敵の建物を目標にしなければなりません"),
+    "HOLGameScreen,MessageOwnCrusade": ("You call a crusade", "十字軍を召集しました"),
+    "HOLGameScreen,MessageCrusade": ("{0} calls a crusade", "{0}が十字軍を召集"),
+    "HOLGameScreen,MessageCrusadeAgainst": ("{0} calls a crusade against {1}", "{0}が{1}に対して十字軍を召集"),
+    "HOLGameScreen,MessageCrusadeAgainstYou": ("{0} calls a crusade against you", "{0}があなたに対して十字軍を召集"),
+    "HOLGameNames,Trapper": ("Trapper", "罠師"),
+    "HOLGameNames,ArmedPilgrim": ("Armed pilgrim", "武装巡礼者"),
+    "HOLGameScreen,Patrol": ("Patrol", "巡回"),
+    "HOLGameScreen,PatrolName": ("Patrol", "巡回"),
+    "HOLGameScreen,PatrolEffect": ("Then click the ground: goes back and forth to that point, attacks the enemies on the way", "続けて地面をクリック：その地点まで往復し、途中の敵を攻撃"),
+    "HOLGameScreen,PlacementGateNeedsPieces": ("Gate: 4 wall pieces in a row", "門：壁を4ピース連続で必要とします"),
 }
 
 CULTURES = {"en": 0, "ja": 1}
