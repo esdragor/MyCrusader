@@ -1,0 +1,6 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+playtest_survey_fr_ouvert | fond sombre, panneau centre : Questionnaire de fin de partie (prototype), la consigne, les questions numerotees 1. Heros ... 13. Lisibilite avec 6 boutons chacune (1 2 3 4 5 Sans objet), Volcan (8) et Factions (10) avec Sans objet en or, la note libre, Envoyer et Passer
+playtest_survey_fr_notes | meme panneau : Heros (1) note 4 en or, Duree (11) 3 en or, Plaisir (12) 5 en or, les autres sans or sauf Sans objet de Volcan et Factions
+playtest_survey_fr_envoye | le questionnaire ferme apres Envoyer : la partie et le bandeau Victoire visibles, plus de panneau
+playtest_survey_en | the same survey in English: End-of-match survey (prototype), 13 questions, N/A buttons, Send / Skip, no text cut
+playtest_survey_ja | en japonais : titre, questions et boutons en caracteres japonais lisibles (aucun carre), rien de coupe

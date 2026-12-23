@@ -407,6 +407,21 @@ void UHOLManagerClient::Send(const FString& Verb, const FString& Route, const FS
 	Request->ProcessRequest();
 }
 
+void UHOLManagerClient::PostSurvey(const FString& Body)
+{
+	Send(TEXT("POST"), TEXT("/surveys"), Body, FString(), [](const FHOLManagerError& Failure, const FString& Answer)
+	{
+		if (Failure.IsError())
+		{
+			UE_LOG(LogHOLNet, Warning, TEXT("Manager: survey not received (%s)"), *Answer.Left(200));
+		}
+		else
+		{
+			UE_LOG(LogHOLNet, Log, TEXT("Manager: survey received"));
+		}
+	});
+}
+
 void UHOLManagerClient::GetStatus(FHOLManagerStatusDone Done)
 {
 	Get(TEXT("/status"), [Done = MoveTemp(Done)](const FHOLManagerError& Failure, const FString& Body)
