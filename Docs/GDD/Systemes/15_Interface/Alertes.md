@@ -28,6 +28,23 @@
 
 > Note de lecture (découpage des docs, D624) : Valeurs précisées par D630 ; la durée d'une passe est celle de D630 (0,75 s, voir le journal).
 
+## Valeurs actuelles (lues dans le code)
+
+Constat du 2026-12-23 (lecture seule, aucun test lancé) : les **deux niveaux existent**, mais la **voix du héraut par faction** et la plupart des **alertes majeures** de la règle n'existent pas.
+
+  - **Majeures : un bandeau, alimenté par les messages du forum seulement** (`Source/HeroesOfLiberty/Match/HOLForumMessages.cpp:521-540` `FHOLForumAlert::Show`, `:119-141` pour `bAlert`) : une annonce devient bandeau si son message est marqué alerte pour le joueur qui regarde (même camp que le forum touché, ou attaquants alliés, ou, selon le type, un camp autre : lignes 119-141, règle non relue en détail). Types d'événements que le forum connaît (`HOLForumMessages.h:13-30`) : forum tombé, forum tenu, fondations rasées, joueur vaincu, Roi mort, **`CrusadeCalled`** (une croisade appelée est annoncée à l'adversaire, `CELEBORN-2245b`). Aucun type pour la **Tour livrée sur vos murs** ni pour **l'événement mondial** : ils ne passent pas par ce bandeau ; l'**attaque de votre centre** n'y arrive que par l'événement « forum tenu par un adversaire » (`HoldStarted`) (le Volcan a son propre bandeau, `Script/UI/HOLVolcanoBanner.as:37-43`, textes « Volcan : éruption dans {0} », « la lave avance », « la lave refroidit », autel ancien).
+  - **Bandeau** (`Script/UI/HOLAlertBanner.as:20-70`, la machine à états reste en C++) : en haut au centre à 88 px du bord (`Top()`), marge 16 px, fond à 0,85 d'opacité, remplissage 16 / 6 px ; affiché **4 s**, fondu **0,5 s**, minimum **1,5 s**, **2 alertes en attente au plus** (la plus ancienne est jetée), **un seul son par rafale** (alertes à moins de 1 s l'une de l'autre) ; un clic sur le bandeau centre la caméra sur le forum touché (`FocusCameraOnForum`). **Voix : un simple ping moteur** (`HOLAlertBanner::SoundPath`, `/Engine/EngineSounds/1kSineTonePing`, aussi `HOLSignalSound.as:20`), le même pour toutes les factions : **le héraut propre à la faction n'existe pas** (valeur provisoire, `Placeholders.txt`). Pas de raccourci clavier d'alerte relevé ici.
+  - **Mineures : les quatre lignes de D804 B sont codées** (`Script/UI/HOLAlertRules.as`) : population pleine (répétition 30 s `:17`, ligne **15 s** `:39`, D833), unités ou bâtiments attaqués hors de la vue (répétition **30 s** `:59`, test du point au sol dans le quadrilatère de la caméra `:86-97`), recherche terminée et bâtiment achevé (répétition **30 s par type** `:149`, ligne **8 s** `:151`, ping de mini-carte oui, son propre à chaque type `MinorResearchDone` / `MinorBuildingDone`, événements audio `AlertTechDone` / `AlertBuildingDone`) ; textes « Recherche terminée » et « Bâtiment achevé » (`:166-171`). La population pleine n'a pas de ping, conformément à D804.
+  - **Mini-carte** (`Source/HeroesOfLibertyUI/HUD/HOLMinimapView.cpp:29-38`) : cercle d'alerte de 24 px qui se resserre vers 8 px (`hol.Minimap.AlertSize`), durée d'alerte **6 s** (`hol.Minimap.AlertSeconds`), forme 0 = cercle (`hol.Minimap.AlertShape`) : D624 et D630 sont suivies. Les **icônes animées de la mini-carte pour la cible de croisade et la zone d'événement** (« signaux dans le monde ») ne sont pas relevées ici ; `Script/Signals/` porte un son de signal commun à toutes les sortes, non un signal par type.
+
+### A valider
+
+  - **Alertes majeures manquantes** : mini-croisade ou croisade contre vous (seul `CrusadeCalled` est annoncé, et sans la mini-croisade), événement mondial hors Volcan, *Tour livrée* sur vos murs, attaque de votre centre avant qu'un adversaire tienne le forum : le texte de la règle les compte parmi les bandeaux ; aucune ligne de code ne les envoie au bandeau. À ouvrir en tâche, avec leur texte (aucun texte n'est écrit dans le GDD).
+  - **Voix du héraut par faction** : un seul ping moteur provisoire ; les six voix ne sont pas décidées ni enregistrées.
+  - **Raccourci** pour centrer la caméra sur l'alerte majeure : le clic existe, le raccourci clavier n'a pas été retrouvé dans cette lecture.
+  - La règle dit « ping sur la mini-carte » pour les majeures ; le cercle d'alerte de la mini-carte est celui de l'attaque vue (D624) : on ne sait pas s'il se déclenche pour une annonce du forum.
+  - **Lecture à refaire** : aucun test n'a été lancé ; les chiffres viennent des constantes lues, pas d'un essai en jeu.
+
 ## Avancement
 
 ## Tâches
