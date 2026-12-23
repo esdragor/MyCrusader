@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 15:14\n"
-"PO-Revision-Date: 2026-12-23 15:14\n"
+"POT-Creation-Date: 2026-12-23 15:37\n"
+"PO-Revision-Date: 2026-12-23 15:37\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -543,7 +543,7 @@ msgstr "ティアが足りません"
 #: Script/Factions/HOLFactionPowerServer.as(381)
 msgctxt "HOLFactionSlot,PowerRefusedCooldown"
 msgid "Pouvoir en recharge"
-msgstr "クールダウン中です"
+msgstr "再使用時間中です"
 
 #. Key:	PowerRefusedChallenge
 #. SourceLocation:	Script/Factions/HOLFactionPowerServer.as(385)
