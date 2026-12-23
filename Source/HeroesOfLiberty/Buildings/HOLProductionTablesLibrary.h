@@ -63,6 +63,22 @@ struct HEROESOFLIBERTY_API FHOLUnitTypeSummary
 
 	UPROPERTY(BlueprintReadWrite, Category = "Production")
 	TArray<int32> BonusDamages;
+
+	/** CELEBORN-1605i (D1104, the grid tooltip's explanation, Script/UI/HOLCommandExplanation.as): the row's facts a player reads in it. Health points per second it heals an ally (0: none). */
+	UPROPERTY(BlueprintReadWrite, Category = "Production")
+	float HealRate = 0.f;
+	/** Radius (cm) of its blow's area on units (0: a single target). */
+	UPROPERTY(BlueprintReadWrite, Category = "Production")
+	float AreaRadius = 0.f;
+	/** Percent of the defender's armour its attack ignores (0 to 100). */
+	UPROPERTY(BlueprintReadWrite, Category = "Production")
+	int32 ArmorPenetration = 0;
+	/** Its damage against a building (0: it cannot hit buildings). */
+	UPROPERTY(BlueprintReadWrite, Category = "Production")
+	int32 BuildingAttack = 0;
+	/** True when it gathers at least one resource (a gather rate above 0). */
+	UPROPERTY(BlueprintReadWrite, Category = "Production")
+	bool bGathers = false;
 };
 
 /** The production-related values of one row of the building type table, flat for the script. */
