@@ -52,7 +52,7 @@ namespace
 		{
 			return false;
 		}
-		return (Vision->GetCampsSeeingUnit(Location, OwnerCamp) & (1u << ViewerCamp)) == 0u;
+		return (Vision->GetCampsSeeingUnit(Location, OwnerCamp, bTrapRevealed) & (1u << ViewerCamp)) == 0u; // CELEBORN-0200: a unit a trap reveals is not hidden
 	}
 
 	const TArray<FHOLUnitView>& GetSharedUnits(const UWorld& World, int32& InOutGatherCounter)

@@ -1107,7 +1107,7 @@ uint32 UHOLVisionSubsystem::GetCampsSeeingUnit(const FVector& Position, const in
 uint32 UHOLVisionSubsystem::GetCampsReceivingUnit(const FVector& Position, const int32 OwnerSlot, const FHOLCombatFragment& Combat) const
 {
 	const int32 OwnerCamp = GetCampIndex(OwnerSlot);
-	uint32 Families = GetCampsSeeingUnit(Position, OwnerCamp);
+	uint32 Families = GetCampsSeeingUnit(Position, OwnerCamp, Combat.bTrapRevealed);
 	Families |= OwnerCamp == INDEX_NONE ? 0u : 1u << OwnerCamp;
 	return Families;
 }

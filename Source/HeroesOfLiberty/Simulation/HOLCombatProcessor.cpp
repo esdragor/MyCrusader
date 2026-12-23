@@ -115,7 +115,7 @@ namespace UE::HeroesOfLiberty::Combat
 		{
 			return true;
 		}
-		return (Vision.GetCampsSeeingUnit(Location, OwnerCamp) & (1u << ViewerCamp)) != 0u;
+		return (Vision.GetCampsSeeingUnit(Location, OwnerCamp, bTrapRevealed) & (1u << ViewerCamp)) != 0u; // CELEBORN-0200: a unit a trap reveals is seen
 	}
 	/** D733: a unit on an attack-move takes on the Neutrals it meets (a Neutral player's units, in Diplomacy). 0: it leaves them alone, as before. */
 	int32 AttackMoveEngagesNeutral = 1;
