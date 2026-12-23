@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-19 14:03\n"
-"PO-Revision-Date: 2026-12-19 14:03\n"
+"POT-Creation-Date: 2026-12-23 00:45\n"
+"PO-Revision-Date: 2026-12-23 00:45\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -3332,144 +3332,137 @@ msgid "{Name} : connexion perdue — {Time}"
 msgstr "{Name}：接続が切れました — {Time}"
 
 #. Key:	TableLife
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(144)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(144)
 msgctxt "HOLGameScreen,TableLife"
 msgid "{0} vie"
 msgstr "ライフ{0}"
 
 #. Key:	TableLives
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(138)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(144)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(144)
 msgctxt "HOLGameScreen,TableLives"
 msgid "{0} vies"
 msgstr "ライフ{0}"
 
 #. Key:	MessageOwnFell
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(159)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(159)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(165)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(165)
 msgctxt "HOLGameScreen,MessageOwnFell"
 msgid "Votre forum est tombé — {0}"
 msgstr "あなたの町の中心が陥落 — {0}"
 
 #. Key:	MessageFell
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(163)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(163)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(169)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(169)
 msgctxt "HOLGameScreen,MessageFell"
 msgid "Le forum de {0} est tombé — {1}"
 msgstr "{0}の町の中心が陥落 — {1}"
 
 #. Key:	MessageOwnHeld
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(174)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(174)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(180)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(180)
 msgctxt "HOLGameScreen,MessageOwnHeld"
 msgid "{0} tient votre ruine"
 msgstr "{0}があなたの廃墟を占拠"
 
 #. Key:	MessageYouHold
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(179)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(179)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(185)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(185)
 msgctxt "HOLGameScreen,MessageYouHold"
 msgid "Vous tenez la ruine de {0}"
 msgstr "{0}の廃墟を占拠中"
 
 #. Key:	MessageHeld
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(184)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(184)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(190)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(190)
 msgctxt "HOLGameScreen,MessageHeld"
 msgid "{0} tient la ruine de {1}"
 msgstr "{0}が{1}の廃墟を占拠"
 
 #. Key:	MessageOwnRazed
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(193)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(193)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(199)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(199)
 msgctxt "HOLGameScreen,MessageOwnRazed"
 msgid "Vos fondations sont rasées — {0}"
 msgstr "あなたの基礎が破壊された — {0}"
 
 #. Key:	MessageRazed
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(197)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(197)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(203)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(203)
 msgctxt "HOLGameScreen,MessageRazed"
 msgid "Fondations de {0} rasées — {1}"
 msgstr "{0}の基礎が破壊された — {1}"
 
 #. Key:	MessageOwnKingDied
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(204)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(204)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(210)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(210)
 msgctxt "HOLGameScreen,MessageOwnKingDied"
 msgid "Votre Roi est mort"
 msgstr "あなたの王が死亡"
 
 #. Key:	MessageKingDied
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(208)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(208)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(214)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(214)
 msgctxt "HOLGameScreen,MessageKingDied"
 msgid "Le Roi de {0} est mort"
 msgstr "{0}の王が死亡"
 
 #. Key:	MessageOwnCrusade
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(223)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(223)
 msgctxt "HOLGameScreen,MessageOwnCrusade"
 msgid "Vous lancez une croisade"
 msgstr "十字軍を召集しました"
 
 #. Key:	MessageCrusadeAgainstYou
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(227)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(227)
 msgctxt "HOLGameScreen,MessageCrusadeAgainstYou"
 msgid "{0} lance une croisade contre vous"
 msgstr "{0}があなたに対して十字軍を召集"
 
 #. Key:	MessageCrusadeAgainst
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(232)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(232)
 msgctxt "HOLGameScreen,MessageCrusadeAgainst"
 msgid "{0} lance une croisade contre {1}"
 msgstr "{0}が{1}に対して十字軍を召集"
 
 #. Key:	MessageCrusade
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(212)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(238)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(238)
 msgctxt "HOLGameScreen,MessageCrusade"
 msgid "{0} lance une croisade"
 msgstr "{0}が十字軍を召集"
 
 #. Key:	MessageOwnLeft
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(219)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(219)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(250)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(250)
 msgctxt "HOLGameScreen,MessageOwnLeft"
 msgid "Vous avez quitté la partie"
 msgstr "ゲームから退出しました"
 
 #. Key:	MessageLeft
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(223)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(223)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(254)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(254)
 msgctxt "HOLGameScreen,MessageLeft"
 msgid "{0} a quitté la partie"
 msgstr "{0}がゲームから退出しました"
 
 #. Key:	MessageOwnDefeated
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(229)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(229)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(260)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(260)
 msgctxt "HOLGameScreen,MessageOwnDefeated"
 msgid "Vous êtes vaincu"
 msgstr "あなたは敗退しました"
 
 #. Key:	MessageDefeated
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(233)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(233)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(264)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(264)
 msgctxt "HOLGameScreen,MessageDefeated"
 msgid "{0} est vaincu"
 msgstr "{0}が敗退"
-
-#. Key:	MessageTribute
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(261)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(261)
-msgctxt "HOLGameScreen,MessageTribute"
-msgid "{0} vous a offert {1} {2} (taxe {3})"
-msgstr "{0}から{2}{1}の贈り物（税 {3}）"
 
 #. Key:	PlayerN
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(27)
@@ -3485,96 +3478,75 @@ msgctxt "HOLGameScreen,You"
 msgid "Vous"
 msgstr "あなた"
 
+#. Key:	MessageTribute
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(292)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(292)
+msgctxt "HOLGameScreen,MessageTribute"
+msgid "{0} vous a offert {1} {2} (taxe {3})"
+msgstr "{0}から{2}{1}の贈り物（税 {3}）"
+
 #. Key:	SignalAttack
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(273)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(273)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(304)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(304)
 msgctxt "HOLGameScreen,SignalAttack"
 msgid "Attaque ici"
 msgstr "ここを攻撃"
 
 #. Key:	SignalDefend
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(276)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(276)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(307)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(307)
 msgctxt "HOLGameScreen,SignalDefend"
 msgid "Défends ici"
 msgstr "ここを防衛"
 
 #. Key:	SignalNeedHelp
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(279)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(279)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(310)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(310)
 msgctxt "HOLGameScreen,SignalNeedHelp"
 msgid "Besoin d'aide"
 msgstr "救援が必要"
 
 #. Key:	SignalRally
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(282)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(282)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(313)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(313)
 msgctxt "HOLGameScreen,SignalRally"
 msgid "Regroupement"
 msgstr "集合"
 
 #. Key:	SignalScout
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(285)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(285)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(316)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(316)
 msgctxt "HOLGameScreen,SignalScout"
 msgid "Éclaire ici"
 msgstr "ここを偵察"
 
 #. Key:	SignalNeutral
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(288)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(288)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(319)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(319)
 msgctxt "HOLGameScreen,SignalNeutral"
 msgid "Signal"
 msgstr "シグナル"
 
 #. Key:	MessageSignal
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(292)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(292)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(323)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(323)
 msgctxt "HOLGameScreen,MessageSignal"
 msgid "{0} : {1}"
 msgstr "{0}：{1}"
 
 #. Key:	ChatAllies
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(303)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(303)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(334)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(334)
 msgctxt "HOLGameScreen,ChatAllies"
 msgid "(Alliés) "
 msgstr "(同盟) "
 
 #. Key:	ChatPrivate
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(307)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(307)
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(338)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(338)
 msgctxt "HOLGameScreen,ChatPrivate"
 msgid "(Privé) "
 msgstr "(個人) "
-
-#. Key:	MessageChat
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(310)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(310)
-msgctxt "HOLGameScreen,MessageChat"
-msgid "{0} : {1}{2}"
-msgstr "{0}：{1}{2}"
-
-#. Key:	MessageHeroReady
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(319)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(319)
-msgctxt "HOLGameScreen,MessageHeroReady"
-msgid "Votre héros est prêt à revenir"
-msgstr "英雄の帰還準備が整った"
-
-#. Key:	MessageHeroLevel
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(332)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(332)
-msgctxt "HOLGameScreen,MessageHeroLevel"
-msgid "Paladin-Commandant : niveau {0}"
-msgstr "聖騎士団長：レベル {0}"
-
-#. Key:	MessageHeroTier
-#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(339)
-#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(339)
-msgctxt "HOLGameScreen,MessageHeroTier"
-msgid "Palier {0} atteint"
-msgstr "段階{0}に到達"
 
 #. Key:	AIEasy
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(34)
@@ -3583,12 +3555,26 @@ msgctxt "HOLGameScreen,AIEasy"
 msgid "Facile"
 msgstr "かんたん"
 
+#. Key:	MessageChat
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(341)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(341)
+msgctxt "HOLGameScreen,MessageChat"
+msgid "{0} : {1}{2}"
+msgstr "{0}：{1}{2}"
+
 #. Key:	AIHard
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(35)
 #: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(35)
 msgctxt "HOLGameScreen,AIHard"
 msgid "Difficile"
 msgstr "むずかしい"
+
+#. Key:	MessageHeroReady
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(350)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(350)
+msgctxt "HOLGameScreen,MessageHeroReady"
+msgid "Votre héros est prêt à revenir"
+msgstr "英雄の帰還準備が整った"
 
 #. Key:	AIEvolving
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(36)
@@ -3597,12 +3583,26 @@ msgctxt "HOLGameScreen,AIEvolving"
 msgid "Évolutive"
 msgstr "成長型"
 
+#. Key:	MessageHeroLevel
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(363)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(363)
+msgctxt "HOLGameScreen,MessageHeroLevel"
+msgid "Paladin-Commandant : niveau {0}"
+msgstr "聖騎士団長：レベル {0}"
+
 #. Key:	AIInitiation
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
 #: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
 msgctxt "HOLGameScreen,AIInitiation"
 msgid "Initiation"
 msgstr "入門"
+
+#. Key:	MessageHeroTier
+#. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(370)
+#: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(370)
+msgctxt "HOLGameScreen,MessageHeroTier"
+msgid "Palier {0} atteint"
+msgstr "段階{0}に到達"
 
 #. Key:	AINormal
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(38)
@@ -4003,40 +4003,40 @@ msgctxt "HOLGameNames,FieldChapel"
 msgid "Chapelle de campagne"
 msgstr "野戦礼拝堂"
 
-#. Key:	Necropolis
+#. Key:	Academy
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(247)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(247)
+msgctxt "HOLGameNames,Academy"
+msgid "Académie"
+msgstr "アカデミー"
+
+#. Key:	Necropolis
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(252)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(252)
 msgctxt "HOLGameNames,Necropolis"
 msgid "Nécropole"
 msgstr "ネクロポリス"
 
 #. Key:	CursedCemetery
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(252)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(252)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(257)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(257)
 msgctxt "HOLGameNames,CursedCemetery"
 msgid "Cimetière maudit"
 msgstr "呪われた墓地"
 
 #. Key:	DamnedPit
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(257)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(257)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
 msgctxt "HOLGameNames,DamnedPit"
 msgid "Fosse des damnés"
 msgstr "呪われた者の穴"
 
 #. Key:	BloodAltar
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(262)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
 msgctxt "HOLGameNames,BloodAltar"
 msgid "Autel de sang"
 msgstr "血の祭壇"
-
-#. Key:	Citadel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(267)
-msgctxt "HOLGameNames,Citadel"
-msgid "Citadelle"
-msgstr "城塞"
 
 #. Key:	Ram
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(27)
@@ -4045,65 +4045,72 @@ msgctxt "HOLGameNames,Ram"
 msgid "Bélier"
 msgstr "破城槌"
 
-#. Key:	Sanctuary
+#. Key:	Citadel
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(272)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(272)
+msgctxt "HOLGameNames,Citadel"
+msgid "Citadelle"
+msgstr "城塞"
+
+#. Key:	Sanctuary
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(277)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(277)
 msgctxt "HOLGameNames,Sanctuary"
 msgid "Sanctuaire de l'Aube"
 msgstr "暁の聖域"
 
 #. Key:	Stable
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(277)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(277)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(282)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(282)
 msgctxt "HOLGameNames,Stable"
 msgid "Écurie"
 msgstr "厩舎"
 
 #. Key:	Palisade
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(282)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(282)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(287)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(287)
 msgctxt "HOLGameNames,Palisade"
 msgid "Palissade"
 msgstr "木の柵"
 
 #. Key:	PalisadeGate
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(287)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(287)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(292)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(292)
 msgctxt "HOLGameNames,PalisadeGate"
 msgid "Porte de palissade"
 msgstr "木の柵の門"
 
 #. Key:	TowerWood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(292)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(292)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(297)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(297)
 msgctxt "HOLGameNames,TowerWood"
 msgid "Tour de guet en bois"
 msgstr "木造の見張り塔"
 
 #. Key:	StoneWall
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(297)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(297)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(302)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(302)
 msgctxt "HOLGameNames,StoneWall"
 msgid "Mur de pierre"
 msgstr "石壁"
 
 #. Key:	StoneGate
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(302)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(302)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(307)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(307)
 msgctxt "HOLGameNames,StoneGate"
 msgid "Porte de pierre"
 msgstr "石の門"
 
 #. Key:	StoneTower
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(307)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(307)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(312)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(312)
 msgctxt "HOLGameNames,StoneTower"
 msgid "Tour de pierre"
 msgstr "石の塔"
 
 #. Key:	ReinforcedTower
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(312)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(312)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(317)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(317)
 msgctxt "HOLGameNames,ReinforcedTower"
 msgid "Tour renforcée"
 msgstr "強化された塔"
@@ -4116,81 +4123,74 @@ msgid "Moine"
 msgstr "修道士"
 
 #. Key:	Tree
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(325)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(325)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(330)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(330)
 msgctxt "HOLGameNames,Tree"
 msgid "Arbre"
 msgstr "木"
 
 #. Key:	BerryBush
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(329)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(329)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(334)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(334)
 msgctxt "HOLGameNames,BerryBush"
 msgid "Buisson de baies"
 msgstr "ベリーの茂み"
 
 #. Key:	StoneVein
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(333)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(333)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(338)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(338)
 msgctxt "HOLGameNames,StoneVein"
 msgid "Filon de pierre"
 msgstr "石の鉱脈"
 
 #. Key:	GoldVein
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(337)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(337)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(342)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(342)
 msgctxt "HOLGameNames,GoldVein"
 msgid "Filon d'or"
 msgstr "金の鉱脈"
 
 #. Key:	StoneVeinSmall
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(342)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(342)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(347)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(347)
 msgctxt "HOLGameNames,StoneVeinSmall"
 msgid "Petit filon de pierre"
 msgstr "小さな石の鉱脈"
 
 #. Key:	StoneVeinMedium
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(346)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(346)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(351)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(351)
 msgctxt "HOLGameNames,StoneVeinMedium"
 msgid "Filon de pierre moyen"
 msgstr "中規模の石の鉱脈"
 
 #. Key:	StoneVeinBig
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(350)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(350)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(355)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(355)
 msgctxt "HOLGameNames,StoneVeinBig"
 msgid "Gros filon de pierre"
 msgstr "大きな石の鉱脈"
 
 #. Key:	GoldVeinSmall
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(354)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(354)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(359)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(359)
 msgctxt "HOLGameNames,GoldVeinSmall"
 msgid "Petit filon d'or"
 msgstr "小さな金の鉱脈"
 
 #. Key:	GoldVeinMedium
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(358)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(358)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(363)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(363)
 msgctxt "HOLGameNames,GoldVeinMedium"
 msgid "Filon d'or moyen"
 msgstr "中規模の金の鉱脈"
 
 #. Key:	GoldVeinBig
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(362)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(362)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(367)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(367)
 msgctxt "HOLGameNames,GoldVeinBig"
 msgid "Gros filon d'or"
 msgstr "大きな金の鉱脈"
-
-#. Key:	FarmField
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(367)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(367)
-msgctxt "HOLGameNames,FarmField"
-msgid "Champ"
-msgstr "畑"
 
 #. Key:	LuminousMonk
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(37)
@@ -4199,96 +4199,96 @@ msgctxt "HOLGameNames,LuminousMonk"
 msgid "Moine Lumineux"
 msgstr "光の修道士"
 
+#. Key:	FarmField
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(372)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(372)
+msgctxt "HOLGameNames,FarmField"
+msgid "Champ"
+msgstr "畑"
+
 #. Key:	TechMeleeAttackI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(380)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(380)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(385)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(385)
 msgctxt "HOLGameNames,TechMeleeAttackI"
 msgid "Lames affûtées"
 msgstr "研ぎ澄まされた刃"
 
 #. Key:	TechMeleeAttackII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(384)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(384)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(389)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(389)
 msgctxt "HOLGameNames,TechMeleeAttackII"
 msgid "Lames affûtées II"
 msgstr "研ぎ澄まされた刃 II"
 
 #. Key:	TechRangedAttackI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(388)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(388)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(393)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(393)
 msgctxt "HOLGameNames,TechRangedAttackI"
 msgid "Empennage"
 msgstr "矢羽根"
 
 #. Key:	TechRangedAttackII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(392)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(392)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(397)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(397)
 msgctxt "HOLGameNames,TechRangedAttackII"
 msgid "Empennage II"
 msgstr "矢羽根 II"
 
 #. Key:	TechInfantryArmorI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(396)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(396)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(401)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(401)
 msgctxt "HOLGameNames,TechInfantryArmorI"
 msgid "Maille"
 msgstr "鎖帷子"
 
 #. Key:	TechInfantryArmorII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(400)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(400)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(405)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(405)
 msgctxt "HOLGameNames,TechInfantryArmorII"
 msgid "Maille II"
 msgstr "鎖帷子 II"
 
 #. Key:	TechCavalryArmorI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(404)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(404)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(409)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(409)
 msgctxt "HOLGameNames,TechCavalryArmorI"
 msgid "Barde"
 msgstr "馬鎧"
 
 #. Key:	TechCavalryArmorII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(408)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(408)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(413)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(413)
 msgctxt "HOLGameNames,TechCavalryArmorII"
 msgid "Barde II"
 msgstr "馬鎧 II"
 
 #. Key:	TechDoubleAxesI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(412)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(412)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(417)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(417)
 msgctxt "HOLGameNames,TechDoubleAxesI"
 msgid "Haches doubles"
 msgstr "両刃の斧"
 
 #. Key:	TechDoubleAxesII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(416)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(416)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(421)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(421)
 msgctxt "HOLGameNames,TechDoubleAxesII"
 msgid "Haches doubles II"
 msgstr "両刃の斧 II"
 
 #. Key:	TechMinerPicksI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(420)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(420)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(425)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(425)
 msgctxt "HOLGameNames,TechMinerPicksI"
 msgid "Pics de mineur"
 msgstr "鉱夫のつるはし"
 
 #. Key:	TechMinerPicksII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(424)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(424)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(429)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(429)
 msgctxt "HOLGameNames,TechMinerPicksII"
 msgid "Pics de mineur II"
 msgstr "鉱夫のつるはし II"
-
-#. Key:	TechPloughI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(428)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(428)
-msgctxt "HOLGameNames,TechPloughI"
-msgid "Charrue"
-msgstr "犂"
 
 #. Key:	TempleKnight
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(43)
@@ -4297,89 +4297,89 @@ msgctxt "HOLGameNames,TempleKnight"
 msgid "Chevalier du Temple"
 msgstr "神殿騎士"
 
+#. Key:	TechPloughI
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(433)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(433)
+msgctxt "HOLGameNames,TechPloughI"
+msgid "Charrue"
+msgstr "犂"
+
 #. Key:	TechPloughII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(432)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(432)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(437)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(437)
 msgctxt "HOLGameNames,TechPloughII"
 msgid "Charrue II"
 msgstr "犂 II"
 
 #. Key:	TechWheelbarrowI
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(436)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(436)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(441)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(441)
 msgctxt "HOLGameNames,TechWheelbarrowI"
 msgid "Brouette"
 msgstr "手押し車"
 
 #. Key:	TechWheelbarrowII
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(440)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(440)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(445)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(445)
 msgctxt "HOLGameNames,TechWheelbarrowII"
 msgid "Brouette II"
 msgstr "手押し車 II"
 
 #. Key:	TechImprovedAlarmBell
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(444)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(444)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(449)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(449)
 msgctxt "HOLGameNames,TechImprovedAlarmBell"
 msgid "Cloche d'alarme améliorée"
 msgstr "改良警鐘"
 
 #. Key:	TechMasonry
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(448)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(448)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(453)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(453)
 msgctxt "HOLGameNames,TechMasonry"
 msgid "Maçonnerie"
 msgstr "石工術"
 
 #. Key:	TechVeterans
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(452)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(452)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(457)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(457)
 msgctxt "HOLGameNames,TechVeterans"
 msgid "Vétérans"
 msgstr "古参兵"
 
 #. Key:	TechLogistics
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(456)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(456)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(461)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(461)
 msgctxt "HOLGameNames,TechLogistics"
 msgid "Logistique"
 msgstr "兵站"
 
 #. Key:	TechReinforcedRam
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(460)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(460)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(465)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(465)
 msgctxt "HOLGameNames,TechReinforcedRam"
 msgid "Bélier renforcé"
 msgstr "強化破城槌"
 
 #. Key:	TechHeavyMunitions
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(464)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(464)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(469)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(469)
 msgctxt "HOLGameNames,TechHeavyMunitions"
 msgid "Munitions lourdes"
 msgstr "重弾薬"
 
 #. Key:	TechLiturgy
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(468)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(468)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(473)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(473)
 msgctxt "HOLGameNames,TechLiturgy"
 msgid "Liturgie"
 msgstr "典礼"
 
 #. Key:	TechTemperedHalberds
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(472)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(472)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(477)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(477)
 msgctxt "HOLGameNames,TechTemperedHalberds"
 msgid "Hallebardes trempées"
 msgstr "焼き入れ戟"
-
-#. Key:	TechNecroTower
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(477)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(477)
-msgctxt "HOLGameNames,TechNecroTower"
-msgid "Tour des nécromanciens"
-msgstr "死霊術師の塔"
 
 #. Key:	StandardBearer
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(48)
@@ -4388,68 +4388,68 @@ msgctxt "HOLGameNames,StandardBearer"
 msgid "Porte-gonfanon"
 msgstr "旗手"
 
-#. Key:	TechSuturePit
+#. Key:	TechNecroTower
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(482)
 #: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(482)
+msgctxt "HOLGameNames,TechNecroTower"
+msgid "Tour des nécromanciens"
+msgstr "死霊術師の塔"
+
+#. Key:	TechSuturePit
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(487)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(487)
 msgctxt "HOLGameNames,TechSuturePit"
 msgid "Fosse de suture"
 msgstr "縫合の穴"
 
 #. Key:	TechCarvedBones
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(487)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(487)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(492)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(492)
 msgctxt "HOLGameNames,TechCarvedBones"
 msgid "Os taillés"
 msgstr "彫られた骨"
 
 #. Key:	TechPutridFlesh
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(492)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(492)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(497)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(497)
 msgctxt "HOLGameNames,TechPutridFlesh"
 msgid "Chair putride"
 msgstr "腐った肉"
 
 #. Key:	TechFuneralRites
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(497)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(497)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(502)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(502)
 msgctxt "HOLGameNames,TechFuneralRites"
 msgid "Rites funèbres"
 msgstr "葬送の儀"
 
 #. Key:	TechPoisonedBlades
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(502)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(502)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(507)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(507)
 msgctxt "HOLGameNames,TechPoisonedBlades"
 msgid "Lames empoisonnées"
 msgstr "毒の刃"
 
 #. Key:	TechBlessingOfArms
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(506)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(506)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(511)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(511)
 msgctxt "HOLGameNames,TechBlessingOfArms"
 msgid "Bénédiction des armes"
 msgstr "武器の祝福"
 
 #. Key:	TechVowOfPoverty
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(510)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(510)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(515)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(515)
 msgctxt "HOLGameNames,TechVowOfPoverty"
 msgid "Vœu de pauvreté"
 msgstr "清貧の誓い"
 
-#. Key:	TechStatMeleeAttack
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(524)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(524)
-msgctxt "HOLGameNames,TechStatMeleeAttack"
-msgid "Dégâts de mêlée"
-msgstr "近接ダメージ"
-
-#. Key:	TechStatRangedAttack
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(528)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(528)
-msgctxt "HOLGameNames,TechStatRangedAttack"
-msgid "Dégâts à distance"
-msgstr "遠距離ダメージ"
+#. Key:	TechGarrisonLevy
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(520)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(520)
+msgctxt "HOLGameNames,TechGarrisonLevy"
+msgid "Levée de la garnison"
+msgstr "守備隊の徴集"
 
 #. Key:	Trapper
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(53)
@@ -4458,89 +4458,89 @@ msgctxt "HOLGameNames,Trapper"
 msgid "Piégeur"
 msgstr "罠師"
 
+#. Key:	TechStatMeleeAttack
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(534)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(534)
+msgctxt "HOLGameNames,TechStatMeleeAttack"
+msgid "Dégâts de mêlée"
+msgstr "近接ダメージ"
+
+#. Key:	TechStatRangedAttack
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(538)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(538)
+msgctxt "HOLGameNames,TechStatRangedAttack"
+msgid "Dégâts à distance"
+msgstr "遠距離ダメージ"
+
 #. Key:	TechStatInfantryArmor
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(532)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(532)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(542)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(542)
 msgctxt "HOLGameNames,TechStatInfantryArmor"
 msgid "Armure de l'infanterie"
 msgstr "歩兵の防御"
 
 #. Key:	TechStatCavalryArmor
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(536)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(536)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(546)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(546)
 msgctxt "HOLGameNames,TechStatCavalryArmor"
 msgid "Armure de la cavalerie"
 msgstr "騎兵の防御"
 
 #. Key:	TechStatGatherWood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(540)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(540)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(550)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(550)
 msgctxt "HOLGameNames,TechStatGatherWood"
 msgid "Récolte du bois"
 msgstr "木材の採集"
 
 #. Key:	TechStatGatherStone
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(544)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(544)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(554)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(554)
 msgctxt "HOLGameNames,TechStatGatherStone"
 msgid "Récolte de la pierre"
 msgstr "石材の採集"
 
 #. Key:	TechStatGatherGold
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(548)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(548)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(558)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(558)
 msgctxt "HOLGameNames,TechStatGatherGold"
 msgid "Récolte de l'or"
 msgstr "金の採集"
 
 #. Key:	TechStatGatherFood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(552)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(552)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(562)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(562)
 msgctxt "HOLGameNames,TechStatGatherFood"
 msgid "Récolte de nourriture"
 msgstr "食料の採集"
 
 #. Key:	TechStatWorkerSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(556)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(556)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(566)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(566)
 msgctxt "HOLGameNames,TechStatWorkerSpeed"
 msgid "Vitesse des travailleurs"
 msgstr "労働者の速度"
 
 #. Key:	TechStatWorkerCarry
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(560)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(560)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(570)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(570)
 msgctxt "HOLGameNames,TechStatWorkerCarry"
 msgid "Charge des travailleurs"
 msgstr "労働者の積載量"
 
 #. Key:	TechStatGarrisonSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(564)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(564)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(574)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(574)
 msgctxt "HOLGameNames,TechStatGarrisonSpeed"
 msgid "Vitesse de garnison"
 msgstr "駐留の速度"
 
 #. Key:	TechStatWallTowerHealth
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(568)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(568)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(578)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(578)
 msgctxt "HOLGameNames,TechStatWallTowerHealth"
 msgid "Points de vie des murs et des tours"
 msgstr "城壁と塔の耐久力"
-
-#. Key:	TechStatCoreUnitHealth
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(572)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(572)
-msgctxt "HOLGameNames,TechStatCoreUnitHealth"
-msgid "Points de vie des unités de base"
-msgstr "基本ユニットの体力"
-
-#. Key:	TechStatArmyMarchSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(576)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(576)
-msgctxt "HOLGameNames,TechStatArmyMarchSpeed"
-msgid "Vitesse de marche de l'armée"
-msgstr "軍の行軍速度"
 
 #. Key:	CrusadePreacher
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(58)
@@ -4549,89 +4549,89 @@ msgctxt "HOLGameNames,CrusadePreacher"
 msgid "Prêcheur de croisade"
 msgstr "十字軍の説教師"
 
+#. Key:	TechStatCoreUnitHealth
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(582)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(582)
+msgctxt "HOLGameNames,TechStatCoreUnitHealth"
+msgid "Points de vie des unités de base"
+msgstr "基本ユニットの体力"
+
+#. Key:	TechStatArmyMarchSpeed
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(586)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(586)
+msgctxt "HOLGameNames,TechStatArmyMarchSpeed"
+msgid "Vitesse de marche de l'armée"
+msgstr "軍の行軍速度"
+
 #. Key:	TechStatRamHealth
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(580)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(580)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(590)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(590)
 msgctxt "HOLGameNames,TechStatRamHealth"
 msgid "Points de vie du bélier"
 msgstr "破城槌の耐久力"
 
 #. Key:	TechStatMangonelDamage
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(584)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(584)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(594)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(594)
 msgctxt "HOLGameNames,TechStatMangonelDamage"
 msgid "Dégâts du mangonneau"
 msgstr "マンゴネルのダメージ"
 
 #. Key:	TechStatHonourGain
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(588)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(588)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(598)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(598)
 msgctxt "HOLGameNames,TechStatHonourGain"
 msgid "Gain d'Honneur"
 msgstr "名誉の獲得"
 
 #. Key:	TechStatHalberdierBonusVsHeavyInfantry
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(592)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(592)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(602)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(602)
 msgctxt "HOLGameNames,TechStatHalberdierBonusVsHeavyInfantry"
 msgid "Bonus du hallebardier contre l'infanterie lourde"
 msgstr "戟兵の対重装歩兵ボーナス"
 
 #. Key:	TechStatKnightAndHalberdierBonusVsProfane
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(596)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(596)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(606)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(606)
 msgctxt "HOLGameNames,TechStatKnightAndHalberdierBonusVsProfane"
 msgid "Bonus du chevalier et du hallebardier contre les profanes"
 msgstr "騎士と戟兵の対冒涜者ボーナス"
 
 #. Key:	TechStatMonkCostDiscount
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(600)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(600)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(610)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(610)
 msgctxt "HOLGameNames,TechStatMonkCostDiscount"
 msgid "Réduction du coût des moines"
 msgstr "修道士のコスト軽減"
 
 #. Key:	TechStatNecromancerRaiseSpeed
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(605)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(605)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(615)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(615)
 msgctxt "HOLGameNames,TechStatNecromancerRaiseSpeed"
 msgid "Vitesse de levée"
 msgstr "蘇生の速度"
 
 #. Key:	TechStatCurseStrength
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(610)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(610)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(620)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(620)
 msgctxt "HOLGameNames,TechStatCurseStrength"
 msgid "Puissance des malédictions"
 msgstr "呪いの強さ"
 
 #. Key:	TechStatSkeletonArmor
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(615)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(615)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(625)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(625)
 msgctxt "HOLGameNames,TechStatSkeletonArmor"
 msgid "Armure des Squelettes"
 msgstr "スケルトンの防御"
 
 #. Key:	TechStatZombieHealth
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(619)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(619)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(629)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(629)
 msgctxt "HOLGameNames,TechStatZombieHealth"
 msgid "Points de vie des Zombies"
 msgstr "ゾンビの体力"
-
-#. Key:	TechStatFuneralHeal
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(623)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(623)
-msgctxt "HOLGameNames,TechStatFuneralHeal"
-msgid "Soin des Squelettes à chaque levée"
-msgstr "蘇生ごとのスケルトンの回復"
-
-#. Key:	TechStatPoisonDamage
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(627)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(627)
-msgctxt "HOLGameNames,TechStatPoisonDamage"
-msgid "Dégâts du poison des Guerriers damnés"
-msgstr "呪われた戦士の毒ダメージ"
 
 #. Key:	Mangonel
 #. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(63)
@@ -4640,23 +4640,37 @@ msgctxt "HOLGameNames,Mangonel"
 msgid "Mangonneau"
 msgstr "マンゴネル"
 
+#. Key:	TechStatFuneralHeal
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(633)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(633)
+msgctxt "HOLGameNames,TechStatFuneralHeal"
+msgid "Soin des Squelettes à chaque levée"
+msgstr "蘇生ごとのスケルトンの回復"
+
+#. Key:	TechStatPoisonDamage
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(637)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(637)
+msgctxt "HOLGameNames,TechStatPoisonDamage"
+msgid "Dégâts du poison des Guerriers damnés"
+msgstr "呪われた戦士の毒ダメージ"
+
 #. Key:	TechEffectAbominationUnlock
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(640)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(640)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(650)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(650)
 msgctxt "HOLGameNames,TechEffectAbominationUnlock"
 msgid "Débloque l'Abomination"
 msgstr "アボミネーションを解放"
 
 #. Key:	TechEffectLine
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(643)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(643)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(653)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(653)
 msgctxt "HOLGameNames,TechEffectLine"
 msgid "{0} +{1} %"
 msgstr "{0} +{1}%"
 
 #. Key:	SpecializationRunningCell
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(665)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(665)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(675)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(675)
 msgctxt "HOLGameNames,SpecializationRunningCell"
 msgid "{0} s\nAnnuler"
 msgstr "{0}秒\nキャンセル"
@@ -6516,16 +6530,3 @@ msgctxt "HOLTitleScreen,Quit"
 msgid "Quitter"
 msgstr "終了"
 
-
-#. Key:	TechGarrisonLevy
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(0)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameNames.cpp(0)
-msgctxt "HOLGameNames,TechGarrisonLevy"
-msgid "Levée de la garnison"
-msgstr "守備隊の徴集"
-
-#. Key:	Academy
-# prio:129 (GLORFINDEL-2015): NOT YET USED, the LOCTEXT("Academy", ...) of HOLGameNames.cpp::GetBuildingName is the C++ lot; until then the table's French name shows in every language.
-msgctxt "HOLGameNames,Academy"
-msgid "Académie"
-msgstr "アカデミー"
