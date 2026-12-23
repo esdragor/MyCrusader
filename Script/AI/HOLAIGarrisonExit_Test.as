@@ -48,6 +48,29 @@ void Test_AIGarrisonExitEmptiesTheCalmOccupiedTowers(FUnitTest& T)
 	T.AssertEquals(AgxList(Out), "0,4", "only the own, finished, occupied towers calm for the delay let their occupants out");
 }
 
+// GALADRIEL-0900 (D365): the log "Ungarrison order ... (AI)" right after "King enters MainCentre (refuge, forum fallen)" came from here
+// (HOLAIBrain.ThinkGarrison -> TowersToEmpty, "1 tower(s) emptied"): the exit let the King out of his refuge 5 steps after he went in.
+// The building the King sits in keeps its occupants; the others still empty.
+void Test_AIGarrisonExitKeepsTheKingInHisRefuge(FUnitTest& T)
+{
+	const float Calm = HOLAIGarrison::ExitCalmSecondsFromCVar();
+	TArray<float> None;
+	FHOLAISummary Summary;
+	FHOLAIBuilding Centre = AgxTower(1, 1, 20.f, true);
+	Centre.TypeName = n"MainCentre";
+	Centre.Location = FVector(-500.f, 0.f, 0.f);
+	Centre.GarrisonSlots = 10;
+	Summary.Buildings.Add(Centre);                         // 0: the King is inside
+	Summary.Buildings.Add(AgxTower(1, 2, 20.f, true));     // 1: a tower at the origin, calm, soldiers inside: they leave
+	Summary.bHasKing = true;
+	Summary.King.Id = 20;
+	Summary.King.OwnerSlot = 1;
+	Summary.King.Type = n"King";
+	Summary.King.Location = Centre.Location;
+	const TArray<int> Out = HOLAIGarrisonExit::TowersToEmpty(1, Summary, None, Calm);
+	T.AssertEquals(AgxList(Out), "1", "the building holding the King is not emptied, the calm tower still is");
+}
+
 void Test_AIGarrisonExitReadsTheGivenHitTimesFirstAndStaysWhenCalmIsZero(FUnitTest& T)
 {
 	const float Calm = HOLAIGarrison::ExitCalmSecondsFromCVar();
