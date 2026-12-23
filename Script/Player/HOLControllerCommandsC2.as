@@ -34,6 +34,17 @@ namespace HOLControllerCommandsC2
 		return Plan;
 	}
 
+	// SAURON-0805 STUB (red commit): the index of the Reinforcements row in a book, -1 without it; and the plan of hol.Dawn.CallReinforcements. Real bodies in the fix commit.
+	int ReinforcementsIndexOf(const TArray<FHOLPowerRow>& Rows)
+	{
+		return -1;
+	}
+
+	FHOLCheatPlan ReinforcementsPlanOf(const TArray<FHOLPowerRow>& Rows)
+	{
+		return FHOLCheatPlan();
+	}
+
 	// ally 2, neutral 1, enemy 0 (HOLDiplomacy::Ally / Neutral / Enemy): anything else than ally or neutral is enemy, the name compared in lowercase.
 	int StanceOf(const FString& Name)
 	{
