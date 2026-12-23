@@ -429,4 +429,59 @@ bool FHOLGridCellOrderAbilityIconsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// FARAMIR-1630t (D1104; user's choice 2026-12-23: one generated 2D icon per technology family, its level I / II / III written into the texture at import, so one texture per
+// row of Tools/Data/Technologies.csv): a Research cell is given /Game/UI/Icons/Technologies/T_Tech_<Name>. Until those textures are imported (from 2026-12-24) the cell keeps its
+// name and shows no icon, without a "Failed to find object" warning in the journal (the grid is drawn again at every change of the stock); once imported, the icon shows.
+// C++ test (not Angelscript): GetGridCommandIconPath, SetIcon, HasIcon and DescribeContent are not reachable from the script (no UFUNCTION).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellResearchIconTest, "HeroesOfLiberty.UI.GridCell.ResearchIcon",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellResearchIconTest::RunTest(const FString& Parameters)
+{
+	const TCHAR* const Technologies[] = { TEXT("MeleeAttackI"), TEXT("MeleeAttackII"), TEXT("Liturgy") };
+	for (const TCHAR* Technology : Technologies)
+	{
+		TestEqual(*FString::Printf(TEXT("the Research cell of %s is given T_Tech_%s"), Technology, Technology),
+			UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Research, FName(Technology), EHOLHeroAbility::Aura, NAME_None),
+			FString::Printf(TEXT("/Game/UI/Icons/Technologies/T_Tech_%s.T_Tech_%s"), Technology, Technology));
+	}
+	TestTrue(TEXT("a Research cell without a technology has no icon"),
+		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Research, NAME_None, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	// The path the cell is given (checked above), written out: the cell part stands on its own.
+	const FString Path = TEXT("/Game/UI/Icons/Technologies/T_Tech_MeleeAttackII.T_Tech_MeleeAttackII");
+	const bool bImported = FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(Path));
+	const FText Name = FText::FromString(TEXT("Lames affutees II"));
+	Cell->SetCommand(Name, EHOLGridCellState::Ready);
+	const int32 WarningsBefore = ExecutionInfo.GetWarningTotal();
+	Cell->SetIcon(Path);
+	TestEqual(TEXT("a Research icon not imported yet writes no warning in the journal"), ExecutionInfo.GetWarningTotal(), WarningsBefore);
+	TestEqual(TEXT("the scenarios read the technology's name"), Cell->DescribeContent(), Name.ToString());
+	TestEqual(*FString::Printf(TEXT("the cell shows the icon if and only if T_Tech_MeleeAttackII is imported (%s)"), bImported ? TEXT("imported") : TEXT("not imported")),
+		Cell->HasIcon(), bImported);
+	return true;
+}
+
 #endif
