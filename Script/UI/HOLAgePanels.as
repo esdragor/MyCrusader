@@ -440,7 +440,8 @@ class UHOLAgePanelsPanel : UObject
 				TypeNames.Add(f"{Building.TypeName}{Building.bGreyed}");
 			}
 		}
-		FString Signature = HOLAgePanels::Signature(bAgesShown, Chosen, Tier, HOLTopBar::ResourcesLine(Stock), TypeNames);
+		// CELEBORN-1605i: the language too, so that a live switch writes the cells' tooltip explanations again (HOLCommandExplanation joins its phrases into one text).
+		FString Signature = HOLAgePanels::Signature(bAgesShown, Chosen, Tier, HOLTopBar::ResourcesLine(Stock), TypeNames) + "|" + Internationalization::GetCurrentLanguage();
 		bool bChanged = Signature != ShownSignature;
 		ShownSignature = Signature;
 		ShownChosenAge = Chosen;
