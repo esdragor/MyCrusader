@@ -82,8 +82,15 @@ if ($Stage) {
     # step queues behind a build of another copy on this engine instead of failing at once ("A conflicting instance of
     # Global\UnrealBuildTool_Mutex", seen 2026-10-29 twice, Celeborn building), as Tools\build.ps1.
     $StageLog = Join-Path $Logs "net_stage.log"
+    # SAURON-1100 (2026-12-23): -ubtargs=-WaitMutex only reaches the SERVER target; the Editor target that UAT builds first still
+    # fails at once with "ConflictingInstance" while another worktree builds (11:03 and 11:05 twice in a row, Gate then Arwen). So
+    # the whole UAT call is retried (30 s apart, 40 times) as long as the log says ConflictingInstance.
+    for ($StageTry = 1; $StageTry -le 40; $StageTry++) {
     & (Join-Path $EngineDir "Build\BatchFiles\RunUAT.bat") BuildCookRun -project="$UProject" -noP4 -server -serverplatform=Win64 `
         -noclient -build -cook -stage -pak -map=/Game/Maps/Plain+/Game/Maps/Plain_Small+/Game/Maps/Plain_Medium+/Game/Maps/Plain_Normal+/Game/Maps/Plain_Large+/Game/Maps/Plain_Huge+/Game/Maps/StressTest -serverconfig=Development -unattended -utf8output -ubtargs=-WaitMutex *> $StageLog
+    if ($LASTEXITCODE -ne 0 -and (Select-String -Path $StageLog -Pattern 'ConflictingInstance' -Quiet)) { Write-Host "net_match : UBT mutex busy, retry $StageTry/40 in 30 s"; Start-Sleep 30; continue }
+    break
+    }
     if ($LASTEXITCODE -ne 0) { Write-Host "net_match : staging FAILED (see $StageLog)"; exit 1 }
 }
 $Server = Join-Path $Project "Saved\StagedBuilds\WindowsServer\HeroesOfLiberty\Binaries\Win64\HeroesOfLibertyServer.exe"
