@@ -100,7 +100,7 @@ frames 10
 hol.HUD.Report
 waitlog HUD cells: A: Lancier squelette; Z: Garde noire
 hol.HUD.Report
-waitlog A: Lancier squelette | F 45 | W 15
+waitlog A: Lancier squelette | Combat au corps à corps ; efficace contre : cavalerie | F 45 | W 15
 hol.HUD.Report
 waitlog Z: Garde noire |
 note 5. La Caserne des Legions : les cases portent "Lancier squelette" (A) et "Garde noire" (Z), pas Lancier / Homme d'armes ; le champ de tir "Archer squelette" / "Arbalétrier squelette", l'atelier "Bélier d'os" / "Mangonneau d'os", l'ecurie "Cavalier funeste".

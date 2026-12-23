@@ -106,8 +106,8 @@ public:
 	 * D1104 (CELEBORN-1605i, prio:5 step 4): the tooltip's EXPLANATION line, right under the name and before the cost line: what the command does for the player
 	 * (the script's HOLCommandExplanation gives it, from the game's tables: Script/UI/HOLCommandExplanation.as). SetTooltip clears it (a cell is reused for the next
 	 * command), so it is given after SetTooltip / ApplyGridCell / LockWithReason; empty: no line. Without a tooltip (empty name) it is kept and not shown.
-	 * CELEBORN-1715 (user's decision 2026-12-23, « sous le nom partout »): every tooltip reads name / explanation / cost. Without an explanation (a technology, an order, an
-	 * ability: the script gives none), SetTooltip's effect text IS what the command does and takes the place under the name; with one, the effect line stays under the cost.
+	 * CELEBORN-1715 then CELEBORN-1900 (user's decisions 2026-12-23, « sous le nom partout », « tout au-dessus du coût »): every tooltip reads name / explanation / the cell's
+	 * text (SetTooltip's effect: what a technology, an order or an ability does, « Produit : ... », a reason) / cost; a line without text is not drawn.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void SetTooltipExplanation(const FText& InExplanation);
@@ -227,8 +227,8 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|UI")
 	EHOLGridCellState GetState() const { return State; }
-	/** What the tooltip says in its drawn order, for the scripted checks (hol.HUD.Report): with an explanation "Maison | Augmente ... | W 50 | +10 population" (D1104); without one, the
-	 * effect text under the name (CELEBORN-1715): "Attaque de melee I | +1 attaque | F 100 | G 50". */
+	/** What the tooltip says in its drawn order, for the scripted checks (hol.HUD.Report): name, explanation (D1104), the cell's text, cost (CELEBORN-1900):
+	 * "Maison | Augmente la population maximale | +10 population | W 50", "Attaque de melee I | +1 attaque | F 100 | G 50". */
 	FString DescribeTooltip() const;
 	/**
 	 * "Maison": the command's name (empty: nothing), for the scripted checks (hol.HUD.Report); drawn in the cell without an icon, in the tooltip only with one (D1104,
@@ -257,10 +257,10 @@ private:
 		const FHOLResources& Missing, float Opacity);
 	/** Builds a cost line in Row (Food, Wood, Stone, Gold) into Markers and Amounts. */
 	void BuildCostLine(UHorizontalBox* Row, const FString& Prefix, TArray<TObjectPtr<UImage>>& Markers, TArray<TObjectPtr<UCommonTextBlock>>& Amounts);
-	/** CELEBORN-1715: draws the line under the name (the explanation, else the effect text) and the line under the cost (the effect, only when an explanation is there). */
+	/** CELEBORN-1900: draws the explanation line and the cell's text line (both above the cost line), each hidden when empty. */
 	void ShowTooltipTexts();
 
-	/** The tooltip (D313): a HUD panel with the name, the cost line and the effect. */
+	/** The tooltip (D313): a HUD panel with the name, the explanation, the cell's text (effect) and the cost line, in that order (CELEBORN-1900). */
 	UPROPERTY(Transient)
 	TObjectPtr<UBorder> TooltipPanel;
 

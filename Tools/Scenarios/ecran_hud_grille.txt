@@ -98,6 +98,18 @@ frames 10
 hol.HUD.Report
 capture hud_grille_infobulle_batiment_ja
 hol.UI.Language fr
+# CELEBORN-1900 (D1104, decision de l'utilisateur 2026-12-23 "tout au-dessus du cout") : un ordre UNIQUE pour toutes les infobulles, nom / explication / texte de la case / cout. Tes Paysans toujours selectionnes, souris sur la cellule de la CASERNE (age I, touche Q : AgeCell004) : explication (Forme des unites) puis texte de la case (Produit : ...) puis le cout.
+frames 30
+hol.Mouse.Hover 0.5 0.5556 5
+frames 20
+hol.Mouse.Hover AgeCell004
+frames 40
+note Etape 10 : tes Paysans sont selectionnes, la souris est sur la cellule de la CASERNE (age I) : son infobulle montre le NOM, dessous l'EXPLICATION (Forme des unites), dessous le texte de la case (Produit : Hallebardier, Homme d'armes, Chevalier Vertueux), PUIS le cout en bois tout en bas.
+waitkey Entree : etape 10, l'infobulle d'un batiment (nom, explication, texte, cout)
+hol.HUD.Click ScenarioClose
+frames 10
+hol.HUD.Report
+capture hud_grille_infobulle_ordre
 # CELEBORN-1715 (D1104, decision de l'utilisateur 2026-12-23 "sous le nom partout") : l'infobulle d'une TECHNOLOGIE suit le meme ordre que celle d'un batiment : nom, son texte DESSOUS, puis le cout. Palier 1 ouvert (la technologie n'est pas refusee : son texte est son effet), une Forge finie posee par triche, selectionnee ; souris sur sa case W (Lames affutees, GridCell08).
 hol.Cheat.Tier 1
 hol.Cheat.SpawnBuilding Forge 0 2500 2500
@@ -110,8 +122,8 @@ hol.Mouse.Hover 0.5 0.5556 5
 frames 20
 hol.Mouse.Hover GridCell08
 frames 40
-note Etape 10 : ta Forge est selectionnee, la souris est sur sa case W (Lames affutees) : l'infobulle montre le NOM, DESSOUS son texte (ce que fait la technologie), PUIS le cout ; meme ordre que l'infobulle du Sanctuaire (etape 7).
-waitkey Entree : etape 10, l'infobulle d'une technologie (nom, texte, cout)
+note Etape 11 : ta Forge est selectionnee, la souris est sur sa case W (Lames affutees) : l'infobulle montre le NOM, DESSOUS son texte (ce que fait la technologie), PUIS le cout ; meme ordre que l'infobulle du Sanctuaire (etape 7).
+waitkey Entree : etape 11, l'infobulle d'une technologie (nom, texte, cout)
 hol.HUD.Click ScenarioClose
 frames 10
 hol.HUD.Report

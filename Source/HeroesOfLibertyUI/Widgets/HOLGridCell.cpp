@@ -187,20 +187,24 @@ void UHOLGridCell::NativeOnInitialized()
 	TooltipName = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("TooltipName"));
 	TooltipName->SetStyle(UHOLTextStyleHUDHeading::StaticClass());
 	TooltipColumn->AddChildToVerticalBox(TooltipName)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
-	// D1104 (CELEBORN-1605i): what the command does, under its name and before its cost; wrapped so that a sentence does not widen the panel. Without an explanation, the
-	// effect text takes this place (CELEBORN-1715, ShowTooltipTexts); TooltipEffect under the cost is then empty.
+	// D1104 (CELEBORN-1605i): what the command does, under its name and before its cost; wrapped so that a sentence does not widen the panel. ONE order for every cell
+	// (CELEBORN-1715 then CELEBORN-1900, user's decisions 2026-12-23): name / explanation / the cell's own text (effect, reason) / cost.
 	TooltipExplanation = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("TooltipExplanation"));
 	TooltipExplanation->SetStyle(UHOLTextStyleHUD::StaticClass());
 	TooltipExplanation->SetAutoWrapText(false);
 	TooltipExplanation->SetWrapTextAt(TooltipExplanationWrapWidth);
 	TooltipExplanation->SetVisibility(ESlateVisibility::Collapsed);
 	TooltipColumn->AddChildToVerticalBox(TooltipExplanation)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
-	TooltipCostLine = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("TooltipCostLine"));
-	TooltipColumn->AddChildToVerticalBox(TooltipCostLine)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
-	BuildCostLine(TooltipCostLine, TEXT("Tooltip"), TooltipMarkers, TooltipAmounts);
+	// The cell's own text (a technology's effect, an order's, « Produit : ... », a reason), above the cost like the explanation, wrapped the same way.
 	TooltipEffect = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("TooltipEffect"));
 	TooltipEffect->SetStyle(UHOLTextStyleHUD::StaticClass());
-	TooltipColumn->AddChildToVerticalBox(TooltipEffect);
+	TooltipEffect->SetAutoWrapText(false);
+	TooltipEffect->SetWrapTextAt(TooltipExplanationWrapWidth);
+	TooltipEffect->SetVisibility(ESlateVisibility::Collapsed);
+	TooltipColumn->AddChildToVerticalBox(TooltipEffect)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
+	TooltipCostLine = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("TooltipCostLine"));
+	TooltipColumn->AddChildToVerticalBox(TooltipCostLine);
+	BuildCostLine(TooltipCostLine, TEXT("Tooltip"), TooltipMarkers, TooltipAmounts);
 
 	Super::NativeOnInitialized();
 	OnClicked().AddUObject(this, &UHOLGridCell::BroadcastCellClicked);
@@ -415,15 +419,12 @@ void UHOLGridCell::ShowTooltipTexts()
 	{
 		return;
 	}
-	// CELEBORN-1715 (« sous le nom partout »): name / explanation / cost for every cell. A technology, an order or an ability has no explanation: its effect text says what it
-	// does, so it is drawn under the name (wrapped like an explanation); with an explanation, the effect line (figures, a reason) stays under the cost.
-	const bool bExplained = !ShownTooltipExplanation.IsEmpty();
-	const FText& UnderName = bExplained ? ShownTooltipExplanation : ShownTooltipEffect;
-	const FText UnderCost = bExplained ? ShownTooltipEffect : FText::GetEmpty();
-	TooltipExplanation->SetText(UnderName);
-	TooltipExplanation->SetVisibility(UnderName.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
-	TooltipEffect->SetText(UnderCost);
-	TooltipEffect->SetVisibility(UnderCost.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	// CELEBORN-1900 (« tout au-dessus du coût »): name / explanation / the cell's text / cost for every cell, the column's order (NativeOnInitialized); a line without
+	// text is not drawn (a technology, an order or an ability has no explanation: name / text / cost).
+	TooltipExplanation->SetText(ShownTooltipExplanation);
+	TooltipExplanation->SetVisibility(ShownTooltipExplanation.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	TooltipEffect->SetText(ShownTooltipEffect);
+	TooltipEffect->SetVisibility(ShownTooltipEffect.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 }
 
 FString UHOLGridCell::DescribeTooltip() const
@@ -436,13 +437,15 @@ FString UHOLGridCell::DescribeTooltip() const
 		return FString();
 	}
 	TArray<FString> Parts = { ShownTooltipName.ToString() };
-	// In the drawn order (ShowTooltipTexts): under the name the explanation (D1104), else the effect text (CELEBORN-1715); lines joined by " / " so that the journal stays
-	// on one line.
-	const bool bExplained = !ShownTooltipExplanation.IsEmpty();
-	const FText& UnderName = bExplained ? ShownTooltipExplanation : ShownTooltipEffect;
-	if (!UnderName.IsEmpty())
+	// In the drawn order (NativeOnInitialized's column): the explanation (D1104), the cell's text, then the cost (CELEBORN-1900); lines joined by " / " so that the
+	// journal stays on one line.
+	if (!ShownTooltipExplanation.IsEmpty())
 	{
-		Parts.Add(UnderName.ToString().Replace(TEXT("\n"), TEXT(" / ")));
+		Parts.Add(ShownTooltipExplanation.ToString().Replace(TEXT("\n"), TEXT(" / ")));
+	}
+	if (!ShownTooltipEffect.IsEmpty())
+	{
+		Parts.Add(ShownTooltipEffect.ToString().Replace(TEXT("\n"), TEXT(" / ")));
 	}
 	for (int32 Index = 0; Index < NumResources; ++Index)
 	{
@@ -450,10 +453,6 @@ FString UHOLGridCell::DescribeTooltip() const
 		{
 			Parts.Add(FString::Printf(TEXT("%s %d%s"), ResourceLetters[Index], ShownTooltipCost[Resources[Index]], ShownTooltipMissing[Resources[Index]] > 0 ? TEXT(" missing") : TEXT("")));
 		}
-	}
-	if (bExplained && !ShownTooltipEffect.IsEmpty())
-	{
-		Parts.Add(ShownTooltipEffect.ToString());
 	}
 	return FString::Join(Parts, TEXT(" | "));
 }
