@@ -1,5 +1,5 @@
-build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\MyCrusader (2026-12-16T09:59:20) is older than its C++ source Source\HeroesOfLiberty\Tests\HOLSanityTests.cpp (2026-12-16T19:21:48): Tools\build.ps1 in that copy first ; the binary UnrealEditor-HeroesOfLibertyUI.dll of C:\Users\baudo\Documents\MyCrusader (2026-12-16T09:59:19) is older than its C++ source Source\HeroesOfLibertyUI\HUD\HOLGameNames.cpp (2026-12-17T11:07:32): Tools\build.ps1 in that copy first
-build : BUILD LENT (25 actions, 760 s > 3 x median 149 s of 686 earlier normal PASS builds of 13-50 actions); load: vm 15.1 GB; actions 25 (machine saturee ? diagnostic de charge)
-build : HOL_BuildSource.txt = source=becc7bd6cfcc02465b78400dd2839584e0f5cb18 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
-build : PASS (HeroesOfLibertyEditor Development, MyCrusader, 760 s)
+build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\MyCrusader (2026-12-16T09:59:20) is older than its C++ source Source\HeroesOfLiberty\Tests\HOLSanityTests.cpp (2026-12-16T19:21:48): Tools\build.ps1 in that copy first ; the binary UnrealEditor-HeroesOfLibertyUI.dll of C:\Users\baudo\Documents\MyCrusader (2026-12-16T09:59:19) is older than its C++ source Source\HeroesOfLibertyUI\HUD\HOLGameNames.cpp (2026-12-17T11:07:32): Tools\build.ps1 in that copy first
+build : BUILD LENT (25 actions, 760 s > 3 x median 149 s of 686 earlier normal PASS builds of 13-50 actions); load: vm 15.1 GB; actions 25 (machine saturee ? diagnostic de charge)
+build : HOL_BuildSource.txt = source=becc7bd6cfcc02465b78400dd2839584e0f5cb18 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, MyCrusader, 760 s)
 exit=0
