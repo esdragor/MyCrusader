@@ -20,7 +20,9 @@ note 1. Seigneur damne selectionne ; case C Moisson prete (non grisee).
 hol.UI.Key C 0 0.1
 waitlog Key pressed: C
 waitlog RpcUnitAbility: Great Harvest announced
-frames 20
+# ARWEN-1925b: the grid redraws its faces about every 40 frames (4 Hz, measured: server write at frame 60, cell at 120 s at frame 93); a report 20 frames after the key read the cell
+# BEFORE that redraw (still enabled). 90 frames covers two redraws.
+frames 90
 hol.HUD.Report
 waitlog C=GreatHarvest greyed
 capture great_harvest_cell_recharge
