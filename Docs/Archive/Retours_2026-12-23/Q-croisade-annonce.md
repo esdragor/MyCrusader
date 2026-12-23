@@ -18,3 +18,4 @@ Recommandation : A (une croisade est un événement majeur du GDD 13.7 ; l'adver
 
 Valeur par défaut codée : A. `hol.Crusade.Announce 0` rend l'ancien comportement (aucun avis) ; B et C ne sont pas codés (une ligne à changer dans HOLForumMessages.cpp, bAlert).
 Marqueur de carte à la cible : non fait (reste, lot HUD).
+Reponse (utilisateur, 2026-12-23, REPONSES-1026, réponse globale « tout comme recommandé sauf 7, je recommande de commencer le travail de faire une icone pour chaque et d'avoir le nom et les explications dans le hover de la case et le 12 qui est B ») : A (recommandé). Bandeau d'alerte majeure avec son pour tous les adversaires de l'appelant (`hol.Crusade.Announce` 1, défaut codé CELEBORN-2245b, DANS main) : confirmé, aucun code. Décision D1099 (Docs/GDD/Factions/Templiers/AppelDeCroisade.md) ; reste le marqueur de carte à la cible (lot HUD) dans la tâche prio:20, mise à jour (REPONSES-1026).
