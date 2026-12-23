@@ -43,7 +43,7 @@ Constat du 2026-12-23 (FARAMIR-0957, valeurs lues dans la branche faramir-v6-093
 
 ### À valider
 
-  - **Rayon de la base tenue par l'IA** : `BaseRadius` est « un chiffre provisoire » (Q-hold-scope, `HOLAIHold.as:4`) ; sa valeur n'a pas été relue ici. Le fixer pour que « sans expansion » ait un chiffre au GDD.
+  - **Rayon de la base tenue par l'IA** : `BaseRadius` vaut 3000 (30 m, `HOLAIHold.as:23`) et le code le dit « chiffre provisoire » (Q-hold-scope, `HOLAIHold.as:4`). Le fixer pour que « sans expansion » ait un chiffre au GDD.
   - **Diplomatie** : D722 veut que l'IA remplaçante ne propose, n'accepte ni ne refuse rien (propositions en attente jusqu'au retour) ; je n'ai pas retrouvé de règle qui l'impose pour un siège absent (seul le masque des sièges absents ou tenus va au tableau, `HOLPlayersTableReadLibrary.cpp:34`). À vérifier dans `DisconnectInProgress.md` (T10) puis par un essai.
   - **Pause levée d'office** : D720 dit que la pause est levée si le joueur qui l'a mise se déconnecte ; la règle n'a pas été relue (seuls `GetWindowClock` et `WindowPausedSeconds` l'ont été).
   - **Bouton « Annuler »** de l'écran de reconnexion (D721) et texte « Bob a quitté la partie » (D722) : non retrouvés dans les fichiers lus.
