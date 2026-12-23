@@ -6,7 +6,7 @@ hol.Sanity.DumpUnit -3
 hol.Combat.FarPlaceGap 1.5
 hol.Combat.LogHits 1
 hol.Camera.Focus -9800 0
-hol.Camera.Zoom 8
+hol.Camera.Zoom -5
 frames 5
 hol.Units.Spawn 9 -11500 0 0 ManAtArms 250
 waitlog Spawn: 9 ManAtArms
@@ -20,7 +20,7 @@ wait 1
 wait 12
 hol.Camera.Focus -8500 0
 frames 2
-hol.Camera.Zoom 8
+hol.Camera.Zoom 13
 wait 1
 capture melee_crowd_front
 note 2. Le front de la melee : les premiers arrives frappent le Heros, les derniers cherchent une place.
