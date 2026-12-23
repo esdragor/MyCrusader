@@ -10,3 +10,4 @@ Options :
 Conséquence visible : A = le joueur Légions ne met qu'une recherche à la fois en attente à la Fosse ; B = jusqu'à 5, comme à la Forge.
 
 Recommandation : A (rien à changer, la Fosse n'a qu'une technologie aujourd'hui).
+Reponse (utilisateur, 2026-12-23, REPONSES-1026, réponse globale « tout comme recommandé sauf 7, je recommande de commencer le travail de faire une icone pour chaque et d'avoir le nom et les explications dans le hover de la case et le 12 qui est B ») : A (recommandé). File de recherche de 1 pour la Fosse des damnés : état des données et des deux tests, rien à changer. Décision D1100 (Docs/GDD/Systemes/11_Technologies.md) ; aucune tâche (REPONSES-1026).
