@@ -349,7 +349,7 @@ TRANSLATIONS = {
     "HOLGameScreen,MessageKingDied": ("{0}'s King is dead", "{0}の王が死亡"),
     "HOLGameScreen,MessageOwnKingDied": ("Your King is dead", "あなたの王が死亡"),
     "HOLGameScreen,MessageHeroReady": ("Your hero is ready to return", "英雄の帰還準備が整った"),
-    "HOLGameScreen,MessageHeroLevel": ("Paladin-Commander: level {0}", "聖騎士団長：レベル {0}"),
+    "HOLGameScreen,MessageHeroLevel": ("{0}: level {1}", "{0}：レベル {1}"),
     "HOLGameScreen,MessageHeroTier": ("Tier {0} reached", "段階{0}に到達"),
     # The tribute announced to its receiver alone (D372, TB-Q1): the resource names are lower case inside the sentence.
     "HOLGameScreen,TributeFood": ("food", "食料"),
