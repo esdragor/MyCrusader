@@ -937,9 +937,9 @@ for (FString Command : Commands)
 	{
 		const int Slot = HOLRpcBridge::GetSenderSlot(this);
 		APlayerController SurveyOwner = Cast<APlayerController>(GetOwner());
-		const FString Name = (SurveyOwner != nullptr && SurveyOwner.PlayerState != nullptr) ? SurveyOwner.PlayerState.GetPlayerName() : "";
-		Log(n"LogHOLMatch", f"Survey: received by the server from slot {Slot} '{Name}'");
-		HOLSurveyServer::Submit(this, Slot, Name, Answers, Note);
+		const FString SurveyName = (SurveyOwner != nullptr && SurveyOwner.PlayerState != nullptr) ? SurveyOwner.PlayerState.GetPlayerName() : "";
+		Log(n"LogHOLMatch", f"Survey: received by the server from slot {Slot} '{SurveyName}'");
+		HOLSurveyServer::Submit(this, Slot, SurveyName, Answers, Note);
 	}
 
 	// ---- T3 (SAURON-1117m) Duel lot (D845: the only entry of ServerDuelChallenge / ServerDuelAnswer, no C++ RPC left, no cvar). The slot comes from the owner (D288).
