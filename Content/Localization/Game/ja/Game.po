@@ -837,21 +837,21 @@ msgstr "近くの農民がこの第二の本拠地に駐留する（収容数ま
 #: Script/Player/HOLCommandGridFace.as(211)
 msgctxt "HOLCommandGridFace,GreatHarvestShort"
 msgid "Moisson"
-msgstr ""
+msgstr "刈り取り"
 
 #. Key:	GreatHarvestName
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(217)
 #: Script/Player/HOLCommandGridFace.as(217)
 msgctxt "HOLCommandGridFace,GreatHarvestName"
 msgid "Grande Moisson"
-msgstr ""
+msgstr "大いなる刈り取り"
 
 #. Key:	GreatHarvestEffect
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(218)
 #: Script/Player/HOLCommandGridFace.as(218)
 msgctxt "HOLCommandGridFace,GreatHarvestEffect"
 msgid "Le Seigneur damné exécute les ennemis blessés dans la zone annoncée et récupère de la vie (niveau 10)."
-msgstr ""
+msgstr "呪われた領主が予告した範囲内の負傷した敵を処刑し、体力を回復する（レベル10）。"
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(222)

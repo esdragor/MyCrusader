@@ -837,21 +837,21 @@ msgstr "Nearby Peasants garrison in this Secondary Center (up to its capacity)."
 #: Script/Player/HOLCommandGridFace.as(211)
 msgctxt "HOLCommandGridFace,GreatHarvestShort"
 msgid "Moisson"
-msgstr ""
+msgstr "Harvest"
 
 #. Key:	GreatHarvestName
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(217)
 #: Script/Player/HOLCommandGridFace.as(217)
 msgctxt "HOLCommandGridFace,GreatHarvestName"
 msgid "Grande Moisson"
-msgstr ""
+msgstr "Great Harvest"
 
 #. Key:	GreatHarvestEffect
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(218)
 #: Script/Player/HOLCommandGridFace.as(218)
 msgctxt "HOLCommandGridFace,GreatHarvestEffect"
 msgid "Le Seigneur damné exécute les ennemis blessés dans la zone annoncée et récupère de la vie (niveau 10)."
-msgstr ""
+msgstr "The Damned Lord executes the wounded enemies in the announced zone and regains health (level 10)."
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(222)

@@ -967,6 +967,11 @@ TRANSLATIONS = {
     "HOLCommandGridFace,LastBulwarkShort": ("Bulwark", "砦"),
     "HOLCommandGridFace,LastBulwarkName": ("Last Bulwark", "最後の砦"),
     "HOLCommandGridFace,LastBulwarkEffect": ("The hero's units and his allies' within 20 m no longer fall below 1 HP for 10 s; cooldown 120 s", "英雄から20 m以内の味方と同盟のユニットは10秒間HPが1未満にならない；再使用 120秒"),
+    # ARWEN-1600r: the Damned Lord's level 10 ultimate Grande Moisson (cell of the grid, CELEBORN-0935), gathered with the Last Bulwark keys and never
+    # translated (HeroesOfLiberty.Localization.Translations red). en: the code's name (GreatHarvest); ja 刈り取り = reaping. PROVISIONAL (Placeholders.txt).
+    "HOLCommandGridFace,GreatHarvestShort": ("Harvest", "刈り取り"),
+    "HOLCommandGridFace,GreatHarvestName": ("Great Harvest", "大いなる刈り取り"),
+    "HOLCommandGridFace,GreatHarvestEffect": ("The Damned Lord executes the wounded enemies in the announced zone and regains health (level 10).", "呪われた領主が予告した範囲内の負傷した敵を処刑し、体力を回復する（レベル10）。"),
     # HALDIR-1127ar3: the Seal's tooltip, {0} radius m, {1} duration s, {2} slow % (the other tooltips reuse the HOLGameScreen keys above).
     "HOLCommandGridFace,LightSealEffect": ("Then click the ground, up to 8 m from the Monk: a zone of {0} m radius for {1} s, enemies inside are slowed by {2} %; cooldown 40 s", "続けて修道士から8 m以内の地面をクリック：半径{0} mの領域が{1}秒間続き、範囲内の敵の移動速度 −{2} %；再使用 40秒"),
     # D934 (ARWEN-1128e): the tooltip of a Produce cell whose lane the seat did not choose, {0} = the lane name (Script/Player/HOLCommandGridFace.as).
