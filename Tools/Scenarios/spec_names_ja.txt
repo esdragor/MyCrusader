@@ -19,10 +19,15 @@ hol.Mouse.Hover GridCell06
 frames 30
 notereset 1/3 : ton Forum est selectionne, palier 1 : la case D 「暁の城塞」 grisee, ligne d'etat 「近日公開」 ; F 「野戦礼拝堂」 ; infobulle de D : 「暁の城塞（近日公開）」, l'effet puis le deblocage, en japonais.
 capture spec_names_ja_open
+# GALADRIEL-1800 : un vrai clic sur la case D grisee (Bastion, effet pas encore code) : le serveur ne lance rien (reponse 9, NotAvailableYet).
+hol.Mouse.Click GridCell06
+waitlog Mouse click GridCell06 x1 at
+waitlog Specialization: slot 0 starts tier 1 option 0, answer 9
+frames 8
 hol.Mouse.Click SpecButton
 waitlog Mouse click SpecButton x1 at
 frames 15
-notereset 2/3 : le panneau du bouton permanent : 「暁の城塞（近日公開）」 et 「野戦礼拝堂」 (plus 段階1のルートA / B).
+notereset 2/3 : le clic sur D grisee n'a rien lance ; le panneau du bouton permanent : 「暁の城塞（近日公開）」 GRISEE et 「野戦礼拝堂」 (plus 段階1のルートA / B).
 capture spec_names_ja_panel
 waitkey 2/3 : la case Bientôt et le panneau. Entree pour la suite (le scenario choisit la Chapelle de campagne dans le panneau)
 hol.Mouse.Click SpecOption1

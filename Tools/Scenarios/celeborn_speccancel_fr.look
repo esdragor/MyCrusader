@@ -1,4 +1,4 @@
 ﻿# branches: celeborn-v4-1345
-# STATUT : CELEBORN-V4A, langue 'fr', vrai clic sur la voie A du panneau de specialisation.
+# STATUT : CELEBORN-V4A, langue 'fr', vrai clic sur la Chapelle de campagne (voie B) du panneau de specialisation.
 # <nom de capture> | ce que l'utilisateur doit voir
-celeborn_speccancel_fr | OBJET : sous le bouton de specialisation (« Spécialisation : à choisir » ou son etat en cours), le panneau des voies : la ligne de la voie A lit « Voie A du palier 1 (annuler) » (bordure doree, texte entier, le suffixe d'annulation dans la langue 'fr') et la ligne de la voie B lit « Voie B du palier 1 » ; aucun « (annuler) » francais sauf en fr
+celeborn_speccancel_fr | OBJET : sous le bouton de specialisation (« Spécialisation : à choisir » ou son etat en cours), le panneau des voies : la ligne grisee « Bastion de l'Aube (bientôt) » puis la ligne « Chapelle de campagne (annuler) » (texte entier, le suffixe d'annulation dans la langue 'fr') ; aucun « (annuler) » francais sauf en fr

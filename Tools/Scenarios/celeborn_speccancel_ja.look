@@ -1,4 +1,4 @@
 ﻿# branches: celeborn-v4-1345
-# STATUT : CELEBORN-V4A, langue 'ja', vrai clic sur la voie A du panneau de specialisation.
+# STATUT : CELEBORN-V4A, langue 'ja', vrai clic sur la Chapelle de campagne (voie B) du panneau de specialisation.
 # <nom de capture> | ce que l'utilisateur doit voir
-celeborn_speccancel_ja | OBJET : sous le bouton de specialisation (« 専門化：選択してください » ou son etat en cours), le panneau des voies : la ligne de la voie A lit « 段階1のルートA（キャンセル） » (bordure doree, texte entier, le suffixe d'annulation dans la langue 'ja') et la ligne de la voie B lit « 段階1のルートB » ; aucun « (annuler) » francais sauf en fr
+celeborn_speccancel_ja | OBJET : sous le bouton de specialisation (« 専門化：選択してください » ou son etat en cours), le panneau des voies : la ligne grisee « 暁の城塞（近日公開） » puis la ligne « 野戦礼拝堂（キャンセル） » (texte entier, le suffixe d'annulation dans la langue 'ja') ; aucun « (annuler) » francais sauf en fr

@@ -1,4 +1,4 @@
 ﻿# branches: celeborn-v4-1345
-# STATUT : CELEBORN-V4A, langue 'en', vrai clic sur la voie A du panneau de specialisation.
+# STATUT : CELEBORN-V4A, langue 'en', vrai clic sur la Chapelle de campagne (voie B) du panneau de specialisation.
 # <nom de capture> | ce que l'utilisateur doit voir
-celeborn_speccancel_en | OBJET : sous le bouton de specialisation (« Specialization: to choose » ou son etat en cours), le panneau des voies : la ligne de la voie A lit « Path A of tier 1 (cancel) » (bordure doree, texte entier, le suffixe d'annulation dans la langue 'en') et la ligne de la voie B lit « Path B of tier 1 » ; aucun « (annuler) » francais sauf en fr
+celeborn_speccancel_en | OBJET : sous le bouton de specialisation (« Specialization: to choose » ou son etat en cours), le panneau des voies : la ligne grisee « Dawn Bastion (coming soon) » puis la ligne « Field Chapel (cancel) » (texte entier, le suffixe d'annulation dans la langue 'en') ; aucun « (annuler) » francais sauf en fr

@@ -16,12 +16,12 @@ frames 8
 hol.Mouse.Click SpecButton
 waitlog Mouse click SpecButton x1 at
 frames 8
-hol.Mouse.Click SpecOption0
-waitlog Mouse click SpecOption0 x1 at
-waitlog SpecializationSlot: start 1 0
-waitlog Specialization: slot 0 starts tier 1 option 0, answer 0
+hol.Mouse.Click SpecOption1
+waitlog Mouse click SpecOption1 x1 at
+waitlog SpecializationSlot: start 1 1
+waitlog Specialization: slot 0 starts tier 1 option 1, answer 0
 wait 2
 frames 8
-notereset 1/1 : deblocage de la voie A en cours, langue en : la ligne de la voie A du panneau lit « Path A of tier 1 (cancel) » (indice d'annulation traduit, plus de « (annuler) » francais hors fr), la voie B « Path B of tier 1 ».
+notereset 1/1 : deblocage de la Chapelle de campagne en cours (GALADRIEL-1800 : la voie A, Bastion de l'Aube, n'a pas encore d'effet, elle est grisee et ne se lance pas), langue en : la ligne de la Chapelle lit « Field Chapel (cancel) » (indice d'annulation traduit, plus de « (annuler) » francais hors fr), la ligne grisee du Bastion « Dawn Bastion (coming soon) ».
 capture celeborn_speccancel_en
 hol.Test.Sanity

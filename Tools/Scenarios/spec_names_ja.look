@@ -1,5 +1,5 @@
 ﻿# <nom de capture> | ce que l'utilisateur doit voir
 spec_names_ja_cells | Grille du Forum en japonais : case D 暁の城塞 grisee avec 近日公開 en bas, case F 野戦礼拝堂 normale
 spec_names_ja_open | Infobulle de D : titre 暁の城塞（近日公開）, l'effet puis la ligne de deblocage, en japonais
-spec_names_ja_panel | Panneau du bouton de specialisation : deux lignes 暁の城塞（近日公開） et 野戦礼拝堂
+spec_names_ja_panel | Panneau du bouton de specialisation : deux lignes, 暁の城塞（近日公開） grisee (plus sombre) et 野戦礼拝堂 normale
 spec_names_ja_chosen | Apres 30 s : le bouton de specialisation lit 専門化：野戦礼拝堂（段階1）

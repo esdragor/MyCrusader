@@ -1,4 +1,4 @@
-# Bouton permanent de specialisation a cote de la jauge de faction (SP3, D823 = B ; HOLSpecializationSlot.as, SpecButton / SpecOption0 / SpecBar de HOLGameScreenScript.as). Aube (slot 0, humain, panneau de faction) contre une IA gelee (slot 1). Palier 1 force (hol.Cheat.Tier 1), Forum complet d'office (siege standard). Vrais clics souris : SpecButton ouvre le panneau, SpecOption0 (Voie A du palier 1) lance le deblocage ; attente reelle des 30 s pour la fin. Le bouton porte « Spécialisation : à choisir » avant le choix (D905) ; une fois la voie appliquee il disparait et la ligne « Spécialisation : Voie A (palier 1) » le remplace sous la jauge. 3 minutes au plus.
+# Bouton permanent de specialisation a cote de la jauge de faction (SP3, D823 = B ; HOLSpecializationSlot.as, SpecButton / SpecOption0 / SpecBar de HOLGameScreenScript.as). Aube (slot 0, humain, panneau de faction) contre une IA gelee (slot 1). Palier 1 force (hol.Cheat.Tier 1), Forum complet d'office (siege standard). Vrais clics souris : SpecButton ouvre le panneau, SpecOption0 (Voie A du palier 1) lance le deblocage ; attente reelle des 30 s pour la fin. Le bouton porte « Spécialisation : à choisir » avant le choix (D905) ; une fois la voie appliquee il disparait et la ligne « Spécialisation : Voie A (palier 1) » le remplace sous la jauge. 3 minutes au plus. GALADRIEL-1800 : la voie A de l'Aube (Bastion de l'Aube) n'a pas encore d'effet, elle est grisee et le serveur ne la lance pas : le geste prend la voie B (Chapelle de campagne).
 waitlog Starting hero of slot 0 spawned at
 hol.AI.ThinkSteps 100000
 hol.Sanity.Watch 1
@@ -22,23 +22,23 @@ capture specialization_slot_before
 hol.Mouse.Click SpecButton
 waitlog Mouse click SpecButton x1 at
 frames 8
-# Geste reel 2 : vrai clic souris sur la premiere voie (SpecOption0 = Voie A du palier 1) : le serveur demarre le deblocage.
-hol.Mouse.Click SpecOption0
-waitlog Mouse click SpecOption0 x1 at
-waitlog SpecializationSlot: start 1 0
-waitlog Specialization: slot 0 starts tier 1 option 0, answer 0
+# Geste reel 2 : vrai clic souris sur la deuxieme voie (SpecOption1 = Chapelle de campagne) : le serveur demarre le deblocage.
+hol.Mouse.Click SpecOption1
+waitlog Mouse click SpecOption1 x1 at
+waitlog SpecializationSlot: start 1 1
+waitlog Specialization: slot 0 starts tier 1 option 1, answer 0
 wait 2
 frames 8
-notereset 2/3 : apres le clic sur la voie A : le deblocage tourne ; sous le bouton une barre de progression bleue et le compte « N s » (N proche de 30), la ligne de la voie A porte « (annuler) ».
+notereset 2/3 : apres le clic sur la Chapelle de campagne : le deblocage tourne ; sous le bouton une barre de progression bleue et le compte « N s » (N proche de 30), la ligne « Chapelle de campagne » porte « (annuler) », « Bastion de l'Aube (bientôt) » est grisee.
 capture specialization_slot_during
 # Fin par l'attente reelle : 30 s de temps de match (HOLSpecialization::DelayMs(1)).
-waitlog Specialization: slot 0 tier 1 option 0 applied
+waitlog Specialization: slot 0 tier 1 option 1 applied
 wait 2
 frames 8
 hol.Spec.Report
 waitlog Specialization state slot 0 local: pending tier 0 option
-waitlog chosen 0 -1 -1
+waitlog chosen 1 -1 -1
 frames 8
-notereset 3/3 : voie A du palier 1 appliquee (Spec.Report : chosen 0 -1 -1) ; palier 1 clos, le bouton, la barre et le panneau ne sont plus affiches, mais la voie choisie reste affichee sous la jauge : « Spécialisation : Voie A (palier 1) ».
+notereset 3/3 : Chapelle de campagne appliquee (Spec.Report : chosen 1 -1 -1) ; palier 1 clos, le bouton, la barre et le panneau ne sont plus affiches, mais le choix reste affiche sous la jauge : « Spécialisation : Chapelle de campagne (palier 1) ».
 capture specialization_slot_after
 hol.Test.Sanity

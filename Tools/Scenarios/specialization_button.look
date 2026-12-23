@@ -1,4 +1,4 @@
 # <nom de capture> | ce que l'utilisateur doit voir
-specialization_button_open | Forum principal selectionne, palier 1 : la case de specialisation est visible et affiche Voie A du palier 1 (case D, 2e rangee, 3e colonne de la grille, meme taille que les autres cases, texte entier) et Voie B du palier 1 a cote (case F)
-specialization_button_running | Apres le vrai clic sur la case D : la case D affiche 2 lignes seulement, "N s" puis "Annuler" (N entre 25 et 30), sans "Voie A du palier 1", texte entier DANS la case D sans deborder sur la case C ni etre coupe ; Voie B du palier 1 toujours en case F
-specialization_button_cancelled | Apres le second clic sur la case D (Annuler) : la case D affiche de nouveau Voie A du palier 1, sans « En cours » ; le choix reste ouvert
+specialization_button_open | Forum principal selectionne, palier 1 : case D (2e rangee, 3e colonne) « Bastion de l'Aube » grisee avec « Bientôt » en bas ; case F a cote avec l'icone de la Chapelle de campagne
+specialization_button_running | Apres le vrai clic sur la case F : la case F affiche 2 lignes seulement, "N s" puis "Annuler" (N entre 25 et 30), texte entier DANS la case F sans deborder ni etre coupe ; la case D reste grisee « Bientôt »
+specialization_button_cancelled | Apres le second clic sur la case F (Annuler) : la case F montre de nouveau l'icone de la Chapelle de campagne, sans compte ; le choix reste ouvert
