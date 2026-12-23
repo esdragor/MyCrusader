@@ -105,9 +105,9 @@ void UHOLGridCell::NativeOnInitialized()
 		UOverlaySlot* IconSlot = CellContent->AddChildToOverlay(IconImage);
 		IconSlot->SetHorizontalAlignment(HAlign_Fill);
 		IconSlot->SetVerticalAlignment(VAlign_Fill);
-		IconSlot->SetPadding(FMargin(IconPadding));
+		IconSlot->SetPadding(FMargin(UE::HeroesOfLiberty::UI::GridCell::IconPadding));
 
-		Key =WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("Key"));
+		Key = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("Key"));
 		Key->SetStyle(UHOLTextStyleHUDLabel::StaticClass());
 		UOverlaySlot* KeySlot = CellContent->AddChildToOverlay(Key);
 		KeySlot->SetHorizontalAlignment(HAlign_Left);

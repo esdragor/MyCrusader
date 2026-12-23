@@ -74,9 +74,9 @@ bool FHOLGridCellIconPathTest::RunTest(const FString& Parameters)
 
 	TestTrue(TEXT("CloseRanks: its icon loads"), LoadsTexture(UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::CloseRanks, NAME_None)));
 	TestTrue(TEXT("Banner: its icon loads"), LoadsTexture(UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::Banner, NAME_None)));
-	TestNotEqual(TEXT("CloseRanks and Banner have their own icon"),
-		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::CloseRanks, NAME_None),
-		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::Banner, NAME_None));
+	TestTrue(TEXT("CloseRanks and Banner have their own icon"),
+		UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::CloseRanks, NAME_None)
+		!= UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::Banner, NAME_None));
 
 	TestTrue(TEXT("an order (Stop) has no icon"), UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Stop, NAME_None, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
 	TestTrue(TEXT("a Produce cell without a type has no icon"), UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Produce, NAME_None, EHOLHeroAbility::Aura, NAME_None).IsEmpty());
@@ -152,7 +152,7 @@ bool FHOLGridCellIconCellTest::RunTest(const FString& Parameters)
 	Cell->SetIcon(SpearmanPath);
 	Cell->LockWithReason(FText::FromString(TEXT("Verrouille")));
 	TestTrue(TEXT("a locked cell keeps its icon"), Cell->HasIcon());
-	TestEqual(TEXT("a locked cell is disabled"), Cell->GetState(), EHOLGridCellState::Disabled);
+	TestTrue(TEXT("a locked cell is disabled"), Cell->GetState() == EHOLGridCellState::Disabled);
 	return true;
 }
 
