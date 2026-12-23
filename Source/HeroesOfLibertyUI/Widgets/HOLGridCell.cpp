@@ -10,6 +10,7 @@
 #include "Components/Overlay.h"
 #include "Components/SizeBox.h"
 #include "Engine/Texture2D.h"
+#include "HUD/HOLResourceIcons.h"
 #include "Fonts/FontMeasure.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/PackageName.h"
@@ -31,8 +32,13 @@ namespace UE::HeroesOfLiberty::UI::GridCell
 	const TCHAR* const ResourceLetters[NumResources] = { TEXT("F"), TEXT("W"), TEXT("S"), TEXT("G") };
 	/** The gain's logo in the scripted checks (DescribeContent, D781), in the order of EHOLResource. */
 	const TCHAR* const ResourceWords[NumResources] = { TEXT("Food"), TEXT("Wood"), TEXT("Stone"), TEXT("Gold") };
-	/** The gain's logo on the cell (D781): the resource's marker, larger than the tooltip's, until the resource icons exist. */
+	/** The gain's logo on the cell (D781): the resource's marker, larger than the tooltip's, while the resource's icon is not imported. */
 	constexpr float GainMarkerSize = 10.f;
+	/**
+	 * GLORFINDEL-1700r: the gain's logo when it is the resource's icon (HOLResourceIcons, T_Res_*): the room of the square as it is really drawn, the default brush's
+	 * 32 px (GainMarkerSize is set before the Slate widget exists, which UImage::SetDesiredSizeOverride drops), so the cell's layout does not move when the icons come.
+	 */
+	constexpr float GainIconSize = 32.f;
 	/** ARWEN-1156x: the room around the command's icon in the cell. */
 	constexpr float IconPadding = 4.f;
 	/** The room under the status line's text, at the bottom of the cell. */
@@ -181,7 +187,8 @@ void UHOLGridCell::NativeOnInitialized()
 	TooltipName = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("TooltipName"));
 	TooltipName->SetStyle(UHOLTextStyleHUDHeading::StaticClass());
 	TooltipColumn->AddChildToVerticalBox(TooltipName)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
-	// D1104 (CELEBORN-1605i): what the command does, under its name and before its cost; wrapped so that a sentence does not widen the panel.
+	// D1104 (CELEBORN-1605i): what the command does, under its name and before its cost; wrapped so that a sentence does not widen the panel. Without an explanation, the
+	// effect text takes this place (CELEBORN-1715, ShowTooltipTexts); TooltipEffect under the cost is then empty.
 	TooltipExplanation = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("TooltipExplanation"));
 	TooltipExplanation->SetStyle(UHOLTextStyleHUD::StaticClass());
 	TooltipExplanation->SetAutoWrapText(false);
@@ -333,9 +340,28 @@ void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 		return;
 	}
 	GainAmount->SetText(FText::FromString(HOLCommandGrid::GetTradeGainText(Gain)));
-	GainMarker->SetColorAndOpacity(GetResourceColor(Gain.Logo));
+	// GLORFINDEL-1700r: the resource's icon when its texture is imported (white, not tinted), the coloured square of before otherwise (the default brush, as built).
+	// The brush is changed only when the logo's texture changes (SetGain runs at every refresh of the grid).
+	UTexture2D* Icon = HOLResourceIcons::LoadIcon(Gain.Logo);
+	if (GainMarker->GetBrush().GetResourceObject() != Icon)
+	{
+		FSlateBrush Brush;
+		if (Icon)
+		{
+			Brush.SetResourceObject(Icon);
+			Brush.ImageSize = FVector2D(GainIconSize, GainIconSize);
+		}
+		GainMarker->SetBrush(Brush);
+	}
+	GainMarker->SetColorAndOpacity(Icon ? FLinearColor::White : GetResourceColor(Gain.Logo));
+	bGainIcon = Icon != nullptr;
 	ShownGainLogo = Gain.Logo;
 	GainLine->SetVisibility(ESlateVisibility::HitTestInvisible);
+}
+
+bool UHOLGridCell::HasGainIcon() const
+{
+	return bGainIcon && GainLine && GainLine->GetVisibility() != ESlateVisibility::Collapsed;
 }
 
 void UHOLGridCell::LockWithReason(const FText& InReason)
@@ -364,17 +390,13 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 	TooltipName->SetText(InName);
 	ShowCost(TooltipMarkers, TooltipAmounts, Cost, Missing, 1.f);
 	TooltipCostLine->SetVisibility(Cost == FHOLResources() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
-	TooltipEffect->SetText(InEffect);
-	TooltipEffect->SetVisibility(InEffect.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	// The explanation belongs to the command shown before: the script gives the new one after this call (SetTooltipExplanation).
 	ShownTooltipExplanation = FText::GetEmpty();
-	TooltipExplanation->SetText(FText::GetEmpty());
-	TooltipExplanation->SetVisibility(ESlateVisibility::Collapsed);
-
 	ShownTooltipName = InName;
 	ShownTooltipCost = Cost;
 	ShownTooltipMissing = Missing;
 	ShownTooltipEffect = InEffect;
+	ShowTooltipTexts();
 	if (GetToolTip() != TooltipPanel)
 	{
 		SetToolTip(TooltipPanel);
@@ -384,11 +406,24 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 void UHOLGridCell::SetTooltipExplanation(const FText& InExplanation)
 {
 	ShownTooltipExplanation = InExplanation;
-	if (TooltipExplanation)
+	ShowTooltipTexts();
+}
+
+void UHOLGridCell::ShowTooltipTexts()
+{
+	if (!TooltipExplanation || !TooltipEffect)
 	{
-		TooltipExplanation->SetText(InExplanation);
-		TooltipExplanation->SetVisibility(InExplanation.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+		return;
 	}
+	// CELEBORN-1715 (« sous le nom partout »): name / explanation / cost for every cell. A technology, an order or an ability has no explanation: its effect text says what it
+	// does, so it is drawn under the name (wrapped like an explanation); with an explanation, the effect line (figures, a reason) stays under the cost.
+	const bool bExplained = !ShownTooltipExplanation.IsEmpty();
+	const FText& UnderName = bExplained ? ShownTooltipExplanation : ShownTooltipEffect;
+	const FText UnderCost = bExplained ? ShownTooltipEffect : FText::GetEmpty();
+	TooltipExplanation->SetText(UnderName);
+	TooltipExplanation->SetVisibility(UnderName.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	TooltipEffect->SetText(UnderCost);
+	TooltipEffect->SetVisibility(UnderCost.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 }
 
 FString UHOLGridCell::DescribeTooltip() const
@@ -401,10 +436,13 @@ FString UHOLGridCell::DescribeTooltip() const
 		return FString();
 	}
 	TArray<FString> Parts = { ShownTooltipName.ToString() };
-	if (!ShownTooltipExplanation.IsEmpty())
+	// In the drawn order (ShowTooltipTexts): under the name the explanation (D1104), else the effect text (CELEBORN-1715); lines joined by " / " so that the journal stays
+	// on one line.
+	const bool bExplained = !ShownTooltipExplanation.IsEmpty();
+	const FText& UnderName = bExplained ? ShownTooltipExplanation : ShownTooltipEffect;
+	if (!UnderName.IsEmpty())
 	{
-		// D1104: the explanation is drawn right under the name; its lines joined by " / " so that the journal stays on one line.
-		Parts.Add(ShownTooltipExplanation.ToString().Replace(TEXT("\n"), TEXT(" / ")));
+		Parts.Add(UnderName.ToString().Replace(TEXT("\n"), TEXT(" / ")));
 	}
 	for (int32 Index = 0; Index < NumResources; ++Index)
 	{
@@ -413,7 +451,7 @@ FString UHOLGridCell::DescribeTooltip() const
 			Parts.Add(FString::Printf(TEXT("%s %d%s"), ResourceLetters[Index], ShownTooltipCost[Resources[Index]], ShownTooltipMissing[Resources[Index]] > 0 ? TEXT(" missing") : TEXT("")));
 		}
 	}
-	if (!ShownTooltipEffect.IsEmpty())
+	if (bExplained && !ShownTooltipEffect.IsEmpty())
 	{
 		Parts.Add(ShownTooltipEffect.ToString());
 	}

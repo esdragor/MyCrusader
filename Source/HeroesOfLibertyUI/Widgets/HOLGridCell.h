@@ -92,9 +92,11 @@ public:
 	bool HasIcon() const;
 	/**
 	 * D781 (a Market's trade cell): under the name set by SetCommand (which hides it), « +X » then the logo of what the trade
-	 * gives (the resource's marker until the resource icons exist), dimmed as the name.
+	 * gives (the resource's icon, HOLResourceIcons, or its coloured square while the texture is not imported), dimmed as the name.
 	 */
 	void SetGain(const FHOLTradeGain& Gain);
+	/** GLORFINDEL-1700r: true while the gain's logo is the resource's icon (HOLResourceIcons), false while it is the coloured square; for the checks. */
+	bool HasGainIcon() const;
 	/**
 	 * Its tooltip (D313): the name, the cost line (or what a cancel gives back; Missing holds, for each resource, more
 	 * than 0 where the stock does not cover the cost, shown in red) and what it gives; an empty name: none.
@@ -104,6 +106,8 @@ public:
 	 * D1104 (CELEBORN-1605i, prio:5 step 4): the tooltip's EXPLANATION line, right under the name and before the cost line: what the command does for the player
 	 * (the script's HOLCommandExplanation gives it, from the game's tables: Script/UI/HOLCommandExplanation.as). SetTooltip clears it (a cell is reused for the next
 	 * command), so it is given after SetTooltip / ApplyGridCell / LockWithReason; empty: no line. Without a tooltip (empty name) it is kept and not shown.
+	 * CELEBORN-1715 (user's decision 2026-12-23, « sous le nom partout »): every tooltip reads name / explanation / cost. Without an explanation (a technology, an order, an
+	 * ability: the script gives none), SetTooltip's effect text IS what the command does and takes the place under the name; with one, the effect line stays under the cost.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void SetTooltipExplanation(const FText& InExplanation);
@@ -223,7 +227,8 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|UI")
 	EHOLGridCellState GetState() const { return State; }
-	/** "Maison | W 50 | +10 population": what the tooltip says, for the scripted checks (hol.HUD.Report); an explanation line comes right after the name (D1104): "Maison | Loge ... | W 50 | +10 population". */
+	/** What the tooltip says in its drawn order, for the scripted checks (hol.HUD.Report): with an explanation "Maison | Augmente ... | W 50 | +10 population" (D1104); without one, the
+	 * effect text under the name (CELEBORN-1715): "Attaque de melee I | +1 attaque | F 100 | G 50". */
 	FString DescribeTooltip() const;
 	/**
 	 * "Maison": the command's name (empty: nothing), for the scripted checks (hol.HUD.Report); drawn in the cell without an icon, in the tooltip only with one (D1104,
@@ -252,6 +257,8 @@ private:
 		const FHOLResources& Missing, float Opacity);
 	/** Builds a cost line in Row (Food, Wood, Stone, Gold) into Markers and Amounts. */
 	void BuildCostLine(UHorizontalBox* Row, const FString& Prefix, TArray<TObjectPtr<UImage>>& Markers, TArray<TObjectPtr<UCommonTextBlock>>& Amounts);
+	/** CELEBORN-1715: draws the line under the name (the explanation, else the effect text) and the line under the cost (the effect, only when an explanation is there). */
+	void ShowTooltipTexts();
 
 	/** The tooltip (D313): a HUD panel with the name, the cost line and the effect. */
 	UPROPERTY(Transient)
@@ -344,4 +351,6 @@ private:
 	FText KeyText;
 	/** The resource of the gain's logo, while the gain line is shown (DescribeContent). */
 	EHOLResource ShownGainLogo = EHOLResource::Gold;
+	/** GLORFINDEL-1700r: the gain's logo is the resource's icon (SetGain found its texture), not the coloured square. */
+	bool bGainIcon = false;
 };

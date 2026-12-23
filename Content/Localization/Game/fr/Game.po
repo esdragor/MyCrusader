@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 16:54\n"
-"PO-Revision-Date: 2026-12-23 16:54\n"
+"POT-Creation-Date: 2026-12-23 17:22\n"
+"PO-Revision-Date: 2026-12-23 17:22\n"
 "Language-Team: \n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -2058,207 +2058,263 @@ msgid "{0} : x{1}"
 msgstr "{0} : x{1}"
 
 #. Key:	Separator
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(24)
-#: Script/UI/HOLCommandExplanation.as(24)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(25)
+#: Script/UI/HOLCommandExplanation.as(25)
 msgctxt "HOLCommandExplanation,Separator"
 msgid " ; "
 msgstr " ; "
 
 #. Key:	CategoryLightInfantry
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(30)
-#: Script/UI/HOLCommandExplanation.as(30)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(31)
+#: Script/UI/HOLCommandExplanation.as(31)
 msgctxt "HOLCommandExplanation,CategoryLightInfantry"
 msgid "infanterie légère"
 msgstr "infanterie légère"
 
 #. Key:	CategoryHeavyInfantry
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(32)
-#: Script/UI/HOLCommandExplanation.as(32)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(33)
+#: Script/UI/HOLCommandExplanation.as(33)
 msgctxt "HOLCommandExplanation,CategoryHeavyInfantry"
 msgid "infanterie lourde"
 msgstr "infanterie lourde"
 
 #. Key:	CategoryRanged
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(34)
-#: Script/UI/HOLCommandExplanation.as(34)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(35)
+#: Script/UI/HOLCommandExplanation.as(35)
 msgctxt "HOLCommandExplanation,CategoryRanged"
 msgid "tireurs"
 msgstr "tireurs"
 
 #. Key:	CategoryCavalry
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(36)
-#: Script/UI/HOLCommandExplanation.as(36)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(37)
+#: Script/UI/HOLCommandExplanation.as(37)
 msgctxt "HOLCommandExplanation,CategoryCavalry"
 msgid "cavalerie"
 msgstr "cavalerie"
 
 #. Key:	CategorySiege
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(38)
-#: Script/UI/HOLCommandExplanation.as(38)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(39)
+#: Script/UI/HOLCommandExplanation.as(39)
 msgctxt "HOLCommandExplanation,CategorySiege"
 msgid "engins de siège"
 msgstr "engins de siège"
 
 #. Key:	CategoryPeasant
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(40)
-#: Script/UI/HOLCommandExplanation.as(40)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(41)
+#: Script/UI/HOLCommandExplanation.as(41)
 msgctxt "HOLCommandExplanation,CategoryPeasant"
 msgid "paysans"
 msgstr "paysans"
 
 #. Key:	CategoryGunpowder
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(42)
-#: Script/UI/HOLCommandExplanation.as(42)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(43)
+#: Script/UI/HOLCommandExplanation.as(43)
 msgctxt "HOLCommandExplanation,CategoryGunpowder"
 msgid "tireurs à poudre"
 msgstr "tireurs à poudre"
 
 #. Key:	CategoryHeavy
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(43)
-#: Script/UI/HOLCommandExplanation.as(43)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(44)
+#: Script/UI/HOLCommandExplanation.as(44)
 msgctxt "HOLCommandExplanation,CategoryHeavy"
 msgid "unités lourdes"
 msgstr "unités lourdes"
 
 #. Key:	PeasantEffect
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(47)
-#: Script/UI/HOLCommandExplanation.as(47)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(48)
+#: Script/UI/HOLCommandExplanation.as(48)
 msgctxt "HOLGameScreen,PeasantEffect"
 msgid "Récolte et bâtit"
 msgstr "Récolte et bâtit"
 
 #. Key:	UnitHeals
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(48)
-#: Script/UI/HOLCommandExplanation.as(48)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(49)
+#: Script/UI/HOLCommandExplanation.as(49)
 msgctxt "HOLCommandExplanation,UnitHeals"
 msgid "soigne les unités alliées proches"
 msgstr "soigne les unités alliées proches"
 
 #. Key:	UnitCavalry
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(49)
-#: Script/UI/HOLCommandExplanation.as(49)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(50)
+#: Script/UI/HOLCommandExplanation.as(50)
 msgctxt "HOLCommandExplanation,UnitCavalry"
 msgid "cavalerie"
 msgstr "cavalerie"
 
 #. Key:	UnitHeavy
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(50)
-#: Script/UI/HOLCommandExplanation.as(50)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(51)
+#: Script/UI/HOLCommandExplanation.as(51)
 msgctxt "HOLCommandExplanation,UnitHeavy"
 msgid "unité lourde"
 msgstr "unité lourde"
 
 #. Key:	UnitSiegeBuildingsOnly
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(51)
-#: Script/UI/HOLCommandExplanation.as(51)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(52)
+#: Script/UI/HOLCommandExplanation.as(52)
 msgctxt "HOLCommandExplanation,UnitSiegeBuildingsOnly"
 msgid "engin de siège : n'attaque que les bâtiments"
 msgstr "engin de siège : n'attaque que les bâtiments"
 
 #. Key:	UnitSiegeArea
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(52)
-#: Script/UI/HOLCommandExplanation.as(52)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(53)
+#: Script/UI/HOLCommandExplanation.as(53)
 msgctxt "HOLCommandExplanation,UnitSiegeArea"
 msgid "engin de siège : tire de loin, dégâts de zone"
 msgstr "engin de siège : tire de loin, dégâts de zone"
 
 #. Key:	UnitSiege
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(53)
-#: Script/UI/HOLCommandExplanation.as(53)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(54)
+#: Script/UI/HOLCommandExplanation.as(54)
 msgctxt "HOLCommandExplanation,UnitSiege"
 msgid "engin de siège"
 msgstr "engin de siège"
 
 #. Key:	UnitRanged
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(54)
-#: Script/UI/HOLCommandExplanation.as(54)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(55)
+#: Script/UI/HOLCommandExplanation.as(55)
 msgctxt "HOLCommandExplanation,UnitRanged"
 msgid "tire à distance"
 msgstr "tire à distance"
 
 #. Key:	UnitMelee
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(55)
-#: Script/UI/HOLCommandExplanation.as(55)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(56)
+#: Script/UI/HOLCommandExplanation.as(56)
 msgctxt "HOLCommandExplanation,UnitMelee"
 msgid "combat au corps à corps"
 msgstr "combat au corps à corps"
 
 #. Key:	UnitBonus
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(56)
-#: Script/UI/HOLCommandExplanation.as(56)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(57)
+#: Script/UI/HOLCommandExplanation.as(57)
 msgctxt "HOLCommandExplanation,UnitBonus"
 msgid "efficace contre : {0}"
 msgstr "efficace contre : {0}"
 
 #. Key:	UnitPenetration
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(57)
-#: Script/UI/HOLCommandExplanation.as(57)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(58)
+#: Script/UI/HOLCommandExplanation.as(58)
 msgctxt "HOLCommandExplanation,UnitPenetration"
 msgid "ignore {0} % de l'armure"
 msgstr "ignore {0} % de l'armure"
 
 #. Key:	LayBrotherEffect
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(59)
-#: Script/UI/HOLCommandExplanation.as(59)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(60)
+#: Script/UI/HOLCommandExplanation.as(60)
 msgctxt "HOLGameScreen,LayBrotherEffect"
 msgid "Se défend bien ; collecte plus vite pendant une croisade"
 msgstr "Se défend bien ; collecte plus vite pendant une croisade"
 
 #. Key:	ListSeparator
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(61)
-#: Script/UI/HOLCommandExplanation.as(61)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(62)
+#: Script/UI/HOLCommandExplanation.as(62)
 msgctxt "HOLGameScreen,ListSeparator"
 msgid ", "
 msgstr ", "
 
 #. Key:	BuildingPopulation
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(64)
-#: Script/UI/HOLCommandExplanation.as(64)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(65)
+#: Script/UI/HOLCommandExplanation.as(65)
 msgctxt "HOLCommandExplanation,BuildingPopulation"
 msgid "augmente la population maximale"
 msgstr "augmente la population maximale"
 
 #. Key:	BuildingDeposit
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(65)
-#: Script/UI/HOLCommandExplanation.as(65)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(66)
+#: Script/UI/HOLCommandExplanation.as(66)
 msgctxt "HOLCommandExplanation,BuildingDeposit"
 msgid "les récoltes y sont déposées"
 msgstr "les récoltes y sont déposées"
 
 #. Key:	BuildingTrains
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(66)
-#: Script/UI/HOLCommandExplanation.as(66)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(67)
+#: Script/UI/HOLCommandExplanation.as(67)
 msgctxt "HOLCommandExplanation,BuildingTrains"
 msgid "forme des unités"
 msgstr "forme des unités"
 
 #. Key:	BuildingResearches
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(67)
-#: Script/UI/HOLCommandExplanation.as(67)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(68)
+#: Script/UI/HOLCommandExplanation.as(68)
 msgctxt "HOLCommandExplanation,BuildingResearches"
 msgid "recherche des technologies"
 msgstr "recherche des technologies"
 
 #. Key:	BuildingGarrison
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(68)
-#: Script/UI/HOLCommandExplanation.as(68)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(69)
+#: Script/UI/HOLCommandExplanation.as(69)
 msgctxt "HOLCommandExplanation,BuildingGarrison"
 msgid "abrite jusqu'à {0} unités"
 msgstr "abrite jusqu'à {0} unités"
 
 #. Key:	BuildingShoots
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(69)
-#: Script/UI/HOLCommandExplanation.as(69)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(70)
+#: Script/UI/HOLCommandExplanation.as(70)
 msgctxt "HOLCommandExplanation,BuildingShoots"
 msgid "tire sur les ennemis proches"
 msgstr "tire sur les ennemis proches"
 
 #. Key:	BuildingField
-#. SourceLocation:	Script/UI/HOLCommandExplanation.as(70)
-#: Script/UI/HOLCommandExplanation.as(70)
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(71)
+#: Script/UI/HOLCommandExplanation.as(71)
 msgctxt "HOLCommandExplanation,BuildingField"
 msgid "crée un champ à récolter"
 msgstr "crée un champ à récolter"
+
+#. Key:	MarketText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(75)
+#: Script/UI/HOLCommandExplanation.as(75)
+msgctxt "HOLCommandExplanation,MarketText"
+msgid "Achète et vend de la nourriture, du bois et de la pierre contre de l'or ; le cours, commun à tous les joueurs, bouge à chaque échange."
+msgstr "Achète et vend de la nourriture, du bois et de la pierre contre de l'or ; le cours, commun à tous les joueurs, bouge à chaque échange."
+
+#. Key:	PalisadeText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(77)
+#: Script/UI/HOLCommandExplanation.as(77)
+msgctxt "HOLCommandExplanation,PalisadeText"
+msgid "Mur de bois posé en ligne : bloque le passage."
+msgstr "Mur de bois posé en ligne : bloque le passage."
+
+#. Key:	StoneWallText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(78)
+#: Script/UI/HOLCommandExplanation.as(78)
+msgctxt "HOLCommandExplanation,StoneWallText"
+msgid "Mur de pierre posé en ligne : bloque le passage, plus solide que la palissade."
+msgstr "Mur de pierre posé en ligne : bloque le passage, plus solide que la palissade."
+
+#. Key:	GateText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(80)
+#: Script/UI/HOLCommandExplanation.as(80)
+msgctxt "HOLCommandExplanation,GateText"
+msgid "Porte dans le mur : laisse passer vos unités, reste fermée aux autres joueurs."
+msgstr "Porte dans le mur : laisse passer vos unités, reste fermée aux autres joueurs."
+
+#. Key:	DamnedPitText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(83)
+#: Script/UI/HOLCommandExplanation.as(83)
+msgctxt "HOLCommandExplanation,DamnedPitText"
+msgid "Tant qu'une Fosse tient debout, le Guerrier damné coûte {0} % de moins ; on y recherche les Lames empoisonnées."
+msgstr "Tant qu'une Fosse tient debout, le Guerrier damné coûte {0} % de moins ; on y recherche les Lames empoisonnées."
+
+#. Key:	CursedCemeteryText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(85)
+#: Script/UI/HOLCommandExplanation.as(85)
+msgctxt "HOLCommandExplanation,CursedCemeteryText"
+msgid "Une unité d'un autre joueur qui meurt à {0} m ou moins du Cimetière se relève en Squelette de votre camp pendant {1} s ({2} au plus à la fois)."
+msgstr "Une unité d'un autre joueur qui meurt à {0} m ou moins du Cimetière se relève en Squelette de votre camp pendant {1} s ({2} au plus à la fois)."
+
+#. Key:	CrusadePreacherText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(87)
+#: Script/UI/HOLCommandExplanation.as(87)
+msgctxt "HOLCommandExplanation,CrusadePreacherText"
+msgid "Ne combat pas. Tant qu'il est en vie, un pèlerin rejoint vos croisades toutes les {0} s ({1} au plus)."
+msgstr "Ne combat pas. Tant qu'il est en vie, un pèlerin rejoint vos croisades toutes les {0} s ({1} au plus)."
+
+#. Key:	StandardBearerText
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(89)
+#: Script/UI/HOLCommandExplanation.as(89)
+msgctxt "HOLCommandExplanation,StandardBearerText"
+msgid "Ne combat pas ; son étendard n'a pas encore d'effet."
+msgstr "Ne combat pas ; son étendard n'a pas encore d'effet."
 
 #. Key:	Accept
 #. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(22)

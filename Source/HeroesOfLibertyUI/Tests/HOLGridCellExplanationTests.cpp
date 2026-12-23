@@ -53,7 +53,8 @@ bool FHOLGridCellTooltipExplanationTest::RunTest(const FString& Parameters)
 	Cost[EHOLResource::Wood] = 150;
 	Cell->SetCommand(Name, EHOLGridCellState::Ready);
 	Cell->SetTooltip(Name, Cost, FHOLResources(), Effect);
-	TestEqual(TEXT("without an explanation the tooltip is the name, the cost and the effect (as before)"), Cell->DescribeTooltip(), FString(TEXT("Caserne | W 150 | Produit : Lancier")));
+	// CELEBORN-1715: without an explanation, the cell's text is drawn under the name, before the cost (HeroesOfLiberty.UI.GridCell.TooltipTextUnderName).
+	TestEqual(TEXT("without an explanation the tooltip is the name, the text, then the cost"), Cell->DescribeTooltip(), FString(TEXT("Caserne | Produit : Lancier | W 150")));
 
 	Cell->SetTooltipExplanation(Explanation);
 	TestEqual(TEXT("the explanation is kept"), Cell->GetTooltipExplanation().ToString(), Explanation.ToString());
@@ -106,6 +107,101 @@ bool FHOLGridCellTooltipExplanationTest::RunTest(const FString& Parameters)
 	Cell->SetTooltipExplanation(Explanation);
 	Cell->SetTooltipExplanation(FText());
 	TestTrue(TEXT("an empty explanation hides the line"), ExplanationText->GetVisibility() == ESlateVisibility::Collapsed);
+	return true;
+}
+
+// CELEBORN-1715 (D1104, user's decision 2026-12-23 « sous le nom partout »): every cell's tooltip reads in the same order, name / explanation / cost. A technology, an order or
+// an ability has no explanation from the script (HOLCommandExplanation::ForGridType gives none): its text (SetTooltip's effect) IS what it does, so it is drawn right under
+// the name, before the cost, like a unit's or a building's explanation; a cell with an explanation keeps its effect line (figures, a reason) under the cost.
+// RED while the effect stays under the cost. To SEE RED again: in UHOLGridCell::ShowTooltipTexts, always draw the effect under the cost.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellTooltipTextUnderNameTest, "HeroesOfLiberty.UI.GridCell.TooltipTextUnderName",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellTooltipTextUnderNameTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	const FText Name = FText::FromString(TEXT("Attaque de melee I"));
+	const FText Effect = FText::FromString(TEXT("+1 attaque au corps a corps"));
+	FHOLResources Cost;
+	Cost[EHOLResource::Food] = 100;
+	Cost[EHOLResource::Gold] = 50;
+	Cell->SetCommand(Name, EHOLGridCellState::Ready);
+	Cell->SetTooltip(Name, Cost, FHOLResources(), Effect);
+
+	UBorder* Panel = Cast<UBorder>(Cell->GetToolTip());
+	UPanelWidget* Column = Panel ? Cast<UPanelWidget>(Panel->GetContent()) : nullptr;
+	if (!TestNotNull(TEXT("the cell's tooltip is its panel, a column"), Column))
+	{
+		return false;
+	}
+	UTextBlock* UnderName = nullptr;
+	UTextBlock* UnderCost = nullptr;
+	for (int32 Index = 0; Index < Column->GetChildrenCount(); ++Index)
+	{
+		UWidget* Child = Column->GetChildAt(Index);
+		const FName ChildName = Child ? Child->GetFName() : NAME_None;
+		if (ChildName == TEXT("TooltipExplanation")) { UnderName = Cast<UTextBlock>(Child); }
+		else if (ChildName == TEXT("TooltipEffect")) { UnderCost = Cast<UTextBlock>(Child); }
+	}
+	if (!TestNotNull(TEXT("the line under the name"), UnderName) || !TestNotNull(TEXT("the line under the cost"), UnderCost))
+	{
+		return false;
+	}
+	auto Drawn = [](const UTextBlock* Text) { return Text->GetVisibility() != ESlateVisibility::Collapsed && Text->GetVisibility() != ESlateVisibility::Hidden; };
+
+	// A technology given by the C++ frame alone (no SetTooltipExplanation call).
+	TestEqual(TEXT("a technology: name, its text, then its cost"), Cell->DescribeTooltip(), FString(TEXT("Attaque de melee I | +1 attaque au corps a corps | F 100 | G 50")));
+	TestEqual(TEXT("its text is drawn under the name"), UnderName->GetText().ToString(), Effect.ToString());
+	TestTrue(TEXT("the line under the name is drawn"), Drawn(UnderName));
+	TestFalse(TEXT("nothing under the cost"), Drawn(UnderCost));
+
+	// The script's empty explanation (HOLCommandGridPanel gives ForGridType's, empty for a technology): the same.
+	Cell->SetTooltipExplanation(FText());
+	TestEqual(TEXT("an empty explanation: the text stays under the name"), Cell->DescribeTooltip(), FString(TEXT("Attaque de melee I | +1 attaque au corps a corps | F 100 | G 50")));
+	TestEqual(TEXT("and it is drawn there"), UnderName->GetText().ToString(), Effect.ToString());
+	TestTrue(TEXT("the line under the name is still drawn"), Drawn(UnderName));
+	TestFalse(TEXT("still nothing under the cost"), Drawn(UnderCost));
+	TestTrue(TEXT("the script's explanation stays empty"), Cell->GetTooltipExplanation().IsEmpty());
+
+	// An explanation given: it takes the place under the name, the effect line goes under the cost.
+	const FText Explanation = FText::FromString(TEXT("Forme des unites"));
+	Cell->SetTooltipExplanation(Explanation);
+	TestEqual(TEXT("with an explanation: name, explanation, cost, effect"), Cell->DescribeTooltip(), FString(TEXT("Attaque de melee I | Forme des unites | F 100 | G 50 | +1 attaque au corps a corps")));
+	TestEqual(TEXT("the explanation under the name"), UnderName->GetText().ToString(), Explanation.ToString());
+	TestEqual(TEXT("the effect under the cost"), UnderCost->GetText().ToString(), Effect.ToString());
+	TestTrue(TEXT("the effect line is drawn"), Drawn(UnderCost));
+
+	// An order without a cost: name, text.
+	Cell->SetTooltip(FText::FromString(TEXT("Arret")), FHOLResources(), FHOLResources(), FText::FromString(TEXT("Annule les ordres et le combat")));
+	TestEqual(TEXT("an order: name, text"), Cell->DescribeTooltip(), FString(TEXT("Arret | Annule les ordres et le combat")));
+	TestEqual(TEXT("its text under the name"), UnderName->GetText().ToString(), FString(TEXT("Annule les ordres et le combat")));
+	TestFalse(TEXT("nothing under the (absent) cost"), Drawn(UnderCost));
+
+	// No text at all: no line.
+	Cell->SetTooltip(FText::FromString(TEXT("Maison")), FHOLResources(), FHOLResources(), FText());
+	TestFalse(TEXT("no text: no line under the name"), Drawn(UnderName));
+	TestFalse(TEXT("no text: no line under the cost"), Drawn(UnderCost));
 	return true;
 }
 
