@@ -260,6 +260,21 @@ void UHOLGridCell::SetCommand(const FText& InName, const EHOLGridCellState InSta
 	SetIsEnabled(InState != EHOLGridCellState::Disabled);
 }
 
+// ARWEN-1156x stub (red first): no icon yet; the fix follows in the next commit.
+void UHOLGridCell::SetIcon(const FString& IconPath)
+{
+}
+
+FString UHOLGridCell::GetIconPath() const
+{
+	return FString();
+}
+
+bool UHOLGridCell::HasIcon() const
+{
+	return false;
+}
+
 void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 {
 	using namespace UE::HeroesOfLiberty::UI::GridCell;

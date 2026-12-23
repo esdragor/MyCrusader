@@ -1519,6 +1519,12 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	return true;
 }
 
+// ARWEN-1156x stub (red first): no icon path yet; the fix follows in the next commit.
+FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey)
+{
+	return FString();
+}
+
 int32 UHOLGameScreen::GetBoundTier() const
 {
 	return BoundPlayerState.IsValid() && BoundTableState.IsValid() ? BoundTableState->GetTier(BoundPlayerState->GetPlayerIndex()) : INDEX_NONE;
