@@ -50,12 +50,15 @@ Constat du 2026-12-23 (FARAMIR-0957, valeurs lues dans la branche faramir-v6-093
   - **Reste du dossier** : T10 (scénarios, dont `disconnect_look` à rejouer) ; aucun scénario n'a été joué dans cette relecture.
 
 ## Avancement
+- FARAMIR-0957 (2026-12-23 10:0x, faramir-v6-0935 b2aeb3135, sans C++) : section « Valeurs actuelles (lues dans le code) » ecrite dans la branche : detection 20 s, fenetre 180 s figee par la pause, fin de fenetre par les camps (D718), IA qui tient le siege (economie, defense, cavalerie legere, aucune vague ni duel), bandeau, reconnexion toutes les 3 s : conformes au GDD ; a verifier : rayon de la base tenue (provisoire), IA remplacante en Diplomatie, pause levee d office, bouton Annuler ; a integrer
 
 - Déconnexion : T0 à T9 faits ; reste T10 (scénarios, dont `disconnect_look` à rejouer), à vérifier
 
 ## Tâches
+- [ ] {prio:345 wt:libre} (docs + essai, Deconnexion, D720 / D721 / D722, FARAMIR-0957 2026-12-23) verifier les 4 points « A verifier » de la section « Valeurs actuelles » (rayon de la base tenue par l IA, IA remplacante muette en Diplomatie, pause levee d office si son auteur se deconnecte, bouton Annuler de l ecran de reconnexion) puis T10 : rejouer disconnect_look.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-09 13:55 (CELEBORN-1352, sans C++) : T10 disconnect_look DEJA FAIT, rien a rejouer : l'utilisateur l'a joue sur le build de main (Elrond, af7f494) le 2026-11-07 15:4x = OK (pastille 'Connexion perdue', pastille 'IA', bandeau 3:00, retour ; geste interne hol.Net.FakeLoss), commit 65d8f132 ; preflight PASS de GLORFINDEL-15 (12:53) ; scenarios disconnect_1v1 / hold / pause / review / team presents dans Tools\Scenarios. Ligne suivante d'EtapeDefini.md prise sans essai ni decision : Diplomatie 'Q + clic sur un neutre' = jamais reproduit, a rouvrir seulement si l'utilisateur le revoit (rien a faire) ; 'Sa posture' dans main (d64af895), validation de l'utilisateur toujours a confirmer. La ligne Avancement ci-dessus est perimee (a retirer a la fusion de la session principale).
+- 2026-12-23 10:0x FARAMIR-0957 (faramir-v6-0935 b2aeb3135, docs, sans C++, rouge sans objet) : 2e chapitre non commence = Deconnexion.md (domaine pris dans Domaines_pris.md 10:02 ; git log --all --grep Deconnexion.md vide). Lu : HOLDisconnectRules.h/.cpp, HeroesOfLibertyGameModeBase.cpp:97-163 et :335, HOLGameState.h:796, HOLManagerClientRules.cpp:575-600, DefaultEngine.ini:130, HOLAIHold.as, HOLPlayerTable.as:165-173. Reste : 4 points a verifier (tache prio:345), T10 (disconnect_look).

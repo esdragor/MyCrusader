@@ -74,13 +74,16 @@ Constat du 2026-12-23 (FARAMIR-0957, valeurs lues dans la branche faramir-v6-093
   - **Marche de la malédiction** : le texte de la ligne `NecroticCurse` d'`Effects.csv` promet « 30 % de marche en moins » alors que D704 exclut la vitesse du moral ; ce volet de marche n'a pas été retrouvé dans le code lu.
 
 ## Avancement
+- FARAMIR-0957 (2026-12-23 10:0x, faramir-v6-0935 f26d502b8, sans C++) : section « Valeurs actuelles (lues dans le code) » ecrite dans la branche : moteur 100 % C++ (HOLMoraleRules, processeur Mass, Effects.csv 8 lignes), plafonds et valeurs du GDD conformes ; ecarts a valider : bonus de heros aussi aux coequipiers et allies (D994 dit proprietaire seul), source d attenuation du Moine Lumineux absente (seule hol.Morale.Attenuate par camp), Lumiere sacree a la pose seulement, pastille dans le bloc de selection seulement ; a integrer
 
 - Moral : M1 et M2 dans main ; suite dans les tâches S2 de `SocleDesFactions.md`, M3 à M11 à comparer au journal archivé ; chiffres (plafonds, intensités, rayons) à régler à chaque étape
 
 ## Tâches
 - [ ] {prio:115 wt:libre} (C++ Mass + données, Moral, D706 ; relevé du 2026-12-10, aucune ligne avant) Atténuation par le Moine Lumineux : aura passive de 6 m, sans commande, plusieurs Moines non cumulés, qui atténue les malus de moral des unités du camp dans son rayon (durée des effets temporaires, intensité des auras, sources additionnées plafonnées à 75 %). Aujourd'hui seule la commande de développement hol.Morale.Attenuate le fait, et pour tout le camp. Test rouge d abord.
+- [ ] {prio:344 wt:libre} (docs + decision, Moral, D704 / D706 / D707 / D994, FARAMIR-0957 2026-12-23) trancher les 7 points « A valider » de la section « Valeurs actuelles » de ce document (bonus de heros aux coequipiers et allies, voie de la source d attenuation du Moine Lumineux, Lumiere sacree a la pose, pastille hors du bloc de selection, 4 effets au plus, malus du duel sur le seul camp perdant, marche de la malediction) ; puis lot C++ des ecarts retenus.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 - 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:115).
+- 2026-12-23 10:0x FARAMIR-0957 (faramir-v6-0935 f26d502b8, docs, sans C++, rouge sans objet) : chapitre non commence choisi = Moral.md (domaine pris dans Domaines_pris.md 09:58 ; git log --all --grep Moral.md vide). Lu : HOLMoraleRules.h/.cpp (plafonds 40/30 infligés, 50/50 recus, 30/30 cadence ; 4 effets ; 75 % d attenuation ; immunite 5 s), Effects.csv (8 lignes), HOLMoraleProcessor.cpp (cibles, auras, Paysans exclus, coequipiers et allies atteints), HOLUnitSubsystem.cpp (rage, malediction), HOLFactionPowerServer.as (Lumiere sacree), HOLMoraleView.as (pastille). Reste : 7 points a valider (tache prio:344).
