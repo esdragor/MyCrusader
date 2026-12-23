@@ -64,6 +64,25 @@ $mgLate = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase
 Check ($mgLate -match '(?m)^FAIL br3 : .*REFUSE' -and -not ($mgLate -match '(?m)^PASS br3')) 'L27 prio:19 merge (ordinaire) : branche en retard (vrai REFUSE, RESULTAT : BLOQUE) -> FAIL qui cite la cause' $mgLate
 $mgLateI = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -MainDir $MgMain -MainRoot $MgMain -AgentName INTEG-MG -Integration -Branches br3 2>&1 | Out-String
 Check ($mgLateI -match '(?m)^WARN br3 : .*\(1\) WARN' -and -not ($mgLateI -match '(?m)^FAIL br3')) 'L27 prio:19 merge (-Integration, AgentName INTEG-MG) : branche en retard -> WARN (AGTABLE-1155), pas de FAIL' $mgLateI
+# FARAMIR-1925b (1) : preflight_merge qui n'imprime AUCUNE ligne RESULTAT (script plante / remplace) = FAIL qui le dit, jamais un faux PASS (ni sur un sujet 'refused', ni sur une sortie vide)
+$MgStub = Join-Path $Tmp 'mg_stub'
+New-MgMain $MgStub @('Plain subject')
+Set-Content -Path (Join-Path $MgStub 'Tools\AutoJourney\preflight_merge.ps1') -Value 'Write-Output "br1 = abc1234 19:00 Power refused on cooldown"; exit 0'
+& git.exe -C $MgStub add . 2>&1 | Out-Null
+& git.exe -C $MgStub -c user.name=t -c user.email=t@t commit -q -m 'stub preflight' 2>&1 | Out-Null
+foreach ($mgMode in 'ordinaire', 'integration') {
+  $mgArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Merge', '-MainDir', $MgStub, '-MainRoot', $MgStub, '-AgentName', $(if ($mgMode -eq 'integration') { 'INTEG-MG' } else { 'NEW-MG' }))
+  if ($mgMode -eq 'integration') { $mgArgs += '-Integration' }
+  $mgN = & powershell.exe @mgArgs '-Branches' 'br1' 2>&1 | Out-String
+  Check ($mgN -match '(?m)^FAIL br1 : .*aucune ligne RESULTAT' -and -not ($mgN -match '(?m)^PASS br1')) "FARAMIR-1925b merge ($mgMode) : preflight_merge sans ligne RESULTAT -> FAIL qui le dit, pas de faux PASS" $mgN
+}
+# FARAMIR-1925b (2) : une branche INCONNUE ne doit pas passer le pre-vol ('git rev-list' echoue, le compte vaut 0, preflight_merge disait 'avance rapide possible')
+foreach ($mgMode in 'ordinaire', 'integration') {
+  $mgArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Merge', '-MainDir', $MgMain, '-MainRoot', $MgMain, '-AgentName', $(if ($mgMode -eq 'integration') { 'INTEG-MG' } else { 'NEW-MG' }))
+  if ($mgMode -eq 'integration') { $mgArgs += '-Integration' }
+  $mgU = & powershell.exe @mgArgs '-Branches' 'no-such-branch' 2>&1 | Out-String
+  Check ($mgU -match '(?m)^FAIL no-such-branch : ' -and -not ($mgU -match '(?m)^PASS no-such-branch')) "FARAMIR-1925b merge ($mgMode) : branche inconnue -> FAIL, jamais 'avance rapide possible'" $mgU
+}
 if ($Only -eq 'merge') {
   Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
   Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc L27 prio:19 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
