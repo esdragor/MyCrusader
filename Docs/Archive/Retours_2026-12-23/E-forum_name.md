@@ -21,5 +21,6 @@ CE QU'IL FAUT REGARDER (3 min au plus) :
 Commande complète (règle 13, 2026-11-14) : chaque commande est écrite en entier, copiable telle quelle.
 Lancer UNE commande : `powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\MyCrusader\Tools\Scenarios\play.ps1 forum_name -Root C:\Users\baudo\Documents\MyCrusader`
 Durée : environ 1 min (le scénario dure environ 30 s). Réponse attendue : `OK`, `BUG: ...` ou `REGLAGE: ...`
+Recette independante GLORFINDEL-0830 (2026-12-23 08:3x-08:44, main c2ed2d631, binaire a jour) : preflight forum_name PASS puis play.ps1 -Hidden -Root Glorfindel (editeur en file 163 s, jeu coupe a 120 s). PNG OUVERTS et vus : forum_name_fr = Forum selectionne (cadre blanc), bloc du bas 'Forum', PV 2400/2400, Vies 2 ; _en = 'Forum' (pas 'Main Center') ; _ja = bloc 'machi no chuushin' (pas honkyochi), HUD japonais. Defaut vu : cases W et X (Bientot / Coming soon) : en anglais le petit libelle 'Improved Alarm Bell' / 'Garrison Levy' chevauche la lettre de touche W / X. STATUT : VU A L'ECRAN (rendu hors ecran), aucun humain.
 
-Réponse:
+Reponse: OK (utilisateur, 2026-12-23 11:3x, REPONSES-1134 ; joue sur le worktree C:\Users\baudo\Documents\HeroesOfLiberty-Legolas, branche essais-2312 = main 07cb44620 (docs seuls depuis 71519eb76), binaire du 11:01, Get-StaleBinaryProblem vide ; pre-vol PASS d ESSAIS-2312 : Docs\Rapports\LEGOLAS-2312-preflight-forum_name.txt du worktree Legolas)
