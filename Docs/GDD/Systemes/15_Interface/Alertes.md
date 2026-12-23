@@ -29,11 +29,14 @@
 > Note de lecture (découpage des docs, D624) : Valeurs précisées par D630 ; la durée d'une passe est celle de D630 (0,75 s, voir le journal).
 
 ## Avancement
+- FARAMIR-0935b (2026-12-23 09:5x, faramir-v6-0935 745705467, sans C++) : section « Valeurs actuelles (lues dans le code) » ecrite dans la branche : mineures D804 B codees (30 s, 15 s, 8 s), bandeau majeur alimente par les seuls messages du forum (CrusadeCalled, forum tenu...) , pas de heraut par faction (ping moteur), Tour livree / evenement mondial / mini-croisade absents du bandeau ; reste : lot C++ des alertes majeures, a integrer
 
 ## Tâches
+- [ ] {prio:343 wt:libre} (C++, Interface, D202, FARAMIR-0935 2026-12-23) Alertes majeures manquantes : evenements du forum pour mini-croisade contre soi, Tour livree sur ses murs, evenement mondial (hors Volcan) et attaque du centre, vers le bandeau (FHOLForumAlert) ; textes a ecrire (aucun dans le GDD), voix du heraut par faction a decider.
 
 ## Journal
 
 Détail daté, le plus récent en dernier.
 
 - 2026-12-01, vérification d'un écart entre les textes et le jeu (E40, D669, D630) : RÉGLÉ. La réponse la plus récente de l'utilisateur tranche : « Autre : 24 px, 0,75 s » (`Q-minimap-alerts-vitesse`, 2026-11-02, citée dans `Docs/Archive/Journaux/InterfaceInProgress.md:230`) ; D630 l'écrit, tandis que D669 note après coup la réponse antérieure du 2026-11-01 (18:25, 1 s, même journal l. 228), donc son numéro plus grand ne la rend pas plus récente. Le code suit D630 : 24 px, 0,75 s et 6 s (`HOLMinimapView.cpp:29`, `:35`, `:37`, employés l. 170 et 222), et `HOLMinimapRules_Test.as:214` vérifie 0,75 s. D669 est remplacée pour la durée d'une passe.
+- 2026-12-23 09:5x FARAMIR-0935b (faramir-v6-0935 745705467, docs, sans C++, rouge sans objet) : chapitre non commence choisi = Alertes.md (domaine pris 09:41). Chaine lue : HOLAlertRules.as (mineures), HOLAlertBanner.as + HOLForumMessages.h/.cpp (FHOLForumAlert, 4 s / 0,5 s / 1,5 s / 2 en attente), HOLMinimapView.cpp:29-38, HOLVolcanoBanner.as. Reste : A valider (5 points), tache prio:343.

@@ -25,6 +25,7 @@
 **D660** (Biomes B0/B1, § 8, règles pures de Faramir du 2026-11-03, **valeurs provisoires à confirmer**) : le premier choix de la liste du salon est « défaut de la carte » (`MapDefault` = -1) ; le biome neige ne porte aucune texture de sol tant qu'une texture CC0 n'est pas choisie ; les couleurs des 5 biomes sont celles des ambiances de `ambience.py`.
 
 ## Avancement
+- Chapitre Valeurs actuelles (lues dans le code) ecrit par HALDIR-1027 (branche haldir-v6-0935, commit e40a31ffb, docs seules, rien lance) ; reste : 5 points A valider (Defaut ne lit pas la table du biome de la carte, neige sans texture, densites de reference communes).
 
 ## Tâches
 - [x] {prio:266 wt:Sauron} (script, Biomes, D656) Recolorer le decor d'identite de la carte (HOLBiome::RecolorIdentity via HOLBiomeApply::IdentityColorOf, HOLBiomeApplier.RecolorIdentityDecor) : branche biome-recolor-1315, 3 commits (SAURON-1320), tests 2855/2855, a voir en jeu (Cols en neige).
@@ -34,3 +35,4 @@
 Détail daté, le plus récent en dernier.
 - 2026-12-10 relevé suivi / code (relevé complet, étape 7b) : 1 ajoutée (prio:266).
 - 2026-12-12 13:41 SAURON-1320 : decor d'identite recolore par le biome (HOLBiomeApplier.RecolorIdentityDecor sur les composants Decor_<kind> du decor cuit ; matiere d'origine rendue au retour a la carte). Rouge 2852/2855 vu a 13:29, vert 2855/2855 a 13:40. Branche biome-recolor-1315, merge main non fait. Rendu en jeu non regarde.
+- 2026-12-23 10:41 HALDIR-1027 : section Valeurs actuelles (lues dans le code) ajoutee a Biomes.md sur haldir-v6-0935 (e40a31ffb, merge main b0d834502). Constat : la regle est codee (5 lignes de table, liste du salon a 6 choix, poseur UHOLBiomeApplier, decor generique + recoloration du decor d identite) alors que l en-tete de la Regle dit rien code. A valider : Defaut (cle default) ne pose rien, le monde garde l aspect cuit de la carte, donc l etiquette Defaut du salon peut differer du monde. Docs seules, aucun test lance.
