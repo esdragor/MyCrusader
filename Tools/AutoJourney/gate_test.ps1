@@ -1,7 +1,7 @@
 # gate_test.ps1 : test d'effet des outils de processus (L7-1, L7-4, L7-6, L7-8, L7-2). Aucun C++, aucun editeur.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier>   (sortie : PASS/FAIL par cas, code 1 s'il y a un FAIL)
 # Les cas travaillent sur de FAUX worktrees dans %TEMP% (processus factices, DLL factice, Retours factice).
-param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch) ; 'rapports' : seul le bloc prio:332 (Close : -Fix des rapports non suivis) ; 'foreign' : seul le bloc prio:339 (Close : worktrees d'une autre session sautes)
+param([string]$Only = '')   # 'editeurs' : seul le bloc TOOLS-1505 (plafond EDITEURS du gate Launch) ; 'rapports' : seul le bloc prio:332 (Close : -Fix des rapports non suivis) ; 'foreign' : seul le bloc prio:339 (Close : worktrees d'une autre session sautes) ; 'merge' : seul le bloc L27 prio:19 (Merge : seule la ligne RESULTAT de preflight_merge compte)
 $ErrorActionPreference = 'Continue'
 $Here =Split-Path -Parent $MyInvocation.MyCommand.Path
 $Gate = Join-Path $Here 'session_gate.ps1'
@@ -26,6 +26,68 @@ Check ($cErr -eq '' -and $cDelta -eq 1 -and $cOut -match '(?m)^FAIL ELROND-1357 
 if ($env:HOL_GATE_ONLY -eq 'check') { Write-Output ("=> {0} PASS, {1} FAIL (HOL_GATE_ONLY=check)" -f $Passes, $Fails); if ($Fails -gt 0) { exit 1 } else { exit 0 } }
 $Tmp = Join-Path ([IO.Path]::GetTempPath()) ('gatetest-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $Tmp | Out-Null
+# --- L27 prio:19 (FARAMIR-1925) : session_gate -Phase Merge ne lit que la ligne RESULTAT de preflight_merge.ps1. Avant, il cherchait REFUSE|BLOQUE dans TOUTE la sortie,
+# sujet de commit compris : 'Power refused on cooldown' faisait echouer merge_integ alors que preflight_merge disait 'RESULTAT : avance rapide possible'.
+# Teste sur le chemin ordinaire ET sur -Integration -AgentName (brief_commun 3n). Les verdicts attendus viennent de preflight_merge.ps1 lui-meme (vrai script copie dans le faux main).
+# Lancer ce seul bloc : powershell -File gate_test.ps1 -Only merge
+function New-MgMain([string]$Dir, [string[]]$Subjects) {
+  New-Item -ItemType Directory -Path (Join-Path $Dir 'Tools\AutoJourney') -Force | Out-Null
+  & git.exe -C $Dir init -q -b main 2>&1 | Out-Null
+  Copy-Item (Join-Path $Here 'preflight_merge.ps1') (Join-Path $Dir 'Tools\AutoJourney\preflight_merge.ps1')
+  & git.exe -C $Dir add . 2>&1 | Out-Null
+  & git.exe -C $Dir -c user.name=t -c user.email=t@t commit -q -m 'init' 2>&1 | Out-Null
+  $n = 0
+  foreach ($subj in $Subjects) {
+    $n++
+    & git.exe -C $Dir checkout -q -b ("br$n") main 2>&1 | Out-Null
+    Set-Content -Path (Join-Path $Dir ("f$n.txt")) -Value 'x'
+    & git.exe -C $Dir add . 2>&1 | Out-Null
+    & git.exe -C $Dir -c user.name=t -c user.email=t@t commit -q -m $subj 2>&1 | Out-Null
+    & git.exe -C $Dir checkout -q main 2>&1 | Out-Null
+  }
+}
+$MgMain = Join-Path $Tmp 'mg_main'
+New-MgMain $MgMain @('Power refused on cooldown', 'Unit bloque par un mur', 'Plain subject')
+foreach ($mgMode in 'ordinaire', 'integration') {
+  $mgArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Merge', '-MainDir', $MgMain, '-MainRoot', $MgMain, '-AgentName', $(if ($mgMode -eq 'integration') { 'INTEG-MG' } else { 'NEW-MG' }))
+  if ($mgMode -eq 'integration') { $mgArgs += '-Integration' }
+  $mgR = & powershell.exe @mgArgs '-Branches' 'br1' 2>&1 | Out-String
+  Check ($mgR -match '(?m)^PASS br1 : pre-vol de fusion OK' -and -not ($mgR -match '(?m)^FAIL br1')) "L27 prio:19 merge ($mgMode) : sujet 'Power refused on cooldown' + RESULTAT avance rapide -> PASS, pas de faux FAIL" $mgR
+  $mgB = & powershell.exe @mgArgs '-Branches' 'br2' 2>&1 | Out-String
+  Check ($mgB -match '(?m)^PASS br2 : pre-vol de fusion OK' -and -not ($mgB -match '(?m)^FAIL br2')) "L27 prio:19 merge ($mgMode) : sujet 'Unit bloque par un mur' + RESULTAT avance rapide -> PASS, pas de faux FAIL" $mgB
+}
+# vrai blocage : main avance, br3 est en retard -> preflight_merge dit REFUSE + RESULTAT : BLOQUE ; chemin ordinaire = FAIL, -Integration = WARN (AGTABLE-1155), jamais un faux PASS
+Set-Content -Path (Join-Path $MgMain 'late.txt') -Value 'x'
+& git.exe -C $MgMain add late.txt 2>&1 | Out-Null
+& git.exe -C $MgMain -c user.name=t -c user.email=t@t commit -q -m 'main moves on' 2>&1 | Out-Null
+$mgLate = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -MainDir $MgMain -MainRoot $MgMain -AgentName NEW-MG -Branches br3 2>&1 | Out-String
+Check ($mgLate -match '(?m)^FAIL br3 : .*REFUSE' -and -not ($mgLate -match '(?m)^PASS br3')) 'L27 prio:19 merge (ordinaire) : branche en retard (vrai REFUSE, RESULTAT : BLOQUE) -> FAIL qui cite la cause' $mgLate
+$mgLateI = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Merge -MainDir $MgMain -MainRoot $MgMain -AgentName INTEG-MG -Integration -Branches br3 2>&1 | Out-String
+Check ($mgLateI -match '(?m)^WARN br3 : .*\(1\) WARN' -and -not ($mgLateI -match '(?m)^FAIL br3')) 'L27 prio:19 merge (-Integration, AgentName INTEG-MG) : branche en retard -> WARN (AGTABLE-1155), pas de FAIL' $mgLateI
+# FARAMIR-1925b (1) : preflight_merge qui n'imprime AUCUNE ligne RESULTAT (script plante / remplace) = FAIL qui le dit, jamais un faux PASS (ni sur un sujet 'refused', ni sur une sortie vide)
+$MgStub = Join-Path $Tmp 'mg_stub'
+New-MgMain $MgStub @('Plain subject')
+Set-Content -Path (Join-Path $MgStub 'Tools\AutoJourney\preflight_merge.ps1') -Value 'Write-Output "br1 = abc1234 19:00 Power refused on cooldown"; exit 0'
+& git.exe -C $MgStub add . 2>&1 | Out-Null
+& git.exe -C $MgStub -c user.name=t -c user.email=t@t commit -q -m 'stub preflight' 2>&1 | Out-Null
+foreach ($mgMode in 'ordinaire', 'integration') {
+  $mgArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Merge', '-MainDir', $MgStub, '-MainRoot', $MgStub, '-AgentName', $(if ($mgMode -eq 'integration') { 'INTEG-MG' } else { 'NEW-MG' }))
+  if ($mgMode -eq 'integration') { $mgArgs += '-Integration' }
+  $mgN = & powershell.exe @mgArgs '-Branches' 'br1' 2>&1 | Out-String
+  Check ($mgN -match '(?m)^FAIL br1 : .*aucune ligne RESULTAT' -and -not ($mgN -match '(?m)^PASS br1')) "FARAMIR-1925b merge ($mgMode) : preflight_merge sans ligne RESULTAT -> FAIL qui le dit, pas de faux PASS" $mgN
+}
+# FARAMIR-1925b (2) : une branche INCONNUE ne doit pas passer le pre-vol ('git rev-list' echoue, le compte vaut 0, preflight_merge disait 'avance rapide possible')
+foreach ($mgMode in 'ordinaire', 'integration') {
+  $mgArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Merge', '-MainDir', $MgMain, '-MainRoot', $MgMain, '-AgentName', $(if ($mgMode -eq 'integration') { 'INTEG-MG' } else { 'NEW-MG' }))
+  if ($mgMode -eq 'integration') { $mgArgs += '-Integration' }
+  $mgU = & powershell.exe @mgArgs '-Branches' 'no-such-branch' 2>&1 | Out-String
+  Check ($mgU -match '(?m)^FAIL no-such-branch : ' -and -not ($mgU -match '(?m)^PASS no-such-branch')) "FARAMIR-1925b merge ($mgMode) : branche inconnue -> FAIL, jamais 'avance rapide possible'" $mgU
+}
+if ($Only -eq 'merge') {
+  Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+  Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc L27 prio:19 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
+  if ($Fails -gt 0) { exit 1 } else { exit 0 }
+}
 # --- prio:332 (FARAMIR-0955) : l'etape de cloture (session_gate -Phase Close) releve les rapports NON SUIVIS de Docs\Rapports de la copie
 # principale aux fins de ligne MELEES (Write en LF puis Add-Content en CRLF), les nomme en WARN puis lance eol_check -Fix sur eux (CRLF, jamais
 # git add). Ni les rapports propres, ni les rapports LF seuls, ni un fichier SUIVI mixte hors Docs\Rapports ne sont touches. Teste sur le chemin
