@@ -1,9 +1,12 @@
+#include "Blueprint/WidgetTree.h"
+#include "Components/Widget.h"
 #include "Engine/Engine.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HUD/HOLGameScreen.h"
+#include "Match/HOLResources.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/ScopeExit.h"
 #include "Player/HOLCommandGrid.h"
@@ -153,6 +156,117 @@ bool FHOLGridCellIconCellTest::RunTest(const FString& Parameters)
 	Cell->LockWithReason(FText::FromString(TEXT("Verrouille")));
 	TestTrue(TEXT("a locked cell keeps its icon"), Cell->HasIcon());
 	TestTrue(TEXT("a locked cell is disabled"), Cell->GetState() == EHOLGridCellState::Disabled);
+	return true;
+}
+
+// ARWEN-1440i (D1104; RECETTE-1300 bug prio:4, ecran_hud_grille hud_grille_paysan / hud_grille_forum, hero_cells_dawn): a name on 2 lines (Camp de bucherons, Champ de tir,
+// Porte de palissade, Rangs du Paladin) overlapped the bottom of the icon. D1104: a cell WITH an icon draws the icon, its key letter and its status (Bientot, greyed); its name
+// is in its tooltip only. A cell WITHOUT an icon keeps its name in the cell, as before. The scenarios' reader (DescribeContent) still gives the command's name.
+// C++ test (not Angelscript): SetIcon, SetStatus, DescribeContent / DescribeTooltip and the cell's text blocks are not reachable from the script (no UFUNCTION).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellIconHidesNameTest, "HeroesOfLiberty.UI.GridCell.IconHidesName",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellIconHidesNameTest::RunTest(const FString& Parameters)
+{
+	const FString LumberCampPath = UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Build, TEXT("LumberCamp"), EHOLHeroAbility::Aura, NAME_None);
+	if (!TestTrue(TEXT("the LumberCamp icon loads (the test's icon)"), LoadsTexture(LumberCampPath)))
+	{
+		return false;
+	}
+
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell) || !TestNotNull(TEXT("the cell has its widget tree"), Cell->WidgetTree.Get()))
+	{
+		return false;
+	}
+	const UWidget* NameText = Cell->WidgetTree->FindWidget(TEXT("UnitName"));
+	const UWidget* KeyText = Cell->WidgetTree->FindWidget(TEXT("Key"));
+	const UWidget* StatusText = Cell->WidgetTree->FindWidget(TEXT("StatusText"));
+	if (!TestNotNull(TEXT("the cell has its name text"), NameText) || !TestNotNull(TEXT("the cell has its key text"), KeyText)
+		|| !TestNotNull(TEXT("the cell has its status text"), StatusText))
+	{
+		return false;
+	}
+	auto IsDrawn = [](const UWidget* Widget)
+	{
+		return Widget && Widget->GetVisibility() != ESlateVisibility::Collapsed && Widget->GetVisibility() != ESlateVisibility::Hidden;
+	};
+
+	const FText Name = FText::FromString(TEXT("Camp de bucherons"));
+	Cell->SetKey(FText::FromString(TEXT("Z")));
+	Cell->SetCommand(Name, EHOLGridCellState::Ready);
+	TestTrue(TEXT("a cell without an icon draws its name"), IsDrawn(NameText));
+
+	Cell->SetIcon(LumberCampPath);
+	TestTrue(TEXT("the icon is on the cell"), Cell->HasIcon());
+	TestFalse(TEXT("a cell with an icon does not draw its name (D1104: the name is in the tooltip)"), IsDrawn(NameText));
+	TestTrue(TEXT("a cell with an icon keeps its key letter"), IsDrawn(KeyText));
+	FHOLResources Cost;
+	Cost[EHOLResource::Wood] = 100;
+	Cell->SetTooltip(Name, Cost, FHOLResources(), FText::FromString(TEXT("Depot de bois")));
+	TestTrue(*FString::Printf(TEXT("the tooltip of a cell with an icon names the command (%s)"), *Cell->DescribeTooltip()), Cell->DescribeTooltip().StartsWith(Name.ToString()));
+	TestEqual(TEXT("the scenarios still read the command's name on a cell with an icon"), Cell->DescribeContent(), Name.ToString());
+
+	// A greyed cell with an icon and a status: the status stays drawn, the name does not.
+	Cell->SetCommand(Name, EHOLGridCellState::Greyed);
+	Cell->SetIcon(LumberCampPath);
+	Cell->SetStatus(FText::FromString(TEXT("Bientot")));
+	TestFalse(TEXT("a greyed cell with an icon and a status does not draw its name"), IsDrawn(NameText));
+	TestTrue(TEXT("a greyed cell with an icon keeps its status"), IsDrawn(StatusText));
+	TestTrue(*FString::Printf(TEXT("the scenarios read the status of a cell with an icon (%s)"), *Cell->DescribeContent()), Cell->DescribeContent().Contains(TEXT("Bientot")));
+
+	// A path that loads no texture: no icon, the name is drawn as before.
+	Cell->SetCommand(Name, EHOLGridCellState::Ready);
+	Cell->SetIcon(TEXT("/Game/UI/Icons/Buildings/T_Building_NoSuchBuilding.T_Building_NoSuchBuilding"));
+	TestTrue(TEXT("a cell whose icon path loads nothing draws its name"), IsDrawn(NameText));
+
+	// A cell reused for a command without an icon draws its name again.
+	Cell->SetCommand(Name, EHOLGridCellState::Ready);
+	Cell->SetIcon(LumberCampPath);
+	Cell->SetCommand(FText::FromString(TEXT("Chapelle de campagne")), EHOLGridCellState::Greyed);
+	TestTrue(TEXT("a cell reused for a command without an icon draws its name again"), IsDrawn(NameText));
+	TestEqual(TEXT("and it is the new name"), Cell->DescribeContent(), FString(TEXT("Chapelle de campagne")));
+
+	// A lock keeps the icon, the name stays out of the cell and in the tooltip.
+	Cell->SetCommand(Name, EHOLGridCellState::Ready);
+	Cell->SetIcon(LumberCampPath);
+	Cell->LockWithReason(FText::FromString(TEXT("Verrouille")));
+	TestTrue(TEXT("a locked cell keeps its icon"), Cell->HasIcon());
+	TestFalse(TEXT("a locked cell with an icon does not draw its name"), IsDrawn(NameText));
+	TestTrue(*FString::Printf(TEXT("the locked cell's tooltip names the command (%s)"), *Cell->DescribeTooltip()), Cell->DescribeTooltip().StartsWith(Name.ToString()));
+	return true;
+}
+
+// ARWEN-1440i (RECETTE-1300 bug prio:4): the two cells seen without an icon get a PROVISIONAL one (Placeholders.txt): the Field Chapel (V cell of the Peasant, Dawn; no mesh, its art
+// asset borrows the Chapel's icon) and the Paladin's Last Bulwark (E cell, level 10 ultimate; borrows the hero's Aura icon, the protection around the hero, which is on no grid cell).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellProvisionalIconsTest, "HeroesOfLiberty.UI.GridCell.ProvisionalIcons",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellProvisionalIconsTest::RunTest(const FString& Parameters)
+{
+	const FString FieldChapel = UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::Build, TEXT("FieldChapel"), EHOLHeroAbility::Aura, NAME_None);
+	TestTrue(*FString::Printf(TEXT("the Build cell of FieldChapel loads a texture (%s)"), *FieldChapel), LoadsTexture(FieldChapel));
+	const FString LastBulwark = UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::LastBulwark, NAME_None);
+	TestTrue(*FString::Printf(TEXT("the Last Bulwark cell loads a texture (%s)"), *LastBulwark), LoadsTexture(LastBulwark));
+	TestTrue(TEXT("the Last Bulwark icon is not the A or Z cell's (CloseRanks, Banner)"),
+		LastBulwark != UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::CloseRanks, NAME_None)
+		&& LastBulwark != UHOLGameScreen::GetGridCommandIconPath(EHOLGridCommand::HeroAbility, NAME_None, EHOLHeroAbility::Banner, NAME_None));
 	return true;
 }
 
