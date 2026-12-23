@@ -7,7 +7,7 @@ const int HOLXPCombat = 0;
 const int HOLXPCommand = 1;
 const int HOLXPDevelopment = 2;
 const int HOLXPExploration = 3;
-const int HOLXPMaxLevel = 6;
+const int HOLXPMaxLevel = 10;
 const double HOLXPTolerance = 0.001;
 
 bool HOLXPNear(double A, double B)
@@ -63,8 +63,8 @@ void Test_HeroXPTiers(FUnitTest& T)
 		const int Level = Index - 1;
 		T.AssertEquals(Tiers[Index], HOLHeroXPRead::GetTier(Level), "Level " + Level + ": tier " + Tiers[Index]);
 	}
-	// The prototype stops at level 6: the last tier it reaches is 2 (5 lives would need the level 9).
-	T.AssertEquals(2, HOLHeroXPRead::GetTier(HOLXPMaxLevel), "The prototype's last level: tier 2");
+	// CELEBORN-1925 (L53): the hero stops at level 10, which is past the level 9 of tier 3.
+	T.AssertEquals(3, HOLHeroXPRead::GetTier(HOLXPMaxLevel), "The last level (10): tier 3");
 	// D349: 2 lives at tier 0, then one more a tier, a fall takes one.
 	T.AssertEquals(3, HOLHeroXPRead::GetForumLives(HOLHeroXPRead::GetTier(3), 0), "Tier 1, no fall: 3 lives");
 	T.AssertEquals(3, HOLHeroXPRead::GetForumLives(HOLHeroXPRead::GetTier(6), 1), "Tier 2, one fall: 3 lives");
@@ -89,12 +89,14 @@ void Test_HeroXPLevels(FUnitTest& T)
 	// J8b-Q2: totals 200, 600, 1 300, 2 200, 3 300.
 	TArray<int> Expected;
 	Expected.Add(0); Expected.Add(200); Expected.Add(600); Expected.Add(1300); Expected.Add(2200); Expected.Add(3300);
-	for (int Level = 1; Level <= 6; ++Level)
+	// CELEBORN-1925 (L53): levels 7 to 10 at 4 600, 6 100, 7 800, 9 700.
+	Expected.Add(4600); Expected.Add(6100); Expected.Add(7800); Expected.Add(9700);
+	for (int Level = 1; Level <= 10; ++Level)
 	{
 		T.AssertEquals(Expected[Level - 1], HOLHeroXPRead::GetLevelXP(Level), "Level " + Level + " at " + Expected[Level - 1] + " XP");
 	}
 	T.AssertEquals(0, HOLHeroXPRead::GetLevelXP(0), "Below level 1: level 1's");
-	T.AssertEquals(3300, HOLHeroXPRead::GetLevelXP(7), "Above 6: level 6's");
+	T.AssertEquals(9700, HOLHeroXPRead::GetLevelXP(11), "Above 10: level 10's");
 
 	T.AssertEquals(1, HOLHeroXPRead::GetLevel(0), "0 XP: level 1");
 	T.AssertEquals(1, HOLHeroXPRead::GetLevel(199), "199: level 1");
@@ -105,7 +107,9 @@ void Test_HeroXPLevels(FUnitTest& T)
 	T.AssertEquals(4, HOLHeroXPRead::GetLevel(2199), "2 199: level 4");
 	T.AssertEquals(5, HOLHeroXPRead::GetLevel(2200), "2 200: level 5");
 	T.AssertEquals(6, HOLHeroXPRead::GetLevel(3300), "3 300: level 6");
-	T.AssertEquals(6, HOLHeroXPRead::GetLevel(100000), "100 000: level 6, the prototype's last");
+	T.AssertEquals(9, HOLHeroXPRead::GetLevel(7800), "7 800: level 9");
+	T.AssertEquals(10, HOLHeroXPRead::GetLevel(9700), "9 700: level 10");
+	T.AssertEquals(10, HOLHeroXPRead::GetLevel(100000), "100 000: level 10, the last");
 	T.AssertEquals(1, HOLHeroXPRead::GetLevel(-5), "Negative XP: level 1");
 }
 
@@ -115,6 +119,7 @@ void Test_HeroXPStats(FUnitTest& T)
 	T.AssertEquals(100, HOLHeroXPRead::GetStatPercent(1), "Level 1: 100 %");
 	T.AssertEquals(108, HOLHeroXPRead::GetStatPercent(2), "Level 2: 108 %");
 	T.AssertEquals(140, HOLHeroXPRead::GetStatPercent(6), "Level 6: 140 %");
+	T.AssertEquals(172, HOLHeroXPRead::GetStatPercent(10), "Level 10: 172 %");
 	T.AssertTrue(HOLXPNear(HOLHeroXPRead::GetLevelStat(450.0, 1), 450.0), "Level 1 HP: 450");
 	T.AssertTrue(HOLXPNear(HOLHeroXPRead::GetLevelStat(450.0, 2), 486.0), "Level 2 HP: 486");
 	T.AssertTrue(HOLXPNear(HOLHeroXPRead::GetLevelStat(450.0, 6), 630.0), "Level 6 HP: 630");

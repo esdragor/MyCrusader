@@ -28,8 +28,8 @@ enum class EHOLXPSource : uint8
  */
 namespace HOLHeroXP
 {
-	/** Prototype levels (D04): 1 to 6. */
-	constexpr int32 MaxLevel = 6;
+	/** Levels (D04): 1 to 10 (CELEBORN-1925, L53: was the prototype's 6). */
+	constexpr int32 MaxLevel = 10;
 
 	/** Command (J8b-Q1): an enemy killed by his troops within 3 tiles (12 m) of the living hero. */
 	inline constexpr float CommandRadius = 1200.f;
@@ -82,7 +82,7 @@ namespace HOLHeroXP
 	 */
 	HEROESOFLIBERTY_API int32 GetKillXP(const FKillFacts& Facts, TOptional<EHOLXPSource>& OutSource);
 
-	/** Total XP to reach Level (J8b-Q2): 0, 200, 600, 1 300, 2 200, 3 300; levels outside 1..MaxLevel are clamped. */
+	/** Total XP to reach Level (J8b-Q2): 0, 200, 600, 1 300, 2 200, 3 300, 4 600, 6 100, 7 800, 9 700; levels outside 1..MaxLevel are clamped. */
 	HEROESOFLIBERTY_API int32 GetLevelXP(int32 Level);
 
 	/** The level of a total XP: the highest one reached, MaxLevel at most. */

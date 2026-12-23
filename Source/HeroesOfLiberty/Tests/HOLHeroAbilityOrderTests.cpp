@@ -95,19 +95,19 @@ bool FHOLHeroAbilityOrdersTest::RunTest(const FString& Parameters)
 			EndStep();
 			TestEqual(TEXT("Dernier Rempart below level 10: refused, no morale order laid"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore);
 			TestTrue(TEXT("... and no cool-down started"), ReadyStep(EHOLHeroAbility::LastBulwark) <= 0);
-			// Q-dernier-rempart-niveau, default C (MaxLevel stays 6, the opening stays 10): the hero's top level is below the opening, so the ultimate stays dormant by default;
-			// the opening is a setting (hol.Hero.LastBulwarkUnlockLevel) and the test opens it at the hero's top level to see the launch itself.
-			Heroes->SetXP(0, HOLHeroXP::GetLevelXP(HOLHeroXP::MaxLevel));
+			// Q-dernier-rempart-niveau, default C (the opening stays 10): CELEBORN-1925 (L53) raised the hero's top level (HOLHeroXP::MaxLevel) from 6 to 10, so the ultimate now opens
+			// by default at his top level and stays dormant one level below it; the opening is a setting (hol.Hero.LastBulwarkUnlockLevel).
+			Heroes->SetXP(0, HOLHeroXP::GetLevelXP(HOLHeroXP::MaxLevel - 1));
 			EndStep();
-			TestEqual(TEXT("the hero's top level is below the opening (default C)"), HOLHeroAbility::IsUnlocked(EHOLHeroAbility::LastBulwark, HOLHeroXP::MaxLevel), false);
+			TestEqual(TEXT("the level below the top is below the opening"), HOLHeroAbility::IsUnlocked(EHOLHeroAbility::LastBulwark, HOLHeroXP::MaxLevel - 1), false);
 			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
 			EndStep();
-			TestEqual(TEXT("at his top level, default opening: still refused, no morale order laid"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore);
+			TestEqual(TEXT("one level below the top, default opening: still refused, no morale order laid"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore);
+			Heroes->SetXP(0, HOLHeroXP::GetLevelXP(HOLHeroXP::MaxLevel));
+			EndStep();
+			TestEqual(TEXT("the hero's top level (10) opens it by default"), HOLHeroAbility::IsUnlocked(EHOLHeroAbility::LastBulwark, HOLHeroXP::MaxLevel), true);
 			IConsoleVariable* OpeningLevel = IConsoleManager::Get().FindConsoleVariable(TEXT("hol.Hero.LastBulwarkUnlockLevel"));
-			if (TestNotNull(TEXT("the opening level is a setting (hol.Hero.LastBulwarkUnlockLevel)"), OpeningLevel))
-			{
-				OpeningLevel->Set(HOLHeroXP::MaxLevel, ECVF_SetByCode);
-			}
+			TestNotNull(TEXT("the opening level is a setting (hol.Hero.LastBulwarkUnlockLevel)"), OpeningLevel);
 			Commands->IssueHeroAbilityOrder(0, EHOLHeroAbility::LastBulwark, FVector::ZeroVector);
 			EndStep();
 			TestEqual(TEXT("opened at his top level: one morale order laid (the effect around the hero)"), UHOLMoraleProcessor::NumPendingOrders(), OrdersBefore + 1);
