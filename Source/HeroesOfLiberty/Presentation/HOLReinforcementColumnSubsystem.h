@@ -36,4 +36,6 @@ protected:
 private:
 	int64 Drawn = 0;
 	int32 LastTickColumns = 0;
+	/** The count of the last "ReinforcementColumn: N column(s) drawn" journal line (-1 = none yet), so the line is written once per change. */
+	int32 LastLoggedColumns = -1;
 };

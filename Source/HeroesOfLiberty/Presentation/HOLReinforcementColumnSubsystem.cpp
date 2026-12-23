@@ -4,6 +4,7 @@
 
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
+#include "HeroesOfLibertyLog.h"
 #include "Match/HOLGameState.h"
 #include "Match/HOLMatchConfig.h"
 #include "Simulation/HOLHeroSubsystem.h"
@@ -89,5 +90,11 @@ void UHOLReinforcementColumnSubsystem::Tick(const float DeltaTime)
 				DrawColumn(State->GetPowerCooldownEndMs(Slot, CentreXIndex), State->GetPowerCooldownEndMs(Slot, CentreYIndex), NowMs);
 			}
 		}
+	}
+	// One journal line per change of the column count (not per frame), so a net test can see that a pure client draws the call (SAURON-0225, prio:58).
+	if (LastTickColumns != LastLoggedColumns)
+	{
+		LastLoggedColumns = LastTickColumns;
+		UE_LOG(LogHOLPresentation, Display, TEXT("ReinforcementColumn: %d column(s) drawn net mode %d"), LastTickColumns, static_cast<int32>(World->GetNetMode()));
 	}
 }

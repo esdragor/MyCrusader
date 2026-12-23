@@ -17,7 +17,7 @@ TArray<FString> C2Args(const FString& A = "", const FString& B = "", const FStri
 void Test_ControllerCommandsC2EachNameOnceAndRouted(FUnitTest& T)
 {
 	TArray<FString> Names = HOLControllerCommandsC2::Names();
-	T.AssertEquals(15, Names.Num(), "15 hero, duel, diplomacy, signal, chat, specialization, cheat and crusade commands (11 ported, plus hol.Cheat.Specialization, hol.Cheat.Honor and hol.Crusade.Request)");
+	T.AssertEquals(16, Names.Num(), "16 hero, duel, diplomacy, signal, chat, specialization, cheat and crusade commands (11 ported, plus hol.Cheat.Specialization, hol.Cheat.Honor, hol.Crusade.Request, hol.Trap.Place and SAURON-0805 hol.Dawn.CallReinforcements)");
 	TArray<FString> Seen;
 	for (int I = 0; I < Names.Num(); I++)
 	{
@@ -180,6 +180,41 @@ void Test_ControllerCommandsC2CheatHonor(FUnitTest& T)
 	FHOLCheatPlan Short = HOLControllerCommandsC2::PlanOf("hol.Cheat.Honor", C2Args());
 	T.AssertFalse(Short.bValid, "a missing value is refused");
 	T.AssertEquals(HonorUsage, Short.Usage, "Cheat.Honor usage line");
+}
+
+// SAURON-0805 (prio:58): hol.Dawn.CallReinforcements calls the Dawn's Reinforcements from a PURE client with no widget click (hol.Mouse.Click has no geometry headless): the plan asks
+// ServerCastFactionPower with the book's Reinforcements index (found by the server's own rule HOLFactionPowerServer::IsReinforcementsPower), the slot being the client's, read at Send.
+// RED to see on the first commit: the planner does not know the command, the index finder is a stub (-1).
+void Test_ControllerCommandsC2CallReinforcements(FUnitTest& T)
+{
+	// The index rides the book as the cvars shape it: Reinforcements alone, then behind the Blessed Rampart row (the index moves, the server's rule still says yes).
+	const TArray<FHOLPowerRow> Alone = HOLDawnPowers::RowsWith(true, false);
+	const int AloneIndex = HOLControllerCommandsC2::ReinforcementsIndexOf(Alone);
+	const bool bAloneIsOrder = HOLFactionPowerServer::IsReinforcementsPower(Alone, AloneIndex);
+	T.AssertTrue(bAloneIsOrder, "the planned index of the book without the Rampart is the Reinforcements row for the server's rule");
+	const TArray<FHOLPowerRow> Both = HOLDawnPowers::RowsWith(true, true);
+	const int BothIndex = HOLControllerCommandsC2::ReinforcementsIndexOf(Both);
+	const bool bBothIsOrder = HOLFactionPowerServer::IsReinforcementsPower(Both, BothIndex);
+	T.AssertTrue(bBothIsOrder, "the planned index of the book with the Rampart is the Reinforcements row for the server's rule");
+	// A book without the row (hol.Dawn.Reinforcements 0): nothing to call.
+	const TArray<FHOLPowerRow> None = HOLDawnPowers::RowsWith(false, true);
+	const int NoneIndex = HOLControllerCommandsC2::ReinforcementsIndexOf(None);
+	T.AssertEquals(-1, NoneIndex, "no Reinforcements row, no index");
+	// The plan: the RPC route, the index as the one integer, SENT (Send has the branch), refused without the row.
+	FHOLCheatPlan Plan = HOLControllerCommandsC2::ReinforcementsPlanOf(Alone);
+	T.AssertTrue(Plan.bValid, "the plan is accepted when the book has the row");
+	T.AssertEquals("ServerCastFactionPower", Plan.Route, "route to the cast RPC (the one the widget's box reaches)");
+	T.AssertEquals(1, Plan.Ints.Num(), "one integer: the power index");
+	const int Planned = Plan.Ints.Num() > 0 ? Plan.Ints[0] : -99;
+	T.AssertEquals(AloneIndex, Planned, "the integer is the index of the row");
+	const bool bSent = HOLControllerCommandsC2::IsRouted(Plan.Route);
+	T.AssertTrue(bSent, "the call is SENT (Send has the ServerCastFactionPower branch)");
+	FHOLCheatPlan Refused = HOLControllerCommandsC2::ReinforcementsPlanOf(None);
+	T.AssertFalse(Refused.bValid, "a book without the row refuses");
+	T.AssertFalse(Refused.Usage.IsEmpty(), "the refusal says why (hol.Dawn.Reinforcements 1)");
+	// The command by its name goes through the same planner (the default cvar is 0 in a test: refused with the line).
+	FHOLCheatPlan Named = HOLControllerCommandsC2::PlanOf("hol.Dawn.CallReinforcements", C2Args());
+	T.AssertTrue(Named.bValid || !Named.Usage.IsEmpty(), "hol.Dawn.CallReinforcements is known to the planner");
 }
 
 // SAURON-0932b: hol.Crusade.Request asks ServerCrusadeCall with no argument; the route is SENT (Send has its branch), a spectator sends nothing (the server also refuses a sender with no slot).
