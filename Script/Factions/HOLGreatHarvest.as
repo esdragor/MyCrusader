@@ -193,8 +193,9 @@ namespace HOLGreatHarvest
 
 	int UnlockLevel() { return 10; }
 
-	// CELEBORN-0957 (RED stub): the index of the slot's PowerCooldownEndMs that mirrors the recharge to the clients.
-	int MirrorCooldownIndex() { return -1; }
+	// CELEBORN-0957 (D1089): the index of the slot's PowerCooldownEndMs that mirrors the recharge to the clients (read by HOLGameScreen.cpp, constant HarvestMirrorIndex). Index 8: the table holds
+	// 12 powers (AHOLGameState::MaxFactionPowers); 0 is the Seal, 7 the Curse, 8-10 the Dawn Reinforcements column, which a Legions seat never holds.
+	int MirrorCooldownIndex() { return 8; }
 
 	int CooldownMs()
 	{

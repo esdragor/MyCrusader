@@ -439,6 +439,8 @@ void UHOLGameScreen::NativeTick(const FGeometry& MyGeometry, const float InDelta
 			|| ShownGridTypes.Contains(FName(TEXT("NecroticCurse")))
 			// FARAMIR-2230 (BUG Defi, journal 22:53: RefreshGrid called once, never after the cast): the Knight's Defi cell too, its seconds move with time alone.
 			|| ShownGridTypes.Contains(FName(TEXT("KnightChallenge")))
+			// CELEBORN-0957: the Damned Lord's Great Harvest cell too, its recharge seconds move with time alone.
+			|| ShownGridTypes.Contains(FName(TEXT("GreatHarvest")))
 			|| ShownOrderTypes.ContainsByPredicate([](const FName& OrderType)
 			{
 				// The D cell's key is Deploy / Pack at rest and Mounting<n> / Dismounting<n> while it moves (ReadDeployFace): refresh in all four (D869).
@@ -1403,6 +1405,19 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 							const int32 CrusadeNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
 							const int32 CrusadeLeftMs = CrusadeState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), CrusadeMirrorIndex) - CrusadeNowMs;
 							FaceCooldownSeconds = CrusadeLeftMs > 0 ? FMath::CeilToInt(CrusadeLeftMs / 1000.f) : 0;
+						}
+					}
+					// CELEBORN-0957 (D1089): the seconds left of the Great Harvest recharge: the end ServerCastGreatHarvest mirrored into the slot's replicated PowerCooldownEndMs at index 8
+					// (HOLGreatHarvest::MirrorCooldownIndex, Script/Factions/HOLGreatHarvest.as; a Legions seat holds no Dawn Reinforcements column). Reading only.
+					if (Command.Command == EHOLGridCommand::GreatHarvest)
+					{
+						const AHOLGameState* HarvestState = GetWorld() ? GetWorld()->GetGameState<AHOLGameState>() : nullptr;
+						if (HarvestState && PlayerState)
+						{
+							constexpr int32 HarvestMirrorIndex = 8; // HOLGreatHarvest::MirrorCooldownIndex.
+							const int32 HarvestNowMs = FMath::FloorToInt(GetWorld()->GetTimeSeconds() * 1000.0);
+							const int32 HarvestLeftMs = HarvestState->GetPowerCooldownEndMs(PlayerState->GetPlayerIndex(), HarvestMirrorIndex) - HarvestNowMs;
+							FaceCooldownSeconds = HarvestLeftMs > 0 ? FMath::CeilToInt(HarvestLeftMs / 1000.f) : 0;
 						}
 					}
 					FaceNumbers.Reset();

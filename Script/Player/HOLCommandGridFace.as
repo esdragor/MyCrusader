@@ -208,8 +208,8 @@ namespace HOLCommandGridFace
 		else if (Command.Command == EHOLGridCommandKind::GreatHarvest)
 		{
 			// CELEBORN-0935 (D1089): a text cell (no icon, Placeholders.txt); greyed under level 10 (the rule); the cool-down is the server's (HOLGreatHarvest, 120 s) and is not mirrored to the cell yet.
-			Result.Label = NSLOCTEXT("HOLCommandGridFace", "GreatHarvestShort", "Moisson");
-			if (Command.bGreyed)
+			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "GreatHarvestShort", "Moisson"), Facts.CooldownSeconds);
+			if (Command.bGreyed || Facts.CooldownSeconds > 0)
 			{
 				Result.State = EHOLGridFaceState::Greyed;
 			}
