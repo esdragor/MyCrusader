@@ -24,6 +24,9 @@ public sealed class ManagerSettings
     /** match.json and server.log of each match, in <MatchesDir>\<matchId> (relative: from the manager's folder). */
     public string MatchesDir { get; init; } = @"Saved\Matches";
 
+    /** PT5 (D1118): the end-of-match surveys, <SurveysDir>\<matchId>.json (relative: from the manager's folder). */
+    public string SurveysDir { get; init; } = @"Saved\Surveys";
+
     /** Address the game servers call back (-ManagerUrl=). */
     public string ManagerUrl { get; init; } = "http://127.0.0.1:7700";
 

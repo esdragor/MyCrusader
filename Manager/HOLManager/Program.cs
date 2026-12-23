@@ -5,6 +5,7 @@ using HOLManager;
 using HOLManager.Api;
 using HOLManager.Lobbies;
 using HOLManager.Matches;
+using HOLManager.Surveys;
 using HOLManager.Versions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,6 +46,8 @@ builder.Services.AddSingleton(sp => new LobbyStore(gameVersion, sp.GetRequiredSe
 builder.Services.AddSingleton(sp => new ServerCleaner(Path.GetFullPath(settings.ServersDir, AppContext.BaseDirectory),
     sp.GetRequiredService<LobbyStore>(), sp.GetRequiredService<IClock>(),
     sp.GetRequiredService<ILoggerFactory>().CreateLogger<ServerCleaner>()));
+// PT5 (D1118): the end-of-match surveys (POST /surveys), one file per match in SurveysDir.
+builder.Services.AddSingleton(new SurveyStore(Path.GetFullPath(settings.SurveysDir, AppContext.BaseDirectory)));
 // Housekeeping every second (R2.10): servers gone, silent or lingering are followed even when no one calls.
 builder.Services.AddHostedService<HousekeepingService>();
 
@@ -74,6 +77,7 @@ app.MapLobbyRoutes();
 app.MapServerRoutes();
 app.MapVersionRoutes();
 app.MapHomeRoutes();
+app.MapSurveyRoutes();
 
 // Closing the console window (CTRL_CLOSE, SIGHUP in .NET) kills the process a few seconds later without the usual
 // shutdown: stop the app and wait for it, so that the game servers still running are stopped (R2.12).

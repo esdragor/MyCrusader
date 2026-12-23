@@ -34,3 +34,15 @@ bool UHOLGridFaceBridge::NativeGetCellFace(const int32 Command, const int32 Abil
 	OutAnswer = Bridge->BP_GetCellFace(Command, Ability, bGreyed, CommandCooldownSeconds, FactCooldownSeconds, UnlockLevel, Numbers);
 	return true;
 }
+
+bool UHOLGridFaceBridge::NativeGetSpecializationFace(const int32 Faction, const int32 Tier, const int32 Option, const bool bRunning, const int32 RemainingMs,
+	FHOLGridFaceAnswer& OutAnswer)
+{
+	UHOLGridFaceBridge* Bridge = Get();
+	if (!Bridge)
+	{
+		return false;
+	}
+	OutAnswer = Bridge->BP_GetSpecializationFace(Faction, Tier, Option, bRunning, RemainingMs);
+	return true;
+}
