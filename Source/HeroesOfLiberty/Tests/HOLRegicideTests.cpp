@@ -2,6 +2,7 @@
 
 #include "Buildings/HOLBuilding.h"
 #include "Buildings/HOLBuildingTypes.h"
+#include "Buildings/HOLGarrisonRules.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Commands/HOLUnitOrderProcessor.h"
 #include "Engine/Engine.h"
@@ -479,6 +480,32 @@ bool FHOLRegicideRiposteEndsTest::RunTest(const FString& Parameters)
 	CombatEnabled->Set(FormerEnabled, ECVF_SetByCode);
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);
+	return true;
+}
+
+// D365: the garrison kind of the King's table row is KindKing (the script's KindMayEnter(KindKing) lets him in whatever the kind settings
+// say; it only serves if the C++ feeds the board with that kind). The kind is COMPUTED by HOLGarrison::KindOf from the real rows' constants.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLRegicideGarrisonKindTest, "HeroesOfLiberty.Victory.Regicide.GarrisonKind", UE::HeroesOfLiberty::Tests::Regicide::Flags)
+
+bool FHOLRegicideGarrisonKindTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::Regicide;
+	const FHOLUnitTypeRow* King = FindRow(TEXT("King"));
+	const FHOLUnitTypeRow* Spearman = FindRow(TEXT("Spearman"));
+	if (!TestNotNull(TEXT("The table has a King"), King) || !TestNotNull(TEXT("... a Spearman"), Spearman))
+	{
+		return false;
+	}
+	const auto KindOfRow = [](const FHOLUnitTypeRow& Row, const TCHAR* Name)
+	{
+		const FHOLUnitTypeConstants C = Row.ToConstants(Name);
+		return static_cast<int32>(HOLGarrison::KindOf(C.HasArmorCategory(EHOLArmorCategory::Siege), C.HasArmorCategory(EHOLArmorCategory::Hero),
+			C.HasArmorCategory(EHOLArmorCategory::Cavalry), HOLCombat::IsRangedAttack(C.AttackRange), HOLIsKing(C.ArmorCategoryMask)));
+	};
+	TestEqual(TEXT("The King's row is KindKing (5, the script's constant)"), KindOfRow(*King, TEXT("King")), static_cast<int32>(HOLGarrison::EKind::King));
+	TestEqual(TEXT("... which is 5"), static_cast<int32>(HOLGarrison::EKind::King), 5);
+	TestEqual(TEXT("A Spearman stays melee infantry"), KindOfRow(*Spearman, TEXT("Spearman")), static_cast<int32>(HOLGarrison::EKind::MeleeInfantry));
+	TestEqual(TEXT("The King wins over a hero flag"), static_cast<int32>(HOLGarrison::KindOf(false, true, false, false, true)), 5);
 	return true;
 }
 

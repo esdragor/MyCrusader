@@ -20,11 +20,14 @@ namespace HOLGarrison
 		Cavalry = 2,
 		Siege = 3,
 		Hero = 4,
+		/** The Regicide King (D365), the script's KindKing. */
+		King = 5,
 	};
 
 	/** A unit's kind from its type: siege first (the Ram, the Mangonel), then the hero, the cavalry, the shooters, the rest on foot. */
-	inline EKind KindOf(const bool bSiege, const bool bHero, const bool bCavalry, const bool bRanged)
+	inline EKind KindOf(const bool bSiege, const bool bHero, const bool bCavalry, const bool bRanged, const bool bKing = false)
 	{
+		(void)bKing; // stub (red): the King is not told apart yet
 		return bSiege ? EKind::Siege : bHero ? EKind::Hero : bCavalry ? EKind::Cavalry : bRanged ? EKind::RangedInfantry : EKind::MeleeInfantry;
 	}
 }
