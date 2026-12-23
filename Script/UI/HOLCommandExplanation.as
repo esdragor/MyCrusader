@@ -152,13 +152,42 @@ namespace HOLCommandExplanation
 	// What a unit type does: its own text, else what its row tells; empty for a type the table does not hold or a row with nothing to tell.
 	FText Unit(FName Type)
 	{
-		return FText(); // RED stub (CELEBORN-1605i): no explanation yet
+		const FText Own = OwnText(Type);
+		if (!Own.IsEmpty())
+			return Own;
+		FHOLUnitTypeSummary Row;
+		if (!HOLProductionTables::FindUnitType(Type, Row))
+			return FText();
+		return FText::FromString(JoinLine(UnitPhrases(Row)));
 	}
 
 	// What a building type does: what its row tells, then its own text on the next line; empty for a type the table does not hold or a row with nothing to tell.
 	FText Building(FName Type)
 	{
-		return FText(); // RED stub (CELEBORN-1605i): no explanation yet
+		FHOLBuildingTypeRow Row;
+		TArray<FString> Phrases;
+		if (HOLBuildingType::FindRow(Type, Row))
+		{
+			if (Row.PopulationProvided > 0)
+				Phrases.Add(BuildingPopulation().ToString());
+			if (Row.Accepts.Num() > 0)
+				Phrases.Add(BuildingDeposit().ToString());
+			if (Row.Produces.Num() > 0)
+				Phrases.Add(BuildingTrains().ToString());
+			if (Row.Category == EHOLBuildingCategory::Technological)
+				Phrases.Add(BuildingResearches().ToString());
+			if (Row.Source != NAME_None)
+				Phrases.Add(BuildingField().ToString());
+			if (Row.GarrisonSlots > 0)
+				Phrases.Add(BuildingGarrisonPattern().ToString().Replace("{0}", "" + Row.GarrisonSlots));
+			if (Row.BuildingAttack > 0)
+				Phrases.Add(BuildingShoots().ToString());
+		}
+		FString Text = JoinLine(Phrases);
+		const FText Own = OwnText(Type);
+		if (!Own.IsEmpty())
+			Text = Text.Len() > 0 ? Text + "\n" + Own.ToString() : Own.ToString();
+		return FText::FromString(Text);
 	}
 
 	// The explanation of a grid cell from the type the C++ frame names (FHOLGridCellInfoView.TypeName): a unit type (Produce), else a building type (Build); empty

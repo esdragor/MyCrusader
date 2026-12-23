@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 00:45\n"
-"PO-Revision-Date: 2026-12-23 00:45\n"
+"POT-Creation-Date: 2026-12-23 15:04\n"
+"PO-Revision-Date: 2026-12-23 15:04\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -832,65 +832,107 @@ msgctxt "HOLCommandGridFace,AlarmBellEffect"
 msgid "Les Paysans proches entrent en garnison dans ce Centre secondaire (dans la limite de ses places)."
 msgstr "近くの農民がこの第二の本拠地に駐留する（収容数まで）。"
 
+#. Key:	GreatHarvestShort
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(211)
+#: Script/Player/HOLCommandGridFace.as(211)
+msgctxt "HOLCommandGridFace,GreatHarvestShort"
+msgid "Moisson"
+msgstr ""
+
+#. Key:	GreatHarvestName
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(217)
+#: Script/Player/HOLCommandGridFace.as(217)
+msgctxt "HOLCommandGridFace,GreatHarvestName"
+msgid "Grande Moisson"
+msgstr ""
+
+#. Key:	GreatHarvestEffect
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(218)
+#: Script/Player/HOLCommandGridFace.as(218)
+msgctxt "HOLCommandGridFace,GreatHarvestEffect"
+msgid "Le Seigneur damné exécute les ennemis blessés dans la zone annoncée et récupère de la vie (niveau 10)."
+msgstr ""
+
 #. Key:	NecroticRageShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(210)
-#: Script/Player/HOLCommandGridFace.as(210)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(222)
+#: Script/Player/HOLCommandGridFace.as(222)
 msgctxt "HOLCommandGridFace,NecroticRageShort"
 msgid "Rage"
 msgstr "怒り"
 
 #. Key:	NecroticRageName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(216)
-#: Script/Player/HOLCommandGridFace.as(216)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(228)
+#: Script/Player/HOLCommandGridFace.as(228)
 msgctxt "HOLCommandGridFace,NecroticRageName"
 msgid "Rage nécrotique"
 msgstr "死霊の怒り"
 
 #. Key:	BannerShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(224)
-#: Script/Player/HOLCommandGridFace.as(224)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(237)
+#: Script/Player/HOLCommandGridFace.as(237)
 msgctxt "HOLCommandGridFace,BannerShort"
 msgid "Bannière"
 msgstr "旗"
 
 #. Key:	CloseRanksShort
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(224)
-#: Script/Player/HOLCommandGridFace.as(224)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(237)
+#: Script/Player/HOLCommandGridFace.as(237)
 msgctxt "HOLCommandGridFace,CloseRanksShort"
 msgid "Rangs"
 msgstr "隊列"
 
+#. Key:	LastBulwarkShort
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(237)
+#: Script/Player/HOLCommandGridFace.as(237)
+msgctxt "HOLCommandGridFace,LastBulwarkShort"
+msgid "Rempart"
+msgstr ""
+
 #. Key:	BannerName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(227)
-#: Script/Player/HOLCommandGridFace.as(227)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(240)
+#: Script/Player/HOLCommandGridFace.as(240)
 msgctxt "HOLCommandGridFace,BannerName"
 msgid "Bannière de l'Aube"
 msgstr "暁の旗"
 
 #. Key:	CloseRanksName
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(227)
-#: Script/Player/HOLCommandGridFace.as(227)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(240)
+#: Script/Player/HOLCommandGridFace.as(240)
 msgctxt "HOLCommandGridFace,CloseRanksName"
 msgid "Serrez les rangs"
 msgstr "隊列を固めよ"
 
+#. Key:	LastBulwarkName
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(240)
+#: Script/Player/HOLCommandGridFace.as(240)
+msgctxt "HOLCommandGridFace,LastBulwarkName"
+msgid "Dernier Rempart"
+msgstr ""
+
 #. Key:	HeroAbilityLocked
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(230)
-#: Script/Player/HOLCommandGridFace.as(230)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(243)
+#: Script/Player/HOLCommandGridFace.as(243)
 msgctxt "HOLGameScreen,HeroAbilityLocked"
 msgid "Niveau {0} requis"
 msgstr "レベル {0} が必要"
 
+#. Key:	LastBulwarkEffect
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(247)
+#: Script/Player/HOLCommandGridFace.as(247)
+msgctxt "HOLCommandGridFace,LastBulwarkEffect"
+msgid "Les unités du héros et de ses alliés à 20 m ne tombent plus sous 1 PV pendant 10 s ; recharge 120 s"
+msgstr ""
+
 #. Key:	BannerEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(234)
-#: Script/Player/HOLCommandGridFace.as(234)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(251)
+#: Script/Player/HOLCommandGridFace.as(251)
 msgctxt "HOLGameScreen,BannerEffect"
 msgid "Puis clic au sol, à 16 m du héros au plus : son aura (−15 % de dégâts reçus à 12 m) pendant 45 s ; recharge 120 s"
 msgstr "続けて英雄から16 m以内の地面をクリック：45秒間オーラ（12 m以内の被ダメージ −15 %）；再使用 120秒"
 
 #. Key:	CloseRanksEffect
-#. SourceLocation:	Script/Player/HOLCommandGridFace.as(238)
-#: Script/Player/HOLCommandGridFace.as(238)
+#. SourceLocation:	Script/Player/HOLCommandGridFace.as(255)
+#: Script/Player/HOLCommandGridFace.as(255)
 msgctxt "HOLGameScreen,CloseRanksEffect"
 msgid "Immobilise 15 s les unités à 12 m du héros (formation défensive) : elles restent sur place et reçoivent −25 % de dégâts ; recharge 60 s"
 msgstr "英雄から12 m以内の味方ユニットを15秒間動けなくする（防御陣形）：その場に留まり、被ダメージ −25 %；再使用 60秒"
@@ -1532,6 +1574,209 @@ msgctxt "HOLCheatPanel,SpeedLabel"
 msgid "{0} : x{1}"
 msgstr "{0}：x{1}"
 
+#. Key:	Separator
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(24)
+#: Script/UI/HOLCommandExplanation.as(24)
+msgctxt "HOLCommandExplanation,Separator"
+msgid " ; "
+msgstr "／"
+
+#. Key:	CategoryLightInfantry
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(30)
+#: Script/UI/HOLCommandExplanation.as(30)
+msgctxt "HOLCommandExplanation,CategoryLightInfantry"
+msgid "infanterie légère"
+msgstr "軽歩兵"
+
+#. Key:	CategoryHeavyInfantry
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(32)
+#: Script/UI/HOLCommandExplanation.as(32)
+msgctxt "HOLCommandExplanation,CategoryHeavyInfantry"
+msgid "infanterie lourde"
+msgstr "重歩兵"
+
+#. Key:	CategoryRanged
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(34)
+#: Script/UI/HOLCommandExplanation.as(34)
+msgctxt "HOLCommandExplanation,CategoryRanged"
+msgid "tireurs"
+msgstr "射撃ユニット"
+
+#. Key:	CategoryCavalry
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(36)
+#: Script/UI/HOLCommandExplanation.as(36)
+msgctxt "HOLCommandExplanation,CategoryCavalry"
+msgid "cavalerie"
+msgstr "騎兵"
+
+#. Key:	CategorySiege
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(38)
+#: Script/UI/HOLCommandExplanation.as(38)
+msgctxt "HOLCommandExplanation,CategorySiege"
+msgid "engins de siège"
+msgstr "攻城兵器"
+
+#. Key:	CategoryPeasant
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(40)
+#: Script/UI/HOLCommandExplanation.as(40)
+msgctxt "HOLCommandExplanation,CategoryPeasant"
+msgid "paysans"
+msgstr "農民"
+
+#. Key:	CategoryGunpowder
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(42)
+#: Script/UI/HOLCommandExplanation.as(42)
+msgctxt "HOLCommandExplanation,CategoryGunpowder"
+msgid "tireurs à poudre"
+msgstr "火器ユニット"
+
+#. Key:	CategoryHeavy
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(43)
+#: Script/UI/HOLCommandExplanation.as(43)
+msgctxt "HOLCommandExplanation,CategoryHeavy"
+msgid "unités lourdes"
+msgstr "重装ユニット"
+
+#. Key:	PeasantEffect
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(47)
+#: Script/UI/HOLCommandExplanation.as(47)
+msgctxt "HOLGameScreen,PeasantEffect"
+msgid "Récolte et bâtit"
+msgstr "採集と建設"
+
+#. Key:	UnitHeals
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(48)
+#: Script/UI/HOLCommandExplanation.as(48)
+msgctxt "HOLCommandExplanation,UnitHeals"
+msgid "soigne les unités alliées proches"
+msgstr "近くの味方ユニットを回復する"
+
+#. Key:	UnitCavalry
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(49)
+#: Script/UI/HOLCommandExplanation.as(49)
+msgctxt "HOLCommandExplanation,UnitCavalry"
+msgid "cavalerie"
+msgstr "騎兵"
+
+#. Key:	UnitHeavy
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(50)
+#: Script/UI/HOLCommandExplanation.as(50)
+msgctxt "HOLCommandExplanation,UnitHeavy"
+msgid "unité lourde"
+msgstr "重装ユニット"
+
+#. Key:	UnitSiegeBuildingsOnly
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(51)
+#: Script/UI/HOLCommandExplanation.as(51)
+msgctxt "HOLCommandExplanation,UnitSiegeBuildingsOnly"
+msgid "engin de siège : n'attaque que les bâtiments"
+msgstr "攻城兵器：建物のみを攻撃する"
+
+#. Key:	UnitSiegeArea
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(52)
+#: Script/UI/HOLCommandExplanation.as(52)
+msgctxt "HOLCommandExplanation,UnitSiegeArea"
+msgid "engin de siège : tire de loin, dégâts de zone"
+msgstr "攻城兵器：遠距離から範囲ダメージ"
+
+#. Key:	UnitSiege
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(53)
+#: Script/UI/HOLCommandExplanation.as(53)
+msgctxt "HOLCommandExplanation,UnitSiege"
+msgid "engin de siège"
+msgstr "攻城兵器"
+
+#. Key:	UnitRanged
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(54)
+#: Script/UI/HOLCommandExplanation.as(54)
+msgctxt "HOLCommandExplanation,UnitRanged"
+msgid "tire à distance"
+msgstr "遠距離攻撃"
+
+#. Key:	UnitMelee
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(55)
+#: Script/UI/HOLCommandExplanation.as(55)
+msgctxt "HOLCommandExplanation,UnitMelee"
+msgid "combat au corps à corps"
+msgstr "近接戦闘"
+
+#. Key:	UnitBonus
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(56)
+#: Script/UI/HOLCommandExplanation.as(56)
+msgctxt "HOLCommandExplanation,UnitBonus"
+msgid "efficace contre : {0}"
+msgstr "{0}に強い"
+
+#. Key:	UnitPenetration
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(57)
+#: Script/UI/HOLCommandExplanation.as(57)
+msgctxt "HOLCommandExplanation,UnitPenetration"
+msgid "ignore {0} % de l'armure"
+msgstr "装甲の{0}%を無視する"
+
+#. Key:	LayBrotherEffect
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(59)
+#: Script/UI/HOLCommandExplanation.as(59)
+msgctxt "HOLGameScreen,LayBrotherEffect"
+msgid "Se défend bien ; collecte plus vite pendant une croisade"
+msgstr "防御に優れる。十字軍の間は採集が速くなる"
+
+#. Key:	ListSeparator
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(61)
+#: Script/UI/HOLCommandExplanation.as(61)
+msgctxt "HOLGameScreen,ListSeparator"
+msgid ", "
+msgstr "、"
+
+#. Key:	BuildingPopulation
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(64)
+#: Script/UI/HOLCommandExplanation.as(64)
+msgctxt "HOLCommandExplanation,BuildingPopulation"
+msgid "augmente la population maximale"
+msgstr "人口上限を増やす"
+
+#. Key:	BuildingDeposit
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(65)
+#: Script/UI/HOLCommandExplanation.as(65)
+msgctxt "HOLCommandExplanation,BuildingDeposit"
+msgid "les récoltes y sont déposées"
+msgstr "採集した資源をここに運び込む"
+
+#. Key:	BuildingTrains
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(66)
+#: Script/UI/HOLCommandExplanation.as(66)
+msgctxt "HOLCommandExplanation,BuildingTrains"
+msgid "forme des unités"
+msgstr "ユニットを訓練する"
+
+#. Key:	BuildingResearches
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(67)
+#: Script/UI/HOLCommandExplanation.as(67)
+msgctxt "HOLCommandExplanation,BuildingResearches"
+msgid "recherche des technologies"
+msgstr "技術を研究する"
+
+#. Key:	BuildingGarrison
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(68)
+#: Script/UI/HOLCommandExplanation.as(68)
+msgctxt "HOLCommandExplanation,BuildingGarrison"
+msgid "abrite jusqu'à {0} unités"
+msgstr "最大{0}ユニットを収容する"
+
+#. Key:	BuildingShoots
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(69)
+#: Script/UI/HOLCommandExplanation.as(69)
+msgctxt "HOLCommandExplanation,BuildingShoots"
+msgid "tire sur les ennemis proches"
+msgstr "近くの敵を射撃する"
+
+#. Key:	BuildingField
+#. SourceLocation:	Script/UI/HOLCommandExplanation.as(70)
+#: Script/UI/HOLCommandExplanation.as(70)
+msgctxt "HOLCommandExplanation,BuildingField"
+msgid "crée un champ à récolter"
+msgstr "収穫できる畑を作る"
+
 #. Key:	Accept
 #. SourceLocation:	Script/UI/HOLDuelWindowTexts.as(22)
 #: Script/UI/HOLDuelWindowTexts.as(22)
@@ -1630,282 +1875,282 @@ msgctxt "HOLEndBanner,Stats"
 msgid "Statistiques"
 msgstr "統計"
 
+#. Key:	DawnChallengeText
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(112)
+#: Script/UI/HOLFactionInfoRules.as(112)
+msgctxt "HOLFactionInfo,DawnChallengeText"
+msgid "Le Chevalier Vertueux provoque les ennemis proches et prend sur lui une part des coups portés à ses alliés."
+msgstr "高潔の騎士は近くの敵を挑発し、味方への攻撃の一部を引き受ける。"
+
+#. Key:	DawnMonkText
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(113)
+#: Script/UI/HOLFactionInfoRules.as(113)
+msgctxt "HOLFactionInfo,DawnMonkText"
+msgid "Il soigne les blessés autour de lui et pose un Sceau de lumière qui ralentit les ennemis dans sa zone."
+msgstr "周囲の負傷者を癒し、範囲内の敵を減速させる光の封印を置く。"
+
+#. Key:	DawnSanctuaryText
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(114)
+#: Script/UI/HOLFactionInfoRules.as(114)
+msgctxt "HOLFactionInfo,DawnSanctuaryText"
+msgid "Les fermes proches du Sanctuaire ou d'une Chapelle de campagne produisent plus de nourriture."
+msgstr "聖域または野戦礼拝堂の近くの農場は、より多くの食料を生む。"
+
+#. Key:	LegionsNecromancyText
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(115)
+#: Script/UI/HOLFactionInfoRules.as(115)
+msgctxt "HOLFactionInfo,LegionsNecromancyText"
+msgid "Le Nécromancien relève un cadavre proche en Lancier squelette et maudit les ennemis qui l'entourent."
+msgstr "死霊術師は近くの死体をスケルトン槍兵として蘇らせ、周囲の敵を呪う。"
+
+#. Key:	LegionsZombiesText
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(116)
+#: Script/UI/HOLFactionInfoRules.as(116)
+msgctxt "HOLFactionInfo,LegionsZombiesText"
+msgid "Les Zombies ne coûtent rien mais récoltent moins vite qu'un Paysan."
+msgstr "ゾンビは無料だが、農民より採集が遅い。"
+
+#. Key:	LegionsRageText
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(117)
+#: Script/UI/HOLFactionInfoRules.as(117)
+msgctxt "HOLFactionInfo,LegionsRageText"
+msgid "Enragé, le Guerrier damné frappe plus fort et plus vite, mais perd des points de vie à chaque coup."
+msgstr "怒り状態の呪われた戦士はより強く速く攻撃するが、攻撃のたびに体力を失う。"
+
 #. Key:	DawnHonourTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(119)
-#: Script/UI/HOLFactionInfoRules.as(119)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(127)
+#: Script/UI/HOLFactionInfoRules.as(127)
 msgctxt "HOLFactionInfo,DawnHonourTitle"
 msgid "Honneur"
 msgstr "名誉"
 
 #. Key:	DawnHonourText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(120)
-#: Script/UI/HOLFactionInfoRules.as(120)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(128)
+#: Script/UI/HOLFactionInfoRules.as(128)
 msgctxt "HOLFactionInfo,DawnHonourText"
 msgid "Gagnez de l'Honneur en soignant, en tuant près de vos bâtiments, en tenant un relais ou en acceptant un duel ; refuser un duel en coûte."
 msgstr "回復、自軍の建物付近での撃破、中継地点の保持、決闘の受諾で名誉を得る。決闘を断ると名誉を失う。"
 
 #. Key:	DawnPowersTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(121)
-#: Script/UI/HOLFactionInfoRules.as(121)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(129)
+#: Script/UI/HOLFactionInfoRules.as(129)
 msgctxt "HOLFactionInfo,DawnPowersTitle"
 msgid "Pouvoirs sacrés"
 msgstr "聖なる力"
 
 #. Key:	DawnPowersText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(122)
-#: Script/UI/HOLFactionInfoRules.as(122)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(130)
+#: Script/UI/HOLFactionInfoRules.as(130)
 msgctxt "HOLFactionInfo,DawnPowersText"
 msgid "L'Honneur se dépense : la Lumière sacrée soigne une zone, le Rempart béni rend un pan de mur invulnérable quelques secondes."
 msgstr "名誉を消費する：聖なる光は範囲を回復し、祝福の城壁は壁の一部を数秒間無敵にする。"
 
 #. Key:	DawnChallengeTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(123)
-#: Script/UI/HOLFactionInfoRules.as(123)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(131)
+#: Script/UI/HOLFactionInfoRules.as(131)
 msgctxt "HOLFactionInfo,DawnChallengeTitle"
 msgid "Défi du Chevalier"
 msgstr "騎士の挑戦"
 
-#. Key:	DawnChallengeText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(124)
-#: Script/UI/HOLFactionInfoRules.as(124)
-msgctxt "HOLFactionInfo,DawnChallengeText"
-msgid "Le Chevalier Vertueux provoque les ennemis proches et prend sur lui une part des coups portés à ses alliés."
-msgstr "高潔の騎士は近くの敵を挑発し、味方への攻撃の一部を引き受ける。"
-
 #. Key:	DawnMonkTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(125)
-#: Script/UI/HOLFactionInfoRules.as(125)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(133)
+#: Script/UI/HOLFactionInfoRules.as(133)
 msgctxt "HOLFactionInfo,DawnMonkTitle"
 msgid "Moine Lumineux"
 msgstr "光の修道士"
 
-#. Key:	DawnMonkText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(126)
-#: Script/UI/HOLFactionInfoRules.as(126)
-msgctxt "HOLFactionInfo,DawnMonkText"
-msgid "Il soigne les blessés autour de lui et pose un Sceau de lumière qui ralentit les ennemis dans sa zone."
-msgstr "周囲の負傷者を癒し、範囲内の敵を減速させる光の封印を置く。"
-
 #. Key:	DawnSanctuaryTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(127)
-#: Script/UI/HOLFactionInfoRules.as(127)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(135)
+#: Script/UI/HOLFactionInfoRules.as(135)
 msgctxt "HOLFactionInfo,DawnSanctuaryTitle"
 msgid "Sanctuaire de l'Aube"
 msgstr "暁の聖域"
 
-#. Key:	DawnSanctuaryText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(128)
-#: Script/UI/HOLFactionInfoRules.as(128)
-msgctxt "HOLFactionInfo,DawnSanctuaryText"
-msgid "Les fermes proches du Sanctuaire ou d'une Chapelle de campagne produisent plus de nourriture."
-msgstr "聖域または野戦礼拝堂の近くの農場は、より多くの食料を生む。"
-
 #. Key:	LegionsCorpsesTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(132)
-#: Script/UI/HOLFactionInfoRules.as(132)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(140)
+#: Script/UI/HOLFactionInfoRules.as(140)
 msgctxt "HOLFactionInfo,LegionsCorpsesTitle"
 msgid "Cadavres"
 msgstr "死体"
 
 #. Key:	LegionsCorpsesText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(133)
-#: Script/UI/HOLFactionInfoRules.as(133)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(141)
+#: Script/UI/HOLFactionInfoRules.as(141)
 msgctxt "HOLFactionInfo,LegionsCorpsesText"
 msgid "Chaque soldat tombé, ami ou ennemi, laisse un cadavre un peu plus d'une minute ; près d'un Autel de sang, il dure plus longtemps."
 msgstr "倒れた兵は敵味方を問わず1分強のあいだ死体を残す。血の祭壇の近くではより長く残る。"
 
 #. Key:	LegionsNecromancyTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(134)
-#: Script/UI/HOLFactionInfoRules.as(134)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(142)
+#: Script/UI/HOLFactionInfoRules.as(142)
 msgctxt "HOLFactionInfo,LegionsNecromancyTitle"
 msgid "Nécromancie"
 msgstr "死霊術"
 
-#. Key:	LegionsNecromancyText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(135)
-#: Script/UI/HOLFactionInfoRules.as(135)
-msgctxt "HOLFactionInfo,LegionsNecromancyText"
-msgid "Le Nécromancien relève un cadavre proche en Lancier squelette et maudit les ennemis qui l'entourent."
-msgstr "死霊術師は近くの死体をスケルトン槍兵として蘇らせ、周囲の敵を呪う。"
-
 #. Key:	LegionsZombiesTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(136)
-#: Script/UI/HOLFactionInfoRules.as(136)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(144)
+#: Script/UI/HOLFactionInfoRules.as(144)
 msgctxt "HOLFactionInfo,LegionsZombiesTitle"
 msgid "Main-d'œuvre zombie"
 msgstr "ゾンビの労働力"
 
-#. Key:	LegionsZombiesText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(137)
-#: Script/UI/HOLFactionInfoRules.as(137)
-msgctxt "HOLFactionInfo,LegionsZombiesText"
-msgid "Les Zombies ne coûtent rien mais récoltent moins vite qu'un Paysan."
-msgstr "ゾンビは無料だが、農民より採集が遅い。"
-
 #. Key:	LegionsRageTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(138)
-#: Script/UI/HOLFactionInfoRules.as(138)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(146)
+#: Script/UI/HOLFactionInfoRules.as(146)
 msgctxt "HOLFactionInfo,LegionsRageTitle"
 msgid "Rage nécrotique"
 msgstr "死霊の怒り"
 
-#. Key:	LegionsRageText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(139)
-#: Script/UI/HOLFactionInfoRules.as(139)
-msgctxt "HOLFactionInfo,LegionsRageText"
-msgid "Enragé, le Guerrier damné frappe plus fort et plus vite, mais perd des points de vie à chaque coup."
-msgstr "怒り状態の呪われた戦士はより強く速く攻撃するが、攻撃のたびに体力を失う。"
-
 #. Key:	LegionsCheapTitle
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(140)
-#: Script/UI/HOLFactionInfoRules.as(140)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(148)
+#: Script/UI/HOLFactionInfoRules.as(148)
 msgctxt "HOLFactionInfo,LegionsCheapTitle"
 msgid "Armée à bas prix"
 msgstr "安価な軍勢"
 
 #. Key:	LegionsCheapText
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(141)
-#: Script/UI/HOLFactionInfoRules.as(141)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(149)
+#: Script/UI/HOLFactionInfoRules.as(149)
 msgctxt "HOLFactionInfo,LegionsCheapText"
 msgid "Les troupes des Légions coûtent moins cher que celles des autres factions."
 msgstr "軍団の兵は他の勢力の兵より安い。"
 
 #. Key:	Food
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(151)
-#: Script/UI/HOLFactionInfoRules.as(151)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(159)
+#: Script/UI/HOLFactionInfoRules.as(159)
 msgctxt "HOLGameScreen,Food"
 msgid "Nourriture"
 msgstr "食料"
 
 #. Key:	Wood
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(153)
-#: Script/UI/HOLFactionInfoRules.as(153)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(161)
+#: Script/UI/HOLFactionInfoRules.as(161)
 msgctxt "HOLGameScreen,Wood"
 msgid "Bois"
 msgstr "木材"
 
 #. Key:	Stone
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(155)
-#: Script/UI/HOLFactionInfoRules.as(155)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(163)
+#: Script/UI/HOLFactionInfoRules.as(163)
 msgctxt "HOLGameScreen,Stone"
 msgid "Pierre"
 msgstr "石材"
 
 #. Key:	Gold
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(157)
-#: Script/UI/HOLFactionInfoRules.as(157)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(165)
+#: Script/UI/HOLFactionInfoRules.as(165)
 msgctxt "HOLGameScreen,Gold"
 msgid "Or"
 msgstr "金"
 
 #. Key:	Free
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(159)
-#: Script/UI/HOLFactionInfoRules.as(159)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(167)
+#: Script/UI/HOLFactionInfoRules.as(167)
 msgctxt "HOLFactionInfo,Free"
 msgid "Gratuit"
 msgstr "無料"
 
 #. Key:	CostField
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(195)
-#: Script/UI/HOLFactionInfoRules.as(195)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(203)
+#: Script/UI/HOLFactionInfoRules.as(203)
 msgctxt "HOLFactionInfo,CostField"
 msgid "Coût : {0}"
 msgstr "コスト：{0}"
 
 #. Key:	HealthField
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(196)
-#: Script/UI/HOLFactionInfoRules.as(196)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(204)
+#: Script/UI/HOLFactionInfoRules.as(204)
 msgctxt "HOLFactionInfo,HealthField"
 msgid "Vie : {0}"
 msgstr "体力：{0}"
 
 #. Key:	AttackField
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(197)
-#: Script/UI/HOLFactionInfoRules.as(197)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(205)
+#: Script/UI/HOLFactionInfoRules.as(205)
 msgctxt "HOLFactionInfo,AttackField"
 msgid "Attaque : {0}"
 msgstr "攻撃力：{0}"
 
 #. Key:	ArmourField
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(198)
-#: Script/UI/HOLFactionInfoRules.as(198)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(206)
+#: Script/UI/HOLFactionInfoRules.as(206)
 msgctxt "HOLFactionInfo,ArmourField"
 msgid "Armure : {0} mêlée, {1} distance"
 msgstr "装甲：近接{0}、遠隔{1}"
 
 #. Key:	RangedArmourField
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(225)
-#: Script/UI/HOLFactionInfoRules.as(225)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(233)
+#: Script/UI/HOLFactionInfoRules.as(233)
 msgctxt "HOLFactionInfo,RangedArmourField"
 msgid "Armure à distance : {0}"
 msgstr "遠隔装甲：{0}"
 
 #. Key:	TierField
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(246)
-#: Script/UI/HOLFactionInfoRules.as(246)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(254)
+#: Script/UI/HOLFactionInfoRules.as(254)
 msgctxt "HOLFactionInfo,TierField"
 msgid "Palier {0}"
 msgstr "段階{0}"
 
 #. Key:	Soon
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(249)
-#: Script/UI/HOLFactionInfoRules.as(249)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(257)
+#: Script/UI/HOLFactionInfoRules.as(257)
 msgctxt "HOLFactionInfo,Soon"
 msgid "Bientôt"
 msgstr "近日実装"
 
 #. Key:	TabPresentation
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(260)
-#: Script/UI/HOLFactionInfoRules.as(260)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(268)
+#: Script/UI/HOLFactionInfoRules.as(268)
 msgctxt "HOLFactionInfo,TabPresentation"
 msgid "Présentation"
 msgstr "概要"
 
 #. Key:	TabUnits
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(262)
-#: Script/UI/HOLFactionInfoRules.as(262)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(270)
+#: Script/UI/HOLFactionInfoRules.as(270)
 msgctxt "HOLFactionInfo,TabUnits"
 msgid "Unités"
 msgstr "ユニット"
 
 #. Key:	TabBuildings
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(264)
-#: Script/UI/HOLFactionInfoRules.as(264)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(272)
+#: Script/UI/HOLFactionInfoRules.as(272)
 msgctxt "HOLFactionInfo,TabBuildings"
 msgid "Bâtiments"
 msgstr "建物"
 
 #. Key:	TabTechnologies
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(265)
-#: Script/UI/HOLFactionInfoRules.as(265)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(273)
+#: Script/UI/HOLFactionInfoRules.as(273)
 msgctxt "HOLFactionInfo,TabTechnologies"
 msgid "Technologies"
 msgstr "技術"
 
 #. Key:	Heading
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(268)
-#: Script/UI/HOLFactionInfoRules.as(268)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(276)
+#: Script/UI/HOLFactionInfoRules.as(276)
 msgctxt "HOLFactionInfo,Heading"
 msgid "Factions"
 msgstr "勢力"
 
 #. Key:	Back
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(269)
-#: Script/UI/HOLFactionInfoRules.as(269)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(277)
+#: Script/UI/HOLFactionInfoRules.as(277)
 msgctxt "HOLFactionInfo,Back"
 msgid "Retour"
 msgstr "戻る"
 
 #. Key:	MechanicsHeading
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(270)
-#: Script/UI/HOLFactionInfoRules.as(270)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(278)
+#: Script/UI/HOLFactionInfoRules.as(278)
 msgctxt "HOLFactionInfo,MechanicsHeading"
 msgid "Bonus et mécaniques"
 msgstr "ボーナスと特殊システム"
 
 #. Key:	NoneOwn
-#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(271)
-#: Script/UI/HOLFactionInfoRules.as(271)
+#. SourceLocation:	Script/UI/HOLFactionInfoRules.as(279)
+#: Script/UI/HOLFactionInfoRules.as(279)
 msgctxt "HOLFactionInfo,NoneOwn"
 msgid "Aucun élément propre à cette faction."
 msgstr "この勢力固有の要素はありません。"
@@ -4725,428 +4970,407 @@ msgid "Pèlerin armé"
 msgstr "武装巡礼者"
 
 #. Key:	DeployDismounting
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
 msgctxt "HOLGameScreen,DeployDismounting"
 msgid "Démontage…"
 msgstr "撤収中…"
 
 #. Key:	DeployMounting
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1061)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1052)
 msgctxt "HOLGameScreen,DeployMounting"
 msgid "Montage…"
 msgstr "設置中…"
 
 #. Key:	PopulationEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(111)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(111)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(112)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(112)
 msgctxt "HOLGameScreen,PopulationEffect"
 msgid "+{0} population"
 msgstr "人口 +{0}"
 
 #. Key:	SpecializationRunningEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1193)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1193)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1189)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1189)
 msgctxt "HOLGameScreen,SpecializationRunningEffect"
 msgid "Déblocage en cours au Forum. Cliquer annule sans coût ; le choix reste ouvert."
 msgstr "町の中心で解放中。クリックすると費用なしでキャンセルされ、選択は保留のままになる。"
 
 #. Key:	SpecializationEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1194)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1194)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1190)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1190)
 msgctxt "HOLGameScreen,SpecializationEffect"
 msgid "Gratuit. Se débloque au Forum en 30 / 45 / 60 s (palier I / II / III), en parallèle de sa file. Définitif une fois appliqué."
 msgstr "無料。町の中心で30 / 45 / 60秒（段階I / II / III）かけて解放され、生産待ち行列と並行して進む。適用後は確定。"
 
 #. Key:	DepositEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(120)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(120)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(121)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(121)
 msgctxt "HOLGameScreen,DepositEffect"
 msgid "Dépôt : {0}"
 msgstr "集積所：{0}"
 
-#. Key:	ListSeparator
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(120)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(120)
-msgctxt "HOLGameScreen,ListSeparator"
-msgid ", "
-msgstr "、"
-
 #. Key:	MarketBuyName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
 msgctxt "HOLGameScreen,MarketBuyName"
 msgid "Acheter : {0}"
 msgstr "購入：{0}"
 
 #. Key:	MarketSellName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1220)
 msgctxt "HOLGameScreen,MarketSellName"
 msgid "Vendre : {0}"
 msgstr "売却：{0}"
 
 #. Key:	MarketNoBook
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1224)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1224)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1222)
 msgctxt "HOLGameScreen,MarketNoBook"
 msgid "Le cours n'est pas encore connu"
 msgstr "相場はまだ不明です"
 
 #. Key:	MarketBuyEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1254)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1254)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1252)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1252)
 msgctxt "HOLGameScreen,MarketBuyEffect"
 msgid "100 or contre {0} {1}, taxe comprise ; le cours monte à {2}. Maj : 500 or d'un coup"
 msgstr "100ゴールドで{1}を{0}、税込み。相場は{2}に上昇。Shift：500ゴールドを一度に"
 
 #. Key:	MarketSellEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1256)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1256)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1254)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1254)
 msgctxt "HOLGameScreen,MarketSellEffect"
 msgid "100 {0} contre {1} or, taxe déduite ; le cours baisse à {2}. Maj : 500 {0} d'un coup"
 msgstr "{0}100を{1}ゴールドに、税引き後。相場は{2}に下落。Shift：{0}500を一度に"
 
 #. Key:	UngarrisonAll
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1272)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1272)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1270)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1270)
 msgctxt "HOLGameScreen,UngarrisonAll"
 msgid "Sortir"
 msgstr "退出"
 
 #. Key:	UngarrisonAllEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1273)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1273)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1271)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1271)
 msgctxt "HOLGameScreen,UngarrisonAllEffect"
 msgid "Toute la garnison sort du bâtiment"
 msgstr "駐留中の全員が建物から出る"
 
 #. Key:	Cancel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1279)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1279)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1277)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1277)
 msgctxt "HOLGameScreen,Cancel"
 msgid "Annuler"
 msgstr "キャンセル"
 
 #. Key:	CancelSite
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1280)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1280)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1278)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1278)
 msgctxt "HOLGameScreen,CancelSite"
 msgid "Annuler la construction"
 msgstr "建設をキャンセル"
 
 #. Key:	AttackMove
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1282)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1282)
 msgctxt "HOLGameScreen,AttackMove"
 msgid "Attaque"
 msgstr "攻撃"
 
 #. Key:	AttackMoveName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1285)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1285)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1283)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1283)
 msgctxt "HOLGameScreen,AttackMoveName"
 msgid "Attaque-déplacement"
 msgstr "攻撃移動"
 
 #. Key:	AttackMoveEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1286)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1286)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1284)
 msgctxt "HOLGameScreen,AttackMoveEffect"
 msgid "Puis clic au sol : attaque les ennemis en chemin"
 msgstr "続けて地面をクリック：途中の敵を攻撃"
 
 #. Key:	Patrol
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1289)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1287)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1287)
 msgctxt "HOLGameScreen,Patrol"
 msgid "Patrouille"
 msgstr "巡回"
 
 #. Key:	PatrolEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1290)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1290)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
 msgctxt "HOLGameScreen,PatrolEffect"
 msgid "Puis clic au sol : va-et-vient jusqu'à ce point, attaque les ennemis en chemin"
 msgstr "続けて地面をクリック：その地点まで往復し、途中の敵を攻撃"
 
 #. Key:	PatrolName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1290)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1290)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1288)
 msgctxt "HOLGameScreen,PatrolName"
 msgid "Patrouille"
 msgstr "巡回"
 
 #. Key:	Stop
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1293)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1293)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1291)
 msgctxt "HOLGameScreen,Stop"
 msgid "Arrêt"
 msgstr "停止"
 
 #. Key:	StopEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1294)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1294)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
 msgctxt "HOLGameScreen,StopEffect"
 msgid "Annule les ordres et le combat"
 msgstr "命令と戦闘を取り消す"
 
 #. Key:	StopName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1294)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1294)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1292)
 msgctxt "HOLGameScreen,StopName"
 msgid "Arrêt"
 msgstr "停止"
 
 #. Key:	Hold
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1295)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1295)
 msgctxt "HOLGameScreen,Hold"
 msgid "Tenir"
 msgstr "待機"
 
 #. Key:	HoldName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1298)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1298)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1296)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1296)
 msgctxt "HOLGameScreen,HoldName"
 msgid "Tenir la position"
 msgstr "位置を保持"
 
 #. Key:	HoldEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1299)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1299)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1297)
 msgctxt "HOLGameScreen,HoldEffect"
 msgid "N'attaque qu'à portée, ne poursuit pas"
 msgstr "射程内のみ攻撃し、追跡しない"
 
 #. Key:	Deploy
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1306)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1306)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
 msgctxt "HOLGameScreen,Deploy"
 msgid "Monter"
 msgstr "展開"
 
 #. Key:	Pack
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1306)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1306)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1304)
 msgctxt "HOLGameScreen,Pack"
 msgid "Démonter"
 msgstr "撤収"
 
 #. Key:	DeployName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
 msgctxt "HOLGameScreen,DeployName"
 msgid "Monter l'engin"
 msgstr "兵器を展開"
 
 #. Key:	PackName
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1305)
 msgctxt "HOLGameScreen,PackName"
 msgid "Démonter l'engin"
 msgstr "兵器を撤収"
 
 #. Key:	PackEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1309)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1309)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1307)
 msgctxt "HOLGameScreen,PackEffect"
 msgid "Replie l'engin : il ne tire plus, il peut marcher"
 msgstr "兵器を畳む：発射できなくなり、移動できる"
 
-#. Key:	ProducesEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(131)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(131)
-msgctxt "HOLGameScreen,ProducesEffect"
-msgid "Produit : {0}"
-msgstr "生産：{0}"
-
 #. Key:	DeployEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1310)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1310)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1308)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(1308)
 msgctxt "HOLGameScreen,DeployEffect"
 msgid "Installe l'engin : il tire, il ne marche plus"
 msgstr "兵器を設置する：発射できるが、移動できない"
 
-#. Key:	LayBrotherEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(143)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(143)
-msgctxt "HOLGameScreen,LayBrotherEffect"
-msgid "Se défend bien ; collecte plus vite pendant une croisade"
-msgstr "防御に優れる。十字軍の間は採集が速くなる"
-
-#. Key:	PeasantEffect
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(145)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(145)
-msgctxt "HOLGameScreen,PeasantEffect"
-msgid "Récolte et bâtit"
-msgstr "採集と建設"
+#. Key:	ProducesEffect
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(132)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(132)
+msgctxt "HOLGameScreen,ProducesEffect"
+msgid "Produit : {0}"
+msgstr "生産：{0}"
 
 #. Key:	ResearchSoon
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(180)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(180)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(169)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(169)
 msgctxt "HOLGameScreen,ResearchSoon"
 msgid "Bientôt"
 msgstr "近日公開"
 
 #. Key:	ResearchDone
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(181)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(181)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(170)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(170)
 msgctxt "HOLGameScreen,ResearchDone"
 msgid "Déjà recherchée"
 msgstr "研究済み"
 
 #. Key:	ResearchQueued
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(182)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(182)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(171)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(171)
 msgctxt "HOLGameScreen,ResearchQueued"
 msgid "Déjà en cours de recherche"
 msgstr "すでに研究中"
 
 #. Key:	ResearchTier
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(183)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(183)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(172)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(172)
 msgctxt "HOLGameScreen,ResearchTier"
 msgid "Palier supérieur requis"
 msgstr "より高い段階が必要"
 
 #. Key:	ResearchHeroLevel
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(184)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(184)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(173)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(173)
 msgctxt "HOLGameScreen,ResearchHeroLevel"
 msgid "Niveau de héros insuffisant"
 msgstr "英雄のレベルが不足"
 
 #. Key:	ResearchRequires
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(185)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(185)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(174)
 msgctxt "HOLGameScreen,ResearchRequires"
 msgid "Recherchez d'abord le niveau précédent"
 msgstr "先に前のレベルを研究してください"
 
 #. Key:	ResearchBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(186)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(186)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(175)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(175)
 msgctxt "HOLGameScreen,ResearchBuilding"
 msgid "Bâtiment manquant"
 msgstr "建物がありません"
 
 #. Key:	NotEnoughWood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(199)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(199)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(188)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(188)
 msgctxt "HOLGameScreen,NotEnoughWood"
 msgid "Pas assez de bois"
 msgstr "木材が足りません"
 
 #. Key:	NotEnoughStone
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(189)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(189)
 msgctxt "HOLGameScreen,NotEnoughStone"
 msgid "Pas assez de pierre"
 msgstr "石材が足りません"
 
 #. Key:	NotEnoughGold
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(190)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(190)
 msgctxt "HOLGameScreen,NotEnoughGold"
 msgid "Pas assez d'or"
 msgstr "金が足りません"
 
 #. Key:	NotEnoughFood
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(202)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(202)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(191)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(191)
 msgctxt "HOLGameScreen,NotEnoughFood"
 msgid "Pas assez de nourriture"
 msgstr "食料が足りません"
 
 #. Key:	QueueFull
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(204)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(204)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(193)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(193)
 msgctxt "HOLGameScreen,QueueFull"
 msgid "File de production pleine"
 msgstr "生産キューが満杯です"
 
 #. Key:	NoMilitaryBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(199)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(199)
 msgctxt "HOLGameScreen,NoMilitaryBuilding"
 msgid "Aucun bâtiment militaire"
 msgstr "軍事施設がありません"
 
 #. Key:	NoTechnologicalBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(211)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(211)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(200)
 msgctxt "HOLGameScreen,NoTechnologicalBuilding"
 msgid "Aucun bâtiment technologique"
 msgstr "技術施設がありません"
 
 #. Key:	NoEconomicBuilding
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(212)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(212)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(201)
 msgctxt "HOLGameScreen,NoEconomicBuilding"
 msgid "Aucun bâtiment économique"
 msgstr "経済施設がありません"
 
 #. Key:	PlacementOutOfMap
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(217)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(217)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(206)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(206)
 msgctxt "HOLGameScreen,PlacementOutOfMap"
 msgid "Hors de la carte"
 msgstr "マップの外です"
 
 #. Key:	PlacementEnemyCentre
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(218)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(218)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(207)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(207)
 msgctxt "HOLGameScreen,PlacementEnemyCentre"
 msgid "Trop près d'un centre ennemi"
 msgstr "敵の本拠地に近すぎます"
 
 #. Key:	PlacementNavMesh
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(219)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(219)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(208)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(208)
 msgctxt "HOLGameScreen,PlacementNavMesh"
 msgid "Terrain impraticable"
 msgstr "通行できない地形です"
 
 #. Key:	PlacementGateNeedsPieces
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(220)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(220)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(209)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(209)
 msgctxt "HOLGameScreen,PlacementGateNeedsPieces"
 msgid "Porte : 4 pièces de mur d'affilée"
 msgstr "門：壁を4ピース連続で必要とします"
 
 #. Key:	PlacementBlocked
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(221)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(221)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(210)
 msgctxt "HOLGameScreen,PlacementBlocked"
 msgid "Emplacement occupé"
 msgstr "場所がふさがっています"
 
 #. Key:	WoodInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(90)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(90)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(91)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(91)
 msgctxt "HOLGameScreen,WoodInText"
 msgid "bois"
 msgstr "木材"
 
 #. Key:	StoneInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(91)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(91)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
 msgctxt "HOLGameScreen,StoneInText"
 msgid "pierre"
 msgstr "石材"
 
 #. Key:	GoldInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(92)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
 msgctxt "HOLGameScreen,GoldInText"
 msgid "or"
 msgstr "金"
 
 #. Key:	FoodInText
-#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
-#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(93)
+#. SourceLocation:	Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(94)
+#: Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp(94)
 msgctxt "HOLGameScreen,FoodInText"
 msgid "nourriture"
 msgstr "食料"

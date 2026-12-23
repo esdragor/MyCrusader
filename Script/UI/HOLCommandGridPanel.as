@@ -294,6 +294,8 @@ class UHOLCommandGridPanel : UObject
 				{
 					ApplyProduceLock(Index, TypeName);
 					ApplyResearchLock(Index, TypeName);
+					// CELEBORN-1605i (D1104): what a unit or a building does, under its name in the tooltip (after ApplyGridCell and the locks, whose SetTooltip clears it).
+					Cells[Index].SetTooltipExplanation(HOLCommandExplanation::ForGridType(TypeName));
 				}
 			}
 			else
