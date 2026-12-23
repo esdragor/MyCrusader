@@ -191,8 +191,10 @@ public:
 	 * ARWEN-1156x (D1103, D1104): the icon a grid cell shows: the art asset's Icon (UHOLArtVisualRegistry::GetArtIconPath, the garrison frame's / the factions page's own path), else
 	 * /Game/UI/Icons/Units/T_Unit_<Type> (Produce) or /Game/UI/Icons/Buildings/T_Building_<Type> (Build); the hero's two powers (CloseRanks, Banner) T_Icon_*. Empty for any other command.
 	 * A path that names no texture is returned as it is: SetIcon then shows the name alone.
+	 * ARWEN-1640o (D1104): the orders and the abilities: /Game/UI/Icons/Orders/T_Order_<Name> and /Game/UI/Icons/Abilities/T_Ability_<Name> when the texture is there, else empty
+	 * (the Last Bulwark keeps the Aura's then); bPack: the Deploy cell packs the engine up (T_Order_Undeploy).
 	 */
-	static FString GetGridCommandIconPath(EHOLGridCommand Command, FName TypeName, EHOLHeroAbility Ability, FName FactionKey);
+	static FString GetGridCommandIconPath(EHOLGridCommand Command, FName TypeName, EHOLHeroAbility Ability, FName FactionKey, bool bPack = false);
 	/** HUD H-10: a cell of the command panel: an order with the player's units, else the grid's command (no journal line: the script writes it). */
 	void ClickGridCell(int32 Cell);
 	/** HUD H-8: what the script's age panels show, copied into the mirrors Describe and ClickWidget read without widgets. */

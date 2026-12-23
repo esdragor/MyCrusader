@@ -1531,7 +1531,7 @@ bool UHOLGameScreen::ApplyGridCell(const int32 Cell, UHOLGridCell* Target)
 	return true;
 }
 
-FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey)
+FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, const FName TypeName, const EHOLHeroAbility Ability, const FName FactionKey, const bool bPack)
 {
 	// The same two steps as HOLGarrisonFrameRules::UnitIconPath / HOLFactionInfoRules::BuildingIconPath (the script, which RefreshGrid cannot call): the art asset's Icon first,
 	// then the conventional path. A path that names no texture is not tested here (the cell shows the name alone then).
