@@ -724,6 +724,8 @@ bool UHOLHeroSubsystem::CastLastBulwark(const int32 Slot)
 	Slots.LastBulwarkCooldownMs = HOLHeroAbility::GetCooldownMs(EHOLHeroAbility::LastBulwark);
 	// The cool-down's end for its owner, written at once (J8-Q5), as the cry and the banner do.
 	SetReadyStep(Slot, EHOLHeroAbility::LastBulwark, GetStepsFromNow(Slots.LastBulwarkCooldownMs));
+	// The zone's end on the PUBLIC sheet (CELEBORN-0830): every machine shows the announcement from it.
+	Sheets[Slot].Public.LastBulwarkEndStep = GetStepsFromNow(HOLHeroAbility::GetLastBulwarkDurationMs());
 	WriteCopies(Slot);
 	// The effect (901) around the hero's place: the morale processor lays it in its next step on his units, his camp's and his mutual allies' (the rule of the plan is HOLLastBulwark::Plan).
 	UHOLMoraleLibrary::ApplyEffectAround(this, HOLMorale::LastBulwarkEffectId, FMath::RoundToInt32(Hero.Location.X), FMath::RoundToInt32(Hero.Location.Y), Slot,
@@ -933,6 +935,7 @@ bool UHOLHeroSubsystem::ResetAbilities(const int32 Slot)
 	Zones.RemoveAll([Slot](const HOLZoneEffect::FZone& Zone) { return Zone.OwnerSlot == Slot; });
 	Sheets[Slot].Private.CooldownEndSteps.Reset();
 	Sheets[Slot].Public.BannerEndStep = Sheets[Slot].Public.BannerEndStep >= 0 ? GetStepsFromNow(0) : -1;
+	Sheets[Slot].Public.LastBulwarkEndStep = -1;
 	WriteCopies(Slot);
 	return true;
 }

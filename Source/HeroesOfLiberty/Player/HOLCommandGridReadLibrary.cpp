@@ -41,7 +41,7 @@ namespace HOLCommandGridReadLibraryPrivate
 		Out.SpecializationTier = View.SpecializationTier;
 		Out.SpecializationPendingOption = View.SpecializationPendingOption;
 		Out.SpecializationRemainingMs = View.SpecializationRemainingMs;
-		for (int32 Ability = 0; Ability < 3 && Ability < View.HeroCooldownSeconds.Num(); ++Ability)
+		for (int32 Ability = 0; Ability < 4 && Ability < View.HeroCooldownSeconds.Num(); ++Ability)
 		{
 			Out.HeroCooldownSeconds[Ability] = View.HeroCooldownSeconds[Ability];
 		}

@@ -2600,7 +2600,7 @@ void AHOLPlayerController::GetUnitsContext(FHOLGridContext& Context) const
 			Context.HeroLevel = UHOLHeroLibrary::GetHeroLevel(this, Slot);
 			const int32 Step = UHOLHeroLibrary::GetServerStep(this);
 			const int32 RateHz = FMath::Max(1, UHOLHeroLibrary::GetSimulationRateHz());
-			for (const EHOLHeroAbility Ability : { EHOLHeroAbility::CloseRanks, EHOLHeroAbility::Banner })
+			for (const EHOLHeroAbility Ability : { EHOLHeroAbility::CloseRanks, EHOLHeroAbility::Banner, EHOLHeroAbility::LastBulwark })
 			{
 				const int32 ReadyStep = UHOLHeroLibrary::GetHeroAbilityReadyStep(this, Slot, Ability);
 				Context.HeroCooldownSeconds[static_cast<int32>(Ability)] = Step >= 0 && ReadyStep > Step
@@ -2815,8 +2815,8 @@ void AHOLPlayerController::ExecuteGridCommand(const FHOLGridCommand& Command)
 		switch (Command.Command)
 		{
 		case EHOLGridCommand::HeroAbility:
-			UE_LOG(LogHOLMatch, Display, TEXT("Grid: hero cry"));
-			RequestHeroAbility(EHOLHeroAbility::CloseRanks, FVector::ZeroVector);
+			UE_LOG(LogHOLMatch, Display, TEXT("Grid: hero %s"), Command.Ability == EHOLHeroAbility::LastBulwark ? TEXT("last bulwark") : TEXT("cry"));
+			RequestHeroAbility(Command.Ability == EHOLHeroAbility::LastBulwark ? EHOLHeroAbility::LastBulwark : EHOLHeroAbility::CloseRanks, FVector::ZeroVector);
 			return;
 		case EHOLGridCommand::Stop:
 		case EHOLGridCommand::Hold:

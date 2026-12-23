@@ -134,7 +134,7 @@ namespace HOLCommandGrid
 	}
 	int32 GetHeroAbilityCell(const EHOLHeroAbility Ability)
 	{
-		return Ability == EHOLHeroAbility::CloseRanks ? 0 : Ability == EHOLHeroAbility::Banner ? 1 : INDEX_NONE;
+		return Ability == EHOLHeroAbility::CloseRanks ? 0 : Ability == EHOLHeroAbility::Banner ? 1 : Ability == EHOLHeroAbility::LastBulwark ? 2 : INDEX_NONE;
 	}
 
 	int32 GetTradeCell(const EHOLResource Resource, const bool bBuy)

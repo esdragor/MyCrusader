@@ -195,6 +195,8 @@ UHOLScenarioPanelScript ScenarioPanel;
 	// H-2 (D313, D829): the short message and the held production note (HOLShortMessage.as).
 	FHOLShortMessageParts MessageParts;
 	FHOLShortMessageState MessageState;
+// CELEBORN-0830: the last zone end seen on each slot's public sheet (Dernier Rempart's announcement).
+TArray<int> LastBulwarkSeenEnd;
 	FHOLPopulationHeldWatch HeldWatch;
 	// The AI line's height with its gap (px at 1080p), when it is shown.
 	const float VolcanoAfterAILine = 34.0;
@@ -1861,8 +1863,32 @@ UHOLScenarioPanelScript ScenarioPanel;
 		}
 	}
 	// H-2: the short message's place and the held production note (read from the C++ here, 4 times a second, the message and its journal lines at the front).
+	// CELEBORN-0830 (prio:53): Dernier Rempart's announcement on every machine: a slot's zone end (public sheet) that changes to a step still ahead is a new launch.
+	void CheckLastBulwarkAnnounce()
+	{
+		const int NumSlots = HOLCommandScript::GetMaxSlots();
+		while (LastBulwarkSeenEnd.Num() < NumSlots)
+			LastBulwarkSeenEnd.Add(-1);
+		const int Step = HOLHero::GetServerStep();
+		const int Viewer = GetLocalSlot();
+		for (int Slot = 0; Slot < NumSlots; Slot++)
+		{
+			const int EndStep = HOLHero::GetHeroLastBulwarkEndStep(Slot);
+			if (EndStep == LastBulwarkSeenEnd[Slot])
+				continue;
+			LastBulwarkSeenEnd[Slot] = EndStep;
+			if (EndStep <= Step)
+				continue;
+			FString Text = "Dernier Rempart !";
+			if (Viewer >= 0 && Slot != Viewer)
+				Text = "Dernier Rempart de " + HOLDiplomacyRead::GetSlotNameText(Viewer, Slot) + " !";
+			ShortMessage("LastBulwark", FText::FromString(Text));
+		}
+	}
+
 	void RefreshShortMessage()
 	{
+		CheckLastBulwarkAnnounce();
 		HOLShortMessage::Place(this, MessageParts);
 		if (HOLShortMessage::CheckPopulationHeld(this, MessageParts, MessageState, HeldWatch, IsProductionHeldForRoom()))
 			SetShownMessageKey(HOLShortMessage::PopulationKey);

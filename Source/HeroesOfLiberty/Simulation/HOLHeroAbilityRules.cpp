@@ -6,6 +6,10 @@
 
 namespace
 {
+	// CELEBORN-0830 (Q-dernier-rempart-niveau, default C): the hero's level Dernier Rempart opens at (the sheet: 10). One line to change for the answer B (6); the test opens it at the hero's top level.
+	TAutoConsoleVariable<int32> CVarLastBulwarkUnlockLevel(TEXT("hol.Hero.LastBulwarkUnlockLevel"), 10,
+		TEXT("The hero level Dernier Rempart opens at (default 10 = the sheet; the hero's top level, HOLHeroXP::MaxLevel, is 6)."), ECVF_Default);
+
 	// The values of Dernier Rempart live in the script (cvars hol.Paladin.LastBulwark*, Script/Factions/HOLLastBulwark.as): read here, never copied (D836). Default: the cvar's own default.
 	int32 ReadScriptValue(const TCHAR* Name, const int32 Default)
 	{
@@ -16,7 +20,7 @@ namespace
 
 int32 HOLHeroAbility::GetUnlockLevel(const EHOLHeroAbility Ability)
 {
-	return Ability == EHOLHeroAbility::LastBulwark ? 10 : Ability == EHOLHeroAbility::Banner ? 4 : 1;
+	return Ability == EHOLHeroAbility::LastBulwark ? FMath::Max(1, CVarLastBulwarkUnlockLevel.GetValueOnAnyThread()) : Ability == EHOLHeroAbility::Banner ? 4 : 1;
 }
 
 bool HOLHeroAbility::IsUnlocked(const EHOLHeroAbility Ability, const int32 Level)

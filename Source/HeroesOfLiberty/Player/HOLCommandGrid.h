@@ -193,7 +193,7 @@ struct FHOLGridContext
 	/** GLORFINDEL-1320 (D883): the selected building is a secondary centre (the alarm bell cell, chosen by HOLCommandGridRules.as; the rule also asks it finished). */
 	bool bSecondaryCentre = false;
 	int32 HeroLevel = 0;
-	int32 HeroCooldownSeconds[3] = {};
+	int32 HeroCooldownSeconds[4] = {};
 	/** The types builders build, their cell and their age (BuildGridSlot, Age of the building type table). */
 	TArray<FHOLBuildable> Buildable;
 	/** The last age the player has reached (P3: AHOLGameState::GetTier, the tier his hero level opens): the panels after it greyed. */

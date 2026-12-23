@@ -31,6 +31,7 @@ namespace HOLCommandGridRules
 	const int ForumLaneMovedCell = 3;
 	const int HeroAbilityCloseRanks = 1;
 	const int HeroAbilityBanner = 2;
+	const int HeroAbilityLastBulwark = 3;
 	const float LockedAgePanelOpacity = 0.55f;
 
 	int GetNumCells() { return NumCells; }
@@ -103,6 +104,11 @@ namespace HOLCommandGridRules
 		if (Ability == HeroAbilityBanner)
 		{
 			return 1;
+		}
+		// CELEBORN-0830: Dernier Rempart on E (cell 2), taken by the rage when a rage unit is selected with the hero (GetCommand tests the rage first).
+		if (Ability == HeroAbilityLastBulwark)
+		{
+			return 2;
 		}
 		return -1;
 	}
@@ -318,6 +324,10 @@ namespace HOLCommandGridRules
 			if (Cell == GetHeroAbilityCell(HeroAbilityBanner))
 			{
 				Result = MakeHeroAbilityCommand(Context, HeroAbilityBanner);
+			}
+			if (Cell == GetHeroAbilityCell(HeroAbilityLastBulwark))
+			{
+				Result = MakeHeroAbilityCommand(Context, HeroAbilityLastBulwark);
 			}
 		}
 		return Result;
