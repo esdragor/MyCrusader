@@ -340,6 +340,10 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 	// What each slot remembers of its sites under way, to build again the ones whose builder left (HOLAIOpening::ResumeSite).
 	TMap<int, FHOLAISiteMemory> SiteMemories;
 
+	// The soldiers the volcano bait took and the step of the last bait order (ELROND-0830): the relay does not send them back for 40 s.
+	TArray<int> VolcanoBaitIds;
+	int64 VolcanoBaitStep = -100000;
+
 	// The last reason a building could not be placed, per slot (written again only when it changes).
 	TMap<int, FString> LastBuildReason;
 
@@ -368,6 +372,8 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 				if (Bait.bSend)
 				{
 					HOLAIOrder::IssueAIMoveOrder(PlayerIndex, Bait.UnitIds, Bait.Target);
+					VolcanoBaitIds = Bait.UnitIds;
+					VolcanoBaitStep = GetStepIndex();
 					// ELROND-0950: a line for the scenario volcano_bait (waitlog) and the journal: who is sent, and where.
 					FVector BaitAt = Bait.Target;
 					for (int BaitIndex = 0; BaitIndex < VolcanoSummary.Army.Num(); BaitIndex++)
@@ -1833,6 +1839,11 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 		const EHOLAIDifficulty Level = HOLAILives::Played(FullSummary.Level, Now, Data.Army.Lives);
 		const bool bAttacked = HOLAIArmy::Threat(FullSummary, Data.Army).bThreatened || State.bDefending;
 		const FVector From = FullSummary.bHasCentre ? FullSummary.CentreLocation : FVector(0, 0, 0);
+		Memory.Busy.Empty();
+		if (Step - VolcanoBaitStep < 800)
+		{
+			Memory.Busy = VolcanoBaitIds;
+		}
 		const FHOLAIRelayStep Result = HOLAIRelay::Step(Memory, Mode, Level, HOLAIArmy::WithoutWave(FullSummary, Wave), Relays, bAttacked, Now, From, FHOLAIRelayData());
 		RelayMemories.Add(PlayerIndex, Memory);
 		if (Result.Reason.Len() > 0)

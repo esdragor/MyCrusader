@@ -288,7 +288,7 @@ namespace HOLAIRelay
 				for (int Soldier = 0; Soldier < Summary.Army.Num(); Soldier++)
 				{
 					const FHOLAIUnit Unit = Summary.Army[Soldier];
-					if (Memory.Ids.Contains(Unit.Id) && Unit.bIdle && (Unit.Location - Relay.Location).Size() > Relay.Radius * 0.5f)
+					if (Memory.Ids.Contains(Unit.Id) && !Memory.Busy.Contains(Unit.Id) && Unit.bIdle && (Unit.Location - Relay.Location).Size() > Relay.Radius * 0.5f)
 					{
 						Result.MoveIds.Add(Unit.Id);
 					}
