@@ -167,4 +167,72 @@ bool FHOLResourceIconsTradeCellTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// FARAMIR-2047 (the user's decision of 2026-12-23, GrilleDeCommandes.md): the COST LINE of a grid cell's tooltip (BuildCostLine, filled by ShowCost through SetTooltip) shows the
+// resource's T_Res_* icon in place of its coloured square when the texture exists, the square otherwise. The values are the ones BuildCostLine / ShowCost compute from the cost
+// given to SetTooltip (the cost table's FHOLResources), read on the cost line's own markers ("TooltipMarker<index>": Food 0, Wood 1, Stone 2, Gold 3). C++ test: the markers are
+// not reachable from the script (no UFUNCTION), like the trade cell's above. The tooltip's panel is not in the cell's widget tree (it is the tooltip widget), so the markers are found by name under the tree, as objects.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLResourceIconsCostLineTest, "HeroesOfLiberty.UI.ResourceIcons.CostLine",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLResourceIconsCostLineTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell) || !TestNotNull(TEXT("the cell has its widget tree"), Cell->WidgetTree.Get()))
+	{
+		return false;
+	}
+	const UImage* FoodMarker = FindObject<UImage>(Cell->WidgetTree.Get(), TEXT("TooltipMarker0"));
+	const UImage* WoodMarker = FindObject<UImage>(Cell->WidgetTree.Get(), TEXT("TooltipMarker1"));
+	if (!TestNotNull(TEXT("the cost line has its food marker"), FoodMarker) || !TestNotNull(TEXT("the cost line has its wood marker"), WoodMarker))
+	{
+		return false;
+	}
+	UTexture2D* StandIn = LoadObject<UTexture2D>(nullptr, HOLRelationIcons::AllyPath);
+	if (!TestNotNull(TEXT("the stand-in texture loads (the Ally icon)"), StandIn))
+	{
+		return false;
+	}
+
+	// Wood has a texture (the stand-in), food has none.
+	const HOLResourceIcons::FScopedIconPathOverride WoodIcon(EHOLResource::Wood, HOLRelationIcons::AllyPath);
+	const HOLResourceIcons::FScopedIconPathOverride FoodIcon(EHOLResource::Food, MissingTexture);
+
+	FHOLResources Cost;
+	Cost[EHOLResource::Food] = 30;
+	Cost[EHOLResource::Wood] = 40;
+	Cell->SetCommand(FText::FromString(TEXT("Maison")), EHOLGridCellState::Ready);
+	Cell->SetTooltip(FText::FromString(TEXT("Maison")), Cost, FHOLResources(), FText::GetEmpty());
+
+	TestTrue(TEXT("wood in the cost: its marker draws the wood's icon texture"), WoodMarker->GetBrush().GetResourceObject() == StandIn);
+	TestTrue(TEXT("the wood icon is not tinted with the wood's colour"), WoodMarker->GetColorAndOpacity().Equals(FLinearColor::White));
+	TestNull(TEXT("food has no texture: its marker is the plain square (no texture)"), FoodMarker->GetBrush().GetResourceObject());
+	TestTrue(TEXT("in the food's colour"), FoodMarker->GetColorAndOpacity().Equals(HOLUIStyle::Food));
+	TestTrue(TEXT("the line's two resources are shown (cost > 0)"), WoodMarker->GetVisibility() != ESlateVisibility::Collapsed && FoodMarker->GetVisibility() != ESlateVisibility::Collapsed);
+
+	// The cell reused for a command that costs food only: the wood marker is hidden, and a cost line that comes back to wood draws the icon again.
+	FHOLResources FoodOnly;
+	FoodOnly[EHOLResource::Food] = 10;
+	Cell->SetTooltip(FText::FromString(TEXT("Paysan")), FoodOnly, FHOLResources(), FText::GetEmpty());
+	TestTrue(TEXT("a food-only cost hides the wood marker"), WoodMarker->GetVisibility() == ESlateVisibility::Collapsed);
+	Cell->SetTooltip(FText::FromString(TEXT("Maison")), Cost, FHOLResources(), FText::GetEmpty());
+	TestTrue(TEXT("back to a wood cost: the icon is drawn again"), WoodMarker->GetBrush().GetResourceObject() == StandIn);
+	return true;
+}
 #endif

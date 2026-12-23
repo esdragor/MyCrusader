@@ -26,6 +26,8 @@ namespace UE::HeroesOfLiberty::UI::GridCell
 {
 	constexpr int32 NumResources = 4;
 	constexpr float MarkerSize = 8.f;
+	/** FARAMIR-2047: the size of a resource's T_Res_* icon on a tooltip's cost line (the coloured square keeps MarkerSize while the texture is missing). */
+	constexpr float CostIconSize = 14.f;
 	/** Opacity of the name of a greyed cell. */
 	constexpr float GreyedOpacity = 0.4f;
 	const EHOLResource Resources[NumResources] = { EHOLResource::Food, EHOLResource::Wood, EHOLResource::Stone, EHOLResource::Gold };
@@ -240,6 +242,21 @@ void UHOLGridCell::ShowCost(const TConstArrayView<TObjectPtr<UImage>> Markers, c
 		{
 			Markers[Index]->SetVisibility(Shown);
 			Markers[Index]->SetRenderOpacity(Opacity);
+			// FARAMIR-2047: the resource's icon (HOLResourceIcons, the ONE source of the existence test of its texture) in place of the coloured square when the texture is
+			// imported (white, not tinted), the square of before otherwise. The brush is changed only when the texture changes (the line is refreshed at every SetTooltip).
+			UTexture2D* Icon = HOLResourceIcons::LoadIcon(Resources[Index]);
+			if (Markers[Index]->GetBrush().GetResourceObject() != Icon)
+			{
+				FSlateBrush Brush;
+				if (Icon)
+				{
+					Brush.SetResourceObject(Icon);
+					Brush.ImageSize = FVector2D(CostIconSize, CostIconSize);
+				}
+				Markers[Index]->SetBrush(Brush);
+				Markers[Index]->SetDesiredSizeOverride(FVector2D(Icon ? CostIconSize : MarkerSize, Icon ? CostIconSize : MarkerSize));
+			}
+			Markers[Index]->SetColorAndOpacity(Icon ? FLinearColor::White : GetResourceColor(Resources[Index]));
 		}
 		if (Amounts.IsValidIndex(Index) && Amounts[Index])
 		{
