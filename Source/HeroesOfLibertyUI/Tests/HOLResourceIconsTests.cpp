@@ -170,7 +170,7 @@ bool FHOLResourceIconsTradeCellTest::RunTest(const FString& Parameters)
 // FARAMIR-2047 (the user's decision of 2026-12-23, GrilleDeCommandes.md): the COST LINE of a grid cell's tooltip (BuildCostLine, filled by ShowCost through SetTooltip) shows the
 // resource's T_Res_* icon in place of its coloured square when the texture exists, the square otherwise. The values are the ones BuildCostLine / ShowCost compute from the cost
 // given to SetTooltip (the cost table's FHOLResources), read on the cost line's own markers ("TooltipMarker<index>": Food 0, Wood 1, Stone 2, Gold 3). C++ test: the markers are
-// not reachable from the script (no UFUNCTION), like the trade cell's above.
+// not reachable from the script (no UFUNCTION), like the trade cell's above. The tooltip's panel is not in the cell's widget tree (it is the tooltip widget), so the markers are found by name under the tree, as objects.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLResourceIconsCostLineTest, "HeroesOfLiberty.UI.ResourceIcons.CostLine",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FHOLResourceIconsCostLineTest::RunTest(const FString& Parameters)
@@ -198,8 +198,8 @@ bool FHOLResourceIconsCostLineTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	const UImage* FoodMarker = Cast<UImage>(Cell->WidgetTree->FindWidget(TEXT("TooltipMarker0")));
-	const UImage* WoodMarker = Cast<UImage>(Cell->WidgetTree->FindWidget(TEXT("TooltipMarker1")));
+	const UImage* FoodMarker = FindObject<UImage>(Cell->WidgetTree.Get(), TEXT("TooltipMarker0"));
+	const UImage* WoodMarker = FindObject<UImage>(Cell->WidgetTree.Get(), TEXT("TooltipMarker1"));
 	if (!TestNotNull(TEXT("the cost line has its food marker"), FoodMarker) || !TestNotNull(TEXT("the cost line has its wood marker"), WoodMarker))
 	{
 		return false;
