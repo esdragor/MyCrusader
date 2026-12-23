@@ -92,9 +92,11 @@ public:
 	bool HasIcon() const;
 	/**
 	 * D781 (a Market's trade cell): under the name set by SetCommand (which hides it), « +X » then the logo of what the trade
-	 * gives (the resource's marker until the resource icons exist), dimmed as the name.
+	 * gives (the resource's icon, HOLResourceIcons, or its coloured square while the texture is not imported), dimmed as the name.
 	 */
 	void SetGain(const FHOLTradeGain& Gain);
+	/** GLORFINDEL-1700r: true while the gain's logo is the resource's icon (HOLResourceIcons), false while it is the coloured square; for the checks. */
+	bool HasGainIcon() const;
 	/**
 	 * Its tooltip (D313): the name, the cost line (or what a cancel gives back; Missing holds, for each resource, more
 	 * than 0 where the stock does not cover the cost, shown in red) and what it gives; an empty name: none.
@@ -344,4 +346,6 @@ private:
 	FText KeyText;
 	/** The resource of the gain's logo, while the gain line is shown (DescribeContent). */
 	EHOLResource ShownGainLogo = EHOLResource::Gold;
+	/** GLORFINDEL-1700r: the gain's logo is the resource's icon (SetGain found its texture), not the coloured square. */
+	bool bGainIcon = false;
 };
