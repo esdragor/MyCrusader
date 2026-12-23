@@ -229,6 +229,12 @@ namespace HOLAIRamparts
 	// summary's enemy centre is the one the brain reads (the nearest, as TowardEnemy). Nothing without a centre, an enemy centre, a radius, or hol.AI.Entrance 0.
 	FHOLAIEntrancePlan PlanEntrance(const FHOLAISummary& Summary, double Tile, int SubDivision)
 	{
+		return PlanEntranceShifted(Summary, Tile, SubDivision, 0);
+	}
+
+	// D1106: the entrance of try number Try (EntranceShiftOfTry), the gate point moved ALONG THE WALL by that many segment lengths; try 0 is PlanEntrance's.
+	FHOLAIEntrancePlan PlanEntranceShifted(const FHOLAISummary& Summary, double Tile, int SubDivision, int Try)
+	{
 		FHOLAIEntrancePlan Plan;
 		if (CVar_AIEntrance.GetInt() == 0 || !Summary.bHasCentre || !Summary.bHasEnemyCentre || Tile <= 0.0 || EntranceRadius() <= 0)
 			return Plan;
@@ -240,9 +246,10 @@ namespace HOLAIRamparts
 		if (Length < 1.0)
 			return Plan;
 		const double Radius = double(EntranceRadius());
-		const double SpotX = Summary.CentreLocation.X + LineX / Length * Radius;
-		const double SpotY = Summary.CentreLocation.Y + LineY / Length * Radius;
 		Plan.bAlongX = Math::Abs(LineY) > Math::Abs(LineX);
+		const double Shift = double(EntranceShiftOfTry(Try)) * double(Math::Max(1, CVar_AIEntranceSegmentLength.GetInt()));
+		const double SpotX = Summary.CentreLocation.X + LineX / Length * Radius + (Plan.bAlongX ? Shift : 0.0);
+		const double SpotY = Summary.CentreLocation.Y + LineY / Length * Radius + (Plan.bAlongX ? 0.0 : Shift);
 		// The gate's cells (one tile in a row along the wall) and its middle.
 		const FIntPoint Cell = FIntPoint(HOLWallLine::CellOfCoordinate(SpotX, Pitch), HOLWallLine::CellOfCoordinate(SpotY, Pitch));
 		const TArray<FIntPoint> GateCells = HOLWallLine::GateCells(Cell, Plan.bAlongX, Divide);
@@ -272,22 +279,24 @@ namespace HOLAIRamparts
 		return CVar_AIEntranceBlocked.GetInt();
 	}
 
-	// D1106 STUB (red first): the shift, in segment lengths, of try number Try (0, +1, -1, +2, -2, ...).
+	// D1106: the shift, in segment lengths, of try number Try (0, +1, -1, +2, -2, ...).
 	int EntranceShiftOfTry(int Try)
 	{
-		return 0;
+		if (Try <= 0)
+			return 0;
+		const int Away = (Try + 1) / 2;
+		return (Try % 2 == 1) ? Away : -Away;
 	}
 
-	// D1106 STUB (red first): the plan of try number Try (the gate shifted along the wall).
-	FHOLAIEntrancePlan PlanEntranceShifted(const FHOLAISummary& Summary, double Tile, int SubDivision, int Try)
-	{
-		return PlanEntrance(Summary, Tile, SubDivision);
-	}
-
-	// D1106 STUB (red first): the try the AI holds after asking the placement of its gate (-1 = given up for good).
+	// D1106: the try the AI holds after asking the placement of its gate (-1 = given up for good). A gate that passes keeps its try; a refused one moves to the next
+	// try in mode 1 (A) until AIEntranceMaxTries, is given up in mode 2 (B), and changes nothing in mode 0 (the old behaviour).
 	int EntranceTryAfter(int Mode, int Try, bool bGateRefused)
 	{
-		return Try;
+		if (Try < 0 || !bGateRefused || Mode == 0)
+			return Try;
+		if (Mode == 2)
+			return -1;
+		return (Try + 1 >= AIEntranceMaxTries) ? -1 : Try + 1;
 	}
 
 	// The pieces of a planned entrance: the cells of each segment's drag (HOLWallLine::DragCellsFromPointsAt, the cells the human's drag lays), once each, the gate's
