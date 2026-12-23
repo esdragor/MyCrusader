@@ -32,6 +32,12 @@ struct HEROESOFLIBERTY_API FHOLGridFaceAnswer
 	/** The report name of the cell (journal / hol.HUD.Report). */
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridFace")
 	FName ReportName;
+	/**
+	 * GALADRIEL-1650s (D1104): the key of the cell's icon, the TypeName UHOLGameScreen::GetGridCommandIconPath is given (a specialization's id, DawnBastion...);
+	 * NAME_None: no icon (the other faces, and a running specialization, whose cell keeps its text "N s / Annuler").
+	 */
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "HOL|GridFace")
+	FName IconKey;
 };
 
 namespace HOLGridFaceState
@@ -69,4 +75,16 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|GridFace")
 	FHOLGridFaceAnswer BP_GetCellFace(int32 Command, int32 Ability, bool bGreyed, int32 CommandCooldownSeconds, int32 FactCooldownSeconds,
 		int32 UnlockLevel, const TArray<int32>& Numbers);
+
+	/**
+	 * GALADRIEL-1650s (D1104, user's decision 2026-12-23): the face of a specialization cell of the main Forum (EHOLGridCommand::Specialize / CancelSpecialization):
+	 * the option's real name, its effect and its unlock line, and its icon key, from the script's single table (Script/Specialization/HOLSpecializationNames.as).
+	 * Faction = EHOLFaction as an int (AHOLGameState::GetSlotFaction); bRunning = its unlock runs (the cell cancels, RemainingMs left). True when a script class
+	 * answered; false: the caller leaves the cell empty (no C++ twin).
+	 */
+	static bool NativeGetSpecializationFace(int32 Faction, int32 Tier, int32 Option, bool bRunning, int32 RemainingMs, FHOLGridFaceAnswer& OutAnswer);
+
+	/** The script override: GetSpecializationFace. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|GridFace")
+	FHOLGridFaceAnswer BP_GetSpecializationFace(int32 Faction, int32 Tier, int32 Option, bool bRunning, int32 RemainingMs);
 };

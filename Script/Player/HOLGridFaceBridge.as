@@ -29,6 +29,19 @@ namespace HOLGridFaceBridgeScript
 		Answer.ReportName = Look.ReportName;
 		return Answer;
 	}
+
+	// GALADRIEL-1650s (D1104): a specialization cell of the main Forum: the face the single table gives (HOLSpecializationNames::Face), copied.
+	FHOLGridFaceAnswer SpecializationFaceFromBridge(int Faction, int Tier, int Option, bool bRunning, int RemainingMs)
+	{
+		const FHOLSpecializationFace Face = HOLSpecializationNames::Face(Faction, Tier, Option, bRunning, RemainingMs);
+		FHOLGridFaceAnswer Answer;
+		Answer.Label = Face.Label;
+		Answer.State = 0;
+		Answer.TooltipName = Face.TooltipName;
+		Answer.TooltipEffect = Face.TooltipEffect;
+		Answer.IconKey = Face.IconKey;
+		return Answer;
+	}
 }
 
 class UHOLGridFaceScript : UHOLGridFaceBridge
@@ -37,5 +50,11 @@ class UHOLGridFaceScript : UHOLGridFaceBridge
 	FHOLGridFaceAnswer GetCellFace(int Command, int Ability, bool bGreyed, int CommandCooldownSeconds, int FactCooldownSeconds, int UnlockLevel, const TArray<int>& Numbers)
 	{
 		return HOLGridFaceBridgeScript::FaceFromBridge(Command, Ability, bGreyed, CommandCooldownSeconds, FactCooldownSeconds, UnlockLevel, Numbers);
+	}
+
+	UFUNCTION(BlueprintOverride)
+	FHOLGridFaceAnswer GetSpecializationFace(int Faction, int Tier, int Option, bool bRunning, int RemainingMs)
+	{
+		return HOLGridFaceBridgeScript::SpecializationFaceFromBridge(Faction, Tier, Option, bRunning, RemainingMs);
 	}
 }
