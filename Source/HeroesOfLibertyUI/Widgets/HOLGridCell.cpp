@@ -561,46 +561,50 @@ float UHOLGridCell::GetNameZoneHeight() const
 	return NameZoneHeight;
 }
 
-void UHOLGridCell::MeasureNameWords(TArray<float>& OutWordWidths, float& OutSpaceWidth) const
+void UHOLGridCell::MeasureNameWords(TArray<float>& OutUnitWidths, TArray<float>& OutGapsBefore) const
 {
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
 
-	OutWordWidths.Reset();
-	OutSpaceWidth = 0.f;
+	OutUnitWidths.Reset();
+	OutGapsBefore.Reset();
 	if (!UnitName)
 	{
 		return;
 	}
-	// A name wraps at its spaces: each word is measured on its own (HALDIR-2015: with the space between them, to count the lines the name takes).
-	TArray<FString> Words;
-	UnitName->GetText().ToString().ParseIntoArrayWS(Words);
+	// A name wraps at its spaces, and between any two characters of a word with wide ones (HALDIR-0805, ja): each break unit is measured on its own
+	// (HALDIR-2015: with the gap before it, a space or nothing, to count the lines the name takes).
+	TArray<FString> Units;
+	TArray<bool> AfterSpace;
+	SplitNameBreakUnits(UnitName->GetText().ToString(), Units, AfterSpace);
 	const bool bCanMeasure = FSlateApplication::IsInitialized() && FSlateApplication::Get().GetRenderer();
 	const FSlateFontInfo Font = GetNameMeasureFont();
-	for (const FString& Word : Words)
-	{
-		float WordWidth = 0.f;
-		if (bCanMeasure)
-		{
-			const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-			WordWidth = static_cast<float>(Measure->Measure(Word, Font).X);
-		}
-		if (WordWidth <= 0.f)
-		{
-			for (const TCHAR Character : Word)
-			{
-				WordWidth += Character >= 0x2E80 ? FallbackWideCharWidth : FallbackCharWidth;
-			}
-		}
-		OutWordWidths.Add(WordWidth);
-	}
+	float SpaceWidth = 0.f;
 	if (bCanMeasure)
 	{
 		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-		OutSpaceWidth = static_cast<float>(Measure->Measure(TEXT(" "), Font).X);
+		SpaceWidth = static_cast<float>(Measure->Measure(TEXT(" "), Font).X);
 	}
-	if (OutSpaceWidth <= 0.f)
+	if (SpaceWidth <= 0.f)
 	{
-		OutSpaceWidth = FallbackCharWidth;
+		SpaceWidth = FallbackCharWidth;
+	}
+	for (int32 Index = 0; Index < Units.Num(); ++Index)
+	{
+		float UnitWidth = 0.f;
+		if (bCanMeasure)
+		{
+			const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+			UnitWidth = static_cast<float>(Measure->Measure(Units[Index], Font).X);
+		}
+		if (UnitWidth <= 0.f)
+		{
+			for (const TCHAR Character : Units[Index])
+			{
+				UnitWidth += Character >= 0x2E80 ? FallbackWideCharWidth : FallbackCharWidth;
+			}
+		}
+		OutUnitWidths.Add(UnitWidth);
+		OutGapsBefore.Add(AfterSpace[Index] ? SpaceWidth : 0.f);
 	}
 }
 
@@ -608,8 +612,8 @@ float UHOLGridCell::MeasureNameWordWidth() const
 {
 	// GALADRIEL-1110: only the widest word of the name can be wider than the cell (« Malédiction », one word, was cut on both sides).
 	TArray<float> WordWidths;
-	float SpaceWidth = 0.f;
-	MeasureNameWords(WordWidths, SpaceWidth);
+	TArray<float> Gaps;
+	MeasureNameWords(WordWidths, Gaps);
 	float Widest = 0.f;
 	for (const float WordWidth : WordWidths)
 	{
@@ -632,26 +636,68 @@ FSlateFontInfo UHOLGridCell::GetNameMeasureFont() const
 	return bNameBaseFontSet ? NameBaseFont : (UnitName ? UnitName->GetFont() : FSlateFontInfo());
 }
 
+void UHOLGridCell::SplitNameBreakUnits(const FString& Name, TArray<FString>& OutUnits, TArray<bool>& OutAfterSpace)
+{
+	OutUnits.Reset();
+	OutAfterSpace.Reset();
+	TArray<FString> Words;
+	Name.ParseIntoArrayWS(Words);
+	for (const FString& Word : Words)
+	{
+		// Inside a word, a break is possible on either side of a wide character (the text block wraps a name without spaces between any two characters).
+		FString Unit;
+		bool bPreviousWide = false;
+		bool bFirstOfWord = true;
+		for (const TCHAR Character : Word)
+		{
+			const bool bWide = Character >= 0x2E80;
+			if (!Unit.IsEmpty() && (bWide || bPreviousWide))
+			{
+				OutUnits.Add(Unit);
+				OutAfterSpace.Add(bFirstOfWord && OutUnits.Num() > 1);
+				bFirstOfWord = false;
+				Unit.Reset();
+			}
+			Unit.AppendChar(Character);
+			bPreviousWide = bWide;
+		}
+		if (!Unit.IsEmpty())
+		{
+			OutUnits.Add(Unit);
+			OutAfterSpace.Add(bFirstOfWord && OutUnits.Num() > 1);
+		}
+	}
+}
+
 int32 UHOLGridCell::CountNameLines(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth)
 {
-	// Greedy wrap at the spaces, as the text block does: a word goes on the current line when it fits after a space, else it starts the next one.
+	TArray<float> Gaps;
+	Gaps.Init(SpaceWidth, WordWidths.Num());
+	return CountNameLines(WordWidths, Gaps, AvailableWidth);
+}
+
+int32 UHOLGridCell::CountNameLines(const TArray<float>& UnitWidths, const TArray<float>& GapsBefore, const float AvailableWidth)
+{
+	// Greedy wrap, as the text block does: a unit goes on the current line when it fits after its gap (a space, or nothing between two characters), else it starts the next one.
 	int32 Lines = 0;
 	float Used = 0.f;
-	for (const float WordWidth : WordWidths)
+	for (int32 Index = 0; Index < UnitWidths.Num(); ++Index)
 	{
+		const float UnitWidth = UnitWidths[Index];
+		const float Gap = GapsBefore.IsValidIndex(Index) ? GapsBefore[Index] : 0.f;
 		if (Lines == 0)
 		{
 			Lines = 1;
-			Used = WordWidth;
+			Used = UnitWidth;
 		}
-		else if (Used + SpaceWidth + WordWidth <= AvailableWidth)
+		else if (Used + Gap + UnitWidth <= AvailableWidth)
 		{
-			Used += SpaceWidth + WordWidth;
+			Used += Gap + UnitWidth;
 		}
 		else
 		{
 			++Lines;
-			Used = WordWidth;
+			Used = UnitWidth;
 		}
 	}
 	return Lines;
@@ -659,7 +705,14 @@ int32 UHOLGridCell::CountNameLines(const TArray<float>& WordWidths, const float 
 
 float UHOLGridCell::ComputeNameLineFit(const TArray<float>& WordWidths, const float SpaceWidth, const float AvailableWidth, const int32 AllowedLines)
 {
-	if (AllowedLines <= 0 || WordWidths.Num() == 0)
+	TArray<float> Gaps;
+	Gaps.Init(SpaceWidth, WordWidths.Num());
+	return ComputeNameLineFit(WordWidths, Gaps, AvailableWidth, AllowedLines);
+}
+
+float UHOLGridCell::ComputeNameLineFit(const TArray<float>& UnitWidths, const TArray<float>& GapsBefore, const float AvailableWidth, const int32 AllowedLines)
+{
+	if (AllowedLines <= 0 || UnitWidths.Num() == 0)
 	{
 		return 1.f;
 	}
@@ -667,12 +720,14 @@ float UHOLGridCell::ComputeNameLineFit(const TArray<float>& WordWidths, const fl
 	for (int32 Step = 0; ; ++Step)
 	{
 		const float Scale = FMath::Max(MinStatusScale, 1.f - 0.05f * Step);
-		TArray<float> Scaled;
-		for (const float WordWidth : WordWidths)
+		TArray<float> ScaledWidths;
+		TArray<float> ScaledGaps;
+		for (int32 Index = 0; Index < UnitWidths.Num(); ++Index)
 		{
-			Scaled.Add(WordWidth * Scale);
+			ScaledWidths.Add(UnitWidths[Index] * Scale);
+			ScaledGaps.Add((GapsBefore.IsValidIndex(Index) ? GapsBefore[Index] : 0.f) * Scale);
 		}
-		if (CountNameLines(Scaled, SpaceWidth * Scale, AvailableWidth) <= AllowedLines || Scale <= MinStatusScale)
+		if (CountNameLines(ScaledWidths, ScaledGaps, AvailableWidth) <= AllowedLines || Scale <= MinStatusScale)
 		{
 			return Scale;
 		}
@@ -687,13 +742,17 @@ float UHOLGridCell::GetNameFontScale() const
 int32 UHOLGridCell::GetNameLineCount() const
 {
 	TArray<float> WordWidths;
-	float SpaceWidth = 0.f;
-	MeasureNameWords(WordWidths, SpaceWidth);
+	TArray<float> Gaps;
+	MeasureNameWords(WordWidths, Gaps);
 	for (float& WordWidth : WordWidths)
 	{
 		WordWidth *= AppliedNameFontScale;
 	}
-	return CountNameLines(WordWidths, SpaceWidth * AppliedNameFontScale, FittedCellWidth - 2.f * ContentInset);
+	for (float& Gap : Gaps)
+	{
+		Gap *= AppliedNameFontScale;
+	}
+	return CountNameLines(WordWidths, Gaps, FittedCellWidth - 2.f * ContentInset);
 }
 
 int32 UHOLGridCell::GetNameZoneLines() const
@@ -708,8 +767,8 @@ void UHOLGridCell::FitNameToWidth(const float CellWidth)
 	FittedCellWidth = CellWidth;
 	EnsureNameBaseFont();
 	TArray<float> WordWidths;
-	float SpaceWidth = 0.f;
-	MeasureNameWords(WordWidths, SpaceWidth);
+	TArray<float> Gaps;
+	MeasureNameWords(WordWidths, Gaps);
 	float Widest = 0.f;
 	for (const float WordWidth : WordWidths)
 	{
@@ -717,7 +776,7 @@ void UHOLGridCell::FitNameToWidth(const float CellWidth)
 	}
 	// HALDIR-2015: a name that wraps in more lines than its zone keeps (a greyed cell with a status keeps 2: "Chapelle de campagne" took 3 and the last was cut)
 	// gets a smaller font, which wraps again (a render scale does not); the width is the cell's, minus the button style's padding on each side.
-	const float FontScale = NameZoneLines > 0 ? ComputeNameLineFit(WordWidths, SpaceWidth, CellWidth - 2.f * ContentInset, NameZoneLines) : 1.f;
+	const float FontScale = NameZoneLines > 0 ? ComputeNameLineFit(WordWidths, Gaps, CellWidth - 2.f * ContentInset, NameZoneLines) : 1.f;
 	if (!FMath::IsNearlyEqual(FontScale, AppliedNameFontScale))
 	{
 		AppliedNameFontScale = FontScale;

@@ -521,9 +521,81 @@ bool FHOLGridCellNameLinesFitTest::RunTest(const FString& Parameters)
 	const FScopedBareNameBound PreviousBehavior(0);
 	Cell->SetStatus(FText::GetEmpty());
 	TestEqual(TEXT("without a status the name is not reduced"), Cell->GetNameFontScale(), 1.f);
+
+	// HALDIR-0805 (prio:334, forum_name ja): a Japanese name has no space, so it was ONE word: CountNameLines said 1 line, FitNameToWidth never reduced the font, and
+	// the text block (which breaks between any two characters) ran a second line under the cell's "soon" line. The break units are now the characters.
+	const FString JapaneseName = TEXT("\u5B88\u5099\u968A\u306E\u5FB4\u96C6");	// 6 characters
+	TArray<FString> Units;
+	TArray<bool> AfterSpace;
+	UHOLGridCell::SplitNameBreakUnits(JapaneseName, Units, AfterSpace);
+	TestEqual(TEXT("a Japanese name without space is split between its characters"), Units.Num(), 6);
+	UHOLGridCell::SplitNameBreakUnits(TEXT("Garrison Levy"), Units, AfterSpace);
+	TestEqual(TEXT("a Latin name stays split at its spaces only"), Units.Num(), 2);
+	TestTrue(TEXT("the second Latin word follows a space, the first one does not"), AfterSpace.Num() == 2 && !AfterSpace[0] && AfterSpace[1]);
+	UHOLGridCell::SplitNameBreakUnits(TEXT("X\u5B88\u5099 Lv2"), Units, AfterSpace);
+	TestEqual(TEXT("a Latin run stays one unit next to Japanese characters (X, one, two, Lv2)"), Units.Num(), 4);
+	TestTrue(TEXT("a character is joined to the unit before it, a word after a space is not"), AfterSpace.Num() == 4 && !AfterSpace[1] && !AfterSpace[2] && AfterSpace[3]);
+	// Six characters of 11 px = 66 px: one line in 68 px, two in 40 px (3 per line: 33 px, a 4th would make 44 > 40).
+	const TArray<float> CharWidths = { 11.f, 11.f, 11.f, 11.f, 11.f, 11.f };
+	const TArray<float> NoGaps = { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+	TestEqual(TEXT("six joined characters fit one line in 68 px"), UHOLGridCell::CountNameLines(CharWidths, NoGaps, 68.f), 1);
+	TestEqual(TEXT("six joined characters wrap at the character in 40 px, 2 lines"), UHOLGridCell::CountNameLines(CharWidths, NoGaps, 40.f), 2);
+	TestTrue(TEXT("a name wider than its lines is reduced at the character (6 joined characters, 1 line, 40 px)"), UHOLGridCell::ComputeNameLineFit(CharWidths, NoGaps, 40.f, 1) < 1.f);
+
+	// The effect on the real cell: a long Japanese name (18 characters, 198 px unreduced against 68 px = 3 lines) in the greyed cell whose zone keeps 2.
+	const FString LongJapaneseName = JapaneseName + JapaneseName + JapaneseName;
+	Cell->SetCommand(FText::FromString(LongJapaneseName), EHOLGridCellState::Greyed);
+	Cell->SetStatus(FText::FromString(TEXT("Bientot")));
+	const int32 JapaneseZoneLines = Cell->GetNameZoneLines();
+	TestTrue(TEXT("the Japanese cell with a status keeps a bounded zone for the name"), JapaneseZoneLines >= 1);
+	TestTrue(*FString::Printf(TEXT("the long Japanese name is reduced to stay in the %d line(s) of its zone (font scale %.2f)"), JapaneseZoneLines, Cell->GetNameFontScale()),
+		Cell->GetNameFontScale() < 1.f);
+	TestTrue(*FString::Printf(TEXT("the Japanese name takes %d line(s) at font scale %.2f, its zone keeps %d (or the font is at its readable bound)"),
+		Cell->GetNameLineCount(), Cell->GetNameFontScale(), JapaneseZoneLines),
+		Cell->GetNameLineCount() <= JapaneseZoneLines || Cell->GetNameFontScale() <= UHOLGridCell::MinStatusScale + KINDA_SMALL_NUMBER);
 	return true;
 }
 
+// HALDIR-0900 (prio:334, GLORFINDEL-0830 forum_name en; KNOWN RED, Tools\Tests\known_reds.txt, question Retours\Q-haldir-0900-alarm-bell-w.md): "Improved Alarm Bell" in the
+// greyed W cell with "Coming soon" took 3 lines and its name overlapped the key letter above and the status below. Cause (measured): the status breaks in two lines
+// (D889), the key badge band is 20 px, so the name zone keeps 1 line of 18 px for a room of 10 px; the name is at its readable bound (0.60) and still takes 2 lines
+// (the 3 on screen) in a zone of 1, so it overflows the box it is clipped to. The lines the name takes, on the real font and the real width of the cell, must stay
+// within the lines of its zone (no "or at the bound" excuse: at the bound the name may be cut, not overflow).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLGridCellNameInStatusZoneTest, "HeroesOfLiberty.UI.GridCell.NameInStatusZone",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FHOLGridCellNameInStatusZoneTest::RunTest(const FString& Parameters)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& Context = GEngine->CreateNewWorldContext(EWorldType::Game);
+	Context.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ULocalPlayer* Player = NewObject<ULocalPlayer>(GEngine);
+	APlayerController* Controller = World->SpawnActor<APlayerController>();
+	Controller->Player = Player;
+	Player->PlayerController = Controller;
+	if (!World->GetPlayerControllerIterator())
+	{
+		World->AddController(Controller);
+	}
+	ON_SCOPE_EXIT
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	};
+
+	UHOLGridCell* Cell = CreateWidget<UHOLGridCell>(Controller);
+	if (!TestNotNull(TEXT("the cell is built"), Cell))
+	{
+		return false;
+	}
+	Cell->SetKey(FText::FromString(TEXT("W")));
+	Cell->SetCommand(FText::FromString(TEXT("Improved Alarm Bell")), EHOLGridCellState::Greyed);
+	Cell->SetStatus(FText::FromString(TEXT("Coming soon")));
+	TestTrue(*FString::Printf(TEXT("\"Improved Alarm Bell\" takes %d line(s) at font scale %.2f, its zone keeps %d (status on %d line(s), key band %.1f px, name zone %.1f px)"),
+		Cell->GetNameLineCount(), Cell->GetNameFontScale(), Cell->GetNameZoneLines(), Cell->GetStatusLineCount(), Cell->GetNameTopBand(), Cell->GetNameZoneHeight()),
+		Cell->GetNameLineCount() <= Cell->GetNameZoneLines());
+	return true;
+}
 // HALDIR-2015d (prio:335, Retours\Q-haldir-2015d-nom-sans-statut.md; RECETTE-1155 fieldchapel_cell fr, HALDIR-2015c): the V cell of the field chapel is greyed WITHOUT a
 // status and "Chapelle de campagne" still overflowed it, because the name's zone was bounded only with a status (HOLGridCell.cpp RefreshNameZone). Behind the cvar
 // hol.UI.GridCell.BoundNameWithoutStatus (coded default 1) a cell without a status keeps its name in a bounded zone too, and a name that wraps in more lines gets the smaller font.

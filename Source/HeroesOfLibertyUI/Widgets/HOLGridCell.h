@@ -152,8 +152,11 @@ public:
 	void RefreshNameZone();
 	/** GALADRIEL-1110: the width of the widest WORD of the name (a single word cannot wrap, so it decides whether the name is cut), on the name's font; 0: no name. Estimated without a renderer. */
 	float MeasureNameWordWidth() const;
-	/** HALDIR-2015: the width of each word of the name and of a space, on the name's font at its natural size (estimated without a renderer). */
-	void MeasureNameWords(TArray<float>& OutWordWidths, float& OutSpaceWidth) const;
+	/**
+	 * HALDIR-2015: the width of each break unit of the name (SplitNameBreakUnits: a word, or a character of a word with wide ones, HALDIR-0805) and the gap before it
+	 * (a space's width after a space, 0 between two characters), on the name's font at its natural size (estimated without a renderer).
+	 */
+	void MeasureNameWords(TArray<float>& OutUnitWidths, TArray<float>& OutGapsBefore) const;
 	/** HALDIR-2015: remembers the name's font as the layout gave it, before FitNameToWidth reduces it; measures use that font so a reduction never feeds back. */
 	void EnsureNameBaseFont();
 	/** HALDIR-2015: the name's font at its natural size (the remembered one once EnsureNameBaseFont has run). */
@@ -168,10 +171,22 @@ public:
 	 */
 	static int32 CountNameLines(const TArray<float>& WordWidths, float SpaceWidth, float AvailableWidth);
 	/**
+	 * HALDIR-0805: same wrap with the gap BEFORE each unit given (the first unit's gap is ignored): SpaceWidth between two words, 0 between two characters of a
+	 * name without spaces (Japanese), which the text block breaks between any two characters. Units and gaps come from SplitNameBreakUnits.
+	 */
+	static int32 CountNameLines(const TArray<float>& UnitWidths, const TArray<float>& GapsBefore, float AvailableWidth);
+	/**
+	 * HALDIR-0805: the break units of a name: its words (split at the spaces), each word with a wide character (>= 0x2E80, CJK) further split between its characters
+	 * (a Latin run stays one unit). OutAfterSpace[i] is true when a space precedes unit i (the first unit never has one), false when it is joined to the unit before.
+	 */
+	static void SplitNameBreakUnits(const FString& Name, TArray<FString>& OutUnits, TArray<bool>& OutAfterSpace);
+	/**
 	 * HALDIR-2015: the font scale in [MinStatusScale, 1] (largest first, steps of 5 %) at which the name wraps in at most AllowedLines in AvailableWidth;
 	 * 1 when it already does (or AllowedLines is 0: not bounded), MinStatusScale when even that is not enough (the name is then cut, as the status is).
 	 */
 	static float ComputeNameLineFit(const TArray<float>& WordWidths, float SpaceWidth, float AvailableWidth, int32 AllowedLines);
+	/** HALDIR-0805: ComputeNameLineFit with the gap before each unit given (see CountNameLines). */
+	static float ComputeNameLineFit(const TArray<float>& UnitWidths, const TArray<float>& GapsBefore, float AvailableWidth, int32 AllowedLines);
 	/** HALDIR-2015: the font scale FitNameToWidth applied to the name so that it wraps in the lines its zone keeps (1: not reduced), for the checks. */
 	float GetNameFontScale() const;
 	/** HALDIR-2015: the lines the name takes now (at its font scale, in the cell's width minus the padding), 0 without a name; for the checks. */
