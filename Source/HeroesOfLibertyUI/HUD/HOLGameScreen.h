@@ -189,7 +189,7 @@ public:
 	bool ApplyGridCell(int32 Cell, UHOLGridCell* Target);
 	/**
 	 * ARWEN-1156x (D1103, D1104): the icon a grid cell shows: the art asset's Icon (UHOLArtVisualRegistry::GetArtIconPath, the garrison frame's / the factions page's own path), else
-	 * /Game/UI/Icons/Units/T_Unit_<Type> (Produce) or /Game/UI/Icons/Buildings/T_Building_<Type> (Build); the hero's two powers (CloseRanks, Banner) T_Icon_*. Empty for any other command.
+	 * /Game/UI/Icons/Units/T_Unit_<Type> (Produce) or /Game/UI/Icons/Buildings/T_Building_<Type> (Build); the hero's two powers (CloseRanks, Banner) T_Icon_*; a technology (Research) /Game/UI/Icons/Technologies/T_Tech_<Name>. Empty for any other command.
 	 * A path that names no texture is returned as it is: SetIcon then shows the name alone.
 	 */
 	static FString GetGridCommandIconPath(EHOLGridCommand Command, FName TypeName, EHOLHeroAbility Ability, FName FactionKey);

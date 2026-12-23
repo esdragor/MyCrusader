@@ -1178,6 +1178,8 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				: Technology ? HOLGameNames::GetTechnologyEffect(*Technology) : FText();
 			// GALADRIEL-1311: the script's grid rule greys the cell too (Command.bGreyed, HOLCommandGridRules.as:248, e.g. the Tower before the Forum's tier 2 choice).
 			GridCell->SetCommand(Name, (Feedback.IsNone() && !Command.bGreyed) ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+			// FARAMIR-1630t (D1104): the technology's icon behind its name (T_Tech_<Name>; none until the textures are imported).
+			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			if (Feedback.Kind == EHOLCommandFeedback::ResearchRefused && Feedback.Block == HOLTechnology::EBlock::NotImplemented)
 			{
 				// GALADRIEL-1122g: the status is a line of its own at the bottom of the cell (same text as the tooltip's, three languages), the name keeps a bounded zone.
@@ -1561,6 +1563,13 @@ FString UHOLGameScreen::GetGridCommandIconPath(const EHOLGridCommand Command, co
 		const TCHAR* Name = Ability == EHOLHeroAbility::CloseRanks ? TEXT("T_Icon_CloseRanks") : Ability == EHOLHeroAbility::Banner ? TEXT("T_Icon_Banner")
 			: Ability == EHOLHeroAbility::LastBulwark ? TEXT("T_Icon_Aura") : nullptr;
 		return Name ? FString::Printf(TEXT("/Game/UI/Icons/%s.%s"), Name, Name) : FString();
+	}
+	case EHOLGridCommand::Research:
+	{
+		// FARAMIR-1630t (D1104; user's choice 2026-12-23): one texture per row of Technologies.csv (the family's image, its level I / II / III written in at import). Not imported yet:
+		// SetIcon shows the name alone, without a warning (PROVISIONAL, Placeholders.txt).
+		const FString Name = TypeName.ToString();
+		return TypeName.IsNone() ? FString() : FString::Printf(TEXT("/Game/UI/Icons/Technologies/T_Tech_%s.T_Tech_%s"), *Name, *Name);
 	}
 	default:
 		return FString();
