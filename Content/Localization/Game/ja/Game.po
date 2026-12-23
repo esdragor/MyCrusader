@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 17:22\n"
-"PO-Revision-Date: 2026-12-23 17:22\n"
+"POT-Creation-Date: 2026-12-23 17:31\n"
+"PO-Revision-Date: 2026-12-23 17:31\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -1098,247 +1098,275 @@ msgctxt "HOLGameScreen,CrusadeNeedsBuilding"
 msgid "La croisade vise un bâtiment ennemi"
 msgstr "十字軍は敵の建物を目標にしなければなりません"
 
-#. Key:	BloodAltar
+#. Key:	NameJudgmentAltar
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(101)
+#: Script/Specialization/HOLSpecializationNames.as(101)
+msgctxt "HOLSpecializationNames,NameJudgmentAltar"
+msgid "Autel du Jugement"
+msgstr "審判の祭壇"
+
+#. Key:	EffectJudgmentAltar
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(102)
+#: Script/Specialization/HOLSpecializationNames.as(102)
+msgctxt "HOLSpecializationNames,EffectJudgmentAltar"
+msgid "Le pouvoir Jugement coûte moins d'Honneur, frappe une zone plus large et fait de gros dégâts aux bâtiments."
+msgstr "力「審判」の名誉コストが下がり、範囲が広がり、建物に大きな損害を与える。"
+
+#. Key:	NameSaintsCrypt
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(104)
+#: Script/Specialization/HOLSpecializationNames.as(104)
+msgctxt "HOLSpecializationNames,NameSaintsCrypt"
+msgid "Crypte des saints"
+msgstr "聖者の地下聖堂"
+
+#. Key:	EffectSaintsCrypt
 #. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(105)
 #: Script/Specialization/HOLSpecializationNames.as(105)
+msgctxt "HOLSpecializationNames,EffectSaintsCrypt"
+msgid "Second pouvoir d'Honneur, Veille des saints : pendant 10 s environ, aucun bâtiment de la zone ne descend sous 1 PV et les paysans y réparent plus vite."
+msgstr "第二の名誉の力「聖者の不寝番」：約10秒間、範囲内の建物はHPが1未満にならず、農民の修理も速くなる。"
+
+#. Key:	BloodAltar
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(113)
+#: Script/Specialization/HOLSpecializationNames.as(113)
 msgctxt "HOLGameNames,BloodAltar"
 msgid "Autel de sang"
 msgstr "血の祭壇"
 
 #. Key:	EffectBloodAltar
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(106)
-#: Script/Specialization/HOLSpecializationNames.as(106)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(114)
+#: Script/Specialization/HOLSpecializationNames.as(114)
 msgctxt "HOLSpecializationNames,EffectBloodAltar"
 msgid "Débloque l'Autel de sang, bâtiment avancé à bâtir loin de la base : forme des Guerriers Damnés près du front, les cadavres y durent plus longtemps."
 msgstr "拠点から離れた前線の建物、血の祭壇を解放：前線近くで呪われた戦士を訓練し、周囲の死体が長く残る。"
 
 #. Key:	NameLaborPits
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(108)
-#: Script/Specialization/HOLSpecializationNames.as(108)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(116)
+#: Script/Specialization/HOLSpecializationNames.as(116)
 msgctxt "HOLSpecializationNames,NameLaborPits"
 msgid "Fosses de labeur"
 msgstr "労役の穴"
 
 #. Key:	EffectLaborPits
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(109)
-#: Script/Specialization/HOLSpecializationNames.as(109)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(117)
+#: Script/Specialization/HOLSpecializationNames.as(117)
 msgctxt "HOLSpecializationNames,EffectLaborPits"
 msgid "Les Zombies collectent plus vite et sont formés plus vite."
 msgstr "ゾンビの採集と訓練が速くなる。"
 
 #. Key:	DamnedPit
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(111)
-#: Script/Specialization/HOLSpecializationNames.as(111)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(119)
+#: Script/Specialization/HOLSpecializationNames.as(119)
 msgctxt "HOLGameNames,DamnedPit"
 msgid "Fosse des damnés"
 msgstr "呪われた者の穴"
 
 #. Key:	EffectDamnedPit
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(112)
-#: Script/Specialization/HOLSpecializationNames.as(112)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(120)
+#: Script/Specialization/HOLSpecializationNames.as(120)
 msgctxt "HOLSpecializationNames,EffectDamnedPit"
 msgid "Débloque la Fosse des damnés : Guerriers Damnés moins chers, rage nécrotique plus longue."
 msgstr "呪われた者の穴を解放：呪われた戦士が安くなり、死霊の怒りが長く続く。"
 
 #. Key:	TechNecroTower
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(114)
-#: Script/Specialization/HOLSpecializationNames.as(114)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(122)
+#: Script/Specialization/HOLSpecializationNames.as(122)
 msgctxt "HOLGameNames,TechNecroTower"
 msgid "Tour des nécromanciens"
 msgstr "死霊術師の塔"
 
 #. Key:	EffectNecroTower
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(115)
-#: Script/Specialization/HOLSpecializationNames.as(115)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(123)
+#: Script/Specialization/HOLSpecializationNames.as(123)
 msgctxt "HOLSpecializationNames,EffectNecroTower"
 msgid "Ouvre la recherche de la Tour des nécromanciens à la Nécropole : les Nécromanciens lèvent plus vite et maudissent plus fort."
 msgstr "ネクロポリスで死霊術師の塔の研究が可能になる：死霊術師の蘇生が速くなり、呪いが強くなる。"
 
 #. Key:	TechSuturePit
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(117)
-#: Script/Specialization/HOLSpecializationNames.as(117)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(125)
+#: Script/Specialization/HOLSpecializationNames.as(125)
 msgctxt "HOLGameNames,TechSuturePit"
 msgid "Fosse de suture"
 msgstr "縫合の穴"
 
 #. Key:	EffectSuturePit
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(118)
-#: Script/Specialization/HOLSpecializationNames.as(118)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(126)
+#: Script/Specialization/HOLSpecializationNames.as(126)
 msgctxt "HOLSpecializationNames,EffectSuturePit"
 msgid "Débloque l'Abomination, colosse de chair cousue qui frappe fort les bâtiments et éclate en cadavres à sa mort."
 msgstr "縫い合わされた肉の巨人アボミネーションを解放：建物に強い打撃を与え、倒れると複数の死体になる。"
 
 #. Key:	CursedCemetery
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(120)
-#: Script/Specialization/HOLSpecializationNames.as(120)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(128)
+#: Script/Specialization/HOLSpecializationNames.as(128)
 msgctxt "HOLGameNames,CursedCemetery"
 msgid "Cimetière maudit"
 msgstr "呪われた墓地"
 
 #. Key:	EffectCursedCemetery
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(121)
-#: Script/Specialization/HOLSpecializationNames.as(121)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(129)
+#: Script/Specialization/HOLSpecializationNames.as(129)
 msgctxt "HOLSpecializationNames,EffectCursedCemetery"
 msgid "Débloque le Cimetière maudit : tout ennemi qui meurt dans sa zone se relève en Squelette temporaire pour les Légions."
 msgstr "呪われた墓地を解放：その範囲で倒れた敵は軍団側の一時的なスケルトンとして蘇る。"
 
 #. Key:	NameTempleSergeant
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(130)
-#: Script/Specialization/HOLSpecializationNames.as(130)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(138)
+#: Script/Specialization/HOLSpecializationNames.as(138)
 msgctxt "HOLSpecializationNames,NameTempleSergeant"
 msgid "Sergent du Temple"
 msgstr "神殿軍曹"
 
 #. Key:	EffectTempleSergeant
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(131)
-#: Script/Specialization/HOLSpecializationNames.as(131)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(139)
+#: Script/Specialization/HOLSpecializationNames.as(139)
 msgctxt "HOLSpecializationNames,EffectTempleSergeant"
 msgid "Débloque le Sergent du Temple et son contingent : la cavalerie alliée traverse sa ligne et charge en en sortant."
 msgstr "神殿軍曹とその部隊を解放：味方の騎兵がその隊列を通り抜け、抜けた勢いで突撃する。"
 
 #. Key:	NameInfirmaryBrother
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(133)
-#: Script/Specialization/HOLSpecializationNames.as(133)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(141)
+#: Script/Specialization/HOLSpecializationNames.as(141)
 msgctxt "HOLSpecializationNames,NameInfirmaryBrother"
 msgid "Frère infirmier"
 msgstr "看護修道士"
 
 #. Key:	EffectInfirmaryBrother
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(134)
-#: Script/Specialization/HOLSpecializationNames.as(134)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(142)
+#: Script/Specialization/HOLSpecializationNames.as(142)
 msgctxt "HOLSpecializationNames,EffectInfirmaryBrother"
 msgid "Débloque le Frère infirmier et son contingent : soigne vite les unités hors combat, colonne de croisade comprise."
 msgstr "看護修道士とその部隊を解放：戦闘から離れたユニットを素早く回復する（行軍中の十字軍の隊列も含む）。"
 
 #. Key:	NamePaviseCrossbowman
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(136)
-#: Script/Specialization/HOLSpecializationNames.as(136)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(144)
+#: Script/Specialization/HOLSpecializationNames.as(144)
 msgctxt "HOLSpecializationNames,NamePaviseCrossbowman"
 msgid "Arbalétrier à pavois"
 msgstr "大盾弩兵"
 
 #. Key:	EffectPaviseCrossbowman
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(137)
-#: Script/Specialization/HOLSpecializationNames.as(137)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(145)
+#: Script/Specialization/HOLSpecializationNames.as(145)
 msgctxt "HOLSpecializationNames,EffectPaviseCrossbowman"
 msgid "Débloque l'Arbalétrier à pavois et son contingent : pavois planté, il résiste très bien aux tirs."
 msgstr "大盾弩兵とその部隊を解放：大盾を立てると射撃に非常に強くなる。"
 
 #. Key:	NameMountedSergeant
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(139)
-#: Script/Specialization/HOLSpecializationNames.as(139)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(147)
+#: Script/Specialization/HOLSpecializationNames.as(147)
 msgctxt "HOLSpecializationNames,NameMountedSergeant"
 msgid "Sergent à cheval"
 msgstr "騎馬軍曹"
 
 #. Key:	EffectMountedSergeant
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(140)
-#: Script/Specialization/HOLSpecializationNames.as(140)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(148)
+#: Script/Specialization/HOLSpecializationNames.as(148)
 msgctxt "HOLSpecializationNames,EffectMountedSergeant"
 msgid "Débloque le Sergent à cheval et son contingent : plus de dégâts contre les ennemis engagés par un Chevalier du Temple."
 msgstr "騎馬軍曹とその部隊を解放：神殿騎士と交戦中の敵により大きな損害を与える。"
 
 #. Key:	CrusadePreacher
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(142)
-#: Script/Specialization/HOLSpecializationNames.as(142)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(150)
+#: Script/Specialization/HOLSpecializationNames.as(150)
 msgctxt "HOLGameNames,CrusadePreacher"
 msgid "Prêcheur de croisade"
 msgstr "十字軍の説教師"
 
 #. Key:	EffectCrusadePreacher
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(143)
-#: Script/Specialization/HOLSpecializationNames.as(143)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(151)
+#: Script/Specialization/HOLSpecializationNames.as(151)
 msgctxt "HOLSpecializationNames,EffectCrusadePreacher"
 msgid "Débloque le Prêcheur de croisade et son contingent : son sermon relève le moral des troupes proches."
 msgstr "十字軍の説教師とその部隊を解放：説教で近くの部隊の士気を高める。"
 
 #. Key:	NameMasonBrother
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(145)
-#: Script/Specialization/HOLSpecializationNames.as(145)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(153)
+#: Script/Specialization/HOLSpecializationNames.as(153)
 msgctxt "HOLSpecializationNames,NameMasonBrother"
 msgid "Frère maçon"
 msgstr "石工修道士"
 
 #. Key:	EffectMasonBrother
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(146)
-#: Script/Specialization/HOLSpecializationNames.as(146)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(154)
+#: Script/Specialization/HOLSpecializationNames.as(154)
 msgctxt "HOLSpecializationNames,EffectMasonBrother"
 msgid "Débloque le Frère maçon et son contingent : il sape murs et tours, et répare."
 msgstr "石工修道士とその部隊を解放：城壁や塔の下を掘って崩し、修理もする。"
 
 #. Key:	NameTempleMarshal
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(148)
-#: Script/Specialization/HOLSpecializationNames.as(148)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(156)
+#: Script/Specialization/HOLSpecializationNames.as(156)
 msgctxt "HOLSpecializationNames,NameTempleMarshal"
 msgid "Maréchal du Temple"
 msgstr "神殿元帥"
 
 #. Key:	EffectTempleMarshal
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(149)
-#: Script/Specialization/HOLSpecializationNames.as(149)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(157)
+#: Script/Specialization/HOLSpecializationNames.as(157)
 msgctxt "HOLSpecializationNames,EffectTempleMarshal"
 msgid "Débloque le Maréchal du Temple, officier unique : les Chevaliers du Temple autour de lui chargent ensemble ; la croisade le suit."
 msgstr "唯一の士官、神殿元帥を解放：周囲の神殿騎士が一斉に突撃し、十字軍が彼に従う。"
 
 #. Key:	NameSeneschal
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(151)
-#: Script/Specialization/HOLSpecializationNames.as(151)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(159)
+#: Script/Specialization/HOLSpecializationNames.as(159)
 msgctxt "HOLSpecializationNames,NameSeneschal"
 msgid "Sénéchal"
 msgstr "家令"
 
 #. Key:	EffectSeneschal
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(152)
-#: Script/Specialization/HOLSpecializationNames.as(152)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(160)
+#: Script/Specialization/HOLSpecializationNames.as(160)
 msgctxt "HOLSpecializationNames,EffectSeneschal"
 msgid "Débloque le Sénéchal, officier unique hors croisade : mini-croisade et contre-croisade."
 msgstr "十字軍に加わらない唯一の士官、家令を解放：小十字軍と反十字軍。"
 
 #. Key:	NameBelfry
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(154)
-#: Script/Specialization/HOLSpecializationNames.as(154)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(162)
+#: Script/Specialization/HOLSpecializationNames.as(162)
 msgctxt "HOLSpecializationNames,NameBelfry"
 msgid "Beffroi"
 msgstr "攻城塔"
 
 #. Key:	EffectBelfry
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(155)
-#: Script/Specialization/HOLSpecializationNames.as(155)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(163)
+#: Script/Specialization/HOLSpecializationNames.as(163)
 msgctxt "HOLSpecializationNames,EffectBelfry"
 msgid "Débloque le Beffroi et son contingent : collé à un mur, il fait passer les troupes par-dessus."
 msgstr "攻城塔とその部隊を解放：城壁に付けると部隊が壁を越えられる。"
 
 #. Key:	SoonSuffix
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(207)
-#: Script/Specialization/HOLSpecializationNames.as(207)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(217)
+#: Script/Specialization/HOLSpecializationNames.as(217)
 msgctxt "HOLSpecializationNames,SoonSuffix"
 msgid "{0} (bientôt)"
 msgstr "{0}（近日公開）"
 
 #. Key:	SpecializationRunningEffect
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(220)
-#: Script/Specialization/HOLSpecializationNames.as(220)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(230)
+#: Script/Specialization/HOLSpecializationNames.as(230)
 msgctxt "HOLGameScreen,SpecializationRunningEffect"
 msgid "Déblocage en cours au Forum. Cliquer annule sans coût ; le choix reste ouvert."
 msgstr "町の中心で解放中。クリックすると費用なしでキャンセルされ、選択は保留のままになる。"
 
 #. Key:	SpecializationEffect
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(221)
-#: Script/Specialization/HOLSpecializationNames.as(221)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(231)
+#: Script/Specialization/HOLSpecializationNames.as(231)
 msgctxt "HOLGameScreen,SpecializationEffect"
 msgid "Gratuit. Se débloque au Forum en 30 / 45 / 60 s (palier I / II / III), en parallèle de sa file. Définitif une fois appliqué."
 msgstr "無料。町の中心で30 / 45 / 60秒（段階I / II / III）かけて解放され、生産待ち行列と並行して進む。適用後は確定。"
 
 #. Key:	SpecializationRunningCell
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(228)
-#: Script/Specialization/HOLSpecializationNames.as(228)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(238)
+#: Script/Specialization/HOLSpecializationNames.as(238)
 msgctxt "HOLGameNames,SpecializationRunningCell"
 msgid "{0} s\nAnnuler"
 msgstr "{0}秒\nキャンセル"
 
 #. Key:	ResearchSoon
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(244)
-#: Script/Specialization/HOLSpecializationNames.as(244)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(254)
+#: Script/Specialization/HOLSpecializationNames.as(254)
 msgctxt "HOLGameScreen,ResearchSoon"
 msgid "Bientôt"
 msgstr "近日公開"
@@ -1365,88 +1393,60 @@ msgid "Voie C du palier {0}"
 msgstr "段階{0}のルートC"
 
 #. Key:	NameDawnBastion
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(81)
-#: Script/Specialization/HOLSpecializationNames.as(81)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(89)
+#: Script/Specialization/HOLSpecializationNames.as(89)
 msgctxt "HOLSpecializationNames,NameDawnBastion"
 msgid "Bastion de l'Aube"
 msgstr "暁の城塞"
 
 #. Key:	EffectDawnBastion
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(82)
-#: Script/Specialization/HOLSpecializationNames.as(82)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(90)
+#: Script/Specialization/HOLSpecializationNames.as(90)
 msgctxt "HOLSpecializationNames,EffectDawnBastion"
 msgid "Murs et tours plus solides ; les tours bénies soignent lentement les alliés proches."
 msgstr "城壁と塔が頑丈になり、祝福された塔が近くの味方をゆっくり回復する。"
 
 #. Key:	FieldChapel
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(84)
-#: Script/Specialization/HOLSpecializationNames.as(84)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(92)
+#: Script/Specialization/HOLSpecializationNames.as(92)
 msgctxt "HOLGameNames,FieldChapel"
 msgid "Chapelle de campagne"
 msgstr "野戦礼拝堂"
 
 #. Key:	EffectFieldChapel
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(85)
-#: Script/Specialization/HOLSpecializationNames.as(85)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(93)
+#: Script/Specialization/HOLSpecializationNames.as(93)
 msgctxt "HOLSpecializationNames,EffectFieldChapel"
 msgid "Débloque la Chapelle de campagne, à bâtir loin de la base : bonus des fermes proches, point de ralliement, forme des Moines Lumineux."
 msgstr "拠点から離れた場所に建てる野戦礼拝堂を解放：近くの農場を強化し、集合地点となり、光の修道士を訓練する。"
 
 #. Key:	NameDawnLists
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(87)
-#: Script/Specialization/HOLSpecializationNames.as(87)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(95)
+#: Script/Specialization/HOLSpecializationNames.as(95)
 msgctxt "HOLSpecializationNames,NameDawnLists"
 msgid "Lices de l'Aube"
 msgstr "暁の馬上試合場"
 
 #. Key:	EffectDawnLists
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(88)
-#: Script/Specialization/HOLSpecializationNames.as(88)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(96)
+#: Script/Specialization/HOLSpecializationNames.as(96)
 msgctxt "HOLSpecializationNames,EffectDawnLists"
 msgid "Chevaliers Vertueux formés plus vite et Défi du Chevalier renforcé."
 msgstr "高潔の騎士の訓練が速くなり、騎士の挑戦が強化される。"
 
 #. Key:	NameMonastery
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(90)
-#: Script/Specialization/HOLSpecializationNames.as(90)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(98)
+#: Script/Specialization/HOLSpecializationNames.as(98)
 msgctxt "HOLSpecializationNames,NameMonastery"
 msgid "Monastère"
 msgstr "修道院"
 
 #. Key:	EffectMonastery
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(91)
-#: Script/Specialization/HOLSpecializationNames.as(91)
+#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(99)
+#: Script/Specialization/HOLSpecializationNames.as(99)
 msgctxt "HOLSpecializationNames,EffectMonastery"
 msgid "Les Moines Lumineux soignent mieux, atténuent plus les malus de moral et les malédictions, et leurs soins rapportent plus d'Honneur."
 msgstr "光の修道士の回復量が増え、士気の低下と呪いをより強く和らげ、回復で得る名誉が増える。"
-
-#. Key:	NameJudgmentAltar
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(93)
-#: Script/Specialization/HOLSpecializationNames.as(93)
-msgctxt "HOLSpecializationNames,NameJudgmentAltar"
-msgid "Autel du Jugement"
-msgstr "審判の祭壇"
-
-#. Key:	EffectJudgmentAltar
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(94)
-#: Script/Specialization/HOLSpecializationNames.as(94)
-msgctxt "HOLSpecializationNames,EffectJudgmentAltar"
-msgid "Le pouvoir Jugement coûte moins d'Honneur, frappe une zone plus large et fait de gros dégâts aux bâtiments."
-msgstr "力「審判」の名誉コストが下がり、範囲が広がり、建物に大きな損害を与える。"
-
-#. Key:	NameSaintsCrypt
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(96)
-#: Script/Specialization/HOLSpecializationNames.as(96)
-msgctxt "HOLSpecializationNames,NameSaintsCrypt"
-msgid "Crypte des saints"
-msgstr "聖者の地下聖堂"
-
-#. Key:	EffectSaintsCrypt
-#. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(97)
-#: Script/Specialization/HOLSpecializationNames.as(97)
-msgctxt "HOLSpecializationNames,EffectSaintsCrypt"
-msgid "Second pouvoir d'Honneur, Veille des saints : pendant 10 s environ, aucun bâtiment de la zone ne descend sous 1 PV et les paysans y réparent plus vite."
-msgstr "第二の名誉の力「聖者の不寝番」：約10秒間、範囲内の建物はHPが1未満にならず、農民の修理も速くなる。"
 
 #. Key:	Effect80
 #. SourceLocation:	Script/Talents/HOLTalentNames.as(100)
@@ -3514,57 +3514,57 @@ msgid "Sites sacrés : {0} gagne dans 10 secondes"
 msgstr "聖地：{0}が10秒後に勝利"
 
 #. Key:	ToChoose
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(149)
-#: Script/UI/HOLSpecializationSlot.as(149)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(151)
+#: Script/UI/HOLSpecializationSlot.as(151)
 msgctxt "HOLSpecializationSlot,ToChoose"
 msgid "Spécialisation : à choisir"
 msgstr "専門化：選択してください"
 
 #. Key:	VoieFer
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(157)
-#: Script/UI/HOLSpecializationSlot.as(157)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(159)
+#: Script/UI/HOLSpecializationSlot.as(159)
 msgctxt "HOLSpecializationSlot,VoieFer"
 msgid "Fer"
 msgstr "鉄"
 
 #. Key:	VoieFaith
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(159)
-#: Script/UI/HOLSpecializationSlot.as(159)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(161)
+#: Script/UI/HOLSpecializationSlot.as(161)
 msgctxt "HOLSpecializationSlot,VoieFaith"
 msgid "Foi"
 msgstr "信仰"
 
 #. Key:	VoieStone
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(161)
-#: Script/UI/HOLSpecializationSlot.as(161)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(163)
+#: Script/UI/HOLSpecializationSlot.as(163)
 msgctxt "HOLSpecializationSlot,VoieStone"
 msgid "Pierre"
 msgstr "石"
 
 #. Key:	ChosenVoie
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(168)
-#: Script/UI/HOLSpecializationSlot.as(168)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(170)
+#: Script/UI/HOLSpecializationSlot.as(170)
 msgctxt "HOLSpecializationSlot,ChosenVoie"
 msgid "Spécialisation : Voie {0} (palier {1})"
 msgstr "専門化：ルート{0}（段階{1}）"
 
 #. Key:	OptionNamed
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(178)
-#: Script/UI/HOLSpecializationSlot.as(178)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(180)
+#: Script/UI/HOLSpecializationSlot.as(180)
 msgctxt "HOLSpecializationSlot,OptionNamed"
 msgid "Voie {0} du palier {1}"
 msgstr "段階{1}のルート{0}"
 
 #. Key:	ChosenName
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(191)
-#: Script/UI/HOLSpecializationSlot.as(191)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(193)
+#: Script/UI/HOLSpecializationSlot.as(193)
 msgctxt "HOLSpecializationSlot,ChosenName"
 msgid "Spécialisation : {0} (palier {1})"
 msgstr "専門化：{0}（段階{1}）"
 
 #. Key:	CancelHint
-#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(260)
-#: Script/UI/HOLSpecializationSlot.as(260)
+#. SourceLocation:	Script/UI/HOLSpecializationSlot.as(265)
+#: Script/UI/HOLSpecializationSlot.as(265)
 msgctxt "HOLSpecializationSlot,CancelHint"
 msgid "(annuler)"
 msgstr "（キャンセル）"
