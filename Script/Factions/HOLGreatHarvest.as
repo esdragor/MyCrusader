@@ -193,6 +193,9 @@ namespace HOLGreatHarvest
 
 	int UnlockLevel() { return 10; }
 
+	// CELEBORN-0957 (RED stub): the index of the slot's PowerCooldownEndMs that mirrors the recharge to the clients.
+	int MirrorCooldownIndex() { return -1; }
+
 	int CooldownMs()
 	{
 		return Math::Max(0, CVar_GreatHarvestCooldownSeconds.GetInt()) * 1000;

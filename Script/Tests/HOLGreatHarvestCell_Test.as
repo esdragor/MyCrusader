@@ -72,3 +72,30 @@ void Test_GreatHarvestCellSendsTheLord(FUnitTest& T)
 	FHOLGridCellLookView Face = HOLCommandGridFace::GetCellFace(Command, Facts);
 	T.AssertTrue(Face.ReportName == n"GreatHarvest", "the face of the cell is the Great Harvest's");
 }
+
+// CELEBORN-0957 (D1089): the cell shows the recharge. Effect: the seconds left (read from the slot's replicated mirror) grey the cell and show under "Moisson"; at 0 the cell is ready and bare. The mirror index is a
+// real slot of the table, distinct from the Seal (0) and the Curse (7) of the Legions seat.
+// HeroesOfLiberty.CommandGridFace.GreatHarvestRecharge
+void Test_GreatHarvestCellShowsTheRecharge(FUnitTest& T)
+{
+	FHOLGridContextView Lord;
+	Lord.bOwnUnits = true;
+	Lord.bHero = true;
+	Lord.bDamnedLord = true;
+	Lord.HeroLevel = HOLGreatHarvest::UnlockLevel();
+	const FHOLGridCommandView Command = HOLCommandGridRules::GetCommand(Lord, HOLCommandGridRules::GetGreatHarvestCell());
+
+	FHOLGridFaceFacts Cooling;
+	Cooling.CooldownSeconds = 45;
+	const FHOLGridCellLookView Waiting = HOLCommandGridFace::GetCellFace(Command, Cooling);
+	T.AssertTrue(Waiting.State == EHOLGridFaceState::Greyed, "the recharge greys the cell");
+	T.AssertTrue(Waiting.Label.ToString().Contains("45"), "the seconds left are shown under the label");
+
+	FHOLGridFaceFacts Ready;
+	const FHOLGridCellLookView Open = HOLCommandGridFace::GetCellFace(Command, Ready);
+	T.AssertTrue(Open.State != EHOLGridFaceState::Greyed, "no recharge: the cell is ready");
+	T.AssertFalse(Open.Label.ToString().Contains("45"), "no recharge: no seconds under the label");
+
+	const int Index = HOLGreatHarvest::MirrorCooldownIndex();
+	T.AssertTrue(Index > 0 && Index < 12 && Index != 7, "the mirror index is a real slot of the table, not the Seal's (0) nor the Curse's (7)");
+}
