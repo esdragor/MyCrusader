@@ -469,7 +469,7 @@ foreach ($gi in @($false, $true)) {
   if ($gi) { $rga += '-Integration' }
   $rgo = @(& powershell @rga 2>&1)
   $rglog = if (Test-Path -LiteralPath $RG) { [IO.File]::ReadAllText($RG) } else { '' }
-  Check ($rglog -match 'GATE START' -and $rglog -match 'GATE END code=(0|1)\b' -and $rglog.Contains("TEST-G0130r$gsuf")) "GLORFINDEL-0130 ($glbl) : le vrai session_gate -Phase Launch ecrit GATE START puis GATE END code=0|1 avec -AgentName" "out=$($rgo -join '|') log=$rglog"
+  Check ($rglog -match 'GATE START' -and $rglog -match 'GATE END [^\r\n]*code=(0|1)\b' -and $rglog.Contains("TEST-G0130r$gsuf")) "GLORFINDEL-0130 ($glbl) : le vrai session_gate -Phase Launch ecrit GATE START puis GATE END code=0|1 avec -AgentName" "out=$($rgo -join '|') log=$rglog"
 }
 Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 Write-Output ("launch_agent_test : " + $(if ($Fails -eq 0) { 'PASS' } else { "$Fails FAIL" }))

@@ -52,6 +52,11 @@ param(
   [int]$MinMinutes = 5  # 2026-11-05 : l'utilisateur prefere finir 15 min APRES l'heure que 15 min avant (sauf consigne contraire dans le prompt de lancement) ; l'ancien seuil de 20 min laissait la seance vide
 )
 $ErrorActionPreference = 'Continue'
+# GLORFINDEL-0130 : journal du gate de lancement (GateTrace.ps1) : GATE START ici, GATE END a la sortie normale ; un START sans END = processus tue ou plante
+. (Join-Path $PSScriptRoot 'GateTrace.ps1')
+$GateTraceOn = ($Phase -eq 'Launch')
+$GateTraceLog = Get-GateTracePath ''
+if ($GateTraceOn) { Add-GateTrace $GateTraceLog @("GATE START pid=$PID agent=$AgentName root=$Root integration=$([bool]$Integration) parents=$(Get-GateParentChain $PID)") }
 $Branches = @($Branches | ForEach-Object { $_ -split ',' } | Where-Object { $_ })   # -File passe "a,b" comme une seule chaine
 $Main = 'C:\Users\baudo\Documents\MyCrusader'
 if ($MainDir) { $Main = $MainDir }
@@ -812,4 +817,5 @@ if ($Phase -eq 'Close') {
   }
 }
 
+if ($GateTraceOn) { Add-GateTrace $GateTraceLog @("GATE END pid=$PID agent=$AgentName code=$(if ($Fails -gt 0) { 1 } else { 0 }) fails=$Fails") }
 if ($Fails -gt 0) { Write-Output "=> $Fails FAIL"; exit 1 } else { Write-Output '=> aucun FAIL'; exit 0 }

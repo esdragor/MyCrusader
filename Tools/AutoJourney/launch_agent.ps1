@@ -37,6 +37,7 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $Here 'GateTrace.ps1')   # GLORFINDEL-0130 : journal des codes de gate hors contrat
 if (-not $JourFile) { $JourFile = Join-Path $MainRoot 'Auto_Journey_Jour.md' }
 if (-not $EnonceDir) { $EnonceDir = Join-Path $MainRoot 'Docs\Rapports' }
 if (-not $GateScript) { $GateScript = Join-Path $Here 'session_gate.ps1' }
@@ -101,8 +102,20 @@ if (-not $NoGate) {
   if ($FeuVert) { $gateArgs += @('-FeuVert', $FeuVert) }
   if ($Integration) { $gateArgs += '-Integration' }
   $gateArgs += @('-AgentName', $Agent)   # SAURON-1108 (prio:24/25) : les agents 0a-* sont exemptes de L19-1 (check-list non lue), y compris sur le chemin -Integration
+  $GateLogPath = Get-GateTracePath $GateLog
+  $env:HOL_GATE_LOG = $GateLogPath   # le gate y ecrit GATE START / GATE END (GateTrace.ps1)
   $gateOut = & powershell.exe @gateArgs 2>&1 | Out-String
   $gateCode = $LASTEXITCODE
+  # GLORFINDEL-0130 : le gate ne sort que par exit 0 / exit 1 ; un autre code (255, -196608 vus par CHEF-VAGUE4-2350) est HORS CONTRAT : une ligne de journal (code, hexa, agent, parents, fin de la sortie) + un FAIL lisible
+  if ($gateCode -ne 0 -and $gateCode -ne 1) {
+    $gateTail = @($gateOut -split "`r?`n" | Where-Object { $_.Trim() })
+    $gateHex = '0x{0:X8}' -f [int]$gateCode
+    $logLines = @("GATE HORS CONTRAT agent=$Agent root=$Root code=$gateCode hex=$gateHex integration=$([bool]$Integration) gate=$GateScript lignes=$($gateTail.Count)", "  parents (launch_agent pid=$PID) : $(Get-GateParentChain $PID)")
+    $logLines += @($gateTail | Select-Object -Last 40 | ForEach-Object { "  | $_" })
+    Add-GateTrace $GateLogPath $logLines
+    $lastLine = if ($gateTail.Count) { $gateTail[-1].Trim() } else { '(aucune sortie)' }
+    Stop-Launch "session_gate -Phase Launch code hors contrat $gateCode ($gateHex), derniere ligne : $lastLine ; journal : $GateLogPath" 1
+  }
   if ($gateCode -ne 0) {
     $firstFail = @($gateOut -split "`r?`n" | Where-Object { $_ -match '^\s*FAIL' } | Select-Object -First 1)
     $msg = if ($firstFail.Count) { ([string]$firstFail[0]).Trim() -replace '^FAIL\s*:?\s*', '' } else { "session_gate -Phase Launch en echec (code $gateCode)" }
