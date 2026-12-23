@@ -30,6 +30,7 @@ void Test_AIDawnEasyAndNormalStartTheChapelLane(FUnitTest& T)
 void Test_AIDawnHardWaitsForTheBastionEffects(FUnitTest& T)
 {
 	FHOLAISpecializationSettings Without;
+	Without.bBastionEffectsExist = false;
 	FHOLSpecializationState Seat = DawnSeat();
 	const int Answer = HOLAISpecialization::Think(Seat, Without, EHOLFaction::DawnOrder, EHOLAIDifficulty::Hard, 1, true);
 	T.AssertEquals(HOLAISpecialization::NoCall, Answer, "Hard without Bastion effects: no call to the server");
