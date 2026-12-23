@@ -24,10 +24,9 @@ namespace HOLGarrison
 		King = 5,
 	};
 
-	/** A unit's kind from its type: siege first (the Ram, the Mangonel), then the hero, the cavalry, the shooters, the rest on foot. */
+	/** A unit's kind from its type: the King first (D365, HOLIsKing; he enters any garrison building), then siege (the Ram, the Mangonel), the hero, the cavalry, the shooters, the rest on foot. */
 	inline EKind KindOf(const bool bSiege, const bool bHero, const bool bCavalry, const bool bRanged, const bool bKing = false)
 	{
-		(void)bKing; // stub (red): the King is not told apart yet
-		return bSiege ? EKind::Siege : bHero ? EKind::Hero : bCavalry ? EKind::Cavalry : bRanged ? EKind::RangedInfantry : EKind::MeleeInfantry;
+		return bKing ? EKind::King : bSiege ? EKind::Siege : bHero ? EKind::Hero : bCavalry ? EKind::Cavalry : bRanged ? EKind::RangedInfantry : EKind::MeleeInfantry;
 	}
 }

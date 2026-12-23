@@ -172,7 +172,7 @@ int32 UHOLGarrisonSubsystem::ApplyOrders()
 			Candidates.Add(UnitId);
 			UnitSlots.Add(State->OwnerPlayer);
 			UnitKinds.Add(HOLGarrison::KindOf(Constants->HasArmorCategory(EHOLArmorCategory::Siege), Constants->HasArmorCategory(EHOLArmorCategory::Hero),
-				Constants->HasArmorCategory(EHOLArmorCategory::Cavalry), HOLCombat::IsRangedAttack(Constants->AttackRange)));
+				Constants->HasArmorCategory(EHOLArmorCategory::Cavalry), HOLCombat::IsRangedAttack(Constants->AttackRange), HOLIsKing(Constants->ArmorCategoryMask)));
 		}
 		// The script board decides (D836 point 4); without it nobody enters (R7).
 		const TArray<int32> In = UHOLGarrisonBoard::AdmittedForOrder(World, UnitSlots, UnitKinds, Building->GetOwnerPlayer(), GetSlots(*Building), Inside.Num());
