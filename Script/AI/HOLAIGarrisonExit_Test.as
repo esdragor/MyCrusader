@@ -61,7 +61,9 @@ void Test_AIGarrisonExitKeepsTheKingInHisRefuge(FUnitTest& T)
 	Centre.Location = FVector(-500.f, 0.f, 0.f);
 	Centre.GarrisonSlots = 10;
 	Summary.Buildings.Add(Centre);                         // 0: the King is inside
-	Summary.Buildings.Add(AgxTower(1, 2, 20.f, true));     // 1: a tower at the origin, calm, soldiers inside: they leave
+	FHOLAIBuilding Tower = AgxTower(1, 2, 20.f, true);
+	Tower.Location = FVector(20000.f, 0.f, 0.f);
+	Summary.Buildings.Add(Tower);                          // 1: a tower far from the King, calm, soldiers inside: they leave
 	Summary.bHasKing = true;
 	Summary.King.Id = 20;
 	Summary.King.OwnerSlot = 1;

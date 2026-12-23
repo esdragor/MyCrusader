@@ -21,6 +21,8 @@ hol.Victory.FallForum 1
 waitlog Victory: forum of slot 1 fell
 waitlog King enters
 waitlog Garrison: slot 1 puts
+# GALADRIEL-0900 : le Roi doit RESTER dedans (avant le correctif la sortie d'IA le vidait 5 pas plus tard : " Ungarrison order: slot 1 ... (AI) ")
+wait 12
 frames 20
 capture ai_king_refuge_after
 note 2. Le forum de l'IA est tombe : son Roi est entre dans un batiment sur (le Centre ou la Chapelle, le plus proche : regle A) ; il disparait de l'ecran.

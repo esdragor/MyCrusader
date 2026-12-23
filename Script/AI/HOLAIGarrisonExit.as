@@ -4,6 +4,9 @@
 
 namespace HOLAIGarrisonExit
 {
+	// A King this close to a building's centre (cm, flat) is taken as sitting inside it: a garrisoned unit stays at the building.
+	const float KingInsideRadius = 600.f;
+
 	// Indices into Summary.Buildings of the slot's finished towers with occupants whose calm lasted CalmSeconds. SinceLastHits is aligned to
 	// Summary.Buildings (empty, short or < 0 = not given: the tower's own SecondsSinceHit is read, -1 there = never hit = calm).
 	TArray<int> TowersToEmpty(int PlayerIndex, const FHOLAISummary& Summary, const TArray<float>& SinceLastHits, float CalmSeconds)
@@ -13,6 +16,9 @@ namespace HOLAIGarrisonExit
 		{
 			const FHOLAIBuilding Building = Summary.Buildings[Index];
 			if (Building.OwnerPlayer != PlayerIndex || Building.State != EHOLConstructionState::Finished || Building.GarrisonSlots <= 0 || Building.Occupants <= 0)
+				continue;
+			// D365 (GALADRIEL-0900): the building the King fell back into (HOLAIBrain step 3c) keeps him; it emptied the MainCentre 5 steps after he went in.
+			if (Summary.bHasKing && HOLAIArmy::FlatDistance(Summary.King.Location, Building.Location) <= KingInsideRadius)
 				continue;
 			float SinceLastHit = SinceLastHits.IsValidIndex(Index) ? SinceLastHits[Index] : -1.f;
 			if (SinceLastHit < 0.f)
