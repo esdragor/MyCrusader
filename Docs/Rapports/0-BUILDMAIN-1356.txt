@@ -1,0 +1,5 @@
+﻿build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLibertyUI.dll of C:\Users\baudo\Documents\MyCrusader (2026-12-17T12:40:34) is older than its C++ source Source\HeroesOfLibertyUI\Widgets\HOLButton.h (2026-12-17T13:56:24): Tools\build.ps1 in that copy first
+build : BUILD LENT (5 actions, 411 s > 3 x median 52 s of 411 earlier normal PASS builds of 3-10 actions); load: vm 17.7 GB; actions 5 (machine saturee ? diagnostic de charge)
+build : HOL_BuildSource.txt = source=7ff447a974e0f13e06d2754cc0b339d5a0ad9f23 uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, MyCrusader, 411 s)
+exit=0

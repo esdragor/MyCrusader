@@ -1,0 +1,29 @@
+# ELROND-0955 - prio:25 croises sans ordres possibles (D89, C++ Mass)
+
+NON COMPILE : le code est ecrit et commite sur elrond-0955 (worktree HeroesOfLiberty-Elrond), le build n'etait pas fini a l'arret dur (10:29). Rouge NON VU, correctif NON VU vert.
+
+```
+APPELS_DECLARES: ~38 (arret dur 10:29 atteint avant 45)
+HEURE_DEBUT/HEURE_FIN: 10:01 / 10:27
+PREMIER_BUILD: 10:04 (build_wait.ps1 lance a 10:04, binaire du 2026-12-19 perime)   BUILD: NON COMPILE (UBT toujours en cours a 10:27, UnrealEditor-HeroesOfLiberty.dll inchangee, 2026-12-19 21:18)   LAUNCHCHECK_DEBUT: "the binary UnrealEditor-HeroesOfLiberty.dll ... (2026-12-19T21:18:20) is older than its C++ source ... build.ps1 first" (donc build_wait en premier)
+TEST_ROUGE: 804e80851 (test FHOLCrusadeRefusesPlayerOrdersTest "HeroesOfLiberty.Crusade.RefusesPlayerOrders" + stub UHOLUnitSubsystem::IsOutsidePopulation qui rend false) + assertit l'effet : oui (les ordres mis en file par ConsumeMoveOrders sont comptes : marche et "tenir position" du joueur sur 3 croises = 0 attendu, population = 1, selection mixte = 1, IA sans portee joueur = 3) + vu a : NON VU (binaire jamais compile)   TEST_ROUGE_SEPARE: oui (804e80851 test + stub, puis 1e8ba3234 correctif)
+TEST_ROUGE_VU: non (mutation de controle obligatoire au tour suivant : lancer d'abord le test sur le commit 804e80851 ou stub remis, le voir rouge, puis sur 1e8ba3234)
+COMMITS: 2, dernier a 10:22 (804e80851 a 10:04), merge_main_fait: non (branche creee depuis main a 10:03, a jour)
+TESTS: aucun lance ; TESTS_TAUTOLOGIQUES: 0 (le nombre d'ordres en file est calcule par IssueMoveOrder / IssueCombatOrder reels, pas recopie)
+ESSAIS: aucun (pas de preflight, pas de jeu : C++ non compile)
+QUESTIONS: aucune ; RETRAIT_CAPACITE: aucune
+FAIT / RESTE:
+ FAIT : test C++ (HOLCrusadeSubsystemTests.cpp, apres FHOLCrusadeBirthContingentsTest) ; UHOLUnitSubsystem::IsOutsidePopulation(UnitId) (HOLUnitSubsystem.h/.cpp, lit Record.bOutsidePopulation) ;
+ FAIT : HOLCommandSubsystem.cpp, fonction locale DropCrusaders, appelee en tete de IssueMoveOrder (donc aussi IssueAttackMoveOrder), IssueCombatOrder (attaque, stop, tenir, deploiement), IssueAttackBuildingOrder, IssueGarrisonOrder : quand bPlayerOrders (FPlayerOrderScope ouverte par le controleur / la bibliotheque de script), les unites hors population sont retirees de la liste ; l'IA de croisade (IssueMoveOrder sans portee joueur, bFromTask ou INDEX_NONE) n'est pas filtree.
+ RESTE 1 : build + test cible. Commande de build : powershell -ExecutionPolicy Bypass -File C:\Users\baudo\Documents\HeroesOfLiberty-Elrond\Tools\AutoJourney\build_wait.ps1 C:\Users\baudo\Documents\HeroesOfLiberty-Elrond
+ RESTE 2 : test cible apres build : C:\UE\UE_5.8_HOL\Engine\Binaries\Win64\UnrealEditor-Cmd.exe C:\Users\baudo\Documents\HeroesOfLiberty-Elrond\HeroesOfLiberty.uproject -ExecCmds="Automation RunTests HeroesOfLiberty.Crusade.RefusesPlayerOrders;SoftQuit" -unattended -nullrhi -nosplash -Multiprocess -LiveCoding=0 -asdebugport=0 -nosound -abslog=<fichier> (ou Tools\Tests\quick_check.ps1 -Parts tests, 262 s) ; chercher "Test Completed" / "RefusesPlayerOrders".
+ RESTE 3 : SELECTION cote joueur NON FAITE (la selection d'un croise reste possible ; seuls les ordres sont refuses). Il faut un point d'entree dans le controleur / la grille de commandes (Source\HeroesOfLiberty\Player\HOLControllerCommandLibrary.cpp) qui retire les croises de la selection, ou au moins de la liste des ordres.
+ RESTE 4 : IssueGatherOrder / IssueDropOffOrder / IssueQueuedWorkOrder / IssueRageOrder / IssueUngarrison* non filtres (un croise ne recolte pas ; a confirmer). Risque a verifier au test : la marche de naissance (HOLUnitSubsystem.cpp ~839-884, IssueMoveOrder) ne doit pas se faire sous un FPlayerOrderScope / FRallyOrderScope (sinon les croises ne marcheraient plus a leur cible). Verifier que le test de naissance des contingents (HeroesOfLiberty.Crusade.BirthContingents*) reste vert.
+ RESTE 5 : ligne prio:25 de AppelDeCroisade.md non cochee (code non verifie) ; un 2e lot sur ces memes fichiers n'a pas ete ouvert.
+NON VÉRIFIÉ: tout : compilation (le test utilise TArray/FHOLMoveOrder via Commands/HOLCommandSubsystem.h, include ajoute en tete du fichier de test ; la signature des 4 fonctions a perdu son "const" devant TConstArrayView dans le .cpp seulement, le .h n'avait pas de const), execution du test (rouge puis vert), absence de regression sur BirthContingents, selection, garnison par un vrai batiment. Le build du 10:04 a pu lire des sources du commit de correctif (editees a 10:21 pendant sa compilation) : s'il finit, le test pourrait etre vert sans rouge vu.
+PROCESSUS_DETACHES: stray_processes.ps1 -Root Elrond -Stop a 10:26 : 4 processus listes, 1 arrete (PID 41904, le wrapper build_wait.ps1 lance en Start-Process ; ce n'est pas le build) ; le build lui-meme (Build.bat PID 9716, dotnet UnrealBuildTool PID 28356, cl) est epargne et tourne encore. Le resultat build_wait (Docs\Rapports\ELROND-0955-build1.txt) ne sera donc pas ecrit : lire BuildQueue.state / la date de UnrealEditor-HeroesOfLiberty.dll.
+ANOMALIES_PROCESSUS: machine_free.ps1 (HALDIR-1915, appele a 10:22) = BUSY (2 worktrees en file : Elrond, Glorfindel) donc pas de 2e build ; Docs\BuildQueue.state illisible par moi (acces refuse) ; un 2e UBT (Build.bat) apparait a 10:23, probablement la file qui relance ; le build complet depuis le binaire du 12-19 dure plus de 20 min ; eol_check -Fix a corrige les fins de ligne de nombreux fichiers du worktree Elrond (aucun diff git attendu) ; la regle "premier Edit avant le 6e appel" n'a pas ete tenue (le 12e appel).
+GIT_STATUS_PRINCIPALE: modifications de docs seulement (AppelDeCroisade.md : 1 ligne de Journal par edit_line.ps1 ; autres fichiers modifies par d'autres sessions) : oui
+DIAGNOSTICS_AS: sans Angelscript
+EDITS_REFUSES: 0
+```

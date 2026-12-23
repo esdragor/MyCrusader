@@ -1,0 +1,3 @@
+﻿build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of C:\Users\baudo\Documents\MyCrusader (2026-12-17T12:39:15) is older than its C++ source Source\HeroesOfLiberty\Map\HOLMapRulesReadLibrary.h (2026-12-17T18:01:30): Tools\build.ps1 in that copy first ; the binary UnrealEditor-HeroesOfLibertyUI.dll of C:\Users\baudo\Documents\MyCrusader (2026-12-17T14:03:37) is older than its C++ source Source\HeroesOfLibertyUI\Screens\HOLNewGameScreen.cpp (2026-12-17T18:01:30): Tools\build.ps1 in that copy first
+build : HOL_BuildSource.txt = source=cb1637541ee07bd9570152fdff998d19d5e4de9c uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, MyCrusader, 72 s)

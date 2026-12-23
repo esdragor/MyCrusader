@@ -1,0 +1,23 @@
+﻿build : LaunchCheck debut (Get-StaleBinaryProblem) : the binary UnrealEditor-HeroesOfLiberty.dll of 
+C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn (2026-12-15T17:59:14) is older than its C++ source 
+Source\HeroesOfLiberty\Match\HOLFactionSheetReadLibrary.h (2026-12-16T11:12:13): Tools\build.ps1 in that copy first ; 
+the binary UnrealEditor-HeroesOfLibertyUI.dll of C:\Users\baudo\Documents\HeroesOfLiberty-Celeborn 
+(2026-12-15T17:59:13) is older than its C++ source Source\HeroesOfLibertyUI\Screens\HOLTitleScreen.h 
+(2026-12-16T11:12:13): Tools\build.ps1 in that copy first
+queued behind the build of: HeroesOfLiberty-Sauron (position 1 of 1 waiting; one build at a time on this engine; 
+normal)
+queued behind the build of: HeroesOfLiberty-Sauron, HeroesOfLiberty-Glorfindel (position 2 of 2 waiting; one build at 
+a time on this engine; normal)
+queued behind the build of: HeroesOfLiberty-Sauron, HeroesOfLiberty-Glorfindel, another project (position 2 of 2 
+waiting; one build at a time on this engine; normal)
+queued behind the build of: HeroesOfLiberty-Sauron, HeroesOfLiberty-Glorfindel (position 2 of 2 waiting; one build at 
+a time on this engine; normal)
+queued behind the build of: HeroesOfLiberty-Glorfindel (position 1 of 1 waiting; one build at a time on this engine; 
+normal)
+queued behind the build of: HeroesOfLiberty-Glorfindel, another project (position 1 of 1 waiting; one build at a time 
+on this engine; normal)
+build : BUILD LENT (23 actions, 3784 s > 3 x median 148.5 s of 696 earlier normal PASS builds of 12-46 actions); load: 
+vm 25.1 GB; actions 23 (machine saturee ? diagnostic de charge)
+build : HOL_BuildSource.txt = source=5d433eb7d3b8cf17193da696e0066c3adb167b19 
+uproject=341177e56bbabd82c4735013239fa9546d3bb1af
+build : PASS (HeroesOfLibertyEditor Development, HeroesOfLiberty-Celeborn, 3784 s)

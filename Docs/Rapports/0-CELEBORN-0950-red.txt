@@ -1,0 +1,12 @@
+﻿start 09:57:14 : stale tree = the three files as before 21abcf02e (screen literals + po without the HOLDuelWindow keys)
+M  Content/Localization/Game/en/Game.po
+M  Content/Localization/Game/ja/Game.po
+M  Script/UI/HOLGameScreenScript.as
+  check_placeholders : PASS (73 provisional types, 73 map entries, 213 lines)
+parts: tests
+engine: C:\UE\UE_5.8_HOL\Engine\Binaries\Win64
+tests 3041/3044 : FAIL (REGRESSION : pas dans known_reds.txt)
+  [KO] all green (failed: Angelscript.UnitTests.UI.HOLDuelWindowTexts_Test.Test_DuelWindowScreenUsesTexts, Angelscript.UnitTests.UI.HOLDuelWindowTexts_Test.Test_DuelWindowTranslations, Angelscript.UnitTests.UI.HOLDuelWindowTexts_Test.Test_TutorialDuelInstructionNamesRealButton)
+quick_check : FAIL in 299 s (game launch done at 1 s)
+red summary : 1 regression(s) : tests 3041/3044 ; 0 rouge(s) connu(s)
+restored 10:02:30 ; status:
