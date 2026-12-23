@@ -63,6 +63,8 @@ enum class EHOLGridCommand : uint8
 	Patrol,
 	/** GLORFINDEL-1320 (D883, answer 2026-12-11): the alarm bell of the finished secondary centre (Context.bSecondaryCentre); cell HOLCommandGridRules::GetAlarmBellCell (key W); instant order, no aim: the executor garrisons the owner's Peasants near the building in it (UHOLControllerCommandLibrary::RequestAlarmBellSelected); same number as EHOLGridCommandKind::AlarmBell. */
 	AlarmBell,
+	/** CELEBORN-0935 (D36, D55, D1089): the Damned Lord's Great Harvest, level 10 cell of his kit (Context.bDamnedLord); cell HOLCommandGridRules::GetGreatHarvestCell; instant order, no aim: the script's answer carries the Lord, the executor calls the server RPC ServerCastGreatHarvest (rule, level and cool-down are the server's); same number as EHOLGridCommandKind::GreatHarvest. */
+	GreatHarvest,
 };
 
 /** A cell's command and the type it names (the unit produced, the building placed). */

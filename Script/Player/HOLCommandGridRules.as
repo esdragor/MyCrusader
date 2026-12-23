@@ -89,6 +89,12 @@ namespace HOLCommandGridRules
 		return 8;
 	}
 
+	// CELEBORN-0935 (D36, D55, D1089): the Damned Lord's Great Harvest cell (X, cell 10: free among the hero's A Z E, the Seal's R, the Defi's W, the necromancer's S/V cells and the orders); the ONLY place of this choice.
+	int GetGreatHarvestCell()
+	{
+		return 10;
+	}
+
 	// GetRageCell / GetHeroAbilityCell (cpp 136-143): the rage on E (cell 2); the cry on A, the banner on Z; the aura has no cell.
 	int GetRageCell()
 	{

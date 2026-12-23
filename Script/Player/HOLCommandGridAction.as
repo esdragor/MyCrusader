@@ -26,6 +26,9 @@ struct FHOLGridActionContext
 	// GALADRIEL-1435c: a Necromancer is selected and the first of them (the caster of the curse), -1 when none.
 	bool bNecromancerUnit = false;
 	int NecromancerUnitId = -1;
+	// CELEBORN-0935: the Damned Lord is selected and the first of them (the caster of the Great Harvest), -1 when none.
+	bool bDamnedLord = false;
+	int DamnedLordUnitId = -1;
 }
 
 struct FHOLGridActionView
