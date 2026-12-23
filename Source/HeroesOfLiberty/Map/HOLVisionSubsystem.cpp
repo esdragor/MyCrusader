@@ -1071,12 +1071,12 @@ double UHOLVisionSubsystem::GetUnitSight(const FName TypeName)
 }
 
 // Stealth network filter: the rule stays in script (BP_IsVisibleToCamp override); here only the camps' bits are applied.
-bool UHOLStealthFilter::BP_IsVisibleToCamp_Implementation(int32 ViewerCamp, int32 UnitCamp, FVector2D UnitPosition) const
+bool UHOLStealthFilter::BP_IsVisibleToCamp_Implementation(int32 ViewerCamp, int32 UnitCamp, FVector2D UnitPosition, bool bTrapRevealed) const
 {
 	return true;
 }
 
-int32 UHOLStealthFilter::MaskCamps(const UHOLStealthFilter* Filter, const int32 Camps, const int32 NumCamps, const int32 UnitCamp, const FVector2D UnitPosition)
+int32 UHOLStealthFilter::MaskCamps(const UHOLStealthFilter* Filter, const int32 Camps, const int32 NumCamps, const int32 UnitCamp, const FVector2D UnitPosition, const bool bTrapRevealed)
 {
 	if (!IsValid(Filter))
 	{
@@ -1085,7 +1085,7 @@ int32 UHOLStealthFilter::MaskCamps(const UHOLStealthFilter* Filter, const int32 
 	int32 Result = Camps;
 	for (int32 Camp = 0; Camp < NumCamps && Camp < 31; ++Camp)
 	{
-		if (Camp != UnitCamp && (Result & (1 << Camp)) && !Filter->BP_IsVisibleToCamp(Camp, UnitCamp, UnitPosition))
+		if (Camp != UnitCamp && (Result & (1 << Camp)) && !Filter->BP_IsVisibleToCamp(Camp, UnitCamp, UnitPosition, bTrapRevealed))
 		{
 			Result &= ~(1 << Camp);
 		}
@@ -1093,12 +1093,12 @@ int32 UHOLStealthFilter::MaskCamps(const UHOLStealthFilter* Filter, const int32 
 	return Result;
 }
 
-uint32 UHOLVisionSubsystem::GetCampsSeeingUnit(const FVector& Position, const int32 OwnerCamp) const
+uint32 UHOLVisionSubsystem::GetCampsSeeingUnit(const FVector& Position, const int32 OwnerCamp, const bool bTrapRevealed) const
 {
 	const uint32 Camps = GetCampsSeeing(Position, FVector2D::ZeroVector);
 	if (Mode == EHOLFogMode::Disabled)
 	{
 		return Camps;
 	}
-	return static_cast<uint32>(UHOLStealthFilter::MaskCamps(StealthFilter, static_cast<int32>(Camps), Map.GetNumCamps(), OwnerCamp, FVector2D(Position)));
+	return static_cast<uint32>(UHOLStealthFilter::MaskCamps(StealthFilter, static_cast<int32>(Camps), Map.GetNumCamps(), OwnerCamp, FVector2D(Position), bTrapRevealed));
 }

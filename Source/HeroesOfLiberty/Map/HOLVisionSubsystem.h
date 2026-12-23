@@ -39,16 +39,19 @@ class HEROESOFLIBERTY_API UHOLStealthFilter : public UObject
 	GENERATED_BODY()
 
 public:
-	/** Is the unit of UnitCamp standing at UnitPosition (X, Y) visible, as far as stealth goes, to ViewerCamp? Default: yes (no zone). */
+	/**
+	 * Is the unit of UnitCamp standing at UnitPosition (X, Y) visible, as far as stealth goes, to ViewerCamp? Default: yes (no zone).
+	 * bTrapRevealed (CELEBORN-0130, prio:305): a trap's reveal runs on the unit (FHOLCombatFragment::bTrapRevealed); the script rule answers it.
+	 */
 	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|Fog")
-	bool BP_IsVisibleToCamp(int32 ViewerCamp, int32 UnitCamp, FVector2D UnitPosition) const;
+	bool BP_IsVisibleToCamp(int32 ViewerCamp, int32 UnitCamp, FVector2D UnitPosition, bool bTrapRevealed) const;
 
 	/**
 	 * Camps (a bit per camp, HOLVisionRules) minus the enemy camps (not UnitCamp, below NumCamps) the filter hides the unit from. A null filter
-	 * leaves Camps as it is. The unit's own camp keeps its bit.
+	 * leaves Camps as it is. The unit's own camp keeps its bit. bTrapRevealed is handed to every question the filter is asked.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Fog")
-	static int32 MaskCamps(const UHOLStealthFilter* Filter, int32 Camps, int32 NumCamps, int32 UnitCamp, FVector2D UnitPosition);
+	static int32 MaskCamps(const UHOLStealthFilter* Filter, int32 Camps, int32 NumCamps, int32 UnitCamp, FVector2D UnitPosition, bool bTrapRevealed);
 };
 
 /**
@@ -129,7 +132,7 @@ public:
 	 * GetCampsSeeing for a unit: the camps whose cell holds it (Position), minus the enemy camps the stealth filter hides it from (UHOLStealthFilter::MaskCamps).
 	 * The unit's owner camp (OwnerCamp) is never removed here, the caller still adds it. Disabled fog: every camp (no stealth either).
 	 */
-	uint32 GetCampsSeeingUnit(const FVector& Position, int32 OwnerCamp) const;
+	uint32 GetCampsSeeingUnit(const FVector& Position, int32 OwnerCamp, bool bTrapRevealed = false) const;
 
 	UPROPERTY()
 	TObjectPtr<UHOLStealthFilter> StealthFilter;

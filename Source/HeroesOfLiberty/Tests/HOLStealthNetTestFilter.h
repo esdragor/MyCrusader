@@ -27,9 +27,12 @@ public:
 	mutable int32 LastUnitCamp = INDEX_NONE;
 	mutable FVector2D LastPosition = FVector2D::ZeroVector;
 
-	virtual bool BP_IsVisibleToCamp_Implementation(int32 ViewerCamp, int32 UnitCamp, FVector2D UnitPosition) const override
+	mutable bool bLastTrapRevealed = false;
+
+	virtual bool BP_IsVisibleToCamp_Implementation(int32 ViewerCamp, int32 UnitCamp, FVector2D UnitPosition, bool bTrapRevealed) const override
 	{
 		++NumAsked;
+		bLastTrapRevealed = bTrapRevealed;
 		LastViewerCamp = ViewerCamp;
 		LastUnitCamp = UnitCamp;
 		LastPosition = UnitPosition;

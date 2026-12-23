@@ -26,7 +26,7 @@ class UHOLStealthRuleFilter : UHOLStealthFilter
 	}
 
 	UFUNCTION(BlueprintOverride)
-	bool IsVisibleToCamp(int ViewerCamp, int UnitCamp, FVector2D UnitPosition) const
+	bool IsVisibleToCamp(int ViewerCamp, int UnitCamp, FVector2D UnitPosition, bool bTrapRevealed) const
 	{
 		if (Zones.Num() == 0)
 			return true;
@@ -35,7 +35,7 @@ class UHOLStealthRuleFilter : UHOLStealthFilter
 		if (ViewerCamp == UnitCamp || !HOLStealth::IsInAnyZone(Zones, UnitPosition))
 			return true;
 		TArray<FVector2D> Viewers = ReadViewerPositions(ViewerCamp);
-		return HOLStealth::IsVisibleToCamp(Zones, UnitCamp, UnitPosition, ViewerCamp, Viewers, HOLStealth::RevealDistance());
+		return HOLStealth::IsVisibleToCamp(Zones, UnitCamp, UnitPosition, ViewerCamp, Viewers, HOLStealth::RevealDistance(), bTrapRevealed);
 	}
 }
 
