@@ -148,7 +148,7 @@ namespace HOLForumMessages
 	 * « Paladin-Commandant : niveau N », then « Palier 1 atteint » when level 3 is reached or passed, « Palier 2 atteint »
 	 * for level 6 (the tiers' content is another chapter). None when he does not go up.
 	 */
-	HEROESOFLIBERTY_API TArray<FHOLForumMessage> GetHeroLevelMessages(int32 OldLevel, int32 NewLevel);
+	HEROESOFLIBERTY_API TArray<FHOLForumMessage> GetHeroLevelMessages(int32 OldLevel, int32 NewLevel, const FText& HeroName);
 
 	/**
 	 * J8b.5 (the trial's wish): the sounds of those alerts, fanfares (Tools/Editor/make_hero_fanfare.py), not the alerts' ping:

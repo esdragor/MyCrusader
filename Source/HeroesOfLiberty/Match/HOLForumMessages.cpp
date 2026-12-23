@@ -352,7 +352,7 @@ FHOLForumMessage HOLForumMessages::GetHeroReadyMessage()
 	return Message;
 }
 
-TArray<FHOLForumMessage> HOLForumMessages::GetHeroLevelMessages(const int32 OldLevel, const int32 NewLevel)
+TArray<FHOLForumMessage> HOLForumMessages::GetHeroLevelMessages(const int32 OldLevel, const int32 NewLevel, const FText& HeroName)
 {
 	TArray<FHOLForumMessage> Messages;
 	if (NewLevel <= OldLevel)
