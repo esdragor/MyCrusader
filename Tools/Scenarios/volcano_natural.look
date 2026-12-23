@@ -1,0 +1,6 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+volcano_natural_start | le milieu de la Steppe Petite, cratere du volcan au centre, rien de dessine, aucune unite de test ; pas de ligne Volcan : eruption dans en haut a gauche
+volcano_natural_bait_sent | un Hallebardier gris ou rouge de l'IA (l'appat nomme dans le journal volcano bait:) seul sur la steppe a l'est du centre, a 34 s de la lave ; le bandeau Volcan : eruption dans 0:3x en haut a gauche
+volcano_natural_bait_walk | le meme soldat de l'IA en marche seul vers l'ouest (le debut de la coulee), a 29 s de la lave ; bandeau Volcan : eruption dans 0:29
+volcano_natural_recalled | le centre de la carte autour de (5000, 0) : la bande orange de la coulee tiree, l'appat a l'ecart ou rappele ; bandeau Volcan : eruption dans 0:15
+volcano_natural_erupt | le cratere au centre apres l'eruption : la lave sur la coulee ; bandeau absent ou Volcan en cours
