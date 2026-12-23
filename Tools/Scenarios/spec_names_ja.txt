@@ -14,6 +14,7 @@ frames 20
 hol.HUD.Report
 waitlog HUD overlap:
 waitlog =SpecializeT1A enabled
+capture spec_names_ja_cells
 hol.Mouse.Hover GridCell06
 frames 30
 notereset 1/2 : ton Forum est selectionne, palier 1. La case D lit « 暁の城塞 », la case F « 野戦礼拝堂 » (japonais) ; l'infobulle de D : le nom, l'effet et le deblocage en japonais.

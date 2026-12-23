@@ -14,6 +14,7 @@ frames 20
 hol.HUD.Report
 waitlog HUD overlap:
 waitlog =SpecializeT1A enabled
+capture spec_names_fr_cells
 hol.Mouse.Hover GridCell06
 frames 30
 notereset 1/2 : ton Forum est selectionne, palier 1. La case D lit « Bastion de l'Aube », la case F « Chapelle de campagne » ; l'infobulle de D : le nom, « Murs et tours plus solides ; ... », puis « Gratuit. Se debloque au Forum en 30 / 45 / 60 s ... ».
