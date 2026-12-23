@@ -139,7 +139,9 @@ namespace HOLAIVolcano
 					}
 				}
 				int Chosen = 0;
-				for (int Pass = 0; Pass < 2; Pass++)
+				// ELROND-1100 (D1110, Q-volcan-appat-changement-unite = B): one bait per alert. Pass 0 = the unit(s) the brain already ordered (Kept), still taken while their own window holds;
+				// then the fast soldiers (pass 1), then the others (pass 2). A nearer soldier whose window opens later no longer takes the place of the one on its way.
+				for (int Pass = 0; Pass < 3; Pass++)
 			{
 				for (int Index = 0; Index < Army.Num() && Chosen < Data.BaitUnits; Index++)
 				{
@@ -149,7 +151,9 @@ namespace HOLAIVolcano
 					FVector Offset = Army[Index].Location - Target;
 						Offset.Z = 0.f;
 						const float Travel = Offset.Size() / Math::Max(bFast ? Data.BaitSpeed : Data.BaitFootSpeed, 1.f); // ELROND-1245: speed by kind, and below only a unit that reaches the target before the lava (Travel <= Seconds) is a bait (a foot soldier 215 m away was named 79 times at 20 s)
-					if (bFast == (Pass == 0) && (bFast || FastCanServe < Data.BaitUnits) && Travel <= Seconds && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel + 1.f) // ELROND-2015d: +1 s = the view's seconds are CeilToInt (up to 1 s above the true time) while Travel shrinks continuously: the strict test lapsed for 2 thoughts of 4 in each second; the extra second only HOLDS a bait (no evacuation), it is ordered only by the strict test below
+					const bool bKept = Kept.Contains(Army[Index].Id);
+						const bool bThisPass = (Pass == 0) ? bKept : (!bKept && bFast == (Pass == 1));
+						if (bThisPass && (bFast || bKept || FastCanServe < Data.BaitUnits) && Travel <= Seconds && Seconds - Data.BaitLeaveSeconds <= Data.BaitLeadSeconds + Travel + 1.f) // ELROND-2015d: +1 s = the view's seconds are CeilToInt (up to 1 s above the true time) while Travel shrinks continuously: the strict test lapsed for 2 thoughts of 4 in each second; the extra second only HOLDS a bait (no evacuation), it is ordered only by the strict test below
 					{
 						// GLORFINDEL-1156 (prio:323): a bait already standing on the target stays the bait but is not ordered again (the brain thinks every 5 steps: the reissued order
 							// made it pace across the point, 8 reversals in 8 s) and no other soldier takes its place.

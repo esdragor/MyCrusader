@@ -368,7 +368,13 @@ class UHOLAIBrain : UHOLAIBrainSubsystem
 				{
 					VolcanoLayouts.Add(HOLVolcano::GetSiteLayout(Site));
 				}
-				const FHOLAIBaitPlan Bait = HOLAIVolcano::PlanBait(VolcanoLevel, VolcanoSites, VolcanoLayouts, VolcanoSummary.Army, VolcanoData);
+				// ELROND-1100 (D1110): the bait ordered in the last 40 s (the same alert: its window is at most 30 s) stays the bait; VolcanoBaitIds is the memory, written below at each order.
+					TArray<int> KeptBait;
+					if (GetStepIndex() - VolcanoBaitStep < 800)
+					{
+						KeptBait = VolcanoBaitIds;
+					}
+					const FHOLAIBaitPlan Bait = HOLAIVolcano::PlanBait(VolcanoLevel, VolcanoSites, VolcanoLayouts, VolcanoSummary.Army, VolcanoData, KeptBait);
 				if (Bait.bSend)
 				{
 					HOLAIOrder::IssueAIMoveOrder(PlayerIndex, Bait.UnitIds, Bait.Target);
