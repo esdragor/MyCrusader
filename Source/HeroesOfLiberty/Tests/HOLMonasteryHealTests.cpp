@@ -74,7 +74,8 @@ bool FHOLMonasteryHealTest::RunTest(const FString& Parameters)
 	{
 		// Seat 0: tier 1 (option 0), then the Monastere at tier 2 (the option it applied), both countdowns ended.
 		MonasteryOption->Set(AppliedOption, ECVF_SetByCode);
-		TestEqual(TEXT("tier 1 starts"), Board->StartNow(0, 1, 0, 2, true), 0);
+		// GALADRIEL-1800: tier 1 through the Field Chapel (option 1); the Bastion (option 0) has no effect yet and is not started.
+		TestEqual(TEXT("tier 1 starts"), Board->StartNow(0, 1, 1, 2, true), 0);
 		Board->AdvanceNow(0, 30000, true);
 		TestEqual(TEXT("the Monastere starts at tier 2"), Board->StartNow(0, 2, AppliedOption, 2, true), 0);
 		Board->AdvanceNow(0, 45000, true);

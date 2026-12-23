@@ -110,7 +110,8 @@ bool FHOLLicesKnightProductionTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Lices not applied: the table's time"), Production->GetCost(Knight, 0).BuildSteps, KnightBase);
 
 	// Seat 0 chooses tier 1 (option 0), then the Lices at tier 2 (the countdown running first: still the table's time), then both countdowns end.
-	TestEqual(TEXT("tier 1 starts"), Board->StartNow(0, 1, 0, 2, true), 0);
+	// GALADRIEL-1800: tier 1 through the Field Chapel (option 1); the Bastion (option 0) has no effect yet and is not started.
+	TestEqual(TEXT("tier 1 starts"), Board->StartNow(0, 1, 1, 2, true), 0);
 	Board->AdvanceNow(0, 30000, true);
 	TestEqual(TEXT("tier 2 starts"), Board->StartNow(0, 2, 0, 2, true), 0);
 	TestEqual(TEXT("countdown running: the table's time"), Production->GetCost(Knight, 0).BuildSteps, KnightBase);
