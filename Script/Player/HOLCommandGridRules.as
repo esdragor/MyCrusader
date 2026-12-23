@@ -89,7 +89,7 @@ namespace HOLCommandGridRules
 		return 8;
 	}
 
-	// CELEBORN-0935 (D36, D55, D1089): the Damned Lord's Great Harvest cell (X, cell 10: free among the hero's A Z E, the Seal's R, the Defi's W, the necromancer's S/V cells and the orders); the ONLY place of this choice.
+	// CELEBORN-0935 (D36, D55, D1089): the Damned Lord's Great Harvest cell (key C, cell 10 of the AZERTY grid A Z E R / Q S D F / W X C V; X is the necromancer's cell 9: free among the hero's A Z E, the Seal's R, the Defi's W, the necromancer's S/V cells and the orders); the ONLY place of this choice.
 	int GetGreatHarvestCell()
 	{
 		return 10;

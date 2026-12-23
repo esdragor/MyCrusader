@@ -193,8 +193,8 @@ namespace HOLGreatHarvest
 	int RefusalCooldown() { return 3; }
 
 	// CELEBORN-1027 (same answer as Q-dernier-rempart-niveau, default C): the level the cell opens at, 10 = the sheet. The prototype's hero tops out at level 6 (HOLHeroXP::MaxLevel), so the cell
-	// can only be tried in the world with hol.DamnedLord.GreatHarvestUnlockLevel 6 (scenario great_harvest_cell). STUB on the red commit: the cvar exists, UnlockLevel() still ignores it.
-	int UnlockLevel() { return 10; }
+	// can only be tried in the world with hol.DamnedLord.GreatHarvestUnlockLevel 6 (scenario great_harvest_cell).
+	int UnlockLevel() { return Math::Max(1, CVar_GreatHarvestUnlockLevel.GetInt()); }
 
 	// CELEBORN-0957 (D1089): the index of the slot's PowerCooldownEndMs that mirrors the recharge to the clients (read by HOLGameScreen.cpp, constant HarvestMirrorIndex). Index 8: the table holds
 	// 12 powers (AHOLGameState::MaxFactionPowers); 0 is the Seal, 7 the Curse, 8-10 the Dawn Reinforcements column, which a Legions seat never holds.
