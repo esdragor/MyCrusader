@@ -593,6 +593,8 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 	TArray<FHOLNecroDrain> NecroDrains;
 	// CELEBORN-2150 (D1089), server only: the announced Great Harvest casts waiting for their impact (HOLGreatHarvest::TickStrikes), ticked below.
 	TArray<FHOLGreatHarvestStrike> GreatHarvestStrikes;
+	// CELEBORN-2047: the Moisson stacks of each Damned Lord (HOLHarvestCast), server only.
+	TArray<FHOLHarvestLord> HarvestLords;
 	// CELEBORN-2150b, server only: the end (ms of the game clock) of each Damned Lord's Great Harvest cool-down, by unit id (HOLGreatHarvest::Decide).
 	TMap<int, int> GreatHarvestCooldownEndMs;
 
@@ -618,6 +620,7 @@ class AHOLRpcPlayer : AHOLScriptRpcPlayerActor
 			HOLFactionPowerServer::TickPendingCasts();
 			TickPendingCurses();
 			TickGreatHarvest();
+			HOLHarvestCast::Tick(HarvestLords, Gameplay::GetTimeSeconds());
 				TickCurseVisuals();
 				TickNecroDrains();
 			TickPendingRaises();
@@ -1560,6 +1563,7 @@ for (FString Command : Commands)
 				if (Waiting[Found].LordUnitId == Due[Each])
 				{
 					HOLGreatHarvestCast::ApplyNow(Due[Each], Waiting[Found].Zone);
+					HOLHarvestCast::SetToCapNow(HarvestLords, Due[Each], Gameplay::GetTimeSeconds());
 					break;
 				}
 			}

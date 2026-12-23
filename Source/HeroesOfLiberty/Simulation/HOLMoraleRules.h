@@ -105,6 +105,10 @@ namespace HOLMorale
 	constexpr int32 LastBulwarkEffectId = 901;
 	constexpr float LastBulwarkFloorHealth = 1.f;
 
+	// CELEBORN-2047 (D1108, D1114, D1117): the Damned Lord's Moisson. The effect carries the levers of the stacks (damage dealt and attack rate, set by the script rule Script/Factions/HOLHarvestStacks.as through
+	// UHOLUnitScriptLibrary::SetUnitStatBonus), under this id outside the table like LastBulwarkEffectId.
+	constexpr int32 HarvestEffectId = 902;
+
 	// The part of a blow (Damage) a unit of this Health really takes: with the effect (LastBulwarkEffectId) the blow is cut to what leaves it at the floor (nothing when it is already at or
 	// under it); a unit without the effect, or one already dead (Health <= 0), takes the whole blow. A blow of 0 or less is returned as it is.
 	float FloorCappedDamage(const FHOLMoraleState& State, float Health, float Damage);
