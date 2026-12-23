@@ -170,6 +170,29 @@ foreach ($badRap in 'Docs/Rapports/x.cpp', 'Docs/Rapports/x.ps1', 'Docs/Rapports
 }
 Remove-Item -LiteralPath (Join-Path $Repo 'Docs/Rapports/AUTRE-1801.md') -Force -ErrorAction SilentlyContinue
 
+# --- 2026-12-23 : .gitignore ignore tout Docs/Rapports/ (~3 900 journaux d'agents remplissaient git status). Un rapport NOMME par -Only reste commite
+# (git add -f) ; un rapport ignore non nomme n'est jamais emporte ; un rapport deja suivi et modifie se commite comme avant.
+Put $Repo '.gitignore' "Docs/Rapports/`n"
+Git $Repo add .gitignore | Out-Null
+Git $Repo commit -q -m 'ignore reports' -- .gitignore | Out-Null
+Put $Repo 'Docs/Rapports/IGN-2312.md' "rapport ignore`r`n"
+Put $Repo 'Docs/Rapports/ENONCE-IGN-2312.txt' "enonce ignore`r`n"
+Put $Repo 'Docs/Rapports/IGN-AUTRE.md' "autre agent, ignore`r`n"
+Put $Repo 'Docs/Rapports/SAURON-1801.md' "rapport v3 (suivi)`r`n"
+$HeadI = (Git $Repo rev-parse HEAD | Out-String).Trim()
+$oI0 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Docs/Rapports/IGN-2312.md,Docs/Rapports/ENONCE-IGN-2312.txt,Docs/Rapports/SAURON-1801.md' -DryRun | Out-String
+Check ($LASTEXITCODE -eq 0 -and $oI0 -match 'IGN-2312\.md' -and $oI0 -match 'ENONCE-IGN-2312\.txt' -and $oI0 -match 'DryRun : 3 fichier') 'Docs/Rapports/ ignore : -Only -DryRun liste les rapports nommes ignores' $oI0
+$oI = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Only 'Docs/Rapports/IGN-2312.md,Docs/Rapports/ENONCE-IGN-2312.txt,Docs/Rapports/SAURON-1801.md' -Message 'Docs: rapports ignores' | Out-String
+$cI = $LASTEXITCODE
+$fI = @(Git $Repo show --name-only --format= HEAD | Where-Object { $_ } | Sort-Object)
+Check ($cI -eq 0 -and (Git $Repo rev-list --count "$HeadI..HEAD" | Out-String).Trim() -eq '1' -and ($fI -join '|') -eq 'Docs/Rapports/ENONCE-IGN-2312.txt|Docs/Rapports/IGN-2312.md|Docs/Rapports/SAURON-1801.md') 'Docs/Rapports/ ignore : -Only commite les rapports nommes (git add -f) et le rapport suivi modifie, un seul commit' ("code=$cI files=" + ($fI -join '|') + " out=$oI")
+Check (@(Git $Repo ls-files -- Docs/Rapports/IGN-AUTRE.md | Where-Object { $_ }).Count -eq 0 -and (Test-Path (Join-Path $Repo 'Docs/Rapports/IGN-AUTRE.md'))) 'Docs/Rapports/ ignore : un rapport ignore non nomme reste hors du commit, sur le disque'
+$oI2 = & powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Root $Repo -Message 'Docs: sans -Only' | Out-String
+Check (@(Git $Repo ls-files -- Docs/Rapports/IGN-AUTRE.md | Where-Object { $_ }).Count -eq 0) 'Docs/Rapports/ ignore : sans -Only, aucun rapport ignore n''est balaye' $oI2
+Remove-Item -LiteralPath (Join-Path $Repo 'Docs/Rapports/IGN-AUTRE.md') -Force -ErrorAction SilentlyContinue
+Git $Repo rm -q .gitignore | Out-Null
+Git $Repo commit -q -m 'unignore reports' -- .gitignore | Out-Null
+
 # --- L29-8 (2026-11-26, SAURON-1126m) : des commits de docs emportaient les lignes d'autres sessions (EtapeDefini.md, Auto_Journey_Jour.md) et
 # EtapeDefini.md est reparti avec des fins de ligne melees. -Lines "<texte>||<texte>" (avec -Only d'UN fichier) ne commite que les blocs modifies qui
 # portent un de ces textes ; le reste reste modifie dans l'arbre. EtapeDefini.md passe par eol_check.ps1 -Fix avant l'add (arbre en CRLF, blob en LF).

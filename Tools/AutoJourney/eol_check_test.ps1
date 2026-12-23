@@ -67,6 +67,22 @@ try {
   $fs = [IO.File]::Open($locked, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
   try { $out4 = @(& $Eol -Root $Tmp 2>&1); $code4 = $LASTEXITCODE } finally { $fs.Dispose() }
   Check ($code4 -eq 0 -and -not ($out4 -join ' ' -match 'Exception')) 'un rapport verrouille est saute, pas d''exception, code 0' ("code=$code4 out=" + ($out4 -join ' '))
+  # 2026-12-23 : .gitignore ignore tout Docs/Rapports/ ; un rapport non suivi IGNORE et mixte est toujours releve et corrige (jamais mis en scene),
+  # mais les marques de batch_report (Docs/Rapports/.lu/, sous-dossier a point) ne sont jamais touchees.
+  [IO.File]::WriteAllText((Join-Path $Tmp '.gitignore'), "Docs/Rapports/`n")
+  $rep6 = Join-Path $Tmp 'Docs\Rapports\AGENT-6.md'
+  [IO.File]::WriteAllText($rep6, "s`nt`n", $enc); [IO.File]::AppendAllText($rep6, "u`r`n", $enc)
+  New-Item -ItemType Directory -Path (Join-Path $Tmp 'Docs\Rapports\.lu') -Force | Out-Null
+  $mark = Join-Path $Tmp 'Docs\Rapports\.lu\AGENT.txt'
+  [IO.File]::WriteAllText($mark, "h1`nh2`r`n", $enc)
+  $markBefore = [IO.File]::ReadAllBytes($mark)
+  $o7 = @(& $Eol -Root $Tmp -ReportsOnly 2>&1) -join "`n"
+  Check ($o7 -match 'MIXTE\s+Docs/Rapports/AGENT-6\.md' -and -not ($o7 -match '\.lu/')) 'Docs/Rapports/ ignore : le rapport ignore mixte est liste, pas la marque .lu/' $o7
+  $o8 = @(& $Eol -Root $Tmp -ReportsOnly -Fix 2>&1) -join "`n"
+  $rep6After = Count-Eol $rep6
+  $staged8 = @(git -C $Tmp diff --cached --name-only 2>$null)
+  Check ($rep6After.Lf -eq 0 -and $rep6After.Crlf -eq 3 -and $staged8.Count -eq 0) 'Docs/Rapports/ ignore : -Fix met le rapport ignore en CRLF, sans git add' ("crlf=" + $rep6After.Crlf + " lf=" + $rep6After.Lf + " staged=" + ($staged8 -join ',') + " out=$o8")
+  Check ((@(Compare-Object $markBefore ([IO.File]::ReadAllBytes($mark))).Count -eq 0)) 'Docs/Rapports/ ignore : -Fix ne touche pas la marque .lu/'
 } finally {
   Remove-Item -LiteralPath $Tmp -Recurse -Force -ErrorAction SilentlyContinue
 }

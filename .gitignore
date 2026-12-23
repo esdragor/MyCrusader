@@ -47,8 +47,6 @@ IN_USE.txt
 # Discovery scenario left untracked since 2026-11-11 (its .txt says 'Discovery (temporary)': where the real sources sit around the Forum on the Plain test map); kept locally, never committed (SAURON-1115a)
 Tools/Scenarios/resources_game.*
 
-# Agent logs of Docs/Rapports never committed (2026-12-23): build outputs, launch_wave lists, batch_report read marks.
-# Narrow on purpose: commit_docs -Only commits named reports (ENONCE-*, <AGENT>-HHMM, AFTER-*...) with git add, which fails on an ignored path.
-Docs/Rapports/0-BUILD-*
-Docs/Rapports/WAVE-*
-Docs/Rapports/.lu/
+# Agent reports and logs (2026-12-23): ~3 900 untracked files filled git status. Already tracked reports stay tracked; a new report is committed
+# by naming it to Tools/AutoJourney/commit_docs.ps1 -Only (git add -f); by hand: git add -f Docs/Rapports/<name>.md
+Docs/Rapports/
