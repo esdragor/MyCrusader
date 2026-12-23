@@ -12,6 +12,7 @@
 #include "Engine/Texture2D.h"
 #include "Fonts/FontMeasure.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/PackageName.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
 #include "Components/OverlaySlot.h"
@@ -285,7 +286,12 @@ void UHOLGridCell::SetIcon(const FString& IconPath)
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
 
 	// ARWEN-1156x (D1103, D1104): the texture of the command, dimmed as the name when the cell is not ready; a path that loads no texture (a type without art yet) shows none.
-	UTexture2D* Texture = IconPath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *IconPath);
+	// FARAMIR-1630t: a texture not imported yet (the technologies' T_Tech_<Name>) is not loaded: LoadObject would write "Failed to find object" at every drawing of the grid.
+	UTexture2D* Texture = IconPath.IsEmpty() ? nullptr : FindObject<UTexture2D>(nullptr, *IconPath);
+	if (!Texture && !IconPath.IsEmpty() && FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(IconPath)))
+	{
+		Texture = LoadObject<UTexture2D>(nullptr, *IconPath);
+	}
 	// ARWEN-1440i (D1104, RECETTE-1300 bug prio:4): a cell with an icon draws the icon, its key letter and its status; its name is in the tooltip only (a name on 2 lines,
 	// "Camp de bucherons", overlapped the bottom of the icon). The name keeps its text (LockWithReason and the scenarios' DescribeContent read it); a cell without an icon draws it.
 	const FHOLGridCellFace Face = HOLCommandGrid::GetCellFace(/*bHasIcon*/ IconImage && Texture);
