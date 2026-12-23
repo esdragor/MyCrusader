@@ -2361,6 +2361,12 @@ TArray<int> LastBulwarkSeenEnd;
 		FVector2D HeroHigh;
 		const bool bHeroKnown = GetWidgetBox(HeroPanel, HeroLow, HeroHigh) && HeroHigh.Y > HeroLow.Y;
 		Place.Bottom = HOLFactionSlotRule::BottomPadding(Place.Bottom, FactionSlotRise, GetViewportSlateSize().Y, HeroLow.Y, bHeroKnown);
+		// HALDIR-1925: the slot grows upward (the unlock's bar, "N s" and the lanes' panel): past the cheats' panel (open, bottom ~443 px) it would
+		// go under it, so it moves to the right of it (its real box of the last layout, as the hero's block above).
+		FVector2D FactionLow;
+		FVector2D FactionHigh;
+		const bool bFactionKnown = FactionPanel != nullptr && GetWidgetBox(FactionPanel, FactionLow, FactionHigh) && FactionHigh.Y > FactionLow.Y;
+		Place.Left = HOLFactionSlotRule::LeftPadding(Place.Left, FactionLow.Y, bFactionKnown, CheatBottom(), CheatRight(), 8.0);
 		return Place;
 	}
 
@@ -3061,6 +3067,12 @@ TArray<int> LastBulwarkSeenEnd;
 		return CheatPanel != nullptr ? CheatPanel.GetBottom() : 0.0;
 	}
 
+	// HALDIR-1925: the cheats panel's right edge (0 before it is built).
+	float CheatRight() const
+	{
+		return CheatPanel != nullptr ? CheatPanel.GetRight() : 0.0;
+	}
+
 	// hol.HUD.Cheats <0|1> (HOLUIHUD.cpp): folded or open, the choice not kept.
 	UFUNCTION(BlueprintOverride)
 	void ApplyCheatsOpen(bool bOpen)
@@ -3256,5 +3268,14 @@ namespace HOLFactionSlotRule
 		if (bHeroKnown)
 			Bottom = Math::Max(Bottom, RoomHeight - HeroTop + 8.0);
 		return Bottom;
+	}
+
+	// HALDIR-1925: the left padding. The slot's top edge (last layout) above the cheats' bottom plus the gap = it would overlap the cheats' panel:
+	// it moves right of it (cheats' right edge plus the gap); otherwise (cheats folded, slot short, box not known yet) the base place.
+	float LeftPadding(float BaseLeft, float SlotTop, bool bSlotKnown, float CheatsBottom, float CheatsRight, float Gap)
+	{
+		if (bSlotKnown && CheatsBottom > 0.0 && SlotTop < CheatsBottom + Gap)
+			return Math::Max(BaseLeft, CheatsRight + Gap);
+		return BaseLeft;
 	}
 }

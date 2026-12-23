@@ -536,6 +536,12 @@ class UHOLCheatPanelScript : UObject
 		return HOLCheatPanelRules::BottomOf(PlacedAnchorHeight, Panel != nullptr ? Panel.GetDesiredSize().Y : 0.0, Panel != nullptr);
 	}
 
+	// HALDIR-1925: the panel's right edge (its left margin plus its desired width), 0 before it is built.
+	float GetRight() const
+	{
+		return Panel != nullptr ? HOLCheatPanelRules::ScreenMargin() + Panel.GetDesiredSize().X : 0.0;
+	}
+
 	FString Describe() const
 	{
 		return HOLCheatPanelRules::Describe(bOpen, bFastBuild, UnitScale, GatherScale);
