@@ -9,6 +9,7 @@
 #include "Components/Image.h"
 #include "Components/Overlay.h"
 #include "Components/SizeBox.h"
+#include "Engine/Texture2D.h"
 #include "Fonts/FontMeasure.h"
 #include "HAL/IConsoleManager.h"
 #include "Framework/Application/SlateApplication.h"
@@ -31,6 +32,8 @@ namespace UE::HeroesOfLiberty::UI::GridCell
 	const TCHAR* const ResourceWords[NumResources] = { TEXT("Food"), TEXT("Wood"), TEXT("Stone"), TEXT("Gold") };
 	/** The gain's logo on the cell (D781): the resource's marker, larger than the tooltip's, until the resource icons exist. */
 	constexpr float GainMarkerSize = 10.f;
+	/** ARWEN-1156x: the room around the command's icon in the cell. */
+	constexpr float IconPadding = 4.f;
 	/** The room under the status line's text, at the bottom of the cell. */
 	constexpr float StatusBottomPad = 2.f;
 	/** A text line of the Tiny style when it cannot be measured (no renderer, as in a commandlet): 11 pt = 14.7 px, about 1.2 lines. */
@@ -95,6 +98,14 @@ void UHOLGridCell::NativeOnInitialized()
 	{
 		UOverlay* CellContent = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass(), TEXT("Content"));
 		WidgetTree->RootWidget = CellContent;
+
+		// ARWEN-1156x (D1103, D1104): the command's icon, the cell's first layer (the key and the name are drawn over it); collapsed until SetIcon gives a texture.
+		IconImage = WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(), TEXT("IconImage"));
+		IconImage->SetVisibility(ESlateVisibility::Collapsed);
+		UOverlaySlot* IconSlot = CellContent->AddChildToOverlay(IconImage);
+		IconSlot->SetHorizontalAlignment(HAlign_Fill);
+		IconSlot->SetVerticalAlignment(VAlign_Fill);
+		IconSlot->SetPadding(FMargin(UE::HeroesOfLiberty::UI::GridCell::IconPadding));
 
 		Key = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("Key"));
 		Key->SetStyle(UHOLTextStyleHUDLabel::StaticClass());
@@ -229,6 +240,8 @@ void UHOLGridCell::SetCommand(const FText& InName, const EHOLGridCellState InSta
 
 	// A command's status (SetStatus) is given after it: the cell reused for a new command shows none.
 	SetStatus(FText::GetEmpty());
+	// Likewise its icon (SetIcon, after this call).
+	SetIcon(FString());
 
 	// No icon yet: the name (the user's trial of J6a.5); the cost only in the tooltip.
 	const FHOLGridCellFace Face = HOLCommandGrid::GetCellFace(/*bHasIcon*/ false);
@@ -260,6 +273,37 @@ void UHOLGridCell::SetCommand(const FText& InName, const EHOLGridCellState InSta
 	SetIsEnabled(InState != EHOLGridCellState::Disabled);
 }
 
+void UHOLGridCell::SetIcon(const FString& IconPath)
+{
+	using namespace UE::HeroesOfLiberty::UI::GridCell;
+
+	// ARWEN-1156x (D1103, D1104): the texture of the command, dimmed as the name when the cell is not ready; a path that loads no texture (a type without art yet) shows none.
+	UTexture2D* Texture = IconPath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *IconPath);
+	if (!IconImage || !Texture)
+	{
+		ShownIconPath.Reset();
+		if (IconImage)
+		{
+			IconImage->SetVisibility(ESlateVisibility::Collapsed);
+		}
+		return;
+	}
+	IconImage->SetBrushFromTexture(Texture, /*bMatchSize*/ false);
+	IconImage->SetRenderOpacity(State == EHOLGridCellState::Ready ? 1.f : GreyedOpacity);
+	IconImage->SetVisibility(ESlateVisibility::HitTestInvisible);
+	ShownIconPath = IconPath;
+}
+
+FString UHOLGridCell::GetIconPath() const
+{
+	return ShownIconPath;
+}
+
+bool UHOLGridCell::HasIcon() const
+{
+	return IconImage && !ShownIconPath.IsEmpty() && IconImage->GetVisibility() != ESlateVisibility::Collapsed;
+}
+
 void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 {
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
@@ -277,7 +321,9 @@ void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 void UHOLGridCell::LockWithReason(const FText& InReason)
 {
 	const FText Shown = UnitName ? UnitName->GetText() : FText::GetEmpty();
+	const FString ShownIcon = ShownIconPath;
 	SetCommand(Shown, EHOLGridCellState::Disabled);
+	SetIcon(ShownIcon);
 	SetTooltip(Shown, FHOLResources(), FHOLResources(), InReason);
 }
 
@@ -361,6 +407,7 @@ FString UHOLGridCell::DescribeContent() const
 void UHOLGridCell::ClearUnit()
 {
 	SetStatus(FText::GetEmpty());
+	SetIcon(FString());
 	if (UnitBox)
 	{
 		UnitBox->SetVisibility(ESlateVisibility::Collapsed);

@@ -45,9 +45,13 @@ struct FHOLGridCellFill
 	FHOLTradeGain Gain;
 	/** A Market's trade cell: ApplyGridCell reads the cell's drawn content back into ShownTradeLabels. */
 	bool bTrade = false;
+	/** ARWEN-1156x (D1103, D1104): the object path of the cell's icon texture (a unit / a building / a hero power), empty: none (the name alone); ApplyGridCell gives it to the cell after the name (SetIcon). */
+	FString IconPath;
 
-	void SetCommand(const FText& InName, const EHOLGridCellState InState) { bCommand = true; Name = InName; State = InState; Status = FText(); }
+	void SetCommand(const FText& InName, const EHOLGridCellState InState) { bCommand = true; Name = InName; State = InState; Status = FText(); IconPath.Reset(); }
 	void SetStatus(const FText& InStatus) { Status = InStatus; }
+	/** Like UHOLGridCell::SetIcon: after SetCommand, which drops the icon. */
+	void SetIcon(const FString& InIconPath) { IconPath = InIconPath; }
 	void SetGain(const FHOLTradeGain& InGain) { bGain = true; Gain = InGain; }
 	void SetTooltip(const FText& InName, const FHOLResources& InCost, const FHOLResources& InMissing, const FText& InEffect)
 	{
@@ -183,6 +187,12 @@ public:
 	void ReadGridFrame(TArray<int32>& OutKinds, TArray<int32>& OutStates, TArray<FName>& OutOrderTypes, TArray<FName>& OutTypes, bool& bOutGrid, bool& bOutOrders) const;
 	/** HUD H-10: applies the cached fill of Cell to Target (SetCommand, SetGain, SetTooltip) and keeps ShownTradeLabels. False: the cell holds no command. */
 	bool ApplyGridCell(int32 Cell, UHOLGridCell* Target);
+	/**
+	 * ARWEN-1156x (D1103, D1104): the icon a grid cell shows: the art asset's Icon (UHOLArtVisualRegistry::GetArtIconPath, the garrison frame's / the factions page's own path), else
+	 * /Game/UI/Icons/Units/T_Unit_<Type> (Produce) or /Game/UI/Icons/Buildings/T_Building_<Type> (Build); the hero's two powers (CloseRanks, Banner) T_Icon_*. Empty for any other command.
+	 * A path that names no texture is returned as it is: SetIcon then shows the name alone.
+	 */
+	static FString GetGridCommandIconPath(EHOLGridCommand Command, FName TypeName, EHOLHeroAbility Ability, FName FactionKey);
 	/** HUD H-10: a cell of the command panel: an order with the player's units, else the grid's command (no journal line: the script writes it). */
 	void ClickGridCell(int32 Cell);
 	/** HUD H-8: what the script's age panels show, copied into the mirrors Describe and ClickWidget read without widgets. */

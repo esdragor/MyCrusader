@@ -81,6 +81,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void SetCommand(const FText& InName, EHOLGridCellState InState);
 	/**
+	 * ARWEN-1156x (D1103, D1104): the icon of the command, behind its name (the name and the tooltip stay as they were). IconPath is the texture's object path; empty, or a path
+	 * that loads no texture: no icon. SetCommand and ClearUnit drop it: set it after SetCommand.
+	 */
+	void SetIcon(const FString& IconPath);
+	/** The icon path now shown (empty: none), for the checks. */
+	FString GetIconPath() const;
+	/** True while a texture is on the cell, for the checks. */
+	bool HasIcon() const;
+	/**
 	 * D781 (a Market's trade cell): under the name set by SetCommand (which hides it), « +X » then the logo of what the trade
 	 * gives (the resource's marker until the resource icons exist), dimmed as the name.
 	 */
@@ -260,6 +269,12 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UImage> GainMarker;
+
+	/** ARWEN-1156x: the command's icon, the first layer of the cell (behind the key and the name), collapsed while there is none; ShownIconPath is the path whose texture it shows. */
+	UPROPERTY(Transient)
+	TObjectPtr<UImage> IconImage;
+
+	FString ShownIconPath;
 
 	/** The name's box (bounded to whole lines while a status is shown), the name's slot of the cell and the status line. */
 	UPROPERTY(Transient)
