@@ -325,6 +325,12 @@ void UHOLGridCell::SetGain(const FHOLTradeGain& Gain)
 	GainLine->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
+bool UHOLGridCell::HasGainIcon() const
+{
+	// RED STUB (GLORFINDEL-1700r).
+	return false;
+}
+
 void UHOLGridCell::LockWithReason(const FText& InReason)
 {
 	const FText Shown = UnitName ? UnitName->GetText() : FText::GetEmpty();

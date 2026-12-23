@@ -56,6 +56,21 @@ namespace HOLTopBar
 	float MarkerSize() { return 12.0; }
 	float IdleWorkersWidth() { return 130.0; }
 
+	// GLORFINDEL-1700r: a resource's marker is its icon (HOLResourceIcons::LoadIcon, T_Res_*) when the texture exists, the coloured square otherwise.
+	float IconSize() { return 20.0; }
+
+	float MarkerSizeFor(bool bIcon)
+	{
+		// RED STUB.
+		return MarkerSize();
+	}
+
+	FLinearColor MarkerTintFor(bool bIcon, int Resource)
+	{
+		// RED STUB.
+		return UHOLScriptScreen::GetResourceColor(Resource);
+	}
+
 	// Amounts without thousands separators, as in AoE ("1200"): FormatAmount of the C++ screen (FText::AsNumber, DefaultNoGrouping).
 	FString FormatAmount(int Value)
 	{
