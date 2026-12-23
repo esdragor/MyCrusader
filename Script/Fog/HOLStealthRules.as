@@ -92,6 +92,17 @@ namespace HOLStealth
 		return !IsHiddenFrom(Zones, UnitPosition, ViewerPositions, Distance);
 	}
 
+	// Same, with the trap's reveal (CELEBORN-0130, prio:305; FHOLCombatFragment::bTrapRevealed, written by UHOLTrapProcessor): bTrapRevealed = a trap's reveal runs on the unit.
+	bool IsVisibleToCamp(const TArray<FHOLStealthZone>& Zones, int UnitCamp, const FVector2D& UnitPosition, int ViewerCamp, const TArray<FVector2D>& ViewerPositions, float Distance, bool bTrapRevealed)
+	{
+		// The reveal shows the unit to the enemy camps even inside a zone with no viewer near (the trap's reveal beats the grove).
+		if (bTrapRevealed)
+		{
+			return true;
+		}
+		return IsVisibleToCamp(Zones, UnitCamp, UnitPosition, ViewerCamp, ViewerPositions, Distance);
+	}
+
 	// Look (D824 Q3 B): the discreet ground outline of a zone shows when the player hovers it or when one of the player's own units stands in it.
 	bool ShowsOutline(const FHOLStealthZone& Zone, bool bHovered, const TArray<FVector2D>& OwnPositions)
 	{

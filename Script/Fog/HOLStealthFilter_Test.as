@@ -10,14 +10,29 @@ void Test_StealthRuleFilterMasksEnemyCampForHiddenUnit(FUnitTest& T)
 	Zone.Center = FVector2D(0.0, 0.0);
 	Zone.HalfExtent = FVector2D(400.0, 400.0);
 	Filter.Zones.Add(Zone);
-	int Mask = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0));
+	int Mask = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0), false);
 	T.AssertEquals(1, Mask, "unit of camp 0 hidden in the zone: enemy camp 1 does not receive it, camp 0 does");
+}
+
+// CELEBORN-0130 (prio:305): a unit a trap reveals (FHOLCombatFragment::bTrapRevealed, read by the network binding) is sent to the enemy camp even
+// inside a zone with no viewer near; the same unit not revealed stays masked. Real chain: C++ MaskCamps -> script filter -> HOLStealth::IsVisibleToCamp.
+void Test_StealthRuleFilterShowsTrapRevealedUnit(FUnitTest& T)
+{
+	UHOLStealthRuleFilter Filter = Cast<UHOLStealthRuleFilter>(NewObject(GetTransientPackage(), UHOLStealthRuleFilter::StaticClass()));
+	FHOLStealthZone Zone;
+	Zone.Center = FVector2D(0.0, 0.0);
+	Zone.HalfExtent = FVector2D(400.0, 400.0);
+	Filter.Zones.Add(Zone);
+	int NotRevealed = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0), false);
+	T.AssertEquals(1, NotRevealed, "a trap's reveal not running: the unit hidden in the zone stays masked from enemy camp 1");
+	int Revealed = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0), true);
+	T.AssertEquals(3, Revealed, "a trap's reveal running: enemy camp 1 receives the unit inside the zone, camp 0 keeps it");
 }
 
 void Test_StealthRuleFilterMasksNothingWithoutZones(FUnitTest& T)
 {
 	UHOLStealthRuleFilter Filter = Cast<UHOLStealthRuleFilter>(NewObject(GetTransientPackage(), UHOLStealthRuleFilter::StaticClass()));
-	int Mask = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0));
+	int Mask = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, FVector2D(0.0, 0.0), false);
 	T.AssertEquals(3, Mask, "no zone on the map (none is laid yet): nothing is hidden, both camps receive the unit");
 }
 
@@ -115,10 +130,10 @@ void Test_StealthForestZoneHidesAUnitThroughTheFilter(FUnitTest& T)
 		InZone = ForestZones[0].Center;
 	UHOLStealthRuleFilter Forest = Cast<UHOLStealthRuleFilter>(NewObject(GetTransientPackage(), UHOLStealthRuleFilter::StaticClass()));
 	Forest.Zones = ForestZones;
-	int ForestMask = UHOLStealthFilter::MaskCamps(Forest, 3, 2, 0, InZone);
+	int ForestMask = UHOLStealthFilter::MaskCamps(Forest, 3, 2, 0, InZone, false);
 	UHOLStealthRuleFilter Open = Cast<UHOLStealthRuleFilter>(NewObject(GetTransientPackage(), UHOLStealthRuleFilter::StaticClass()));
 	Open.Zones = HOLStealthInstall::ZonesForMap("Plain", Center, 6000.0);
-	int OpenMask = UHOLStealthFilter::MaskCamps(Open, 3, 2, 0, InZone);
+	int OpenMask = UHOLStealthFilter::MaskCamps(Open, 3, 2, 0, InZone, false);
 	T.AssertEquals(1, ForestMask, "Forest: the unit in a grove is hidden from camp 1, camp 0 keeps it");
 	T.AssertEquals(3, OpenMask, "open map: the same position is seen by both camps");
 }
@@ -166,7 +181,7 @@ int StealthCostRun(int UnitCount, int InZoneCount, int& OutHidden)
 		FVector2D Position = FVector2D(50000.0 + Index * 100.0, 50000.0);
 		if (Index < InZoneCount)
 			Position = FVector2D(Index * 10.0, 0.0);
-		int Mask = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, Position);
+		int Mask = UHOLStealthFilter::MaskCamps(Filter, 3, 2, 0, Position, false);
 		if ((Mask & 2) == 0)
 			OutHidden++;
 	}

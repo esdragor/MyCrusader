@@ -55,6 +55,8 @@ struct FHOLUnitView
 	uint8 EffectSecondsLeft = 0;
 	/** A hero (J8a.1: the Hero armour category). IA2.1: the AI's army leaves him out. */
 	bool bHero = false;
+	/** CELEBORN-0200 (prio:305): a trap's reveal is running on it (FHOLCombatFragment::bTrapRevealed); solo and server only, false on a client. GetEnemiesNear hands it to the stealth rule. */
+	bool bTrapRevealed = false;
 	/** Unhurt (J7b.4): its health is its type's maximum. */
 	bool bFullHealth = true;
 	/**

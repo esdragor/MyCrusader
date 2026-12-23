@@ -21,6 +21,7 @@
 #include "Match/HOLPlayerState.h"
 #include "Match/HOLSpecializationSubsystem.h"
 #include "Net/UnrealNetwork.h"
+#include "Simulation/HOLGarrisonSubsystem.h"
 #include "Simulation/HOLHeroLibrary.h"
 #include "Simulation/HOLHeroSubsystem.h"
 #include "Simulation/HOLHeroXPRules.h"
@@ -469,7 +470,9 @@ bool AHOLGameState::HandleForumFall(AHOLBuilding& Forum)
 	ForumBuilders[Slot] = 0;
 	ForumHoldAnnounced[Slot] = 0;
 	SetForumState(Slot, State);
-	UE_LOG(LogHOLMatch, Display, TEXT("Victory: forum of slot %d fell, lives %d (queue refunded %s)"), Slot, Lives, *Refund.ToString());
+	// D351 / D365: a forum in ruin has no garrison; its Peasants and the King come out at its foot (it is not destroyed, so DestroyBuilding's EjectAll never runs).
+	const int32 Ejected = UHOLGarrisonSubsystem::EjectAll(Forum);
+	UE_LOG(LogHOLMatch, Display, TEXT("Victory: forum of slot %d fell, lives %d (queue refunded %s, %d units out of its garrison)"), Slot, Lives, *Refund.ToString(), Ejected);
 	if (UHOLMatchStatsSubsystem* MatchStats = GetWorld() ? GetWorld()->GetSubsystem<UHOLMatchStatsSubsystem>() : nullptr)
 	{
 		MatchStats->RecordEvent(Slot, EHOLMatchStatsEvent::ForumFell);
