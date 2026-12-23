@@ -357,6 +357,8 @@ namespace HOLCommandGrid
 	HEROESOFLIBERTY_API int32 GetRageCell();
 	/** B2: reads one selected unit's type into the grid context: a Damned Warrior sets bRageUnit, a Monk sets bMonkUnit (what the player controller calls per selected unit). */
 	HEROESOFLIBERTY_API void NoteSelectedUnitType(FHOLGridContext& Context, FName TypeName);
+	/** CELEBORN-1101 (D1081, D1089): the hero level the grid reads (Context.HeroLevel). It is wanted for a carrier of the hero abilities (Context.bHero) AND for the Damned Lord (Context.bDamnedLord: not a carrier, yet his Great Harvest cell opens at a level); any other selection keeps 0. */
+	HEROESOFLIBERTY_API void NoteHeroLevel(FHOLGridContext& Context, int32 Level);
 	/** D1011: true for a unit type that can cast the Seal of Light: the Monk and the Dawn's Luminous Monk (the grid cell and the player controller's caster filter). */
 	HEROESOFLIBERTY_API bool IsSealCasterType(FName TypeName);
 

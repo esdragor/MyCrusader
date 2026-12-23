@@ -2594,10 +2594,10 @@ void AHOLPlayerController::GetUnitsContext(FHOLGridContext& Context) const
 				HOLCommandGrid::NoteSelectedUnitType(Context, RageView.TypeName);
 			}
 		}
-		if (Context.bHero)
+		if (Context.bHero || Context.bDamnedLord)
 		{
 			const int32 Slot = GetHOLPlayerState()->GetPlayerIndex();
-			Context.HeroLevel = UHOLHeroLibrary::GetHeroLevel(this, Slot);
+			HOLCommandGrid::NoteHeroLevel(Context, UHOLHeroLibrary::GetHeroLevel(this, Slot));
 			const int32 Step = UHOLHeroLibrary::GetServerStep(this);
 			const int32 RateHz = FMath::Max(1, UHOLHeroLibrary::GetSimulationRateHz());
 			for (const EHOLHeroAbility Ability : { EHOLHeroAbility::CloseRanks, EHOLHeroAbility::Banner, EHOLHeroAbility::LastBulwark })
