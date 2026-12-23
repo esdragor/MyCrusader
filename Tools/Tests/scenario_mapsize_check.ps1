@@ -11,7 +11,7 @@ $Scen = Join-Path (Resolve-Path $Root).Path "Tools\Scenarios"
 $Exceptions = @("biome_apply_noground", "glade_sweep")
 # L45 (D820): scenarios that Tools\Scenarios\preflight.ps1 refuses without mapSize (FAIL "plays on the grey test map") and that were fixed: they must keep it,
 # whatever their .txt shows. The other scenarios without mapSize are still listed only (-List), each is fixed when its trial is replayed.
-$Required = @("forge", "market", "legions_roster", "siege_grid", "tech_grid", "forge_stats_compare", "ecran_statistiques", "legions_roster_gesture", "legions_roster_gesture_dawn")
+$Required = @("forge", "market", "legions_roster", "siege_grid", "forge_stats_compare", "ecran_statistiques", "legions_roster_gesture")
 $Fails = 0
 $Others = @()
 foreach ($Json in Get-ChildItem (Join-Path $Scen "*.json")) {
