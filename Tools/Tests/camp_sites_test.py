@@ -39,6 +39,8 @@ def check(map_name, module_name, size, places, side, names):
     sites = list(module.sites(recipe)) if hasattr(module, "sites") else []
     avoid = [(r[0], r[1], r[2] if len(r) > 2 else common.RELAY_RADIUS) for r in relays]
     avoid += [(s[0], s[1], s[2] if len(s) > 2 else common.RELAY_RADIUS) for s in sites]
+    # GLORFINDEL-1101: the zones make_map really hands to camp_sites (common.camp_avoid), the water of Les Gues included
+    avoid = common.camp_avoid(recipe, relays, module)
     camps = common.camp_sites(recipe, avoid)
     posts = [(camp["x"], camp["y"]) for camp in camps]
     slots = [recipe.slot(index)[0] for index in range(places)]
@@ -56,6 +58,9 @@ def check(map_name, module_name, size, places, side, names):
             problems.append("camp (%.0f, %.0f) has no twin after a turn of one place" % (x, y))
         if abs(x) > recipe.bounds_half - 800.0 or abs(y) > recipe.bounds_half - 800.0:
             problems.append("camp (%.0f, %.0f) is too near the bounds" % (x, y))
+        if hasattr(module, "distance_to_water") and module.distance_to_water(recipe, (x, y)) < module.WATER_WIDTH / 2.0 + module.WATER_CLEAR:
+            # Les Gues Petite, 2026-12-23: the camps stood at (0, +-18150) ON the river (x = 0): 8 units born off the navmesh
+            problems.append("camp (%.0f, %.0f) stands in the water (%.0f cm from its axis)" % (x, y, module.distance_to_water(recipe, (x, y))))
         near_base = [math.dist((x, y), slot) for slot in slots if math.dist((x, y), slot) < common.BASE_REACH + common.CAMP_BASE_CLEAR]
         if near_base:
             problems.append("camp (%.0f, %.0f) is %.0f cm from a base" % (x, y, min(near_base)))
