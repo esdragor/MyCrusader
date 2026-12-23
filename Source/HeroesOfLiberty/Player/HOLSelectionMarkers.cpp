@@ -1244,6 +1244,15 @@ void AHOLSelectionMarkers::UpdateForumRings()
 			AddArc(Ring.Fill, 1.0, ForumRingRestWidth, ForumRingRestColor);
 		}
 	}
+	// SAURON-0935: what a machine draws of the forums' rings, for the 2-client test (Tools/Tests/SAURON-0935_seq.txt) to read on each client.
+	if (Transforms.Num() != LastForumStrips)
+	{
+		LastForumStrips = Transforms.Num();
+		const AHOLPlayerController* PlayerController = Controller.Get();
+		const AHOLPlayerState* PlayerState = PlayerController ? PlayerController->GetHOLPlayerState() : nullptr;
+		UE_LOG(LogHOLMatch, Display, TEXT("ForumRings: %d strip(s) drawn, viewer slot %d, net mode %d"), LastForumStrips,
+			PlayerState ? PlayerState->GetPlayerIndex() : INDEX_NONE, GetWorld() ? static_cast<int32>(GetWorld()->GetNetMode()) : -1);
+	}
 	SetInstances(*ForumRings, Transforms, CustomData);
 }
 
