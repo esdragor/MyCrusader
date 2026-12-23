@@ -125,3 +125,57 @@ void Test_KingRefugeFarthestFromTheEnemy(FUnitTest& T)
 	T.AssertEquals(HOLAIForum::KingRefuge(0, HOLAIForum::RefugeFarthest, Summary, FHOLAIKingData()), 1, "rule C: the Chapel farthest from the enemy (index 1)");
 	T.AssertEquals(HOLAIForum::KingRefuge(0, HOLAIForum::RefugeNearest, Summary, FHOLAIKingData()), 0, "rule A on the same summary: the nearest to the King (index 0)");
 }
+
+// The order of the brain's step 3c (GALADRIEL-0830, HOLAIBrain.as calls HOLAIForum::KingChoice): the refuge comes BEFORE the post. The King idles
+// far from his post, so with the forum standing he is sent to the post; with the forum fallen and a safe Chapel he is sent into the Chapel instead.
+FHOLAISummary KrfIdleKingSummary(bool bForumDown)
+{
+	FHOLAISummary Summary = KrfSummary();
+	Summary.OwnForum.bDown = bForumDown;
+	Summary.King.Location = FVector(20000.f, 0.f, 0.f);
+	Summary.King.bIdle = true;
+	return Summary;
+}
+
+void Test_KingChoiceRefugeBeforePost(FUnitTest& T)
+{
+	FHOLAISummary Summary = KrfIdleKingSummary(true);
+	Summary.Buildings.Add(KrfBuilding(n"Chapel", 3000.f, 5));
+	FHOLAIKingMemory Memory;
+	const FHOLAIKingChoice Choice = HOLAIForum::KingChoice(0, HOLAIForum::RefugeNearest, Memory, Summary, FHOLAIKingData(), 100.f);
+	T.AssertEquals(Choice.Action, HOLAIForum::KingActionRefuge, "forum fallen, safe Chapel: the order is the refuge, not the post");
+	T.AssertEquals(Choice.Building, 0, "the building of the order is the Chapel (index 0)");
+}
+
+void Test_KingChoicePostWhenForumStands(FUnitTest& T)
+{
+	FHOLAISummary Summary = KrfIdleKingSummary(false);
+	Summary.Buildings.Add(KrfBuilding(n"Chapel", 3000.f, 5));
+	FHOLAIKingMemory Memory;
+	const FHOLAIKingChoice Choice = HOLAIForum::KingChoice(0, HOLAIForum::RefugeNearest, Memory, Summary, FHOLAIKingData(), 100.f);
+	T.AssertEquals(Choice.Action, HOLAIForum::KingActionMove, "forum standing: the King goes to his post, the Chapel is not used");
+	T.AssertEquals(Memory.LastOrder, 100.f, "the post order is remembered (throttle)");
+}
+
+void Test_KingChoicePostWhenNoSafeBuilding(FUnitTest& T)
+{
+	FHOLAISummary Summary = KrfIdleKingSummary(true);
+	FHOLAIKingMemory Memory;
+	const FHOLAIKingChoice Choice = HOLAIForum::KingChoice(0, HOLAIForum::RefugeNearest, Memory, Summary, FHOLAIKingData(), 100.f);
+	T.AssertEquals(Choice.Action, HOLAIForum::KingActionMove, "forum fallen but no safe building: the old post");
+	FHOLAIKingMemory Off;
+	Summary.Buildings.Add(KrfBuilding(n"Chapel", 3000.f, 5));
+	const FHOLAIKingChoice OffChoice = HOLAIForum::KingChoice(0, HOLAIForum::RefugeOff, Off, Summary, FHOLAIKingData(), 100.f);
+	T.AssertEquals(OffChoice.Action, HOLAIForum::KingActionMove, "hol.AI.KingRefuge 0: the old post even with a Chapel");
+}
+
+// Throttle: a refuge order 0.5 s ago (less than OrderEvery) is not repeated.
+void Test_KingChoiceThrottled(FUnitTest& T)
+{
+	FHOLAISummary Summary = KrfIdleKingSummary(true);
+	Summary.Buildings.Add(KrfBuilding(n"Chapel", 3000.f, 5));
+	FHOLAIKingMemory Memory;
+	Memory.LastOrder = 99.5f;
+	const FHOLAIKingChoice Choice = HOLAIForum::KingChoice(0, HOLAIForum::RefugeNearest, Memory, Summary, FHOLAIKingData(), 100.f);
+	T.AssertEquals(Choice.Action, HOLAIForum::KingActionNone, "ordered 0.5 s ago: nothing now");
+}

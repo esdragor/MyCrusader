@@ -56,6 +56,15 @@ struct FHOLAIKingMemory
 	float LastOrder = -1000.f;
 }
 
+// What the brain does with its King on this thought (HOLAIBrain step 3c, D365): 0 = nothing, 1 = go into the building Building (index into
+// Summary.Buildings), 2 = walk to Where (his post).
+struct FHOLAIKingChoice
+{
+	int Action = 0;
+	int Building = -1;
+	FVector Where;
+}
+
 // What the weighing of the lives decides when the forum is attacked (D579): Fight = the army goes whatever the ratio (Easy); Rules = the
 // ratio rules decide (ShouldDefend); Feint = Normal knows it loses with a life to spare: the army falls back and goes round, the economy
 // is kept (HOLAILives.as); Let = Hard lets the life go to keep its army, snipes the weak and punishes the attacker's home. The level is the
@@ -263,6 +272,17 @@ namespace HOLAIForum
 			return true;
 		}
 		return false;
+	}
+
+	const int KingActionNone = 0;
+	const int KingActionRefuge = 1;
+	const int KingActionMove = 2;
+
+	// The order of the brain's step 3c (STUB, GALADRIEL-0830: always nothing; the red test pins the order refuge before post).
+	FHOLAIKingChoice KingChoice(int PlayerIndex, int Rule, FHOLAIKingMemory& Memory, const FHOLAISummary& Summary, const FHOLAIKingData& Data, float Now)
+	{
+		FHOLAIKingChoice Choice;
+		return Choice;
 	}
 
 	// The King's refuge rules (Retours/Q-ia-repli-batiment-sur.md [A REPONDRE], D365): 0 = none (he keeps his post), 1 = A the nearest safe garrison building

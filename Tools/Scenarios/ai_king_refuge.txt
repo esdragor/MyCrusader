@@ -1,0 +1,28 @@
+# D365 (GALADRIEL-0830, suite de GALADRIEL-0805) : le Roi de l'IA entre dans un batiment sur quand son Forum tombe (Regicide, hol.AI.KingRefuge defaut 1 = regle A)
+# Plain, toi (slot 0) contre une IA (slot 1), option Regicide. Le scenario pose chez elle une Chapelle SEULE (5 places), le Roi de l'IA est derriere son forum.
+# Preuve a l'ecran : un soldat en garnison n'est plus dans la liste des unites a dessiner (HOLUnitSubsystem::GetUnitViews) : le Roi (couronne d'or) DISPARAIT de
+# l'ecran a l'entree dans la Chapelle ; le compteur " n / places " n'est montre qu'au proprietaire, donc la disparition du Roi fait preuve.
+# Journal attendu : " Victory: forum of slot 1 fell " puis " AI slot 1 step S: King enters Chapel (refuge, forum fallen) " (HOLAIBrain.as etape 3c),
+# puis l'entree effective " Garrison: slot 1 puts " (HOLGarrisonSubsystem.cpp:193), distincte de l'ordre " Garrison order: slot 1 " (HOLAIGarrisonOrders.cpp:38).
+# Si rien : la ligne du cerveau dit pourquoi ; on ne change pas les seuils (RefugeCalmSeconds, DangerRadius) avant d'avoir lu le journal.
+waitlog AI brain HOLAIBrain awake
+hol.Sanity.Watch 1
+waitlog AI slot 1 step
+hol.Cheat.Resources 1000
+hol.Cheat.SpawnBuilding Chapel 1 2000 1500 enemy
+waitlog Cheat: spawned Chapel of slot 1
+hol.Camera.FocusSlot 1
+hol.Camera.Zoom 2
+wait 8
+frames 30
+capture ai_king_refuge_before
+note 1. Le Roi de l'IA (couronne d'or) est debout derriere son forum, sa Chapelle est debout a cote : le forum tient encore.
+hol.Victory.FallForum 1
+waitlog Victory: forum of slot 1 fell
+waitlog King enters Chapel
+waitlog Garrison: slot 1 puts
+frames 20
+capture ai_king_refuge_after
+note 2. Le forum de l'IA est tombe : son Roi est entre dans la Chapelle (disparu de l'ecran).
+wait 3
+hol.Test.Sanity
