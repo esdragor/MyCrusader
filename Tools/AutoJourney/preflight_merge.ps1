@@ -14,6 +14,12 @@ Write-Output ("Heure PowerShell : " + (Get-Date -Format 'HH:mm:ss'))
 Write-Output ("main   = " + (git -C $Main log -1 '--format=%h %cd %s' '--date=format:%H:%M'))
 Write-Output ("{0} = {1}" -f $Branch, (git -C $Main log -1 '--format=%h %cd %s' '--date=format:%H:%M' $Branch))
 
+# FARAMIR-1925b : une branche (ou une copie principale) inconnue faisait echouer chaque `git` en silence (comptes a 0) et finissait sur « avance rapide possible » : refus net
+git -C $Main rev-parse --verify --quiet "$Branch^{commit}" 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Write-Output "(0) REFUSE : branche '$Branch' inconnue dans $Main (git rev-parse echoue) : pas de pre-vol possible"
+    Write-Output "RESULTAT : BLOQUE"; exit 1
+}
 $behind = [int](git -C $Main rev-list --count "$Branch..main")
 if ($behind -gt 0 -and $Integration) { Write-Output "(1) WARN : $Branch n'a pas les $behind dernier(s) commit(s) de main : l'integration sert justement a les ajouter (git merge main, rejouer tests, AGTABLE-1155)" }
 elseif ($behind -gt 0) { Write-Output "(1) REFUSE : $Branch n'a pas les $behind dernier(s) commit(s) de main (git merge main dans la branche, rejouer tests)"; $ok = $false }
