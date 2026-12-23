@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Game\n"
-"POT-Creation-Date: 2026-12-23 15:04\n"
-"PO-Revision-Date: 2026-12-23 15:04\n"
+"POT-Creation-Date: 2026-12-23 15:14\n"
+"PO-Revision-Date: 2026-12-23 15:14\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -837,21 +837,21 @@ msgstr "Nearby Peasants garrison in this Secondary Center (up to its capacity)."
 #: Script/Player/HOLCommandGridFace.as(211)
 msgctxt "HOLCommandGridFace,GreatHarvestShort"
 msgid "Moisson"
-msgstr ""
+msgstr "Harvest"
 
 #. Key:	GreatHarvestName
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(217)
 #: Script/Player/HOLCommandGridFace.as(217)
 msgctxt "HOLCommandGridFace,GreatHarvestName"
 msgid "Grande Moisson"
-msgstr ""
+msgstr "Great Harvest"
 
 #. Key:	GreatHarvestEffect
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(218)
 #: Script/Player/HOLCommandGridFace.as(218)
 msgctxt "HOLCommandGridFace,GreatHarvestEffect"
 msgid "Le Seigneur damné exécute les ennemis blessés dans la zone annoncée et récupère de la vie (niveau 10)."
-msgstr ""
+msgstr "The Damned Lord executes the wounded enemies in the announced zone and regains health (level 10)."
 
 #. Key:	NecroticRageShort
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(222)
@@ -886,7 +886,7 @@ msgstr "Ranks"
 #: Script/Player/HOLCommandGridFace.as(237)
 msgctxt "HOLCommandGridFace,LastBulwarkShort"
 msgid "Rempart"
-msgstr ""
+msgstr "Bulwark"
 
 #. Key:	BannerName
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(240)
@@ -907,7 +907,7 @@ msgstr "Close Ranks"
 #: Script/Player/HOLCommandGridFace.as(240)
 msgctxt "HOLCommandGridFace,LastBulwarkName"
 msgid "Dernier Rempart"
-msgstr ""
+msgstr "Last Bulwark"
 
 #. Key:	HeroAbilityLocked
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(243)
@@ -921,7 +921,7 @@ msgstr "Requires level {0}"
 #: Script/Player/HOLCommandGridFace.as(247)
 msgctxt "HOLCommandGridFace,LastBulwarkEffect"
 msgid "Les unités du héros et de ses alliés à 20 m ne tombent plus sous 1 PV pendant 10 s ; recharge 120 s"
-msgstr ""
+msgstr "The hero's units and his allies' within 20 m no longer fall below 1 HP for 10 s; cooldown 120 s"
 
 #. Key:	BannerEffect
 #. SourceLocation:	Script/Player/HOLCommandGridFace.as(251)
