@@ -60,7 +60,6 @@ Le joueur doit pouvoir contrôler plusieurs fronts.
 - (GLORFINDEL-2330, 2026-12-18 23:4x) Patrouille client reseau pur : glorfindel-patrol-2250 tip 7d9765167 (89e67f663 + merge main a9a01c0a5) ; quick_check -Parts tests VU 3016/3016 avant fusion (Test_ControllerPatrolModeCursor vert) ; apres fusion 3023/3024, seul rouge MigrationKeepsEveryType (DLL de 22:44 plus vieille que le .inl de main : build de main d abord) ; reste : curseur 104 vu a l ecran
 - (GLORFINDEL-V4C, 2026-12-19 14:5x) Suivre cible morte : glorfindel-v4c-1440 (sur v4b 511bf5951), scenario follow_crowd_dead 26a0375e3 + 8c57a1d95, sans C++ ; journal : 10 lignes FollowBridge: follow lost (une par suiveur #1..#10, cible #20), aucun ecart, donc pas de test rouge ; 3 PNG VUS ; reste : after_commit, comportement apres la perte (design non pris)
 
-- (Glorfindel, 2026-11-22 DOCS-1122c) Suivre : 2e trajet de la cible non suivi (D818 reste près de lui), doublon de « manual order ended », waitlogs finaux de follow_* à remettre
 - (REPONSES 2026-12-08) Suivre : D1046 (Maj + clic droit allié = déplacement en file) et D1047 (escorte filtrée brouillard + camouflage) tranchées ; SUIVANT : prio:218, 220 à 222
 
 ## Tâches
