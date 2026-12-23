@@ -1,0 +1,3 @@
+﻿# <nom de capture> | ce que l'utilisateur doit voir
+spec_names_ja_open | Meme vue en japonais : case D 暁の城塞, case F 野戦礼拝堂 ; infobulle de D en japonais (nom, effet, deblocage 30 / 45 / 60秒), aucun texte francais
+spec_names_ja_running | Apres le clic sur D : case D « N秒 » et « キャンセル » ; infobulle en japonais (nom, effet, deblocage en cours)
