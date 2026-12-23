@@ -496,8 +496,15 @@ if ($Phase -eq 'Merge') {
     # AGTABLE-1155 : -Integration (agent d'integration) : le retard sur main est un WARN (l'integration sert a l'ajouter) ; chemin ordinaire inchange (FAIL)
     $pmArgs = @('-Branch', $b, '-Main', $Main); if ($Integration) { $pmArgs += '-Integration' }
     $out = & powershell -ExecutionPolicy Bypass -File "$Main\Tools\AutoJourney\preflight_merge.ps1" @pmArgs 2>&1 | Out-String
-    if ($out -match 'REFUSE|BLOQUE') { Say 'FAIL' ("$b : " + (($out -split "`n" | Where-Object { $_ -match 'REFUSE|BLOQUE' } | Select-Object -First 1).Trim())) }
-    elseif ($out -match '\(1\) WARN') { Say 'WARN' ("$b : " + (($out -split "`n" | Where-Object { $_ -match '\(1\) WARN' } | Select-Object -First 1).Trim())) }
+    # L27 prio:19 (FARAMIR-1925) : la sortie de preflight_merge imprime le SUJET des commits (« Power refused on cooldown » faisait FAIL a tort) : seule la ligne
+    # « RESULTAT : ... » decide (BLOQUE = FAIL, cause = la 1re ligne de numero « (N) REFUSE ») ; pas de ligne RESULTAT (script plante) = FAIL, jamais un faux PASS.
+    $pmLines = @($out -split "`r?`n")
+    $pmRes = @($pmLines | Where-Object { $_ -cmatch '^RESULTAT :' } | Select-Object -First 1)
+    $pmRefuse = @($pmLines | Where-Object { $_ -cmatch '^\(\d\) REFUSE' } | Select-Object -First 1)
+    $pmWarn = @($pmLines | Where-Object { $_ -cmatch '^\(1\) WARN' } | Select-Object -First 1)
+    if ($pmRes.Count -eq 0) { Say 'FAIL' ("$b : preflight_merge.ps1 n'a imprime aucune ligne RESULTAT : " + (($pmLines | Where-Object { $_.Trim() } | Select-Object -Last 1) + '').Trim()) }
+    elseif ($pmRes[0] -cmatch 'BLOQUE') { Say 'FAIL' ("$b : " + $(if ($pmRefuse.Count -gt 0) { $pmRefuse[0].Trim() } else { $pmRes[0].Trim() })) }
+    elseif ($pmWarn.Count -gt 0) { Say 'WARN' ("$b : " + $pmWarn[0].Trim()) }
     else { Say 'PASS' "$b : pre-vol de fusion OK" }
   }
   Say 'WARN' "rappel : rien n'entre dans main sans build.ps1 PASS ET quick_check -Parts tests tout vert SUR LE RESULTAT DE LA FUSION ; un .uasset en conflit se REGENERE, jamais 'theirs'"
