@@ -91,8 +91,8 @@ bool FHOLHeroXPTiersTest::RunTest(const FString& Parameters)
 	{
 		TestEqual(FString::Printf(TEXT("Level %d: tier %d"), Pair[0], Pair[1]), GetTier(Pair[0]), Pair[1]);
 	}
-	// The prototype stops at level 6: the last tier it reaches is 2 (5 lives would need the level 9).
-	TestEqual(TEXT("The prototype's last level: tier 2"), GetTier(MaxLevel), 2);
+	// CELEBORN-1925b (L53): the last level is 10, so the last tier is 3 (opened at level 9); the old prototype stopped at 6 = tier 2.
+	TestEqual(TEXT("The last level: tier 3"), GetTier(MaxLevel), 3);
 	// D349: 2 lives at tier 0, then one more a tier, a fall takes one.
 	TestEqual(TEXT("Tier 1, no fall: 3 lives"), HOLForumRules::GetLives(GetTier(3), 0), 3);
 	TestEqual(TEXT("Tier 2, one fall: 3 lives"), HOLForumRules::GetLives(GetTier(6), 1), 3);
@@ -122,13 +122,15 @@ bool FHOLHeroXPLevelsTest::RunTest(const FString& Parameters)
 {
 	using namespace HOLHeroXP;
 	// J8b-Q2: totals 200, 600, 1 300, 2 200, 3 300.
-	const int32 Expected[] = {0, 200, 600, 1300, 2200, 3300};
-	for (int32 Level = 1; Level <= 6; ++Level)
+	// CELEBORN-1925 (L53): levels 7 to 10 at 4 600, 6 100, 7 800, 9 700.
+	const int32 Expected[] = {0, 200, 600, 1300, 2200, 3300, 4600, 6100, 7800, 9700};
+	TestEqual(TEXT("the last level is 10"), MaxLevel, 10);
+	for (int32 Level = 1; Level <= 10; ++Level)
 	{
 		TestEqual(FString::Printf(TEXT("Level %d at %d XP"), Level, Expected[Level - 1]), GetLevelXP(Level), Expected[Level - 1]);
 	}
 	TestEqual(TEXT("Below level 1: level 1's"), GetLevelXP(0), 0);
-	TestEqual(TEXT("Above 6: level 6's"), GetLevelXP(7), 3300);
+	TestEqual(TEXT("Above 10: level 10's"), GetLevelXP(11), 9700);
 
 	TestEqual(TEXT("0 XP: level 1"), GetLevel(0), 1);
 	TestEqual(TEXT("199: level 1"), GetLevel(199), 1);
@@ -139,7 +141,10 @@ bool FHOLHeroXPLevelsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("2 199: level 4"), GetLevel(2199), 4);
 	TestEqual(TEXT("2 200: level 5"), GetLevel(2200), 5);
 	TestEqual(TEXT("3 300: level 6"), GetLevel(3300), 6);
-	TestEqual(TEXT("100 000: level 6, the prototype's last"), GetLevel(100000), 6);
+	TestEqual(TEXT("7 800: level 9"), GetLevel(7800), 9);
+	TestEqual(TEXT("9 699: level 9"), GetLevel(9699), 9);
+	TestEqual(TEXT("9 700: level 10"), GetLevel(9700), 10);
+	TestEqual(TEXT("100 000: level 10, the last"), GetLevel(100000), 10);
 	TestEqual(TEXT("Negative XP: level 1"), GetLevel(-5), 1);
 	return true;
 }
@@ -154,6 +159,7 @@ bool FHOLHeroXPStatsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Level 1: 100 %"), GetStatPercent(1), 100);
 	TestEqual(TEXT("Level 2: 108 %"), GetStatPercent(2), 108);
 	TestEqual(TEXT("Level 6: 140 %"), GetStatPercent(6), 140);
+	TestEqual(TEXT("Level 10: 172 %"), GetStatPercent(10), 172);
 	TestEqual(TEXT("Level 1 HP: 450"), GetLevelStat(450.f, 1), 450.f, TestTolerance);
 	TestEqual(TEXT("Level 2 HP: 486"), GetLevelStat(450.f, 2), 486.f, TestTolerance);
 	TestEqual(TEXT("Level 6 HP: 630"), GetLevelStat(450.f, 6), 630.f, TestTolerance);

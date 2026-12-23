@@ -28,17 +28,20 @@ void Test_TalentPointsByLevel(FUnitTest& T)
 	T.AssertEquals(8, HOLTalent::PointsEarned(10), "level 10: still 8 (the ultimate takes no talent)");
 }
 
-// The prototype stops at the real maximum level (HOLHero::GetMaxLevel, 6): 5 points; the levels' XP step is the hero's own.
+// The game stops at the real maximum level (HOLHero::GetMaxLevel, 10 since CELEBORN-1925, D1101): 8 points, a point per level from
+// level 2 to level 9 and none at level 10 (D1116, the ultimate's level); the levels' XP step is the hero's own.
 void Test_TalentPointsOfThePrototype(FUnitTest& T)
 {
 	const int MaxLevel = HOLHero::GetMaxLevel();
-	T.AssertEquals(6, MaxLevel, "the prototype's maximum level");
-	T.AssertEquals(5, HOLTalent::PointsEarned(MaxLevel), "5 points at the prototype's maximum level (GDD 9.6)");
+	T.AssertEquals(10, MaxLevel, "the game's maximum level");
+	T.AssertEquals(8, HOLTalent::PointsEarned(MaxLevel), "8 points at the maximum level, one per row 2 to 9 (GDD 9.6, D1116)");
 	for (int Level = 1; Level <= MaxLevel; Level++)
 	{
 		T.AssertTrue(HOLHero::GetLevelXP(Level) >= 0, "the level's XP is read from the hero's rules");
-		T.AssertEquals(Level - 1, HOLTalent::PointsEarned(Level), "a point per level from level 2, level " + Level);
+		T.AssertEquals(Math::Min(Level - 1, HOLTalent::RowCount), HOLTalent::PointsEarned(Level), "a point per level from level 2 to 9, level " + Level);
 	}
+	// The old prototype's maximum level 6 still gives its 5 points.
+	T.AssertEquals(5, HOLTalent::PointsEarned(6), "level 6: 5 points");
 }
 
 // The reserve (D105): points earned minus talents taken, never below 0.
@@ -131,10 +134,11 @@ void Test_TalentMaximumAtEightPoints(FUnitTest& T)
 	T.AssertEquals(1, HOLTalent::KeyCount(KeyAndSeal), "KeyCount: 1");
 }
 
-// Prototype (D103): at 5 points the key needs one family from row 2 to row 6, no stray pick allowed.
+// A game stopping at level 6 (D103): at 5 points the key needs one family from row 2 to row 6, no stray pick allowed. The real game (level 10,
+// 8 points) leaves room for a stray pick: the last assertions.
 void Test_TalentKeyInThePrototype(FUnitTest& T)
 {
-	const int MaxLevel = HOLHero::GetMaxLevel();
+	const int MaxLevel = 6;
 	TArray<int> Picks;
 	T.AssertTrue(HOLTalent::CanStillReachKey(Picks, MaxLevel, 0), "nothing taken: the key is reachable");
 	Picks = TalentPicks(0, 0, 0, 0);
@@ -143,6 +147,7 @@ void Test_TalentKeyInThePrototype(FUnitTest& T)
 	T.AssertFalse(HOLTalent::CanStillReachKey(Picks, MaxLevel, 0), "a stray pick in row 3: the key is out of reach");
 	T.AssertFalse(HOLTalent::CanStillReachKey(Picks, MaxLevel, 1), "nor for the other family (row 2 was not its)");
 	T.AssertTrue(HOLTalent::CanStillReachKey(Picks, 9, 0), "with the 8 points of the whole game it still is");
+	T.AssertTrue(HOLTalent::CanStillReachKey(Picks, HOLHero::GetMaxLevel(), 0), "and at the game's real maximum level (10)");
 }
 
 // The advised choice (D105): the family most filled; a tie goes to the family of the latest talent (TQ1, provisional);

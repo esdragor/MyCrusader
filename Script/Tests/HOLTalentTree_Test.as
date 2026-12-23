@@ -12,11 +12,13 @@ TArray<int> TreePicks(int F0 = -1, int F1 = -1, int F2 = -1, int F3 = -1, int F4
 	return Picks;
 }
 
-// 5 rows (levels 2 to 6 of the prototype) of 3 cells, row by row, the families in the column order; each cell carries the table's name and effect.
+// 5 rows (levels 2 to 6 of a game stopping at level 6) of 3 cells, row by row, the families in the column order; each cell carries the table's name and
+// effect. Make (the real game, maximum level 10 since CELEBORN-1925) has the 8 rows 2 to 9.
 void Test_TalentTreeIsFiveRowsOfThree(FUnitTest& T)
 {
-	const TArray<FHOLTalentCellView> Cells = HOLTalentTree::Make(1, TreePicks());
+	const TArray<FHOLTalentCellView> Cells = HOLTalentTree::MakeFor(6, 1, TreePicks());
 	T.AssertEquals(5 * 3, Cells.Num(), "5 rows x 3 cells");
+	T.AssertEquals(8 * 3, HOLTalentTree::Make(1, TreePicks()).Num(), "the real game: 8 rows x 3 cells");
 	for (int Index = 0; Index < Cells.Num(); Index++)
 	{
 		T.AssertEquals(HOLTalent::FirstRow + Index / 3, Cells[Index].Row, f"cell {Index}: its row");
@@ -33,14 +35,14 @@ void Test_TalentTreeStates(FUnitTest& T)
 {
 	// Level 3, two taken (Captain, Captain): row 4 is next, no point left.
 	const TArray<FHOLTalentCellView> Waiting = HOLTalentTree::Make(3, TreePicks(1, 1));
-	T.AssertEquals("row 2: . T . | row 3: . T . | row 4: w w w | row 5: l l l | row 6: l l l", HOLTalentTree::Describe(Waiting), "level 3, two taken");
+	T.AssertEquals("row 2: . T . | row 3: . T . | row 4: w w w | row 5: l l l | row 6: l l l | row 7: l l l | row 8: l l l | row 9: l l l", HOLTalentTree::Describe(Waiting), "level 3, two taken");
 	// Level 4: the point for row 4 is in reserve; the three cells of row 4 can be taken.
 	const TArray<FHOLTalentCellView> Open = HOLTalentTree::Make(4, TreePicks(1, 1));
-	T.AssertEquals("row 2: . T . | row 3: . T . | row 4: P P P | row 5: l l l | row 6: l l l", HOLTalentTree::Describe(Open), "level 4, two taken: row 4 open");
+	T.AssertEquals("row 2: . T . | row 3: . T . | row 4: P P P | row 5: l l l | row 6: l l l | row 7: l l l | row 8: l l l | row 9: l l l", HOLTalentTree::Describe(Open), "level 4, two taken: row 4 open");
 	T.AssertTrue(Open[6].bPickable && Open[7].bPickable && Open[8].bPickable, "the three cells of row 4 are pickable");
 	T.AssertFalse(Open[0].bPickable, "a cell of a filled row is not");
 	// Nothing taken at level 1: row 2 waits.
-	T.AssertEquals("row 2: w w w | row 3: l l l | row 4: l l l | row 5: l l l | row 6: l l l", HOLTalentTree::Describe(HOLTalentTree::Make(1, TreePicks())), "level 1");
+	T.AssertEquals("row 2: w w w | row 3: l l l | row 4: l l l | row 5: l l l | row 6: l l l | row 7: l l l | row 8: l l l | row 9: l l l", HOLTalentTree::Describe(HOLTalentTree::Make(1, TreePicks())), "level 1");
 }
 
 // A cell says whether its talent works in the prototype (D194: nothing is silently dead): Boucliers levés and Pas de l'Aube do, Mains du guérisseur does not.
@@ -101,8 +103,9 @@ void Test_TalentTreeFullGameHasEightRows(FUnitTest& T)
 	const TArray<FHOLTalentCellView> Cells = HOLTalentTree::MakeFor(9, 1, TreePicks());
 	T.AssertEquals(8 * 3, Cells.Num(), "8 rows x 3 cells at maximum level 9");
 	T.AssertEquals(8 * 3, HOLTalentTree::MakeFor(10, 1, TreePicks()).Num(), "level 10 gives no talent: still 8 rows");
-	T.AssertEquals(5 * 3, HOLTalentTree::MakeFor(HOLHero::GetMaxLevel(), 1, TreePicks()).Num(), "the prototype's maximum level: 5 rows");
-	T.AssertEquals(5 * 3, HOLTalentTree::Make(1, TreePicks()).Num(), "Make is the prototype's window");
+	T.AssertEquals(5 * 3, HOLTalentTree::MakeFor(6, 1, TreePicks()).Num(), "a game stopping at level 6: 5 rows");
+	T.AssertEquals(8 * 3, HOLTalentTree::MakeFor(HOLHero::GetMaxLevel(), 1, TreePicks()).Num(), "the game's maximum level (10): 8 rows");
+	T.AssertEquals(8 * 3, HOLTalentTree::Make(1, TreePicks()).Num(), "Make is the real game's window");
 	for (int Index = 15; Index < 24; Index++)
 	{
 		T.AssertEquals(HOLTalent::FirstRow + Index / 3, Cells[Index].Row, f"cell {Index}: its row");
@@ -139,11 +142,13 @@ void Test_TalentTreeFullGameStates(FUnitTest& T)
 // 8 rows of 3, rows 7 to 9 locked (not pickable, even with a point in reserve), named and described by the table like the others, the hover saying "later".
 void Test_TalentTreeWindowShowsTheLaterRows(FUnitTest& T)
 {
-	const int GameMax = HOLHero::GetMaxLevel();
+	// A game stopping at level 6 (the real one reaches 10 since CELEBORN-1925, nothing locked: last assertions).
+	const int GameMax = 6;
 	const TArray<FHOLTalentCellView> Cells = HOLTalentTree::MakeWithLater(GameMax, 1, TreePicks());
 	T.AssertEquals(8 * 3, Cells.Num(), "the window draws 8 rows x 3 cells");
 	T.AssertEquals("row 2: w w w | row 3: l l l | row 4: l l l | row 5: l l l | row 6: l l l | row 7: x x x | row 8: x x x | row 9: x x x", HOLTalentTree::Describe(Cells), "level 1");
-	const TArray<FHOLTalentCellView> Prototype = HOLTalentTree::Make(1, TreePicks());
+	T.AssertEquals("row 2: w w w | row 3: l l l | row 4: l l l | row 5: l l l | row 6: l l l | row 7: l l l | row 8: l l l | row 9: l l l", HOLTalentTree::Describe(HOLTalentTree::MakeWithLater(HOLHero::GetMaxLevel(), 1, TreePicks())), "the real game (level 10): nothing locked");
+	const TArray<FHOLTalentCellView> Prototype = HOLTalentTree::MakeFor(GameMax, 1, TreePicks());
 	for (int Index = 0; Index < Prototype.Num(); Index++)
 	{
 		T.AssertTrue(Prototype[Index].State == Cells[Index].State, f"cell {Index}: the prototype's rows are the same as Make's");
@@ -164,7 +169,8 @@ void Test_TalentTreeWindowShowsTheLaterRows(FUnitTest& T)
 // With the hero at the prototype's top (level 6, five Captain talents) the next row 7 is NOT "waiting for a point": it is locked, and a click on it sends nothing.
 void Test_TalentTreeLaterRowsNeverAskForAPoint(FUnitTest& T)
 {
-	const int GameMax = HOLHero::GetMaxLevel();
+	// A game stopping at level 6 (the real one reaches 10 since CELEBORN-1925).
+	const int GameMax = 6;
 	const TArray<FHOLTalentCellView> Cells = HOLTalentTree::MakeWithLater(GameMax, GameMax, TreePicks(1, 1, 1, 1, 1));
 	T.AssertEquals("row 2: . T . | row 3: . T . | row 4: . T . | row 5: . T . | row 6: . T . | row 7: x x x | row 8: x x x | row 9: x x x", HOLTalentTree::Describe(Cells), "level 6, five taken");
 	for (int Family = 0; Family < 3; Family++)

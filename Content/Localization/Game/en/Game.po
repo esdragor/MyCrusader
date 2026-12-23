@@ -4357,8 +4357,8 @@ msgstr "Evolving"
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(363)
 #: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(363)
 msgctxt "HOLGameScreen,MessageHeroLevel"
-msgid "Paladin-Commandant : niveau {0}"
-msgstr "Paladin-Commander: level {0}"
+msgid "{0} : niveau {1}"
+msgstr "{0} : level {1}"
 
 #. Key:	AIInitiation
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)

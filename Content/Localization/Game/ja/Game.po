@@ -4357,8 +4357,8 @@ msgstr "成長型"
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(363)
 #: Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(363)
 msgctxt "HOLGameScreen,MessageHeroLevel"
-msgid "Paladin-Commandant : niveau {0}"
-msgstr "聖騎士団長：レベル {0}"
+msgid "{0} : niveau {1}"
+msgstr "{0} : レベル{1}"
 
 #. Key:	AIInitiation
 #. SourceLocation:	Source/HeroesOfLiberty/Match/HOLForumMessages.cpp(37)
