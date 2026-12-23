@@ -64,7 +64,7 @@ namespace HOLSurveyServer
 
 	// The RPC's body (Context: the player's RPC actor, on the server or in the solo game): the world's book and its match id, the file in Saved/Surveys/,
 	// then the manager (hol.Survey.SendToManager). Returns the refusal code (0 accepted).
-	int Submit(AActor Context, int Slot, const FString& Name, const TArray<int>& Answers, const FString& Note)
+	int Submit(AActor Context, int Slot, const FString& PlayerStateName, const TArray<int>& Answers, const FString& Note)
 	{
 		UHOLSurveyBook Book = UHOLSurveyBook::Get();
 		if (Book == nullptr || Context == nullptr)
@@ -75,6 +75,10 @@ namespace HOLSurveyServer
 		APlayerController Owner = Cast<APlayerController>(Context.GetOwner());
 		// Solo: the answer is handled in the player's own game (authority and the local controller).
 		const bool bSolo = Context.HasAuthority() && Owner != nullptr && Owner.IsLocalController();
+		// D1119: solo, the name saved in the game's settings (not the PlayerState's default such as "257"); a network server keeps the player's name there.
+		const FString Name = HOLSurvey::NameForAnswer(bSolo, PlayerStateName, bSolo ? HOLSurveyFiles::GetSettingsPlayerName() : "");
+		if (Name != PlayerStateName)
+			Log(n"LogHOLMatch", "Survey: solo answer named '" + Name + "' (settings) instead of '" + PlayerStateName + "'");
 		if (Book.State.MatchId.IsEmpty())
 		{
 			const FString Managed = HOLSurveyFiles::GetManagedMatchId(Context);

@@ -341,7 +341,10 @@ namespace HOLSurveyOpen
 	void Forget(UHOLSurveyScreen Screen)
 	{
 		UHOLSurveyEntryHolder Holder = UHOLSurveyEntryHolder::Get();
-		if (Holder != nullptr && Holder.Screen == Screen)
+		if (Holder == nullptr)
+			return;
+		Holder.bDone = true;
+		if (Holder.Screen == Screen)
 			Holder.Screen = nullptr;
 	}
 }

@@ -168,13 +168,16 @@ namespace HOLSurvey
 	// D1119: once per match: after Send or Skip (Escape) it does not open again, even when the statistics are opened again.
 	bool ShouldOpenAfterStats(bool bEnabled, bool bKnown, bool bMatchOver, int MySlot, bool bAlreadyDone)
 	{
-		return bEnabled && bKnown && bMatchOver && MySlot >= 0;
+		return bEnabled && bKnown && bMatchOver && MySlot >= 0 && !bAlreadyDone;
 	}
 
 	// D1119: the name an answer carries: in the solo game the name saved in the game's settings (the Multiplayer screen's), when one is saved, instead of
 	// the PlayerState's default (a number such as "257"); on a network server the player's name there, as it is.
 	FString NameForAnswer(bool bSolo, const FString& PlayerStateName, const FString& SettingsName)
 	{
+		const FString Saved = SettingsName.TrimStartAndEnd();
+		if (bSolo && !Saved.IsEmpty())
+			return Saved;
 		return PlayerStateName;
 	}
 
