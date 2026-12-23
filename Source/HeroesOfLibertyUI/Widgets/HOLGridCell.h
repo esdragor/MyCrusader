@@ -102,6 +102,18 @@ public:
 	 * than 0 where the stock does not cover the cost, shown in red) and what it gives; an empty name: none.
 	 */
 	void SetTooltip(const FText& InName, const FHOLResources& Cost, const FHOLResources& Missing, const FText& InEffect);
+	/**
+	 * D1104 (CELEBORN-1605i, prio:5 step 4): the tooltip's EXPLANATION line, right under the name and before the cost line: what the command does for the player
+	 * (the script's HOLCommandExplanation gives it, from the game's tables: Script/UI/HOLCommandExplanation.as). SetTooltip clears it (a cell is reused for the next
+	 * command), so it is given after SetTooltip / ApplyGridCell / LockWithReason; empty: no line. Without a tooltip (empty name) it is kept and not shown.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
+	void SetTooltipExplanation(const FText& InExplanation);
+	/** What SetTooltipExplanation was given (empty: none), for the script's tests. */
+	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|UI")
+	FText GetTooltipExplanation() const { return ShownTooltipExplanation; }
+	/** The wrap width (px) of the explanation line: a long sentence goes on several lines instead of widening the tooltip. */
+	static constexpr float TooltipExplanationWrapWidth = 320.f;
 	/** D934 (ARWEN-1128e): the cell as it is shown now (its name stays), made DISABLED (dark, not clickable) with a tooltip: that name and the reason, no cost line. For the script: SetTooltip takes FHOLResources. */
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|UI")
 	void LockWithReason(const FText& InReason);
@@ -213,7 +225,7 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|UI")
 	EHOLGridCellState GetState() const { return State; }
-	/** "Maison | W 50 | +10 population": what the tooltip says, for the scripted checks (hol.HUD.Report). */
+	/** "Maison | W 50 | +10 population": what the tooltip says, for the scripted checks (hol.HUD.Report); an explanation line comes right after the name (D1104): "Maison | Loge ... | W 50 | +10 population". */
 	FString DescribeTooltip() const;
 	/**
 	 * "Maison": the command's name (empty: nothing), for the scripted checks (hol.HUD.Report); drawn in the cell without an icon, in the tooltip only with one (D1104,
@@ -249,6 +261,10 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UCommonTextBlock> TooltipName;
+
+	/** D1104 (CELEBORN-1605i): the explanation line under the name (SetTooltipExplanation). */
+	UPROPERTY(Transient)
+	TObjectPtr<UCommonTextBlock> TooltipExplanation;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UHorizontalBox> TooltipCostLine;
@@ -324,6 +340,8 @@ private:
 	FHOLResources ShownTooltipCost;
 	FHOLResources ShownTooltipMissing;
 	FText ShownTooltipEffect;
+	/** What SetTooltipExplanation was given (CELEBORN-1605i): DescribeTooltip puts it after the name. */
+	FText ShownTooltipExplanation;
 	/** The key last given by SetKey: kept so that one given before NativeOnInitialized built the text block is shown. */
 	FText KeyText;
 	/** The resource of the gain's logo, while the gain line is shown (DescribeContent). */

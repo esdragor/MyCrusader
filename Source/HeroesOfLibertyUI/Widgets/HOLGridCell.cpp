@@ -13,6 +13,7 @@
 #include "HUD/HOLResourceIcons.h"
 #include "Fonts/FontMeasure.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/PackageName.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
 #include "Components/OverlaySlot.h"
@@ -186,6 +187,13 @@ void UHOLGridCell::NativeOnInitialized()
 	TooltipName = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("TooltipName"));
 	TooltipName->SetStyle(UHOLTextStyleHUDHeading::StaticClass());
 	TooltipColumn->AddChildToVerticalBox(TooltipName)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
+	// D1104 (CELEBORN-1605i): what the command does, under its name and before its cost; wrapped so that a sentence does not widen the panel.
+	TooltipExplanation = WidgetTree->ConstructWidget<UCommonTextBlock>(UCommonTextBlock::StaticClass(), TEXT("TooltipExplanation"));
+	TooltipExplanation->SetStyle(UHOLTextStyleHUD::StaticClass());
+	TooltipExplanation->SetAutoWrapText(false);
+	TooltipExplanation->SetWrapTextAt(TooltipExplanationWrapWidth);
+	TooltipExplanation->SetVisibility(ESlateVisibility::Collapsed);
+	TooltipColumn->AddChildToVerticalBox(TooltipExplanation)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
 	TooltipCostLine = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("TooltipCostLine"));
 	TooltipColumn->AddChildToVerticalBox(TooltipCostLine)->SetPadding(FMargin(0.f, 0.f, 0.f, 3.f));
 	BuildCostLine(TooltipCostLine, TEXT("Tooltip"), TooltipMarkers, TooltipAmounts);
@@ -284,7 +292,12 @@ void UHOLGridCell::SetIcon(const FString& IconPath)
 	using namespace UE::HeroesOfLiberty::UI::GridCell;
 
 	// ARWEN-1156x (D1103, D1104): the texture of the command, dimmed as the name when the cell is not ready; a path that loads no texture (a type without art yet) shows none.
-	UTexture2D* Texture = IconPath.IsEmpty() ? nullptr : LoadObject<UTexture2D>(nullptr, *IconPath);
+	// FARAMIR-1630t: a texture not imported yet (the technologies' T_Tech_<Name>) is not loaded: LoadObject would write "Failed to find object" at every drawing of the grid.
+	UTexture2D* Texture = IconPath.IsEmpty() ? nullptr : FindObject<UTexture2D>(nullptr, *IconPath);
+	if (!Texture && !IconPath.IsEmpty() && FPackageName::DoesPackageExist(FPackageName::ObjectPathToPackageName(IconPath)))
+	{
+		Texture = LoadObject<UTexture2D>(nullptr, *IconPath);
+	}
 	// ARWEN-1440i (D1104, RECETTE-1300 bug prio:4): a cell with an icon draws the icon, its key letter and its status; its name is in the tooltip only (a name on 2 lines,
 	// "Camp de bucherons", overlapped the bottom of the icon). The name keeps its text (LockWithReason and the scenarios' DescribeContent read it); a cell without an icon draws it.
 	const FHOLGridCellFace Face = HOLCommandGrid::GetCellFace(/*bHasIcon*/ IconImage && Texture);
@@ -367,6 +380,7 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 	{
 		ShownTooltipName = FText::GetEmpty();
 		ShownTooltipEffect = FText::GetEmpty();
+		ShownTooltipExplanation = FText::GetEmpty();
 		ShownTooltipCost = FHOLResources();
 		ShownTooltipMissing = FHOLResources();
 		SetToolTip(nullptr);
@@ -377,6 +391,10 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 	TooltipCostLine->SetVisibility(Cost == FHOLResources() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	TooltipEffect->SetText(InEffect);
 	TooltipEffect->SetVisibility(InEffect.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	// The explanation belongs to the command shown before: the script gives the new one after this call (SetTooltipExplanation).
+	ShownTooltipExplanation = FText::GetEmpty();
+	TooltipExplanation->SetText(FText::GetEmpty());
+	TooltipExplanation->SetVisibility(ESlateVisibility::Collapsed);
 
 	ShownTooltipName = InName;
 	ShownTooltipCost = Cost;
@@ -385,6 +403,16 @@ void UHOLGridCell::SetTooltip(const FText& InName, const FHOLResources& Cost, co
 	if (GetToolTip() != TooltipPanel)
 	{
 		SetToolTip(TooltipPanel);
+	}
+}
+
+void UHOLGridCell::SetTooltipExplanation(const FText& InExplanation)
+{
+	ShownTooltipExplanation = InExplanation;
+	if (TooltipExplanation)
+	{
+		TooltipExplanation->SetText(InExplanation);
+		TooltipExplanation->SetVisibility(InExplanation.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	}
 }
 
@@ -398,6 +426,11 @@ FString UHOLGridCell::DescribeTooltip() const
 		return FString();
 	}
 	TArray<FString> Parts = { ShownTooltipName.ToString() };
+	if (!ShownTooltipExplanation.IsEmpty())
+	{
+		// D1104: the explanation is drawn right under the name; its lines joined by " / " so that the journal stays on one line.
+		Parts.Add(ShownTooltipExplanation.ToString().Replace(TEXT("\n"), TEXT(" / ")));
+	}
 	for (int32 Index = 0; Index < NumResources; ++Index)
 	{
 		if (ShownTooltipCost[Resources[Index]] > 0)
