@@ -99,6 +99,8 @@ private:
 	 */
 	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UInstancedStaticMeshComponent> ForumRings;
+	/** SAURON-0935: the strips UpdateForumRings drew last (-1 = none yet), so the "ForumRings: N strip(s) drawn" journal line is written once per change. */
+	int32 LastForumStrips = -1;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UInstancedStaticMeshComponent> RelayRings;
