@@ -1,0 +1,26 @@
+# ELROND-0830 (prio:64 reste) : diagnostic des 3 unites IA qui tournent du sanity de volcano_natural (brief 3g). Meme partie que volcano_natural (Steppe Petite, IA Difficile, Catastrophe, graine 4242) mais avec hol.Sanity.Watch des le debut et hol.Test.Sanity a la fin ; aucune capture. Les lignes SanityTrail / SanityDump / SanityState du journal disent ce que font les unites.
+waitlog AI brain HOLAIBrain awake
+hol.Sanity.Watch 1
+hol.Sanity.DumpUnit 20
+console slomo 4
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+waitlog volcano bait:
+waitlog Volcano evacuation:
+wait 5
+hol.Sanity.DumpUnit 26
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+wait 10
+hol.Test.Sanity
+frames 2
+note ELROND-0830 : fin du diagnostic, le verdict est la ligne Sanity: du journal.
+quit
