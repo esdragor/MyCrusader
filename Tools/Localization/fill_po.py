@@ -919,6 +919,7 @@ TRANSLATIONS = {
     "HOLSpecializationSlot,VoieFaith": ("Faith", "信仰"),
     "HOLSpecializationSlot,VoieStone": ("Stone", "石"),
     "HOLSpecializationSlot,ChosenVoie": ("Specialization: Path {0} (tier {1})", "専門化：ルート{0}（段階{1}）"),
+    "HOLSpecializationSlot,ChosenName": ("Specialization: {0} (tier {1})", "専門化：{0}（段階{1}）"),
     # CELEBORN-1300: the running option's cancel hint in the panel (OptionLabelOf).
     "HOLSpecializationSlot,CancelHint": ("(cancel)", "（キャンセル）"),
     "HOLSpecializationSlot,OptionNamed": ("Path {0} of tier {1}", "段階{1}のルート{0}"),
@@ -961,6 +962,7 @@ TRANSLATIONS = {
     "HOLSpecializationNames,NameSeneschal": ("Seneschal", "家令"),
     "HOLSpecializationNames,EffectSeneschal": ("Unlocks the Seneschal, a unique officer outside the crusade: mini-crusade and counter-crusade.", "十字軍に加わらない唯一の士官、家令を解放：小十字軍と反十字軍。"),
     "HOLSpecializationNames,NameBelfry": ("Belfry", "攻城塔"),
+    "HOLSpecializationNames,SoonSuffix": ("{0} (coming soon)", "{0}（近日公開）"),
     "HOLSpecializationNames,EffectBelfry": ("Unlocks the Belfry and its contingent: set against a wall, it lets troops climb over.", "攻城塔とその部隊を解放：城壁に付けると部隊が壁を越えられる。"),
     "HOLGameScreen,UngarrisonAll": ("Unload", "退出"),
     "HOLGameScreen,UngarrisonAllEffect": ("The whole garrison leaves the building", "駐留中の全員が建物から出る"),

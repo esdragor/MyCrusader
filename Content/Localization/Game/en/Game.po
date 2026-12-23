@@ -1180,7 +1180,7 @@ msgstr "Unlocks the Belfry and its contingent: set against a wall, it lets troop
 #: Script/Specialization/HOLSpecializationNames.as(207)
 msgctxt "HOLSpecializationNames,SoonSuffix"
 msgid "{0} (bientôt)"
-msgstr ""
+msgstr "{0} (coming soon)"
 
 #. Key:	SpecializationRunningEffect
 #. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(220)
@@ -3371,7 +3371,7 @@ msgstr "Path {0} of tier {1}"
 #: Script/UI/HOLSpecializationSlot.as(191)
 msgctxt "HOLSpecializationSlot,ChosenName"
 msgid "Spécialisation : {0} (palier {1})"
-msgstr ""
+msgstr "Specialization: {0} (tier {1})"
 
 #. Key:	CancelHint
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(260)

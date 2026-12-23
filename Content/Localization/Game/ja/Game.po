@@ -1180,7 +1180,7 @@ msgstr "攻城塔とその部隊を解放：城壁に付けると部隊が壁を
 #: Script/Specialization/HOLSpecializationNames.as(207)
 msgctxt "HOLSpecializationNames,SoonSuffix"
 msgid "{0} (bientôt)"
-msgstr ""
+msgstr "{0}（近日公開）"
 
 #. Key:	SpecializationRunningEffect
 #. SourceLocation:	Script/Specialization/HOLSpecializationNames.as(220)
@@ -3371,7 +3371,7 @@ msgstr "段階{1}のルート{0}"
 #: Script/UI/HOLSpecializationSlot.as(191)
 msgctxt "HOLSpecializationSlot,ChosenName"
 msgid "Spécialisation : {0} (palier {1})"
-msgstr ""
+msgstr "専門化：{0}（段階{1}）"
 
 #. Key:	CancelHint
 #. SourceLocation:	Script/UI/HOLSpecializationSlot.as(260)
