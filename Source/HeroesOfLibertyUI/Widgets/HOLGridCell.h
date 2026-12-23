@@ -152,8 +152,11 @@ public:
 	void RefreshNameZone();
 	/** GALADRIEL-1110: the width of the widest WORD of the name (a single word cannot wrap, so it decides whether the name is cut), on the name's font; 0: no name. Estimated without a renderer. */
 	float MeasureNameWordWidth() const;
-	/** HALDIR-2015: the width of each word of the name and of a space, on the name's font at its natural size (estimated without a renderer). */
-	void MeasureNameWords(TArray<float>& OutWordWidths, float& OutSpaceWidth) const;
+	/**
+	 * HALDIR-2015: the width of each break unit of the name (SplitNameBreakUnits: a word, or a character of a word with wide ones, HALDIR-0805) and the gap before it
+	 * (a space's width after a space, 0 between two characters), on the name's font at its natural size (estimated without a renderer).
+	 */
+	void MeasureNameWords(TArray<float>& OutUnitWidths, TArray<float>& OutGapsBefore) const;
 	/** HALDIR-2015: remembers the name's font as the layout gave it, before FitNameToWidth reduces it; measures use that font so a reduction never feeds back. */
 	void EnsureNameBaseFont();
 	/** HALDIR-2015: the name's font at its natural size (the remembered one once EnsureNameBaseFont has run). */
