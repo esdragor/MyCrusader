@@ -1,0 +1,31 @@
+# ARWEN-0130 : Benediction des armes (+20 % du Chevalier et du Hallebardier contre le Profane) EN COMBAT, vue au journal (hol.Combat.LogHits) : deux vagues identiques de 4 Hallebardiers de l'Aube (slot 0) contre 6 Zombies (Profanes, slot 1), la 2e APRES hol.Cheat.Technology BlessingOfArms. (Hallebardes trempees : vues au journal le 2026-12-23, 12 -> 12.8 sur Homme d'armes, voir le rapport ARWEN-0130.) Sans C++. 3 minutes au plus.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 100
+hol.Combat.LogHits 1
+hol.Camera.FocusNear 3000 0
+frames 2
+hol.Units.SpawnHere 4 Halberdier 0 200
+hol.Camera.FocusNear 4000 0
+frames 2
+hol.Units.SpawnHere 6 Zombie 1 150
+waitunits 10
+hol.Camera.Zoom 3
+frames 5
+note 1. Vague 1, SANS Benediction : 4 Hallebardiers de l'Aube (bleus) contre 6 Zombies (Profanes).
+capture dawn_blessing_wave1
+wait 10
+hol.Cheat.Technology BlessingOfArms
+waitlog Technology: slot 0 researched BlessingOfArms (cheat)
+note 2. Benediction des armes acquise : les coups de Hallebardier sur Zombie passent a +20 %.
+hol.Units.SpawnHere 4 Halberdier 0 200
+hol.Units.SpawnHere 6 Zombie 1 150
+waitunits 10
+frames 5
+note 3. Vague 2, AVEC Benediction : memes forces.
+capture dawn_blessing_wave2
+wait 10
+hol.Test.Sanity
+quit
