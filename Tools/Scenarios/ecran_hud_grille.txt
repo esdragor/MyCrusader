@@ -98,7 +98,8 @@ frames 10
 hol.HUD.Report
 capture hud_grille_infobulle_batiment_ja
 hol.UI.Language fr
-# CELEBORN-1715 (D1104, decision de l'utilisateur 2026-12-23 "sous le nom partout") : l'infobulle d'une TECHNOLOGIE suit le meme ordre que celle d'un batiment : nom, son texte DESSOUS, puis le cout. Une Forge finie posee par triche, selectionnee ; souris sur sa case W (Lames affutees, GridCell08).
+# CELEBORN-1715 (D1104, decision de l'utilisateur 2026-12-23 "sous le nom partout") : l'infobulle d'une TECHNOLOGIE suit le meme ordre que celle d'un batiment : nom, son texte DESSOUS, puis le cout. Palier 1 ouvert (la technologie n'est pas refusee : son texte est son effet), une Forge finie posee par triche, selectionnee ; souris sur sa case W (Lames affutees, GridCell08).
+hol.Cheat.Tier 1
 hol.Cheat.SpawnBuilding Forge 0 2500 2500
 waitlog Cheat: spawned Forge of slot 0
 frames 30
