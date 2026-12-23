@@ -1,0 +1,21 @@
+# SAURON-1925b (suite de SAURON-0935 / SAURON-1925, prio:54) : le camp 1 VOIT le forum du camp 0 tomber (ring "tenir la ruine" dessine), puis le PERD DE VUE : l'anneau doit disparaitre chez lui (D353 : "qui ne le voit pas : ni anneau"). C'est le seul cas ou le filtre C++ a0855d992 (HOLSelectionMarkers.cpp, UpdateForumRings) joue : l'acteur du forum est deja chez le client 1 (vu une fois), donc seul le filtre le cache.
+# Pourquoi SAURON-0935_seq.txt ne suffisait pas : sans vision, le forum n'existe pas chez le camp 1 (FindPrimaryForum nul), 0 bande avec ou sans filtre.
+# Les DEUX clients jouent cette suite (net_match.ps1 copie le meme fichier a chacun). Quel client est le slot 0 depend de l'ordre de connexion : lire "viewer slot", pas le numero du client. Le client slot 0 (proprietaire du forum) pose la Maison du camp 1 a 1500 cm de SON centre (hol.Cheat.SpawnBuilding, point = centre du forum + offset), donc a 1500 cm du forum 0 : vision du camp 1 (SightRadius de House 2000). Le client slot 1 pose la meme Maison a cote de son propre forum : sans effet sur le test.
+# Deroulement : (A) forum 0 tombe + presence d'attaquant (camp 2 = ni l'un ni l'autre client), camp 1 aveugle ; (B) la Maison du camp 1 donne la vision du forum ; (C) la Maison est detruite (hol.Cheat.DamageNear au meme point : le batiment le plus proche, la Maison, pas le forum a 1500 cm), la vision part.
+# Journal de chaque client : "ForumRings: N strip(s) drawn, viewer slot S, net mode 3" (une ligne a chaque changement de N).
+# ATTENDU (viewer slot 1, dans l'ordre du fichier) : phase B : une ligne N > 0 ; phase C : une ligne "0 strip(s)" APRES elle (derniere ligne du viewer slot 1 = 0). Viewer slot 0 : N > 0 jusqu'a la fin (le proprietaire garde son anneau).
+# ROUGE (mutation de controle : filtre neutralise par `bFiltered = false &&` dans UpdateForumRings) : la derniere ligne du viewer slot 1 reste N > 0 (le forum vu une fois reste chez le client, rien ne cache l'anneau).
+# Verif : Select-String -Path Saved_Tests\Logs\net_client*.log -Pattern 'ForumRings:' | % { $_.Filename + ' ' + $_.Line.Substring($_.Line.IndexOf('ForumRings')) }
+# Lancer (apres build + -Stage du serveur) : powershell -ExecutionPolicy Bypass -File Tools\Tests\net_match.ps1 -Stage -Clients 2 -Headless -ServerSettings "hol.Fog.Mode 2" -ClientSequenceFile Tools\Tests\SAURON-1925b_seq.txt
+waitmap Plain
+waitlog Camera above the start
+wait 14
+hol.Victory.FallForum 0
+wait 3
+hol.Victory.HoldPresence 0 1 0 2
+wait 6
+hol.Cheat.SpawnBuilding House 1 -1500 0
+wait 10
+hol.Cheat.DamageNear 100000 -1500 0
+wait 10
+quit
