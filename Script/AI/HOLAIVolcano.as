@@ -97,6 +97,12 @@ namespace HOLAIVolcano
 	// walk to the start of the line of the flow the cycle drew (the view's FlowIndex) in its window (BaitStartDistance along it). Nothing for another level, outside the window, without a flow or an army.
 	FHOLAIBaitPlan PlanBait(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAIUnit>& Army, const FHOLAIVolcanoData& Data)
 	{
+		return PlanBait(Level, Sites, Layouts, Army, Data, TArray<int>());
+	}
+
+	// ELROND-1100 (D1110, Q-volcan-appat-changement-unite = B): Kept = the ids the brain ordered as the bait in the previous thoughts of this alert.
+	FHOLAIBaitPlan PlanBait(EHOLAIDifficulty Level, const TArray<FHOLVolcanoSiteView>& Sites, const TArray<FHOLVolcanoSiteLayout>& Layouts, const TArray<FHOLAIUnit>& Army, const FHOLAIVolcanoData& Data, const TArray<int>& Kept)
+	{
 		FHOLAIBaitPlan Plan;
 		if (Level != EHOLAIDifficulty::Hard || Data.BaitUnits <= 0)
 		{
