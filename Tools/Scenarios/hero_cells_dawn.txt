@@ -9,9 +9,9 @@ waitlog Key pressed: F4
 frames 10
 hol.HUD.Report
 waitlog HUD selection name: Paladin-Commandant$
-# Positive control of hero_cells_legions: the Paladin's hero cells A and Z are on the grid (the whole line is pinned).
+# Positive control of hero_cells_legions: the Paladin's hero cells A, Z and E (Dernier Rempart, added after D1081) are on the grid (the whole line is pinned; it shows no Q S F V orders: a grid showing hides the orders panel).
 hol.HUD.Report
-waitlog HUD cells: A: Rangs; Z: Bannière$
+waitlog HUD cells: A: Rangs; Z: Bannière; E: Rempart$
 capture hero_cells_dawn
-note Selected hero (F4): the Paladin. His grid on the right has A (Serrez les rangs) and Z (Etendard, greyed until level 4), as before D1081.
+note Selected hero (F4): the Paladin. His grid on the right has A (Serrez les rangs), Z (Etendard, greyed until level 4) and E (Dernier Rempart).
 quit
