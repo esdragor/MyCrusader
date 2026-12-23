@@ -6,6 +6,8 @@ namespace HOLAIGarrisonExit
 {
 	// A King this close to a building's centre (cm, flat) is taken as sitting inside it: a garrisoned unit stays at the building.
 	const float KingInsideRadius = 600.f;
+	// Two building locations this close (cm, flat) are the same building: the remembered refuge is found again in each summary.
+	const float RefugeSameBuilding = 100.f;
 
 	// Indices into Summary.Buildings of the slot's finished towers with occupants whose calm lasted CalmSeconds. SinceLastHits is aligned to
 	// Summary.Buildings (empty, short or < 0 = not given: the tower's own SecondsSinceHit is read, -1 there = never hit = calm).
@@ -26,6 +28,8 @@ namespace HOLAIGarrisonExit
 				continue;
 			// D365 (GALADRIEL-0900): the building the King fell back into (HOLAIBrain step 3c) keeps him; it emptied the MainCentre 5 steps after he went in.
 			if (Summary.bHasKing && HOLAIArmy::FlatDistance(Summary.King.Location, Building.Location) <= KingInsideRadius)
+				continue;
+			if (bHasRefuge && HOLAIArmy::FlatDistance(RefugeLocation, Building.Location) <= RefugeSameBuilding)
 				continue;
 			float SinceLastHit = SinceLastHits.IsValidIndex(Index) ? SinceLastHits[Index] : -1.f;
 			if (SinceLastHit < 0.f)
