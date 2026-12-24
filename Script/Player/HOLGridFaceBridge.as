@@ -6,7 +6,9 @@
 
 namespace HOLGridFaceBridgeScript
 {
-	FHOLGridFaceAnswer FaceFromBridge(int Command, int Ability, bool bGreyed, int CommandCooldownSeconds, int FactCooldownSeconds, int UnlockLevel, const TArray<int>& Numbers)
+	// HALDIR-0115a (L64 prio:69): bPack and the three greying facts of a Produce / Build cell come from the C++ hook (defaults keep the older callers, HOLNecroCurse_Test).
+	FHOLGridFaceAnswer FaceFromBridge(int Command, int Ability, bool bGreyed, int CommandCooldownSeconds, int FactCooldownSeconds, int UnlockLevel, const TArray<int>& Numbers,
+		bool bPack = false, bool bQueueFull = false, bool bTierBlocked = false, bool bMissingResources = false)
 	{
 		// The C++ EHOLGridCommand and the script EHOLGridCommandKind list the same commands in the same order (see HOLGridActionBridge.as).
 		FHOLGridCommandView CellView;
@@ -14,11 +16,15 @@ namespace HOLGridFaceBridgeScript
 		CellView.Ability = Ability;
 		CellView.bGreyed = bGreyed;
 		CellView.CooldownSeconds = CommandCooldownSeconds;
+		CellView.bPack = bPack;
 
 		FHOLGridFaceFacts Facts;
 		Facts.CooldownSeconds = FactCooldownSeconds;
 		Facts.UnlockLevel = UnlockLevel;
 		Facts.Numbers = Numbers;
+		Facts.bQueueFull = bQueueFull;
+		Facts.bTierBlocked = bTierBlocked;
+		Facts.bMissingResources = bMissingResources;
 
 		FHOLGridCellLookView Look = HOLCommandGridFace::GetCellFace(CellView, Facts);
 		FHOLGridFaceAnswer Answer;
@@ -49,9 +55,10 @@ namespace HOLGridFaceBridgeScript
 class UHOLGridFaceScript : UHOLGridFaceBridge
 {
 	UFUNCTION(BlueprintOverride)
-	FHOLGridFaceAnswer GetCellFace(int Command, int Ability, bool bGreyed, int CommandCooldownSeconds, int FactCooldownSeconds, int UnlockLevel, const TArray<int>& Numbers)
+	FHOLGridFaceAnswer GetCellFace(int Command, int Ability, bool bGreyed, int CommandCooldownSeconds, int FactCooldownSeconds, int UnlockLevel, const TArray<int>& Numbers,
+		bool bPack, bool bQueueFull, bool bTierBlocked, bool bMissingResources)
 	{
-		return HOLGridFaceBridgeScript::FaceFromBridge(Command, Ability, bGreyed, CommandCooldownSeconds, FactCooldownSeconds, UnlockLevel, Numbers);
+		return HOLGridFaceBridgeScript::FaceFromBridge(Command, Ability, bGreyed, CommandCooldownSeconds, FactCooldownSeconds, UnlockLevel, Numbers, bPack, bQueueFull, bTierBlocked, bMissingResources);
 	}
 
 	UFUNCTION(BlueprintOverride)

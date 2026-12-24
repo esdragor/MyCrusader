@@ -24,14 +24,15 @@ UHOLGridFaceBridge* UHOLGridFaceBridge::Get()
 }
 
 bool UHOLGridFaceBridge::NativeGetCellFace(const int32 Command, const int32 Ability, const bool bGreyed, const int32 CommandCooldownSeconds,
-	const int32 FactCooldownSeconds, const int32 UnlockLevel, const TArray<int32>& Numbers, FHOLGridFaceAnswer& OutAnswer)
+	const int32 FactCooldownSeconds, const int32 UnlockLevel, const TArray<int32>& Numbers, const bool bPack, const bool bQueueFull, const bool bTierBlocked,
+	const bool bMissingResources, FHOLGridFaceAnswer& OutAnswer)
 {
 	UHOLGridFaceBridge* Bridge = Get();
 	if (!Bridge)
 	{
 		return false;
 	}
-	OutAnswer = Bridge->BP_GetCellFace(Command, Ability, bGreyed, CommandCooldownSeconds, FactCooldownSeconds, UnlockLevel, Numbers);
+	OutAnswer = Bridge->BP_GetCellFace(Command, Ability, bGreyed, CommandCooldownSeconds, FactCooldownSeconds, UnlockLevel, Numbers, bPack, bQueueFull, bTierBlocked, bMissingResources);
 	return true;
 }
 

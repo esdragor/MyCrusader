@@ -1120,6 +1120,13 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 		}
 		// HUD H-10: the cell is the script's; what it shows is written to the cache the script's panel applies (same method names, the switch is as it was).
 		FHOLGridCellFill* GridCell = &GridFrameFill[Cell];
+		// HALDIR-0115a (L64 prio:69, D839): the greying of Produce / Build and the orders' faces are the script's rule HOLCommandGridFace::GetCellFace (through UHOLGridFaceBridge);
+		// the C++ reads the three facts the rule cannot see (queue full, tier not opened, stock below the cost) and keeps SetCommand / SetTooltip, the names, the costs, the icons.
+		auto AskFace = [&Command](const bool bQueueFull, const bool bTierBlocked, const bool bMissingResources, FHOLGridFaceAnswer& OutFace)
+		{
+			return UHOLGridFaceBridge::NativeGetCellFace(static_cast<int32>(Command.Command), static_cast<int32>(Command.Ability), Command.bGreyed, Command.CooldownSeconds,
+				0, 0, TArray<int32>(), Command.bPack, bQueueFull, bTierBlocked, bMissingResources, OutFace);
+		};
 		switch (Command.Command)
 		{
 		case EHOLGridCommand::Produce:
@@ -1142,7 +1149,13 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			{
 				ShownEngineTier = BoundTableState->GetTier(PlayerState->GetPlayerIndex());
 			}
-			GridCell->SetCommand(Name, bQueueFull || bTierBlocked || !(Missing == FHOLResources()) ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+			FHOLGridFaceAnswer ProduceFace;
+			if (!AskFace(bQueueFull, bTierBlocked, !(Missing == FHOLResources()), ProduceFace))
+			{
+				GridCell->ClearUnit(); // no script class: no C++ twin of the rule, the cell stays empty
+				break;
+			}
+			GridCell->SetCommand(Name, ProduceFace.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
 			// ARWEN-1156x (D1103, D1104): the unit's icon behind its name; the name and the tooltip are unchanged.
 			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			// CELEBORN-1605i (D1104): what the unit does is the tooltip's explanation line, given by the script after ApplyGridCell (HOLCommandExplanation::Unit, one source;
@@ -1215,7 +1228,13 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				BoundPlayerState.Get() ? BoundPlayerState->GetPlayerIndex() : INDEX_NONE);
 			const FHOLResources Missing = GetMissing(Stock, Cost);
 			const FText Name = HOLGameNames::GetBuildingName(Command.TypeName, BuildType);
-			GridCell->SetCommand(Name, Missing == FHOLResources() ? EHOLGridCellState::Ready : EHOLGridCellState::Greyed);
+			FHOLGridFaceAnswer BuildFace;
+			if (!AskFace(false, false, !(Missing == FHOLResources()), BuildFace))
+			{
+				GridCell->ClearUnit(); // no script class: no C++ twin of the rule, the cell stays empty
+				break;
+			}
+			GridCell->SetCommand(Name, BuildFace.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
 			// ARWEN-1156x (D1103, D1104): the building's icon behind its name.
 			GridCell->SetIcon(GetGridCommandIconPath(Command.Command, Command.TypeName, Command.Ability, LocalFactionKey()));
 			GridCell->SetTooltip(Name, Cost, Missing, GetBuildingEffect(BuildType, LocalFactionKey(), GetWorld(),
@@ -1283,45 +1302,33 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 			break;
 		}
 		case EHOLGridCommand::UngarrisonAll:
-			GridCell->SetCommand(LOCTEXT("UngarrisonAll", "Sortir"), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(LOCTEXT("UngarrisonAllName", "Sortir tous"), FHOLResources(), FHOLResources(), LOCTEXT("UngarrisonAllEffect", "Toute la garnison sort du b\u00e2timent"));
-			break;
 		case EHOLGridCommand::CancelConstruction:
-		{
-			// The tooltip is its name alone: no amount, no effect line (the user's choice; the cancel refunds the share of
-			// the cost not built, D345).
-			GridCell->SetCommand(LOCTEXT("Cancel", "Annuler"), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(LOCTEXT("CancelSite", "Annuler la construction"), FHOLResources(), FHOLResources(), FText());
-			break;
-		}
 		case EHOLGridCommand::AttackMove:
-			GridCell->SetCommand(LOCTEXT("AttackMove", "Attaque"), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(LOCTEXT("AttackMoveName", "Attaque-déplacement"), FHOLResources(), FHOLResources(),
-				LOCTEXT("AttackMoveEffect", "Puis clic au sol : attaque les ennemis en chemin"));
-			break;
 		case EHOLGridCommand::Patrol:
-			GridCell->SetCommand(LOCTEXT("Patrol", "Patrouille"), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(LOCTEXT("PatrolName", "Patrouille"), FHOLResources(), FHOLResources(), LOCTEXT("PatrolEffect", "Puis clic au sol : va-et-vient jusqu'à ce point, attaque les ennemis en chemin"));
-			break;
 		case EHOLGridCommand::Stop:
-			GridCell->SetCommand(LOCTEXT("Stop", "Arrêt"), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(LOCTEXT("StopName", "Arrêt"), FHOLResources(), FHOLResources(), LOCTEXT("StopEffect", "Annule les ordres et le combat"));
-			break;
 		case EHOLGridCommand::Hold:
-			GridCell->SetCommand(LOCTEXT("Hold", "Tenir"), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(LOCTEXT("HoldName", "Tenir la position"), FHOLResources(), FHOLResources(),
-				LOCTEXT("HoldEffect", "N'attaque qu'à portée, ne poursuit pas"));
-			break;
 		case EHOLGridCommand::Deploy:
 		{
-			// G6 d: PROPOSED labels (Retours/Q-palier3-deploy-button.md); its icon T_Order_Deploy / T_Order_Undeploy after the switch (ARWEN-1640o), none yet: the cell shows its text (Placeholders.txt).
-			FText DeployFace; FName DeployKey; // D869b: the face while mounting / dismounting (label + bar), the settled label otherwise
-			const bool bChanging = ReadDeployFace(GetOwningPlayer(), DeployFace, DeployKey);
-			GridCell->SetCommand(bChanging ? DeployFace : Command.bPack ? LOCTEXT("Pack", "Démonter") : LOCTEXT("Deploy", "Monter"), EHOLGridCellState::Ready);
-			GridCell->SetTooltip(Command.bPack ? LOCTEXT("PackName", "Démonter l'engin") : LOCTEXT("DeployName", "Monter l'engin"),
-				FHOLResources(), FHOLResources(),
-				Command.bPack ? LOCTEXT("PackEffect", "Replie l'engin : il ne tire plus, il peut marcher")
-					: LOCTEXT("DeployEffect", "Installe l'engin : il tire, il ne marche plus"));
+			// HALDIR-0115a (L64 prio:69, D839): the label and the tooltip of the orders, Sortir tous, the site's Annuler and Monter / Demonter are the script's rule (HOLCommandGridFace::FillOrderAndSiteFace);
+			// same NSLOCTEXT namespace and keys as the former LOCTEXTs here, so the en / ja translations stay. Deploy's face while mounting / dismounting (label + bar, D869b) stays the C++'s;
+			// its icon (T_Order_Deploy / T_Order_Undeploy, ARWEN-1640o) is filled after the switch.
+			FHOLGridFaceAnswer OrderFace;
+			if (!AskFace(false, false, false, OrderFace))
+			{
+				GridCell->ClearUnit(); // no script class: no C++ twin of the rule, the cell stays empty
+				break;
+			}
+			FText OrderLabel = OrderFace.Label;
+			if (Command.Command == EHOLGridCommand::Deploy)
+			{
+				FText DeployFace; FName DeployKey;
+				if (ReadDeployFace(GetOwningPlayer(), DeployFace, DeployKey))
+				{
+					OrderLabel = DeployFace;
+				}
+			}
+			GridCell->SetCommand(OrderLabel, OrderFace.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
+			GridCell->SetTooltip(OrderFace.TooltipName, FHOLResources(), FHOLResources(), OrderFace.TooltipEffect);
 			break;
 		}
 			case EHOLGridCommand::HeroAbility:
@@ -1455,7 +1462,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 				}
 				FHOLGridFaceAnswer Face;
 				if (UHOLGridFaceBridge::NativeGetCellFace(static_cast<int32>(Command.Command), static_cast<int32>(Command.Ability), Command.bGreyed,
-					Command.CooldownSeconds, FaceCooldownSeconds, FaceUnlockLevel, FaceNumbers, Face))
+					Command.CooldownSeconds, FaceCooldownSeconds, FaceUnlockLevel, FaceNumbers, Command.bPack, false, false, false, Face))
 				{
 					GridCell->SetCommand(Face.Label, Face.State == HOLGridFaceState::Greyed ? EHOLGridCellState::Greyed : EHOLGridCellState::Ready);
 					// ARWEN-1156x (D1103, D1104): the hero's CloseRanks and Banner icons (the other faces of this case have none).
