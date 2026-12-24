@@ -133,6 +133,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
 	int32 BirthContingents(int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre);
 
+	/** GALADRIEL-0235a (D140: the surplus of the bonuses is veterancy): the surplus above the envelope of the slot's last call (CallMainForSlot), 0 before any call. The rule that turns it into a level is script (HOLCrusadeRules::VeteranLevel). */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	int32 GetVeteransForSlot(int32 Slot) const;
+
+	/** BirthContingents with the crusaders BORN at VeteranLevel (1 = plain troops, the same as BirthContingents): their attack and maximum health follow the level. */
+	UFUNCTION(BlueprintCallable, Category = "HeroesOfLiberty|Crusade")
+	int32 BirthContingentsAtLevel(int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre, int32 VeteranLevel);
+
 	/** DeltaSeconds go by with the column: counted only while bPreacherAlive (killed, the pilgrims already joined stay). */
 	void TickPreacher(int32 Slot, bool bPreacherAlive, float DeltaSeconds);
 
@@ -180,6 +188,8 @@ private:
 		int32 GloryRanks = 0;
 		/** The contingents (commanderies) of the slot's last call, set by ComposeCall / NoteMainCallSuccess. */
 		int32 Contingents = 1;
+		/** GALADRIEL-0235a (D140): the surplus above the envelope of the slot's last call (FHOLCrusadeBoardSize::Veterans), read by GetVeteransForSlot. */
+		int32 Veterans = 0;
 		/** FARAMIR-1400 (D1064): the duels the slot won (NoteDuelWon), read by GetDuelsWonForSlot. */
 		int32 DuelsWon = 0;
 		double PreacherSeconds = 0.0;

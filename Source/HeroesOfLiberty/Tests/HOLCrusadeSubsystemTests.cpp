@@ -11,6 +11,7 @@
 #include "Player/HOLPlayerController.h"
 #include "Simulation/HOLCrusadeBoard.h"
 #include "Simulation/HOLCrusadeSubsystem.h"
+#include "Simulation/HOLUnitScriptLibrary.h"
 #include "Simulation/HOLUnitSubsystem.h"
 #include "Simulation/HOLUnitView.h"
 
@@ -387,6 +388,53 @@ bool FHOLCrusadeBirthContingentsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("the lane unit of the list is born"), Born[1], 3);
 	Units->GetPopulationByOwner(ByOwner);
 	TestEqual(TEXT("no contingent uses a population place"), ByOwner.IsValidIndex(0) ? ByOwner[0] : 0, PopulationBefore);
+	return true;
+}
+
+// GALADRIEL-0235a (D140): the crusaders born at a veteran level (the surplus above the envelope) have more health than plain troops, through the real chain
+// BirthContingentsAtLevel -> the unit subsystem; at level 1 (the old call) nothing changes.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCrusadeBirthVeteransTest, "HeroesOfLiberty.Crusade.BirthVeterans",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FHOLCrusadeBirthVeteransTest::RunTest(const FString& Parameters)
+{
+	FCrusadeWorld Fixture;
+	UHOLCrusadeSubsystem* Crusade = Fixture.Crusade();
+	UHOLUnitSubsystem* Units = Fixture.World->GetSubsystem<UHOLUnitSubsystem>();
+	if (!TestNotNull(TEXT("the crusade subsystem"), Crusade) || !TestNotNull(TEXT("the unit subsystem"), Units))
+	{
+		return false;
+	}
+	const FName Pilgrim(TEXT("ArmedPilgrim"));
+	const FVector MainCentre(-5000.0, -5000.0, 0.0);
+	const TArray<FVector> Citadels = { FVector(0.0, 0.0, 0.0) };
+	auto BornMaxHealth = [&](const int32 Slot, const int32 Level) -> float
+	{
+		TArray<uint32> Before;
+		Units->GetAllUnitIds(Before);
+		Crusade->BirthContingentsAtLevel(Slot, TArray<FName>{ Pilgrim }, TArray<int32>{ 1 }, Citadels, MainCentre, Level);
+		for (int32 Guard = 0; Guard < 1000 && Units->ServeBirthRequests() > 0; ++Guard)
+		{
+		}
+		TArray<uint32> After;
+		Units->GetAllUnitIds(After);
+		for (const uint32 Id : After)
+		{
+			float Health = 0.f;
+			float Max = 0.f;
+			if (!Before.Contains(Id) && UHOLUnitScriptLibrary::GetUnitHealth(Fixture.World, static_cast<int32>(Id), Health, Max))
+			{
+				TestEqual(TEXT("a veteran is born at full health"), Health, Max);
+				return Max;
+			}
+		}
+		return 0.f;
+	};
+	const float Plain = BornMaxHealth(0, 1);
+	const float Veteran = BornMaxHealth(0, 4);
+	TestTrue(TEXT("a plain troop is born with health"), Plain > 0.f);
+	TestTrue(TEXT("a level 4 veteran has more maximum health than a plain troop"), Veteran > Plain);
+	TestEqual(TEXT("+8 % a level: level 4 is +24 %"), FMath::RoundToInt(Veteran), FMath::RoundToInt(Plain * 1.24f));
 	return true;
 }
 

@@ -6,6 +6,7 @@
 const FConsoleVariable CVar_RpcDiplomacyTarget("hol.Rpc.DiplomacyTarget", -1);
 const FConsoleVariable CVar_RpcDiplomacyStance("hol.Rpc.DiplomacyStance", 1);
 const FConsoleVariable CVar_RpcProofRoute("hol.Rpc.ProofRoute", 0);
+const FConsoleVariable CVar_CrusadeVeteranHealthPercent("hol.Crusade.VeteranHealthPercent", 0); // GALADRIEL-0235a (D140, Q-croises-veterance): percent of attack and health per veteran (surplus above the envelope), 0 = no veterancy (old behaviour)
 const FConsoleVariable CVar_RpcProofCheats("hol.Rpc.ProofCheats", 0); // ELROND-1118b: bits 1 FastBuild, 2 Population, 4 Technology, 8 Tier, 16 UnitSpeed, 32 GatherSpeed, 64 Wound, 128 DamageBuilding, 256 SpawnBuilding, 512 Defeat, 1024 FallForum, 2048 SkipForum, 4096 HoldPresence (Tools\Scenarios\rpc_cheats_run.ps1)
 
 // D845, lot E: no cvar guards a script RPC any more (hol.Rpc.ScriptMatch, ScriptHero, ScriptSignal, ScriptChat are retired) and no C++ RPC is left for the player: every Server RPC (Match, Hero, Signals, Chat, Specialization, Duel,
@@ -1078,7 +1079,8 @@ for (FString Command : Commands)
 					ContingentTypes.Add(Contingents[Index].TypeName);
 					ContingentCounts.Add(Contingents[Index].Count);
 				}
-				const int Born = Crusade.BirthContingents(Slot, ContingentTypes, ContingentCounts, Citadels, Summary.CentreLocation);
+				const int VeteranLevel = HOLCrusadeRules::VeteranLevel(Crusade.GetVeteransForSlot(Slot), CVar_CrusadeVeteranHealthPercent.GetInt());
+				const int Born = Crusade.BirthContingentsAtLevel(Slot, ContingentTypes, ContingentCounts, Citadels, Summary.CentreLocation, VeteranLevel);
 			Log(n"LogHOLMatch", f"RpcCrusade: slot {Slot} {Born} crusaders asked at the rally");
 		}
 	}

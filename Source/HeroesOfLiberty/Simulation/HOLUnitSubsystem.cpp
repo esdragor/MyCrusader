@@ -801,6 +801,17 @@ void UHOLUnitSubsystem::CreateUnitEntities(const FHOLUnitSpawnRequest& Request, 
 			UE_LOG(LogHOLSimulation, Display, TEXT("Unit #%u %s of slot %d born with %d health (+%d %%)"), UnitId, *Constants.TypeName.ToString(),
 				static_cast<int32>(Request.OwnerPlayer), FMath::RoundToInt(State.CurrentHealth), BornHealthPercent);
 		}
+		// GALADRIEL-0235a (D140): born veterans (the crusade's surplus): the combat level raises attack and maximum health, the unit is born full at its level.
+		if (Request.BornLevel > 1)
+		{
+			if (FHOLCombatFragment* BornCombat = EntityManager.GetFragmentDataPtr<FHOLCombatFragment>(Entity))
+			{
+				BornCombat->Level = Request.BornLevel;
+				State.CurrentHealth = static_cast<float>(HOLCombat::GetMaxHealth(Constants, Request.BornLevel, BornHealthPercent));
+				UE_LOG(LogHOLSimulation, Display, TEXT("Unit #%u %s of slot %d born veteran: level %d, %d health"), UnitId, *Constants.TypeName.ToString(),
+					static_cast<int32>(Request.OwnerPlayer), static_cast<int32>(Request.BornLevel), FMath::RoundToInt(State.CurrentHealth));
+			}
+		}
 		State.Activity = EHOLUnitActivity::Idle;
 		State.OwnerPlayer = Request.OwnerPlayer;
 

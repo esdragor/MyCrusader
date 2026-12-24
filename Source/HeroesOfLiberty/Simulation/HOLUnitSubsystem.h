@@ -49,6 +49,8 @@ struct FHOLUnitSpawnRequest
 	uint8 OwnerPlayer = 0;
 	/** The units take no population place (the Templar crusaders, D88 / D96: a call's column does not use the slot's cap). */
 	bool bOutsidePopulation = false;
+	/** GALADRIEL-0235a (D140, veterancy): the level the units are BORN at (1 = a plain troop). Above 1 their combat level is that one: attack and maximum health follow (HOLCombat::GetDamage, GetMaxHealth), the health is born full at that level. */
+	uint8 BornLevel = 1;
 	/** GALADRIEL-1300 (D184, Cursed Cemetery): above 0, the units are TEMPORARY: removed alive (no body) this many seconds after their birth (ExpireTemporaryUnits). */
 	float LifetimeSeconds = 0.f;
 	/** Once born, the units go there (a building's rally point, J4, D288). */

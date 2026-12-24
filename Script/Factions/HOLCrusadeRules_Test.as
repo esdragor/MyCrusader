@@ -116,3 +116,18 @@ void Test_MiniCrusadeGoldNeverNegativeAndPercentIsAParameter(FUnitTest& T)
 	T.AssertEquals(0, HOLCrusadeRules::ResolveMiniCrusade(true, 1000, -40, 120, 240, 480).Gold, "negative percentage: nothing");
 	T.AssertEquals(700, HOLCrusadeRules::ResolveMiniCrusade(true, 1000, 70, 120, 240, 480).Gold, "a 70 % setting pays 700");
 }
+
+// GALADRIEL-0235a (D140): the surplus above the envelope becomes veterancy, a combat level that raises attack and health (+8 % a level). The
+// veterans come from Compose (the real chain), the level from the rule; 0 percent keeps the old behaviour (no veterancy, level 1).
+void Test_SurplusVeteransRaiseTheCrusaderLevel(FUnitTest& T)
+{
+	const FHOLCrusadeSize Over = HOLCrusadeRules::Compose(2, 11, 1);
+	const FHOLCrusadeSize Full = HOLCrusadeRules::Compose(2, 8, 1);
+	const int Level = HOLCrusadeRules::VeteranLevel(Over.Veterans, 8);
+	T.AssertEquals(4, Level, "3 veterans at 8 % each is +24 %: level 4 (+8 % a level)");
+	T.AssertTrue(HOLCrusadeRules::VeteranLevel(Over.Veterans + 2, 8) > Level, "more veterans, a higher level");
+	T.AssertEquals(1, HOLCrusadeRules::VeteranLevel(Full.Veterans, 8), "no surplus, plain troops (level 1)");
+	T.AssertEquals(1, HOLCrusadeRules::VeteranLevel(Over.Veterans, 0), "0 percent (default): the old behaviour, level 1");
+	const FHOLCrusadeSize Huge = HOLCrusadeRules::Compose(4, 100, 3);
+	T.AssertEquals(HOLCrusadeRules::VeteranMaxLevel, HOLCrusadeRules::VeteranLevel(Huge.Veterans, 8), "the level is capped (140 % at level 6)");
+}

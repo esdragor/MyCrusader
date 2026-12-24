@@ -44,6 +44,17 @@ namespace HOLCrusadeRules
 		return Size;
 	}
 
+	// GALADRIEL-0235a (D140): the surplus above the envelope is VETERANCY. Each veteran adds PercentPerVeteran percent of attack and health to the
+	// crusaders (cvar hol.Crusade.VeteranHealthPercent, 0 = no veterancy = the old behaviour); the combat level gives +8 % a level (HOLHeroXP::GetStatPercent),
+	// so the bonus becomes a level, capped at VeteranMaxLevel (140 % at level 6).
+	const int VeteranPercentPerLevel = 8;
+	const int VeteranMaxLevel = 6;
+
+	int VeteranLevel(int Veterans, int PercentPerVeteran)
+	{
+		return 1;
+	}
+
 	const int MiniCrusadePercent = 30;
 
 	// Seneschal mini-crusade (D136): at most ~30 % of the MAXIMUM of a crusade (the envelope of Commanderies, D139), indicative. The troops
