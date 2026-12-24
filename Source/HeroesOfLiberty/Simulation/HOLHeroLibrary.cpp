@@ -332,8 +332,21 @@ bool UHOLHeroLibrary::IsSlotDefeated(const UObject* WorldContextObject, const in
 
 TArray<FIntPoint> UHOLHeroLibrary::GetOtherForumPositions(const UObject* WorldContextObject, const int32 Slot)
 {
-	// No other forum can be built yet (D384 later).
-	return {};
+	// D540, D384, D783: the finished secondary centres, in the order RequestHeroReturn's PlaceIndex names them.
+	TArray<FIntPoint> Positions;
+	const UWorld* World = GetWorldOf(WorldContextObject);
+	if (!World)
+	{
+		return Positions;
+	}
+	TArray<const AHOLBuilding*> Forums;
+	UHOLHeroSubsystem::FindOtherForums(*World, Slot, Forums);
+	for (const AHOLBuilding* Forum : Forums)
+	{
+		const FVector Location = Forum->GetActorLocation();
+		Positions.Add(FIntPoint(FMath::RoundToInt32(Location.X), FMath::RoundToInt32(Location.Y)));
+	}
+	return Positions;
 }
 
 bool UHOLHeroLibrary::SetHeroReturnReady(const UObject* WorldContextObject, const int32 Slot)

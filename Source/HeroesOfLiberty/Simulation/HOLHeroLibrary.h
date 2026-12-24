@@ -176,7 +176,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero", meta = (WorldContext = "WorldContextObject"))
 	static FIntPoint GetMainForumPosition(const UObject* WorldContextObject, int32 Slot);
 
-	/** The slot's other forums' places (cm), in the order RequestHeroReturn's PlaceIndex names them: none before D384. */
+	/** The slot's other forums' places (cm), in the order RequestHeroReturn's PlaceIndex names them (UHOLHeroSubsystem::FindOtherForums: its finished secondary centres, D540, D783). */
 	UFUNCTION(BlueprintPure, Category = "HeroesOfLiberty|Hero", meta = (WorldContext = "WorldContextObject"))
 	static TArray<FIntPoint> GetOtherForumPositions(const UObject* WorldContextObject, int32 Slot);
 

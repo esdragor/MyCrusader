@@ -964,4 +964,116 @@ bool FHOLHeroReturnQuoteTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+namespace UE::HeroesOfLiberty::Tests::HeroReturn
+{
+	/** Slot's secondary centre (D879, a forum more, never the primary one) at Location, in State. */
+	AHOLBuilding* PlaceSecondaryCentre(UWorld& World, const int32 Slot, const FVector& Location, const EHOLConstructionState State = EHOLConstructionState::Finished)
+	{
+		AHOLBuilding* Centre = World.SpawnActor<AHOLBuilding>(Location, FRotator::ZeroRotator);
+		if (Centre)
+		{
+			Centre->Setup(HOLBuildingTypeNames::SecondaryCentre, static_cast<uint8>(Slot), static_cast<uint8>(Slot), State);
+		}
+		return Centre;
+	}
+
+	/** The index UHOLHeroLibrary::GetOtherForumPositions gives to the forum at Location (INDEX_NONE: not listed). */
+	int32 OtherForumIndex(const UWorld* World, const int32 Slot, const FVector& Location)
+	{
+		const TArray<FIntPoint> Others = UHOLHeroLibrary::GetOtherForumPositions(World, Slot);
+		return Others.IndexOfByKey(FIntPoint(FMath::RoundToInt32(Location.X), FMath::RoundToInt32(Location.Y)));
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLHeroReturnSecondaryCentreTest, "HeroesOfLiberty.Hero.ReturnSecondaryCentre", UE::HeroesOfLiberty::Tests::HeroReturn::Flags)
+
+// D540, D384, D783: the main forum down, the slot's finished secondary centres are the other forums (GetOtherForumPositions)
+// and the hero comes back by the one asked (RequestHeroReturn with its index): born at that centre, not at the main forum;
+// a foundation, another slot's centre and an index out of the list are no place.
+bool FHOLHeroReturnSecondaryCentreTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::HeroReturn;
+	FWorld W(*this);
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	UWorld* World = W.World;
+	const FVector NearPlace(8000.0, 2000.0, 0.0);
+	const FVector FarPlace(14000.0, 9000.0, 0.0);
+	AHOLBuilding* Near = PlaceSecondaryCentre(*World, 0, NearPlace);
+	AHOLBuilding* Far = PlaceSecondaryCentre(*World, 0, FarPlace);
+	AHOLBuilding* Foundation = PlaceSecondaryCentre(*World, 0, FVector(2000.0, 9000.0, 0.0), EHOLConstructionState::Foundation);
+	AHOLBuilding* Foreign = PlaceSecondaryCentre(*World, 1, FVector(20000.0, 20000.0, 0.0));
+	if (!TestTrue(TEXT("secondary centres placed"), Near && Far && Foundation && Foreign))
+	{
+		return false;
+	}
+	TestEqual(TEXT("Two other forums for slot 0 (the finished secondary centres, not the foundation nor slot 1's)"), UHOLHeroLibrary::GetOtherForumPositions(World, 0).Num(), 2);
+	const int32 NearIndex = OtherForumIndex(World, 0, NearPlace);
+	const int32 FarIndex = OtherForumIndex(World, 0, FarPlace);
+	TestTrue(TEXT("... the near one listed"), NearIndex != INDEX_NONE);
+	TestTrue(TEXT("... the far one listed"), FarIndex != INDEX_NONE && FarIndex != NearIndex);
+	TestEqual(TEXT("... none listed for slot 2"), UHOLHeroLibrary::GetOtherForumPositions(World, 2).Num(), 0);
+
+	TestTrue(TEXT("Slot 0's hero born"), W.PlaceHero(0, FVector(0.0, 0.0, 0.0)) != 0);
+	W.RunStepsTo(10);
+	W.KillHero(0);
+	TestEqual(TEXT("Killed, body gone: Dead"), State(W.PublicState(0)), State(EHOLHeroState::Dead));
+	TestTrue(TEXT("The main forum falls (in ruin)"), W.GameState->HandleForumFall(*W.Forum));
+	TestFalse(TEXT("... not standing"), UHOLHeroLibrary::IsMainForumStanding(World, 0));
+	TestFalse(TEXT("Return by the main forum down: refused"), UHOLHeroLibrary::RequestHeroReturn(World, 0, -1));
+	TestFalse(TEXT("Return to an index past the list: refused"), UHOLHeroLibrary::RequestHeroReturn(World, 0, 2));
+	TestTrue(TEXT("Return by the near secondary centre: accepted"), UHOLHeroLibrary::RequestHeroReturn(World, 0, NearIndex));
+	TestFalse(TEXT("... asked again before his birth: refused"), UHOLHeroLibrary::RequestHeroReturn(World, 0, FarIndex));
+	W.RunStep();
+	TestEqual(TEXT("Born again: one hero for slot 0"), W.NumHeroes(0), 1);
+	TestTrue(TEXT("... by the near secondary centre"), W.IsByForum(0, *Near));
+	TestFalse(TEXT("... not by the far one"), W.IsByForum(0, *Far));
+	TestEqual(TEXT("... full health (450)"), W.HeroHealth(0), 450);
+	TestEqual(TEXT("... Alive on his sheet"), State(W.PublicState(0)), State(EHOLHeroState::Alive));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLHeroReturnSecondaryByItselfTest, "HeroesOfLiberty.Hero.ReturnSecondaryByItself", UE::HeroesOfLiberty::Tests::HeroReturn::Flags)
+
+// The script's decision on the real steps (no shortcut): the main forum down, one finished secondary centre standing, the
+// hero Dead then ReadyToReturn is back by itself at price 0 at that centre (D540: the nearest other forum to the main one).
+bool FHOLHeroReturnSecondaryByItselfTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::HeroReturn;
+	FWorld W(*this);
+	if (!TestTrue(TEXT("test world ready"), W.IsReady()))
+	{
+		return false;
+	}
+	UWorld* World = W.World;
+	if (!TestNotNull(TEXT("A return decision (script)"), UHOLHeroReturnSubsystem::Find(World)))
+	{
+		return false;
+	}
+	AHOLBuilding* Centre = PlaceSecondaryCentre(*World, 0, FVector(8000.0, 2000.0, 0.0));
+	if (!TestNotNull(TEXT("secondary centre placed"), Centre))
+	{
+		return false;
+	}
+	TestTrue(TEXT("Slot 0's hero born"), W.PlaceHero(0, FVector(0.0, 0.0, 0.0)) != 0);
+	W.RunStepsTo(10);
+	W.KillHero(0, /*bDestroyBody*/ false);
+	const int32 DeathStep = UHOLHeroLibrary::GetHeroDeathStep(World, 0);
+	TestTrue(TEXT("The main forum falls (in ruin)"), W.GameState->HandleForumFall(*W.Forum));
+
+	const int64 AutoStep = DeathStep + DelaySteps(1) + DropSteps();
+	W.RunStepsTo(AutoStep - 1);
+	TestEqual(TEXT("One step before price 0: no hero"), W.NumHeroes(0), 0);
+	W.RunStepsTo(AutoStep + 3);
+	TestEqual(TEXT("Past price 0, main forum down: the hero is back, one"), W.NumHeroes(0), 1);
+	TestEqual(TEXT("... Alive"), State(W.PublicState(0)), State(EHOLHeroState::Alive));
+	TestTrue(TEXT("... by the secondary centre"), W.IsByForum(0, *Centre));
+	TestFalse(TEXT("... the main forum still down"), UHOLHeroLibrary::IsMainForumStanding(World, 0));
+	W.RunStepsTo(W.Simulation->GetStepIndex() + 20);
+	TestEqual(TEXT("20 steps later: still one"), W.NumHeroes(0), 1);
+	return true;
+}
+
 #endif
