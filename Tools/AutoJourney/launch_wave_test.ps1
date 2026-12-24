@@ -31,7 +31,8 @@ Check ($o -match '(?m)^VAGUE 2/2 ') 'wave : last line VAGUE 2/2' $o
 # CELEBORN-1025t (prio:3) : un agent -Cpp d'une vague a 45 min, un agent sans -Cpp 30 min ; la NOTE-CHEF le dit
 $Spec3 = Join-Path $Tmp 'wave3.txt'
 [IO.File]::WriteAllText($Spec3, "W-C | $Repo | task cpp | -Cpp`r`nW-S | $Repo | task script | `r`n")
-$o3 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Spec $Spec3 -FeuVert $Fv -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate)) -join "`n"
+$Ren3 = Join-Path $Tmp 'Rapports3'; $Jour3 = Join-Path $Tmp 'Jour3.md'; Copy-Item -LiteralPath $Jour -Destination $Jour3 -Force   # own dir + journal : WAVE-<HHmmss>.txt of the first wave (same -Now) must stay intact for the check below
+$o3 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Spec $Spec3 -FeuVert $Fv -JourFile $Jour3 -EnonceDir $Ren3 -Now '10:00' -NoGate)) -join "`n"
 Check ($o3 -match '(?m)^PASS W-C arret 10:45 ' -and $o3 -match '(?m)^PASS W-S arret 10:30 ') 'wave : -Cpp = 45 min, sans -Cpp = 30 min' $o3
 Check ($o3 -match '(?m)^NOTE-CHEF : .*45 min') 'wave : NOTE-CHEF dit que les agents -Cpp ont 45 min (arrets differents)' $o3
 # FARAMIR-1813 (prio:4 a) : ~20 chief reports (CHEF-V1-1205 ... CHEF-VAGUE2-2102) show the chief's Agent call blocks until the LAST agent of the message ends (run_in_background has no effect) ;
