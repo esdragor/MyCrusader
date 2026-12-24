@@ -75,6 +75,8 @@ if ($Prio -gt 0) {
     Stop-Launch ('file_vs_main.ps1 -SansCpp -Prio ' + $Prio + ' en echec (code ' + $fvmCode + ') : ' + $(if ($fvmErr.Count) { $fvmErr[0] } else { ($fvmOut | Select-Object -First 1) })) 2
   }
   if (@($fvmOut | Where-Object { $_ -match '^PERIMEE' }).Count) { $fvmWarn = ' WARN ligne prio:' + $Prio + ' PERIMEE selon file_vs_main (deja dans main ?)' }
+  # HALDIR-1025 (prio:7) : un commit de main (hors Docs/Retours/Merge) cite deja prio:N = WARN, jamais un FAIL ; ETAPE0 coche la ligne au lieu de la lancer
+  if (@($fvmOut | Where-Object { $_ -match '^DEJA_MAIN' }).Count) { $fvmWarn += ' WARN ligne prio:' + $Prio + ' DEJA dans main : un commit de main cite prio:' + $Prio + ' (git log main --grep ; file_vs_main.ps1 -Prio ' + $Prio + ')' }
 }
 
 # 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent

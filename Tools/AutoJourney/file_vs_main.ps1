@@ -13,6 +13,10 @@
 #   -SansCpp (SAURON-1950, prio:317 restes) : pour un agent sans C++, ajoute une ligne "REFUS L<n> prio:<N> wt:<W> : <classe> : ..." par ligne
 #     ouverte classee C++, editeur ou C++ et editeur, et rend le code 3 s'il y en a une (ETAPE0 et le chef lancent "-SansCpp -Prio N" avant de
 #     donner la ligne a un agent sans C++ : code 3 = ne pas la donner). Sans -SansCpp, le classement ne refuse rien (code 0).
+#   DEJA_MAIN (HALDIR-1025, prio:7 : ETAPE0 verifie git log main, pas seulement les autres branches) : une ligne
+#     "DEJA_MAIN L<n> prio:<N> wt:<W> : <k> commit(s) de main citent prio:<N> ... : <sha> <sujet> | ..." par ligne ouverte dont la prio est
+#     citee dans le message d'un commit de main (git log main -E --grep, prio:20 ne prend pas prio:200) ; information, code inchange ;
+#     la synthese ajoute deja_main=<n>. A lire AVANT de mettre la ligne au plan : une ligne deja dans main est cochee, pas lancee.
 # Fichier ASCII seul (les accents de la file se lisent en UTF-8 ; "editeur" accepte aussi la forme accentuee via [char]0xE9).
 param(
     [string]$File = 'C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md',
@@ -83,9 +87,20 @@ function Get-Class([string]$Labels) {
     return 'script seul'
 }
 
+function Get-MainCommits([string]$Prio) {
+    # HALDIR-1025 (prio:7) : commits de main dont le message cite prio:<Prio> ("<sha> <sujet>", 5 au plus), pas seulement les autres
+    # branches (3 lancements perdus le 2026-12-24 : lignes deja dans main). Le motif refuse prio:200 pour prio:20.
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    $o = & git -C $Repo log $Main -E ('--grep=prio:' + $Prio + '([^0-9]|$)') --format='%h %s' 2>$null
+    $ErrorActionPreference = $prev
+    if ($LASTEXITCODE -ne 0) { return @() }
+    # Les commits de suivi ("Docs:", "Retours:", fusions) citent des prio sans les livrer : ecartes (bruit : 43 lignes sur 100 sinon).
+    return @($o | Where-Object { $_ -and ($_ -notmatch '^\S+ (Docs|Retours|Merge)\b') } | Select-Object -First 5)
+}
+
 $lines = [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $File).Path, (New-Object Text.UTF8Encoding $false))
 $shaRx = [regex]'(?<![0-9A-Za-z_])[0-9a-f]{7,40}(?![0-9A-Za-z_])'
-$open = 0; $stale = 0; $refus = 0
+$open = 0; $stale = 0; $refus = 0; $dejaMain = 0
 $count = @{ 'C++' = 0; 'editeur' = 0; 'C++ et editeur' = 0; 'script seul' = 0; 'utilisateur' = 0 }
 for ($n = 0; $n -lt $lines.Length; $n++) {
     $line = $lines[$n]
@@ -115,6 +130,13 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
         Write-Output ("PERIMEE L$ln prio:$prio wt:$wt : " + ($why -join ' ; '))
     }
 
+    if ($prio -ne '?') {
+        $hits = @(Get-MainCommits $prio)
+        if ($hits.Count -gt 0) {
+            $dejaMain++
+            Write-Output ("DEJA_MAIN L$ln prio:$prio wt:$wt : " + $hits.Count + ' commit(s) de ' + $Main + ' citent prio:' + $prio + ' (a lire avant de lancer cette ligne) : ' + ($hits -join ' | '))
+        }
+    }
     $class = Get-Class (Get-Labels $line)
     $count[$class]++
     Write-Output "CLASSE L$ln prio:$prio wt:$wt : $class"
@@ -128,6 +150,6 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
     }
 }
 if ($OnlyPrio -gt 0 -and $open -eq 0) { Stop-Erreur "prio:$OnlyPrio absente des lignes ouvertes de $File" }
-Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'] + ' utilisateur=' + $count['utilisateur'])
+Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'] + ' utilisateur=' + $count['utilisateur'] + ' deja_main=' + $dejaMain)
 if (($SansCpp -or $Autonome) -and $refus -gt 0) { exit 3 }
 exit 0

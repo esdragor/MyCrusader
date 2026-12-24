@@ -26,9 +26,13 @@ $shaA = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Invoke-TestGit @('checkout', '-q', '-b', 'feat') | Out-Null
 [IO.File]::WriteAllText((Join-Path $tmp 'b.txt'), "b`n")
 Invoke-TestGit @('add', 'b.txt') | Out-Null
-Invoke-TestGit @('commit', '-q', '-m', 'B only on feat') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'B only on feat prio:9') | Out-Null
 $shaB = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Invoke-TestGit @('checkout', '-q', 'main') | Out-Null
+[IO.File]::WriteAllText((Join-Path $tmp 'c.txt'), "c`n")
+Invoke-TestGit @('add', 'c.txt') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'C tool done prio:7 ; unrelated prio:200 prio:100') | Out-Null
+$shaC = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Check 'fixture : shas A et B distincts et non vides' (($shaA.Length -ge 7) -and ($shaB.Length -ge 7) -and ($shaA -ne $shaB)) "A=$shaA B=$shaB"
 
 $lines = @(
@@ -78,6 +82,16 @@ Check 'classe : C++ et editeur (prio:8)' ((RowTxt 'CLASSE' 8) -match 'C\+\+ et e
 Check 'classe : sans C++ seul = script seul (prio:1)' ((RowTxt 'CLASSE' 1) -match 'script seul\s*$')
 Check 'classe : une ligne ouverte par tache, aucune pour [x] ni [~]' ((Row 'CLASSE' 4).Count -eq 0 -and (Row 'CLASSE' 12).Count -eq 0 -and @($rows | Where-Object { $_ -match '^CLASSE\b' }).Count -eq 10)
 Check 'synthese : ligne file_vs_main avec les comptes' (($out -match 'file_vs_main : 10 ouverte\(s\), 3 perimee\(s\)') -and ($out -match 'C\+\+=1') -and ($out -match 'editeur=1') -and ($out -match 'C\+\+ et editeur=1') -and ($out -match 'script seul=7'))
+# prio:7 (HALDIR-1025) : ETAPE0 voit un commit de main qui cite deja prio:N (git log main --grep), pas seulement les autres branches
+Check 'deja main : prio:7 cite par un commit de main = une ligne DEJA_MAIN avec le sha' ((Row 'DEJA_MAIN' 7).Count -eq 1 -and ((RowTxt 'DEJA_MAIN' 7) -match [regex]::Escape($shaC.Substring(0, 7)))) ((RowTxt 'DEJA_MAIN' 7))
+[IO.File]::WriteAllText((Join-Path $tmp 'd.txt'), "d`n")
+Invoke-TestGit @('add', 'd.txt') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'Docs: tracking line only prio:5 ; Merge noise') | Out-Null
+$outD = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File $file -Repo $tmp 2>&1 | Out-String)
+Check 'deja main : un commit "Docs:" qui cite prio:5 ne compte pas (bruit de suivi)' (($outD -split "`r?`n" | Where-Object { $_ -match '^DEJA_MAIN\b.*\bprio:5\b' }).Count -eq 0)
+Check 'deja main : prio:9 cite seulement sur une autre branche = rien' ((Row 'DEJA_MAIN' 9).Count -eq 0)
+Check 'deja main : prio:2 ne prend pas prio:200, prio:1 et prio:10 ne prennent pas prio:100' (((Row 'DEJA_MAIN' 2).Count + (Row 'DEJA_MAIN' 1).Count + (Row 'DEJA_MAIN' 10).Count) -eq 0)
+Check 'deja main : exactement une ligne DEJA_MAIN et la synthese la compte' ((@($rows | Where-Object { $_ -match '^DEJA_MAIN\b' }).Count -eq 1) -and ($out -match 'deja_main=1'))
 # prio:317 restes (SAURON-1950) : -SansCpp refuse une ligne C++ / editeur pour un agent sans C++ ; -Prio N ne regarde que cette ligne
 function Invoke-Tool([string[]]$ToolArgs) {
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -142,6 +156,10 @@ foreach ($up in @(22, 25, 26)) {
 $uAll = Invoke-Tool @('-Autonome')
 Check 'utilisateur : -Autonome sans -Prio = un REFUS par ligne utilisateur (4), code 3' (($uAll.Code -eq 3) -and (@($uAll.Rows | Where-Object { $_ -match '^REFUS\b' }).Count -eq 4)) "code=$($uAll.Code)"
 $file = $file1
+$rDm = Invoke-Tool @('-Prio', '7')
+Check 'deja main : -Prio 7 rend la ligne DEJA_MAIN, code 0 (information)' (($rDm.Code -eq 0) -and (@($rDm.Rows | Where-Object { $_ -match '^DEJA_MAIN\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm.Code)"
+$rDm2 = Invoke-Tool @('-SansCpp', '-Prio', '7')
+Check 'deja main : -SansCpp -Prio 7 garde la ligne DEJA_MAIN et le code 0' (($rDm2.Code -eq 0) -and (@($rDm2.Rows | Where-Object { $_ -match '^DEJA_MAIN\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm2.Code)"
 # erreurs
 $ErrorActionPreference = 'Continue'
 $out2 = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File (Join-Path $tmp 'absent.md') -Repo $tmp 2>&1 | Out-String)
