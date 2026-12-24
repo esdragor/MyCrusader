@@ -532,3 +532,121 @@ void Test_CGFAlarmBellBesideUngarrison(FUnitTest& T)
 		T.AssertTrue(HOLCommandGridRules::GetAlarmBellCell() != HOLCommandGridRules::GetUngarrisonAllCellFor(false), f"faction {Faction}: the bell and Sortir tous are two cells");
 	}
 }
+
+// HALDIR-0025a (L64 prio:69, D839): the face of the ORDER cells and of the garrison / site cells, decided by HOLCommandGridFace::GetCellFace (label, tooltip name, tooltip
+// effect, report name), not by the C++ switch of HOLGameScreen.cpp 1285-1326. The command of each cell comes from the real chain (HOLCommandGridRules::GetOrder / GetCommand over
+// the grid's own cell numbers), never written by hand. RED while GetCellFace answers the empty face for these commands. To SEE RED again: drop the Stop branch of GetCellFace.
+// HeroesOfLiberty.CommandGridFace.OrderFaces
+void Test_CGFOrderFaces(FUnitTest& T)
+{
+	FHOLGridContextView Soldiers;
+	Soldiers.bOwnUnits = true;
+	Soldiers.bSoldiers = true;
+	Soldiers.bDeployables = true;
+	FHOLGridFaceFacts None;
+
+	FHOLGridCommandView Attack = HOLCommandGridRules::GetOrder(Soldiers, HOLCommandGridRules::GetAttackMoveCell());
+	T.AssertTrue(Attack.Command == EHOLGridCommandKind::AttackMove, "the chain gives attack-move on its cell for soldiers");
+	FHOLGridCellLookView AttackFace = HOLCommandGridFace::GetCellFace(Attack, None);
+	T.AssertEquals("Attaque", AttackFace.Label.ToString(), "attack-move label");
+	T.AssertEquals("Attaque-déplacement", AttackFace.TooltipName.ToString(), "attack-move tooltip name");
+	T.AssertEquals("Puis clic au sol : attaque les ennemis en chemin", AttackFace.TooltipEffect.ToString(), "attack-move tooltip effect");
+	T.AssertEquals(FName("AttackMove"), AttackFace.ReportName, "attack-move report name");
+	T.AssertTrue(AttackFace.State == EHOLGridFaceState::Ready, "attack-move is ready");
+
+	FHOLGridCommandView Patrol = HOLCommandGridRules::GetOrder(Soldiers, HOLCommandGridRules::GetPatrolCell());
+	T.AssertTrue(Patrol.Command == EHOLGridCommandKind::Patrol, "the chain gives patrol on its cell");
+	FHOLGridCellLookView PatrolFace = HOLCommandGridFace::GetCellFace(Patrol, None);
+	T.AssertEquals("Patrouille", PatrolFace.Label.ToString(), "patrol label");
+	T.AssertEquals("Patrouille", PatrolFace.TooltipName.ToString(), "patrol tooltip name");
+	T.AssertEquals("Puis clic au sol : va-et-vient jusqu'à ce point, attaque les ennemis en chemin", PatrolFace.TooltipEffect.ToString(), "patrol tooltip effect");
+	T.AssertEquals(FName("Patrol"), PatrolFace.ReportName, "patrol report name");
+
+	FHOLGridCommandView Stop = HOLCommandGridRules::GetOrder(Soldiers, HOLCommandGridRules::GetStopCell());
+	T.AssertTrue(Stop.Command == EHOLGridCommandKind::Stop, "the chain gives stop on its cell");
+	FHOLGridCellLookView StopFace = HOLCommandGridFace::GetCellFace(Stop, None);
+	T.AssertEquals("Arrêt", StopFace.Label.ToString(), "stop label");
+	T.AssertEquals("Arrêt", StopFace.TooltipName.ToString(), "stop tooltip name");
+	T.AssertEquals("Annule les ordres et le combat", StopFace.TooltipEffect.ToString(), "stop tooltip effect");
+	T.AssertEquals(FName("Stop"), StopFace.ReportName, "stop report name");
+
+	FHOLGridCommandView Hold = HOLCommandGridRules::GetOrder(Soldiers, HOLCommandGridRules::GetHoldCell());
+	T.AssertTrue(Hold.Command == EHOLGridCommandKind::Hold, "the chain gives hold on its cell");
+	FHOLGridCellLookView HoldFace = HOLCommandGridFace::GetCellFace(Hold, None);
+	T.AssertEquals("Tenir", HoldFace.Label.ToString(), "hold label");
+	T.AssertEquals("Tenir la position", HoldFace.TooltipName.ToString(), "hold tooltip name");
+	T.AssertEquals("N'attaque qu'à portée, ne poursuit pas", HoldFace.TooltipEffect.ToString(), "hold tooltip effect");
+	T.AssertEquals(FName("Hold"), HoldFace.ReportName, "hold report name");
+
+	FHOLGridCommandView Mount = HOLCommandGridRules::GetOrder(Soldiers, HOLCommandGridRules::GetDeployCell());
+	T.AssertTrue(Mount.Command == EHOLGridCommandKind::Deploy && !Mount.bPack, "the chain gives deploy (not pack) for engines not deployed");
+	FHOLGridCellLookView MountFace = HOLCommandGridFace::GetCellFace(Mount, None);
+	T.AssertEquals("Monter", MountFace.Label.ToString(), "deploy label");
+	T.AssertEquals("Monter l'engin", MountFace.TooltipName.ToString(), "deploy tooltip name");
+	T.AssertEquals("Installe l'engin : il tire, il ne marche plus", MountFace.TooltipEffect.ToString(), "deploy tooltip effect");
+	T.AssertEquals(FName("Deploy"), MountFace.ReportName, "deploy report name");
+	Soldiers.bDeployedAny = true;
+	FHOLGridCommandView Unmount = HOLCommandGridRules::GetOrder(Soldiers, HOLCommandGridRules::GetDeployCell());
+	T.AssertTrue(Unmount.Command == EHOLGridCommandKind::Deploy && Unmount.bPack, "the chain gives pack for a deployed engine");
+	FHOLGridCellLookView UnmountFace = HOLCommandGridFace::GetCellFace(Unmount, None);
+	T.AssertEquals("Démonter", UnmountFace.Label.ToString(), "pack label");
+	T.AssertEquals("Démonter l'engin", UnmountFace.TooltipName.ToString(), "pack tooltip name");
+	T.AssertEquals("Replie l'engin : il ne tire plus, il peut marcher", UnmountFace.TooltipEffect.ToString(), "pack tooltip effect");
+	T.AssertEquals(FName("Pack"), UnmountFace.ReportName, "pack report name");
+
+	FHOLGridContextView Centre = MakeSecondaryCentre(true);
+	Centre.bGarrisonOccupied = true;
+	FHOLGridCommandView Ungarrison = HOLCommandGridRules::GetCommand(Centre, HOLCommandGridRules::GetUngarrisonAllCellFor(false));
+	T.AssertTrue(Ungarrison.Command == EHOLGridCommandKind::UngarrisonAll, "the chain gives Sortir tous on an occupied garrison");
+	FHOLGridCellLookView UngarrisonFace = HOLCommandGridFace::GetCellFace(Ungarrison, None);
+	T.AssertEquals("Sortir", UngarrisonFace.Label.ToString(), "Sortir tous label");
+	T.AssertEquals("Sortir tous", UngarrisonFace.TooltipName.ToString(), "Sortir tous tooltip name");
+	T.AssertEquals("Toute la garnison sort du bâtiment", UngarrisonFace.TooltipEffect.ToString(), "Sortir tous tooltip effect");
+
+	FHOLGridCommandView Cancel = HOLCommandGridRules::GetCommand(MakeSecondaryCentre(false), HOLCommandGridRules::GetCancelCell());
+	T.AssertTrue(Cancel.Command == EHOLGridCommandKind::CancelConstruction, "the chain gives the cancel cell on a site");
+	FHOLGridCellLookView CancelFace = HOLCommandGridFace::GetCellFace(Cancel, None);
+	T.AssertEquals("Annuler", CancelFace.Label.ToString(), "cancel label");
+	T.AssertEquals("Annuler la construction", CancelFace.TooltipName.ToString(), "cancel tooltip name (its name alone)");
+	T.AssertTrue(CancelFace.TooltipEffect.IsEmpty(), "cancel has no effect line");
+	T.AssertEquals(FName("Cancel"), CancelFace.ReportName, "cancel report name");
+}
+
+// HALDIR-0025a (L64 prio:69, D282, D313): the greying of a PRODUCE cell (queue full, tier not opened, stock below the cost) and of a BUILD cell (stock below the cost) is the rule's,
+// fed with the facts the C++ hook reads; the cell is still clickable (Greyed, not Disabled: the click says why). The Produce command comes from the real chain (the Peasant of a
+// finished secondary centre); the Build command is the one the builders' grid gives.
+// RED while GetCellFace answers the empty Ready face for Produce and Build. To SEE RED again: make the Produce branch ignore bQueueFull.
+// HeroesOfLiberty.CommandGridFace.ProduceBuildGreying
+void Test_CGFProduceBuildGreying(FUnitTest& T)
+{
+	FHOLGridCommandView Peasant = HOLCommandGridRules::GetCommand(MakeSecondaryCentre(true), 0);
+	T.AssertTrue(Peasant.Command == EHOLGridCommandKind::Produce && Peasant.TypeName == n"Peasant", "the chain gives the Peasant on cell 0 of a finished secondary centre");
+
+	FHOLGridFaceFacts Plenty;
+	FHOLGridCellLookView Ready = HOLCommandGridFace::GetCellFace(Peasant, Plenty);
+	T.AssertTrue(Ready.State == EHOLGridFaceState::Ready, "stock covers the cost, queue free, tier open: the Peasant cell is ready");
+	T.AssertEquals(FName("Peasant"), Ready.ReportName, "the report name is the unit");
+
+	FHOLGridFaceFacts Poor;
+	Poor.bMissingResources = true;
+	FHOLGridCellLookView PoorFace = HOLCommandGridFace::GetCellFace(Peasant, Poor);
+	T.AssertTrue(PoorFace.State == EHOLGridFaceState::Greyed, "missing resources: greyed (still clickable, the click says why)");
+
+	FHOLGridFaceFacts Full;
+	Full.bQueueFull = true;
+	T.AssertTrue(HOLCommandGridFace::GetCellFace(Peasant, Full).State == EHOLGridFaceState::Greyed, "queue full: greyed");
+
+	FHOLGridFaceFacts Tier;
+	Tier.bTierBlocked = true;
+	T.AssertTrue(HOLCommandGridFace::GetCellFace(Peasant, Tier).State == EHOLGridFaceState::Greyed, "tier not opened: greyed");
+
+	FHOLGridCommandView House;
+	House.Command = EHOLGridCommandKind::Build;
+	House.TypeName = n"House";
+	FHOLGridCellLookView HouseReady = HOLCommandGridFace::GetCellFace(House, Plenty);
+	T.AssertTrue(HouseReady.State == EHOLGridFaceState::Ready, "stock covers the cost: the House cell is ready");
+	T.AssertEquals(FName("House"), HouseReady.ReportName, "the report name of a build cell is the building");
+	T.AssertTrue(HOLCommandGridFace::GetCellFace(House, Poor).State == EHOLGridFaceState::Greyed, "missing resources: the House cell is greyed");
+	T.AssertTrue(HOLCommandGridFace::GetCellFace(House, Full).State == EHOLGridFaceState::Ready, "a full queue does not grey a build cell (builders have no queue)");
+	T.AssertTrue(HOLCommandGridFace::GetCellFace(House, Tier).State == EHOLGridFaceState::Ready, "a tier block does not grey a build cell (its own age rule does)");
+}

@@ -18,6 +18,11 @@ struct FHOLGridFaceFacts
 	int CooldownSeconds = 0;
 	int UnlockLevel = 0;
 	TArray<int> Numbers;
+	// HALDIR-0025a (L64 prio:69): what greys a Produce or Build cell, read by the C++ hook from the game state (it cannot be seen from the command):
+	// every queue of the unit's building full, the unit's tier not opened, and the stock below the cost (GetMissing != empty). The rule below decides.
+	bool bQueueFull = false;
+	bool bTierBlocked = false;
+	bool bMissingResources = false;
 }
 
 struct FHOLGridCellLookView
@@ -136,12 +141,96 @@ namespace HOLCommandGridFace
 		return Result;
 	}
 
+	// HALDIR-0025a (L64 prio:69, D839): the face of the cells HOLGameScreen.cpp's switch still decided: the greying of Produce (D282: queue full, tier not opened, stock below the cost;
+	// still clickable, the click says why) and of Build (D313: stock below the cost), the five orders, Sortir tous and the site's Annuler. Same NSLOCTEXT namespace and keys as the former
+	// C++ LOCTEXTs ("HOLGameScreen"), so their en / ja translations stay. Returns false for any other command (GetCellFace goes on). The label, cost and icon of a Produce / Build cell stay
+	// the C++ hook's (names come from the tables); only the state and the report name are decided here. The deploy label while mounting (a progress bar) stays the C++'s too.
+	bool FillOrderAndSiteFace(FHOLGridCellLookView& Result, const FHOLGridCommandView& Command, const FHOLGridFaceFacts& Facts)
+	{
+		if (Command.Command == EHOLGridCommandKind::Produce)
+		{
+			Result.State = (Facts.bQueueFull || Facts.bTierBlocked || Facts.bMissingResources) ? EHOLGridFaceState::Greyed : EHOLGridFaceState::Ready;
+			Result.ReportName = Command.TypeName;
+		}
+		else if (Command.Command == EHOLGridCommandKind::Build)
+		{
+			Result.State = Facts.bMissingResources ? EHOLGridFaceState::Greyed : EHOLGridFaceState::Ready;
+			Result.ReportName = Command.TypeName;
+		}
+		else if (Command.Command == EHOLGridCommandKind::AttackMove)
+		{
+			Result.State = EHOLGridFaceState::Ready;
+			Result.Label = NSLOCTEXT("HOLGameScreen", "AttackMove", "Attaque");
+			Result.ReportName = n"AttackMove";
+			Result.TooltipName = NSLOCTEXT("HOLGameScreen", "AttackMoveName", "Attaque-déplacement");
+			Result.TooltipEffect = NSLOCTEXT("HOLGameScreen", "AttackMoveEffect", "Puis clic au sol : attaque les ennemis en chemin");
+		}
+		else if (Command.Command == EHOLGridCommandKind::Patrol)
+		{
+			Result.State = EHOLGridFaceState::Ready;
+			Result.Label = NSLOCTEXT("HOLGameScreen", "Patrol", "Patrouille");
+			Result.ReportName = n"Patrol";
+			Result.TooltipName = NSLOCTEXT("HOLGameScreen", "PatrolName", "Patrouille");
+			Result.TooltipEffect = NSLOCTEXT("HOLGameScreen", "PatrolEffect", "Puis clic au sol : va-et-vient jusqu'à ce point, attaque les ennemis en chemin");
+		}
+		else if (Command.Command == EHOLGridCommandKind::Stop)
+		{
+			Result.State = EHOLGridFaceState::Ready;
+			Result.Label = NSLOCTEXT("HOLGameScreen", "Stop", "Arrêt");
+			Result.ReportName = n"Stop";
+			Result.TooltipName = NSLOCTEXT("HOLGameScreen", "StopName", "Arrêt");
+			Result.TooltipEffect = NSLOCTEXT("HOLGameScreen", "StopEffect", "Annule les ordres et le combat");
+		}
+		else if (Command.Command == EHOLGridCommandKind::Hold)
+		{
+			Result.State = EHOLGridFaceState::Ready;
+			Result.Label = NSLOCTEXT("HOLGameScreen", "Hold", "Tenir");
+			Result.ReportName = n"Hold";
+			Result.TooltipName = NSLOCTEXT("HOLGameScreen", "HoldName", "Tenir la position");
+			Result.TooltipEffect = NSLOCTEXT("HOLGameScreen", "HoldEffect", "N'attaque qu'à portée, ne poursuit pas");
+		}
+		else if (Command.Command == EHOLGridCommandKind::Deploy)
+		{
+			// G6 d: PROPOSED labels (Retours/Q-palier3-deploy-button.md); the settled label, the tooltip: mounted engines offer Démonter, others Monter.
+			Result.State = EHOLGridFaceState::Ready;
+			Result.ReportName = Command.bPack ? n"Pack" : n"Deploy";
+			Result.Label = Command.bPack ? NSLOCTEXT("HOLGameScreen", "Pack", "Démonter") : NSLOCTEXT("HOLGameScreen", "Deploy", "Monter");
+			Result.TooltipName = Command.bPack ? NSLOCTEXT("HOLGameScreen", "PackName", "Démonter l'engin") : NSLOCTEXT("HOLGameScreen", "DeployName", "Monter l'engin");
+			Result.TooltipEffect = Command.bPack ? NSLOCTEXT("HOLGameScreen", "PackEffect", "Replie l'engin : il ne tire plus, il peut marcher")
+				: NSLOCTEXT("HOLGameScreen", "DeployEffect", "Installe l'engin : il tire, il ne marche plus");
+		}
+		else if (Command.Command == EHOLGridCommandKind::UngarrisonAll)
+		{
+			Result.State = EHOLGridFaceState::Ready;
+			Result.Label = NSLOCTEXT("HOLGameScreen", "UngarrisonAll", "Sortir");
+			Result.TooltipName = NSLOCTEXT("HOLGameScreen", "UngarrisonAllName", "Sortir tous");
+			Result.TooltipEffect = NSLOCTEXT("HOLGameScreen", "UngarrisonAllEffect", "Toute la garnison sort du bâtiment");
+		}
+		else if (Command.Command == EHOLGridCommandKind::CancelConstruction)
+		{
+			// The tooltip is its name alone: no amount, no effect line (the user's choice; the cancel refunds the share of the cost not built, D345). "Cancel" is the C++ report name (CancelName).
+			Result.State = EHOLGridFaceState::Ready;
+			Result.Label = NSLOCTEXT("HOLGameScreen", "Cancel", "Annuler");
+			Result.ReportName = n"Cancel";
+			Result.TooltipName = NSLOCTEXT("HOLGameScreen", "CancelSite", "Annuler la construction");
+		}
+		else
+		{
+			return false;
+		}
+		return true;
+	}
+
 	// G-6: the face of the cell of this command. Seal / rage: the seconds left (Facts.CooldownSeconds) grey the cell; hero ability: the seconds are the
 	// command's own (CooldownSeconds), a locked one shows the level it needs instead of its effect and no seconds.
 	FHOLGridCellLookView GetCellFace(const FHOLGridCommandView& Command, const FHOLGridFaceFacts& Facts)
 	{
 		FHOLGridCellLookView Result;
 		Result.State = Command.bGreyed ? EHOLGridFaceState::Greyed : EHOLGridFaceState::Ready;
+		if (FillOrderAndSiteFace(Result, Command, Facts))
+		{
+			return Result;
+		}
 		if (Command.Command == EHOLGridCommandKind::LightSeal)
 		{
 			Result.Label = WithCooldown(NSLOCTEXT("HOLCommandGridFace", "LightSealShort", "Sceau"), Facts.CooldownSeconds);
