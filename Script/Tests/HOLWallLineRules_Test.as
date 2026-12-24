@@ -496,6 +496,29 @@ void Test_WallLineBuildersGetOrder(FUnitTest& T)
 	T.AssertTrue(bKept, "Shift: the first foundation is queued too");
 }
 
+// ELROND-1217 (L28 prio:18): hol.Wall.PlaceLine takes a 7th argument <slot>: only the local controller of that seat sends the line (the server RPC answers for the SENDER's slot, D288:
+// a foreign slot is never forged, the scenario runs the command on the client of that seat). No slot (5 or 6 arguments) keeps the old behaviour: every local controller sends.
+void Test_WallPlaceLineSlotArgumentFiltersTheControllers(FUnitTest& T)
+{
+	TArray<FString> Seven;
+	Seven.Add("Palisade"); Seven.Add("0"); Seven.Add("0"); Seven.Add("400"); Seven.Add("0"); Seven.Add("0"); Seven.Add("1");
+	TArray<FString> Six;
+	Six.Add("Palisade"); Six.Add("0"); Six.Add("0"); Six.Add("400"); Six.Add("0"); Six.Add("1");
+	TArray<FString> Five;
+	Five.Add("Palisade"); Five.Add("0"); Five.Add("0"); Five.Add("400"); Five.Add("0");
+	TArray<FString> Bad;
+	Bad.Add("Palisade"); Bad.Add("0"); Bad.Add("0"); Bad.Add("400"); Bad.Add("0"); Bad.Add("0"); Bad.Add("x");
+	T.AssertEquals(1, HOLControllerCommands::WallLineSlotOf(Seven), "7 arguments: the 7th is the slot");
+	T.AssertEquals(-1, HOLControllerCommands::WallLineSlotOf(Six), "6 arguments (queue only): no slot filter");
+	T.AssertEquals(-1, HOLControllerCommands::WallLineSlotOf(Five), "5 arguments: no slot filter");
+	T.AssertEquals(-1, HOLControllerCommands::WallLineSlotOf(Bad), "a 7th argument that is not a number: no slot filter");
+	const int Wanted = HOLControllerCommands::WallLineSlotOf(Seven);
+	T.AssertTrue(HOLControllerCommands::WallLineSlotAccepts(Wanted, 1), "the controller of the named slot sends the line");
+	T.AssertFalse(HOLControllerCommands::WallLineSlotAccepts(Wanted, 0), "the controller of another slot does not send it");
+	T.AssertFalse(HOLControllerCommands::WallLineSlotAccepts(Wanted, -1), "a controller with no seat does not send a line aimed at a slot");
+	T.AssertTrue(HOLControllerCommands::WallLineSlotAccepts(HOLControllerCommands::WallLineSlotOf(Five), 0), "no slot argument: every local controller sends (old behaviour)");
+}
+
 // A line laid with nobody selected still lays its foundations (as a single building without selection): no builder, no order.
 void Test_WallLineNoSelectionNoBuilders(FUnitTest& T)
 {

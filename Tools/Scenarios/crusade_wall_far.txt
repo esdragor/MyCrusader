@@ -39,21 +39,35 @@ note 3. L appel de croisade sur la Citadelle ennemie, vers le Forum ennemi (1640
 hol.Crusade.Request 16400 0
 waitlog RpcCrusade: slot 0 call made
 waitlog crusaders born
+# ELROND-0253b : camera large (Zoom absolu : -10 puis 11 butent, puis -9 recule), re-centree sur les croises avant chaque capture (positions lues au Units report du 02:34-02:37).
+hol.Camera.Zoom -10
+hol.Camera.Zoom 11
+hol.Camera.Zoom -9
+hol.Camera.Focus -8650 -4650
+frames 10
 hol.Units.Report 60
 wait 5
 hol.Units.Report 60
 # SEUIL ROUGE (ELROND-2047) : a 5 s de l appel, au moins un croise doit etre en marche (Units report : activite Moving). Rouge VU : tous Idle au rassemblement, meme sans mur.
 waitlog representation 2, Moving
+hol.Camera.Focus -8650 -4650
+frames 3
 capture crusade_wall_far_t5
 wait 10
 hol.Units.Report 60
+hol.Camera.Focus -700 -4000
+frames 3
 capture crusade_wall_far_t15
 wait 15
 hol.Units.Report 60
+hol.Camera.Focus 11150 -2350
+frames 3
 capture crusade_wall_far_t30
 hol.Build.Report
 wait 30
 hol.Units.Report 60
+hol.Camera.Focus 16400 0
+frames 3
 capture crusade_wall_far_t60
 hol.Build.Report
 hol.Test.Sanity

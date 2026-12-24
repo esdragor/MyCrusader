@@ -108,6 +108,21 @@ namespace HOLControllerCommands
 		return int(ParseReal(Text));
 	}
 
+	// ELROND-1217 (L28 prio:18): hol.Wall.PlaceLine <Type> X1 Y1 X2 Y2 [queue 0|1] [slot]. The 7th argument names the seat whose client sends the line; -1 = every local controller (the old behaviour).
+	int WallLineSlotOf(const TArray<FString>& Args)
+	{
+		if (Args.Num() < 7 || !IsNumber(Args[6]))
+			return -1;
+		const int Slot = ParseInt(Args[6]);
+		return Slot < 0 ? -1 : Slot;
+	}
+
+	// True when the local controller of slot ControllerSlot must send the line for the wanted slot (-1 = no filter).
+	bool WallLineSlotAccepts(int WantedSlot, int ControllerSlot)
+	{
+		return WantedSlot < 0 || WantedSlot == ControllerSlot;
+	}
+
 	FHOLCheatPlan Refused(const FString& Usage)
 	{
 		FHOLCheatPlan Plan;
@@ -412,13 +427,16 @@ const FConsoleCommand HOLVictoryHoldPresenceConsole("hol.Victory.HoldPresence", 
 
 // D898 G6 (CELEBORN-1124sg): hol.Wall.PlaceLine <Type> X1 Y1 X2 Y2 [queue 0|1] lays a wall line in world coordinates for every local controller, with its selected Peasants
 // as builders (the same ServerPlaceWallLine the drag release sends). No mouse, no pixel: the scenario states the cells it wants.
+// ELROND-1217 (L28 prio:18): the optional 7th argument <slot> sends the line only from the local controller of that seat (the RPC answers for its SENDER's slot, D288, so a slot is never forged:
+// the scenario runs the command on the client of the seat). Without it every local controller sends, as before.
 void HOLWallPlaceLineCommand(const TArray<FString>& Args)
 {
 	if (Args.Num() < 5 || Args[0].IsEmpty() || !HOLControllerCommands::IsNumber(Args[1]) || !HOLControllerCommands::IsNumber(Args[2]) || !HOLControllerCommands::IsNumber(Args[3]) || !HOLControllerCommands::IsNumber(Args[4]))
 	{
-		HOLScriptLog::LogWarning(n"LogHOLMatch", "Usage: hol.Wall.PlaceLine <Type> <X1> <Y1> <X2> <Y2> [queue 0|1]");
+		HOLScriptLog::LogWarning(n"LogHOLMatch", "Usage: hol.Wall.PlaceLine <Type> <X1> <Y1> <X2> <Y2> [queue 0|1] [slot]");
 		return;
 	}
+	const int WantedSlot = HOLControllerCommands::WallLineSlotOf(Args);
 	const FName TypeName = FName(Args[0]);
 	const FVector Start = FVector(HOLControllerCommands::ParseReal(Args[1]), HOLControllerCommands::ParseReal(Args[2]), 0.0);
 	const FVector End = FVector(HOLControllerCommands::ParseReal(Args[3]), HOLControllerCommands::ParseReal(Args[4]), 0.0);
@@ -428,6 +446,8 @@ void HOLWallPlaceLineCommand(const TArray<FString>& Args)
 	for (AHOLPlayerController Controller : Controllers)
 	{
 		if (!Controller.IsLocalController())
+			continue;
+		if (!HOLControllerCommands::WallLineSlotAccepts(WantedSlot, HOLStealthOwnUnits::GetLocalPlayerSlot(Controller)))
 			continue;
 		AHOLRpcPlayer Rpc = Cast<AHOLRpcPlayer>(HOLRpcBridge::FindPlayerActor(Controller));
 		if (Rpc == nullptr)
