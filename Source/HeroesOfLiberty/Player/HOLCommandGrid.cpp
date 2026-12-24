@@ -95,13 +95,14 @@ namespace HOLCommandGrid
 
 	FName GetReportName(const FHOLGridCommand& Command)
 	{
-		if (Command.Command != EHOLGridCommand::Specialize && Command.Command != EHOLGridCommand::CancelSpecialization)
+		// D836 (FARAMIR-0115b): the rule is the script's alone (HOLCommandGridRules::GetReportName, option 0 / 1 / 2 read A / B / C); no C++ twin.
+		FName Answer;
+		if (UHOLCommandGridBoard::AskGetReportName(Command, Answer))
 		{
-			return NAME_None;
+			return Answer;
 		}
-		// Option 0 / 1 / 2 read A / B / C (the Templars' third way is option 2), as the script's HOLCommandGridRules::GetReportName does.
-		return FName(*FString::Printf(TEXT("%sT%d%s"), Command.Command == EHOLGridCommand::Specialize ? TEXT("Specialize") : TEXT("CancelSpecialization"),
-			Command.Tier, Command.Option == 0 ? TEXT("A") : (Command.Option == 1 ? TEXT("B") : TEXT("C"))));
+		LogNoBoardOnce(TEXT("GetReportName"));
+		return NAME_None;
 	}
 
 	FHOLGridCommand GetCommand(const FHOLGridContext& Context, const int32 Cell)

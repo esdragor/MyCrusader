@@ -134,6 +134,13 @@ class UHOLCommandGridBoardScript : UHOLCommandGridBoard
 		return HOLCommandGridKeys::Blocks(Feedback);
 	}
 
+	// Family 5 (D836, FARAMIR-0115b): the report name of a specialization cell; HOLCommandGrid::GetReportName asks this, no C++ twin remains.
+	UFUNCTION(BlueprintOverride)
+	FName GetReportNameAnswer(const FHOLGridCommandView& Command)
+	{
+		return HOLCommandGridRules::GetReportName(Command);
+	}
+
 	UFUNCTION(BlueprintOverride)
 	int GetCycleRankAnswer(bool bBuildable, int BuildGridSlot)
 	{
