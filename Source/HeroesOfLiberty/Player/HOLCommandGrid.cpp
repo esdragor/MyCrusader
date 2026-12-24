@@ -99,8 +99,9 @@ namespace HOLCommandGrid
 		{
 			return NAME_None;
 		}
+		// Option 0 / 1 / 2 read A / B / C (the Templars' third way is option 2), as the script's HOLCommandGridRules::GetReportName does.
 		return FName(*FString::Printf(TEXT("%sT%d%s"), Command.Command == EHOLGridCommand::Specialize ? TEXT("Specialize") : TEXT("CancelSpecialization"),
-			Command.Tier, Command.Option == 0 ? TEXT("A") : TEXT("B")));
+			Command.Tier, Command.Option == 0 ? TEXT("A") : (Command.Option == 1 ? TEXT("B") : TEXT("C"))));
 	}
 
 	FHOLGridCommand GetCommand(const FHOLGridContext& Context, const int32 Cell)
