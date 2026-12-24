@@ -376,6 +376,15 @@ bool UHOLCommandGridBoard::AskGetCycleRank(const bool bBuildable, const int32 Bu
 	return true;
 }
 
+bool UHOLCommandGridBoard::AskGetReportName(const FHOLGridCommand& Command, FName& Out)
+{
+	UHOLCommandGridBoard* Board = FindAny();
+	if (!Board) { return false; }
+	Out = Board->GetReportNameAnswer(HOLCommandGridReadLibraryPrivate::FromRule(Command));
+	return true;
+}
+
+FName UHOLCommandGridBoard::GetReportNameAnswer_Implementation(const FHOLGridCommandView&) { return NAME_None; }
 bool UHOLCommandGridBoard::IsAloneInGroupAnswer_Implementation(const FName) { return false; }
 bool UHOLCommandGridBoard::IsRepeatPressAnswer_Implementation(const TArray<int32>&, const TArray<int32>&, const bool) { return false; }
 TArray<int32> UHOLCommandGridBoard::GetCommandPriorityAnswer_Implementation(const TArray<FHOLGroupMemberView>&) { return TArray<int32>(); }
