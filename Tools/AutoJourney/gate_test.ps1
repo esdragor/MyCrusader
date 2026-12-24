@@ -123,7 +123,14 @@ foreach ($npMode in 'ordinaire', 'integration') {
   $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TEST_ROUGE: vu a 10:00 : 1/2`nPARTIES_RESEAU: net rouge 12/14 a 10:40" $npMode
   Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*net' -and -not ($r -match '(?m)^PASS .*RESEAU-PARTIES')) "prio:5 report ($npMode) : net rouge 12/14 -> FAIL" $r
   $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "PARTIES_RESEAU: NON VU : binaire perime et file de build occupee" $npMode
-  Check ($r -match '(?m)^WARN .*RESEAU-PARTIES.*NON VU' -and -not ($r -match '(?m)^FAIL .*RESEAU-PARTIES')) "prio:5 report ($npMode) : NON VU avec raison -> WARN (jamais en silence), pas de FAIL" $r
+  # prio:5 bis (CELEBORN-1625t, HALDIR-1217 : diff heros + UI, PARTIES_RESEAU = NON VU, le gate ne faisait qu'un WARN) : diff reseau / heros + NON VU = FAIL ; WARN gardé hors reseau
+  Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*NON VU' -and -not ($r -match '(?m)^(PASS|WARN) .*RESEAU-PARTIES')) "prio:5 bis report ($npMode) : Script/Net/ touche, NON VU avec raison -> FAIL (branche non prete)" $r
+  $r = Invoke-NpGate 'Script/Hero/HOLNpHeroReturn.as' "PARTIES_RESEAU: NON VU : binaire perime et file de build occupee" $npMode
+  Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*hero.*NON VU' -and -not ($r -match '(?m)^(PASS|WARN) .*RESEAU-PARTIES')) "prio:5 bis report ($npMode) : Script/Hero/ touche (HALDIR-1217), NON VU -> FAIL" $r
+  $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TESTS: 5/5 ; PARTIES_RESEAU: net vert 14/14 a 10:40 ; hero NON VU : file de build occupee" $npMode
+  Check ($r -match '(?m)^PASS .*RESEAU-PARTIES' -and -not ($r -match '(?m)^(FAIL|WARN) .*RESEAU-PARTIES')) "prio:5 bis report ($npMode) : seule la partie net est requise et verte, hero NON VU non requis -> PASS" $r
+  $r = Invoke-NpGate 'Docs/Sujets/NpDoc.md' "PARTIES_RESEAU: NON VU : diff hors reseau, rien a lancer" $npMode
+  Check ($r -match '(?m)^WARN .*RESEAU-PARTIES.*NON VU' -and -not ($r -match '(?m)^FAIL .*RESEAU-PARTIES')) "prio:5 bis report ($npMode) : diff hors reseau + NON VU -> WARN garde, pas de FAIL" $r
   $r = Invoke-NpGate 'Script/Hero/HOLNpHeroReturn.as' "PARTIES_RESEAU: net vert 14/14 a 10:40" $npMode
   Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*hero' -and -not ($r -match '(?m)^PASS .*RESEAU-PARTIES')) "prio:5 report ($npMode) : Script/Hero/ touche, seule la partie net est verte -> FAIL (hero manque)" $r
   $r = Invoke-NpGate 'Script/Hero/HOLNpHeroReturn.as' "PARTIES_RESEAU: net vert 14/14 a 10:40 ; hero vert 5/5 a 10:50" $npMode
