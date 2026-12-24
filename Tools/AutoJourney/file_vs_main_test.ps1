@@ -155,6 +155,42 @@ foreach ($up in @(22, 25, 26)) {
 }
 $uAll = Invoke-Tool @('-Autonome')
 Check 'utilisateur : -Autonome sans -Prio = un REFUS par ligne utilisateur (4), code 3' (($uAll.Code -eq 3) -and (@($uAll.Rows | Where-Object { $_ -match '^REFUS\b' }).Count -eq 4)) "code=$($uAll.Code)"
+# prio:6 bis (ELROND-1625t) : une tache ouverte qui cite un .uasset, un DA_Art_ ou un import Content SANS etiquette (editeur) est classee editeur d office (ligne ETIQUETTE_MANQUANTE) ;
+#   (sans editeur) la laisse en script seul ; une etiquette utilisateur ou editeur explicite domine ; le chemin refuse comme une etiquette editeur ecrite (-SansCpp code 3, -Autonome code 0)
+$lines3 = @(
+    '- [ ] {prio:30 wt:X} (sans C++, outil) importer les icones .uasset dans la grille',
+    '- [ ] {prio:31 wt:X} (sans C++) lier DA_Art_Skeleton au squelette',
+    '- [ ] {prio:32 wt:X} (sans C++) import des icones depuis Content/UI vers le jeu',
+    '- [ ] {prio:33 wt:X} (sans C++, sans editeur) verifier qu aucun .uasset n est touche',
+    '- [ ] {prio:34 wt:X} (C++, lot) lot qui lit un fichier .uasset de la carte',
+    '- [ ] {prio:35 wt:X} (sans C++, editeur) un .uasset a regenerer',
+    '- [ ] {prio:36 wt:X} (sans C++, utilisateur) valider le .uasset de l icone',
+    '- [ ] {prio:37 wt:X} (sans C++) import de la liste des unites depuis le CSV',
+    '- [ ] {prio:38 wt:X} (sans C++) le dossier Content est decrit dans le guide'
+)
+$file3 = Join-Path $tmp 'Auto_Journey_File_implicite.md'
+[IO.File]::WriteAllText($file3, (($lines3 -join "`r`n") + "`r`n"))
+$file = $file3
+$i0 = Invoke-Tool @()
+$rows = $i0.Rows
+foreach ($ip in @(30, 31, 32)) { Check "implicite : prio:$ip cite un asset sans etiquette = classe editeur" ((RowTxt 'CLASSE' $ip) -match 'editeur\s*$') $i0.Out }
+Check 'implicite : (sans editeur) garde la ligne en script seul (prio:33)' ((RowTxt 'CLASSE' 33) -match 'script seul\s*$') $i0.Out
+Check 'implicite : ligne C++ qui cite un asset = C++ et editeur (prio:34)' ((RowTxt 'CLASSE' 34) -match 'C\+\+ et editeur\s*$') $i0.Out
+Check 'implicite : etiquette editeur ecrite = editeur, pas de ligne ETIQUETTE_MANQUANTE (prio:35)' (((RowTxt 'CLASSE' 35) -match 'editeur\s*$') -and (Row 'ETIQUETTE_MANQUANTE' 35).Count -eq 0) $i0.Out
+Check 'implicite : etiquette utilisateur domine (prio:36), pas de ligne ETIQUETTE_MANQUANTE' (((RowTxt 'CLASSE' 36) -match 'utilisateur\s*$') -and (Row 'ETIQUETTE_MANQUANTE' 36).Count -eq 0) $i0.Out
+Check 'implicite : import sans Content et dossier Content sans import restent script seul (prio:37, 38)' (((RowTxt 'CLASSE' 37) -match 'script seul\s*$') -and ((RowTxt 'CLASSE' 38) -match 'script seul\s*$')) $i0.Out
+Check 'implicite : une ligne ETIQUETTE_MANQUANTE par ligne classee d office (prio:30, 31, 32, 34 et pas d autre)' ((@($i0.Rows | Where-Object { $_ -match '^ETIQUETTE_MANQUANTE\b' }).Count -eq 4) -and ((Row 'ETIQUETTE_MANQUANTE' 30).Count -eq 1) -and ((Row 'ETIQUETTE_MANQUANTE' 34).Count -eq 1)) $i0.Out
+Check 'implicite : synthese editeur=4 C++ et editeur=1 utilisateur=1 script seul=3' (($i0.Out -match 'editeur=4') -and ($i0.Out -match 'C\+\+ et editeur=1') -and ($i0.Out -match 'utilisateur=1') -and ($i0.Out -match 'script seul=3')) $i0.Out
+foreach ($ip in @(30, 31, 32, 34)) {
+    $ia = Invoke-Tool @('-SansCpp', '-Prio', [string]$ip)
+    Check "implicite : -SansCpp refuse la ligne prio:$ip, code 3, REFUS nomme editeur" (($ia.Code -eq 3) -and ((RefusRows $ia $ip).Count -eq 1) -and (((RefusRows $ia $ip) -join ' ') -match 'editeur')) "code=$($ia.Code) $($ia.Out)"
+}
+foreach ($ip in @(33, 37, 38)) {
+    $ia = Invoke-Tool @('-SansCpp', '-Prio', [string]$ip)
+    Check "implicite : -SansCpp laisse passer la ligne prio:$ip, code 0" (($ia.Code -eq 0) -and ((RefusRows $ia $ip).Count -eq 0)) "code=$($ia.Code) $($ia.Out)"
+}
+$ib = Invoke-Tool @('-Autonome', '-Prio', '30')
+Check 'implicite : -Autonome (agent C++) laisse passer la ligne editeur implicite (prio:30), code 0' (($ib.Code -eq 0) -and ((RefusRows $ib 30).Count -eq 0)) "code=$($ib.Code) $($ib.Out)"
 $file = $file1
 $rDm = Invoke-Tool @('-Prio', '7')
 Check 'deja main : -Prio 7 rend la ligne DEJA_MAIN, code 0 (information)' (($rDm.Code -eq 0) -and (@($rDm.Rows | Where-Object { $_ -match '^DEJA_MAIN\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm.Code)"

@@ -430,7 +430,9 @@ $Queue = Join-Path $Tmp 'Auto_Journey_File.md'
   '- [ ] {prio:901 wt:X} (C++, lot) une ligne C++',
   '- [ ] {prio:902 wt:X} (cartes, EDITEUR SEUL, sans C++) une ligne editeur',
   '- [ ] {prio:903 wt:X} (sans C++, utilisateur) attend la validation de l utilisateur',
-  '- [ ] {prio:904 wt:X} (C++, utilisateur) lot C++ qui attend une decision'
+  '- [ ] {prio:904 wt:X} (C++, utilisateur) lot C++ qui attend une decision',
+  '- [ ] {prio:905 wt:X} (sans C++, outil) importer les icones .uasset dans la grille',
+  '- [ ] {prio:906 wt:X} (sans C++, sans editeur, outil) verifier qu aucun .uasset n est touche'
 ) -join "`r`n") + "`r`n"))
 foreach ($fi in @($false, $true)) {
   $fl = if ($fi) { 'chemin -Integration' } else { 'chemin ordinaire' }
@@ -460,6 +462,13 @@ foreach ($fi in @($false, $true)) {
   Check ($LASTEXITCODE -eq 0 -and $uok -match '^PASS TEST-U1025x ' -and $uargs -match '-AgentName TEST-U1025x' -and ((-not $fi) -or $uargs -match '-Integration')) "GALADRIEL-1025t ($fl) : ligne C++ sans utilisateur avec -Cpp = PASS, le gate recoit -AgentName (et -Integration sur ce chemin)" "code=$LASTEXITCODE $uok args=$uargs"
   $ugone = @(& powershell @fgb -Agent 'TEST-U1025g' -Prio 999 -Cpp 2>&1) -join '|'
   Check ($LASTEXITCODE -eq 0 -and $ugone -match '^PASS TEST-U1025g ') "GALADRIEL-1025t ($fl) : -Cpp avec une prio absente de la file reste PASS (le controle -Cpp ne refuse que la classe utilisateur)" "code=$LASTEXITCODE $ugone"
+  # ELROND-1625t (prio:6 bis) : une ligne qui cite un .uasset sans etiquette (editeur) est une ligne editeur d office : FAIL sans -Cpp (rien d'ecrit, ni avec -NoGate ni sur -Integration), PASS avec -Cpp ; (sans editeur) la laisse passer
+  $ie = @(& powershell @fb -Agent 'TEST-I1625e' -Prio 905 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 1 -and $ie -match '^FAIL ' -and $ie -match 'editeur' -and -not (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-I1625e.txt')) -and -not ([IO.File]::ReadAllText($Jour)).Contains('TEST-I1625e')) "ELROND-1625t ($fl) : -Prio d'une ligne qui cite un .uasset sans etiquette, sans -Cpp = FAIL code 1, ni enonce ni ligne du tableau" "code=$LASTEXITCODE $ie"
+  $ic = @(& powershell @fb -Agent 'TEST-I1625c' -Prio 905 -Cpp 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 0 -and $ic -match '^PASS TEST-I1625c ') "ELROND-1625t ($fl) : la meme ligne avec -Cpp = PASS (ligne editeur donnee a un agent C++)" "code=$LASTEXITCODE $ic"
+  $is = @(& powershell @fb -Agent 'TEST-I1625s' -Prio 906 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 0 -and $is -match '^PASS TEST-I1625s ') "ELROND-1625t ($fl) : ligne qui cite un .uasset avec (sans editeur), sans -Cpp = PASS" "code=$LASTEXITCODE $is"
   $fn = @(& powershell @fb -Agent 'TEST-F0955n' -Prio 999 2>&1) -join '|'
   Check ($LASTEXITCODE -eq 2 -and $fn -match '^FAIL ' -and $fn -match 'prio:999') "GALADRIEL-0955 ($fl) : -Prio absente de la file = FAIL code 2" "code=$LASTEXITCODE $fn"
   $fp = @(& powershell @fb -Agent 'TEST-F0955p' 2>&1) -join '|'
