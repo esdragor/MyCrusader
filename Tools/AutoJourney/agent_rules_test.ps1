@@ -24,6 +24,7 @@ if ($mm.Success) { $sec = $mm.Groups[1].Value }
 Check ($sec.Length -gt 100) 'agent_rules.md : section Heure et duree trouvee'
 Check ($sec -match '30 min') 'agent_rules.md : arret a 30 min'
 Check ($sec -match '45 appels') 'agent_rules.md : arret a 45 appels vus'
+Check ($sec -match '45 min' -and $sec -match '60 appels') 'agent_rules.md : agent C++ = 45 min ou 60 appels vus (prio:3, 2026-12-24)'
 Check ($sec -match '2 t.ches') 'agent_rules.md : 2 taches enchainees'
 Check ($sec -match '3 lignes') 'agent_rules.md : reponse finale de 3 lignes'
 Check ($r -notmatch '(?i)\b15 min\b|25 appels') 'agent_rules.md : plus de 15 min / 25 appels (limites de 2026-11-16 remplacees)'
