@@ -1,4 +1,4 @@
-# [À RÉPONDRE] Les morts hors combat comptent-elles pour la Moisson et la résurrection ?
+# [RÉPONDU 2026-12-24] Les morts hors combat comptent-elles pour la Moisson et la résurrection ?
 
 Contexte : `UHOLUnitSubsystem::KillUnitsWhere` (cheat `hol.Cheat.KillSelected`, coulées de lave et zones du volcan `HOLVolcanoSubsystem.cpp:489`) ne notait jamais la mort dans le journal des morts que lisent la Moisson du Seigneur damné et la résurrection du Nécromancien (CELEBORN-0025b : corrigé, voir le défaut ci-dessous). `KillUnitsOfOwner` (défaite d'un joueur, suppression d'un joueur) ne l'écrit toujours pas.
 
@@ -12,3 +12,4 @@ Question : quelles morts hors combat nourrissent le journal des morts (donc la M
 Recommandation : A (une mort est une mort pour les règles qui lisent le journal ; le cheat sert à les essayer).
 
 Valeur par défaut codée : A, derrière le réglage `hol.Units.KillsFeedDeathLog` (1 = A, 0 = ancien comportement, aucune mort hors combat dans le journal ; B se fait en le mettant à 0 hors cheat, C demanderait un appel dans `KillUnitsOfOwner`, non codé). Une ligne à changer : `ScriptedKillsFeedDeathLog` dans `Source\HeroesOfLiberty\Simulation\HOLUnitSubsystem.cpp`.
+Réponse (utilisateur, 2026-12-24, REPONSES-1020) : A (Recommandé) : `KillUnitsWhere` (cheat, lave, zones) compte comme mort de combat dans le journal des morts ; `KillUnitsOfOwner` non. Déjà codé (`hol.Units.KillsFeedDeathLog` 1) : aucun travail. Décision D1120 (`Docs\GDD\Factions\LegionsNoires\SeigneurDamne.md`). Fiche archivée dans `Docs\Archive\Retours_2026-12-24\`.
