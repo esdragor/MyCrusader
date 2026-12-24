@@ -1,9 +1,9 @@
 ﻿# branches: elrond-v8-2045
-# STATUT : ELROND-2047, geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Crusade.Request), LOGIQUE SEULEMENT.
-# OBJET attendu : un enclos carre de palissade (32 m de cote) avec une porte au nord autour de la Citadelle ennemie ; les croises (slot 0) partis de la Citadelle Templiere au nord marchent vers l enclos, a la porte ou le long du mur.
+# STATUT : ELROND-2047 puis ELROND-0253b (cadrage camera), geste interne (hol.Crusade.Request), LOGIQUE SEULEMENT.
+# OBJET attendu : SANS enclos ; les 8 croises (ArmedPilgrim, slot 0, silhouettes bleues) partis de la Citadelle Templiere marchent vers l est jusqu au Forum ennemi (16400 0) ; ils y sont tues par le Heros ennemi vers t45-t58, donc t60 n a plus aucun croise vivant. Camera large, centree sur le groupe lu au journal (Units report de l essai 02:36) a chaque capture (ELROND-0253b : avant, vue fixe sur le haut des deux Citadelles, croises partis a 4500 cm des t5).
 # <nom de capture> | ce que l'utilisateur doit voir
 crusade_wall_far_enclosure | la Citadelle ennemie sans enclos, la Citadelle Templiere au nord
-crusade_wall_far_t5 | les croises sortis de la Citadelle Templiere, en marche vers l enclos
-crusade_wall_far_t15 | les croises devant la porte ou le long du mur de l enclos
-crusade_wall_far_t30 | les croises dans l enclos (par la porte) ou bloques au mur
-crusade_wall_far_t60 | position finale des croises par rapport a l enclos (la croisade a pu finir et les faire disparaitre)
+crusade_wall_far_t5 | les 8 croises (silhouettes bleues) en marche vers l est, pres de (-8650 -4650), a 4000 cm du rassemblement
+crusade_wall_far_t15 | les 8 croises en marche, pres de (-700 -4000), sol libre
+crusade_wall_far_t30 | les 8 croises en marche, pres de (11150 -2350), approchant le Forum ennemi
+crusade_wall_far_t60 | le Forum ennemi (16400 0) : AUCUN croise vivant (les 8 sont tues, journal Combat killed by Hero of slot 1)

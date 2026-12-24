@@ -1,9 +1,9 @@
 # branches: elrond-v8-2045
-# STATUT : ELROND-2047, geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Crusade.Request), LOGIQUE SEULEMENT.
-# OBJET attendu : un enclos carre de palissade (32 m de cote) avec une porte au nord autour de la Citadelle ennemie ; les croises (slot 0) partis de la Citadelle Templiere au nord marchent vers l enclos, a la porte ou le long du mur.
+# STATUT : ELROND-2047 puis ELROND-0253b (cadrage camera), geste interne (hol.Wall.PlaceLine, hol.Wall.GateOnWall, hol.Crusade.Request), LOGIQUE SEULEMENT.
+# OBJET attendu : un enclos carre de palissade (32 m de cote) avec une porte au nord autour de la Citadelle ennemie (cube rouge) ; les 8 croises (ArmedPilgrim, slot 0, silhouettes bleues) partis de la Citadelle Templiere au nord marchent vers l enclos puis restent Idle dedans, au sud, pres de la Citadelle ennemie. Camera large et centree sur les croises a chaque capture (ELROND-0253b : avant, vue fixe trop proche, aucun croise dans l image a t15/t30/t60).
 # <nom de capture> | ce que l'utilisateur doit voir
 crusade_wall_enclosure | un enclos de palissade avec une porte au nord autour de la Citadelle ennemie, la Citadelle Templiere au nord
-crusade_wall_t5 | les croises sortis de la Citadelle Templiere, en marche vers l enclos
-crusade_wall_t15 | les croises devant la porte ou le long du mur de l enclos
-crusade_wall_t30 | les croises dans l enclos (par la porte) ou bloques au mur
-crusade_wall_t60 | position finale des croises par rapport a l enclos (la croisade a pu finir et les faire disparaitre)
+crusade_wall_t5 | les 8 croises (silhouettes bleues) sortis de la Citadelle Templiere, disperses entre la porte et l enclos
+crusade_wall_t15 | les 8 croises (silhouettes bleues) groupes dans l enclos, au sud de la porte, pres de la Citadelle ennemie
+crusade_wall_t30 | les memes 8 croises Idle dans l enclos, au meme endroit ; ni mur ni porte ne casse
+crusade_wall_t60 | les memes 8 croises toujours dans l enclos (position finale), mur et porte intacts
