@@ -3,7 +3,7 @@
 # 2) heure d'arret = maintenant + 30 min (Get-Date PowerShell) ; 3) ligne du tableau de la section "### Seance du soir" (ou "## Agents du <date>")
 #    de Auto_Journey_Jour.md ; 4) ECRIT l'enonce de 8 lignes (+ -Tache) dans <copie principale>\Docs\Rapports\ENONCE-<AGENT>.txt au lieu de l'imprimer.
 # Sortie : UNE ligne. `PASS <AGENT> arret HH:mm enonce <chemin>` (code 0) ou `FAIL <premiere ligne FAIL du gate / de l'erreur>` (code 1 gate, 2 erreur).
-# Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agent <ID> -Root <worktree> -Task <texte> [-Tache <texte multi-ligne>] [-Cpp] [-Bug : bug de cause inconnue, L29-3 ; agent de diagnostic dedie de 60 min, -Minutes explicite gagne] [-Recette : agent de recette de 45 min, deux agents = deux lancements, -Minutes explicite gagne] [-After : l'agent lance after_commit.ps1, brief_commun 3i] [-Diag : diagnostic delegue, brief_commun 3j] [-Integration : agent d'integration, 75 min, fusion puis passe suivante, brief_commun 3l ; -Minutes explicite gagne] [-Domain "<mots ou chemins>" : avertit si Docs\Domaines_pris.md les donne a un autre agent, brief_commun 3k ; -DomainsFile <chemin> pour les tests]
+# Usage : powershell -ExecutionPolicy Bypass -File <ce fichier> -Agent <ID> -Root <worktree> -Task <texte> [-Tache <texte multi-ligne>] [-Cpp : agent C++ de 45 min / 60 appels (30 min / 45 appels sans -Cpp), -Minutes explicite gagne] [-Bug : bug de cause inconnue, L29-3 ; agent de diagnostic dedie de 60 min, -Minutes explicite gagne] [-Recette : agent de recette de 45 min, deux agents = deux lancements, -Minutes explicite gagne] [-After : l'agent lance after_commit.ps1, brief_commun 3i] [-Diag : diagnostic delegue, brief_commun 3j] [-Integration : agent d'integration, 75 min, fusion puis passe suivante, brief_commun 3l ; -Minutes explicite gagne] [-Domain "<mots ou chemins>" : avertit si Docs\Domaines_pris.md les donne a un autre agent, brief_commun 3k ; -DomainsFile <chemin> pour les tests]
 # SAURON-1010 : -Root d'un worktree d'integration (branche integ-N) = FAIL (code 1) sauf -FeuVert <fichier existant non vide portant l'accord ecrit de l'utilisateur>.
 # Options de test : -JourFile <chemin> (defaut <copie principale>\Auto_Journey_Jour.md), -EnonceDir <dossier> (defaut <copie principale>\Docs\Rapports), -RapportDir <dossier> (defaut = -EnonceDir ; un <AGENT>.md qui y existe = FAIL nom pris, ELROND-1801),
 #                   -Now 'HH:mm' (heure du lancement), -NoGate (saute session_gate), -GateScript <ps1> (remplace session_gate), -Minutes N (defaut 30).
@@ -129,6 +129,9 @@ if ($Integration -and -not $PSBoundParameters.ContainsKey('Minutes')) { $Minutes
 if ($Bug -and -not $Integration -and -not $PSBoundParameters.ContainsKey('Minutes')) { $Minutes = 60 }
 # SAURON-0937 (prio:28, REPONSES-1640 axe 8) : -Recette = agent de recette de 45 min (30 min = 5 scenarios sans PNG regardes) ; deux agents = deux lancements -Recette ; -Minutes explicite gagne
 if ($Recette -and -not $Bug -and -not $Integration -and -not $PSBoundParameters.ContainsKey('Minutes')) { $Minutes = 45 }
+# CELEBORN-1025t (prio:3, bilan du 2026-12-24 : 45 appels presque toujours depasses, le lot C++ reste au suivant) : -Cpp = agent de 45 min / 60 appels (30 min / 45 appels sans -Cpp) ; -Bug, -Integration, -Recette gardent leur duree, -Minutes explicite gagne
+if ($Cpp -and -not $Bug -and -not $Recette -and -not $Integration -and -not $PSBoundParameters.ContainsKey('Minutes')) { $Minutes = 45 }
+$callsMax = if ($Cpp) { 60 } else { 45 }
 $start = if ($Now) { [datetime]::ParseExact($Now, 'HH:mm', $null) } else { Get-Date }
 $stop = $start.AddMinutes($Minutes).ToString('HH:mm')
 $date = (Get-Date).ToString('yyyy-MM-dd')
@@ -176,7 +179,7 @@ $a2 = [string][char]0xE0
 $intText = if ($Integration) { ' Int' + [char]0xE9 + 'gration : deux passes d''int' + [char]0xE9 + 'gration ' + $a2 + ' encha' + [char]0xEE + 'ner d''une traite (fusion, puis la passe suivante), au lieu de deux t' + [char]0xE2 + 'ches (brief_commun.md 3l).' } else { '' }
 $e = New-Object System.Collections.Generic.List[string]
 $e.Add(('Tu es {0} ({1}). Lis {2}\Tools\AutoJourney\brief_commun.md puis agent_rules.md et applique-les.' -f $Agent, $Task, $MainRoot))
-$e.Add("$ar $a2 $stop (Get-Date PowerShell lu juste avant ; $Minutes min ou 45 appels, deux t" + [char]0xE2 + "ches de ta file $a2 encha" + [char]0xEE + "ner ; le premier seuil atteint).$intText")
+$e.Add("$ar $a2 $stop (Get-Date PowerShell lu juste avant ; $Minutes min ou $callsMax appels, deux t" + [char]0xE2 + "ches de ta file $a2 encha" + [char]0xEE + "ner ; le premier seuil atteint).$intText")
 $e.Add(('Worktree {0} (branche {1}) ; {2}.' -f $Root, $branch, $sc))
 # ELROND-1801 (prio:10, axe 10) : 0a-JOUR-0935 et RECETTE-1355 n'avaient pas de ligne de file donc aucun document de sujet : ces agents recoivent Docs/Sujets/OutilsEtProcessus.md par defaut
 $defaultDocText = if ($Agent -imatch '^(0a|ETAPE0|RECETTE|ESSAIS|INTEG|CLOTURE)-') { ' Si la file n''a aucune ligne de file a ton nom, ton document de sujet par defaut est Docs/Sujets/OutilsEtProcessus.md : ton avancement et ton journal s''y ecrivent.' } else { '' }
@@ -190,7 +193,7 @@ $afterText = if ($After) { (' Apres ton dernier commit vert : lance powershell -
 $diagText = if ($Diag) { ' Diagnostic d' + [char]0xE9 + 'l' + [char]0xE9 + 'gu' + [char]0xE9 + ' : tu lis toi-meme la sortie de gate_test / status.ps1 ; la principale ne la lit jamais, ton rapport donne la cause en une ligne (brief_commun.md 3j).' } else { '' }
 $firstEditText = if ($isReader) { 'Agent de lecture (0a, ETAPE0, RECETTE, ESSAIS, INTEG, CLOTURE) : la regle du premier Edit ne t''est pas imposee, lis ce que ta tache demande puis ecris ton journal et ton rapport' } else { 'premier Edit avant le 6e appel' }
 # ELROND-1824 (prio:281, AX-1) : le budget de 45 appels est depasse presque a chaque fois ; ligne 5 de TOUT enonce : etape VERIFIER avant la 2e tache (un seul appel de test apres le dernier commit) et ce qui n'a pas ete verifie va dans NON VERIFIE du rapport
-$verifText = ' Etape VERIFIER avant toute 2e tache : relis ton diff et lance le test UNE fois apres ton dernier commit (45 appels presque toujours depasses : pas un appel de test par fichier) ; ce que tu n''as PAS verifie faute d''appels s''ecrit dans NON VERIFIE du rapport, jamais en silence.'
+$verifText = ' Etape VERIFIER avant toute 2e tache : relis ton diff et lance le test UNE fois apres ton dernier commit (' + $callsMax + ' appels presque toujours depasses : pas un appel de test par fichier) ; ce que tu n''as PAS verifie faute d''appels s''ecrit dans NON VERIFIE du rapport, jamais en silence.'
 if ($fvmOn) { $verifText += (' Avant la tache : powershell -ExecutionPolicy Bypass -File {0}\Tools\AutoJourney\file_vs_main.ps1 -SansCpp -Prio {1} (code 3 = REFUS : la ligne est C++ ou editeur, ne la fais pas, dis-le au rapport ; PERIMEE = deja dans main).' -f $MainRoot, $Prio) }
 $e.Add(('{0} : {1} ; {6} ; rouge VU puis correctif en deux commits.{2}{3}{4}{5}{7}' -f $tc, $Task, $bugText, $afterText, $diagText, $recText, $firstEditText, $verifText))
 # ELROND-1824 (prio:277, L15-9) : un agent de CODE (ni lecture ni -Bug) dont la tache ne donne ni fichier:ligne ni test rouge (modele ELROND-1123pd : l'enonce donne fichiers, lignes et le test rouge exact) = WARN en queue de la ligne PASS
