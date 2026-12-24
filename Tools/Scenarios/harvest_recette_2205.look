@@ -1,0 +1,4 @@
+harvest_recette_before | OBJET : le Seigneur damne (forme sombre au centre de l ecran, anneau de zone autour) seul sur le sol, le Centre-ville au-dessus de lui, aucune Abomination
+harvest_recette_after_deaths | OBJET : le Seigneur damne au centre de l ecran, sans les 3 Abominations (mortes, cadavres ou rien au sol autour de lui) ; journal Morale.Report : 1 unit with an effect
+harvest_recette_great_harvest | OBJET : le Seigneur damne au centre de l ecran, la zone de la Grande Moisson passee ; journal Morale.Report : 1 unit with an effect apres le Clear
+harvest_recette_combat_deaths | OBJET : le Seigneur damne au centre, des Abominations et des Lanciers de l Aube au contact (ou leurs restes) dans le cercle ; journal Morale.Report
