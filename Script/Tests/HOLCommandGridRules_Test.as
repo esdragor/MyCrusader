@@ -405,3 +405,51 @@ void Test_CGPatrolOnF(FUnitTest& T)
 	Building.bOwnBuilding = true;
 	T.AssertTrue(HOLCommandGridRules::GetOrder(Building, 7).Command == EHOLGridCommandKind::None, "a building selected: F is not the patrol");
 }
+
+// HALDIR-1217 (D1125, Retours\Q-hero-cells-legions.md option B): ONE merged grid for a hero. The hero keeps Q attack-move, S stop, F patrol, V hold on their cells, his
+// abilities (Paladin A Z E; Damned Lord C) keep theirs, and an order's cell yields only when the grid's own command holds it (the necromancer's raise is on V).
+void Test_CGHeroKeepsOrders(FUnitTest& T)
+{
+	FHOLGridContextView Paladin;
+	Paladin.bOwnUnits = true;
+	Paladin.bSoldiers = true;
+	Paladin.bHero = true;
+	Paladin.HeroLevel = 4;
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Paladin, 0).Command == EHOLGridCommandKind::HeroAbility, "the Paladin: A is his cry");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Paladin, 4).Command == EHOLGridCommandKind::AttackMove, "the Paladin keeps Q attack-move beside his abilities");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Paladin, 5).Command == EHOLGridCommandKind::Stop, "the Paladin keeps S stop");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Paladin, 7).Command == EHOLGridCommandKind::Patrol, "the Paladin keeps F patrol");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Paladin, 11).Command == EHOLGridCommandKind::Hold, "the Paladin keeps V hold (nothing else holds V)");
+	T.AssertFalse(HOLCommandGridRules::IsOrderCellTaken(Paladin, 4), "Q is free of the Paladin's abilities");
+
+	FHOLGridContextView Lord = Paladin;
+	Lord.bHero = false;
+	Lord.bDamnedLord = true;
+	Lord.HeroLevel = 10;
+	T.AssertTrue(HOLCommandGridRules::GetCommand(Lord, 10).Command == EHOLGridCommandKind::GreatHarvest, "the Damned Lord: C is the Great Harvest");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Lord, 4).Command == EHOLGridCommandKind::AttackMove, "the Damned Lord keeps Q attack-move beside C");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(Lord, 11).Command == EHOLGridCommandKind::Hold, "the Damned Lord keeps V hold");
+
+	// The cell is taken: a necromancer selected with the hero holds V (raise corpse); the hold yields, the other orders stay.
+	FHOLGridContextView WithNecro = Paladin;
+	WithNecro.bNecromancerUnit = true;
+	int RaiseCell = HOLCommandGridRules::GetRaiseCorpseCell();
+	T.AssertTrue(HOLCommandGridRules::GetCommand(WithNecro, RaiseCell).Command == EHOLGridCommandKind::RaiseCorpse, "the necromancer's raise holds its cell");
+	T.AssertTrue(HOLCommandGridRules::IsOrderCellTaken(WithNecro, RaiseCell), "the raise's cell is taken");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(WithNecro, RaiseCell).Command == EHOLGridCommandKind::None, "the hold yields the cell the raise holds");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(WithNecro, 4).Command == EHOLGridCommandKind::AttackMove, "Q stays beside the necromancer's cells");
+	T.AssertTrue(HOLCommandGridRules::GetOrder(WithNecro, 5).Command == EHOLGridCommandKind::Stop, "S stays beside the necromancer's cells");
+
+	// No cell shows two commands at once (the merged grid reads the grid's command first, the order only where it is none).
+	int Doubles = 0;
+	for (int Cell = 0; Cell < HOLCommandGridRules::GetNumCells(); Cell++)
+	{
+		FHOLGridCommandView OwnCommand = HOLCommandGridRules::GetCommand(WithNecro, Cell);
+		FHOLGridCommandView Order = HOLCommandGridRules::GetOrder(WithNecro, Cell);
+		if (OwnCommand.Command != EHOLGridCommandKind::None && Order.Command != EHOLGridCommandKind::None)
+		{
+			Doubles++;
+		}
+	}
+	T.AssertEquals(0, Doubles, "the merged grid never puts a command and an order on one cell");
+}

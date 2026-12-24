@@ -386,6 +386,12 @@ namespace HOLCommandGridRules
 		return Cells;
 	}
 
+	// D1125 (HALDIR-1217, merged grid of the hero): true when the grid's own command holds the cell (GetCommand), so that the order of that cell yields. STUB (red first): never taken.
+	bool IsOrderCellTaken(const FHOLGridContextView& Context, int Cell)
+	{
+		return false;
+	}
+
 	// GetOrder (cpp 168-183): the orders' panel left of the grid: Q attack-move (soldiers, no king alone), S stop, V hold, D deploy / pack.
 	FHOLGridCommandView GetOrder(const FHOLGridContextView& Context, int Cell)
 	{
