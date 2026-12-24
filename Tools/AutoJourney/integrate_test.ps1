@@ -751,7 +751,7 @@ CommitOn $Repo3 'ge1' 'Source/b.cpp' 'int b;' | Out-Null
 $Ret3 = Join-Path $Tmp 'Retours3'
 $FakeGate = Join-Path $Tmp 'fake_gate.ps1'
 $FakeCalls = Join-Path $Tmp 'fake_gate_calls.txt'
-Put $Tmp 'fake_gate.ps1' "param([string]`$Phase, [string]`$Root, [string]`$Essay, [string]`$RetoursDir)`r`nAdd-Content -Path '$FakeCalls' -Value `"`$Phase|`$Essay|`$Root`"`r`nif (`$Essay -eq 'bad_scn') { 'PASS worktree propre'; 'FAIL E-bad_one.md : commande illisible'; exit 1 }`r`n'PASS tout va bien'; exit 0`r`n"
+Put $Tmp 'fake_gate.ps1' "param([string]`$Phase, [string]`$Root, [string]`$Essay, [string]`$RetoursDir, [switch]`$ByBranch)`r`nAdd-Content -Path '$FakeCalls' -Value `"`$Phase|`$Essay|`$Root|ByBranch=`$ByBranch`"`r`nif (`$Essay -eq 'bad_scn') { 'PASS worktree propre'; 'FAIL E-bad_one.md : commande illisible'; exit 1 }`r`n'PASS tout va bien'; exit 0`r`n"
 function Put-Fiche([string]$Name, [string]$Scn) {
   Put $Ret3 "E-$Name.md" "# [A ESSAYER] E-$Name : a donner`r`n`r`nSTATUT : VU A L ECRAN`r`nLancer UNE commande : ``powershell -ExecutionPolicy Bypass -File C:\wt\Tools\Scenarios\play.ps1 $Scn -Root C:\wt```r`n"
 }
@@ -768,7 +768,8 @@ $R = Run-Essay 'integ-e1' @('-EssayGateScript', $FakeGate, '-RetoursDir', $Ret3)
 $Calls = @(if (Test-Path $FakeCalls) { Get-Content $FakeCalls })
 Check (($R.Code -eq 0) -and ($R.Summary -match 'gate essay : PASS.*good_scn')) 'prio:325: one donnable fiche, gate PASS : row "gate essay : PASS" names the scenario, exit 0' "code=$($R.Code) summary=$($R.Summary) out=$($R.Text)"
 Check (($Calls.Count -eq 1) -and ($Calls[0] -match '^Essay\|good_scn\|')) 'prio:325: the gate is called once, -Phase Essay, for the donnable fiche only (not the LOGIQUE SEULEMENT one)' ($Calls -join ' ; ')
-Check (($Calls.Count -eq 1) -and ($Calls[0] -like "*|$Repo3")) 'prio:325: the gate gets -Root = the integration worktree (the one that holds the new binary)' ($Calls -join ' ; ')
+Check (($Calls.Count -eq 1) -and ($Calls[0] -like "*|$Repo3|*")) 'prio:325: the gate gets -Root = the integration worktree (the one that holds the new binary)' ($Calls -join ' ; ')
+Check (($Calls.Count -eq 1) -and ($Calls[0] -like '*|ByBranch=True')) 'prio:8 (GLORFINDEL-1025t): the integration path passes -ByBranch to the essay gate (fiches belong to a branch, not to the worktree of their play.ps1 -Root)' ($Calls -join ' ; ')
 Put-Fiche 'bad_one' 'bad_scn'
 $R = Run-Essay 'integ-e2' @('-EssayGateScript', $FakeGate, '-RetoursDir', $Ret3)
 Check (($R.Code -eq 1) -and ($R.Summary -match 'INTEGRATE integ-e2 : FAIL') -and ($R.Summary -match 'gate essay : FAIL.*bad_scn')) 'prio:325: a FAIL of the gate on one donnable fiche blocks the pass (exit 1, summary FAIL naming the scenario)' "code=$($R.Code) summary=$($R.Summary)"
