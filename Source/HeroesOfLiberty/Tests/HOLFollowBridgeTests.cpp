@@ -488,4 +488,45 @@ bool FHOLCheatKillUnitIdsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+// CELEBORN-0025b (BUG-moisson-killselected): a kill by hol.Cheat.KillSelected (KillUnitIds -> KillUnitsWhere) must reach the log of deaths that the Dark Lord's Harvest
+// reads (UHOLUnitSubsystem::GetDeathLog = HOLUnitScript::GetRecentDeaths), as a kill in combat does (HOLCombatProcessor.cpp:694). Effect asserted: the log gains one entry
+// per unit killed (type, rising sequence), none for the unit not named, none again on a second call.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLCheatKillFeedsDeathLogTest, "HeroesOfLiberty.Cheat.KillFeedsDeathLog", UE::HeroesOfLiberty::Tests::FollowBridge::Flags)
+
+bool FHOLCheatKillFeedsDeathLogTest::RunTest(const FString& Parameters)
+{
+	using namespace UE::HeroesOfLiberty::Tests::FollowBridge;
+	FWorld Test;
+	if (!Test.Create())
+	{
+		return false;
+	}
+	const uint32 A = Test.Place(FName(TEXT("Spearman")), FVector::ZeroVector);
+	const uint32 B = Test.Place(FName(TEXT("Spearman")), FVector(1000.0, 0.0, 0.0));
+	const uint32 C = Test.Place(FName(TEXT("Spearman")), FVector(2000.0, 0.0, 0.0));
+	if (TestTrue(TEXT("Three units born"), A != 0 && B != 0 && C != 0))
+	{
+		TArray<FHOLUnitDeathRecord> Before;
+		Test.Units->GetDeathLog(Before);
+		TestEqual(TEXT("The log of deaths is empty before the cheat"), Before.Num(), 0);
+		const TArray<uint32> Doomed{ A, B };
+		TestEqual(TEXT("Two units killed by the cheat"), Test.Units->KillUnitIds(Doomed), 2);
+		TArray<FHOLUnitDeathRecord> After;
+		Test.Units->GetDeathLog(After);
+		if (TestEqual(TEXT("The two kills are in the log of deaths (the Harvest counts them)"), After.Num(), 2))
+		{
+			TestEqual(TEXT("The first death names the type"), After[0].TypeName, FName(TEXT("Spearman")));
+			TestEqual(TEXT("The second death names the type"), After[1].TypeName, FName(TEXT("Spearman")));
+			TestTrue(TEXT("The sequence rises"), After[1].Sequence > After[0].Sequence);
+		}
+		TestEqual(TEXT("A second call on the same ids kills nothing"), Test.Units->KillUnitIds(Doomed), 0);
+		TArray<FHOLUnitDeathRecord> Again;
+		Test.Units->GetDeathLog(Again);
+		TestEqual(TEXT("And logs nothing more"), Again.Num(), After.Num());
+		TestTrue(TEXT("The unit not named lives"), UHOLUnitScriptLibrary::IsUnitAlive(Test.World, static_cast<int32>(C)));
+	}
+	Test.Destroy();
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS
