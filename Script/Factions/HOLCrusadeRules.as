@@ -50,8 +50,13 @@ namespace HOLCrusadeRules
 	const int VeteranPercentPerLevel = 8;
 	const int VeteranMaxLevel = 6;
 	// GALADRIEL-1217: the default of the cvar hol.Crusade.VeteranHealthPercent (percent of attack and health per veteran); the cvar reads it.
-	// STUB (red commit): 0 = no veterancy, the old default; the fix commit sets it to 4 (Q-croises-veterance option A).
-	const int VeteranDefaultPercent = 0;
+	// 4 = 4 % of attack and health per veteran (D1122, Q-croises-veterance option A); set the cvar to 0 for the old behaviour (no veterancy).
+	const int VeteranDefaultPercent = 4;
+
+	// GALADRIEL-0235a (D140, Q-croises-veterance): percent of attack and health per veteran (surplus above the envelope); the default is
+	// VeteranDefaultPercent (GALADRIEL-1217, D1122). Declared HERE, not in HOLRpcPlayer.as: a global initializer cannot read a constant or call
+	// a function of another script file ("from a different module"). HOLRpcPlayer.as reads HOLCrusadeRules::CVar_VeteranHealthPercent.
+	const FConsoleVariable CVar_VeteranHealthPercent("hol.Crusade.VeteranHealthPercent", VeteranDefaultPercent);
 
 	int VeteranLevel(int Veterans, int PercentPerVeteran)
 	{
