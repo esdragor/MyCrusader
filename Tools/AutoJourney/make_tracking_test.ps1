@@ -66,6 +66,26 @@ try {
   Ok 'fleche deja presente (avancement) : UNE fleche, pas deux' ($s2 -cmatch '(?m)^- en cours -> Docs/Sujets/S\.md\r?$') $s2
   Ok 'ligne sans fleche : la fleche est ajoutee une fois' ($q2 -cmatch '(?m)^- \[ \] \{prio:6 wt:libre\} \(sans C\+\+\) sans fleche -> Docs/Sujets/S\.md\r?$' -and $s2 -cmatch '(?m)^- sans fleche -> Docs/Sujets/S\.md\r?$') ($q2 + $s2)
   Ok 'aucune double fleche generee' (($q2 + $s2) -notmatch '-> Docs/\S+ -> Docs/') ($q2 + $s2)
+  # prio:6 (GALADRIEL-1025t) : etiquettes (editeur) / (utilisateur) : la file generee les montre telles quelles, un decompte est imprime, et une tache qui cite un .uasset ou un DA_Art_ sans l'une des deux etiquettes recoit un WARN (jamais un echec)
+  Put 'Auto_Journey_File.md' @('# File', $begin, $end)
+  Put 'EtapeDefini.md' @('# Etapes', $begin, $end)
+  Put 'Docs/Sujets/S.md' @('# S', "## $T",
+    '- [ ] {prio:1 wt:libre} (sans C++, editeur) regenerer les cartes',
+    "- [ ] {prio:2 wt:libre} (Interface, utilisateur) valider la planche d'Arwen",
+    '- [ ] {prio:3 wt:libre} (sans C++) regenerer UnitTypes.uasset',
+    '  - suite de trois',
+    '- [~] {prio:4 wt:libre} (script) DA_Art_Skeleton manquant',
+    "- [ ] {prio:5 wt:libre} (sans C++, $($e)diteur) regenere Technologies.uasset",
+    '- [ ] {prio:6 wt:libre} (sans C++) rien de special',
+    '- [ ] {prio:7 wt:libre} (sans C++) valider avec l utilisateur dans le texte seulement')
+  Run @()
+  $q3 = Get 'Auto_Journey_File.md'
+  Ok 'etiquettes : la file generee garde (editeur) et (utilisateur) tels quels' ($code -eq 0 -and $q3 -match '(?m)^- \[ \] \{prio:1 wt:libre\} \(sans C\+\+, editeur\) regenerer' -and $q3 -match "(?m)^- \[ \] \{prio:2 wt:libre\} \(Interface, utilisateur\) valider") ("code $code`n" + $q3)
+  Ok 'etiquettes : decompte imprime (editeur=2 utilisateur=1, accent accepte)' ($out -match 'etiquettes : editeur=2 utilisateur=1') $out
+  Ok 'etiquettes : WARN pour .uasset (prio:3) et DA_Art_ (prio:4) sans etiquette, document et ligne nommes' (@([regex]::Matches($out, 'WARN ETIQUETTE')).Count -eq 2 -and $out -match 'WARN ETIQUETTE Docs/Sujets/S\.md:5 prio:3' -and $out -match 'WARN ETIQUETTE Docs/Sujets/S\.md:7 prio:4') $out
+  Ok 'etiquettes : aucun WARN pour une tache etiquetee (prio:1, 2, 5), sans asset (prio:6) ni pour le mot dans le texte (prio:7)' ($out -notmatch 'WARN ETIQUETTE [^\r\n]*prio:(1|2|5|6|7)\b') $out
+  Run @('-Check')
+  Ok 'etiquettes : -Check a jour = code 0 malgre les WARN, WARN et decompte aussi imprimes' ($code -eq 0 -and $out -match 'a jour' -and $out -match 'WARN ETIQUETTE' -and $out -match 'etiquettes : editeur=2 utilisateur=1') "code $code $out"
 } finally { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 if ($script:fails) { Write-Output "make_tracking_test : $($script:fails) FAIL"; exit 1 }
 Write-Output 'make_tracking_test : PASS'; exit 0
