@@ -52,7 +52,8 @@ namespace HOLCrusadeRules
 
 	int VeteranLevel(int Veterans, int PercentPerVeteran)
 	{
-		return 1;
+		const int Bonus = Math::Max(Veterans, 0) * Math::Max(PercentPerVeteran, 0);
+		return Math::Min(1 + Bonus / VeteranPercentPerLevel, VeteranMaxLevel);
 	}
 
 	const int MiniCrusadePercent = 30;
