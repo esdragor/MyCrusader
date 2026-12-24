@@ -1,6 +1,6 @@
-# [À RÉPONDRE] Contournement de la mêlée par le dernier arrivé : exception du détecteur, FarPlaceGap plus bas, ou rien ? (ELROND-1925, prio:64, D1115)
+# [RÉPONDU 2026-12-24] Contournement de la mêlée par le dernier arrivé : exception du détecteur, FarPlaceGap plus bas, ou rien ? (ELROND-1925, prio:64, D1115)
 
-Date : 2026-12-23 19:3x. Statut : [À RÉPONDRE]. Code : aucun changement de règle ni de détecteur (valeur par défaut = C, mesure seule, aucun C++).
+Date : 2026-12-23 19:3x. Statut : REPONDU le 2026-12-24 (REPONSES-1020). Code : aucun changement de règle ni de détecteur (valeur par défaut = C, mesure seule, aucun C++).
 
 ## Contexte (mesure demandée par D1115, scénarios `melee_crowd`, `melee_crowd_gap08`, `melee_crowd_gap04`, commande `Tools\Tests\melee_crowd_measure.ps1 -Name <scénario>`)
 9 Hommes d'armes du joueur en attack-move contre 1 Héros ennemi immobile (sans cerveau d'IA) ; `hol.Sanity.DumpUnit -3` journalise les unités à chaque pas (0,05 s) ; le script relit le chemin, le net, les virages (même calcul que `HOLSanityRules.cpp:66-92`, segments de 40 cm) et les demi-tours (> 90 degrés) du DERNIER arrivé, du premier pas en marche au premier coup porté. Règle non touchée (`HOLCombatProcessor.cpp:3499-3521`).
@@ -32,3 +32,4 @@ Aucune valeur de FarPlaceGap ne règle le cas « 1 ennemi, plus de place » (voi
 
 ## Valeur par défaut codée
 C : aucune règle ni détecteur changés ; seuil du test = `-MaxPathRatio 1.25 -MaxTurnDegrees 180 -MaxReversals 0` dans `Tools\Tests\melee_crowd_measure.ps1` (une ligne à changer).
+Réponse (utilisateur, 2026-12-24, REPONSES-1020) : C maintenant (aucun changement du détecteur ni de `FarPlaceGap`), PUIS une tâche de règle D641 : attendre derrière la ligne ou longer d'un seul côté sans demi-tour quand il n'y a plus de place. Décision D1127 (`Docs\GDD\Systemes\07_UnitesCombatEtControle\MeleeEtMarcheEnBloc.md`), tâche prio:63 (travail). Fiche archivée dans `Docs\Archive\Retours_2026-12-24\`.

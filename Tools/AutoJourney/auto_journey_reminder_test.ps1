@@ -66,6 +66,14 @@ Check (($ctx -match 'autant que la seance en contient') -and ($ctx -notmatch 'de
 Check ($res -notmatch '(?i)deux vagues par s.ance') 'resume : plus de deux vagues par seance'
 Check (($res -match '(?i)arri.re-plan') -and ($res -match 'commit_docs') -and ($res -match '(?i)-Recette') -and ($res -match '8 h')) 'resume : arriere-plan, commit_docs avant sync, recette, 8 h sur demande'
 Check (($res -match '(?i)autant que la s.ance en contient') -and ($res -match 'ETAPE0|étape 0') -and ($res -match '(?i)d.j. commit')) 'resume : une vague par chef autant que la seance en contient ; ETAPE0 anti-doublon'
+# prio:4 (demande de l'utilisateur 2026-12-24, ELROND-1025t) : agent DECOUPEUR avant chaque vague, branche dans ETAPE0 / chef de vague
+$aj = [IO.File]::ReadAllText((Join-Path $Root 'Auto_Journey.md'), [Text.Encoding]::UTF8)
+$ajDec = [regex]::Match($aj, '(?m)^.*DECOUPEUR.*$').Value
+Check (($ajDec -match 'DECOUPEUR') -and ($ajDec -match '(?i)une session d.agent') -and ($ajDec -match 'premier Edit') -and ($ajDec -match 'fichier:ligne')) 'Auto_Journey.md : DECOUPEUR, ligne = une session d agent, fichier:ligne du premier Edit'
+Check (($ajDec -match '(?i)sous-lignes') -and ($ajDec -match '(?i)script d.abord') -and ($ajDec -match '(?i)lot C\+\+')) 'Auto_Journey.md : ligne trop grosse eclatee en sous-lignes [ ], script d abord, lot C++ ensuite'
+Check (($ajDec -match 'ETAPE0') -and ($ajDec -match '(?i)chef de vague') -and ($ajDec -match '(?i)avant (chaque|le lancement)')) 'Auto_Journey.md : le DECOUPEUR est branche dans ETAPE0 / le chef de vague, avant chaque vague'
+Check (($ctx -match 'DECOUPEUR') -and ($ctx -match 'premier Edit') -and ($ctx -match '(?i)sous-lignes') -and ($ctx -match '(?i)une session d.agent')) 'hook : DECOUPEUR avant chaque vague, premier Edit, sous-lignes, une session d agent'
+Check (($res -match 'DECOUPEUR') -and ($res -match 'premier Edit') -and ($res -match '(?i)sous-lignes')) 'resume : DECOUPEUR avant chaque vague, premier Edit, sous-lignes'
 $resLines = @($res -split "`r?`n")
 if ($resLines[-1] -eq '') { $resLines = $resLines[0..($resLines.Count - 2)] }
 Check ($resLines.Count -le 40) 'resume : 40 lignes au plus' ([string]$resLines.Count)

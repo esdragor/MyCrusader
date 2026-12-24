@@ -28,6 +28,7 @@ param(
   [string]$EtapeFile = '',                 # Close (L90 / L12-6) : EtapeDefini.md a relire (defaut <copie principale>\EtapeDefini.md) ; son dossier est le depot git qui porte main
   [string]$MainDir = '',                   # Report : copie principale a controler (defaut = la vraie ; sert aux tests de gate_test)
   [string]$ReportFile = '',               # Report (L14-6) : rapport de l'agent (Docs\Rapports\<AGENT>.md) dont le champ TEST_ROUGE est controle
+  [switch]$ByBranch,                     # Essay (GLORFINDEL-1025t, prio:8) : une fiche E-*.md appartient a ses BRANCHES (ligne 'branches:'), pas au worktree de son -Root : le -Root de la commande play.ps1 peut etre celui d'un autre worktree (integrate.ps1 le passe) ; tip des branches, play.ps1 du meme -Root que la commande et scenario present dans -Root restent controles
   [string]$Essay = '',                   # Essay : nom de l'essai (E-<nom>.md de Retours\) dont les branches citees doivent etre dans le worktree ; defaut : tous les E-*.md ouverts
   [double]$MinFreeVirtualGB = 8,           # Launch (L12-1c) : memoire virtuelle libre sous ce seuil = WARN (2026-11-12 : builds et jeux qui echouent faute de memoire)
   [string]$EngineRoot = 'C:\UE\UE_5.8_HOL', # Launch (L12-1c) : un cl.exe dont aucun ancetre ne cite ce moteur = compilation d'un AUTRE moteur (ProjectShiva sur AS_3...) = WARN
@@ -472,6 +473,34 @@ if ($Phase -eq 'Report' -and $ReportFile -and (Test-Path $ReportFile)) {
   if ($l283T -and $l283T -match '(?<![\d/])0\s*/\s*0(?![\d/])') { Say 'FAIL' ("L28-3 : TESTS vaut 0/0 (aucun test lance) : " + $l283T.Trim()) }
   elseif ($l283T) { Say 'PASS' 'L28-3 : TESTS ne vaut pas 0/0' }
 }
+# prio:5 (FARAMIR-1025t, 2026-12-24 ; elrond-v12-0115 verte chez son agent, regression 'net hero return' vue seulement a INTEG-0222) : une branche qui touche Net/, la replication,
+# les RPC (partie quick_check `net`) ou le heros (partie `hero`) n'est prete que si le rapport porte `PARTIES_RESEAU: net vert N/N a HH:MM ; hero vert N/N a HH:MM` (chaque partie requise).
+# Champ absent ou partie rouge / sans compte = FAIL ; `NON VU : <raison>` = WARN (dit au rapport, jamais en silence). Meme regle pour tout agent, integration comprise. Test : gate_test.ps1 -Only netparts.
+if ($Phase -eq 'Report' -and $Root -and (Test-Path $Root)) {
+  $npFiles = @(git -C $Root diff --name-only 'main...HEAD' 2>$null | Where-Object { $_ })
+  $npNeed = @()
+  if (@($npFiles | Where-Object { $_ -cmatch '^(Source|Script)/' -and $_ -cmatch '(^|/)Net/|/Net[A-Z]|Replic|Rpc|RPC' }).Count -gt 0) { $npNeed += 'net' }
+  if (@($npFiles | Where-Object { $_ -cmatch '^(Source|Script)/.*Hero(?!esOfLiberty)' }).Count -gt 0) { $npNeed += 'hero' }
+  if ($npNeed.Count -eq 0) { Say 'PASS' 'RESEAU-PARTIES : le diff main...HEAD ne touche ni Net/, ni replication / RPC, ni heros' }
+  elseif (-not $ReportFile -or -not (Test-Path $ReportFile)) { Say 'WARN' ("RESEAU-PARTIES : le diff touche " + ($npNeed -join ' + ') + " : donner -ReportFile (champ PARTIES_RESEAU) pour le controle") }
+  else {
+    $npLine = @(Get-Content $ReportFile -Encoding UTF8 | Where-Object { $_ -match 'PARTIES_RESEAU\s*:' }) | Select-Object -First 1
+    if (-not $npLine) { Say 'FAIL' ("RESEAU-PARTIES : le diff touche " + ($npNeed -join ' + ') + " : champ PARTIES_RESEAU absent du rapport (quick_check -Parts " + ($npNeed -join ',') + " vu vert, ou 'NON VU : <raison>')") }
+    else {
+      $npVal = ($npLine -replace '^.*?PARTIES_RESEAU\s*:\s*', '').Trim()
+      $npBad = @()
+      foreach ($npPart in $npNeed) {
+        $npSeg = @($npVal -split '[;|]' | Where-Object { $_ -match ('(?i)^\s*' + $npPart + '\b') }) | Select-Object -First 1
+        $npOk = $false
+        if ($npSeg -and $npSeg -match '(?i)\bvert\b' -and $npSeg -match '(\d+)\s*/\s*(\d+)') { $npOk = ([int]$Matches[1] -gt 0 -and $Matches[1] -eq $Matches[2]) }
+        if (-not $npOk) { $npBad += $npPart }
+      }
+      if ($npBad.Count -eq 0) { Say 'PASS' ("RESEAU-PARTIES : " + ($npNeed -join ' + ') + " vu vert au rapport : " + $npVal) }
+      elseif ($npVal -match '(?i)non\s+vu\s*:\s*\S.{9,}') { Say 'WARN' ("RESEAU-PARTIES : " + ($npBad -join ' + ') + " NON VU (raison au rapport) : " + $npVal) }
+      else { Say 'FAIL' ("RESEAU-PARTIES : partie(s) " + ($npBad -join ' + ') + " pas vue(s) verte(s) avec un compte N/N (le diff touche " + ($npNeed -join ' + ') + ") : " + $npVal) }
+    }
+  }
+}
 # L28-4 (SAURON-1125ma) : le rapport de l'agent (Docs\Rapports\<AGENT>.md) et sa ligne d'EtapeDefini doivent exister, sinon FAIL (l'agent suivant commencerait par le rattrapage)
 if ($Phase -eq 'Report' -and $AgentName) {
   $l284Rap = Join-Path $Main ('Docs\Rapports\' + $AgentName + '.md')
@@ -572,22 +601,25 @@ if ($Phase -eq 'Essay') {
           $cr = & $normP $cmdRoot.Groups[1].Value
           $cp = & $normP $cmdPlay.Groups[1].Value
           $cmdOk = $true
-          if ($cr -ne $rootGate) { $cmdOk = $false; Say 'FAIL' ("{0} : le -Root de la commande differe du -Root du gate ({1} / {2}) : la commande donnee n'est pas celle du worktree verifie" -f $ef.Name, $cmdRoot.Groups[1].Value, $Root) }
+          if ($cr -ne $rootGate -and -not $ByBranch) { $cmdOk = $false; Say 'FAIL' ("{0} : le -Root de la commande differe du -Root du gate ({1} / {2}) : la commande donnee n'est pas celle du worktree verifie" -f $ef.Name, $cmdRoot.Groups[1].Value, $Root) }
           if ($cp -ne ($cr + '\tools\scenarios\play.ps1')) { $cmdOk = $false; Say 'FAIL' ("{0} : play.ps1 d'un autre worktree que son -Root ({1} avec -Root {2}) : un worktree en rebuild ne lance rien (deploy_far 2026-11-25)" -f $ef.Name, $cmdPlay.Groups[1].Value, $cmdRoot.Groups[1].Value) }
           if (-not (Test-Path (Join-Path $Root ('Tools\Scenarios\' + $cmdName.Groups[1].Value + '.txt')))) { $cmdOk = $false; Say 'FAIL' ("{0} : scenario {1} introuvable dans {2}\Tools\Scenarios : la commande ne lancerait rien" -f $ef.Name, $cmdName.Groups[1].Value, $Root) }
           # L29-5 (HALDIR-1127m1) : la ligne doit etre CELLE QUE GENERE essay_command.ps1 (un seul outil ecrit la commande : ordre, -ExecutionPolicy Bypass, -Hidden / -TimeoutSec en fin).
           if ($cmdOk) {
             $genTool = Join-Path $PSScriptRoot 'essay_command.ps1'
-            $genArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $genTool, '-Name', $cmdName.Groups[1].Value, '-Root', $Root, '-Check', $cmd)
+            # -ByBranch : la forme de la commande est verifiee contre le -Root DE LA COMMANDE (un autre worktree, qui peut ne plus exister : alors pas de controle de forme)
+            $genRoot = $(if ($ByBranch -and $cr -ne $rootGate) { $cmdRoot.Groups[1].Value } else { $Root })
+            $genArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $genTool, '-Name', $cmdName.Groups[1].Value, '-Root', $genRoot, '-Check', $cmd)
             if ($cmd -match '(?i)\s-Hidden(\s|`|$)') { $genArgs += '-Hidden' }
             $genTo = [regex]::Match($cmd, '(?i)\s-TimeoutSec\s+(\d+)')
             if ($genTo.Success) { $genArgs += @('-TimeoutSec', $genTo.Groups[1].Value) }
-            if (Test-Path $genTool) {
+            if ((Test-Path $genTool) -and (Test-Path -LiteralPath $genRoot -PathType Container)) {
               $genOut = @(& powershell.exe @genArgs 2>&1 | ForEach-Object { "$_" })
               if ($LASTEXITCODE -ne 0) { $cmdOk = $false; Say 'FAIL' ("{0} : la commande n'est pas celle que genere Tools\AutoJourney\essay_command.ps1 -Name {1} -Root <worktree> (L29-5) : {2}" -f $ef.Name, $cmdName.Groups[1].Value, (($genOut -join ' | ') -replace '\s+', ' ')) }
             }
           }
-          if ($cmdOk) { Say 'PASS' ("{0} : commande exacte valide ({1} -Root {2}, scenario {3} present, generee par essay_command.ps1)" -f $ef.Name, 'play.ps1', $Root, $cmdName.Groups[1].Value) }
+          if ($cmdOk -and $ByBranch -and $cr -ne $rootGate) { Say 'PASS' ("{0} : fiche rattachee a sa branche, pas a un worktree : commande d'un autre -Root ({1}) acceptee (-ByBranch), scenario {2} present dans {3}" -f $ef.Name, $cmdRoot.Groups[1].Value, $cmdName.Groups[1].Value, $Root) }
+          elseif ($cmdOk) { Say 'PASS' ("{0} : commande exacte valide ({1} -Root {2}, scenario {3} present, generee par essay_command.ps1)" -f $ef.Name, 'play.ps1', $Root, $cmdName.Groups[1].Value) }
         }
       }
       $named = $true

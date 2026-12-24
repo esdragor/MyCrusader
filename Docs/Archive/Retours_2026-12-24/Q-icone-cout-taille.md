@@ -1,4 +1,4 @@
-# [A REPONDRE] Q-icone-cout-taille : taille de l'icone de ressource dans la ligne de cout de l'infobulle
+# [RÉPONDU 2026-12-24] Q-icone-cout-taille : taille de l'icone de ressource dans la ligne de cout de l'infobulle
 
 Contexte : la ligne de cout de l'infobulle d'une case (UHOLGridCell::ShowCost, Source/HeroesOfLibertyUI/Widgets/HOLGridCell.cpp) dessine l'icone T_Res_* de chaque ressource a la place du carre colore (8 px, MarkerSize) des que la texture est importee. Taille posee : 14 px (`CostIconSize`, HOLGridCell.cpp:30), a peu pres la hauteur du texte du montant ; la case de commande elle-meme fait environ 32 px. Les textures T_Res_* ne sont pas encore importees (assets) : aujourd'hui le joueur voit toujours le carre ; la taille ne se juge a l'oeil qu'avec les textures.
 
@@ -14,4 +14,5 @@ Consequences visibles : seulement la taille de l'icone a cote de chaque montant 
 Recommandation : A, a rejuger quand les textures T_Res_* seront importees (balayage 12 / 14 / 18 px cote a cote a ce moment-la).
 Valeur par defaut codee : A, derriere la constante `CostIconSize` (HOLGridCell.cpp:30), une ligne a changer.
 
-Statut : sans reponse, A applique. Agent : FARAMIR-2047b.
+Statut : REPONDU A le 2026-12-24 (REPONSES-1020). Agent : FARAMIR-2047b.
+Réponse (utilisateur, 2026-12-24, REPONSES-1020) : A (Recommandé) : 14 px (`CostIconSize`), défaut codé ; aucun travail neuf ; à rejuger 12 / 14 / 18 px quand les `T_Res_*` seront importées. Décision D1126 (`Docs\GDD\Systemes\15_Interface\GrilleDeCommandes.md`). Fiche archivée dans `Docs\Archive\Retours_2026-12-24\`.

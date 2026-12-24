@@ -88,6 +88,56 @@ if ($Only -eq 'merge') {
   Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc L27 prio:19 seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
   if ($Fails -gt 0) { exit 1 } else { exit 0 }
 }
+# --- prio:5 (FARAMIR-1025t, 2026-12-24) : branche prete = parties reseau de quick_check VUES vertes. elrond-v12-0115 etait verte chez son agent, la regression
+# 'net hero return' n'a ete vue qu'a l'integration (INTEG-0222). session_gate -Phase Report : si le diff main...HEAD de -Root touche Net/, la replication, les RPC (net)
+# ou le heros (hero), le champ PARTIES_RESEAU du rapport doit dire vert pour chaque partie requise ; absent / rouge = FAIL, « NON VU : <raison> » = WARN.
+# Teste sur le chemin ordinaire ET sur -Integration -AgentName (brief_commun 3n). Lancer ce seul bloc : powershell -File gate_test.ps1 -Only netparts
+$NpMain = Join-Path $Tmp 'np_main'
+New-Item -ItemType Directory -Path (Join-Path $NpMain 'Docs\Rapports') -Force | Out-Null
+$NpRepo = Join-Path $Tmp 'HeroesOfLiberty-NpFake'
+New-Item -ItemType Directory -Path $NpRepo -Force | Out-Null
+& git.exe -C $NpRepo init -q -b main 2>&1 | Out-Null
+Set-Content -Path (Join-Path $NpRepo 'readme.txt') -Value 'x'
+& git.exe -C $NpRepo add . 2>&1 | Out-Null
+& git.exe -C $NpRepo -c user.name=t -c user.email=t@t commit -q -m init 2>&1 | Out-Null
+function Invoke-NpGate([string]$RelFile, [string]$ReportText, [string]$Mode) {
+  & git.exe -C $NpRepo checkout -q -B ('np-' + [guid]::NewGuid().ToString('N').Substring(0, 6)) main 2>&1 | Out-Null
+  $f = Join-Path $NpRepo $RelFile
+  New-Item -ItemType Directory -Path (Split-Path -Parent $f) -Force | Out-Null
+  Set-Content -Path $f -Value 'x'
+  & git.exe -C $NpRepo add . 2>&1 | Out-Null
+  & git.exe -C $NpRepo -c user.name=t -c user.email=t@t commit -q -m 'change' 2>&1 | Out-Null
+  $rf = Join-Path $Tmp ('np-rapport-' + [guid]::NewGuid().ToString('N').Substring(0, 6) + '.md')
+  Set-Content -Path $rf -Encoding UTF8 -Value $ReportText
+  $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Gate, '-Phase', 'Report', '-Root', $NpRepo, '-MainDir', $NpMain, '-ReportFile', $rf, '-AgentName', $(if ($Mode -eq 'integration') { 'INTEG-NP' } else { 'NEW-NP' }))
+  if ($Mode -eq 'integration') { $a += '-Integration' }
+  & powershell.exe @a 2>&1 | Out-String
+}
+foreach ($npMode in 'ordinaire', 'integration') {
+  $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' 'TEST_ROUGE: vu a 10:00 : 1/2' $npMode
+  Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*PARTIES_RESEAU' -and -not ($r -match '(?m)^PASS .*RESEAU-PARTIES')) "prio:5 report ($npMode) : Script/Net/ touche, champ PARTIES_RESEAU absent -> FAIL" $r
+  $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TEST_ROUGE: vu a 10:00 : 1/2`nPARTIES_RESEAU: net vert 14/14 a 10:40" $npMode
+  Check ($r -match '(?m)^PASS .*RESEAU-PARTIES' -and -not ($r -match '(?m)^(FAIL|WARN) .*RESEAU-PARTIES')) "prio:5 report ($npMode) : Script/Net/ touche, net vert 14/14 -> PASS" $r
+  $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TESTS: 5/5 ; TESTS_TAUTOLOGIQUES: 0 ; PARTIES_RESEAU: net vert 14/14 a 10:40" $npMode
+  Check ($r -match '(?m)^PASS .*RESEAU-PARTIES' -and -not ($r -match '(?m)^(FAIL|WARN) .*RESEAU-PARTIES')) "prio:5 report ($npMode) : champ PARTIES_RESEAU en fin de la ligne TESTS (agent_rules_test compte 16 lignes de champ) -> PASS" $r
+  $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TEST_ROUGE: vu a 10:00 : 1/2`nPARTIES_RESEAU: net rouge 12/14 a 10:40" $npMode
+  Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*net' -and -not ($r -match '(?m)^PASS .*RESEAU-PARTIES')) "prio:5 report ($npMode) : net rouge 12/14 -> FAIL" $r
+  $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "PARTIES_RESEAU: NON VU : binaire perime et file de build occupee" $npMode
+  Check ($r -match '(?m)^WARN .*RESEAU-PARTIES.*NON VU' -and -not ($r -match '(?m)^FAIL .*RESEAU-PARTIES')) "prio:5 report ($npMode) : NON VU avec raison -> WARN (jamais en silence), pas de FAIL" $r
+  $r = Invoke-NpGate 'Script/Hero/HOLNpHeroReturn.as' "PARTIES_RESEAU: net vert 14/14 a 10:40" $npMode
+  Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*hero' -and -not ($r -match '(?m)^PASS .*RESEAU-PARTIES')) "prio:5 report ($npMode) : Script/Hero/ touche, seule la partie net est verte -> FAIL (hero manque)" $r
+  $r = Invoke-NpGate 'Script/Hero/HOLNpHeroReturn.as' "PARTIES_RESEAU: net vert 14/14 a 10:40 ; hero vert 5/5 a 10:50" $npMode
+  Check ($r -match '(?m)^PASS .*RESEAU-PARTIES' -and -not ($r -match '(?m)^(FAIL|WARN) .*RESEAU-PARTIES')) "prio:5 report ($npMode) : Script/Hero/ touche, net et hero verts -> PASS" $r
+  $r = Invoke-NpGate 'Source/HeroesOfLiberty/Units/HOLReplicatedThing.cpp' "PARTIES_RESEAU: hero vert 5/5" $npMode
+  Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*net') "prio:5 report ($npMode) : replication (C++) touchee sans partie net -> FAIL" $r
+  $r = Invoke-NpGate 'Docs/Sujets/NpDoc.md' 'TEST_ROUGE: vu a 10:00 : 1/2' $npMode
+  Check (-not ($r -match '(?m)^(FAIL|WARN) .*RESEAU-PARTIES')) "prio:5 report ($npMode) : diff sans fichier reseau / heros -> aucun FAIL ni WARN RESEAU-PARTIES" $r
+}
+if ($Only -eq 'netparts') {
+  Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
+  Write-Output ("=> {0} PASS, {1} FAIL ({2} s) [bloc prio:5 PARTIES_RESEAU seul]" -f $Passes, $Fails, [int]((Get-Date) - $T0).TotalSeconds)
+  if ($Fails -gt 0) { exit 1 } else { exit 0 }
+}
 # --- prio:332 (FARAMIR-0955) : l'etape de cloture (session_gate -Phase Close) releve les rapports NON SUIVIS de Docs\Rapports de la copie
 # principale aux fins de ligne MELEES (Write en LF puis Add-Content en CRLF), les nomme en WARN puis lance eol_check -Fix sur eux (CRLF, jamais
 # git add). Ni les rapports propres, ni les rapports LF seuls, ni un fichier SUIVI mixte hors Docs\Rapports ne sont touches. Teste sur le chemin
