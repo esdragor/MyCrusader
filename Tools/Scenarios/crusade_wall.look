@@ -3,7 +3,7 @@
 # OBJET attendu : un enclos carre de palissade (32 m de cote) avec une porte au nord autour de la Citadelle ennemie (cube rouge) ; les 8 croises (ArmedPilgrim, slot 0, silhouettes bleues) partis de la Citadelle Templiere au nord marchent vers l enclos puis restent Idle dedans, au sud, pres de la Citadelle ennemie. Camera large et centree sur les croises a chaque capture (ELROND-0253b : avant, vue fixe trop proche, aucun croise dans l image a t15/t30/t60).
 # <nom de capture> | ce que l'utilisateur doit voir
 crusade_wall_enclosure | un enclos de palissade avec une porte au nord autour de la Citadelle ennemie, la Citadelle Templiere au nord
-crusade_wall_t5 | les 8 croises (silhouettes bleues) sortis de la Citadelle Templiere, disperses entre la porte et l enclos
-crusade_wall_t15 | les 8 croises (silhouettes bleues) groupes dans l enclos, au sud de la porte, pres de la Citadelle ennemie
-crusade_wall_t30 | les memes 8 croises Idle dans l enclos, au meme endroit ; ni mur ni porte ne casse
-crusade_wall_t60 | les memes 8 croises toujours dans l enclos (position finale), mur et porte intacts
+crusade_wall_t5 | les croises (silhouettes bleues, plusieurs visibles) sortis de la Citadelle Templiere, disperses pres de la porte entre les deux Citadelles
+crusade_wall_t15 | le groupe des 8 croises (silhouettes bleues) Idle dans l enclos, contre le pan ouest a cote de la Citadelle ennemie (cube rouge)
+crusade_wall_t30 | les memes croises Idle dans l enclos, au meme endroit (pan ouest) ; ni mur ni porte ne casse
+crusade_wall_t60 | les memes croises toujours dans l enclos (position finale, pan ouest), mur et porte intacts

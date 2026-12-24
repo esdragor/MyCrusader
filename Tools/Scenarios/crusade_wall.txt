@@ -53,19 +53,33 @@ note 3. L appel de croisade sur la Citadelle ennemie derriere l enclos.
 hol.Crusade.Request -12800 -8600
 waitlog RpcCrusade: slot 0 call made
 waitlog crusaders born
+# ELROND-0253b : camera large (Zoom absolu : -10 puis 11 butent, puis -6 recule), re-centree sur les croises avant chaque capture (positions lues au Units report du 02:34-02:37).
+hol.Camera.Zoom -10
+hol.Camera.Zoom 11
+hol.Camera.Zoom -6
+hol.Camera.Focus -11900 -7300
+frames 10
 hol.Units.Report 60
 wait 5
 hol.Units.Report 60
+hol.Camera.Focus -11900 -7300
+frames 3
 capture crusade_wall_t5
 wait 10
 hol.Units.Report 60
+hol.Camera.Focus -12760 -9100
+frames 3
 capture crusade_wall_t15
 wait 15
 hol.Units.Report 60
+hol.Camera.Focus -12760 -9100
+frames 3
 capture crusade_wall_t30
 hol.Build.Report
 wait 30
 hol.Units.Report 60
+hol.Camera.Focus -12760 -9100
+frames 3
 capture crusade_wall_t60
 hol.Build.Report
 hol.Test.Sanity
