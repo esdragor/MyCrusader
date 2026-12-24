@@ -16,11 +16,15 @@ namespace HOLGridFaceBridgeScript
 		CellView.Ability = Ability;
 		CellView.bGreyed = bGreyed;
 		CellView.CooldownSeconds = CommandCooldownSeconds;
+		CellView.bPack = bPack;
 
 		FHOLGridFaceFacts Facts;
 		Facts.CooldownSeconds = FactCooldownSeconds;
 		Facts.UnlockLevel = UnlockLevel;
 		Facts.Numbers = Numbers;
+		Facts.bQueueFull = bQueueFull;
+		Facts.bTierBlocked = bTierBlocked;
+		Facts.bMissingResources = bMissingResources;
 
 		FHOLGridCellLookView Look = HOLCommandGridFace::GetCellFace(CellView, Facts);
 		FHOLGridFaceAnswer Answer;
