@@ -4,6 +4,7 @@
 #  2. CLASSE : chaque ligne ouverte est classee d'apres ses ETIQUETTES (le premier groupe entre parentheses apres {prio:N wt:X}) :
 #     "C++" (etiquette C++ sans "sans C++"), "editeur" (etiquette editeur), "C++ et editeur", sinon "script seul" ;
 #     un agent sans C++ ne recoit ni une ligne "C++" ni une ligne "editeur" (prio:317 : Haldir improductif des vagues 1 et 3).
+#     prio:6 bis (ELROND-1625t) : une ligne qui cite un .uasset, un DA_Art_ ou un import Content/ sans etiquette (editeur) est classee editeur d office (ligne ETIQUETTE_MANQUANTE) ; (sans editeur) l en dispense.
 # Usage : powershell -ExecutionPolicy Bypass -File <worktree>\Tools\AutoJourney\file_vs_main.ps1 [-File <Auto_Journey_File.md>] [-Repo <depot>] [-Main main]
 #   Sortie : une ligne "PERIMEE L<n> prio:<N> wt:<W> : ..." par ligne perimee, une ligne "CLASSE L<n> prio:<N> wt:<W> : <classe>" par
 #   ligne ouverte, puis "file_vs_main : N ouverte(s), P perimee(s) ; C++=a editeur=b C++ et editeur=c script seul=d".
@@ -74,11 +75,24 @@ function Get-Labels([string]$Line) {
     return $Line.Substring($i + 1)
 }
 
-function Get-Class([string]$Labels) {
+function Test-EditorOptOut([string]$Labels) {
+    # (sans editeur) : la tache cite un asset sans en dependre (ex. verifier qu aucun .uasset n est touche)
+    return ($Labels -match ('(?i)\bsans\s+[e' + [char]0xE9 + ']diteur'))
+}
+
+function Test-ImplicitEditor([string]$Labels, [string]$Line) {
+    # prio:6 bis (ELROND-1625t) : une tache ouverte qui cite un .uasset, un DA_Art_ ou un import Content/ SANS etiquette editeur est une tache d editeur
+    # (bilan 2026-12-24 : la L11 d import d icones .uasset n avait pas l etiquette, ETAPE0 l a lancee a un agent sans C++). (sans editeur) l en dispense.
+    if ($Labels -match ('(?i)\b[e' + [char]0xE9 + ']diteur')) { return $false }   # etiquette ecrite : rien a ajouter (un (sans editeur) la rend aussi inutile)
+    if (Test-EditorOptOut $Labels) { return $false }
+    return ($Line -match '(?i)\.uasset\b|\bDA_Art_|\bimport\w*\b[^.;|]{0,60}\bContent[\\/]')
+}
+
+function Get-Class([string]$Labels, [bool]$ForceEditor = $false) {
     $eacute = [string][char]0xE9
     $sansCpp = [regex]::Replace($Labels, '(sans|pas de|aucun)\s+C\+\+', '', 'IgnoreCase')
     $cpp = $sansCpp -match 'C\+\+'
-    $edit = $Labels -match ('(?i)\b[e' + $eacute + ']diteur')
+    $edit = $ForceEditor -or (($Labels -replace ('(?i)\bsans\s+[e' + $eacute + ']diteur'), '') -match ('(?i)\b[e' + $eacute + ']diteur'))
     # prio:6 (GALADRIEL-1025t) : (utilisateur) = attend une validation / decision de l utilisateur ; la classe domine (C++, editeur ou rien d autre)
     if ($Labels -match '(?i)\butilisateur') { return 'utilisateur' }
     if ($cpp -and $edit) { return 'C++ et editeur' }
@@ -137,8 +151,13 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
             Write-Output ("DEJA_MAIN L$ln prio:$prio wt:$wt : " + $hits.Count + ' commit(s) de ' + $Main + ' citent prio:' + $prio + ' (a lire avant de lancer cette ligne) : ' + ($hits -join ' | '))
         }
     }
-    $class = Get-Class (Get-Labels $line)
+    $labels = Get-Labels $line
+    $implicit = Test-ImplicitEditor $labels $line
+    $class = Get-Class $labels $implicit
     $count[$class]++
+    if ($implicit -and $class -ne 'utilisateur') {
+        Write-Output "ETIQUETTE_MANQUANTE L$ln prio:$prio wt:$wt : cite un .uasset, un DA_Art_ ou un import Content/ sans etiquette (editeur) : classee $class d office ; ajoute (editeur) ou (sans editeur) a la ligne"
+    }
     Write-Output "CLASSE L$ln prio:$prio wt:$wt : $class"
     if ($SansCpp -and $class -ne 'script seul') {
         $refus++
