@@ -1,0 +1,79 @@
+# HALDIR-0115b : the command grid faces after the HALDIR-0115a C++ lot (HOLGameScreen asks the script rule HOLCommandGridFace for Produce, Build and the orders). Greyed Build cells (no stock), greyed Produce cell (queue full), greyed siege cells (tier closed), then the order cells (Attaque / Arret / Patrouille / Tenir) with their French text AND their en / ja translations. Plain, you against a frozen AI. 2 minutes.
+waitlog Camera above the start of slot 0
+r.SetRes 1920x1080w
+hol.UI.Language fr
+hol.AI.ThinkSteps 100000
+hol.Combat.Enabled 0
+hol.Cheat.Resources 5000
+hol.Camera.FocusSlot 0
+frames 5
+hol.Select.Own
+waitlog Select own:
+frames 30
+note Step 1: 5 Peasants selected, resources at zero: the Build cells of tier I are greyed for lack of stock (D313), S Arret and V Tenir stay lit.
+hol.HUD.Click ScenarioClose
+hol.Cheat.Resources -100000
+frames 30
+hol.HUD.Report
+capture grid_build_nostock
+hol.Cheat.Resources 5000
+frames 10
+hol.Select.Click 0.5 0.5
+waitlog Selection: MainCentre of slot 0 (own)
+frames 30
+hol.Mouse.Click GridCell00
+waitlog queued Peasant (1 in
+hol.Mouse.Click GridCell00
+waitlog queued Peasant (2 in
+hol.Mouse.Click GridCell00
+waitlog queued Peasant (3 in
+hol.Mouse.Click GridCell00
+waitlog queued Peasant (4 in
+hol.Mouse.Click GridCell00
+waitlog queued Peasant (5 in
+hol.Mouse.Hover 0.5 0.3
+frames 30
+hol.HUD.Report
+capture grid_produce_queuefull
+hol.Camera.FocusNear 2800 800
+frames 2
+hol.Cheat.SpawnBuilding SiegeWorkshop 0 2800 800
+waitlog Cheat: spawned SiegeWorkshop of slot 0
+hol.Camera.Zoom -2
+frames 60
+hol.Select.Click 0.5 0.5
+waitlog Selection: SiegeWorkshop of slot 0 (own)
+frames 20
+hol.HUD.Report
+waitlog A=Ram greyed
+capture grid_siege_tierclosed
+hol.Camera.FocusNear 2500 0
+frames 2
+hol.Units.SpawnHere 4 ManAtArms 0 250
+waitunits 4
+hol.Select.Army
+waitlog Selection: 4 units
+frames 30
+hol.Mouse.Hover 0.5 0.5556 5
+frames 20
+hol.Mouse.Hover GridCell04
+frames 40
+hol.HUD.Report
+capture orders_fr
+hol.UI.Language en
+frames 30
+hol.Mouse.Hover 0.5 0.5556 5
+frames 20
+hol.Mouse.Hover GridCell04
+frames 40
+hol.HUD.Report
+capture orders_en
+hol.UI.Language ja
+frames 30
+hol.Mouse.Hover 0.5 0.5556 5
+frames 20
+hol.Mouse.Hover GridCell04
+frames 40
+hol.HUD.Report
+capture orders_ja
+hol.UI.Language fr
