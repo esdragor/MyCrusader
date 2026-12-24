@@ -30,7 +30,7 @@ Créé le 2026-11-25 (DOCS-1125b, demande de l'utilisateur : réduire le budget 
 ## Fusion et limites
 - **D888** (2026-11-22) : fusion locale dans `main` à chaque passe verte (build PASS, tests verts sur le résultat, `-Phase Merge` sans FAIL), séances autonomes comprises, JAMAIS de push (§ Pièges techniques).
 - **Plafond C++** : 3 agents en même temps (`agent_rules.md` règle 10) ; **L25-5** (proposée) : 2 seulement quand un build dépasse 5 min, la principale lance le build du lot dès le commit de l'agent.
-- Sous-agents : Sonnet 5.5, **30 min / 45 appels au plus**, 2 tâches de leur file à la suite (consigne du 2026-11-25 17:4x) ; réponse finale de 3 lignes, détail dans `Docs\Rapports\<AGENT>.md` (`brief_commun.md` points 1 et 11) ; tout nouveau garde-fou de `launch_agent` / `session_gate` a un test sur `-Integration` (point 3n).
+- Sous-agents : Sonnet 5.5, **30 min / 45 appels au plus (agent C++ : 45 min / 60 appels, 2026-12-24)**, 2 tâches de leur file à la suite (consigne du 2026-11-25 17:4x) ; réponse finale de 3 lignes, détail dans `Docs\Rapports\<AGENT>.md` (`brief_commun.md` points 1 et 11) ; tout nouveau garde-fou de `launch_agent` / `session_gate` a un test sur `-Integration` (point 3n).
 
 ## Règles 14 et L21-1 (§ Qualité des essais, règle 14)
 - Séance interactive : toute question passe par `AskUserQuestion`. Séance autonome : 0 `AskUserQuestion` pour une question de travail (elle va dans `Retours\Q-*.md` avec sa valeur par défaut) ; seules exceptions, fin et mode au lancement (L25-6).
