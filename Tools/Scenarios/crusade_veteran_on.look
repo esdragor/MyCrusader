@@ -1,0 +1,2 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+crusade_veteran_on_born | OBJET : APRES l'appel de croisade (cvar hol.Crusade.VeteranHealthPercent = 8, quatre Citadelles Templieres posees a l'est du centre), camera au rassemblement (Citadelle B, la plus au sud) : un groupe de croises (petits soldats bleus) vient de naitre au pied de la Citadelle B ; le journal dit "born veteran: level 5, <PV> health" pour chacun (PV de base x 1,32) ; le panneau du scenario affiche la note 1/1
