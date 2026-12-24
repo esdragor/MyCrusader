@@ -29,6 +29,7 @@ $specLines = @([IO.File]::ReadAllLines($Spec, (New-Object Text.UTF8Encoding $fal
 if ($specLines.Count -eq 0) { Write-Output "FAIL spec vide : $Spec"; exit 2 }
 $env:HOL_WAVE_PREPARING = '1'
 $ok = 0
+$floored = 0
 $prompts = New-Object System.Collections.Generic.List[string]
 try {
   foreach ($ln in $specLines) {
@@ -53,6 +54,7 @@ try {
     if ($LASTEXITCODE -eq 0 -and $res -match '^PASS \S+ arret \S+ enonce (.+?)( WARN .*)?$') {
       $ok++
       Write-Output $res
+      if ($res -match 'WARN -Minutes \d+ plus court que le plancher -Cpp') { $floored++ }
       $prompts.Add(('LANCER {0} : Lis {1} et ex{2}cute-le. Ne contacte aucune autre session Claude.' -f $agent, $Matches[1], [char]0xE9))
     }
     else { Write-Output ("FAIL $agent : " + ($res -replace '^FAIL\s*', '')) }
@@ -69,5 +71,7 @@ foreach ($p in $prompts) { Write-Output $p }
 # FARAMIR-1813 (prio:4 a) : the chief's Agent call BLOQUE until the last agent of the message ends, run_in_background or not (CHEF-V1-1205, V1-1325, V2-1315, V3-1627, V4-1520, VAGUE1-1012, VAGUE2-2102 ...).
 # Said here because the chief reads this output right before sending the calls. Ascii only (the script runs under Windows PowerShell 5.1).
 if ($ok -gt 0) { Write-Output 'NOTE-CHEF : l appel Agent BLOQUE le chef jusqu a la fin du DERNIER agent du message (run_in_background sans effet, ~20 rapports CHEF-*) : envoie tous les LANCER dans UN message, donne le meme arret a tous (-Minutes ; sans -Minutes un agent -Cpp a 45 min et les autres 30 min : arrets differents), ne promets pas de relance a chaque fin d agent (relance par tour, apres le retour du message).' }
+# SAURON-1625t (prio:4 bis) : launch_agent.ps1 raises a -Cpp agent given a -Minutes shorter than 45 to the -Cpp floor (45 min) and says so on its PASS line ; the chief must know the stops of the wave differ.
+if ($floored -gt 0) { Write-Output ('NOTE-CHEF : ' + $floored + ' agent(s) -Cpp releve(s) a 45 min (plancher -Cpp, un -Minutes plus court ne le reduit plus) : leur arret est plus tard que celui des autres agents de la vague (voir WARN sur leur ligne PASS).') }
 Write-Output ('VAGUE {0}/{1} prets' -f $ok, $specLines.Count)
 exit $(if ($ok -eq $specLines.Count) { 0 } else { 1 })

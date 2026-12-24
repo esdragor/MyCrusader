@@ -137,6 +137,9 @@ if ($Bug -and -not $Integration -and -not $PSBoundParameters.ContainsKey('Minute
 if ($Recette -and -not $Bug -and -not $Integration -and -not $PSBoundParameters.ContainsKey('Minutes')) { $Minutes = 45 }
 # CELEBORN-1025t (prio:3, bilan du 2026-12-24 : 45 appels presque toujours depasses, le lot C++ reste au suivant) : -Cpp = agent de 45 min / 60 appels (30 min / 45 appels sans -Cpp) ; -Bug, -Integration, -Recette gardent leur duree, -Minutes explicite gagne
 if ($Cpp -and -not $Bug -and -not $Recette -and -not $Integration -and -not $PSBoundParameters.ContainsKey('Minutes')) { $Minutes = 45 }
+# SAURON-1625t (prio:4 bis, bilan du test 12:03-13:03 : le chef de vague passait -Minutes 35 a tous, HALDIR-1217 -Cpp n'a eu que 35 min) : un -Minutes plus court que le plancher -Cpp (45) ne reduit plus un agent -Cpp, le plancher gagne et la ligne PASS porte un WARN ; un -Minutes plus long reste
+$floorWarn = ''
+if ($Cpp -and $Minutes -lt 45) { $floorWarn = ' WARN -Minutes ' + $Minutes + ' plus court que le plancher -Cpp (45 min) : releve a 45'; $Minutes = 45 }
 $callsMax = if ($Cpp) { 60 } else { 45 }
 $start = if ($Now) { [datetime]::ParseExact($Now, 'HH:mm', $null) } else { Get-Date }
 $stop = $start.AddMinutes($Minutes).ToString('HH:mm')
@@ -223,5 +226,5 @@ try {
 }
 catch { Stop-Launch "ERREUR : enonce non ecrit : $($_.Exception.Message)" 2 }
 $warn = if ($taken.Count) { ' WARN domaine pris par ' + ($taken -join ', ') } else { '' }
-Write-Output ('PASS {0} arret {1} enonce {2}{3}{4}{5}' -f $Agent, $stop, $enonce, $warn, $briefWarn, $fvmWarn)
+Write-Output ('PASS {0} arret {1} enonce {2}{3}{4}{5}{6}' -f $Agent, $stop, $enonce, $floorWarn, $warn, $briefWarn, $fvmWarn)
 exit 0
