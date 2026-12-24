@@ -62,6 +62,12 @@ namespace UE::HeroesOfLiberty::Units
 	FAutoConsoleVariableRef CVarSpawnBudget(TEXT("hol.Units.SpawnBudget"), SpawnBudgetOverride,
 		TEXT("Units created per step at most, 0 = UHOLSimulationSettings value, -1 = the whole queue in one step"));
 
+	/** CELEBORN-0025b (BUG-moisson-killselected, Retours\Q-moisson-kills-hors-combat.md): 1 = a kill by KillUnitsWhere (hol.Cheat.KillSelected, lava, zones) is also noted in the
+	 * log of deaths the Harvest and the raise read, as a kill in combat is; 0 = the old behaviour (the match statistics only). */
+	int32 ScriptedKillsFeedDeathLog = 1;
+	FAutoConsoleVariableRef CVarScriptedKillsFeedDeathLog(TEXT("hol.Units.KillsFeedDeathLog"), ScriptedKillsFeedDeathLog,
+		TEXT("1 (default) = the units killed by KillUnitsWhere (cheat, lava, zones) enter the log of deaths (Harvest, raise); 0 = they do not"));
+
 	/** Draws of a birth position before giving up on finding the navmesh under it. */
 	constexpr int32 MaxSpawnProjectionAttempts = 4;
 	/** After the draws, the nearest navmesh within this horizontal half-size (cm): a unit born in an obstacle, a boulder
@@ -1053,6 +1059,11 @@ int32 UHOLUnitSubsystem::KillUnitsWhere(const TFunctionRef<bool(uint32 UnitId, F
 		const FHOLUnitTypeRow* Row = FindTypeRow(Record.TypeName);
 		if (Doomed(Unit.Key, Record.TypeName, Record.OwnerPlayer, Transform->GetTransform().GetLocation(), Row ? Row->Radius : 0.f))
 		{
+			// CELEBORN-0025b: the log of deaths first (RecordUnitDeath refuses a unit already bDying), as the combat does before MarkUnitDying.
+			if (UE::HeroesOfLiberty::Units::ScriptedKillsFeedDeathLog != 0)
+			{
+				RecordUnitDeath(Unit.Key, Transform->GetTransform().GetLocation());
+			}
 			State->CurrentHealth = 0;
 			State->Activity = EHOLUnitActivity::Dying;
 			Record.bDying = true;
