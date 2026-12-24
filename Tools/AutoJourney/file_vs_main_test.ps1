@@ -83,7 +83,12 @@ Check 'classe : sans C++ seul = script seul (prio:1)' ((RowTxt 'CLASSE' 1) -matc
 Check 'classe : une ligne ouverte par tache, aucune pour [x] ni [~]' ((Row 'CLASSE' 4).Count -eq 0 -and (Row 'CLASSE' 12).Count -eq 0 -and @($rows | Where-Object { $_ -match '^CLASSE\b' }).Count -eq 10)
 Check 'synthese : ligne file_vs_main avec les comptes' (($out -match 'file_vs_main : 10 ouverte\(s\), 3 perimee\(s\)') -and ($out -match 'C\+\+=1') -and ($out -match 'editeur=1') -and ($out -match 'C\+\+ et editeur=1') -and ($out -match 'script seul=7'))
 # prio:7 (HALDIR-1025) : ETAPE0 voit un commit de main qui cite deja prio:N (git log main --grep), pas seulement les autres branches
-Check 'deja main : prio:7 cite par un commit de main = une ligne DEJA_MAIN avec le sha' ((Row 'DEJA_MAIN' 7).Count -eq 1 -and ((RowTxt 'DEJA_MAIN' 7) -match [regex]::Escape($shaC))) ((RowTxt 'DEJA_MAIN' 7))
+Check 'deja main : prio:7 cite par un commit de main = une ligne DEJA_MAIN avec le sha' ((Row 'DEJA_MAIN' 7).Count -eq 1 -and ((RowTxt 'DEJA_MAIN' 7) -match [regex]::Escape($shaC.Substring(0, 7)))) ((RowTxt 'DEJA_MAIN' 7))
+[IO.File]::WriteAllText((Join-Path $tmp 'd.txt'), "d`n")
+Invoke-TestGit @('add', 'd.txt') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'Docs: tracking line only prio:5 ; Merge noise') | Out-Null
+$outD = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File $file -Repo $tmp 2>&1 | Out-String)
+Check 'deja main : un commit "Docs:" qui cite prio:5 ne compte pas (bruit de suivi)' (($outD -split "`r?`n" | Where-Object { $_ -match '^DEJA_MAIN\b.*\bprio:5\b' }).Count -eq 0)
 Check 'deja main : prio:9 cite seulement sur une autre branche = rien' ((Row 'DEJA_MAIN' 9).Count -eq 0)
 Check 'deja main : prio:2 ne prend pas prio:200, prio:1 et prio:10 ne prennent pas prio:100' (((Row 'DEJA_MAIN' 2).Count + (Row 'DEJA_MAIN' 1).Count + (Row 'DEJA_MAIN' 10).Count) -eq 0)
 Check 'deja main : exactement une ligne DEJA_MAIN et la synthese la compte' ((@($rows | Where-Object { $_ -match '^DEJA_MAIN\b' }).Count -eq 1) -and ($out -match 'deja_main=1'))
