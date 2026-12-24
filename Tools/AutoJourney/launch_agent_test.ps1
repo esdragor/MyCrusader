@@ -40,9 +40,29 @@ $j = [IO.File]::ReadAllText($Jour)
 $i1 = $j.IndexOf('| OLD-1 |'); $i2 = $j.IndexOf('| TEST-1124x |'); $i3 = $j.IndexOf('## Autre section')
 Check ($i2 -gt $i1 -and $i2 -lt $i3) 'tableau : la ligne est apres OLD-1 et avant la section suivante' $j
 Check ($j.Contains('| NOT-MINE |') -and $j -match "\r\n") 'tableau : le reste du fichier et les CRLF sont gardes'
+$bcCpp = [IO.File]::ReadAllText((Join-Path $Here 'brief_commun.md'), [Text.Encoding]::UTF8)
 $out2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-2' -Root $Here -FeuVert $FvHere -Task 't2' -Cpp -JourFile $Jour -EnonceDir $Ren -Now '23:55' -NoGate) -join "`n"
 $e2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-2.txt'))
-Check ($out2 -match '^PASS TEST-2 arret 00:25 enonce ' -and $e2 -match 'C\+\+ : raison') '-Cpp : mention C++ et arret apres minuit (00:25)' "$out2 / $e2"
+Check ($out2 -match '^PASS TEST-2 arret 00:40 enonce ' -and $e2 -match 'C\+\+ : raison') '-Cpp : mention C++ et arret apres minuit (23:55 + 45 min = 00:40)' "$out2 / $e2"
+# CELEBORN-1025t (prio:3, bilan des branches non finies du 2026-12-24) : agent C++ = 45 min / 60 appels, agent script ou docs = 30 min / 45 appels ; -Minutes explicite gagne ; meme sur -Integration (75 min) et -Bug (60 min) les appels restent 60 avec -Cpp
+Check ($e2 -match 'ARR.T DUR . 00:40' -and $e2 -match '45 min ou 60 appels' -and $e2 -notmatch '30 min ou 45 appels') '-Cpp : l''enonce dit 45 min ou 60 appels (pas 30 min ou 45 appels)' $e2
+Check ($e2 -match '\(60 appels presque toujours' -and $e2 -notmatch '\(45 appels presque toujours') '-Cpp : l''etape VERIFIER cite 60 appels' $e2
+Check (@($e2 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Cpp : l''enonce reste a 8 lignes' $e2
+$outC1 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C1' -Root $Here -FeuVert $FvHere -Task 'tC1' -Cpp -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC1 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C1.txt'))
+Check ($outC1 -match '^PASS TEST-C1 arret 10:20 ' -and $eC1 -match '20 min ou 60 appels') '-Cpp -Minutes 20 : le -Minutes explicite gagne (arret 10:20, 60 appels)' "$outC1 / $eC1"
+$outC2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C2' -Root $Here -FeuVert $FvHere -Task 'tC2' -Cpp -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C2.txt'))
+Check ($outC2 -match '^PASS TEST-C2 arret 11:15 ' -and $eC2 -match '75 min ou 60 appels' -and $eC2 -match 'deux passes') '-Cpp -Integration : 75 min (Integration gagne sur -Cpp), 60 appels, deux passes (chemin -Integration, brief_commun 3n)' "$outC2 / $eC2"
+$outC3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C3' -Root $Here -FeuVert $FvHere -Task 'tC3' -Cpp -Bug -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC3 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C3.txt'))
+Check ($outC3 -match '^PASS TEST-C3 arret 11:00 ' -and $eC3 -match '60 min ou 60 appels') '-Cpp -Bug : 60 min (Bug gagne sur -Cpp), 60 appels' "$outC3 / $eC3"
+$outC4 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C4' -Root $Here -FeuVert $FvHere -Task 'tC4' -Cpp -Recette -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($outC4 -match '^PASS TEST-C4 arret 10:45 ') '-Cpp -Recette : 45 min' $outC4
+$outC5 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C5' -Root $Here -FeuVert $FvHere -Task 'tC5' -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC5 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C5.txt'))
+Check ($outC5 -match '^PASS TEST-C5 arret 11:15 ' -and $eC5 -match '75 min ou 45 appels' -and $eC5 -notmatch '60 appels') 'sans -Cpp, sur -Integration : 75 min ou 45 appels (le plafond de 60 appels est pour le C++)' "$outC5 / $eC5"
+Check ($bcCpp -match '(?m)^S.ance de FONCTIONS.*45 min ou 60 appels' -and $bcCpp -match '(?m)^S.ance de FONCTIONS.*30 min.*45 appels') 'brief_commun.md : agents C++ 45 min / 60 appels, agents script et docs 30 min / 45 appels (prio:3, 2026-12-24)'
 Check ($e2 -notmatch 'cha.ne d.appel') '-Cpp : pas de mention de la chaine d''appel (raison C++ dite)' $e2
 Check ($e2 -match 'build_wait\.ps1' -and $e2 -match 'binaire p.rim.' -and (Test-Path -LiteralPath (Join-Path $Here 'build_wait.ps1'))) '-Cpp : l''enonce dit binaire perime = build_wait.ps1 en premier (L15-6, FARAMIR-1145)' $e2
 Check ($e -notmatch 'build_wait') 'sans -Cpp : pas de consigne de build dans l''enonce (FARAMIR-1145)' $e

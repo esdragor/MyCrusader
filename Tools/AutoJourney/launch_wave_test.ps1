@@ -28,6 +28,13 @@ Check ((Test-Path (Join-Path $Ren 'ENONCE-W-1.txt')) -and (Test-Path (Join-Path 
 Check ($o -match '(?m)^PASS W-1 arret 10:30 ' -and $o -match '(?m)^PASS W-2 arret 10:20 ') 'wave : launch_agent line per agent (flags -Minutes honoured)' $o
 Check ($o -match '(?m)^LANCER W-1 : .*ENONCE-W-1\.txt' -and $o -match '(?m)^LANCER W-2 : .*ENONCE-W-2\.txt' -and $o -match 'aucune autre session Claude') 'wave : list of prompts the chief sends in ONE message of Agent calls' $o
 Check ($o -match '(?m)^VAGUE 2/2 ') 'wave : last line VAGUE 2/2' $o
+# CELEBORN-1025t (prio:3) : un agent -Cpp d'une vague a 45 min, un agent sans -Cpp 30 min ; la NOTE-CHEF le dit
+$Spec3 = Join-Path $Tmp 'wave3.txt'
+[IO.File]::WriteAllText($Spec3, "W-C | $Repo | task cpp | -Cpp`r`nW-S | $Repo | task script | `r`n")
+$Ren3 = Join-Path $Tmp 'Rapports3'; $Jour3 = Join-Path $Tmp 'Jour3.md'; Copy-Item -LiteralPath $Jour -Destination $Jour3 -Force   # own dir + journal : WAVE-<HHmmss>.txt of the first wave (same -Now) must stay intact for the check below
+$o3 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Spec $Spec3 -FeuVert $Fv -JourFile $Jour3 -EnonceDir $Ren3 -Now '10:00' -NoGate)) -join "`n"
+Check ($o3 -match '(?m)^PASS W-C arret 10:45 ' -and $o3 -match '(?m)^PASS W-S arret 10:30 ') 'wave : -Cpp = 45 min, sans -Cpp = 30 min' $o3
+Check ($o3 -match '(?m)^NOTE-CHEF : .*45 min') 'wave : NOTE-CHEF dit que les agents -Cpp ont 45 min (arrets differents)' $o3
 # FARAMIR-1813 (prio:4 a) : ~20 chief reports (CHEF-V1-1205 ... CHEF-VAGUE2-2102) show the chief's Agent call blocks until the LAST agent of the message ends (run_in_background has no effect) ;
 # the chief reads this output right before sending the Agent calls, so it must carry the rule (one message, same stop for all, relaunch by round only), between the LANCER lines and the VAGUE line.
 Check ($o -match '(?m)^NOTE-CHEF : .*BLOQUE' -and $o -match '(?m)^NOTE-CHEF : .*UN message' -and $o -match '(?s)LANCER W-2 : .*NOTE-CHEF : .*VAGUE 2/2') 'wave : NOTE-CHEF line (Agent call blocks, one message, same stop) between the LANCER lines and VAGUE' $o
