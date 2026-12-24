@@ -5,6 +5,7 @@ hol.UI.Language fr
 hol.AI.ThinkSteps 100000
 hol.Combat.Enabled 0
 hol.Cheat.Resources 5000
+hol.Cheat.Population 165
 hol.Camera.FocusSlot 0
 frames 5
 hol.Select.Own
@@ -17,6 +18,12 @@ frames 30
 hol.HUD.Report
 capture grid_build_nostock
 hol.Cheat.Resources 5000
+frames 10
+hol.Camera.FocusNear 2500 0
+frames 2
+hol.Units.SpawnHere 4 ManAtArms 0 250
+waitunits 9
+hol.Camera.FocusSlot 0
 frames 10
 hol.Select.Click 0.5 0.5
 waitlog Selection: MainCentre of slot 0 (own)
@@ -47,10 +54,6 @@ frames 20
 hol.HUD.Report
 waitlog A=Ram greyed
 capture grid_siege_tierclosed
-hol.Camera.FocusNear 2500 0
-frames 2
-hol.Units.SpawnHere 4 ManAtArms 0 250
-waitunits 4
 hol.Select.Army
 waitlog Selection: 4 units
 frames 30
