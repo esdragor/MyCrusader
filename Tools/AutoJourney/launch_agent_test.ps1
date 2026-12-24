@@ -50,7 +50,26 @@ Check ($e2 -match '\(60 appels presque toujours' -and $e2 -notmatch '\(45 appels
 Check (@($e2 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Cpp : l''enonce reste a 8 lignes' $e2
 $outC1 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C1' -Root $Here -FeuVert $FvHere -Task 'tC1' -Cpp -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $eC1 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C1.txt'))
-Check ($outC1 -match '^PASS TEST-C1 arret 10:20 ' -and $eC1 -match '20 min ou 60 appels') '-Cpp -Minutes 20 : le -Minutes explicite gagne (arret 10:20, 60 appels)' "$outC1 / $eC1"
+# SAURON-1625t (prio:4 bis, bilan du test 12:03-13:03) : le chef de vague passait -Minutes 35 a tous et l'agent -Cpp perdait ses 45 min : un -Minutes plus court que le plancher -Cpp (45) ne le reduit plus (plancher + WARN), un -Minutes plus long reste
+Check ($outC1 -match '^PASS TEST-C1 arret 10:45 ' -and $eC1 -match '45 min ou 60 appels' -and $eC1 -notmatch '20 min ou 60 appels') '-Cpp -Minutes 20 : le plancher -Cpp gagne (arret 10:45, 45 min, 60 appels)' "$outC1 / $eC1"
+Check ($outC1 -match ' WARN -Minutes 20 plus court que le plancher -Cpp \(45 min\)') '-Cpp -Minutes 20 : WARN explicite sur la ligne PASS' $outC1
+$outC5 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C5' -Root $Here -FeuVert $FvHere -Task 'tC5' -Cpp -Minutes 35 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($outC5 -match '^PASS TEST-C5 arret 10:45 ' -and $outC5 -match 'plancher -Cpp') '-Cpp -Minutes 35 (le cas du chef de vague) : arret 10:45' $outC5
+$outC6 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C6' -Root $Here -FeuVert $FvHere -Task 'tC6' -Cpp -Minutes 50 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($outC6 -match '^PASS TEST-C6 arret 10:50 ' -and $outC6 -notmatch 'plancher') '-Cpp -Minutes 50 : un -Minutes plus long que le plancher gagne, sans WARN' $outC6
+$outC7 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C7' -Root $Here -FeuVert $FvHere -Task 'tC7' -Cpp -Integration -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($outC7 -match '^PASS TEST-C7 arret 10:45 ' -and $outC7 -match 'plancher -Cpp') '-Cpp -Integration -Minutes 20 : plancher 45 aussi sur le chemin -Integration (brief_commun 3n)' $outC7
+$outC8 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C8' -Root $Here -FeuVert $FvHere -Task 'tC8' -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($outC8 -match '^PASS TEST-C8 arret 10:20 ' -and $outC8 -notmatch 'plancher') 'sans -Cpp : -Minutes 20 reste a 20 min, sans WARN' $outC8
+# le plancher -Cpp vaut aussi quand le gate est appele (chemin ordinaire et -Integration, -AgentName transmis) : un faux gate ne change rien a l'arret
+$ArgGateC = Join-Path $Tmp 'argc_gate.ps1'; [IO.File]::WriteAllText($ArgGateC, "Write-Output 'PASS ok'`r`nexit 0`r`n")
+foreach ($cIn in @($false, $true)) {
+  $cn = if ($cIn) { 'TEST-C9I' } else { 'TEST-C9' }
+  $cArgs = @('-Agent', $cn, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tC9', '-Cpp', '-Minutes', '30', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-GateScript', $ArgGateC)
+  if ($cIn) { $cArgs += '-Integration' }
+  $oC9 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool @cArgs) -join "`n"
+  Check ($oC9 -match ('^PASS ' + $cn + ' arret 10:45 ') -and $oC9 -match 'plancher -Cpp') ("-Cpp -Minutes 30 avec gate ($(if ($cIn) { 'chemin -Integration' } else { 'chemin ordinaire' })) : plancher 45") $oC9
+}
 $outC2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C2' -Root $Here -FeuVert $FvHere -Task 'tC2' -Cpp -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
 $eC2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C2.txt'))
 Check ($outC2 -match '^PASS TEST-C2 arret 11:15 ' -and $eC2 -match '75 min ou 60 appels' -and $eC2 -match 'deux passes') '-Cpp -Integration : 75 min (Integration gagne sur -Cpp), 60 appels, deux passes (chemin -Integration, brief_commun 3n)' "$outC2 / $eC2"
