@@ -475,13 +475,18 @@ if ($Phase -eq 'Report' -and $ReportFile -and (Test-Path $ReportFile)) {
 }
 # prio:5 (FARAMIR-1025t, 2026-12-24 ; elrond-v12-0115 verte chez son agent, regression 'net hero return' vue seulement a INTEG-0222) : une branche qui touche Net/, la replication,
 # les RPC (partie quick_check `net`) ou le heros (partie `hero`) n'est prete que si le rapport porte `PARTIES_RESEAU: net vert N/N a HH:MM ; hero vert N/N a HH:MM` (chaque partie requise).
-# Champ absent ou partie rouge / sans compte = FAIL ; `NON VU : <raison>` = WARN (dit au rapport, jamais en silence). Meme regle pour tout agent, integration comprise. Test : gate_test.ps1 -Only netparts.
+# Champ absent, partie rouge / sans compte ou `NON VU : <raison>` sur un diff reseau / heros = FAIL (prio:5 bis, HALDIR-1217) ; WARN gardé pour un NON VU hors reseau. Meme regle pour tout agent, integration comprise. Test : gate_test.ps1 -Only netparts.
 if ($Phase -eq 'Report' -and $Root -and (Test-Path $Root)) {
   $npFiles = @(git -C $Root diff --name-only 'main...HEAD' 2>$null | Where-Object { $_ })
   $npNeed = @()
   if (@($npFiles | Where-Object { $_ -cmatch '^(Source|Script)/' -and $_ -cmatch '(^|/)Net/|/Net[A-Z]|Replic|Rpc|RPC' }).Count -gt 0) { $npNeed += 'net' }
   if (@($npFiles | Where-Object { $_ -cmatch '^(Source|Script)/.*Hero(?!esOfLiberty)' }).Count -gt 0) { $npNeed += 'hero' }
-  if ($npNeed.Count -eq 0) { Say 'PASS' 'RESEAU-PARTIES : le diff main...HEAD ne touche ni Net/, ni replication / RPC, ni heros' }
+  if ($npNeed.Count -eq 0) {
+    # prio:5 bis (CELEBORN-1625t) : hors reseau / heros le WARN reste pour un champ « NON VU » (dit, jamais en silence), jamais un FAIL
+    $npOutLine = if ($ReportFile -and (Test-Path $ReportFile)) { @(Get-Content $ReportFile -Encoding UTF8 | Where-Object { $_ -match 'PARTIES_RESEAU\s*:.*non\s+vu' }) | Select-Object -First 1 } else { $null }
+    if ($npOutLine) { Say 'WARN' ("RESEAU-PARTIES : le diff main...HEAD ne touche ni Net/, ni replication / RPC, ni heros, mais le rapport dit NON VU : " + $npOutLine.Trim()) }
+    else { Say 'PASS' 'RESEAU-PARTIES : le diff main...HEAD ne touche ni Net/, ni replication / RPC, ni heros' }
+  }
   elseif (-not $ReportFile -or -not (Test-Path $ReportFile)) { Say 'WARN' ("RESEAU-PARTIES : le diff touche " + ($npNeed -join ' + ') + " : donner -ReportFile (champ PARTIES_RESEAU) pour le controle") }
   else {
     $npLine = @(Get-Content $ReportFile -Encoding UTF8 | Where-Object { $_ -match 'PARTIES_RESEAU\s*:' }) | Select-Object -First 1
@@ -496,7 +501,7 @@ if ($Phase -eq 'Report' -and $Root -and (Test-Path $Root)) {
         if (-not $npOk) { $npBad += $npPart }
       }
       if ($npBad.Count -eq 0) { Say 'PASS' ("RESEAU-PARTIES : " + ($npNeed -join ' + ') + " vu vert au rapport : " + $npVal) }
-      elseif ($npVal -match '(?i)non\s+vu\s*:\s*\S.{9,}') { Say 'WARN' ("RESEAU-PARTIES : " + ($npBad -join ' + ') + " NON VU (raison au rapport) : " + $npVal) }
+      elseif ($npVal -match '(?i)non\s+vu\s*:\s*\S.{9,}') { Say 'FAIL' ("RESEAU-PARTIES : " + ($npBad -join ' + ') + " NON VU : branche non prete, le diff touche " + ($npNeed -join ' + ') + " (relancer quick_check -Parts " + ($npNeed -join ',') + " apres build) : " + $npVal) }
       else { Say 'FAIL' ("RESEAU-PARTIES : partie(s) " + ($npBad -join ' + ') + " pas vue(s) verte(s) avec un compte N/N (le diff touche " + ($npNeed -join ' + ') + ") : " + $npVal) }
     }
   }
