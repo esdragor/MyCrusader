@@ -408,7 +408,9 @@ $Queue = Join-Path $Tmp 'Auto_Journey_File.md'
   '# file de test',
   '- [ ] {prio:900 wt:X} (sans C++, outil) une ligne de script seul',
   '- [ ] {prio:901 wt:X} (C++, lot) une ligne C++',
-  '- [ ] {prio:902 wt:X} (cartes, EDITEUR SEUL, sans C++) une ligne editeur'
+  '- [ ] {prio:902 wt:X} (cartes, EDITEUR SEUL, sans C++) une ligne editeur',
+  '- [ ] {prio:903 wt:X} (sans C++, utilisateur) attend la validation de l utilisateur',
+  '- [ ] {prio:904 wt:X} (C++, utilisateur) lot C++ qui attend une decision'
 ) -join "`r`n") + "`r`n"))
 foreach ($fi in @($false, $true)) {
   $fl = if ($fi) { 'chemin -Integration' } else { 'chemin ordinaire' }
@@ -424,6 +426,20 @@ foreach ($fi in @($false, $true)) {
   Check ($fse -match 'file_vs_main\.ps1' -and $fse -match '-SansCpp -Prio 900' -and (@($fse -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8)) "GALADRIEL-0955 ($fl) : l'enonce dit la commande file_vs_main -SansCpp -Prio 900 et reste a 8 lignes" $fse
   $fx = @(& powershell @fb -Agent 'TEST-F0955x' -Prio 901 -Cpp 2>&1) -join '|'
   Check ($LASTEXITCODE -eq 0 -and $fx -match '^PASS TEST-F0955x ') "GALADRIEL-0955 ($fl) : -Prio d'une ligne C++ avec -Cpp = PASS (le controle ne vise que les agents sans C++)" "code=$LASTEXITCODE $fx"
+  # GALADRIEL-1025t (prio:6) : une ligne etiquetee (utilisateur) n'est lancee a personne en seance autonome, avec ou sans -Cpp ; le vrai chemin du gate (-GateScript, -AgentName) sur les deux chemins (brief_commun 3n)
+  $fgb = @($fb | Where-Object { $_ -ne '-NoGate' }) + @('-GateScript', $ArgGate)
+  foreach ($uc in @(@{ N = 'TEST-U1025s'; P = 903; S = @() ; L = 'sans -Cpp' }, @{ N = 'TEST-U1025c'; P = 904; S = @('-Cpp'); L = 'avec -Cpp' })) {
+    Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
+    $ur = @(& powershell @fgb -Agent $uc.N -Prio $uc.P @($uc.S) 2>&1) -join '|'
+    $urc = $LASTEXITCODE
+    Check ($urc -eq 1 -and $ur -match '^FAIL ' -and $ur -match 'utilisateur' -and -not (Test-Path -LiteralPath (Join-Path $Ren ('ENONCE-' + $uc.N + '.txt'))) -and -not ([IO.File]::ReadAllText($Jour)).Contains($uc.N) -and -not (Test-Path -LiteralPath $ArgLog)) "GALADRIEL-1025t ($fl, $($uc.L)) : -Prio d'une ligne (utilisateur) = FAIL code 1 avant le gate, ni enonce ni ligne du tableau" "code=$urc $ur"
+  }
+  Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
+  $uok = @(& powershell @fgb -Agent 'TEST-U1025x' -Prio 901 -Cpp 2>&1) -join '|'
+  $uargs = if (Test-Path -LiteralPath $ArgLog) { [IO.File]::ReadAllText($ArgLog) } else { '' }
+  Check ($LASTEXITCODE -eq 0 -and $uok -match '^PASS TEST-U1025x ' -and $uargs -match '-AgentName TEST-U1025x' -and ((-not $fi) -or $uargs -match '-Integration')) "GALADRIEL-1025t ($fl) : ligne C++ sans utilisateur avec -Cpp = PASS, le gate recoit -AgentName (et -Integration sur ce chemin)" "code=$LASTEXITCODE $uok args=$uargs"
+  $ugone = @(& powershell @fgb -Agent 'TEST-U1025g' -Prio 999 -Cpp 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 0 -and $ugone -match '^PASS TEST-U1025g ') "GALADRIEL-1025t ($fl) : -Cpp avec une prio absente de la file reste PASS (le controle -Cpp ne refuse que la classe utilisateur)" "code=$LASTEXITCODE $ugone"
   $fn = @(& powershell @fb -Agent 'TEST-F0955n' -Prio 999 2>&1) -join '|'
   Check ($LASTEXITCODE -eq 2 -and $fn -match '^FAIL ' -and $fn -match 'prio:999') "GALADRIEL-0955 ($fl) : -Prio absente de la file = FAIL code 2" "code=$LASTEXITCODE $fn"
   $fp = @(& powershell @fb -Agent 'TEST-F0955p' 2>&1) -join '|'
