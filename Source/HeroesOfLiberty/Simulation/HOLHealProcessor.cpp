@@ -2,6 +2,7 @@
 
 #include "Simulation/HOLHealProcessor.h"
 
+#include "Buildings/HOLBuilding.h"
 #include "Commands/HOLCommandSubsystem.h"
 #include "Commands/HOLUnitCommand.h"
 #include "Engine/World.h"
@@ -283,13 +284,32 @@ void UHOLHealProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 			}
 		}
 	}
+	// Aube Bastion (D944 Q2 = B, GLORFINDEL-2205): the finished towers of the seats that applied it BLESS: they heal the allies near them (the rule is the script's,
+	// HOLDawnBastion::BlessedTowerHeal, asked per ally below). A tower is listed when the rule gives a heal at its own foot, so a seat without the Bastion adds none.
+	struct FBlessedTower
+	{
+		FName TypeName;
+		uint8 Owner = 0;
+		FVector2D Location = FVector2D::ZeroVector;
+	};
+	TArray<FBlessedTower> BlessedTowers;
+	const float StepSeconds = Context.GetDeltaTimeSeconds();
+	for (FHOLBuildingIterator Building(World); Building; ++Building)
+	{
+		if (Building->IsFinished() && Building->GetOwnerPlayer() < FHOLMatchConfig::MaxSlots
+			&& UHOLSpecializationSubsystem::BastionTowerHealOf(World, Building->GetOwnerPlayer(), Building->GetTypeName(), 0.f, StepSeconds) > 0.f)
+		{
+			const FVector Place = Building->GetActorLocation();
+			BlessedTowers.Add(FBlessedTower{ Building->GetTypeName(), Building->GetOwnerPlayer(), FVector2D(Place.X, Place.Y) });
+		}
+	}
 	bool bHealerInWorld = false;
 	EntityQuery.ForEachEntityChunk(Context, [&bHealerInWorld](FMassExecutionContext& Chunk)
 	{
 		const FHOLUnitTypeConstants& Constants = Chunk.GetConstSharedFragment<FHOLUnitTypeConstants>();
 		bHealerInWorld |= Constants.HealRate > 0.f && Constants.HealRange > 0.f && Chunk.GetNumEntities() > 0;
 	});
-	if (!bHealerInWorld && HealZones.IsEmpty())
+	if (!bHealerInWorld && HealZones.IsEmpty() && BlessedTowers.IsEmpty())
 	{
 		Kept.Reset();
 		Orders.Reset();
@@ -352,7 +372,7 @@ void UHOLHealProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 		}
 	});
 	LastCandidateCount = Step.Num();
-	if (!bAnyHealer && HealZones.IsEmpty())
+	if (!bAnyHealer && HealZones.IsEmpty() && BlessedTowers.IsEmpty())
 	{
 		Kept.Reset();
 		Orders.Reset();
@@ -561,6 +581,34 @@ void UHOLHealProcessor::Execute(FMassEntityManager& EntityManager, FMassExecutio
 			Unit.State->CurrentHealth = After;
 			TotalHealed += static_cast<double>(After - Before);
 			AddHonorHp(Zone.OwnerSlot, static_cast<double>(After - Before));
+		}
+	}
+	// Aube Bastion: each ally within reach of a blessed tower gains what the script's rule gives for its distance over the step (held at its maximum).
+	for (const FBlessedTower& Tower : BlessedTowers)
+	{
+		const uint8 TowerCamp = CampTable.Get(Tower.Owner);
+		for (FUnit& Unit : Step)
+		{
+			if (Unit.Candidate.bUnhealable || Unit.State->CurrentHealth <= 0.f)
+			{
+				continue;
+			}
+			const bool bAlly = Unit.State->OwnerPlayer == Tower.Owner
+				|| (CampTable.IsDiplomacy() ? CampTable.Relation(Unit.State->OwnerPlayer, Tower.Owner) == HOLDiplomacy::Ally : Unit.Camp == TowerCamp);
+			if (!bAlly)
+			{
+				continue;
+			}
+			const float Distance = static_cast<float>(FVector2D::Distance(Tower.Location, Unit.Candidate.Location));
+			const float Given = UHOLSpecializationSubsystem::BastionTowerHealOf(World, Tower.Owner, Tower.TypeName, Distance, StepSeconds);
+			if (Given <= 0.f)
+			{
+				continue;
+			}
+			const float Before = Unit.State->CurrentHealth;
+			const float After = FMath::Min(Before + Given, FMath::Max(Before, Unit.Candidate.MaxHealth));
+			Unit.State->CurrentHealth = After;
+			TotalHealed += static_cast<double>(After - Before);
 		}
 	}
 	CreditHonor(World);

@@ -109,7 +109,9 @@ void Test_SpecFaceShowsNameEffectAndUnlock(FUnitTest& T)
 {
 	const FHOLSpecializationFace Face = HOLSpecializationNames::Face(SpecializationNamesTest::Dawn, 1, 0, false, 0);
 	T.AssertEquals("Bastion de l'Aube", Face.Label.ToString(), "the cell names the option (D1104: drawn while it has no icon)");
-	T.AssertEquals("Bastion de l'Aube (bientôt)", Face.TooltipName.ToString(), "the tooltip's title, said to come soon (its effect is not coded yet)");
+	T.AssertEquals("Bastion de l'Aube", Face.TooltipName.ToString(), "the tooltip's title: the Bastion is coded (GLORFINDEL-0025a), no more \"(bientôt)\"");
+	T.AssertFalse(Face.bGreyed, "the Bastion's cell is not greyed");
+	T.AssertTrue(Face.Status.IsEmpty(), "and has no Bientôt status line");
 	T.AssertEquals(n"DawnBastion", Face.IconKey, "its icon key");
 	const FString Effect = Face.TooltipEffect.ToString();
 	T.AssertTrue(Effect.StartsWith(HOLSpecializationNames::EffectOf(SpecializationNamesTest::Dawn, 1, 0).ToString() + "\n"), "the tooltip says what it does first: " + Effect);
@@ -143,7 +145,6 @@ void Test_SpecFaceFactionWithoutNamesKeepsTheGenericName(FUnitTest& T)
 void Test_SpecNamesSoonOptionsAreGreyedAndSaySo(FUnitTest& T)
 {
 	TArray<FName> Soon;
-	Soon.Add(n"DawnBastion");
 	Soon.Add(n"JudgmentAltar");
 	Soon.Add(n"SaintsCrypt");
 	Soon.Add(n"MountedSergeant");
@@ -170,7 +171,7 @@ void Test_SpecNamesSoonOptionsAreGreyedAndSaySo(FUnitTest& T)
 		T.AssertFalse(Running.bGreyed, Where + ": running, the cancel cell is never greyed");
 		T.AssertTrue(Running.Status.IsEmpty(), Where + ": running, no status line over the countdown");
 	}
-	T.AssertEquals(8, Count, "8 options not coded yet");
+	T.AssertEquals(7, Count, "7 options not coded yet (the Dawn's Bastion is coded, GLORFINDEL-0025a)");
 }
 
 void Test_SpecNamesIconsAreReused(FUnitTest& T)

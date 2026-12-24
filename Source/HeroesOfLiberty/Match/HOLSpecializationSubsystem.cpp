@@ -9,6 +9,8 @@
 #include "Match/HOLGameState.h"
 #include "Match/HOLPlayerState.h"
 #include "Presentation/HOLCorpse.h"
+#include "Simulation/HOLUnitScriptLibrary.h"
+#include "Simulation/HOLUnitSubsystem.h"
 
 int32 UHOLSpecializationSubsystem::TrainTimeMsOf(const UWorld* World, const int32 Slot, const FName UnitType, const int32 BaseMs, const int32 LicesOption, const int32 PercentFaster)
 {
@@ -120,6 +122,26 @@ int32 UHOLSpecializationSubsystem::CurseStrengthOf(const UWorld* World, const in
 		return BaseStrength;
 	}
 	return Board->ScriptCurseStrength(Slot, BaseStrength, bTowerResearched);
+}
+
+int32 UHOLSpecializationSubsystem::BastionMaxHealthOf(const UWorld* World, const int32 Slot, const FName BuildingType, const int32 Base)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0 || Base <= 0)
+	{
+		return Base;
+	}
+	return Board->ScriptBastionMaxHealth(Slot, BuildingType, Base);
+}
+
+float UHOLSpecializationSubsystem::BastionTowerHealOf(const UWorld* World, const int32 Slot, const FName BuildingType, const float DistanceCm, const float DeltaSeconds)
+{
+	UHOLSpecializationSubsystem* Board = Find(World);
+	if (!Board || Slot < 0 || DeltaSeconds <= 0.f)
+	{
+		return 0.f;
+	}
+	return Board->ScriptBastionTowerHeal(Slot, BuildingType, DistanceCm, DeltaSeconds);
 }
 
 int32 UHOLSpecializationSubsystem::HealHpPerHonorOf(const UWorld* World, const int32 Slot, const int32 BaseHpPerHonor, const int32 MonasteryOption, const int32 MonasteryHpPerHonor)

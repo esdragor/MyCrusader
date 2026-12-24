@@ -410,7 +410,7 @@ void Test_SpecializationSlotNamesTheOptionsFromTheGridTable(FUnitTest& T)
 	T.AssertEquals(2, OpenView.OptionTexts.Num(), "two options for the Dawn");
 	if (OpenView.OptionTexts.Num() == 2)
 	{
-		T.AssertEquals("Bastion de l'Aube (bientôt)", OpenView.OptionTexts[HOLDawnBastion::BastionOption], "the Bastion's line: its GDD name, said to come soon");
+		T.AssertEquals("Bastion de l'Aube", OpenView.OptionTexts[HOLDawnBastion::BastionOption], "the Bastion's line: its GDD name (coded, GLORFINDEL-0025a: no \"(bientôt)\")");
 		T.AssertEquals("Chapelle de campagne", OpenView.OptionTexts[HOLSpecBuildingUnlock::FieldChapelOption], "the Field Chapel's line: its GDD name");
 	}
 	T.AssertEquals("Spécialisation : Chapelle de campagne (palier 1)", DoneView.ChosenText, "the button's chosen line names the option taken");
@@ -429,11 +429,11 @@ void Test_SpecializationSlotGreysTheSoonOption(FUnitTest& T)
 	T.AssertEquals(View.OptionTexts.Num(), View.OptionSoon.Num(), "one soon flag per panel line");
 	if (View.OptionSoon.Num() == 2)
 	{
-		T.AssertTrue(View.OptionSoon[HOLDawnBastion::BastionOption], "the Bastion's line is greyed (its effect is not coded yet)");
+		T.AssertFalse(View.OptionSoon[HOLDawnBastion::BastionOption], "the Bastion's line is not greyed (its effect is coded, GLORFINDEL-0025a)");
 		T.AssertFalse(View.OptionSoon[HOLSpecBuildingUnlock::FieldChapelOption], "the Field Chapel's line is not");
 	}
-	FHOLSpecializationClick Soon = HOLSpecializationSlot::ClickOption(View, HOLDawnBastion::BastionOption);
-	T.AssertTrue(Soon.Action == EHOLSpecializationAction::Nothing, "a click on the greyed Bastion asks nothing");
+	FHOLSpecializationClick Bastion = HOLSpecializationSlot::ClickOption(View, HOLDawnBastion::BastionOption);
+	T.AssertTrue(Bastion.Action == EHOLSpecializationAction::Start, "a click on the Bastion starts it (coded)");
 	FHOLSpecializationClick Chapel = HOLSpecializationSlot::ClickOption(View, HOLSpecBuildingUnlock::FieldChapelOption);
 	T.AssertTrue(Chapel.Action == EHOLSpecializationAction::Start, "a click on the Field Chapel starts it");
 

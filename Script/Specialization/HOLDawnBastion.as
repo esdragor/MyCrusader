@@ -32,7 +32,7 @@ namespace HOLDawnBastion
 	// The max health of a placed wall or tower: Base + the cvar percent of Base for the seat that applied the Bastion (integer arithmetic: 1200 and +25 % give 1500).
 	int BuildingMaxHealth(int Base, FName BuildingType, bool bBastionApplied)
 	{
-		return (bBastionApplied && IsWallOrTower(BuildingType)) ? Base + (Base * Percent(CVar_SpecBastionBuildingHpPercent)) / 100 : Base;
+		return (bBastionApplied && IsWallOrTower(BuildingType)) ? Base + Math::IntegerDivisionTrunc(Base * Percent(CVar_SpecBastionBuildingHpPercent), 100) : Base;
 	}
 
 	// The hit points a blessed tower gives an ally over one step: the cvar per second within the cvar radius, only for a tower of a seat that applied the Bastion.

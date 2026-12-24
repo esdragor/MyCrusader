@@ -207,6 +207,28 @@ class UHOLSpecializationBoardScript : UHOLSpecializationSubsystem
 		return HOLNecroTower::CurseStrength(bTowerResearched, BaseStrength, HOLLegionsValues::TowerCursePercentMore());
 	}
 
+	// Aube Bastion (D944 Q2 = B, GLORFINDEL-2205): the seat is a Dawn seat whose tier 1 APPLIED option is the Bastion (a countdown still running is not applied).
+	bool IsBastionApplied(int Slot)
+	{
+		if (Slot < 0 || EHOLFaction(SeatFactionOf(Slot)) != EHOLFaction::DawnOrder)
+			return false;
+		return HOLSpecialization::ChosenOption(StateOf(Slot), 1) == HOLDawnBastion::BastionOption;
+	}
+
+	// The max health of a wall or tower of the seat (HOLDawnBastion::BuildingMaxHealth, the ONE rule); any other building keeps Base.
+	UFUNCTION(BlueprintOverride)
+	int ScriptBastionMaxHealth(int Slot, FName BuildingType, int Base)
+	{
+		return HOLDawnBastion::BuildingMaxHealth(Base, BuildingType, IsBastionApplied(Slot));
+	}
+
+	// The hit points a blessed tower of the seat gives an ally DistanceCm away over DeltaSeconds (HOLDawnBastion::BlessedTowerHeal).
+	UFUNCTION(BlueprintOverride)
+	float ScriptBastionTowerHeal(int Slot, FName BuildingType, float DistanceCm, float DeltaSeconds)
+	{
+		return HOLDawnBastion::BlessedTowerHeal(BuildingType, IsBastionApplied(Slot), DistanceCm, DeltaSeconds);
+	}
+
 	// Aube A5b + A10: the HP healed per Honor of the seat's heals (HOLHonorSources::HealHpPerHonorOf: the Monastere's rate once applied, else the base rate).
 	UFUNCTION(BlueprintOverride)
 	int ScriptHealHpPerHonor(int Slot, int BaseHpPerHonor, int MonasteryOption, int MonasteryHpPerHonor)
