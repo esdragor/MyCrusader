@@ -9,9 +9,9 @@ waitlog Key pressed: F4
 frames 10
 hol.HUD.Report
 waitlog HUD selection name: Seigneur damné$
-# The whole line is pinned: only his own C (Moisson, CELEBORN-0935), no A (Serrez les rangs), no Z (Etendard), no E (Dernier Rempart). A line holding A: Z: or E: would not end like this one. The old pin (Q S F V orders) was stale: a shown grid hides the orders panel.
+# The whole line is pinned: his own C (Moisson, CELEBORN-0935) and his orders Q S F V on their cells (D1125, ONE merged grid, HALDIR-1217), no A (Serrez les rangs), no Z (Etendard), no E (Dernier Rempart). A line holding A: Z: or E: would not read like this one.
 hol.HUD.Report
-waitlog HUD cells: C: Moisson$
+waitlog HUD cells: Q: Attaque; S: Arrêt; F: Patrouille; C: Moisson; V: Tenir$
 capture hero_cells_legions
 note Selected hero (F4): the Seigneur Damne. His grid on the right has only C (Moisson, greyed under level 10): NO A (Serrez les rangs), NO Z (Etendard), NO E (Dernier Rempart): those belong to the Paladin of the Aube alone (D1081).
 quit

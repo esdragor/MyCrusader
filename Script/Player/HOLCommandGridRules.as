@@ -386,12 +386,25 @@ namespace HOLCommandGridRules
 		return Cells;
 	}
 
+	// D1125 (HALDIR-1217, merged grid of the hero): true when the grid's own command holds the cell (GetCommand), so that the order of that cell yields:
+	// Q Attaque, S Arret, F Patrouille, V Tenir stay where they are beside the hero's abilities (A Z E, C), and give way only to a command on their cell
+	// (the necromancer's raise on V). GetCommand never calls GetOrder.
+	bool IsOrderCellTaken(const FHOLGridContextView& Context, int Cell)
+	{
+		return GetCommand(Context, Cell).Command != EHOLGridCommandKind::None;
+	}
+
 	// GetOrder (cpp 168-183): the orders' panel left of the grid: Q attack-move (soldiers, no king alone), S stop, V hold, D deploy / pack.
 	FHOLGridCommandView GetOrder(const FHOLGridContextView& Context, int Cell)
 	{
 		FHOLGridCommandView Result;
 		if (Context.bOwnUnits && !Context.bOwnBuilding)
 		{
+			// D1125: the order yields only a cell the grid's own command holds.
+			if (IsOrderCellTaken(Context, Cell))
+			{
+				return Result;
+			}
 			if (Cell == AttackMoveCell && Context.bSoldiers && !Context.bOnlyKings)
 			{
 				Result.Command = EHOLGridCommandKind::AttackMove;

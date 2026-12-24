@@ -831,6 +831,10 @@ namespace
 	TAutoConsoleVariable<int32> CVarUnitStats(TEXT("hol.HUD.UnitStats"), 1,
 		TEXT("How the selected unit's statistics (attack with the technologies' bonus, armour, range, speed) are shown under its health: 0 hidden, 1 one line, 2 one line per statistic"));
 
+	// HALDIR-1217 (D1125, Retours\Q-hero-cells-legions.md option B): the hero's grid is ONE merged grid, his abilities on their cells and Q S F V (orders) on theirs; 0 = the former grid (abilities replace the orders).
+	TAutoConsoleVariable<int32> CVarHeroKeepsOrders(TEXT("hol.HUD.HeroKeepsOrders"), 1,
+		TEXT("The hero's merged grid (D1125): 1 his orders (Q attack-move, S stop, F patrol, V hold) stay on their cells beside his abilities, an order yields only a taken cell; 0 the abilities replace the orders"));
+
 	TAutoConsoleVariable<int32> CVarUnitStatsBuilding(TEXT("hol.HUD.UnitStatsBuilding"), 1,
 		TEXT("The blow against buildings in the selected unit's statistics (Q-unit-stats-building): 0 never, 1 only for a unit with no ordinary attack (the Ram), 2 also next to an ordinary attack when it differs"));
 }
@@ -1074,7 +1078,10 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 	bGridShown = OwnBuilding != nullptr || bOwnGroup || Commands.ContainsByPredicate([](const FHOLGridCommand& Command) { return !Command.IsNone(); });
 	// The player's units (never with a building): their orders in the same panel, Q attack-move (soldiers), S stop, V hold.
 	TArray<FHOLGridCommand> Orders;
-	if (PlayerController && !bGridShown)
+	// D1125: a hero with cells of his own (his abilities, the Damned Lord's Great Harvest) keeps his orders on the cells his commands leave free (never with a building or a group).
+	const bool bHeroKeepsOrders = CVarHeroKeepsOrders.GetValueOnGameThread() != 0 && bGridShown && OwnBuilding == nullptr && !bOwnGroup
+		&& Commands.ContainsByPredicate([](const FHOLGridCommand& Command) { return Command.Command == EHOLGridCommand::HeroAbility || Command.Command == EHOLGridCommand::GreatHarvest; });
+	if (PlayerController && (!bGridShown || bHeroKeepsOrders))
 	{
 		PlayerController->GetOrderCommands(Orders);
 	}
@@ -1096,7 +1103,7 @@ void UHOLGameScreen::RefreshGrid(const AHOLBuilding* OwnBuilding, const bool bOw
 	ShownEngineTier = INDEX_NONE;
 	for (int32 Cell = 0; Cell < AHOLPlayerController::NumGridCells && Cell < ShownGridTypes.Num(); ++Cell)
 	{
-		const FHOLGridCommand Command = bGridShown && Commands.IsValidIndex(Cell) ? Commands[Cell]
+		const FHOLGridCommand Command = bGridShown && Commands.IsValidIndex(Cell) && !(bHeroKeepsOrders && Commands[Cell].IsNone() && Orders.IsValidIndex(Cell)) ? Commands[Cell]
 			: bOrdersShown && Orders.IsValidIndex(Cell) ? Orders[Cell] : FHOLGridCommand();
 		ShownGridTypes[Cell] = !bGridShown ? NAME_None : Command.Command == EHOLGridCommand::CancelConstruction ? CancelName
 			: Command.Command == EHOLGridCommand::NecroticRage ? FName(TEXT("NecroticRage"))
@@ -1792,8 +1799,8 @@ void UHOLGameScreen::ClickGridCell(const int32 Cell)
 	{
 		return;
 	}
-	// The player's units: the panel shows their orders (never with a building's grid).
-	if (!bGridShown && bOrdersShown && ShownOrderTypes.IsValidIndex(Cell) && !ShownOrderTypes[Cell].IsNone())
+	// The player's units: the panel shows their orders (never with a building's grid); a hero's merged grid (D1125) keeps them too: bOrdersShown is set only when the orders are asked.
+	if (bOrdersShown && ShownOrderTypes.IsValidIndex(Cell) && !ShownOrderTypes[Cell].IsNone())
 	{
 		PlayerController->ActivateOrderCell(Cell);
 		return;
