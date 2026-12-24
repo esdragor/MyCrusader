@@ -140,7 +140,7 @@ New-Item -ItemType Directory -Path $gfWts, $gfRet, $gfEnonce, $gfMain -Force | O
 function GitGf([string]$Dir) { git -C $Dir -c user.name=t -c user.email=t@t @args 2>&1 | Out-Null }
 GitGf $gfMain init -q -b main
 Set-Content (Join-Path $gfMain 'EtapeDefini.md') 'etape'; GitGf $gfMain add EtapeDefini.md; GitGf $gfMain commit -q -m base
-$gfNames = [ordered]@{ GfOwn = 'gf-own'; GfForeignIn = 'gf-in'; GfDeclared = 'gf-decl'; GfByBranch = 'gfx-branch' }
+$gfNames = [ordered]@{ GfOwn = 'gf-own'; GfForeignIn = 'gf-in'; GfDeclared = 'gf-decl'; GfByBranch = 'gfx-branch'; GfFreeGhost = 'gf-ghost' }
 foreach ($gfn in @($gfNames.Keys)) {
   $gfd = Join-Path $gfWts ('HeroesOfLiberty-' + $gfn)
   New-Item -ItemType Directory -Path $gfd -Force | Out-Null
@@ -152,11 +152,13 @@ foreach ($gfn in @($gfNames.Keys)) {
 Set-Content (Join-Path $gfEnonce 'ENONCE-GFOWN-1800.txt') 'enonce'
 Set-Content (Join-Path $gfWts 'HeroesOfLiberty-GfOwn\IN_USE.txt') 'libre : GFOWN-1800 fini (agent lance par launch_agent.ps1 : son ENONCE existe)'
 Set-Content (Join-Path $gfWts 'HeroesOfLiberty-GfForeignIn\IN_USE.txt') 'OCCUPE par GFSTRANGER-0944 (2026-12-21 09:44) : tache d une autre session'
+# GALADRIEL-0025a (file L19 prio:5) : une ligne « libre : X ... » ne juge plus X (agent fini, pas de session vivante) : sans ENONCE-GFGHOST-0001.txt le worktree reste de la SEANCE
+Set-Content (Join-Path $gfWts 'HeroesOfLiberty-GfFreeGhost\IN_USE.txt') 'libre : GFGHOST-0001 fini (aucun ENONCE dans cette copie principale, ligne libre)'
 $gfDecl = Join-Path $Tmp 'gfForeignWorktrees.txt'
 Set-Content $gfDecl ("# test`r`n" + (Join-Path $gfWts 'HeroesOfLiberty-GfDeclared') + ' | cree par une autre session declaree | 2026-12-21')
 $gfJour = Join-Path $Tmp 'gfJour.md'
 Set-Content -Path $gfJour -Encoding UTF8 -Value @("## Agents du $((Get-Date).ToString('yyyy-MM-dd'))", '', '| Agent | id | worktree | tache | C++ | lance |', '|---|---|---|---|---|---|',
-  '| GFOWN-1800 | a1 | HeroesOfLiberty-GfOwn | outil | non | 09:00 |', '| GFX-1 | a2 | HeroesOfLiberty-GfForeignIn | outil | non | 09:01 |', '| GFX-2 | a3 | HeroesOfLiberty-GfDeclared | outil | non | 09:02 |', '| GFX-3 | a4 | HeroesOfLiberty-GfByBranch | outil | non | 09:03 |')
+  '| GFOWN-1800 | a1 | HeroesOfLiberty-GfOwn | outil | non | 09:00 |', '| GFX-1 | a2 | HeroesOfLiberty-GfForeignIn | outil | non | 09:01 |', '| GFX-2 | a3 | HeroesOfLiberty-GfDeclared | outil | non | 09:02 |', '| GFX-3 | a4 | HeroesOfLiberty-GfByBranch | outil | non | 09:03 |', '| GFX-4 | a5 | HeroesOfLiberty-GfFreeGhost | outil | non | 09:04 |')
 function Run-Gf([string[]]$More = @()) { & powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Close -End 23:59 -WorktreesDir $gfWts -RetoursDir $gfRet -JourFile $gfJour -MainRoot $gfMain -EtapeFile (Join-Path $gfMain 'EtapeDefini.md') -EnonceDir $gfEnonce -ForeignFile $gfDecl @More | Out-String }
 $gfBehind = [int](git -C (Join-Path $gfWts 'HeroesOfLiberty-GfOwn') rev-list --count 'HEAD..main')   # calcule par git, pas recopie
 $gfA = Run-Gf
@@ -165,6 +167,9 @@ Check ($gfA -match '(?m)^WARN HeroesOfLiberty-GfForeignIn : SAUTE \(ETRANGER : .
 Check ($gfA -match '(?m)^WARN HeroesOfLiberty-GfDeclared : SAUTE \(ETRANGER : .*autre session declaree') 'prio:339 close: worktree declare dans ForeignWorktrees.txt -> WARN SAUTE (ETRANGER) avec la raison' $gfA
 Check (-not ($gfA -match '(?m)^(FAIL|PASS) .*(GfForeignIn|GfDeclared)')) 'prio:339 close: aucun FAIL ni PASS (L8-9, L15-1, propre) pour les worktrees etrangers' $gfA
 Check ($gfA -match '(?m)^FAIL HeroesOfLiberty-GfByBranch : retard de 1 commit') 'prio:339 close: sans -Exclude, un worktree sans preuve d etranger (nom de branche seul) reste controle : FAIL' $gfA
+Check ($gfA -match '(?m)^FAIL HeroesOfLiberty-GfFreeGhost : retard de 1 commit' -and -not ($gfA -match '(?m)^WARN HeroesOfLiberty-GfFreeGhost : SAUTE')) 'GALADRIEL-0025a close: IN_USE « libre : X » sans ENONCE-X.txt ne fait PAS juger le worktree etranger : reste controle (FAIL retard), aucun SAUTE' $gfA
+$gfI = Run-Gf @('-Integration', '-AgentName', 'ZZTEST-1')
+Check ($gfI -match '(?m)^FAIL HeroesOfLiberty-GfFreeGhost : retard de 1 commit' -and -not ($gfI -match '(?m)^WARN HeroesOfLiberty-GfFreeGhost : SAUTE')) 'GALADRIEL-0025a close -Integration -AgentName : meme resultat (libre : X sans ENONCE reste de la seance, brief_commun 3n)' $gfI
 $gfB = Run-Gf @('-Exclude', 'gfx-branch')
 Check ($gfB -match '(?m)^WARN HeroesOfLiberty-GfByBranch : SAUTE \(ETRANGER : -Exclude .gfx-branch.' -and -not ($gfB -match '(?m)^FAIL .*GfByBranch')) 'prio:339 close: -Exclude <branche> -> WARN SAUTE (ETRANGER) nomme, aucun FAIL (L8-9 ni L15-1)' $gfB
 Check ($gfB -match '(?m)^FAIL HeroesOfLiberty-GfOwn : retard de 1 commit') 'prio:339 close -Exclude: le worktree de la seance reste FAIL' $gfB

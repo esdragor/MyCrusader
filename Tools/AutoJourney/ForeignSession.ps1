@@ -90,12 +90,14 @@ function Get-ExcludedWorktreeNote([string]$Exclude, [string]$Dir, [string]$Branc
     }
     return $null
 }
-# (2) l'agent que nomme la 1re ligne d'IN_USE.txt (« OCCUPE par X ... » ou « libre : X ... », X = identifiant en MAJUSCULES avec tiret) ; '' si aucun.
+# (2) l'agent que nomme la 1re ligne d'IN_USE.txt (« OCCUPE par X ... » seulement, X = identifiant en MAJUSCULES avec tiret ; « libre : X » ne juge plus) ; '' si aucun.
 function Get-InUseAgentName([string]$Dir) {
     $f = Join-Path $Dir 'IN_USE.txt'
     if (-not (Test-Path -LiteralPath $f)) { return '' }
     $first = [string](@(Get-Content -LiteralPath $f -Encoding UTF8 -TotalCount 1)[0])
-    if ($first -cmatch '^\s*(?i:OCCUPE\s+par|libre\s*:)\s+([A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+)') { return $Matches[1] }
+    # GALADRIEL-0025a : seule une ligne OCCUPE par nomme un agent VIVANT ; « libre : X fini ... » = agent fini, sans ENONCE dans cette copie
+    # il ne prouve aucune autre session (le worktree libre sautait a chaque cloture)
+    if ($first -cmatch '^\s*(?i:OCCUPE\s+par)\s+([A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+)') { return $Matches[1] }
     return ''
 }
 # Un agent que launch_agent.ps1 n'a jamais lance dans cette copie principale (pas de <EnonceDir>\ENONCE-<agent>.txt) = autre session.
