@@ -17,6 +17,11 @@
 #     "DEJA_MAIN L<n> prio:<N> wt:<W> : <k> commit(s) de main citent prio:<N> ... : <sha> <sujet> | ..." par ligne ouverte dont la prio est
 #     citee dans le message d'un commit de main (git log main -E --grep, prio:20 ne prend pas prio:200) ; information, code inchange ;
 #     la synthese ajoute deja_main=<n>. A lire AVANT de mettre la ligne au plan : une ligne deja dans main est cochee, pas lancee.
+#   A_VERIFIER (FARAMIR-1625t, prio:7 bis : L53 donnee DEJA_MAIN alors que le test de liaison et le branchement manquaient) : un commit de main qui cite
+#     prio:N ne prouve PAS que la ligne est livree. DEJA_MAIN exige ENCORE une preuve dans la ligne (un sha ancetre de main ou le texte DANS main) ET aucun
+#     sous-point ouvert (reste, manque, a faire, pas encore, non fait, sous-point...) ; sinon la ligne est A_VERIFIER : une ligne
+#     "A_VERIFIER L<n> prio:<N> wt:<W> : <raison> : <sha> <sujet> | ..." (raison = sous-point ouvert : <mot> | aucune preuve de livraison complete), meme code 0,
+#     synthese a_verifier=<n>. Lis les commits et le texte de la ligne avant de la cocher ou de la lancer.
 # Fichier ASCII seul (les accents de la file se lisent en UTF-8 ; "editeur" accepte aussi la forme accentuee via [char]0xE9).
 param(
     [string]$File = 'C:\Users\baudo\Documents\MyCrusader\Auto_Journey_File.md',
@@ -100,7 +105,9 @@ function Get-MainCommits([string]$Prio) {
 
 $lines = [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $File).Path, (New-Object Text.UTF8Encoding $false))
 $shaRx = [regex]'(?<![0-9A-Za-z_])[0-9a-f]{7,40}(?![0-9A-Za-z_])'
-$open = 0; $stale = 0; $refus = 0; $dejaMain = 0
+$open = 0; $stale = 0; $refus = 0; $dejaMain = 0; $aVerifier = 0
+# FARAMIR-1625t : mots qui disent qu'un sous-point reste ouvert dans le texte de la ligne (le verdict DEJA_MAIN les refuse) ; ASCII + a accentue via \u00e0
+$openRx = [regex]'(?i)\b(restes?|restent|manqu\w*|[a\u00e0] faire|non fait\w*|pas (encore )?fait\w*|pas encore|sous-points?|en suspens|incomplet\w*)\b'
 $count = @{ 'C++' = 0; 'editeur' = 0; 'C++ et editeur' = 0; 'script seul' = 0; 'utilisateur' = 0 }
 for ($n = 0; $n -lt $lines.Length; $n++) {
     $line = $lines[$n]
@@ -133,8 +140,18 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
     if ($prio -ne '?') {
         $hits = @(Get-MainCommits $prio)
         if ($hits.Count -gt 0) {
-            $dejaMain++
-            Write-Output ("DEJA_MAIN L$ln prio:$prio wt:$wt : " + $hits.Count + ' commit(s) de ' + $Main + ' citent prio:' + $prio + ' (a lire avant de lancer cette ligne) : ' + ($hits -join ' | '))
+            # FARAMIR-1625t : le commit cite prio:N ; DEJA_MAIN seulement avec une preuve (sha dans main ou texte DANS main) ET aucun sous-point ouvert
+            $openWord = $openRx.Match($line)
+            $proof = ($inMain.Count -gt 0 -or $texte)
+            if ($proof -and -not $openWord.Success) {
+                $dejaMain++
+                Write-Output ("DEJA_MAIN L$ln prio:$prio wt:$wt : " + $hits.Count + ' commit(s) de ' + $Main + ' citent prio:' + $prio + ' et la ligne porte une preuve (sha dans main ou DANS main) sans sous-point ouvert (a lire avant de lancer cette ligne) : ' + ($hits -join ' | '))
+            }
+            else {
+                $aVerifier++
+                $raison = if ($openWord.Success) { 'sous-point ouvert : ' + $openWord.Value } else { 'aucune preuve de livraison complete (ni sha dans main ni DANS main dans la ligne)' }
+                Write-Output ("A_VERIFIER L$ln prio:$prio wt:$wt : " + $raison + ' ; ' + $hits.Count + ' commit(s) de ' + $Main + ' citent prio:' + $prio + ' sans prouver la livraison (ne pas cocher ni lancer avant lecture) : ' + ($hits -join ' | '))
+            }
         }
     }
     $class = Get-Class (Get-Labels $line)
@@ -150,6 +167,6 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
     }
 }
 if ($OnlyPrio -gt 0 -and $open -eq 0) { Stop-Erreur "prio:$OnlyPrio absente des lignes ouvertes de $File" }
-Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'] + ' utilisateur=' + $count['utilisateur'] + ' deja_main=' + $dejaMain)
+Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'] + ' utilisateur=' + $count['utilisateur'] + ' deja_main=' + $dejaMain + ' a_verifier=' + $aVerifier)
 if (($SansCpp -or $Autonome) -and $refus -gt 0) { exit 3 }
 exit 0

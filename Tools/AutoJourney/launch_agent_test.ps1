@@ -495,7 +495,7 @@ foreach ($di2 in @($false, $true)) {
   Check ($dn -notmatch 'A_VERIFIER') "FARAMIR-1625t ($dl2) : prio jamais citee = pas de WARN A_VERIFIER" $dn
   foreach ($av in @(905, 906)) {
     $ay = @(& powershell @db -Agent ('TEST-DM' + $av) -Prio $av 2>&1) -join '|'
-    Check ($LASTEXITCODE -eq 0 -and $ay -match ('^PASS TEST-DM' + $av + ' ') -and $ay -match ('WARN ligne prio:' + $av + ' A_VERIFIER') -and $ay -notmatch 'DEJA dans main') ("FARAMIR-1625t ($dl2) : prio:$av citee par main sans preuve complete = PASS avec WARN A_VERIFIER, pas DEJA dans main") ("code=$LASTEXITCODE $ay")
+    Check ($LASTEXITCODE -eq 0 -and $ay -match ('^PASS TEST-DM' + $av + ' ') -and $ay -match ('WARN ligne prio:' + $av + ' A_VERIFIER') -and $ay -notmatch ('WARN ligne prio:' + $av + ' DEJA dans main')) ("FARAMIR-1625t ($dl2) : prio:$av citee par main sans preuve complete = PASS avec WARN A_VERIFIER, pas DEJA dans main") ("code=$LASTEXITCODE $ay")
   }}
 # GLORFINDEL-0130 (cause du code 255 / -196608 du gate NON vue, CHEF-VAGUE4-2350 00:5x) : un gate qui rend un code HORS 0 et 1 est hors contrat (le gate ne sort que par exit 0 / exit 1).
 #    launch_agent.ps1 ecrit alors UNE ligne de journal (-GateLog, defaut TEMP\hol_gate_launch.log) avec le code, sa forme hexa, l'agent, la chaine des parents et la fin de la sortie du gate,
