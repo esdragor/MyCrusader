@@ -79,9 +79,14 @@ function Get-Class([string]$Labels) {
     return 'script seul'
 }
 
+function Get-MainCommits([string]$Prio) {
+    # STUB (HALDIR-1025, rouge) : rend les commits de main dont le message cite prio:<Prio> ("<sha> <sujet>").
+    return @()
+}
+
 $lines = [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $File).Path, (New-Object Text.UTF8Encoding $false))
 $shaRx = [regex]'(?<![0-9A-Za-z_])[0-9a-f]{7,40}(?![0-9A-Za-z_])'
-$open = 0; $stale = 0; $refus = 0
+$open = 0; $stale = 0; $refus = 0; $dejaMain = 0
 $count = @{ 'C++' = 0; 'editeur' = 0; 'C++ et editeur' = 0; 'script seul' = 0 }
 for ($n = 0; $n -lt $lines.Length; $n++) {
     $line = $lines[$n]
@@ -111,6 +116,13 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
         Write-Output ("PERIMEE L$ln prio:$prio wt:$wt : " + ($why -join ' ; '))
     }
 
+    if ($prio -ne '?') {
+        $hits = @(Get-MainCommits $prio)
+        if ($hits.Count -gt 0) {
+            $dejaMain++
+            Write-Output ("DEJA_MAIN L$ln prio:$prio wt:$wt : " + $hits.Count + ' commit(s) de ' + $Main + ' citent prio:' + $prio + ' (a lire avant de lancer cette ligne) : ' + ($hits -join ' | '))
+        }
+    }
     $class = Get-Class (Get-Labels $line)
     $count[$class]++
     Write-Output "CLASSE L$ln prio:$prio wt:$wt : $class"
@@ -120,6 +132,6 @@ for ($n = 0; $n -lt $lines.Length; $n++) {
     }
 }
 if ($OnlyPrio -gt 0 -and $open -eq 0) { Stop-Erreur "prio:$OnlyPrio absente des lignes ouvertes de $File" }
-Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'])
+Write-Output ("file_vs_main : $open ouverte(s), $stale perimee(s) ; C++=" + $count['C++'] + ' editeur=' + $count['editeur'] + ' C++ et editeur=' + $count['C++ et editeur'] + ' script seul=' + $count['script seul'] + ' deja_main=' + $dejaMain)
 if ($SansCpp -and $refus -gt 0) { exit 3 }
 exit 0
