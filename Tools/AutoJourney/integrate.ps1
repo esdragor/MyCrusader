@@ -595,7 +595,7 @@ if (-not $EssayGateRun) {
       $EssayFails = @()
       foreach ($EssayName in $EssayNames) {
         Log "integrate : gate essay $EssayName ..."
-        $EssayOut = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $EssayGate -Phase Essay -Root $Root -Essay $EssayName -RetoursDir $EssayRetours 2>&1 | ForEach-Object { "$_" })
+        $EssayOut = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $EssayGate -Phase Essay -Root $Root -Essay $EssayName -RetoursDir $EssayRetours -ByBranch 2>&1 | ForEach-Object { "$_" })
         $EssayCode = $LASTEXITCODE
         Add-Content -Path $LogPath -Value ($EssayOut -join "`n") -Encoding ASCII
         $EssayFirst = @($EssayOut | Where-Object { $_ -match '^FAIL' } | Select-Object -First 1)
