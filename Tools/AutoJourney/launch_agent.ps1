@@ -55,18 +55,22 @@ if ($foreignHit) { Stop-Launch "-Root $Root est un worktree ETRANGER declare ($(
 #    (meme avec -NoGate, meme sur -Integration, brief_commun 3n) ; code 3 = la ligne est C++ ou editeur = FAIL, rien n'est ecrit ; code 2 = prio absente ou file illisible = FAIL ;
 #    une ligne PERIMEE (sha dans main / texte DANS main) n'est qu'un WARN. -QueueFile / -QueueRepo : tests (defaut <copie principale>\Auto_Journey_File.md).
 $fvmOn = $false; $fvmWarn = ''
-if ($Prio -gt 0 -and -not $Cpp) {
-  $fvmOn = $true
+#    GALADRIEL-1025t (prio:6) : avec -Cpp, -Prio lance file_vs_main.ps1 -Autonome -Prio N : une ligne etiquetee (utilisateur) (validation / decision de l'utilisateur) n'est donnee a aucun agent
+#    (code 3 = FAIL code 1, rien d'ecrit) ; une prio absente (code 2) n'est pas un echec pour un agent -Cpp (aucun controle possible, comme avant) ; l'enonce ne change pas.
+if ($Prio -gt 0) {
+  $fvmOn = -not $Cpp
   if (-not $QueueFile) { $QueueFile = Join-Path $MainRoot 'Auto_Journey_File.md' }
-  $fvmArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Here 'file_vs_main.ps1'), '-File', $QueueFile, '-SansCpp', '-Prio', [string]$Prio)
+  $fvmMode = if ($Cpp) { '-Autonome' } else { '-SansCpp' }
+  $fvmArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $Here 'file_vs_main.ps1'), '-File', $QueueFile, $fvmMode, '-Prio', [string]$Prio)
   if ($QueueRepo) { $fvmArgs += @('-Repo', $QueueRepo) }
   $fvmOut = @(& powershell.exe @fvmArgs 2>&1 | ForEach-Object { "$_" })
   $fvmCode = $LASTEXITCODE
   if ($fvmCode -eq 3) {
     $fvmRefus = @($fvmOut | Where-Object { $_ -match '^REFUS' } | Select-Object -First 1)
-    Stop-Launch ('file_vs_main.ps1 -SansCpp -Prio ' + $Prio + ' = REFUS (code 3), pas de ligne C++ ou editeur a un agent sans C++ : ' + $(if ($fvmRefus.Count) { $fvmRefus[0] } else { 'voir file_vs_main.ps1' }) + ' ; relance avec -Cpp ou donne-lui une autre ligne') 1
+    if ($Cpp) { Stop-Launch ('file_vs_main.ps1 -Autonome -Prio ' + $Prio + ' = REFUS (code 3), une ligne (utilisateur) n est donnee a aucun agent, elle attend la validation ou la decision de l utilisateur : ' + $(if ($fvmRefus.Count) { $fvmRefus[0] } else { 'voir file_vs_main.ps1' }) + ' ; donne-lui une autre ligne') 1 }
+    Stop-Launch ('file_vs_main.ps1 -SansCpp -Prio ' + $Prio + ' = REFUS (code 3), pas de ligne C++, editeur ou utilisateur a un agent sans C++ : ' + $(if ($fvmRefus.Count) { $fvmRefus[0] } else { 'voir file_vs_main.ps1' }) + ' ; relance avec -Cpp (ligne C++ ou editeur seulement) ou donne-lui une autre ligne') 1
   }
-  if ($fvmCode -ne 0) {
+  if ($fvmCode -ne 0 -and -not ($Cpp -and $fvmCode -eq 2)) {
     $fvmErr = @($fvmOut | Where-Object { $_ -match '^ERREUR' } | Select-Object -First 1)
     Stop-Launch ('file_vs_main.ps1 -SansCpp -Prio ' + $Prio + ' en echec (code ' + $fvmCode + ') : ' + $(if ($fvmErr.Count) { $fvmErr[0] } else { ($fvmOut | Select-Object -First 1) })) 2
   }
