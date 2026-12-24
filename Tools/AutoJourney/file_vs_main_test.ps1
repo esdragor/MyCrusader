@@ -31,7 +31,7 @@ $shaB = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Invoke-TestGit @('checkout', '-q', 'main') | Out-Null
 [IO.File]::WriteAllText((Join-Path $tmp 'c.txt'), "c`n")
 Invoke-TestGit @('add', 'c.txt') | Out-Null
-Invoke-TestGit @('commit', '-q', '-m', 'C tool done prio:7 ; unrelated prio:200 prio:100') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'C tool done prio:7 ; unrelated prio:200 prio:100 ; prio:13 prio:14 prio:15 prio:16') | Out-Null
 $shaC = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Check 'fixture : shas A et B distincts et non vides' (($shaA.Length -ge 7) -and ($shaB.Length -ge 7) -and ($shaA -ne $shaB)) "A=$shaA B=$shaB"
 
@@ -83,15 +83,16 @@ Check 'classe : sans C++ seul = script seul (prio:1)' ((RowTxt 'CLASSE' 1) -matc
 Check 'classe : une ligne ouverte par tache, aucune pour [x] ni [~]' ((Row 'CLASSE' 4).Count -eq 0 -and (Row 'CLASSE' 12).Count -eq 0 -and @($rows | Where-Object { $_ -match '^CLASSE\b' }).Count -eq 10)
 Check 'synthese : ligne file_vs_main avec les comptes' (($out -match 'file_vs_main : 10 ouverte\(s\), 3 perimee\(s\)') -and ($out -match 'C\+\+=1') -and ($out -match 'editeur=1') -and ($out -match 'C\+\+ et editeur=1') -and ($out -match 'script seul=7'))
 # prio:7 (HALDIR-1025) : ETAPE0 voit un commit de main qui cite deja prio:N (git log main --grep), pas seulement les autres branches
-Check 'deja main : prio:7 cite par un commit de main = une ligne DEJA_MAIN avec le sha' ((Row 'DEJA_MAIN' 7).Count -eq 1 -and ((RowTxt 'DEJA_MAIN' 7) -match [regex]::Escape($shaC.Substring(0, 7)))) ((RowTxt 'DEJA_MAIN' 7))
+# FARAMIR-1625t (prio:7 bis) : un commit qui cite prio:N ne suffit PAS (L53 donnee DEJA_MAIN a tort) : sans preuve de livraison complete = A_VERIFIER
+Check 'a verifier : prio:7 cite par un commit de main mais la ligne reste ouverte sans preuve = A_VERIFIER avec le sha, pas DEJA_MAIN' ((Row 'A_VERIFIER' 7).Count -eq 1 -and (Row 'DEJA_MAIN' 7).Count -eq 0 -and ((RowTxt 'A_VERIFIER' 7) -match [regex]::Escape($shaC.Substring(0, 7)))) ((RowTxt 'A_VERIFIER' 7))
 [IO.File]::WriteAllText((Join-Path $tmp 'd.txt'), "d`n")
 Invoke-TestGit @('add', 'd.txt') | Out-Null
 Invoke-TestGit @('commit', '-q', '-m', 'Docs: tracking line only prio:5 ; Merge noise') | Out-Null
 $outD = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File $file -Repo $tmp 2>&1 | Out-String)
-Check 'deja main : un commit "Docs:" qui cite prio:5 ne compte pas (bruit de suivi)' (($outD -split "`r?`n" | Where-Object { $_ -match '^DEJA_MAIN\b.*\bprio:5\b' }).Count -eq 0)
-Check 'deja main : prio:9 cite seulement sur une autre branche = rien' ((Row 'DEJA_MAIN' 9).Count -eq 0)
-Check 'deja main : prio:2 ne prend pas prio:200, prio:1 et prio:10 ne prennent pas prio:100' (((Row 'DEJA_MAIN' 2).Count + (Row 'DEJA_MAIN' 1).Count + (Row 'DEJA_MAIN' 10).Count) -eq 0)
-Check 'deja main : exactement une ligne DEJA_MAIN et la synthese la compte' ((@($rows | Where-Object { $_ -match '^DEJA_MAIN\b' }).Count -eq 1) -and ($out -match 'deja_main=1'))
+Check 'deja main : un commit "Docs:" qui cite prio:5 ne compte pas (bruit de suivi)' (($outD -split "`r?`n" | Where-Object { $_ -match '^(DEJA_MAIN|A_VERIFIER)\b.*\bprio:5\b' }).Count -eq 0)
+Check 'deja main : prio:9 cite seulement sur une autre branche = rien' ((Row 'DEJA_MAIN' 9).Count -eq 0 -and (Row 'A_VERIFIER' 9).Count -eq 0)
+Check 'deja main : prio:2 ne prend pas prio:200, prio:1 et prio:10 ne prennent pas prio:100' (((Row 'DEJA_MAIN' 2).Count + (Row 'DEJA_MAIN' 1).Count + (Row 'DEJA_MAIN' 10).Count + (Row 'A_VERIFIER' 2).Count + (Row 'A_VERIFIER' 1).Count + (Row 'A_VERIFIER' 10).Count) -eq 0)
+Check 'a verifier : exactement une ligne A_VERIFIER (prio:7), aucune DEJA_MAIN, la synthese les compte' ((@($rows | Where-Object { $_ -match '^A_VERIFIER\b' }).Count -eq 1) -and (@($rows | Where-Object { $_ -match '^DEJA_MAIN\b' }).Count -eq 0) -and ($out -match 'deja_main=0') -and ($out -match 'a_verifier=1'))
 # prio:317 restes (SAURON-1950) : -SansCpp refuse une ligne C++ / editeur pour un agent sans C++ ; -Prio N ne regarde que cette ligne
 function Invoke-Tool([string[]]$ToolArgs) {
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -192,10 +193,30 @@ foreach ($ip in @(33, 37, 38)) {
 $ib = Invoke-Tool @('-Autonome', '-Prio', '30')
 Check 'implicite : -Autonome (agent C++) laisse passer la ligne editeur implicite (prio:30), code 0' (($ib.Code -eq 0) -and ((RefusRows $ib 30).Count -eq 0)) "code=$($ib.Code) $($ib.Out)"
 $file = $file1
+# DEJA_MAIN exige plus qu'un grep d'identifiant : commit de main qui cite prio:N ET preuve (sha dans main ou texte DANS main) ET aucun sous-point ouvert (reste, manque...)
+$lines3 = @(
+    "- [ ] {prio:13 wt:X} (sans C++) livre, correctif $shaC",
+    '- [ ] {prio:14 wt:X} (sans C++) DANS main le correctif, mais le test de liaison manque',
+    '- [ ] {prio:15 wt:X} (sans C++) rien a dire ici',
+    "- [ ] {prio:16 wt:X} (sans C++) correctif $shaC dans main ; RESTE le branchement",
+    "- [ ] {prio:17 wt:X} (sans C++) correctif $shaC dans main, jamais cite par un commit"
+)
+$file3 = Join-Path $tmp 'Auto_Journey_File_verdict.md'
+[IO.File]::WriteAllText($file3, (($lines3 -join "`r`n") + "`r`n"))
+$fileSave = $file; $file = $file3
+$v0 = Invoke-Tool @()
+$file = $fileSave
+Check 'verdict : prio:13 (commit cite + sha dans main + aucun sous-point) = DEJA_MAIN' ((($v0.Rows | Where-Object { $_ -match '^DEJA_MAIN L\d+ prio:13 ' }).Count -eq 1) -and (($v0.Rows | Where-Object { $_ -match '^A_VERIFIER L\d+ prio:13 ' }).Count -eq 0)) $v0.Out
+Check 'verdict : prio:14 (DANS main mais le test de liaison manque) = A_VERIFIER, pas DEJA_MAIN' ((($v0.Rows | Where-Object { $_ -match '^A_VERIFIER L\d+ prio:14 ' }).Count -eq 1) -and (($v0.Rows | Where-Object { $_ -match '^DEJA_MAIN L\d+ prio:14 ' }).Count -eq 0)) $v0.Out
+Check 'verdict : prio:15 (commit cite, aucune preuve) = A_VERIFIER' ((($v0.Rows | Where-Object { $_ -match '^A_VERIFIER L\d+ prio:15 ' }).Count -eq 1) -and (($v0.Rows | Where-Object { $_ -match '^DEJA_MAIN L\d+ prio:15 ' }).Count -eq 0)) $v0.Out
+Check 'verdict : prio:16 (sha dans main mais RESTE le branchement) = A_VERIFIER' ((($v0.Rows | Where-Object { $_ -match '^A_VERIFIER L\d+ prio:16 ' }).Count -eq 1) -and (($v0.Rows | Where-Object { $_ -match '^DEJA_MAIN L\d+ prio:16 ' }).Count -eq 0)) $v0.Out
+Check 'verdict : prio:17 (aucun commit ne la cite) = ni DEJA_MAIN ni A_VERIFIER' ((($v0.Rows | Where-Object { $_ -match '^(DEJA_MAIN|A_VERIFIER) L\d+ prio:17 ' }).Count -eq 0)) $v0.Out
+Check 'verdict : la ligne A_VERIFIER dit pourquoi (sous-point ou aucune preuve)' (((($v0.Rows | Where-Object { $_ -match '^A_VERIFIER L\d+ prio:14 ' }) -join ' ') -match 'sous-point') -and ((($v0.Rows | Where-Object { $_ -match '^A_VERIFIER L\d+ prio:15 ' }) -join ' ') -match 'aucune preuve')) $v0.Out
+Check 'verdict : synthese deja_main=1 a_verifier=3, code 0 (information)' (($v0.Out -match 'deja_main=1') -and ($v0.Out -match 'a_verifier=3') -and ($v0.Code -eq 0)) $v0.Out
 $rDm = Invoke-Tool @('-Prio', '7')
-Check 'deja main : -Prio 7 rend la ligne DEJA_MAIN, code 0 (information)' (($rDm.Code -eq 0) -and (@($rDm.Rows | Where-Object { $_ -match '^DEJA_MAIN\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm.Code)"
+Check 'a verifier : -Prio 7 rend la ligne A_VERIFIER, code 0 (information)' (($rDm.Code -eq 0) -and (@($rDm.Rows | Where-Object { $_ -match '^A_VERIFIER\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm.Code)"
 $rDm2 = Invoke-Tool @('-SansCpp', '-Prio', '7')
-Check 'deja main : -SansCpp -Prio 7 garde la ligne DEJA_MAIN et le code 0' (($rDm2.Code -eq 0) -and (@($rDm2.Rows | Where-Object { $_ -match '^DEJA_MAIN\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm2.Code)"
+Check 'a verifier : -SansCpp -Prio 7 garde la ligne A_VERIFIER et le code 0' (($rDm2.Code -eq 0) -and (@($rDm2.Rows | Where-Object { $_ -match '^A_VERIFIER\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm2.Code)"
 # erreurs
 $ErrorActionPreference = 'Continue'
 $out2 = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File (Join-Path $tmp 'absent.md') -Repo $tmp 2>&1 | Out-String)

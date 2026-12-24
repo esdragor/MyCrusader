@@ -77,6 +77,8 @@ if ($Prio -gt 0) {
   if (@($fvmOut | Where-Object { $_ -match '^PERIMEE' }).Count) { $fvmWarn = ' WARN ligne prio:' + $Prio + ' PERIMEE selon file_vs_main (deja dans main ?)' }
   # HALDIR-1025 (prio:7) : un commit de main (hors Docs/Retours/Merge) cite deja prio:N = WARN, jamais un FAIL ; ETAPE0 coche la ligne au lieu de la lancer
   if (@($fvmOut | Where-Object { $_ -match '^DEJA_MAIN' }).Count) { $fvmWarn += ' WARN ligne prio:' + $Prio + ' DEJA dans main : un commit de main cite prio:' + $Prio + ' (git log main --grep ; file_vs_main.ps1 -Prio ' + $Prio + ')' }
+  # FARAMIR-1625t (prio:7 bis) : un commit de main qui cite prio:N sans preuve de livraison complete (ni sha dans main ni DANS main, ou un sous-point ouvert) = WARN A_VERIFIER, jamais DEJA dans main
+  if (@($fvmOut | Where-Object { $_ -match '^A_VERIFIER' }).Count) { $fvmWarn += ' WARN ligne prio:' + $Prio + ' A_VERIFIER : un commit de main cite prio:' + $Prio + ' mais rien ne prouve la livraison complete (sous-point ouvert ou aucune preuve) ; lis-le avant de la cocher (file_vs_main.ps1 -Prio ' + $Prio + ')' }
 }
 
 # 0) SAURON-1010 : un worktree d'integration (branche integ-N) n'est la base d'aucun agent : sa branche change sous l'agent

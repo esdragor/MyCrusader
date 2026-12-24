@@ -1,4 +1,4 @@
-﻿# launch_agent_test.ps1 : test de launch_agent.ps1 (L27-10, TOOLS-1125a). Aucun C++, aucun editeur, -NoGate (session_gate a son propre test) sauf le cas du faux gate.
+# launch_agent_test.ps1 : test de launch_agent.ps1 (L27-10, TOOLS-1125a). Aucun C++, aucun editeur, -NoGate (session_gate a son propre test) sauf le cas du faux gate.
 # Usage : powershell -ExecutionPolicy Bypass -File <ce fichier>   (PASS/FAIL par cas, code 1 s'il y a un FAIL)
 $ErrorActionPreference = 'Continue'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -502,12 +502,14 @@ $dmg = @('-C', $DmRepo, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'comm
 & git @dmg init -q -b main 2>&1 | Out-Null
 [IO.File]::WriteAllText((Join-Path $DmRepo 'x.txt'), "x`n")
 & git @dmg add x.txt 2>&1 | Out-Null
-& git @dmg commit -q -m 'Tool: livre la ligne prio:903' 2>&1 | Out-Null
+& git @dmg commit -q -m 'Tool: livre la ligne prio:903 ; partiel prio:905 prio:906' 2>&1 | Out-Null
 $DmQueue = Join-Path $Tmp 'Auto_Journey_File_dm.md'
 [IO.File]::WriteAllText($DmQueue, ((@(
   '# file de test deja main',
-  '- [ ] {prio:903 wt:X} (sans C++, outil) une ligne deja livree dans main',
-  '- [ ] {prio:904 wt:X} (sans C++, outil) une ligne jamais citee'
+  '- [ ] {prio:903 wt:X} (sans C++, outil) une ligne DANS main, livree en entier',
+  '- [ ] {prio:904 wt:X} (sans C++, outil) une ligne jamais citee',
+  '- [ ] {prio:905 wt:X} (sans C++, outil) cite par un commit de main, aucune preuve de livraison',
+  '- [ ] {prio:906 wt:X} (sans C++, outil) DANS main le correctif, mais le test de liaison manque'
 ) -join "`r`n") + "`r`n"))
 foreach ($di2 in @($false, $true)) {
   $dl2 = if ($di2) { 'chemin -Integration' } else { 'chemin ordinaire' }
@@ -517,7 +519,12 @@ foreach ($di2 in @($false, $true)) {
   Check ($LASTEXITCODE -eq 0 -and $dy -match '^PASS TEST-DM903 ' -and $dy -match 'WARN ligne prio:903 DEJA dans main') "HALDIR-1025 ($dl2) : prio citee par un commit de main = PASS avec WARN DEJA dans main" "code=$LASTEXITCODE $dy"
   $dn = @(& powershell @db -Agent 'TEST-DM904' -Prio 904 2>&1) -join '|'
   Check ($LASTEXITCODE -eq 0 -and $dn -match '^PASS TEST-DM904 ' -and $dn -notmatch 'DEJA dans main') "HALDIR-1025 ($dl2) : prio jamais citee par main = PASS sans WARN" "code=$LASTEXITCODE $dn"
-}
+  # FARAMIR-1625t (prio:7 bis) : un commit de main qui cite prio:N ne suffit pas = WARN A_VERIFIER (jamais "DEJA dans main") : aucune preuve (905) ou sous-point ouvert (906) ; meme garde sur les deux chemins
+  Check ($dn -notmatch 'A_VERIFIER') "FARAMIR-1625t ($dl2) : prio jamais citee = pas de WARN A_VERIFIER" $dn
+  foreach ($av in @(905, 906)) {
+    $ay = @(& powershell @db -Agent ('TEST-DM' + $av) -Prio $av 2>&1) -join '|'
+    Check ($LASTEXITCODE -eq 0 -and $ay -match ('^PASS TEST-DM' + $av + ' ') -and $ay -match ('WARN ligne prio:' + $av + ' A_VERIFIER') -and $ay -notmatch ('WARN ligne prio:' + $av + ' DEJA dans main')) ("FARAMIR-1625t ($dl2) : prio:$av citee par main sans preuve complete = PASS avec WARN A_VERIFIER, pas DEJA dans main") ("code=$LASTEXITCODE $ay")
+  }}
 # GLORFINDEL-0130 (cause du code 255 / -196608 du gate NON vue, CHEF-VAGUE4-2350 00:5x) : un gate qui rend un code HORS 0 et 1 est hors contrat (le gate ne sort que par exit 0 / exit 1).
 #    launch_agent.ps1 ecrit alors UNE ligne de journal (-GateLog, defaut TEMP\hol_gate_launch.log) avec le code, sa forme hexa, l'agent, la chaine des parents et la fin de la sortie du gate,
 #    et son FAIL d'une ligne dit « code hors contrat » + la derniere ligne vue + le chemin du journal (au lieu de « en echec (code N) » sans rien d'autre). Chemin ordinaire ET -Integration (brief_commun 3n).
