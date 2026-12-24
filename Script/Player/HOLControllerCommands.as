@@ -108,6 +108,19 @@ namespace HOLControllerCommands
 		return int(ParseReal(Text));
 	}
 
+	// ELROND-1217 (L28 prio:18): hol.Wall.PlaceLine <Type> X1 Y1 X2 Y2 [queue 0|1] [slot]. The 7th argument names the seat whose client sends the line; -1 = every local controller (the old behaviour).
+	// STUB (red first): ignores the slot.
+	int WallLineSlotOf(const TArray<FString>& Args)
+	{
+		return -1;
+	}
+
+	// True when the local controller of slot ControllerSlot must send the line for the wanted slot (-1 = no filter).
+	bool WallLineSlotAccepts(int WantedSlot, int ControllerSlot)
+	{
+		return true;
+	}
+
 	FHOLCheatPlan Refused(const FString& Usage)
 	{
 		FHOLCheatPlan Plan;
