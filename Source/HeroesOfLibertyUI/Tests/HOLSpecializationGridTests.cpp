@@ -9,6 +9,7 @@
 #include "Misc/AutomationTest.h"
 #include "Misc/PackageName.h"
 #include "Player/HOLCommandGrid.h"
+#include "Player/HOLCommandGridBoard.h"
 #include "Player/HOLGridFaceBridge.h"
 #include "Simulation/HOLHeroAbilityRules.h"
 
@@ -37,12 +38,17 @@ namespace UE::HeroesOfLiberty::Tests::SpecializationGrid
 	}
 }
 
-// FARAMIR-0025b (GALADRIEL-1650s saw it): the Templars' third way (option 2) reads "C" in hol.HUD.Report, like the script's HOLCommandGridRules::GetReportName.
-// A and B stay what they were; the same letter for Specialize and CancelSpecialization, at every tier.
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLSpecializationReportNameTest, "HeroesOfLiberty.Specialization.ReportNameThirdWay", UE::HeroesOfLiberty::Tests::SpecializationGrid::Flags)
+// FARAMIR-0115b (D836, one source): the report name of a specialization cell is the script board's answer (HOLCommandGridRules::GetReportName), not a C++ twin.
+// The real chain: HOLCommandGrid::GetReportName -> UHOLCommandGridBoard::AskGetReportName -> the script board -> HOLCommandGridRules::GetReportName.
+// Every tier x option x Specialize / CancelSpecialization reads like the C++ rule always read (A, B, C), and any other command stays None.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLSpecializationReportNameBoardTest, "HeroesOfLiberty.Specialization.ReportNameFromScriptBoard", UE::HeroesOfLiberty::Tests::SpecializationGrid::Flags)
 
-bool FHOLSpecializationReportNameTest::RunTest(const FString& Parameters)
+bool FHOLSpecializationReportNameBoardTest::RunTest(const FString& Parameters)
 {
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, /*bInformEngineOfWorld*/ false);
+	FWorldContext& WorldContext = GEngine->CreateNewWorldContext(EWorldType::Game);
+	WorldContext.SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
 	const TCHAR* Letters[] = { TEXT("A"), TEXT("B"), TEXT("C") };
 	for (int32 Tier = 1; Tier <= 3; ++Tier)
 	{
@@ -54,12 +60,22 @@ bool FHOLSpecializationReportNameTest::RunTest(const FString& Parameters)
 			Start.Option = Option;
 			FHOLGridCommand Cancel = Start;
 			Cancel.Command = EHOLGridCommand::CancelSpecialization;
-			TestEqual(FString::Printf(TEXT("Start, tier %d, option %d"), Tier, Option), HOLCommandGrid::GetReportName(Start).ToString(),
-				FString::Printf(TEXT("SpecializeT%d%s"), Tier, Letters[Option]));
-			TestEqual(FString::Printf(TEXT("Cancel, tier %d, option %d"), Tier, Option), HOLCommandGrid::GetReportName(Cancel).ToString(),
-				FString::Printf(TEXT("CancelSpecializationT%d%s"), Tier, Letters[Option]));
+			FName StartName;
+			FName CancelName;
+			TestTrue(FString::Printf(TEXT("The script board answers Start, tier %d, option %d"), Tier, Option), UHOLCommandGridBoard::AskGetReportName(Start, StartName));
+			TestTrue(FString::Printf(TEXT("The script board answers Cancel, tier %d, option %d"), Tier, Option), UHOLCommandGridBoard::AskGetReportName(Cancel, CancelName));
+			TestEqual(FString::Printf(TEXT("Start, tier %d, option %d"), Tier, Option), StartName.ToString(), FString::Printf(TEXT("SpecializeT%d%s"), Tier, Letters[Option]));
+			TestEqual(FString::Printf(TEXT("Cancel, tier %d, option %d"), Tier, Option), CancelName.ToString(), FString::Printf(TEXT("CancelSpecializationT%d%s"), Tier, Letters[Option]));
+			TestEqual(FString::Printf(TEXT("HOLCommandGrid::GetReportName agrees (tier %d, option %d)"), Tier, Option), HOLCommandGrid::GetReportName(Start), StartName);
 		}
 	}
+	FHOLGridCommand Produce;
+	Produce.Command = EHOLGridCommand::Produce;
+	FName ProduceName = FName(TEXT("NotSet"));
+	TestTrue(TEXT("The script board answers a command that is not a specialization cell"), UHOLCommandGridBoard::AskGetReportName(Produce, ProduceName));
+	TestTrue(TEXT("None for it"), ProduceName.IsNone());
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
 	return true;
 }
 

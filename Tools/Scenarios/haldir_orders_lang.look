@@ -1,0 +1,7 @@
+# <nom de capture> | ce que l'utilisateur doit voir
+grid_build_nostock | Capture 1920x1080, 5 Paysans selectionnes, ressources a zero : les cases de construction du palier I (A Z E R / Q S D F / W X C V) sont GRISEES (attenuees) faute de stock, S Arret et V Tenir restent allumees ; journal "HUD report" avec des cases Build "greyed"
+grid_produce_queuefull | Capture 1920x1080, Forum selectionne, 5 Paysans en file (file pleine, MaxQueue 5) : la CASE A (Paysan) est GRISEE alors que les ressources suffisent ; le panneau de production montre 5 elements
+grid_siege_tierclosed | Capture 1920x1080, Atelier de siege selectionne, heros palier 0 : les cases A (Belier) et Z (Mangonneau) sont GRISEES (palier ferme) ; journal "HUD report" : "A=Ram greyed"
+orders_fr | Capture 1920x1080, 4 Hommes d'armes selectionnes, souris sur la case Q de la grille : cases Q Attaque, S Arret, F Patrouille, V Tenir allumees avec leur libelle en francais ; infobulle "Attaque-deplacement" puis "Puis clic au sol : attaque les ennemis en chemin"
+orders_en | Meme capture en anglais : libelles Attack, Stop, Patrol, Hold ; infobulle "Attack-move" puis "Then click the ground: attacks the enemies on the way"
+orders_ja | Meme capture en japonais : infobulle "攻撃移動" puis "続けて地面をクリック：途中の敵を攻撃" ; libelles 攻撃, 停止, 巡回, 待機

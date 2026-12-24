@@ -52,6 +52,8 @@ public:
 	static bool AskIsSelectedByCategory(EHOLBuildingCategory TypeCategory, EHOLBuildingCategory Category, bool& Out);
 	static bool AskBlocks(const FHOLCommandFeedback& Feedback, bool& Out);
 	static bool AskGetCycleRank(bool bBuildable, int32 BuildGridSlot, int32& Out);
+	// Family 5 (D836, FARAMIR-0115b): the report name of a specialization cell (HOLCommandGridRules::GetReportName), the script's alone.
+	static bool AskGetReportName(const FHOLGridCommand& Command, FName& Out);
 
 	/** FHOLGridContext as the view the script reads (the inverse of the read library's ToRule). */
 	static FHOLGridContextView MakeContextView(const FHOLGridContext& Context);
@@ -135,4 +137,9 @@ protected:
 	virtual bool IsSelectedByCategoryAnswer_Implementation(EHOLBuildingCategory TypeCategory, EHOLBuildingCategory Category);
 	virtual bool BlocksAnswer_Implementation(const FHOLFeedbackView& Feedback);
 	virtual int32 GetCycleRankAnswer_Implementation(bool bBuildable, int32 BuildGridSlot);
+
+	// Family 5: the short name of a specialization cell for hol.HUD.Report (NAME_None for any other command). Default = no answer.
+	UFUNCTION(BlueprintNativeEvent, Category = "HeroesOfLiberty|CommandGrid")
+	FName GetReportNameAnswer(const FHOLGridCommandView& Command);
+	virtual FName GetReportNameAnswer_Implementation(const FHOLGridCommandView& Command);
 };
