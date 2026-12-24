@@ -1,4 +1,4 @@
-# [A REPONDRE] Veterance des croises : combien rapporte chaque croise en surplus ?
+# [RÉPONDU 2026-12-24] Veterance des croises : combien rapporte chaque croise en surplus ?
 
 Auteur : GALADRIEL-0235a (prio:26, D140). Branche galadriel-v13-0225.
 
@@ -22,3 +22,4 @@ Regle : `HOLCrusadeRules::VeteranLevel(Veterans, PercentPerVeteran)` = 1 + (Vete
 
 ## Recommandation
 A. Reste a 0 tant que tu n'as pas repondu (la veterance est inerte).
+Réponse (utilisateur, 2026-12-24, REPONSES-1020) : A (Recommandé) : 4 % par vétéran ; le défaut de `hol.Crusade.VeteranHealthPercent` passe de 0 à 4 (branche galadriel-v13-0225, non intégrée). Décision D1122 (`Docs\GDD\Factions\Templiers\AppelDeCroisade.md`), tâche prio:19 (travail). Fiche archivée dans `Docs\Archive\Retours_2026-12-24\`.

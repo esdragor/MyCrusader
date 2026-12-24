@@ -40,9 +40,29 @@ $j = [IO.File]::ReadAllText($Jour)
 $i1 = $j.IndexOf('| OLD-1 |'); $i2 = $j.IndexOf('| TEST-1124x |'); $i3 = $j.IndexOf('## Autre section')
 Check ($i2 -gt $i1 -and $i2 -lt $i3) 'tableau : la ligne est apres OLD-1 et avant la section suivante' $j
 Check ($j.Contains('| NOT-MINE |') -and $j -match "\r\n") 'tableau : le reste du fichier et les CRLF sont gardes'
+$bcCpp = [IO.File]::ReadAllText((Join-Path $Here 'brief_commun.md'), [Text.Encoding]::UTF8)
 $out2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-2' -Root $Here -FeuVert $FvHere -Task 't2' -Cpp -JourFile $Jour -EnonceDir $Ren -Now '23:55' -NoGate) -join "`n"
 $e2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-2.txt'))
-Check ($out2 -match '^PASS TEST-2 arret 00:25 enonce ' -and $e2 -match 'C\+\+ : raison') '-Cpp : mention C++ et arret apres minuit (00:25)' "$out2 / $e2"
+Check ($out2 -match '^PASS TEST-2 arret 00:40 enonce ' -and $e2 -match 'C\+\+ : raison') '-Cpp : mention C++ et arret apres minuit (23:55 + 45 min = 00:40)' "$out2 / $e2"
+# CELEBORN-1025t (prio:3, bilan des branches non finies du 2026-12-24) : agent C++ = 45 min / 60 appels, agent script ou docs = 30 min / 45 appels ; -Minutes explicite gagne ; meme sur -Integration (75 min) et -Bug (60 min) les appels restent 60 avec -Cpp
+Check ($e2 -match 'ARR.T DUR . 00:40' -and $e2 -match '45 min ou 60 appels' -and $e2 -notmatch '30 min ou 45 appels') '-Cpp : l''enonce dit 45 min ou 60 appels (pas 30 min ou 45 appels)' $e2
+Check ($e2 -match '\(60 appels presque toujours' -and $e2 -notmatch '\(45 appels presque toujours') '-Cpp : l''etape VERIFIER cite 60 appels' $e2
+Check (@($e2 -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8) '-Cpp : l''enonce reste a 8 lignes' $e2
+$outC1 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C1' -Root $Here -FeuVert $FvHere -Task 'tC1' -Cpp -Minutes 20 -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC1 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C1.txt'))
+Check ($outC1 -match '^PASS TEST-C1 arret 10:20 ' -and $eC1 -match '20 min ou 60 appels') '-Cpp -Minutes 20 : le -Minutes explicite gagne (arret 10:20, 60 appels)' "$outC1 / $eC1"
+$outC2 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C2' -Root $Here -FeuVert $FvHere -Task 'tC2' -Cpp -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC2 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C2.txt'))
+Check ($outC2 -match '^PASS TEST-C2 arret 11:15 ' -and $eC2 -match '75 min ou 60 appels' -and $eC2 -match 'deux passes') '-Cpp -Integration : 75 min (Integration gagne sur -Cpp), 60 appels, deux passes (chemin -Integration, brief_commun 3n)' "$outC2 / $eC2"
+$outC3 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C3' -Root $Here -FeuVert $FvHere -Task 'tC3' -Cpp -Bug -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC3 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C3.txt'))
+Check ($outC3 -match '^PASS TEST-C3 arret 11:00 ' -and $eC3 -match '60 min ou 60 appels') '-Cpp -Bug : 60 min (Bug gagne sur -Cpp), 60 appels' "$outC3 / $eC3"
+$outC4 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C4' -Root $Here -FeuVert $FvHere -Task 'tC4' -Cpp -Recette -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+Check ($outC4 -match '^PASS TEST-C4 arret 10:45 ') '-Cpp -Recette : 45 min' $outC4
+$outC5 = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Agent 'TEST-C5' -Root $Here -FeuVert $FvHere -Task 'tC5' -Integration -JourFile $Jour -EnonceDir $Ren -Now '10:00' -NoGate) -join "`n"
+$eC5 = [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-C5.txt'))
+Check ($outC5 -match '^PASS TEST-C5 arret 11:15 ' -and $eC5 -match '75 min ou 45 appels' -and $eC5 -notmatch '60 appels') 'sans -Cpp, sur -Integration : 75 min ou 45 appels (le plafond de 60 appels est pour le C++)' "$outC5 / $eC5"
+Check ($bcCpp -match '(?m)^S.ance de FONCTIONS.*45 min ou 60 appels' -and $bcCpp -match '(?m)^S.ance de FONCTIONS.*30 min.*45 appels') 'brief_commun.md : agents C++ 45 min / 60 appels, agents script et docs 30 min / 45 appels (prio:3, 2026-12-24)'
 Check ($e2 -notmatch 'cha.ne d.appel') '-Cpp : pas de mention de la chaine d''appel (raison C++ dite)' $e2
 Check ($e2 -match 'build_wait\.ps1' -and $e2 -match 'binaire p.rim.' -and (Test-Path -LiteralPath (Join-Path $Here 'build_wait.ps1'))) '-Cpp : l''enonce dit binaire perime = build_wait.ps1 en premier (L15-6, FARAMIR-1145)' $e2
 Check ($e -notmatch 'build_wait') 'sans -Cpp : pas de consigne de build dans l''enonce (FARAMIR-1145)' $e
@@ -408,7 +428,9 @@ $Queue = Join-Path $Tmp 'Auto_Journey_File.md'
   '# file de test',
   '- [ ] {prio:900 wt:X} (sans C++, outil) une ligne de script seul',
   '- [ ] {prio:901 wt:X} (C++, lot) une ligne C++',
-  '- [ ] {prio:902 wt:X} (cartes, EDITEUR SEUL, sans C++) une ligne editeur'
+  '- [ ] {prio:902 wt:X} (cartes, EDITEUR SEUL, sans C++) une ligne editeur',
+  '- [ ] {prio:903 wt:X} (sans C++, utilisateur) attend la validation de l utilisateur',
+  '- [ ] {prio:904 wt:X} (C++, utilisateur) lot C++ qui attend une decision'
 ) -join "`r`n") + "`r`n"))
 foreach ($fi in @($false, $true)) {
   $fl = if ($fi) { 'chemin -Integration' } else { 'chemin ordinaire' }
@@ -424,11 +446,49 @@ foreach ($fi in @($false, $true)) {
   Check ($fse -match 'file_vs_main\.ps1' -and $fse -match '-SansCpp -Prio 900' -and (@($fse -split "`r?`n" | Where-Object { $_.Trim() }).Count -eq 8)) "GALADRIEL-0955 ($fl) : l'enonce dit la commande file_vs_main -SansCpp -Prio 900 et reste a 8 lignes" $fse
   $fx = @(& powershell @fb -Agent 'TEST-F0955x' -Prio 901 -Cpp 2>&1) -join '|'
   Check ($LASTEXITCODE -eq 0 -and $fx -match '^PASS TEST-F0955x ') "GALADRIEL-0955 ($fl) : -Prio d'une ligne C++ avec -Cpp = PASS (le controle ne vise que les agents sans C++)" "code=$LASTEXITCODE $fx"
+  # GALADRIEL-1025t (prio:6) : une ligne etiquetee (utilisateur) n'est lancee a personne en seance autonome, avec ou sans -Cpp ; le vrai chemin du gate (-GateScript, -AgentName) sur les deux chemins (brief_commun 3n)
+  $fgb = @($fb | Where-Object { $_ -ne '-NoGate' }) + @('-GateScript', $ArgGate)
+  foreach ($uc in @(@{ N = 'TEST-U1025s'; P = 903; S = @() ; L = 'sans -Cpp' }, @{ N = 'TEST-U1025c'; P = 904; S = @('-Cpp'); L = 'avec -Cpp' })) {
+    Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
+    $ur = @(& powershell @fgb -Agent $uc.N -Prio $uc.P @($uc.S) 2>&1) -join '|'
+    $urc = $LASTEXITCODE
+    Check ($urc -eq 1 -and $ur -match '^FAIL ' -and $ur -match 'utilisateur' -and -not (Test-Path -LiteralPath (Join-Path $Ren ('ENONCE-' + $uc.N + '.txt'))) -and -not ([IO.File]::ReadAllText($Jour)).Contains($uc.N) -and -not (Test-Path -LiteralPath $ArgLog)) "GALADRIEL-1025t ($fl, $($uc.L)) : -Prio d'une ligne (utilisateur) = FAIL code 1 avant le gate, ni enonce ni ligne du tableau" "code=$urc $ur"
+  }
+  Remove-Item $ArgLog -Force -ErrorAction SilentlyContinue
+  $uok = @(& powershell @fgb -Agent 'TEST-U1025x' -Prio 901 -Cpp 2>&1) -join '|'
+  $uargs = if (Test-Path -LiteralPath $ArgLog) { [IO.File]::ReadAllText($ArgLog) } else { '' }
+  Check ($LASTEXITCODE -eq 0 -and $uok -match '^PASS TEST-U1025x ' -and $uargs -match '-AgentName TEST-U1025x' -and ((-not $fi) -or $uargs -match '-Integration')) "GALADRIEL-1025t ($fl) : ligne C++ sans utilisateur avec -Cpp = PASS, le gate recoit -AgentName (et -Integration sur ce chemin)" "code=$LASTEXITCODE $uok args=$uargs"
+  $ugone = @(& powershell @fgb -Agent 'TEST-U1025g' -Prio 999 -Cpp 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 0 -and $ugone -match '^PASS TEST-U1025g ') "GALADRIEL-1025t ($fl) : -Cpp avec une prio absente de la file reste PASS (le controle -Cpp ne refuse que la classe utilisateur)" "code=$LASTEXITCODE $ugone"
   $fn = @(& powershell @fb -Agent 'TEST-F0955n' -Prio 999 2>&1) -join '|'
   Check ($LASTEXITCODE -eq 2 -and $fn -match '^FAIL ' -and $fn -match 'prio:999') "GALADRIEL-0955 ($fl) : -Prio absente de la file = FAIL code 2" "code=$LASTEXITCODE $fn"
   $fp = @(& powershell @fb -Agent 'TEST-F0955p' 2>&1) -join '|'
   $fpe = if (Test-Path -LiteralPath (Join-Path $Ren 'ENONCE-TEST-F0955p.txt')) { [IO.File]::ReadAllText((Join-Path $Ren 'ENONCE-TEST-F0955p.txt')) } else { '' }
   Check ($LASTEXITCODE -eq 0 -and $fp -match '^PASS ' -and $fpe -notmatch 'file_vs_main') "GALADRIEL-0955 ($fl) : sans -Prio, rien ne change (pas de controle, pas de phrase)" "code=$LASTEXITCODE $fp"
+}
+# HALDIR-1025 (prio:7, ETAPE0 verifie git log main) : une ligne dont la prio est citee par un commit de main (hors Docs/Retours/Merge) = WARN "DEJA dans main" sur la ligne PASS
+# (jamais un FAIL : le suivi cite des prio sans les livrer), sur le chemin ordinaire ET -Integration (brief_commun 3n), meme avec -NoGate ; une ligne jamais citee = pas de WARN
+$DmRepo = Join-Path $Tmp 'dm_repo'
+New-Item -ItemType Directory -Path $DmRepo -Force | Out-Null
+$dmg = @('-C', $DmRepo, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false')
+& git @dmg init -q -b main 2>&1 | Out-Null
+[IO.File]::WriteAllText((Join-Path $DmRepo 'x.txt'), "x`n")
+& git @dmg add x.txt 2>&1 | Out-Null
+& git @dmg commit -q -m 'Tool: livre la ligne prio:903' 2>&1 | Out-Null
+$DmQueue = Join-Path $Tmp 'Auto_Journey_File_dm.md'
+[IO.File]::WriteAllText($DmQueue, ((@(
+  '# file de test deja main',
+  '- [ ] {prio:903 wt:X} (sans C++, outil) une ligne deja livree dans main',
+  '- [ ] {prio:904 wt:X} (sans C++, outil) une ligne jamais citee'
+) -join "`r`n") + "`r`n"))
+foreach ($di2 in @($false, $true)) {
+  $dl2 = if ($di2) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $db = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Tool, '-Root', $Here, '-FeuVert', $FvHere, '-Task', 'tDM', '-JourFile', $Jour, '-EnonceDir', $Ren, '-Now', '10:00', '-NoGate', '-QueueFile', $DmQueue, '-QueueRepo', $DmRepo)
+  if ($di2) { $db += '-Integration' }
+  $dy = @(& powershell @db -Agent 'TEST-DM903' -Prio 903 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 0 -and $dy -match '^PASS TEST-DM903 ' -and $dy -match 'WARN ligne prio:903 DEJA dans main') "HALDIR-1025 ($dl2) : prio citee par un commit de main = PASS avec WARN DEJA dans main" "code=$LASTEXITCODE $dy"
+  $dn = @(& powershell @db -Agent 'TEST-DM904' -Prio 904 2>&1) -join '|'
+  Check ($LASTEXITCODE -eq 0 -and $dn -match '^PASS TEST-DM904 ' -and $dn -notmatch 'DEJA dans main') "HALDIR-1025 ($dl2) : prio jamais citee par main = PASS sans WARN" "code=$LASTEXITCODE $dn"
 }
 # GLORFINDEL-0130 (cause du code 255 / -196608 du gate NON vue, CHEF-VAGUE4-2350 00:5x) : un gate qui rend un code HORS 0 et 1 est hors contrat (le gate ne sort que par exit 0 / exit 1).
 #    launch_agent.ps1 ecrit alors UNE ligne de journal (-GateLog, defaut TEMP\hol_gate_launch.log) avec le code, sa forme hexa, l'agent, la chaine des parents et la fin de la sortie du gate,

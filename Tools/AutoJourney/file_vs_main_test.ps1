@@ -26,9 +26,13 @@ $shaA = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Invoke-TestGit @('checkout', '-q', '-b', 'feat') | Out-Null
 [IO.File]::WriteAllText((Join-Path $tmp 'b.txt'), "b`n")
 Invoke-TestGit @('add', 'b.txt') | Out-Null
-Invoke-TestGit @('commit', '-q', '-m', 'B only on feat') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'B only on feat prio:9') | Out-Null
 $shaB = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Invoke-TestGit @('checkout', '-q', 'main') | Out-Null
+[IO.File]::WriteAllText((Join-Path $tmp 'c.txt'), "c`n")
+Invoke-TestGit @('add', 'c.txt') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'C tool done prio:7 ; unrelated prio:200 prio:100') | Out-Null
+$shaC = Invoke-TestGit @('rev-parse', '--short=9', 'HEAD')
 Check 'fixture : shas A et B distincts et non vides' (($shaA.Length -ge 7) -and ($shaB.Length -ge 7) -and ($shaA -ne $shaB)) "A=$shaA B=$shaB"
 
 $lines = @(
@@ -78,6 +82,16 @@ Check 'classe : C++ et editeur (prio:8)' ((RowTxt 'CLASSE' 8) -match 'C\+\+ et e
 Check 'classe : sans C++ seul = script seul (prio:1)' ((RowTxt 'CLASSE' 1) -match 'script seul\s*$')
 Check 'classe : une ligne ouverte par tache, aucune pour [x] ni [~]' ((Row 'CLASSE' 4).Count -eq 0 -and (Row 'CLASSE' 12).Count -eq 0 -and @($rows | Where-Object { $_ -match '^CLASSE\b' }).Count -eq 10)
 Check 'synthese : ligne file_vs_main avec les comptes' (($out -match 'file_vs_main : 10 ouverte\(s\), 3 perimee\(s\)') -and ($out -match 'C\+\+=1') -and ($out -match 'editeur=1') -and ($out -match 'C\+\+ et editeur=1') -and ($out -match 'script seul=7'))
+# prio:7 (HALDIR-1025) : ETAPE0 voit un commit de main qui cite deja prio:N (git log main --grep), pas seulement les autres branches
+Check 'deja main : prio:7 cite par un commit de main = une ligne DEJA_MAIN avec le sha' ((Row 'DEJA_MAIN' 7).Count -eq 1 -and ((RowTxt 'DEJA_MAIN' 7) -match [regex]::Escape($shaC.Substring(0, 7)))) ((RowTxt 'DEJA_MAIN' 7))
+[IO.File]::WriteAllText((Join-Path $tmp 'd.txt'), "d`n")
+Invoke-TestGit @('add', 'd.txt') | Out-Null
+Invoke-TestGit @('commit', '-q', '-m', 'Docs: tracking line only prio:5 ; Merge noise') | Out-Null
+$outD = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File $file -Repo $tmp 2>&1 | Out-String)
+Check 'deja main : un commit "Docs:" qui cite prio:5 ne compte pas (bruit de suivi)' (($outD -split "`r?`n" | Where-Object { $_ -match '^DEJA_MAIN\b.*\bprio:5\b' }).Count -eq 0)
+Check 'deja main : prio:9 cite seulement sur une autre branche = rien' ((Row 'DEJA_MAIN' 9).Count -eq 0)
+Check 'deja main : prio:2 ne prend pas prio:200, prio:1 et prio:10 ne prennent pas prio:100' (((Row 'DEJA_MAIN' 2).Count + (Row 'DEJA_MAIN' 1).Count + (Row 'DEJA_MAIN' 10).Count) -eq 0)
+Check 'deja main : exactement une ligne DEJA_MAIN et la synthese la compte' ((@($rows | Where-Object { $_ -match '^DEJA_MAIN\b' }).Count -eq 1) -and ($out -match 'deja_main=1'))
 # prio:317 restes (SAURON-1950) : -SansCpp refuse une ligne C++ / editeur pour un agent sans C++ ; -Prio N ne regarde que cette ligne
 function Invoke-Tool([string[]]$ToolArgs) {
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
@@ -107,6 +121,45 @@ $rAll = Invoke-Tool @('-SansCpp')
 Check 'sans C++ sans -Prio : code 3 et un REFUS par ligne C++ / editeur (prio:5, 6, 8)' (($rAll.Code -eq 3) -and (@($rAll.Rows | Where-Object { $_ -match '^REFUS\b' }).Count -eq 3)) "code=$($rAll.Code)"
 $rInfo = Invoke-Tool @('-Prio', '5')
 Check '-Prio seul (sans -SansCpp) : information, code 0, aucun REFUS, une CLASSE pour prio:5' (($rInfo.Code -eq 0) -and (@($rInfo.Rows | Where-Object { $_ -match '^REFUS\b' }).Count -eq 0) -and ((OtherRows $rInfo 5).Count -eq 0) -and (@($rInfo.Rows | Where-Object { $_ -match '^CLASSE\b.*prio:5\b' }).Count -eq 1)) "code=$($rInfo.Code)"
+# prio:6 (GALADRIEL-1025t) : etiquette (utilisateur) = tache qui attend une validation / decision de l'utilisateur : classe 'utilisateur', refusee a tout agent sans C++ (-SansCpp)
+#   ET a un agent C++ (-Autonome : seule la classe utilisateur est refusee, une ligne C++ ou editeur reste donnee a un agent -Cpp) ; le mot dans le texte (hors etiquettes) ne compte pas
+$lines2 = @(
+    '- [ ] {prio:20 wt:X} (sans C++, utilisateur) valider la planche',
+    '- [ ] {prio:21 wt:X} (Interface, UTILISATEUR : decision) choisir entre A et B',
+    '- [ ] {prio:22 wt:X} (sans C++) le mot utilisateur est dans le texte seulement',
+    '- [ ] {prio:23 wt:X} (C++, utilisateur) lot C++ qui attend une validation',
+    '- [ ] {prio:24 wt:X} (cartes, editeur, utilisateur) regenerer puis valider',
+    '- [ ] {prio:25 wt:X} (C++, lot) une ligne C++ sans utilisateur',
+    '- [ ] {prio:26 wt:X} (sans C++, editeur) un .uasset a regenerer'
+)
+$file2 = Join-Path $tmp 'Auto_Journey_File_utilisateur.md'
+[IO.File]::WriteAllText($file2, (($lines2 -join "`r`n") + "`r`n"))
+$file1 = $file
+$file = $file2
+$u0 = Invoke-Tool @()
+$rows = $u0.Rows
+Check 'utilisateur : classe utilisateur (prio:20, 21 casse haute, 23 avec C++, 24 avec editeur)' (((RowTxt 'CLASSE' 20) -match 'utilisateur\s*$') -and ((RowTxt 'CLASSE' 21) -match 'utilisateur\s*$') -and ((RowTxt 'CLASSE' 23) -match 'utilisateur\s*$') -and ((RowTxt 'CLASSE' 24) -match 'utilisateur\s*$')) $u0.Out
+Check 'utilisateur : le mot dans le texte seulement = script seul (prio:22)' ((RowTxt 'CLASSE' 22) -match 'script seul\s*$') $u0.Out
+Check 'utilisateur : synthese avec utilisateur=4 editeur=1 C++=1 script seul=1' (($u0.Out -match 'utilisateur=4') -and ($u0.Out -match 'editeur=1') -and ($u0.Out -match 'C\+\+=1') -and ($u0.Out -match 'script seul=1')) $u0.Out
+$u20 = Invoke-Tool @('-SansCpp', '-Prio', '20')
+Check 'utilisateur : -SansCpp refuse la ligne (prio:20), code 3, REFUS nomme utilisateur' (($u20.Code -eq 3) -and ((RefusRows $u20 20).Count -eq 1) -and (((RefusRows $u20 20) -join ' ') -match 'utilisateur')) "code=$($u20.Code) $($u20.Out)"
+$u22 = Invoke-Tool @('-SansCpp', '-Prio', '22')
+Check 'utilisateur : -SansCpp accepte la ligne dont seul le texte dit utilisateur (prio:22), code 0' (($u22.Code -eq 0) -and ((RefusRows $u22 22).Count -eq 0)) "code=$($u22.Code)"
+foreach ($up in @(20, 21, 23, 24)) {
+    $ua = Invoke-Tool @('-Autonome', '-Prio', [string]$up)
+    Check "utilisateur : -Autonome refuse la ligne utilisateur (prio:$up), code 3" (($ua.Code -eq 3) -and ((RefusRows $ua $up).Count -eq 1)) "code=$($ua.Code) $($ua.Out)"
+}
+foreach ($up in @(22, 25, 26)) {
+    $ua = Invoke-Tool @('-Autonome', '-Prio', [string]$up)
+    Check "utilisateur : -Autonome laisse passer une ligne sans etiquette utilisateur (prio:$up : texte, C++, editeur), code 0, aucun REFUS" (($ua.Code -eq 0) -and ((RefusRows $ua $up).Count -eq 0)) "code=$($ua.Code) $($ua.Out)"
+}
+$uAll = Invoke-Tool @('-Autonome')
+Check 'utilisateur : -Autonome sans -Prio = un REFUS par ligne utilisateur (4), code 3' (($uAll.Code -eq 3) -and (@($uAll.Rows | Where-Object { $_ -match '^REFUS\b' }).Count -eq 4)) "code=$($uAll.Code)"
+$file = $file1
+$rDm = Invoke-Tool @('-Prio', '7')
+Check 'deja main : -Prio 7 rend la ligne DEJA_MAIN, code 0 (information)' (($rDm.Code -eq 0) -and (@($rDm.Rows | Where-Object { $_ -match '^DEJA_MAIN\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm.Code)"
+$rDm2 = Invoke-Tool @('-SansCpp', '-Prio', '7')
+Check 'deja main : -SansCpp -Prio 7 garde la ligne DEJA_MAIN et le code 0' (($rDm2.Code -eq 0) -and (@($rDm2.Rows | Where-Object { $_ -match '^DEJA_MAIN\b.*prio:7\b' }).Count -eq 1)) "code=$($rDm2.Code)"
 # erreurs
 $ErrorActionPreference = 'Continue'
 $out2 = (& powershell -NoProfile -ExecutionPolicy Bypass -File $tool -File (Join-Path $tmp 'absent.md') -Repo $tmp 2>&1 | Out-String)

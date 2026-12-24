@@ -1,4 +1,4 @@
-# [A REPONDRE] Retour du heros de l'IA : qu'est-ce que "le front" ? (D1018 etape 3, ELROND-0115d)
+# [RÉPONDU 2026-12-24] Retour du heros de l'IA : qu'est-ce que "le front" ? (D1018 etape 3, ELROND-0115d)
 
 Contexte : D1018 dit que l'IA ramene son heros au Centre secondaire le plus proche du front. Aucun document ni code ne definit le point de front.
 Aujourd'hui l'IA revient seule a prix 0 (D540) au forum principal s'il est debout (HOLHeroReturnRule.DecideSlot -> HOLHeroReturnQuote::PlaceOf).
@@ -14,3 +14,4 @@ Fait : la regle pure `HOLHeroReturn::NearestPlaceToFront(bMainForumStanding, Mai
 Recommandation : **A** (le moins cher, deterministe, lisible dans les tests ; le heros revient la ou se jouait le combat).
 
 Valeur par defaut codee : AUCUN changement de comportement (l'IA revient au forum principal s'il est debout, sinon au Centre secondaire le plus proche du principal) ; `NearestPlaceToFront` n'est appelee par personne. Le cvar `hol.Hero.AIReturnFront` (0 = comportement actuel) sera ajoute avec le branchement, apres la reponse.
+Réponse (utilisateur, 2026-12-24, REPONSES-1020) : A (Recommandé) : le front = le lieu de mort du héros (champ C++ position de mort, branchement de `NearestPlaceToFront`, cvar `hol.Hero.AIReturnFront`). Décision D1121 (`Docs\GDD\Systemes\09_LeHeros\MortEtRetour.md`), tâche prio:15 (travail). Fiche archivée dans `Docs\Archive\Retours_2026-12-24\`.

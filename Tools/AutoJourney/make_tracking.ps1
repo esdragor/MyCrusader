@@ -47,13 +47,34 @@ foreach ($doc in $docs) {
       if ($Matches[1] -eq 'x') { continue }
       if ($line -notmatch '^- \[.\] \{prio:(\d+) wt:[^\s}]+\} ') { $errors.Add("${rel}:$n : tache ouverte sans {prio:N wt:Nom}"); continue }
       $order++
-      $cur = [pscustomobject]@{ Prio = [int]$Matches[1]; Order = $order; Lines = New-Object Collections.Generic.List[string] }
+      $cur = [pscustomobject]@{ Prio = [int]$Matches[1]; Order = $order; Rel = $rel; Line = $n; Lines = New-Object Collections.Generic.List[string] }
       $cur.Lines.Add((Add-Arrow $line $rel)); $tasks.Add($cur)
     } elseif ($line -match '^\s' -and $null -ne $cur) { $cur.Lines.Add($line) }
     elseif ($line -match '^\S') { $cur = $null }
   }
 }
 $queue = @($tasks | Sort-Object Prio, Order | ForEach-Object { $_.Lines })
+
+# prio:6 (GALADRIEL-1025t) : etiquettes de tache. (editeur) = depend de l'editeur (.uasset, DA_Art_*), (utilisateur) = attend une validation ou une decision de l'utilisateur ;
+# le chef de vague ne les lance pas en seance autonome (file_vs_main.ps1 -SansCpp / -Autonome, launch_agent.ps1 -Prio). Les lignes generees gardent l'etiquette telle quelle ;
+# ici : un decompte, et un WARN (jamais un echec) pour une tache qui cite un .uasset ou un DA_Art_ sans l'une des deux etiquettes dans son premier groupe de parentheses.
+function Get-TaskLabels([string]$Line) {
+  $close = $Line.IndexOf('}'); if ($close -lt 0) { return '' }
+  $i = $close + 1; while ($i -lt $Line.Length -and $Line[$i] -eq ' ') { $i++ }
+  if ($i -ge $Line.Length -or $Line[$i] -ne '(') { return '' }
+  $depth = 0
+  for ($j = $i; $j -lt $Line.Length; $j++) { if ($Line[$j] -eq '(') { $depth++ } elseif ($Line[$j] -eq ')') { $depth--; if ($depth -eq 0) { return $Line.Substring($i + 1, $j - $i - 1) } } }
+  return $Line.Substring($i + 1)
+}
+$tagEditor = 0; $tagUser = 0; $tagWarn = New-Object Collections.Generic.List[string]
+foreach ($tk in $tasks) {
+  $labels = Get-TaskLabels $tk.Lines[0]
+  $isEd = $labels -match ('(?i)\b[e' + [char]0xE9 + ']diteur'); $isUs = $labels -match '(?i)\butilisateur'
+  if ($isEd) { $tagEditor++ }
+  if ($isUs) { $tagUser++ }
+  if (-not $isEd -and -not $isUs -and (($tk.Lines -join ' ') -match '\.uasset|DA_Art_')) { $tagWarn.Add(("WARN ETIQUETTE {0}:{1} prio:{2} : cite un .uasset ou un DA_Art_ sans (editeur) ni (utilisateur)" -f $tk.Rel, $tk.Line, $tk.Prio)) }
+}
+function Write-TagReport { $tagWarn | ForEach-Object { Write-Output "make_tracking : $_" }; Write-Output ("make_tracking : etiquettes : editeur={0} utilisateur={1}" -f $tagEditor, $tagUser) }
 
 # Nouveau texte d'un fichier : seul l'interieur du bloc change. Le fichier est relu ici, juste avant l'ecriture (plusieurs sessions y ecrivent).
 function Get-Generated([string]$Name, [string[]]$Content) {
@@ -85,7 +106,7 @@ if ($Check) {
   if ($stale.Count) { Write-Output ('make_tracking : PERIME ou modifie a la main : ' + ($stale -join ', ') + ' ; modifier le document de sujet, puis lancer make_tracking.ps1'); exit 1 }
   $extra = @($state | Where-Object { $_.After } | ForEach-Object { $_.Name })
   if ($extra.Count) { Write-Output ('make_tracking : LIGNES HORS DU BLOC (apres la balise de fin) : ' + ($extra -join ', ') + ' ; les mettre dans un document de sujet'); exit 1 }
-  Write-Output 'make_tracking : a jour'; exit 0
+  Write-Output 'make_tracking : a jour'; Write-TagReport; exit 0   # le rapport d'etiquettes vient APRES : en echec, la premiere ligne reste PERIME / LIGNES HORS DU BLOC (session_gate Test-Tracking)
 }
 $written = @()
 foreach ($p in $plan) {
@@ -93,5 +114,6 @@ foreach ($p in $plan) {
   if ($s.Bad) { throw "$($s.Name) : balises changees pendant la generation" }
   if ($s.Old -cne $s.New) { [IO.File]::WriteAllText($s.Path, $s.New, (New-Object Text.UTF8Encoding($s.Bom))); $written += $s.Name }
 }
+Write-TagReport
 Write-Output ('make_tracking : {0} tache(s) ouverte(s), {1} ligne(s) d avancement ; ecrit : {2}' -f $tasks.Count, $steps.Count, $(if ($written.Count) { $written -join ', ' } else { 'rien (deja a jour)' }))
 exit 0

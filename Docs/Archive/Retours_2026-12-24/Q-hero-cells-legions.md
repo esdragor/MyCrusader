@@ -1,4 +1,4 @@
-# [A REPONDRE] Q-hero-cells-legions : les ordres Q / S / V d'un heros disparaissent de la grille des qu'il a une case propre
+# [RÉPONDU 2026-12-24] Q-hero-cells-legions : les ordres Q / S / V d'un heros disparaissent de la grille des qu'il a une case propre
 
 Contexte : le preflight de hero_cells_legions attendait `HUD cells: Q: Attaque; S: Arret; F: Patrouille; V: Tenir`, il lit `HUD cells: C: Moisson`. Cause lue dans le code (ARWEN-1925) : `UHOLGameScreen::RefreshGrid` (Source/HeroesOfLibertyUI/HUD/HOLGameScreen.cpp:1076) ne demande les ordres (`GetOrderCommands`, Script/Player/HOLCommandGridRules.as GetOrder : Q attaque-deplacement, S arret, F patrouille, V tenir) que si `!bGridShown` ; un heros qui a au moins une case de grille (Seigneur Damne : C Moisson ; Paladin : A, Z, E) cache donc le panneau d'ordres. Les pins etaient perimes pour les deux cas ; ils sont corriges (scenarios), le comportement n'est PAS change.
 
@@ -12,4 +12,5 @@ Question : le heros selectionne doit-il garder ses ordres Q / S / F / V visibles
 Recommandation : B (un heros est une unite de combat ; l'utilisateur doit pouvoir lui donner Arret / Tenir au clic, comme AoE4).
 Valeur par defaut codee : A (aucun reglage a poser, c'est le code actuel ; un cvar `hol.HUD.HeroKeepsOrders` serait a ajouter au lot C++ si B ou C est choisi).
 
-Statut : sans reponse, A applique. Agent : ARWEN-1925.
+Statut : REPONDU B le 2026-12-24 (REPONSES-1020). Agent : ARWEN-1925.
+Réponse (utilisateur, 2026-12-24, REPONSES-1020) : B (Recommandé) : grille fusionnée, les ordres Q / S / F / V restent sur leurs cases, les capacités du héros prennent A / Z / E / C ; C++ `RefreshGrid` (`HOLGameScreen.cpp`) dans un lot C++. Décision D1125 (`Docs\GDD\Systemes\15_Interface\GrilleDeCommandes.md`), tâche prio:9 (travail). Fiche archivée dans `Docs\Archive\Retours_2026-12-24\`.
