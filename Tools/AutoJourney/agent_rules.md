@@ -62,7 +62,7 @@ PREMIER_BUILD: <HH:MM ou « sans C++ »>   BUILD: PASS / FAIL / NON COMPILÉ   L
 TEST_ROUGE: <SHA du commit du test, antérieur au correctif> + « assertit l'effet : oui/non » + « vu a <HH:MM> : <compte quick_check N-1/N ou ligne du journal> » (rouge VU à l'exécution, règle 7)   TEST_ROUGE_SEPARE: oui/non (+ raison si non)
 TEST_ROUGE_VU: oui / non (ARWEN-1824, prio:291 : « oui » = ce test précis a été vu rouge à l'exécution avant son correctif ; « non » = jamais vu rouge, donc mutation de contrôle OBLIGATOIRE au tour suivant : casser la règle, voir le test rouge, annuler la mutation, modèle ELROND-1114d ; chaque lot C++ nomme son test rouge VU (« oui ») ou « mutation faite » (prio:276), un lot C++ sans l'un des deux est « non » ; recompté par la recette)
 COMMITS: <n>, dernier à <HH:MM> (seuil 30 min), merge_main_fait: oui/non
-TESTS: <parties lancées + chiffres> ; TESTS_TAUTOLOGIQUES: <n> (doit être 0 ; recompté par la recette)
+TESTS: <parties lancées + chiffres> ; TESTS_TAUTOLOGIQUES: <n> (doit être 0 ; recompté par la recette) ; PARTIES_RESEAU: <seulement si le diff touche Net/, replication / RPC ou heros (brief_commun.md 3q, prio:5) : `net vert N/N a HH:MM ; hero vert N/N a HH:MM`, ou `NON VU : <raison>` ; absent = FAIL de session_gate Report>
 ESSAIS: <nom : preflight PASS, PNG ouverts, VU À L'ÉCRAN / LOGIQUE SEULEMENT, commande play.ps1 avec -Root>
 QUESTIONS: <fichiers Retours\Q-*.md créés, valeur par défaut codée> ; RETRAIT_CAPACITE: <capacité retirée au joueur + branche à part ou cvar (règle 3h de brief_commun.md, L29-4), ou « aucune »>
 FAIT / RESTE: <10 lignes au plus>
@@ -72,5 +72,4 @@ ANOMALIES_PROCESSUS: <obligatoire>
 GIT_STATUS_PRINCIPALE: <sortie de `git -C C:\Users\baudo\Documents\MyCrusader status --short`, inchangée hors docs voulus : oui/non>
 DIAGNOSTICS_AS: <« 0 erreur » après relecture des diagnostics Angelscript (serveur de langage VS Code) de tes fichiers `Script\`, sinon les erreurs ; « sans Angelscript » si tu n'en as pas touché (brief_commun.md, avant le rapport L19-2)>
 EDITS_REFUSES: <n, nombre d'`Edit` refusés « not read » (0 si aucun) ; chaque refus après un build, commit ou merge se remplace par `replace_text.ps1` (brief_commun.md règle 5, L15-3)>
-PARTIES_RESEAU: <seulement si le diff touche Net/, replication / RPC ou heros (brief_commun.md 3q, prio:5) : `net vert N/N a HH:MM ; hero vert N/N a HH:MM`, ou `NON VU : <raison>` ; controle par session_gate Report, absent = FAIL ; hors comptage des 15 champs>
 ```

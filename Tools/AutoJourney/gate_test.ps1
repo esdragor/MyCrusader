@@ -118,6 +118,8 @@ foreach ($npMode in 'ordinaire', 'integration') {
   Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*PARTIES_RESEAU' -and -not ($r -match '(?m)^PASS .*RESEAU-PARTIES')) "prio:5 report ($npMode) : Script/Net/ touche, champ PARTIES_RESEAU absent -> FAIL" $r
   $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TEST_ROUGE: vu a 10:00 : 1/2`nPARTIES_RESEAU: net vert 14/14 a 10:40" $npMode
   Check ($r -match '(?m)^PASS .*RESEAU-PARTIES' -and -not ($r -match '(?m)^(FAIL|WARN) .*RESEAU-PARTIES')) "prio:5 report ($npMode) : Script/Net/ touche, net vert 14/14 -> PASS" $r
+  $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TESTS: 5/5 ; TESTS_TAUTOLOGIQUES: 0 ; PARTIES_RESEAU: net vert 14/14 a 10:40" $npMode
+  Check ($r -match '(?m)^PASS .*RESEAU-PARTIES' -and -not ($r -match '(?m)^(FAIL|WARN) .*RESEAU-PARTIES')) "prio:5 report ($npMode) : champ PARTIES_RESEAU en fin de la ligne TESTS (agent_rules_test compte 16 lignes de champ) -> PASS" $r
   $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "TEST_ROUGE: vu a 10:00 : 1/2`nPARTIES_RESEAU: net rouge 12/14 a 10:40" $npMode
   Check ($r -match '(?m)^FAIL .*RESEAU-PARTIES.*net' -and -not ($r -match '(?m)^PASS .*RESEAU-PARTIES')) "prio:5 report ($npMode) : net rouge 12/14 -> FAIL" $r
   $r = Invoke-NpGate 'Script/Net/HOLNpProbe.as' "PARTIES_RESEAU: NON VU : binaire perime et file de build occupee" $npMode

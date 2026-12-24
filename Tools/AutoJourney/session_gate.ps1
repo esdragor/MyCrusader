@@ -483,10 +483,10 @@ if ($Phase -eq 'Report' -and $Root -and (Test-Path $Root)) {
   if ($npNeed.Count -eq 0) { Say 'PASS' 'RESEAU-PARTIES : le diff main...HEAD ne touche ni Net/, ni replication / RPC, ni heros' }
   elseif (-not $ReportFile -or -not (Test-Path $ReportFile)) { Say 'WARN' ("RESEAU-PARTIES : le diff touche " + ($npNeed -join ' + ') + " : donner -ReportFile (champ PARTIES_RESEAU) pour le controle") }
   else {
-    $npLine = @(Get-Content $ReportFile -Encoding UTF8 | Where-Object { $_ -match '^\s*PARTIES_RESEAU\s*:' }) | Select-Object -First 1
+    $npLine = @(Get-Content $ReportFile -Encoding UTF8 | Where-Object { $_ -match 'PARTIES_RESEAU\s*:' }) | Select-Object -First 1
     if (-not $npLine) { Say 'FAIL' ("RESEAU-PARTIES : le diff touche " + ($npNeed -join ' + ') + " : champ PARTIES_RESEAU absent du rapport (quick_check -Parts " + ($npNeed -join ',') + " vu vert, ou 'NON VU : <raison>')") }
     else {
-      $npVal = ($npLine -replace '^\s*PARTIES_RESEAU\s*:\s*', '').Trim()
+      $npVal = ($npLine -replace '^.*?PARTIES_RESEAU\s*:\s*', '').Trim()
       $npBad = @()
       foreach ($npPart in $npNeed) {
         $npSeg = @($npVal -split '[;|]' | Where-Object { $_ -match ('(?i)^\s*' + $npPart + '\b') }) | Select-Object -First 1
