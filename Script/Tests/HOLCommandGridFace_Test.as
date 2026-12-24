@@ -650,3 +650,41 @@ void Test_CGFProduceBuildGreying(FUnitTest& T)
 	T.AssertTrue(HOLCommandGridFace::GetCellFace(House, Full).State == EHOLGridFaceState::Ready, "a full queue does not grey a build cell (builders have no queue)");
 	T.AssertTrue(HOLCommandGridFace::GetCellFace(House, Tier).State == EHOLGridFaceState::Ready, "a tier block does not grey a build cell (its own age rule does)");
 }
+
+// HALDIR-0115a (L64 prio:69, D839): the C++ hook (UHOLGameScreen::RefreshGrid) reaches the rule through the bridge's FaceFromBridge, with the Produce / Build greying facts and the
+// deploy cell's bPack as plain arguments. The command comes from the real chain (the Peasant of a finished secondary centre, the grid's deploy cell), the face from FaceFromBridge.
+// RED while FaceFromBridge does not pass its facts on to the rule (the stub ignores them). To SEE RED again: stop copying bQueueFull into the facts.
+// HeroesOfLiberty.CommandGridFace.BridgeFacts
+void Test_CGFBridgeFacts(FUnitTest& T)
+{
+	FHOLGridCommandView Peasant = HOLCommandGridRules::GetCommand(MakeSecondaryCentre(true), 0);
+	T.AssertTrue(Peasant.Command == EHOLGridCommandKind::Produce, "the chain gives a Produce cell on cell 0 of a finished secondary centre");
+	TArray<int> NoNumbers;
+	const int ProduceCommand = int(Peasant.Command);
+	const int GreyedState = int(EHOLGridFaceState::Greyed);
+
+	FHOLGridFaceAnswer Open = HOLGridFaceBridgeScript::FaceFromBridge(ProduceCommand, 0, false, 0, 0, 0, NoNumbers, false, false, false, false);
+	T.AssertEquals(int(EHOLGridFaceState::Ready), Open.State, "no fact: the Produce cell is ready");
+	FHOLGridFaceAnswer Full = HOLGridFaceBridgeScript::FaceFromBridge(ProduceCommand, 0, false, 0, 0, 0, NoNumbers, false, true, false, false);
+	T.AssertEquals(GreyedState, Full.State, "queue full passed by the hook: the Produce cell is greyed");
+	FHOLGridFaceAnswer Tier = HOLGridFaceBridgeScript::FaceFromBridge(ProduceCommand, 0, false, 0, 0, 0, NoNumbers, false, false, true, false);
+	T.AssertEquals(GreyedState, Tier.State, "tier blocked passed by the hook: the Produce cell is greyed");
+	FHOLGridFaceAnswer Poor = HOLGridFaceBridgeScript::FaceFromBridge(ProduceCommand, 0, false, 0, 0, 0, NoNumbers, false, false, false, true);
+	T.AssertEquals(GreyedState, Poor.State, "missing resources passed by the hook: the Produce cell is greyed");
+
+	const int BuildCommand = int(EHOLGridCommandKind::Build);
+	T.AssertEquals(int(EHOLGridFaceState::Ready), HOLGridFaceBridgeScript::FaceFromBridge(BuildCommand, 0, false, 0, 0, 0, NoNumbers, false, true, true, false).State, "queue full and tier do not grey a Build cell");
+	T.AssertEquals(GreyedState, HOLGridFaceBridgeScript::FaceFromBridge(BuildCommand, 0, false, 0, 0, 0, NoNumbers, false, false, false, true).State, "missing resources grey a Build cell");
+
+	FHOLGridContextView Soldiers;
+	Soldiers.bOwnUnits = true;
+	Soldiers.bSoldiers = true;
+	Soldiers.bDeployables = true;
+	FHOLGridCommandView Mount = HOLCommandGridRules::GetOrder(Soldiers, HOLCommandGridRules::GetDeployCell());
+	const int DeployCommand = int(Mount.Command);
+	FHOLGridFaceAnswer MountFace = HOLGridFaceBridgeScript::FaceFromBridge(DeployCommand, 0, false, 0, 0, 0, NoNumbers, false, false, false, false);
+	T.AssertEquals("Monter", MountFace.Label.ToString(), "bPack false: the deploy cell says Monter");
+	FHOLGridFaceAnswer PackFace = HOLGridFaceBridgeScript::FaceFromBridge(DeployCommand, 0, false, 0, 0, 0, NoNumbers, true, false, false, false);
+	T.AssertEquals("Démonter", PackFace.Label.ToString(), "bPack true passed by the hook: the deploy cell says Démonter");
+	T.AssertEquals(FName("Pack"), PackFace.ReportName, "bPack true: the report name is Pack");
+}

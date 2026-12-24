@@ -75,15 +75,17 @@ public:
 	 * CommandCooldownSeconds = the command's own seconds (hero ability); FactCooldownSeconds = the seconds left read from the game state
 	 * (Seal: the slot's power cool-down, rage: the selection's); UnlockLevel = the hero level an ability needs, 0 when unlocked;
 	 * Numbers = the tooltip's numbers (Seal: radius m, duration s, slow %; rage: duration s, +damage %, +rate %, HP per hit, refused under HP, stops at HP, recharge s).
+	 * HALDIR-0115a (L64 prio:69, D839): bPack = the deploy cell offers Demonter (the command's own flag); bQueueFull / bTierBlocked / bMissingResources = the facts
+	 * that grey a Produce cell (every queue of the unit's building full, its tier not opened, the stock below the cost) and, for missing resources, a Build cell.
 	 * Named Native* so the script override (BP_X seen as X) is not shadowed.
 	 */
 	static bool NativeGetCellFace(int32 Command, int32 Ability, bool bGreyed, int32 CommandCooldownSeconds, int32 FactCooldownSeconds,
-		int32 UnlockLevel, const TArray<int32>& Numbers, FHOLGridFaceAnswer& OutAnswer);
+		int32 UnlockLevel, const TArray<int32>& Numbers, bool bPack, bool bQueueFull, bool bTierBlocked, bool bMissingResources, FHOLGridFaceAnswer& OutAnswer);
 
 	/** The script override (Angelscript drops the BP_ prefix): GetCellFace. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "HOL|GridFace")
 	FHOLGridFaceAnswer BP_GetCellFace(int32 Command, int32 Ability, bool bGreyed, int32 CommandCooldownSeconds, int32 FactCooldownSeconds,
-		int32 UnlockLevel, const TArray<int32>& Numbers);
+		int32 UnlockLevel, const TArray<int32>& Numbers, bool bPack, bool bQueueFull, bool bTierBlocked, bool bMissingResources);
 
 	/**
 	 * GALADRIEL-1650s (D1104, user's decision 2026-12-23): the face of a specialization cell of the main Forum (EHOLGridCommand::Specialize / CancelSpecialization):
