@@ -37,6 +37,32 @@ namespace UE::HeroesOfLiberty::Tests::SpecializationGrid
 	}
 }
 
+// FARAMIR-0025b (GALADRIEL-1650s saw it): the Templars' third way (option 2) reads "C" in hol.HUD.Report, like the script's HOLCommandGridRules::GetReportName.
+// A and B stay what they were; the same letter for Specialize and CancelSpecialization, at every tier.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLSpecializationReportNameTest, "HeroesOfLiberty.Specialization.ReportNameThirdWay", UE::HeroesOfLiberty::Tests::SpecializationGrid::Flags)
+
+bool FHOLSpecializationReportNameTest::RunTest(const FString& Parameters)
+{
+	const TCHAR* Letters[] = { TEXT("A"), TEXT("B"), TEXT("C") };
+	for (int32 Tier = 1; Tier <= 3; ++Tier)
+	{
+		for (int32 Option = 0; Option <= 2; ++Option)
+		{
+			FHOLGridCommand Start;
+			Start.Command = EHOLGridCommand::Specialize;
+			Start.Tier = Tier;
+			Start.Option = Option;
+			FHOLGridCommand Cancel = Start;
+			Cancel.Command = EHOLGridCommand::CancelSpecialization;
+			TestEqual(FString::Printf(TEXT("Start, tier %d, option %d"), Tier, Option), HOLCommandGrid::GetReportName(Start).ToString(),
+				FString::Printf(TEXT("SpecializeT%d%s"), Tier, Letters[Option]));
+			TestEqual(FString::Printf(TEXT("Cancel, tier %d, option %d"), Tier, Option), HOLCommandGrid::GetReportName(Cancel).ToString(),
+				FString::Printf(TEXT("CancelSpecializationT%d%s"), Tier, Letters[Option]));
+		}
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHOLSpecializationGridTest, "HeroesOfLiberty.Specialization.ForumGrid", UE::HeroesOfLiberty::Tests::SpecializationGrid::Flags)
 
 bool FHOLSpecializationGridTest::RunTest(const FString& Parameters)
