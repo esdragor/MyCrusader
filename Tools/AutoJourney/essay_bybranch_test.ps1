@@ -20,9 +20,16 @@ try {
   New-Item -ItemType Directory -Path $G -Force | Out-Null
   function GitIn { git -C $G -c user.name=t -c user.email=t@t @args 2>&1 | Out-Null }
   GitIn init; GitIn checkout -b main; GitIn commit --allow-empty -m base
+  # HALDIR-1625t (prio:3 bis) : a REAL main (clone at the base commit) passed as -MainDir, so the "code differs from main" check really runs
+  $MainClone = Join-Path $Tmp 'MyCrusader'
+  git clone -q $G $MainClone 2>&1 | Out-Null
   GitIn checkout -b fixa; GitIn commit --allow-empty -m a; GitIn checkout main
   GitIn checkout -b fixb; GitIn commit --allow-empty -m b; GitIn checkout main
   GitIn checkout -b work; GitIn merge fixa --no-edit
+  # an integration worktree is ahead of main by code BY CONSTRUCTION (it carries the merged branches)
+  New-Item -ItemType Directory -Path (Join-Path $G 'Source') -Force | Out-Null
+  Set-Content -Path (Join-Path $G 'Source\merged_branch.cpp') -Value '// code of a merged branch'
+  GitIn add Source/merged_branch.cpp; GitIn commit -m 'code of a merged branch'
   $Scn = Join-Path $G 'Tools\Scenarios'
   New-Item -ItemType Directory -Path $Scn -Force | Out-Null
   Set-Content -Path (Join-Path $Scn 'okscn.txt') -Value "# scenario`nquit"
@@ -39,7 +46,7 @@ try {
   Add-Fiche 'noscn' 'fixa' "powershell -ExecutionPolicy Bypass -File $Other\Tools\Scenarios\play.ps1 nosuchscn -Root $Other"  # scenario absent from the gate worktree
   Add-Fiche 'own' 'fixa' "powershell -ExecutionPolicy Bypass -File $G\Tools\Scenarios\play.ps1 okscn -Root $G"          # the ordinary fiche (same worktree)
   function Run-Gate([string]$Name, [string[]]$Extra) {
-    return (& powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $Ret -Essay "E-$Name" @Extra | Out-String)
+    return (& powershell -NoProfile -ExecutionPolicy Bypass -File $Gate -Phase Essay -Root $G -RetoursDir $Ret -MainDir $MainClone -Essay "E-$Name" @Extra | Out-String)
   }
 
   # ordinary path : unchanged
@@ -60,6 +67,17 @@ try {
   Check ($b -match '(?m)^FAIL .*scenario nosuchscn introuvable') '-ByBranch: scenario absent from the gate worktree -> still FAIL' $b
   $b = Run-Gate 'own' @('-ByBranch')
   Check (($b -notmatch '(?m)^FAIL') -and ($b -match '(?m)^PASS .*commande')) '-ByBranch: ordinary fiche of the gate worktree -> PASS' $b
+
+  # HALDIR-1625t (prio:3 bis, bilan du test AutoJourney 12:03-13:03) : an integration worktree is ahead of main by code ; the gate must not FAIL it with -ByBranch
+  $o = Run-Gate 'own' @()
+  Check ($o -match '(?m)^FAIL .*fichier\(s\) de code different de main') 'ordinary path: worktree ahead of main by code -> FAIL "code different de main" (guard kept)' $o
+  $b = Run-Gate 'own' @('-ByBranch')
+  Check ($b -notmatch '(?m)^FAIL .*fichier\(s\) de code different de main') '-ByBranch: worktree ahead of main by code -> NO FAIL "code different de main" (integ-N is ahead by construction)' $b
+  Check ($b -match '(?m)^PASS .*ecart de code avec main non controle .*-ByBranch') '-ByBranch: the skip is reported (PASS line names -ByBranch), not silent' $b
+  $b = Run-Gate 'arwen' @('-ByBranch')
+  Check (($b -notmatch '(?m)^FAIL') -and ($b -match '(?m)^PASS .*contient le tip de la branche fixa')) '-ByBranch: fiche of another worktree on a worktree ahead of main -> whole gate has no FAIL (the 4/4 DONNABLE FAIL of 12:03-13:03)' $b
+  $b = Run-Gate 'arwenmiss' @('-ByBranch')
+  Check ($b -match "(?m)^FAIL .*branche 'fixb' ABSENTE du worktree") '-ByBranch: missing branch still FAIL on a worktree ahead of main (the branch check replaces the main diff)' $b
 } finally {
   Remove-Item -Recurse -Force $Tmp -ErrorAction SilentlyContinue
 }
