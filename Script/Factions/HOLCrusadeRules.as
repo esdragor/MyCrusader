@@ -44,6 +44,26 @@ namespace HOLCrusadeRules
 		return Size;
 	}
 
+	// GALADRIEL-0235a (D140): the surplus above the envelope is VETERANCY. Each veteran adds PercentPerVeteran percent of attack and health to the
+	// crusaders (cvar hol.Crusade.VeteranHealthPercent, 0 = no veterancy = the old behaviour); the combat level gives +8 % a level (HOLHeroXP::GetStatPercent),
+	// so the bonus becomes a level, capped at VeteranMaxLevel (140 % at level 6).
+	const int VeteranPercentPerLevel = 8;
+	const int VeteranMaxLevel = 6;
+	// GALADRIEL-1217: the default of the cvar hol.Crusade.VeteranHealthPercent (percent of attack and health per veteran); the cvar reads it.
+	// 4 = 4 % of attack and health per veteran (D1122, Q-croises-veterance option A); set the cvar to 0 for the old behaviour (no veterancy).
+	const int VeteranDefaultPercent = 4;
+
+	// GALADRIEL-0235a (D140, Q-croises-veterance): percent of attack and health per veteran (surplus above the envelope); the default is
+	// VeteranDefaultPercent (GALADRIEL-1217, D1122). Declared HERE, not in HOLRpcPlayer.as: a global initializer cannot read a constant or call
+	// a function of another script file ("from a different module"). HOLRpcPlayer.as reads HOLCrusadeRules::CVar_VeteranHealthPercent.
+	const FConsoleVariable CVar_VeteranHealthPercent("hol.Crusade.VeteranHealthPercent", VeteranDefaultPercent);
+
+	int VeteranLevel(int Veterans, int PercentPerVeteran)
+	{
+		const int Bonus = Math::Max(Veterans, 0) * Math::Max(PercentPerVeteran, 0);
+		return Math::Min(1 + Bonus / VeteranPercentPerLevel, VeteranMaxLevel);
+	}
+
 	const int MiniCrusadePercent = 30;
 
 	// Seneschal mini-crusade (D136): at most ~30 % of the MAXIMUM of a crusade (the envelope of Commanderies, D139), indicative. The troops

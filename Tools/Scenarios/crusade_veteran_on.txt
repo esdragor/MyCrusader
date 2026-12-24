@@ -1,0 +1,35 @@
+# GALADRIEL-0253b (suite de 0235a, Q-croises-veterance) : la VETERANCE des croises de bout en bout avec hol.Crusade.VeteranHealthPercent = 8 (jamais essayee). Siege Templier (slot 0), QUATRE Citadelles posees (2 troupes chacune, plafond 4 comptees : bonus 8, pelerins de base 6, enveloppe 10 -> 4 veterans, niveau 1 + 4 x 8 / 8 = 5, +32 % de PV et d'attaque) ; appel par hol.Crusade.Request vers la Citadelle ennemie ; le journal doit dire "born veteran: level 5, <PV> health" pour chaque croise (PV de base x 1,32). Copie de crusade_call, sans la marche. Jumeau a 0 : crusade_veteran_off.
+waitlog Starting hero of slot 0 spawned at
+hol.AI.ThinkSteps 100000
+hol.Sanity.Watch 1
+hol.Cheat.Resources 5000
+hol.Cheat.Population 60
+hol.Cheat.Tier 1
+hol.Crusade.VeteranHealthPercent 8
+frames 2
+hol.Camera.FocusNear 3500 -2000
+hol.Cheat.SpawnBuilding Citadel 0 3500 2500
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, 2400)
+hol.Cheat.SpawnBuilding Citadel 0 3500 -6000
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, -6000)
+hol.Cheat.SpawnBuilding Citadel 0 3500 -2000
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, -2000)
+hol.Cheat.SpawnBuilding Citadel 0 3500 6500
+waitlog Cheat: spawned Citadel of slot 0 at (-12800, 6400)
+hol.Camera.FocusNear 3600 -7500
+hol.Camera.Zoom -10
+hol.Camera.Zoom 11
+hol.Camera.Zoom -3
+frames 40
+hol.Cheat.SpawnBuilding Citadel 1 3500 -12500
+waitlog Cheat: spawned Citadel of slot 1 at
+hol.Crusade.Request -12800 -12500
+waitlog RpcCrusade: slot 0 call made
+waitlog crusaders born
+wait 1
+frames 10
+hol.Units.Report 30
+capture crusade_veteran_on_born
+notereset 1/1 : cvar VeteranHealthPercent = 8, quatre Citadelles, appel de croisade : les croises naissent au pied de la Citadelle B ; journal : "born veteran: level 5, <PV> health".
+hol.Test.Sanity
+quit

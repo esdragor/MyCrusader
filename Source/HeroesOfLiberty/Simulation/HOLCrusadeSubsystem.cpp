@@ -185,6 +185,7 @@ bool UHOLCrusadeSubsystem::CallMainNow(const int32 Slot, const int32 CooldownSec
 		return false;
 	}
 	const FHOLCrusadeBoardSize Size = CallMainCrusade(Slot);
+	Slots.FindOrAdd(Slot).Veterans = Size.Veterans;
 	if (OutSize)
 	{
 		*OutSize = Size;
@@ -382,7 +383,18 @@ int32 UHOLCrusadeSubsystem::BirthCrusaders(const int32 Slot, const int32 Troops,
 static TAutoConsoleVariable<int32> CVarCrusadeContingents(TEXT("hol.Crusade.Contingents"), 1,
 	TEXT("1 (default): the crusaders are born by contingent (armed pilgrims plus the tier 1 lane unit, HOLCrusadeContingents.as). 0: the whole call is Temple Sergeants (old behaviour)."), ECVF_Default);
 
+int32 UHOLCrusadeSubsystem::GetVeteransForSlot(const int32 Slot) const
+{
+	const FSlotState* State = Slots.Find(Slot);
+	return State ? State->Veterans : 0;
+}
+
 int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre)
+{
+	return BirthContingentsAtLevel(Slot, Types, Counts, Citadels, MainCentre, 1);
+}
+
+int32 UHOLCrusadeSubsystem::BirthContingentsAtLevel(const int32 Slot, const TArray<FName>& Types, const TArray<int32>& Counts, const TArray<FVector>& Citadels, const FVector& MainCentre, const int32 VeteranLevel)
 {
 	UWorld* World = GetWorld();
 	UHOLUnitSubsystem* Units = World && World->GetNetMode() != NM_Client ? World->GetSubsystem<UHOLUnitSubsystem>() : nullptr;
@@ -443,6 +455,7 @@ int32 UHOLCrusadeSubsystem::BirthContingents(const int32 Slot, const TArray<FNam
 		Request.Center = FVector(Rally.X, Rally.Y, 0.);
 		Request.Radius = 300.f;
 		Request.bOutsidePopulation = true;
+		Request.BornLevel = static_cast<uint8>(FMath::Clamp(VeteranLevel, 1, 255));
 		if (bHasTarget)
 		{
 			Request.bHasMoveTarget = true;

@@ -116,3 +116,32 @@ void Test_MiniCrusadeGoldNeverNegativeAndPercentIsAParameter(FUnitTest& T)
 	T.AssertEquals(0, HOLCrusadeRules::ResolveMiniCrusade(true, 1000, -40, 120, 240, 480).Gold, "negative percentage: nothing");
 	T.AssertEquals(700, HOLCrusadeRules::ResolveMiniCrusade(true, 1000, 70, 120, 240, 480).Gold, "a 70 % setting pays 700");
 }
+
+// GALADRIEL-0235a (D140): the surplus above the envelope becomes veterancy, a combat level that raises attack and health (+8 % a level). The
+// veterans come from Compose (the real chain), the level from the rule; 0 percent keeps the old behaviour (no veterancy, level 1).
+void Test_SurplusVeteransRaiseTheCrusaderLevel(FUnitTest& T)
+{
+	const FHOLCrusadeSize Over = HOLCrusadeRules::Compose(2, 11, 1);
+	const FHOLCrusadeSize Full = HOLCrusadeRules::Compose(2, 8, 1);
+	const int Level = HOLCrusadeRules::VeteranLevel(Over.Veterans, 8);
+	T.AssertEquals(4, Level, "3 veterans at 8 % each is +24 %: level 4 (+8 % a level)");
+	T.AssertTrue(HOLCrusadeRules::VeteranLevel(Over.Veterans + 2, 8) > Level, "more veterans, a higher level");
+	T.AssertEquals(1, HOLCrusadeRules::VeteranLevel(Full.Veterans, 8), "no surplus, plain troops (level 1)");
+	T.AssertEquals(1, HOLCrusadeRules::VeteranLevel(Over.Veterans, 0), "0 percent (default): the old behaviour, level 1");
+	const FHOLCrusadeSize Huge = HOLCrusadeRules::Compose(4, 100, 3);
+	T.AssertEquals(HOLCrusadeRules::VeteranMaxLevel, HOLCrusadeRules::VeteranLevel(Huge.Veterans, 8), "the level is capped (140 % at level 6)");
+}
+
+// GALADRIEL-1217 (prio:19, Q-croises-veterance option A): at the DEFAULTS (the percent the cvar hol.Crusade.VeteranHealthPercent starts at,
+// HOLCrusadeRules::VeteranDefaultPercent = 4) the surplus gives levels: 3 veterans = level 2, 8 veterans = level 5. The veterans come from
+// Compose (the real chain); the level is computed by the rule from the default percent, never from a value typed here.
+void Test_DefaultVeteranPercentGivesLevels(FUnitTest& T)
+{
+	const FHOLCrusadeSize Over = HOLCrusadeRules::Compose(2, 11, 1);
+	T.AssertEquals(3, Over.Veterans, "the 11-troop crusade over a 8-slot envelope leaves 3 veterans");
+	const int Default3 = HOLCrusadeRules::VeteranLevel(Over.Veterans, HOLCrusadeRules::VeteranDefaultPercent);
+	T.AssertEquals(2, Default3, "3 veterans at the default percent: level 2 (+8 %)");
+	const int Default8 = HOLCrusadeRules::VeteranLevel(Over.Veterans + 5, HOLCrusadeRules::VeteranDefaultPercent);
+	T.AssertEquals(5, Default8, "8 veterans at the default percent: level 5 (+32 %)");
+	T.AssertTrue(Default8 > Default3, "more veterans, a higher level at the defaults");
+}
