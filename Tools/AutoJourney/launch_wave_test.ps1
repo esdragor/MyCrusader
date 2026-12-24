@@ -35,6 +35,16 @@ $Ren3 = Join-Path $Tmp 'Rapports3'; $Jour3 = Join-Path $Tmp 'Jour3.md'; Copy-Ite
 $o3 = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Spec $Spec3 -FeuVert $Fv -JourFile $Jour3 -EnonceDir $Ren3 -Now '10:00' -NoGate)) -join "`n"
 Check ($o3 -match '(?m)^PASS W-C arret 10:45 ' -and $o3 -match '(?m)^PASS W-S arret 10:30 ') 'wave : -Cpp = 45 min, sans -Cpp = 30 min' $o3
 Check ($o3 -match '(?m)^NOTE-CHEF : .*45 min') 'wave : NOTE-CHEF dit que les agents -Cpp ont 45 min (arrets differents)' $o3
+# SAURON-1625t (prio:4 bis, bilan du test 12:03-13:03) : le chef passait -Minutes 35 a tous et un agent -Cpp perdait ses 45 min ; le plancher -Cpp gagne, WARN sur la ligne PASS et NOTE-CHEF dit que les arrets different, chemin ordinaire ET -Integration (brief_commun 3n)
+foreach ($wi in @('', '-Integration ')) {
+  $wlbl = if ($wi) { 'chemin -Integration' } else { 'chemin ordinaire' }
+  $SpecF = Join-Path $Tmp 'waveF.txt'
+  [IO.File]::WriteAllText($SpecF, "WF-C$($wi.Length) | $Repo | task cpp | $($wi)-Cpp -Minutes 35`r`nWF-S$($wi.Length) | $Repo | task script | $($wi)-Minutes 35`r`n")
+  $RenF = Join-Path $Tmp ('RapportsF' + $wi.Length); $JourF = Join-Path $Tmp ('JourF' + $wi.Length + '.md'); Copy-Item -LiteralPath $Jour -Destination $JourF -Force
+  $oF = (@(& powershell -NoProfile -ExecutionPolicy Bypass -File $Tool -Spec $SpecF -FeuVert $Fv -JourFile $JourF -EnonceDir $RenF -Now '10:00' -NoGate)) -join "`n"
+  Check ($oF -match "(?m)^PASS WF-C$($wi.Length) arret 10:45 .* WARN -Minutes 35 plus court que le plancher -Cpp" -and $oF -match "(?m)^PASS WF-S$($wi.Length) arret 10:35 " -and $oF -notmatch "(?m)^PASS WF-S$($wi.Length) [^\r\n]*plancher") "wave ($wlbl) : -Cpp -Minutes 35 = plancher 45 + WARN, sans -Cpp -Minutes 35 reste 35" $oF
+  Check ($oF -match "(?m)^LANCER WF-C$($wi.Length) : " -and $oF -match '(?m)^NOTE-CHEF : .*plancher') "wave ($wlbl) : l'agent releve est lance et NOTE-CHEF dit que le plancher -Cpp a joue" $oF
+}
 # FARAMIR-1813 (prio:4 a) : ~20 chief reports (CHEF-V1-1205 ... CHEF-VAGUE2-2102) show the chief's Agent call blocks until the LAST agent of the message ends (run_in_background has no effect) ;
 # the chief reads this output right before sending the Agent calls, so it must carry the rule (one message, same stop for all, relaunch by round only), between the LANCER lines and the VAGUE line.
 Check ($o -match '(?m)^NOTE-CHEF : .*BLOQUE' -and $o -match '(?m)^NOTE-CHEF : .*UN message' -and $o -match '(?s)LANCER W-2 : .*NOTE-CHEF : .*VAGUE 2/2') 'wave : NOTE-CHEF line (Agent call blocks, one message, same stop) between the LANCER lines and VAGUE' $o
