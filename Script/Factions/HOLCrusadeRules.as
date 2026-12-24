@@ -49,6 +49,9 @@ namespace HOLCrusadeRules
 	// so the bonus becomes a level, capped at VeteranMaxLevel (140 % at level 6).
 	const int VeteranPercentPerLevel = 8;
 	const int VeteranMaxLevel = 6;
+	// GALADRIEL-1217: the default of the cvar hol.Crusade.VeteranHealthPercent (percent of attack and health per veteran); the cvar reads it.
+	// STUB (red commit): 0 = no veterancy, the old default; the fix commit sets it to 4 (Q-croises-veterance option A).
+	const int VeteranDefaultPercent = 0;
 
 	int VeteranLevel(int Veterans, int PercentPerVeteran)
 	{

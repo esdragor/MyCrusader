@@ -131,3 +131,17 @@ void Test_SurplusVeteransRaiseTheCrusaderLevel(FUnitTest& T)
 	const FHOLCrusadeSize Huge = HOLCrusadeRules::Compose(4, 100, 3);
 	T.AssertEquals(HOLCrusadeRules::VeteranMaxLevel, HOLCrusadeRules::VeteranLevel(Huge.Veterans, 8), "the level is capped (140 % at level 6)");
 }
+
+// GALADRIEL-1217 (prio:19, Q-croises-veterance option A): at the DEFAULTS (the percent the cvar hol.Crusade.VeteranHealthPercent starts at,
+// HOLCrusadeRules::VeteranDefaultPercent = 4) the surplus gives levels: 3 veterans = level 2, 8 veterans = level 5. The veterans come from
+// Compose (the real chain); the level is computed by the rule from the default percent, never from a value typed here.
+void Test_DefaultVeteranPercentGivesLevels(FUnitTest& T)
+{
+	const FHOLCrusadeSize Over = HOLCrusadeRules::Compose(2, 11, 1);
+	T.AssertEquals(3, Over.Veterans, "the 11-troop crusade over a 8-slot envelope leaves 3 veterans");
+	const int Default3 = HOLCrusadeRules::VeteranLevel(Over.Veterans, HOLCrusadeRules::VeteranDefaultPercent);
+	T.AssertEquals(2, Default3, "3 veterans at the default percent: level 2 (+8 %)");
+	const int Default8 = HOLCrusadeRules::VeteranLevel(Over.Veterans + 5, HOLCrusadeRules::VeteranDefaultPercent);
+	T.AssertEquals(5, Default8, "8 veterans at the default percent: level 5 (+32 %)");
+	T.AssertTrue(Default8 > Default3, "more veterans, a higher level at the defaults");
+}
