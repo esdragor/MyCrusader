@@ -544,7 +544,8 @@ if ($Phase -eq 'Essay') {
   else {
     $mainHead = (git -C $Main rev-parse HEAD 2>$null)
     $codeDiff = @(git -C $Root diff --name-only $mainHead HEAD -- Source Script Content Tools/Data Config 2>$null)
-    if ($codeDiff.Count -eq 0) { Say 'PASS' "$Root : aucun ecart de code avec main ($($mainHead.Substring(0,7)))" } else { Say 'FAIL' "$Root : $($codeDiff.Count) fichier(s) de code different de main (ex. $($codeDiff[0])) : l'essai ne compte pas comme integre (git merge main + build)" }
+    if ($ByBranch) { Say 'PASS' "$Root : ecart de code avec main non controle (-ByBranch : un worktree d'integration a de l'avance sur main par construction, $($codeDiff.Count) fichier(s) de code ; les branches de la fiche sont controlees plus bas)" }
+    elseif ($codeDiff.Count -eq 0) { Say 'PASS' "$Root : aucun ecart de code avec main ($($mainHead.Substring(0,7)))" } else { Say 'FAIL' "$Root : $($codeDiff.Count) fichier(s) de code different de main (ex. $($codeDiff[0])) : l'essai ne compte pas comme integre (git merge main + build)" }
     $dirty = @(git -C $Root status --short 2>$null | Where-Object { $_ -notmatch 'IN_USE\.txt' -and $_ -match '^ ?[MADR]' })
     if ($dirty.Count -gt 0) { Say 'FAIL' "$Root : $($dirty.Count) fichier(s) non commite(s) : le build ne correspond pas a un commit" } else { Say 'PASS' 'worktree propre' }
     $lastCode = git -C $Root log -1 --format=%ct -- Source Config 2>$null  # the DLL only goes stale with C++ (Source) or Config changes; a Script/ (Angelscript) or Content commit never needs a DLL rebuild (false FAIL seen 2026-11-06 with the audio .as commit)
